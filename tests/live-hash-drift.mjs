@@ -420,19 +420,67 @@ export function plpgsqlScopes(sql) {
  *   has always preferred over a silent miss, and the direction that keeps the
  *   apply-order guard LOUD rather than quiet. Each block is its own scope (above).
  */
-export function anchoredPatches(sql, { oneScope = false } = {}) {
+export function anchoredPatches(sql, { oneScope = false, settings = true } = {}) {
   const names = new Set();
   let all = false;
+  const kept = settings ? settingStashes(sql) : new Map();   // file-wide: a setting outlives the block that set it
   for (const scope of oneScope ? [sql] : plpgsqlScopes(sql)) {
-    const r = anchoredPatchesIn(scope);
+    const r = anchoredPatchesIn(scope, kept);
     for (const n of r.names) names.add(n);
     all = all || r.all;
   }
   return { names, all };
 }
 
-/* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`. */
-function anchoredPatchesIn(sql) {
+/* ── A BODY KEPT IN A SETTING (the retry keep, 2026-12-03) ────────────────────────────────────────────────────────────
+   1017, 1040, 1059, 1073, 1075 and 1079 (lane/bench-cut-guards, 2026-11-28) remember a body a LATER file restated, in §0b:
+     perform set_config('hr.keep_1017', coalesce((select string_agg(pg_get_functiondef(p.oid), …) from pg_proc p
+       where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_farm_tend_plan', 'hr_farm_tend_view') and …), ''), false);
+   and their last block puts it back: `execute current_setting('hr.keep_1017');`. A setting is the session's, not a PL/pgSQL
+   variable, so it crosses blocks and is read file-wide. Before this the execute connected to no variable, so the file was
+   read as a patcher of an unreadable target (`all`) and every literal its §0 loop pin names (hr_farm_lock, hr_rpc_gate,
+   hr_intent_replay, …; 1040's self-check read of hr_put_client_state__ungated) was attributed: on the set/v0.2.144 reseed
+   apply-order-honesty called the honest STAGED notes of 1017 and 1040 stale-staged. The put-back restates exactly the bodies
+   the stash read names, so those, and only those, are its patch targets.
+   Read narrowly, the loud direction everywhere else: the stash statement (the balanced set_config call) must read a body
+   with pg_get_functiondef, and EVERY `proname` / `oid =` it mentions must be a positive literal shape (proname in ('a', …),
+   proname = 'a', oid = 'public.a(…)'::regprocedure or to_regprocedure('public.a(…)')). `proname not in`, `like`, `<>`, a
+   variable oid, or no name at all: the stash's target is null and its execute is `all`, as before. A setting no body read
+   fills is no stash, so its execute stays `all` too. Returns key -> Set(name | null). */
+export function settingStashes(sql) {
+  const kept = new Map();
+  for (const m of sql.matchAll(/\bset_config\s*\(\s*'([^']+)'\s*,/gi)) {
+    const open = m.index + m[0].indexOf('(');
+    let depth = 0, end = -1, quoted = false;
+    for (let i = open; i < sql.length && end < 0; i += 1) {
+      const ch = sql[i];
+      if (ch === "'") quoted = !quoted;
+      else if (quoted) continue;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') { depth -= 1; if (depth === 0) end = i; }
+    }
+    /* an `order by p.proname` orders the kept bodies, it selects none: not a mention to account for */
+    const call = (end < 0 ? sql.slice(open) : sql.slice(open, end + 1))
+      .replace(/\border\s+by\s+(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*(?:\s*::\s*[a-z_]+)*/gi, ' ');
+    if (!/pg_get_functiondef\s*\(/i.test(call)) continue;     // a flag, a clear (set_config(k, '', false)): no body in it
+    const names = new Set();
+    let consumed = 0;
+    const lit = (s) => { if (SIGLIT.test(s)) names.add(s.replace(/^public\./, '').replace(/\(.*$/s, '')); };
+    for (const x of call.matchAll(/\bproname\s+in\s*\(([^)]*)\)/gi)) { consumed += 1; for (const q of x[1].matchAll(/'([a-z_][a-z0-9_]*)'/g)) names.add(q[1]); }
+    for (const x of call.matchAll(/\bproname\s*=\s*'([a-z_][a-z0-9_]*)'/gi)) { consumed += 1; names.add(x[1]); }
+    let oids = 0;
+    for (const x of call.matchAll(/\boid\s*=\s*(?:'([^']+)'\s*::\s*regprocedure|to_regprocedure\(\s*'([^']+)'\s*\))/gi)) { oids += 1; lit(x[1] || x[2]); }
+    for (const x of call.matchAll(/pg_get_functiondef\(\s*(?:'([^']+)'\s*::\s*regprocedure|to_regprocedure\(\s*'([^']+)'\s*\))/g)) lit(x[1] || x[2]);
+    const exact = consumed === (call.match(/\bproname\b/gi) || []).length && oids === (call.match(/\boid\s*=/gi) || []).length;
+    const into = kept.get(m[1]) || new Set();
+    for (const n of (exact && names.size ? names : [null])) into.add(n);
+    kept.set(m[1], into);
+  }
+  return kept;
+}
+
+/* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
+function anchoredPatchesIn(sql, kept = new Map()) {
   /* The signatures a single statement reads back — the same four shapes the pin
      sweep below understands. `null` is a read whose signature is a loop or
      record expression (`r.sig::regprocedure`) that no static reading resolves. */
@@ -468,6 +516,9 @@ function anchoredPatchesIn(sql) {
     const names = sigNamesIn(sql.slice(from, to));
     for (const n of (names.size ? names : [null])) add(lhs, n);
   }
+  /* …and a body kept in a setting (settingStashes) lands in a variable the same way: `v := current_setting('hr.keep_x')`. */
+  const keptIn = (s) => [...s.matchAll(/current_setting\s*\(\s*'([^']+)'/gi)].filter((x) => kept.has(x[1])).map((x) => kept.get(x[1]));
+  for (const m of sql.matchAll(/([a-z_][a-z0-9_]*)\s*:=\s*([^;]*)/g)) for (const ns of keptIn(m[2])) for (const n of ns) add(m[1], n);
 
   // (2) PROPAGATE — `v_new := replace(v_src, anchor, repl)` carries the body on.
   for (let pass = 0; pass < 4; pass += 1) {
@@ -484,6 +535,10 @@ function anchoredPatchesIn(sql) {
   for (const m of sql.matchAll(EXEC_STMT)) {
     if (EXEC_LITERAL_HEAD.test(m[1])) continue;
     let hit = 0;
+    for (const ns of keptIn(m[1])) {   // `execute current_setting('hr.keep_x')`: the stash's own targets
+      hit += 1;
+      for (const n of ns) { if (n === null) all = true; else names.add(n); }
+    }
     for (const [v, ns] of taint) {
       if (!mentions(v, m[1])) continue;
       hit += 1;
@@ -503,8 +558,9 @@ function anchoredPatchesIn(sql) {
  * @param {Map<string,[string,string][]>} [patches] filename -> [[find, replace]] applied to the disk
  *        text (LF), each anchor exactly once — the --mutate plants, so the sweep reads the same
  *        mutated chain the replay builds.
- * @param {{oneScope?: boolean}} [plant] the selftest's planted reader: `oneScope` reads a file as ONE
- *        variable namespace, as the sweep did before 2026-11-19 (anchoredPatches)
+ * @param {{oneScope?: boolean, noSettings?: boolean}} [plant] the selftest's planted readers: `oneScope` reads a file as ONE
+ *        variable namespace, as the sweep did before 2026-11-19; `noSettings` ignores a body kept in a setting, as it
+ *        did before 2026-12-03 (anchoredPatches, settingStashes)
  * @returns {Promise<Map<string,{rules:Set<string>, files:Set<string>}>>} name -> provenance
  */
 export async function sweep(sources, patches, plant = {}) {
@@ -570,7 +626,7 @@ export async function sweep(sources, patches, plant = {}) {
     /* (attribution) the two shapes that RESTATE a body — see ATTRIBUTION above.
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
-    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope });
+    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings });
     const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a

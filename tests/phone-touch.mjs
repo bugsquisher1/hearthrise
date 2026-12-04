@@ -175,6 +175,7 @@ const ALPHA = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelop
 HUNT.hunt_server_now_ms += (await import(pathToFileURL(join(ROOT, 'src/session/config.js')).href)).SESSION_CONFIG.huntPlaybackDelayMs;
 const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
 const { charXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+const { storeFoodAt } = await import(pathToFileURL(join(ROOT, 'src/core/store-food.js')).href);
 const { CROPS } = await import(pathToFileURL(join(ROOT, 'src/data/gathering.js')).href);
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
 const { HUNT_TUTORIAL } = await import(pathToFileURL(join(ROOT, 'src/data/hunt-tutorial.js')).href);
@@ -1180,7 +1181,8 @@ async function huntsWholeRows(page, tag, fails) {
   if (wheel.cut !== 0 || wheel.at === flick.at) fails.push('PH-34 [' + tag + '] a wheel over the list rests with the top line cut by ' + wheel.cut + ' px (scrolled ' + flick.at + ' -> ' + wheel.at + ')');
 }
 /* ── PH-32 ── A KEYED HALL'S DOOR ON A PHONE. The data opens no hall yet (every hall's pack is staged), so the page is served a
-   boss-halls.js whose hallFromGround hands every ground Krell's hall (open() o.route); the hero holds its key and eats Salted Shrimp. */
+   boss-halls.js whose hallFromGround hands every ground Krell's hall (open() o.route); the hero holds its key and eats its Level's store
+   food, and the served hall asks for the store's strongest, so the hall's own red food line speaks (the run's setup says why). */
 async function hallDoor(page, tag, fails) {
   await page.click('.hs-launch[data-hs-open="hunts"]', { timeout: 2500 }).catch(() => null);
   if (!(await wait(page, () => document.querySelector('.hw-hunt b'), null, 4000))) { fails.push('PH-32 [' + tag + '] CONTROL: no list in Hunts'); return; }
@@ -2311,15 +2313,20 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     for (const vp of run('hall') ? [{ width: 922, height: 423 }] : []) { // PH-32
       const tag = tagOf(vp);
       const HALL_FROM = 'export function hallFromGround(huntId) { return Object.values(OPEN_BOSS_HALLS).find((h) => h.id === huntId) || null; }';
+      /* Level 85, the hall's own band: a hall's food floor speaks from there (src/shell/weak-food.js hallFloor, the 139 audit's B2). Every ground
+         now names its Level's store food (12-targets 22.8, src/core/store-food.js: Salted Swordfish at 85, over Krell's Salted Lobster), so a bar
+         under it is named by the ground's Before you go and the hall names that slot no more (notSaid, once per slot): the bar eats the Level's
+         own food, so the ground says nothing, and the served hall asks for the store's strongest, so the hall's line speaks */
+      const eats = storeFoodAt(85), asks = ALPHA.hunt_settings.store.filter((s) => s.kind === 'heal').sort((a, b) => b.heals - a.heals)[0].id;
       const route = (page) => page.route('**/src/data/boss-halls.js*', async (r) => { const res = await r.fetch(), body = await res.text();
         if (body.split(HALL_FROM).length !== 2) throw new Error('PH-32: the hallFromGround anchor moved');
-        return r.fulfill({ response: res, body: body.replace(HALL_FROM, () => 'export function hallFromGround() { return BOSS_HALLS.krells_hold || null; }') }); });
-      /* Level 85, the hall's own band: a hall's food floor speaks from there (src/shell/weak-food.js hallFloor, the 139 audit's B2) */
+        return r.fulfill({ response: res, body: body.replace(HALL_FROM, () => 'export function hallFromGround() { return BOSS_HALLS.krells_hold ? Object.assign({}, BOSS_HALLS.krells_hold, { storeFloor: '
+          + JSON.stringify(asks) + ' }) : null; }') }); });
       const o = await open(vp, ALPHA, (env) => { townOnly(env); env.inventory = Object.assign({}, env.inventory, { hall_key: 1 });
         /* on Bold, what a death takes stands over the press (BR-1): the tallest the panel is */
         env.danger = { risk: 'bold', rooms: {}, held: {}, playing: null };
         env.state = Object.assign({}, env.state, { level_xp: charXpForLevel(85) });
-        for (const sl of env.hunt_settings.slots) if (sl && sl.action && sl.action.id === 'cooked_trout') sl.action.id = 'salted_shrimp'; }, { route });
+        for (const sl of env.hunt_settings.slots) if (sl && sl.action && sl.action.id === 'cooked_trout') sl.action.id = eats; }, { route });
       if (o.up) { await hallDoor(o.page, tag, fails); await shot(o.page, 'hall-door-' + tag); await done(o, tag); } else fails.push('PH-32 [' + tag + '] the town did not mount');
     }
     for (const vp of run('barsheet') ? PHONES : []) { // PH-33

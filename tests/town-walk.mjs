@@ -72,6 +72,7 @@
 //         (the worn weapon's role), never the retired action-set pick; another player who appears is
 //         drawn in the outfit its own screen shows (its weapon's, or the one it chose), and still is
 //         after the viewer reloads
+//   TW-PLANT every SQL mutant plants in the chain's LAST author of its function (a later restatement leaves the plant dead)
 //   TW-18 NO TILE BEFORE THE STAND (the real town, 2026-10-25: every hero stacked on the start tile): a
 //         viewed presence publishes nothing and has no place until the server's stand is known (me()),
 //         then publishes from it; a parked one never names a tile at all
@@ -138,7 +139,7 @@ async function load(base) {
    chain's `role` state section names. A migration copied into `base` (a mutant) is read from there. */
 function chainOf(base, fn) {
   const order = loadApplyOrder(ROOT).order;
-  let body = null, roleFn = null;
+  let body = null, roleFn = null, last = null;
   for (const file of order) {
     const rel = join('supabase/migrations', file);
     let sql;
@@ -148,10 +149,28 @@ function chainOf(base, fn) {
       const tag = /\$[a-z_]*\$/i.exec(sql.slice(i));
       const a = i + tag.index + tag[0].length;
       body = sql.slice(a, sql.indexOf(tag[0], a));
+      last = file;
     }
     for (const m of sql.matchAll(/\(\s*'role',\s*'(hr_[a-z_]+)'/g)) roleFn = m[1];
   }
-  return { body, roleFn };
+  return { body, roleFn, last };
+}
+
+/* A PLANT THE CHAIN NEVER RUNS (lane/set-reds-1203g: 1104-weapon-glow-seen.sql restated hr_town_look after 2027-02-27-gold-sinks-seams.sql, and the
+   walker-role mutant, still planted in the older body, escaped on GitHub): every SQL mutant plants in the file the apply order applies LAST for the
+   function its anchor sits in (tests/alpha-server.mjs staleAnchors, the same rule). Read on the plain run too, so the push that restates one says so. */
+function deadPlants() {
+  const out = [];
+  for (const [name, file, from] of PURE_MUTANTS) {
+    if (!file.startsWith('supabase/migrations/')) continue;
+    const sql = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
+    const at = sql.indexOf(from.replace(/\r\n/g, '\n'));
+    const fn = at < 0 ? null : [...sql.slice(0, at).matchAll(/create or replace function public\.([a-z_0-9]+)\(/gi)].map((m) => m[1]).at(-1) || null;
+    const last = fn ? chainOf(ROOT, fn).last : null;
+    if (!fn || 'supabase/migrations/' + last !== file)
+      out.push('TW-PLANT the mutant "' + name + '" plants ' + (fn || 'no function') + ' in ' + file + ', but the chain applies it last from ' + last + ': plant it there');
+  }
+  return out;
 }
 
 /* ── THE SHARED FAKE SERVER: hr_load, hr_town_move, hr_town_here, hr_town_view, with the server's own rules
@@ -1077,7 +1096,7 @@ const PURE_MUTANTS = [
   ['closing a character keeps its body in town', 'src/session/account-session.js', 'if (town) { this._towns.delete(slot); town.destroy(); }', 'void town;'],
   ['a hero back from a hunt still counts as hunting', 'src/session/account-session.js', "busy: () => huntOpenIn(cs.read('hunt')),", "busy: () => !!cs.read('hunt'),"],
   ['an ended hunt section is an open hunt', 'src/session/account-session.js', " && h.ended !== true;\n}", ';\n}'],
-  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/2027-02-27-gold-sinks-seams.sql',
+  ['a walker\'s role is the retired action-set pick (live v0.2.31: every peer in plate)', 'supabase/migrations/1104-weapon-glow-seen.sql',
     "'role', public.hr_role_view(p_user, p_slot)->>'id',", "'role', public.hr_chat_role_pick(p_user, p_slot),"],
   ['a walker\'s chosen outfit is dropped', 'src/session/town-presence.js', 'OUTFIT.test(w.outfit.id) ? w.outfit.id : null', 'OUTFIT.test(w.outfit.id) ? null : null'],
 ];
@@ -1097,7 +1116,9 @@ function copySrc() {
   const tmp = mkdtempSync(join(tmpdir(), 'hr-town-'));
   cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true, filter: (p) => !/[\\/]vendor[\\/]?/.test(p.slice(ROOT.length)) });
   mkdirSync(join(tmp, 'supabase/migrations'), { recursive: true });
-  for (const f of ['2026-10-25-town-walk.sql', '2026-12-10-town-walker-role.sql', '2027-01-26-town-stations.generated.sql', '2027-01-28-town-stands.sql', '2027-02-27-gold-sinks-seams.sql', CATALOGUE])
+  /* ...and every migration a mutant plants in (the one it names is the one the copy must hold) */
+  const planted = PURE_MUTANTS.map((m) => m[1]).filter((f) => f.startsWith('supabase/migrations/')).map((f) => f.slice('supabase/migrations/'.length));
+  for (const f of new Set(['2026-10-25-town-walk.sql', '2026-12-10-town-walker-role.sql', '2027-01-26-town-stations.generated.sql', '2027-01-28-town-stands.sql', CATALOGUE, ...planted]))
     cpSync(join(ROOT, 'supabase/migrations', f), join(tmp, 'supabase/migrations', f));
   return tmp;
 }
@@ -1109,13 +1130,13 @@ async function main() {
   const onlyPure = process.argv.includes('--pure');
   const loadRoot = () => load(ROOT);
   if (!process.argv.includes('--mutate')) {
-    const fails = [...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
+    const fails = [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, shots), ...await switchRules(null)])];
     for (const f of fails) console.log('  ✗ ' + f);
     console.log(fails.length ? 'town-walk: ' + fails.length + ' rule(s) RED'
       : 'town-walk: two accounts see each other; every body on its server stand; the publish is capped; blocks hidden; leaving leaves; whole answers replace, deltas only change' + (onlyPure ? '' : '; the peer walks in town with the one menu, the hero walks to its new stand') + (shots ? ' (shots in ' + shots + ')' : ''));
     process.exit(fails.length ? 1 : 0);
   }
-  const clean = await cleanControl(async () => [...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, null), ...await switchRules(null)])]);
+  const clean = await cleanControl(async () => [...deadPlants(), ...await pureRules(await loadRoot()), ...(onlyPure ? [] : [...await pageRules(null, null), ...await switchRules(null)])]);
   console.log(clean.line);
   if (clean.code) process.exit(clean.code);
   /* A mutant is caught only by a NAMED rule (TW-n); a copy that cannot load, a plant that does not parse, a run that throws, or a line

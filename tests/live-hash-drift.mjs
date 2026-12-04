@@ -451,12 +451,12 @@ export function plpgsqlScopes(sql) {
  *   has always preferred over a silent miss, and the direction that keeps the
  *   apply-order guard LOUD rather than quiet. Each block is its own scope (above).
  */
-export function anchoredPatches(sql, { oneScope = false, settings = true } = {}) {
+export function anchoredPatches(sql, { oneScope = false, settings = true, values = true } = {}) {
   const names = new Set();
   let all = false;
   const kept = settings ? settingStashes(sql) : new Map();   // file-wide: a setting outlives the block that set it
   for (const scope of oneScope ? [sql] : plpgsqlScopes(sql)) {
-    const r = anchoredPatchesIn(scope, kept);
+    const r = anchoredPatchesIn(scope, kept, values);
     for (const n of r.names) names.add(n);
     all = all || r.all;
   }
@@ -510,19 +510,106 @@ export function settingStashes(sql) {
   return kept;
 }
 
+/* ── A VALUES-DRIVEN SPLICE NAMES ITS TARGETS (2026-12-03, 1124-removed-by.sql) ─────────────────────────────────────────
+   The staged splice idiom (1025, 1046, 1047, 1059, 1062, 1072, 1097, 1111, 1121, 1123, 1124, …):
+     for v_r in select * from (values (1, 'public.hr_hunt_party_kick(integer,integer,uuid)', $a$…anchor…$a$, $b$…replacement…$b$),
+                                      (2, 'public.hr_hunt_section_view(uuid,integer)', $a$…$a$, $b$…$b$)) t(n, fn, find, repl) order by n loop
+       v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), ''); …; execute replace(v_def, v_r.find, v_r.repl);
+   `v_r.fn` resolved to nothing, so the file read as a patcher of anything (`all`) and every literal it names was credited:
+   1124's §0 existence check of hr_character_name (which its replacement text only CALLS) made 1124 that body's last toucher,
+   and on the set reseed apply-order-honesty called its honest STAGED note stale-staged. The record is bound by the nearest
+   `for <rec> in select * from (values …) [as] t(cols)` before the read, so `<rec>.<col>` is that column of every row: the
+   splice's targets, and only those. Its cells are DATA (an anchor, a replacement body): a call, a literal or even an
+   `execute` line inside them is text the splice writes, never a read or a patch of its own, so a fully literal list is
+   blanked before the taint passes below read the block.
+   Read narrowly, the loud direction everywhere else: the list must parse whole (quotes, dollar quotes, parens balanced, every
+   row as wide as the alias's column list) and every cell of the column must be a 'public.name(args)' literal (another
+   schema's literal is skipped, as the pin rules skip it). An expression cell, a missing column, an unparsed list, a loop
+   over a query or an array: null, the read is unresolved and an execute of it is `all`, as before. */
+const VALUES_HEAD = /\bfor\s+([a-z_][a-z0-9_]*)\s+in\s+select\s+\*\s+from\s*\(\s*values\b/gi;
+const LITERAL_CELL = /^(?:'(?:[^']|'')*'|(\$[A-Za-z_]?[A-Za-z0-9_]*\$)[\s\S]*\1|-?\d+(?:\.\d+)?|null|true|false)(?:\s*::\s*[a-z_][a-z0-9_ ]*(?:\[\])?)?$/i;
+/**
+ * Every `for <rec> in select * from (values …) [as] t(cols)` loop in `sql` that parses whole.
+ * @param {string} sql one scope
+ * @returns {{rec:string, at:number, start:number, end:number, cols:string[], rows:string[][], literal:boolean}[]}
+ *   `start`..`end` is the row list (after `values`, up to the `)` that closes it); `literal`: every cell is a literal.
+ */
+export function valuesLoops(sql) {
+  const loops = [];
+  for (const h of sql.matchAll(VALUES_HEAD)) {
+    const start = h.index + h[0].length;
+    const rows = [];
+    let row = null, cell = '', depth = 0, end = -1;
+    for (let i = start; i < sql.length && end < 0;) {
+      const ch = sql[i];
+      if (ch === "'") {
+        let j = i + 1;
+        while (j < sql.length && !(sql[j] === "'" && sql[j + 1] !== "'")) j += sql[j] === "'" ? 2 : 1;
+        if (j >= sql.length) break;
+        if (depth >= 1) cell += sql.slice(i, j + 1);
+        i = j + 1; continue;
+      }
+      const tag = ch === '$' ? /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(sql.slice(i, i + 64)) : null;
+      if (tag) {
+        const close = sql.indexOf(tag[0], i + tag[0].length);
+        if (close < 0) break;
+        if (depth >= 1) cell += sql.slice(i, close + tag[0].length);
+        i = close + tag[0].length; continue;
+      }
+      if (ch === '(') { depth += 1; if (depth === 1) { row = []; cell = ''; i += 1; continue; } }
+      else if (ch === ')') {
+        depth -= 1;
+        if (depth === 0) { row.push(cell.trim()); rows.push(row); row = null; cell = ''; i += 1; continue; }
+        if (depth < 0) { end = i; break; }
+      } else if (ch === ',' && depth === 1) { row.push(cell.trim()); cell = ''; i += 1; continue; }
+      if (depth >= 1) cell += ch;
+      i += 1;
+    }
+    if (end < 0 || !rows.length) continue;
+    const alias = /^\)\s*(?:as\s+)?[a-z_][a-z0-9_]*\s*\(([^()]*)\)/i.exec(sql.slice(end));
+    if (!alias) continue;
+    const cols = alias[1].split(',').map((c) => c.trim().toLowerCase());
+    if (rows.some((r) => r.length !== cols.length)) continue;
+    loops.push({ rec: h[1].toLowerCase(), at: h.index, start, end, cols, rows, literal: rows.every((r) => r.every((c) => LITERAL_CELL.test(c))) });
+  }
+  /* a loop written INSIDE another's cells (a replacement body that has its own VALUES loop) is that list's data, never a binding */
+  return loops.filter((l) => !loops.some((o) => o !== l && l.at > o.start && l.at < o.end));
+}
+/** The names `<rec>.<field>` takes in the VALUES loop that binds `rec` before `at`, or null when that is not a list of literal public signatures. */
+export function valuesTargets(loops, rec, field, at) {
+  const loop = loops.filter((l) => l.rec === rec && l.at < at).pop();
+  const col = loop ? loop.cols.indexOf(field) : -1;
+  if (col < 0) return null;
+  const names = new Set();
+  for (const r of loop.rows) {
+    const lit = /^'((?:[^']|'')*)'$/.exec(r[col]);
+    if (!lit) return null;
+    if (SIGLIT.test(lit[1])) names.add(lit[1].replace(/^public\./, '').replace(/\(.*$/s, ''));
+    else if (!/^(?!public\.)[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*\(/.test(lit[1])) return null;   // another schema's body: untracked, skipped
+  }
+  return names.size ? names : null;
+}
+
 /* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
-function anchoredPatchesIn(sql, kept = new Map()) {
+function anchoredPatchesIn(raw, kept = new Map(), values = true) {
+  /* A VALUES list of literals is data (above): its cells are blanked, newlines kept, so no taint pass reads them as code. */
+  const loops = values ? valuesLoops(raw) : [];
+  let sql = raw;
+  for (const l of loops) if (l.literal) sql = sql.slice(0, l.start) + sql.slice(l.start, l.end).replace(/[^\n]/g, ' ') + sql.slice(l.end);
   /* The signatures a single statement reads back — the same four shapes the pin
      sweep below understands. `null` is a read whose signature is a loop or
-     record expression (`r.sig::regprocedure`) that no static reading resolves. */
-  const sigNamesIn = (stmt) => {
+     record expression (`r.sig::regprocedure`) that no static reading resolves,
+     unless a VALUES loop binds the record (valuesTargets). */
+  const sigNamesIn = (stmt, at) => {
     const out = new Set();
     const put = (s) => { if (SIGLIT.test(s)) out.add(s.replace(/^public\./, '').replace(/\(.*$/s, '')); };
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*'([^']+)'\s*::\s*regprocedure\s*\)/g)) put(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*to_regprocedure\(\s*'([^']+)'\s*\)/g)) put(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*oid\s*\)\s+from\s+pg_proc\s+where\s+proname\s*=\s*'([a-z_0-9]+)'/g)) out.add(m[1]);
     for (const m of stmt.matchAll(/pg_get_functiondef\(\s*([a-z_][a-z0-9_]*(?:\.[a-z_][a-z0-9_]*)?)\s*::\s*regprocedure\s*\)/g)) {
-      const base = m[1].split('.')[0];
+      const [base, field] = m[1].split('.');
+      const bound = field ? valuesTargets(loops, base, field, at) : null;
+      if (bound) { for (const n of bound) out.add(n); continue; }
       let found = 0;
       for (const c of sql.matchAll(new RegExp(`\\b${base}\\s+constant\\s+text\\s*:=\\s*'([^']+)'`, 'g'))) { put(c[1]); found += 1; }
       if (!found) out.add(null);
@@ -544,7 +631,7 @@ function anchoredPatchesIn(sql, kept = new Map()) {
     const into = /\binto\s+(?:strict\s+)?([a-z_][a-z0-9_]*)/i.exec(sql.slice(m.index, to));
     const lhs = asg ? asg[1] : (into ? into[1] : null);
     if (!lhs) continue;
-    const names = sigNamesIn(sql.slice(from, to));
+    const names = sigNamesIn(sql.slice(from, to), m.index);
     for (const n of (names.size ? names : [null])) add(lhs, n);
   }
   /* …and a body kept in a setting (settingStashes) lands in a variable the same way: `v := current_setting('hr.keep_x')`. */
@@ -589,9 +676,9 @@ function anchoredPatchesIn(sql, kept = new Map()) {
  * @param {Map<string,[string,string][]>} [patches] filename -> [[find, replace]] applied to the disk
  *        text (LF), each anchor exactly once — the --mutate plants, so the sweep reads the same
  *        mutated chain the replay builds.
- * @param {{oneScope?: boolean, noSettings?: boolean}} [plant] the selftest's planted readers: `oneScope` reads a file as ONE
- *        variable namespace, as the sweep did before 2026-11-19; `noSettings` ignores a body kept in a setting, as it
- *        did before 2026-12-03 (anchoredPatches, settingStashes)
+ * @param {{oneScope?: boolean, noSettings?: boolean, noValues?: boolean}} [plant] the selftest's planted readers: `oneScope`
+ *        reads a file as ONE variable namespace, as the sweep did before 2026-11-19; `noSettings` ignores a body kept in a
+ *        setting and `noValues` a VALUES loop's targets, as it did before 2026-12-03 (anchoredPatches, settingStashes, valuesLoops)
  * @returns {Promise<Map<string,{rules:Set<string>, files:Set<string>}>>} name -> provenance
  */
 export async function sweep(sources, patches, plant = {}) {
@@ -622,6 +709,7 @@ export async function sweep(sources, patches, plant = {}) {
     if (file && rule === 'pin' && build) addKeyed(builtIn, name, file, key);
   };
   const restated = new Map();
+  const aggregated = new Map();   // name -> Set(file) that creates it as an aggregate (attribution only)
   const shapeless = [];
   const ord = await applyOrder(sources);
   const builtIn = new Map();   // name -> Set(file) that CREATES or PATCHES it
@@ -657,7 +745,12 @@ export async function sweep(sources, patches, plant = {}) {
     /* (attribution) the two shapes that RESTATE a body — see ATTRIBUTION above.
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
-    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings });
+    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
+    /* `create [or replace] aggregate public.<name>(` installs a body too (measured since 2026-11-21: hr_ledger_meta_fold, 1047).
+       Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
+       VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */
+    const aggregates = new Set([...sql.matchAll(/create\s+(?:or\s+replace\s+)?aggregate\s+public\.([a-z_0-9]+)\s*\(/gi)].map((m) => m[1]));
+    for (const n of aggregates) aggregated.set(n, (aggregated.get(n) || new Set()).add(f));   // attributed after the sweep, below
     const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a
@@ -795,6 +888,7 @@ export async function sweep(sources, patches, plant = {}) {
      side without widening this one would have replaced a false toucher with no
      toucher at all. Runs after FLOOR so floor-only names are included. */
   for (const [n, fs_] of restated) if (byName.has(n)) for (const f of fs_) byName.get(n).files.add(f);
+  for (const [n, fs_] of aggregated) if (byName.has(n)) for (const f of fs_) byName.get(n).files.add(f);
 
   /* The drop decision, in APPLY order. `>=` on the build side means a file that
      drops and then re-creates a signature (the market_v2 idiom) counts as a
@@ -1907,11 +2001,13 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   const B = 'hr_selftest_scope_patched';
   const BSIG = `public.${B}(p_slot integer)`;
   const B_MAKE = `create or replace function ${BSIG} returns int language sql as $b$ select 1 $b$;`;
+  /* The loops here range over an ARRAY, a record no static reading binds (since 2026-12-03 a VALUES list of literals is
+     read, valuesTargets): these cases prove the scoping and the loud direction for a loop nobody can name. */
   const GATE = 'do $mig$\ndeclare v_r record; v_def text;\nbegin\n'
     + `  if to_regprocedure('${ASIG.replace('(p_slot integer)', '(integer)')}') is null then raise exception 'PRECONDITION: A first'; end if;\n`
-    + `  for v_r in select * from (values ('${BSIG}', '${'0'.repeat(32)}')) t(fn, pre) loop\n`
+    + `  for v_r in select unnest(array['${BSIG}']) as fn loop\n`
     + '    v_def := pg_get_functiondef(v_r.fn::regprocedure);\n'
-    + "    if md5(v_def) is distinct from v_r.pre then raise exception 'PIN: % moved', v_r.fn; end if;\n  end loop;\nend $mig$;\n";
+    + `    if md5(v_def) is distinct from '${'0'.repeat(32)}' then raise exception 'PIN: % moved', v_r.fn; end if;\n  end loop;\nend $mig$;\n`;
   const SPLICE = 'do $mig$\ndeclare v_def text;\nbegin\n'
     + `  v_def := pg_get_functiondef('${BSIG}'::regprocedure);\n`
     + "  execute replace(v_def, 'select 1', 'select 2');\nend $mig$;\n";
@@ -1920,7 +2016,7 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   /* a real loop-driven patcher reads and executes in ONE block: still `all`, so A (named in it) is still attributed */
   const ONE_BLOCK_LOOP = 'do $mig$\ndeclare v_r record; v_def text;\nbegin\n'
     + `  if to_regprocedure('${ASIG}') is null then raise exception 'A first'; end if;\n`
-    + `  for v_r in select * from (values ('${BSIG}')) t(fn) loop\n`
+    + `  for v_r in select unnest(array['${BSIG}']) as fn loop\n`
     + "    v_def := pg_get_functiondef(v_r.fn::regprocedure);\n    execute replace(v_def, 'select 1', 'select 2');\n  end loop;\nend $mig$;\n";
   const filesOf = (third) => [['9100-01-make-a.sql', A_MAKE], ['9100-02-make-b.sql', B_MAKE], ['9100-03-last.sql', third]];
   const SCOPE = {
@@ -2035,6 +2131,115 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     else { console.error(`  ✗  real_keep_${file.slice(0, 4)} — ${pinned} now ${JSON.stringify(fp(now, pinned))} (want []), pre-fix ${JSON.stringify(fp(was, pinned))} (want [${file}]), ${kept} ${JSON.stringify(fp(now, kept))}`); process.exitCode = 1; bad += 1; }
   }
 
+  /* ── A VALUES-DRIVEN SPLICE IS ITS `fn` TARGETS (2026-12-03, 1124-removed-by.sql on the set reseed) ──
+     §0 checks A exists and pins B in a prosrc loop (every literal of the file is taken, so both are TRACKED); §2 splices B
+     from a VALUES list whose replacement text CALLS A. Only B is touched. Controls, the loud direction: an expression cell
+     or a column the alias does not have is `all`; a splice whose fn is A touches A. An `execute` line or a VALUES loop
+     inside the replacement text is data, never a patch or a binding. The planted pre-fix reader (noValues) reads the splice
+     as `all` (the case bites), through classify() too, and on the REAL 1124 text: hr_character_name tracked, not touched,
+     and a STAGED note on a real splice target still red. */
+  const ASIG_I = `public.${A}(integer)`, BSIG_I = `public.${B}(integer)`;
+  const PIN_A_B = 'do $mig$\ndeclare v_r record; v_md5 text;\nbegin\n'
+    + `  if to_regprocedure('${ASIG_I}') is null then raise exception 'PRECONDITION: A first'; end if;\n`
+    + `  for v_r in select * from (values ('${BSIG_I}', '${'0'.repeat(32)}')) t(fn, pre) loop\n`
+    + '    select md5(prosrc) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);\n'
+    + "    if v_md5 is distinct from v_r.pre then raise exception 'PIN: % moved', v_r.fn; end if;\n  end loop;\nend $mig$;\n";
+  const VSPLICE = (fnCell, { col = 'fn', repl = `$b$ select public.${A}(1) $b$`, more = '' } = {}) => PIN_A_B
+    + 'do $mig$\ndeclare v_r record; v_def text;\nbegin\n'
+    + `  for v_r in select * from (values\n    (1, ${fnCell},\n     $a$ select 1 $a$,\n     ${repl})${more}\n  ) t(n, fn, find, repl) order by n loop\n`
+    + `    v_def := replace(pg_get_functiondef(v_r.${col}::regprocedure), chr(13), '');\n`
+    + '    execute replace(v_def, v_r.find, v_r.repl);\n  end loop;\nend $mig$;\n';
+  const SPLICE_B = VSPLICE(`'${BSIG_I}'`), SPLICE_A = VSPLICE(`'${ASIG_I}'`);
+  const VALUES_CASES = {
+    values_splice_touches_only_its_fn: { third: SPLICE_B, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'the 1124 shape: A existence-checked in §0 and CALLED in the replacement text, B the splice\'s fn: B is touched, A is not' },
+    values_splice_of_a_touches_a: { third: SPLICE_A, a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql'],
+      what: 'a splice whose fn is A really patches A: A is touched (the narrowing never hides a real install)' },
+    values_cell_an_expression_stays_all: {
+      third: VSPLICE(`'${BSIG_I}'`, { more: `,\n    (2, 'public.' || '${B}(integer)', $a$ select 1 $a$, $b$ select 2 $b$)` }), ...BOTH,
+      what: 'one fn cell that is an expression (beside a literal one) cannot be read: every literal is attributed, as before' },
+    values_nearest_loop_binds: {
+      third: `${PIN_A_B}do $mig$\ndeclare v_r record; v_def text; v_md5 text;\nbegin\n`
+        + `  for v_r in select * from (values ('${ASIG_I}', 'pre')) t(fn, pre) loop\n    v_md5 := md5(pg_get_functiondef(v_r.fn::regprocedure));\n  end loop;\n`
+        + `  for v_r in select * from (values (1, '${BSIG_I}', $a$ select 1 $a$, $b$ select 2 $b$)) t(n, fn, find, repl) order by n loop\n`
+        + "    v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');\n    execute replace(v_def, v_r.find, v_r.repl);\n  end loop;\nend $mig$;\n",
+      a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'two VALUES loops bind v_r in one block (a pin of A, then the splice of B): the splice\'s read is bound by the loop nearest before it' },
+    values_column_not_in_the_alias_stays_all: { third: VSPLICE(`'${BSIG_I}'`, { col: 'sig' }), ...BOTH,
+      what: 'a read of a column the alias does not name binds nothing: every literal is attributed, as before' },
+    execute_in_replacement_text_is_data: { third: VSPLICE(`'${BSIG_I}'`, { repl: `$b$\n  execute v_sql;\n  perform public.${A}(1);\n$b$` }),
+      a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'an `execute` line inside the replacement body is text the splice writes, not an unreadable patch of this file' },
+    values_loop_in_a_replacement_is_no_binding: {
+      third: VSPLICE(`'${BSIG_I}'`, { repl: `$b$\n  for v_r in select * from (values ('${ASIG_I}')) t(fn) loop perform 1; end loop;\n$b$` }),
+      a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a VALUES loop written inside the replacement body is the list\'s data: the splice\'s own loop binds v_r, so B is touched, not A' },
+  };
+  for (const [id, c] of Object.entries(VALUES_CASES)) {
+    const t = await sweep(new Map(filesOf(c.third)));
+    const ga = filesFor(t, A), gb = filesFor(t, B);
+    if (t.has(A) && t.has(B) && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else {
+      console.error(`  ✗  ${id} — A tracked ${t.has(A)} ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B tracked ${t.has(B)} ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})\n     ${c.what}`);
+      process.exitCode = 1; bad += 1;
+    }
+  }
+  const vOld = anchoredPatches(codeOnly(SPLICE_B), { values: false }), vNew = anchoredPatches(codeOnly(SPLICE_B));
+  if (vOld.all && !vNew.all && [...vNew.names].join('|') === B) console.log('  ok  planted_no_values_reader        the pre-fix reading calls the splice a patcher of anything; the new one names B');
+  else { console.error(`  ✗  planted_no_values_reader — old all=${vOld.all} (want true), new all=${vNew.all} names ${JSON.stringify([...vNew.names])} (want false, [B])`); process.exitCode = 1; bad += 1; }
+  const VALUES_HONESTY = [
+    ['honesty_values_splice_is_silent', SPLICE_B, false, []],
+    ['honesty_planted_no_values_is_red', SPLICE_B, { noValues: true }, ['stale-staged 9100-03-last.sql']],
+    ['honesty_values_splice_of_a_is_red', SPLICE_A, false, ['stale-staged 9100-03-last.sql']],
+  ];
+  for (const [id, third, plant, want] of VALUES_HONESTY) {
+    const got = await verdict(third, plant);
+    if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
+    else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+  /* the REAL 1124: graded alone (its own order), its note STAGED, production carrying every body the chain builds */
+  const R1124 = '1124-removed-by.sql';
+  const REAL_VALUES = [];
+  {
+    const src = new Map([[R1124, await readFile(join(MIGDIR, R1124), 'utf8')]]);
+    const now = await sweep(src), was = await sweep(src, undefined, { noValues: true });
+    const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
+    const order = { order: [R1124], _order_notes: { [R1124]: 'STAGED, NOT APPLIED (planted).' } };
+    const md5 = 'd'.repeat(32);
+    const keys = (t, n) => classify(order, { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] })
+      .findings.map((f) => f.key);
+    const RED = [`stale-staged ${R1124}`];
+    REAL_VALUES.push(
+      ['real_1124_call_is_not_a_touch', fp(now, 'hr_character_name') !== null && !fp(now, 'hr_character_name').length
+        && (fp(was, 'hr_character_name') || []).includes(R1124)
+        && ['hr_hunt_party_kick', 'hr_hunt_section_view'].every((n) => (fp(now, n) || []).includes(R1124)),
+        `hr_character_name ${JSON.stringify(fp(now, 'hr_character_name'))} (pre-fix ${JSON.stringify(fp(was, 'hr_character_name'))}), `
+        + `kick ${JSON.stringify(fp(now, 'hr_hunt_party_kick'))}, section view ${JSON.stringify(fp(now, 'hr_hunt_section_view'))}`],
+      ['real_1124_honesty_called_name_silent', keys(now, 'hr_character_name').join('|') === '' && keys(was, 'hr_character_name').join('|') === RED.join('|'),
+        `hr_character_name: ${JSON.stringify(keys(now, 'hr_character_name'))} (pre-fix reader ${JSON.stringify(keys(was, 'hr_character_name'))})`],
+      ['real_1124_honesty_splice_target_red', keys(now, 'hr_hunt_party_kick').join('|') === RED.join('|'),
+        `hr_hunt_party_kick: ${JSON.stringify(keys(now, 'hr_hunt_party_kick'))}`],
+    );
+  }
+  /* the narrowing must not drop a real install the over-collection used to cover: a file that CREATES an aggregate touches it
+     (1047 creates hr_ledger_meta_fold; it was credited only by its splice's `all` until the splice was read) */
+  {
+    const AGG = 'hr_selftest_agg';
+    const AGG_MAKE = 'create or replace function public.hr_selftest_agg_step(a jsonb, b jsonb) returns jsonb language sql immutable as $s$ select a || b $s$;\n'
+      + `create or replace aggregate public.${AGG}(jsonb) (sfunc = public.hr_selftest_agg_step, stype = jsonb, initcond = '{}');\n`;
+    const AGG_PIN = `do $chk$\ndeclare v text;\nbegin\n  foreach v in array array['public.${AGG}(jsonb)'] loop\n`
+      + "    if (select md5(prosrc) from pg_proc where oid = to_regprocedure(v)) is null then raise exception 'gone %', v; end if;\n  end loop;\nend $chk$;\n";
+    const t = await sweep(new Map([['9100-01-agg.sql', AGG_MAKE + AGG_PIN], ['9100-02-pin.sql', AGG_PIN]]));
+    const real = await sweep(new Map([['1047-hourly-journal.sql', await readFile(join(MIGDIR, '1047-hourly-journal.sql'), 'utf8')]]));
+    const got = filesFor(t, AGG), gotReal = filesFor(real, 'hr_ledger_meta_fold');
+    REAL_VALUES.push(['aggregate_create_is_a_touch', t.has(AGG) && got.join('|') === '9100-01-agg.sql' && gotReal.join('|') === '1047-hourly-journal.sql',
+      `${AGG} touched_by ${JSON.stringify(got)} (want the creating file only), real hr_ledger_meta_fold ${JSON.stringify(gotReal)} (want 1047)`]);
+  }
+  for (const [id, ok, said] of REAL_VALUES) {
+    if (ok) console.log(`  ok  ${id.padEnd(36)} ${said}`);
+    else { console.error(`  ✗  ${id} — ${said}`); process.exitCode = 1; bad += 1; }
+  }
+
   /* ── AN AGGREGATE IS MEASURED (2026-11-21, hr_ledger_meta_fold) ─────────────
      On a bare PGlite, bodyQuery() itself: an aggregate has a row (the measurement before this fix read prokind f/p and
      had none, so the swept name stayed untracked forever: the planted old query is red here), and its hash moves with
@@ -2116,7 +2321,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   }
   console.log(`\nall ${Object.keys(cases).length + Object.keys(SHAPES).length + Object.keys(ONCE).length
     + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3
-    + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length} planted defects caught by their NAMED assertion`);
+    + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length
+    + Object.keys(VALUES_CASES).length + 1 + VALUES_HONESTY.length + REAL_VALUES.length} planted defects caught by their NAMED assertion`);
 }
 
 // ── --mutate: the same proof, against the REAL migration text ──────────────

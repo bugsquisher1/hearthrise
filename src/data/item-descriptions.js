@@ -294,7 +294,6 @@ export const ITEM_DESC = {
   'ember_temper_salts': 'Grave dust with emberstone or charred runewood, still warm. The smith tempers Emberforged, Dragonhide and Archmage gear with them',
   /* the job slice's new goods (lane/k1-job-slice, 2026-11-26): Dawnsteel's Temper kit, the arrow's head, and the five made imbuements */
   'dawn_temper_salts': 'Three Dawnsteel Bars ground down to a pale grit. The smith tempers Dawnsteel gear with them',
-  'bronze_arrowheads': 'Rough bronze points from the forge. A fletcher fits each one to a plank to make Bronze Arrows',
   'iron_arrowheads': 'Iron points from the forge. A fletcher fits each one to an oak plank to make Iron Arrows or Iron Bolts',
   'steel_arrowheads': 'Needle-sharp steel points from the forge. A fletcher fits each one to a willow plank to make Steel Arrows',
   'mithril_arrowheads': 'Light mithril points from the forge. A fletcher fits each one to a maple plank to make Mithril Arrows',

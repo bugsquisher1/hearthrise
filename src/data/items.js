@@ -533,11 +533,9 @@ export const ITEMS={
   ember_temper_salts: {n:'Ember Tempering Salts', icon:'🧂', v:180, tag:'temper'},
   /* THE JOB SLICE'S NEW FACES (lane/k1-job-slice, backend-architect, 2026-11-26; src/data/trades.js NEW_FACES): each an item with the verb
      that makes it (hr_trade_job_start), never before (W0). Dawnsteel's salts are band 6's Temper kit (21 section 2.2), made from three
-     Dawnsteel Bars, the ladder's next book step (JUDGMENT, under its three bars). Bronze Arrowheads are half an arrow (09 3.3), forged from
-     one Bronze Bar, booked under it so a forged head sold back loses money. */
+     Dawnsteel Bars, the ladder's next book step (JUDGMENT, under its three bars). */
   dawn_temper_salts: {n:'Dawnsteel Tempering Salts', icon:'🧂', v:230, tag:'temper'},
-  bronze_arrowheads: {n:'Bronze Arrowheads', icon:'🔺', v:20},
-  /* band 1's head (lane/designer-kit-band1, 09 4.13): forged from one Iron Bar, booked under it the same way */
+  /* band 1's head (09 4.13): half an arrow (09 3.3), forged from one Iron Bar, booked under it so a forged head sold back loses money */
   iron_arrowheads: {n:'Iron Arrowheads', icon:'🔺', v:25},
   /* bands 2 and 3's heads (lane/kit-bands-2-3, 09 4.14): forged from one Steel or one Mithril Bar, booked under it the same way */
   steel_arrowheads: {n:'Steel Arrowheads', icon:'🔺', v:100},
@@ -862,7 +860,7 @@ const BULK_GOODS = [
   'bronze_bar', 'iron_bar', 'gold_bar', 'steel_bar', 'mithril_bar', 'rune_bar', 'ember_bar', 'dawn_bar',
   'normal_plank', 'oak_plank', 'willow_plank', 'maple_plank', 'yew_plank', 'runewood_plank', 'duskwood_plank',
   'rune_blank', 'keystone', 'temper_salts', 'fine_temper_salts', 'mithril_temper_salts', 'rune_temper_salts', 'ember_temper_salts',
-  'dawn_temper_salts', 'bronze_arrowheads', 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_ore', 'rune_arrowheads', 'ember_arrowheads',
+  'dawn_temper_salts', 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_ore', 'rune_arrowheads', 'ember_arrowheads',
   'dawn_arrowheads', 'cobalt_ore', 'cobalt_bar', 'cobalt_temper_salts', 'wolfram_ore', 'wolfram_bar', 'wolfram_temper_salts',
 ];
 

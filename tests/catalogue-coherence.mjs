@@ -1119,8 +1119,8 @@ async function mutate() {
   run('a refine turns one ore into two bars', 'C21 bar_b1 makes 2', recipe('bar_b1', () => ({ out: 2 })));
   run('a rune batch binds 1,500 runes from 2 Blank Runes again', 'C21 rune_fire_b0 makes 1500', recipe('rune_fire_b0', (r) => ({ inputs: { ...r.inputs, rune_blank: 2 } })));
   run('Catch Shrimp lands one shrimp a try again', 'C21 fish_b0 lands 1', recipe('fish_b0', () => ({ out: 1 })));
-  run('Fletch Bronze Arrows lands one arrow a set again (QA pass 14)', 'C21 arrow_b0 lands 1 bronze_arrows a set', recipe('arrow_b0', () => ({ out: 1 })));
-  run('Forge Bronze Arrowheads lands one head a bar again (QA pass 14)', 'C21 arrowhead_b0 lands 1 bronze_arrowheads a set', recipe('arrowhead_b0', () => ({ out: 1 })));
+  run('Fletch Iron Arrows lands one arrow a set again (QA pass 14; band 0 has no arrow job since QA pass 15)', 'C21 arrow_b1 lands 1 iron_arrows a set', recipe('arrow_b1', () => ({ out: 1 })));
+  run('Forge Iron Arrowheads lands one head a bar again (QA pass 14)', 'C21 arrowhead_b1 lands 1 iron_arrowheads a set', recipe('arrowhead_b1', () => ({ out: 1 })));
   run('a deep meal set lands twenty times its neighbours', 'C21 meal_b4 lands 47', recipe('meal_b5', (r) => ({ out: r.out * 20 })));
   run('the kit holds ten raw shrimp again', 'C21 the start kit holds 10 shrimp', () => {
     KIT_RATIO_PLANT = { ...START_INVENTORY, shrimp: 10 };

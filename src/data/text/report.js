@@ -5,7 +5,7 @@
 // One row per sentence or label, read by t('report.<key>'). The report prints what happened on this hunt, from the server's
 // counters: how close it came to a death, then what each rule on the bar did. It never predicts a death rate from one hunt.
 // {pct} is a whole percent, {monster} a monster's name, {blow} the spell that struck (a swing has its own line), {what} a bar slot's
-// ability or item, {time} a span ("1 h 12 min"), {n} a bar slot's number counted from 1.
+// ability or item, {time} a span ("1 h 12 min"), {n} a bar slot's number counted from 1, or a count with its thousands commas.
 // ════════════════════════════════════════════════════════════════════════
 
 export const REPORT_TEXT = Object.freeze({
@@ -18,9 +18,11 @@ export const REPORT_TEXT = Object.freeze({
   low: 'Lowest health {pct}% ({monster})',
   low_spell: 'Lowest health {pct}% ({monster}, {blow})',
   low_none: 'No damage taken',
-  close: { one: '{count} close call under 25% health', other: '{count} close calls under 25% health' },
+  close: { one: '{n} close call under 25% health', other: '{n} close calls under 25% health' },
   /* never "No close calls" under a "Close" word (audit 2026-11-29 R-18): the word reads the lowest health, this line the 25% mark */
   close_none: 'Never under 25% health',
+  /* the party's deaths by name (QA pass 14: "Safe · Never under 25% health" on a hunt where Yeva died), {names} joined like "Yeva and Bran" */
+  party_died: '{names} died',
   dry: 'Out of {item} at {time}',
   dry_some: 'Out of {item}',
   ran_gold_out: 'Hunt ended · Gold reserve reached',
@@ -67,9 +69,9 @@ export const REPORT_TEXT = Object.freeze({
 
   /* THE RULES BLOCK */
   rules_head: 'What the bar did',
-  fired: { one: '{what} used once', other: '{what} used {count} times' },
-  fired_dealt: { one: '{what} used once · {pct}% of own damage', other: '{what} used {count} times · {pct}% of own damage' },
-  fired_healed: { one: '{what} used once · {pct}% of own healing', other: '{what} used {count} times · {pct}% of own healing' },
+  fired: { one: '{what} used once', other: '{what} used {n} times' },
+  fired_dealt: { one: '{what} used once · {pct}% of own damage', other: '{what} used {n} times · {pct}% of own damage' },
+  fired_healed: { one: '{what} used once · {pct}% of own healing', other: '{what} used {n} times · {pct}% of own healing' },
   never: '{what} never used ({why})',
   why_never_true: 'condition never met',
   why_mana: 'not enough mana',

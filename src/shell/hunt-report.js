@@ -28,7 +28,7 @@
 //   patchReport(root, doc, cur, prev)  both blocks for the card `cur` (a summary), `prev` the hunt before it on the same ground
 // ════════════════════════════════════════════════════════════════════════
 import { rows, text, cls, element } from '../render/paint.js';
-import { whole } from '../render/format.js';
+import { whole, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, monsterName, abilityName, skillName } from './widgets/bits.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
@@ -56,7 +56,10 @@ export function riskLines(r, xpH, rates) {
   /** @type {{ word?: boolean, text: string }[]} */
   const out = [{ word: true, text: t('report.word_' + r.word) }];
   out.push({ text: r.low ? blowLine('report.low', 'report.low_spell', { pm: r.low[0], by: r.low[1], blow: r.low[2] }) : t('report.low_none') });
-  out.push({ text: r.close > 0 ? t('report.close', { count: r.close }) : t('report.close_none') });
+  /* never "Never under 25% health" beside a party's death (QA pass 14): the deaths are said by name instead */
+  const died = Array.isArray(r.died) && r.died.length ? t('report.party_died', { names: listWords(r.died.map((n) => n || t('report.fell_hero'))) }) : '';
+  out.push({ text: r.close > 0 ? t('report.close', { count: r.close, n: whole(r.close) }) : died || t('report.close_none') });
+  if (died && r.close > 0 && !r.deaths.length) out.push({ text: died });
   for (const [item, ms] of r.dry) out.push({ text: ms >= 0 ? t('report.dry', { item: itemName(item), time: spanWords(ms) }) : t('report.dry_some', { item: itemName(item) }) });
   /* (a purse run out over a reserve of 0 reached no reserve: the card's `floor`, summary-model.js goldOutWords) */
   if (r.ranOut) out.push({ text: r.ranOut === 'gold_out' && rates && rates.floor === 0 ? t('report.ran_gold_gone') : t('report.ran_' + r.ranOut) });
@@ -129,7 +132,7 @@ export function rulesLines(r, prev) {
   if (!r) return [];
   const bar = r.rules.slice().sort((a, b) => a[2] - b[2]);
   const fired = bar.filter((x) => x[3] > 0).map(([, uses, , n, , kind, pm]) => (kind && pm >= 0
-    ? t(kind === 'd' ? 'report.fired_dealt' : 'report.fired_healed', { count: n, what: what(uses), pct: pct(pm) }) : t('report.fired', { count: n, what: what(uses) })));
+    ? t(kind === 'd' ? 'report.fired_dealt' : 'report.fired_healed', { count: n, n: whole(n), what: what(uses), pct: pct(pm) }) : t('report.fired', { count: n, n: whole(n), what: what(uses) })));
   const never = bar.filter((x) => x[3] === 0).map(([, uses, , , why]) => t('report.never', { what: what(uses), why: whyWords(uses, why) }));
   const out = fired.concat(never).slice(0, HUNT_REPORT.rulesShown).map((s) => ({ text: s }));
   const ch = changedSlot(r, prev);

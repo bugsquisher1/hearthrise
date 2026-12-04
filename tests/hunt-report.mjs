@@ -32,6 +32,9 @@
 //                Shelter 19%", "Damage taken: Bran 64% · Ash 36%", "Supplies/hr at Depth 12: 4,180" (a depth held under supMinMs left out), on
 //                the end card's risk block, through the residue and on the return card; a seat with no name reads "Seat N"; none off the scale;
 //                the supplies an hour said once: beside the depth lines the earned line is "Coins and loot/hr" alone (QA pass 9)
+//   HR-PARTY     QA PASS 14: a party member's death makes the leader's word Near death and its line "Yeva died" (never "Never under 25%
+//                health"), through the residue; a seat whose share rounds to nothing is no row ("Maelis 0%"); a count over a thousand has
+//                its comma ("used 6,573 times")
 //   HR-RESIDUE   the card keeps the facts through the residue's bound, and a forged or oversized report is cut to its bound or dropped
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -299,6 +302,23 @@ const ARMS = {
     const h = evs.find((e) => e.type === 'heal');
     return h && h.ability === 'greater_mend' ? [] : ['a cast heal names ' + JSON.stringify(h)];
   },
+  /* QA PASS 14: a leader's card read "Safe · Never under 25% health" on a hunt where Yeva died (her own card was right); a hero kicked in
+     the first minutes read "Maelis 0%" under Damage taken on a 12 h card; "Power Strike used 6573 times" beside "2,353" kills */
+  'HR-PARTY': async (X) => {
+    const out = [];
+    const rep = X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0, fired: { e0001aa01: 6573, d_food: 6 },
+      deep: 650, falls: [{ at: START + 600000, from: 640, to: 622, hero: 1, pm: 0, monster: 'rat', name: 'Yeva' }],
+      took: { 0: 500000, 1: 400000, 2: 12 }, seats: { 0: 'Bran', 1: 'Yeva', 2: 'Maelis' } }));
+    const f = X.HR.reportFacts(rep, { hunt: MUSTER, risk: 'steady', step: 632, enteredMs: START });
+    const kept = X.HSUM.sanitizeSummary({ id: 's1', hunt: MUSTER, report: f }).report;
+    const risk = X.W.riskLines(kept, null).map((l) => l.text);
+    if (risk[0] !== 'Near death' || risk[2] !== 'Yeva died' || risk.includes('Never under 25% health')) out.push('the leader\'s card with Yeva dead reads ' + JSON.stringify(risk.slice(0, 3)));
+    if (risk.some((l) => /Maelis/.test(l)) || !risk.some((l) => /^Damage taken: Bran \d+% · Yeva \d+%$/.test(l))) out.push('the seats read ' + JSON.stringify(risk.filter((l) => /Damage taken/.test(l))) + ', want Bran and Yeva, never Maelis 0%');
+    if (!X.W.rulesLines(kept, null).some((l) => l.text === 'Power Strike used 6,573 times · 100% of own damage' || /^Power Strike used 6,573 times/.test(l.text))) out.push('a count over a thousand reads ' + JSON.stringify(X.W.rulesLines(kept, null)[0]));
+    const alone = X.W.riskLines(X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { low: { pm: 900, by: 'rat', blow: 'basic', at: START }, close: 0 })), {}), null).map((l) => l.text);
+    if (alone[0] !== 'Safe' || alone[2] !== 'Never under 25% health') out.push('CONTROL: a hunt with no death reads ' + JSON.stringify(alone.slice(0, 3)));
+    return out;
+  },
   'HR-RESIDUE': async (X) => {
     const out = [];
     const f = X.HR.reportFacts(X.RS.reportFrom(SERVER), { deaths: DEATHS, reason: 'heals_out', enteredMs: START });
@@ -343,7 +363,7 @@ const MUTANTS = [
   ['the cap is not said', 'HR-CAUSE', 'src/shell/hunt-report.js', 'd.n >= HUNT_REPORT.fallsMax', 'd.n > HUNT_REPORT.fallsMax'],
   ['the residue keeps a step as a depth', 'HR-CAUSE', 'src/session/hunt-summaries.js', 'n >= 1 && n <= of ? n : null', 'n >= 1 ? n : null'],
   ['the return card drops the cause line', 'HR-CAUSE', 'src/shell/windows/away.js', 'depthWords = causeLine(depth);', "depthWords = '';"],
-  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {count} times · {pct}% of own healing' }", "other: '{what} used {count} times: it did {pct}% of own healing' }"],
+  ['a line joins clauses on a colon (labels, Tyler 2026-11-14)', 'HR-WORDS', 'src/data/text/report.js', "other: '{what} used {n} times · {pct}% of own healing' }", "other: '{what} used {n} times: it did {pct}% of own healing' }"],
   /* THE LEDGER (19-power-ledger L7) */
   ['a party\'s card says nothing of the XP split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", ''],
   ['a hero alone is told of a split', 'HR-LEDGER', 'src/shell/hunt-report.js', "if (Array.isArray(d.took) && d.took.length > 1) out.push(t('report.ledger_xp'));", "out.push(t('report.ledger_xp'));"],
@@ -363,6 +383,12 @@ const MUTANTS = [
   ['the supplies are said twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', '  const saidByDepth = !!d && Array.isArray(d.sup) && d.sup.length > 0;', '  const saidByDepth = false;'],
   ['the end card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/hunt-report.js', "const earned = cause ? earnedLine(rates, r.depth) : '';", "const earned = cause ? earnedLine(rates) : '';"],
   ['the return card says the supplies twice (QA pass 9)', 'HR-LEDGER', 'src/shell/windows/away.js', 'earnedLine(earnRatesOf(cs, a.session), depth)', 'earnedLine(earnRatesOf(cs, a.session))'],
+  /* QA pass 14 */
+  ['a party\'s death leaves the leader\'s word Safe', 'HR-PARTY', 'src/hunt-view/hunt-report.js', "word: died.length ? 'near' : riskWord(", 'word: riskWord('],
+  ['the leader\'s card says Never under 25% beside a death', 'HR-PARTY', 'src/shell/hunt-report.js', ": died || t('report.close_none') });", ": t('report.close_none') });"],
+  ['the residue forgets the party\'s deaths', 'HR-PARTY', 'src/session/hunt-summaries.js', '...(Array.isArray(v.died) && v.died.length', '...(false && v.died.length'],
+  ['a seat that took nothing reads 0%', 'HR-PARTY', 'src/hunt-view/hunt-report.js', '.map(([seat, n, name]) => [name || \'\', seat, permille(n, tookAll)]).filter((x) => x[2] > 0);', '.map(([seat, n, name]) => [name || \'\', seat, permille(n, tookAll)]);'],
+  ['a count over a thousand has no comma', 'HR-PARTY', 'src/shell/hunt-report.js', '{ count: n, n: whole(n), what: what(uses), pct: pct(pm) }', '{ count: n, n, what: what(uses), pct: pct(pm) }'],
   ['a report with only a low reads as none','HR-FACTS', 'src/session/report-sections.js', "if (!isObj(raw) || !Object.keys(raw).length) return null;", "if (!isObj(raw) || !raw.fired) return null;"],
 ];
 

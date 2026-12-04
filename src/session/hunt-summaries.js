@@ -79,6 +79,8 @@ function reportOf(v) {
   const low = Array.isArray(v.low) && nat(v.low[0]) !== null && v.low[0] <= 1000 && id(v.low[1]) && id(v.low[2]) ? [v.low[0], v.low[1], v.low[2]] : null;
   return {
     word: v.word, low, close: nat(v.close) || 0,
+    /* the party's deaths by name (hunt-report.js reportFacts, QA pass 14) */
+    ...(Array.isArray(v.died) && v.died.length && v.died.every((n) => typeof n === 'string') ? { died: v.died.slice(0, 4).map((n) => n.slice(0, 40)) } : {}),
     dry: pairs(v.dry, (p) => (Array.isArray(p) && id(p[0]) && Number.isSafeInteger(p[1]) && p[1] >= -1 ? [p[0], p[1]] : null), 8),
     ranOut: RAN.includes(v.ranOut) ? v.ranOut : null,
     deaths: pairs(v.deaths, (p) => (Array.isArray(p) && (p.length === 3 || p.length === 4) && p.every((n) => nat(n) !== null) ? p.slice() : null), 2),

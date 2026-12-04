@@ -79,7 +79,7 @@
 -- ── C-3's EFFECT ON HONEST PLAY ──────────────────────────────────────────────
 -- An honest window's Level XP is its kills at the Levels it played; the ceiling is its kills x the most one kill pays at the start Level
 -- (and the two under it) x value_headroom. A window that gains a Level pays its later kills at most one Level's share more, well inside the
--- headroom (tests/danger-db.mjs and tests/hunt-sessions-settle.mjs VALUE-CEILING land honest scale windows on both doors).
+-- headroom (tests/danger-db.mjs lands honest scale windows on both doors; tests/hunt-sessions-settle.mjs VALUE-CEILING lands one).
 --
 -- EDGE: hr-accrue/hunt-settle.js carryStopMs cuts a window at the next `carry_at_ms` (pack-edge --hash moves; no src/core, no engine
 -- outcome). EITHER ORDER IS SAFE: an edge before this file reads no carry_at_ms and cuts nothing; this file before the edge lands each carry

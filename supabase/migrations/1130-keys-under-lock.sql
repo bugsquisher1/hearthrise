@@ -4,7 +4,7 @@
 --   .claude/coordination/security-review-2026-12-04/part-a.md).
 --
 -- STATUS: supabase/migration-notes/1130-keys-under-lock.sql.json (STAGED until the Coordinator applies it). On the pre-EA Security list
---   (13-security-list.md S-56): it moves where every keyed verb's replay is decided.
+--   (13-security-list.md S-57): it moves where every keyed verb's replay is decided.
 --
 -- ── WHY ────────────────────────────────────────────────────────────────────
 -- F3 was one verb of a class. MEASURED on the replayed chain end before this file (tests/key-under-lock.mjs KL-KEYED, its census with

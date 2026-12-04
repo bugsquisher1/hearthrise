@@ -8,7 +8,8 @@
 // (a purse, to reach the price). A manual walk (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/hero-colors.mjs.
 //
 //   CW-1  the sign-in and the first screens fetch no mask: first load doesn't grow
-//   CW-2  the creation step previews the real hero: a pick repaints the big preview; Legs repaints only the outfit that shows legs; it names the outfit the hero starts in
+//   CW-2  the creation step previews the real hero: a pick repaints the big preview; a part is offered only on an outfit that shows it (QA pass 16 A),
+//         and a weapon pick whose outfit shows legs or boots brings their colors; no outfit is named before a weapon is picked
 //   CW-3  Enter town: the colors are the picks, creation cost nothing, and the hero draws from a baked sheet
 //   CW-4  the Outfit tab: the knight's parts by name; the druid offers none and says why; trying on charges nothing and moves nothing on the server
 //   CW-5  Save colors shows the server's price, charges exactly it once, and the window comes back from the envelope
@@ -60,22 +61,30 @@ try {
   await page.waitForFunction(() => { const c = document.querySelector('.hero-preview'); return c && c.getContext('2d').getImageData(96, 96, 1, 1) && c.toDataURL().length > 2000; }, null, { timeout: 15000 });
   await page.waitForTimeout(600);
   const hash = (q) => page.evaluate((s) => document.querySelector(s).toDataURL(), q);
-  const big0 = await hash('.hero-preview'), ranger0 = await hash('[data-hero-outfit="ranger"]');
+  const big0 = await hash('.hero-preview');
   await page.click('[data-hero-region="head"][data-hero-dye="8"]');
   const big1 = await hash('.hero-preview');
   step('CW-2 a Head pick repaints the big preview', big0 !== big1);
   await page.click('[data-hero-region="body"][data-hero-dye="11"]');
   const big2 = await hash('.hero-preview');
   step('CW-2 a Body pick repaints it too', big1 !== big2);
-  const ranger1 = await hash('[data-hero-outfit="ranger"]');
-  await page.click('[data-hero-region="legs"][data-hero-dye="14"]');
-  const big3 = await hash('.hero-preview'), ranger2 = await hash('[data-hero-outfit="ranger"]');
-  step('CW-2 a Legs pick shows on the outfit with legs, and not on the plate', big2 === big3 && ranger1 !== ranger2 && ranger0 !== ranger1, JSON.stringify({ plate: big2 === big3, ranger: ranger1 !== ranger2 }));
-  await page.click('[data-hero-region="feet"][data-hero-dye="6"]');
   const note = await page.evaluate(() => document.querySelector('.hero-note').textContent);
   /* before a pick the outfit is the weapon's to set, so none is named (audit 2026-11-29 R-20) */
   const startLine = t('heroes.create_start_none');
   step('CW-2 the step names no outfit before a weapon is picked', note === startLine && !note.includes(OUTFIT_ROWS[START_OUTFIT].label), note + ' vs ' + startLine);
+  /* ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"): a part the outfit shown leaves as drawn is not offered; a pick whose outfit
+     shows it brings its colors (the Hooded Leathers' skirt panel, the Fur Wraps' boots), and the pick repaints the big preview */
+  const offered = () => page.evaluate(() => Array.from(document.querySelectorAll('.hero-region')).filter((f) => f.getClientRects().length).map((f) => f.querySelector('[data-hero-legend]').getAttribute('data-hero-legend')).join(','));
+  const plate = await offered();
+  step('CW-2 the plate offers its Plume and Waist cloth alone', plate === 'head,body' && !(await page.evaluate(() => /\(hidden\)/.test(document.body.innerText))), plate);
+  await page.click('.hero-way[data-hero-set="ranger"]');
+  const leathers = await offered(), big3 = await hash('.hero-preview');
+  await page.click('[data-hero-region="legs"][data-hero-dye="14"]');
+  step('CW-2 a pick whose outfit shows legs offers them, and a Legs pick repaints it', leathers === 'head,legs' && big3 !== big2 && big3 !== await hash('.hero-preview'), leathers);
+  await page.click('.hero-way[data-hero-set="club"]');
+  const wraps = await offered();
+  await page.click('[data-hero-region="feet"][data-hero-dye="6"]');
+  step('CW-2 the Fur Wraps offer their boots', wraps === 'head,body,feet', wraps);
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */

@@ -60,8 +60,8 @@
 //        a hunt this page has not stamped yet is stamped at once, so a tab killed with no goodbye still has an answer
 //   B-18 RESIDUE IN THE DEBOUNCE SURVIVES A RELOAD (coach's Got it, lost for 1.5 s after every press): Got it, reload at once, over a real
 //        server (a real page's way out; Playwright's routes never see it): the server holds the read and the card stays dismissed. Since
-//        the reads are the account's (1039, sent at once), the press a reload can lose is a HIDE (residue coach.hid): Got it on the card
-//        that teaches, then Got it on the next, a server fact's, and the reload
+//        the reads are the account's (1039, sent at once), the write a reload can lose is the residue's: Got it on the card that teaches
+//        keeps the card it would raise quiet (coach.quiet, QA pass 16 A), and the reload at once must not lose it
 //   B-23 THE HEARTH BEHIND THE ACCOUNT SCREENS (art audit 2026-11-19 §5: the sign-in stood on a black void): at Windows' 125 % the sign-in
 //        and the characters screens stand on Hearth Square (assets/brand/hearth-square.png, 1024x640 art px) drawn at a whole number of
 //        device px an art px, pixelated, fixed, under the scrim; it is asked for once, only after the crest has arrived, and Play leaves it
@@ -926,31 +926,21 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           await page.waitForTimeout(2000);   // what the first paint wrote has landed: only the press is left to lose
           const card = await page.evaluate((q) => document.querySelector(q).closest('[data-tutorial]').getAttribute('data-tutorial'), got);
           const before = puts.length;
-          /* TWO GOT ITS, ONE PER STORE (1039-account-coach.sql moved the reads off the residue): her card TEACHES, so its Got it is the account's
-             read, sent at once; the card after it (the Cellar's) is finished by a server fact, so its Got it HIDES it in the residue, which waits in
-             the debounce and must be flushed on the way out (src/shell/alerts.js). The second press is the one a reload can lose. */
+          /* ONE GOT IT, TWO STORES (1039-account-coach.sql moved the reads off the residue): her card TEACHES, so its Got it is the account's
+             read, sent at once; the card it would raise waits for its own moment (QA pass 16 A: a tip holds until its situation changes), kept quiet
+             in the residue, which waits in the debounce and must be flushed on the way out (src/shell/alerts.js). The reload comes at once. */
+          const t0 = Date.now();
           await page.evaluate((q) => document.querySelector(q).click(), got);
-          await page.keyboard.press('Escape');   // her window shut: the next card stands in town with its Got it
-          const town = '.hs-pointer[data-tutorial]:not([data-tutorial="' + card + '"]) .hs-coach-got';
-          if (!(await wait(page, (q) => [...document.querySelectorAll(q)].some((b) => b.offsetParent), town, 8000))) {
-            fails.push('B-18 CONTROL: no next card with a Got it after "' + card + '"; on screen: ' + JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('.hs-pointer[data-tutorial]')]
-              .map((p) => p.getAttribute('data-tutorial') + (p.classList.contains('is-min') ? ':min' : '') + (p.querySelector('.hs-coach-got') ? ':got' : '') + (p.offsetParent ? '' : ':hidden')))));
-          }
-          else {
-            const next = await page.evaluate((q) => [...document.querySelectorAll(q)].find((b) => b.offsetParent).closest('[data-tutorial]').getAttribute('data-tutorial'), town);
-            const t0 = Date.now();
-            await page.evaluate((q) => [...document.querySelectorAll(q)].find((b) => b.offsetParent).click(), town);
-            await page.reload({ waitUntil: 'commit' });
-            const ms = Date.now() - t0;
-            if (ms > 1200) fails.push(HARNESS + ' B-18: the reload began ' + ms + ' ms after the press, past the debounce: this run proves nothing');
-            await wait(page, () => document.querySelector('.hs-launchers'), null, 15000);
-            await page.waitForTimeout(1500);
-            if (!coach.read.includes(card)) fails.push('B-18 Got it on "' + card + '" never reached the server: ' + JSON.stringify(puts.slice(before)));
-            const hid = residue.coach && Array.isArray(residue.coach.hid) ? residue.coach.hid : [];
-            if (!hid.includes(next)) fails.push('B-18 Got it on "' + next + '" just before a reload never reached the server: ' + JSON.stringify(puts.slice(before)));
-            const again = await page.evaluate((ids) => ids.filter((id) => !!document.querySelector('[data-tutorial="' + id + '"]')), [card, next]);
-            if (again.length) fails.push('B-18 the card ' + JSON.stringify(again) + ' came back after the reload');
-          }
+          await page.reload({ waitUntil: 'commit' });
+          const ms = Date.now() - t0;
+          if (ms > 1200) fails.push(HARNESS + ' B-18: the reload began ' + ms + ' ms after the press, past the debounce: this run proves nothing');
+          await wait(page, () => document.querySelector('.hs-launchers'), null, 15000);
+          await page.waitForTimeout(1500);
+          if (!coach.read.includes(card)) fails.push('B-18 Got it on "' + card + '" never reached the server: ' + JSON.stringify(puts.slice(before)));
+          const quiet = residue.coach && typeof residue.coach.quiet === 'string' ? residue.coach.quiet : null;
+          if (!quiet || quiet === card) fails.push('B-18 the card Got it keeps quiet never reached the server before the reload: ' + JSON.stringify(puts.slice(before)));
+          const again = await page.evaluate((ids) => ids.filter((id) => !!id && !!document.querySelector('[data-tutorial="' + id + '"]')), [card, quiet]);
+          if (again.length) fails.push('B-18 the card ' + JSON.stringify(again) + ' came back after the reload');
         }
         if (errors.length) fails.push('B-18 console errors: ' + errors.slice(0, 3).join(' | '));
       } catch (e) {   // a step that throws is HARNESS (tests/_mutant-verdict.mjs), never B-18's catch and never the end of the run

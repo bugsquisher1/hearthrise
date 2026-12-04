@@ -98,8 +98,8 @@
 //         a desktop keeps the first field's focus
 //   The panel's second read (2026-11-01, art/review/player-feedback-2026-11-01/phone-perf.txt on lane/f2-phone-perf):
 //   PH-18 A CARD NEVER HIDES WHAT IT NAMES (667x375): in Hunts the card is at most 90 px and the ground it names is on
-//         screen and on top; a ground's page keeps 165 px and Enter; Got it leaves the next card on its tab until pressed,
-//         and that card's title takes at most two lines, its foot under its words;
+//         screen and on top; a ground's page keeps 165 px and Enter; a card folded to its tab opens on the tab's press, its title
+//         at most two lines, its foot under its words; Got it raises no next card at once (QA pass 16 A: a tip holds until its situation changes);
 //         a running hunt's note stands aside for a Hunts card
 //   PH-19 Summary and Leave at least 16 px apart; a folded card off the Details panel's close (667x375)
 //   PH-20 Leave party and Disband inside the sheet at every phone size; Disband's first press asks, its second sends ONE
@@ -938,24 +938,31 @@ async function coachSheetHunting(page, tag, fails) {
   if (n.hint || !/^Hunting: /.test(n.said)) fails.push('PH-18 [' + tag + '] CONTROL: mid-hunt the note reads ' + JSON.stringify(n));
   else if (n.box) fails.push('PH-18 [' + tag + '] the note of the running hunt stands over the grounds the card names');
 }
-/* Got it hands the sheet back: the next card waits on its tab until the tab is pressed. */
+/* Got it hands the sheet back: the card a Got it would raise waits for its own moment (QA pass 16 A: a tip holds until its situation changes),
+   so nothing stands in the Shop after it. A card folded to its tab opens on the tab's press, its foot a row of its own under its words. */
 async function gotItRests(page, tag, fails) {
   await pressBar(page, 'shop').catch(() => null);
   if (!(await wait(page, () => document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-coach-got'), null, 4000))) { fails.push('PH-18 [' + tag + '] CONTROL: no card with Got it in the Shop'); return; }
   const first = await page.evaluate(() => document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer').getAttribute('data-tutorial'));
-  await page.click('[data-hs-win="shop"] .hs-win-coach .hs-coach-got', { timeout: 2500 }).catch(() => null);
-  await page.waitForTimeout(500);
-  const next = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer'); return p && { id: p.getAttribute('data-tutorial'), min: p.classList.contains('is-min'), h: window.__r(p).height }; });
-  if (!next || next.id === first) { fails.push('PH-18 [' + tag + '] CONTROL: Got it on ' + first + ' brought ' + JSON.stringify(next)); return; }
-  if (!next.min || next.h > 60) fails.push('PH-18 [' + tag + '] Got it chained the next card open: ' + JSON.stringify(next));
+  const shown = () => page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer'); return p && { id: p.getAttribute('data-tutorial'), min: p.classList.contains('is-min'), h: window.__r(p).height }; });
+  /* the card folded, then opened from its tab */
+  await page.click('[data-hs-win="shop"] .hs-win-coach .hs-coach-min', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(400);
+  const folded = await shown();
+  if (!folded || folded.id !== first || !folded.min || folded.h > 60) { fails.push('PH-18 [' + tag + '] CONTROL: the card did not fold to its tab: ' + JSON.stringify(folded)); return; }
   await page.click('[data-hs-win="shop"] .hs-win-coach .hs-coach-tab', { timeout: 2500 }).catch(() => null);
   await page.waitForTimeout(400);
-  if (await page.evaluate(() => document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer').classList.contains('is-min'))) { fails.push('PH-18 [' + tag + '] the tab does not open the next card'); return; }
+  if (await page.evaluate(() => document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer').classList.contains('is-min'))) { fails.push('PH-18 [' + tag + '] the tab does not open the card'); return; }
   /* That card's foot is its own row under its words (2026-11-12: on the title row it stood "Sell what only pays coin" one word to a line, under Don't show tips). */
   await page.waitForTimeout(150);
   const t = await page.evaluate(() => { const p = document.querySelector('[data-hs-win="shop"] .hs-win-coach .hs-pointer'), b = p.querySelector(':scope > b'), w = p.querySelector('.hs-coach-text'), f = p.querySelector('.hs-coach-foot');
     return { title: b.textContent, lines: Math.round(window.__r(b).height / parseFloat(getComputedStyle(b).lineHeight)), under: !!f && window.__r(f).top >= window.__r(w).bottom - 0.5 }; });
   if (t.lines > 2 || !t.under) fails.push('PH-18 [' + tag + '] the card "' + t.title + '" takes ' + t.lines + ' title lines, its foot ' + (t.under ? 'under' : 'beside') + ' its words');
+  await page.click('[data-hs-win="shop"] .hs-win-coach .hs-coach-got', { timeout: 2500 }).catch(() => null);
+  await page.waitForTimeout(500);
+  const next = await shown();
+  if (next && next.id === first) fails.push('PH-18 [' + tag + '] CONTROL: Got it on ' + first + ' left it standing');
+  else if (next) fails.push('PH-18 [' + tag + '] Got it raised the next card at once: ' + JSON.stringify(next));
 }
 /* ── PH-19 ── Summary and Leave apart; the fold's tab off the Details panel's close. */
 async function huntBarApart(page, tag, fails) {
@@ -2765,9 +2772,8 @@ const MUTANTS = [
   ['PH-17 the links are 24 px', 'src/styles/app.css', '  .auth-link { min-height: var(--tap); padding: 0 8px; }\n', ''],
   ['PH-18 a card stands in the sheet again', 'src/styles/shell.css', '  .hs-win:not(.is-modal) > .hs-win-coach > .hs-pointer { position: absolute; margin: 0; top: 10px; left: calc(min(400px, 48vw) + 5px - 100vw); }\n', ''],
   ['PH-18 the note stands over the ground the card names', 'src/styles/shell.css', '  [data-hs-win="hunts"]:has(.hs-win-coach .hs-pointer) .hw-hunts-now { display: none; }\n', '  [data-hs-win="hunts"]:has(.hs-win-coach .hs-pointer) .hw-hunts-now { min-height: 120px; }\n'],
-  ['PH-18 Got it chains the next card open', 'src/shell/launcher-coach.js', 'min = folded.min || !!rest || (!!inWin && RESTED.get(cs) === coachWindow(card));', 'min = folded.min || !!rest;'],
+  ['PH-18 Got it raises the next card at once', 'src/shell/launcher-coach.js', '    markCoachQuiet(cs, ctx.account);\n', ''],
   ['PH-18 the coach foot shares the title row again', 'src/styles/shell.css', '  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot { grid-area: 3 / 1 / 4 / 3; margin: 0; white-space: normal; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min) > .hs-coach-foot > :is(.hs-coach-got, .hs-coach-off) { min-height: 40px; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > .hs-coach-min { grid-area: 3 / 3; }\n  :is(.hs-launchers, .hs-win-coach, .hs-widget.is-hunt-topbar) > .hs-pointer:not(.is-min):has(> .hs-coach-foot) > b { grid-area: 1 / 1 / 2 / -1; padding-right: 8px; line-height: 1.05; }\n', ''],
-  ['PH-18 the next card\'s tab opens nothing', 'src/shell/launcher-coach.js', "  if (action === 'coach-open') RESTED.delete(cs);\n", ''],
   ['PH-19 Summary and Leave stay 7 px apart', 'src/styles/hunt.css', '  .ht-bar [data-hs-act="leave"] { margin-left: 10px; }\n', ''],
   ['PH-19 the folded card lies on the Details close', 'src/styles/hunt.css', '.app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer { display: none; }', '.app:has(.hs-widget.is-analyzer) .hs-widget.is-hunt-topbar > .hs-pointer:not(.is-min) { display: none; }'],
   ['PH-20 the party\'s presses run off the sheet', 'src/styles/windows.css', '  .hw-party-acts { flex-wrap: wrap; }\n', '  .hw-party-acts { flex-wrap: nowrap; min-width: 460px; }\n'],

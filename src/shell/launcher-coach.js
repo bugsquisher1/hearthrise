@@ -288,11 +288,8 @@ export function heldCard(ctx) {
   return passed ? spent(show(passed, now)) : show(card, now);
 }
 
-/* GOT IT GIVES THE SHEET BACK (panel 2026-11-01: the Shop's next card landed at once, 40 px of list left): on a phone, after a
-   Got it in a window, the next card there stays folded to its tab until the window closes (renderLaunchers) or the tab is
-   pressed (actCoach). Display only. */
-const RESTED = new WeakMap();
-/* The card whose other goals are showing, per character (display only): the row repaints from its html, so the open state can't live in the DOM alone. */
+/* GOT IT GIVES THE SHEET BACK (panel 2026-11-01: the Shop's next card landed at once, 40 px of list left): the card a Got it would raise
+   waits for its own moment (quietOn, QA pass 16 A), on every screen. The card whose other goals are showing, per character (display only): the row repaints from its html, so the open state can't live in the DOM alone. */
 const ALSO_OPEN = new WeakMap();
 
 /** The coach box for `card` (folded to its title, or open), the same wherever it is drawn. Open, its words are their
@@ -304,7 +301,7 @@ export function coachHtml(cs, card, inWin, rest, keyless) {
   /* a screen with no keys is told no key (key-words.js; QA pass 9 F8) */
   if (keyless) card = Object.assign({}, card, { text: withoutKeys(card.text), also: Array.isArray(card.also) ? card.also.map(withoutKeys) : card.also });
   const folded = coachFoldOf(cs, card);
-  const fresh = folded.fresh, min = folded.min || !!rest || (!!inWin && RESTED.get(cs) === coachWindow(card));
+  const fresh = folded.fresh, min = folded.min || !!rest;
   /* Close (x): only where a read finishes the card and this client can record it; it records the read. */
   const close = readable(card) && coachReadOf(cs) ? '<button type="button" class="hs-coach-close" data-hs-act="coach-close" aria-label="'
     + esc(t('coach.close_card', { title: card.title })) + '" title="' + esc(t('coach.close')) + '"></button>' : '';
@@ -435,14 +432,12 @@ export function actCoach(ctx, el, action, ev) {
   const cs = ctx.character;
   const card = cs && heldCard(ctx);
   if (!card || typeof cs.setResidue !== 'function') return true;
-  if (action === 'coach-open') RESTED.delete(cs);
   if (action === 'coach-open' && el.ownerDocument) revealInWindow(el.ownerDocument.querySelector('[data-coach-ring]'));   // the player's press on the coach is what scrolls a report
   if (action === 'coach-got') {
     /* THE PRESS ANSWERS THE CARD IT WAS DRAWN ON: the box redraws on a paint or the display tick, so the next card may already be the held one
        under a box still showing the last, and its Got it would finish a card nobody read (a skipped step, QA 2026-11-04). */
     const on = ev.target && ev.target.closest ? ev.target.closest('.hs-pointer') : null;
     if (on && on.getAttribute('data-tutorial') !== card.id) return true;
-    if (ctx.isPhone && ctx.isPhone() && coachWindow(card)) RESTED.set(cs, coachWindow(card));
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
     markCoachQuiet(cs, ctx.account);
@@ -466,9 +461,8 @@ export function actCoach(ctx, el, action, ev) {
   return true;
 }
 
-/** The icon the coach rings in the icon row (coachIcon of the held card), once a card rested in a window that has shut lets go. */
+/** The icon the coach rings in the icon row (coachIcon of the held card). `open`: the windows open now. */
 export function rowRing(ctx, open) {
-  if (ctx.character && RESTED.has(ctx.character) && !open.has(RESTED.get(ctx.character))) RESTED.delete(ctx.character);
   /* NO RING WITHOUT ITS WORDS (audit 2026-11-29 R-04): a window over the coach's box hides the card, so the icon it would ring says nothing */
   const wm = ctx.wm;
   if (!ctx.character || offerOwnsCoach(ctx) || coachCovered(wm)) return null;

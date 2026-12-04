@@ -47,6 +47,10 @@ const READ = 'a read';
 const KEYLESS = Object.freeze({
   hr_load: READ, hr_gm_online: READ, hr_gm_hero: READ, hr_hunt_analyzer: READ, hr_offer_view: READ, hr_carry_on_plan: READ, hr_hunt_preset_read: READ,
   hr_account_items: READ, hr_leaderboard: READ, hr_boss_call_view: READ, hr_trade_job_quotes: READ, hr_hero_colors_view: READ, hr_town_sinks_view: READ,
+  /* a pure quote (1128-job-amount.sql): its only writes are its own trade_quotes rate counter and, past the limit, a sampled refusal note,
+     as hr_trade_job_quotes; every helper it reads (hr_trade_quotes_of, hr_trade_job_quote, hr_trade_job_bound, hr_trade_work_stop) is
+     `stable`, hr_access_check only reads; nothing is charged and the start prices again */
+  hr_trade_job_count_quote: 'a quote for a picked count: no write but its rate counter, the start prices again',
   hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo', hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',

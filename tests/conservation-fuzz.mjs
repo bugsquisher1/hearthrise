@@ -2470,12 +2470,19 @@ async function housePhase(db, books, seed, q, rpc, asUser, applyAs) {
   const left = h0.gold - Number(H.gold) - Number(R.gold) - Number(C1.gold);
   if (left >= Number(C2.gold)) fail('the purse would pay for the second chest, so its short-purse leg proves nothing', `purse after three builds ${left}, chest ${C2.gold}`);
 
-  // LEG 1 — THE DEED FROM BAG + STORAGE: its first line all in Storage (the bag holds none), the rest seed-split.
-  await stash(h0, hCost, { allOf: hCost[0][0] });
+  /* THE STORAGE-ONLY LINE ON EVERY SEED (PHASE 0's rule): a build whose first line the bag holds none of, so the take MUST reach Storage
+     whatever the seed splits. The deed is gold-only since lane/qa15-econ (the Homestead's deed is bought with gold, no materials), so the
+     line is forced on the first chest (leg 4), whose materials every catalogue keeps (the chest's rows); a deed that takes materials again
+     is forced here too. A house_storage_kept plant is caught on every seed either way. */
+  const storageOnly = (p, leg) => { if (p.length && p[0].fromBag !== 0) fail(`${leg} must take its first line from Storage alone`, JSON.stringify(p[0])); };
+  if (!c1Cost.length) fail('the first chest takes no materials, so no leg reaches Storage on every seed', JSON.stringify(C1.items));
+
+  // LEG 1 — THE DEED: from the purse alone (gold-only), else from bag + Storage, its first line all in Storage, the rest seed-split.
+  if (hCost.length) await stash(h0, hCost, { allOf: hCost[0][0] });
   await rec('leg1-stash');
   let p = plan(h0, hCost);
   if (p.some((l) => l.short)) fail('leg 1 was built short; the model and the seed disagree', JSON.stringify(p));
-  if (p[0].fromBag !== 0) fail('leg 1 must take its first line from Storage alone', JSON.stringify(p[0]));
+  storageOnly(p, 'leg 1');
   expect(`the deed ${H.offer_id}`, await buy(h0, H.offer_id), 'ok');
   book(h0, p, Number(H.gold));
   await rec('leg1-deed');
@@ -2504,10 +2511,12 @@ async function housePhase(db, books, seed, q, rpc, asUser, applyAs) {
   await rec('leg3-room');
   await journalSays(`unlock_buy:${R.offer_id}:${R.value}`, p);
 
-  // LEG 4 — THE FIRST CHEST FROM BAG + STORAGE, and its key replayed (nothing moves the second time).
+  // LEG 4 — THE FIRST CHEST FROM BAG + STORAGE, its first line all in Storage, and its key replayed (nothing moves the second time).
   await mint(h1, 0, Object.fromEntries(c1Cost.map(([id, n]) => [id, n + rng.range(0, 5)])));
-  await stash(h1, c1Cost);
+  await stash(h1, c1Cost, { allOf: c1Cost[0][0] });
   p = plan(h1, c1Cost);
+  if (p.some((l) => l.short)) fail('leg 4 was built short; the model and the seed disagree', JSON.stringify(p));
+  storageOnly(p, 'leg 4');
   const key4 = uuidOf(rng);
   expect(`the chest ${C1.chest_id}`, await chest(h1, C1, key4), 'ok');
   book(h1, p, Number(C1.gold));

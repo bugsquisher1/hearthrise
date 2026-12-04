@@ -10,7 +10,8 @@
 // rule: the face toward the light (upper left) one step up, a centre ridge the top step, the face away one step down, the rims at the
 // ends of the ramp, the socket a tube with a bound ring and a dark mouth. Tiers differ by their bar's own metal (the bars and the
 // arrows use the same ramps), and the two top bands by one mark each:
-//   bronze, iron, steel, mithril   their metal ramps (art/world/palette.json), plain
+//   iron, steel, mithril           their metal ramps (art/world/palette.json), plain (no Bronze head: the free Bronze Arrow rung is
+//                                  never made, so its head left the items, 12-targets 23.6)
 //   rune                           a steel head with a frost rune cut down the lit face (the Rune Arrows' frost)
 //   ember                          a blackened head whose edges are still hot: blood into torch on the rims, the tip torch-white
 // Every colour is an entry of hr-world-56-v2, binary alpha, 32x32, a 1 px #0b0a0c outline with its corners cut, lit from the upper
@@ -31,7 +32,6 @@ const DEFAULT_DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 const K = '#0b0a0c';
 /* each tier: [deep, dark, mid, lit, top] (dark to light) and the socket's binding */
 const METAL = Object.freeze({
-  bronze: ['#2f2723', '#4a2e18', '#7a4f26', '#a8743a', '#cfa25c'],
   iron: ['#231d1f', '#2c2e33', '#4a4d54', '#6e727a', '#969aa1'],
   steel: ['#2c2e33', '#3a4652', '#5c6c7a', '#8a9aa8', '#c4ccd2'],
   mithril: ['#231d1f', '#2e4a52', '#4f7a80', '#86b4b4', '#c8e6e0'],
@@ -139,7 +139,7 @@ export function toImage(grid) {
   return img;
 }
 
-const IDS = Object.freeze({ bronze_arrowheads: 'bronze', iron_arrowheads: 'iron', steel_arrowheads: 'steel',
+const IDS = Object.freeze({ iron_arrowheads: 'iron', steel_arrowheads: 'steel',
   mithril_arrowheads: 'mithril', rune_arrowheads: 'rune', ember_arrowheads: 'ember',
   dawn_arrowheads: 'dawn' });
 /** id -> () => the icon's grid. */

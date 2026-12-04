@@ -1254,6 +1254,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "sec-fix-d: clan invite Decline on the alert and in the Clan window, the reserved-name words before the price ask (+<0.1 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 824981,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "sec-fix-e/set-reds-1204h merged words (hall every-seat refusal, reserved-name line) on top of sec-fix-d (+<0.1 KB town)"
       }
     ]
   }

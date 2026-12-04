@@ -898,6 +898,11 @@
         "bytes": 3806530,
         "on": "2026-12-04",
         "why": "sec-fix-a (one NPC sale view, open grounds only) + sec-fix-b (shop_buy checks the shown price) together (+328 B)"
+      },
+      {
+        "bytes": 3806755,
+        "on": "2026-12-04",
+        "why": "set-reds-1204h (keyed hall every seat, free-rung supply model) on top of sec-fix-a/b"
       }
     ]
   }

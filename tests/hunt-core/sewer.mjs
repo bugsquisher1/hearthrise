@@ -570,8 +570,10 @@ const cases = {
     if (id(meals(8, 2 * 3600000)) === 'food_when') return 'Eat on time came at 8 meals in 2 hours (4 an hour): the audit\'s hero, who is not spending food';
     if (id(meals(6, 10 * 60000)) !== 'food_when') return 'a hero eating 6 times in 10 minutes is on ' + id(meals(6, 10 * 60000)) + ', not Eat on time';
     if (id(fed({ read: new Set(['first_eat', 'fight_settings', 'plant_land', 'bar_intro', 'food_when']) })) === 'food_when') return 'Got it does not pass Eat on time';
-    /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp: a slot with none carried is never the press */
-    if (id(fed({ carried: { ...M.kit.START_INVENTORY, cooked_shrimp: 0 } })) === 'food_when') return 'Eat on time asks for a press on a food slot with none carried';
+    /* QA pass 15: "Press slot 3" while slot 3 read Out of Cooked Shrimp: a slot the server struck is never the press */
+    const struck = K.slots.map((s) => (s && s.id === 'cooked_shrimp' ? { ...s, usable: false } : s));
+    if (!K.slots.some((s) => s && s.id === 'cooked_shrimp')) return 'CONTROL: the kit bar holds no Cooked Shrimp slot';
+    if (id(fed({ slots: struck })) === 'food_when') return 'Eat on time asks for a press on a food slot the server struck (Out of Cooked Shrimp)';
     /* the first card on a new hero is Tamsin's rats, then the Cellar: the style waits until home from that first hunt
        (designer 2026-11-12, first-30 play: before any hunt it sent the hero into the bag, not to the Cellar) */
     if (id(tutAt(M, K, 1)) !== 'tamsins_rats') return 'a new hero starts on ' + id(tutAt(M, K, 1));
@@ -2396,7 +2398,7 @@ const mutants = [
   { name: 'Eat on time is back after three meals', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_EATS = 6;', 'const FOOD_LESSON_EATS = 3;']] },
   { name: 'Eat on time asks for a press on an empty food slot (QA pass 15)', case: 'first-hour-never-walls',
-    edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && stocked(f, s.id));', ' && hpBelow(s) !== null);']] },
+    edits: [['src/data/hunt-tutorial.js', ' && hpBelow(s) !== null && s.usable !== false);', ' && hpBelow(s) !== null);']] },
   { name: 'Eat on time reads a count again, not a rate (8 meals in 2 h)', case: 'first-hour-never-walls',
     edits: [['src/data/hunt-tutorial.js', 'const FOOD_LESSON_PER_HOUR = 12;', 'const FOOD_LESSON_PER_HOUR = 0;']] },
   { name: 'a beating is a count again, not a rate (35 meals in 8.5 h)', case: 'tutorial-reactive',

@@ -5608,6 +5608,42 @@ const DB_ARMS = {
     if (!honest.res || honest.res.ok !== true) problems.push(`an honest settle answered ${JSON.stringify(honest.res).slice(0, 200)}`);
     return problems;
   }),
+  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security review 2026-12-04 part C, C-3, part-c-probes/p04-self-ceiling.mjs): THE LEVEL
+     XP CEILING IS READ BEFORE THE CREDIT IT BOUNDS. On the Danger scale (the real Meadowbrook Thicket, a weak ground on the scale, where the hero's own Level's share is the binding ceiling) the per-kill Level XP ceiling
+     is "the hero's Level and the two under it"; read after hr_apply it was the POST-credit Level, so a forged credit lifted its own ceiling.
+     Two forged windows (a fortune, then the reported ceiling + 1) are each refused value_over against ONE ceiling, the same for both (it reads
+     no forged credit); CONTROL: the ceiling is above zero, the ceiling + 1 would lift the hero a Level (the exploit's precondition), and the
+     honest window lands. */
+  'VALUE-CEILING': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const { from } = await hunter(db, M, { ...STRONG, realGround: true, hunt: 'meadowbrook_thicket' });
+    /* the walk in and the first fights, honest; then the window a forgery claims (kills in it) */
+    await settleTo(db, M, from + 120000);
+    /* the hero stands 1,000 Level XP under its next Level: on Meadowbrook Thicket its own Level's share binds the ceiling (the ground's kill bound under
+       it), and the forged ceiling + 1 crosses the Level (p04: a forged window lifts Levels) */
+    await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(public.hr_char_level(level_xp) + 1) - 1000 where user_id = $1 and slot = 0", [UID]);
+    const forge = async (lx) => {
+      await db.query('savepoint value_ceiling');
+      try {
+        const x = await settleTo(db, M, from + 210000, { tamper: (c) => { c.members[0].delta.level_xp = lx; } });
+        return x.res || {};
+      } finally { await db.query('rollback to savepoint value_ceiling'); }
+    };
+    /* under hr_apply's per-call clamp (c_max_xp_delta 12,000,000), so the value bound is the one that answers */
+    const big = await forge(10000000);
+    const B = Number(big.detail && big.detail.what === 'level_xp' ? big.detail.max : big.max);
+    const maxOf = (r) => Number((r.detail && r.detail.max) ?? r.max);
+    if (big.error !== 'value_over' || !(B > 0)) return [`CONTROL: a forged fortune in Level XP answered ${JSON.stringify(big).slice(0, 300)}, not value_over against a ceiling above zero`];
+    const x0 = Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [UID]));
+    const lifts = Number(await one(db, 'select public.hr_char_level($1::bigint) - public.hr_char_level($2::bigint)', [x0 + B + 1, x0]));
+    if (!(lifts >= 1)) problems.push(`CONTROL: the ceiling + 1 (${B + 1}) lifts the hero no Level, so a post-credit read would not move it`);
+    const over = await forge(B + 1);
+    if (over.error !== 'value_over') problems.push(`a window forging the ceiling + 1 (${B + 1} Level XP) answered ${JSON.stringify(over).slice(0, 300)}, not value_over`);
+    else if (maxOf(over) !== B) problems.push(`the Level XP ceiling moved with the forged credit: ${B} for a fortune, ${maxOf(over)} for ${B + 1} (read after the credit)`);
+    const honest = await settleTo(db, M, from + 210000, { raw: true });
+    if (!honest.res || honest.res.ok !== true) problems.push(`CONTROL: the honest window answered ${JSON.stringify(honest.res).slice(0, 300)}`);
+    return problems;
+  }),
   /* P1 2026-10-20 (546 WORKER_RESOURCE_LIMIT): a refused instance re-simulated its whole growing
      backlog every fire. One settle simulates at most HUNT_SETTLE_SPAN_MS; the rest is owed.
      lane/c-tick-span: the span is sized to the edge's CPU — above the steady window (the 90 s flush + a 10 s
@@ -6209,6 +6245,11 @@ const DB_MUTANTS = [
     find: '         party_leave_together_from = greatest(v_until, coalesce(party_leave_together_from, v_until))', replace: '         party_leave_together_from = null' },
   { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] the settle plays the leader\'s pick inside the horizon', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then ps.party_leave_together else ps.party_leave_together end' },
+  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security 2026-12-04 C-3): the two bounds that read the hero moved back AFTER hr_apply (the
+     body before 1129, its reads in their old order): the forged credit lifts its own Level XP ceiling. */
+  { arm: 'VALUE-CEILING', name: '[sec-c3] the Level XP ceiling is read after the credit it bounds', fn: AM,
+    find: "  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n",
+    replace: "  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n" },
   { arm: 'CARRY-HORIZON', name: '[carry-horizon] a carry lands at the press (lands_at = now())', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
   { arm: 'CARRY-IN', name: '[carry-in] one key moves the stack twice', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',

@@ -16,7 +16,7 @@
 //   for every item id:
 //     Σ player_inventory.qty + Σ player_equipment (1 per row)
 //       + Σ account_bank.qty (Storage, one per ACCOUNT)
-//       + Σ hunt_bag.qty_left (a running hunt's packed supplies)
+//       + Σ hunt_bag.qty_left (a running hunt's packed supplies) + Σ hunt_bag_pending.qty (a carry on its way)
 //       + Σ market_listings.qty (the escrow)
 //        == opening + Σ intended mints − Σ intended burns
 //
@@ -1158,7 +1158,9 @@ async function reconcile(db, books, ctx) {
   const lstRows = await q('select id::text id, user_id::text u, slot, item_id, qty::text q, ask_each::text a, fee::text f from market_listings');
   /* STORAGE, the ACCOUNT's (account_bank): exact per account in (A), counted in the world's total in (B). */
   const stoRows = await q('select user_id::text u, item_id, qty::text q from account_bank');
-  const huntRows = await q('select user_id::text u, slot, item_id, sum(qty_left)::text q from hunt_bag group by 1, 2, 3');
+  /* a running hunt's supplies: its packed lines and a carry on its way (1129-carry-horizon.sql: a mid-hunt carry waits on hunt_bag_pending
+     until its seed horizon; it is the hunt's from the press) */
+  const huntRows = await q('select u, slot, item_id, sum(q)::text q from (select user_id::text u, slot, item_id, qty_left q from hunt_bag union all select user_id::text, slot, item_id, qty from hunt_bag_pending) x group by 1, 2, 3');
   const [{ tax, gross, net }] = await q(
     'select coalesce(sum(tax),0)::text tax, coalesce(sum(gold_gross),0)::text gross, coalesce(sum(gold_net),0)::text net from market_sales');
   /* THE LISTING FEE IS A SINK (2027-01-12-market-account.sql): one ledger row per listing, gold = -fee. */

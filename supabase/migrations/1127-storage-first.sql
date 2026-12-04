@@ -73,8 +73,9 @@
 -- BROWSER: none needed. Before you go's "Drink: 20,878 Turnip Juice in Storage, then Thin Turnip Juice" (src/shell/hunt-go.js) is now what
 --   the start does; its Withdraw offer still works and is no longer required.
 -- EDGE: none. The engine spends the hunt bag it is handed, as before.
--- GUARDS: tests/storage-first.mjs SF1-RULE, SF1-DOORS (Enter and Carry on), SF1-BOTH (the hunt viewed and closed on the real settle drinks
---   the drawn juice and buys no Thin Turnip Juice), SF1-SHARE (four heroes, one Storage), and this file's §4.
+-- GUARDS: tests/storage-first.mjs SF1-RULE, SF1-DOORS (Enter, a refused start, Hunt again and Carry on), SF1-SHARE (four heroes, one
+--   Storage), SF1-KEY (the key tried, never waited for), SF1-BOTH (the hunt viewed and closed on the real settle drinks the drawn juice and
+--   buys no Thin Turnip Juice); tests/carry-on.mjs CO-APPLY; and this file's §6.
 -- REVERSIBLE: restate hr_hunt_enter_for from 2027-02-10-party-instance-reset.sql (md5 dc7e7616c6c4edc5a50da6c518625c08) and
 --   hr_carry_on_plan_of from 1120-carry-on-company-home.sql (md5 283df2b4b99057f348e5b6664e2626ec), then drop the three helpers. Drawn goods
 --   stay where they lie (a hero's bag or its hunt bag, journalled). No begin/commit (CLAUDE.md §2).

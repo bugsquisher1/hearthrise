@@ -62,6 +62,11 @@ export const TRADE_LEVERS = Object.freeze({
   masteryCap: 3,
   /* 09 4.3: the job fee, a share of the made good's catalogue value V, burned */
   jobFee: 0.25,
+  /* ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"): a
+     cook or a press makes one good from one raw good, a refine one from one, any other make at most `make` from one good of each town
+     input. A `counted` kind (ore, log, bar, plank) keeps its bulk unit, as the hall, chests and properties count it too, and a hunted
+     input binds a set by the cover rule */
+  perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),
   /* 09 2.5, 4.6: the store's basics sit storeLag item steps (one gear tier) behind the hero's band and cost storeCeiling (STORE_KIT) times
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */
   store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),
@@ -190,6 +195,8 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
   if (!Number.isInteger(L.xp.windowLevels) || L.xp.windowLevels < L.rungs.span) out.push('the XP window is narrower than a rung: some Level would have no full-XP recipe');
   if (!between(L.xp.floor, 0, 1) || !permille(L.xp.floor)) out.push('the XP floor is not a permille');
   if (!between(L.jobFee, 0, 1) || !permille(L.jobFee)) out.push('the job fee is not a share of V');
+  for (const k of ['meal', 'refine', 'make']) if (!L.perInput || !Number.isInteger(L.perInput[k]) || L.perInput[k] < 1) out.push('perInput.' + k + ' is not a whole number of goods');
+  if (L.perInput && (L.perInput.meal !== 1 || L.perInput.refine !== 1)) out.push('a cook, a press or a refine makes one good from one, never more');
   if (!Number.isInteger(L.store.lagSteps) || L.store.lagSteps < 1) out.push('the store must sit a whole number of steps behind');
   if (!between(L.store.floorShare, 0, 1) || !permille(L.store.floorShare)) out.push('the store floor is not a share of V');
   /* 09 5.5: the store's bid stays under the store's ask, so buying basics and selling the crafted good never prints gold */

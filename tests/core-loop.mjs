@@ -132,6 +132,11 @@ import { BASIC_INDEX } from '../src/data/supply-basics.js';
 import { STAMINA_MAX_MS as STAMINA_CAPS, DEFAULT_RESUME } from '../src/data/hunt-sessions.js';
 import { OPEN_GROUNDS } from '../src/data/hunt-grounds.js';
 import { recommendedHunt, huntRows } from '../src/shell/hunt-list.js';
+import { jobRecipes } from '../src/core/trades.js';
+import { roleForWeapon, wornRoleKey } from '../src/data/hunt-roles.js';
+import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
+/* a Cook Shrimp set spends its recipe's Raw Shrimp (146: lane/job-input-ratio, one Raw Shrimp is one Cooked Shrimp), so a cook is counted in sets */
+const COOK_SET = jobRecipes().find((r) => r.id === 'meal_b0').inputs.shrimp;
 /* A free character's pool (lane S1: the cap is per character, free 8 h / premium 12 h). */
 const STAMINA_MAX_MS = STAMINA_CAPS.free;
 /* The hunts a character can enter: lane S1 fights only on a ground. */
@@ -620,7 +625,9 @@ async function loop1(S, M, tag, rows) {
     const e = p.env;
     t.ok(num(e.state.gold) === START_KIT.currency.gold, `gold ${e.state.gold}, the kit says ${START_KIT.currency.gold}`);
     for (const [s, id] of Object.entries(START_KIT.equipment)) t.ok(e.equipment[s] === id, `${s} is ${e.equipment[s]}, the kit says ${id}`);
-    for (const [id, n] of Object.entries(START_KIT.inventory)) t.ok(inv(e, id) === n, `${id} x${inv(e, id)}, the kit says ${n}`);
+    /* a kit carries only the ammo its worn weapon spends (lane/qa13-orphans K-SPEND, tests/start-kits.mjs): arrows to a bow, whetstones to a blade */
+    const spends = ROLE_SKILL[roleForWeapon(wornRoleKey(e.equipment, ITEMS))];
+    for (const [id, n] of Object.entries(START_KIT.inventory)) if (ITEMS[id].slot !== 'ammo' || ITEMS[id].reqSkill === spends) t.ok(inv(e, id) === n, `${id} x${inv(e, id)}, the kit says ${n}`);
     t.note(`${e.state.gold} gold, ${e.equipment.weapon}, ${inv(e, 'cooked_shrimp')} cooked shrimp, combat ${combatOf(e)}`);
   });
 
@@ -636,7 +643,7 @@ async function loop1(S, M, tag, rows) {
   await step(3, 'cook a heal', async (t) => {
     /* the cook is the kit's first meal job (meal_b0, Cook Shrimp), fed the shrimp step 2 caught */
     const raw0 = await heldOf(S, p.uid, 'shrimp'), cooked0 = await heldOf(S, p.uid, 'cooked_shrimp');
-    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(raw0, 10), 'cooking');
+    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(Math.floor(raw0 / COOK_SET), 10), 'cooking');
     const used = raw0 - (await j.held('shrimp')), cooked = (await j.held('cooked_shrimp')) - cooked0;
     t.ok(used > 0, 'the cook used no raw shrimp');
     t.ok(cooked > 0, `cooking ${used} raw shrimp made ${cooked} cooked shrimp`);
@@ -916,7 +923,7 @@ async function loop3(S, M, tag, rows) {
 
   await step(3, 'cook', async (t) => {
     const c0 = await heldOf(S, p.uid, 'cooked_shrimp');
-    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(await heldOf(S, p.uid, 'shrimp'), 10), 'cooking');
+    const j = await tradeJob(S, p, t, 'meal_b0', Math.min(Math.floor((await heldOf(S, p.uid, 'shrimp')) / COOK_SET), 10), 'cooking');
     t.ok((await j.held('cooked_shrimp')) > c0, 'cooking made no cooked shrimp');
     t.note(`${await j.held('cooked_shrimp')} cooked shrimp held`);
   });

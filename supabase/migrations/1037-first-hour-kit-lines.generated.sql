@@ -5,7 +5,7 @@
 --   src/data/items.js (each practice item's one equip slot). Any hand edit here is reverted by the next generation and FAILS
 --   `node tools/gen-catalogues.mjs --check`, a preflight in tests/run-sql-tests.mjs and tests/run-smoke.mjs.
 --
---   catalogue digest: 245e8f2500ea775886a6d122a1ce64c0973ea894db2e51760fa62794cc32634e
+--   catalogue digest: c87d2193b962706cdeb720c60a6f61978c894f6309ee0b041fc4e9f7fe7427c1
 --   14 lines · sets: club, dual_axes, healer, mage, ranger, tank · default set: tank · loads: ranger bronze_arrows
 --   hero kit by set: bronze_arrows ranger, coarse_whetstone club/dual_axes/tank
 --   hr_start_body digest: a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9 · club bronze_platebody, dual_axes bronze_platebody, healer apprentice_body, mage apprentice_body, ranger leather_body, tank bronze_platebody
@@ -49,7 +49,7 @@ comment on table public.hr_start_kit_lines is '1037-first-hour-kit-lines.generat
 
 delete from public.hr_start_kit_lines;
 insert into public.hr_start_kit_lines (item_id, kit, qty, set_id, equip_slot, worn, default_set, loads, sets) values
-  ('shrimp','account',10,null,null,false,false,null,null),
+  ('shrimp','account',292,null,null,false,false,null,null),
   ('turnip_seed','account',8,null,null,false,false,null,null),
   ('bronze_arrows','hero',50,null,null,false,false,null,array['ranger']::text[]),
   ('coarse_whetstone','hero',10,null,null,false,false,null,array['club','dual_axes','tank']::text[]),
@@ -138,5 +138,5 @@ begin
   if has_table_privilege('anon', 'public.hr_start_body', 'select') or has_table_privilege('authenticated', 'public.hr_start_body', 'select,insert,update,delete') then
     raise exception 'hr_start_body is readable or writable by a client role';
   end if;
-  raise notice 'hr_start_kit_lines OK — 14 lines, digest 245e8f2500ea775886a6d122a1ce64c0973ea894db2e51760fa62794cc32634e; hr_start_body OK — 6 rows, digest a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9';
+  raise notice 'hr_start_kit_lines OK — 14 lines, digest c87d2193b962706cdeb720c60a6f61978c894f6309ee0b041fc4e9f7fe7427c1; hr_start_body OK — 6 rows, digest a0d7a4219b4720b1081ec94e59e460175eff5f409ddb8672747730d5ff0c4ea9';
 end $$;

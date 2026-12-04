@@ -853,6 +853,16 @@
         "bytes": 3798209,
         "on": "2026-12-03",
         "why": "a start point for every viewed ask that can have one: hunt-settle.js askOf (a pending leave settles early only once due) and the early answer, qa11-stall"
+      },
+      {
+        "bytes": 3801245,
+        "on": "2026-12-04",
+        "why": "lane/job-input-ratio: src/core/trades.js jobRecipes denominates a material by its consumer (perInputCap, TRADE_LEVERS.perInput) so one Raw Shrimp is one Cooked Shrimp; the edge's vendorPriceOf reads jobSaleBounds through it"
+      },
+      {
+        "bytes": 3801928,
+        "on": "2026-12-04",
+        "why": "lane/job-input-ratio: perInputCap reads the input's kind so the town's counted loads (ore, log, bar, plank) feed a charge whole while blanks and arrowheads are cut to 15 a good"
       }
     ]
   }

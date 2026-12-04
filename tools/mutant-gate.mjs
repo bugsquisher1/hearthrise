@@ -102,17 +102,17 @@
 //                                     (any value) when a push loses a step
 //   node tools/mutant-gate.mjs --selftest   the selection, the modes and the CLI,
 //                                     each proved by a planted mutant
-//   node tools/mutant-gate.mjs --rules-from <run log>   refresh tests/<guard>.mutant-rules.json
-//                                     from a full run (`gh run view <id> --log`)
+//   node tools/mutant-gate.mjs --rules-from <run log> tests/<guard>.mjs   refresh that guard's tests/<guard>.mutant-rules.json, and
+//                                     no other file, from a full run of it (tools/lib/rules-from.mjs)
 //
 // mutant-anchors: .github/workflows/smoke.yml tools/lib/guard-deps.mjs tools/guard-anchors.mjs tools/lib/mutant-scope.mjs tools/lib/ci-history.mjs
-// mutant-anchors: tools/lib/workflow-delta.mjs tools/lib/gate-moves.selftest.mjs tests/mutant-control.mjs
+// mutant-anchors: tools/lib/workflow-delta.mjs tools/lib/gate-moves.selftest.mjs tests/mutant-control.mjs tools/lib/rules-from.mjs
 //
 // ci-step: client-guards | Nightly gate - a release builds only on swept code
 // ci-run: node tools/mutant-gate.mjs --nightly-gate
 // ════════════════════════════════════════════════════════════════════════
 import { spawnSync, execFileSync } from 'node:child_process';
-import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname, normalize } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createHash } from 'node:crypto';
@@ -612,27 +612,126 @@ function explain(argv) {
   return 0;
 }
 
-// ── --selftest ────────────────────────────────────────────────────────────
-// ── --rules-from ──────────────────────────────────────────────────────────
-/* Every opted-in guard's mutants -> the rule that caught them, from a full run's log. The
-   sidecars only narrow a rule edit; a mutant missing from one always runs. */
-function rulesFrom(logPath) {
-  const log = readFileSync(logPath, 'utf8').split('\n');
+// ── --rules-from, PROVED (tools/lib/rules-from.mjs) ───────────────────────
+/* A fixture tree: the guard asked about (an old sidecar), another opted-in guard (its sidecar), one with none, and one whose MUTANTS
+   names a constant as lost-answers' does (PK). The log is a GitHub log line, a local one, a CRLF one, an escape. */
+const RF_GUARD = (rows, pre = '') => `// mutant-rule-functions: checks\n${pre}const MUTANTS = [\n${rows.map((r) => `  ${JSON.stringify(r)},`).join('\n')}\n];\n`;
+const RF_TREE = {
+  'tests/asked.mjs': RF_GUARD([['AR-1 one', 'src/a.js', 'x', 'y'], ['AR-2 two', 'src/a.js', 'x', 'z'], ['AR-3 three', 'src/a.js', 'x', 'w']]),
+  'tests/asked.mutant-rules.json': '{\n  "AR-1 one": "AR-9"\n}\n',
+  'tests/other.mjs': RF_GUARD([['OT-1 other', 'src/a.js', 'x', 'y']]),
+  'tests/other.mutant-rules.json': '{\n  "OT-1 other": "OT-1"\n}\n',
+  'tests/fresh.mjs': RF_GUARD([['FR-1 fresh', 'src/a.js', 'x', 'y']]),
+  'tests/lost.mjs': `// mutant-rule-functions: checks\nconst PK = 'src/a.js';\nconst MUTANTS = [\n  ['PK-1 a constant', PK, 'x', 'y'],\n];\n`,
+  'src/a.js': 'x\n',
+  'run.log': 'in-page-7\tUNKNOWN STEP\t2026-12-04T10:00:00.0000000Z   ✓ AR-1 one — caught (AR-1)\n  ✓ AR-2 two — caught (AR-2 [844x390])\n'
+    + '  ✓ AR-3 three — caught (AR-3)\r\n  ✓ OT-1 other — caught (OT-7)\n  ✓ FR-1 fresh — caught (FR-1)\n  ✓ PK-1 a constant — caught (PK-1)\n  ✗ AR-4 four — ESCAPED\n',
+  'other.log': '  ✓ OT-1 other — caught (OT-7)\n',
+};
+const RF_WANT = '{\n  "AR-1 one": "AR-1",\n  "AR-2 two": "AR-2",\n  "AR-3 three": "AR-3"\n}\n';
+/* Each takes one rule out of tools/lib/rules-from.mjs; its label opens with the arm that must go red for it. */
+const RULES_FROM_MUTANTS = [
+  ['RF-2 another guard\'s sidecar is written beside the asked one', 'tools/lib/rules-from.mjs', 'writeFileSync(join(root, out), body);',
+    "writeFileSync(join(root, out), body); writeFileSync(join(root, out.replace(/[^/]+$/, 'other.mutant-rules.json')), body);"],
+  ['RF-3 a MUTANTS that does not read as data throws', 'tools/lib/rules-from.mjs', '} catch (e) {\n    log(`  ✗ ${guard}\'s MUTANTS', '} catch (e) {\n    throw e; log(`  ✗ ${guard}\'s MUTANTS'],
+  ['RF-4 a log that caught none blanks the sidecar', 'tools/lib/rules-from.mjs', 'if (!rows.length) {', 'if (false) {'],
+  ['RF-1 the rule id keeps its viewport', 'tools/lib/rules-from.mjs', "caught.set(m[1], m[2].split(' ')[0]);", 'caught.set(m[1], m[2]);'],
+];
+/* The tool before 2026-12-04, as it ran: every opted-in guard of the tree, from whatever log (the incident, kept as a mutant). */
+function rulesFromBefore([logPath], { root, log }) {
   const caught = new Map();
-  /* The rule's id alone: phone-touch reads "PH-9 [844x390]", and a rule edit names PH-9. */
-  for (const l of log) { const m = /✓ (.*) — caught \(([^)]+)\)\s*$/.exec(l); if (m) caught.set(m[1], m[2].split(' ')[0]); }
-  for (const [guard, src] of guardSources(ROOT)) {
-    const raw = readFileSync(join(ROOT, guard), 'utf8');
-    if (src === null || !/^\/\/ mutant-rule-functions:/m.test(raw)) continue;
-    const split = splitMutants(raw);
+  for (const l of readFileSync(logPath, 'utf8').split('\n')) { const m = /✓ (.*) — caught \(([^)]+)\)\s*$/.exec(l); if (m) caught.set(m[1], m[2].split(' ')[0]); }
+  for (const [guard] of guardSources(root)) {
+    const raw = readFileSync(join(root, guard), 'utf8');
+    const split = /^\/\/ mutant-rule-functions:/m.test(raw) && splitMutants(raw);
     if (!split) continue;
     const names = parseMutants(split.block).map((m) => m[0]);
     const rows = names.filter((n) => caught.has(n)).sort().map((n) => `  ${JSON.stringify(n)}: ${JSON.stringify(caught.get(n))}`);
-    writeFileSync(join(ROOT, guard.replace(/\.mjs$/, '.mutant-rules.json')), `{\n${rows.join(',\n')}\n}\n`);
-    console.log(`  ${guard}: ${rows.length} of ${names.length} mutants on record`);
+    writeFileSync(join(root, guard.replace(/\.mjs$/, '.mutant-rules.json')), `{\n${rows.join(',\n')}\n}\n`);
+    log(`  ${guard}: ${rows.length} of ${names.length} mutants on record`);
   }
   return 0;
 }
+
+/** The arms against one implementation: [id, label, ok, why]. A fresh tree per arm; a throw is red (the tool must complete). */
+function rulesFromArms(impl, dir) {
+  let n = 0;
+  const tree = () => {
+    const root = join(dir, `t${++n}`);
+    for (const [f, t] of Object.entries(RF_TREE)) { mkdirSync(dirname(join(root, f)), { recursive: true }); writeFileSync(join(root, f), t); }
+    return root;
+  };
+  const files = (root, rel = '') => {
+    const out = new Map();
+    for (const e of readdirSync(join(root, rel), { withFileTypes: true })) {
+      const p = rel ? `${rel}/${e.name}` : e.name;
+      if (e.isDirectory()) for (const [k, v] of files(root, p)) out.set(k, v); else out.set(p, readFileSync(join(root, p), 'utf8'));
+    }
+    return out;
+  };
+  /* what one call did: its code (or what it threw) and every file it added, removed or changed */
+  const call = (args) => {
+    const root = tree(); const was = files(root);
+    let code = null; let threw = null;
+    try { code = impl(args(root), { root, log: () => {} }); } catch (e) { threw = String(e.message).split('\n')[0]; }
+    const now = files(root);
+    const moved = [...new Set([...was.keys(), ...now.keys()])].filter((k) => was.get(k) !== now.get(k)).sort();
+    return { code, threw, moved, now };
+  };
+  const said = (r) => `${r.threw ? `threw: ${r.threw}` : `exit ${r.code}`}, moved ${r.moved.join(', ') || 'nothing'}`;
+  const asked = call((root) => [join(root, 'run.log'), 'tests/asked.mjs']);
+  const lost = call((root) => [join(root, 'run.log'), 'tests/lost.mjs']);
+  const none = call((root) => [join(root, 'other.log'), 'tests/asked.mjs']);
+  return [
+    ['RF-1', 'it completes: exit 0, the asked guard\'s rows read from every caught line (a GitHub log, CRLF, a viewport), the id alone',
+      !asked.threw && asked.code === 0 && asked.now.get('tests/asked.mutant-rules.json') === RF_WANT, said(asked)],
+    ['RF-2', 'it touches no other file: only tests/asked.mutant-rules.json moves, though the log caught the other guards\' mutants too',
+      asked.moved.join() === 'tests/asked.mutant-rules.json', said(asked)],
+    ['RF-3', 'a guard whose MUTANTS names a constant (lost-answers\' PK) is refused, exit 2, before any write',
+      !lost.threw && lost.code === 2 && !lost.moved.length, said(lost)],
+    ['RF-4', 'a log that caught none of the guard\'s mutants leaves its sidecar alone, exit 1',
+      !none.threw && none.code === 1 && !none.moved.length, said(none)],
+  ];
+}
+
+/** The arms on the real tool, then each mutant red on the arm it names. Returns the failure count. */
+async function rulesFromSelftest() {
+  const { rulesFrom } = await import('./lib/rules-from.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'hr-rules-from-'));
+  let bad = 0;
+  try {
+    for (const [id, label, ok, why] of rulesFromArms(rulesFrom, join(dir, 'real'))) {
+      if (!ok) bad++;
+      console.log(`  ${ok ? 'ok      ' : 'FAILED  '} rules-from ${id}: ${label}${ok ? '' : ` (${why})`}`);
+    }
+    const scope = pathToFileURL(join(ROOT, 'tools', 'lib', 'mutant-scope.mjs')).href;
+    const mutants = [['RF-1 RF-2', 'the tool before 2026-12-04 (every opted-in guard of the tree)', async () => rulesFromBefore]];
+    for (const [i, [label, file, from, to]] of RULES_FROM_MUTANTS.entries()) {
+      mutants.push([label.split(' ')[0], label.slice(label.indexOf(' ') + 1), async () => {
+        const text = readFileSync(join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
+        const at = text.split(from).length - 1;
+        if (at !== 1) throw new Error(`its anchor stands ${at} time(s) in ${file}`);
+        const copy = join(dir, `rules-from-m${i}.mjs`);
+        writeFileSync(copy, text.replace(from, () => to).replace("from './mutant-scope.mjs'", () => `from ${JSON.stringify(scope)}`));
+        return (await import(pathToFileURL(copy).href)).rulesFrom;
+      }]);
+    }
+    for (const [i, [id, label, load]] of mutants.entries()) {
+      let red = false; let why = null;
+      try {
+        /* red on EVERY arm it names */
+        const arms = rulesFromArms(await load(), join(dir, `m${i}`)).filter(([x]) => id.split(' ').includes(x));
+        if (arms.length !== id.split(' ').length) throw new Error(`no arm is named ${id}`);
+        red = arms.every(([, , ok]) => !ok); why = arms.map(([x, , , w]) => `${x} ${w}`).join('; ');
+      } catch (e) { why = `HARNESS: ${String(e.message).split('\n')[0]}`; }
+      if (!red) bad++;
+      console.log(`  ${red ? 'CAUGHT  ' : 'MISSED  '} rules-from mutant: ${label} (${id}${red ? `: ${why}` : why ? `: ${why}` : ' held'})`);
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+  return bad;
+}
+
+// ── --selftest ────────────────────────────────────────────────────────────
 
 /* The properties, against an implementation; the real one must pass them all and
    every planted mutant must fail at least one. */
@@ -1441,6 +1540,7 @@ async function selftest() {
   }
 
   bad += await lineViewSelftest();
+  bad += await rulesFromSelftest();
 
   /* The CLI, end to end: a skipped proof prints why and exits 0 without running; a
      touched proof runs and its exit code comes back; the plan is cached per job. */
@@ -1647,8 +1747,9 @@ if (isMain(import.meta.url)) {
     else if (argv.includes('--selftest')) code = await selftest();
     else if (argv.includes('--nightly-gate')) code = nightlyStep(process.env);
     else if (argv.includes('--explain')) code = explain(argv);
-    else if (argv[0] === '--rules-from') code = rulesFrom(argv[1]);
-    else { console.error('usage: node tools/mutant-gate.mjs node <guard> --mutate … | --explain [--base REF | --files a,b] [--all] | --selftest'); code = 2; }
+    /* loaded here only: no gating decision reads it, so it is not the gate's own (workflow-delta GATE_OWN) */
+    else if (argv[0] === '--rules-from') code = (await import('./lib/rules-from.mjs')).rulesFrom(argv.slice(1), { root: ROOT });
+    else { console.error('usage: node tools/mutant-gate.mjs node <guard> --mutate … | --explain [--base REF | --files a,b] [--all] | --selftest | --rules-from <run log> tests/<guard>.mjs'); code = 2; }
   } catch (e) {
     console.error(`mutant-gate: ${e.message}`);
     code = e.harness ? 2 : 1;

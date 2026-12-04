@@ -558,14 +558,14 @@ async function wordsArm() {
      100,000 to keep): the hero whose reserve stops the store is told no refill comes; a hero it does not stop keeps the refill line */
   /* ONLY A LINE THE STORE SELLS IS REFILLED (designer 2026-12-02, QA pass 6: the store sells Salted Shrimp, never Cooked Shrimp): the
      crafted line above promises nothing; a store line does, unless the reserve stops the store */
-  if (/store refills/.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
+  if (/store refills/i.test(txt[0] || '')) bad.push('CO-WORDS a crafted short line promises a store refill: ' + JSON.stringify(txt[0]));
   const mixed = I.planOf({ go: 1, gold: 0, heroes: [
     { slot: 0, state: 'go', name: 'Wren', hunt: CELLAR, short: [{ item: FOOD, qty: 5 }, { item: 'salted_shrimp', qty: 3 }] }] });
   const store = S.carryLinesOf(mixed, null, () => null)[0].text;
   if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Store refills in the hunt$/.test(store)) bad.push('CO-WORDS a store line lost its refill: ' + JSON.stringify(store));
   const kept = S.carryLinesOf(mixed, null, (slot) => (slot === 0 ? 100000 : null))[0].text;
   if (!/ · Short of last hunt's use: 5 Cooked Shrimp · Not in bag or Storage · Short of last hunt's use: 3 Salted Shrimp · Gold reserve reached \(100,000 gp\) · No store refills$/.test(kept)
-      || /store refills in the hunt/.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
+      || /store refills in the hunt/i.test(kept)) bad.push('CO-WORDS a hero the reserve stops reads ' + JSON.stringify(kept));
   if (S.againAllWords(2) !== 'Hunt again, both' || S.againAllWords(3) !== 'Hunt again, all three' || S.againAllWords(4) !== 'Hunt again, all four') bad.push('CO-WORDS the end card reads ' + [2, 3, 4].map(S.againAllWords).join(' / '));
   /* THE BILL STILL STANDS ON SCREEN (QA pass 9 F1's sweep): Hunt again says the Blessing bill once and the next press pays it, but a bill whose words left
      the line (an earlier hunt picked, a newer answer) was never given, so the next press says it again and sends nothing */

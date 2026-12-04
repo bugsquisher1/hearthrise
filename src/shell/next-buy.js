@@ -10,8 +10,9 @@
 //            weight chosen at Tamsin's only that weight at its tier or higher, so a better piece of a worn off weight is never the buy
 //   find     no Shop piece fills a bare armor slot, or one worn off the chosen weight: the piece of the hero's weight the plan
 //            would then put on and where it comes from (a bench, a ground's drop), its Show opening there (findPiece); a bare jewelry
-//            slot the same. NEVER FAR BEHIND (12-targets 23.8 (1)): a bare slot's Shop piece more than a gear tier under what the hero's
-//            Level wears is never the buy, nor any find, so past the Shop's top tier the line names the ground that drops the hero's piece
+//            slot the same. NEVER FAR BEHIND (12-targets 23.8 (1)): a Shop piece more than a gear tier under what the hero's Level
+//            wears is never the buy (a bare slot's, or one over a worn piece further behind still: QA played "Seam Jasper Band (1,500 gp)
+//            vs Banded Signet" at Level 100), nor any find, so past the Shop's top tier a bare slot names the ground that drops the hero's piece
 // ...then THE WHOLE SHELF (balance program L03, 2026-11-20; retention dive: at Level 9 with 14,206 gold "between 220 and 300,000 the
 // screen names nothing"): each shelf's next rung, the CHEAPEST the purse covers, else the nearest with how much more it needs:
 //   room     the cheapest next House room rung the house is ready for, materials in hand (home-sections.js; the first rung of a
@@ -88,7 +89,7 @@ function gearBuy(o) {
   const price = new Map(offers.map((x) => [x.item, x.price]));
   const plan = upgradePlan({ bag: offers.map((x) => ({ id: x.item, qty: 1 })), equipment: o.equipment, skills: o.skills, level: o.level, pieces: o.pieces || null,
     prefer: o.prefer, chosen: o.chosen });
-  const picks = plan.picks.filter((p) => price.has(p.id) && (p.replaces || fitsLevel(ITEMS[p.id], o.level)));
+  const picks = plan.picks.filter((p) => price.has(p.id) && fitsLevel(ITEMS[p.id], o.level));
   if (!picks.length) return null;
   /* a bare slot first, then the cheapest, then by id (one answer for one envelope) */
   picks.sort((a, b) => (Number(!!a.replaces) - Number(!!b.replaces)) || (price.get(a.id) - price.get(b.id)) || (a.id < b.id ? -1 : 1));

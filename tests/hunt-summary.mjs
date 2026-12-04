@@ -798,8 +798,8 @@ async function runTests(M) {
     eq(isFind(helmFind, 'heavy helmet'), want(helmFind, 'helmet'), 'a better piece of a worn off weight is never the buy');
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
-    const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +22 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, level: 12, shop: shop(['bronze_belt', 220]) });
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +12 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
@@ -837,8 +837,8 @@ async function runTests(M) {
     const rune = { weapon: 'rune_sword', shield: 'runebound_shield', helmet: 'rune_helm', body: 'rune_platebody', pants: 'rune_platelegs', boots: 'rune_boots',
       gloves: 'rune_gauntlets', belt: 'rune_belt', necklace: 'wolfbone_torc', ring1: 'banded_signet', ring2: 'banded_signet' };
     const at100 = (over) => buy(Object.assign({ purse: 17000000, equipment: rune, skills: { defense: { level: 100, xp: 0 }, melee: { level: 100, xp: 0 } }, level: 100,
-      shop: shop(['fang_studs', 195]) }, over || {}));
-    eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, and no starter piece named as a find');
+      shop: shop(['fang_studs', 195], ['seam_jasper_band', 1500]) }, over || {}));
+    eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, nor the Seam Jasper Band over a worn Banded Signet, and no starter piece named as a find');
     const noGl = { ...rune }; delete noGl.gloves;
     const g100 = at100({ equipment: noGl, shop: shop(['leather_gloves', 160], ['fang_studs', 195]) });
     eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Rune Gauntlets (heavy gloves)', 'rune_gauntlets', { kind: 'hunt', hunt: 'pyre_field' }],
@@ -1278,7 +1278,8 @@ const MUTANTS = [
   { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
   { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)) : []);", to: '&& false) : []);' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },
-  { test: 'T5', file: NEXT, from: 'price.has(p.id) && (p.replaces || fitsLevel(ITEMS[p.id], o.level))', to: 'price.has(p.id)' },
+  { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id)' },
+  { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id) && (p.replaces || fitsLevel(ITEMS[p.id], o.level))' },
   { test: 'T5', file: NEXT, from: 'pool.filter((id) => fitsLevel(ITEMS[id], level))', to: 'pool.filter(() => true)' },
   { test: 'T5', file: NEXT, from: '.concat(jewelSlots().filter((s) => !eq[s]))', to: '' },
   { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },

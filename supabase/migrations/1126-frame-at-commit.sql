@@ -67,6 +67,11 @@
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PIN ────────────────────────────────────────────
+-- LOCKS: the two triggers take player_state's trigger lock (CREATE TRIGGER: SHARE ROW EXCLUSIVE), held to this file's commit through
+-- §5. A writer in flight makes the apply wait, and every player write queues behind a waiting DDL, so the wait is capped (as
+-- 2026-09-23-frame-emit-from-apply.sql): a 55P03 means nothing landed; re-run in a quieter minute. Neither trigger is dropped and made
+-- again on a second apply (each is made only when absent), so a retry takes no ACCESS EXCLUSIVE lock.
+set local lock_timeout = '3s';
 do $mig$
 declare v_src text;
 begin
@@ -128,14 +133,15 @@ end $mig$;
 -- The two triggers. ONE event, ONE condition: a version that moved outside an instance member loop (inside it hr.frame_defer is
 -- 'instance' and the instance's commit point frames its members itself). A constraint trigger's WHEN is read at the UPDATE, not at the
 -- commit, so a member write inside the loop queues nothing.
-drop trigger if exists hr_frame_mark on public.player_state;
-create trigger hr_frame_mark
-  after update on public.player_state
-  for each row
-  when (new.version is distinct from old.version and coalesce(current_setting('hr.frame_defer', true), '') = '')
-  execute function public.hr_frame_mark();
 do $mig$
 begin
+  if not exists (select 1 from pg_trigger where tgrelid = 'public.player_state'::regclass and tgname = 'hr_frame_mark' and not tgisinternal) then
+    create trigger hr_frame_mark
+      after update on public.player_state
+      for each row
+      when (new.version is distinct from old.version and coalesce(current_setting('hr.frame_defer', true), '') = '')
+      execute function public.hr_frame_mark();
+  end if;
   if not exists (select 1 from pg_trigger where tgrelid = 'public.player_state'::regclass and tgname = 'hr_frame_at_commit' and not tgisinternal) then
     create constraint trigger hr_frame_at_commit
       after update on public.player_state

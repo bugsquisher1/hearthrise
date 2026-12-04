@@ -921,7 +921,7 @@ const MUTANTS = [
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
   ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
-  ['jobs: the Work window keeps the Skills tab on its Level line', 'src/shell/windows/work.js', '  tradeLedger.patch(root, ctx, tradeNextLine);', '  tradeLedger.patch(root, ctx);'],
+  ['AW-J1n the Work window keeps the Skills tab on its Level line', 'src/shell/windows/work.js', '  tradeLedger.patch(root, ctx, tradeNextLine);', '  tradeLedger.patch(root, ctx);'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],
   ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],

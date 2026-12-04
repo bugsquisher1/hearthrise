@@ -1843,7 +1843,7 @@ const MUTANTS = [
   { arm: 'TJ-TERMS', name: 'THE SETTLE PRICES A SET BY THE CATALOGUE AT THE SETTLE (B-1)', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: '  v_out := j.out;', repl: '  v_out := greatest(1, coalesce((select r.out from public.hr_trade_recipes r where r.recipe = j.recipe), 1));' },
   { arm: 'TJ-TERMS', name: 'the start freezes one good a set', fn: 'public.hr_trade_job_terms()',
-    find: 'new.out := (select greatest(1, coalesce(r.out, 1)) from public.hr_trade_recipes r where r.recipe = new.recipe);', repl: 'new.out := 1;' },
+    find: 'new.out := coalesce((select greatest(1, r.out) from public.hr_trade_recipes r where r.recipe = new.recipe), 1);', repl: 'new.out := 1;' },
   { arm: 'TJ-TERMS', name: 'a job\'s terms may be rewritten after its start', fn: 'public.hr_trade_job_terms()',
     find: '  elsif new.out is distinct from old.out then', repl: '  elsif false then' },
   { arm: 'TJ-ROOM', name: 'THE START NEVER COUNTS THE ROOM (B-2)', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',

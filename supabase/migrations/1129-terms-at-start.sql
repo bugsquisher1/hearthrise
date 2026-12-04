@@ -126,11 +126,10 @@ create or replace function public.hr_trade_job_terms()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- TERMS-AT-START (1129-terms-at-start.sql; Security B-1): a job's goods a set are the catalogue's AT ITS START, in the transaction that
-  -- took its inputs and its fee. Every insert path gets them here; nothing may move them after.
+  -- took its inputs and its fee. Every insert path gets them here; nothing may move them after. One good a set where the catalogue names
+  -- none (1110's own rule; the start refuses an unknown recipe bad_recipe first, so only a probe row meets it).
   if tg_op = 'INSERT' then
-    new.out := (select greatest(1, coalesce(r.out, 1)) from public.hr_trade_recipes r where r.recipe = new.recipe);
-    if new.out is null then
-      raise exception using errcode = 'HRJ21', message = 'trade job: recipe ' || coalesce(new.recipe, 'null') || ' has no catalogue row to freeze'; end if;
+    new.out := coalesce((select greatest(1, r.out) from public.hr_trade_recipes r where r.recipe = new.recipe), 1);
   elsif new.out is distinct from old.out then
     raise exception using errcode = 'HRJ22', message = 'trade job ' || old.id || ': its goods a set are its start''s (' || old.out || '), never '
       || coalesce(new.out::text, 'null');

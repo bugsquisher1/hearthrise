@@ -418,7 +418,7 @@ if (process.argv.includes('--selftest')) {
     ['the catch-up layer adds a field to the body it forwards', { ...real, [CATCH]: real[CATCH].replace('const next = { ...body, intentId: newIdem() };', 'const next = { ...body, intentId: newIdem(), gold: 500 };') }, 'IS-2'],
     ['a body forwarded under a new key outside the catch-up layer', plant('src/app/boot.js', 'const next = { ...body, intentId: newIdem() }; server.accrue(next);'), 'IS-2'],
     ['an engine intent the pin does not name', plant('src/shell/windows/inventory/actions.js', "cs.edgeIntent('grant_gold', { qty: 5 });"), 'IS-5'],
-    ['the builder grew a price field', { ...real, [EDGE]: real[EDGE].replace("shop_buy: Object.freeze(['offer', 'qty']),", "shop_buy: Object.freeze(['offer', 'qty', 'price']),") }, 'IS-5'],
+    ['the builder grew a price field', { ...real, [EDGE]: real[EDGE].replace("shop_buy: Object.freeze(['offer', 'qty', 'shown']),", "shop_buy: Object.freeze(['offer', 'qty', 'shown', 'price']),") }, 'IS-5'],
     ['the builder grew a verb', { ...real, [EDGE]: real[EDGE].replace("eat: Object.freeze(['item']),", "eat: Object.freeze(['item']),\n  grant_gold: Object.freeze(['qty']),") }, 'IS-5'],
     ['the buyer\'s market wire grew an ask', { ...real, [EDGE]: real[EDGE].replace("market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver']),", "market_buy: Object.freeze(['listing', 'qty', 'max_each', 'deliver', 'ask_each']),") }, 'IS-5'],
     ['a market subfield named like a value, pinned too', { ...real, [EDGE]: real[EDGE].replace("market_cancel: Object.freeze(['listing']),", "market_cancel: Object.freeze(['listing', 'refund_gold']),") }, 'IS-5'],

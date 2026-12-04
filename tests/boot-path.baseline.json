@@ -1238,6 +1238,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa15-ui: Leave key blocked by any open window/dialog, Chat steps aside for a four-seat hunt, held keys replayed across a hero switch, the outgrown pick gives way (+0.5 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 824894,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "lane/sec-fix-b, Security part B B-4: the Shop's Buy, the House, the key ring and the bag's Expand send the gold they show (edge-intents.js shown field and its bound, home-intents.js buyHome's shown gold); +0.1 KB gzip, measured against the branch point 805.5"
       }
     ]
   }

@@ -1434,3 +1434,93 @@ With the old deed a player who runs no job (QA's, whose ore a smelt took) idles 
 2. **The Hearth Chest at Level 100. Ruled: it scales with the key, as designed.** A key's content is its row (`src/data/chests.js` `CHEST_KEYS`: Bronze holds Cooked Shrimp and Tempering Salts, Platinum Cooked Lobster and tier 7 weapons), and a key is the Tower landing that dropped it. A Level 100 opening a Bronze Key gets a Bronze Key's loot. No change.
 3. **Two gold glows. Ruled: right for this release.** The gold glows are Ember and Steel (`hall-works.js` `WEAPON_GLOW`, 9.5a). The top glows are Crowns-only (Tyler 2026-11-30), and nothing on money is built before the Security GO (S-17 a), so no Crowns store ships yet. They are designed (10-premium section 4, sink 2), not cut, and the window names no Crowns tier until that store exists.
 4. **The Clan window and Temper. Ruled: Temper ships dark and is armed at release, the Clan's purse, asks and feast stay hidden.** Temper (`temper_steps`) is built, on the Security list (S-22) and off until the GO, as every money channel is (CLAUDE.md 3.3b). It is the week-two sink of 23.1. The Clan's feast, purse, upkeep and work orders belong to the Castle, which Tyler kept and let wait (2026-11-21), so they stay hidden as half-built work (CLAUDE.md 3.5). The window ships the roster, the found and the chat.
+
+## 24. QA pass 16 player B: the first week's gold, one coach, the morning's stoppers, after the Tower, the Risk and the gear line (2026-12-04, designer, lane/qa16-design)
+
+QA pass 16 player B played a fresh four for seven days blind (build c81f6b9891). Fun by day 4, 3, 3, 4, 2, 3, 2: the best day was chop, saw and cook buying the Farmstead, the worst two were the same morning card again.
+
+### 24.1 Gold in the first week (P1)
+
+**How it plays:** your first gold buys the Homestead, then the dummy's skills and each room as your night's jobs bring its goods. The morning your purse holds most of a day's pay with nothing open to buy, the coach offers bought hunting time once: [Up to 1 a day] [Up to 2 a day] [Not now]. From then the purse has three goals that never wait on each other: the next House row, the dummy, and the hours.
+
+**Found, by play** (`.lane-scratch` script on `tools/qa/local-world.mjs`: a fresh account, the Cellar, the recruit press, the four on the advised ground 10 h a day, every House buy the window offers pressed each morning, the loot sold, the night's jobs on ore, logs, bars, planks, fish and the meal, day skips; no console error):
+
+| Day | Levels | Earned (coin + loot) | Morning purse | Bought | Left |
+|---|---|---|---|---|---|
+| 1 | 5 to 15 | 454,000 | 458,000 | deed, dummy Melee and Ranged | 32,000 |
+| 2 | 19 | 506,000 | 538,000 | crate, dummy Magic | 125,000 |
+| 3 | 23 | 500,000 | 623,000 | Farmstead, Cellar 1, chest | 234,000 |
+| 4 | 26 | 480,000 | 714,000 | dummy Defense | 114,000 |
+| 5 | 28 | 468,000 | 580,000 | nothing open | 580,000 |
+| 6 | 30 | 451,000 | 1,031,000 | nothing open | 1,031,000 |
+| 7 | 32 | 441,000 | 1,469,000 | nothing open | 1,469,000 |
+
+A four earns 110,000 to 126,000 a hero a day, as 23.1's model said. Play and model part on day 5, and QA's 1.51M on day 7 is this table's day 7. Three causes:
+1. **Every row left waits on goods the first nights do not make.** Cellar 2 and 3 ask Oak and Willow Logs (Woodcutting 11 and 21), the strongbox Iron Bars, the Manor Iron, Oak Planks, a gem and thread, the Garden wheat and pumpkins (Farming 11 and 31). The model opened every goods row on day 2.
+2. **The dummy was the model's whole gold-alone week** (1.4M of the 2.4M it spent), and QA never bought it. A player who skips it holds a day of pay idle from day 1.
+3. **The block card, the designed answer to a full purse (9.3), waited for 3 days of pay**: 1.7M for a four at Level 28. Nobody reached it in week one.
+
+**Ruled: bought hunting time is the first week's gold-alone goal beside the House.** `src/data/time-blocks.js` `STANDING.offerDays` 3 to 0.75 (lever `econ.block-rule-offer`; `1072` regenerated, STAGED): the card comes the morning the purse holds three quarters of a day of the company's pay. It is still one offer, never on by default, so a first gold is never spent for the player. Kept: the House's prices (each row half a day to a day of a four's pay, 23.1), the dummy's ladder, the block prices. The dummy's line says what it does: "Train a combat skill at home · No hourly fee · One per account" (it read "yard speed, no fee").
+
+**Why not the other dials.** Cutting the early coin rows (22.8) trims a tenth and moves every price measured against the wage. Dearer rooms only make the same goods wait longer on a bigger pile. A dearer dummy taxes the player who wants it and does nothing for the one who never buys it, which is QA's player. Gear is no gold goal in week one (drops only, the market paused) and Temper (40, armed after the Security GO) is week two's.
+
+**The model and the band** (`tools/balance-program/redesign/sinks/first-weeks.mjs`, EL-WEEK in `tests/econ-levers.mjs`): a row's goods wait for the nights its trades take (`tradesFor`, `goodsNights`: one hero's town day a night, a four's trades side by side, a hero alone's one after another), the block card is a named goal from the day it is offered, and a company that never buys the dummy is read beside every shape. Band: half a day of net pay idle at most (23.5), a day for the company that skips the dummy (`NO_DUMMY_DAYS_MAX`). The model buys no block, so it reads only that a goal is offered: what the player then spends is the play below. MEASURED: the four that skips the dummy 3.0 days idle with the card at 3 (red, QA's week) and 0.94 at 0.75, the card on day 2. Every other shape 0.0 to 0.8. New mutant: the card back at 3 days.
+
+**PLAYED, after:** the same script, three more weeks. "Blocks" is the card's [Up to 1 a day], the server's own sweep buying them (`hr-time-auto`).
+
+| A four that | Card | Day 2 | Day 3 | Day 5 | Day 7 | Level on day 7 |
+|---|---|---|---|---|---|---|
+| buys every row and the dummy, the card at 3 days (before) | never | 125,000 | 234,000 | 580,000 | 1,469,000 | 32 |
+| skips the dummy, the card at 3 days (before; QA's player) | day 5 | 916,000 | 1,024,000 | 1,957,000 | 2,517,000 | 33 |
+| skips the dummy, the card at 0.75 days (now) | day 1 | 783,000 | 745,000 | 1,359,000 | 1,897,000 | 34 |
+| buys every row and the dummy, the card at 0.75 days (now) | day 1 | 126,000 | 99,000 | 272,000 | 820,000 | 34 |
+
+Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 4 hours of each hero's wage). With the card taken and the House bought as it opens, the purse is the limit through day 5: on days 2 and 4 the sweep skipped the blocks because the purse stood under the reserve, so the player chose between a room, the dummy and two more hours. From day 6 the House waits on Oak, Iron and Willow again and one block a day leaves about 270,000 a day over (820,000 on day 7, against 1,469,000 before, two Levels higher). The player who refuses the dummy too holds 1.9M, against 2.5M. In both the card has offered [Up to 2 a day] once, which spends more than a four nets, so what is left is the player's choice to save, not gold with nowhere to go. Named for the House's owner: the week-two rows (Cellar 2 and 3, the strongbox, the Manor) wait on Oak, Iron and Willow, so the coach's House line should name the job that makes the missing good (24.2's deed line names only the gold). No console error in any run.
+
+### 24.2 One first-hour coach, and a morning goal (P2)
+
+**How it plays:** in the Cellar the coach says "Hunt here to Level 5 for Meadowbrook Thicket" until Level 5, and nothing tells you to leave before the Cellar lets you go. Back in town under Level 5 nothing sends you to the Thicket. Each morning What next leads with the day's goal: the House row your purse covers, a task, the Tower, a new ground. The harvest comes after them.
+
+**Found:** "Out to the brook" hidden with Got it let the next card through, "Cash in: Leave the hunt", at Level 2 (d1-06). At Level 3 in town "Into the Thicket → Enter" stood beside Hunts' "2 Levels under" (d1-10). What next led with "Harvest N Turnip plots" all seven mornings: the harvest sat above every goal in `nextGoal`.
+
+**Ruled: one script, gated by Level, and the chores last.** `src/data/hunt-tutorial.js`: "Cash in", Tamsin's wolves and "Into the Thicket" wait for the Thicket's floor (`THICKET_OPEN`, the fact "Out to the brook" ends on). What next's order is now: what is wrong, a hero, stamina, the step up, the deed the purse covers, Tamsin, the Tower never climbed (new line, "Climb the Burning Tower · Town → Burning Tower"), the saving, a party, the gear, the ground, and last the harvest, the land and the skill. The Tower card is no longer a `knowledge` card: a four levels together, so "another hero past Level 5" passed it by on every hero. It shows once for the account. Guards: `tests/hunt-core/sewer.mjs` `tutorial-one-script` and `qa16-coach` (5 new mutants).
+
+**Walk-through** (the real chain, `currentCard` on the facts of each step; every id grepped in `src/data`):
+
+| Step | The hero holds and can reach | The card |
+|---|---|---|
+| 1 | Level 1, the start kit, Tamsin's rats taken, in the Cellar | Kill 15 Giant Rats (her task) |
+| 2 | Level 2, the count hidden with Got it | "Hunt here to Level 5 for Meadowbrook Thicket" |
+| 3 | Level 2, that hidden too | nothing (was "Cash in") |
+| 4 | Level 3, left by hand, in town | "Hunt here to Level 5" again, or nothing if hidden (was "Into the Thicket") |
+| 5 | Level 5, the Cellar ends itself (`endsAtLevel` 5) | Tamsin's wolves, then Into the Thicket, the Thicket's band [5, 15] |
+
+### 24.3 The morning's stoppers (P2)
+
+**How it plays:** a hunt that stopped on a full bag, no food or no stamina says so first on the card you come back to, with the one press that fixes it beside it. The Crier asks about the bag only when it is filling.
+
+**Ruled and built: the Crier's bag line** keys on a bag at 80 of its spaces with Storage empty (`src/data/town-criers.js` `bag_filling`, `CRIER_BAG_FULL_PM` 800; `src/session/crier-facts.js`), never at 19 of 100. Guard: `tests/town-criers.mjs` TC-8 and a mutant.
+
+**Spec for the client lane (Coordinator):** the away card and the summary's Back in town lead with the stopper when the hunt ended `bag_full`, `heals_out`, `ammo_out`, `runes_out` or `stamina`, above "How close it came", with one press: bag full, "Sell junk for N" (the loot plan's sale, one `vendor_sell_many`) or "Deposit N stacks"; out of food, the Cook job for that food or the store food set on the bar; out of stamina, the next bought block's price while the purse holds it. `src/shell/after-hunt.js` `NEXT` has no `bag_full` row today, so a bag-full end says nothing after it.
+
+### 24.4 After the Tower (P2)
+
+**How it plays:** you send the four up the Tower from the Glade. When the climb ends the four walk back to the Glade and hunt on with the stamina the day has left. You picked it once, with the Tower's Enter.
+
+**Ruled: a Tower climb ends back on the ground the party hunted before it.** One press set both legs, in a session (CLAUDE.md section 1), so it is an itinerary and not a hunt the server started alone. The climb's "When the hunt ends" reads "Back to Mosslight Glade" by default, and Wait in town, the job and the yard stay on the list. It runs only on an automatic end (`floor_time`, a fall, the climb's own end) and only with a quarter hour of stamina left; a Leave by hand waits in town, as every hand leave does.
+
+**Spec for backend (Coordinator; not data alone):** a fourth `AFTER_CHOICES` row `{ id: 'back', runs: 'hunt' }` (`src/data/hunt-after.js`), frozen at the Tower's start with the leader's last ground (`hunt_sessions` before it) and the seats. The end's settle starts that party hunt through the party start's own checks, journalled, and the summary names it. `AFTER_DEFAULT` for a Tower start is `back`; a normal ground keeps `job`.
+
+### 24.5 Where the Risk is learned and changed (P2)
+
+**How it plays:** back from your four's first hunt on the scale, the coach says "Pick a Risk · Hunts → Meadowbrook Thicket → Risk" (played, the first evening), and in Hunts "Steady is set · Bold pays more and can die" over the three buttons. In a hunt, the bar's "Risk Steady" is a press that opens that ground's page at its Risk.
+
+**Found:** the card existed (`risk_pick`) and never showed: it was a `knowledge` card, and a four recruited together has "another hero past Level 5" from its first party hunt on, so every hero passed it by.
+
+**Ruled and built:** `risk_pick` is a choice, not knowledge, and waits for the hero to have hunted on the scale (`THICKET_BEHIND`): once for the account, in town, until a Risk is picked or Got it. **Spec for the client lane:** the hunt top bar's Risk word (`hunt-topbar.js` `depthMark`) is a button that opens Hunts on the hunted ground with its Risk row in view, and the row's note says "from the next hunt" (the server plays a new Risk from the next hunt, 1056).
+
+### 24.6 The gear line names what the hero can get and wield (P3)
+
+**How it plays:** a club at Level 9 reads "Next gear at Level 10: Iron Warhammer · Mosslight Glade". Below 5 it reads "Klappa's Klub · Meadowbrook Thicket".
+
+**Ruled and built:** `nextGoal`'s gear line keeps a weapon only of the family in the hero's hands (`wieldsLike`: the item's `weaponType`), and names the open ground that drops it (`dropGroundOf`, from `reachableSources`' door). A piece from the Shop or the kit keeps the line without a ground. Guard: `qa16-coach` and its mutant.

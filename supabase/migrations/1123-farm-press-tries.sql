@@ -101,8 +101,8 @@ $b$)
     order by n loop
     v_def := replace(pg_get_functiondef('public.hr_farm_harvest(integer,integer,uuid)'::regprocedure), chr(13), '');
     v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
-    -- a second apply: the body already holds the replacement
-    if v_n = 0 and strpos(v_def, v_r.repl) > 0 then continue; end if;
+    -- a second apply: the body already holds the replacement (one whose anchor is gone, or one that keeps its anchor's text)
+    if (v_n = 0 or strpos(v_r.repl, v_r.find) > 0) and strpos(v_def, v_r.repl) > 0 then continue; end if;
     if v_n <> 1 then raise exception 'FARM-PRESS-TRIES splice %: hr_farm_harvest holds its anchor % times, want 1', v_r.n, v_n; end if;
     execute replace(v_def, v_r.find, v_r.repl);
   end loop;

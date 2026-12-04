@@ -1584,7 +1584,8 @@ const MUTANTS = [
   { name: 'an unsaid leader\'s line reads The rest hunt on in the account\'s own party', arm: 'apart', want: /^CO-APART unsaid/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'exists (select 1 from public.hunt_parties p2 where p2.id = p_party and p2.closed_at is null))', replace: 'false)' },
   { name: 'the leader\'s said line is not read', arm: 'apart', want: /^CO-APART the rest hunt on/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
-    find: 'select coalesce((select ps.party_leave_together from public.hunt_parties p', replace: 'select coalesce((select null::boolean from public.hunt_parties p' },
+    /* (1130-lever-sweep.sql: the line is read as the settle plays it, the pick or, inside its seed horizon, the line before it) */
+    find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then null::boolean else null::boolean end' },
   { name: 'a member\'s own line is its rule (the per-hero box)', arm: 'apart', want: /^CO-APART a member line/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
   { name: 'the end card sends no slots (the whole account)', arm: 'viewed', want: /^CO-VIEWED the press sent/, src: ['src/shell/carry-on.js',

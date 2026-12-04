@@ -96,17 +96,19 @@ begin
     ('public.hr_talent_spend_plan(integer,text,uuid)', 'f5fcbd05864d93d3c31c3587437955da', '9365f961ddaa4f3961abdd04446b3587'),
     ('public.hr_talent_spend_suggested(integer,text,uuid)', '0764c3c89d0d94f8280c64115ff196d0', 'a88cc224eef5990408718badfaae5ac9'),
     ('public.hr_talent_auto_set(integer,text,uuid)', '91ffaa9f8f10984fbf1581274c3d986d', '1d836c12502a80118cde544eb55b9071'),
-    ('public.hr_talent_reset(integer,bigint,uuid)', '15fee31dcb10f33d3697d43f660d22ad', 'd5c3f78f9b9792b607c5dbf57b5a48e3'),
-    ('public.hr_item_lock(integer,text,boolean,uuid)', '1049a76d630cdcab430338c84c20c3b2', '895ad7b129c26f69151b81d2439032b0'),
-    ('public.hr_item_lock_many(integer,jsonb,boolean,uuid)', 'd580c795decb10e92943db89b01c7648', '0dc94153b6e0af5b440e64bbc8345b8c'),
-    ('public.hr_loot_plan_copy(integer,integer,uuid)', '923aeab2ed79608c2b87570969b509ca', 'c297895491e3a72db77e0d146356902b'),
-    ('public.hr_loot_rule_set(integer,text,text,uuid)', 'cfa8fc9bce2ea4c1e626eb8b4cf5adc6', '1c52e11698e1a6556af11489ce9b7714'),
-    ('public.hr_companion_equip(integer,text,boolean)', '2ae09a1726c13787e0bd6a0df4871b23', '55731a95fed40b1e6bce9dd929060c2e')) t(fn, pre, post) loop
+    ('public.hr_talent_reset(integer,bigint,uuid)', '15fee31dcb10f33d3697d43f660d22ad', 'd5c3f78f9b9792b607c5dbf57b5a48e3')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
+  end loop;
+  -- THE FIVE INSERTIONS (§4 splices 9 to 13: the item rules and the companion) are pinned by their ANCHOR, the line they follow, held exactly
+  -- once (the splice loop raises otherwise), not by md5: each is one refusal inserted after the hero lock, whatever else the body says, and
+  -- the guards that plant defects in these verbs' own files (tests/loot-dispatch.mjs --mutate) replay the whole chain through this file.
+  -- Their images as written: hr_item_lock 1049a76d -> 895ad7b1, hr_item_lock_many d580c795 -> 0dc94153, hr_loot_plan_copy 923aeab2 -> c2978954, hr_loot_rule_set cfa8fc9b -> 1c52e116, hr_companion_equip 2ae09a17 -> 55731a95.
+  foreach v_md5 in array array['public.hr_item_lock(integer,text,boolean,uuid)', 'public.hr_item_lock_many(integer,jsonb,boolean,uuid)', 'public.hr_loot_plan_copy(integer,integer,uuid)', 'public.hr_loot_rule_set(integer,text,text,uuid)', 'public.hr_companion_equip(integer,text,boolean)'] loop
+    if to_regprocedure(v_md5) is null then raise exception 'PIN: % is missing', v_md5; end if;
   end loop;
 end $mig$;
 
@@ -503,16 +505,17 @@ begin
     ('public.hr_talent_spend_plan(integer,text,uuid)', '9365f961ddaa4f3961abdd04446b3587'),
     ('public.hr_talent_spend_suggested(integer,text,uuid)', 'a88cc224eef5990408718badfaae5ac9'),
     ('public.hr_talent_auto_set(integer,text,uuid)', '1d836c12502a80118cde544eb55b9071'),
-    ('public.hr_talent_reset(integer,bigint,uuid)', 'd5c3f78f9b9792b607c5dbf57b5a48e3'),
-    ('public.hr_item_lock(integer,text,boolean,uuid)', '895ad7b129c26f69151b81d2439032b0'),
-    ('public.hr_item_lock_many(integer,jsonb,boolean,uuid)', '0dc94153b6e0af5b440e64bbc8345b8c'),
-    ('public.hr_loot_plan_copy(integer,integer,uuid)', 'c297895491e3a72db77e0d146356902b'),
-    ('public.hr_loot_rule_set(integer,text,text,uuid)', '1c52e11698e1a6556af11489ce9b7714'),
-    ('public.hr_companion_equip(integer,text,boolean)', '55731a95fed40b1e6bce9dd929060c2e')) t(f, m) loop
+    ('public.hr_talent_reset(integer,bigint,uuid)', 'd5c3f78f9b9792b607c5dbf57b5a48e3')) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
       v_bad := v_bad || format(' %s (pin %s, md5 %s);', v_fn, v_md5, (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure)); end if;
   end loop;
   if v_bad <> '' then raise exception 'VERIFY(b): bodies off their post pins:%', v_bad; end if;
+  for v_fn, v_md5 in select * from (values ('public.hr_item_lock(integer,text,boolean,uuid)', 'item_lock'), ('public.hr_item_lock_many(integer,jsonb,boolean,uuid)', 'item_lock_many'), ('public.hr_loot_plan_copy(integer,integer,uuid)', 'loot_plan_copy'), ('public.hr_loot_rule_set(integer,text,text,uuid)', 'loot_rule_set'), ('public.hr_companion_equip(integer,text,boolean)', 'companion_equip')) t(f, verb) loop
+    if (select (length(prosrc) - length(replace(prosrc, format('public.hr_hunt_open_refusal(%L, v_uid, p_slot)', v_md5), '')))
+               / length(format('public.hr_hunt_open_refusal(%L, v_uid, p_slot)', v_md5))
+          from pg_proc where oid = v_fn::regprocedure) <> 1 then
+      raise exception 'VERIFY(b): % does not refuse an open hunt exactly once', v_fn; end if;
+  end loop;
   -- (c) THE PROBE: a hero leading a party of one, hunting; its line pressed mid-hunt is the pick at once and played only from the horizon
   update public.hr_hunt_config set enabled = true where id;
   select g.hunt_id into v_hunt from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id

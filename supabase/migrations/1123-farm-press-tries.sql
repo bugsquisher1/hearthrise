@@ -40,7 +40,7 @@
 -- EDGE: none (no engine change). CLIENT: none needed (the harvest line reads the answer's qty and xp).
 -- ORDER: 1123 in its name, after 1121-press-key-first.sql, whose post image §0 pins. A second apply of the staged tail: 1079 restates its
 --   own body and 1121 splices it again before this file's splice runs again (1017's and 1079's pins accept this file's image).
--- COST (100x players): one primary-key-sized catalogue read a harvest. No row, table or index.
+-- COST (100x players): one read of a ~130-row catalogue a harvest (no index needed at that size). No row, table or index.
 -- REVERSIBLE: restate hr_farm_harvest from §0's pre image (1121's post).
 -- ════════════════════════════════════════════════════════════════════════
 

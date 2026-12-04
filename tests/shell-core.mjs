@@ -824,7 +824,9 @@ async function runTests(mods) {
     eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, hbar], 12, 44, { width: 1348, height: 697 }, 160),
       { left: 274, bottom: 146, max: 485 }, 'at 1366x768 the room under the panel is too short: it slides right past the panel, not the far bar');
     eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, hbar], 12, 44, { width: 1348, height: 697 }, 160, false),
-      { left: 12, bottom: 146, max: 79 }, 'in a hunt (QA pass 16) it never slides out over the fight: home, under the panel');
+      { left: 936, bottom: 146, max: 485 }, 'in a hunt (QA pass 16) it never stops beside the panel over the fight: the far end of the bar\'s row');
+    eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, { left: 900, top: 12, width: 436, height: 500 }], 12, 44, { width: 1348, height: 697 }, 160, false),
+      { left: 936, bottom: 146, max: 27 }, 'in a hunt with the far end taken too: still the far end (over its foot, never the seats or the middle)');
     eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4], 12, 44, { width: 600, height: 697 }, 160),
       { left: 12, bottom: 146, max: 79 }, 'no room to slide: it stays home, under the panel, however short');
     eq(HUD.homeAt({ left: 12, width: 400 }, [], [], 12, 44, { width: 1422, height: 829 }, 160), { left: 12, bottom: 44, max: null }, 'nothing near: home, uncapped');

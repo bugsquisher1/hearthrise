@@ -1957,7 +1957,8 @@ async function workFirstPress(page, tag, spent, fails) {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
     const list = document.querySelector(w + ' .hw-trade-list');
     return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-rows .hw-job .hw-work-go')),
-      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent };
+      buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
+      win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')) };
   }, W);
   const whole = (b) => !!b && b.top >= m.list.top - 0.5 && b.bottom <= Math.min(m.H, m.list.bottom) + 0.5;
   if (m.scroll) fails.push('PH-42 [' + tag + '] CONTROL: the sheet opened scrolled ' + m.scroll + ' px');
@@ -2785,8 +2786,8 @@ const MUTANTS = [
   ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key, .hs-keytip::before { display: none; }\n', ''],
   ['PH-41 Settings lists the Controls page on a phone', 'src/shell/settings-model.js', "  if (row.type === 'hotkey' && keylessOn(ctx)) return false;\n", ''],
   ['PH-41 a phone\'s help line names its shortcut','src/shell/shell.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, doc.documentElement.classList.contains('is-touch'))"],
-  ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-hallmark')", 'above = dayEl'],
-  ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-hallmark')", "above = root.querySelector('.hw-hallmark')"],
+  ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
+  ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", "above = root.querySelector('.hw-work-company')"],
   ['PH-33 the widget keeps its 320 px floor beside a sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) .hs-widget.is-action-bar { min-width: 0; }\n', ''],
 ];
 

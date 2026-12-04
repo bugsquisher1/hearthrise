@@ -45,10 +45,11 @@ export function renderWork() {
     + '<div class="hw-burying hw-work-now" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="work-stop">' + t('controls.stop') + '</button></div>'
     /* THE WORK DAY (1059-company-trades.sql): today's town work left; nothing gates on it here, the server stops the work */
     + '<p class="hs-note hw-work-day" role="status"></p>'
-    /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17) */
-    + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     + jobsPaneHtml()
     + '<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>'
+    /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17), under the list it explains (QA pass 14:
+       over it, it pushed the first job past a 667x375 sheet) */
+    + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     /* THE BOUGHT WORK AT THE LIST'S FOOT (QA pass 14: at 844x390 it stood over every job and no Start showed unscrolled); patch lifts it under the day once the day is spent */
     + workBlocksPaneHtml()
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
@@ -79,7 +80,7 @@ renderWork.patch = function patchWork(body, ctx) {
   text(dayEl, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
   cls(dayEl, 'is-off', !day);
   /* a spent day's next press is a block, so the block stands under the day; with work left, the first job does */
-  const blocks = root.querySelector('.hw-work-blocks'), above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-hallmark');
+  const blocks = root.querySelector('.hw-work-blocks'), above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company');
   if (above.nextElementSibling !== blocks) above.after(blocks);
   patchWorkBlocksPane(root, ctx, sc);
   patchJobsPane(root, ctx, sc);

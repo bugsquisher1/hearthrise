@@ -74,7 +74,7 @@ import { gzipSync } from 'node:zlib';
 import { lex } from './guard-anchors.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 import { readBuild, stampFile, stripFile, stampKind, moduleSpecifiers, moduleStamps, pageTags } from './lib/version-stamp.mjs';
-import { loadEsbuild, minifiable, minifyModule, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
+import { loadEsbuild, minifiable, minifyModule, minifiableScript, minifyScript, bundleGame, gameListText, preloadBlock, moduleGraph, isEsm,
   minifiableCss, minifyStylesheet, cssUnminified, cssRules, RUNTIME_MODULES, RUNTIME_FILES, GAME_LIST, ENTRY } from './lib/site-delivery.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -83,6 +83,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLISH = Object.freeze([
   '*.html',                                                  // the pages at the root: the notice and the game
   'CNAME',                                                   // the custom domain (a branch deploy reads it; kept for the rollback)
+  'sw.js',                                                   // the worker that keeps the ?v= files (src/platform/sw-killswitch.js registers it)
   'src/**/*.js', 'src/**/*.css',                             // every module and stylesheet
   'assets/brand/hearthrise-crest.png',                       // the loading shell, the sign-in screens, the notice
   'assets/brand/hearth-square.png',                          // Hearth Square behind the account screens (src/app/auth-backdrop.js)
@@ -300,7 +301,7 @@ export const BOOT_PAGE = 'play.html';
 export const BOOT_BASELINE = join(ROOT, 'tests', 'boot-path.baseline.json');
 export const BOOT_STAGES = Object.freeze(['sign-in', 'town']);
 /* A cut bigger than this is red until --boot-path-write locks it in, so the ceiling follows every real cut down. */
-export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096 });
+export const BOOT_SLACK = Object.freeze({ modules: 2, gzipBytes: 4096, files: 2, rounds: 0 });
 const MIN_WHY = 20;
 /* Non-vacuity: a reader that found no page tag or no import measures nothing. */
 const BOOT_FLOORS = Object.freeze({ 'sign-in': 4, town: 5 });
@@ -321,6 +322,44 @@ export function pageLoads(html) {
 export const gameList = (text) => Array.from(text.matchAll(/['"](src\/[^'"]+\.js)['"]/g), (m) => m[1]);
 
 /**
+ * THE WATERFALL (QA pass 14, 2026-12-04): the round in which a browser asks for each script and stylesheet of the boot path, the page
+ * being round 1. A round is a trip to the server and back (Chrome's Fast 3G: 0.56 s). Chromium's preload scanner asks for NOTHING in a
+ * document that carries a CSP meta, so a tag is asked for when the parser reaches it, and the parser waits at every blocking classic
+ * script until it has arrived (measured on the local Pages copy, tools/load-bench.mjs: two blocking scripts first in <head> put every
+ * other file two rounds back). With no CSP meta the scanner asks for every tag in round 2. A module's static import that nothing asked
+ * for sooner comes one round after its importer. The game list (boot.js's preloads) is asked for once the sign-in graph has run.
+ * Pure: the page, the graph and the list are arguments. @returns {{ round: Map<string, number>, run: number }}
+ */
+export function waterfall(html, graph, list) {
+  const page = html.replace(/<!--[\s\S]*?-->/g, '');
+  const scanner = !/<meta\b[^>]*http-equiv\s*=\s*"Content-Security-Policy"/i.test(page);
+  const round = new Map();
+  const ask = (file, r) => { if (file && (!round.has(file) || round.get(file) > r)) round.set(file, r); };
+  let at = 2;   // the parser's round: the page has arrived
+  for (const m of page.matchAll(/<(script|link)\b([^>]*)>/g)) {
+    const attr = (k) => (new RegExp('\\b' + k + '\\s*=\\s*"([^"]*)"').exec(m[2]) || [])[1];
+    const isLoad = m[1] === 'script' ? !!attr('src') : /^(?:stylesheet|preload|modulepreload)$/.test(attr('rel') || '');
+    const file = isLoad ? local(m[1] === 'script' ? attr('src') : attr('href'), '') : null;
+    if (!file) continue;
+    ask(file, scanner ? 2 : at);
+    const blocking = m[1] === 'script' && attr('type') !== 'module' && !/\b(?:async|defer)\b/.test(m[2]);
+    if (blocking) at = Math.max(at, round.get(file) + 1);
+  }
+  const follow = (seeds) => {
+    const todo = Array.from(seeds);
+    while (todo.length) {
+      const f = todo.shift(), r = round.get(f);
+      for (const t of (graph.get(f) || { static: [] }).static) if (!round.has(t) || round.get(t) > r + 1) { round.set(t, r + 1); todo.push(t); }
+    }
+  };
+  follow(round.keys());
+  const run = Math.max(at, Math.max(...round.values()) + 1);   // the entry runs once its graph is in and the page is parsed
+  for (const f of list) ask(f, run);
+  follow(list);
+  return { round, run };
+}
+
+/**
  * What a player loads to the sign-in screen and to the first town, as served. Pure: the site and its import graph
  * (tools/lib/site-delivery.mjs moduleGraph) are arguments, so the proof plants a growth into either.
  * @param {{files: Map<string, number>, read: (path: string) => string}} site
@@ -336,35 +375,48 @@ export function bootPath(site, graph) {
   const signIn = closure(loads.map((l) => l.file));
   const list = site.files.has(GAME_LIST) ? gameList(site.read(GAME_LIST)) : [];
   const town = closure([...signIn, ...list]);
+  const { round } = waterfall(site.read(BOOT_PAGE), graph, list);
   const measure = (set) => {
     const files = Array.from(set).filter((f) => site.files.has(f)).sort();
     const gzip = files.reduce((a, f) => a + gzipSync(Buffer.from(site.read(f))).length, 0);
-    return { modules: files.filter((f) => f.endsWith('.js')).length, files: files.length, gzipBytes: gzip, list: files };
+    const rounds = files.reduce((a, f) => Math.max(a, round.get(f) || 0), 0);
+    return { modules: files.filter((f) => f.endsWith('.js')).length, files: files.length, gzipBytes: gzip, rounds, list: files };
   };
   return { 'sign-in': measure(signIn), town: measure(town) };
 }
 
 /** The ceiling rows' last row per stage, or null when the stage was never pinned. */
 const ceilingOf = (rows) => (Array.isArray(rows) && rows.length ? rows[rows.length - 1] : null);
+/* WHAT A CEILING HOLDS: the modules and gzip bytes since 2026-11-19; the files a stage asks for (its requests for code and style) and the
+   rounds it waits through (THE WATERFALL) since QA pass 14. A dimension's ceiling is the last row that carries it. */
+const DIMS = Object.freeze([
+  { key: 'modules', say: (n) => n + ' modules' },
+  { key: 'gzipBytes', say: (n) => kb(n) + ' KB gzip' },
+  { key: 'files', say: (n) => n + ' files' },
+  { key: 'rounds', say: (n) => n + ' rounds of requests' },
+]);
+const ceilingFor = (rows, key) => (Array.isArray(rows) ? rows.slice().reverse().find((r) => Number.isFinite(r[key])) : null) || null;
 
-/** SITE-10 against a baseline ({ ceilings: { stage: [{ modules, gzipBytes, on, why }] } }). */
+/** SITE-10 against a baseline ({ ceilings: { stage: [{ modules, gzipBytes, files, rounds, on, why }] } }). */
 export function bootPathProblems(measured, baseline) {
   const out = [], ceilings = (baseline && baseline.ceilings) || {};
   for (const stage of BOOT_STAGES) {
     const m = measured[stage], rows = ceilings[stage], top = ceilingOf(rows);
     if (m.modules < BOOT_FLOORS[stage]) out.push('SITE-8 SITE-10 found ' + m.modules + ' modules to the ' + stage + ' stage, under its floor of ' + BOOT_FLOORS[stage] + ': its reader is not reading.');
+    if (!(m.rounds >= 2)) out.push('SITE-8 SITE-10 read ' + m.rounds + ' rounds of requests to the ' + stage + ' stage: its waterfall reader is not reading (the page itself is round 1).');
     if (!top) { out.push('SITE-10 the ' + stage + ' stage has no ceiling: node tools/build-site.mjs --boot-path-raise "<why>" pins it.'); continue; }
     (rows || []).forEach((r, i) => {
-      const raise = i === 0 || r.modules > rows[i - 1].modules || r.gzipBytes > rows[i - 1].gzipBytes;
+      const raise = i === 0 || DIMS.some((d) => { const was = ceilingFor(rows.slice(0, i), d.key); return !!was && Number.isFinite(r[d.key]) && r[d.key] > was[d.key]; });
       if (raise && String(r.why || '').trim().length < MIN_WHY) out.push('SITE-10 the ' + stage + ' ceiling\'s row ' + (i + 1) + ' raises it with no reason (at least ' + MIN_WHY + ' characters): raise only with --boot-path-raise "<what grew and why>".');
     });
-    const over = [];
-    if (m.modules > top.modules) over.push(m.modules + ' modules (ceiling ' + top.modules + ')');
-    if (m.gzipBytes > top.gzipBytes) over.push(kb(m.gzipBytes) + ' KB gzip (ceiling ' + kb(top.gzipBytes) + ')');
-    if (over.length) out.push('SITE-10 a player now loads ' + over.join(' and ') + ' to the ' + stage + ' stage. Keep it off the boot path (an import() on need), or raise with node tools/build-site.mjs --boot-path-raise "<what grew and why>".');
-    const cut = [];
-    if (top.modules - m.modules > BOOT_SLACK.modules) cut.push((top.modules - m.modules) + ' modules');
-    if (top.gzipBytes - m.gzipBytes > BOOT_SLACK.gzipBytes) cut.push(kb(top.gzipBytes - m.gzipBytes) + ' KB gzip');
+    const over = [], cut = [];
+    for (const d of DIMS) {
+      const c = ceilingFor(rows, d.key);
+      if (!c) { out.push('SITE-10 the ' + stage + ' stage has no ceiling on its ' + d.key + ': node tools/build-site.mjs --boot-path-write pins it at today\'s measure.'); continue; }
+      if (m[d.key] > c[d.key]) over.push(d.say(m[d.key]) + ' (ceiling ' + d.say(c[d.key]) + ')');
+      if (c[d.key] - m[d.key] > BOOT_SLACK[d.key]) cut.push(d.say(c[d.key] - m[d.key]));
+    }
+    if (over.length) out.push('SITE-10 a player now loads ' + over.join(' and ') + ' to the ' + stage + ' stage. Keep it off the boot path (an import() on need; a file the page asks for in a tag, never behind a blocking script), or raise with node tools/build-site.mjs --boot-path-raise "<what grew and why>".');
     if (cut.length) out.push('SITE-10 the ' + stage + ' stage is ' + cut.join(' and ') + ' under its ceiling: lock the cut in with node tools/build-site.mjs --boot-path-write.');
   }
   return out;
@@ -450,8 +502,9 @@ async function build(out, deliver = DELIVERIES[0], baseline = readBaseline()) {
     for (const rel of copied.keys()) {
       if (minifiableCss(rel)) { writeFileSync(join(out, rel), minifyStylesheet(esbuild, readFileSync(join(ROOT, rel), 'utf8'))); continue; }
       const before = logical(rel);
-      if (!minifiable(rel, before)) continue;
-      const { code, drift: d, parsed } = minifyModule(esbuild, before);
+      const script = minifiableScript(rel, before);
+      if (!script && !minifiable(rel, before)) continue;
+      const { code, drift: d, parsed } = (script ? minifyScript : minifyModule)(esbuild, before);
       writeFileSync(join(out, rel), code);
       minified.set(rel, { before: parsed, after: code, drift: d });
     }
@@ -498,12 +551,15 @@ function moveCeilings(measured, how, why) {
   base.ceilings = base.ceilings || {};
   for (const stage of BOOT_STAGES) {
     const m = measured[stage], rows = base.ceilings[stage] || (base.ceilings[stage] = []), top = ceilingOf(rows);
-    const row = { modules: m.modules, gzipBytes: m.gzipBytes, on: today, why };
-    if (how === 'raise' && (!top || m.modules > top.modules || m.gzipBytes > top.gzipBytes)) {
-      rows.push(row);
+    const at = (d) => ceilingFor(rows, d.key);
+    if (how === 'raise' && (!top || DIMS.some((d) => !at(d) || m[d.key] > at(d)[d.key]))) {
+      rows.push({ ...Object.fromEntries(DIMS.map((d) => [d.key, m[d.key]])), on: today, why });
       moved.push(stage);
-    } else if (how === 'write' && top && (m.modules < top.modules || m.gzipBytes < top.gzipBytes)) {
-      rows.push({ modules: Math.min(m.modules, top.modules), gzipBytes: Math.min(m.gzipBytes, top.gzipBytes), on: today, why: why || 'a cut locked in' });
+    } else if (how === 'write' && top && DIMS.some((d) => !at(d) || m[d.key] < at(d)[d.key])) {
+      /* lower what was cut; a dimension never pinned (files and rounds before QA pass 14) is pinned at today's measure */
+      const pinned = DIMS.filter((d) => !at(d)).map((d) => d.key);
+      rows.push({ ...Object.fromEntries(DIMS.map((d) => [d.key, at(d) ? Math.min(m[d.key], at(d)[d.key]) : m[d.key]])), on: today,
+        why: why || (pinned.length ? 'the ' + pinned.join(' and ') + ' ceilings pinned at the measure' : 'a cut locked in') });
       moved.push(stage);
     }
   }
@@ -607,7 +663,16 @@ async function deliveryCases(plan, read, clean) {
   const roots = pageLoads(read(BOOT_PAGE)).filter((l) => l.module).map((l) => l.file).concat(gameList(read(GAME_LIST)));
   const { graph, missing } = await moduleGraph(esbuild, read, has, roots);
   const measured = bootPath(site, graph);
-  const row = (m, why = 'the measure, pinned by the proof') => ({ modules: m.modules, gzipBytes: m.gzipBytes, on: '2026-11-19', why });
+  const row = (m, why = 'the measure, pinned by the proof') => ({ modules: m.modules, gzipBytes: m.gzipBytes, files: m.files, rounds: m.rounds, on: '2026-11-19', why });
+  /* THE WATERFALL's plants: the page with its blocking head scripts back in front of its tags (before QA pass 14), a game module the
+     list no longer names (asked for one round after its importer), one more stylesheet the page links */
+  const page = read(BOOT_PAGE), list = gameList(read(GAME_LIST));
+  const HEAD_SCRIPTS = /<script src="src\/platform\/(?:https-upgrade|sw-killswitch)\.js[^"]*"><\/script>\r?\n/g;
+  const scriptsFirst = page.replace(HEAD_SCRIPTS, '').replace(/(<meta charset="utf-8">\r?\n)/, (all) => all + (page.match(HEAD_SCRIPTS) || []).join(''));
+  const imported = list.find((g) => list.some((f) => f !== g && (graph.get(f) || { static: [] }).static.includes(g)));
+  const listLess = read(GAME_LIST).split("'" + imported + "'").join("'src/never-listed.js'");
+  const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');
+  const pageAs = (html, listText) => ({ files, read: (p) => (p === BOOT_PAGE && html ? html : p === GAME_LIST && listText ? listText : read(p)) });
   const pinAt = (edit = (s, m) => m) => ({ ceilings: Object.fromEntries(BOOT_STAGES.map((s) => [s, [row(edit(s, measured[s]))]])) });
   /* the sign-in entry imports the game half statically (lane b-first-load's 520 files before the form, back) */
   const leaked = new Map(graph);
@@ -627,13 +692,19 @@ async function deliveryCases(plan, read, clean) {
   const servedAs = (text) => new Map(sheets).set(SHEET, { ...sheet, served: text });
   const cases = [
     ['CONTROL the boot path at its own measure', () => bootPathProblems(measured, pinAt()), null],
-    ['CONTROL a cut inside the slack', () => bootPathProblems(measured, pinAt((s, m) => ({ modules: m.modules + BOOT_SLACK.modules, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes }))), null],
+    ['CONTROL a cut inside the slack', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, modules: m.modules + BOOT_SLACK.modules, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes, files: m.files + BOOT_SLACK.files }))), null],
     ['the sign-in entry imports the game half statically', () => bootPathProblems(bootPath(site, leaked), pinAt()), 'SITE-10', 'to the sign-in stage'],
     ['4 KB more code the sign-in screen loads', () => bootPathProblems(bootPath(heavier, graph), pinAt()), 'SITE-10', 'KB gzip (ceiling'],
     ['a cut past the slack, not locked in', () => bootPathProblems(measured, pinAt((s, m) => ({ ...m, gzipBytes: m.gzipBytes + BOOT_SLACK.gzipBytes + 1 }))), 'SITE-10', 'lock the cut in'],
     ['a raise row with no reason', () => bootPathProblems(measured, { ceilings: { ...pinAt().ceilings, town: [row({ modules: 1, gzipBytes: 1 }), row(measured.town, '')] } }), 'SITE-10', 'no reason'],
     ['a stage never pinned', () => bootPathProblems(measured, { ceilings: { town: pinAt().ceilings.town } }), 'SITE-10', 'no ceiling'],
     ['a boot path reader that reads nothing', () => bootPathProblems(bootPath({ files, read: (p) => (p === BOOT_PAGE ? '<html></html>' : read(p)) }, new Map()), pinAt()), 'SITE-8', 'SITE-10'],
+    ['the blocking head scripts in front of the page\'s tags again (no preload scanner under a CSP meta: two rounds on every file)',
+      () => (page.match(HEAD_SCRIPTS) || []).length === 2 && scriptsFirst !== page ? bootPathProblems(bootPath(pageAs(scriptsFirst), graph), pinAt()) : ['HARNESS the head scripts are not where the plant expects'], 'SITE-10', 'rounds of requests (ceiling'],
+    ['a game module the list no longer names (asked for a round after its importer)',
+      () => (imported ? bootPathProblems(bootPath(pageAs(null, listLess), graph), pinAt()) : ['HARNESS no listed module another listed one imports']), 'SITE-10', 'rounds of requests (ceiling'],
+    ['one more stylesheet the page links', () => bootPathProblems(bootPath(pageAs(oneSheetMore), graph), pinAt()), 'SITE-10', 'files (ceiling'],
+    ['a stage whose files and rounds were never pinned', () => bootPathProblems(measured, { ceilings: Object.fromEntries(BOOT_STAGES.map((s) => [s, [{ modules: measured[s].modules, gzipBytes: measured[s].gzipBytes, on: '2026-11-19', why: 'pinned before QA pass 14 by the proof' }]])) }), 'SITE-10', 'no ceiling on its files'],
     ['CONTROL every runtime URL load the source makes is an entry or a listed file', () => deliveryProblems({ newUrl, missing, bundled: true }), null],
     ['a new runtime URL load nobody listed', () => deliveryProblems({ newUrl: newUrl.concat('src/shell/windows/never-listed.js'), bundled: true }), 'SITE-11', 'never-listed.js'],
     ['a listed runtime load the source no longer makes', () => deliveryProblems({ newUrl: newUrl.filter((p) => !(p in RUNTIME_MODULES)), bundled: true }), 'SITE-11', 'drop its row'],
@@ -674,7 +745,7 @@ if (isMain(import.meta.url)) {
       : resolve(opt('--out') ?? join(ROOT, '_site'));
     let got;
     try { got = await build(out, deliver); } finally { if (checkOnly) rmSync(out, { recursive: true, force: true }); }
-    const stageLine = (b) => BOOT_STAGES.map((s) => s + ' ' + b[s].modules + ' modules / ' + b[s].files + ' files / ' + kb(b[s].gzipBytes) + ' KB gzip').join(' · ');
+    const stageLine = (b) => BOOT_STAGES.map((s) => s + ' ' + b[s].modules + ' modules / ' + b[s].files + ' files / ' + kb(b[s].gzipBytes) + ' KB gzip / ' + b[s].rounds + ' rounds').join(' · ');
     if (got.boot && (report || raise !== null || lower)) {
       console.log('boot path (' + deliver + '): ' + stageLine(got.boot));
       if (args.includes('--list')) for (const s of BOOT_STAGES) console.log('  ' + s + ': ' + got.boot[s].list.join(' '));

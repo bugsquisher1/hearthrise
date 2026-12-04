@@ -308,6 +308,14 @@
         "gzipBytes": 136604,
         "on": "2026-12-04",
         "why": "job-input-ratio: src/core/trades.js perInputCap + TRADE_LEVERS.perInput, the one-input-one-good rule every job row and the Work window read at boot (+0.5 KB town, +<0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133400,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "the files and rounds ceilings pinned at the measure"
       }
     ],
     "town": [
@@ -1102,6 +1110,14 @@
         "gzipBytes": 821394,
         "on": "2026-12-04",
         "why": "camera-chat: homeKeep in hud-room.js and the camera's keep-only cover, so the town never draws the hero under Chat at its home (+0.2 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 818601,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "the files and rounds ceilings pinned at the measure"
       }
     ]
   }

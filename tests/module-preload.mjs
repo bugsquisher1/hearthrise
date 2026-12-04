@@ -124,9 +124,12 @@ const LATE = 'src/utils/late-import.js';
 const MINIFIED = 'import{a as b}from"./chunk-A.js";import"./side.js";export{c}from"../d.js";export*from"./e.js";var f=1;';
 const DYNAMIC_RE = /\bimport\(\s*['"](\.{1,2}\/[^'"]+)['"]\s*\)/g;
 
-/** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. */
+/** The repo-relative modules `file` imports (static, and literal dynamic unless `staticOnly`), resolved, queries stripped. Read with its
+    comments blanked (QA pass 14: a block comment and `import { renderWiki } from './windows/wiki.js';` on one line in src/shell/renderers.js
+    was no line-start import, so the Book's module was never preloaded and came a round late; a JSDoc `import('./x.js')` type is no load). */
 export function importsOf(file, src, staticOnly = false) {
   const out = [];
+  src = strip(src).noC;
   for (const re of staticOnly ? [STATIC_RE, BARE_RE] : [STATIC_RE, BARE_RE, DYNAMIC_RE]) {
     re.lastIndex = 0;
     let m;
@@ -293,6 +296,8 @@ if (process.argv.includes('--selftest')) {
   const cases = [
     ['the shipped page', html, readFile, list, sizeOf, null],
     ['a module the sign-in half gained, not listed', html, withBoot("\nimport { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
+    /* QA pass 14: src/shell/renderers.js read `/* … *\/import { renderWiki } …` on one line, and the Book's module was never preloaded */
+    ['an import behind a comment on its own line, not listed', html, withBoot("\n/* a note */import { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
     /* the page's own line endings (a Windows checkout is CRLF): the planted edit lands either way */
     ['a module dropped from the block', html.replace(new RegExp('<link rel="modulepreload" href="' + deep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '(?:\\?v=[^"]*)?">\\r?\\n'), ''), readFile, list, sizeOf, 'MP-1'],
     ['a module listed that nothing loads', html.replace(END, '<link rel="modulepreload" href="' + extra + version + '">\n' + END), readFile, list, sizeOf, 'MP-1'],

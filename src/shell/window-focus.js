@@ -8,9 +8,17 @@
 // (window-manager.js takeCaret). A pointer moves no focus: a press there stays where the hand is. However it closes, while the focus
 // is in it, the focus goes back to what had it: that control, as redrawn (the icon row is rebuilt), else the window that control
 // stood in, else to nothing, so Enter is Chat's again. Escape in a window's text field leaves the field for its window; the next one
-// closes it. Display only: it opens, closes and sends nothing.
+// closes it.
+// keys-2 (ten minutes keyboard-only): a window that names where its player acts next (`data-hs-first`: Hunts' picked ground) gives that
+// control the focus in place of its frame, so H then Enter goes hunting. A MODAL takes the focus however it opens and holds Tab: Tab and
+// Shift+Tab go round its own controls, never behind it, and its close gives the focus back. A key in the HOTKEYS list that names a HUD
+// control (Backspace: Leave hunt) presses it as a click does, never from a field, a held key or under a modal. It sends nothing itself.
 // ════════════════════════════════════════════════════════════════════════
 import { keyBelongsToField } from '../utils/dom.js';
+import { HOTKEYS } from '../data/hunt-hud.js';
+
+/* What Tab can stop on. */
+const STOPS = 'a[href], button, input, select, textarea, summary, [tabindex]';
 
 /* A control's name in its widget, the same after a redraw: its group's icon for a line of that group's menu. */
 function nameOf(el) {
@@ -19,12 +27,15 @@ function nameOf(el) {
   return a ? '[data-hs-widget="' + box.getAttribute('data-hs-widget') + '"] [' + (a === 'data-hs-group-box' ? 'data-hs-group' : a) + '="' + at.getAttribute(a) + '"]' : null;
 }
 
-/** @param {{doc: Document, wm: any, layer: HTMLElement}} o */
-export function createWindowFocus({ doc, wm, layer }) {
+/** @param {{doc: Document, wm: any, layer: HTMLElement, boxes: HTMLElement[]}} o  boxes: where the HUD's widgets stand */
+export function createWindowFocus({ doc, wm, layer, boxes }) {
   const back = new Map();   // the windows a key opened -> { el, name, win }: what had the focus before
   let known = new Set(), top = null, was = null, byKey = false, gone = [];
   const frameOf = (id) => { const w = layer.querySelector('[data-hs-win="' + id + '"]'); return w && w.closest('.hs-win'); };
-  const open = (el) => !!el && el.isConnected && el !== doc.body && el.getClientRects().length > 0 && !el.disabled && !el.closest('.is-leaving');
+  const open = (el) => !!el && el.isConnected && el !== doc.body && el.getClientRects().length > 0 && !el.disabled && !el.closest('.is-leaving, [inert]');
+  const modal = () => { const id = wm.openIds().filter((i) => (wm.row(i) || {}).modal).pop(); return id ? frameOf(id) : null; };
+  /* named now: the icon row is redrawn under it as the window opens */
+  const here = () => { const el = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : null, w = el && el.closest('.hs-win'); return { el, name: el && nameOf(el), win: w ? w.getAttribute('data-hs-win') : null }; };
   function take(frame) {
     frame.tabIndex = -1;
     frame.addEventListener('blur', () => frame.removeAttribute('tabindex'), { once: true });
@@ -38,11 +49,27 @@ export function createWindowFocus({ doc, wm, layer }) {
   }
   /** Run `fn`; `key`: a key asked for it. */
   function run(key, fn) {
-    /* named now: the icon row is redrawn under it as the window opens */
-    const el = key && doc.activeElement !== doc.body ? doc.activeElement : null, w = el && el.closest('.hs-win');
-    was = { el, name: el && nameOf(el), win: w ? w.getAttribute('data-hs-win') : null };
+    was = key ? here() : { el: null, name: null, win: null };
     byKey = key;
     try { return fn(); } finally { byKey = false; }
+  }
+  /* Tab under a modal goes round the modal's own stops (from outside it, to its first or last). */
+  function hold(e) {
+    const m = e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey ? modal() : null;
+    if (!m) return false;
+    const stops = Array.from(m.querySelectorAll(STOPS)).filter((x) => x.tabIndex >= 0 && open(x)), n = stops.length, i = stops.indexOf(doc.activeElement);
+    if (!n) take(m);
+    else stops[i < 0 ? (e.shiftKey ? n - 1 : 0) : (i + (e.shiftKey ? n - 1 : 1)) % n].focus();
+    return true;
+  }
+  /* A HOTKEYS row's HUD control, pressed as a click does. */
+  function press(e) {
+    const k = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !keyBelongsToField(e.target, e.key) && !modal() ? HOTKEYS.find((h) => h.widget && h.code === e.key) : null;
+    const b = k && boxes.map((x) => x.querySelector('[data-hs-widget="' + k.widget + '"] [data-hs-act="' + k.act + '"]')).find(open);
+    if (!b) return false;
+    b.focus({ preventScroll: true });
+    b.click();
+    return true;
   }
   return {
     run,
@@ -50,7 +77,7 @@ export function createWindowFocus({ doc, wm, layer }) {
     key(e, fn) {
       const field = e.key === 'Escape' && !e.defaultPrevented && keyBelongsToField(e.target, e.key) ? e.target.closest('.hs-win') : null;
       if (field) { take(field); return true; }
-      return run(true, fn);
+      return hold(e) || run(true, () => fn() || press(e));
     },
     /** The windows moved, before the frames are painted: which of them closed with the focus in them. */
     left() {
@@ -64,12 +91,15 @@ export function createWindowFocus({ doc, wm, layer }) {
     /** ...and after. */
     took() {
       const ids = wm.openIds(), fresh = ids.filter((id) => !known.has(id)).pop(), now = ids[ids.length - 1];
-      const raised = now !== top && Array.from(known).every((id) => ids.includes(id)), id = fresh || (raised ? now : null), frame = byKey && id ? frameOf(id) : null;
+      const raised = now !== top && Array.from(known).every((id) => ids.includes(id)), id = fresh || (raised ? now : null);
+      const held = !!id && !!(wm.row(id) || {}).modal, frame = (byKey || held) && id ? frameOf(id) : null;
       known = new Set(ids);
       top = now;
       if (frame) {
-        if (fresh || !back.has(id)) back.set(id, was);
-        if (!wm.row(id).typing) take(frame);
+        if (fresh || !back.has(id)) back.set(id, byKey ? was : here());
+        const first = frame.querySelector('[data-hs-first]');
+        if (wm.row(id).typing) { /* its field takes the caret */ } else if (open(first)) first.focus({ preventScroll: true });
+        else take(frame);
       } else if (gone.length) give(gone[0]);
       gone = [];
     },

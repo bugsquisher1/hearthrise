@@ -22,6 +22,11 @@ import { t } from '../../render/player-text.js';
 import { trainingNowOf } from '../training-now.js';
 import { patchTowerBar } from './tower-bar.js';
 import { dangerOf, depthOf } from '../../session/danger-sections.js';
+import { HOTKEYS } from '../../data/hunt-hud.js';
+import { keylessOn } from '../key-words.js';
+
+/* Leave hunt's key (keys-2: it stood up to 69 Tabs away): window-focus.js presses this button for it; its tip names it where there are keys. */
+const LEAVE_KEY = HOTKEYS.find((h) => h.widget === 'hunt-topbar' && h.act === 'leave');
 
 /* The pending leave's line, per CharacterSession.leaveCountdown phase (null: the press is still out). */
 const LEAVING = Object.freeze({ asked: 'hud.leaving', now: 'hud.leaving_now', late: 'hud.leaving_late' });
@@ -91,7 +96,10 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const leave = el.querySelector('.is-leave');
   prop(leave.querySelector('.ht-leave-hunt'), 'hidden', !!train);
   prop(leave.querySelector('.ht-leave-train'), 'hidden', !train);
-  attr(leave, 'aria-label', train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : t('hud.top_leave_aria'));
+  const says = train ? t('training.bar_stop') + ' ' + t('training.bar_stop_wide') : t('hud.top_leave_aria'), keyed = !keylessOn(ctx);
+  attr(leave, 'aria-label', says);
+  attr(leave, 'title', keyed ? says + ' (' + LEAVE_KEY.key + ')' : null);
+  attr(leave, 'aria-keyshortcuts', keyed ? LEAVE_KEY.code : null);
   /* LEAVING (the leave pends until the server's leave_at, 2026-10-31-live-horizon.sql): from the press
      until the hunt is over the button is off, and the line beside it says how long is left, counted
      to the SERVER's leave_at on the server's clock (CharacterSession.leaveCountdown), never a device

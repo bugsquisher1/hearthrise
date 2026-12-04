@@ -276,6 +276,9 @@ renderHunts.patch = function patchHunts(body, ctx) {
       const on = sc.pick === r.hunt;
       cls(li, 'is-picked', on);
       attr(li, 'aria-selected', String(on));
+      /* the list is ONE Tab stop, the picked line, and H puts the focus there (window-focus.js data-hs-first; keys-2: 15 Tabs to Enter) */
+      attr(li, 'tabindex', on ? '0' : '-1');
+      attr(li, 'data-hs-first', on);
       const fit = fitWords(r, level);
       const band = li.querySelector('.hw-hunt-fit');
       text(band, fit ? fit.words : '');
@@ -374,6 +377,9 @@ function patchPage(det, ctx, sc, v) {
 export const roomRefused = (said, r) => [said, seatsWhy(r)].filter(Boolean).join(' · ');
 
 renderHunts.act = function actHunts(ctx, body, action, ev, el) {
+  /* THE LIST BY KEY (keys-2): Up and Down, Home and End pick a ground as a press does; Enter on the line presses the page's Enter.
+     Every other key is the control's own or the shell's. */
+  if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
   /* When the hunt ends: the one select on the page (its change, not a click). */
   if (action === 'after') {
     const sc0 = scratchOf(ctx.character);
@@ -470,9 +476,26 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   return false;
 };
 
+/* A key on the list's picked line: another line is picked by the same press a click makes, and keeps the focus; Enter is the page's Enter
+   (its confirm asks as it does for a click), held or not, never Chat's. */
+const STEP = Object.freeze({ ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity });
+function pickByKey(body, ev, el) {
+  if (ev.altKey || ev.ctrlKey || ev.metaKey) return false;
+  if (ev.key === 'Enter') {
+    const go = body.querySelector('.hw-hunt-enter');
+    if (!ev.repeat && go && !go.disabled && go.getClientRects().length) { go.focus({ preventScroll: true }); go.click(); }
+    return true;
+  }
+  if (!(ev.key in STEP)) return false;
+  const lines = Array.from(body.querySelectorAll('.hw-hunt')), at = lines.indexOf(el);
+  const to = lines[Math.max(0, Math.min(lines.length - 1, at + STEP[ev.key]))];
+  if (to && to !== el) { to.click(); to.focus(); }
+  return true;
+}
+
 /* The DOM events beyond click and change: the Call out series' slider follows the thumb (boss-call-pane.js; shell.js onExtra routes only
-   the types a renderer names). */
-renderHunts.events = Object.freeze(['input']);
+   the types a renderer names); a key on the list's line. */
+renderHunts.events = Object.freeze(['input', 'keydown']);
 
 /* The header's Back (src/shell/window-head.js): on a phone, a ground's page goes back to the list. */
 renderHunts.inner = (ctx, body) => (ctx.isPhone() && body.querySelector('.is-paged') ? 'back' : null);

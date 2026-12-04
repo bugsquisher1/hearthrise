@@ -160,7 +160,7 @@ const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && 
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row({
   id: 'key.shell' + i, category: 'controls', label: k.does,
-  help: 'Keys open windows, hunts play themselves', type: 'hotkey', key: k.key,
+  help: k.help || 'Keys open windows, hunts play themselves', type: 'hotkey', key: k.key,
 })));
 
 /* ── Help: how the game works (src/data/how-to-play.js HELP_NOTES, read-only notes the search finds),

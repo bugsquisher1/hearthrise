@@ -20,7 +20,8 @@
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- hr_trade_recipes.out (1063, generated from setGoods): the goods one made set lands; a charge (an arrow, bolt or rune) round(refCharges x
--- split x ammoPerShot) = 1,500, a whetstone 30 (lane/kit-sizes, designer 2026-12-02: the same kit-versus-use fix); 1 for every other kind.
+-- split x ammoPerShot) = 1,500, a whetstone 30 (lane/kit-sizes, designer 2026-12-02: the same kit-versus-use fix); a gathered good its cook's count (lane/job-input-ratio, designer 2026-12-03: one Raw
+--   Shrimp is one Cooked Shrimp, so Catch Shrimp lands 146 and Cook Shrimp spends 146 for 146); 1 for every other kind.
 -- hr_trade_job_close (1073's image, RESTATED): the roll is unchanged (hr_trade_roll, the twin of settleJob: sets made by quality, re-checked
 --   inside hr_trade_job_bound exactly as before). A made set credits `out` of its face: Plain goods to Storage, Fine and Master to
 --   company_stock, each sets x out. `out` is the recipe's at the settle (the catalogue the server holds, as the stage and the levers are).
@@ -200,10 +201,10 @@ end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ─────
 -- (a) the body is this file's; no client role reaches it; every meal-line recipe's `out` is round(refRestore x split / its face's
---     restore) of the catalogue's own numbers (Cook Shrimp 146), a charge's at least 2, every other recipe's 1.
+--     restore) of the catalogue's own numbers (Cook Shrimp 146), a charge's at least 2, every other line's recipe 1.
 -- (b) ★ THE RULING: a Cook Shrimp job of eight sets collected at its end lands its made sets x 146 Cooked Shrimp in Storage, the result
 --     says the goods and the sets (attempts - sets failed), the trade_out row journals the goods, and the fee charged is eight sets'.
--- (c) a non-meal job (Catch Shrimp, a gather row) still lands one good a made set.
+-- (c) a gather row (Catch Shrimp) lands what one Cook Shrimp set spends: 146 Raw Shrimp a made set (lane/job-input-ratio, 2026-12-03).
 do $chk$
 declare
   c_u constant uuid := '000000d7-0000-4000-a000-000000001110';
@@ -229,7 +230,8 @@ begin
     update public.player_state set active_kind = 'idle', active_id = null, work_day = null, work_ms = 0 where user_id = c_u and slot = 0;
     delete from public.player_inventory where user_id = c_u and slot = 0 and item_id in ('shrimp', 'cooked_shrimp');
     delete from public.account_bank where user_id = c_u and item_id in ('shrimp', 'cooked_shrimp');
-    insert into public.account_bank (user_id, item_id, qty) values (c_u, 'shrimp', 8);
+    insert into public.account_bank (user_id, item_id, qty)
+      values (c_u, 'shrimp', 8 * (select (inputs->>'shrimp')::bigint from public.hr_trade_recipes where recipe = 'meal_b0'));
     insert into public.account_wallet as w (user_id, gold) values (c_u, 100000000)
       on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now();
 
@@ -256,7 +258,7 @@ begin
        or (select gold from public.account_wallet where user_id = c_u) <> v_g - v_fee then
       raise exception 'meal-set-makes-a-kit §4(b): the settle answered % with % Cooked Shrimp in Storage (roll %)', v, v_bank, v_roll; end if;
 
-    -- (c) a gather row lands one good a made set
+    -- (c) a gather row lands what its cook spends, a made set (146 Raw Shrimp)
     delete from public.account_bank where user_id = c_u and item_id = 'shrimp';
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_trade_job_start(0, 'fish_b0', 4, public.hr_trade_job_fee('fish', 0, 4), gen_random_uuid());
@@ -268,8 +270,9 @@ begin
     select * into v_job from public.trade_jobs where id = v_job.id;
     v_roll := public.hr_trade_roll(v_job.kind, v_job.rung, v_job.level, false, 0, 1000, v_job.count, v_ms, v_job.seed);
     v := public.hr_trade_job_close(c_u, 0, now(), false);
-    if coalesce(v->>'ok', '') <> 'true' or (v->>'out')::int <> 1 or (v->>'plain')::bigint <> (v_roll->>'plain')::bigint
-       or coalesce((select qty from public.account_bank where user_id = c_u and item_id = 'shrimp'), 0) <> (v_roll->>'plain')::bigint then
+    if coalesce(v->>'ok', '') <> 'true' or (v->>'out')::int <> 146 or (v->>'plain')::bigint <> (v_roll->>'plain')::bigint * 146
+       or (select (inputs->>'shrimp')::int from public.hr_trade_recipes where recipe = 'meal_b0') <> 146
+       or coalesce((select qty from public.account_bank where user_id = c_u and item_id = 'shrimp'), 0) <> (v_roll->>'plain')::bigint * 146 then
       raise exception 'meal-set-makes-a-kit §4(c): Catch Shrimp settled % (roll %)', v, v_roll; end if;
 
     raise exception using errcode = 'HRQ20', message = 'meal-set-makes-a-kit §4 complete - rolling back';
@@ -278,5 +281,5 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from auth.users where id = c_u) or exists (select 1 from public.player_state where user_id = c_u) then
     raise exception 'meal-set-makes-a-kit §4: LEAKED a probe row'; end if;
-  raise notice 'meal-set-makes-a-kit: a meal-line set lands an hour of uses, every other set one good; all green';
+  raise notice 'meal-set-makes-a-kit: a meal-line set lands an hour of uses, a Catch Shrimp set what a Cook set spends; all green';
 end $chk$;

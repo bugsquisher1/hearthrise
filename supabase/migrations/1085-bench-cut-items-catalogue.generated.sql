@@ -6,7 +6,7 @@
 --   `node tools/gen-catalogues.mjs --check`, which is a preflight in
 --   tests/run-sql-tests.mjs. Edit src/data/*.js and regenerate.
 --
---   catalogue digest: d05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a
+--   catalogue digest: 64108bf12e9ed9294a09bd803c1813016acbc4f5a56c96c315e652f00571c69b
 --   rows: 687 items (27 untradeable) ·
 --         436 item-slot pairs · 14 equip slots ·
 --         5 skills · 9 crops · 182 activities ·
@@ -1763,7 +1763,7 @@ insert into public.hr_start_inventory (item_id, qty) values
   ('practice_spellbook',1),
   ('practice_staff',1),
   ('practice_wand',1),
-  ('shrimp',10),
+  ('shrimp',146),
   ('turnip_seed',8);
 
 insert into public.hr_start_equipment (equip_slot, item_id) values
@@ -1785,7 +1785,7 @@ insert into public.hr_feast_foods (item_id, heals) values
   ('cooked_trout',168);
 
 insert into public.hr_catalogue_meta (only_row, digest, generated_at)
-  values (true, 'd05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a', now())
+  values (true, '64108bf12e9ed9294a09bd803c1813016acbc4f5a56c96c315e652f00571c69b', now())
   on conflict (only_row) do update set digest = excluded.digest, generated_at = excluded.generated_at;
 
 -- ── RLS + grants. Catalogues are world-readable (the client renders from the
@@ -2013,7 +2013,7 @@ begin
    where c.regrow_limit is distinct from v.lim;
   if v_bad > 0 then raise exception '% crop(s) land a regrow_limit the generator did not emit', v_bad; end if;
 
-  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest d05204754236a217a4b712a9accc56b1c2f106cbe31ca4120320c29e12d8309a',
+  raise notice 'CATALOGUES OK — % items, % activities, % runes, digest 64108bf12e9ed9294a09bd803c1813016acbc4f5a56c96c315e652f00571c69b',
     (select count(*) from public.hr_items), (select count(*) from public.hr_activities),
     (select count(*) from public.hr_runes);
 end $$;

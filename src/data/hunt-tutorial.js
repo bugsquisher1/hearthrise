@@ -492,7 +492,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'inventory', { kind: 'any', asks: true, of: [READ, { kind: 'loot_rule' }] },
     { knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow: 'Press This hunt, then set one item to Sell',
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
-  /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list, one raw shrimp a set */
+  /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list. One Raw Shrimp cooks
+     into one Cooked Shrimp and a try spends 146, so the kit's 146 are exactly the one try this card asks for (lane/job-input-ratio) */
   step('cook_catch', 'Cook your catch',
     'Work → Jobs → Cook Shrimp',
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */

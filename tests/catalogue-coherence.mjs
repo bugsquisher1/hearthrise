@@ -100,6 +100,10 @@
 //       arms that turned any item carrying `recipe` into an instant unlock for whoever got it were cut 2026-11-18, dead since
 //       the cookbook cut): C16a no ITEMS row carries `recipe` (a pattern says `teaches`); C16b no engine source the edge
 //       ships (supabase/functions/hr-accrue, src/core) spells a `recipe:` key, the flag such an arm would write.
+//   C21 ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13: a kit turned 1 Raw Shrimp
+//       into 146 Cooked Shrimp): no job makes more goods a set than its kind's perInputCap times each town input's count (a cook, a press
+//       or a refine one for one, any other make 15; a charge is its hour of shots; a hunted input binds a set), a one-for-one input is
+//       gathered a whole try at a time, and the start kit hands out a job's input only in whole tries of it.
 //
 // THE PENDING LIST is shrink-only. It names the few gaps the audit assigned to
 // OTHER W0 lanes, with the lane. An id that gains a use must be removed from it
@@ -125,7 +129,8 @@ import {
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
 } from '../src/data/catalogue-coherence.js';
 
-import { jobFaces } from '../src/data/trades.js';
+import { jobFaces, STREAM_FACES, IMBUE_JOBS } from '../src/data/trades.js';
+import { jobRecipes, perInputCap } from '../src/core/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
 import { START_CURRENCY, START_INVENTORY } from '../src/data/start-kit.js';
@@ -147,6 +152,9 @@ const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const LIVE = Object.freeze({ ITEMS, reachableSources, plannedDoors, UNREACHABLE_FATES, UNREACHABLE_CEILING });
 /* C17's jobs: the shipped ones, or planted ones (mutate() only; the data is frozen). */
 let JOBS_PLANT = null;
+/* C21's job recipes and kit: the shipped ones, or planted ones (mutate() only; the data is frozen). */
+let JOBS_RATIO_PLANT = null;
+let KIT_RATIO_PLANT = null;
 /* C9's start kit: the shipped one, or a planted one (mutate() only; the data is frozen). */
 let KIT_PLANT = null;
 /* C10's ladder: the shipped one, or a planted one (mutate() only). */
@@ -316,6 +324,34 @@ export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, it
   return out;
 }
 
+/* C21. ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13: a kit turned 1 Raw Shrimp into
+   146 Cooked Shrimp). Every job's goods a set over each town input's count a set stays at or under its kind's perInputCap (a cook, a press
+   or a refine 1, any other make 15; a charge is its hour of shots, setGoods, and a hunted input binds a set by the cover rule), the job
+   that gathers a good lands what its consumer spends, and a kit hands out a job's input only in whole tries of that job. */
+export const INPUT_RATIO_KIT = Object.freeze({ shrimp: 'meal_b0' });
+export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit = KIT_RATIO_PLANT || START_INVENTORY, kitJobs = INPUT_RATIO_KIT } = {}) {
+  const out = [];
+  if (jobs.length < 100) out.push(`C21 only ${jobs.length} job recipes: nothing to judge`);
+  const madeBy = new Map(jobs.filter((r) => !Object.keys(r.inputs).length).map((r) => [r.face, r]));
+  const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.map((j) => j.part)));
+  for (const r of jobs) {
+    const cap = perInputCap(r.kind);
+    for (const [id, n] of Object.entries(r.inputs)) {
+      if (hunted.has(id)) continue;
+      if (cap != null && r.out > n * cap) out.push(`C21 ${r.id} makes ${r.out} ${r.face} from ${n} ${id}: ${r.out / n} goods an input, over the ${cap} its kind allows (src/data/trades.js TRADE_LEVERS.perInput)`);
+      const g = madeBy.get(id);
+      if (cap === 1 && g && g.out !== n) out.push(`C21 ${g.id} lands ${g.out} ${id} a try while ${r.id} spends ${n}: one try of the gather is not one try of its cook`);
+    }
+  }
+  for (const [id, recipe] of Object.entries(kitJobs)) {
+    const r = jobs.find((j) => j.id === recipe), n = r && r.inputs[id], held = Number(kit[id]) || 0;
+    if (!n) out.push(`C21 the kit's ${id} names ${recipe}, which spends none`);
+    else if (held % n !== 0 || held < n) out.push(`C21 the start kit holds ${held} ${id}, not whole tries of ${recipe} (${n} a try)`);
+  }
+  for (const id of Object.keys(kit)) if (!kitJobs[id] && jobs.some((r) => r.inputs[id] > 1 && !hunted.has(id))) out.push(`C21 the start kit holds ${id}, a job input with no try named in INPUT_RATIO_KIT`);
+  return out;
+}
+
 /* Gaps the audit handed to another W0 lane. SHRINK-ONLY: see the header. */
 export const PENDING_USE = Object.freeze({
   warboss_standard: 'the cut list (plan L36): the trophy wall left with the old dungeons, cut whole 2026-11-20 (L10)',
@@ -475,6 +511,8 @@ export function check({ read = realRead, unreachable = UNREACHABLE } = {}) {
   fails.push(...dropTeachFails());
   // C17 — no job makes what drops.
   fails.push(...madeGearFails({ jobs: JOBS_PLANT || jobFaces() }));
+  // C21 — one good in, a handful out at most; a kit hands out whole tries.
+  fails.push(...inputRatioFails());
   return { fails, counts: { items: ids.length, skills: Object.keys(SKILLS_DEF).length, pendingUse: Object.keys(PENDING_USE).length, pendingConsumer: Object.keys(PENDING_CONSUMER).length, pendingSource: Object.keys(PENDING_SOURCE).length, awaiting: AWAITING_ROSTER.length, ...far.counts } };
 }
 
@@ -1039,6 +1077,23 @@ async function mutate() {
   run('a job stitches a cloak', 'C17 __mut_job makes graypelt_cloak', job('graypelt_cloak'));
   run('a job sets a plain ring', 'C17 __mut_job makes banded_signet', job('banded_signet'));
   run('no job at all (the rule judges nothing)', 'C17 only 0', () => { JOBS_PLANT = []; return { restore: () => { JOBS_PLANT = null; } }; });
+
+  /* C21 — one good in, a handful out at most (QA pass 13's "1 Raw Shrimp into 146", replanted three ways). */
+  const recipe = (id, patch) => () => {
+    const real = jobRecipes();
+    if (!real.some((r) => r.id === id)) throw new Error('C21 plant: no job recipe ' + id);
+    JOBS_RATIO_PLANT = real.map((r) => (r.id === id ? { ...r, ...patch(r) } : r));
+    return { restore: () => { JOBS_RATIO_PLANT = null; } };
+  };
+  run('Cook Shrimp spends 1 Raw Shrimp for 146 again (QA pass 13)', 'C21 meal_b0 makes 146', recipe('meal_b0', () => ({ inputs: { shrimp: 1 } })));
+  run('a smith turns 3 Iron Bars into 60 Temper Salts (20 an input, over 15)', 'C21 temper_kit_b1 makes 60', recipe('temper_kit_b1', () => ({ out: 60 })));
+  run('a refine turns one ore into two bars', 'C21 bar_b1 makes 2', recipe('bar_b1', () => ({ out: 2 })));
+  run('Catch Shrimp lands one shrimp a try again', 'C21 fish_b0 lands 1', recipe('fish_b0', () => ({ out: 1 })));
+  run('the kit holds ten raw shrimp again', 'C21 the start kit holds 10 shrimp', () => {
+    KIT_RATIO_PLANT = { ...START_INVENTORY, shrimp: 10 };
+    return { restore: () => { KIT_RATIO_PLANT = null; } };
+  });
+  run('no job recipe at all (the rule judges nothing)', 'C21 only 0', () => { JOBS_RATIO_PLANT = []; return { restore: () => { JOBS_RATIO_PLANT = null; } }; });
 
   /* C16 — a drop never teaches (the hr-accrue b352 arms, cut 2026-11-18). */
   run('a pattern authored as a b352 scroll (`recipe` on its row)', 'C16a', () => {

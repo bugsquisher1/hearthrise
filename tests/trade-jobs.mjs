@@ -124,6 +124,9 @@ const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 40
 const COLORS = '{"head": 13, "body": 5, "legs": 3, "feet": 0}';
 const CAT = T.tradeCatalogue();
 const RECIPES = T.jobRecipes(CAT);
+/* ONE RAW SHRIMP IS ONE COOKED SHRIMP (lane/job-input-ratio, the game designer 2026-12-03): a Cook Shrimp set spends SH Raw Shrimp (146),
+   so every fixture below that stocks shrimp stocks it in sets: n sets are n x SH shrimp */
+const SH = RECIPES.find((x) => x.id === 'meal_b0').inputs.shrimp;
 /* THE PINNED DAY: the first UTC day whose 10:00 is more than an hour ahead of the real clock (work-blocks.mjs's rule). */
 const DAY = new Date(Math.ceil((Date.now() + HOUR - 10 * HOUR) / DAY_MS) * DAY_MS + 10 * HOUR).toISOString().slice(0, 10);
 const at = (hhmm) => DAY + 'T' + hhmm + ':00Z';
@@ -388,10 +391,10 @@ const ARMS = {
     const fee = Number((await quote(db, u, 'meal_b0', 3)).fee);
     want(await start(db, u, 'meal_b0', 3, fee + 1), 'quote_changed', 'a wrong fee');
     await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'shrimp'", [u]);
-    await setBank(db, u, 'shrimp', 2);
+    await setBank(db, u, 'shrimp', 2 * SH);
     want(await start(db, u, 'meal_b0', 3, fee), 'short_inputs', 'two shrimp for three');
     if (await purse(db, u) !== g0 || Number(await one(db, 'select count(*)::text from public.player_ledger where user_id = $1', [u])) !== ledger0
-        || await openJob(db, u) || await bank(db, u, 'shrimp') !== 2) p.push('a refusal moved something');
+        || await openJob(db, u) || await bank(db, u, 'shrimp') !== 2 * SH) p.push('a refusal moved something');
     return p;
   },
 
@@ -514,7 +517,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
-    await setBank(db, u, 'shrimp', 500);
+    await setBank(db, u, 'shrimp', 500 * SH);
     await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'shrimp'", [u]);
     const qd = await quote(db, u, 'meal_b0', null);
     const count = Number(qd.count_cap);
@@ -528,9 +531,9 @@ const ARMS = {
     const want = expected(job, HOUR);
     if (!stop || stop.ok !== true || stop.end !== 'stop' || stop.attempts !== want.attempts || stop.plain !== want.plain || stop.fine !== want.fine
         || stop.refunded !== count - want.attempts) p.push('the stop answered ' + js(stop) + ', settleJob at 1 h says ' + js(want));
-    if (await bank(db, u, 'shrimp') !== 500 - want.attempts) p.push('Storage holds ' + (await bank(db, u, 'shrimp')) + ' shrimp, want ' + (500 - want.attempts));
+    if (await bank(db, u, 'shrimp') !== (500 - want.attempts) * SH) p.push('Storage holds ' + (await bank(db, u, 'shrimp')) + ' shrimp, want ' + (500 - want.attempts) * SH);
     const refund = await q(db, "select qty::int as n from public.player_ledger where user_id = $1 and meta->>'reason' = 'trade_refund' and meta->>'job' = $2", [u, job.id]);
-    if (refund.length !== 1 || refund[0].n !== count - want.attempts) p.push('the refund row is ' + js(refund));
+    if (refund.length !== 1 || refund[0].n !== (count - want.attempts) * SH) p.push('the refund row is ' + js(refund));
     /* THE FEE OF EVERY SET NEVER ATTEMPTED comes back (09 4.11 row 5): fee - ceil(fee x attempted / count), one credit, journalled */
     const feeBack = fee - Math.ceil((fee * want.attempts) / count);
     const feeRows = await q(db, "select gold::text as g from public.player_ledger where user_id = $1 and meta->>'reason' = 'trade_fee_refund' and meta->>'job' = $2", [u, job.id]);
@@ -548,7 +551,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 500000000);
-    await setBank(db, u, 'shrimp', 1000);
+    await setBank(db, u, 'shrimp', 1000 * SH);
     await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, 6 * HOUR]);
     const count = Number((await quote(db, u, 'meal_b0', null)).count_cap);
     const s1 = await start(db, u, 'meal_b0', count, Number((await quote(db, u, 'meal_b0', count)).fee));
@@ -593,7 +596,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 500000000);
-    await setBank(db, u, 'shrimp', 2000);
+    await setBank(db, u, 'shrimp', 2000 * SH);
     const lead = Number(await one(db, "select lead_min::bigint * 60000 from public.hr_time_blocks where kind = 'work'"));
     const block = Number(await one(db, "select block_min::bigint * 60000 from public.hr_time_blocks where kind = 'work'"));
     const base = Number((await one(db, 'select public.hr_work_state($1, 0)', [u])).base_ms);
@@ -667,7 +670,7 @@ const ARMS = {
       await pin(db, at(plan.buyAt));
       const u = await makeHero(db);
       await setPurse(db, u, 500000000);
-      await setBank(db, u, 'shrimp', 2000);
+      await setBank(db, u, 'shrimp', 2000 * SH);
       if (plan.used) await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, plan.used]);
       const why = await buyBlock(u);
       if (why) { p.push(plan.name + ': no work block to buy: ' + why); continue; }
@@ -766,7 +769,7 @@ const ARMS = {
       const u = await makeHero(db);
       await setPurse(db, u, 200000);
       await db.query('delete from public.player_inventory where user_id = $1', [u]);
-      await setBank(db, u, 'shrimp', 300);
+      await setBank(db, u, 'shrimp', 300 * SH);
       const w = await one(db, 'select public.hr_work_state($1, 0)', [u]);
       await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, Number(w.base_ms) - left]);
       return u;
@@ -827,10 +830,11 @@ const ARMS = {
   },
 
   /* ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5; the designer's ruling; 1110-meal-set-makes-a-kit.sql, core/trades.js setGoods).
-     (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), every other kind 1, the server's row
+     (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), a good a cook spends one for one what
+     its cook spends (lane/job-input-ratio, Catch Shrimp 146), every other kind 1, the server's row
      the same; (2) THE RULING'S TEST: at every band one set's fee a use is under the store's use price there (with one good a set it is
      far over: the control); (3) no set's goods sell to the NPC for more than the set's fee and inputs (the server's vendor values);
-     (4) the settle: a Cook Shrimp job lands 146 a made set, a Catch Shrimp job one */
+     (4) the settle: a Cook Shrimp job lands 146 a made set, a Catch Shrimp job 146 */
   async 'TJ-KIT'(db) {
     const p = [];
     const rows = await q(db, 'select recipe, out from public.hr_trade_recipes');
@@ -839,10 +843,13 @@ const ARMS = {
       const k = KINDS[r.kind], c = CONSUMABLES[r.face];
       /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing) */
       const per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
+      /* lane/job-input-ratio: a good a meal-line set spends one for one lands what that set spends (Catch Shrimp 146) */
+      const cook = RECIPES.find((x) => KINDS[x.kind].line === 'meal' && x.inputs[r.face]);
       const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
-        : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : 1;
+        : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : cook ? cook.inputs[r.face] : 1;
       const s = rows.find((x) => x.recipe === r.id);
       if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
+      if (k.line === 'meal' && Object.values(r.inputs).some((n) => n !== r.out)) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');
       if (k.line === 'charge' && per > 0) {
         /* (2b) a charge: one set's fee a shot under the store's shot (its use price over the sheaf) at the band's step */
         const basic = BASIC_SUPPLIES.find((b) => b.partner === r.face);
@@ -875,7 +882,7 @@ const ARMS = {
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
     await db.query('delete from public.player_inventory where user_id = $1', [u]);
-    await setBank(db, u, 'shrimp', 8);
+    await setBank(db, u, 'shrimp', 8 * SH);
     await setBank(db, u, 'cooked_shrimp', 0);
     for (const [recipe, count, item] of [['meal_b0', 8, 'cooked_shrimp'], ['fish_b0', 6, 'shrimp']]) {
       const b0 = await bank(db, u, item);
@@ -903,7 +910,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await db.query('delete from public.player_inventory where user_id = $1', [u]);
-    await setBank(db, u, 'shrimp', 200);
+    await setBank(db, u, 'shrimp', 200 * SH);
     const feeOf = (n) => T.jobFee(CAT.kinds.meal, 0, n);
     const most = (n, gold, fee = feeOf) => { let c = 0; while (c < n && fee(c + 1) <= gold) c++; return c; };
     const meal = async () => ((await rowOf(db, u, 'meal_b0')) || {}).quote || {};
@@ -954,15 +961,15 @@ const ARMS = {
     /* (4) the stock and the day still bind a purse that pays for everything, and no goods is said before no gold */
     await setPurse(db, u, 50000000);
     if ((await meal()).count !== top) p.push('a full purse and 200 shrimp quote ' + js(await meal()) + ', want ' + top);
-    await setBank(db, u, 'shrimp', 5);
+    await setBank(db, u, 'shrimp', 5 * SH);
     if ((await meal()).count !== 5) p.push('a full purse and 5 shrimp quote ' + js(await meal()));
-    await setBank(db, u, 'shrimp', 5000);
+    await setBank(db, u, 'shrimp', 5000 * SH);
     if ((await meal()).count !== day) p.push('a full purse and 5,000 shrimp quote ' + js(await meal()) + ', want the day, ' + day);
-    await setBank(db, u, 'shrimp', 0);
+    await setBank(db, u, 'shrimp', 0 * SH);
     await setPurse(db, u, 0);
     if ((await meal()).error !== 'short_inputs') p.push('no goods and no gold quote ' + js(await meal()) + ', the start says short_inputs first');
     /* (5) the purse dropped between the read and the press: refused, nothing moved, the fresh row in the refusal, and it pays */
-    await setBank(db, u, 'shrimp', 200);
+    await setBank(db, u, 'shrimp', 200 * SH);
     await setPurse(db, u, born);
     const seen = await meal();
     for (const gold of [feeOf(10), feeOf(1) - 1]) {
@@ -981,7 +988,7 @@ const ARMS = {
     await setPurse(db, u, 50000000);
     if (small.count !== 2) p.push('a purse of two sets reads ' + js(small)); else await presses('a purse that rose', small, 0);
     const v = await makeHero(db);
-    await setBank(db, v, 'shrimp', 200);
+    await setBank(db, v, 'shrimp', 200 * SH);
     await setPurse(db, v, 0);
     if ((await rowOf(db, v, 'meal_b0')).quote.error !== 'insufficient_gold') p.push('an empty purse beside a full one reads ' + js((await rowOf(db, v, 'meal_b0')).quote));
     /* (8) every recipe that charges, all open and fed, at purses across the range: the count is the most, by core/trades.js, every row */
@@ -1016,8 +1023,8 @@ const ARMS = {
     await setTrade(db, a, 'cooking', 24);
     await setTrade(db, a, 'mining', 12);
     await record(db, a, await one(db, 'select hunt_id from public.hr_trade_ground_bands where band = 1 order by hunt_id limit 1'));
-    await db.query('insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 23 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key) where r.band <= 1 on conflict (user_id, item_id) do update set qty = 23', [a]);
-    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', 7)", [a]);
+    await db.query('insert into public.account_bank (user_id, item_id, qty) select $1::uuid, e.key, 23 * max(e.value::int) from public.hr_trade_recipes r, jsonb_each_text(r.inputs) e where r.band <= 1 group by e.key on conflict (user_id, item_id) do update set qty = excluded.qty', [a]);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', $2)", [a, 7 * SH]);
     for (const item of Object.keys(RECIPES.find((x) => x.id === 'drink_b0').inputs)) await setBank(db, a, item, 0);   // one open recipe with nothing to feed it
     await db.query("insert into public.company_stock (user_id, item_id, quality, qty) values ($1, 'cooked_shrimp', 1, 4)", [a]);
     /* a job done and collected, so the read has a last one */
@@ -1081,7 +1088,7 @@ const ARMS = {
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
     await db.query('delete from public.player_inventory where user_id = $1', [u]);
-    await setBank(db, u, 'shrimp', 40);
+    await setBank(db, u, 'shrimp', 40 * SH);
     const ore1 = RECIPES.find((x) => x.id === 'ore_b1');
     const ground = await one(db, 'select hunt_id from public.hr_trade_ground_bands where band = 1 order by hunt_id limit 1');
     const levers = async () => Number(await one(db, 'select job_fee_pm from public.hr_trade_levers'));
@@ -1122,14 +1129,14 @@ const ARMS = {
     const one1 = Number((await quote(db, u, 'meal_b0', 1)).fee);
     for (const fee of [0, 1, meal.fee - 1, meal.fee + 1, 1000000000000, one1]) await refused('a forged fee of ' + fee, 'meal_b0', meal.count, fee, 'quote_changed');
     /* (3) the inputs, the count, the day, the Level and the band gone since the read */
-    await setBank(db, u, 'shrimp', 3);
+    await setBank(db, u, 'shrimp', 3 * SH);
     const short = await refused('37 shrimp gone', 'meal_b0', meal.count, meal.fee, 'short_inputs');
     if (short && (!short.ok || short.count !== 3)) p.push('37 shrimp gone: the fresh quote is ' + js(short));
     if (short && short.ok) await pays('37 shrimp gone', 'meal_b0', short);
-    await setBank(db, u, 'shrimp', 0);
+    await setBank(db, u, 'shrimp', 0 * SH);
     const none = await refused('every shrimp gone', 'meal_b0', meal.count, meal.fee, 'short_inputs');
     if (none && none.error !== 'short_inputs') p.push('every shrimp gone: the fresh quote is ' + js(none));
-    await setBank(db, u, 'shrimp', 40);
+    await setBank(db, u, 'shrimp', 40 * SH);
     await refused('one past the day', 'meal_b0', meal.count_cap + 1, T.jobFee(CAT.kinds.meal, 0, meal.count_cap + 1), 'count_cap');
     await db.query('update public.player_state set work_day = $2::date, work_ms = $3 where user_id = $1 and slot = 0', [u, DAY, 8 * HOUR]);
     const day = await refused('the day used since', 'meal_b0', meal.count, meal.fee, 'work_cap');
@@ -1274,7 +1281,7 @@ const ARMS = {
     await freshDay(db, g);
     await path('');
     const real = await makeHero(db);
-    for (const u of [g, real]) { await setPurse(db, u, 50000000); await setBank(db, u, 'shrimp', 40); }
+    for (const u of [g, real]) { await setPurse(db, u, 50000000); await setBank(db, u, 'shrimp', 40 * SH); }
     const fee = T.jobFee(CAT.kinds.meal, 0, 3);
     const VERBS = [['hr_trade_job_quotes', 'the quotes', 'select public.hr_trade_job_quotes(0) as r', () => []],
       ['hr_trade_job_start', 'the start', "select public.hr_trade_job_start(0, 'meal_b0', 3, $1::bigint, $2::uuid) as r", () => [fee, idem()]],
@@ -1320,7 +1327,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
-    await setBank(db, u, 'shrimp', 50);
+    await setBank(db, u, 'shrimp', 50 * SH);
     const fee = Number((await quote(db, u, 'meal_b0', 5)).fee);
     const k = idem();
     const a = await start(db, u, 'meal_b0', 5, fee, k);
@@ -1345,8 +1352,8 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'shrimp'", [u]);
-    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', 2)", [u]);
-    await setBank(db, u, 'shrimp', 50);
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', $2)", [u, 2 * SH]);
+    await setBank(db, u, 'shrimp', 50 * SH);
     await setPurse(db, u, 50000000);
     const fee = Number((await quote(db, u, 'meal_b0', 5)).fee);
     if (!(fee > 1)) return ['CONTROL: five Cook Shrimp cost ' + fee + ' gold: nothing to be short of'];
@@ -1365,7 +1372,7 @@ const ARMS = {
     await setPurse(db, u, fee);
     const good = await start(db, u, 'meal_b0', 5, fee, k);
     const job = await openJob(db, u);
-    if (!good || good.ok !== true || good.replayed || !job || await purse(db, u) !== 0 || await bank(db, u, 'shrimp') !== 47) p.push('the same key on a purse of exactly the fee answered ' + js(good && (good.error || { ok: good.ok, replayed: good.replayed })) + ', purse ' + await purse(db, u) + ', Storage ' + await bank(db, u, 'shrimp'));
+    if (!good || good.ok !== true || good.replayed || !job || await purse(db, u) !== 0 || await bank(db, u, 'shrimp') !== 47 * SH) p.push('the same key on a purse of exactly the fee answered ' + js(good && (good.error || { ok: good.ok, replayed: good.replayed })) + ', purse ' + await purse(db, u) + ', Storage ' + await bank(db, u, 'shrimp'));
     const again = await start(db, u, 'meal_b0', 5, fee, k);
     if (!again || again.replayed !== true || await purse(db, u) !== 0) p.push('the key pressed once more answered ' + js(again && (again.error || again.replayed)) + ', purse ' + await purse(db, u));
     return p;
@@ -1462,7 +1469,7 @@ const ARMS = {
     await pin(db, at('10:00'));
     const u = await makeHero(db);
     await setPurse(db, u, 50000000);
-    await setBank(db, u, 'shrimp', 50);
+    await setBank(db, u, 'shrimp', 50 * SH);
     const fee = Number((await quote(db, u, 'meal_b0', 5)).fee);
     const s = await start(db, u, 'meal_b0', 5, fee);
     if (!s || s.ok !== true || 'seed' in (s.job || {}) || JSON.stringify((s.envelope || {}).trade_jobs || {}).includes('"seed"')) p.push('the start\'s answer carries the seed: ' + js(s && s.job));

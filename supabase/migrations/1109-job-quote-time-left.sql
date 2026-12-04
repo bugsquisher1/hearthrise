@@ -192,7 +192,7 @@ begin
     update public.player_state set active_kind = 'idle', active_id = null where user_id = c_u and slot = 0;
     delete from public.player_inventory where user_id = c_u and slot = 0 and item_id = 'shrimp';
     -- 300 Cook Shrimp sets of Raw Shrimp (a set spends its recipe's 146: lane/job-input-ratio)
-    insert into public.account_bank as b (user_id, item_id, qty) values (c_u, 'shrimp', 300 * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0'))
+    insert into public.account_bank as b (user_id, item_id, qty) values (c_u, 'shrimp', 300 * (select (tr.inputs->>'shrimp')::bigint from public.hr_trade_recipes tr where tr.recipe = 'meal_b0'))
       on conflict (user_id, item_id) do update set qty = excluded.qty;
     insert into public.account_wallet as w (user_id, gold) values (c_u, 100000000)
       on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now();

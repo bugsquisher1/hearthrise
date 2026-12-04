@@ -1316,7 +1316,8 @@ begin
     v_now := floor(extract(epoch from now()) * 1000)::bigint;
     v_room := (v_now / 86400000 + 1) * 86400000 - v_now;
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', 1);
-    insert into public.account_bank as b (user_id, item_id, qty) values (v_u, 'shrimp', (q->>'count_cap')::bigint)
+    insert into public.account_bank as b (user_id, item_id, qty)
+      values (v_u, 'shrimp', (q->>'count_cap')::bigint * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0'))
       on conflict (user_id, item_id) do update set qty = b.qty + excluded.qty;
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', (q->>'count_cap')::int);
     delete from public.hr_rate_counters where user_id = v_u;

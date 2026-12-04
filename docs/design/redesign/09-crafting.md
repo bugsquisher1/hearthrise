@@ -688,6 +688,8 @@ The arrowhead and the arrow are chain 1 of 3.3, two trades and one join, so the 
 
 No step needs a trade Level above 1, a depth record, the market or a second day. The walk found one gap, now ruled: under 4.2's depth-record rule a brand-new company could not gather anything, so band 0 is open to all.
 
+**Steps 3 and 5 are cut (2026-12-04, `12-targets` 23.6).** Bronze Arrows are the free rung (a shot spends none), so Forge Bronze Arrowheads and Fletch Bronze Arrows made goods with no use. The arrow chain, chain 1 of 3.3, starts at Iron (band 1). Steps 2 and 4 stay: the bars and planks feed the whetstone, the House's chests and the Farmstead.
+
 **The labor ratio at 10, 12 and 14 hours,** MEASURED: the tuning pass's burn (`tools/balance-program/redesign/tuning/final/c0-muster-ref.json`, the Steady four at Level 60 on Muster Barrows, 8 seeds x 10 h) priced by `node tools/balance-program/redesign/trades/measure.mjs --from tools/balance-program/redesign/tuning/final/c0-muster-ref.json`. The kit trades' two lines ask 0.56 work-hours a hunted hour (0.64 with imbuements, which are Artificing's). A company of four alike makes the share of its kit its labor covers and the store fills the rest, since v0.3.0 has no market.
 
 | Hunting a hero a day | Free work day 8 h, 0.8 used | Free, whole day used | Premium work day 10 h, 0.8 used | Kit made at home / from the store (free, 0.8) | Gold the kit costs, share of gross (free, 0.8) |

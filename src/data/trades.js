@@ -307,7 +307,7 @@ export const KIT_FACES = Object.freeze({
   ore: Object.freeze(['copper_ore', 'iron_ore', 'coal', 'mithril_ore', 'rune_ore', 'emberstone_ore', 'dawnstone_ore', 'cobalt_ore', 'wolfram_ore']),
   /* the bars Smithing smelts, a metal a band (gear-tiers.js MATERIAL_TIERS): the arrowheads', the stones' and the Temper kits' input */
   bar: Object.freeze(['bronze_bar', 'iron_bar', 'steel_bar', 'mithril_bar', 'rune_bar', 'ember_bar', 'dawn_bar', 'cobalt_bar', 'wolfram_bar']),
-  arrowhead: Object.freeze(['bronze_arrowheads', 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_arrowheads', 'ember_arrowheads', 'dawn_arrowheads']),
+  arrowhead: Object.freeze([null, 'iron_arrowheads', 'steel_arrowheads', 'mithril_arrowheads', 'rune_arrowheads', 'ember_arrowheads', 'dawn_arrowheads']),
   /* the honing stone a melee hero spends (09 3.2's charge line): the Coarse Whetstone the store and the start kit already name */
   honing_stone: Object.freeze(['coarse_whetstone', 'iron_whetstone', 'steel_whetstone', 'mithril_whetstone', 'rune_whetstone', 'ember_whetstone', 'dawn_whetstone']),
   log: Object.freeze(['normal_log', 'oak_log', 'willow_log', 'maple_log', 'yew_log', 'runewood_log', 'duskwood_log']),
@@ -333,7 +333,7 @@ export const KIT_FACES = Object.freeze({
 export { STREAM_FACES, streamFaceOf, IMBUE_JOBS, imbueJobId };
 
 /* New goods, id -> label. Each is made by one recipe and used by another, and becomes an item with the job slice. */
-export const NEW_FACES = Object.freeze({ bronze_arrowheads: 'Bronze Arrowheads', iron_arrowheads: 'Iron Arrowheads', steel_arrowheads: 'Steel Arrowheads',
+export const NEW_FACES = Object.freeze({ iron_arrowheads: 'Iron Arrowheads', steel_arrowheads: 'Steel Arrowheads',
   mithril_arrowheads: 'Mithril Arrowheads', rune_ore: 'Rune Ore', rune_arrowheads: 'Rune Arrowheads', ember_arrowheads: 'Emberforged Arrowheads',
   ember_whetstone: 'Emberforged Whetstone', dawn_arrowheads: 'Dawnsteel Arrowheads', cobalt_ore: 'Cobalt Ore',
   cobalt_bar: 'Cobalt Bar', wolfram_ore: 'Wolfram Ore', wolfram_bar: 'Wolfram Bar', ...TEMPER_KIT_NEW });
@@ -363,12 +363,9 @@ const kitRow = (kind, band, name) => Object.freeze({ id: recipeId(kind, band), k
    batch, not the list (09 4.13, the designer 2026-11-27), so band 1 and every band after it can land. */
 const batch = (id, rows) => Object.freeze({ id, rows: Object.freeze(rows) });
 export const KIT_BATCHES = Object.freeze([
-  /* THE SAMPLE: Mining, Smithing, Woodcrafting, Cooking, Runecutting, one each, band 0. The arrowhead and the arrow are 09 3.3's chain 1
-     (two trades and one join), so the sample plays the one recipe that needs another trade's part. */
+  /* THE SAMPLE: Mining, Cooking, Runecutting, band 0. No Bronze arrow is made: it is the free rung, so the arrow chain starts at Iron (12-targets 23.6) */
   batch('band0-sample', [
     kitRow('ore', 0, 'Mine Copper Ore'),
-    kitRow('arrowhead', 0, 'Forge Bronze Arrowheads'),
-    kitRow('arrow', 0, 'Fletch Bronze Arrows'),
     kitRow('meal', 0, 'Cook Shrimp'),
     kitRow('rune_fire', 0, 'Cut Chalked Fire Runes'),
   ]),

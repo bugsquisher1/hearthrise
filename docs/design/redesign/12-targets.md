@@ -1398,3 +1398,39 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 ### 23.4 A gathering hour (QA pass 14 A)
 
 **Ruled: every gathering hour is worth the same, and the count is how small the good is.** One rule prices them (`src/core/trades.js`): a gathered unit is 70,000 micro-hours of work in every gather job, so an hour is about 14 units and 3,232 gold of work at band 0 whatever it gathers. A unit of ore is one Copper Ore because a bar takes one. A unit of shrimp is 146 Raw Shrimp because a meal is one bite. 2,190 shrimp an hour and 20,878 turnips in 10 hours are that same hour. "15 h of hunting" is a Level 1 hero's food. No lever moves. The job line's words are lane/qa14-trades'.
+
+### 23.5 The Homestead deed is gold alone (QA pass 15 A; designer, lane/qa15-econ, 2026-12-04)
+
+**How it plays:** after the first party hunt the House reads "Hearthside Homestead · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
+
+**Found (QA pass 15 A, build 4c883f4d7c):** a four held 486,449 gold on day 1 and 1,052,364 on day 3 with nothing bought. The deed asked for 20 Copper Ore and 30 Normal Log. Every room, chest and the dummy sat behind it, and a company hunts its first day before any hero works (a hero hunts or works, never both), so day 1 had nothing open. The 23.1 model bought the whole first House on day 1 because it never asked for the goods, and it left the dummy out.
+
+**Ruled: the door is gold, the rooms are town work.** `src/data/shops.js` `property.homestead` asks 26,000 and nothing else (`1011` regenerated, STAGED, S-56). Every other deed, room and chest keeps its goods. The model now waits a night for a row's town goods (`first-weeks.mjs` `GOODS_FROM_DAY` 2) and counts the dummy's ladder as a House row. The band tightens from 3 days to half a day of idle pay (`PURSE_DAYS_MAX` 0.5, EL-WEEK): on no day of week one does a company hold its pay with nothing open to save for. MEASURED (the model): the most idle day, every shape, 1.0 day of pay with the old deed, 0.0 now. A new EL-WEEK mutant puts the ore and logs back and turns red.
+
+**PLAYED** (`tools/qa/local-world.mjs`, a fresh account: the Cellar to Level 5, the recruit press, the four on the advised ground, every buy pressed in the House window, the night's Mining and Woodcutting jobs, day skips; no console error). The four earns 436,000 to 471,000 a day either way.
+
+| | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| Old deed | 0 bought, purse 443,532 (a day of pay idle) | deed, crate, dummy x3 (839,000), purse 82,700 | |
+| Gold deed | deed, dummy x2 (426,000), purse 14,642 | crate, dummy (413,000), purse 72,966 | Thicketwood Chest, purse 488,614, saving for the dummy's last skill (600,000) |
+
+With the old deed a player who runs no job (QA's, whose ore a smelt took) idles every day: 1,052,364 on day 3. With the gold deed the dummy carries days 1 to 3 on gold alone and the goods rows follow the jobs.
+
+### 23.6 No Bronze arrow is made (QA pass 15 A)
+
+**How it plays:** a ranger shoots Bronze Arrows for free from Level 1. Woodcrafting's first job is Normal Planks, and Fletch Iron Arrows opens at band 1 with the first arrow a shot spends.
+
+**Found:** Fletch Bronze Arrows "Makes about 1,500" of an ammo the hunt never spends ("Bronze Arrows (loaded), never runs out").
+
+**Ruled: free ammo ends where made ammo begins, so the free rung is never made.** Forge Bronze Arrowheads and Fletch Bronze Arrows are cut (`src/data/trades.js`) and Bronze Arrowheads leaves the items (`1063` and `1085` regenerated, STAGED; a v0.3.0 good no live hero holds). The arrow chain (two trades and a join, 09 3.3) starts at Iron. The start kit's 50 and the free rung stay. Guard: `tests/kit-recipes.mjs` KR-ROWS refuses a job whose good is an ammo with `ammoPerShot` 0, with two mutants (the job back, Iron Arrows made free). 09's first-day walk-through loses its steps 3 and 5.
+
+### 23.7 Twenty thousand turnips (QA pass 15 A)
+
+**Ruled: 23.4 stands.** "Makes about 20,878" Turnips in 10 hours is the same work hour as any gather hour. QA met it as a big number, not a problem: nothing it bought or made read wrong. It reopens only if play shows a stock or a price that a count this size breaks.
+
+### 23.8 Four late-game questions (QA pass 15 B, a planted Level 100 world)
+
+1. **"Next buy: Fang Studs (195 gp)" at Level 100. Ruled: Next buy never names a Shop piece far behind the hero.** A bare slot takes the Shop's piece only when that piece is within one gear tier of what the hero's Level wears. Past that the line is a find: the piece of the hero's Level for that slot and where it drops, the jewelry slots too. Spec for the Next buy owner: `src/shell/next-buy.js` `gearBuy` drops a pick with no `replaces` whose tier is more than one under the highest `gear-tiers.js` `MATERIAL_TIERS` row the hero's Level wears, and `findPiece` reads the earrings, ring and necklace slots as it reads armor. A real Level 100 holds earrings from drops, so the planted kit showed the hole first.
+2. **The Hearth Chest at Level 100. Ruled: it scales with the key, as designed.** A key's content is its row (`src/data/chests.js` `CHEST_KEYS`: Bronze holds Cooked Shrimp and Tempering Salts, Platinum Cooked Lobster and tier 7 weapons), and a key is the Tower landing that dropped it. A Level 100 opening a Bronze Key gets a Bronze Key's loot. No change.
+3. **Two gold glows. Ruled: right for this release.** The gold glows are Ember and Steel (`hall-works.js` `WEAPON_GLOW`, 9.5a). The top glows are Crowns-only (Tyler 2026-11-30), and nothing on money is built before the Security GO (S-17 a), so no Crowns store ships yet. They are designed (10-premium section 4, sink 2), not cut, and the window names no Crowns tier until that store exists.
+4. **The Clan window and Temper. Ruled: Temper ships dark and is armed at release, the Clan's purse, asks and feast stay hidden.** Temper (`temper_steps`) is built, on the Security list (S-22) and off until the GO, as every money channel is (CLAUDE.md 3.3b). It is the week-two sink of 23.1. The Clan's feast, purse, upkeep and work orders belong to the Castle, which Tyler kept and let wait (2026-11-21), so they stay hidden as half-built work (CLAUDE.md 3.5). The window ships the roster, the found and the chat.

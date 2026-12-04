@@ -108,7 +108,6 @@ export const ITEM_TEXT = Object.freeze({
      Salts, Coal Tongs) keep their name, so they have none. tests/alpha-windows.mjs TK-8b asks every other plural stack for its row. */
   one_bones: 'Bone',
   /* the job slice's part (lane/k1-job-slice): one head of an arrow */
-  one_bronze_arrowheads: 'Bronze Arrowhead',
   one_iron_arrowheads: 'Iron Arrowhead',
   one_steel_arrowheads: 'Steel Arrowhead',
   one_mithril_arrowheads: 'Mithril Arrowhead',

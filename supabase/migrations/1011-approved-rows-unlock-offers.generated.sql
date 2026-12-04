@@ -8,7 +8,7 @@
 --   here is reverted by the next generation and FAILS
 --   `node tools/gen-unlock-offers.mjs --check`, a preflight in tests/run-smoke.mjs.
 --
---   offer digest: 78076558636d8219c1040022c91ea462d47ae282bdaff742e1357b0fff2e7db0
+--   offer digest: d7bcbee5b6e8bb392e290c2066f963a0ccccfa072ee35276ba95aa96eda6308f
 --   45 authored unlock offers · 15 sellable (property=5 · room=10) · refused: held=30
 --
 -- ── WHAT THIS TABLE IS ──────────────────────────────────────────────────
@@ -144,7 +144,7 @@ insert into public.hr_unlock_offers
 values
   ('property.castle', 'property', 'Hearthrise Castle', 'property:castle', 5, 2500000, '{"gatekeepers_chain":10,"iron_bar":120,"oak_plank":150,"rune_bar":20,"yew_plank":60}'::jsonb, 4, null, null, 'gen-unlock-offers'),
   ('property.farmstead', 'property', 'Fieldworth Farmstead', 'property:farmstead', 2, 270000, '{"cooked_shrimp":10,"copper_ore":25,"normal_plank":40,"wolf_pelt":4}'::jsonb, 1, null, null, 'gen-unlock-offers'),
-  ('property.homestead', 'property', 'Hearthside Homestead', 'property:homestead', 1, 26000, '{"copper_ore":20,"normal_log":30}'::jsonb, 0, null, null, 'gen-unlock-offers'),
+  ('property.homestead', 'property', 'Hearthside Homestead', 'property:homestead', 1, 26000, '{}'::jsonb, 0, null, null, 'gen-unlock-offers'),
   ('property.keep', 'property', 'Ironvale Keep', 'property:keep', 4, 600000, '{"bear_claw":1,"bear_pelt":5,"big_bones":20,"iron_bar":48,"oak_plank":60,"seam_jasper":1,"steel_bar":35,"willow_plank":50}'::jsonb, 3, null, null, 'gen-unlock-offers'),
   ('property.manor', 'property', 'Stonecross Manor', 'property:manor', 3, 440000, '{"iron_bar":24,"iron_ore":40,"oak_plank":65,"road_carnelian":1,"silk_thread":8}'::jsonb, 2, null, null, 'gen-unlock-offers'),
   ('room.cellar.1', 'room', 'Cellar — Root Cellar', 'room:cellar', 1, 80000, '{"normal_log":60}'::jsonb, 2, null, null, 'gen-unlock-offers'),

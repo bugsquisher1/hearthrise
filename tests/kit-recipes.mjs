@@ -102,7 +102,7 @@ function catalogueOf(T) {
 const has = (m, id) => (m.get(id) || []).length > 0;
 
 const ARMS = {
-  'KR-ROWS'({ KR, cat, refused, runeTiers, arrowRungs, drinkRungs }) {
+  'KR-ROWS'({ KR, cat, refused, runeTiers, arrowRungs, drinkRungs, ITEMS }) {
     const out = [];
     if (refused) return ['KR-ROWS the catalogue refuses the rows: ' + refused];
     for (const p of KR.validateKitRecipes()) out.push('KR-ROWS ' + p);
@@ -122,7 +122,8 @@ const ARMS = {
     const noRune = ['ore', 'arrowhead', 'arrow', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit'];
     const metal = ['ore', 'bar', 'temper_kit', 'fish', 'meal'];
     const want = {
-      0: ['ore', 'arrowhead', 'arrow', 'meal', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
+      /* no arrowhead or arrow at band 0: its arrow is the free Bronze rung (12-targets 23.6), held below */
+      0: ['ore', 'meal', 'log', 'fish', 'rune_stone', 'grain', 'bar', 'shaft', 'cut_stone', 'honing_stone', 'drink', ...runes],
       1: ['ore', 'arrowhead', 'arrow', 'bolt', 'meal', 'log', 'fish', 'grain', 'bar', 'shaft', 'honing_stone', 'drink', 'temper_kit', ...runes],
       2: later3,
       3: later3,
@@ -145,6 +146,12 @@ const ARMS = {
     }
     const later = all.filter((r) => r.band > 8);
     if (later.length) out.push('KR-ROWS past band 8 is ' + later.map((r) => r.id).join(', ') + ': band 9 has no gear tier and no ground');
+    /* NO JOB MAKES THE FREE AMMO (12-targets 23.6; QA pass 15 player A: "Makes about 1,500" Bronze Arrows, which never run out): an ammo a
+       shot never spends (ammoPerShot 0) is the free rung, so a job making it, or the head only it takes, has no use */
+    for (const r of all) {
+      const face = KR.faceOf(r.kind, r.band), item = face && ITEMS[face];
+      if (item && item.type === 'ammo' && item.ammoPerShot === 0) out.push('KR-ROWS ' + r.id + ' makes ' + face + ', an ammo a shot never spends (ammoPerShot 0): a job with no use');
+    }
     for (const r of all) {
       const extra = Object.keys(r).filter((k) => !['id', 'kind', 'band', 'name'].includes(k));
       if (extra.length) out.push('KR-ROWS ' + r.id + ' types ' + extra.join(', '));
@@ -251,7 +258,7 @@ const ARMS = {
       }
     }
     const ids = new Set(all.map((r) => r.id));
-    for (const id of ['ore_b0', 'arrowhead_b0', 'arrow_b0', 'meal_b0', 'rune_fire_b0', 'arrow_b1', 'bolt_b1', 'rune_fire_b1', 'meal_b1', 'arrow_b2', 'rune_fire_b2', 'meal_b2', 'arrow_b3', 'rune_fire_b3', 'meal_b3', 'arrow_b4', 'rune_fire_b4', 'meal_b4', 'arrow_b5', 'meal_b5', 'drink_b5',
+    for (const id of ['ore_b0', 'meal_b0', 'rune_fire_b0', 'arrow_b1', 'bolt_b1', 'rune_fire_b1', 'meal_b1', 'arrow_b2', 'rune_fire_b2', 'meal_b2', 'arrow_b3', 'rune_fire_b3', 'meal_b3', 'arrow_b4', 'rune_fire_b4', 'meal_b4', 'arrow_b5', 'meal_b5', 'drink_b5',
       'honing_stone_b5', 'arrow_b6', 'honing_stone_b6', 'meal_b6', 'temper_kit_b6', 'temper_kit_b7', 'meal_b7', 'temper_kit_b8', 'meal_b8']) if (!ids.has(id)) out.push(`KR-CLOSED ${id} is not a job`);
     return out;
   },
@@ -342,8 +349,8 @@ async function runPure(X, only = null) {
 const MUTANTS = [
   ['band 0 carries a kind the first day does not hold (the bolt)', 'KR-ROWS', 'src/data/trades.js',
     "  kitRow('drink', 0, 'Press Turnip Juice'),\n", "  kitRow('drink', 0, 'Press Turnip Juice'),\n  kitRow('bolt', 0, 'Fletch Bronze Bolts'),\n"],
-  ['band 0 without its planks (the arrow has no shaft once the bench is cut)', 'KR-CLOSED', 'src/data/trades.js',
-    "  kitRow('shaft', 0, 'Saw Normal Planks'),\n", ''],
+  ['band 1 without its planks (Iron Arrows and Bolts have no shaft once the bench is cut; band 0 makes no arrow, 12-targets 23.6)', 'KR-CLOSED', 'src/data/trades.js',
+    "    kitRow('shaft', 1, 'Saw Oak Planks'),\n", ''],
   ['band 0 without its blank runes', 'KR-CLOSED', 'src/data/trades.js', "  kitRow('cut_stone', 0, 'Cut Blank Runes'),\n", ''],
   ['band 0 without its bars (the arrowhead and the whetstone have no metal)', 'KR-CLOSED', 'src/data/trades.js',
     "  kitRow('bar', 0, 'Smelt Bronze Bars'),\n", ''],
@@ -383,6 +390,10 @@ const MUTANTS = [
     "    kitRow('arrowhead', 1, 'Forge Iron Arrowheads'),\n", ''],
   ['band 1 without its bars (the iron arrowhead, the whetstone and the Iron Temper kit have no metal)', 'KR-CLOSED', 'src/data/trades.js',
     "    kitRow('bar', 1, 'Smelt Iron Bars'),\n", ''],
+  ['Fletch Bronze Arrows back (QA pass 15: 1,500 free arrows a job)', 'KR-ROWS', 'src/data/trades.js',
+    "    kitRow('meal', 0, 'Cook Shrimp'),\n", "    kitRow('arrow', 0, 'Fletch Bronze Arrows'),\n    kitRow('meal', 0, 'Cook Shrimp'),\n"],
+  ['the made Iron Arrows never spent (a job making the free rung)', 'KR-ROWS', 'src/data/items.js',
+    "rangeAtkB:3,rangeStrB:3,ammoPerShot:1,reqSkill:'ranged'", "rangeAtkB:3,rangeStrB:3,ammoPerShot:0,reqSkill:'ranged'"],
   ['band 1 cuts its own Blank Runes (one good, two recipes)', 'KR-ROWS', 'src/data/trades.js',
     "    kitRow('shaft', 1, 'Saw Oak Planks'),\n", "    kitRow('shaft', 1, 'Saw Oak Planks'),\n    kitRow('cut_stone', 1, 'Cut Blank Runes'),\n"],
   ['band 1 without its crop (Carrot Juice has no carrot from a job)', 'KR-CLOSED', 'src/data/trades.js', "    kitRow('grain', 1, 'Pull Carrots'),\n", ''],

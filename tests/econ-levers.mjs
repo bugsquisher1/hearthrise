@@ -21,7 +21,8 @@
 //               company burns 0.85 to 0.90 of what it mints by day 180 on this file's kept reading; every company that buys its hall
 //               (the full day, 6 h and 2 h a hero) 0.85 to 0.98 through the hall's works, the mean of days 151 to 180 (9.5, 23.1)
 //   EL-WEEK     the first weeks (tools/balance-program/redesign/sinks/first-weeks.mjs, 12-targets 23.1): the four and a hero alone
-//               of every role, buying the House as it opens, never hold over 3 days of their net pay idle in their first 7 days
+//               of every role, buying the House as it opens (a row's town goods from the first night's work), never hold over half a day of
+//               their net pay idle in their first 7 days (23.5: always a named row to save for)
 //
 //   node tests/econ-levers.mjs            the guard
 //   node tests/econ-levers.mjs --mutate   each arm driven red by a defect planted on in-memory copies (no tracked file is patched)
@@ -120,9 +121,9 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
   for (const [k, x] of Object.entries(companies || companyReading())) {
     if (!(x >= COMPANY_BAND[0] && x <= COMPANY_BAND[1])) f('EL-SINK', 'the ledger\'s ' + k + ' company burns ' + x.toFixed(3) + ' of what it mints over days 151 to 180, 9.5 says ' + COMPANY_BAND.join(' to '));
   }
-  /* 12-targets 23.1: a company buying its House as it opens never holds over PURSE_DAYS_MAX days of its net pay idle in its first week */
+  /* 12-targets 23.1 and 23.5: a company buying its House as it opens never holds over PURSE_DAYS_MAX days of its net pay idle in its first week */
   for (const [k, x] of Object.entries(week || weekReading())) {
-    if (!(x <= PURSE_DAYS_MAX)) f('EL-WEEK', 'the ' + k + ' company holds ' + x.toFixed(1) + ' days of its pay idle in its first ' + WEEK_DAYS + ' days, 23.1 says ' + PURSE_DAYS_MAX + ' at most');
+    if (!(x <= PURSE_DAYS_MAX)) f('EL-WEEK', 'the ' + k + ' company holds ' + x.toFixed(1) + ' days of its pay idle in its first ' + WEEK_DAYS + ' days, 23.5 says ' + PURSE_DAYS_MAX + ' at most');
   }
   return fails;
 }
@@ -149,6 +150,7 @@ function mutate(report) {
     ['EL-WEEK', 'the first House back at its 1/30-of-a-wage hours (QA pass 14: 587,000 gold on day 8 and nothing to buy)', () => ({ week: weekReading((r) => (r.step <= 10
       ? wageListPrice({ 'deed homestead': 31, 'deed farmstead': 1865, 'garden 1': 46, 'garden 2': 193, 'garden 3': 696, 'cellar 1': 90, 'cellar 2': 298, 'cellar 3': 895,
         'chest millrace_crate': 116, 'chest thicketwood_chest': 464, 'chest ironbanded_strongbox': 1865 }[r.what], r.step) : r.gold)) })],
+    ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
     ['EL-STANCE', 'Careful measured with no pay floor (0.32x)', () => ({ report: { ...report, cells: { ...report.cells, 'base:careful': { ...report.cells['base:careful'], payX: { mean: 0.32 } } } } })],
   ];

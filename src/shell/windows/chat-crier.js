@@ -11,6 +11,9 @@ import { text, prop } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
 import { refusalText, refusalWords, paysFirst, payWord } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
+import { levelOf } from '../../session/character-sections.js';
+import { nameOf } from '../../session/item-sections.js';
+import { sinkRefusal } from '../sink-words.js';
 
 const STATE = new WeakMap();
 const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('chat', { quote: null, asking: false, stale: true, pending: false, msg: '' }); STATE.set(body, s); } return s; };
@@ -18,6 +21,15 @@ const stateOf = (body) => { let s = STATE.get(body); if (!s) { s = holdAsks('cha
 /** "Cry it: 1,000 gp". Pure. */
 export function cryWords(price) {
   return CRIER.cry + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');
+}
+
+/** What keeps THIS hero from crying, said before any price is asked (QA pass 15 B: a Level 1 hero was asked "Pay 1,000 gp?", then the server
+    answered crier_level and the button stayed lit): the server's own gate, the projected Level against the quote's min_level, in the refusal's own
+    words. '' when nothing stands or a number is not known yet (the press is then the server's to answer). Pure. */
+export function crierBlock(cs, q) {
+  const lv = levelOf(cs);
+  if (!q || !Number.isSafeInteger(q.minLevel) || !lv || lv.level >= q.minLevel) return '';
+  return sinkRefusal({ verb: 'crier', error: 'crier_level', need: q.minLevel, level: lv.level }, cs ? nameOf(cs) : null) || '';
 }
 
 /** The bar's inside (the door holds its place). */
@@ -51,22 +63,25 @@ export function patchCrier(body, ctx) {
   const q = s.quote;
   /* the server's quote says a mute stands: both presses are off and the line says why, before any press */
   const muted = !!(q && q.mutedUntil);
+  /* ...and so does this hero's Level under the Crier's (the server's crier_level): off, the requirement said, no price asked */
+  const need = crierBlock(ctx.character, q);
+  const off = s.pending || !q || q.price === null || muted || !!need;
   const cry = body.querySelector('.hc-cry');
   text(cry, q && q.price === null ? CRIER.done : payWord(s, 'cry', q ? q.price : null, cryWords(q ? q.price : null)));
-  prop(cry, 'disabled', s.pending || !q || q.price === null || muted);
+  prop(cry, 'disabled', off);
   const again = body.querySelector('.hc-again');
   const last = q && q.lastLine;
   prop(again, 'hidden', !last);
   if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last)); again.title = last; }
-  prop(again, 'disabled', s.pending || !q || q.price === null || muted);
+  prop(again, 'disabled', off);
   /* one line under the buttons: the server's answer while it stands, what the Crier does otherwise */
-  text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : q ? CRIER.note(q) : 'Asking the Crier…'));
+  text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : need || (q ? CRIER.note(q) : 'Asking the Crier…')));
 }
 
 async function press(ctx, body, words, viaDraft) {
   const s = stateOf(body);
   const social = ctx.account && ctx.account.social;
-  if (!social || s.pending || !s.quote || s.quote.price === null || s.quote.mutedUntil) return;
+  if (!social || s.pending || !s.quote || s.quote.price === null || s.quote.mutedUntil || crierBlock(ctx.character, s.quote)) return;
   if (paysFirst(s, ctx.character, viaDraft ? 'cry' : 'again', s.quote.price)) { ctx.refresh('chat'); return; }
   s.pending = true; s.msg = ''; ctx.refresh('chat');
   const links = viaDraft ? social.chat.draft.links : [];

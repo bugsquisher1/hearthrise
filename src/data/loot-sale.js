@@ -5,10 +5,13 @@
 // A ground's income dial (balance-sheet.js GROUND_GP_FIT, a pack's `gpFit`) is x the coin its kills pay and x what the loot it drops
 // sells for. An item has ONE sale price wherever it is sold (the shop's bid, Dispatch loot, the Weighhouse floor, the bench tax all
 // read catalogue.js vendorPriceOf), but many items drop on more than one ground (bones everywhere, the iron pieces from the Sewer to
-// the Glade). So an item sells at the HIGHEST dial of the grounds that drop it, staged ones and keyed halls included: a ground with no
+// the Glade). So an item sells at the HIGHEST dial of the OPEN grounds that drop it, keyed halls included: a ground with no
 // dial (x1) never sees its own loot sell for less because a deeper ground drops it too. Published as one sentence: "Loot sells at its
 // ground's income dial; an item more than one ground drops sells at the highest of their dials." A drop that is ALSO gathered, farmed or made at a
 // bench (coal and copper ore today) is not only a hunt's: it keeps its whole sale, so the dial never cuts a gatherer's or a crafter's pay.
+//
+// OPEN GROUNDS ONLY (Security review 2026-12-04 F1): the SQL doors' hr_hunt_vendor_value holds the shipped packs, so a staged ground
+// prices no live sale (tests/vendor-one-price.mjs). A cut ground (`rosterGround`, the Catacomb wings) reads its source ground's dial.
 //
 // The dial moves the SALE, never the book value (`v`): book is what an item is worth to a crafter (a bench row's inputs against its
 // output, tests/craft-wages.mjs, tests/style-gear.mjs SG-4), the House's and the Weighhouse ceiling's measure, and none of those is the
@@ -17,7 +20,7 @@
 // PURE ESM, dual-runtime (the edge prices every sale with it). Data only.
 // ════════════════════════════════════════════════════════════════════════
 
-import { HUNT_GROUNDS, HALL_GROUNDS } from './hunt-grounds.js';
+import { OPEN_GROUNDS, OPEN_HALL_GROUNDS } from './hunt-grounds.js';
 import { MONSTERS } from './monsters.js';
 import { GROUND_GP_FIT } from './balance-sheet.js';
 import { CROPS } from './gathering.js';
@@ -27,8 +30,8 @@ import { GEAR_LADDERS } from './gear-tiers.js';
 /** The monsters a ground places: its pockets' packs, spawns and a hall's adds. */
 const placed = (g) => (g.pockets || []).flatMap((p) => [...(p.pack || []), ...(p.spawns || []), ...(p.adds || [])].map((s) => s.monster));
 
-/** A ground's dial, permille (a keyed hall reads its pack's). */
-const dialPmOf = (gid, g) => Math.round(1000 * (GROUND_GP_FIT[g.hall || gid] || 1));
+/** A ground's dial, permille (a keyed hall reads its pack's, a cut ground its source's). */
+export const dialPmOf = (gid, g) => Math.round(1000 * (GROUND_GP_FIT[g.hall || g.rosterGround || gid] || 1));
 
 /** Every id a job or a crop produces (src/data/trades.js jobFaces; the bench and the gathering nodes left with the cut, 09-crafting 4.17):
     their sale is a trade's pay too, so no dial reaches it. */
@@ -39,8 +42,8 @@ export function producedIds(jobs = jobFaces()) {
   return s;
 }
 
-/** `{ itemId: permille }` for every item some ground drops whose sale is dialed (under 1000); an item missing here sells at 1000. */
-export function saleFitPm(grounds = { ...HUNT_GROUNDS, ...HALL_GROUNDS }, monsters = MONSTERS, produced = producedIds()) {
+/** `{ itemId: permille }` for every item some open ground drops whose sale is dialed (under 1000); an item missing here sells at 1000. */
+export function saleFitPm(grounds = { ...OPEN_GROUNDS, ...OPEN_HALL_GROUNDS }, monsters = MONSTERS, produced = producedIds()) {
   const best = Object.create(null);
   for (const [gid, g] of Object.entries(grounds)) {
     const pm = dialPmOf(gid, g);

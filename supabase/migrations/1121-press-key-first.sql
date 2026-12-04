@@ -65,7 +65,12 @@ begin
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- a retry after 1123-farm-press-tries.sql (1079's retry keeps a harvest carrying this file's splice): it holds this file's splice and
        -- the Press tries; the splices below find their post text and move nothing
-       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 = '6be89bbe82955bafb6d7e83d208d6c01') then
+       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 = '6be89bbe82955bafb6d7e83d208d6c01')
+       -- a retry after 1129-press-keys-hold.sql (the Storage verbs' key read again under their locks, the offer's early read bound to
+       -- no name): it holds this file's splices or replaces them; §2 leaves its three bodies as they stand
+       and (v_r.fn, v_md5) not in (('public.hr_bank_move(integer,text,bigint,text,uuid)', 'f8ae099836b49910911500d9b8d37fac'),
+                                   ('public.hr_bank_move_many(integer,jsonb,uuid)', '1a5fc40bf092c5b99c9650f7fa564284'),
+                                   ('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', '4ea70180e5ca2bec7dbea502bbeb5af7')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;
@@ -245,6 +250,11 @@ $a$,
 $b$)
   ) t(n, fn, find, repl)
     order by n loop
+    -- a retry after 1129-press-keys-hold.sql: its three bodies carry this file's decision first in their own form (§0 accepts them)
+    continue when (v_r.fn, (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = v_r.fn::regprocedure)) in
+      (('public.hr_bank_move(integer,text,bigint,text,uuid)', 'f8ae099836b49910911500d9b8d37fac'),
+       ('public.hr_bank_move_many(integer,jsonb,uuid)', '1a5fc40bf092c5b99c9650f7fa564284'),
+       ('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', '4ea70180e5ca2bec7dbea502bbeb5af7'));
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
     v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
     -- a second apply: the body already holds the replacement (one that keeps its anchor's text, or one whose anchor is gone)
@@ -292,7 +302,12 @@ begin
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5
        -- (a retry after 1123-farm-press-tries.sql: the harvest kept with this file's splice in it, as §0 reads)
        and not (v_fn = 'public.hr_farm_harvest(integer,integer,uuid)'
-                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) = '6be89bbe82955bafb6d7e83d208d6c01') then
+                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) = '6be89bbe82955bafb6d7e83d208d6c01')
+       -- (a retry after 1129-press-keys-hold.sql: its three bodies, as §0 reads)
+       and (v_fn, (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure)) not in
+           (('public.hr_bank_move(integer,text,bigint,text,uuid)', 'f8ae099836b49910911500d9b8d37fac'),
+            ('public.hr_bank_move_many(integer,jsonb,uuid)', '1a5fc40bf092c5b99c9650f7fa564284'),
+            ('public.hr_offer_send(integer,uuid,text,bigint,bigint,text)', '4ea70180e5ca2bec7dbea502bbeb5af7')) then
       raise exception 'press-key-first §4(a): % did not land on its post pin %', v_fn, v_md5; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);

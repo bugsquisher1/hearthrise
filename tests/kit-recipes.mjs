@@ -349,8 +349,8 @@ async function runPure(X, only = null) {
 const MUTANTS = [
   ['band 0 carries a kind the first day does not hold (the bolt)', 'KR-ROWS', 'src/data/trades.js',
     "  kitRow('drink', 0, 'Press Turnip Juice'),\n", "  kitRow('drink', 0, 'Press Turnip Juice'),\n  kitRow('bolt', 0, 'Fletch Bronze Bolts'),\n"],
-  ['band 0 without its planks (the arrow has no shaft once the bench is cut)', 'KR-CLOSED', 'src/data/trades.js',
-    "  kitRow('shaft', 0, 'Saw Normal Planks'),\n", ''],
+  ['band 1 without its planks (Iron Arrows and Bolts have no shaft once the bench is cut; band 0 makes no arrow, 12-targets 23.6)', 'KR-CLOSED', 'src/data/trades.js',
+    "    kitRow('shaft', 1, 'Saw Oak Planks'),\n", ''],
   ['band 0 without its blank runes', 'KR-CLOSED', 'src/data/trades.js', "  kitRow('cut_stone', 0, 'Cut Blank Runes'),\n", ''],
   ['band 0 without its bars (the arrowhead and the whetstone have no metal)', 'KR-CLOSED', 'src/data/trades.js',
     "  kitRow('bar', 0, 'Smelt Bronze Bars'),\n", ''],

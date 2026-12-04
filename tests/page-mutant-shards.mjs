@@ -45,10 +45,14 @@ const SETUP_S = 150;
 const BUDGET_SHARE = 0.75;
 /* The measured rows. character-window: in-page-25 on 46138211972 (plain 11:12:51-11:13:52, the scope read 51 s, control 54 s,
    47 mutants in 40.5 min). phone-touch: in-page-40 on 46132371081 (plain 09:51:33-09:57:23, scope 45 s, control 350 s, 156
-   mutants in 20.2 min). */
+   mutants in 20.2 min). hud-reachable: in-page-46 and in-page-54 on 47277923590 (plain 06:00:54-06:07:38, the scope read 40 s,
+   shard 2's control 06:11:35-06:18:16); its mutants since each runs only its rule's blocks (lane/inpage-timeouts, 2026-12-04; that
+   run cancelled both jobs at 2.2 min a mutant), measured locally at the runner's pace (the plain run 391 s there): the slower
+   shard's mean. */
 const SUITES = [
   { guard: 'tests/character-window.mjs', PLAIN_S: 61, START_S: 51, CONTROL_S: 54, MUTANT_S: 52 },
   { guard: 'tests/phone-touch.mjs', PLAIN_S: 350, START_S: 45, CONTROL_S: 350, MUTANT_S: 7.8 },
+  { guard: 'tests/hud-reachable.mjs', PLAIN_S: 404, START_S: 40, CONTROL_S: 401, MUTANT_S: 18 },
 ];
 
 /** The suite's mutant names, in its MUTANTS literal's order (the order a shard deals them). Throws when unreadable. */

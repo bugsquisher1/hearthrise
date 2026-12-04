@@ -1072,6 +1072,12 @@
         "gzipBytes": 819993,
         "on": "2026-12-04",
         "why": "qa13-layout: window-focus.js (a window opened by key takes focus, Escape returns it), kind-row.js (phone Storage/Market kinds) and the layout CSS the first window open needs (+0.9 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 820116,
+        "on": "2026-12-04",
+        "why": "first-hour-rulings: the sure-rung lever (core/trades.js, data/trades.js) and the hall's one-food rule (shell/weak-food.js), +0.1 KB on a base already at its 800.8 ceiling"
       }
     ]
   }

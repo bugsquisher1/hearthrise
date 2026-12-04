@@ -786,7 +786,7 @@ const ARMS = {
       const qt = ((await rowOf(db, u, id)) || {}).quote;
       const w = qt && qt.ok ? wantRow(rec, qt.level, left) : null;
       if (!w || qt.count !== w.fits || qt.fee !== w.fee || qt.made !== w.made || qt.rule_ms !== 0 || !(qt.count < qt.count_cap) || qt.spent_ms !== w.spent
-          || msOf(qt.ends_at) > msOf(at('10:00')) + left || (rec.out === 1 && !(qt.made < qt.count))) {
+          || msOf(qt.ends_at) > msOf(at('10:00')) + left || qt.made > qt.count * rec.out) {   // a sure first rung makes every set (lane/first-hour-rulings)
         p.push(id + ' with ' + left / MIN + ' min left quotes ' + js(qt) + ', want ' + js(w));
       }
     }

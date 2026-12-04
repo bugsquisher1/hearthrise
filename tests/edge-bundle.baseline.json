@@ -868,6 +868,11 @@
         "bytes": 3802401,
         "on": "2026-12-04",
         "why": "core/trades.js sure rung (the first trade rung never fails, lane/first-hour-rulings): one lever, its check and the yield rule"
+      },
+      {
+        "bytes": 3802200,
+        "on": "2026-12-04",
+        "why": "cut locked in (201 bytes)"
       }
     ]
   }

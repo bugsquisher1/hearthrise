@@ -5842,6 +5842,12 @@ jobs:
         run: |
           node tests/qa13-words.mjs
           node tools/mutant-gate.mjs node tests/qa13-words.mjs --mutate
+      # tests/qa15-words.mjs
+      - name: QA pass 15 words - per-food bar recap, store supplies, Help true, stamina day, goods named, one minus, Level XP, farm pick, keyless Help
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/qa15-words.mjs
+          node tools/mutant-gate.mjs node tests/qa15-words.mjs --mutate
       # tests/qa7-ui.mjs
       - name: QA pass 7 - Bless all blesses every hero, a tank unit is drawn, the leader in the party ask, /w whispers, phone hunt bar, max health in the compare
         if: ${{ !cancelled() }}

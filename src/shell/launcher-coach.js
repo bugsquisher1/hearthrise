@@ -202,19 +202,13 @@ export function markCoachHid(cs, card) {
   return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(card.id).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
 }
 
-/* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: three tips in a minute, "Into the sewer, together", "Take the Rat King", "Into the Thicket",
-   each Got it raising the next at once). Got it puts the card it answered away; the card that would take its place at that press is kept quiet
-   for the visit (visitOf), and shows once the chain moves to another card on its own facts, or on the next visit. Display state (residue
-   `coach.quiet`, `coach.quietIn`); the chain's progress stays the server's. */
-const quietOn = (cs, card) => {
-  const r = cs && cs.record && cs.record.residue && cs.record.residue.coach;
-  return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs);
-};
-/** After a Got it on `cs` (the hide or the read already written): keep the card it would raise quiet for this visit. True when written. */
+/* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
+   kept quiet for the visit (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, or on the next visit. */
+const quietOn = (cs, card) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
+/** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
-  const next = pointerCardOf(cs, coachFactsOf(cs, account || null));
-  const r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
+  const next = pointerCardOf(cs, coachFactsOf(cs, account || null)), r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
   delete r.quiet; delete r.quietIn;
   return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: visitOf(cs) }) : r);
 }
@@ -278,8 +272,7 @@ export function heldCard(ctx) {
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
   const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pointerCardOf(cs, sh), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
-  /* the card a Got it raised waits for its own moment (quietOn) */
-  if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }
+  if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }   // the card a Got it raised waits for its own moment
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);

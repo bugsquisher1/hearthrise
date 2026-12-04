@@ -1262,6 +1262,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "sec-fix-e/set-reds-1204h merged words (hall every-seat refusal, reserved-name line) on top of sec-fix-d (+<0.1 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 825826,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa16-words (QA pass 16 A): the hero creator offers only the parts its outfit shows, Got it keeps the next tip quiet, a crier tip is said once, an away seat counts down and is read again (boot modules hero-create, launcher-coach, town-criers, party-sections, town-poll, residue)"
       }
     ]
   }

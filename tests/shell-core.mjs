@@ -926,7 +926,7 @@ async function runTests(mods) {
     const going = AR.awayRecapOf(withStamina(env(T0 + H2), 3 * 3600000 + 25 * 60000));
     ok(going && /Still hunting, 3 h 25 min of stamina left$/.test(going.text), 'a hunt still running says the stamina left: ' + JSON.stringify(going && going.text));
     const idle = AR.awayRecapOf(withStamina(env(T0 + 8 * 3600000, true), 5 * 3600000 + 46 * 60000, new Date(T0 + 8 * 3600000 - (5 * 3600000 + 46 * 60000)).toISOString()));
-    ok(idle && /Hunt ended 5 h 46 min ago · Out of stamina · Stamina 5 h 46 min$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
+    ok(idle && /Hunt ended 5 h 46 min ago · Out of stamina · Stamina now: 5 h 46 min$/.test(idle.text) && !/1:1/.test(idle.text), 'a hunt that ran out while the player was away says when, and what now: ' + JSON.stringify(idle && idle.text));
     /* A WEEK AWAY READS IN DAYS, ONE SENTENCE A FACT (QA audit 2026-11-18 N6: "Away 176 h 2 min: Wren hunted ...: Level 5 to 10 ... The hunt has ended 164 h 15 min ago") */
     const W = 7 * 24 * 3600000 + 8 * 3600000 + 2 * 60000;
     const week = AR.awayRecapOf(withStamina(env(T0 + W, true), 12 * 3600000, new Date(T0 + W - (6 * 24 * 3600000 + 20 * 3600000 + 15 * 60000)).toISOString()));

@@ -456,10 +456,8 @@ export function mountShell(root, o) {
     if (ctx.character && (wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);
     /* A fuel run the server's own numbers say is spent (report #68) or a job past its end is read again for EVERY open character, watched or not. */
     for (const p of ctx.peers()) { settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }
-    /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js). */
-    if (ctx.character && !doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS);
-    /* An away seat on the viewed hero's party comes back, or loses its keep, with no push: it is read again (town-poll.js settleAwaySeat). */
-    if (ctx.character) settleAwaySeat(ctx.character);
+    /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js); an away seat on its party, read again (town-poll.js). */
+    if (ctx.character) { if (!doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS); settleAwaySeat(ctx.character); }
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');

@@ -32,11 +32,11 @@
 --      nothing last hunt takes no juice, and a Mage that drank 300 an hour takes 300 an hour: the account's other heroes keep the rest.
 -- THE BAR'S LINES (hr_hunt_draw_items): of its enabled consume slots naming an own hunt supply of kind heal or mana (hr_hunt_supplies; the
 --   store's rows are never there), the first of each kind in slot order: a second own line of a kind runs only once the first is spent.
--- hr_hunt_enter_for (RESTATED WHOLE, marker STORAGE-FIRST): after the hero's lock and its bag rows, when Storage holds any own food or
---   drink, the account's Storage key (hr:depot, hr_bank_move's) BEFORE the play locks (1051's order); after the ONE predicate and the play
---   cap answer and the session opens, hr_hunt_storage_draw moves each line's draw Storage -> bag (hr_bank_move_stack: locked, fused,
---   journalled bank_withdraw, one row a stack) and adds it to the bag's line, which the pack then moves bag -> hunt (hunt_pack) as before.
---   A refused start writes nothing (the draw runs only after every refusal). Every door goes through it: Enter (hr_hunt_enter, the
+-- hr_hunt_enter_for (RESTATED WHOLE, marker STORAGE-FIRST): after the ONE predicate and the play cap answer and the session opens, when
+--   Storage holds any own food or drink and the account's Storage key (hr:depot, hr_bank_move's) can be TAKEN WITHOUT A WAIT,
+--   hr_hunt_storage_draw moves each line's draw Storage -> bag (hr_bank_move_stack: locked, fused, journalled bank_withdraw, one row a
+--   stack) and adds it to the bag's line, which the pack then moves bag -> hunt (hunt_pack) as before. A refused start writes nothing
+--   (the draw runs only after every refusal). Every door goes through it: Enter (hr_hunt_enter, the
 --   client's packFor bag), the party starts, the pending walk, the boss call and hall, the run, Hunt again (hr_hunt_restart) and Carry on.
 -- hr_carry_on_plan_of (RESTATED WHOLE, marker STORAGE-FIRST): each hero's `storage` lines also carry its bar's draw, over what the bag
 --   holds and the last hunt's lines already take, from what Storage has left after the heroes before it; a new stack needs room. The press
@@ -46,10 +46,14 @@
 -- REFUSAL CODES NEW: none. A draw that finds no room or no stock is skipped; the store tops the line up inside the hunt.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
--- Lock order, the house's (ARCHITECTURE_CONTRACTS b3; 1051): the hero's lock, then the account's Storage key, then the account's and the
---   network's play locks, then the Storage and bag rows (hr_bank_move_stack's own for update). hr_carry_on already holds the Storage key
---   before every door it calls, so its heroes and a racing Enter of the same account serialize on that key instead of crossing it.
---   Two heroes of one account starting at once take the key in turn: the second reads Storage after the first's draw committed.
+-- THE STORAGE KEY IS TRIED, NEVER WAITED FOR (pg_try_advisory_xact_lock). Two orders already meet at this door: hr_carry_on takes the
+--   account's Storage key and THEN, per hero, the play locks (inside this door); a party start takes every seat's account play locks up
+--   front (hr_play_lock_seats) and THEN enters each seat here. A wait for the key here would let a party start holding account X's play
+--   lock wait on X's Storage key while X's Carry on, holding that key, waits on the play lock: a deadlock. Tried, the door never waits on
+--   it, so it adds no edge to any wait graph. A start whose account's key is held by another write (a Withdraw, a build, a Carry on, a
+--   sibling hero's start in the same instant) draws nothing and hunts on its bag with the store behind, exactly as before this file; a
+--   door inside hr_carry_on already holds the key (advisory locks are re-entrant in a session), so the press's heroes always draw. Under
+--   the key the Storage and bag rows are hr_bank_move_stack's own (for update); every account_bank writer of note takes the same key.
 -- Idempotent: the doors' own keys and receipts (a replayed Enter or press answers the first one's decision and draws nothing again). The
 --   rule reads only server rows (the bar, the bag, Storage, the hero's own tally and stamina); no client number reaches it.
 --
@@ -61,7 +65,7 @@
 --
 -- ── COST (100x: 2,000 accounts x 4 heroes x 10 h) ────────────────────────────
 -- Off the settle path: a start only. Per start: one indexed exists() on account_bank (the account's own rows); when it holds an own food
---   or drink, one advisory key, one settings view, per bar line (at most two) one indexed read of the hero's newest 20 sessions joined to
+--   or drink, one tried advisory key, one settings view, per bar line (at most two) one indexed read of the hero's newest 20 sessions joined to
 --   their tally, one indexed read of that session's events, and one hr_bank_move_stack (one ledger row) a line drawn. About 4 starts a
 --   hero-day: ~32,000 starts and at most ~64,000 bank_withdraw rows a day (~13 MB a day of ledger at ~200 bytes a row), the same rows a
 --   Withdraw by hand writes; none per tick.
@@ -89,7 +93,7 @@ begin
      or to_regclass('public.hr_hunt_lanes') is null or to_regclass('public.hunt_session_tally') is null then
     raise exception 'PRECONDITION: a helper or table this file reads is missing'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)');
-  if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', 'c336ad0348521f16f44a3642b1082662') then
+  if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', '284e35fd449021f2c2a5122250fa039f') then
     raise exception 'PIN: hr_hunt_enter_for prosrc md5 is %, expected 2027-02-10-party-instance-reset.sql''s dc7e7616 or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
   if v_md5 is null or v_md5 not in ('283df2b4b99057f348e5b6664e2626ec', '5dc6fb3ad7c41b8494245496cef32707') then
@@ -233,8 +237,8 @@ declare
   -- (hr_play_refusal) on a hero not playing yet; the pointer's trigger (hr_play_cap_guard) stamps its network.
   -- PARTY-INSTANCE-RESET (2027-02-10-party-instance-reset.sql): a restarted party instance starts every per-hunt column
   -- over (#60), its density and its strike count included.
-  -- STORAGE-FIRST (1127-storage-first.sql): the account's Storage key before the play locks, and after the predicate the hunt's worth of
-  -- each own food and drink the bar names from Storage into the bag and so into the pack (hr_hunt_storage_draw).
+  -- STORAGE-FIRST (1127-storage-first.sql): after the predicate, under the account's Storage key when it is free (tried, never waited
+  -- for), the hunt's worth of each own food and drink the bar names from Storage into the bag and so into the pack (hr_hunt_storage_draw).
   v_uid  uuid := p_uid;
   v_r    jsonb;
   v_st   public.player_state%rowtype;
@@ -244,7 +248,6 @@ declare
   v_i    public.hunt_instances%rowtype;
   v_from timestamptz; v_tick bigint;
   v_net  bytea;
-  v_depot boolean := false;
 begin
   if v_uid is null or p_slot is null or p_slot < 0 or p_slot > 5 then return jsonb_build_object('ok', false, 'error', 'bad_slot'); end if;
   if p_bag is null then p_bag := '[]'::jsonb; end if;
@@ -261,13 +264,6 @@ begin
      where pi.user_id = v_uid and pi.slot = p_slot
        and pi.item_id in (select l->>'item' from jsonb_array_elements(p_bag) l where jsonb_typeof(l) = 'object')
      order by pi.item_id for update;
-  end if;
-  -- STORAGE-FIRST: THE ACCOUNT'S STORAGE KEY (hr_bank_move's, which hr_carry_on takes before every door it calls), after the hero's lock
-  -- and before the play locks, and only when Storage holds an own food or drink the draw below could take.
-  if exists (select 1 from public.account_bank b join public.hr_hunt_supplies q on q.item_id = b.item_id and q.kind in ('heal', 'mana')
-              where b.user_id = v_uid and b.qty > 0) then
-    perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
-    v_depot := true;
   end if;
   -- THE PLAY CAP'S LOCKS (2027-01-19-play-cap.sql): the account's, then its network's (hr_play_lock_for), after the
   -- character's and before any count is read, so a second start on this account or this network waits here until
@@ -321,7 +317,15 @@ begin
   v_id := public.hr_hunt_open_session(v_uid, p_slot, p_hunt, null, p_preset, p_hours, v_party, v_from, coalesce(v_seat, 0));
   -- STORAGE FIRST, THEN THE STORE (QA pass 15): the hunt's worth of each own food and drink the bar this session runs names, Storage -> bag,
   -- added to the bag's line; the pack below moves the line into the hunt as ever, and the store tops it up inside the hunt behind it.
-  if v_depot then p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->'bag'; end if;
+  -- THE ACCOUNT'S STORAGE KEY (hr:depot, hr_bank_move's) is TRIED, never waited for: a party start already holds its seats' play locks
+  -- (hr_play_lock_seats) and hr_carry_on takes this key before them, so a wait here could cross the two. A start that finds the key held
+  -- by another of the account's writes draws nothing (the store tops up, as before this file); one inside hr_carry_on holds it already.
+  if exists (select 1 from public.account_bank b join public.hr_hunt_supplies q on q.item_id = b.item_id and q.kind in ('heal', 'mana')
+              where b.user_id = v_uid and b.qty > 0) then
+    if pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0)) then
+      p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->'bag';
+    end if;
+  end if;
   for v_line in select value from jsonb_array_elements(p_bag) loop
     v_item := v_line->>'item'; v_qty := (v_line->>'qty')::bigint;
     v_ess := coalesce((v_line->>'essential')::boolean, (select essential from public.hr_hunt_supplies where item_id = v_item));
@@ -580,7 +584,7 @@ declare
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure)
-     <> 'c336ad0348521f16f44a3642b1082662'
+     <> '284e35fd449021f2c2a5122250fa039f'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure)
      <> '5dc6fb3ad7c41b8494245496cef32707' then
     raise exception 'storage-first §6(a): a restated body is not this file''s (enter_for %, plan %)',

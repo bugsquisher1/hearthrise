@@ -14,6 +14,8 @@
 //              hunt carries
 //   SF1-SHARE  four heroes, one Storage of two and a half heroes' worth, one Carry on press: each takes its worth in slot order from what
 //              the heroes before it left, the card and the press agree, Storage ends at 0 and never below
+//   SF1-KEY    the door only TRIES the account's Storage key, never waits for it (a party start holds its seats' play locks before the door
+//              and Carry on takes the key before them: a wait could deadlock the two; PGlite is one backend, so the live body is read)
 //   SF1-BOTH   BOTH PATHS, the real settle (play-ground.mjs run): the hunt bag the Enter door packed, played by a lone Level 3 Mage on its
 //              untouched bar at the Mill Cellar, the hunt viewed (10 s windows) and closed (10 min windows): it drinks its own juice, buys
 //              no Thin Turnip Juice, and the two paths agree. CONTROL: the bag the door packed before 1127 (no juice) buys the store's
@@ -71,6 +73,7 @@ const closeAll = async (db, uid) => {
 /** THE READINGS, all on one replay in one rolled-back transaction. */
 export async function readings(db) {
   const out = { rule: {}, doors: {}, share: {} };
+  out.door = String(await one(db, `select replace(pg_get_functiondef('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure), chr(13), '')`));
   await db.exec('begin');
   try {
     await account(db, A, 2);
@@ -216,6 +219,15 @@ export function doorsRed(d) {
   return out;
 }
 
+/** SF1-KEY: the door only TRIES the account's Storage key. A party start holds its seats' play locks before the door and hr_carry_on takes
+    the key before them, so a door that waited for the key could deadlock the two (PGlite is one backend: the wait cannot be played here,
+    so the body is read). */
+export function keyRed(door) {
+  const tried = (door.match(/pg_try_advisory_xact_lock\(hashtextextended\('hr:depot:'/g) || []).length;
+  const waited = (door.match(/(?<!try_)pg_advisory_xact_lock\(hashtextextended\('hr:depot:'/g) || []).length;
+  return tried === 1 && waited === 0 ? [] : [`SF1-KEY the door tries the Storage key ${tried} time(s) and waits for it ${waited} time(s), want tried once and never waited`];
+}
+
 export function shareRed(s) {
   const out = [];
   const want = [s.worth, s.worth, s.stock - 2 * s.worth, 0];
@@ -267,11 +279,11 @@ const sqlSwap = async (db, sig, from, to) => {
 async function guard() {
   const { db } = await bootReplay({});
   const x = await readings(db);
-  const red = [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...bothRed(await playBoth(x.doors.bag))];
+  const red = [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door), ...bothRed(await playBoth(x.doors.bag))];
   for (const r of red) console.error('✗ ' + r);
   if (!red.length) {
     console.log(`✓ storage first: SF1-RULE (kit ${KIT} an hour, measured, dry, lane), SF1-DOORS (Enter carried ${x.doors.bag.turnip_juice} juice + `
-      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt again, Carry on), SF1-SHARE (${x.share.stock} juice for four: ${x.share.worth} each in turn), SF1-BOTH (viewed and closed)`);
+      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt again, Carry on), SF1-SHARE (${x.share.stock} juice for four: ${x.share.worth} each in turn), SF1-KEY, SF1-BOTH (viewed and closed)`);
   }
   return red.length ? 1 : 0;
 }
@@ -280,15 +292,18 @@ async function mutate() {
   const { db } = await bootReplay({});
   const misses = [];
   const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
-  const all = (x) => [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share)];
+  const all = (x) => [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door)];
   const x0 = await readings(db);
   const clean = all(x0);
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   for (const [name, sig, from, to, arm] of [
     ['the door draws nothing (the old door)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
-      'if v_depot then p_bag := public.hr_hunt_storage_draw', 'if false then p_bag := public.hr_hunt_storage_draw', 'SF1-DOORS'],
+      '      p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->\'bag\';\n', '', 'SF1-DOORS'],
     ['the door draws before the predicate (a refused start moves Storage)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
-      '    v_depot := true;\n', '    v_depot := true;\n    perform public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours);\n', 'SF1-DOORS'],
+      '  v_net := public.hr_play_lock_for(v_uid);\n', '  perform public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours);\n  v_net := public.hr_play_lock_for(v_uid);\n', 'SF1-DOORS'],
+    ['the door waits for the Storage key (a party start and a Carry on could deadlock)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
+      'if pg_try_advisory_xact_lock(hashtextextended(\'hr:depot:\' || v_uid::text, 0)) then',
+      'perform pg_advisory_xact_lock(hashtextextended(\'hr:depot:\' || v_uid::text, 0));\n    if true then', 'SF1-KEY'],
     ['a hero with no hunt takes nothing (no kit)', 'public.hr_hunt_draw_target(uuid,integer,text,bigint)', 'where r.face = p_item and k.line = \'meal\'), 0);',
       'where r.face = p_item and k.line = \'meal\' and false), 0);', 'SF1-RULE'],
     ['the store\'s uses are not counted', 'public.hr_hunt_draw_target(uuid,integer,text,bigint)', 'join public.hr_hunt_basic_supplies q on q.basic_id = b.key and q.kind = v_kind',

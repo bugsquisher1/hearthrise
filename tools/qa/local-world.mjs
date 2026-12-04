@@ -201,6 +201,11 @@ export async function moveClocks(tx, ms, how = {}) {
       where p.active_kind in ('artisan', 'gather') and p.active_since is not null and p.accrued_to is not null and ${idle}`, [ms]);
     /* a job (1073-k1-job-slice.sql) runs on its own clocks, the pointer idle */
     if ((await tx.query(`select to_regclass('public.trade_jobs') is not null as t`)).rows[0].t) {
+      /* ...and a start moved back past a UTC midnight takes the hero's stored work day with it, by the days it crossed (QA pass 14: a wait
+         put a job's start into yesterday, whose stored day was used up, and the close made nothing: hr_trade_work_stop reads the start's
+         own day against player_state.work_day). The day key is a date, so it moves by whole days; the minutes are the job's */
+      await tx.query(`update public.player_state p set work_day = p.work_day - ((j.started_at at time zone 'utc')::date - ((j.started_at - ${back}) at time zone 'utc')::date)
+        from public.trade_jobs j where j.settled_at is null and j.user_id = p.user_id and j.slot = p.slot and p.work_day is not null`, [ms]);
       await tx.query(`update public.trade_jobs set started_at = started_at - ${back}, ends_at = ends_at - ${back} where settled_at is null`, [ms]);
     }
     await tx.query(`update public.account_farm_plots set planted_at = planted_at - ${back},
@@ -1031,6 +1036,17 @@ async function selftest() {
     const want = Date.parse(at(1 - 30));
     if (!rows.bought.every((d) => new Date(d).getTime() === want)) fails.push('a skip left player_blessings.bought_at behind: ' + JSON.stringify(rows.bought) + ' (want ' + at(1 - 30) + ')');
     if (new Date(rows.settled).getTime() !== Date.parse(at(2 - 30))) fails.push('a skip did not move the open hunt: ' + JSON.stringify(rows.settled));
+    /* A WAIT TAKES A JOB'S WORK DAY OVER MIDNIGHT WITH ITS START (QA pass 14: a job's start moved into yesterday's used-up day made nothing).
+       Hero 7/2 started a job 30 min after midnight T and hero 7/3 one 2 h after; a 60 min wait moves 7/2's stored day back one day, 7/3's not */
+    await pg.exec(`alter table public.player_state add column work_day date;
+      create table public.trade_jobs (user_id int, slot int, started_at timestamptz, ends_at timestamptz, settled_at timestamptz);`);
+    await pg.query(`insert into public.player_state (user_id, slot, work_day) values (7, 2, $1::date), (7, 3, $1::date)`, [at(-60)]);
+    await pg.query(`insert into public.trade_jobs values (7, 2, $1, $2, null), (7, 3, $3, $4, null)`, [at(30), at(40), at(120), at(130)]);
+    await pg.transaction((tx) => moveClocks(tx, 60 * 60000, { town: true }));
+    const days = (await pg.query(`select slot, work_day::text as d from public.player_state where slot in (2, 3) order by slot`)).rows.map((r) => r.d);
+    const starts = (await pg.query(`select started_at from public.trade_jobs order by slot`)).rows.map((r) => new Date(r.started_at).getTime());
+    if (JSON.stringify(days) !== JSON.stringify([at(-60 - 1440).slice(0, 10), at(-60).slice(0, 10)]) || starts[0] !== Date.parse(at(-30)) || starts[1] !== Date.parse(at(60)))
+      fails.push('a wait across midnight left a job\'s work day behind its start: ' + JSON.stringify({ days, starts: starts.map((x) => new Date(x).toISOString()) }));
     /* A LEVER'S HOLD MOVES WITH THE HUNT (QA pass 6, a reserve set mid-hunt): a setup hold (1005) and a party's hold seat (1053), each one
        minute past the hunt's settled point, are still one minute past it after a skip in view and after one away (the browser closed) */
     await pg.exec(`create table public.hunt_setup_holds (session_id int, until timestamptz, setup jsonb, primary key (session_id, until));

@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -157,7 +157,17 @@ function rowHtml(g, r) {
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
+    /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
+    + '<input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
+    + '" aria-label="' + esc(t('work.job_amount')) + '" title="' + esc(t('work.job_amount')) + '">'
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
+}
+
+/** WHAT A ROW'S START SENDS (QA pass 15 item 2): the row with the quote its Start would send, the picked count's server quote (null while
+    it is asked: nothing to send) or the list's whole quote. Pure over the session's state. */
+export function startRowOf(cs, r) {
+  const e = rowQuoteOf(cs, r);
+  return e.picked ? { ...r, quote: e.quote, picked: e } : r;
 }
 
 /* a value never breaks across a line ("9 h 59" over a lone "m", QA pass 9): its own spaces are no-break; the · between values still wraps */
@@ -219,12 +229,22 @@ function patchRow(cs, li, r, sc, v) {
   /* a purse under the fee on screen: no press, until the quotes are read again at the purse it has now (job-quotes.js) */
   const poor = poorOf(q, v.purse);
   const short = v.job ? null : shortOf(r, v.held);
-  const said = quoteLine(cs, r, v) || '';
+  /* THE AMOUNT: the row's words and its Start are the picked count's server quote ("Loading…" while it is asked, the server's why if refused) */
+  const s = startRowOf(cs, r);
+  const said = (s.picked && !s.picked.asking && !s.quote ? offWords(s.picked.why || 'lost') : quoteLine(cs, s, v)) || '';
+  const amt = li.querySelector('.hw-job-count');
+  attr(amt, 'hidden', q && q.ok && !v.job ? null : '');
+  if (amt && q && q.ok) {
+    attr(amt, 'max', String(q.count));
+    /* never over a number the player is typing */
+    if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
+  }
+  prop(amt, 'disabled', !!sc.pending || !!v.off || !!v.why || !!v.job);
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
   if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
-  const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(r, v);
+  const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(s, v);
   prop(go, 'disabled', off || sc.pending);
   /* AN OFF START SAYS ITS OWN WHY (QA pass 14: a press on it read the row's quote, "Makes about 20,878", and left "Job started" standing): the hero's
      block, the running job, the list's refusal, else the row's own line; the press puts it on the window's line too (work.js) */
@@ -299,9 +319,18 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   const s = tradeJobsOf(cs);
   if (!s) return true;
   if (action === 'work-go') {
-    const list = jobListOf(cs), r = list.rows.find((x) => x.id === el.getAttribute('data-id'));
+    const list = jobListOf(cs), w = list.rows.find((x) => x.id === el.getAttribute('data-id'));
+    /* the picked count's server quote, else the list's whole one (startRowOf): exactly what the row says */
+    const r = w ? startRowOf(cs, w) : null;
     if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }
     runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
+    return true;
+  }
+  if (action === 'tjob-count') {
+    /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that */
+    const n = Number.parseInt(el.value, 10);
+    if (!sc.pending) pickCount(ctx.account, cs, el.getAttribute('data-id'), Number.isFinite(n) ? n : 1, repaint);
+    repaint();
     return true;
   }
   if (action === 'tjob-collect') {

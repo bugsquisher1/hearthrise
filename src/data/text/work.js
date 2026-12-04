@@ -70,6 +70,8 @@ export const WORK_TEXT = Object.freeze({
   job_collect_tip: 'Ready when the job ends',
   job_stop_tip: 'End the job early',
   job_start: 'Start',
+  /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
+  job_amount: 'Amount',
   job_quote: 'Makes {count} · Cost {fee} · {hours}',
   job_quote_free: 'Makes {count} · {hours}',
   /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing (QA pass 9: "Makes about 107 from 143

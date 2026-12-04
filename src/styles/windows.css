@@ -658,6 +658,8 @@
 .hw-work-row { align-items: flex-start; padding: 6px 0; }
 .hw-work-row > .hw-ico { position: relative; margin-top: 2px; }
 .hw-work-row > .hw-work-go { align-self: center; }
+/* a job's Amount, beside its Start (QA pass 15) */
+.hw-work-row > .hw-job-count { align-self: center; flex: none; width: 72px; margin-right: 6px; }
 /* the job's name reads whole: names that differ only at the end (Cut Chalked Earth Runes) keep it, the Level under the name where both do not fit one line */
 .hw-work-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-width: 0; }
 .hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }

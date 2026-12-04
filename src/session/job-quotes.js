@@ -20,6 +20,9 @@
 //                       the time the standing work rule's blocks carry; a last job's sets are what it made, its plain/fine/master the goods
 //   replaceQuote(cs, recipe, quote)  a refused start's fresh quote takes the row's place before the words are said (nothing is merged), and
 //                       an answer to an ask sent before that press never takes it back
+//   pickCount(account, cs, recipe, n, done)  THE AMOUNT (QA pass 15, 1128-job-amount.sql): a count from 1 to the row's whole count, its quote
+//                       the server's own for that count (hr_trade_job_count_quote); the whole count is no pick
+//   rowQuoteOf(cs, row) what the row's Start sends: the picked count and its server quote, else the list's whole quote
 // Nothing here works a quote out, and no price is read from it: hr_trade_job_start prices the job again under the hero's lock.
 // ════════════════════════════════════════════════════════════════════════
 import { goldOf, bankOf } from './item-sections.js';
@@ -173,7 +176,8 @@ export function jobListOf(cs) {
     : { loading: !(h && h.off), off: true, why: h ? h.why : null, rows: [], last: null, stock: {} };
 }
 
-/** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. */
+/** A refused start's own fresh quote: the row's, whole, in place of the one the press was made on. A picked amount goes with it: the
+    player reads the fresh whole quote and picks again. */
 export function replaceQuote(cs, recipe, quote) {
   const h = HELD.get(cs), q = quoteOf(quote, null);
   if (!h || !h.list || !q) return;
@@ -181,4 +185,51 @@ export function replaceQuote(cs, recipe, quote) {
   h.again = h.again || !!h.out;
   h.out = 0;
   h.took = ++h.seq;
+  const p = PICKS.get(cs);
+  if (p) p.delete(recipe);
+}
+
+/* ── A PICKED AMOUNT (QA pass 15 item 2; 1128-job-amount.sql) ──────────────────────────────────────────────────────────────────────────
+   Smelt took all 143 Copper Ore and stranded the House deed: the list quotes the most the day, the time, the stock and the purse allow, and
+   nothing let the player ask for fewer. A pick is per character session and recipe: { count, version, quote, asking, why }, the count
+   clamped to 1..the list's count (the list's own count is no pick at all), and its quote the SERVER's (hr_trade_job_count_quote, one ask a
+   pick, the list's rate bucket). Display state: never past a reload, and dropped once this hero's record moves on (a start, an end). */
+const PICKS = new WeakMap();
+const picksOf = (cs) => {
+  let p = PICKS.get(cs);
+  if (!p) { p = new Map(); PICKS.set(cs, p); }
+  return p;
+};
+
+/** Pick `n` tries of `recipe` and ask the server's quote for that count; true when it asked (or dropped the pick: the whole count). */
+export function pickCount(account, cs, recipe, n, done) {
+  const row = jobListOf(cs).rows.find((r) => r.id === recipe);
+  const whole = row && row.quote && row.quote.ok ? row.quote.count : null;
+  if (!usable(account, cs) || whole === null || !Number.isFinite(n)) return false;
+  const c = Math.max(1, Math.min(whole, Math.floor(n)));
+  const picks = picksOf(cs);
+  if (c === whole) { picks.delete(recipe); if (done) done(); return true; }
+  const p = { count: c, version: versionOf(cs), quote: null, asking: true, why: null };
+  picks.set(recipe, p);
+  Promise.resolve().then(() => account.server.rpc('hr_trade_job_count_quote', { p_slot: cs.slot, p_recipe: recipe, p_count: c })).catch(() => null).then((ans) => {
+    if (picks.get(recipe) !== p) return;   // a newer pick, or the pick was dropped
+    const b = ans && ans.ok && isObj(ans.body) && ans.body.ok === true ? ans.body : null;
+    p.asking = false;
+    p.quote = b ? quoteOf(b.quote, ms(b.at)) : null;
+    p.why = b ? null : whyOf(ans);
+    if (done) done();
+  });
+  return true;
+}
+
+/** WHAT A ROW'S START SENDS: the picked count and the server's quote for it, else the list's own whole quote.
+    { picked, count, quote (null while the pick's answer is out, or when it was refused: `why`), asking, why, whole (the list's count) } */
+export function rowQuoteOf(cs, r) {
+  const whole = r && r.quote && r.quote.ok ? r.quote.count : null;
+  const picks = cs ? PICKS.get(cs) : null;
+  let p = picks ? picks.get(r.id) : null;
+  /* a pick outlives no move of this hero's record (its start or end: the next list is another day's), nor a list that no longer reaches it */
+  if (p && (whole === null || p.count >= whole || (p.version !== null && versionOf(cs) !== null && versionOf(cs) > p.version))) { picks.delete(r.id); p = null; }
+  if (!p) return { picked: false, count: whole, quote: r ? r.quote : null, asking: false, why: null, whole };
+  return { picked: true, count: p.count, quote: p.quote, asking: p.asking, why: p.why, whole };
 }

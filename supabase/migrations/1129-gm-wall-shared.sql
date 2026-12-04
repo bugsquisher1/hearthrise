@@ -105,12 +105,10 @@ begin
     raise exception 'PRECONDITION: 1043-hearthrise.sql first (the fire and its day rows)'; end if;
   if to_regclass('public.maintenance_alerts') is null or to_regprocedure('public.hr_utc_day_start(timestamp with time zone)') is null then
     raise exception 'PRECONDITION: the alert table and the UTC day are absent'; end if;
-  if exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'hr_buy_hero_slot') then
-    raise exception 'PRECONDITION: hr_buy_hero_slot exists again: 1036-four-starter-slots.sql dropped it, and this file takes its door row out'; end if;
   for v_r in select * from (values
     ('public.hr_hearth_fire_fold(timestamp with time zone)', '7f66d6b402a00631b3ac1a992cde6f4b', 'b58d6cb3662e807f1caf5af1a33a9c97'),
     ('public.hr_weekly_actives_count(uuid[])',             'edfc32d07533e31eb01ec1c8c1cea7bf', '2f253314b3322ef81cfc1ac61469dc11'),
-    ('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'fb11acef2be25ad8d9fb1a7aa8fbb497', '1355262257d66b326aaf0a2c56fea49c'),
+    ('public.hr_gm_open(uuid,text,uuid,integer,text,uuid)', 'fb11acef2be25ad8d9fb1a7aa8fbb497', '0c5bfb659fcb6df18e16ef06f66ae511'),
     ('public.hr_assert_grant_hygiene(boolean)',            '64bb0e3d724c8ed7649d8df980f59d07', '97d083a7aa669edcbcafa6bc09bdf8b6')) t(fn, pre, own) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.own then
@@ -1169,7 +1167,7 @@ begin
       if v_n >= v_cap then
         insert into public.maintenance_alerts (source, ref, severity, message, detail)
         values ('gm', 'gm-day-cap:' || p_actor::text || ':' || p_verb || ':' || v_day, 'critical',
-                format('A Game Master reached the day''s bound of %s %s answers: refused until 00:00 UTC. If that was not you, lift the GM row.', v_cap, p_verb),
+                format('A Game Master reached the day''s bound of %s %s answers: refused until 00:00 UTC. If that was not you, sign the GM account out everywhere and change its password.', v_cap, p_verb),
                 jsonb_build_object('actor', p_actor, 'verb', p_verb, 'per_day', v_cap, 'day', v_day))
         on conflict (ref) do nothing;
         return public.hr_gm_close(p_actor, p_verb, p_target, p_slot, public.hr_gm_reason(p_reason), p_idem,
@@ -1181,7 +1179,7 @@ begin
     if v_n >= c_burst then
       insert into public.maintenance_alerts (source, ref, severity, message, detail)
       values ('gm', 'gm-burst:' || p_actor::text || ':' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24'), 'critical',
-              format('A Game Master made %s moderation acts in an hour (ban, mute, stop, unban, unmute). If that was not you, lift the GM row.', v_n + 1),
+              format('A Game Master made %s moderation acts in an hour (ban, mute, stop, unban, unmute). If that was not you, sign the GM account out everywhere and change its password.', v_n + 1),
               jsonb_build_object('actor', p_actor, 'verb', p_verb, 'hour_acts', v_n + 1))
       on conflict (ref) do nothing;
     end if;
@@ -1250,7 +1248,7 @@ begin
   end loop;
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hearth_fire_fold(timestamp with time zone)'::regprocedure) <> 'b58d6cb3662e807f1caf5af1a33a9c97'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_weekly_actives_count(uuid[])'::regprocedure) <> '2f253314b3322ef81cfc1ac61469dc11'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)'::regprocedure) <> '1355262257d66b326aaf0a2c56fea49c'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_gm_open(uuid,text,uuid,integer,text,uuid)'::regprocedure) <> '0c5bfb659fcb6df18e16ef06f66ae511'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '97d083a7aa669edcbcafa6bc09bdf8b6' then
     raise exception 'gm-wall-shared §4(a): a restated body did not land on this file''s pin'; end if;
   if not exists (select 1 from pg_trigger t where t.tgrelid = 'public.hr_hearth_fire_day'::regclass and t.tgname = 'hr_gm_wall' and not t.tgisinternal

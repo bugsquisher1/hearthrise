@@ -332,6 +332,14 @@
         "rounds": 2,
         "on": "2026-12-04",
         "why": "qa14-trades (leadRow: Skills and Jobs share the next recipe, hourGoodsOf hours) + qa14-a-fixes (Leave key confirm, one stamina line per party, whisper name lookup, color swatches as one Tab stop with arrows in hero creation) (+1.8 KB town, +0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133674,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
       }
     ],
     "town": [
@@ -1158,6 +1166,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa14-trades (leadRow: Skills and Jobs share the next recipe, hourGoodsOf hours) + qa14-a-fixes (Leave key confirm, one stamina line per party, whisper name lookup, color swatches as one Tab stop with arrows in hero creation) (+1.8 KB town, +0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821080,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
       }
     ]
   }

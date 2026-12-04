@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 2735,
+  "replay_ms": 3371,
   "counts": {
-    "tracked_names": 1235,
-    "entries": 1037
+    "tracked_names": 1237,
+    "entries": 1039
   },
   "functions": [
     {
@@ -6625,6 +6625,24 @@
       "agree": true
     },
     {
+      "sig": "hr_frame_commit()",
+      "name": "hr_frame_commit",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1126-frame-at-commit.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "29c87bf6ca8980877c5943374a04dacb",
+        "norm_len": 1086,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1126-frame-at-commit.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1126-frame-at-commit.sql."
+    },
+    {
       "sig": "hr_frame_delta(p_user uuid, p_slot integer, p_msg jsonb, OUT msg jsonb, OUT version bigint, OUT keys text, OUT sums text)",
       "name": "hr_frame_delta",
       "tracked_by": [
@@ -6641,6 +6659,24 @@
       },
       "agree": false,
       "why": "STAGED for the v0.2.144 release by 1076-frame-delta.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1076-frame-delta.sql."
+    },
+    {
+      "sig": "hr_frame_mark()",
+      "name": "hr_frame_mark",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1126-frame-at-commit.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "eb138d430f6f92c6e2819f805c590042",
+        "norm_len": 860,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1126-frame-at-commit.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1126-frame-at-commit.sql."
     },
     {
       "sig": "hr_frame_memo_prune(p_limit integer)",
@@ -6734,6 +6770,7 @@
       ],
       "touched_by": [
         "1076-frame-delta.sql",
+        "1126-frame-at-commit.sql",
         "2026-09-23-frame-emit-from-apply.sql",
         "2026-10-07-frame-emit-online-only.sql",
         "2026-12-25-frame-push-revive.sql"
@@ -6745,12 +6782,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "4bed0579983825908f9e78350c77a243",
-        "norm_len": 3392,
+        "md5": "abc3198cbb85db98ad0e128f0f57132d",
+        "norm_len": 4284,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1076-frame-delta.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1076-frame-delta.sql."
+      "why": "STAGED for the v0.2.144 release by 1076-frame-delta.sql, 1126-frame-at-commit.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1126-frame-at-commit.sql."
     },
     {
       "sig": "hr_frame_topic(p_user uuid, p_slot integer)",
@@ -11211,6 +11248,7 @@
       "touched_by": [
         "1062-store-step.sql",
         "1120-start-food.sql",
+        "1125-drink-own-first.sql",
         "2026-10-23-hunt-settings-options.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-action-conditions.sql",
@@ -11231,12 +11269,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "60c747cd1487dd6682d9fdd4e9dacbf9",
-        "norm_len": 13282,
+        "md5": "bbb880588dd9fe5238e175cd741b6f24",
+        "norm_len": 13580,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1062-store-step.sql, 1120-start-food.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1120-start-food.sql."
+      "why": "STAGED for the v0.2.144 release by 1062-store-step.sql, 1120-start-food.sql, 1125-drink-own-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1125-drink-own-first.sql."
     },
     {
       "sig": "hr_hunt_settle_held(p_instance uuid, p_world_from bigint, p_first jsonb, p_answer jsonb)",

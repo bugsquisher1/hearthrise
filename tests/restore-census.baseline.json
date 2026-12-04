@@ -1599,7 +1599,7 @@
   },
   "hr_gm_wall_allow": {
    "class": "seeded",
-   "replay": 104,
+   "replay": 103,
    "note": "The RPCs a walled account may reach (2027-03-13-gm-tools.sql): a default-deny list, seeded whole by that file. A rebuild restores it exactly. 90 IN THE REPLAY SINCE 2027-03-26-signout-presence.sql listed hr_presence_leave (its own presence; an upsert, so a re-apply cannot double it). STAGED, NOT APPLIED: REPLAY-ONLY until the Coordinator applies it."
   },
   "hr_ground_session_modes": {

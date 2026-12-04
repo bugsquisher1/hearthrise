@@ -80,8 +80,9 @@ begin
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- (the last of these 1117-boss-room-risk.sql's: a boss room's Risk)
        and not (v_r.fn = 'public.hr_hunt_instance_read(uuid,integer)' and v_md5 in ('558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede', '2e5d08fc525e5f5a5ed8dc6d7571a4cf'))
-       -- ...or 1097-charge-sheaf.sql's (1062's plus each store row's sheaf and the session's carry: a retry of the staged tail)
-       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 in ('8cf75f1bce69a3273f3490e52650354c', '2ce6dea7e582e6786eaa37870569f4ed'))
+       -- ...or 1097-charge-sheaf.sql's (1062's plus each store row's sheaf and the session's carry: a retry of the staged tail), or
+       -- 1129-carry-horizon.sql's (1097's plus the session's next carry, carry_at_ms)
+       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 in ('8cf75f1bce69a3273f3490e52650354c', '2ce6dea7e582e6786eaa37870569f4ed', 'deabd8403b522284568459538b4fc566'))
        and not (v_r.fn = 'public.hr_skill_level(text,bigint)' and v_md5 = 'e01730edbac721c3eb5ea4c3f32a7514')
        and not (v_r.fn = 'hr_ops.capacity_sample(text,interval)' and v_md5 = 'b0dc4820391387c415c8ca77ba74718e') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;

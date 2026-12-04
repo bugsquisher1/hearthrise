@@ -191,14 +191,16 @@ begin
     update public.hr_flags set enabled = true where key = 'trade_jobs';
     update public.player_state set active_kind = 'idle', active_id = null where user_id = c_u and slot = 0;
     delete from public.player_inventory where user_id = c_u and slot = 0 and item_id = 'shrimp';
-    insert into public.account_bank as b (user_id, item_id, qty) values (c_u, 'shrimp', 300) on conflict (user_id, item_id) do update set qty = 300;
+    -- 300 Cook Shrimp sets of Raw Shrimp (a set spends its recipe's 146: lane/job-input-ratio)
+    insert into public.account_bank as b (user_id, item_id, qty) values (c_u, 'shrimp', 300 * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0'))
+      on conflict (user_id, item_id) do update set qty = excluded.qty;
     insert into public.account_wallet as w (user_id, gold) values (c_u, 100000000)
       on conflict (user_id) do update set gold = excluded.gold, version = w.version + 1, updated_at = now();
     delete from public.hero_time_rules where user_id = c_u;
     v_base := (public.hr_work_state(c_u, 0)->>'base_ms')::bigint;
     v_mid := public.hr_utc_day_start(now()) + interval '1 day';
 
-    -- (e) a fresh day first: the whole day fits, the count is the day's cap fed by the stock (300 shrimp is more than a Level 1 day)
+    -- (e) a fresh day first: the whole day fits, the count is the day's cap fed by the stock (300 sets of shrimp are more than a Level 1 day)
     update public.player_state set work_day = null, work_ms = 0 where user_id = c_u and slot = 0;
     q := public.hr_trade_quotes_of(c_u, 0, 'meal_b0')->0->'quote';
     if coalesce(q->>'ok', '') <> 'true' or (q->>'count')::bigint <> (q->>'count_cap')::bigint or (q->>'count_cap')::bigint >= 300 then

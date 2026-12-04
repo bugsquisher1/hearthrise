@@ -1140,7 +1140,8 @@ begin
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', 1);
     v_cap := (q->>'count_cap')::bigint;
     insert into public.player_inventory (user_id, slot, item_id, qty) values (v_u, 0, 'shrimp', 5);
-    insert into public.account_bank (user_id, item_id, qty) values (v_u, 'shrimp', v_cap);
+    -- a Cook Shrimp set spends its recipe's Raw Shrimp (146: lane/job-input-ratio, one Raw Shrimp is one Cooked Shrimp)
+    insert into public.account_bank (user_id, item_id, qty) values (v_u, 'shrimp', v_cap * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0'));
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', v_cap::int);
     v_g := (select gold from public.account_wallet where user_id = v_u);
     v := public.hr_trade_job_start(0, 'meal_b0', v_cap::int, (q->>'fee')::bigint, '000000c0-0000-4000-a000-00000c107310');
@@ -1151,7 +1152,7 @@ begin
       raise exception 'VERIFY(d): the start answered % (gold %, Storage shrimp %)', v - 'envelope', (select gold from public.account_wallet where user_id = v_u),
         (select qty from public.account_bank where user_id = v_u and item_id = 'shrimp'); end if;
     if (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_fee' and meta->>'recipe' = 'meal_b0') <> 1
-       or (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_in' and qty = -v_cap) <> 1 then
+       or (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_in' and qty = -v_cap * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0')) <> 1 then
       raise exception 'VERIFY(d): the start''s journal is %', (select jsonb_agg(meta) from public.player_ledger where user_id = v_u and intent like 'trade\_job:%'); end if;
     delete from public.hr_rate_counters where user_id = v_u;
     v := public.hr_trade_job_start(0, 'meal_b0', v_cap::int, (q->>'fee')::bigint, '000000c0-0000-4000-a000-00000c107310');
@@ -1203,6 +1204,7 @@ begin
     if exists (select 1 from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_fee_refund') then
       raise exception 'VERIFY(e): a job that attempted every set had its fee refunded'; end if;
     update public.player_state set work_day = null, work_ms = 0 where user_id = v_u and slot = 0;
+    update public.account_bank set qty = qty + 3 * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0') where user_id = v_u and item_id = 'shrimp';
     v_stock := (select qty from public.account_bank where user_id = v_u and item_id = 'shrimp');
     q := public.hr_trade_job_quote(v_u, 0, 'meal_b0', 3);
     v_g := (select gold from public.account_wallet where user_id = v_u);
@@ -1213,7 +1215,7 @@ begin
     v := public.hr_trade_job_end(0, true, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' or v->>'end' is distinct from 'stop' or (v->>'refunded')::int <> 3 or (v->>'attempts')::int <> 0
        or (select qty from public.account_bank where user_id = v_u and item_id = 'shrimp') <> v_stock
-       or (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_refund' and qty = 3) <> 1 then
+       or (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_refund' and qty = 3 * (select (r.inputs->>'shrimp')::bigint from public.hr_trade_recipes r where r.recipe = 'meal_b0')) <> 1 then
       raise exception 'VERIFY(e): the stop answered %', v - 'envelope'; end if;
     if (v->>'fee_refund')::bigint is distinct from (q->>'fee')::bigint or (select gold from public.account_wallet where user_id = v_u) <> v_g
        or (select count(*) from public.player_ledger where user_id = v_u and meta->>'reason' = 'trade_fee_refund' and gold = (q->>'fee')::bigint) <> 1 then

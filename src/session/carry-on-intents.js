@@ -31,6 +31,7 @@ import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
 import { settleTownActivity } from './party-intents.js';
 import { huntOf } from './hunt-sections.js';
+import { partyMembershipOf } from './party-sections.js';
 import { COMPANY_LINES } from '../data/company-lines.js';
 
 const VERB = 'carry_on';
@@ -193,6 +194,12 @@ export async function regear(account, cs, slots, o = {}) {
   const heroes = scope.map((s) => account.character(s)).filter((h) => h && h.status !== 'closed' && typeof h.load === 'function');
   if (heroes.length !== scope.length) return { ok: false, error: 'bad_intent', verb: 'regear', plan: null };
   const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
+  /* THE COMPANY THE LEAVE BRINGS HOME (QA pass 16 B, P1: "2 heroes sent out" and two more stood in town): under its leader's "All come home"
+     every seat of a named hero's party comes home with that hero's leave, so the account's own heroes hunting beside it are the press's
+     too. Those the leave brought home (the server's `party_member_left`) go back in with it; under "The rest hunt on" they never left. */
+  const parties = new Set(heroes.map(partyIdOf).filter(Boolean));
+  const mates = (typeof account.characters === 'function' ? account.characters() : [])
+    .filter((h) => h && h.status !== 'closed' && typeof h.load === 'function' && !scope.includes(h.slot) && out(h) && parties.has(partyIdOf(h)));
   for (const h of heroes) {
     if (!out(h)) continue;
     const r = await h.leaveHunt();
@@ -205,7 +212,13 @@ export async function regear(account, cs, slots, o = {}) {
     await pause();
     await Promise.all(heroes.map((h) => h.load()));
   }
-  const read = await carryOnPlan(account, cs, scope);
+  await Promise.all(mates.map((h) => h.load()));
+  const home = mates.filter((h) => !out(h) && (huntOf(h) || {}).endReason === 'party_member_left').map((h) => h.slot);
+  const goers = scopeOf(scope.concat(home));
+  const read = await carryOnPlan(account, cs, goers);
   if (!read.ok) return read;
-  return carryOn(account, cs, read.plan.gold, scope, [], scope);
+  return carryOn(account, cs, read.plan.gold, goers, [], scope);
 }
+
+/* The party a hero sits in (its envelope's), or null. */
+const partyIdOf = (h) => (partyMembershipOf(h) || {}).id || null;

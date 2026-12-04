@@ -8,7 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { pointerCardOf } from '../session/tutorial-sections.js';
+import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
@@ -196,10 +196,10 @@ export function coachHidOf(cs) {
 }
 /** Record `card` as hidden for this character on this visit (residue `coach.hid` and `coach.hidIn`, display state). True when written. */
 export function markCoachHid(cs, card) {
-  const hid = coachHidOf(cs);
-  if (!hid || !card || hid.has(card.id)) return false;
+  const hid = coachHidOf(cs), key = card ? goalHideOf(card) : null;
+  if (!hid || !card || hid.has(key)) return false;
   const r = (cs.record.residue && cs.record.residue.coach) || {};
-  return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(card.id).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
+  return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(key).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
 }
 
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that

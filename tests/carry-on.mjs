@@ -62,6 +62,10 @@
 //              the one press for that hero only; the press leaves (the lap passes with the world tick between the page's reads), the server
 //              dresses it (company_wear) and the Start sends it back to the same ground; the other hero's hunt never moves; the page sends
 //              exactly leave, wear, plan, Start
+//   CO-REGEAR-PARTY  THE PRESS FOR TWO OF A PARTY OF FOUR (QA pass 16 B, P1: "2 heroes sent out", two more stood in town): under the leader's
+//              "All come home" (unsaid or said) the two's leave brings all four home, so the Start sends back all four (the two dressed);
+//              under "The rest hunt on" the other two never leave and the two rejoin their hunt. Then THE BROWSER CLOSED: the next settles
+//              keep all four in the party's one instance
 //   CO-CONTROLS the three plan controls through the real client (src/session/company-intents.js): the plan's ground (the next Start goes
 //              there), the ground's Setup (Go as starts on it; a Setup never saved is refused), the leader pinned and unpinned (the shield
 //              leads again); each answer's envelope is taken with no second read; a forged slot never goes out
@@ -1009,6 +1013,45 @@ async function regearArm(db, M) {
   });
 }
 
+/* ── CO-REGEAR-PARTY: the press for two of a party of four (QA pass 16 B, P1: "2 heroes sent out", two more stood in town) ── */
+async function regearPartyArm(db, M) {
+  const bad = [];
+  const I = await imp('src/session/carry-on-intents.js');
+  /* unsaid (all come home), said all come home, and The rest hunt on */
+  for (const line of [null, 'all_home', 'hunt_on']) await H.inTx(db, async () => {
+    const what = 'CO-REGEAR-PARTY ' + (line || 'unsaid');
+    const together = line !== 'hunt_on';
+    const party = await companyOut(db, M, 300, line);
+    /* a Bronze Platebody waits in the bags of two members (not the leader, slot 0) */
+    await db.query(`delete from public.player_equipment where user_id = $1 and slot in (1, 2) and equip_slot = 'body'`, [A]);
+    for (const s of [1, 2]) await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, $2, 'bronze_platebody', 1) on conflict (user_id, slot, item_id) do update set qty = 1`, [A, s]);
+    const before = await openOf(db, A);
+    const { server, list, account } = await clientOf(db, A, [0, 1, 2, 3]);
+    const calls0 = server.calls.length;
+    /* THE HUNT VIEWED: the press leaves the two; the lap passes with the world tick between the page's reads */
+    const r = await I.regear(account, list[1], [1, 2], { tries: 5, pause: async () => { await shift(db, 60); await settleNow(db, M); } });
+    const start = server.calls.slice(calls0).find(([n]) => n === 'hr_carry_on');
+    const wear = server.calls.slice(calls0).find(([n, a]) => n === 'hr-accrue' && a.verb === 'company_wear');
+    const open = await openOf(db, A);
+    const want = together ? 4 : 2;
+    if (!r || r.ok !== true || r.plan.went !== want) bad.push(`${what}: the press answered ${JSON.stringify(r && (r.plan ? statesOf(r.plan) + ' went ' + r.plan.went : r))}, want ${want} went`);
+    if (open.length !== 4 || open.some((o) => o.instance_id !== party || o.hunt_id !== THICKET)) bad.push(`${what}: after the press the open hunts are ${JSON.stringify(open.map((o) => [o.slot, o.instance_id === party]))} (ends ${await endsOf(db, A)})`);
+    if (JSON.stringify(start && start[1].p_slots) !== JSON.stringify(together ? [0, 1, 2, 3] : [1, 2]) || JSON.stringify(wear && wear[1].slots) !== '[1,2]') bad.push(`${what}: the Start named ${JSON.stringify(start && start[1].p_slots)} and the wear ${JSON.stringify(wear && wear[1].slots)}`);
+    if (!together && [0, 3].some((s) => (open.find((o) => o.slot === s) || {}).instance_id !== (before.find((o) => o.slot === s) || {}).instance_id)) bad.push(`${what}: a member the press never named left its hunt`);
+    for (const s of [1, 2]) {
+      const body = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'body'`, [A, s]);
+      if (body !== 'bronze_platebody') bad.push(`${what}: hero ${s} went back in ${body}`);
+    }
+    /* THE BROWSER CLOSED: the next settles keep all four in the party's one hunt */
+    const ended = await endsOf(db, A);
+    await shift(db, 60);
+    await settleNow(db, M);
+    const after = await openOf(db, A);
+    if (await endsOf(db, A) !== ended || after.length !== 4 || after.some((o) => o.instance_id !== party)) bad.push(`${what}: the next settle left ${JSON.stringify(after.map((o) => o.slot))} (ends ${await endsOf(db, A)})`);
+  });
+  return bad;
+}
+
 /* ── CO-CONTROLS: the three plan controls through the real client (company-intents.js), each answered by the hero's envelope ── */
 async function controlsArm(db, M) {
   return H.inTx(db, async () => {
@@ -1546,7 +1589,7 @@ async function awayArm(db, M) {
 
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
   four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
-  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm };
+  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm, regearparty: regearPartyArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
@@ -1658,7 +1701,10 @@ const MUTANTS = [
   { name: 'the visiting press never leaves (the hunt is never over)', arm: 'regear', want: /^CO-REGEAR/, src: ['src/session/carry-on-intents.js',
     '    const r = await h.leaveHunt();', '    const r = { ok: true };'] },
   { name: 'the visiting press goes back in undressed', arm: 'regear', want: /^CO-REGEAR (hero 0 went back|the page sent)/, src: ['src/session/carry-on-intents.js',
-    '  return carryOn(account, cs, read.plan.gold, scope, [], scope);', '  return carryOn(account, cs, read.plan.gold, scope, [], null);'] },
+    '  return carryOn(account, cs, read.plan.gold, goers, [], scope);', '  return carryOn(account, cs, read.plan.gold, goers, [], null);'] },
+  /* QA pass 16 B: the company its leave brought home stood in town */
+  { name: 'the visiting press sends back only the heroes it named', arm: 'regearparty', want: /^CO-REGEAR-PARTY (unsaid|all_home): (the press answered|after the press|the Start named)/, src: ['src/session/carry-on-intents.js',
+    '  const goers = scopeOf(scope.concat(home));', '  const goers = scope;'] },
   { name: 'the plan ground is not kept', arm: 'controls', want: /^CO-CONTROLS the plan ground/, fn: 'public.hr_hero_plan_set(integer,text,uuid)',
     find: '  insert into public.hero_plans as hp (user_id, slot, hunt_id, updated_at) values (v_uid, p_slot, p_hunt, now())\n    on conflict (user_id, slot) do update set hunt_id = excluded.hunt_id, updated_at = now();\n',
     replace: '' },

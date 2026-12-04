@@ -64,8 +64,10 @@
 //        with Chat at its home, and a hunt with Chat opened, at both sizes and 1280x720: the card crosses no window, and is whole or waiting
 //   HR-18 AN ANSWER NEVER LIES ON A FOOT'S PRESSES (QA pass 13: Hunt prep's on Close and Save): at 1366x650, each window the bar reaches and Hunt prep,
 //        a line planted on its answer crosses no press of the window's own foot
-//   HR-19 CHAT'S HOME LEAVES THE HERO ITS GROUND (QA pass 13, 1280x720: it stood on half the hero at the Great Hearth): in town at 1280x720, on the
-//        Hearth's first stand, the Chat open at start ends left of the hero as the World draws it (a sized one: tests/shell-core.mjs W15c)
+//   HR-19 THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (QA pass 13, 1280x720: it stood on half the hero at the Great Hearth; designer 2026-12-03:
+//        1024x768 drew it at x 260 under Chat's 21-304): in town at 1024x768, 1280x720 and 1366x768, on the Hearth's first stand, the Chat open at
+//        start ends 24 px left of the hero as the World draws it (camera.js keep-only cover) and takes at most 0.3 of the World; at 1024x768
+//        opening Character moves no hero; in a hunt with Chat the player opened, the same (a sized one: tests/shell-core.mjs W15c)
 //   HR-13 A SHEET HELD ABOVE THE BAR KEEPS THE CARD'S PRESS IN VIEW (v0.2.141 visual gate: with a yard session open the phone's sheet stops
 //        above the action bar, 275 px, and Open Training lay under the sticky OK): at 922x423 on a hunt's screen, the card's one gold press
 //        is the hero's, in the foot beside OK, and every press is whole in view as it opens
@@ -308,16 +310,40 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
 
-    { // HR-19 Chat's home leaves the hero its ground
-      const { ctx, page } = await open((env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }, { width: 1280, height: 720 });
-      const up = await wait(page, ([x, y]) => { const t = window.__world && window.__world.stats(); return t && t.walk && t.walk.cell[0] === x && t.walk.cell[1] === y && document.querySelector('[data-hs-win="chat"]') && window.__world.heroAt(); }, HEARTH);
-      if (!up) fails.push('HR-19 CONTROL: no hero on the Hearth\'s stand with Chat open');
+    { // HR-19 the hero is never drawn under Chat at its home (designer 2026-12-03): three sizes on the Hearth's stand, a window opened for a moment moving nothing, a hunt
+      /* the hero as the World draws it, Chat's right edge at its home (null: not at its home), past the camera's ease (camera.js INSET_EASE_MS) */
+      const drawn = async (page) => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const h = window.__world.heroAt(), c = document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)');
+        const q = c && c.getBoundingClientRect();
+        return { x: Math.round(h.x), right: q ? Math.round(q.right) : null, wide: q ? Math.round(q.width) : 0, world: Math.round(document.querySelector('.hs-shell').getBoundingClientRect().width) }; }); };
+      const under = (at, r) => { if (r.right === null) fails.push('HR-19 CONTROL ' + at + ': Chat is not at its home'); else if (r.right > r.x - 24) fails.push('HR-19 ' + at + ': Chat ends at ' + r.right + ', on the hero drawn at ' + r.x); };
+      const blur = (page) => page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
+      for (const [w, h] of [[1024, 768], [1280, 720], [1366, 768]]) {
+        const at = w + 'x' + h;
+        const { ctx, page } = await open((env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }, { width: w, height: h });
+        const up = await wait(page, ([x, y]) => { const t = window.__world && window.__world.stats(); return t && t.walk && t.walk.cell[0] === x && t.walk.cell[1] === y && document.querySelector('[data-hs-win="chat"]') && window.__world.heroAt(); }, HEARTH);
+        if (!up) { fails.push('HR-19 CONTROL ' + at + ': no hero on the Hearth\'s stand with Chat open'); await ctx.close(); continue; }
+        const r = await drawn(page);
+        if (r.x > 620) fails.push('HR-19 CONTROL ' + at + ': the Hearth leans no camera here, the hero is drawn at ' + r.x);
+        under(at + ' on the Hearth\'s stand', r);
+        /* ...and leaves the World its ground: an unsized Chat takes a share of a narrow World (QA pass 13; the share's sizing: shell-core W15c) */
+        if (r.wide > 0.3 * r.world) fails.push('HR-19 ' + at + ': Chat at its home takes ' + r.wide + ' px of a ' + r.world + ' px World');
+        if (w === 1024) {   // Character opened for a moment lies over the World (Tyler 10-19): the hero stays where Chat left it
+          await blur(page);
+          await page.keyboard.press('c');
+          if (!(await wait(page, () => document.querySelector('[data-hs-win="character"]:not(.is-leaving)')))) fails.push('HR-19 CONTROL ' + at + ': c opened no Character');
+          const o = await drawn(page);
+          if (Math.abs(o.x - r.x) > 1) fails.push('HR-19 ' + at + ': opening Character moved the World, the hero from ' + r.x + ' to ' + o.x);
+        }
+        await ctx.close();
+      }
+      /* A hunt at 1024x768 with Chat the player opened: the hunt view keeps the hero in the middle of the World, clear of it */
+      const { ctx, page, up } = await open(null, { width: 1024, height: 768 });
+      if (!up) fails.push('HR-19 CONTROL in a hunt: the screen did not mount');
       else {
-        await settle(page);
-        await page.waitForTimeout(500);
-        const r = await page.evaluate(() => ({ x: window.__world.heroAt().x, right: document.querySelector('[data-hs-win="chat"]').getBoundingClientRect().right }));
-        if (r.x > 620) fails.push('HR-19 CONTROL: the Hearth leans no camera here, the hero is drawn at ' + Math.round(r.x));
-        if (r.right > r.x - 24) fails.push('HR-19 Chat ends at ' + Math.round(r.right) + ', on the hero drawn at ' + Math.round(r.x));
+        await blur(page);
+        await page.keyboard.press('Enter');
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)') && window.__world && window.__world.heroAt()))) fails.push('HR-19 CONTROL in a hunt: Enter opened no Chat');
+        else { await blur(page); under('1024x768 in a hunt', await drawn(page)); }
       }
       await ctx.close();
     }
@@ -877,7 +903,9 @@ const MUTANTS = [
   ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['the coach\'s strip starts under Chat (HR-17)', 'src/shell/hud-room.js', "...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap))", ')'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281 })', 'typing: true })'],
+  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', 'return homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', 'return hudInsetOf(widgets, box);'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],
+  ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],   // index 7: both HR-19 camera mutants in shard 2/2
   ['the away card rises over the bar (HR-7)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }", "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false, rise: true }"],
   ['the away card\'s OK scrolls under its foot (HR-7)', 'src/styles/summary.css', '.haway-foot { bottom: -12px; position: sticky;', '.haway-foot { bottom: -12px;'],
   ['the bar steps a tall panel below itself again (HR-3)', 'src/shell/shell.js', "if (!phoneMq.matches && anchorOf(e)[0] !== 't') continue;", ''],

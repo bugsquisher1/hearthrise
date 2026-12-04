@@ -1096,6 +1096,12 @@
         "gzipBytes": 821192,
         "on": "2026-12-04",
         "why": "set-reds-1204b: press-ack.js scrolls the nearest scrolling list under a pressed control so a refusal's answer never moves the pressed row (+77 B town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821394,
+        "on": "2026-12-04",
+        "why": "camera-chat: homeKeep in hud-room.js and the camera's keep-only cover, so the town never draws the hero under Chat at its home (+0.2 KB town)"
       }
     ]
   }

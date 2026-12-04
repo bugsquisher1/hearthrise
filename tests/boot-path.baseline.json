@@ -1108,6 +1108,12 @@
         "gzipBytes": 821591,
         "on": "2026-12-04",
         "why": "qa14-econ: hunt-list fitWords/loneTop ('In range alone', 'Alone from Level N') and the Party window's same advice (+0.2 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821757,
+        "on": "2026-12-04",
+        "why": "qa14-phone: no key hints on touch/phone layout, Work sheet order (first Start above the fold), a greyed Start's real reason (+0.2 KB town)"
       }
     ]
   }

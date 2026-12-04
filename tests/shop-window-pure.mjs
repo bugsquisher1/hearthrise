@@ -27,6 +27,8 @@
 //         that is on, or while a press is out, leaves the line to the click; the Shop listens for the press a disabled button still gets
 //   SH-4  THE SERVER'S REFUSAL SAYS THE SAME LABEL AND CLEARS THE SUCCESS: offer_locked reads the row's words from its `needs`,
 //         offer_not_served its own label, through refusalOf and runIntent, in place of "Paid"
+//   SH-5  A BUY PRESSED WHILE ANOTHER IS OUT GOES AFTER IT (QA pass 16 B): another row's press (its button off for that press only) is held
+//         and sent once the first is answered; the same row's second press (a double-click's rest) buys nothing
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -95,6 +97,31 @@ async function pure(base) {
     sc.pending = false; sc.msg = '';
   } finally { renderShop.patch = realPatch; }
 
+  /* SH-5 (QA pass 16 B: a second Buy a second after the first bought nothing and said nothing) another row's Buy, pressed while one is out
+     (its button off for that press only), goes once the first is answered; the same row's second press (a double-click's rest) buys nothing */
+  /* (the paint stays stubbed: an answer's line ages on a timer that repaints after this returns, and this copy of the module draws nothing) */
+  renderShop.patch = () => {};
+  {
+    const offers = ['a', 'b'].map((k) => ({ ...CARROT, offer: 'supply.' + k, item: k + '_seed', needs: null }));
+    const sent = [];
+    const cs = Object.assign(csOf({ offers, bids: {} }), { edgeIntent: (verb, f) => { sent.push(f.offer); return new Promise((ok) => setTimeout(() => ok({ ok: true }), 40)); } });
+    const ctx = { character: cs, doc: null };
+    const sc = scratchOf(cs);
+    const el = (offer, disabled) => ({ disabled, getAttribute: (k) => (k === 'data-offer' ? offer : null) });
+    const settled = async (n) => { for (let i = 0; i < 60 && (sent.length < n || sc.pending); i++) await new Promise((ok) => setTimeout(ok, 10)); };
+    /* a double-click on one Buy: its second press lands on the button the first turned off */
+    renderShop.act(ctx, {}, 'buy', { type: 'click' }, el('supply.a', false));
+    renderShop.act(ctx, {}, 'buy', { type: 'pointerdown' }, el('supply.a', true));
+    await settled(2);
+    if (sent.join() !== 'supply.a') fails.push('SH-5 a double-click on one Buy sent ' + JSON.stringify(sent));
+    /* a Buy, then another row's a moment later */
+    sent.length = 0;
+    renderShop.act(ctx, {}, 'buy', { type: 'click' }, el('supply.a', false));
+    renderShop.act(ctx, {}, 'buy', { type: 'pointerdown' }, el('supply.b', true));
+    await settled(2);
+    if (sent.join() !== 'supply.a,supply.b' || sc.pending || sc.msg !== 'Bought.') fails.push('SH-5 a Buy, then another row\'s a moment later, sent ' + JSON.stringify(sent) + ' and the line reads ' + JSON.stringify(sc.msg));
+  }
+
   /* SH-4 the server's refusal of the same press */
   const locked = refusalText(refusalOf({ ok: false, status: 409, body: { ok: false, verb: 'shop_buy', error: 'offer_locked', offer: CARROT.offer, needs: BOTH } }));
   const unserved = refusalText(refusalOf({ ok: false, status: 409, body: { ok: false, verb: 'shop_buy', error: 'offer_not_served', offer: CARROT.offer } }));
@@ -119,11 +146,15 @@ const MUTANTS = [
   ['the off press keeps the success line', 'src/shell/intent-words.js', '  if (sc.pending || !words) return false;\n  sc.msg = words;\n', '  if (sc.pending || !words) return false;\n'],
   ['a press on a Buy that is on writes the line', 'src/shell/windows/shop.js', "const why = action === 'buy' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;",
     "const why = action === 'buy' && !sc.pending ? el.getAttribute('data-off-why') || 'off' : null;"],
+  /* SH-5 */
+  ['another row\'s Buy while one is out is dropped', 'src/shell/windows/shop.js', "el.getAttribute('data-offer') !== sc.buying) sc.nextBuy = el.getAttribute('data-offer');", "el.getAttribute('data-offer') !== sc.buying) sc.nextBuy = null;"],
+  ['a held Buy is never sent', 'src/shell/windows/shop.js', '      if (next) buyOffer(cs, sc, repaint, next);', '      void next;'],
+  ['a double-click buys twice', 'src/shell/windows/shop.js', " && el.getAttribute('data-offer') !== sc.buying) sc.nextBuy", ') sc.nextBuy'],
   /* SH-4 */
   ['offer_locked reads the fallback', 'src/shell/intent-words.js', "  if (r && r.error === 'offer_locked') return offerNeedWords(r.needs) || t('shop.offer_locked');\n", ''],
   ['the refusal drops the server\'s needs', 'src/session/refusal.js', '    needs: needsOf(b.needs),\n', ''],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/shop-window-pure.mjs', pure, mutants: MUTANTS,
-  green: 'the Shop\'s Buy rows say the server\'s gates and a refused press clears Paid (SH-1, SH-2, SH-3, SH-4)' })
+  green: 'the Shop\'s Buy rows say the server\'s gates, a refused press clears Paid, and a Buy pressed while another is out goes after it (SH-1 to SH-5)' })
   .then((code) => process.exit(code));

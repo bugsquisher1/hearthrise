@@ -143,6 +143,26 @@ export async function rules(base) {
       if (!next || next.title !== 'What next') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
     }
   }
+  /* TO-9 (QA pass 16 B: "Hunt together" on a recruit's tab gathered the three recruits and left the first hero, out hunting, alone): the card
+     names the hunting first hero too, by the roster the shell builds (its `joins`, the server's planned seat); once he is planned in and the
+     recruits are seated, it is done */
+  {
+    const party = T.HUNT_TUTORIAL.filter((r) => r.id === 'party_own');
+    const roster = (joins) => [{ slot: 0, name: 'Brannoc', open: true, hunting: true, joins }, { slot: 1, name: 'Tilda', open: true, hunting: false, joins: null },
+      { slot: 2, name: 'Wrenna', open: true, hunting: false, joins: null }, { slot: 3, name: 'Corvin', open: true, hunting: false, joins: null }];
+    const at = (joins, names) => ({ charLevel: 7, self: 1, huntId: null, read: new Set(), roster: roster(joins), partyNames: names, inParty: names.length >= 2 });
+    const card = T.currentCard(at(null, []), party), said = card ? T.cardFor(card, at(null, [])) : null;
+    if (!said || !/Brannoc/.test(said.text) || !(said.hooks || []).includes('.char-tab[data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
+    const later = T.currentCard(at(1, ['Tilda', 'Wrenna']), party), laterSaid = later ? T.cardFor(later, at(1, ['Tilda', 'Wrenna'])) : null;
+    if (!laterSaid || !/Corvin/.test(laterSaid.text)) fails.push('TO-9 with the first hero planned in, the card reads ' + JSON.stringify(laterSaid) + ', want Corvin');
+    if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Corvin']), party)) fails.push('TO-9 every hero gathered, the card still asks');
+    /* ...and the shell's roster carries each open hero's planned seat (the `company` section's joins) */
+    const company = (joins) => ({ wear_upgrades: true, if_one_falls: 'all_home', joins, heroes: 4 });
+    const open = [0, 1].map((slot) => ({ slot, read: (k) => (k === 'company' ? company(slot === 0 ? { slot: 1, name: 'Tilda' } : null) : null), record: { residue: {} } }));
+    const sh = L.coachFactsOf(open[1], { characters: () => open, lastRoster: () => null });
+    const b = (sh.roster || []).find((h) => h.slot === 0);
+    if (!b || b.joins !== 1) fails.push('TO-9 the shell\'s roster drops the planned seat: ' + JSON.stringify(sh.roster));
+  }
   return fails;
 }
 

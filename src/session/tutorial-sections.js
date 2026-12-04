@@ -78,7 +78,7 @@ function shellFacts(sh) {
   const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;
   const roster = Array.isArray(o.roster) ? o.roster.slice(0, 8).filter((h) => isObj(h) && Number.isInteger(h.slot))
     .map((h) => ({ slot: h.slot, level: Number.isInteger(h.level) ? h.level : null, name: typeof h.name === 'string' ? h.name.slice(0, 40) : null,
-      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null })) : null;
+      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null })) : null;
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,

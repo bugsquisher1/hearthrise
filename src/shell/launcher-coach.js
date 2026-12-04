@@ -29,6 +29,7 @@ import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
 import { partyMembershipOf } from '../session/party-sections.js';
+import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
@@ -145,7 +146,8 @@ export function coachFactsOf(cs, account) {
     for (const c of open) {
       const lv = levelOf(c);
       by.set(c.slot, { slot: c.slot, level: lv ? lv.level : (by.get(c.slot) || {}).level ?? null, name: nameOf(c) || (by.get(c.slot) || {}).name || null,
-        open: true, hunting: huntOpenOf(c) });
+        /* `joins`: the own hero it is planned to join once both are free (the server's `company` section), a seat already promised */
+        open: true, hunting: huntOpenOf(c), joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });
     }
     roster = Array.from(by.values()).sort((a, b) => a.slot - b.slot);
   }

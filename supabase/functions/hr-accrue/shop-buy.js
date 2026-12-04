@@ -96,6 +96,14 @@ export function offerGate(env, offer) {
   return null;
 }
 
+/** THE SHOWN PRICE (Security B-4, lane/sec-fix-b): the unit gold the player's Buy row showed, compared with the price this verb
+    charges (the offer's, out of the catalogue the delta reads). Null to sell (no echo, or the same price); else the refusal, carrying
+    the server's price so the window shows it and asks again. It can only refuse: what is charged is `offer.gold`, never `shown`. Pure. */
+export function shownGate(shown, offer) {
+  if (shown === null || shown === undefined || shown === offer.gold) return null;
+  return { error: INTENT_ERRORS.QUOTE_CHANGED, offer: offer.id, price: offer.gold };
+}
+
 /**
  * The delta. Every number in it came out of the catalogue except `qty`, which
  * came out of the request and was bounded by request.js before it got here.
@@ -147,7 +155,7 @@ export function buyDelta(offer, qty) {
  *          the same object the shell serialises.
  */
 export async function runShopBuy(o) {
-  const { exec, user, slot, intentId, offer: offerId, qty } = o;
+  const { exec, user, slot, intentId, offer: offerId, qty, shown = null } = o;
 
   /* (0) SHAPE FIRST — refused before ANY database work, so a malformed client
          cannot spend a real player's rate budget by looping on garbage. THIS is
@@ -171,7 +179,8 @@ export async function runShopBuy(o) {
     exec, user, slot, verb: VERB, intentId,
     plan: {
       delta,
-      gate: (env) => offerGate(env, offer),
+      /* the row's own gate first (a shut row is not a price question), then the price the row showed */
+      gate: (env) => offerGate(env, offer) || shownGate(shown, offer),
       /* THE RECEIPT, STATED BY THE SERVER. The client RENDERS this; it does not
          recompute it, and it has no copy of the price to recompute it from.
          `gold` is negative — the same sign the delta carried — so a renderer

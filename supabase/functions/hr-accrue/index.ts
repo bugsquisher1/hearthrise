@@ -463,7 +463,8 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
          is a bounded count; the numbers they turn into are read out of
          ./catalogue.js inside the verb. If a `price`, `cost`, `unit` or `total`
          ever appears in one of these argument lists, the economy is forgeable
-         from devtools again. */
+         from devtools again. `shown` (Security B-4) is the gold the window
+         showed: an echo that can only refuse quote_changed (request.js readShown). */
     if (intent.verb === 'shop_buy') {
       const out = await runShopBuy({
         exec,
@@ -472,6 +473,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         intentId: intent.intentId,
         offer: intent.offer,
         qty: intent.qty,
+        shown: intent.shown,
       });
       return await reply(out.body, out.status);
     }
@@ -515,6 +517,7 @@ Deno.serve(withCors(async (req: Request): Promise<Response> => {
         slot,
         intentId: intent.intentId,
         offer: intent.offer,
+        shown: intent.shown,         // the gold the window showed: can only refuse (1130-unlock-shown-price.sql)
       });
       return await reply(out.body, out.status);
     }

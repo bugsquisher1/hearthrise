@@ -73,6 +73,14 @@ export const VERB = 'unlock_buy';
 const BUY_SQL = `
   select public.hr_unlock_buy($1::uuid, $2::int, $3::bigint, $4::uuid, $5::text) as res`;
 
+/* THE SAME COMMIT AT THE PRICE THE PLAYER WAS SHOWN (Security B-4; 1130-unlock-shown-price.sql). SIX SCALARS, still no jsonb. `$6` is
+   the gold the window showed (request.js readShown): the six-argument door compares it with the offer row's gold under the hero's
+   lock and the row's FOR SHARE lock and refuses `quote_changed` {price} when they differ, else it is the five-argument verb above,
+   unchanged. It can only refuse. Every client press carries it (src/session/edge-intents.js EDGE_INTENTS.unlock_buy); a body with
+   none is the verb as it always was. */
+const BUY_SHOWN_SQL = `
+  select public.hr_unlock_buy($1::uuid, $2::int, $3::bigint, $4::uuid, $5::text, $6::bigint) as res`;
+
 /**
  * Resolve an offer id to a SELLABLE offer, or to a refusal that says why.
  * Pure — no database, no clock, no request beyond the id.
@@ -189,7 +197,9 @@ async function buyOnce(o, press) {
          refuses a stale one, which is the whole of our concurrency control. The
          key is the CLIENT's — a purchase is a tap, and the client is the only
          party that knows which retry is which. */
-  const [row] = await exec(BUY_SQL, [user, slot, settled.version, intentId, offer.id]);
+  const shown = o.shown === undefined ? null : o.shown;
+  const [row] = shown === null ? await exec(BUY_SQL, [user, slot, settled.version, intentId, offer.id])
+    : await exec(BUY_SHOWN_SQL, [user, slot, settled.version, intentId, offer.id, shown]);
   const res = (row && row.res) || null;
   if (!res || res.ok !== true) {
     /* NOTHING WAS APPLIED — hr_unlock_buy's protected block rolls back in full,

@@ -717,6 +717,9 @@ export const INTENT_ERRORS = Object.freeze({
   BAD_QTY: 'bad_qty',                       // 400 — absent, non-integer, or out of [1, MAX_QTY]
   UNKNOWN_OFFER: 'unknown_offer',           // 409 — not in the price catalogue
   OFFER_UNSUPPORTED: 'offer_unsupported',   // 409 — a real offer this build cannot price/grant
+  /* 409 (shop_buy, unlock_buy; Security B-4): the `shown` price is not the price the server would charge. Carries the
+     server's `price`, and the envelope, so the window shows the new price and asks again; nothing was charged. */
+  QUOTE_CHANGED: 'quote_changed',
   BAD_ITEM: 'bad_item',                     // 400 — absent or malformed item id
   UNKNOWN_ITEM: 'unknown_item',             // 409 — not in src/data/items.js
   ITEM_NOT_SELLABLE: 'item_not_sellable',   // 409 — the vendor's bid is 0

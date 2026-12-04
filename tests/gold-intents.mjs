@@ -151,6 +151,25 @@ const MUTATIONS = {
     find: '    gold: -(offer.gold * qty),',
     repl: '    gold: -1,',
   },
+  /* Security part B, B-4 (lane/sec-fix-b): the shown price can only refuse */
+  shown_ignored: {
+    file: FN('shop-buy.js'),
+    why: 'B-4: the Buy row\'s shown price is never compared, so a row painted before a price change is charged the new one',
+    find: '  if (shown === null || shown === undefined || shown === offer.gold) return null;',
+    repl: '  return null;',
+  },
+  shown_refuses_only_low: {
+    file: FN('shop-buy.js'),
+    why: 'B-4: only a LOWER shown price refuses, so an echo above the price charges without consent to the number shown',
+    find: '  if (shown === null || shown === undefined || shown === offer.gold) return null;',
+    repl: '  if (shown === null || shown === undefined || shown >= offer.gold) return null;',
+  },
+  shown_unread: {
+    file: FN('index.ts'),
+    why: 'B-4: the dispatcher drops `shown`, so no press ever carries its consent to the verb',
+    find: '        qty: intent.qty,\n        shown: intent.shown,\n',
+    repl: '        qty: intent.qty,\n',
+  },
   sell_price_invented: {
     file: FN('vendor-sell.js'),
     why: 'the sale mints a flat amount instead of the catalogue bid',
@@ -785,6 +804,51 @@ async function run(mutate) {
       + 'gross-inflow budget, or a player could lock themselves out of the economy by shopping');
     ok(rows[0].meta && Number(rows[0].meta.unit_gold) === unitGold,
       `G3: the ledger does not record the unit price the server charged (${JSON.stringify(rows[0].meta)})`);
+  }
+
+  // ── G-SHOWN. THE PRICE THE ROW SHOWED (Security part B, B-4) ─────────────
+  /* shop_buy charged the catalogue's price with no echo of the one the Buy row showed, so a row painted before a price change was charged
+     the new price. `shown` is that echo: it can only refuse. (1) every row the Shop section lists shows exactly what the verb charges, so
+     the honest window's echo always matches; (2) a row shown one gold under is refused quote_changed with the server's price and the
+     envelope, nothing moves; (3) shown at the price, the purchase charges the catalogue's price; (4) a forged HIGHER echo charges nothing
+     more (it is refused too: never what anyone pays). */
+  {
+    await clearGate();
+    const shopRows = async () => {
+      const [r] = await exec('select public.hr_state_of($1::uuid, 0) as env', [UID]);
+      const env = r && r.env;
+      return env && env.shop && Array.isArray(env.shop.offers) ? env.shop.offers : [];
+    };
+    const rows = await shopRows();
+    ok(rows.length > 0 && rows.some((x) => x.offer === OFFER), `G-SHOWN-CONTROL: the Shop section lists ${rows.length} rows, ${OFFER} not among them`);
+    for (const x of rows) {
+      const g = cat.GOLD_OFFERS[x.offer];
+      ok(g && x.price === g.gold, `G-SHOWN: the Shop row ${x.offer} shows ${x.price} and shop_buy charges ${g && g.gold}: the window's echo would be refused`);
+    }
+    const before = await state(db, UID);
+    const bagBefore = await invOf(db, UID, 'hunter_necklace');
+    for (const shown of [unitGold - 1, unitGold + 1, -1]) {
+      await clearGate();
+      const r = await doBuy({ intentId: uuid(), offer: OFFER, qty: 2, shown });
+      ok(r.status === 409 && r.body.error === 'quote_changed' && r.body.price === unitGold && r.body.ok === false,
+        `G-SHOWN: a row shown at ${shown} (the price is ${unitGold}) answered ${r.status} ${JSON.stringify(r.body).slice(0, 200)}`);
+      ok(r.body.state && Number(r.body.state.gold) === Number(before.gold), `G-SHOWN: the quote_changed refusal at ${shown} carries no envelope of the purse`);
+    }
+    const mid = await state(db, UID);
+    ok(Number(mid.gold) === Number(before.gold) && Number(mid.version) === Number(before.version) && await invOf(db, UID, 'hunter_necklace') === bagBefore,
+      `G-SHOWN: a refused echo moved state (gold ${before.gold} -> ${mid.gold})`);
+    await clearGate();
+    const r = await doBuy({ intentId: uuid(), offer: OFFER, qty: 2, shown: unitGold });
+    const after = await state(db, UID);
+    ok(r.status === 200 && r.body.ok === true && Number(before.gold) - Number(after.gold) === unitGold * 2 && await invOf(db, UID, 'hunter_necklace') === bagBefore + 2,
+      `G-SHOWN: shown at its price the purchase answered ${r.status} ${JSON.stringify(r.body).slice(0, 160)} and charged ${Number(before.gold) - Number(after.gold)}`);
+    ok(req.readShown({ shown: 5 }) === 5 && req.readShown({}) === null && [{ shown: '5' }, { shown: 1.5 }, { shown: -2 }, { shown: req.MAX_SHOWN + 1 }, { shown: null }].every((b) => req.readShown(b) === -1),
+      'G-SHOWN: readShown reads an unreadable echo as something a price could equal');
+    /* the dispatcher hands the echo to both buy verbs (the source that ran: fnDir, never the repo path) */
+    const idx = (await readFile(join(fnDir, 'index.ts'), 'utf8')).replace(/\r\n/g, '\n');
+    const call = (fn) => { const i = idx.indexOf('await ' + fn + '({'); return i < 0 ? '' : idx.slice(i, idx.indexOf('});', i)); };
+    ok(/\bshown: intent\.shown\b/.test(call('runShopBuy')) && /\bshown: intent\.shown\b/.test(call('runUnlockBuy')),
+      'G-SHOWN: index.ts does not hand `shown` to runShopBuy and runUnlockBuy: no press carries its consent');
   }
 
   // ── G4. ⚠ A PURCHASE PAYS THE NIGHT FIRST, AND NEVER CONFISCATES IT ────────

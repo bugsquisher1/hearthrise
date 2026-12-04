@@ -286,7 +286,7 @@ renderHouse.act = function actHouse(ctx, body, action, ev, el) {
     sc.ask = null;
     if (!step || step.gold !== ask.gold) { repaint(); return true; }
     if (ask.kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, ask.id, step.gold), t('house.building'), () => t('house.built', { name: step.label }));
-    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id), t('house.buying'), () => t('house.bought', { name: step.label }));
+    else runIntent(sc, repaint, () => buyHome(ctx.account, cs, ask.id, step.gold), t('house.buying'), () => t('house.bought', { name: step.label }));
     return true;
   }
   return false;

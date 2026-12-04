@@ -6,7 +6,7 @@
 //           NO supplies; food, drink and ammo come from the action bar at the
 //           store price per use), each with the server's price, what is in the
 //           bag, a count and a Buy button that shows the total for that count
-//           before it is pressed. ONE `shop_buy` { offer, qty }. Right after a gear
+//           before it is pressed. ONE `shop_buy` { offer, qty, shown }. Right after a gear
 //           purchase, "Equip upgrades" offers to put on what is now better (ONE
 //           `equip`, src/shell/widgets/upgrade-line.js).
 //   Sell    every unlocked bag stack the shop bids on, loot first, one Sell per
@@ -268,7 +268,9 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     const o = shop ? shop.offers.find((x) => x.offer === offer) : null;
     sc.wear = false;
     sc.msgAt = null;
-    runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: sc.qty[offer] || 1 }), 'Buying…',
+    if (!o) return true;
+    /* the unit price this row shows goes with the press: a price that moved since refuses quote_changed and charges nothing */
+    runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: sc.qty[offer] || 1, shown: o.price }), 'Buying…',
       (r) => { sc.wear = !!o && o.kind === 'gear'; return r && Number.isSafeInteger(r.paid) ? 'Paid ' + gold(Math.abs(r.paid)) + '.' : 'Bought.'; });
     return true;
   }

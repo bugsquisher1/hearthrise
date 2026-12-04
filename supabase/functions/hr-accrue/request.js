@@ -70,6 +70,14 @@
 //   count is hr_market_config's, not MAX_QTY's), so no other verb can ever read
 //   a price from a body.
 //
+// ── THE SECOND EXCEPTION: `shown`, THE GOLD THE WINDOW SHOWED (lane/sec-fix-b, Security B-4) ──
+//   shop_buy and unlock_buy carry the price the player's window showed for the offer (a unit price for a
+//   shop row, the whole price of a rung). It is a CONSENT ECHO and it can only REFUSE: the server charges its
+//   own catalogue's price, and a `shown` that is not that price refuses `quote_changed` with the server's,
+//   nothing charged (shop-buy.js under the catalogue the charge reads; hr_unlock_buy's six-argument door under
+//   the hero's lock and the offer row's). Like market.max_each it never reaches what anyone pays; it is not
+//   named price, cost, gold, unit or total, and tests/gold-intents.mjs G2 still forbids every one of those.
+//
 // PURE ESM, no I/O, no globals. Runs in Node and Deno unchanged.
 // ============================================================================
 
@@ -248,7 +256,7 @@ export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f
     which is the direction that matters. */
 export const INTENT_KEYS = Object.freeze(
   ['slot', 'verb', 'intentId', 'activity', 'offer', 'item', 'qty',
-    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm'],
+    'equip', 'auto', 'trophy', 'lines', 'market', 'gmStop', 'have', 'slots', 'confirm', 'shown'],
 );
 
 /** The `market` object's own vocabulary (readMarket), exported so a test reads it instead of restating it. */
@@ -332,6 +340,7 @@ export function parseIntent(body) {
   out.have = readHave(body);
   out.slots = readSlots(body);
   out.confirm = readConfirm(body);
+  out.shown = readShown(body);
   return out;
 }
 
@@ -671,6 +680,22 @@ export function readActivity(body) {
   if (Object.prototype.hasOwnProperty.call(a, 'next')) out.next = null;
 
   return out;
+}
+
+/** The largest price a `shown` echo may name: above every catalogue price and inside a bigint. */
+export const MAX_SHOWN = 1000000000000;
+
+/**
+ * THE GOLD THE PLAYER'S WINDOW SHOWED (shop_buy, unlock_buy): a consent echo that can only refuse (the header,
+ * "THE SECOND EXCEPTION"). Absent is null (no echo: the server's price, as it always was). Present, a real JSON
+ * integer in [0, MAX_SHOWN]; anything else reads -1, a price no offer has, so the press is refused
+ * quote_changed and nothing moves rather than guessed at.
+ */
+export function readShown(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+  if (!Object.prototype.hasOwnProperty.call(body, 'shown')) return null;
+  const v = body.shown;
+  return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= MAX_SHOWN ? v : -1;
 }
 
 /**

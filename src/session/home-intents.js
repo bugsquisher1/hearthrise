@@ -5,9 +5,10 @@
 // player is viewing. Each verb is ONE intent naming only server catalogue ids
 // (and, for a chest, the price the player was SHOWN, which the server refuses
 // `quote_changed` if its own differs; never a price of the client's own):
-//   buyHome(account, cs, offer)          a property tier or a room rung: the
-//                                        engine's `unlock_buy` (hr_unlock_buy
-//                                        prices, gates and debits it)
+//   buyHome(account, cs, offer, gold)    a property tier or a room rung at the
+//                                        gold shown: the engine's `unlock_buy`
+//                                        (hr_unlock_buy prices, gates and debits it;
+//                                        another price refuses quote_changed)
 //   buildChest(account, cs, chest, gold) a storage chest: hr_storage_chest_build
 // The server takes each material from the paying hero's bag first, then the
 // account's Storage (2027-01-10-house-from-storage.sql). On ok the paying
@@ -30,10 +31,10 @@ function rereadOthers(account, cs) {
   return Promise.all(all.filter((o) => o !== cs && o && o.status !== 'closed' && typeof o.load === 'function').map((o) => o.load()));
 }
 
-/** Buy the next property tier or a room's next rung (an offer id from the `home` section). */
-export async function buyHome(account, cs, offer) {
-  if (!cs || typeof cs.edgeIntent !== 'function' || !OFFER.test(String(offer))) return { ok: false, error: 'bad_intent' };
-  const r = await cs.edgeIntent('unlock_buy', { offer });
+/** Buy the next property tier or a room's next rung (an offer id from the `home` section) at the gold that section showed. */
+export async function buyHome(account, cs, offer, shownGold) {
+  if (!cs || typeof cs.edgeIntent !== 'function' || !OFFER.test(String(offer)) || !Number.isSafeInteger(shownGold) || shownGold < 0) return { ok: false, error: 'bad_intent' };
+  const r = await cs.edgeIntent('unlock_buy', { offer, shown: shownGold });
   if (r && r.ok) await rereadOthers(account, cs);
   return r;
 }

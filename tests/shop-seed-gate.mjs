@@ -209,7 +209,7 @@ const SQL_MUTANTS = [
 ];
 /* EDGE MUTANTS, planted in a temp copy of the edge and src: [arm, name, file, find, repl]. */
 const EDGE_MUTANTS = [
-  ['SG-REFUSE', 'shop_buy hands no gate to the apply', EDGE + 'shop-buy.js', '      gate: (env) => offerGate(env, offer),\n', ''],
+  ['SG-REFUSE', 'shop_buy hands no gate to the apply', EDGE + 'shop-buy.js', '      gate: (env) => offerGate(env, offer) || shownGate(shown, offer),\n', ''],
   ['SG-REFUSE', 'the value intent never asks the gate', EDGE + 'spend.js', "const shut = typeof plan.gate === 'function' ? plan.gate(env) : null;", 'const shut = null;'],
   ['SG-SHAPE', 'a seed the section does not list is sold', EDGE + 'shop-buy.js', '  if (!row && offer.grant.some((g) => SEED_ITEMS.has(g.id))) return { error: OFFER_NOT_SERVED, offer: offer.id };\n', ''],
   ['SG-SHAPE', 'a malformed needs reads as open', EDGE + 'shop-buy.js', 'if (needs !== undefined && needs !== null && !(isObj(needs) && Object.keys(needs).length === 0)) {',

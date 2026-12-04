@@ -67,8 +67,8 @@ export function noticeWords(n, ctx = {}) {
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }
 
-/* "Oren", "Oren and Tibb", "Oren, Tibb and Mira" */
-const andWords = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '');
+/** "Oren", "Oren and Tibb", "Oren, Tibb and Mira". Pure. */
+export const andWords = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '');
 
 /** "Mira: 14 min of stamina left, then Oren comes home too" (`together`: this hero's own box). `member` is the low seat or every low seat of
     the party, `hero` one name or the account's own heroes in that party that are not low, each list in one line (QA pass 13: one line a seat,

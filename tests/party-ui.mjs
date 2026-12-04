@@ -1205,7 +1205,19 @@ async function pureRules(M, base) {
     for (const e of Object.values(srv.env)) e.party.members.find((m) => m.seat === 1).stamina_low_ms = null;
     for (const cs of heroes) await cs.load();
     if (lows(centre).length !== 1 || lows(centre)[0].text !== names[0] + ' and ' + names[2] + ': 7 min of stamina left, then ' + names[1] + ' comes home too') return 'one refilled, the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
-    return true;
+    /* THE SWEEP: a leader's pick over the floor is one notice a hero under it (2027-02-18-party-truth.sql), so the same three read ONE line
+       naming all three, back in town (a warned ground speaks of the next hunt) */
+    const town = fakeServer();
+    for (const s of [0, 1, 2]) {
+      const e = town.env[s] = Object.assign(clone(srv.env[s]), { party_notices: [{ id: '22222222-0000-4000-8000-00000000001' + s, kind: 'ground_warn', who: 'Bramwell', hunt: 'mosslight_glade', risk: 'steady' }] });
+      e.hunt.ended = true;
+      e.hunt.session = Object.assign({}, e.hunt.session, { end_reason: 'left', ended_at: '2026-10-17T12:30:00Z', phase: 'ended' });
+    }
+    const acc2 = account(M, town);
+    const centre2 = M.AL.createAlertCenter(acc2);
+    for (const s of [2, 0, 1]) await (await acc2.open(s)).session.load();
+    const warns = centre2.list().filter((a) => a.kind === 'partywarn').map((a) => a.text);
+    return (warns.length === 1 && warns[0] === 'Bramwell picked Mosslight Glade on Steady, above ' + all + '’s Level') || 'one pick over three own heroes reads ' + JSON.stringify(warns);
   });
 
   /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
@@ -2274,8 +2286,11 @@ const PURE_MUTANTS = [
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],
   ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/party-end-lines.js', '.filter((s) => s.hunting && s.staminaLowMs !== null)', '.filter(() => false)'],
   ['an own hero low with its friends is left out of the party\'s line (AL-QA14)', 'src/shell/party-end-lines.js', '.filter((s) => s.hunting && s.staminaLowMs !== null)', '.filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null)'],
+  ['a pick over three own heroes is a line a hero (AL-QA14)', 'src/shell/alerts.js', 'text: said, party: w ? w.party : undefined,', 'text: said, party: undefined,'],
+  ['a pick over own heroes names only the hero reading it (AL-QA14)', 'src/shell/party-end-lines.js', 'o === cs || (noticesOf(o) || []).some(same)', 'o === cs'],
   ['each own hero folds the party\'s line under its own first low friend (AL-QA14)', 'src/shell/party-end-lines.js', "kind: 'partywarn', session, party: p.id, seat: null,", "kind: 'partywarn', session, party: p.id, seat: low.find((s) => s.seat !== p.me).seat,"],
-  ['each own hero raises its own line for one seat\'s low stamina (AL-QA13)', 'src/shell/alerts.js', '    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }', ''],
+  ['each own hero raises its own line for one seat\'s low stamina (AL-QA13)', 'src/shell/alerts.js', '    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); const moved = seatLine.text !== c.text; seatLine.text = c.text; return moved; }', ''],
+  ['the party\'s one line keeps the first hero\'s words (AL-QA14)', 'src/shell/alerts.js', ' const moved = seatLine.text !== c.text; seatLine.text = c.text; return moved; }', ' return false; }'],
   ['a friends-row invite that worked says nothing (PR-TRUTH)', 'src/shell/windows/friends.js', "r && typeof r.done === 'string' ? r.done\n", "false ? ''\n"],
   ['a low-stamina warning outlives its hunt (PR-TRUTH)', 'src/shell/alerts.js', "const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);", 'const stale = a.kind === \'partywarn\' && !a.session && !!open;'],
   ['a warned ground stays up over the hunt it warned of (PR-TRUTH)', 'src/shell/alerts.js', "const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);", 'const stale = a.kind === \'partywarn\' && !!a.session && a.session !== open;'],

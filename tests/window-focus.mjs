@@ -338,8 +338,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!(await opened(out, modalId))) fails.push('WF-6 fixture: K opened no modal out hunting');
       await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
       await out.keyboard.press('Backspace');
+      await out.keyboard.press('Backspace');
       await out.waitForTimeout(250);
-      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-6 Backspace in Chat\'s field or under a modal sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
+      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-6 Backspace in Chat\'s field or twice under a modal sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
       await out.click('[data-hs-win="' + modalId + '"] .hs-close');
       await shut(out, modalId);
       /* WF-9 (QA pass 14: Escape out of the Bag's search, then Backspace, started a leave nobody can take back): from inside a window (its
@@ -382,10 +383,12 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await out.waitForTimeout(300);
       if (sent(hc, 'hr_hunt_leave')) fails.push('WF-9 one held Backspace with nothing focused sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s), want it to ask first');
       if (!/Backspace again/.test(await asks())) fails.push('WF-9 one Backspace from the World asked nothing: the bar says ' + JSON.stringify(await asks()));
+      const wins = () => out.evaluate(() => Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).map((w) => w.getAttribute('data-hs-win')).sort().join());
+      const before = await wins();
       await out.keyboard.press('Escape');
       await out.waitForTimeout(200);
       if (await asks()) fails.push('WF-9 Escape left the question up: ' + JSON.stringify(await asks()));
-      if (await out.evaluate(() => !!document.querySelector('.hs-win[data-hs-win="settings"]:not(.is-leaving)'))) fails.push('WF-9 the Escape that let the question go opened Settings too');
+      if ((await wins()) !== before) fails.push('WF-9 the Escape that let the question go moved the windows too: ' + before + ' -> ' + (await wins()));
       await out.keyboard.press('Backspace');
       await out.waitForTimeout(4400);
       await out.keyboard.press('Backspace');
@@ -433,7 +436,7 @@ const MUTANTS = [
   ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) && !modal() ?', ' && !modal() ?'],
   ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
   ['a held Leave key confirms itself (WF-9)', 'src/shell/window-focus.js', 'const k = !e.repeat && !e.ctrlKey', 'const k = !e.ctrlKey'],
-  ['the Escape that lets the question go opens Settings too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
+  ['the Escape that lets the question go moves the windows too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
   ['the question never lets go by itself (WF-9)', 'src/shell/window-focus.js', 'timer: setTimeout(letGo, TWICE_MS) };', 'timer: 0 };'],
   ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],
 ];

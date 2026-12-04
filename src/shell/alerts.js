@@ -59,7 +59,7 @@ import { nameOf, huntLootOf } from '../session/item-sections.js';
 import { huntName, invitesOf, noticesOf, partyMembershipOf } from '../session/party-sections.js';
 import { roomOfHunt } from '../data/boss-halls.js';
 import { noticeWords } from '../data/party-words.js';
-import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded } from './party-end-lines.js';
+import { seatBack, partyStillHunts, cameHomeLine, seatEnds, staminaLines, ownSeatEnd, pickOver, toldByParty, onCard, whyEnded, warnedOf } from './party-end-lines.js';
 export { seatBack, partyStillHunts, cameHomeLine };
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { noShotWords } from './hunt-go.js';
@@ -138,16 +138,16 @@ export function setAlertShown(cs, kind, on) {
  * @param {string} card  the card of the hero on screen says its end (party-end-lines.js onCard): a System line at most (`log`), no toast and no badge
  * @returns {Candidate[]}
  */
-function candidatesOf(cs, viewed, ownSeat, told, home, card) {
+function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
   /* What another player's move did to this hero, once per notice the server wrote. */
   for (const n of noticesOf(cs) || []) {
-    const said = noticeWords(n, { name: who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });
-    if (said) out.push({ id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said });
+    const w = warned(n), said = noticeWords(n, { name: w ? w.names : who(cs), ground: n.hunt ? huntName(n.hunt) : null, room: n.hunt ? roomOfHunt(n.hunt) : null });   // a pick over own heroes: one line (party-end-lines.js warnedOf)
+    if (said) out.push({ id: 'party:' + n.id, kind: n.kind === 'ground_warn' ? 'partywarn' : 'party', session: null, text: said, party: w ? w.party : undefined, seat: w ? w.seat : undefined });
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
@@ -322,8 +322,8 @@ export function createAlertCenter(account, opts) {
     /* ONE WARNING A PARTY (QA pass 13: four own heroes in one party each raised the same friend's low stamina, and System chat said it four
        times; QA pass 14: three low together said it three times): the party's low stamina already standing for another own hero IS this line. Seen here, so it stays one line while
        the server keeps saying it; when the server stops, forget() lets it be news again. */
-    const seatLine = c.party ? alerts.find((a) => a.kind === c.kind && a.party === c.party && a.seat === c.seat) : null;
-    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }
+    const seatLine = c.party ? alerts.find((a) => a.kind === c.kind && a.party === c.party && a.seat === c.seat && a.slot !== cs.slot) : null;   // another hero's: a newer one of this hero's is news
+    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); const moved = seatLine.text !== c.text; seatLine.text = c.text; return moved; }   // in this read's words
     const ids = [c.id].concat(Array.isArray(c.also) ? c.also : []);
     for (const id of ids) mine.add(id);
     /* TOLD ONCE, WHICHEVER WAY (QA pass 10: a hunt left by hand, its end card read, read "has ended · Start again" on the next load of another
@@ -457,7 +457,7 @@ export function createAlertCenter(account, opts) {
     /* ON SCREEN: the viewed slot, or, while the first character is still loading (a reload, a sign-in), the one the
        account is opening, since it becomes the viewed one (AccountSession._open: `viewed === null` -> this slot).
        Without that a reload raised "has ended · Start again" over the hero on screen (QA2's Pellow, 10-25). */
-    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account));
+    const now = candidatesOf(cs, account.viewed === cs.slot || account.viewed === null, ownSeatOf(cs), toldByParty(cs, account, alertShown), homeSeat, onCard(cs, account), (n) => warnedOf(account, cs, n, who));
     /* "While you were away" (away-recap.js): judged against the last-seen stamp BEFORE it is renewed. */
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;

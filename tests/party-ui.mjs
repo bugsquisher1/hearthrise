@@ -2325,7 +2325,7 @@ const PAGE_MUTANTS = [
   ['a warning that did not land arms Enter anyway (UI-TRUTH)', 'src/shell/armed-ask.js', 'if (r && r.ok) armAsk(sc, ask.key, sc.msg);', 'armAsk(sc, ask.key, sc.msg);'],
   ['a Risk changed after the warning is never told (UI-TRUTH, 12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
-  ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? t('controls.enter_anyway') : ", 'text(enter, '],
+  ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? askedPressWords(ask) : ", 'text(enter, '],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', !!now);"],

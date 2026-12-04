@@ -47,7 +47,7 @@ import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
 import { runIntent, seatsWhy } from '../intent-words.js';
 import { armAsk, armTold, askStands, dropAsk, holdAsks } from '../armed-ask.js';
-import { enterAskOf, aloneWords, planAskOf } from '../go-ask.js';
+import { enterAskOf, aloneWords, planAskOf, askedPressWords, partyWentWords } from '../go-ask.js';
 import { estimateOf } from '../../session/gold-estimate-sections.js';
 import { huntRows, adviceWords, packWords, rangeWords, boldDieWords, heroWords, packFor, bestLine, fitWords, aboveWords, adviceOf, recommendation, openingPick, adviceTag, seatsUnder, underWords, shareWords, seatsOutgrown, outgrownWords } from '../hunt-list.js';
 import { gearStep } from '../../data/hunt-tutorial.js';
@@ -210,6 +210,8 @@ export function renderHunts(ctx) {
     + '<p class="hw-hunt-pack"></p>' + goHtml() + callHtml() + hallHtml() + '</div>'
     + '<div class="hw-hd-foot"><p class="hh-intent-msg" role="status" aria-live="polite"></p>'
     + '<p class="hw-enter-why"></p>' + planHtml() + '<button type="button" class="hh-tool" data-hs-act="leave-party" hidden>' + t('controls.leave_party') + '</button>'
+    /* Wait: the leader's other answer to "Corwenna is away" (go-ask.js), shown only while that ask stands */
+    + '<button type="button" class="hh-tool hw-hunt-wait" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
     + '<button type="button" class="hw-primary is-on hw-hunt-enter" data-hs-act="enter">' + t('controls.enter') + '</button></div>'
     + '</section></div></div>';
 }
@@ -363,7 +365,8 @@ function patchPage(det, ctx, sc, v) {
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = !!ask && askStands(sc, ask.key);
-  text(enter, armed ? t('controls.enter_anyway') : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
+  text(enter, armed ? askedPressWords(ask) : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
+  prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out. */
@@ -453,6 +456,8 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     return r;
   }), el)) { return inView(); }
   if (action === 'leave-party') { leaveOrDisband(ctx, cs, sc, repaint, 'leave'); return true; }
+  /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
+  if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
   /* a member going back into its party's running hunt enters as a hero does (hr_hunt_enter takes a member into a hunt the party is on) */
   const live = huntOf(cs);
   const rejoining = action === 'enter' && !!hunt && rejoinOf(partyMembershipOf(cs), live && !live.ended ? live : null) === hunt;
@@ -472,7 +477,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     dropAsk(sc);
     if (lead && !rejoining) {
       runIntent(sc, repaint, () => asChosen(cs, sc, ctx.peers(), () => startPartyHunt(ctx.account, cs, hunt)), t('hunts.gathering', { ground: huntName(hunt) }),
-        () => t('hunts.party_on_way', { ground: huntName(hunt) }), cs).then(thenClose);
+        (res) => partyWentWords(hunt, res), cs).then(thenClose);
       return true;
     }
     /* What the hunt carries is the bag's own supplies, read after any setup change has landed. */

@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1127-party-start-leaves-away.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -25,9 +25,11 @@
 //   PF-ALONE-IDEM a second apply of 2027-05-11-party-alone.sql is byte-identical
 //   PF-KICK     only the leader kicks, by seat
 //   PF-DISBAND  only the leader, only in town; then every seat goes
-//   PF-START    start waits for everyone: an away member refuses it, nobody
-//               enters and the ground stays; then all walk in on the leader's
-//               ground; a new ground mid-hunt is refused
+//   PF-START    (1127-party-start-leaves-away.sql, QA pass 15 B) start takes the seats that are here: a
+//               seat that is here and cannot go holds it back, named, nobody enters and no ground is kept;
+//               an away member stays in town, named in `left`, its seat kept on the same clock, and the
+//               rest walk in on the leader's ground; back, its own Enter joins the running hunt; a new
+//               ground mid-hunt is refused
 //   PF-LEADER   (2027-02-20-party-leader-starts.sql) a seated member cannot open the party's ground when nobody is on it
 //               (`not_party_leader`, nothing written), own second character included; the leader can; then the member goes in
 //   PF-KEEP     a member unseen 9 minutes keeps the seat, 11 loses it; the
@@ -130,6 +132,8 @@ const TRUTH = '2027-02-18-party-truth.sql';
 /* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
    hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
 const PENDING = '1106-party-pending-start.sql';
+/* 1127-party-start-leaves-away.sql restates hr_hunt_party_start last (an away seat stays in town, seat kept): its mutants plant there. */
+const AWAY = '1127-party-start-leaves-away.sql';
 /* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
@@ -382,17 +386,32 @@ const ARMS = {
     const mb = (view.members || []).find((m) => m.name === 'Flow B');
     if (!mb || mb.away !== true || !(mb.seat_ms > 470000 && mb.seat_ms <= 480000)) p.push('the party section says B is ' + JSON.stringify(mb));
     if (err(await start(db, A, 'no_such_ground')) !== 'no_ground') p.push('an unknown ground was not refused');
-    const r = await start(db, A, hunt);
-    const open = Number(await one(db, 'select count(*) from public.hunt_sessions where user_id = any ($1::uuid[]) and ended_at is null', [U]));
-    if (err(r) !== 'not_ready' || !(r.seats || []).some((x) => x.name === 'Flow B' && x.error === 'away') || open) {
-      p.push('an away member did not hold the start back (answer ' + JSON.stringify(r) + ', ' + open + ' entered)');
-    }
+    const open = () => one(db, 'select count(*)::int from public.hunt_sessions where user_id = any ($1::uuid[]) and ended_at is null', [U]);
+    /* A SEAT THAT IS HERE AND CANNOT GO STILL HOLDS THE START BACK (PARTY_SPEC §1.5): A's own second hero out of stamina is named, nobody
+       enters, no ground is kept; B, away, is not among the seats that held it back */
+    await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 1', [A]);
+    const held = await start(db, A, hunt);
+    const heldBy = (held && held.seats || []).map((x) => x.error).join();
+    if (err(held) !== 'not_ready' || heldBy !== 'no_stamina' || await open()) p.push('a here seat with no stamina did not hold the start back alone (answer ' + JSON.stringify(held) + ', ' + (await open()) + ' entered)');
     if (await one(db, 'select hunt_id from public.hunt_parties where id = $1', [pid]) !== null) p.push('a refused start kept its ground');
-    await seen(db, B, '0 seconds');
-    const s = await start(db, A, hunt);
-    const n = Number(await one(db, 'select count(*) from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid]));
-    if (err(s) !== 'ok' || s.entered !== 3 || n !== 3) p.push('the start did not walk all three in: ' + JSON.stringify(s));
+    await db.query('update public.player_state set stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 1', [A]);
+    /* QA PASS 15 B (1127-party-start-leaves-away.sql): AN AWAY SEAT STAYS IN TOWN WITH ITS SEAT KEPT AND THE SEATS THAT ARE HERE GO, as a Carry on
+       leaves it: B is named in `left`, never entered, still seated on the same clock (seat kept ~8 min) */
+    const r = await start(db, A, hunt);
+    const onIt = await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null and user_id = $2', [pid, A]);
+    const bSeat = await one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [pid, B]);
+    if (err(r) !== 'ok' || r.entered !== 2 || onIt !== 2 || JSON.stringify(r.left) !== JSON.stringify([{ name: 'Flow B', seat: bSeat, error: 'away' }])) {
+      p.push('the start with B away did not walk the two that are here in and name B (answer ' + JSON.stringify(r && (r.left || r.seats || r.error)) + ', entered ' + (r && r.entered) + ', ' + onIt + ' of A on it)');
+    }
+    if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1', [B]) || await partyOf(db, B) !== pid) p.push('the away seat was entered or unseated');
+    const kept = (await one(db, 'select public.hr_hunt_party_view($1, 0)', [A]).then((v) => (v.members || []).find((m) => m.name === 'Flow B'))) || {};
+    if (kept.away !== true || !(kept.seat_ms > 470000 && kept.seat_ms <= 480000)) p.push('the away seat\'s clock moved: ' + JSON.stringify({ away: kept.away, seat_ms: kept.seat_ms }));
     if (await one(db, 'select hunt_id from public.hunt_parties where id = $1', [pid]) !== hunt) p.push('the start did not set the leader\'s ground');
+    /* ...B comes back inside the keep: its own Enter (Join) walks into the party's running hunt, the same instance */
+    await seen(db, B, '0 seconds');
+    const back = await as(db, B, 'select public.hr_hunt_enter(0, $1, $2::jsonb, 0, null, $3::uuid)', [hunt, '[]', idem()]);
+    const n = await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid]);
+    if (err(back) !== 'ok' || n !== 3) p.push('B, back, could not join the running hunt: ' + JSON.stringify(back && (back.error || back.ok)) + ', ' + n + ' on it');
     if (other && err(await start(db, A, other)) !== 'party_hunting') p.push('a new ground was taken mid-hunt');
     return p;
   },
@@ -1313,8 +1332,15 @@ const MUTANTS = [
   { arm: 'PF-START', file: PLAY, why: 'the start marches an away member in',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then',
     repl: '  if false then' },
-  { arm: 'PF-START', file: PENDING, why: 'the start never writes the leader\'s ground',
+  { arm: 'PF-START', file: AWAY, why: 'the start never writes the leader\'s ground',
     find: '    update public.hunt_parties set hunt_id = p_hunt where id = v_pid and hunt_id is distinct from p_hunt;', repl: '    perform 1;' },
+  /* QA pass 15 B: "Nobody went in. Corwenna is away." while Carry on had gone without her */
+  { arm: 'PF-START', file: AWAY, why: 'an away seat holds the start back again (QA pass 15 B)',
+    find: "      if v_why->>'error' = 'away' then", repl: '      if false then' },
+  { arm: 'PF-START', file: AWAY, why: 'the seat left in town is not named to the leader',
+    find: "      || case when jsonb_array_length(v_left) > 0 then jsonb_build_object('left', v_left) else '{}'::jsonb end;", repl: ';' },
+  { arm: 'PF-START', file: AWAY, why: 'a here seat that cannot go is left behind too',
+    find: '      if coalesce(v_r->>\'ok\', \'false\') = \'true\' then v_n := v_n + 1;\n      else v_not', repl: '      if true then v_n := v_n + 1;\n      else v_not' },
   { arm: 'PF-LEADER', file: PENDING, why: 'a member opens the party\'s ground with nobody on it',
     find: "         and not (v_p.leader_user = v_uid and v_p.leader_slot = p_slot)\n", repl: "         and false\n" },
   { arm: 'PF-LEADER', file: PENDING, why: 'a member cannot join a hunt the party is on',

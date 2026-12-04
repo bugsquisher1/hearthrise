@@ -45,7 +45,7 @@ import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
-import { createHudRoom, homeKeep, BAR_PANELS } from './hud-room.js';
+import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
@@ -385,7 +385,7 @@ export function mountShell(root, o) {
       const q = rel(alert), clear = phoneMq.matches ? null : hudInsetOf(widgets, box);
       widgets.push({ anchor: !clear ? side(alert) : q.left + q.width - clear.left <= b.width - clear.right - q.left ? 'ml' : 'mr', rect: q });
     }
-    return homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));   // + Chat at its home, keep-only, on a walked map (./hud-room.js homeKeep)
+    return phoneMq.matches ? sheetKeep(hudInsetOf(widgets, box), layer, b.width) : homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));   // + keep-only: a phone's open sheet anywhere, else Chat at its home on a walked map (./hud-room.js)
   }
   function publishInset() {
     const inset = insetNow();

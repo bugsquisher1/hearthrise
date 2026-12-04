@@ -14,7 +14,7 @@
 // ci-step: in-page-54 | HUD in reach, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/hud-reachable.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css src/data/shell-windows.js src/styles/windows.css
+// mutant-anchors: src/shell/shell.js src/shell/hud-room.js src/shell/hud.js src/shell/window-manager.js src/shell/away-recap.js src/shell/alerts.js src/styles/hunt.css src/styles/app.css src/shell/widgets/alerts.js src/shell/windows/away.js src/styles/summary.css src/data/shell-windows.js src/styles/windows.css src/world/core/camera.js
 // mutant-writes-tree: no — page mutants are served overrides
 //
 // Three friends' panel, 2026-11-01 (art/review/player-feedback-2026-11-01/friends.txt on lane/f3-friends): below about 1550 px
@@ -68,6 +68,9 @@
 //        1024x768 drew it at x 260 under Chat's 21-304): in town at 1024x768, 1280x720 and 1366x768, on the Hearth's first stand, the Chat open at
 //        start ends 24 px left of the hero as the World draws it (camera.js keep-only cover) and takes at most 0.3 of the World; at 1024x768
 //        opening Character moves no hero; in a hunt with Chat the player opened, the same (a sized one: tests/shell-core.mjs W15c)
+//   HR-20 A PHONE'S SHEET NEVER HIDES THE HERO (QA pass 14, 844x390: in a hunt the camera framed it 196 px right, behind the sheet): at 844x390
+//        and 667x375, in a hunt and in town, with Inventory open the hero's tile as the World draws it ends left of the sheet, and the hero moved no
+//        nearer it (camera.js keep-only cover, hud-room.js sheetKeep)
 //   HR-13 A SHEET HELD ABOVE THE BAR KEEPS THE CARD'S PRESS IN VIEW (v0.2.141 visual gate: with a yard session open the phone's sheet stops
 //        above the action bar, 275 px, and Open Training lay under the sticky OK): at 922x423 on a hunt's screen, the card's one gold press
 //        is the hero's, in the foot beside OK, and every press is whole in view as it opens
@@ -349,6 +352,23 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         else { await blur(page); under('1024x768 in a hunt', await drawn(page)); }
       }
       await ctx.close();
+    }
+
+    if (run('HR-20')) { // HR-20 a phone's sheet never hides the hero
+      for (const [w, h] of [[844, 390], [667, 375]]) for (const where of ['hunt', 'town']) {
+        const at = w + 'x' + h + ' ' + where;
+        const { ctx, page } = await open(where === 'hunt' ? null : (env) => { env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null }); env.atHearth = true; }, { width: w, height: h });
+        const hero = async () => { await settle(page); await page.waitForTimeout(500); return page.evaluate(() => { const s = document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)');
+          return { x: Math.round(window.__world.heroAt().x), left: s ? Math.round(s.getBoundingClientRect().left) : null }; }); };
+        if (!(await wait(page, (k) => { const t = window.__world && window.__world.stats(); return t && t.kind === k && document.querySelector('.hb-bar') && window.__world.heroAt(); }, where))) { fails.push('HR-20 CONTROL ' + at + ': no hero on screen'); await ctx.close(); continue; }
+        const was = await hero();
+        await page.click('[data-hs-open="inventory"]');
+        const now = await hero();
+        if (now.left === null || now.left < w / 3) fails.push('HR-20 CONTROL ' + at + ': no sheet on the right (' + now.left + ')');
+        else if (now.x + 32 > now.left) fails.push('HR-20 ' + at + ': the sheet starts at ' + now.left + ', on the hero drawn at ' + now.x);
+        if (now.x > was.x + 1) fails.push('HR-20 ' + at + ': opening the sheet moved the hero toward it, from ' + was.x + ' to ' + now.x);
+        await ctx.close();
+      }
     }
 
     if (run('HR-17')) { // HR-17 Chat never lies on the coach's card
@@ -910,7 +930,10 @@ const MUTANTS = [
   ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['the coach\'s strip starts under Chat (HR-17)', 'src/shell/hud-room.js', "...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap))", ')'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281 })', 'typing: true })'],
-  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', 'return homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', 'return hudInsetOf(widgets, box);'],
+  ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', ': hudInsetOf(widgets, box);'],
+  ['the camera hears no keep from a phone\'s sheet (HR-20)', 'src/shell/shell.js', '? sheetKeep(hudInsetOf(widgets, box), layer, b.width) :', '? hudInsetOf(widgets, box) :'],
+  ['a sheet on the right keeps the hero clear of the left (HR-20)', 'src/shell/hud-room.js', 'if (w.offsetLeft + w.offsetWidth / 2 < width / 2)', 'if (w.offsetLeft + w.offsetWidth / 2 > width / 2)'],
+  ['a sheet beside the Party panel drops its keep (HR-20)', 'src/world/core/camera.js', 'if (u - ea - eb <= 0) ea = eb = 0;', 'if (u - ea - eb < 2 * m) ea = eb = 0;'],
   ['Hunt prep\'s answer lies on Close and Save (HR-18)', 'src/styles/windows.css', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { flex: 1 0 100%; position: static; margin: 0; }', '.hs-win .hpb-foot > .hpb-msg:not(:empty) { position: absolute; left: 0; right: 0; bottom: 8px; }'],
   ['the camera lets the hero under the keep-only cover (HR-19)', 'src/world/core/camera.js', 'K = i.keep || cleanInset(null);', 'K = cleanInset(null);'],   // index 7: both HR-19 camera mutants in shard 2/2
   ['the away card rises over the bar (HR-7)', 'src/data/shell-windows.js', "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }", "glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false, rise: true }"],

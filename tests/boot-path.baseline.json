@@ -1134,6 +1134,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa14-econ lone-hero labels (+0.2 KB) and qa14-phone touch key hints off + Work sheet order (+0.2 KB), merged after qa14-load's cut"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 819129,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa14-sheet-camera: sheetKeep in hud-room.js, a phone sheet is a keep-only cover so it never hides the hero (+0.1 KB town)"
       }
     ]
   }

@@ -37,7 +37,7 @@
 //        one; the hunt ending or another starting takes the card away, on screen and after a reload. A card about a hunt that ended
 //        while away keeps saying so, with the stamina now
 //   HR-8 THE PHONE KEEPS ITS OWN RULES (922x423): no desktop room is written on the Party panel or the alerts
-//   HR-9 A HUNT IN VIEW IS NOT AN ABSENCE: past the stamp's age with the page open, no "While you were away"
+//   HR-9 A HUNT IN VIEW IS NOT AN ABSENCE: past the stamp's age with the page open, no "While you were away", and the stamp renews
 //   HR-10 THE NEW-VERSION BANNER (live 1365x846, 2026-11-01: the launcher row lay over Reload and Later): raised and dismissed on a
 //        live page at each size and two phones, its line and presses are clear, the launchers and every panel sit in the room below it
 //        and take their presses, a window's close too; Later gives the room back
@@ -666,6 +666,12 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await page.waitForTimeout(300);
         const shown = await page.evaluate(() => (document.querySelector('[data-hs-win="away"]')?.innerText || '') + Array.from(document.querySelectorAll('.hw-alert-text')).map((e) => e.textContent).join(' | '));
         if (/\bAway \d/.test(shown)) fails.push('HR-9 a hunt on screen says "While you were away": ' + shown);
+        /* ...and the stamp renews, PUT to the server (the stub keeps it): the card alone leaned on the page's clock passing a 4 s margin, and with
+           no renewal it escaped on a loaded runner (run 47304155447, in-page-54); a stamp that never renews is the absence the next read judges */
+        const stampAt = () => (s.env.client_state && s.env.client_state.awaySeen ? s.env.client_state.awaySeen.at : null);
+        const was = s.env.hunt_server_now_ms - 596000;
+        for (let i = 0; i < 40 && !(stampAt() > was); i++) await page.waitForTimeout(100);
+        if (!(stampAt() > was)) fails.push('HR-9 a hunt on screen past the stamp\'s age left the stamp where it was (' + stampAt() + ')');
       } else fails.push('HR-9 the screen did not mount');
       await ctx.close();
     }

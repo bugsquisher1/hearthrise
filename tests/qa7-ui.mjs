@@ -90,7 +90,8 @@ async function run(base) {
   ok('Q7-5', w && w.kind === 'whisper' && w.id === known[0].id && w.body === 'hello there', '"/w wren hello there" read as ' + JSON.stringify(w));
   ok('Q7-5', CC.chatCommand('hello', known) === null, 'a plain line read as a command');
   const no = CC.chatCommand('/w Nobody hi', known), bare = CC.chatCommand('/w', known);
-  ok('Q7-5', no && no.kind === 'refuse' && bare && bare.kind === 'refuse', 'an unknown name or a bare /w was not refused: ' + JSON.stringify([no, bare]));
+  /* QA pass 14: a name no conversation or friend holds goes to the server as a name (it finds the hero), never refused here */
+  ok('Q7-5', no && no.kind === 'whisper' && no.id === null && no.name === 'Nobody' && no.body === 'hi' && bare && bare.kind === 'refuse', 'an unknown name was not sent as a name, or a bare /w was not refused: ' + JSON.stringify([no, bare]));
   ok('Q7-5', read('src/shell/windows/chat.js').includes('const cmd = chatCommand(textNow'), 'the chat field sends a "/" line without reading it as a command');
 
   /* Q7-6 */

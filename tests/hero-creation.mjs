@@ -43,7 +43,8 @@ import { START_INVENTORY, START_EQUIPMENT, STARTER_SETS } from '../src/data/star
 import { BASE_REGIONS, BASE_DEFAULT_COLORS } from '../src/data/outfits.js';
 import { roleForWeapon, roleKeyOf } from '../src/data/hunt-roles.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
-import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords } from '../src/app/hero-create.js';
+import { previewDyes, refusalText, howYouFightHtml, startWords, regionWords, swatchesHtml } from '../src/app/hero-create.js';
+import { roveStep } from '../src/utils/dom.js';
 import { HOW_YOU_FIGHT, validate as validateHowToPlay, STARTER_PICKS } from '../src/data/how-to-play.js';
 import { shopOf } from '../src/session/item-sections.js';
 import { renderShop } from '../src/shell/windows/shop.js';
@@ -96,7 +97,7 @@ const OLD_SHOP = { offers: [{ offer: 'supply.cooked_shrimp', item: 'cooked_shrim
   { offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }], bids: {}, refill: { lines: [], total: 0 } };
 const WINDOWS = { shop: renderShop, summary: renderHuntSummary, prep: renderHuntPrep };
 export function checkClient({ cells = previewDyes, text = refusalText, shop = shopOf, windows = WINDOWS, howHtml = howYouFightHtml, howValidate = validateHowToPlay,
-  start = startWords, region = regionWords } = {}) {
+  start = startWords, region = regionWords, swatches = swatchesHtml, rove = roveStep } = {}) {
   const out = [];
   const colorOf = (t) => TOKENS[t];
   const a = cells(BASE_DEFAULT_COLORS, colorOf);
@@ -162,6 +163,14 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const set of [null, 'tank', 'healer', 'club']) for (const g of BASE_REGIONS) {
     if (!/^\w+: [A-Z]/.test(region(g, set)) || /^\w+: other/.test(region(g, set))) out.push('H-C8 a legend names no piece: ' + region(g, set));
   }
+  /* H-C9 (QA pass 14: name to Enter town was 72 Tabs, 64 of them colors, and the arrows did nothing): a region's colors are ONE Tab stop,
+     the picked one, a radio group; the arrows move along it (a row of `cols` for Up and Down), Home and End to its ends, an edge stays */
+  for (const g of BASE_REGIONS) {
+    const html = swatches(g, 5), stops = html.match(/tabindex="0"/g) || [];
+    if (stops.length !== 1 || !/data-hero-dye="5"[^>]*aria-checked="true"[^>]*tabindex="0"/.test(html) || (html.match(/role="radio"/g) || []).length !== 16) out.push('H-C9 the ' + g + ' colors are ' + stops.length + ' Tab stop(s): ' + html.slice(0, 160));
+  }
+  const moves = [['ArrowRight', 5, 6], ['ArrowLeft', 5, 4], ['ArrowDown', 5, 13], ['ArrowUp', 13, 5], ['Home', 9, 0], ['End', 2, 15], ['ArrowLeft', 0, 0], ['ArrowUp', 3, 3], ['ArrowDown', 12, 12], ['Tab', 5, -1], ['a', 5, -1]];
+  for (const [key, from, want] of moves) if (rove(key, from, 16, 8) !== want) out.push('H-C9 ' + key + ' from color ' + from + ' goes to ' + rove(key, from, 16, 8) + ', want ' + want);
   return out;
 }
 
@@ -280,7 +289,12 @@ const DATA_MUTANTS = {
   /* A14 (audit 2026-11-18) */
   outfit_named_before_pick: { why: 'the step names the Plate Harness before any weapon is picked (R-20)', run: () => checkClient({ start: (set) => 'Starting outfit: ' + (set ? 'Fur Wraps' : 'Plate Harness') }) },
   dead_pickers: { why: 'a region legend says only its name on an outfit it does not dye (R-20)', run: () => checkClient({ region: (g) => g[0].toUpperCase() + g.slice(1) }) },
-  style_uses_run_on: { why: 'a style\'s use runs on after what it does', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<span class="hh-sep">.*?<\/span> <\/span>/g, ' ') }) },};
+  style_uses_run_on: { why: 'a style\'s use runs on after what it does', run: () => checkClient({ howHtml: () => howYouFightHtml().replace(/<span class="hh-sep">.*?<\/span> <\/span>/g, ' ') }) },
+  /* QA pass 14 */
+  every_color_a_stop: { why: 'every color is a Tab stop again (72 Tabs to Enter town)', run: () => checkClient({ swatches: (g, at) => swatchesHtml(g, at).replace(/tabindex="-1"/g, 'tabindex="0"') }) },
+  arrows_do_nothing: { why: 'the arrows move nothing in a color group', run: () => checkClient({ rove: () => -1 }) },
+  up_down_by_one: { why: 'Up and Down move one color, not a row', run: () => checkClient({ rove: (k, at, n) => roveStep(k, at, n, 1) }) },
+  edge_wraps_off: { why: 'an arrow off the edge leaves the group', run: () => checkClient({ rove: (k, at, n, c) => { const s = roveStep(k, at, n, c); return s === at && /^Arrow/.test(k) ? -1 : s; } }) },};
 
 if (isMain(import.meta.url)) {
   const sql = (await readFile(join(ROOT, 'supabase', 'migrations', MIG), 'utf8')).replace(/\r\n/g, '\n');

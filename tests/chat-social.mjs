@@ -853,6 +853,10 @@ async function stub(page, s) {
     if (name === 'hr_friend_request' && s.ask) return json(s.ask);
     if (name === 'hr_block_set' && s.block) return json(s.block);
     if (name === 'hr_whispers_recent') return json({ ok: true, lines: [] });
+    /* WH-NAME: the server finds a hero by name (hr_social_target); "Nobody" is nobody */
+    if (name === 'hr_whisper_send' && !/^[0-9a-f-]{36}$/.test(body.p_target)) return json(String(body.p_target).toLowerCase() === 'maelis'
+      ? { ok: true, line: { id: '00000000-0000-4000-8000-00000000f0a1', from_id: UID, from_name: 'Quill', from_slot: 0, to_id: 'aaaaaaaa-0000-4000-8000-0000000000c7', to_name: 'Maelis', body: body.p_body, created_at: new Date().toISOString() } }
+      : { ok: false, error: 'no_player' });
     if (name === 'hr_inspect') return json({ ok: true, id: OTHER, name: 'Bramble', slot: 0, level: 34, weapon: 'sword', role: null, gear: [{ slot: 'weapon', item: 'bronze_sword' }] });
     return json({ ok: true });
   });
@@ -1406,6 +1410,25 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       if (!/clan/.test(place)) fails.push('CW-2 [' + tag + '] Clan\'s field says "' + place + '"');
       await page.click('[data-hs-win="chat"] [data-tab="global"]');
       if (shots) await page.screenshot({ path: join(shots, 'chat-' + tag + '.png') });
+      // WH-NAME (QA pass 14: "/w Maelis" read "Player not found" while she was online, and the note stood after her whisper came): a name no
+      // conversation or friend holds goes to the server AS A NAME; its answer opens her tab; a name the server does not know says so, and
+      // the note goes once a conversation with that name exists
+      const msg = () => page.evaluate(() => (document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent || '');
+      const w0 = s.calls.length;
+      await page.fill('.hc-field', '/w Nobody are you there');
+      await page.press('.hc-field', 'Enter');
+      if (!await wait(page, () => /No player by that name/.test((document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent || ''), null, 3000)) fails.push('WH-NAME [' + tag + '] an unknown name says ' + JSON.stringify(await msg()));
+      const asked = s.calls.slice(w0).filter((c) => c.name === 'hr_whisper_send').map((c) => c.body.p_target);
+      if (asked.join() !== 'Nobody') fails.push('WH-NAME [' + tag + '] "/w Nobody" asked the server for ' + JSON.stringify(asked) + ', want the name');
+      await page.evaluate((uid) => window.__hub.send('chat:inbox:' + uid, { t: 'whisper', line: { id: '00000000-0000-4000-8000-00000000f0b' + Math.floor(Math.random() * 9), from_id: 'aaaaaaaa-0000-4000-8000-0000000000c8',
+        from_name: 'Nobody', from_slot: 0, from_level: 3, from_weapon: 'sword', from_role: null, to_id: uid, to_name: 'Quill', body: 'here now', created_at: new Date().toISOString() } }, 'whisper'), UID);
+      if (!await wait(page, () => !(document.querySelector('[data-hs-win="chat"] .hc-msg') || {}).textContent, null, 3000)) fails.push('WH-NAME [' + tag + '] her whisper came and the note still says ' + JSON.stringify(await msg()));
+      await page.click('[data-hs-win="chat"] [data-tab="global"]');
+      await page.fill('.hc-field', '/w maelis hello');
+      await page.press('.hc-field', 'Enter');
+      if (!await wait(page, () => { const b = document.querySelector('[data-hs-win="chat"] [data-tab="w:aaaaaaaa-0000-4000-8000-0000000000c7"]'); return !!b && /Maelis/.test(b.textContent) && b.getAttribute('aria-selected') === 'true'; }, null, 3000))
+        fails.push('WH-NAME [' + tag + '] "/w maelis" opened no Maelis tab: ' + JSON.stringify([await msg(), await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="chat"] [data-tab]')).map((b) => b.getAttribute('data-tab') + ':' + b.textContent))]));
+      await page.click('[data-hs-win="chat"] [data-tab="global"]');
       // CW-3
       /* CW-3 starts from an empty field whatever an earlier case left in it (CW-CRIER above asserts its own yes empties it) */
       await page.fill('.hc-field', '');
@@ -1654,6 +1677,9 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
   /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
+  ['[WH-NAME] a name no friend holds is refused before the server is asked', 'src/social/chat-commands.js', ": { kind: 'whisper', id: null, name, body };", ": { kind: 'refuse', error: 'whisper_unknown' };"],
+  ['[WH-NAME] the note outlives her whisper', 'src/shell/windows/chat.js', "  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }\n", ''],
+  ['[WH-NAME] the player the server found gets no tab', 'src/social/whispers.js', '{ ok: true, tab: this.open(l.toId, l.toName) }', '{ ok: true, tab: null }'],
   ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
   ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
   ['[WR-1] the sign-in read ignores the marks', 'src/social/whispers.js', 'const at = this._readAt(c.id);', 'const at = 0;'],

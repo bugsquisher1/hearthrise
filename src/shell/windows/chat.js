@@ -190,6 +190,9 @@ function patchInput(body, ctx, social, st) {
   attr(field, 'aria-label', place);
   prop(field, 'disabled', !can);
   prop(send, 'disabled', !can || st.sending);
+  /* "No player by that name" stood after her whisper came in (QA pass 14): a conversation with that name now says she is there */
+  const named = st.missing && social ? st.missing.toLowerCase() : null;
+  if (named && social.whispers.known().some((p) => String(p.name).toLowerCase() === named)) { st.missing = null; st.msg = ''; }
   text(body.querySelector('.hc-msg'), st.msg);
   if (social && social.chat.draft.rev !== st.rev) { st.rev = social.chat.draft.rev; prop(field, 'value', social.chat.draft.text); }
   /* the caret comes when the player asked for Chat (a press, or Enter on it open: window-manager.js takeCaret), never when
@@ -211,12 +214,16 @@ async function doSend(ctx, body, st) {
   const refuse = (why) => { const w = COMMAND_WORDS[why]; st.sending = false; st.msg = keylessOn(ctx) ? withoutKeys(w) : w; renderChat.patch(body, ctx); };
   if (cmd && cmd.kind === 'refuse') { refuse(cmd.error); return; }
   const wh = cmd && cmd.kind === 'whisper' ? cmd : null;
-  const tab = wh ? social.whispers.open(wh.id, wh.name) : st.tab;
-  if (wh && !tab) { refuse('whisper_unknown'); return; }
-  if (wh) st.tab = tab;
+  /* a name no conversation or friend holds goes to the server as a name, and its answer opens the conversation (chat-commands.js) */
+  const tab = wh && wh.id ? social.whispers.open(wh.id, wh.name) : wh ? null : st.tab;
+  if (wh && wh.id && !tab) { refuse('whisper_unknown'); return; }
+  if (tab && wh) st.tab = tab;
   const store = isWhisperTab(tab) ? social.whispers : social.chat;
-  const r = await store.send(tab, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
+  const r = wh && !wh.id ? await social.whispers.sendName(wh.name, wh.body) : await store.send(tab, wh ? wh.body : textNow, wh ? [] : social.chat.draft.links);
   st.sending = false;
+  /* a "no player" note goes once the conversation proves that player exists (patchInput) */
+  st.missing = !r.ok && wh ? wh.name : null;
+  if (r.ok && r.tab) st.tab = r.tab;
   if (r.ok) { social.chat.draft = { text: '', links: [], rev: social.chat.draft.rev + 1 }; st.jump = true; }
   else st.msg = r.error === 'slow_mode' && Number.isSafeInteger(r.waitS) ? SLOW_MODE_WORDS.wait(r.waitS) : refusalWords(r.error);
   renderChat.patch(body, ctx);

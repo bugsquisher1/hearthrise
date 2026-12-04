@@ -237,18 +237,33 @@ export class WhisperStore {
 
   async send(tab, text, links) {
     const id = String(tab).slice(WHISPER.prefix.length);
+    if (!UUID.test(id)) return { ok: false, error: 'no_player' };
+    return this._send(id, bodyOf(text, links));
+  }
+
+  /** "/w Name message" for a name no conversation or friend holds (chat-commands.js): the SERVER finds the hero (hr_whisper_send takes a
+      name, hr_social_target), and its line opens the conversation with the player it found. { ok, tab } or the server's refusal
+      (`no_player`: nobody by that name). */
+  async sendName(name, text) {
+    const n = String(name || '').trim();
+    if (!n || n.length > 40) return { ok: false, error: 'no_player' };
+    const r = await this._send(n, bodyOf(text, []));
+    const l = r.ok ? r.line : null;
+    return l && l.toId ? { ok: true, tab: this.open(l.toId, l.toName) } : r.ok ? { ok: false, error: 'no_player' } : r;
+  }
+
+  /* ONE hr_whisper_send to `target` (an id, or a name the server finds). */
+  async _send(target, body) {
     const a = this._account;
     const cs = a.viewed === null ? null : a.character(a.viewed);
-    if (!UUID.test(id)) return { ok: false, error: 'no_player' };
     if (!cs) return { ok: false, error: 'no_character' };
-    const body = bodyOf(text, links);
     if (!body) return { ok: false, error: 'empty' };
     if (body.length > CHAT_LIMITS.bodyMax) return { ok: false, error: 'too_long' };
-    const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: id, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
+    const ans = await askVia(a, 'whisper_send', () => a.server.rpc('hr_whisper_send', { p_slot: cs.slot, p_target: target, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true) return { ok: false, error: (b && typeof b.error === 'string' && b.error) || ans.error || 'refused' };
     if (this._take(b.line, false)) this._changed();
-    return { ok: true };
+    return { ok: true, line: lineOf(b.line) };
   }
 
   /** A player was blocked: their conversation closes and its lines go. */

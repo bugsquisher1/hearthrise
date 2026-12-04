@@ -35,6 +35,7 @@ import { RECRUITS, RECRUIT_GIVEN, RECRUIT_FAMILY } from '../src/data/recruits.js
 import { STARTER_SETS, HERO_KIT } from '../src/data/start-kit.js';
 import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
+import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
 
 const FILE = '1053-recruits.sql';
 const KITS = '1038-start-kits.sql';
@@ -104,7 +105,10 @@ export async function rules(db) {
     const held = Object.fromEntries((await db.query(`select item_id, sum(qty)::int as qty from (
         select item_id, qty from public.player_inventory where user_id = $1 and slot = $2
         union all select item_id, 1 from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'ammo') x group by item_id`, [A, h.slot])).rows.map((x) => [x.item_id, Number(x.qty)]));
-    arm('RC-PLAY', Object.entries(HERO_KIT).every(([id, q]) => held[id] === q), 'recruit ' + h.slot + ' holds ' + JSON.stringify(held));
+    /* ...the kit its weapon spends (QA pass 13, 1097's `sets` filter): the food, and only the ammo of its weapon's skill (no arrows for a club) */
+    const role = roleForWeapon(wornRoleKey(Object.fromEntries((await db.query('select equip_slot, item_id from public.player_equipment where user_id = $1 and slot = $2', [A, h.slot])).rows.map((x) => [x.equip_slot, x.item_id])), ITEMS));
+    const paid = (id) => ITEMS[id].slot !== 'ammo' || ITEMS[id].reqSkill === ROLE_SKILL[role];
+    arm('RC-PLAY', Object.entries(HERO_KIT).every(([id, q]) => (paid(id) ? held[id] === q : !held[id])), 'recruit ' + h.slot + ' (' + role + ') holds ' + JSON.stringify(held));
   }
   /* RC-SHOT (the first-hour walk 2026-11-23: "Bren: none loaded (no attacks)" the whole first party hunt): the bow recruit arrives with a
      shot its bow looses in the ammo slot, one of the kit's own, and a recruit whose weapon shoots nothing wears no ammo */

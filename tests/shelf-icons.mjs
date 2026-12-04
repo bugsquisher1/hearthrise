@@ -6,7 +6,7 @@
 //   node tests/shelf-icons.mjs --report    the closest pairs on each shelf, for the Art Director
 //   node tests/shelf-icons.mjs --selftest  planted twins (the old jasper re-cut, a byte copy) are caught; the shipped shelf is silent
 //
-// ci-step: client-guards-2 | Shelf icons - two wearables the Shop or one ground's loot shows side by side never read as one picture
+// ci-step: client-guards-2 | Shelf icons - one shelf's wearables never share a look
 // ci-run: node tests/shelf-icons.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/shelf-icons.mjs --selftest
 //

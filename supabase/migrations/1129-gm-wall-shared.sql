@@ -1312,11 +1312,14 @@ begin
     alter table public.hr_hearth_fire_day enable trigger hr_gm_wall;
     if v_n <> 1000 or exists (select 1 from public.hr_hearth_fire_day where user_id = c_g) then
       raise exception 'gm-wall-shared §4(b): with the row lock off the fold read the GM (added %)', v_n; end if;
-    -- the row lock alone: a GM day row by any path is dropped, a player's stands
-    insert into public.hr_hearth_fire_day (user_id, day, fuel) values (c_g, (now() at time zone 'UTC')::date - 1, 363);
-    insert into public.hr_hearth_fire_day (user_id, day, fuel) values (c_p, (now() at time zone 'UTC')::date - 1, 363);
+    -- the row lock alone: a GM day row by any path is dropped, a player's stands. The fold above wrote the player's row on v_at's UTC day
+    -- (yesterday's in a day's first seven minutes, today's after), so the probe accounts' rows go first and both rows land on that one
+    -- day: no clock, no retry and no day boundary can meet a row already there.
+    delete from public.hr_hearth_fire_day where user_id in (c_g, c_p);
+    insert into public.hr_hearth_fire_day (user_id, day, fuel) values (c_g, (v_at at time zone 'UTC')::date, 363);
+    insert into public.hr_hearth_fire_day (user_id, day, fuel) values (c_p, (v_at at time zone 'UTC')::date, 363);
     if exists (select 1 from public.hr_hearth_fire_day where user_id = c_g)
-       or not exists (select 1 from public.hr_hearth_fire_day where user_id = c_p and day = (now() at time zone 'UTC')::date - 1) then
+       or not exists (select 1 from public.hr_hearth_fire_day where user_id = c_p and day = (v_at at time zone 'UTC')::date and fuel = 363) then
       raise exception 'gm-wall-shared §4(b): the day row''s lock let a GM row stand or refused a player''s'; end if;
     -- the weekly actives: both on a town job
     update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones', active_since = now() - interval '1 minute'

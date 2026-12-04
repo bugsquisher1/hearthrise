@@ -2873,9 +2873,13 @@ const DB_ARMS = {
           await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
           if (!c || c.ok !== true) problems.push(`${path}: the carry answered ${JSON.stringify(c)}`);
           const v1 = await slot0();
-          if (v1.usable !== true) problems.push(`${path}: after the carry the slot reads ${said(v1)}`);
+          /* CARRY-HORIZON (1129-carry-horizon.sql): the runes are on their way until the seed horizon and the engine casts none before it,
+             so the slot still reads struck; once a settle has landed them it reads ready (the truth either side of the landing) */
+          if (v1.usable !== false) problems.push(`${path}: the carry is on its way and the slot already reads ${said(v1)}`);
           if (await settle(path, h, [90000, 120000, 150000])) {
             if (!(await burnt(h.sid, 'chalked_fire_rune') > 0)) problems.push(`${path}: the carried runes were not cast`);
+            const v2 = await slot0();
+            if (v2.usable !== true) problems.push(`${path}: after the carry landed the slot reads ${said(v2)}`);
             seen2[path] = await snapshot(db, h.sid);
           }
         }
@@ -4634,6 +4638,13 @@ const DB_ARMS = {
     const hold = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     if (!hold || hold.ok !== true) return [...problems, 'the leader\'s The rest hunt on was refused: ' + JSON.stringify(hold)];
+    /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): pressed while the party hunts, the line is every seat's pick at once
+       (the party sections) and the settle plays it from the seed horizon: the windows of this backlog all start before it, so they still
+       play All come home (LEAVE-TOGETHER-HORIZON plays the press against a death). The rest of this arm is the rule's effect, so the
+       fixture then moves the hold behind the hunt, as if the leader had said it in town before Enter. */
+    if (await shownAll() !== 'false,false,false,false') problems.push(`pressed mid-hunt, the party sections read ${await shownAll()}, not the leader's pick at once`);
+    if (await rules() !== 'true,true,true,true') problems.push(`pressed mid-hunt, the settle already plays ${await rules()} inside the seed horizon`);
+    await db.query('update public.player_state set party_leave_together_was = null, party_leave_together_from = null where user_id = $1 and slot = 0', [UIDS[0]]);
     if (await rules() !== 'false,false,false,false') return [`the party's rule reads ${await rules()}, not the leader's The rest hunt on on every seat (a member's own line moved it?)`];
     if (await shownAll() !== 'false,false,false,false') problems.push(`the party sections read ${await shownAll()}`);
     if (await heroRules() !== 'false,false,false,false') problems.push(`the settle's heroes carry ${await heroRules()}`);
@@ -4761,6 +4772,73 @@ const DB_ARMS = {
     if (by !== 'Adventurer') problems.push(`seat 1's end names ${JSON.stringify(by)}, not the fallen seat 0`);
     if ((home[1].deaths || []).length || (home[2].deaths || []).length) problems.push('under All come home a survivor paid for a death it did not have');
     if (canon(home) !== canon(homeViewed)) problems.push(`All come home: viewed and tick wrote different rows ${firstDiff(canon(home), canon(homeViewed))}`);
+    return problems;
+  }),
+  /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2 and E-2): "ALL COME HOME" PRESSED INSIDE THE SEEDS SHOWN
+     PLAYS FROM THE SEED HORIZON. PARTY-LEAVE-DIED's party: the frail leader (seat 0) on The rest hunt on dies at D. The leader presses All
+     come home through the real verb 2 s before D (and, the second door, the company card's line does): seats 1 and 2 still hunt on past D,
+     as the line the seeds were shown under said, with the browser closed and the hunt viewed. The press is the party view's pick at once and
+     is held to the horizon (party_leave_together_from). CONTROL: the line set before the hunt (no hold) sends them home at D. Before the fix
+     the press played from the window's start and sent them home at D. */
+  'LEAVE-TOGETHER-HORIZON': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const STOUT = { ...STRONG, level: 60 };
+    const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
+    const h = await hunter(db, M, { deadly: true, party: [{ ...FRAIL, keepKit: true }, { ...STOUT, keepKit: true }, { ...STOUT, keepKit: true }], beforeEnter: async () => {
+      for (const u of UIDS.slice(0, 3)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
+      await db.query('update public.player_state set party_leave_together = false where user_id = $1 and slot = 0', [UIDS[0]]);
+    } });
+    const SPAN = 10 * 60000;
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const onClock = { user: UIDS[2], clock: pinNow };
+    const ends = async () => Promise.all(h.sids.map(async (sid) => (await q(db, 'select ended_at, end_reason from public.hunt_sessions where id = $1', [sid]))[0]));
+    const deathAt = async () => { const v = await one(db, `select floor(extract(epoch from at) * 1000)::bigint from public.hunt_session_events where session_id = $1 and type = 'death' order by id limit 1`, [h.sids[0]]); return v == null ? null : Number(v); };
+    const PRESS = {
+      verb: () => one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]),
+      company: () => one(db, `select public.hr_company_line_set('if_one_falls', 'all_home', $1::uuid)`, [idem()]),
+    };
+    /* the control: where the doomed leader dies (the tick's 90 s windows) */
+    await db.query('savepoint lt_horizon');
+    await run(db, M, h.from, ticksOf(90000, SPAN), onClock);
+    const D = await deathAt();
+    await db.query('rollback to savepoint lt_horizon');
+    if (D === null) return ['CONTROL: the frail leader did not die'];
+    const DOORS = {
+      closed: (a, b) => { const o = []; for (let t = a + 2000; t < b; t += 2000) o.push(t); o.push(b); return o; },
+      viewed: (a, b) => { const o = []; for (let t = a + 15731; t < b; t += 15731) o.push(t); o.push(b); return o; },
+    };
+    for (const [door, cuts] of Object.entries(DOORS)) {
+      for (const [how, press] of Object.entries(PRESS)) {
+        await db.query('savepoint lt_horizon');
+        try {
+          const before = Math.max(h.from + 2000, D - 12000);
+          await run(db, M, h.from, () => cuts(h.from, before).filter((t) => t <= before), onClock);
+          await pinNow(D - 2000);
+          await db.query("delete from public.hr_rate_counters");
+          await asUser(db, UIDS[0]);
+          let r;
+          try { r = await press(); } finally { await db.query(`select set_config('request.jwt.claim.sub', '', true)`); }
+          if (!r || r.ok !== true) { problems.push(`${door}/${how}: the press answered ${JSON.stringify(r).slice(0, 200)}`); continue; }
+          const pick = await one(db, `select public.hr_hunt_party_view($1::uuid, 0)->>'leave_together'`, [UIDS[1]]);
+          if (pick !== 'true') problems.push(`${door}/${how}: the party view does not show the leader's pick at once (${pick})`);
+          const from = await one(db, 'select floor(extract(epoch from party_leave_together_from) * 1000)::bigint from public.player_state where user_id = $1 and slot = 0', [UIDS[0]]);
+          if (!(Number(from) >= D - 2000 + 32000)) problems.push(`${door}/${how}: the press is held only to ${from && new Date(Number(from)).toISOString()}, inside the seeds shown`);
+          await run(db, M, h.from, () => cuts(before, Math.min(D + 60000, h.from + SPAN)).filter((t) => t > before), onClock);
+          const e = await ends();
+          if (await deathAt() !== D || e[0].end_reason !== 'died') problems.push(`${door}/${how}: CONTROL: the leader ended ${e[0].end_reason}, not died at D`);
+          for (const i of [1, 2]) {
+            if (e[i].ended_at && Date.parse(e[i].ended_at) === D) {
+              problems.push(`${door}/${how}: All come home pressed 2 s before the leader's death sent seat ${i} home at it (${e[i].end_reason})`);
+            }
+          }
+        } finally { await db.query('rollback to savepoint lt_horizon'); }
+      }
+    }
+    /* CONTROL: the line set before the hunt plays at once: the seats go home at D */
+    await db.query("update public.player_state set party_leave_together = true where user_id = $1 and slot = 0", [UIDS[0]]);
+    await run(db, M, h.from, ticksOf(90000, SPAN), onClock);
+    const e = await ends();
+    for (const i of [1, 2]) if (e[i].end_reason !== 'party_member_died') problems.push(`CONTROL: under All come home set before the hunt seat ${i} ended ${e[i].end_reason}`);
     return problems;
   }),
   /* PARTY-ROSTER (KNOWN-F1, found by tests/settle-properties.mjs 2026-11-18), through the replayed chain, BOTH PATHS: a Mage

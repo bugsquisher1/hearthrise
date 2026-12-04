@@ -71,10 +71,11 @@ begin
     -- After 1077-worn-imbues.sql, at 1077's (restated whole again: each member's worn imbuements added).
     -- After 1117-boss-room-risk.sql, both at 1117's (a boss room's Risk in the read, its fall back in the settle's proof: one splice each).
     -- After 1093-party-rule.sql, the party view at 1093's image: this file's splice in it, each seat's own end and the invites added.
+    -- After 1130-lever-sweep.sql, at 1130's (1093's, its switch reading the leader's pick).
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        and not (v_r.fn = 'public.hr_hunt_instance_read(uuid,integer)'
                 and v_md5 in ('43c031340d414ede76522755f7060233', '558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede', '2e5d08fc525e5f5a5ed8dc6d7571a4cf'))
-       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8'))
+       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8', 'c5a68bea662df4d9779f8755ad0baee0'))
        -- ...or 1094-bag-full-ends-hunt.sql's (1062's plus its bag_full proof): this file restates its own, and 1062's and 1094's retries splice back
        -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof): this file restates its own, and 1096's retry restates that
        and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a2991dfe16b083693b702f7a910ede1e', 'a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d', '7eaaba18533cd22d4d807a454a1ad37c')) then

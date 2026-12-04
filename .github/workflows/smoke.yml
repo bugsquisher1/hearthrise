@@ -3659,6 +3659,9 @@ jobs:
 
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,
   # ~21.5 on a runner (x1.09 + 1 setup); timeout x2 = 43.
+  # 2026-12-04 (lane/inpage-timeouts4): CANCELLED at its 43 on the full sweep 47348407743 (hunts 13.5 + return 29.1: its 55 mutants 30-46 s
+  # each, walking every block before their own). Each page mutant now runs the blocks of its recorded and named rules (tests/_alpha-windows.mjs
+  # rulesOf), the mutants re-timed. Measured locally: setup and the gate 1.7 + hunts 1.2 + 6.0 + return 0.7 + 6.2 = 15.8 min; x2 = 32, under 43.
   in-page-12:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -6188,6 +6191,9 @@ jobs:
 
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): work 1/1, storage 1/1. 15.0 min here,
   # ~17.3 on a runner (x1.09 + 1 setup); timeout x2 = 35.
+  # 2026-12-04 (lane/inpage-timeouts4): 24.6 of 35 on the full sweep 47348407743 (work 13.3, storage 10.1). Each page mutant now runs its
+  # rules' blocks: measured locally setup and the gate 1.7 + work 0.9 + 11.7 + storage 0.9 + 3.9 = 19.1 min, still 55% of 35: work's
+  # AW-22 is one block of 200 lines, 20 mutants at 12-44 s each, and splitting it is the next cut.
   in-page-17:
     runs-on: ubuntu-latest
     needs: release-proven

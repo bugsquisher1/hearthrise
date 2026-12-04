@@ -335,6 +335,14 @@ async function jobWordRules(base) {
   }
   want('a kit under an hour of hunting', WJ.quoteWords({ ok: true, count: 1, made: 110, fee: 0, ruleMs: 0 }, '4 m', 146), 'Makes about 110 (' + nb('45 m') + ' of hunting) · ' + nb('4 m'));
   if (WJ.perTryOf('meal_b0') !== 146 || WJ.perTryOf('bar_b0') !== 1) fails.push('AW-J2k goods a try read ' + WJ.perTryOf('meal_b0') + ' / ' + WJ.perTryOf('bar_b0'));
+  /* AW-J2h QA PASS 14: a material's hours are what a hunted hour burns of it, down the chain, never its try (Cut Blank Runes said 7,500 was
+     150 h: a try is 50 blanks, an hour of runes 100) */
+  {
+    const blanks = { id: 'cut_stone_b0', name: 'Cut Blank Runes', trade: 'runecutting', band: 0, rLevel: 1, face: 'rune_blank', inputs: { rune_essence: 50 }, quote: { ok: true, count: 150, made: 7500, fee: 0, ruleMs: 0, lenMs: 3600000 } };
+    want('Cut Blank Runes, 7,500 made', WJ.quoteLine(purse(0), blanks, { job: null, purse: 0 }), 'Makes about 7,500 (' + nb('75 h') + ' of hunting) · ' + nb('1 h'));
+    const hour = ['shrimp', 'rune_essence', 'rune_blank', 'bronze_arrowheads', 'chalked_fire_rune'].map((f) => WJ.hourGoodsOf(f));
+    if (hour.join() !== '146,100,100,100,1500') fails.push('AW-J2h goods a hunted hour reads ' + hour.join() + ', want 146,100,100,100,1500');
+  }
   {
     const rr = (id, trade, rLevel, ok) => ({ id, trade, rLevel, quote: { ok } });
     const f = WJ.foldRows([rr('a', 'cooking', 1, true), rr('b', 'cooking', 11, false), rr('c', 'cooking', 21, false), rr('d', 'cooking', 81, false), rr('e', 'smithing', 1, false), rr('f', 'smithing', 11, false)], (r) => r.quote.ok);

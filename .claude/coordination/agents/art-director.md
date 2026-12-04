@@ -4097,3 +4097,4 @@ the answer's place, not the scroll. (2) I named the focused icon after the row w
 phone's Party widget moved the camera inset 40 px (PH-10): read the drawn panel where the bar is placed, never move the box the camera reads.
 Left for a ruling: at 1024x768 the Hearth's camera stands the hero behind any Chat; at 844x390 a four-hero party frames the hero under an open sheet
 (windows never move the World). Keyboard, still long: Leave hunt has no key (up to 69 Tabs), 15 Tabs from H to Enter, a modal does not hold Tab.
+Resumed after a usage stop: the plain tests and both hud-reachable shards re-run after the HR-19 move; one ERR_NO_BUFFER_SPACE harness (HR-7) re-run alone, caught.

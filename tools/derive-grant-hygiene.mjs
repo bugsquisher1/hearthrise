@@ -432,10 +432,12 @@ export const LINKS = [
      cannot execute, which check (7) never reads as a finding. An insertion: link 25's declared removals do not move. */
   /* ...and (lane/watched-stamp, 2026-11-22) ONE INSERTION more, the same way: the watched stamp's engine entry
      (hr_hunt_watch_note, created and granted to hr_engine by 1060-watched-stamp.sql) at the HEAD of c_engine_allow. */
+  /* ...and (lane/qa13-server2, 2026-12-03) ONE INSERTION more, the same way: a refused press's decision read
+     (hr_press_decided, created and granted to hr_engine by 1121-press-key-first.sql) at the HEAD of c_engine_allow. */
   {
     base: '1004-tick-pack-heroes.sql',
     target: '1032-approved-cuts.sql',
-    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note'],
+    patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided'],
   },
 ];
 
@@ -470,6 +472,24 @@ export function innerBody(block) {
    already authorised for." Both justifications below re-derive that claim
    rather than asserting it — see the migration header for the long form. */
 export const PATCHES = [
+  /* ── LINK 25, FIFTH PATCH — A REFUSED PRESS'S DECISION (an insertion at the head of c_engine_allow) ── */
+  {
+    id: 'press_decided',
+    name: 'the c_engine_allow array head (link 25, a refused press decision)',
+    find: '  c_engine_allow constant text[] := array[\n',
+    add: `    -- ── ADDED 2026-12-03 — A REFUSED PRESS'S DECISION (lane/qa13-server2) ──
+    -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
+    -- removals do not move. The function is 1121-press-key-first.sql's.
+    -- READ-ONLY, the strongest form an entry here can take: stable sql, one
+    -- primary-key read of player_intents, no row written, so it cannot be
+    -- replayed into a gain. NO NEW TARGET: p_user and p_slot are the engine's
+    -- VERIFIED subject (the pair it passes to hr_apply), p_idem the request's
+    -- own key, and it answers only that account's stored decision for that
+    -- hero and that very request name (an account not admitted reads null).
+    'hr_press_decided(uuid,integer,uuid,text)',
+`,
+    where: 'after',
+  },
   /* ── LINK 25, FOURTH PATCH — THE WATCHED STAMP (an insertion at the head of c_engine_allow) ── */
   {
     id: 'hunt_watch_note',

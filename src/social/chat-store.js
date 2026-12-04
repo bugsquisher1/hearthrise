@@ -11,7 +11,7 @@
 //   lines(tab)    the tab's lines, oldest first (CHAT_LIMITS.linesPerTab kept)
 //   unread(tab)   lines that arrived while the tab was not on screen
 //   view(tab, on) the window reports what is on screen (on = window open)
-//   send(tab, text, links)  ONE hr_chat_send(p_slot, p_kind, p_body); the line
+//   send(tab, text, links)  ONE hr_chat_send(p_slot, p_kind, p_body, p_idem); the line
 //                 shows when the server answers it, never before
 //   draft         what the input holds (display state, survives a tab switch)
 //   addLink(id)   put a catalogue item's link into the draft
@@ -271,7 +271,7 @@ export class ChatStore {
     const body = bodyOf(text, links);
     if (!body) return { ok: false, error: 'empty' };
     if (body.length > CHAT_LIMITS.bodyMax) return { ok: false, error: 'too_long' };
-    const ans = await askVia(this._account, 'chat_send', () => this._account.server.rpc('hr_chat_send', { p_slot: cs.slot, p_kind: kind, p_body: body }));
+    const ans = await askVia(this._account, 'chat_send', () => this._account.server.rpc('hr_chat_send', { p_slot: cs.slot, p_kind: kind, p_body: body, p_idem: globalThis.crypto.randomUUID() }));
     const b = ans.body;
     if (!ans.ok || !b || b.ok !== true) {
       /* Global's slow mode (31-1) says how long this account waits, in the server's whole seconds */

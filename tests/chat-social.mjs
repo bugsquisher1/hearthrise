@@ -20,8 +20,8 @@
 // every chain replay (tests/schema-drift.mjs). These are the client's rules:
 //   CL-1  A LINE IS THE SERVER'S ROW: time HH:MM, name, level, and the role is
 //         roleForWeapon(weapon, pick) — a pick the weapon does not allow is ignored
-//   CL-2  SEND IS ONE INTENT: hr_chat_send names the slot, the channel KIND and the
-//         body, nothing about the sender; the line shows only from the answer
+//   CL-2  SEND IS ONE INTENT: hr_chat_send names the slot, the channel KIND, the
+//         body and one key (p_idem, a uuid: a resend stands once), nothing about the sender; the line shows only from the answer
 //   CL-3  CHANNELS ARE THE SERVER'S: the client listens to exactly global, system and
 //         the party and clan hr_chat_recent named; Party shows only in a party, Clan only
 //         in a clan; there is no Local tab (GR-69, 1041-social-clans.sql)
@@ -33,7 +33,7 @@
 //   UN-1  UNREAD: a pushed line on a tab not on screen counts; on screen it does
 //         not; a window that stopped painting is not on screen
 //   WH-1  A WHISPER opens its conversation with an unread count; sending is ONE
-//         hr_whisper_send naming the slot, the target id and the body
+//         hr_whisper_send naming the slot, the target id, the body and one key (p_idem)
 //   BL-1  A BLOCK is ONE hr_block_set, and the blocked player's lines leave the
 //         chat and the whispers at once
 //   LK-1  ITEM LINKS: only a catalogue id becomes a link (an unknown id is words);
@@ -276,7 +276,7 @@ async function pureRules(M) {
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
     const sent = calls.filter((c) => c.name === 'hr_chat_send');
-    if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_kind,p_slot' || sent[0].args.p_kind !== 'global'
+    if (sent.length !== 1 || Object.keys(sent[0].args).sort().join(',') !== 'p_body,p_idem,p_kind,p_slot' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(sent[0].args.p_idem) || sent[0].args.p_kind !== 'global'
       || sent[0].args.p_body !== 'hi [[item:bronze_sword]]') fail('CL-2 sent ' + JSON.stringify(sent.map((c) => c.args)));
     if (chat.lines('global').length !== 1) fail('CL-2 the line showed before the server answered');
     release();
@@ -312,7 +312,8 @@ async function pureRules(M) {
         ? { ok: true, person: { id: OTHER, name: 'Bramble' } } : { ok: true } } };
     await soc.whispers.send(conv[0].tab, 'back', []);
     const w = calls.filter((c) => c.name === 'hr_whisper_send');
-    if (w.length !== 1 || Object.keys(w[0].args).sort().join(',') !== 'p_body,p_slot,p_target' || w[0].args.p_target !== OTHER) fail('WH-1 sent ' + JSON.stringify(w.map((c) => c.args)));
+    if (w.length !== 1 || Object.keys(w[0].args).sort().join(',') !== 'p_body,p_idem,p_slot,p_target' || w[0].args.p_target !== OTHER
+      || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(w[0].args.p_idem)) fail('WH-1 sent ' + JSON.stringify(w.map((c) => c.args)));
     // BL-1
     await soc.blocks.set(OTHER, true);
     const bl = calls.filter((c) => c.name === 'hr_block_set');
@@ -1409,7 +1410,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
       await page.keyboard.press('Enter');
       await page.waitForTimeout(500);
       const sends = s.calls.filter((c) => c.name === 'hr_chat_send').slice(before);
-      if (sends.length !== 1 || Object.keys(sends[0].body).sort().join(',') !== 'p_body,p_kind,p_slot' || sends[0].body.p_body !== 'wasd') fails.push('CW-3 [' + tag + '] Enter sent ' + JSON.stringify(sends.map((c) => c.body)));
+      if (sends.length !== 1 || Object.keys(sends[0].body).sort().join(',') !== 'p_body,p_idem,p_kind,p_slot' || sends[0].body.p_body !== 'wasd') fails.push('CW-3 [' + tag + '] Enter sent ' + JSON.stringify(sends.map((c) => c.body)));
       await page.keyboard.press('Escape');
       await page.evaluate(() => { window.__keys = []; });
       await page.keyboard.press('w');
@@ -1669,7 +1670,9 @@ const PURE_MUTANTS = [
   ['[ON-5] each hero that opens polls on its own', 'src/social/social-session.js', 'if (this._stampDue) return;', ''],
   ['[ON-5] a hidden page polls for a hero that opened', 'src/social/social-session.js', 'if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS', 'if (!this._dead) this._presence(); }, OPEN_STAMP_MS'],
   ['the server pick wins over the weapon', 'src/social/chat-lines.js', "role: weapon ? roleForWeapon(weapon, str(row.from_role, 32)) : null,", "role: str(row.from_role, 32) || (weapon ? roleForWeapon(weapon, null) : null),"],
-  ['send names the sender', 'src/social/chat-store.js', "{ p_slot: cs.slot, p_kind: kind, p_body: body }", "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_name: 'Me' }"],
+  ['send names the sender', 'src/social/chat-store.js', "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_idem:", "{ p_slot: cs.slot, p_kind: kind, p_body: body, p_name: 'Me', p_idem:"],
+  ['a line takes no key (CL-2)', 'src/social/chat-store.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
+  ['a whisper takes no key (WH-1)', 'src/social/whispers.js', "p_body: body, p_idem: globalThis.crypto.randomUUID() }", "p_body: body }"],
   ['a line shows before the server answers', 'src/social/chat-store.js', "    const ans = await askVia(this._account, 'chat_send',", "    this._push(tab, Object.assign({}, this.lines(tab)[0], { id: 'optimistic' }), false);\n    const ans = await askVia(this._account, 'chat_send',"],
   ['an off-screen line never counts unread', 'src/social/chat-store.js', "    if (live && !this._onScreen(tab)) this._unread.set(tab, this.unread(tab) + 1);", ''],
   ['a closed window still counts as on screen', 'src/social/chat-store.js', " && this._now() - s.at < 1000; }", "; }"],

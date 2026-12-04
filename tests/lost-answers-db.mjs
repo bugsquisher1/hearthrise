@@ -10,7 +10,7 @@
 // ci-run: node tests/lost-answers-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
 //
-// mutant-anchors: src/session/press-keys.js src/session/server.js
+// mutant-anchors: src/session/press-keys.js src/session/server.js supabase/functions/hr-accrue/envelope.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // QA pass 13 P1 (exports/qa13-b): the Shop, the +2 h stamina, a Works gift, Enter, Leave and a called boss, each with its reply lost.
@@ -20,6 +20,8 @@
 //   LD-ONE   the press ends with the server's yes, its effect made exactly ONCE, every send under one key
 //   LD-TWICE the same verb under a second key DOES act again (or is refused by its own state): the arm can see a second charge
 //   LD-NO    a press the server refused, its refusal lost: the resend answers the same refusal, nothing moved
+//   LD-DRY   a press the server decided, its reply lost, resent into a budget spent dry: the resend answers its decision (and the words'
+//            receipt), never rate_limited, nothing moved twice (1121-press-key-first.sql; hr-accrue envelope.js decidedFirst)
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -27,9 +29,10 @@ import { ROOT, runPureGuard } from './_pure-guard.mjs';
 import { bootReplay } from './schema-replay.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
-const edge = (f) => import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue', f)).href);
-const EDGE = { ...await edge('shop-buy.js'), ...await edge('vendor-sell.js'), ...await edge('unlock-buy.js'), ...await edge('equip.js') };
-const REQ = await edge('request.js');
+/* the engine's modules from `base`: a mutant planted in the edge (envelope.js) reaches the verbs the arms press */
+const edgeOf = async (base) => { const e = (f) => import(pathToFileURL(join(base, 'supabase/functions/hr-accrue', f)).href);
+  return { ...await e('shop-buy.js'), ...await e('vendor-sell.js'), ...await e('unlock-buy.js'), ...await e('equip.js') }; };
+const REQ = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue', 'request.js')).href);
 const key = () => globalThis.crypto.randomUUID();
 const tick = () => new Promise((r) => setImmediate(r));
 let boot = null;   // one replay for every run of the arms; each arm plays its own fresh hero
@@ -65,7 +68,7 @@ async function world() {
     } catch (e) { await db.query('rollback'); return { status: 400, body: { code: e.code, message: e.message } }; }
   }
   /* index.ts's dispatch of the four verbs here, field by field */
-  async function engine(uid, body) {
+  async function engine(uid, body, EDGE) {
     const i = REQ.parseIntent(body), o = { exec, user: uid, slot: i.slot, intentId: i.intentId };
     const out = i.verb === 'shop_buy' ? await EDGE.runShopBuy({ ...o, offer: i.offer, qty: i.qty }) : i.verb === 'vendor_sell_many' ? await EDGE.runVendorSellMany({ ...o, lines: i.lines })
       : i.verb === 'unlock_buy' ? await EDGE.runUnlockBuy({ ...o, offer: i.offer }) : await EDGE.runEquip({ ...o, equip: i.equip });
@@ -77,13 +80,15 @@ async function world() {
 
 let at = 0;
 /** The client's real link for a hero: `lose` replies thrown away after the server acted. */
-function linkFor(MS, MP, w, uid) {
-  const t = { lose: 0, sent: [], waits: [], now: 1e6 };
+function linkFor(MS, MP, w, uid, EDGE) {
+  const t = { lose: 0, sent: [], waits: [], now: 1e6, dry: false };
   const fetch = async (url, init) => {
     const name = String(url).split('?')[0].split('/').pop(), body = JSON.parse(init.body);
     t.sent.push(body.p_idem || body.intentId || null);
-    await w.q('delete from public.hr_rate_counters where user_id = $1', [uid]);
-    const out = name === 'hr-accrue' ? await w.engine(uid, body) : await w.rpc(uid, name, body);
+    /* every send on a fresh budget, or (LD-DRY) every resend on one spent dry */
+    if (t.dry && t.sent.length > 1) await w.q('update public.hr_rate_counters set n = 100000, window_start = now() where user_id = $1', [uid]);
+    else await w.q('delete from public.hr_rate_counters where user_id = $1', [uid]);
+    const out = name === 'hr-accrue' ? await w.engine(uid, body, EDGE) : await w.rpc(uid, name, body);
     if (t.lose > 0) { t.lose--; throw new TypeError('connection reset'); }
     return { ok: out.status < 300, status: out.status, json: async () => out.body };
   };
@@ -100,7 +105,7 @@ function linkFor(MS, MP, w, uid) {
 
 async function pure(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  const MS = await imp('src/session/server.js'), MP = await imp('src/session/press-keys.js');
+  const MS = await imp('src/session/server.js'), MP = await imp('src/session/press-keys.js'), EDGE = await edgeOf(base);
   const w = await world(), { q, M } = w, fails = [];
   const one = async (s, p) => Object.values((await q(s, p))[0] || {})[0];
   const gold = async (u) => Number(await one('select gold from public.account_wallet where user_id = $1', [u]));
@@ -145,7 +150,7 @@ async function pure(base) {
   ];
   for (const [verb, o, make, effects, second, priceOf] of ARMS) {
     try {
-      const u = await hero(o), t = linkFor(MS, MP, w, u);
+      const u = await hero(o), t = linkFor(MS, MP, w, u, EDGE);
       if (o.enter) await t.press((l) => l.rpc('hr_hunt_enter', { p_slot: 0, p_hunt: 'meadowbrook_thicket', p_bag: [], p_preset: 0, p_hours: null, p_idem: key() }));
       const price = priceOf ? await priceOf(u) : null, ask = await make(u);
       const read = () => Promise.all(effects.map(([, f]) => f(u)));
@@ -171,11 +176,19 @@ async function pure(base) {
     } catch (e) { fails.push(`LD-ONE ${verb} threw: ${String(e.message).split('\n')[0]}`); }
   }
   { // LD-NO
-    const u = await hero(), t = linkFor(MS, MP, w, u);
+    const u = await hero(), t = linkFor(MS, MP, w, u, EDGE);
     await w.q('update public.account_wallet set gold = 5 where user_id = $1', [u]);
     t.lose = 1;
     const r = await t.press((l) => l.accrue({ verb: 'shop_buy', slot: 0, offer: 'supply.copper_studs', qty: 1, intentId: key() }));
     if (!r.body || r.body.error !== 'insufficient_gold' || await gold(u) !== 5 || new Set(t.sent).size !== 1) fails.push('LD-NO a refused press whose refusal was lost ended ' + JSON.stringify(r.body || r).slice(0, 200) + ', gold ' + await gold(u));
+  }
+  { // LD-DRY
+    const u = await hero(), t = linkFor(MS, MP, w, u, EDGE), g0 = await gold(u);
+    t.lose = 1; t.dry = true; t.sent.length = 0;
+    const r = await t.press((l) => l.accrue({ verb: 'shop_buy', slot: 0, offer: 'supply.copper_studs', qty: 1, intentId: key() }));
+    const b = r.body || {};
+    if (!(r.ok && b.ok === true && b.replayed === true && b.decided && b.decided.gold === -90) || await gold(u) !== g0 - 90 || t.sent.length < 2 || new Set(t.sent).size !== 1) {
+      fails.push('LD-DRY a decided press resent into a dry budget ended ' + JSON.stringify(b).slice(0, 220) + ', gold moved ' + (await gold(u) - g0) + ', ' + t.sent.length + ' sends'); }
   }
   return fails;
 }
@@ -184,9 +197,11 @@ const PK = 'src/session/press-keys.js';
 const MUTANTS = [
   ['a fresh key on the retry (LD-ONE)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is never asked about (LD-ONE)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
+  ['a refused press never asks whether it was decided (LD-DRY)', 'supabase/functions/hr-accrue/envelope.js',
+    '  if ((out.status !== 409 && out.status !== 429) || !press.name || !o.intentId) return out;', '  return out;'],
   ['the engine\'s intents are not keyed (LD-ONE)', 'src/session/server.js', "asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);", 'ask(asked);'],
 ];
 
-runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers-db.mjs', pure, mutants: MUTANTS,
-  green: 'a reply lost after the real verb acted is one charge under one key (shop, sell, unlock, equip, time, works, storage, enter, leave, call)' })
+runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers-db.mjs', pure, mutants: MUTANTS, copy: ['supabase/functions'],
+  green: 'a reply lost after the real verb acted is one charge under one key (shop, sell, unlock, equip, time, works, storage, enter, leave, call), and its resend into a dry budget answers its decision' })
   .then((code) => process.exit(code));

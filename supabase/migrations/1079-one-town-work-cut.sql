@@ -138,7 +138,9 @@ begin
   if v_md5 is distinct from '5ceedcbdc2d4fb76769286b31c2b6cd9' and v_md5 is distinct from '237a858350aa66ac7e5f824b7069acfe' then
     raise exception 'PIN: hr_gold_kind is neither 2027-02-19-bench-tax.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure;
-  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from '5d33f48f5b940a206467943ba7e1e587' then
+  -- (a11abe23: 1121-press-key-first.sql's splice of this file's own, a retry after it; this file restates its own and 1121 splices again)
+  if v_md5 is distinct from '6eecf24a7b44ed6b21b21c24678fce0a' and v_md5 is distinct from '5d33f48f5b940a206467943ba7e1e587'
+     and v_md5 is distinct from 'a11abe237a9f1899b39ef0a8f3077fe6' then
     raise exception 'PIN: hr_farm_harvest is neither 2027-03-22-dead-plot-deed.sql''s image nor this file''s own (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_farm_plant(integer,integer,text,uuid)'::regprocedure;
   if v_md5 is distinct from '3afdde2f463aee5da658a819389a22ac' and v_md5 is distinct from 'aad5413dcf1f4d4640fb3e7bc8f7adc4' then

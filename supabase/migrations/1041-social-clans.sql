@@ -31,6 +31,10 @@
 --   hr_chat_send RESTATED WHOLE: kinds global | party | clan. 'local' is refused bad_channel (GR-69: no Local tab). A clan line is channel
 --        clan:<id>, for the account's clan. A Global line first passes the slow mode: the room's lines in the last minute pick the step,
 --        and an account that sent a Global line inside the step's gap is refused slow_mode with wait_s.
+--        ONE LINE A KEY (folded in while staged, lane/qa13-server2, QA pass 13): the signature takes p_idem, the client's uuid for one press
+--        (the three-argument verb goes). The line's id IS that key, this account, this channel and these words, in a five minute step
+--        (hr_chat_key_ids), so a resend whose first answer was lost answers the line already standing, by primary key, before the mute, the
+--        budget or the slow mode. Nothing is stored for it. Other words, another channel or another account under the key are another line.
 --   hr_chat_recent RESTATED WHOLE: Global, the party, the clan and System; no zone. Answers `party` and `clan` (the channels to show).
 --   hr_chat_broadcast RESTATED WHOLE: a Global line is no longer pushed one by one (hr_chat_global_flush sends it in a batch); a clan line
 --        reaches each member's own inbox, never the sender's, never a member who blocked the sender; a party line as before.
@@ -91,8 +95,10 @@ begin
      or to_regprocedure('public.hr_social_name(uuid)') is null or to_regprocedure('public.hr_chat_mask(text)') is null
      or to_regprocedure('public.hr_chat_inbox_topic(uuid)') is null or to_regprocedure('public.hr_name_blocked(text)') is null then
     raise exception 'PRECONDITION: hr_apply, the social helpers or the chat helpers are missing'; end if;
+  -- a second apply: this file's own four-argument send stands in the three-argument one's place
   for v_r in select * from (values
-    ('public.hr_chat_send(integer,text,text)', 'bb01f726ababc0d970db3a80741a39ef'),
+    (case when to_regprocedure('public.hr_chat_send(integer,text,text,uuid)') is null then 'public.hr_chat_send(integer,text,text)'
+          else 'public.hr_chat_send(integer,text,text,uuid)' end, 'bb01f726ababc0d970db3a80741a39ef'),
     ('public.hr_chat_recent(integer)', '18f8c572d31b07a561c212556e6a5877'),
     ('public.hr_chat_broadcast()', '7181202283c7e8ed0b29a8abcff8aa22'),
     ('public.hr_chat_topic(text)', '8b4ab32f504d3925150baddd8d4ddec5'),
@@ -401,15 +407,28 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
   ('clan_join_policy_set', 'p_policy text', 'authenticated', 'opened 1041-social-clans (FB-12): the 2026-08-11 body; open or invite only, a leader or officer');
 
 -- ── §4 CHAT: CLAN LINES, NO LOCAL, GLOBAL IN BATCHES WITH A SLOW MODE ───────
-create or replace function public.hr_chat_send(p_slot integer, p_kind text, p_body text)
+-- ONE LINE A KEY: the ids a press's line may stand under, this five minute step's first, then the last one's. Null without a key.
+create or replace function public.hr_chat_key_ids(p_uid uuid, p_idem uuid, p_to text, p_body text)
+returns uuid[] language sql stable set search_path = public, pg_catalog as $fn$
+  select array_agg(md5(concat_ws('|', p_uid, p_idem, floor(extract(epoch from now()) / 300)::bigint - b, p_to, p_body))::uuid order by b)
+    from generate_series(0, 1) b where p_uid is not null and p_idem is not null
+$fn$;
+revoke all on function public.hr_chat_key_ids(uuid, uuid, text, text) from public, anon, authenticated, service_role;
+
+drop function if exists public.hr_chat_send(integer, text, text);
+create or replace function public.hr_chat_send(p_slot integer, p_kind text, p_body text, p_idem uuid default null)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare
-  v_uid uuid := auth.uid(); v_body text; v_fault text; v_channel text; v_pid uuid; v_aud uuid[];
+  v_uid uuid := auth.uid(); v_body text; v_fault text; v_channel text; v_pid uuid; v_aud uuid[]; v_ids uuid[];
   v_row public.chat_messages%rowtype; v_until timestamptz; v_clan uuid; v_rate int; v_gap int; v_last timestamptz;
 begin
   -- SOCIAL-CLANS (1041-social-clans.sql): global | party | clan; no Local (GR-69); Global's slow mode (31-1). The rest is 2027-03-13's.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
+  -- ONE LINE A KEY: the line this press already made (its answer was lost) is the answer, before anything can refuse it
+  v_ids := public.hr_chat_key_ids(v_uid, p_idem, p_kind, public.hr_chat_clean(p_body));
+  select * into v_row from public.chat_messages m where m.id = any (v_ids) and m.from_id = v_uid limit 1;
+  if found then return jsonb_build_object('ok', true, 'line', public.hr_chat_row(v_row), 'replayed', true); end if;
   -- GM-TOOLS (2027-03-13-gm-tools.sql): a mute says so; hr_chat_zgm_gate is the second lock.
   v_until := public.hr_chat_muted_until(v_uid);
   if v_until is not null then return jsonb_build_object('ok', false, 'error', 'muted', 'until', v_until); end if;
@@ -447,8 +466,11 @@ begin
     select array_agg(distinct m.user_id) into v_aud from public.hunt_party_members m where m.party_id = v_pid;
   end if;
   -- from_id and from_name are overwritten by hr_chat_name_authority from the session and profiles.
-  insert into public.chat_messages (channel, from_id, from_name, body, from_slot, from_level, from_weapon, from_role, audience)
-  values (v_channel, v_uid, 'Adventurer', v_body, p_slot,
+  -- (one press asked twice at once: the second waited on the first's budget row, so it reads that line here)
+  select * into v_row from public.chat_messages m where m.id = any (v_ids) and m.from_id = v_uid limit 1;
+  if found then return jsonb_build_object('ok', true, 'line', public.hr_chat_row(v_row), 'replayed', true); end if;
+  insert into public.chat_messages (id, channel, from_id, from_name, body, from_slot, from_level, from_weapon, from_role, audience)
+  values (coalesce(v_ids[1], gen_random_uuid()), v_channel, v_uid, 'Adventurer', v_body, p_slot,
           public.hr_level_of(v_uid, p_slot), public.hr_hunt_weapon_of(v_uid, p_slot),
           public.hr_chat_role_pick(v_uid, p_slot), v_aud)
   returning * into v_row;
@@ -622,12 +644,12 @@ begin
     execute format('revoke execute on function %s from public', v_sig);
     execute format('revoke execute on function %s from anon, authenticated, service_role', v_sig);
   end loop;
-  revoke execute on function public.hr_chat_send(integer, text, text) from public, anon, service_role;
-  grant execute on function public.hr_chat_send(integer, text, text) to authenticated;
+  revoke execute on function public.hr_chat_send(integer, text, text, uuid) from public, anon, service_role;
+  grant execute on function public.hr_chat_send(integer, text, text, uuid) to authenticated;
   revoke execute on function public.hr_chat_recent(integer) from public, anon, service_role;
   grant execute on function public.hr_chat_recent(integer) to authenticated;
 end $grants$;
-update public.hr_client_rpc_baseline set note =
+update public.hr_client_rpc_baseline set identity_args = 'p_slot integer, p_kind text, p_body text, p_idem uuid', note =
   'added 2026-10-25 (chat-channels): post a line to global / party / clan (1041-social-clans: Local gone, Global''s slow mode, the clan''s channel); name, level, weapon, role and audience are the server''s; 5/10 s, 20/min; item links checked against hr_items'
  where grantee = 'authenticated' and proname = 'hr_chat_send';
 update public.hr_client_rpc_baseline set note =
@@ -645,6 +667,8 @@ update public.hr_client_rpc_baseline set note =
 -- (e) CLAN CHAT: a clan line is channel clan:<id> and a member reads it (its RPC and the table); one who left neither sends nor reads it
 --     (its RPC and the table, as the request role); 'local' is refused
 -- (f) THE SLOW MODE: in a busy room one account's second Global line inside the gap is refused slow_mode with its wait
+--     ONE LINE A KEY: that gap's resend of the first line, its budget spent, answers the line standing; other words under the key, or the
+--     key of another account, are a line of their own (and refused as one)
 -- (g) THE BATCH: one flush sends what is settled since the cursor and moves it; a second sends nothing
 do $$
 declare
@@ -811,8 +835,19 @@ begin
     end loop;
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     delete from public.hr_rate_counters where user_id = c_a;
-    v := public.hr_chat_send(0, 'global', 'zq first');
+    v := public.hr_chat_send(0, 'global', 'zq first', (k || '00c1')::uuid);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'social-clans §5(f): the first Global line read %', v; end if;
+    update public.hr_rate_counters set n = 100000, window_start = now() where user_id = c_a;
+    if (public.hr_chat_send(0, 'global', '  zq first ', (k || '00c1')::uuid)) is distinct from (v || jsonb_build_object('replayed', true))
+       or (select count(*) from public.chat_messages m where m.from_id = c_a and m.body = 'zq first') <> 1 then
+      raise exception 'social-clans §5(f): the same press of the line answered %', public.hr_chat_send(0, 'global', '  zq first ', (k || '00c1')::uuid); end if;
+    if public.hr_chat_send(0, 'global', 'zq other words', (k || '00c1')::uuid)->>'error' is distinct from 'rate_limited' then
+      raise exception 'social-clans §5(f): other words under the key were answered that line'; end if;
+    delete from public.hr_rate_counters where user_id = c_a;
+    perform set_config('request.jwt.claim.sub', c_b::text, true);
+    if public.hr_chat_send(0, 'global', 'zq first', (k || '00c1')::uuid)->'line'->>'id' is not distinct from v->'line'->>'id' then
+      raise exception 'social-clans §5(f): another account under the key was answered that line'; end if;
+    perform set_config('request.jwt.claim.sub', c_a::text, true);
     v := public.hr_chat_send(0, 'global', 'zq second');
     if v->>'error' is distinct from 'slow_mode' or (v->>'wait_s')::int not between 1 and (select min(s.gap_s) from public.hr_chat_slow_mode s) then
       raise exception 'social-clans §5(f): the second Global line inside the gap read %', v; end if;

@@ -183,7 +183,6 @@ export const CLIENT_RPCS = Object.freeze({
   hr_hero_colors_set: 'this hero\'s four dye indices at the quoted price; never a color value (hero-color-intents.js saveHeroColors; 2027-03-05-hero-colors.sql)',
   hr_storage_chest_build: 'build the account’s next storage chest at the quoted price; the server gates, prices and debits it (home-intents.js buildChest)',
   hr_blessing_buy: 'buy one blessing tier at the quoted price, 0 under the free level (CharacterSession.buyBlessing)',
-  hr_bestiary_activate: 'activate a bestiary stage for one monster kind at the quoted fee (CharacterSession.activateBestiaryStage; lane c-bestiary)',
   /* Tyler 2026-10-22 (2026-12-04-hero-rename.sql): the first name is free (hr_create_hero); a change sends the QUOTED price. */
   hr_hero_rename: 'change a named hero’s name at the price the rename section quoted; the server checks the rules, the hunt and the price (CharacterSession.renameHero)',
   /* The Farm window (P1 2026-10-22; 2026-11-26-farm-window.sql): a slot, a plot index, a crop id or the expected tier; never a price or a time. */
@@ -220,9 +219,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',
   /* The social side (2026-10-25-chat-channels.sql, 2026-10-25-social.sql): a slot, a channel KIND, a body,
      a target (a user id or a claimed name) and a yes/no — never a name, level, zone or role of the sender. */
-  hr_chat_send: 'post a line to global / party / clan; the server names the sender and the channel, and holds Global’s slow mode (ChatStore.send; 1041-social-clans.sql)',
+  hr_chat_send: 'post a line to global / party / clan, one line a key; the server names the sender and the channel, and holds Global’s slow mode (ChatStore.send; 1041-social-clans.sql)',
   hr_chat_recent: 'the chat history and the channels to listen to, a read (ChatStore.refresh)',
-  hr_whisper_send: 'a private line to one player; refused across a block (WhisperStore.send)',
+  hr_whisper_send: 'a private line to one player, one line a key; refused across a block (WhisperStore.send; 1122-whisper-key.sql)',
   hr_whispers_recent: 'the recent whispers to and from this account, a read (WhisperStore.load)',
   hr_block_set: 'block or unblock a player (BlockStore.set)',
   hr_friend_request: 'ask a player to be friends (FriendStore.request)',

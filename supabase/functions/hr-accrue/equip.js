@@ -81,7 +81,7 @@ import {
   collectGate, intentNameOf, INTENT_ERRORS, rateBucketFor, requiresKey,
   collectsFirst, guardStampKeys, catalogueGet,
 } from './intents.js';
-import { refusalBody } from './envelope.js';
+import { refusalBody, decidedFirst } from './envelope.js';
 import { EQUIP_SLOT_INDEX, ITEM_EQUIP_SLOTS } from './catalogue.js';
 import { READ_SQL, APPLY_SQL, collectCurrentWindow } from './set-activity.js';
 import { huntOpenOf } from './hunt-settle.js';
@@ -175,6 +175,11 @@ export function equipDelta(ops) {
  * @param o.equip     the parsed `{equipSlot: itemId|null}` map
  */
 export async function runEquip(o) {
+  const press = {};
+  return decidedFirst({ ...o, verb: VERB }, press, await equipOnce(o, press));
+}
+
+async function equipOnce(o, press) {
   const { exec, user, slot, intentId, equip } = o;
 
   /* (0) SHAPE FIRST — before ANY database work, so a malformed client cannot
@@ -191,6 +196,8 @@ export async function runEquip(o) {
     };
   }
 
+  const delta = equipDelta(decl.ops);
+  press.name = delta.journal.intent;
   /* (1) GATE + READ, one statement, gate first (review D3). The bucket comes
          out of the registry, never a literal. */
   const [read] = await exec(READ_SQL, [user, slot, rateBucketFor(VERB)]);
@@ -255,7 +262,6 @@ export async function runEquip(o) {
   /* (3) THE SWAP. The version is the one the COLLECT left behind, because a
          collect that paid has already bumped it. */
   const version = gate.version ?? env.version;
-  const delta = equipDelta(decl.ops);
 
   /* ⚠ THE STAMP GUARD, RUN ON THE DELTA THIS VERB ACTUALLY BUILT. It passes
      here because `collectsFirst` is true — and that is exactly the point: the

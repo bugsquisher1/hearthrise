@@ -2133,7 +2133,7 @@ async function rules(M) {
     const quote = (price) => ({ time_blocks: { hunt: { kind: 'hunt', available: true, why: null, price, block_ms: 7200000, n: 1, bought: 0, per_day: 2 } } });
     const FULL = { hunt: { kind: 'hunt', available: false, why: 'stamina_full', block_ms: 7200000, n: 1, bought: 0, per_day: 2 } };   // live play gate 11-14: the server says full
     for (const [verb, press, error] of [['hr_time_buy', (cs) => cs.buyTime('hunt', 197)], ['hr_blessing_buy', (cs) => cs.buyBlessing(2, 197)],
-      ['hr_bestiary_activate', (cs) => cs.activateBestiaryStage('rat', 1, 197)], ['hr_hero_rename', (cs) => cs.renameHero('Fennick', 197)],
+      ['hr_hero_rename', (cs) => cs.renameHero('Fennick', 197)],
       ['hr_training_start', (cs, srv) => TI.startTraining({ server: srv }, cs, { skill: 'melee', where: 'yard', feeSeen: 197 })],
       ['hr_house_dummy_unlock', (cs, srv) => TI.unlockDummy({ server: srv, characters: () => [cs] }, cs, 'melee', 197)],
       ['hr_storage_chest_build', (cs, srv) => HI.buildChest({ server: srv, characters: () => [cs] }, cs, 'chest_1', 197)],

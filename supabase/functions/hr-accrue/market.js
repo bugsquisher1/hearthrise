@@ -59,10 +59,10 @@
 // (not under src/**). SCALARS (and one text-cast array) only: no jsonb bind.
 // ============================================================================
 
-import { INTENT_ERRORS, rateBucketFor, requiresKey } from './intents.js';
+import { INTENT_ERRORS, rateBucketFor, requiresKey, intentNameOf } from './intents.js';
 import { gateAndRead } from './spend.js';
 import { settleBeforeMutate } from './settle-first.js';
-import { refusalBody } from './envelope.js';
+import { refusalBody, decidedFirst } from './envelope.js';
 
 export const LIST_VERB = 'market_list';
 export const CANCEL_VERB = 'market_cancel';
@@ -150,6 +150,10 @@ async function gateOnly(o) {
  * ONE statement, the server's answer verbatim.
  */
 async function runWrite(o) {
+  return decidedFirst(o, { name: intentNameOf(o.verb, ...o.key), field: o.field }, await writeOnce(o));
+}
+
+async function writeOnce(o) {
   const { exec, user, slot, verb, touchesBag, sql, args, field } = o;
   const pre = touchesBag ? await settleFirst({ exec, user, slot, verb }) : await gateOnly({ exec, user, slot, verb });
   if (pre.refusal) return pre.refusal;
@@ -175,6 +179,7 @@ async function runWrite(o) {
       ok: true,
       verb,
       receipt: (res.replayed === true || !res[field]) ? null : res[field],
+      ...(res.replayed === true && res[field] ? { decided: res[field] } : {}),   // spend.js: the words of a press whose first answer was lost
       collected,
       ...(res.replayed === true ? { replayed: true } : {}),
     },
@@ -196,6 +201,7 @@ export async function runMarketList(o) {
   if (!m.item) return shape(LIST_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'item' });
   return runWrite({
     exec, user, slot, verb: LIST_VERB, touchesBag: m.source === 'bag', sql: LIST_SQL, field: 'listed',
+    intentId, key: [m.source, m.item, m.qty, m.ask_each],
     args: (version) => [user, slot, version, intentId, m.source, m.item, m.qty, m.ask_each],
   });
 }
@@ -208,6 +214,7 @@ export async function runMarketCancel(o) {
   if (!m || !m.listing) return shape(CANCEL_VERB, INTENT_ERRORS.BAD_REQUEST, { field: 'listing' });
   return runWrite({
     exec, user, slot, verb: CANCEL_VERB, touchesBag: false, sql: CANCEL_SQL, field: 'cancelled',
+    intentId, key: [m.listing],
     args: () => [user, slot, intentId, m.listing],
   });
 }
@@ -227,6 +234,7 @@ export async function runMarketBuy(o) {
   if (!m.deliver) return shape(BUY_VERB, INTENT_ERRORS.BAD_DELIVER);
   return runWrite({
     exec, user, slot, verb: BUY_VERB, touchesBag: m.deliver === 'bag', sql: BUY_SQL, field: 'bought',
+    intentId, key: [m.listing, m.qty, m.max_each, m.deliver],
     args: (version) => [user, slot, version, intentId, m.listing, m.qty, m.max_each, m.deliver],
   });
 }

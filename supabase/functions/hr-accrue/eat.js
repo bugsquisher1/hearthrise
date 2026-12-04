@@ -68,6 +68,7 @@ import { ITEMS } from '../../../src/data/items.js';
 import { gateAndRead, applyDelta, refusalBody } from './spend.js';
 import { settleBeforeMutate } from './settle-first.js';
 import { huntOpenOf } from './hunt-settle.js';
+import { decidedFirst } from './envelope.js';
 
 /** The verb's own name. */
 export const VERB = 'eat';
@@ -215,6 +216,11 @@ export function eatDelta(food, newHp, auto) {
  * @returns { status, body }
  */
 export async function runEat(o) {
+  const press = {};
+  return decidedFirst({ ...o, verb: VERB }, press, await eatOnce(o, press));
+}
+
+async function eatOnce(o, press) {
   const { exec, user, slot, intentId, item: itemId, auto } = o;
 
   /* (0) SHAPE FIRST — before any database work. eat has no `qty` (it consumes
@@ -234,6 +240,7 @@ export async function runEat(o) {
   /* (1) GATE + READ. The rate budget is spent on the gate before the state read
      (review D3), and the server HP the heal is priced against comes from this
      read — never the client. */
+  press.name = intentNameOf(VERB, food.item);
   const read = await gateAndRead({ exec, user, slot, verb: VERB });
   if (read.refusal) return read.refusal;
 

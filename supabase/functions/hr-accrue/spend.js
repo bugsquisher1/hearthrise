@@ -38,6 +38,7 @@ import {
   INTENT_ERRORS, rateBucketFor, requiresKey, guardStampKeys,
 } from './intents.js';
 import { settleBeforeMutate } from './settle-first.js';
+import { decidedFirst } from './envelope.js';
 
 /* ── THE OPENING STATEMENT ──────────────────────────────────────────────────
    THE GATE IS FIRST AND THE READ IS CONDITIONAL ON IT (review D3). `case when`
@@ -175,6 +176,10 @@ export async function refusalBody(o) {
  * @returns { status, body }
  */
 export async function runValueIntent(o) {
+  return decidedFirst(o, { name: o.plan.delta.journal.intent, receipt: o.plan.receipt }, await runOnce(o));
+}
+
+async function runOnce(o) {
   const { exec, user, slot, verb, intentId, plan } = o;
 
   /* (1) GATE + READ. */
@@ -263,6 +268,8 @@ export async function runValueIntent(o) {
       ok: true,
       verb,
       receipt: res.replayed === true ? null : plan.receipt,
+      /* a replay's words: hr_apply matched the journal name (the offer and the count) */
+      ...(res.replayed === true ? { decided: plan.receipt } : {}),
       /* The settle's receipt — THIS invocation's, so present on a replayed
          purchase whose settle genuinely paid (set_activity's C5 rule). */
       collected,

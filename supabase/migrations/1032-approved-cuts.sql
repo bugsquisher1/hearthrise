@@ -55,6 +55,8 @@
 --    re-created function of either signature granted to hr_engine reads engine_execute_outside_allowlist; with the two
 --    baseline rows gone, a re-granted hr_buy_gem_unlock or hr_claim_discord_gift reads unapproved_client_rpcs. Nothing can
 --    quietly regrant them (§7(c) proves both by planting them).
+--    Later staged files ride this one link (one staged file restates the detector): its head also allows hr_tick_town_state
+--    (1048), hr_hunt_watch_note (1060) and hr_press_decided (1121-press-key-first.sql, lane/qa13-server2 2026-12-03).
 -- KEPT, on purpose: hr_rpc_gate's case labels 'hr_buy_gem_unlock' and 'hr_claim_discord_gift' (a quoted label is not a call:
 --    the 2026-12-04 and 2027-01-18 cuts' precedent; restating the gate for two inert labels is a wider diff than the cut);
 --    hr_unlocks' theme:* rows leave in this lane's unlock catalogue (tools/gen-unlocks.mjs RETIRED_UNLOCKS), not here.
@@ -111,7 +113,7 @@ begin
   if v_md5 not in ('da61e5f17e005006466464900f8100ac', 'c2f9a557ce4b6f3eb51a110d5167bdd8') then
     raise exception 'PIN: hr_server_now moved (md5 %): re-derive this restatement from the new body', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure;
-  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', 'e2af9f791457942c87e71b3e9fdc8b34') then
+  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '64bb0e3d724c8ed7649d8df980f59d07') then
     raise exception 'PIN: hr_assert_grant_hygiene is neither link 24''s body nor this file''s own: md5 % - re-derive (tools/derive-grant-hygiene.mjs)', v_md5; end if;
 
   -- NOTHING STRANDED (measured 0 live). A value held in a cut thing would be lost with it: refuse and let a human decide.
@@ -697,6 +699,16 @@ declare
   --   no target the caller is not already authorised for. Re-derive that for
   --   the whole list every time it changes.
   c_engine_allow constant text[] := array[
+    -- ── ADDED 2026-12-03 — A REFUSED PRESS'S DECISION (lane/qa13-server2) ──
+    -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
+    -- removals do not move. The function is 1121-press-key-first.sql's.
+    -- READ-ONLY, the strongest form an entry here can take: stable sql, one
+    -- primary-key read of player_intents, no row written, so it cannot be
+    -- replayed into a gain. NO NEW TARGET: p_user and p_slot are the engine's
+    -- VERIFIED subject (the pair it passes to hr_apply), p_idem the request's
+    -- own key, and it answers only that account's stored decision for that
+    -- hero and that very request name (an account not admitted reads null).
+    'hr_press_decided(uuid,integer,uuid,text)',
     -- ── ADDED 2026-11-22 — THE WATCHED STAMP (lane/watched-stamp, AR-6) ──
     -- At the HEAD, an INSERTION: it removes nothing, so link 25's declared
     -- removals do not move. The function is 1060-watched-stamp.sql's.
@@ -1603,7 +1615,7 @@ begin
   -- (b) THE THREE RESTATED BODIES.
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_state_of(uuid,integer)'::regprocedure) <> '4d4deea9ef47e58083ccbde727dbad20'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_server_now()'::regprocedure) <> 'c2f9a557ce4b6f3eb51a110d5167bdd8'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> 'e2af9f791457942c87e71b3e9fdc8b34' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure) <> '64bb0e3d724c8ed7649d8df980f59d07' then
     raise exception 'approved-cuts §7(b): a restated body is not this file''s image'; end if;
   if exists (select 1 from pg_proc p where p.oid in ('public.hr_state_of(uuid,integer)'::regprocedure, 'public.hr_server_now()'::regprocedure)
               and (not p.prosecdef or p.prorettype <> 'jsonb'::regtype or p.proconfig is null)) then

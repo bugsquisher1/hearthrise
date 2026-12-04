@@ -2489,29 +2489,45 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
     else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
   }
-  /* the REAL 1129: graded alone, its note STAGED, production carrying every body the chain builds */
-  const R1129 = '1129-press-keys-hold.sql';
+  /* the REAL 1129: graded alone, its note STAGED, production carrying every body the chain builds. The comment-ended anchor 1129 was
+     caught on (hr_bank_move_many's `  -- THE STACKS, in list order,$a$,`) left the file when that body was restated whole (lane/set-reds-1205a,
+     tests/patch-chain-guard.mjs PATCH-3), so the line reader's control is read on the REAL file that still carries the shape,
+     1121-press-key-first.sql (`  -- ROUTING READ, unlocked$a$,`, `  -- ONE token$a$,`): the case bites on real text, and 1129 is still
+     graded right (what it names untouched, what it makes touched, its patched bodies red against a moved production). */
+  const R1129 = '1129-press-keys-hold.sql', R1121 = '1121-press-key-first.sql';
   const REAL_NAMING = [];
   {
-    const src = new Map([[R1129, await readFile(join(MIGDIR, R1129), 'utf8')]]);
-    const now = await sweep(src, undefined, { census: {} }), was = await sweep(src, undefined, { lineComments: true });
+    const readReal = async (f) => {
+      const text = await readFile(join(MIGDIR, f), 'utf8'), src = new Map([[f, text]]);
+      return { text, now: await sweep(src, undefined, { census: {} }), was: await sweep(src, undefined, { lineComments: true }) };
+    };
+    const P = await readReal(R1129), Q = await readReal(R1121);
     const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
     const NAMED = ['hr_intent_replay', 'hr_note_rejection', 'hr_social_name', 'hr_social_resolve'];
     const MADE = ['hr_bank_move', 'hr_bank_move_many', 'hr_offer_send'];
-    const order = { order: [R1129], _order_notes: { [R1129]: 'STAGED, NOT APPLIED (planted).' } };
+    /* 1121 names the detector (its §4 reads it) and makes these; the line reader credits the detector to it */
+    const Q_NAMED = ['hr_assert_grant_hygiene'];
+    const Q_MADE = ['hr_bank_move', 'hr_bank_move_many', 'hr_clan_found', 'hr_farm_harvest', 'hr_offer_decline', 'hr_offer_send', 'hr_press_decided'];
+    const SHAPE = /^[ \t]*--[^\n]*\$a\$,[ \t]*\r?$/m;   // a splice anchor that ends on a body comment line, inside its dollar quote
     const md5 = 'e'.repeat(32);
-    const keys = (t, n) => classify(order, { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] })
-      .findings.map((f) => f.key);
-    const RED = `stale-staged ${R1129}`;
+    const keys = (f, t, n) => classify({ order: [f], _order_notes: { [f]: 'STAGED, NOT APPLIED (planted).' } },
+      { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] }).findings.map((x) => x.key);
+    const RED = `stale-staged ${R1129}`, Q_RED = `stale-staged ${R1121}`;
     REAL_NAMING.push(
-      ['real_1129_named_is_not_touched', NAMED.every((n) => fp(now, n) !== null && !fp(now, n).length && (fp(was, n) || []).includes(R1129))
-        && MADE.every((n) => (fp(now, n) || []).includes(R1129)),
-        `${NAMED.map((n) => `${n} ${JSON.stringify(fp(now, n))} (line reader ${JSON.stringify(fp(was, n))})`).join(', ')}; `
-        + `${MADE.map((n) => `${n} ${JSON.stringify(fp(now, n))}`).join(', ')}`],
-      ['real_1129_honesty_named_silent', NAMED.every((n) => !keys(now, n).length && keys(was, n).join() === RED),
-        NAMED.map((n) => `${n}: ${JSON.stringify(keys(now, n))} (line reader ${JSON.stringify(keys(was, n))})`).join(', ')],
-      ['real_1129_honesty_patched_red', ['hr_bank_move', 'hr_offer_send'].every((n) => keys(now, n).join() === RED),
-        ['hr_bank_move', 'hr_offer_send'].map((n) => `${n}: ${JSON.stringify(keys(now, n))}`).join(', ')],
+      ['real_1129_named_is_not_touched', NAMED.every((n) => fp(P.now, n) !== null && !fp(P.now, n).length)
+        && MADE.every((n) => (fp(P.now, n) || []).includes(R1129)),
+        `${NAMED.map((n) => `${n} ${JSON.stringify(fp(P.now, n))}`).join(', ')}; ${MADE.map((n) => `${n} ${JSON.stringify(fp(P.now, n))}`).join(', ')}`],
+      ['real_1129_honesty_named_silent', NAMED.every((n) => !keys(R1129, P.now, n).length),
+        NAMED.map((n) => `${n}: ${JSON.stringify(keys(R1129, P.now, n))}`).join(', ')],
+      ['real_1129_honesty_patched_red', ['hr_bank_move', 'hr_offer_send'].every((n) => keys(R1129, P.now, n).join() === RED),
+        ['hr_bank_move', 'hr_offer_send'].map((n) => `${n}: ${JSON.stringify(keys(R1129, P.now, n))}`).join(', ')],
+      ['real_1121_comment_anchor_bites', SHAPE.test(Q.text)
+        && Q_NAMED.every((n) => fp(Q.now, n) !== null && !fp(Q.now, n).length && (fp(Q.was, n) || []).includes(R1121))
+        && Q_MADE.every((n) => (fp(Q.now, n) || []).includes(R1121)),
+        `shape ${SHAPE.test(Q.text)}; ${Q_NAMED.map((n) => `${n} ${JSON.stringify(fp(Q.now, n))} (line reader ${JSON.stringify(fp(Q.was, n))})`).join(', ')}; `
+        + `${Q_MADE.filter((n) => !(fp(Q.now, n) || []).includes(R1121)).map((n) => `${n} untouched`).join(', ') || 'every made body touched'}`],
+      ['real_1121_honesty_named_silent', Q_NAMED.every((n) => !keys(R1121, Q.now, n).length && keys(R1121, Q.was, n).join() === Q_RED),
+        Q_NAMED.map((n) => `${n}: ${JSON.stringify(keys(R1121, Q.now, n))} (line reader ${JSON.stringify(keys(R1121, Q.was, n))})`).join(', ')],
     );
     /* the REAL chain is graded by UNREAD_PATCHERS: one execute the reader cannot follow, planted in 1129, stops the sweep */
     const PUT = '    execute replace(v_def, v_r.find, v_r.repl);\n';

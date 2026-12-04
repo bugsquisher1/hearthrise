@@ -11,7 +11,8 @@
 //   startShut(ctx, row)        is this startsOpen row shut by the player's pick?
 //   keepStart(ctx, row, open)  the player opened or closed it: their pick, written only when it changes
 //   createHomeAside(of, later) a home window never stands over the fight by itself (QA pass 9, 10): in a hunt one the player has not opened steps
-//                              aside (shut, not their pick) and comes back at its home in town; one the player opened stays, hunt after hunt
+//                              aside (shut, not their pick) and comes back at its home in town; one the player opened stays, hunt after hunt,
+//                              unless its home has no room (a four-seat party panel over it): then only one opened in this hunt stands
 // ════════════════════════════════════════════════════════════════════════
 import { switchOn, setSwitch } from '../session/player-switch.js';
 import { serverNowOf } from '../session/hunt-sections.js';
@@ -45,13 +46,14 @@ const ASKED = new WeakMap();
  * @param {() => boolean} fighting            a hunt is running on this screen
  */
 export function createHomeAside(of, later, fighting) {
-  let out = '', quiet = false, was = false;
+  let out = '', quiet = false, was = false, now = '';   // now: the row the player opened in this hunt
   const key = () => of().ctx.account || of().ctx;
   return {
     /** The player opened or shut a startsOpen row (window-manager.js keep); the shell's own setting aside is no pick. */
     keep(id, open) {
       if (quiet) return;
       if (open) ASKED.set(key(), id); else ASKED.delete(key());
+      now = open && was ? id : '';
       const { ctx, wm } = of();
       out = !open && was && !startShut(ctx, wm.row(id)) ? id : '';
       if (!was) keepStart(ctx, wm.row(id), open);
@@ -66,14 +68,17 @@ export function createHomeAside(of, later, fighting) {
     pass(hunting) {
       if (hunting === was) return;
       was = hunting;
+      now = '';
       if (!hunting && out) { out = ''; later(() => of().wm.openAtStart((row) => startShut(of().ctx, row))); }
     },
     /** A home window in a hunt: true when it steps aside. Only one that opens by itself does (Chat): one the player opened (a creature's
-        facts), asked for or is typing in stands where it finds room. */
-    steps(id, typing) {
+        facts), asked for or is typing in stands where it finds room. `cramped`: its home column has no room for it (QA pass 15, 1366x768
+        with four seats, it slid into the middle of the fight for the whole hunt): then a Chat opened before this hunt steps aside too;
+        one opened in it stands where it finds room, the player's own pick, until they shut it. */
+    steps(id, typing, cramped = false) {
       const { wm } = of();
-      if (typing) ASKED.set(key(), id);
-      if (ASKED.get(key()) === id || !wm.row(id).startsOpen) return false;
+      if (typing) { ASKED.set(key(), id); now = id; }
+      if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;
       if (out !== id) { out = id; later(() => { quiet = true; try { wm.close(id); } finally { quiet = false; } }); }
       return true;
     },

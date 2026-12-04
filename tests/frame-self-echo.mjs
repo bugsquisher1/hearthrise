@@ -144,12 +144,21 @@ async function executed(db) {
   const one = async (s, p) => (await q(s, p))[0];
   const frames = async (u) => Number((await one(
     'select count(*)::int as n from realtime.messages where topic = public.hr_frame_topic($1::uuid, 0)', [u])).n);
+  /* A WRITER'S FRAME LEAVES AT ITS COMMIT (1126-frame-at-commit.sql). Each step below is its own transaction in play, so its commit's
+     hook runs where that commit would: the step's role, self marker and JWT claims still set; the transaction's frame marks end with it.
+     A chain before 1126 (the negative control's) has no hook and sent its frame inline. */
+  const commitHook = async () => {
+    if (!(await one("select exists (select 1 from pg_trigger where tgname = 'hr_frame_at_commit' and not tgisinternal) as x")).x) return;
+    await db.exec('set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;');
+    await db.query("select set_config('hr.frame_due', '', true), set_config('hr.frame_asked', '', true), set_config('hr.frame_sent', '', true)");
+  };
   const apply = async (u, id) => {
     const { version } = await one('select version from public.player_state where user_id = $1 and slot = 0', [u]);
     await db.exec('set local role hr_engine');
     const r = (await one(`select public.hr_apply($1::uuid, 0, $2::bigint, $3::uuid,
         jsonb_build_object('gold', 13, 'journal', jsonb_build_object('kind', 'craft', 'intent', 'accrue',
           'meta', jsonb_build_object('src', 'guard-http', 'qty', 1)))) as r`, [u, version, id])).r;
+    await commitHook();
     await db.exec('reset role');
     if (!r || r.ok !== true) throw new Error('harness: probe hr_apply refused: ' + JSON.stringify(r));
   };
@@ -212,6 +221,7 @@ async function executed(db) {
             'journal', jsonb_build_object('kind', 'craft', 'intent', 'accrue',
               'meta', jsonb_build_object('src', 'tick', 'qty', 1, 'ticks', 1)))) as r`,
       [U, version, from, to, id])).r;
+      await commitHook();
       await db.exec('reset role');
       await db.query("select set_config('hr.frame_origin', '', true)");
       if (!r || r.ok !== true || r.mode !== 'armed') throw new Error('harness: probe tick settle did not pay: ' + JSON.stringify(r));

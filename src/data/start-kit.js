@@ -121,9 +121,7 @@ export const START_SKILL_XP = Object.freeze({});
    store's rune its default slot names (src/data/rule-subjects.js). The Air Rune
    it carried is gone with the old rune ladder. */
 /* THE STARTER BAR (Tyler 2026-10-21): a hero whose stored bar holds nothing eats its kit's Cooked Shrimp, then buys the store food of its Level
-   (src/core/store-food.js startBarAt); it drinks its own Turnip Juice, then buys the store's (QA pass 14: 2,044 pressed Turnip Juice sat in
-   Storage while the store sold Thin Turnip Juice, and Before you go never offered to Withdraw it). Own stock first, the store as the fallback,
-   for food and drink alike. Placed by the engine (conditions.js heroSlots) and the server's view (1120-start-food.sql, 1125-drink-own-first.sql). */
+   (src/core/store-food.js startBarAt), then its own Turnip Juice, then the store's drink. Placed by the engine (conditions.js heroSlots) and the view (1120, 1125). */
 /* LEVER (start.food-pm): one bite of that food heals this much of the Level's bare health, permille (12-targets 22.8): Shrimp to 14, Trout to 34,
    Lobster to 72, Swordfish to 101, Shark past it. On Salted Shrimp for good a four earned 0.60 to 0.73 of a reference hour past Level 20 */
 export const START_FOOD_PM = 250;

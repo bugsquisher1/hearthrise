@@ -591,7 +591,7 @@ const MUTANTS = [
   /* THE FRAME (1126-frame-at-commit.sql): the old sender, hr_apply's frame from the middle of the press; a hook that frames nobody (one frame a
      hero a transaction when one hero is written twice is the migration's own §5(a2)) */
   { arm: 'PB-LOST', want: /before the press committed|shows gold|frame says/, name: 'hr_apply pushes its hero from the middle of the press (no commit gate)', fn: 'public.hr_frame_send(uuid,integer,jsonb)',
-    find: "    if strpos(coalesce(current_setting('hr.frame_due', true), ''), v_key) > 0\n", replace: '    if false\n' },
+    find: "    if p_env is not null and strpos(coalesce(current_setting('hr.frame_due', true), ''),\n", replace: "    if false and strpos(coalesce(current_setting('hr.frame_due', true), ''),\n" },
   { arm: 'PB-LOST', want: /frames for one press|shows gold/, name: 'the commit frames nobody', fn: 'public.hr_frame_commit()',
     find: "    perform public.hr_frame_send(new.user_id, new.slot, null);", replace: '    perform 1;' },
   /* the client: the panel, the reader and the session that hands the other heroes their envelopes */

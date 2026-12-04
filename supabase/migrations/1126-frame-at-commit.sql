@@ -19,21 +19,24 @@
 -- ── THE CLASS, SWEPT ──────────────────────────────────────────────────────────
 -- A state frame is sent by hr_frame_send, called from exactly two places (catalog, §5(f)): hr_apply's call site and the instance settle's
 -- commit point (hr_hunt_apply_instance, after its member loop and the instance row: a settle's own last write). Every other realtime.send
--- carries no hero state (the nudges, {t:'nudge'} / {t:'social'}, and chat lines). hr_apply is called by 42 functions on the chain end, 32
--- of which write after it (the party block, a hunting block's pool, the carry-on's Storage draw, the company start, the market, the party
--- verbs ...): each of them pushed a half state. Fixing them verb by verb would leave the next verb to repeat it, so the fix is where the
--- frame is built: hr_apply's frame waits for the COMMIT, and is built then.
+-- carries no hero state (the nudges, {t:'nudge'} / {t:'social'}, and chat lines). hr_apply is called by 42 functions on the chain end
+-- (measured on the replay), and a verb that writes after it (the party block and a lone block's pool, the carry-on's Storage draw, the
+-- company start, the party verbs ...) or calls it for several heroes pushed a half state. Fixing them verb by verb would leave the next
+-- verb to repeat it, so the fix is where the frame is built: hr_apply's frame waits for the COMMIT, and is built then.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- §1 hr_frame_mark (TRIGGER, immediate, AFTER UPDATE ON player_state, WHEN the version moved and no instance member loop is running
---      (hr.frame_defer unset)): the hero joins the transaction's set hr.frame_due (',<user>:<slot>,...', transaction-local).
+--      (hr.frame_defer unset)): the transaction's hr.frame_due records the hero AT the version it moved to (',<user>:<slot>=<v>,...',
+--      transaction-local, the hero's newest bump replacing its older one).
 -- §2 hr_frame_commit (CONSTRAINT TRIGGER, DEFERRABLE INITIALLY DEFERRED, same event and WHEN): at COMMIT, after the transaction's last
 --      statement, a hero its writer asked a frame for (hr.frame_asked) and not yet framed this transaction (hr.frame_sent) gets ONE frame,
---      hr_frame_send(user, slot, null) under hr.frame_at = 'commit': a fresh hr_state_of of the committed state, frame = its version.
---      The whole body is inside an exception block: a push failure never fails a COMMIT.
--- §3 hr_frame_send RESTATED (1076's body, one gate added after the defer): a hero in hr.frame_due is ASKED (hr.frame_asked) and left
---      for the commit, unless the call is the commit's own (hr.frame_at = 'commit'). A hero not due is sent as before: the instance's
---      commit point (its members' writes ran under hr.frame_defer, so none is due) is unchanged, its asker's projection reused.
+--      hr_frame_send(user, slot, null): a fresh hr_state_of of the committed state, frame = its version. The whole body is inside an
+--      exception block: a push failure never fails a COMMIT.
+-- §3 hr_frame_send RESTATED (1076's body, one gate added after the defer): an envelope handed in AT the version hr_frame_mark recorded for
+--      that hero is hr_apply's own answer from the middle of its transaction (hr_apply bumps the version, projects, and hands the
+--      projection here): the hero is ASKED (hr.frame_asked) and left for the commit. Every other call sends as before: the instance's
+--      commit point (its members' writes ran under hr.frame_defer, so none is recorded; its asker's projection is past any recorded
+--      version), the commit hook (no envelope) and a direct call (no envelope).
 -- So the set of frames is the set hr_apply's call site and the instance sent before; only WHEN and FROM WHAT the hr_apply ones are built
 -- moved. A version bump nobody asked a frame for (a direct `version = version + 1`) still sends none, as before.
 --
@@ -47,8 +50,9 @@
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
 -- None. No client verb, grant, table, column or policy. Two trigger functions revoked from every role (a trigger needs none); the frame
 --   is still a copy of committed state on the hero's own private topic, gated by hr_frame_wanted as before. hr.frame_* GUCs are set by
---   server code only; a client cannot set a GUC through PostgREST, and the worst a forged hr.frame_at could do is send a hero's own
---   committed state to its own topic. Not a value path: on the pre-EA Security list only as a delivery surface (as 1076).
+--   server code only (a client cannot set a GUC through PostgREST); a forged mark could at most move a frame of the caller's own hero
+--   to its commit or drop it, never send anything to another topic. Not a value path: on the pre-EA Security list only as a delivery
+--   surface (as 1076).
 --
 -- ── COST (bytes and rows at 100x) ───────────────────────────────────────────
 -- Rows: none (the marks are GUCs, the events in memory). Messages: one frame a framed hero a transaction, never more (a verb that called
@@ -81,12 +85,14 @@ end $mig$;
 create or replace function public.hr_frame_mark()
 returns trigger language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare
-  v_key text := ',' || new.user_id::text || ':' || new.slot::text || ',';
+  v_key text := new.user_id::text || ':' || new.slot::text || '=';
   v_due text := coalesce(nullif(current_setting('hr.frame_due', true), ''), ',');
 begin
-  -- FRAME-AT-COMMIT (1126-frame-at-commit.sql): a version moved outside an instance settle's member loop, so a frame of this hero, if one
-  -- is asked, is built at the commit (hr_frame_commit), never from the middle of the verb that wrote it.
-  if strpos(v_due, v_key) = 0 then perform set_config('hr.frame_due', v_due || substr(v_key, 2), true); end if;
+  -- FRAME-AT-COMMIT (1126-frame-at-commit.sql): a version moved outside an instance settle's member loop. The hero is recorded AT that
+  -- version (its older record dropped), so hr_frame_send knows hr_apply's own answer from the middle of this transaction and leaves its
+  -- frame for the commit (hr_frame_commit), never built from the middle of the verb that wrote it.
+  v_due := regexp_replace(v_due, ',' || v_key || '[0-9]+,', ',');
+  perform set_config('hr.frame_due', v_due || v_key || new.version::text || ',', true);
   return null;
 end $fn$;
 revoke all on function public.hr_frame_mark() from public, anon, authenticated, service_role;
@@ -102,9 +108,7 @@ begin
     if strpos(coalesce(current_setting('hr.frame_asked', true), ''), v_key) = 0 then return null; end if;   -- no writer asked a frame
     if strpos(coalesce(current_setting('hr.frame_sent', true), ''), v_key) > 0 then return null; end if;    -- framed this transaction
     perform set_config('hr.frame_sent', coalesce(nullif(current_setting('hr.frame_sent', true), ''), ',') || substr(v_key, 2), true);
-    perform set_config('hr.frame_at', 'commit', true);
-    perform public.hr_frame_send(new.user_id, new.slot, null);
-    perform set_config('hr.frame_at', '', true);
+    perform public.hr_frame_send(new.user_id, new.slot, null);   -- no envelope: a fresh read of what the transaction left
   exception when others then
     raise warning 'hr_frame_commit: frame for %/% not sent at commit (%) - the write is committed anyway', new.user_id, new.slot, sqlerrm;
   end;
@@ -172,10 +176,11 @@ begin
     -- settle has not finished writing; the instance sends every member's frame itself at its commit point.
     if coalesce(current_setting('hr.frame_defer', true), '') <> '' then return; end if;
 
-    -- FRAME-AT-COMMIT (1126-frame-at-commit.sql): a hero written outside an instance settle in this transaction (hr_frame_mark) is
-    -- framed at the COMMIT, from what the transaction left (hr_frame_commit): asked here, sent there. Never the middle of a verb.
-    if strpos(coalesce(current_setting('hr.frame_due', true), ''), v_key) > 0
-       and coalesce(current_setting('hr.frame_at', true), '') <> 'commit' then
+    -- FRAME-AT-COMMIT (1126-frame-at-commit.sql): an envelope AT the version hr_frame_mark recorded for this hero is hr_apply's own
+    -- answer, built in the middle of a transaction that may write on (a pool, the next hero, a Storage draw). It is framed at the
+    -- COMMIT, from what the transaction left (hr_frame_commit): asked here, sent there. Never the middle of a verb.
+    if p_env is not null and strpos(coalesce(current_setting('hr.frame_due', true), ''),
+         ',' || p_user::text || ':' || p_slot::text || '=' || coalesce(p_env->>'version', '-') || ',') > 0 then
       if strpos(coalesce(current_setting('hr.frame_asked', true), ''), v_key) = 0 then
         perform set_config('hr.frame_asked', coalesce(nullif(current_setting('hr.frame_asked', true), ''), ',') || substr(v_key, 2), true);
       end if;
@@ -335,9 +340,9 @@ begin
     v := public.hr_apply(c_a, 1, v_ver, gen_random_uuid(), jsonb_build_object('gold', 1, 'journal', jsonb_build_object('kind', 'admin', 'intent', 'frame_commit_probe')));
     perform set_config('hr.frame_defer', '', true);
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'frame-at-commit §5(c): CONTROL: hr_apply under the defer answered %', v; end if;
-    if strpos(coalesce(current_setting('hr.frame_due', true), ''), c_a::text || ':1') > 0 then
+    if strpos(coalesce(current_setting('hr.frame_due', true), ''), c_a::text || ':1=') > 0 then
       raise exception 'frame-at-commit §5(c): a member write inside an instance settle was marked due (the commit point frames it)'; end if;
-    perform public.hr_frame_send(c_a, 1, null);
+    perform public.hr_frame_send(c_a, 1, public.hr_state_of(c_a, 1));   -- the commit point, its asker's projection handed in
     if (select count(*) from realtime.messages where topic = v_t1) <> 1 then
       raise exception 'frame-at-commit §5(c): the instance commit point''s frame of a hero not due did not leave at once'; end if;
     set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;

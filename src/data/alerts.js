@@ -50,8 +50,9 @@ export const ALERT_KINDS = Object.freeze([
   Object.freeze({ id: 'whisper', label: 'Private messages', glyph: 'uiChat', action: 'chat', button: 'Read it', fadeMs: 30000 }),
   Object.freeze({ id: 'friend', label: 'Friend requests', glyph: 'navProfile', action: 'friends', button: 'Open Friends' }),
   /* A clan invited this account, or removed it (src/shell/social-watch.js, 1127-clan-nudge.sql; QA pass 15 B: neither told anyone). The invite
-     waits for Accept (the ordinary join verb); the removal only says who did it. */
-  Object.freeze({ id: 'claninvite', label: 'Clan invites', glyph: 'uiPeople', action: 'clanjoin', button: 'Accept' }),
+     waits for Accept (the ordinary join verb) or Decline (hr_clan_invite_decline, 1129-clan-review-d.sql: that clan can't ask again for
+     CLAN_RULES.invite days; Security part D, D-3: there was no way to say no); the removal only says who did it. */
+  Object.freeze({ id: 'claninvite', label: 'Clan invites', glyph: 'uiPeople', action: 'clanjoin', button: 'Accept', decline: 'Decline' }),
   Object.freeze({ id: 'clan', label: 'Clan news', glyph: 'uiPeople', action: 'clan', button: 'Open Clan', fadeMs: 120000 }),
   /* A Weighhouse offer made to this account (src/shell/offer-watch.js, 1095-offer-nudge.sql). It waits for Take or Decline. */
   Object.freeze({ id: 'offer', label: 'Trade offers', glyph: 'navMarket', action: 'offers', button: 'Open Trade' }),

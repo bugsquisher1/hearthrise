@@ -24,8 +24,9 @@
 //                                character's ONE bar intent (bar-assign.js
 //                                addMovesOrOpen), the same way; with the bar full
 //                                it opens Hunt prep on that hero instead
-//   Accept                       a clan's invite (1127-clan-nudge.sql): the account's ordinary join
-//                                verb, the same way; the server decides it afresh
+//   Accept / Decline             a clan's invite (1127-clan-nudge.sql): the account's ordinary join
+//                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
+//                                the same way; the server decides it afresh
 // ════════════════════════════════════════════════════════════════════════
 import { ALERTS_SHOWN } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
@@ -155,18 +156,20 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
-  if (action !== 'alert-do') return;
-  /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn): a
-     refusal in the clan's own words */
+  /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn);
+     Decline is the account's no (hr_clan_invite_decline, 1129-clan-review-d.sql: that clan can't ask again for a while). A refusal reads in
+     the clan's own words */
   if (a.action === 'clanjoin') {
     if (!a.clanId) return;
+    const yes = action === 'alert-do';
     ctx.alerts.mark(a.key, true, '');
     renderAlerts.patch(el, ctx);
-    const r = await lateImport(CLAN_INTENTS).then((m) => m.join(ctx.account, a.clanId)).catch(() => ({ ok: false, error: 'network' }));
+    const r = await lateImport(CLAN_INTENTS).then((m) => (yes ? m.join(ctx.account, a.clanId) : m.decline(ctx.account, a.clanId))).catch(() => ({ ok: false, error: 'network' }));
     if (r.ok) ctx.alerts.dismiss(a.key); else ctx.alerts.mark(a.key, false, refusalWords(r.error, 'clan'));
     renderAlerts.patch(el, ctx);
     return;
   }
+  if (action !== 'alert-do') return;
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
   if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }

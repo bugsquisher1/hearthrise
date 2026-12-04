@@ -8,7 +8,8 @@
 //   browse(account, query)              hr_clan_browser: clans by name or tag, members first
 //   found(account, cs, name, tag, policy, price)   hr_clan_found: MONEY, at the price the server last quoted (a forged price is refused
 //                                       quote_changed); the founding hero's slot and a fresh key; the character is re-read after
-//   join / leave / invite / kick / rank / setPolicy   the server's verbs, one ask each
+//   foundCheck(account, name, tag)      hr_clan_name_check: the founding's own refusal for a name and tag, asked before the price
+//   join / decline / leave / invite / kick / rank / setPolicy   the server's verbs, one ask each
 // After a membership change the chat re-reads its channels (the Clan tab follows the server's answer, never this file).
 // Every answer is checked for shape: a malformed one is a refusal, never a guess.
 // ════════════════════════════════════════════════════════════════════════
@@ -86,8 +87,9 @@ export async function browse(account, query) {
 
 /**
  * THE NAME AND TAG ARE CHECKED BEFORE THE PRICE IS ASKED (QA pass 15 B: "Name must be 3 to 24..." came only after the 100,000 gp "Sure?"). The
- * server's own rules (hr_clan_found, in its order: bad_name, name_charset, bad_tag), mirrored so a refusal is rare, never so it can be skipped: the
- * server checks them again, and its blocked-word list, before any charge. The refusal code, or null when the shape is the server's. Pure.
+ * server's own shape rules (hr_clan_name_fault, in its order: bad_name, name_charset, bad_tag), mirrored so a typo is said at once with no read;
+ * foundCheck then asks the server for the rest (its blocked and staff words, a taken name or tag), and the founding checks all of it again before
+ * any charge. The refusal code, or null when the shape is the server's. Pure.
  */
 export function foundFault(name, tag) {
   const n = String(name || '').replace(/\s+/g, ' ').trim();
@@ -98,15 +100,16 @@ export function foundFault(name, tag) {
   return null;
 }
 
-/** Is that name or tag some clan's already? One browser read each (the server's own search): 'name_taken', 'tag_taken', or null (free, or the
-    read failed: the server answers the press then, before any charge). */
-export async function foundTaken(account, name, tag) {
-  const n = String(name || '').replace(/\s+/g, ' ').trim().toLowerCase();
-  const g = String(tag || '').trim().toUpperCase();
-  const [a, b] = await Promise.all([browse(account, n), browse(account, g)]);
-  if (a.ok && a.clans.some((c) => c.name.toLowerCase() === n)) return 'name_taken';
-  if (b.ok && b.clans.some((c) => (c.tag || '').toUpperCase() === g)) return 'tag_taken';
-  return null;
+/* What the server's name check may answer before the price: the founding's own codes for a name and a tag (1129-clan-review-d.sql). */
+const NAME_FAULTS = new Set(['bad_name', 'name_charset', 'name_blocked', 'name_reserved', 'bad_tag', 'tag_blocked', 'tag_reserved', 'name_taken', 'tag_taken']);
+
+/** Would the server found a clan by that name and tag? ONE read, hr_clan_name_check (1129-clan-review-d.sql; Security part D, D-2: a staff word
+    like "Game Master" [GM] is refused, and said before the 100,000 gp ask): the founding's own refusal code, or null (free, or the read failed
+    or was refused for another reason: the server answers the press then, before any charge). */
+export async function foundCheck(account, name, tag) {
+  const r = await ask(account, 'clan_name_check', (server) => server.rpc('hr_clan_name_check', {
+    p_name: String(name || '').replace(/\s+/g, ' ').trim().slice(0, 40), p_tag: String(tag || '').trim().toUpperCase().slice(0, 8) }));
+  return !r.ok && NAME_FAULTS.has(r.error) ? r.error : null;
 }
 
 /** Found a clan at the price the server quoted. The character is re-read so the purse changes only from the envelope. */
@@ -126,6 +129,12 @@ const change = (verb, callOf) => async (account, ...a) => {
 };
 /** Join a clan (open, or one that invited this account). */
 export const join = change('clan_join', (server, id) => server.rpc('clan_join', { p_clan_id: id }));
+/** Say no to a clan's invite (1129-clan-review-d.sql): the invite goes, and that clan can't ask again for CLAN_RULES.invite days. No membership
+    moves, so the chat's channels are not read again. */
+export async function decline(account, id) {
+  const r = await ask(account, 'clan_invite_decline', (server) => server.rpc('hr_clan_invite_decline', { p_clan: id }));
+  return r.ok ? { ok: true } : r;
+}
 /** Leave the clan (a leader passes it on; the last one out disbands it). */
 export const leave = change('clan_leave', (server) => server.rpc('clan_leave', {}));
 /** Invite a character by name (a leader or an officer). */

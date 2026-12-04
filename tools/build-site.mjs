@@ -667,8 +667,8 @@ async function deliveryCases(plan, read, clean) {
   /* THE WATERFALL's plants: the page with its blocking head scripts back in front of its tags (before QA pass 14), a game module the
      list no longer names (asked for one round after its importer), one more stylesheet the page links */
   const page = read(BOOT_PAGE), list = gameList(read(GAME_LIST));
-  const HEAD_SCRIPTS = /<script src="src\/platform\/(?:https-upgrade|sw-killswitch)\.js[^"]*"><\/script>\r?\n/g;
-  const scriptsFirst = page.replace(HEAD_SCRIPTS, '').replace(/(<meta charset="utf-8">\r?\n)/, (all) => all + (page.match(HEAD_SCRIPTS) || []).join(''));
+  const HEAD_SCRIPTS = /<script (?:async )?src="src\/platform\/(?:https-upgrade|sw-killswitch)\.js[^"]*"><\/script>\r?\n/g;
+  const scriptsFirst = page.replace(HEAD_SCRIPTS, '').replace(/(<meta charset="utf-8">\r?\n)/, (all) => all + (page.match(HEAD_SCRIPTS) || []).join('').split('<script async ').join('<script '));
   const imported = list.find((g) => list.some((f) => f !== g && (graph.get(f) || { static: [] }).static.includes(g)));
   const listLess = read(GAME_LIST).split("'" + imported + "'").join("'src/never-listed.js'");
   const oneSheetMore = page.replace('</head>', '<link rel="stylesheet" href="src/styles/notice.css">\n</head>');

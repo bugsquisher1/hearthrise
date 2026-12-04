@@ -77,7 +77,8 @@
   function handOver() {
     var sw = navigator.serviceWorker;
     var atBuild = function (w) { var m = w && /\/sw\.js\?v=([\d.]+)$/.exec(w.scriptURL); return !!m && m[1] === BUILD; };
-    if (atBuild(sw.controller) || !watching) return;   // the worker answered this page's files itself
+    if (!watching) return;
+    if (atBuild(sw.controller)) { watching.disconnect(); return; }   // the worker answered this page's files itself
     var send = function (reg) { var w = reg && reg.active; if (atBuild(w) && loaded.length) w.postMessage({ keep: loaded.slice() }); };
     sw.ready.then(send).catch(function () {});
     sw.addEventListener('controllerchange', function () {
@@ -87,7 +88,10 @@
   }
 
   function register() {
-    navigator.serviceWorker.register('sw.js?v=' + BUILD, { scope: 'play.html' }).then(handOver, function (e) { console.warn('[hr-sw-killswitch] no worker this visit:', e); });
+    navigator.serviceWorker.register('sw.js?v=' + BUILD, { scope: 'play.html' }).then(handOver, function (e) {
+      if (watching) watching.disconnect();
+      console.warn('[hr-sw-killswitch] no worker this visit:', e);
+    });
   }
 
   if (manual && !purged) { nuke('manual ?reset-sw=1'); return; }
@@ -98,7 +102,7 @@
     return caches.keys().then(function (keys) {
       var stale = keys.some(function (k) { return /^(hearthrise|hearthbound)-/.test(k) && !(allowed && OUR_CACHE.test(k)); });
       if (stale) { nuke('caches that are not this site\'s: ' + keys.join(', ')); return; }
-      if (!game || !/^\d+\.\d+\.\d+$/.test(BUILD)) return;
+      if (!game || !/^\d+\.\d+\.\d+$/.test(BUILD)) { if (watching) watching.disconnect(); return; }
       if (document.readyState === 'complete') register(); else window.addEventListener('load', register);
     });
   }).catch(function () {});

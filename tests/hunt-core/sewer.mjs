@@ -388,7 +388,7 @@ const cases = {
       ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
       ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
       /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
-      ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak'],
+      ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak · Mosslight Glade'],
     ];
     for (const [what, lv, more, want] of walk) {
       const g = at(lv, more);
@@ -404,9 +404,10 @@ const cases = {
     /* the empty land, which led the card for a hunter, waits behind every goal with a press */
     const hunter = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]) });
     if (/Plant a seed/.test(hunter.text) || !hunter.also.some((t) => /^Plant a seed on the Farm/.test(t))) return 'empty land reads ' + JSON.stringify(hunter);
-    /* ready crops come ahead of the waiting goals, once there are some */
+    /* ready crops are named after the day's goals (12-targets 24.2, QA pass 16 B: "Harvest 5 Turnip plots" led seven mornings; a harvest is a
+       press with nothing to decide, so it never stands over a goal) */
     const ripe = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]), land: { planted: 2, ready: { turnip: 2 } } });
-    if (!/^Harvest 2 Turnip plots on the Farm/.test(ripe.text)) return 'ready crops read ' + ripe.text;
+    if (/^Harvest/.test(ripe.text) || !ripe.also.some((x) => /^Harvest 2 Turnip plots on the Farm/.test(x))) return 'ready crops read ' + JSON.stringify([ripe.text, ...ripe.also]);
     /* a party hears the step for the party, and no pitch */
     const inParty = at(11, { inParty: true, visited: new Set([THICKET]), gold: 0 });
     /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
@@ -1539,7 +1540,8 @@ const cases = {
       .sort((a, b) => a.band[0] - b.band[0])[0];
     if (!ground) return 'no open ground is on the scale';
     const L = ground.band[0];
-    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']),
+    /* back from the first hunt on the scale (12-targets 24.5: the card waits for the Risk to have meant something in the hunt's bar) */
+    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']), visited: new Set([...four.visited, ground.id]),
       danger: { risk: null, held: {}, playing: null }, ...(more || {}) });
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
@@ -1705,11 +1707,12 @@ const cases = {
     const IRON = MATERIAL_TIERS[1].level, under = IRON - 1;
     const tank = goal(under, 'tank');
     /* Wickstead (v0.2.63) makes the Bramble Blade reachable at iron's Level too, so it may stand between the two: the line names both */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Iron Sword and \\d+ more').test(tank)) return 'a Level-' + under + ' tank is not told the Iron Sword at Level ' + IRON + ': ' + tank;
+    /* (12-targets 24.6: a line whose first piece drops on an open ground names that piece and its ground: "Iron Sword · Mosslight Glade") */
+    if (!new RegExp('Next gear at Level ' + IRON + ': Iron Sword(?: and \\d+ more| · [A-Z][a-z]+)').test(tank)) return 'a Level-' + under + ' tank is not told the Iron Sword at Level ' + IRON + ': ' + tank;
     const mage = goal(under, 'mage');
     /* the third name moved with Wickstead (v0.2.63): its tier-2 gloves are reachable, and the Studded Vambraces carry no magic
        penalty (leather's is round(def x 0.15) = 0 at def 2), so a classless Mage may wear them; the wand and its book lead */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Oak Wand(?: and \\d+ more|, made at Crafting \\d+)').test(mage)) return 'a Level-' + under + ' Mage is not told the Oak Wand at Level ' + IRON + ': ' + mage;
+    if (!new RegExp('Next gear at Level ' + IRON + ': Oak Wand(?: and \\d+ more|, made at Crafting \\d+| · [A-Z][a-z]+)').test(mage)) return 'a Level-' + under + ' Mage is not told the Oak Wand at Level ' + IRON + ': ' + mage;
     /* (the next rune tier past the Mage's Magic, read off the gates: runes.js versionLevel, the designer's ruling 29 section 7 item 10 put Scored at 8) */
     const RN = await imp('src/data/runes.js'), up = RN.RUNE_TIERS.find((t) => RN.versionLevel(t.tier) > under);
     if (!up || !new RegExp('Next at Magic ' + RN.versionLevel(up.tier) + ': ' + up.name + ' ').test(mage)) return 'the Mage\'s skill line lost its runes (supplies keep their skill): ' + mage;
@@ -1719,7 +1722,7 @@ const cases = {
         const g = M.tut.nextGoal({ charLevel: L, role, skillLevel: L, defenseXp: 10, land: null });
         const text = whatNext(g);
         for (const ln of g ? [g.text, ...(g.also || [])] : []) {
-          const m = /^Next (?:gear at Level|at [A-Za-z]+) (\d+): (.+?)(?: and \d+ more)?(?:, made (?:in|at) [A-Za-z]+(?: \d+)?)?$/.exec(ln);
+          const m = /^Next (?:gear at Level|at [A-Za-z]+) (\d+): (.+?)(?: and \d+ more)?(?:, made (?:in|at) [A-Za-z]+(?: \d+)?)?(?: · [^·]+)?$/.exec(ln);
           if (!m) continue;
           const [, lineLv, name] = m;
           {

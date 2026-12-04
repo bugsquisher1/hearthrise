@@ -229,6 +229,7 @@ declare
   v_after   jsonb := '{}';
   v_bad     text;
   v_n       bigint;
+  v_con     record;
   v_users   bigint;
   v_allow   bigint;
   v_slots   jsonb;
@@ -308,6 +309,15 @@ begin
   -- A settle takes a party, then an instance, then a hero, then the purse: taken here in that order it finishes first and the next one waits,
   -- rather than meeting this file halfway through the alphabet. A deadlock or a held lock fails the file whole, and it can be run again.
   lock table public.hunt_parties, public.hunt_instances, public.hunt_sessions, public.player_state, public.account_wallet, public.account_bank, public.player_ledger in access exclusive mode;
+  -- A TRUNCATE refuses a table with pending trigger events, and a deferred constraint trigger on a wiped table (1126-frame-at-commit.sql's
+  -- commit hook on player_state, 2026-11-04-hunt-bests.sql's on hunt_sessions) holds one for any row written earlier in this transaction: each
+  -- runs now, on the rows about to go, and waits for the commit again after.
+  for v_con in select n.nspname, c.conname from pg_constraint c join pg_namespace n on n.oid = c.connamespace
+                where c.contype = 't' and c.condeferrable and c.condeferred
+                  and c.conrelid in (select to_regclass('public.' || x) from unnest(v_present) x) loop
+    execute format('set constraints %I.%I immediate', v_con.nspname, v_con.conname);
+    execute format('set constraints %I.%I deferred', v_con.nspname, v_con.conname);
+  end loop;
   -- One statement; RESTRICT, so a kept table that still referenced a wiped one refuses rather than cascades. The ledger's guard is lifted for it alone.
   alter table public.player_ledger disable trigger hr_ledger_no_truncate;
   execute 'truncate table ' || (select string_agg(format('public.%I', x), ', ') from unnest(v_present) x) || ' continue identity restrict';

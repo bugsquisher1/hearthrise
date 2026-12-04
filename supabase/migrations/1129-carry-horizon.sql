@@ -101,7 +101,7 @@ begin
   for v_r in select * from (values
     ('public.hr_hunt_restock(integer,text,bigint,uuid)', 'b92561b2ab9d0675c10c9084c75e6ad7', '0cb3ef60e0d0a42a65c912d759a90f2e'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', '2ce6dea7e582e6786eaa37870569f4ed', 'deabd8403b522284568459538b4fc566'),
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'a4bfea7ba9912c9b9f221b533ff445eb', '65d3f83ca24d64b17b940a3467f2d511')) t(fn, pre, post) loop
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'a4bfea7ba9912c9b9f221b533ff445eb', '02d5643275169698d4da788ec631c493')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -307,8 +307,9 @@ $a$,
      $b$  -- SEC-C3 (1129-carry-horizon.sql; Security review 2026-12-04 part C, C-3): THE BOUNDS THAT READ THE HERO read it BEFORE this window's
   -- credit: the Danger scale's Level XP ceiling (hr_danger_bound, the hero's Level and the two under it, off player_state.level_xp: still
   -- v_lx0 here) and the magic bound's max mana (hr_vitals_of). Read after hr_apply, a forged Level XP credit lifted its own ceiling.
+  v_win := floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint;
   if v_dz is not null then
-    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint);
+    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);
   end if;
   v_vit := public.hr_vitals_of(p_user, p_slot);
   -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.
@@ -340,7 +341,8 @@ $b$)) t(n, fn, find, repl)
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
     v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
     -- a second apply: the body already holds the replacement and the old text is gone
-    if v_n = 0 and strpos(v_def, v_r.repl) > 0 then continue; end if;
+    -- (first: several replacements keep their anchor inside them, so a body holding the replacement is a second apply whatever the count)
+    if strpos(v_def, v_r.repl) > 0 then continue; end if;
     if v_n <> 1 then raise exception 'CARRY-HORIZON splice %: % holds its anchor % times, want 1', v_r.n, v_r.fn, v_n; end if;
     execute replace(v_def, v_r.find, v_r.repl);
   end loop;
@@ -376,7 +378,7 @@ begin
   for v_fn, v_md5 in select * from (values
     ('public.hr_hunt_restock(integer,text,bigint,uuid)', '0cb3ef60e0d0a42a65c912d759a90f2e'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', 'deabd8403b522284568459538b4fc566'),
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '65d3f83ca24d64b17b940a3467f2d511')) t(f, m) loop
+    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '02d5643275169698d4da788ec631c493')) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
       raise exception 'VERIFY(b): % did not land on its post pin % (md5 %)', v_fn, v_md5,
         (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure); end if;

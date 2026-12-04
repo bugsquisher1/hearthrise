@@ -87,7 +87,7 @@ begin
        -- ...or, for the two bodies restated whole below, 1097-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
        -- restates them whole again, and 1097 splices them again), or 1129-carry-horizon.sql's (1097's plus its CARRY-HORIZON and SEC-C3
        -- splices, which a retry lays again)
-       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 in ('a4bfea7ba9912c9b9f221b533ff445eb', '65d3f83ca24d64b17b940a3467f2d511'))
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 in ('a4bfea7ba9912c9b9f221b533ff445eb', '02d5643275169698d4da788ec631c493'))
        and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 in ('2ce6dea7e582e6786eaa37870569f4ed', 'deabd8403b522284568459538b4fc566'))
        -- ...or 1120-start-food.sql's (this file's plus its starter-bar splice), or 1125-drink-own-first.sql's (1120's plus its own drink)
        and not (v_r.fn = 'public.hr_hunt_settings_view(uuid,integer)' and v_md5 in ('cf1360caad36867aad50097489e745f0', 'f97c9df84fc5752e1918987e7e6be736')) then

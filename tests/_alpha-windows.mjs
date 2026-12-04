@@ -191,13 +191,14 @@ const STOP = Symbol('first red');
     their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.mutateEnv, o.residue);
     `shot(page, name)` writes a visual-gate screenshot under --shots. The fail lines.
     `runs(...ids)`: a guard that puts each block behind the rule ids it reads (`if (runs('WD-HOUSE')) { … }`) lets a page mutant run only
-    the blocks of the rule its name starts with (mutate passes `rule`, ruleOf of the name), not every block before its own (in-page-21 and
-    in-page-44 were cancelled at their 40 and 41 min on 47270531852 and 47277923590 with every mutant caught: a mutant of a late block
-    walked every earlier one). The plain run and the clean control pass no rule and read every block. */
-export async function pageRun(overrides, shots, { stopAtFirst = false, rule = null } = {}, pure, body) {
+    the blocks of its rules (mutate passes `rules`, rulesOf: the rule on record as its catch and every rule its name holds), not every
+    block before its own (in-page-21, -44 and -12 were cancelled at their 40, 41 and 43 min on 47270531852, 47277923590 and 47348407743
+    with every mutant caught: a mutant of a late block walked every earlier one). The plain run and the clean control pass none and read
+    every block. */
+export async function pageRun(overrides, shots, { stopAtFirst = false, rules = null } = {}, pure, body) {
   const fails = overrides || !pure ? [] : await pure();
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); if (a.some((x) => ruleOf(x))) throw STOP; return this.length; };
-  const runs = (...ids) => !rule || ids.includes(rule);
+  const runs = (...ids) => !rules || ids.some((r) => rules.includes(r));
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -304,6 +305,7 @@ export async function mutate(g, argv = process.argv) {
   console.log(clean.line);
   if (clean.code) return clean.code;
   const counts = { caught: 0, harness: 0, escaped: 0 };
+  const caught = caughtRules(g.guard);
   for (const [n, file, from, to] of mine) {
     const over = {};
     const plant = [[file, from, to]].concat(g.companion[n] ? [g.companion[n]] : []);
@@ -315,11 +317,22 @@ export async function mutate(g, argv = process.argv) {
     }
     if (missing) { console.log('  ✗ ' + n + ' — HARNESS: anchor not found in ' + missing); counts.harness++; continue; }
     const by = judgeOf(n);
-    const v = by ? verdictIn(g, n) : await judge(() => g.checks(over, null, { stopAtFirst: true, rule: ruleOf(n) }));
+    const v = by ? verdictIn(g, n) : await judge(() => g.checks(over, null, { stopAtFirst: true, rules: rulesOf(n, caught) }));
     console.log(report(n, v, counts));
   }
   console.log(exitOf(counts) ? name + ' --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : name + ' --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule' + (mine === g.mutants ? '' : ' (' + (only ? '--only=' + only + ', ' : '') + 'of ' + g.mutants.length + ')'));
   return exitOf(counts);
+}
+
+/* THE RULES A PAGE MUTANT RUNS (lane/inpage-timeouts4): its catching rule on record (tests/<guard>.mutant-rules.json, refreshed from a
+   full run by tools/mutant-gate.mjs --rules-from) and every rule id its name holds; none of either, every block. A guard's body opts in
+   with runs(); a rule no block reads runs none, and the mutant reads ESCAPED. */
+function caughtRules(guard) {
+  try { return JSON.parse(readFileSync(join(ROOT, guard.replace(/\.mjs$/, '.mutant-rules.json')), 'utf8')); } catch { return {}; }
+}
+export function rulesOf(name, caught = {}) {
+  const ids = [...new Set([caught[name], ruleOf(name), ...(String(name).match(/\b[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+\b/g) || [])].filter(Boolean))];
+  return ids.length ? ids : null;
 }
 
 /* --shard=K/N: the Kth of N shards, BALANCED BY MEASURED TIME (2026-11-15, lane a-133-ci-time). Round-robin by index

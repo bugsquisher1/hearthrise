@@ -500,9 +500,9 @@ async function pure() {
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, pure, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    { // AW-7 no supplies in the Shop; AW-8 hunt prep
+    if (runs('AW-7', 'AW-8', 'AW-96')) { // AW-7 no supplies in the Shop; AW-8 hunt prep
       /* The fixture's server still offers food, drink and ammo (the pre-2026-11-02 section): the client must drop them. */
       /* The hero is BURYING when Use is pressed (Andy live 10-21: "burying locks an action"), so in town:
          the fixture's hunt has ended (Use is town-only since presets C4; tests/preset-names.mjs holds that rule).
@@ -567,7 +567,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"): a hunting hero's Hunt prep offers the bag's supplies with the
+    if (runs('AW-65')) { // AW-65 CARRY IN (Tyler 2026-11-02, "Yes, add a press"): a hunting hero's Hunt prep offers the bag's supplies with the
       // server's two counts; Carry asks how many and sends ONE hr_hunt_restock (an item id and a count, nothing else); the
       // counts change only from the server's re-read; a settle_first refusal runs the hunter's settle, then ONE more ask
       // under a NEW key. A stateful stub: the server's answer moves its own counts.
@@ -629,7 +629,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-25 .. AW-28: the Hunts window, master-detail (designer plan 2026-10-22), a Level 1 hero in town
+    if (runs('AW-25', 'AW-28', 'AW-25L', 'AW-25b', 'AW-26', 'AW-27', 'AW-27s', 'AW-27m', 'AW-28b', 'AW-35')) { // AW-25 .. AW-28: the Hunts window, master-detail (designer plan 2026-10-22), a Level 1 hero in town
       const { ctx, page, errors, s, up } = await open({ mutateEnv: levelOne });
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-25 the Hunts window did not open for a Level 1 hero');
@@ -936,7 +936,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-25c 1440x900: the first row of "Who lives here" stands whole above Enter, the warning over it included; a wrapped list line never starts with its dot (board 11-04)
+    if (runs('AW-25c')) { // AW-25c 1440x900: the first row of "Who lives here" stands whole above Enter, the warning over it included; a wrapped list line never starts with its dot (board 11-04)
       const { ctx, page, up } = await open({ viewport: { width: 1440, height: 900 }, mutateEnv: levelOne });
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-25c the Hunts window did not open at 1440x900');
@@ -952,7 +952,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-25b the phone: the list, then the ground's page as the sheet, with the way back
+    if (runs('AW-25b', 'AW-25')) { // AW-25b the phone: the list, then the ground's page as the sheet, with the way back
       const { ctx, page, up } = await open({ viewport: { width: 922, height: 423 }, mutateEnv: levelOne });
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-25 the Hunts sheet did not open at 922x423');
@@ -975,7 +975,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-29 THE ROUND TRIP: open Hunts, pick a ground, Enter, hunt, back in town: Hunts shows the same pick
+    if (runs('AW-29')) { // AW-29 THE ROUND TRIP: open Hunts, pick a ground, Enter, hunt, back in town: Hunts shows the same pick
       const { ctx, page, s, up } = await open({ mutateEnv: levelOne });
       const W = '[data-hs-win="hunts"] ';
       if (!up || !(await openWin(page, 'h', 'hunts'))) fails.push('AW-29 the Hunts window did not open');
@@ -1011,7 +1011,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-101 the bar in Hunt prep is whole (Coordinator review 2026-11-17: at 1518x845 slots 11-20 ran under the Close/Save foot)
+    if (runs('AW-101')) { // AW-101 the bar in Hunt prep is whole (Coordinator review 2026-11-17: at 1518x845 slots 11-20 ran under the Close/Save foot)
       const inTown = (e) => { for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k]; e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null }); };
       /* 1280x800: the World is tall enough that a docked window stays above the bar (530 px, DOCK_ROOM_PX 525) and Hunt prep needs more, so only
          its `rise` lifts it. Since the place's row went into the top bar (v0.2.141, every World 45 px taller) Hunt prep fits whole above the

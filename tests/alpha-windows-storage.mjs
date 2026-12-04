@@ -105,9 +105,9 @@ const LISTS = [['t', 'storage'], ['b', 'inventory'], ['v', 'shop', 'Sell'], ['g'
 
 /* The page rules, in the monolith's order (a mutant is caught by the first rule that goes red: tests/_alpha-windows.mjs pageRun). */
 async function checks(overrides, shots, opts) {
-  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, null, async ({ fails, open, shot, runs }) => {
     /* mutant-rules-start */
-    { // AW-65 a Storage press answers in view
+    if (runs('AW-65')) { // AW-65 a Storage press answers in view
       const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
       const W65 = '[data-hs-win="storage"] ';
       const STACK = W65 + '[data-side="bag"] .hw-pocket[data-item="copper_ore"]';
@@ -246,7 +246,7 @@ async function checks(overrides, shots, opts) {
       }
     }
 
-    { // AW-18 amounts in Storage; AW-19 bury — a stateful stub: the server's answer moves its own counts
+    if (runs('AW-18', 'AW-19', 'AW-18b', 'AW-23', 'AW-20')) { // AW-18 amounts in Storage; AW-19 bury — a stateful stub: the server's answer moves its own counts
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
         e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, bank_cap: 40 });
@@ -419,7 +419,7 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-18q PRESSES QUEUE, AW-18m DEPOSIT ALL MATERIALS (audit 2026-11-18 A8: a full bag at Level 45 took 46 shift-clicks to empty, and two
+    if (runs('AW-18q', 'AW-18m')) { // AW-18q PRESSES QUEUE, AW-18m DEPOSIT ALL MATERIALS (audit 2026-11-18 A8: a full bag at Level 45 took 46 shift-clicks to empty, and two
       // presses a second dropped some and met "Too many changes, try again"). A stateful stub: each answer moves the server's own counts.
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];

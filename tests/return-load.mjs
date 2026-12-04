@@ -136,10 +136,37 @@ async function until(page, fn, arg, ms = 30000) {
   }
   return null;
 }
-const workerAt = (page, version) => until(page, async (v) => {
+/* The worker of `version` active and alone: true, or null when it never comes. 120 s for a slow runner's first fill, but no wait on an answer
+   already given (lane/inpage-timeouts2, 2026-12-04: in-page-15 cancelled at 34 on 47336044489, two RL-5 mutants 2 min each here): the tab's
+   brake fired (a purged tab never registers again, RL-6), or the worker stands installed and waiting WAITING_MS (its install ends on
+   skipWaiting, so nothing will move it once the page is up). */
+const WAITING_MS = 30000;
+async function workerAt(page, version) {
+  let waiting = 0;
+  for (const end = Date.now() + 120000; Date.now() < end; await sleep(120)) {
+    let at = '';
+    try {
+      at = await page.evaluate(async (v) => {
+        if (sessionStorage.getItem('hr-sw-purged') === '1') return 'purged';
+        const r = await navigator.serviceWorker.getRegistration();
+        if (r && r.active && r.active.state === 'activated' && !r.installing && !r.waiting && r.active.scriptURL.endsWith('sw.js?v=' + v)) return 'on';
+        return r && r.waiting && r.waiting.scriptURL.endsWith('sw.js?v=' + v) ? 'waiting' : '';
+      }, version);
+    } catch (e) { /* on its way to the next load */ }
+    if (at === 'on') return true;
+    if (at === 'purged') return null;
+    waiting = at === 'waiting' ? waiting || Date.now() : 0;
+    if (waiting && Date.now() - waiting > WAITING_MS) return null;
+  }
+  return null;
+}
+/* The brake's wipe ('wiped': the once-only flag and the form), or the other answer already given ('kept': our worker of `version` active,
+   the page registered in place of wiping, kill-switch register()), so a mutant that keeps the brake off is not a 30 s wait (RL-7, RL-8). */
+const wipedAt = (page, version) => until(page, async (v) => {
+  if (sessionStorage.getItem('hr-sw-purged') === '1' && document.querySelector('form[data-auth="sign-in"]')) return 'wiped';
   const r = await navigator.serviceWorker.getRegistration();
-  return !!(r && r.active && r.active.state === 'activated' && !r.installing && !r.waiting && r.active.scriptURL.endsWith('sw.js?v=' + v));
-}, version, 120000);
+  return r && r.active && r.active.state === 'activated' && r.active.scriptURL.endsWith('sw.js?v=' + v) ? 'kept' : null;
+}, version);
 const stateOf = (page) => page.evaluate(async () => {
   const keys = await caches.keys();
   const out = { keys, regs: (await navigator.serviceWorker.getRegistrations()).map((r) => (r.active || r.waiting || r.installing || {}).scriptURL || ''), controlled: !!navigator.serviceWorker.controller,
@@ -358,8 +385,7 @@ const RULES = {
       s.extra = { 'stranger.js': '// a stranger' };
       await expiry();
       await page.goto(s.base + '/play.html', { waitUntil: 'commit' });
-      const wiped = await until(page, () => sessionStorage.getItem('hr-sw-purged') === '1' && !!document.querySelector('form[data-auth="sign-in"]'));
-      if (!wiped) return what + ' was not wiped';
+      if ((await wipedAt(page, REAL)) !== 'wiped') return what + ' was not wiped';
       await sleep(400);
       const st = await stateOf(page);
       if (st.regs.length || st.keys.length) return what + ' left: ' + JSON.stringify([st.regs, st.keys]);
@@ -376,8 +402,7 @@ const RULES = {
     s.brakeOff = true;
     await expiry();
     await page.goto(s.base + '/play.html', { waitUntil: 'commit' });
-    const wiped = await until(page, () => sessionStorage.getItem('hr-sw-purged') === '1' && !!document.querySelector('form[data-auth="sign-in"]'));
-    if (!wiped) return 'the brake did not reach the player';
+    if ((await wipedAt(page, NEXT)) !== 'wiped') return 'the brake did not reach the player';
     await page.waitForLoadState('load');
     await sleep(600);
     const st = await stateOf(page);
@@ -523,9 +548,12 @@ async function checks(overrides, only) {
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */
       page.on('console', (m) => { if (m.type() === 'error' && !/ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION|Failed to load resource|Failed to fetch/.test(m.text())) errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+      /* The form; false when it does not come in 45 s, or at once when the load shell put up its Reload press (its two reloads spent, no
+         form comes by itself: an RL-9 mutant that blanks the page was a 45 s wait). */
       s.visit = async (p) => {
         await p.goto(s.base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
-        return p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false);
+        return Promise.race([p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false),
+          p.waitForSelector('.boot-shell-again', { timeout: 45000 }).then(() => false, () => new Promise(() => {}))]);
       };
       opened.push({ s, other, ctx });
       return { page, s, other, ctx, errors };

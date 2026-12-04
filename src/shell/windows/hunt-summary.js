@@ -22,7 +22,7 @@ import { whole, gold, listWords } from '../../render/format.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { withNeed } from '../gear-gate.js';
 import { runIntent } from '../intent-words.js';
-import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, rejoinWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
+import { endedSessionOf, sanitizeSummaries, huntAgainOf, againRoute, againWord, againWithBag, endWords, reasonWords, groundTitle, goldKeptOf, roomsCleared } from '../../hunt-view/summary-model.js';
 import { callOfHunt } from '../../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt } from '../../data/boss-halls.js';
 import { packFor } from '../hunt-list.js';
@@ -309,8 +309,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
     /* back into the hunt its party is still on (againRoute 'enter' with a party): the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
-    const back = route && route.how === 'enter' && partyMembershipOf(cs) ? rejoinWord(partyMembershipOf(cs)) : null;
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : back ? t(back) : t('controls.hunt_again'));
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : t(againWord(partyMembershipOf(cs), route)));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
     const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');

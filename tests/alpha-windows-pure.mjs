@@ -1319,7 +1319,7 @@ async function panelLeftovers(base) {
 
 const MUTANTS = [
   /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */
-  ['qa14: a seat that never went reads Rejoin', 'src/shell/windows/hunts.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
+  ['qa14: a seat that never went reads Rejoin', 'src/hunt-view/summary-model.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
   ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
   ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],

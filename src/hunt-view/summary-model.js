@@ -452,6 +452,12 @@ export function rejoinWord(party) {
   return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';
 }
 
+/** Hunt again's word for `route` (againRoute): back into the hunt its party is still on, the seat's own Rejoin or Join, as the party panel's seat
+    and Hunts' Enter say it (QA pass 15: the summary read "Hunt again" beside the seat's "Rejoin"); else Hunt again. A text key. Pure. */
+export function againWord(party, route) {
+  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';
+}
+
 export function againRoute(party, hunt) {
   if (!party) return { how: 'enter', why: '' };
   if (party.seats.some((s) => s.seat !== party.me && s.hunting)) {

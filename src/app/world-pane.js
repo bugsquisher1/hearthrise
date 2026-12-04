@@ -23,6 +23,10 @@ import { roomWindowOf } from '../data/world/house-layouts.js';
 import { connection, loadingWords } from '../net/connection.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { rowOffered } from '../shell/launcher.js';
+import { keyBelongsToField } from '../utils/dom.js';
+
+/* The most keys held while a hero's screen comes up (a burst of presses, never a held key's stream). */
+const HELD_KEYS_MAX = 4;
 
 /* The windows a town keeper or station opens (a tapped prop's `window`), and nothing else. */
 const KEEPER_WINDOWS = new Set([...TAP_WINDOWS, ...Object.values(SINK_TAPS).map((t) => t.window)]);
@@ -92,6 +96,16 @@ export async function mountWorldPane(host, character, o) {
   const placeSlot = opts.screen ? opts.screen.querySelector('.char-place') : null;
   if (placeSlot) placeSlot.replaceChildren(chrome);
 
+  /* KEYS PRESSED WHILE THE HERO'S SCREEN COMES UP (QA pass 15: the first hotkey within about a second of a hero switch was lost, 2 of 3:
+     the last screen's keys left with it and this one's start with its shell, after the World boots). Held from here to the shell's mount,
+     then pressed again in order on the document. Not a key in a field, a held key's repeat or a chord; and from the document no key presses
+     a HUD control (window-focus.js: Backspace leaves only from the World), so a key held here opens a window or acts on the bar, never leaves. */
+  const held = [];
+  const holdKey = (e) => {
+    if (held.length < HELD_KEYS_MAX && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !keyBelongsToField(e.target, e.key)) held.push({ key: e.key, code: e.code, shiftKey: e.shiftKey });
+  };
+  doc.addEventListener('keydown', holdKey, true);
+
   /* The character's own display scratch (SCRATCH): Town or Home, where its hero stands at home. Never sent. */
   const scratch = scratchOf(character);
   const view = () => worldViewOf(character.record, scratch);
@@ -150,6 +164,8 @@ export async function mountWorldPane(host, character, o) {
   const inHunt = () => !!character.read('hunt') || !!view()._huntId;
   shell = mountShell(stage, { character, screen: opts.screen || doc.body, inHunt, peers: opts.peers, account: opts.account,
     alerts: opts.alerts, goTo: opts.goTo, heroAt: () => runtime && runtime.heroAt() });
+  doc.removeEventListener('keydown', holdKey, true);
+  for (const k of held) doc.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown', Object.assign({ bubbles: true, cancelable: true }, k)));
   const offInset = shell.onInset((inset) => { if (runtime) runtime.setInset(inset); });
   /* ONE REPAINT PER TASK (tests/perf-budget.mjs; live v0.2.23, Andy in Firefox): an answer emits, and
      its listeners emit again inside it (an alert writes its residue, the summary recorder its list), so

@@ -6282,6 +6282,8 @@ jobs:
       # ── END SELF-REGISTERED GUARDS ──
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 34: the full sweep measured 13.5 min, x2, with 20 min for the install's own deadlines.
+  # 2026-12-04 (lane/inpage-timeouts2): CANCELLED at its 34 on 47336044489 once Return load's mutants registered here; they moved to
+  # in-page-60. The shard alone now runs 21.2 min (that run) to 25.6 (nightly 47020384536), past this budget's x2: its plan wants re-measuring.
   in-page-15:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -6315,14 +6317,6 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/return-load.mjs
-      - name: Return load mutants (sw.js, play.html)
-        if: ${{ !cancelled() }}
-        run: |
-          node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-5 ── SPLIT OUT OF db-replay-3 2026-10-06 (CI-SPLIT-5). The
   # GitHub run for e585a031 (branch next, run 37470960216) CANCELLED db-replay-3
@@ -6633,6 +6627,37 @@ jobs:
           node tools/mutant-gate.mjs node tools/qa/local-world.mjs --selftest
           node tools/mutant-gate.mjs node tools/race-test.mjs --selftest
           node tools/mutant-gate.mjs node tests/recipe-yield-guard.mjs --mutate
+
+  # in-page-60: Return load's mutants, out of in-page-15 (lane/inpage-timeouts2, 2026-12-04). They registered themselves beside Hunt screen
+  # shard 9 of 13 (21.2 min there on 47336044489, 25.6 on the nightly 47020384536), and in-page-15 was CANCELLED at its 34 with 28 of 34
+  # caught. Measured locally (the runner's pace: the plain run 89 s here, 98 on that run), the waits ending on an answer already given:
+  # setup and the gate's plan 1.5 + control 1.5 + 34 mutants 5.6 = 8.6 min (11.9 before); x2 = 17, with 20 min for the install's own
+  # deadlines 29. Registered by the guard's own header.
+  in-page-60:
+    runs-on: ubuntu-latest
+    needs: release-proven
+    if: ${{ !cancelled() && needs.release-proven.outputs.proven != 'true' }}
+    timeout-minutes: 29
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/return-load.mjs
+      - name: Return load mutants (sw.js, play.html)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # pg17-load: THE REAL-CONCURRENCY GATE, NIGHTLY ONLY (lane/c-ops-gates, 2026-11-19; server audit
   # tools/qa/audit-2026-11-19-server/findings.md row 8: "lock orders never ran on two backends", the rig last ran 11-02).

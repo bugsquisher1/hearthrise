@@ -8,7 +8,7 @@
 //
 // ci-step: in-page | Return load - the worker keeps the versioned files (sw.js, play.html)
 // ci-run: node tests/return-load.mjs
-// ci-step: in-page-15 | Return load mutants (sw.js, play.html)
+// ci-step: in-page-60 | Return load mutants (sw.js, play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/return-load.mjs --mutate
 // mutant-anchors: sw.js src/platform/sw-killswitch.js src/platform/load-shell.js
 // mutant-writes-tree: no — mutants are served by this file's own server, never written
@@ -548,12 +548,9 @@ async function checks(overrides, only) {
       /* Supabase's, Sentry's and PostHog's hosts do not resolve here: that is the setup, not a page fault */
       page.on('console', (m) => { if (m.type() === 'error' && !/ERR_NAME_NOT_RESOLVED|ERR_NAME_RESOLUTION|Failed to load resource|Failed to fetch/.test(m.text())) errors.push(m.text()); });
       page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-      /* The form; false when it does not come in 45 s, or at once when the load shell put up its Reload press (its two reloads spent, no
-         form comes by itself: an RL-9 mutant that blanks the page was a 45 s wait). */
       s.visit = async (p) => {
         await p.goto(s.base + '/play.html', { waitUntil: 'commit', timeout: 60000 });
-        return Promise.race([p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false),
-          p.waitForSelector('.boot-shell-again', { timeout: 45000 }).then(() => false, () => new Promise(() => {}))]);
+        return p.waitForSelector(FORM, { timeout: 45000 }).then(() => true, () => false);
       };
       opened.push({ s, other, ctx });
       return { page, s, other, ctx, errors };

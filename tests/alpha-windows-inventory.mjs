@@ -511,7 +511,11 @@ async function checks(overrides, shots, opts) {
           artOk(m, 'Storage');
           /* TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4): the storage's well at the left, the bag's at the right, starting and ending on
              one line, each drawing the room the server says it has left (100 a container), and no pocket in view cut at either well's foot */
-          if (want.apart) {
+          /* at the viewport's height and half a pocket shorter: one height can leave a whole row at both feet by chance (qa13-layout's kind
+             row did at 1440x900, and the snap's mutant passed), two heights half a row apart cannot both */
+          for (const short of want.apart ? [0, want.pocket / 2] : []) {
+            if (short) { await page.setViewportSize({ width: vw, height: vh - short }); await page.waitForTimeout(400); }
+            const at = short ? tag + '(' + (vh - short) + ' high) ' : tag;
             const s = await page.evaluate(() => Array.from(document.querySelectorAll('[data-hs-win="storage"] .hw-store-well')).map((w) => {
               const r = w.getBoundingClientRect(), foot = r.top + w.clientTop + w.clientHeight;
               const cut = Array.from(w.querySelectorAll('.hw-pocket')).filter((p) => { const q = p.getBoundingClientRect(); return q.top < foot - 0.5 && q.bottom > foot + 0.5; }).length;
@@ -519,15 +523,16 @@ async function checks(overrides, shots, opts) {
                 pockets: w.querySelectorAll('.hw-pocket').length, items: w.querySelectorAll('.hw-pocket[data-item]').length, cut };
             }));
             const [bank, bag] = [s.find((x) => x.side === 'bank'), s.find((x) => x.side === 'bag')];
-            if (!bank || !bag) fails.push(tag + 'Storage has no two wells: ' + JSON.stringify(s));
+            if (!bank || !bag) fails.push(at + 'Storage has no two wells: ' + JSON.stringify(s));
             else {
-              if (!(bank.right <= bag.left) || Math.abs(bank.top - bag.top) > 1) fails.push(tag + 'Storage stacks its grids, not side by side: ' + JSON.stringify(s));
-              if (Math.abs(bank.bottom - bag.bottom) > 1) fails.push(tag + 'the two wells end apart: ' + JSON.stringify(s));
-              if (bank.cut || bag.cut) fails.push(tag + 'a pocket is cut at a well\'s foot: ' + JSON.stringify(s));
-              if (bank.pockets !== 100 || bag.pockets !== 100 || !bank.items || !bag.items) fails.push(tag + 'a well does not draw the room the server says it has (100 each): ' + JSON.stringify(s));
-              if (!bank.scrolls || !bag.scrolls) fails.push(tag + 'CONTROL: a full container does not overflow its well: ' + JSON.stringify(s));
+              if (!(bank.right <= bag.left) || Math.abs(bank.top - bag.top) > 1) fails.push(at + 'Storage stacks its grids, not side by side: ' + JSON.stringify(s));
+              if (Math.abs(bank.bottom - bag.bottom) > 1) fails.push(at + 'the two wells end apart: ' + JSON.stringify(s));
+              if (bank.cut || bag.cut) fails.push(at + 'a pocket is cut at a well\'s foot: ' + JSON.stringify(s));
+              if (bank.pockets !== 100 || bag.pockets !== 100 || !bank.items || !bag.items) fails.push(at + 'a well does not draw the room the server says it has (100 each): ' + JSON.stringify(s));
+              if (!bank.scrolls || !bag.scrolls) fails.push(at + 'CONTROL: a full container does not overflow its well: ' + JSON.stringify(s));
             }
           }
+          if (want.apart) { await page.setViewportSize({ width: vw, height: vh }); await page.waitForTimeout(300); }
         }
         if (!(await openWin(page, 'v', 'shop'))) fails.push(tag + 'the Shop did not open');
         else {

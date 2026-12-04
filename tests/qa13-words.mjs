@@ -77,8 +77,10 @@ async function pure(base) {
     const party = { isLeader: false, leaderName: 'Orrin', me: 1, hunt: 'wickstead', seats: [{ seat: 0, hunting: true }, { seat: 1, hunting: false }] };
     is('QX-REJOIN', [H.enterOffWords(party, 'wickstead', 'wickstead'), H.enterOffWords(party, 'wickstead', 'meadowbrook_thicket'), H.enterOffWords(party, null, 'meadowbrook_thicket')],
       ['', 'Party still hunting Wickstead', 'Party: Orrin picks the hunt'], 'a member\'s Enter on the party\'s ground, on another, and with the party home');
-    is('QX-REJOIN', [H.rejoinOff('wickstead'), H.rejoinOff(null), H.rejoinOff('krells_hold_hall'), H.leadWords({ rejoin: 'krells_hold_hall', party }), H.leadWords({ rejoin: 'wickstead', party })],
-      ['', '', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is hunting Wickstead · Rejoin to go back'], 'a party in a boss room');
+    is('QX-REJOIN', [H.rejoinOff('wickstead'), H.rejoinOff(null), H.rejoinOff('krells_hold_hall'), H.leadWords({ rejoin: 'krells_hold_hall', party }), H.leadWords({ rejoin: 'wickstead', party }),
+      H.leadWords({ rejoin: 'wickstead', party: Object.assign({}, party, { seats: [{ seat: 0, hunting: true }, { seat: 1, hunting: false, ended: true }] }) })],
+      ['', '', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is in Krell\'s Hall · No way in until the fight ends', 'Your party is hunting Wickstead · Join to hunt with them',
+        'Your party is hunting Wickstead · Rejoin to go back'], 'a party in a boss room, and its ground for a seat that never went (Join) and one the server says came home from it (Rejoin, its `ended`)');
   }
 
   { // QX-END, QX-WHY: the real account session, alert centre and chat

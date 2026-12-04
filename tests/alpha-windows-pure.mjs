@@ -64,7 +64,7 @@ async function pure() {
   const replayed = await askIt({ ok: true, body: { ok: true, receipt: null } });
   const refused = await askIt({ ok: false, body: { ok: false, receipt: { gold: 5 } } });
   if (sold10k.paid !== 10000 || 'paid' in replayed || 'paid' in refused) fails.push('AW-0 the receipt reads ' + JSON.stringify([sold10k, replayed, refused]));
-  if (edgeBody(0, 'shop_buy', { offer: 'supply.wheat_bread', qty: 2, price: 1 }, 'x')) fails.push('AW-0 edgeBody let a price field through');
+  fails.push(...priceProbe(edgeBody));
   if (edgeBody(0, 'grant_gold', { qty: 1 }, 'x')) fails.push('AW-0 edgeBody built an unknown verb');
   if (!edgeBody(0, 'vendor_sell_many', { lines: [{ item: 'rat_tail', qty: 3 }] }, 'x')) fails.push('AW-0 edgeBody refused a well-formed sale');
   /* AW-19: a fuel run the server holds gets the Stop line (every kind: party-ui PI-TOWN); since the bench cut (09-crafting 4.17) a gathering
@@ -1510,6 +1510,14 @@ async function main() {
   return plain(g);
 }
 
+/* AW-0's price probe: a shop_buy that is well-formed but for an unlisted `price`, so only the unlisted-field rule can
+   refuse it (a probe missing a required field, e.g. `shown` since sec-fix-b, was refused for that and hid the rule). */
+const SHOP_ASK = Object.freeze({ offer: 'supply.wheat_bread', qty: 2, shown: 10 });
+function priceProbe(edgeBody) {
+  if (!edgeBody(0, 'shop_buy', { ...SHOP_ASK }, 'x')) return ['AW-0 edgeBody refused a well-formed shop_buy (the price probe would prove nothing)'];
+  return edgeBody(0, 'shop_buy', { ...SHOP_ASK, price: 1 }, 'x') ? ['AW-0 edgeBody let a price field through'] : [];
+}
+
 /* The edge-body mutant is a pure module: run AW-0 against the planted text, imported from a temp copy of src (a
    data: URL cannot resolve its relative imports, e.g. ./refusal.js since say-why). */
 async function pureMutant(text) {
@@ -1518,7 +1526,7 @@ async function pureMutant(text) {
     cpSync(join(ROOT, 'src'), join(tmp, 'src'), { recursive: true, filter: (p) => !/[\\/]vendor([\\/]|$)/.test(p.slice(ROOT.length)) });
     writeFileSync(join(tmp, 'src/session/edge-intents.js'), text);
     const { edgeBody } = await import(pathToFileURL(join(tmp, 'src/session/edge-intents.js')).href);
-    return edgeBody(0, 'shop_buy', { offer: 'supply.wheat_bread', qty: 2, price: 1 }, 'x') ? ['AW-0 edgeBody let a price field through'] : [];
+    return priceProbe(edgeBody);
   } finally { rmSync(tmp, { recursive: true, force: true }); }
 }
 

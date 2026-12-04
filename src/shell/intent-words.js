@@ -28,7 +28,7 @@ import { trainingRefusal } from './training-words.js';
 import { factionRefusal } from './faction-words.js';
 import { towerRefusal } from './tower-words.js';
 import { jobRefusal } from './job-words.js';
-import { ASK_STANDS_MS, asksFirst, askStands } from './armed-ask.js';
+import { ASK_STANDS_MS, asksFirst, askStands, dropAsk } from './armed-ask.js';
 import { manyName } from '../data/plurals.js';
 
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -46,10 +46,20 @@ function familyWords(code) {
     one press of `what` at `price`, true when it only asked, its words on `sc`'s line. A moved price asks again. */
 export function paysFirst(sc, cs, what, price) {
   const purse = goldOf(cs);
+  /* ...NEVER A PRICE THE PURSE CAN'T PAY (QA pass 16: 3,200 gp was asked "Pay 100,000 gp? · Gold left: 0", then refused): the press says the need and asks nothing */
+  if (purseShort(cs, price)) { dropAsk(sc); sc.msg = needGoldWords(price); return true; }
   return asksFirst(sc, { key: what + price, words: t('controls.pay_ask', { price: gold(price), left: whole(Math.max(0, (purse || 0) - price)) }) });
 }
-/** ...and its button's word: Sure? while the question stands, else `words`. */
-export const payWord = (sc, what, price, words) => (askStands(sc, what + price) ? t('controls.sure') : words);
+/** ...and its button's word: "Need 100,000 gp" when the server's purse can't pay it (`cs` given; the button is then off: purseShort),
+    Sure? while the question stands, else `words`. */
+export const payWord = (sc, what, price, words, cs) => (cs && purseShort(cs, price) ? needGoldWords(price) : askStands(sc, what + price) ? t('controls.sure') : words);
+/** Is the purse the server last stated under `price`? False while either is unknown (the server judges the press). */
+export function purseShort(cs, price) {
+  const purse = goldOf(cs);
+  return Number.isSafeInteger(purse) && Number.isSafeInteger(price) && price > purse;
+}
+/** "Need 100,000 gp": a paid press the purse can't pay, off. */
+export const needGoldWords = (price) => t('controls.need_gold', { price: gold(price) });
 
 /** The plain-words reason for a refusal code: the verb's own line for it, the code's own line, its family's, else the fallback. */
 export function refusalWords(code, verb) {

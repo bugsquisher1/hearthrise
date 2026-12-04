@@ -12,7 +12,7 @@ import { rows, text, cls, prop, element } from '../../../render/paint.js';
 import { gold } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
 import { keyRingOf } from '../../../session/item-sections.js';
-import { runIntent } from '../../intent-words.js';
+import { runIntent, paysFirst, payWord, purseShort } from '../../intent-words.js';
 import { pocketHtml, patchCount } from './pockets.js';
 
 /** The tab (hidden until the server sends the section). */
@@ -41,18 +41,20 @@ export function patchRing(root, st, doc, glyphs) {
   text(none, words);
   const buy = pane.querySelector('[data-hs-act="ring-unlock"]');
   prop(pane.querySelector('.hw-ring-do'), 'hidden', ring.unlocked || !ring.offer);
-  text(buy, ring.offer ? t('bag.ring_unlock', { gold: gold(ring.offer.gold) }) : '');
-  /* with no offer the whole row is hidden above; on screen it is off only while the press is out */
-  prop(buy, 'disabled', !!st.sc.pending);
+  /* the price asks once (Sure?), and a purse the server says can't pay it reads "Need 25,000 gp" (QA pass 16: 25,000 gp went on one press) */
+  text(buy, ring.offer ? payWord(st.sc, 'ring', ring.offer.gold, t('bag.ring_unlock', { gold: gold(ring.offer.gold) }), st.cs) : '');
+  /* with no offer the whole row is hidden above; on screen it is off while the press is out or the purse is short */
+  prop(buy, 'disabled', !!st.sc.pending || (!!ring.offer && purseShort(st.cs, ring.offer.gold)));
 }
 
-/** ONE unlock_buy naming the server's offer; its refusal is said by runIntent and re-reads the envelope (storage.js's Expand, the same). */
+/** ONE unlock_buy naming the server's offer, asked once at its price; its refusal is said by runIntent and re-reads the envelope (storage.js's Expand, the same). */
 export function unlockRing(st, repaint) {
   const ring = keyRingOf(st.cs);
   if (!ring || ring.unlocked || !ring.offer) return;
   const offer = ring.offer.offer, shown = ring.offer.gold;
   st.sc.menu = null;
   st.sc.msgAt = null;
+  if (paysFirst(st.sc, st.cs, 'ring', shown)) { repaint(); return; }
   /* a refusal re-reads the hero in the session (character-session.js _settled): the offer shown is the server's again */
   return runIntent(st.sc, repaint, () => st.cs.edgeIntent('unlock_buy', { offer, shown }), t('bag.ring_unlocking'), () => t('bag.ring_unlocked'), st.cs);
 }

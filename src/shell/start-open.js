@@ -74,7 +74,8 @@ export function createHomeAside(of, later, fighting) {
     /** A home window in a hunt: true when it steps aside. Only one that opens by itself does (Chat): one the player opened (a creature's
         facts), asked for or is typing in stands where it finds room. `cramped`: its home column has no room for it (QA pass 15, 1366x768
         with four seats, it slid into the middle of the fight for the whole hunt): then a Chat opened before this hunt steps aside too;
-        one opened in it stands where it finds room, the player's own pick, until they shut it. */
+        one opened in it stands at its home, over the panel's foot if it must, never out over the fight (QA pass 16: hud.js homeAt
+        slides no window in a hunt), the player's own pick, until they shut it. */
     steps(id, typing, cramped = false) {
       const { wm } = of();
       if (typing) { ASKED.set(key(), id); now = id; }

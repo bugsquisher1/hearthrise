@@ -9,7 +9,7 @@
 //   node tests/chat-social.mjs --mutate --only=FR-2   just the mutants whose name holds that text
 //   node tests/chat-social.mjs --shots <dir>  also write the visual-gate screenshots (1440x900, 922x423)
 //
-// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js
+// mutant-anchors: src/social/ src/session/residue.js src/data/chat-channels.js src/data/shell-windows.js src/shell/window-sizes.js src/shell/windows/inventory/index.js src/shell/windows/chat-crier.js src/shell/windows/chat-crier-door.js src/shell/social-watch.js src/styles/hunt.css src/styles/app.css src/styles/windows.css src/shell/context-menu.js src/shell/menu-providers.js src/shell/windows/chat.js src/shell/windows/chat-combat.js src/shell/windows/friends.js src/shell/windows/block-list.js src/hunt-view/scene.js src/session/party-sections.js src/world/world-boot.js src/shell/shell.js src/shell/hud.js src/styles/shell.css src/shell/start-open.js src/shell/window-manager.js src/data/social-menu.js
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half of every rule (the sender's name, level and role stamped by
@@ -1608,6 +1608,19 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         if (!insp) fails.push('CW-4 [' + tag + '] Inspect did not show the worn sword');
         if (reached) fails.push('CW-4 [' + tag + '] a press on the menu reached the World (' + reached + ')');
         if (shots) await page.screenshot({ path: join(shots, 'inspect-' + tag + '.png') });
+        /* QA pass 16: an action against another player asks once: Block reads Sure? and its question, sends nothing; a closed menu forgets it */
+        const blocks = () => s.calls.filter((c) => c.name === 'hr_block_set').length, b0 = blocks();
+        const blockRow = async () => { await nameBox.click({ button: 'right' }); await wait(page, () => document.querySelector('.hw-menu.is-on [data-hs-act="block"]'), null, 2000);
+          return page.evaluate(() => [document.querySelector('.hw-menu.is-on [data-hs-act="block"]').textContent, (document.querySelector('.hw-menu.is-on .hw-menu-say') || {}).textContent || ''].join(' | ')); };
+        if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] CONTROL: the menu\'s Block reads otherwise');
+        await page.click('.hw-menu.is-on [data-hs-act="block"]');
+        await page.waitForTimeout(300);
+        const said = await page.evaluate(() => [document.querySelector('.hw-menu.is-on [data-hs-act="block"]').textContent, document.querySelector('.hw-menu.is-on .hw-menu-say').textContent].join(' | '));
+        if (!/^Sure\? \| Block .+\?$/.test(said) || blocks() !== b0) fails.push('CW-4 [' + tag + '] one press of Block reads ' + JSON.stringify(said) + ' and sent ' + (blocks() - b0) + ' (QA 16: an action on another player asks once)');
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+        if ((await blockRow()) !== 'Block | ') fails.push('CW-4 [' + tag + '] a menu opened again still asks its Block');
+        await page.keyboard.press('Escape');
       }
       /* The Friends window opens on N with its block list (the `blocked-players` settings row's panel). */
       await page.mouse.click(2, vp.height - 2);
@@ -1764,6 +1777,9 @@ const PURE_MUTANTS = [
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
+  /* QA pass 16: an action against another player asks once */
+  ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
+  ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
   ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
   ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
   ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],

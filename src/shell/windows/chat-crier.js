@@ -9,7 +9,7 @@ import { CRIER } from '../../data/chat-channels.js';
 import { readSinks } from '../../session/town-intents.js';
 import { text, prop } from '../../render/paint.js';
 import { whole, gold } from '../../render/format.js';
-import { refusalText, refusalWords, paysFirst, payWord } from '../intent-words.js';
+import { refusalText, refusalWords, paysFirst, payWord, purseShort } from '../intent-words.js';
 import { holdAsks } from '../armed-ask.js';
 import { levelOf } from '../../session/character-sections.js';
 import { nameOf } from '../../session/item-sections.js';
@@ -65,14 +65,18 @@ export function patchCrier(body, ctx) {
   const muted = !!(q && q.mutedUntil);
   /* ...and so does this hero's Level under the Crier's (the server's crier_level): off, the requirement said, no price asked */
   const need = crierBlock(ctx.character, q);
-  const off = s.pending || !q || q.price === null || muted || !!need;
+  /* ...a purse the server says can't pay it reads "Need 1,000 gp", off (QA pass 16) */
+  const off = s.pending || !q || q.price === null || muted || !!need || purseShort(ctx.character, q.price);
+  /* A HERO UNDER THE CRIER'S LEVEL IS OFFERED NO PRICE (QA pass 16: a disabled "Cry it: 1,000 gp" stood over "Requires Level 10"): the presses
+     go and the requirement is the bar's one line */
+  prop(body.querySelector('.hc-crier-do'), 'hidden', !!need);
   const cry = body.querySelector('.hc-cry');
-  text(cry, q && q.price === null ? CRIER.done : payWord(s, 'cry', q ? q.price : null, cryWords(q ? q.price : null)));
+  text(cry, q && q.price === null ? CRIER.done : payWord(s, 'cry', q ? q.price : null, cryWords(q ? q.price : null), ctx.character));
   prop(cry, 'disabled', off);
   const again = body.querySelector('.hc-again');
   const last = q && q.lastLine;
   prop(again, 'hidden', !last);
-  if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last)); again.title = last; }
+  if (last) { text(again, payWord(s, 'again', q.price, 'Again: ' + last, ctx.character)); again.title = last; }
   prop(again, 'disabled', off);
   /* one line under the buttons: the server's answer while it stands, what the Crier does otherwise */
   text(body.querySelector('.hc-crier-msg'), s.msg || (muted ? refusalWords('muted', 'crier') : need || (q ? CRIER.note(q) : 'Asking the Crier…')));

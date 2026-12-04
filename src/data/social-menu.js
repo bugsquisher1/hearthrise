@@ -9,21 +9,23 @@
 //   label     the button's words; a function of the target when it names it
 //   provider  which system's provider owns the entry
 //   targets   the target kinds it can apply to (player | monster)
+//   ask       an action against another player asks once before it runs (QA pass 16): the question, {name} the target's;
+//             the entry's button reads Sure? until the next press runs it, and a closed menu forgets it
 // ════════════════════════════════════════════════════════════════════════
 
 export const MENU_ENTRIES = Object.freeze([
   Object.freeze({ id: 'inspect', label: 'Inspect gear', provider: 'inspect', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'message', label: 'Message', provider: 'whispers', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'friend-add', label: 'Add friend', provider: 'friends', targets: Object.freeze(['player']) }),
-  Object.freeze({ id: 'friend-remove', label: 'Remove friend', provider: 'friends', targets: Object.freeze(['player']) }),
+  Object.freeze({ id: 'friend-remove', label: 'Remove friend', provider: 'friends', targets: Object.freeze(['player']), ask: 'Remove {name} from your friends?' }),
   Object.freeze({ id: 'party-invite', label: 'Invite to party', provider: 'party', targets: Object.freeze(['player']) }),
   /* One of your own characters (its strip tab) that sits in a party: that character leaves it. */
   Object.freeze({ id: 'party-leave', label: 'Leave party', provider: 'party', targets: Object.freeze(['player']) }),
   /* A seat of the party this hero leads, in town and in a hunt. */
-  Object.freeze({ id: 'party-remove', label: 'Remove from party', provider: 'party', targets: Object.freeze(['player']) }),
+  Object.freeze({ id: 'party-remove', label: 'Remove from party', provider: 'party', targets: Object.freeze(['player']), ask: 'Remove {name} from the party?' }),
   /* Trade moves gold and items between players: it gets its own server lane and the Security review first. */
   Object.freeze({ id: 'trade', label: 'Trade', provider: 'trade', targets: Object.freeze(['player']), hidden: true }),
-  Object.freeze({ id: 'block', label: 'Block', provider: 'blocks', targets: Object.freeze(['player']) }),
+  Object.freeze({ id: 'block', label: 'Block', provider: 'blocks', targets: Object.freeze(['player']), ask: 'Block {name}?' }),
   Object.freeze({ id: 'unblock', label: 'Unblock', provider: 'blocks', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'look', label: 'Look', provider: 'look', targets: Object.freeze(['monster']) }),
 ].map((r, i) => Object.freeze(Object.assign({ order: i }, r))));

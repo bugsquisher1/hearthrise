@@ -346,9 +346,11 @@ export function homeAboveBar(pane, bars, gap, bottom, boxHeight) {
  * to use) it slides right past the widgets in its way, as far as it must. If no left clears them inside
  * `boxWidth`, it keeps its home column and the room, however small: the widget stays readable and clickable.
  * `pane` {left, width} is the window's HOME column; rects {left, top, width, height} in the box's px.
+ * `slide` false (a hunt): it never slides out into the World, where the fight is (QA pass 16, 1366x768 with four seats: Chat opened
+ * in the hunt stood over the heroes and the monsters); it keeps its home column, as when no left clears them.
  * Returns {left, bottom, max} (`max` null when nothing caps it). Pure.
  */
-export function homeAt(pane, bars, tops, gap, bottom, box, minH) {
+export function homeAt(pane, bars, tops, gap, bottom, box, minH, slide = true) {
   const fit = (left) => {
     const col = { left, width: pane.width };
     const at = homeAboveBar(col, bars, gap, bottom, box.height);
@@ -362,7 +364,7 @@ export function homeAt(pane, bars, tops, gap, bottom, box, minH) {
   };
   const home = fit(pane.left);
   let at = home;
-  for (let n = 0; n <= tops.length && at.low.length; n++) {
+  for (let n = 0; slide && n <= tops.length && at.low.length; n++) {
     const left = Math.max(...at.low.map((q) => q.left + q.width)) + gap;
     if (left + pane.width > box.width - gap) break;
     at = fit(left);

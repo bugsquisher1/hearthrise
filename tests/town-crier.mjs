@@ -73,6 +73,10 @@ export const MUTANTS = {
     js: ['src/shell/windows/chat-crier.js', [["return CRIER.cry + (Number.isSafeInteger(price) ? ': ' + gold(price) : '');", 'return CRIER.cry;']]] },
   level_after_price: { arm: 'TC-CLIENT', why: 'a hero under the Crier\'s Level is asked the price, then refused (QA pass 15 B)',
     js: ['src/shell/windows/chat-crier.js', [['  if (!q || !Number.isSafeInteger(q.minLevel) || !lv || lv.level >= q.minLevel) return \'\';', '  return \'\';']]] },
+  short_purse_asked: { arm: 'TC-CLIENT', why: 'a purse short of the price is asked "Pay 1,000 gp? · Gold left: 0" (QA pass 16)',
+    js: ['src/shell/intent-words.js', [['  if (purseShort(cs, price)) { dropAsk(sc); sc.msg = needGoldWords(price); return true; }\n', '']]] },
+  short_purse_lit: { arm: 'TC-CLIENT', why: 'the Cry button reads its price, lit, over a purse that cannot pay it (QA pass 16)',
+    js: ['src/shell/intent-words.js', [['(cs && purseShort(cs, price) ? needGoldWords(price) :', '(false ? needGoldWords(price) :']]] },
 };
 
 const q = async (db, sql, params) => (await db.query(sql, params)).rows;
@@ -355,6 +359,14 @@ const ARMS = {
     if (X.CC.crierBlock(at(1), q10) !== 'Requires Level 10 (Dunmore: Level 1)') out.push('a Level 1 hero\'s bar reads: ' + JSON.stringify(X.CC.crierBlock(at(1), q10)));
     if (X.CC.crierBlock(at(10), q10) !== '') out.push('a Level 10 hero is held back: ' + X.CC.crierBlock(at(10), q10));
     if (X.CC.crierBlock({ slot: 0, read: () => null }, q10) !== '') out.push('an unknown Level held the press (the server answers it)');
+    /* QA pass 16: a purse the server says is short of the price is never asked it: the press reads "Need 1,000 gp", and a press says that and arms nothing */
+    const purse = (gold) => ({ slot: 0, read: (k) => (k === 'state' ? { gold, gold_v: 1 } : null) });
+    const sc = { msg: '', asked: null };
+    if (X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)) !== 'Need 1,000 gp') out.push('a 500 gp purse\'s Cry reads ' + X.IW.payWord(sc, 'cry', 1000, 'Cry it: 1,000 gp', purse(500)));
+    if (X.IW.paysFirst(sc, purse(500), 'cry', 1000) !== true || sc.asked || sc.msg !== 'Need 1,000 gp') out.push('a 500 gp purse was asked: ' + JSON.stringify(sc));
+    const rich = { msg: '', asked: null };
+    if (X.IW.payWord(rich, 'cry', 1000, 'Cry it: 1,000 gp', purse(5000)) !== 'Cry it: 1,000 gp' || X.IW.paysFirst(rich, purse(5000), 'cry', 1000) !== true || rich.msg !== 'Pay 1,000 gp? · Gold left: 4,000') out.push('CONTROL: a 5,000 gp purse reads ' + JSON.stringify(rich));
+    if (X.IW.purseShort({ slot: 0, read: () => null }, 1000)) out.push('an unknown purse held the press (the server answers it)');
     return out;
   },
 };

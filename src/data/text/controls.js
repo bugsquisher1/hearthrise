@@ -72,6 +72,8 @@ export const CONTROLS_TEXT = Object.freeze({
   sure: 'Sure?',
   /* gold for a service or a thing kept, asked about once (src/shell/intent-words.js paysFirst) */
   pay_ask: 'Pay {price}? · Gold left: {left}',
+  /* ...and its press, off, when the server's purse can't pay it (QA pass 16) */
+  need_gold: 'Need {price}',
   leave_party: 'Leave party',
   buy: 'Buy',
   sell: 'Sell',

@@ -56,7 +56,8 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { BAG_SORTS, view } from '../bag-model.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
-import { runIntent } from '../intent-words.js';
+import { runIntent, paysFirst, payWord } from '../intent-words.js';
+import { holdAsks } from '../armed-ask.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
 import { showTip, hideTip } from './item-tip.js';
 import { openFloatMenu, closeFloatMenu } from './float-menu.js';
@@ -68,7 +69,7 @@ import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { keylessOn } from '../key-words.js';
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }; SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('storage', { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }); SCRATCH.set(cs, s); } return s; };
 const LONG_PRESS_MS = 500;
 
 const residueOf = (cs) => (cs && cs.record && cs.record.residue) || {};
@@ -228,7 +229,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
     bag && grow ? freeRoom(o, phone, bag.length, { cap: grow.cap }) : 0);
   const gWhy = expandBlock(grow, goldOf(cs));
   const gb = root.querySelector('[data-hs-act="expand"]');
-  text(gb, grow && grow.next ? t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) }) : t('controls.expand'));
+  text(gb, grow && grow.next ? payWord(sc, 'expand', grow.next.gold, t('bag.store_expand_at', { n: whole(grow.next.adds), gold: gold(grow.next.gold) })) : t('controls.expand'));
   prop(gb, 'disabled', sc.pending || !!gWhy);
   attr(gb, 'title', gWhy || t('bag.store_expand_tip', { n: whole(grow.next.adds) }));
   text(root.querySelector('.hw-store-grow .hw-why'), gWhy);
@@ -307,6 +308,8 @@ function expand(cs, sc, repaint) {
   const grow = bagExpandOf(cs);
   if (!grow || !grow.next || expandBlock(grow, goldOf(cs))) return;
   const offer = grow.next.offer, shown = grow.next.gold;
+  /* gold for a thing kept asks once at its price (QA pass 16 sweep: the Key Ring's and this rung's went on one press) */
+  if (paysFirst(sc, cs, 'expand', shown)) { repaint(); return; }
   return runIntent(sc, repaint, () => cs.edgeIntent('unlock_buy', { offer, shown }),
     t('bag.store_expanding'), () => { const g = bagExpandOf(cs); return g ? t('bag.store_expanded', { n: whole(g.cap) }) : t('bag.store_expanded_plain'); }, cs);
 }

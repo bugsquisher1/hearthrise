@@ -187,12 +187,17 @@ export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && 
 const STOP = Symbol('first red');
 
 /** One guard's page rules: its pure rules first when nothing is planted (a page mutant never runs them), then ONE stub
-    server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot })` runs the rules in
+    server serving `overrides` in place of their files and ONE Chromium, and `body({ fails, open, shot, runs })` runs the rules in
     their order. `open(o)` is a fresh context signed in to the fixture character (o.viewport, o.mutateEnv, o.residue);
-    `shot(page, name)` writes a visual-gate screenshot under --shots. The fail lines. */
-export async function pageRun(overrides, shots, { stopAtFirst = false } = {}, pure, body) {
+    `shot(page, name)` writes a visual-gate screenshot under --shots. The fail lines.
+    `runs(...ids)`: a guard that puts each block behind the rule ids it reads (`if (runs('WD-HOUSE')) { … }`) lets a page mutant run only
+    the blocks of the rule its name starts with (mutate passes `rule`, ruleOf of the name), not every block before its own (in-page-21 and
+    in-page-44 were cancelled at their 40 and 41 min on 47270531852 and 47277923590 with every mutant caught: a mutant of a late block
+    walked every earlier one). The plain run and the clean control pass no rule and read every block. */
+export async function pageRun(overrides, shots, { stopAtFirst = false, rule = null } = {}, pure, body) {
   const fails = overrides || !pure ? [] : await pure();
   if (stopAtFirst) fails.push = function (...a) { Array.prototype.push.apply(this, a); if (a.some((x) => ruleOf(x))) throw STOP; return this.length; };
+  const runs = (...ids) => !rule || ids.includes(rule);
   const { server, port } = await serve(Object.assign({}, HOOK, overrides || {}));
   const base = 'http://127.0.0.1:' + port;
   const browser = await leaseBrowser(chromium);
@@ -216,7 +221,7 @@ export async function pageRun(overrides, shots, { stopAtFirst = false } = {}, pu
   };
   const shot = async (page, name) => { if (shots) await page.screenshot({ path: join(shots, name + '.png') }); };
   try {
-    await body({ fails, open, shot });
+    await body({ fails, open, shot, runs });
   } catch (e) {
     /* A step that threw is HARNESS, never a rule (2026-10-22: AW-8's disabled click "caught" every later
        mutant). A rule whose control a mutant can hide checks for the control and fails BY NAME. */
@@ -310,7 +315,7 @@ export async function mutate(g, argv = process.argv) {
     }
     if (missing) { console.log('  ✗ ' + n + ' — HARNESS: anchor not found in ' + missing); counts.harness++; continue; }
     const by = judgeOf(n);
-    const v = by ? verdictIn(g, n) : await judge(() => g.checks(over, null, { stopAtFirst: true }));
+    const v = by ? verdictIn(g, n) : await judge(() => g.checks(over, null, { stopAtFirst: true, rule: ruleOf(n) }));
     console.log(report(n, v, counts));
   }
   console.log(exitOf(counts) ? name + ' --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : name + ' --mutate: ' + mine.length + '/' + mine.length + ' mutants caught, each by a named rule' + (mine === g.mutants ? '' : ' (' + (only ? '--only=' + only + ', ' : '') + 'of ' + g.mutants.length + ')'));

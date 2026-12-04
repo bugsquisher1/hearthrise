@@ -117,7 +117,7 @@ async function pureRules(over = {}) {
 
 // ── the page rules ──────────────────────────────────────────────────────────
 async function checks(overrides, shots, opts = {}) {
-  return pageRun(overrides, shots, opts, () => pureRules(), async ({ fails, open, shot }) => {
+  return pageRun(overrides, shots, opts, () => pureRules(), async ({ fails, open, shot, runs }) => {
     const S = '[data-hs-win="hunt-summary"] ', H = '[data-hs-win="hunts"] ', SHOP = '[data-hs-win="shop"] ', I = '[data-hs-win="inventory"] ';
     const press = async (page, sel, rule, o = {}) => { try { await (o.dbl ? page.dblclick(sel, { timeout: 2500 }) : page.click(sel, { timeout: 2500 })); await page.waitForTimeout(o.ms || 250); return true; } catch { fails.push(rule + ' could not press ' + sel); return false; } };
     const says = (page, btn, line) => page.evaluate(([b, l]) => [b, l].map((q) => { const e = document.querySelector(q); return e ? e.textContent : null; }).join(' | '), [btn, line]);
@@ -136,7 +136,7 @@ async function checks(overrides, shots, opts = {}) {
     const apart = (page) => page.waitForTimeout(650);
 
     /* ── the end card, Hunts, the plan ── */
-    {
+    if (runs('CP-GO', 'CP-TWICE', 'CP-LEAVE', 'CP-AGE', 'CP-BLESS')) {
       const { ctx, page, errors, s, up } = await open({ mutateEnv: homeFrom(FAR) });
       if (!up) fails.push('CP-GO CONTROL: the page did not mount');
       else {
@@ -228,7 +228,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── the Shop and the bag ── */
-    {
+    if (runs('CP-LEAVE', 'CP-MOVED', 'CP-TWICE', 'CP-WORDS', 'CP-AGE')) {
       const { ctx, page, s, up } = await open({ mutateEnv: homeFrom(NEAR) });
       if (!up) fails.push('CP-LEAVE CONTROL: the page did not mount');
       else {
@@ -313,7 +313,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── CP-GOLD: gold for a service or a thing kept (the server's quotes stubbed) ── */
-    {
+    if (runs('CP-GOLD')) {
       const { ctx, page, errors, s, up } = await open({ mutateEnv: (e) => {
         homeFrom(NEAR)(e);
         e.state = Object.assign({}, e.state, { gold: 127449 });
@@ -382,7 +382,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── CP-AGE-BAR: the bar's stamina question ── */
-    {
+    if (runs('CP-AGE-BAR')) {
       const { ctx, page, s, up } = await open({ mutateEnv: homeFrom(NEAR) });
       if (!up) fails.push('CP-AGE-BAR CONTROL: the page did not mount');
       else {
@@ -401,7 +401,7 @@ async function checks(overrides, shots, opts = {}) {
     }
 
     /* ── the heroes not on screen: the alert, the return card, the portrait; the real modules on the real page's DOM ── */
-    {
+    if (runs('CP-AWAY', 'CP-ROOM', 'CP-PAID', 'CP-FACE', 'CP-WORDS')) {
       const { ctx, page, up } = await open({ mutateEnv: homeFrom(NEAR) });
       if (!up) fails.push('CP-AWAY CONTROL: the page did not mount');
       else {

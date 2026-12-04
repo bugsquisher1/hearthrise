@@ -605,8 +605,8 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a gold sink of town work'),
     ev: 'STATED (09-crafting.md section 4.7)' }),
   L('econ.per-input', 'economy', 'global', 'The most goods one input makes', {
-    at: [at('src/data/trades.js', 'perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),')],
-    def: 'a cook or a press makes one good from one raw good, a refine one from one, any other make at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a gathered good so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146). A charge is held to its hour of shots instead, a hunted input never counted',
+    at: [at('src/data/trades.js', "perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),")],
+    def: 'a cook or a press makes one good from one raw good, a refine one from one, any other make (a charge too) at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a material so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146; a rune batch spends 100 Blank Runes for 1,500). Ore, logs, bars and planks keep their load (the hall counts them), fed whole to a charge; a hunted input is never counted',
     range: 'the game designer 2026-12-03 (lane/job-input-ratio): meal and refine are 1 by rule (validate refuses more); make 10 to 20, the genre\'s bar into 15 arrowtips. A unit change only: a set\'s work, fee and value never move. SQL: hr_trade_recipes inputs and out (1063, generated)',
     touches: 'what a player reads on a job row and how many raw goods a gather try lands; the NPC bid of a gathered good (a set\'s floor pay over its goods)', out: [], f: [],
     tests: [['tests/catalogue-coherence.mjs', 'C21: one good in, a handful out at most'], ['tests/trade-jobs.mjs', 'TJ-KIT: the gather lands what its cook spends']], testReads: ['perInputCap', 'jobRecipes'],

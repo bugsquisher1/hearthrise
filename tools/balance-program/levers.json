@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f4d90c84d48c1155",
+ "authored": "e2eff44b2b58852f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -15748,12 +15748,12 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 72,
-     "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),",
+     "line": 69,
+     "text": "perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),",
      "binding": "TRADE_LEVERS"
     }
    ],
-   "definition": "a cook or a press makes one good from one raw good, a refine one from one, any other make at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a gathered good so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146). A charge is held to its hour of shots instead, a hunted input never counted",
+   "definition": "a cook or a press makes one good from one raw good, a refine one from one, any other make (a charge too) at most 15 from one good of each town input; src/core/trades.js jobRecipes counts a material so its consumer fits (Catch Shrimp lands 146, Cook Shrimp spends 146 for 146; a rune batch spends 100 Blank Runes for 1,500). Ore, logs, bars and planks keep their load (the hall counts them), fed whole to a charge; a hunted input is never counted",
    "range": "the game designer 2026-12-03 (lane/job-input-ratio): meal and refine are 1 by rule (validate refuses more); make 10 to 20, the genre's bar into 15 arrowtips. A unit change only: a set's work, fee and value never move. SQL: hr_trade_recipes inputs and out (1063, generated)",
    "touches": "what a player reads on a job row and how many raw goods a gather try lands; the NPC bid of a gathered good (a set's floor pay over its goods)",
    "outcomes": [],
@@ -15807,7 +15807,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 75,
+     "line": 72,
      "text": "store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15866,7 +15866,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 78,
+     "line": 75,
      "text": "tool: Object.freeze({ hours: 12, lifeRung: 0.25, work: 1.0 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15918,7 +15918,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 81,
+     "line": 78,
      "text": "cover: Object.freeze({ common_part: 1.25, remains: 1.5, rare_part: 1.0, scrap: 1.2 }),",
      "binding": "TRADE_LEVERS"
     }
@@ -15969,7 +15969,7 @@
    "sites": [
     {
      "file": "src/data/trades.js",
-     "line": 167,
+     "line": 164,
      "text": "export const KINDS = Object.freeze({ ...BASE_KINDS, ...RUNE_KINDS, ...TOOL_KINDS });",
      "binding": "RUNE_KINDS"
     }

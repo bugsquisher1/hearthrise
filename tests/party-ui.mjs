@@ -2134,7 +2134,7 @@ const PURE_MUTANTS = [
   ['the one in front is the party leader at home (FOLLOW)', 'src/shell/widgets/settings-intent.js', '(party.leader !== null && party.members.find((m) => m.unit === party.leader)) || ', ''],
   ['a scale ground reads no party line (PR-CLASS, the audit R-05)', 'src/shell/windows/party-roster.js', "t('party.depth_pay', { place: huntName(hunt) }) : ''", "'' : ''"],
   ['the class line stays on while the party hunts (PR-CLASS)', 'src/shell/windows/party-roster.js', "if (r.anyHunting || r.members.length < 2) return '';", "if (r.members.length < 2) return '';"],
-  ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],
+  ['the class line needs a ground the party has hunted (PR-CLASS)', 'src/shell/windows/party-roster.js', 'const hunt = p.hunt || (cs && advisedHunt(cs)) || (recommendation(r.members.map((m) => m.level), r.members.length).row || {}).hunt;', 'const hunt = p.hunt;'],
   ['a seen end stays in the lines (AL-3, party panel 2026-11-03)', 'src/shell/alerts.js', 'if (stale || seenEnd || ', 'if (stale || '],
   ['a closed line whose id the saved list drops comes back on a reload (AL-QA9)', 'src/shell/alerts.js', '    c.id = alertSeenId(c.id); ', '    '],
   ['the saved list drops an id with the server\'s timestamp (AL-QA9)', 'src/session/residue.js', "  return at < 1 ? id : id.slice(0, at + 1) + id.slice(at + 1).replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 120);", '  return id;'],

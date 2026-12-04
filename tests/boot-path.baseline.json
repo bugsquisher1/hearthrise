@@ -1174,6 +1174,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821533,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "QA pass 15 (qa15-ui): the Leave key's window-and-popup rule, keys held while a hero's screen comes up, Chat stepping aside when cramped, the outgrown hand pick in Hunts and one Rejoin word, all on the town path"
       }
     ]
   }

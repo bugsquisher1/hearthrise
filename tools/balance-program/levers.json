@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "4c57dea624d1b379",
+ "authored": "3fc4af95213731ee",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 738,
-  "typed": 21631,
+  "typed": 21630,
   "files": 258,
   "lever": 305,
   "notLever": 433,
@@ -10809,7 +10809,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 69,
+    "mentionCount": 70,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14375,7 +14375,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 69,
+    "mentionCount": 70,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -15542,11 +15542,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15621,11 +15622,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15680,11 +15682,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15731,11 +15734,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15790,11 +15794,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15843,11 +15848,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15901,11 +15907,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15952,11 +15959,12 @@
     ],
     "mentions": [
      "tests/catalogue-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16276,7 +16284,7 @@
    "sites": [
     {
      "file": "src/data/shops.js",
-     "line": 79,
+     "line": 81,
      "text": "export const HERO_SLOTS = Object.freeze({ count: 4, free: true });",
      "binding": "HERO_SLOTS"
     }
@@ -16371,7 +16379,7 @@
    "sites": [
     {
      "file": "src/data/shops.js",
-     "line": 83,
+     "line": 85,
      "text": "export const SHOP_OFFERS = [",
      "binding": "SHOP_OFFERS"
     }
@@ -16435,13 +16443,13 @@
    "sites": [
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 67,
+     "line": 69,
      "text": "export const PROPERTY_TIERS = Object.freeze([",
      "binding": "PROPERTY_TIERS"
     },
     {
      "file": "src/data/homestead-tiers.js",
-     "line": 141,
+     "line": 143,
      "text": "export const ROOM_RUNGS = Object.freeze({",
      "binding": "ROOM_RUNGS"
     },
@@ -16452,7 +16460,7 @@
      "binding": "ROOM_PERKS"
     }
    ],
-   "definition": "rungs and chests in milli-hours of wage at their property tier's step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 400 / 25k / 150k / 600k / 2.5M ruled); room rungs cost gold and materials and grant perks (buffDuration 0.2..0.8, smithSpeed 2..8%, XP ...) under the 20% permanent cap",
+   "definition": "rungs and chests in milli-hours of wage at their property tier's step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 26k / 270k / 440k / 600k / 2.5M, 12-targets 23.1); room rungs cost gold and materials and grant perks (buffDuration 0.2..0.8, smithSpeed 2..8%, XP ...) under the 20% permanent cap",
    "range": "whole; the cap PERMANENT_CAP",
    "touches": "gold out; town work speed; permanent perks",
    "outcomes": [],

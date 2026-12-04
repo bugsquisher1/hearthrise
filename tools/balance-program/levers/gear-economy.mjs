@@ -708,7 +708,7 @@ export const GEAR_ECONOMY = [
   L('econ.house', 'economy', 'content', 'House: property, rooms, chests, room perks', {
     at: [at('src/data/homestead-tiers.js', 'export const PROPERTY_TIERS'), at('src/data/homestead-tiers.js', 'export const ROOM_RUNGS'), at('src/data/perks.js', 'export const ROOM_PERKS')],
     rows: rows('rung costs and room perk sizes', [home('src/data/homestead-tiers.js#STORAGE_CHESTS', 'open'), home('src/data/homestead-tiers.js#ROOM_RUNGS', 'open'), home('src/data/homestead-tiers.js#PROPERTY_TIERS', 'open'), home('src/data/perks.js#ROOM_PERKS', 'open'), home('src/core/perks.js#CASTLE_TIER', 'count')]),
-    def: 'rungs and chests in milli-hours of wage at their property tier\'s step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 400 / 25k / 150k / 600k / 2.5M ruled); room rungs cost gold and materials and grant perks (buffDuration 0.2..0.8, smithSpeed 2..8%, XP ...) under the 20% permanent cap',
+    def: 'rungs and chests in milli-hours of wage at their property tier\'s step (PROPERTY_TIERS step 1 / 1 / 10 / 30 / 55 / 90), list prices (property 26k / 270k / 440k / 600k / 2.5M, 12-targets 23.1); room rungs cost gold and materials and grant perks (buffDuration 0.2..0.8, smithSpeed 2..8%, XP ...) under the 20% permanent cap',
     range: 'whole; the cap PERMANENT_CAP',
     touches: 'gold out; town work speed; permanent perks', out: [], f: ['E43', 'P31'],
     tests: [['tests/storage-chests.mjs', 'the chests']], testReads: ['STORAGE_CHESTS'],

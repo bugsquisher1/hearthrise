@@ -267,6 +267,7 @@ const NEXT_ACTION = Object.freeze({
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
   equip_upgrades: t('coach.next_equip_upgrades'),
+  burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
   no_defense: t('coach.next_no_defense'),
   back_down: t('coach.next_enter', { ground: HUNT_INDEX[CELLAR].name }),

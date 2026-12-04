@@ -6252,11 +6252,12 @@ const DB_MUTANTS = [
     find: '         party_leave_together_from = greatest(v_until, coalesce(party_leave_together_from, v_until))', replace: '         party_leave_together_from = null' },
   { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] the settle plays the leader\'s pick inside the horizon', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then ps.party_leave_together else ps.party_leave_together end' },
-  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security 2026-12-04 C-3): the two bounds that read the hero moved back AFTER hr_apply (the
-     body before 1129, its reads in their old order): the forged credit lifts its own Level XP ceiling. */
+  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security 2026-12-04 C-3): the Level XP ceiling read at the POST-credit Level, as the body
+     before 1129 read it after hr_apply: the window's claimed Level XP stands on the hero for the bound's read and is taken off again, so the
+     forged credit lifts its own ceiling. Anchored on 1129's own splice text (literal there). */
   { arm: 'VALUE-CEILING', name: '[sec-c3] the Level XP ceiling is read after the credit it bounds', fn: AM,
-    find: "  v_win := floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint;\n  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n",
-    replace: "  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n  v_win := floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint;\n  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n" },
+    find: "    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n",
+    replace: "    update public.player_state set level_xp = level_xp + coalesce((p_delta->>'level_xp')::numeric, 0)::bigint where user_id = p_user and slot = p_slot;\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n    update public.player_state set level_xp = level_xp - coalesce((p_delta->>'level_xp')::numeric, 0)::bigint where user_id = p_user and slot = p_slot;\n" },
   { arm: 'CARRY-HORIZON', name: '[carry-horizon] a carry lands at the press (lands_at = now())', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
   { arm: 'CARRY-IN', name: '[carry-in] one key moves the stack twice', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',

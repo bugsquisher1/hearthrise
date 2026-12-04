@@ -1947,6 +1947,10 @@ jobs:
   # 2026-11-27 (lane/ci-reds-1127): HUD in reach --mutate in two shards (tests/hud-reachable.mjs --shard), 1/2 here, 2/2 in in-page-54;
   # timeout 69 -> 49. 36.5 min whole on 45948810667 (plain 3.7, the gate 1.2, the clean control 4.3, 27 mutants 27.4). Here, on that
   # run's own mutant times: setup 1.1 + plain 3.7 + gate 1.2 + control 4.3 + shard 1/2 (14 mutants) 14.1 = 24.4 min; x2 = 49.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 49 on every push of next from 47249509715 on, every mutant it reached caught: the
+  # rules grew (HR-15 to HR-19, 47 mutants, plain 6.7) and a mutant walked every block before its own, 2.2 min each. Each mutant now runs
+  # only the blocks of the rule its name ends on. Measured locally (the runner's pace: plain 6.5 here): setup 0.9 + plain 6.7 + the gate
+  # 0.7 + control 6.6 + shard 1/2 (24 mutants) 7.0 = 21.9 min; x2 = 44, under 49. tests/page-mutant-shards.mjs books it.
   in-page-46:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -4265,7 +4269,7 @@ jobs:
   # in-page-23 for 39.9 min (Call out 29.6 once lane c-boss-call-b grew its mutants) and the nightly 44139839256 had Auth lock
   # at 11.5: 51.5 min of steps in one job. Here: Auth lock 11.5 + Live events 7.5 + setup 1.3 = 20.3 min; x2 = 41.
   # 2026-12-04 (lane/inpage-timeouts): Window doors registered itself here and the job was CANCELLED at its 41 on every push of next from
-  # 47240334179 on (its mutants walked every door before their own: 30.8 min for 27 of 32). It moved to in-page-59; this is the 20.3 again.
+  # 47240334179 on (its mutants walked every door before their own: 30.8 min for 27 of 32). It moved to in-page-59: the two steps above again.
   in-page-44:
     runs-on: ubuntu-latest
     needs: release-proven

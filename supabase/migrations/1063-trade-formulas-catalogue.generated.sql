@@ -66,6 +66,7 @@ create table if not exists public.hr_trade_levers (
   tier_steps         int    not null check (tier_steps >= 0),
   quality_live       int    not null check (quality_live between 0 and 1),
   crop_xp            int    not null check (crop_xp >= 0),
+  sure_rungs         int    not null check (sure_rungs >= 0),
   power_step         float8 not null check (power_step > 0 and power_step < 0.05),
   check (at_req_pm < cap_pm and cap_pm >= 1000 and fine_top_pm >= fine_base_pm and floor_share_pm < store_ceiling_pm)
 );
@@ -126,9 +127,9 @@ comment on table public.hr_trade_ground_bands is '1063-trade-formulas-catalogue.
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 -- Upserted, never deleted and re-made: once the job slice points a row at a kind (a job, a stack), a catalogue change rewrites the kind
 -- in place, and dropping a kind something still holds is refused by its key rather than taken silently.
-insert into public.hr_trade_levers (id, rung_count, rung_span, max_level, at_req_pm, no_fail_span, cap_pm, mastery_return_pm, bench_max_pm, fine_base_pm, fine_top_pm, master_top_pm, quality_steps, speed_at99_pm, xp_window, xp_floor_pm, job_fee_pm, town_wage_share_pm, store_ceiling_pm, store_lag, floor_share_pm, store_budget_pm, tool_ms, tool_life_rung_pm, tier_steps, quality_live, crop_xp, power_step) values
-  (true, 10, 10, 99, 750, 15, 1250, 100, 100, 100, 600, 500, 5, 1250, 20, 250, 250, 250, 1500, 20, 400, 1000, 43200000, 250, 20, 0, 252, '0.0035'::float8)
-on conflict (id) do update set rung_count = excluded.rung_count, rung_span = excluded.rung_span, max_level = excluded.max_level, at_req_pm = excluded.at_req_pm, no_fail_span = excluded.no_fail_span, cap_pm = excluded.cap_pm, mastery_return_pm = excluded.mastery_return_pm, bench_max_pm = excluded.bench_max_pm, fine_base_pm = excluded.fine_base_pm, fine_top_pm = excluded.fine_top_pm, master_top_pm = excluded.master_top_pm, quality_steps = excluded.quality_steps, speed_at99_pm = excluded.speed_at99_pm, xp_window = excluded.xp_window, xp_floor_pm = excluded.xp_floor_pm, job_fee_pm = excluded.job_fee_pm, town_wage_share_pm = excluded.town_wage_share_pm, store_ceiling_pm = excluded.store_ceiling_pm, store_lag = excluded.store_lag, floor_share_pm = excluded.floor_share_pm, store_budget_pm = excluded.store_budget_pm, tool_ms = excluded.tool_ms, tool_life_rung_pm = excluded.tool_life_rung_pm, tier_steps = excluded.tier_steps, quality_live = excluded.quality_live, crop_xp = excluded.crop_xp, power_step = excluded.power_step;
+insert into public.hr_trade_levers (id, rung_count, rung_span, max_level, at_req_pm, no_fail_span, cap_pm, mastery_return_pm, bench_max_pm, fine_base_pm, fine_top_pm, master_top_pm, quality_steps, speed_at99_pm, xp_window, xp_floor_pm, job_fee_pm, town_wage_share_pm, store_ceiling_pm, store_lag, floor_share_pm, store_budget_pm, tool_ms, tool_life_rung_pm, tier_steps, quality_live, crop_xp, sure_rungs, power_step) values
+  (true, 10, 10, 99, 750, 15, 1250, 100, 100, 100, 600, 500, 5, 1250, 20, 250, 250, 250, 1500, 20, 400, 1000, 43200000, 250, 20, 0, 252, 1, '0.0035'::float8)
+on conflict (id) do update set rung_count = excluded.rung_count, rung_span = excluded.rung_span, max_level = excluded.max_level, at_req_pm = excluded.at_req_pm, no_fail_span = excluded.no_fail_span, cap_pm = excluded.cap_pm, mastery_return_pm = excluded.mastery_return_pm, bench_max_pm = excluded.bench_max_pm, fine_base_pm = excluded.fine_base_pm, fine_top_pm = excluded.fine_top_pm, master_top_pm = excluded.master_top_pm, quality_steps = excluded.quality_steps, speed_at99_pm = excluded.speed_at99_pm, xp_window = excluded.xp_window, xp_floor_pm = excluded.xp_floor_pm, job_fee_pm = excluded.job_fee_pm, town_wage_share_pm = excluded.town_wage_share_pm, store_ceiling_pm = excluded.store_ceiling_pm, store_lag = excluded.store_lag, floor_share_pm = excluded.floor_share_pm, store_budget_pm = excluded.store_budget_pm, tool_ms = excluded.tool_ms, tool_life_rung_pm = excluded.tool_life_rung_pm, tier_steps = excluded.tier_steps, quality_live = excluded.quality_live, crop_xp = excluded.crop_xp, sure_rungs = excluded.sure_rungs, power_step = excluded.power_step;
 insert into public.hr_trade_kinds (kind, trade, stage, line, opens, ships, rolls, life_pm, final, work_uh, own_uh, inputs, hunted) values
   ('ore', 'mining', 'gather', null, 1, 'v030', null, 0, false, 70000, 70000, '{}'::jsonb, '{}'::jsonb),
   ('rune_stone', 'mining', 'gather', null, 1, 'v030', null, 0, false, 70000, 70000, '{}'::jsonb, '{}'::jsonb),
@@ -336,7 +337,9 @@ begin
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
-  return least(c.cap_pm, c.at_req_pm + ((1000 - c.at_req_pm) * least(v_l - p_r, c.no_fail_span)) / c.no_fail_span
+  -- A SURE RUNG (sure_rungs: the first rungs, whose recipe has no safer one below it) climbs from its top: it never fails.
+  return least(c.cap_pm, c.at_req_pm + ((1000 - c.at_req_pm)
+      * (case when p_r <= 1 + (c.sure_rungs - 1) * c.rung_span then c.no_fail_span else least(v_l - p_r, c.no_fail_span) end)) / c.no_fail_span
     + case when coalesce(p_mastery, false) then c.mastery_return_pm else 0 end + least(c.bench_max_pm, greatest(0, coalesce(p_bench_pm, 0))));
 end $fn$;
 
@@ -671,8 +674,8 @@ begin
               where has_function_privilege(g.r, f.s, 'execute')) then
     raise exception 'VERIFY(b): a client role reads a trade catalogue table or runs a twin'; end if;
   for v_r in select * from (values
-    (1, 1, false, 750, 100, 0, 1000),
-    (1, 1, true, 850, 100, 0, 1000),
+    (1, 1, false, 1000, 100, 0, 1000),
+    (1, 1, true, 1100, 100, 0, 1000),
     (1, 11, false, null, null, null, null),
     (1, 11, true, null, null, null, null),
     (1, 21, false, null, null, null, null),
@@ -691,8 +694,8 @@ begin
     (1, 81, true, null, null, null, null),
     (1, 91, false, null, null, null, null),
     (1, 91, true, null, null, null, null),
-    (11, 1, false, 916, 151, 0, 1000),
-    (11, 1, true, 1016, 151, 51, 1000),
+    (11, 1, false, 1000, 151, 0, 1000),
+    (11, 1, true, 1100, 151, 51, 1000),
     (11, 11, false, 750, 100, 0, 1000),
     (11, 11, true, 850, 100, 0, 1000),
     (11, 21, false, null, null, null, null),
@@ -711,8 +714,8 @@ begin
     (11, 81, true, null, null, null, null),
     (11, 91, false, null, null, null, null),
     (11, 91, true, null, null, null, null),
-    (15, 1, false, 983, 171, 0, 1000),
-    (15, 1, true, 1083, 171, 71, 1000),
+    (15, 1, false, 1000, 171, 0, 1000),
+    (15, 1, true, 1100, 171, 71, 1000),
     (15, 11, false, 816, 122, 0, 1000),
     (15, 11, true, 916, 122, 22, 1000),
     (15, 21, false, null, null, null, null),
@@ -878,16 +881,16 @@ begin
         public.hr_trade_master_pm(v_r.l, v_r.rr, v_r.m), public.hr_trade_xp_pm(v_r.l, v_r.rr), v_r.y, v_r.f, v_r.ms, v_r.x; end if;
   end loop;
   for v_r in select * from (values
-    (1, 1, false, 0, 750),
+    (1, 1, false, 0, 1000),
     (16, 1, false, 0, 1000),
     (99, 1, true, 0, 1100),
-    (1, 1, false, 60, 810),
+    (1, 1, false, 60, 1060),
     (16, 1, false, 60, 1060),
     (99, 1, true, 60, 1160),
-    (1, 1, false, 100, 850),
+    (1, 1, false, 100, 1100),
     (16, 1, false, 100, 1100),
     (99, 1, true, 100, 1200),
-    (1, 1, false, 250, 850),
+    (1, 1, false, 250, 1100),
     (16, 1, false, 250, 1100),
     (99, 1, true, 250, 1200)) p(l, rr, m, b, y) loop
     if public.hr_trade_yield_pm(v_r.l, v_r.rr, v_r.m, v_r.b) is distinct from v_r.y then
@@ -1702,11 +1705,11 @@ begin
       raise exception 'VERIFY(g): renting % at hero step % costs % an hour in SQL, % in JS', v_r.k, v_r.s, public.hr_trade_tool_rent(v_r.k, v_r.s), v_r.rent; end if;
   end loop;
   for v_r in select * from (values
-    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 14::bigint, 3520::bigint, 12::bigint, 0::bigint, 3520959::bigint),
+    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 14::bigint, 3520::bigint, 14::bigint, 0::bigint, 3520959::bigint),
     ('fish', 3, 26, false, 0, 1000, 500, 28800000::bigint, 121::bigint, 28630::bigint, 107::bigint, 0::bigint, 28630986::bigint),
     ('log', 10, 99, true, 100, 1000, 1000, 36000000::bigint, 178::bigint, 35884::bigint, 194::bigint, 0::bigint, 35884800::bigint),
-    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 40::bigint, 3984::bigint, 34::bigint, 0::bigint, 3984190::bigint),
-    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 14::bigint, 3520::bigint, 13::bigint, 0::bigint, 3520959::bigint),
+    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 40::bigint, 3984::bigint, 40::bigint, 0::bigint, 3984190::bigint),
+    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 14::bigint, 3520::bigint, 14::bigint, 0::bigint, 3520959::bigint),
     ('meal', 5, 60, true, 0, 1000, 200, 28800000::bigint, 131::bigint, 28681::bigint, 131::bigint, 9::bigint, 28681147::bigint),
     ('honing_stone', 7, 70, false, 0, 932, 200, 21600000::bigint, 78::bigint, 21520::bigint, 74::bigint, 0::bigint, 21520540::bigint),
     ('arrow', 9, 99, true, 100, 1000, 300, 36000000::bigint, 297::bigint, 35925::bigint, 297::bigint, 50::bigint, 35925120::bigint),
@@ -1714,7 +1717,7 @@ begin
     ('imbuement', 1, 30, false, 0, 1000, 10, 14400000::bigint, 8::bigint, 9473::bigint, 8::bigint, 0::bigint, 14288364::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 6, 7200000::bigint, 6::bigint, 2461::bigint, 5::bigint, 0::bigint, 2461539::bigint),
     ('tool_pick', 2, 40, false, 0, 1000, 3, 3600000::bigint, 3::bigint, 975::bigint, 3::bigint, 0::bigint, 1471390::bigint),
-    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 38::bigint, 10625::bigint, 34::bigint, 0::bigint, 10625243::bigint)) p(k, rung, l, m, b, t, n, ms, att, xp, units, ret, spent) loop
+    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 38::bigint, 10625::bigint, 38::bigint, 0::bigint, 10625243::bigint)) p(k, rung, l, m, b, t, n, ms, att, xp, units, ret, spent) loop
     v_j := public.hr_trade_job_bound(v_r.k, v_r.rung, v_r.l, v_r.m, v_r.b, v_r.t, v_r.n, v_r.ms);
     if v_j is null or (v_j->>'attempts')::bigint <> v_r.att or (v_j->>'xp')::bigint <> v_r.xp or (v_j->>'spent_ms')::bigint <> v_r.spent
        or (v_j->>'units_max')::bigint < v_r.units or (v_j->>'returned_max')::bigint < v_r.ret then
@@ -2203,11 +2206,11 @@ begin
   end loop;
   -- (l) THE ROLL: settleJob's result exactly, at every sample and every recipe's own job
   for v_r in select * from (values
-    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 11::bigint, 14::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 3520::bigint, 3520959::bigint),
+    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 11::bigint, 14::bigint, 14::bigint, 0::bigint, 0::bigint, 0::bigint, 3520::bigint, 3520959::bigint),
     ('fish', 3, 26, false, 0, 1000, 500, 28800000::bigint, 12::bigint, 121::bigint, 107::bigint, 0::bigint, 0::bigint, 0::bigint, 28630::bigint, 28630986::bigint),
     ('log', 10, 99, true, 100, 1000, 1000, 36000000::bigint, 13::bigint, 178::bigint, 194::bigint, 0::bigint, 0::bigint, 0::bigint, 35884::bigint, 35884800::bigint),
-    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 14::bigint, 40::bigint, 34::bigint, 0::bigint, 0::bigint, 0::bigint, 3984::bigint, 3984190::bigint),
-    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 15::bigint, 14::bigint, 13::bigint, 0::bigint, 0::bigint, 0::bigint, 3520::bigint, 3520959::bigint),
+    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 14::bigint, 40::bigint, 40::bigint, 0::bigint, 0::bigint, 0::bigint, 3984::bigint, 3984190::bigint),
+    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 15::bigint, 14::bigint, 14::bigint, 0::bigint, 0::bigint, 0::bigint, 3520::bigint, 3520959::bigint),
     ('meal', 5, 60, true, 0, 1000, 200, 28800000::bigint, 16::bigint, 131::bigint, 131::bigint, 0::bigint, 0::bigint, 9::bigint, 28681::bigint, 28681147::bigint),
     ('honing_stone', 7, 70, false, 0, 932, 200, 21600000::bigint, 17::bigint, 78::bigint, 74::bigint, 0::bigint, 0::bigint, 0::bigint, 21520::bigint, 21520540::bigint),
     ('arrow', 9, 99, true, 100, 1000, 300, 36000000::bigint, 18::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 50::bigint, 35925::bigint, 35925120::bigint),
@@ -2215,61 +2218,61 @@ begin
     ('imbuement', 1, 30, false, 0, 1000, 10, 14400000::bigint, 20::bigint, 8::bigint, 8::bigint, 0::bigint, 0::bigint, 0::bigint, 9473::bigint, 14288364::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 6, 7200000::bigint, 21::bigint, 6::bigint, 5::bigint, 0::bigint, 0::bigint, 0::bigint, 2461::bigint, 2461539::bigint),
     ('tool_pick', 2, 40, false, 0, 1000, 3, 3600000::bigint, 22::bigint, 3::bigint, 3::bigint, 0::bigint, 0::bigint, 0::bigint, 975::bigint, 1471390::bigint),
-    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 23::bigint, 38::bigint, 34::bigint, 0::bigint, 0::bigint, 0::bigint, 10625::bigint, 10625243::bigint),
-    ('ore', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('ore', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 23::bigint, 38::bigint, 38::bigint, 0::bigint, 0::bigint, 0::bigint, 10625::bigint, 10625243::bigint),
+    ('ore', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('ore', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('ore', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('ore', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('arrowhead', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 190::bigint, 143::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('arrowhead', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 190::bigint, 140::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('arrowhead', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 190::bigint, 190::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('arrowhead', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 190::bigint, 190::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('arrowhead', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 198::bigint, 198::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('arrowhead', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 198::bigint, 198::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('arrow', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 190::bigint, 143::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('arrow', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 190::bigint, 140::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('arrow', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 190::bigint, 190::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('arrow', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 190::bigint, 190::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('arrow', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 198::bigint, 198::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('arrow', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 198::bigint, 198::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('meal', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('meal', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('meal', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('meal', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('meal', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('meal', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('rune_fire', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_fire', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_fire', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_fire', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_fire', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_fire', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('log', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('log', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('log', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('log', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('log', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('log', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('fish', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('fish', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('fish', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('fish', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('fish', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('fish', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('rune_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('rune_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('grain', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('grain', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('grain', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('grain', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('grain', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('grain', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
-    ('bar', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
-    ('bar', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('bar', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('bar', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
     ('bar', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('bar', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('shaft', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
-    ('shaft', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('shaft', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('shaft', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
     ('shaft', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('shaft', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('cut_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
-    ('cut_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 218::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('cut_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
+    ('cut_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 286::bigint, 286::bigint, 0::bigint, 0::bigint, 0::bigint, 28771::bigint, 28771258::bigint),
     ('cut_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('cut_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 297::bigint, 297::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('honing_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('honing_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('honing_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('honing_stone', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('honing_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('honing_stone', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('drink', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 85::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('drink', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 82::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('drink', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('drink', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 114::bigint, 114::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('drink', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('drink', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 118::bigint, 118::bigint, 0::bigint, 0::bigint, 0::bigint, 28592::bigint, 28592308::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 70::bigint, 51::bigint, 0::bigint, 0::bigint, 0::bigint, 28717::bigint, 28717949::bigint),
@@ -2296,24 +2299,24 @@ begin
     ('temper_kit', 7, 61, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 76::bigint, 54::bigint, 0::bigint, 0::bigint, 0::bigint, 28450::bigint, 28450607::bigint),
     ('temper_kit', 7, 76, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 79::bigint, 79::bigint, 0::bigint, 0::bigint, 0::bigint, 28654::bigint, 28654912::bigint),
     ('temper_kit', 7, 76, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 79::bigint, 79::bigint, 0::bigint, 0::bigint, 0::bigint, 28654::bigint, 28654912::bigint),
-    ('rune_earth', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_earth', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_earth', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_earth', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_earth', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_earth', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('rune_water', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_water', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_water', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_water', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_water', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_water', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('rune_ice', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_ice', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_ice', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_ice', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_ice', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_ice', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('rune_poison', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_poison', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_poison', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_poison', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_poison', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_poison', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
-    ('rune_rupture', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 71::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
-    ('rune_rupture', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 68::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_rupture', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
+    ('rune_rupture', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 95::bigint, 95::bigint, 0::bigint, 0::bigint, 0::bigint, 28670::bigint, 28670659::bigint),
     ('rune_rupture', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('rune_rupture', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 99::bigint, 99::bigint, 0::bigint, 0::bigint, 0::bigint, 28786::bigint, 28786154::bigint),
     ('ore', 2, 11, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 117::bigint, 87::bigint, 0::bigint, 0::bigint, 0::bigint, 28708::bigint, 28708861::bigint),
@@ -2712,24 +2715,24 @@ begin
     ('meal', 9, 81, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 137::bigint, 102::bigint, 0::bigint, 0::bigint, 0::bigint, 28674::bigint, 28674419::bigint),
     ('meal', 9, 96, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 141::bigint, 141::bigint, 0::bigint, 0::bigint, 0::bigint, 28608::bigint, 28608696::bigint),
     ('meal', 9, 96, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 141::bigint, 141::bigint, 0::bigint, 0::bigint, 0::bigint, 28608::bigint, 28608696::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 10::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 10::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 10::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 10::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
-    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 10::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
+    ('imbuement', 1, 1, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 28742::bigint, 28742498::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 1::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint),
     ('imbuement', 1, 16, false, 0, 1000, 1000, 28800000::bigint, 4294967295::bigint, 15::bigint, 15::bigint, 0::bigint, 0::bigint, 0::bigint, 27692::bigint, 27692291::bigint)) p(k, rung, l, m, b, t, n, ms, seed, att, plain, fine, master, ret, xp, spent) loop
     v_j := public.hr_trade_roll(v_r.k, v_r.rung, v_r.l, v_r.m, v_r.b, v_r.t, v_r.n, v_r.ms, v_r.seed);
@@ -2743,11 +2746,11 @@ begin
   --     then the shipped switch put back
   update public.hr_trade_levers set quality_live = 1;
   for v_r in select * from (values
-    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 11::bigint, 12::bigint, 0::bigint, 0::bigint, 0::bigint),
+    ('ore', 1, 1, false, 0, 1000, 500, 3600000::bigint, 11::bigint, 14::bigint, 0::bigint, 0::bigint, 0::bigint),
     ('fish', 3, 26, false, 0, 1000, 500, 28800000::bigint, 12::bigint, 107::bigint, 0::bigint, 0::bigint, 0::bigint),
     ('log', 10, 99, true, 100, 1000, 1000, 36000000::bigint, 13::bigint, 194::bigint, 0::bigint, 0::bigint, 0::bigint),
-    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 14::bigint, 34::bigint, 0::bigint, 0::bigint, 0::bigint),
-    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 15::bigint, 5::bigint, 5::bigint, 0::bigint, 0::bigint),
+    ('bar', 1, 5, false, 0, 1000, 40, 28800000::bigint, 14::bigint, 40::bigint, 0::bigint, 0::bigint, 0::bigint),
+    ('meal', 1, 1, false, 0, 1000, 30, 3600000::bigint, 15::bigint, 12::bigint, 2::bigint, 0::bigint, 0::bigint),
     ('meal', 5, 60, true, 0, 1000, 200, 28800000::bigint, 16::bigint, 87::bigint, 23::bigint, 21::bigint, 13::bigint),
     ('honing_stone', 7, 70, false, 0, 932, 200, 21600000::bigint, 17::bigint, 58::bigint, 14::bigint, 0::bigint, 0::bigint),
     ('arrow', 9, 99, true, 100, 1000, 300, 36000000::bigint, 18::bigint, 59::bigint, 94::bigint, 144::bigint, 44::bigint),
@@ -2755,7 +2758,7 @@ begin
     ('imbuement', 1, 30, false, 0, 1000, 10, 14400000::bigint, 20::bigint, 7::bigint, 1::bigint, 0::bigint, 0::bigint),
     ('temper_kit', 3, 21, false, 0, 1000, 6, 7200000::bigint, 21::bigint, 5::bigint, 0::bigint, 0::bigint, 0::bigint),
     ('tool_pick', 2, 40, false, 0, 1000, 3, 3600000::bigint, 22::bigint, 1::bigint, 2::bigint, 0::bigint, 0::bigint),
-    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 23::bigint, 30::bigint, 6::bigint, 0::bigint, 0::bigint)) p(k, rung, l, m, b, t, n, ms, seed, plain, fine, master, ret) loop
+    ('draught', 1, 12, false, 0, 1000, 50, 10800000::bigint, 23::bigint, 33::bigint, 5::bigint, 0::bigint, 0::bigint)) p(k, rung, l, m, b, t, n, ms, seed, plain, fine, master, ret) loop
     v_j := public.hr_trade_roll(v_r.k, v_r.rung, v_r.l, v_r.m, v_r.b, v_r.t, v_r.n, v_r.ms, v_r.seed);
     if v_j is null or (v_j->>'plain')::bigint <> v_r.plain or (v_j->>'fine')::bigint <> v_r.fine or (v_j->>'master')::bigint <> v_r.master
        or (v_j->>'returned')::bigint <> v_r.ret then

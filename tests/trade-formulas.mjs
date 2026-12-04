@@ -79,13 +79,17 @@ const ARMS = {
     if (T.tradeLevel(xp[49]) !== 50 || T.tradeLevel(xp[49] - 1) !== 49 || T.tradeLevel(1e12) !== 99 || T.tradeLevel(0) !== 1) out.push('the Level read off XP is not the table');
     for (let r = 1; r <= T.TRADE_PM.rungCount; r++) {
       const R = T.rungLevel(r);
-      if (T.yieldPm(R, R) !== 750) out.push(`yield at the recipe's own Level ${R} is ${T.yieldPm(R, R)}, not 750`);
+      /* THE FIRST-HOUR FLOOR (the designer, lane/first-hour-rulings 2026-12-03): a sure rung has no safer recipe below it, so it never fails */
+      const sure = r <= T.TRADE_PM.sureRungs;
+      if (T.yieldPm(R, R) !== (sure ? 1000 : 750)) out.push(`yield at the recipe's own Level ${R} is ${T.yieldPm(R, R)}, not ${sure ? '1000 (a sure rung)' : 750}`);
+      if (sure) for (let L = R; L < R + 15 && L <= 99; L++) if (T.yieldPm(L, R) !== 1000) out.push(`a sure rung fails at Level ${L}: yield ${T.yieldPm(L, R)}`);
       if (R + 15 <= 99 && T.yieldPm(R + 15, R) !== 1000) out.push(`yield 15 Levels past ${R} is ${T.yieldPm(R + 15, R)}, not 1000`);
       if (R + 30 <= 99 && T.yieldPm(R + 30, R) !== 1000) out.push(`yield 30 Levels past ${R} is ${T.yieldPm(R + 30, R)}, not held at 1000`);
       if (R > 1 && T.yieldPm(R - 1, R) !== null) out.push(`a Level under rung ${r} works it`);
       if (T.finePm(R, R) !== 100 || T.finePm(99, R) !== 600) out.push(`Fine on a rung of ${R} runs ${T.finePm(R, R)} to ${T.finePm(99, R)}, not 100 to 600`);
       if (T.masterPm(99, R, true) !== 500 || T.masterPm(99, R, false) !== 0 || T.masterPm(R, R, true) !== 0) out.push(`Master on a rung of ${R} is not 0 to 500, Mastery only`);
     }
+    if (T.TRADE_PM.sureRungs !== 1) out.push('the sure rungs are ' + T.TRADE_PM.sureRungs + ', the ruling is the first rung alone (the second fails 1 in 4 at its own Level)');
     if (T.yieldPm(99, 1, true, 100) !== 1200 || T.yieldPm(99, 1, false, 0) !== 1000 || T.yieldPm(99, 1, false, 500) !== 1100) out.push('Mastery and the bench do not add 100 each, the bench held to its max');
     if (T.speedPm(99) !== 1250 || T.speedPm(1) !== 1002 || T.speedPm(50) !== 1126) out.push(`speed runs ${T.speedPm(1)} / ${T.speedPm(50)} / ${T.speedPm(99)}, not 1002 / 1126 / 1250`);
     if (T.xpPm(21, 1) !== 1000 || T.xpPm(31, 1) !== 625 || T.xpPm(41, 1) !== 250 || T.xpPm(99, 1) !== 250) out.push(`the XP factor runs ${T.xpPm(21, 1)} / ${T.xpPm(31, 1)} / ${T.xpPm(41, 1)} / ${T.xpPm(99, 1)}, not 1000 / 625 / 250 / 250`);
@@ -240,8 +244,16 @@ const ARMS = {
       return t;
     };
     const within = (p, n, got, what) => { const sd = Math.sqrt(n * p * (1 - p)); if (Math.abs(got - n * p) > 4 * sd + 1) out.push(`${what}: ${got} of ${n}, the curve says ${(n * p).toFixed(0)}`); };
+    /* a new cook on the first rung makes every meal (a sure rung); the second rung at its own Level misses one in four */
     const r1 = rate(cat.kinds.meal, 1, 1, {});
-    within(0.75, r1.att, r1.made, 'a new cook makes meals');
+    if (r1.made !== r1.att) out.push(`a new cook misses on the first rung: ${r1.made} of ${r1.att}`);
+    const r11 = rate(cat.kinds.meal, 2, 11, {});
+    within(0.75, r11.att, r11.made, 'a cook at the second rung\'s own Level makes meals');
+    /* THE FIRST PRESS (the tutorial's Cook): the kit's tries at Cooking 1 land every set on every seed, so a first job never reads 0 */
+    for (let sd = 1; sd <= 500; sd++) {
+      const f = T.settleJob(cat.kinds.meal, 1, 1, { count: 2, elapsedMs: HOUR, seed: sd });
+      if (!f || f.attempts !== 2 || f.plain + f.fine + f.master !== 2) { out.push('a first Cook of two tries lands ' + JSON.stringify(f) + ' on seed ' + sd); break; }
+    }
     within(0.1, r1.made, r1.fine, 'a new cook\'s Fine meals');
     const r2 = rate(cat.kinds.arrow, 9, 99, { mastery: true, benchPm: 100 });
     if (r2.made !== r2.att) out.push('a master fletcher over no-fail misses an arrow');
@@ -369,6 +381,8 @@ async function twinArm(X, db) {
 /* each row: name, the arm that must name it, the file (a literal, so tools/guard-anchors.mjs reads it), the anchor, its replacement */
 const JS_MUTANTS = [
   ['yield ignores the no-fail span', 'TF-09', 'src/core/trades.js', 'Math.min(l - R, TRADE_PM.noFailSpan)', '(l - R)'],
+  ['the first rung fails like any other (a first Cook can land nothing)', 'TF-09', 'src/core/trades.js', 'R <= rungLevel(TRADE_PM.sureRungs) ? TRADE_PM.noFailSpan : ', ''],
+  ['every rung is sure', 'TF-09', 'src/core/trades.js', 'R <= rungLevel(TRADE_PM.sureRungs) ? ', 'true ? '],
   ['the Mastery adds without the flag', 'TF-09', 'src/core/trades.js', '(mastery ? TRADE_PM.masteryReturn : 0)', 'TRADE_PM.masteryReturn'],
   ['speed reads no Level', 'TF-09', 'src/core/trades.js', '((TRADE_PM.speedAt99 - 1000) * lv(L)) / TRADE_PM.maxLevel', '0'],
   ['the XP window is never left', 'TF-09', 'src/core/trades.js', 'if (d <= TRADE_PM.xpWindow) return 1000;', 'return 1000;'],
@@ -397,6 +411,7 @@ const JS_MUTANTS = [
 
 const SQL_MUTANTS = [
   ['the yield twin ignores the no-fail span', 'public.hr_trade_yield_pm(integer,integer,boolean,integer)', 'least(v_l - p_r, c.no_fail_span)', '(v_l - p_r)'],
+  ['the yield twin fails on the first rung', 'public.hr_trade_yield_pm(integer,integer,boolean,integer)', 'when p_r <= 1 + (c.sure_rungs - 1) * c.rung_span then', 'when false then'],
   ['the Fine twin divides by 99', 'public.hr_trade_fine_pm(integer,integer)', '/ (c.max_level - p_r)', '/ c.max_level'],
   ['the XP twin falls through its floor', 'public.hr_trade_xp_pm(integer,integer)', 'greatest(c.xp_floor_pm, 1000', 'greatest(0, 1000'],
   ['the Level twin reads a total one short', 'public.hr_trade_level(bigint)', 'where xp <= greatest(', 'where xp < greatest('],

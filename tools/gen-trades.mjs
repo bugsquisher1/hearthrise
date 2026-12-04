@@ -33,7 +33,7 @@
 // mutant-anchors: none — --selftest plants defects in an in-memory copy of the rows and levers; no tracked file is patched
 //
 // REFUSES (throws, nothing written): rows src/data/trades.js validate() refuses (line or stage shares that do not sum to one, a ladder
-// past Level 98, a yield that starts at its cap, a store that bids at or over its ask, an XP window narrower than a rung, a stream cover
+// past Level 98, a yield that starts at its cap, sure rungs past the ladder, a store that bids at or over its ask, an XP window narrower than a rung, a stream cover
 // under one, a material that is not gathered or refined, a part sized for another kind, charges that would bill styles differently, a
 // kind shipping before its trade), a work that is not a whole micro-hour, a value at the last step past a safe integer, and a settle the
 // bound does not admit.
@@ -155,6 +155,8 @@ export function rowsOf({ data, core, rng, powerStep, stepMax, grounds, tierSteps
     /* one town work (lane/one-town-work, 09 4.11): the quality switch (rows 6: 0 dark, every job Plain) and a farm harvest's XP a crop
        (row 1: one raw unit of work in seconds, 4.8's raw unit) */
     quality_live: P.qualityLive, crop_xp: core.cropXp(cat),
+    /* the first-hour floor (lane/first-hour-rulings, the designer 2026-12-03): a recipe on the first sure_rungs rungs never fails */
+    sure_rungs: P.sureRungs,
   };
   /* THE JOB SLICE: the recipes a job may run, the ground bands a depth record opens, the band's rung, and the roller pinned exactly */
   const recipes = core.jobRecipes(cat);
@@ -341,7 +343,9 @@ begin
   select * into c from public.hr_trade_levers;
   v_l := least(c.max_level, greatest(1, coalesce(p_level, 1)));
   if p_r is null or v_l < p_r then return null; end if;
-  return least(c.cap_pm, c.at_req_pm + ((1000 - c.at_req_pm) * least(v_l - p_r, c.no_fail_span)) / c.no_fail_span
+  -- A SURE RUNG (sure_rungs: the first rungs, whose recipe has no safer one below it) climbs from its top: it never fails.
+  return least(c.cap_pm, c.at_req_pm + ((1000 - c.at_req_pm)
+      * (case when p_r <= 1 + (c.sure_rungs - 1) * c.rung_span then c.no_fail_span else least(v_l - p_r, c.no_fail_span) end)) / c.no_fail_span
     + case when coalesce(p_mastery, false) then c.mastery_return_pm else 0 end + least(c.bench_max_pm, greatest(0, coalesce(p_bench_pm, 0))));
 end $fn$;
 
@@ -816,12 +820,13 @@ async function selftest() {
   plant('a made kind with no input', (k) => { delete k.honing_stone.from; });
   plant('a refined good that rolls quality', (k) => { k.bar.rolls = 'step'; });
   plant('a quality switch that is not a boolean', (k, l) => { l.quality.live = 'off'; });
+  plant('sure rungs past the ladder (every recipe would never fail)', (k, l) => { l.sureRungs = l.rungs.count; });
   if (base.data.validate().length) bites.push('the shipped rows are refused: ' + base.data.validate().join('; '));
   const sql = buildSql(rowsOf(base));
   for (const f of FUNS) if (!sql.includes('public.' + f.replace(/\(.*/, '') + '(')) bites.push('twin ' + f + ' is not written');
   for (const v of ['VERIFY(a)', 'VERIFY(b)', 'VERIFY(c)', 'VERIFY(d)', 'VERIFY(e)', 'VERIFY(f)', 'VERIFY(g)', 'VERIFY(h)', 'VERIFY(i)', 'VERIFY(j)', 'VERIFY(k)', 'VERIFY(l)', 'VERIFY(m)']) if (!sql.includes(v)) bites.push(v + ' is not checked');
   if (bites.length) { console.error('gen-trades --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
-  console.log('gen-trades --selftest: 18 refusals bite, every twin is written and pinned');
+  console.log('gen-trades --selftest: 19 refusals bite, every twin is written and pinned');
 }
 
 if (isMain(import.meta.url)) {

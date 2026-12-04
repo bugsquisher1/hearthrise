@@ -43,8 +43,10 @@ export const TRADE_LEVERS = Object.freeze({
   /* THE LADDER. JUDGMENT (09 2.6 names "the trade Level that opens it" and the XP window, not the spacing): ten rungs ten Levels apart,
      so a trade opens something every ten Levels and the newest rung is always inside the XP window */
   rungs: Object.freeze({ count: 10, span: 10 }),
-  /* 09 4.4: yield 0.75 at the recipe's Level, 1.00 fifteen Levels on; Mastery +0.10, the hall's bench up to +0.10, never past 1.25 */
+  /* 09 4.4: yield 0.75 at the recipe's Level, 1.00 fifteen Levels on; Mastery +0.10, the hall's bench up to +0.10, never past 1.25.
+     sureRungs (09 4.4, first-hour floor): the first rung never fails, having no safer recipe below it */
   yield: Object.freeze({ atReq: 0.75, noFailSpan: 15, cap: 1.25, masteryReturn: 0.1, benchMax: 0.1 }),
+  sureRungs: 1,
   /* 09 4.4: the quality cascade, Master first (only with the Mastery), then Fine, else Plain; a rung is qualitySteps item steps.
      `live` (09 4.11 row 6, the designer 2026-11-27): quality is dark until something spends it, so while it is false every job lands
      Plain (src/core/trades.js settleJob and its generated twin hr_trade_roll roll no quality at all). It lights with its first consumer:
@@ -185,6 +187,7 @@ export function validate(L = TRADE_LEVERS, kinds = KINDS, trades = TRADES, lines
   const y = L.yield;
   if (!between(y.atReq, 0.1, 1) || !(y.cap >= 1) || !Number.isInteger(y.noFailSpan) || y.noFailSpan < 1) out.push('the yield curve must climb from under 1 to a cap at or over 1');
   if (y.atReq + 1e-9 >= y.cap) out.push('the yield at the recipe\'s Level is not under the cap');
+  if (!Number.isInteger(L.sureRungs) || L.sureRungs < 0 || L.sureRungs >= L.rungs.count) out.push('sureRungs must be whole and leave a rung that can fail');
   for (const k of ['atReq', 'cap', 'masteryReturn', 'benchMax']) if (!permille(y[k]) || y[k] < 0) out.push('yield.' + k + ' is not a permille');
   const q = L.quality;
   if (!(between(q.fineBase, 0, 1) && between(q.fineTop, q.fineBase, 1) && between(q.masterTop, 0, 1))) out.push('the quality cascade is not inside 0 to 1 with Fine climbing');

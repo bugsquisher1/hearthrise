@@ -13,7 +13,8 @@
 //   NAMED           the kit recipes a player sees (src/data/trades.js KIT_RECIPES, 09 4.9): one kind at one band, opening at the band's
 //                   rung (bandRung), its inputs as the same band's items (faceOf). The catalogue resolves them as `named`.
 //   ONE CURVE       for a recipe that opens at R worked at trade Level L (09 4.4), in permille:
-//                     yieldPm   atReq + (1000 - atReq) x min(L - R, noFailSpan) / noFailSpan (+ Mastery, + bench), at most cap
+//                     yieldPm   atReq + (1000 - atReq) x min(L - R, noFailSpan) / noFailSpan (+ Mastery, + bench), at most cap; a recipe on
+//                               the first sureRungs rungs reads L - R as noFailSpan (it never fails: no safer recipe sits below it)
 //                     finePm    fineBase + (fineTop - fineBase) x (L - R) / (99 - R)
 //                     masterPm  masterTop x (L - R) / (99 - R), only with the Mastery
 //                     speedPm   1000 + (speedAt99 - 1000) x L / 99
@@ -52,7 +53,7 @@ const HOUR_MS = 3600000;
 /** The levers as the server holds them: whole numbers (permille, steps, Levels, ms). */
 export const TRADE_PM = Object.freeze({
   rungCount: TRADE_LEVERS.rungs.count, rungSpan: TRADE_LEVERS.rungs.span, maxLevel: TRADE_LEVERS.table.maxLevel,
-  atReq: pm(TRADE_LEVERS.yield.atReq), noFailSpan: TRADE_LEVERS.yield.noFailSpan, cap: pm(TRADE_LEVERS.yield.cap),
+  atReq: pm(TRADE_LEVERS.yield.atReq), noFailSpan: TRADE_LEVERS.yield.noFailSpan, cap: pm(TRADE_LEVERS.yield.cap), sureRungs: TRADE_LEVERS.sureRungs,
   masteryReturn: pm(TRADE_LEVERS.yield.masteryReturn), benchMax: pm(TRADE_LEVERS.yield.benchMax),
   fineBase: pm(TRADE_LEVERS.quality.fineBase), fineTop: pm(TRADE_LEVERS.quality.fineTop), masterTop: pm(TRADE_LEVERS.quality.masterTop),
   qualitySteps: TRADE_LEVERS.quality.steps, qualityLive: TRADE_LEVERS.quality.live ? 1 : 0, speedAt99: pm(TRADE_LEVERS.speedAt99),
@@ -272,7 +273,7 @@ const lv = (L) => Math.min(TRADE_PM.maxLevel, Math.max(1, Math.floor(Number(L) |
 export function yieldPm(L, R, mastery = false, benchPm = 0) {
   const l = lv(L);
   if (l < R) return null;
-  const t = Math.min(l - R, TRADE_PM.noFailSpan);
+  const t = R <= rungLevel(TRADE_PM.sureRungs) ? TRADE_PM.noFailSpan : Math.min(l - R, TRADE_PM.noFailSpan);
   const y = TRADE_PM.atReq + Math.floor(((1000 - TRADE_PM.atReq) * t) / TRADE_PM.noFailSpan)
     + (mastery ? TRADE_PM.masteryReturn : 0) + Math.min(TRADE_PM.benchMax, Math.max(0, Math.floor(benchPm) || 0));
   return Math.min(TRADE_PM.cap, y);

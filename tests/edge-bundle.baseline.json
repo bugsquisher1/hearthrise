@@ -863,6 +863,11 @@
         "bytes": 3801928,
         "on": "2026-12-04",
         "why": "lane/job-input-ratio: perInputCap reads the input's kind so the town's counted loads (ore, log, bar, plank) feed a charge whole while blanks and arrowheads are cut to 15 a good"
+      },
+      {
+        "bytes": 3802401,
+        "on": "2026-12-04",
+        "why": "core/trades.js sure rung (the first trade rung never fails, lane/first-hour-rulings): one lever, its check and the yield rule"
       }
     ]
   }

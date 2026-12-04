@@ -38,7 +38,7 @@ import {
   INTENT_ERRORS, rateBucketFor, requiresKey, guardStampKeys,
 } from './intents.js';
 import { settleBeforeMutate } from './settle-first.js';
-import { decidedFirst } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 
 /* ── THE OPENING STATEMENT ──────────────────────────────────────────────────
    THE GATE IS FIRST AND THE READ IS CONDITIONAL ON IT (review D3). `case when`
@@ -176,7 +176,7 @@ export async function refusalBody(o) {
  * @returns { status, body }
  */
 export async function runValueIntent(o) {
-  return decidedFirst(o, { name: o.plan.delta.journal.intent, receipt: o.plan.receipt }, await runOnce(o));
+  return decidedFirst(o, { name: o.plan.delta.journal.intent, receipt: o.plan.receipt }, (exec) => runOnce({ ...o, exec }));
 }
 
 async function runOnce(o) {

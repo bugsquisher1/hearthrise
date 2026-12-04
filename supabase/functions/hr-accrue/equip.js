@@ -81,7 +81,8 @@ import {
   collectGate, intentNameOf, INTENT_ERRORS, rateBucketFor, requiresKey,
   collectsFirst, guardStampKeys, catalogueGet,
 } from './intents.js';
-import { refusalBody, decidedFirst } from './envelope.js';
+import { refusalBody } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 import { EQUIP_SLOT_INDEX, ITEM_EQUIP_SLOTS } from './catalogue.js';
 import { READ_SQL, APPLY_SQL, collectCurrentWindow } from './set-activity.js';
 import { huntOpenOf } from './hunt-settle.js';
@@ -176,7 +177,7 @@ export function equipDelta(ops) {
  */
 export async function runEquip(o) {
   const press = {};
-  return decidedFirst({ ...o, verb: VERB }, press, await equipOnce(o, press));
+  return decidedFirst({ ...o, verb: VERB }, press, (exec) => equipOnce({ ...o, exec }, press));
 }
 
 async function equipOnce(o, press) {

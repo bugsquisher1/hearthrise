@@ -131,7 +131,9 @@ begin
   ) p(sig, pre, post, src) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(r.sig);
     if v_md5 is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if v_md5 is distinct from r.pre and v_md5 is distinct from r.post then
+    if v_md5 is distinct from r.pre and v_md5 is distinct from r.post
+       -- a retry after 1123-market-key-first.sql: its hr_market_buy reads the key first; this file restates its own and 1123 splices again
+       and not (r.sig = 'public.hr_market_buy(uuid,integer,bigint,uuid,uuid,bigint,bigint,text)' and v_md5 = '543e98c805a4243078c7f9bc4991d42f') then
       raise exception 'PIN: % is neither %''s image (%) nor this file''s (%) - md5 %: another file moved it; re-derive and re-pin',
         r.sig, r.src, left(r.pre, 8), left(r.post, 8), v_md5; end if;
   end loop;

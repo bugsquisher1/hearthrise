@@ -62,7 +62,8 @@
 import { INTENT_ERRORS, rateBucketFor, requiresKey, intentNameOf } from './intents.js';
 import { gateAndRead } from './spend.js';
 import { settleBeforeMutate } from './settle-first.js';
-import { refusalBody, decidedFirst } from './envelope.js';
+import { refusalBody } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 
 export const LIST_VERB = 'market_list';
 export const CANCEL_VERB = 'market_cancel';
@@ -150,7 +151,7 @@ async function gateOnly(o) {
  * ONE statement, the server's answer verbatim.
  */
 async function runWrite(o) {
-  return decidedFirst(o, { name: intentNameOf(o.verb, ...o.key), field: o.field }, await writeOnce(o));
+  return decidedFirst(o, { name: intentNameOf(o.verb, ...o.key), field: o.field }, (exec) => writeOnce({ ...o, exec }));
 }
 
 async function writeOnce(o) {

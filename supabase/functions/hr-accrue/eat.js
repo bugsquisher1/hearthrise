@@ -68,7 +68,7 @@ import { ITEMS } from '../../../src/data/items.js';
 import { gateAndRead, applyDelta, refusalBody } from './spend.js';
 import { settleBeforeMutate } from './settle-first.js';
 import { huntOpenOf } from './hunt-settle.js';
-import { decidedFirst } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 
 /** The verb's own name. */
 export const VERB = 'eat';
@@ -217,7 +217,7 @@ export function eatDelta(food, newHp, auto) {
  */
 export async function runEat(o) {
   const press = {};
-  return decidedFirst({ ...o, verb: VERB }, press, await eatOnce(o, press));
+  return decidedFirst({ ...o, verb: VERB }, press, (exec) => eatOnce({ ...o, exec }, press));
 }
 
 async function eatOnce(o, press) {

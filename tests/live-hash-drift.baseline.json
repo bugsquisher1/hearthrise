@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 4326,
+  "replay_ms": 51980,
   "counts": {
     "tracked_names": 1235,
     "entries": 1037
@@ -13351,6 +13351,7 @@
       ],
       "touched_by": [
         "1092-market-reserved.sql",
+        "1123-market-key-first.sql",
         "2026-08-17-market-v2.sql",
         "2026-09-28-settle-before-mutate.sql",
         "2026-12-15-account-gold.sql",
@@ -13363,12 +13364,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "ef3f2a3f7640c6a722ab5130dff0abc4",
-        "norm_len": 17976,
+        "md5": "fee61fdd585516209e00f0a9b454d59f",
+        "norm_len": 18171,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1092-market-reserved.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1092-market-reserved.sql."
+      "why": "STAGED for the v0.2.144 release by 1092-market-reserved.sql, 1123-market-key-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1123-market-key-first.sql."
     },
     {
       "sig": "hr_market_cancel(p_user uuid, p_slot integer, p_intent_id uuid, p_listing_id uuid)",
@@ -13510,6 +13511,7 @@
       ],
       "touched_by": [
         "1092-market-reserved.sql",
+        "1123-market-key-first.sql",
         "2026-08-17-market-v2.sql",
         "2027-01-12-market-account.sql"
       ],
@@ -13613,16 +13615,17 @@
         "restate"
       ],
       "touched_by": [
-        "1092-market-reserved.sql"
+        "1092-market-reserved.sql",
+        "1123-market-key-first.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "458400da0819da609b5ada7a43123131",
-        "norm_len": 13229,
+        "md5": "c7b9d761ca4800b7c8a2a89b84cf28c9",
+        "norm_len": 13405,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1092-market-reserved.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1092-market-reserved.sql."
+      "why": "STAGED for the v0.2.144 release by 1092-market-reserved.sql, 1123-market-key-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1123-market-key-first.sql."
     },
     {
       "sig": "hr_market_read_gate(p_user uuid, p_slot integer, p_verb text)",
@@ -16035,7 +16038,8 @@
         "restate"
       ],
       "touched_by": [
-        "1121-press-key-first.sql"
+        "1121-press-key-first.sql",
+        "1123-market-key-first.sql"
       ],
       "live": null,
       "replay": {

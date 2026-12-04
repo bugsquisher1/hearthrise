@@ -10,7 +10,7 @@
 // ci-run: node tests/lost-answers-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
 //
-// mutant-anchors: src/session/press-keys.js src/session/server.js supabase/functions/hr-accrue/envelope.js
+// mutant-anchors: src/session/press-keys.js src/session/server.js supabase/functions/hr-accrue/press-decided.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // QA pass 13 P1 (exports/qa13-b): the Shop, the +2 h stamina, a Works gift, Enter, Leave and a called boss, each with its reply lost.
@@ -21,7 +21,9 @@
 //   LD-TWICE the same verb under a second key DOES act again (or is refused by its own state): the arm can see a second charge
 //   LD-NO    a press the server refused, its refusal lost: the resend answers the same refusal, nothing moved
 //   LD-DRY   a press the server decided, its reply lost, resent into a budget spent dry: the resend answers its decision (and the words'
-//            receipt), never rate_limited, nothing moved twice (1121-press-key-first.sql; hr-accrue envelope.js decidedFirst)
+//            receipt), never rate_limited, nothing moved twice (1121-press-key-first.sql; hr-accrue press-decided.js decidedFirst)
+//   LD-FRESH a press refused by the RPC that read its key asks nothing more: no hr_press_decided statement, its own refusal (not
+//            `replayed`, its stage kept) (next run 47240334179, market-edge E1: an ask after every refusal was a statement each)
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -29,7 +31,7 @@ import { ROOT, runPureGuard } from './_pure-guard.mjs';
 import { bootReplay } from './schema-replay.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
-/* the engine's modules from `base`: a mutant planted in the edge (envelope.js) reaches the verbs the arms press */
+/* the engine's modules from `base`: a mutant planted in the edge (press-decided.js) reaches the verbs the arms press */
 const edgeOf = async (base) => { const e = (f) => import(pathToFileURL(join(base, 'supabase/functions/hr-accrue', f)).href);
   return { ...await e('shop-buy.js'), ...await e('vendor-sell.js'), ...await e('unlock-buy.js'), ...await e('equip.js') }; };
 const REQ = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue', 'request.js')).href);
@@ -74,7 +76,7 @@ async function world() {
       : i.verb === 'unlock_buy' ? await EDGE.runUnlockBuy({ ...o, offer: i.offer }) : await EDGE.runEquip({ ...o, equip: i.equip });
     return { status: out.status, body: out.body };
   }
-  boot = { db, M, q, rpc, engine };
+  boot = { db, M, q, rpc, engine, exec };
   return boot;
 }
 
@@ -190,6 +192,17 @@ async function pure(base) {
     if (!(r.ok && b.ok === true && b.replayed === true && b.decided && b.decided.gold === -90) || await gold(u) !== g0 - 90 || t.sent.length < 2 || new Set(t.sent).size !== 1) {
       fails.push('LD-DRY a decided press resent into a dry budget ended ' + JSON.stringify(b).slice(0, 220) + ', gold moved ' + (await gold(u) - g0) + ', ' + t.sent.length + ' sends'); }
   }
+  { // LD-FRESH
+    const u = await hero(), texts = [];
+    await w.q('update public.account_wallet set gold = 5 where user_id = $1', [u]);
+    await w.q('delete from public.hr_rate_counters where user_id = $1', [u]);
+    const exec = (s, p) => { texts.push(s); return w.exec(s, p); };
+    const out = await EDGE.runShopBuy({ exec, user: u, slot: 0, intentId: key(), offer: 'supply.copper_studs', qty: 1 });
+    const b = out.body || {};
+    if (out.status !== 409 || b.error !== 'insufficient_gold' || b.stage !== 'apply' || b.replayed === true || texts.some((x) => x.includes('hr_press_decided'))) {
+      fails.push('LD-FRESH a press refused by its own RPC answered ' + JSON.stringify({ status: out.status, error: b.error, stage: b.stage, replayed: b.replayed }) + ' after '
+        + texts.length + ' statements' + (texts.some((x) => x.includes('hr_press_decided')) ? ', one of them asking whether it was decided' : '')); }
+  }
   return fails;
 }
 
@@ -197,11 +210,13 @@ const PK = 'src/session/press-keys.js';
 const MUTANTS = [
   ['a fresh key on the retry (LD-ONE)', PK, '        ans = await send(body);\n      }', "        ans = await send({ ...body, [Object.keys(body).find((k) => k === 'p_idem' || k === 'intentId')]: globalThis.crypto.randomUUID() });\n      }"],
   ['a lost answer is never asked about (LD-ONE)', PK, '    if (!p.kept && !lostAnswer(ans)) {', '    if (!p.kept) {'],
-  ['a refused press never asks whether it was decided (LD-DRY)', 'supabase/functions/hr-accrue/envelope.js',
+  ['a refused press never asks whether it was decided (LD-DRY)', 'supabase/functions/hr-accrue/press-decided.js',
     '  if ((out.status !== 409 && out.status !== 429) || !press.name || !o.intentId) return out;', '  return out;'],
+  ['a refusal from the RPC that read the key asks again (LD-FRESH)', 'supabase/functions/hr-accrue/press-decided.js',
+    '  if (keyRead && out.status !== 429) return out;\n', ''],
   ['the engine\'s intents are not keyed (LD-ONE)', 'src/session/server.js', "asked && typeof asked.intentId === 'string' ? keys.press('hr-accrue', asked, 'intentId', ask) : ask(asked);", 'ask(asked);'],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/lost-answers-db.mjs', pure, mutants: MUTANTS, copy: ['supabase/functions'],
-  green: 'a reply lost after the real verb acted is one charge under one key (shop, sell, unlock, equip, time, works, storage, enter, leave, call), and its resend into a dry budget answers its decision' })
+  green: 'a reply lost after the real verb acted is one charge under one key (shop, sell, unlock, equip, time, works, storage, enter, leave, call), and its resend into a dry budget answers its decision; a refusal its own RPC gave asks nothing more' })
   .then((code) => process.exit(code));

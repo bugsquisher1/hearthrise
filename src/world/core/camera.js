@@ -130,14 +130,14 @@ function shown(c, u, k, s, hold) {
  * the span. `whole`: the whole view, covered strips included, stays on the span
  * (NO VOID). `art` (a hunt): the map's art [lo, hi] the whole view stays on, the
  * span being the room inside it. `ka`/`kb`: keep-only strips (cleanInset's `keep`)
- * the hero is held clear of too; they never centre anything, and one that leaves the
- * hero under two margins of room is dropped. Returns where the whole view starts
+ * the hero is held clear of too; they never centre anything, the margin shrinks to the
+ * room they leave (a phone's sheet beside an open Party panel), and one that leaves none is dropped. Returns where the whole view starts
  * (the covered strip before it included).
  */
 function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
   const u = Math.max(1, v - a - b), span = hi - lo;
   let ea = Math.max(0, ka - a), eb = Math.max(0, kb - b);
-  if (u - ea - eb < 2 * m) ea = eb = 0;
+  if (u - ea - eb <= 0) ea = eb = 0;
   const keep = Math.min(m, (u - ea - eb) / 2);
   const hold = (c) => (k != null ? Math.min(k - keep - ea, Math.max(k + keep + eb - u, c)) : c);
   let c;

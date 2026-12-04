@@ -99,7 +99,7 @@ begin
      or to_regprocedure('public.hr_danger_bound(uuid,uuid,integer,bigint)') is null or to_regclass('public.hunt_bag') is null then
     raise exception 'PRECONDITION: apply 1005-lever-horizon.sql and 1056-danger-scale.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_restock(integer,text,bigint,uuid)', 'b92561b2ab9d0675c10c9084c75e6ad7', '0cb3ef60e0d0a42a65c912d759a90f2e'),
+    ('public.hr_hunt_restock(integer,text,bigint,uuid)', 'b92561b2ab9d0675c10c9084c75e6ad7', 'f2a2dd5855932c97d1e8a44dd6c150c0'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', '2ce6dea7e582e6786eaa37870569f4ed', 'deabd8403b522284568459538b4fc566'),
     ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', 'a4bfea7ba9912c9b9f221b533ff445eb', '02d5643275169698d4da788ec631c493')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
@@ -257,6 +257,10 @@ begin
     update public.player_inventory set qty = qty - p_qty where user_id = v_uid and slot = p_slot and item_id = p_item;
   end if;
   v_at := public.hr_hunt_lever_at(v_uid, p_slot);
+  -- ON THE HUNT'S CLOCK: hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts settled_to as it is written) while now() carries
+  -- microseconds, so lands_at is the horizon rounded UP to the next whole millisecond: never before it, and reached exactly by the
+  -- settled_to of the window that lands it (a cut settled_to under a microsecond lands_at would hold the carry one window too long).
+  v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
   insert into public.hunt_bag_pending (session_id, user_id, slot, item_id, qty, lands_at, intent_id)
     values (v_s.id, v_uid, p_slot, p_item, p_qty, v_at, p_idem);
   perform public.hr_hunt_ledger_pair(v_uid, p_slot, null, v_s.id, p_item, p_qty, 'hunt_pack');
@@ -376,7 +380,7 @@ begin
   perform public.hr_assert_grant_hygiene(true);
   -- (b) every body is its post pin, and SEC-C3's order holds: both bounds that read the hero come before hr_apply
   for v_fn, v_md5 in select * from (values
-    ('public.hr_hunt_restock(integer,text,bigint,uuid)', '0cb3ef60e0d0a42a65c912d759a90f2e'),
+    ('public.hr_hunt_restock(integer,text,bigint,uuid)', 'f2a2dd5855932c97d1e8a44dd6c150c0'),
     ('public.hr_hunt_member_read(public.hunt_sessions)', 'deabd8403b522284568459538b4fc566'),
     ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '02d5643275169698d4da788ec631c493')) t(f, m) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5 then
@@ -416,7 +420,8 @@ begin
      or (select lands_at from public.hunt_bag_pending where session_id = v_sid) is distinct from (v->>'lands_at')::timestamptz
      or (select carry_at from public.hunt_sessions where id = v_sid) is distinct from (v->>'lands_at')::timestamptz
      or (v->>'lands_at')::timestamptz < now() + interval '32 seconds'
-     or (v->>'lands_at')::timestamptz is distinct from v_at then
+     or (v->>'lands_at')::timestamptz < v_at or (v->>'lands_at')::timestamptz >= v_at + interval '1 millisecond'
+     or date_trunc('milliseconds', (v->>'lands_at')::timestamptz) is distinct from (v->>'lands_at')::timestamptz then
     raise exception 'VERIFY(c): the carry joined the hunt bag at the press, or its line does not land at the seed horizon (% vs %)', v->'lands_at', v_at; end if;
   if (public.hr_hunt_member_read((select s from public.hunt_sessions s where s.id = v_sid))->>'carry_at_ms')::bigint
      <> ceil(extract(epoch from (v->>'lands_at')::timestamptz) * 1000)::bigint

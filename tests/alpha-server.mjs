@@ -346,11 +346,16 @@ const ARMS = {
   },
 };
 
-/* THE LOOT PLANS IN THE SETTLE: run A with no rule, read what it picked up; run B with sell / ignore / ignore+lock. */
+/* THE LOOT PLANS IN THE SETTLE: run A with no rule, read what it picked up; run B with sell / ignore / ignore+lock.
+   LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the commit reads the loot plan and the member read a lock, so both are set in
+   TOWN: a plan asked mid-hunt answers hunt_open and moves nothing; run B is the SAME hunt entered again (the uuid sequence wound back to
+   before the first Enter: the instance, its secret and its dice are the first one's) with the plans said before it. */
 async function lootArm(db, { H, M }, attended) {
   const p = [];
   const uid = H.UIDS[0];
-  const h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14 });
+  const seq = (await db.query('select last_value::text as v, is_called as c from public.hr_test_uuid_seq')).rows[0];
+  await db.query('savepoint s2_loot_town');
+  let h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14 });
   const cuts = H.ticksOf(90000, 12 * 60000)(h.from);
   const go = async () => {
     for (const t of cuts) {
@@ -368,22 +373,32 @@ async function lootArm(db, { H, M }, attended) {
       left: await H.q(db, "select qty, meta from public.player_ledger where user_id = $1 and intent = 'loot_ignore' order by id", [uid]),
     };
   };
-  await db.query('savepoint s2_loot');
   const A = await go();
-  await db.query('rollback to savepoint s2_loot');
+  const sid0 = h.sid;
+  /* mid-hunt, a plan is refused: hunt_open, nothing written */
+  await db.query('delete from public.hr_rate_counters');
+  const mid = await asAuth(db, uid, "select public.hr_loot_rule_set(0, 'bones', 'ignore', $1::uuid)", [idem()]);
+  if (!mid || mid.error !== 'hunt_open' || Number(await H.one(db, "select count(*) from public.player_item_rules where user_id = $1 and slot = 0 and item_id = 'bones'", [uid])) !== 0) {
+    p.push('a loot plan asked mid-hunt answered ' + JSON.stringify(mid).slice(0, 200) + ', want hunt_open and nothing written');
+  }
+  await db.query('rollback to savepoint s2_loot_town');
   const drops = Object.keys(A.loot).filter((k) => Number(A.loot[k]) >= 1).sort();
   const priced = [];
   for (const k of drops) if (await H.one(db, 'select unit from public.hr_hunt_vendor_value where item_id = $1', [k]) != null) priced.push(k);
   if (priced.length < 2) return [`CONTROL: the hunt picked up ${drops.length} item kinds (${priced.length} the vendor buys); need 2`];
   const [sellIt, ignoreIt, keepIt] = [priced[0], priced[1], priced[2] || null];
-  await db.query('delete from public.hr_rate_counters');
-  const set = (sql, params) => asAuth(db, uid, sql, params);
-  await set("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
-  await set("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ignoreIt, idem()]);
-  if (keepIt) {
-    await set("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [keepIt, idem()]);
-    await set('select public.hr_item_lock(0, $1, true, $2::uuid)', [keepIt, idem()]);
-  }
+  const set = async (sql, params) => { const r = await asAuth(db, uid, sql, params); if (!r || r.ok !== true) throw new Error(sql.slice(14, 40) + ' in town answered ' + JSON.stringify(r)); };
+  await db.query('select setval($1::regclass, $2::bigint, $3::boolean)', ['public.hr_test_uuid_seq', seq.v, seq.c]);
+  h = await H.hunter(db, M, { ...H.STRONG, minutesAgo: 14, beforeEnter: async () => {
+    await db.query('delete from public.hr_rate_counters');
+    await set("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
+    await set("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ignoreIt, idem()]);
+    if (keepIt) {
+      await set("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [keepIt, idem()]);
+      await set('select public.hr_item_lock(0, $1, true, $2::uuid)', [keepIt, idem()]);
+    }
+  } });
+  if (h.sid !== sid0) return [...p, `CONTROL: the second Enter is another hunt (${h.sid} vs ${sid0}): the dice are not the same`];
   const B = await go();
   const leftQ = B.left.reduce((a, r) => a + Number((r.meta.items || {})[ignoreIt] || 0), 0);
   if (JSON.stringify(B.loot) !== JSON.stringify(A.loot)) p.push('the pickups changed with the rules: ' + JSON.stringify({ A: A.loot, B: B.loot }));

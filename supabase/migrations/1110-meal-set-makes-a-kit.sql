@@ -56,7 +56,8 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_trade_recipes' and column_name = 'out') then
     raise exception 'PRECONDITION: hr_trade_recipes.out first (1063-trade-formulas-catalogue.generated.sql, regenerated)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)');
-  if v_md5 is null or v_md5 not in ('1ff6cb6b0bec6edaee3887735e0687d4', '73adfa7537ea339f9df9b6f963b2c0d2') then
+  -- (018330d2: 1129-terms-at-start.sql's splice of this file's, a retry after it, 1073 keeping it; this file restates its own, 1129 splices again)
+  if v_md5 is null or v_md5 not in ('1ff6cb6b0bec6edaee3887735e0687d4', '73adfa7537ea339f9df9b6f963b2c0d2', '018330d2346576a34c74f516033e8943') then
     raise exception 'PIN: hr_trade_job_close prosrc md5 is %, expected 1073-k1-job-slice.sql''s or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 

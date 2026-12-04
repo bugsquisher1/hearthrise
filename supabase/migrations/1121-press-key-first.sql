@@ -64,8 +64,9 @@ begin
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        -- a retry after 1123-farm-press-tries.sql (1079's retry keeps a harvest carrying this file's splice): it holds this file's splice and
-       -- the Press tries; the splices below find their post text and move nothing
-       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 = '6be89bbe82955bafb6d7e83d208d6c01') then
+       -- the Press tries; the splices below find their post text and move nothing (or after 1129-terms-at-start.sql, fafbe9c9: the same,
+       -- with the plot's own per_try and the bag's room in it)
+       and not (v_r.fn = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 in ('6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;
@@ -290,9 +291,10 @@ begin
     if not has_function_privilege('authenticated', v_fn, 'execute') or has_function_privilege('anon', v_fn, 'execute') then
       raise exception 'press-key-first §4(a): % is not authenticated''s alone', v_fn; end if;
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) is distinct from v_md5
-       -- (a retry after 1123-farm-press-tries.sql: the harvest kept with this file's splice in it, as §0 reads)
+       -- (a retry after 1123-farm-press-tries.sql or 1129-terms-at-start.sql: the harvest kept with this file's splice in it, as §0 reads)
        and not (v_fn = 'public.hr_farm_harvest(integer,integer,uuid)'
-                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure) = '6be89bbe82955bafb6d7e83d208d6c01') then
+                and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = v_fn::regprocedure)
+                    in ('6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778')) then
       raise exception 'press-key-first §4(a): % did not land on its post pin %', v_fn, v_md5; end if;
   end loop;
   perform public.hr_assert_grant_hygiene(true);

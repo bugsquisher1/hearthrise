@@ -129,7 +129,8 @@ begin
     if v_md5 is distinct from v_pin and v_md5 is distinct from v_pin2
        -- a retry after 1121-press-key-first.sql: its harvest reads the key before settle_first; the answer this file reads is the same
        -- (or after 1123-farm-press-tries.sql: a harvest counts Press tries; the answer's qty and xp keys, which this file reads, mean the same)
-       and not (v_sig = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 in ('a11abe237a9f1899b39ef0a8f3077fe6', '6be89bbe82955bafb6d7e83d208d6c01')) then
+       -- (or after 1129-terms-at-start.sql: a try's crops are the plot's, and a full bag refuses bag_full, a refusal this file reads as any)
+       and not (v_sig = 'public.hr_farm_harvest(integer,integer,uuid)' and v_md5 in ('a11abe237a9f1899b39ef0a8f3077fe6', '6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778')) then
       raise exception 'PIN: % is not the image this file reads the answer of (%) - md5 %: another file moved it; re-read and re-pin', v_sig, v_pin, v_md5; end if;
   end loop;
 end $mig$;

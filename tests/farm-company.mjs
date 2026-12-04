@@ -32,6 +32,13 @@
 //   FC-FUSE    the day's fuse on company Farming XP (1079): MEASURED, it sits 2x to 10x over the honest most the catalogue allows in a day;
 //              a harvest over it is refused day_budget (dim trade_xp) and the crop stays ripe, one exactly at it pays; the other hero's rows
 //              count, yesterday's and another account's do not
+//   FC-TERMS   A PLOT PAYS ITS PLANTING'S TERMS (Security part B, B-1; 1129-terms-at-start.sql): a turnip planted by hr_farm_plant freezes
+//              146 crops a try on the plot; the catalogue moved x10 under the growing plot, the harvest pays tries x 146 and journals per_try
+//              146; a planting after the re-render takes the new terms; a growing plot's per_try cannot be rewritten on its crop (HRF22)
+//   FC-ROOM    NO CROP OR SEED TAKES THE BAG PAST ITS CAP (Security part B, B-2): a bag at its cap without turnips refuses a ripe turnip by
+//              the harvest, harvest-clear and harvest-replant doors (bag_full {cap, item}), nothing moves, the crop stays ripe; one space
+//              and it lands at the cap; a replant whose seed it would buy answers replant bag_full and buys none; a Tend whose seeds a full
+//              bag cannot take buys none, plants none, charges nothing and says each plot plant/bag_full; one space and the same bill plants
 //   FC-GRANTS  anon reaches no farm verb, a client reaches no plan, view or lock
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 harness.
 //
@@ -408,6 +415,89 @@ const ARMS = {
     return p;
   },
 
+  /* A PLOT PAYS ITS PLANTING'S TERMS (Security part B, B-1; 1129-terms-at-start.sql). The reviewer's FARM-TRY-LATE: a turnip planted at 146
+     crops a try, the catalogue's `out` moved x10 under the growing plot (a re-render applied), harvested: 3 tries x 1,460 for one seed. */
+  async 'FC-TERMS'(db, t) {
+    const p = [];
+    await t.stock(SEED, 1, 0);
+    const r0 = await t.plant(0);
+    if (!r0 || r0.ok !== true) return ['the planting answered ' + js(r0)];
+    const frozen = await t.num('select per_try::text from public.account_farm_plots where user_id = $1 and plot_idx = 0', [U]);
+    if (frozen !== tryOf(CROP)) p.push('the planting froze ' + frozen + ' crops a try, the rule says ' + tryOf(CROP));
+    await db.query("update public.hr_trade_recipes set out = out * 10 where trade = 'farming' and face = $1", [CROP]);   // the re-render, under the plot
+    try {
+      await db.query("update public.account_farm_plots set planted_at = now() - interval '2000 hours' where user_id = $1 and plot_idx = 0", [U]);
+      const r = await t.harvest(0);
+      if (!r || r.ok !== true || !(r.tries >= 1) || r.qty !== r.tries * tryOf(CROP)) p.push('with the catalogue moved under it the plot paid ' + js(r && (r.ok ? { tries: r.tries, qty: r.qty } : r)) + ', its planting\'s terms are ' + tryOf(CROP) + ' a try');
+      const m = await t.one("select meta from public.player_ledger where user_id = $1 and intent = 'farm_harvest' order by id desc limit 1", [U]);
+      if (!m || m.per_try !== tryOf(CROP)) p.push('the journal reads per_try ' + js(m && m.per_try));
+      /* a planting after the re-render takes the new terms (the decision's), and nothing moves a plot's terms on its own crop */
+      await t.stock(SEED, 1, 0);
+      const r1 = await t.plant(1);
+      const now = await t.num('select per_try::text from public.account_farm_plots where user_id = $1 and plot_idx = 1', [U]);
+      if (!r1 || r1.ok !== true || now !== tryOf(CROP) * 10) p.push('a planting after the re-render froze ' + now + ', want the new ' + tryOf(CROP) * 10);
+      await db.query('savepoint fc_terms');
+      let moved = null;
+      try { await db.query('update public.account_farm_plots set per_try = 1 where user_id = $1 and plot_idx = 1', [U]); moved = 'moved'; } catch (e) { moved = /HRF22|planting/.test(String(e.message)) ? null : String(e.message).slice(0, 120); }
+      await db.query('rollback to savepoint fc_terms');
+      if (moved) p.push('a growing plot\'s crops a try could be rewritten (' + moved + ')');
+    } finally { await db.query("update public.hr_trade_recipes set out = out / 10 where trade = 'farming' and face = $1", [CROP]); }
+    return p;
+  },
+
+  /* A CROP OR A SEED NEVER TAKES THE BAG PAST ITS CAP (Security part B, B-2; 1129-terms-at-start.sql). The reviewer's CAPS: at 100 stacks one
+     turnip harvest made it 101. Every door: the harvest (and clear and replant through it), the replant's seed buy, the Tend's seed buy. */
+  async 'FC-ROOM'(db, t) {
+    const p = [];
+    const cap = await t.num('select bank_cap::text from public.player_state where user_id = $1 and slot = 0', [U]);
+    const kinds = () => t.num('select count(*)::text from public.player_inventory where user_id = $1 and slot = 0', [U]);
+    const fill = async (...keep) => {
+      await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and not (item_id = any($2::text[]))', [U, keep]);
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) select $1, 0, i.item_id, 1 from public.hr_items i
+        where i.item_id not in ('turnip', 'turnip_seed') and not exists (select 1 from public.player_inventory x where x.user_id = $1 and x.slot = 0 and x.item_id = i.item_id)
+        order by i.item_id limit greatest(0, $2 - (select count(*) from public.player_inventory where user_id = $1 and slot = 0))`, [U, cap]);
+    };
+    const freeOne = () => db.query("delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = (select item_id from public.player_inventory where user_id = $1 and slot = 0 and item_id not in ('turnip', 'turnip_seed') order by item_id limit 1)", [U]);
+    await t.stock(SEED, 0, 0);
+    /* (1) THE HARVEST, by three doors: a bag at its cap without turnips refuses bag_full, the crop stays ripe, nothing moves */
+    await fill();
+    if (await kinds() !== cap) return ['CONTROL: the bag holds ' + await kinds() + ' of ' + cap];
+    await t.sow(0, 2000);
+    for (const [door, press] of [['harvest', () => t.harvest(0)], ['harvest-clear', () => t.as(U, 'select public.hr_farm_harvest_clear(0, 0, $1::uuid)', [key()])],
+      ['harvest-replant', () => t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [key()])]]) {
+      const was = await t.all();
+      const r = await press();
+      if (!r || r.error !== 'bag_full' || r.cap !== cap || r.item !== CROP) p.push(door + ' into a full bag answered ' + js(r));
+      if (await t.all() !== was) p.push(door + ' into a full bag moved something');
+    }
+    /* CONTROL: one space, the harvest lands and the bag stands at its cap */
+    await freeOne();
+    const h = await t.harvest(0);
+    if (!h || h.ok !== true || await kinds() !== cap) p.push('one space free, the harvest answered ' + js(h) + ' and left ' + await kinds() + ' of ' + cap);
+    /* (2) THE REPLANT'S SEED: the bag holds turnips (the harvest lands) but no seed is anywhere, so the replant would buy one into a full bag */
+    await t.sow(0, 2000);
+    const g0 = await t.num('select gold::text from public.account_wallet where user_id = $1', [U]);
+    const rp = await t.as(U, 'select public.hr_farm_harvest_replant(0, 0, $1::uuid)', [key()]);
+    if (!rp || rp.ok !== true || !rp.replant || rp.replant.error !== 'bag_full' || rp.replant.seed !== SEED) p.push('a replant into a full bag answered ' + js(rp && { ok: rp.ok, error: rp.error, replant: rp.replant }));
+    if (await kinds() !== cap || await t.bag(SEED) !== 0 || await t.num('select gold::text from public.account_wallet where user_id = $1', [U]) !== g0) p.push('the replant into a full bag bought a seed or passed the cap (' + await kinds() + ' of ' + cap + ')');
+    /* (3) THE TEND'S SEEDS: two empty plots of turnips, no seed held, a full bag: the tend buys none, plants none, charges nothing */
+    await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
+    const plan = await t.one('select public.hr_farm_tend_plan($1, 0, $2, (select gold from public.account_wallet where user_id = $1))', [U, CROP]);
+    if (!plan || plan.ok !== true || !(plan.gold > 0) || !(plan.plant && plan.plant.length >= 1)) return p.concat('CONTROL: the tend plan buys nothing: ' + js(plan));
+    const was = await t.all();
+    const td = await t.as(U, 'select public.hr_farm_tend(0, $1, $2::bigint, $3::uuid)', [CROP, plan.gold, key()]);
+    const plots = plan.plant.map((x) => x.i);
+    if (!td || td.ok !== false || td.error !== 'bag_full' || !Array.isArray(td.failed) || js(td.failed.map((f) => [f.i, f.step, f.error])) !== js(plots.map((i) => [i, 'plant', 'bag_full']))) {
+      p.push('a Tend into a full bag answered ' + js(td)); }
+    if (await t.all() !== was) p.push('a Tend into a full bag moved something');
+    /* CONTROL: one space, the same bill buys the seeds, plants every plot and leaves the bag where it was (the seeds go straight in) */
+    await freeOne();
+    const k0 = await kinds();
+    const ok = await t.as(U, 'select public.hr_farm_tend(0, $1, $2::bigint, $3::uuid)', [CROP, plan.gold, key()]);
+    if (!ok || ok.ok !== true || ok.planted.length !== plots.length || ok.gold !== plan.gold || await kinds() !== k0) p.push('one space free, the Tend answered ' + js(ok && (ok.ok ? { planted: ok.planted, gold: ok.gold, failed: ok.failed } : ok)) + ' and left ' + await kinds() + ' of ' + cap);
+    return p;
+  },
+
   async 'FC-GRANTS'(db, t) {
     const p = [];
     const VERBS = ['hr_farm_harvest(integer,integer,uuid)', 'hr_farm_plant(integer,integer,text,uuid)', 'hr_farm_water(integer,integer,uuid)', 'hr_farm_upgrade_plot(integer,uuid,integer)'];
@@ -429,6 +519,7 @@ const ARMS = {
 
 const H = 'public.hr_farm_harvest(integer,integer,uuid)', P = 'public.hr_farm_plant(integer,integer,text,uuid)', W = 'public.hr_farm_water(integer,integer,uuid)';
 const UP = 'public.hr_farm_upgrade_plot(integer,uuid,integer)', PLAN = 'public.hr_farm_tend_plan(uuid,integer,text,bigint)', VIEW = 'public.hr_farm_tend_view(uuid,integer)';
+const TERMS = 'public.hr_farm_plot_terms()', TEND = 'public.hr_farm_tend(integer,text,bigint,uuid)', REPLANT = 'public.hr_farm_harvest_replant(integer,integer,uuid)';
 const heroGate = (u, what = "'farming'") => [`public.hr_trade_level_of(${u}, 'farming')`,
   `public.hr_level_from_xp(coalesce((select s.xp from public.player_skills s where s.user_id = ${u} and s.slot = p_slot and s.skill_id = ${what}), 0))`];
 const MUTANTS = [
@@ -437,10 +528,19 @@ const MUTANTS = [
   ['FC-HARVEST', H, 'a harvest pays the plant, not the try', '::bigint * v_tries;', '::bigint * 1;'],
   ['FC-HARVEST', H, 'a harvest pays a crop again, not a try', '::bigint * v_tries;', '::bigint * v_qty;'],
   ['FC-TRIES', H, 'a try is one crop', 'v_qty := v_tries * v_per_try;', 'v_qty := v_tries;'],
-  ['FC-TRIES', H, 'a try is read off another trade\'s job', "where r.trade = 'farming' and r.face = v_crop.prod_item", "where r.trade = 'cooking' and r.face = v_crop.prod_item"],
+  /* a try's crops are frozen at the planting (1129-terms-at-start.sql hr_farm_plot_terms), so the rule's own mutants plant there */
+  ['FC-TRIES', TERMS, 'a try is read off another trade\'s job', "on r.trade = 'farming' and r.face = c.prod_item", "on r.trade = 'cooking' and r.face = c.prod_item"],
   ['FC-TRIES', H, 'the companion adds a crop, not a try', 'v_qty := v_tries * v_per_try;', 'v_qty := v_base * v_per_try + greatest(0, v_bonus);'],
   ['FC-TRIES', H, 'the journal forgets the tries', "'tries', v_tries, 'per_try', v_per_try,", ''],
-  ['FC-TRIES', H, 'a crop no job presses grows a pressed crop\'s try', 'r.face = v_crop.prod_item), 1);', 'r.face = v_crop.prod_item), 146);'],
+  ['FC-TRIES', TERMS, 'a crop no job presses grows a pressed crop\'s try', 'where c.crop_id = new.crop_id), 1);', 'where c.crop_id = new.crop_id), 146);'],
+  /* Security part B (1129-terms-at-start.sql): B-1, a plot pays its planting's terms; B-2, no crop or seed takes the bag past its cap */
+  ['FC-TERMS', H, 'THE HARVEST PRICES A TRY BY THE CATALOGUE AT THE HARVEST (B-1)', '  v_per_try := v_plot.per_try;',
+    "  v_per_try := coalesce((select max(r.out) from public.hr_trade_recipes r where r.trade = 'farming' and r.face = v_crop.prod_item), 1);"],
+  ['FC-TERMS', TERMS, 'the planting freezes one crop a try', 'where c.crop_id = new.crop_id), 1);', 'where c.crop_id = new.crop_id), 1) * 0 + 1;'],
+  ['FC-TERMS', TERMS, 'a plot\'s terms may be rewritten on its own crop', '  elsif new.per_try is distinct from old.per_try then', '  elsif false then'],
+  ['FC-ROOM', H, 'THE HARVEST NEVER COUNTS THE BAG (B-2)', 'and (select count(*) from public.player_inventory i where i.user_id = v_uid and i.slot = p_slot) >= v_state.bank_cap then', 'and false then'],
+  ['FC-ROOM', TEND, 'the Tend buys seeds into a full bag', '           >= (select s.bank_cap from public.player_state s where s.user_id = v_uid and s.slot = p_slot) then', '           >= 1000000 then'],
+  ['FC-ROOM', REPLANT, 'the replant buys a seed into a full bag', '            >= (select s.bank_cap from public.player_state s where s.user_id = v_uid and s.slot = p_slot) then', '            >= 1000000 then'],
   ['FC-HARVEST', H, 'the bag\'s stack is replaced', 'do update set qty = inv.qty + excluded.qty', 'do update set qty = excluded.qty'],
   ['FC-HARVEST', H, 'a harvest pays the hero\'s own Farming too', "  -- the company's XP row last", "  insert into public.player_skills as s (user_id, slot, skill_id, xp) values (v_uid, p_slot, 'farming', v_xp) on conflict (user_id, slot, skill_id) do update set xp = s.xp + excluded.xp;\n  -- the company's XP row last"],
   ['FC-HARVEST', H, 'the item budget is not spent', "            v_qty, null, jsonb_build_object('crop'", "            0, null, jsonb_build_object('crop'"],

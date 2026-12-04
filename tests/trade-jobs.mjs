@@ -58,6 +58,14 @@
 //   TJ-KIT     ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5, the designer's ruling; 1110-meal-set-makes-a-kit.sql): every recipe's set
 //              goods (a meal or a drink an hour of uses, every other kind 1) on both sides; at every band one set's fee a use is under the
 //              store's use price; no set's goods sell to the NPC for more than its fee and inputs; a Cook Shrimp job lands 146 a made set, a rune set 1,500
+//   TJ-TERMS   A JOB PAYS ITS START'S TERMS (Security part B, B-1; 1129-terms-at-start.sql): a Cook Shrimp job freezes the catalogue's 146
+//              goods a set at its start (trade_jobs.out, the start's answer says it); the catalogue's `out` moved x10 under the open job (a
+//              re-render applied while it ran), it lands made sets x 146 viewed (Collect) and closed (the sweep), never 1,460; a settled job's
+//              `out` cannot be rewritten (HRJ22)
+//   TJ-ROOM    THE START DECIDES THE ROOM ITS SETTLE NEEDS (Security part B, B-2): Storage at its room, a Catch Shrimp start (its face not
+//              held) is refused storage_full {need 1, used, cap} and moves nothing; one space left, a Cook Shrimp fed from the bag needs two
+//              (its face and the shrimp a stop hands back) and is refused; CONTROL: the Catch Shrimp job starts in that one space and its settle
+//              leaves Storage at its room, never past it
 //   TJ-AFFORD  THE PURSE IS IN THE COUNT (lane/bench-cut-quotes): a new company's own first Cook Shrimp row starts; at every purse the quoted
 //              count is the most sets the day, the stock and the purse allow (core/trades.js's own fee): the start takes that count to the
 //              coin and refuses one set more; not one set paid for, the row says insufficient_gold and one set's fee, a job with no fee
@@ -914,6 +922,90 @@ const ARMS = {
     return p;
   },
 
+  /* THE TERMS ARE THE START'S (Security part B, B-1; 1129-terms-at-start.sql). The reviewer's JOB-OUT-LATE: a Cook Shrimp job started at
+     146 goods a set, the catalogue's `out` moved x10 under it (a re-render applied while it ran), collected: it landed 1,460 a set. */
+  async 'TJ-TERMS'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await db.query('delete from public.player_inventory where user_id = $1', [u]);
+    const out = RECIPES.find((x) => x.id === 'meal_b0').out;
+    for (const door of ['viewed', 'closed']) {
+      await setBank(db, u, 'shrimp', 2 * SH);
+      await setBank(db, u, 'cooked_shrimp', 0);
+      const s1 = await start(db, u, 'meal_b0', 2, Number((await quote(db, u, 'meal_b0', 2)).fee));
+      if (!s1 || s1.ok !== true) { p.push(door + ': the start answered ' + js(s1)); return p; }
+      const job = await openJob(db, u);
+      if (Number(job.out) !== out || Number(s1.job && s1.job.out) !== out) p.push(door + ': the job froze ' + job.out + ' goods a set (its answer ' + js(s1.job && s1.job.out) + '), the catalogue said ' + out);
+      await db.query("update public.hr_trade_recipes set out = out * 10 where recipe = 'meal_b0'");   // the re-render, applied under the open job
+      try {
+        const endMs = await trueEnd(db, job);
+        await pin(db, new Date(endMs + MIN).toISOString());
+        if (door === 'viewed') { const r = await end(db, u, false); if (!r || r.ok !== true) p.push('viewed: the Collect answered ' + js(r)); }
+        else if (Number((await sweep(db)).settled) !== 1) p.push('closed: the sweep settled no job');
+        const want = expected(job, endMs - Date.parse(job.started_at));
+        const got = await bank(db, u, 'cooked_shrimp');
+        const res = (await q(db, 'select result from public.trade_jobs where id = $1', [job.id]))[0].result;
+        if (!(want.plain > 0) || got !== want.plain || got > 2 * SH || !res || res.out !== out) {
+          p.push(door + ': with the catalogue moved under it the job landed ' + got + ' Cooked Shrimp from ' + 2 * SH + ' shrimp (result out ' + js(res && res.out) + '), its start\'s terms make ' + want.plain);
+        }
+        /* nothing moves a job's terms after its start (hr_trade_job_terms) */
+        await db.query('savepoint tj_terms');
+        let moved = null;
+        try { await db.query('update public.trade_jobs set out = 1460 where id = $1', [job.id]); moved = 'moved'; } catch (e) { moved = /HRJ22|its start/.test(String(e.message)) ? null : String(e.message).slice(0, 120); }
+        await db.query('rollback to savepoint tj_terms');
+        if (moved) p.push(door + ': a settled job\'s goods a set could be rewritten (' + moved + ')');
+      } finally { await db.query("update public.hr_trade_recipes set out = out / 10 where recipe = 'meal_b0'"); }
+      await pin(db, at('12:00'));
+      await freshDay(db, u);
+    }
+    return p;
+  },
+
+  /* THE ROOM THE SETTLE NEEDS IS DECIDED AT THE START (Security part B, B-2; 1129-terms-at-start.sql). The reviewer's CAPS: Storage at its
+     room, a Mine Copper job (its face not held) collected: 101 kinds in a room of 100, and the next deposit refused bank_full. */
+  async 'TJ-ROOM'(db) {
+    const p = [];
+    await lit(db);
+    await pin(db, at('10:00'));
+    const u = await makeHero(db);
+    await setPurse(db, u, 50000000);
+    await db.query('delete from public.player_inventory where user_id = $1', [u]);
+    await db.query('delete from public.account_bank where user_id = $1', [u]);
+    const room = Number(await one(db, 'select public.hr_storage_room_cap($1)', [u]));
+    const used = async () => Number(await one(db, 'select public.hr_storage_room_used($1)', [u]));
+    const fill = (n) => db.query(`insert into public.account_bank (user_id, item_id, qty)
+      select $1, i.item_id, 1 from public.hr_items i
+       where i.item_id not in (select face from public.hr_trade_recipes) and i.item_id not in (select e.key from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key))
+         and not exists (select 1 from public.account_bank b where b.user_id = $1 and b.item_id = i.item_id)
+       order by i.item_id limit $2`, [u, n]);
+    const freeOne = () => db.query('delete from public.account_bank where user_id = $1 and item_id = (select item_id from public.account_bank where user_id = $1 and qty = 1 order by item_id limit 1)', [u]);
+    await fill(room);
+    if (await used() !== room) { p.push('CONTROL: Storage holds ' + await used() + ' of its ' + room); return p; }
+    /* (1) a gather job whose face Storage does not hold: one space, none left */
+    const before = await snapshot(db, u);
+    const r1 = await start(db, u, 'fish_b0', 1, Number((await quote(db, u, 'fish_b0', 1)).fee));
+    if (!r1 || r1.error !== 'storage_full' || r1.need !== 1 || r1.cap !== room || r1.used !== room) p.push('a full Storage answered ' + js(r1) + ' to Catch Shrimp');
+    const after = await snapshot(db, u);
+    if (after !== before) p.push('a refused start moved something: ' + before.slice(0, 160) + ' -> ' + after.slice(0, 160));
+    /* (2) a Cook Shrimp job fed from the BAG: its face and its input both open a kind in Storage (a stop hands the shrimp back there), so one
+       space is not enough */
+    await freeOne();
+    await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'shrimp', $2)", [u, SH]);
+    const r2 = await start(db, u, 'meal_b0', 1, Number((await quote(db, u, 'meal_b0', 1)).fee));
+    if (!r2 || r2.error !== 'storage_full' || r2.need !== 2) p.push('one space for a Cook Shrimp fed from the bag answered ' + js(r2) + ', want storage_full need 2');
+    /* (3) CONTROL: with that one space the Catch Shrimp job starts, and its settle leaves Storage at its room, never past it */
+    const r3 = await start(db, u, 'fish_b0', 1, Number((await quote(db, u, 'fish_b0', 1)).fee));
+    if (!r3 || r3.ok !== true) { p.push('one space free, Catch Shrimp answered ' + js(r3)); return p; }
+    const job = await openJob(db, u);
+    await pin(db, new Date((await trueEnd(db, job)) + MIN).toISOString());
+    await sweep(db);
+    if (await used() > room || !(await bank(db, u, 'shrimp') > 0)) p.push('the settle left ' + await used() + ' kinds in a room of ' + room + ' (shrimp ' + await bank(db, u, 'shrimp') + ')');
+    return p;
+  },
+
   async 'TJ-AFFORD'(db) {
     const p = [];
     await lit(db);
@@ -1746,7 +1838,18 @@ const MUTANTS = [
     find: 'when t.n < 1 then', repl: 'when false then' },
   /* QA pass 7 item 5 (1110): a meal-line set makes a kit */
   { arm: 'TJ-KIT', name: 'A MEAL SET LANDS ONE GOOD', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
-    find: 'v_out := greatest(1, coalesce((select r.out from public.hr_trade_recipes r where r.recipe = j.recipe), 1));', repl: 'v_out := 1;' },
+    find: '  v_out := j.out;', repl: '  v_out := 1;' },
+  /* Security part B (1129-terms-at-start.sql): B-1, a job's terms are its start's; B-2, the start decides the Storage room its settle needs */
+  { arm: 'TJ-TERMS', name: 'THE SETTLE PRICES A SET BY THE CATALOGUE AT THE SETTLE (B-1)', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
+    find: '  v_out := j.out;', repl: '  v_out := greatest(1, coalesce((select r.out from public.hr_trade_recipes r where r.recipe = j.recipe), 1));' },
+  { arm: 'TJ-TERMS', name: 'the start freezes one good a set', fn: 'public.hr_trade_job_terms()',
+    find: 'new.out := (select greatest(1, coalesce(r.out, 1)) from public.hr_trade_recipes r where r.recipe = new.recipe);', repl: 'new.out := 1;' },
+  { arm: 'TJ-TERMS', name: 'a job\'s terms may be rewritten after its start', fn: 'public.hr_trade_job_terms()',
+    find: '  elsif new.out is distinct from old.out then', repl: '  elsif false then' },
+  { arm: 'TJ-ROOM', name: 'THE START NEVER COUNTS THE ROOM (B-2)', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: '  if v_room > 0 and public.hr_storage_room_used(v_uid) + v_room > public.hr_storage_room_cap(v_uid) then', repl: '  if false then' },
+  { arm: 'TJ-ROOM', name: 'the start counts the face alone, not the inputs a stop hands back', fn: 'public.hr_trade_job_start(integer,text,integer,bigint,uuid)',
+    find: "union select ik from jsonb_object_keys(coalesce(v_q->'inputs', '{}'::jsonb)) ik", repl: 'union select null::text where false' },
   { arm: 'TJ-KIT', name: 'the result counts goods as sets', fn: 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)',
     find: "'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made, 'out', v_out,", repl: "'master', (v_roll->>'master')::bigint * v_out, 'sets', v_made * v_out, 'out', v_out," },
   { arm: 'TJ-KIT', name: 'the catalogue\'s Cook Shrimp set is one more good', sql: "update public.hr_trade_recipes set out = out + 1 where recipe = 'meal_b0'",

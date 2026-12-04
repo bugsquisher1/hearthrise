@@ -54,7 +54,9 @@ begin
     raise exception 'PRECONDITION: the trades catalogue with each set''s goods (hr_trade_recipes.out, 1110-meal-set-makes-a-kit.sql) is missing'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_farm_harvest(integer,integer,uuid)');
   if v_md5 is null then raise exception 'PIN: hr_farm_harvest is missing'; end if;
-  if v_md5 is distinct from 'a11abe237a9f1899b39ef0a8f3077fe6' and v_md5 is distinct from '6be89bbe82955bafb6d7e83d208d6c01' then
+  -- (fafbe9c9: 1129-terms-at-start.sql's splice of this file's own, a retry after it, 1079 keeping it: §1 moves nothing, §4 reads the same answers)
+  if v_md5 is distinct from 'a11abe237a9f1899b39ef0a8f3077fe6' and v_md5 is distinct from '6be89bbe82955bafb6d7e83d208d6c01'
+     and v_md5 is distinct from 'fafbe9c94386a55812af8010ca9da778' then
     raise exception 'PIN: hr_farm_harvest is neither 1121-press-key-first.sql''s image (a11abe23...) nor this file''s own: md5 % - another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
@@ -62,6 +64,10 @@ end $mig$;
 do $mig$
 declare v_r record; v_def text; v_n int;
 begin
+  -- a retry after 1129-terms-at-start.sql (fafbe9c9): the harvest holds these splices with the plot's own per_try in place of splice 2's
+  -- catalogue read; nothing to splice
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure)
+     = 'fafbe9c94386a55812af8010ca9da778' then return; end if;
   for v_r in select * from (values
     (1, $a$  v_qty    bigint;
   v_xp     bigint;
@@ -126,7 +132,7 @@ begin
      or has_function_privilege('anon', 'public.hr_farm_harvest(integer,integer,uuid)', 'execute') then
     raise exception 'farm-press-tries §4(a): hr_farm_harvest is not authenticated''s alone'; end if;
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure)
-     is distinct from '6be89bbe82955bafb6d7e83d208d6c01' then
+     not in ('6be89bbe82955bafb6d7e83d208d6c01', 'fafbe9c94386a55812af8010ca9da778') then   -- (or 1129-terms-at-start.sql's, a retry after it)
     raise exception 'farm-press-tries §4(a): hr_farm_harvest did not land on its post pin'; end if;
 
   -- (b)

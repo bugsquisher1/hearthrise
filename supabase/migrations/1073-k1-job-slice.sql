@@ -247,11 +247,14 @@ insert into public.hr_flags (key, enabled, note) values
 -- A RETRY AFTER 1109-job-quote-time-left.sql AND 1110-meal-set-makes-a-kit.sql KEEPS THEIR BODIES (lane/qa7-work): 1109 restates
 -- hr_trade_quotes_of (a row's count is what the time left fits), 1110 hr_trade_job_close (a meal-line set lands an hour of uses).
 -- Remembered here, before §3 restates them, and put back by this file's last block (§10), as 1090's body is.
+-- So too 1129-terms-at-start.sql's hr_trade_job_start (the Storage room its settle will need, decided at the start; lane/sec-fix-b) and
+-- its hr_trade_job_close (the job's own `out`, which still carries 1110's mark).
 do $keep$
 begin
   perform set_config('hr.keep_1073_quotes', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\n' order by p.proname) from pg_proc p
-    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close')
-      and (position('JOB-QUOTE-TIME (1109' in p.prosrc) > 0 or position('MEAL-SET-KIT (1110' in p.prosrc) > 0)), ''), false);
+    where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_trade_quotes_of', 'hr_trade_job_close', 'hr_trade_job_start')
+      and (position('JOB-QUOTE-TIME (1109' in p.prosrc) > 0 or position('MEAL-SET-KIT (1110' in p.prosrc) > 0
+           or position('TERMS-AT-START (1129' in p.prosrc) > 0)), ''), false);
 end $keep$;
 
 -- ── §3 INTERNAL ──────────────────────────────────────────────────────────────

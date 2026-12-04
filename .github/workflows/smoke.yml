@@ -5189,7 +5189,7 @@ jobs:
   # in-page-44 and the other two in in-page-21 after those jobs' x2 budgets were set; both were then CANCELLED at their own limits on every
   # push of next (in-page-21 from 47079818052 on, in-page-44 from 47240334179). Measured locally (the runner's pace: hud-reachable's plain
   # run 6.5 min here, 6.7 on 47277923590), each mutant over its own rule's blocks: setup and the gate's plan 2.5 + Window doors 8.7 (plain
-  # 2.0, control 1.9, 32 mutants 4.9) + Window focus 2.0 + Field contrast 2.8 = 16.0 min; x2 = 32, with 20 min for the install's own
+  # 2.0, control 1.9, 32 mutants 4.9) + Window focus 2.2 + Field contrast 2.8 = 16.2 min; x2 = 32, with 20 min for the install's own
   # deadlines 37. Registered by the guards' own headers.
   in-page-59:
     runs-on: ubuntu-latest

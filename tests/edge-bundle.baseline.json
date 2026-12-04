@@ -863,6 +863,11 @@
         "bytes": 3801928,
         "on": "2026-12-04",
         "why": "lane/job-input-ratio: perInputCap reads the input's kind so the town's counted loads (ore, log, bar, plank) feed a charge whole while blanks and arrowheads are cut to 15 a good"
+      },
+      {
+        "bytes": 3801986,
+        "on": "2026-12-04",
+        "why": "lane/farm-removed: the Garden rungs ask whole Press tries (src/data/homestead-tiers.js pumpkin 5 -> 180, goldenroot 15 -> 405, one comment line naming the guard), read by unlock-catalogue.js"
       }
     ]
   }

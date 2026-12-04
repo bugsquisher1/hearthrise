@@ -1072,6 +1072,12 @@
         "gzipBytes": 819993,
         "on": "2026-12-04",
         "why": "qa13-layout: window-focus.js (a window opened by key takes focus, Escape returns it), kind-row.js (phone Storage/Market kinds) and the layout CSS the first window open needs (+0.9 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 820884,
+        "on": "2026-12-04",
+        "why": "keys-2: Leave hunt's key, Hunts' list by key, modals and the stamina panel hold Tab (window-focus.js, hunts.js, stamina-buy.js)"
       }
     ]
   }

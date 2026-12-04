@@ -4098,3 +4098,16 @@ phone's Party widget moved the camera inset 40 px (PH-10): read the drawn panel 
 Left for a ruling: at 1024x768 the Hearth's camera stands the hero behind any Chat; at 844x390 a four-hero party frames the hero under an open sheet
 (windows never move the World). Keyboard, still long: Leave hunt has no key (up to 69 Tabs), 15 Tabs from H to Enter, a modal does not hold Tab.
 Resumed after a usage stop: the plain tests and both hud-reachable shards re-run after the HR-19 move; one ERR_NO_BUFFER_SPACE harness (HR-7) re-run alone, caught.
+
+## 2026-12-03 lane/keys-2 (keyboard reach: the three gaps qa13 left, then ten minutes keyboard-only on a local world)
+Leave hunt: Backspace (every letter is a window's or a walk key). A HOTKEYS row (src/data/hunt-hud.js) that names a HUD control is pressed as a
+click by window-focus.js press(), never from a field, a held key or under a modal; the Settings key list and the button's tip (keyless on touch)
+name it. 42 Tabs to Leave at 1280x720 (69 in qa13's layout) -> one key. Hunts: `data-hs-first` names where a window's player acts next; Hunts'
+picked line is the list's one Tab stop (roving), Up/Down/Home/End pick, Enter on the line presses the page's Enter (its confirm still asks).
+H to Enter: 15 Tabs -> 0 (H, Enter). Modals: a modal row takes the focus however it opens and holds Tab (tabRound); its close gives the focus
+back. The bar's stamina panel (a dialog the sweep found) does the same when Enter opened it. Played on a local world: sign-up, hero, H Enter,
+Backspace, K out hunting (40 Tabs held), summary, Settings Controls, tally Take, stamina +. Back from Create an account the caret now waits in
+Password (the email is kept). Left: hero creation's 64 colour swatches are 64 Tab stops before the fighting ways (a roving row each would be 4);
+5 Tabs from a picked way to Enter town; an auto-opened Hunt summary is 48 Tabs away (L twice, then 6 Tabs to Hunt again); at 1280x720 the
+leave countdown's line under the hunt bar is cut by the Hunt analyzer ("Leaves after the cu..."); a window key still opens a window behind an
+open modal. Miss: a one-shot bash heredoc edit was refused by the worktree guard; Edit is the way for multi-line source edits.

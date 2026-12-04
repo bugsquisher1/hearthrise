@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -129,6 +129,19 @@ const openOf = async (db, uid) => (await q(db, `select slot, hunt_id, hours_limi
   where user_id = $1 and ended_at is null order by slot`, [uid]));
 const bankOf = async (db, uid) => Number(await one(db, 'select coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0)::text', [uid, FOOD]));
 const nowMs = async (db) => Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::text'));
+/* A trade job running for `slot` through the real verb at the server's quote: the first recipe it quotes, its inputs in Storage. The
+   recipe, or null when none would start. */
+const tradeJobOf = async (db, uid, slot) => {
+  await db.query(`insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key)
+                  on conflict (user_id, item_id) do update set qty = 5000`, [uid]);
+  for (const { recipe } of await q(db, 'select recipe from public.hr_trade_recipes order by band, recipe')) {
+    const quote = await one(db, 'select public.hr_trade_job_quote($1, $2, $3, 1)', [uid, slot, recipe]);
+    if (!quote || quote.ok !== true) continue;
+    const r = await as(db, uid, 'select public.hr_trade_job_start($1, $2, 1, $3::bigint, $4::uuid)', [slot, recipe, quote.fee, idem()]);
+    if (r && r.ok === true) return recipe;
+  }
+  return null;
+};
 /* What each hero's bar wants from Storage for the hunt Carry on would start (1132's hr_hunt_draw_wants: its stamina, its last hunt's hours
    limit, what its bag holds), keyed by slot: the split's input, read from the server. */
 const wantsAt = async (db, uid, slots) => {
@@ -1050,6 +1063,26 @@ async function controlsArm(db, M) {
     if (!r.ok || (CS.companyPlanOf(list[0]) || {}).planHunt !== CELLAR || loads() !== l0) bad.push('CO-CONTROLS the plan ground: ' + JSON.stringify([r, CS.companyPlanOf(list[0]), loads() - l0]));
     const p = await plan(db, A, [0]);
     if ((p.heroes[0] || {}).hunt !== CELLAR || (p.heroes[0] || {}).state !== 'go') bad.push('CO-CONTROLS the Start would not go to the plan ground: ' + JSON.stringify(p.heroes));
+    /* SET WHILE A JOB RUNS (QA pass 16 item 4: "Set as next hunt" during a job never started when the job ended). The rule (Tyler 27-1,
+       one press, no hunt without one): a job's end starts nothing; the plan waits for Carry on, and the answer's line says so. */
+    const PT = await imp('src/render/player-text.js');
+    const said = PT.t('hunts.plan_saved', { ground: 'Mill Cellar' });
+    if (!/Carry on/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
+    const job = await tradeJobOf(db, A, 1);
+    if (!job) bad.push('CO-CONTROLS HARNESS: no trade job would start for hero 1');
+    else {
+      r = await C.setHeroPlan(account, list[1], CELLAR);
+      if (!r.ok || (CS.companyPlanOf(list[1]) || {}).planHunt !== CELLAR) bad.push('CO-CONTROLS a plan set while a job runs answered ' + JSON.stringify(r));
+      await db.query(`update public.trade_jobs set started_at = now() - (ends_at - started_at) - interval '1 second', ends_at = now() - interval '1 second'
+                      where user_id = $1 and slot = 1 and settled_at is null`, [A]);
+      await db.query('select public.hr_trade_jobs_sweep(500, $1::uuid)', [A]);
+      const open = Number(await one(db, 'select count(*)::text from public.trade_jobs where user_id = $1 and slot = 1 and settled_at is null', [A]));
+      const hunting = Number(await one(db, 'select count(*)::text from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]));
+      const after = await plan(db, A, [1]);
+      if (open !== 0) bad.push('CO-CONTROLS HARNESS: the job never ended (' + open + ' open)');
+      if (hunting !== 0) bad.push('CO-CONTROLS a hunt started when the job ended, with no press');
+      if ((after.heroes[0] || {}).hunt !== CELLAR || (after.heroes[0] || {}).state !== 'go') bad.push('CO-CONTROLS after the job the next Carry on would not go to the plan: ' + JSON.stringify(after.heroes));
+    }
     /* THE GROUND'S SETUP: Go as starts on it; a Setup the hero never saved is refused and nothing moves */
     l0 = loads();
     r = await C.setGroundSetup(account, list[0], CELLAR, 1);
@@ -1708,6 +1741,9 @@ const MUTANTS = [
     find: '    v_take := public.hr_party_pending_take(v_uid, p_slot, v_s.hunt_id);', replace: "    v_take := '{}'::jsonb;" },
   { name: 'the Start re-reads no planned hero (its page never shows the hunt)', arm: 'pending', want: /^CO-PENDING viewed: a page/, src: ['src/session/party-intents.js',
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
+  /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
+  { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
+    "  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

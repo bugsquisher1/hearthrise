@@ -364,14 +364,14 @@ export function homeAt(pane, bars, tops, gap, bottom, box, minH, slide = true) {
     return { left, low: over.filter((q) => room(q) < minH), bottom: at.bottom, max };
   };
   const home = fit(pane.left);
+  /* a hunt's far end, which it keeps with no room either: over the right column's foot (the analyzer's), never the party's seats, never the fight */
+  if (!slide && home.low.length) { const far = fit(Math.max(pane.left, Math.round(box.width - gap - pane.width))); return { left: far.left, bottom: far.bottom, max: far.max }; }
   let at = home;
-  for (let n = 0; slide && n <= tops.length && at.low.length; n++) {
+  for (let n = 0; n <= tops.length && at.low.length; n++) {
     const left = Math.max(...at.low.map((q) => q.left + q.width)) + gap;
     if (left + pane.width > box.width - gap) break;
     at = fit(left);
   }
-  /* ...and stays there with no room either: over the right column's foot (the analyzer's), never the party's seats, never the fight */
-  if (!slide && home.low.length) { at = fit(Math.max(pane.left, Math.round(box.width - gap - pane.width))); return { left: at.left, bottom: at.bottom, max: at.max }; }
   if (at.low.length) at = home;
   return { left: at.left, bottom: at.bottom, max: at.max };
 }

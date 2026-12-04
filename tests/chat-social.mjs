@@ -1782,9 +1782,6 @@ const PURE_MUTANTS = [
   ['[WR-1] a hero opened later brings no mark', 'src/social/social-session.js', '    this.whispers.recheck();   // ...and its saved read marks may be newer than any hero\'s open before it\n', ''],
   ['[WR-1] the saved marks grow without end', 'src/session/residue.js', 'rows.slice(0, WHISPER_READ_MAX)', 'rows'],
   ['a screen that comes up hunting opens Chat (CW-8d)', 'src/shell/start-open.js', '    waits(row) {\n      if (!fighting()', '    waits(row) {\n      if (fighting()'],
-  /* QA pass 16: an action against another player asks once */
-  ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
-  ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
   ['the Chat the player opened steps aside (CW-8d)', 'src/shell/start-open.js', 'if (!wm.row(id).startsOpen || now === id || (ASKED.get(key()) === id && !cramped)) return false;', 'if (!wm.row(id).startsOpen) return false;'],
   ['a Chat opened in town stands cramped over the fight (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ' || ASKED.get(key()) === id) return false;'],
   ['a Chat opened in town steps aside with room at home (CW-8d, QA pass 15)', 'src/shell/start-open.js', ' || (ASKED.get(key()) === id && !cramped)) return false;', ') return false;'],
@@ -1931,6 +1928,9 @@ const PAGE_MUTANTS = [
   ['Esc closes Chat like any window (CW-12)', 'src/shell/window-manager.js', 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', 'const l = live();'],
   ['a slot\'s tip stays under Chat at home (CW-12)', 'src/styles/hunt.css', '.hs-shell:not(:has(.hs-win:not(.is-leaving):not(.is-home))) > .hs-hud:has(', '.hs-shell:not(:has(.hs-win:not(.is-leaving))) > .hs-hud:has('],
   ['the menu is drawn inside the World', 'src/shell/windows/float-menu.js', "  doc.body.appendChild(el);\n  return el;", "  (doc.querySelector('.world-stage') || doc.body).appendChild(el);\n  return el;"],
+  /* QA pass 16: an action against another player asks once */
+  ['Block goes on one press (CW-4, QA pass 16)', 'src/shell/context-menu.js', '        if (e.ask && asked !== e.id) {', '        if (false) {'],
+  ['the menu\'s rows carry no question (CW-4, QA pass 16)', 'src/data/social-menu.js', "ask: 'Block {name}?' }", '}'],
 ];
 
 function copySrc() {

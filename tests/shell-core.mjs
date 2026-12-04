@@ -2022,6 +2022,8 @@ const MUTANTS = [
   { test: 'H12', file: HUD_FILE, from: "  return { bottom: Math.max(bottom, Math.round(boxHeight - top + gap)), max: Math.max(0, Math.round(top - 2 * gap)) };", to: '  return { bottom, max: null };' },
   { test: 'H12', file: HUD_FILE, from: '    if (left + pane.width > box.width - gap) break;\n    at = fit(left);', to: '    break;' },
   { test: 'H12', file: HUD_FILE, from: '    return { left, low: over.filter((q) => room(q) < minH), bottom: at.bottom, max };', to: '    return { left, low: over, bottom: at.bottom, max };' },
+  /* QA pass 16: in a hunt, cramped at home, Chat goes to the far end, never beside the panel over the fight */
+  { test: 'H12', file: HUD_FILE, from: '  if (!slide && home.low.length) { const far = fit(', to: '  if (false) { const far = fit(' },
   { test: 'R4', file: 'src/session/residue.js', from: '  winSize: sanitizeWinSize,', to: '  winSize: (v) => v,' },
   /* H13: the v0.2.38 loop itself (rounded, moved without rising, no cap): it spins on a fractional bottom */
   { test: 'H13', file: HUD_FILE,

@@ -25,6 +25,9 @@ export const CLAN_TEXT = Object.freeze({
   join: 'Join',
   full: 'Clan full',
   joined: 'Joined {name}',
+  /* an invite's no (1129-clan-review-d.sql hr_clan_invite_decline): that clan can't ask again for a while */
+  decline: 'Decline',
+  declined: 'Declined {name}',
   found_head: 'Found a clan',
   found_name: 'Clan name',
   found_tag: 'Tag',

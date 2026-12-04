@@ -796,6 +796,12 @@ jobs:
         run: |
           node tests/start-food.mjs
           node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
+      # tests/storage-first.mjs
+      - name: Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/storage-first.mjs
+          node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── economy-selftests ── THE MUTATION HARNESSES. Twenty guards that each plant

@@ -52,6 +52,11 @@
 //   CI-SHAPE-15 the workflow file stays at or under WORKFLOW_MAX_BYTES as committed (LF): GitHub refused it at 513,354 bytes
 //               with "a workflow file issue", on the push and the dispatch alike, and no job ran (46157655675, 46157668627;
 //               508,182 ran), while our lenient parser read it fine (lane/ci-inpage-shard, 2026-11-28)
+//   CI-SHAPE-16 a step's note is ONE line of at most STEP_NOTE_MAX characters: every comment line inside a job's steps (outside a
+//               run: block and the generated regions) counted from one step to the next. The file reached 506,963 bytes of its
+//               508,000 with 212 KB of step prose, most of it the story of the guard its run: line names; that prose lives in
+//               the guard's own header (under "CI notes, moved from .github/workflows/smoke.yml"), a note on no one step in its
+//               job's comment, and the file went to 323,794 bytes (lane/workflow-room, 2026-12-03)
 //
 // ── THE REGISTER ────────────────────────────────────────────────────────────
 // tests/ci-shape.baseline.json maps every guard command to the job that owns
@@ -91,7 +96,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { ROOT, WORKFLOW, parseWorkflow, flatSteps, buildPlan, SKIP } from './run-ci-local.mjs';
 import { isGated, isProofCommand, GATE_PREFIX } from '../tools/lib/guard-deps.mjs';
-import { readHeaders, generate, regionSteps, headerSteps } from '../tools/lib/ci-register.mjs';
+import { readHeaders, generate, regionSteps, headerSteps, REGION_OPEN, REGION_CLOSE } from '../tools/lib/ci-register.mjs';
 
 const BASELINE_PATH = join(ROOT, 'tests', 'ci-shape.baseline.json');
 /** A mutant shard on a command line (` --shard=K/N`, CI-SHAPE-14). */
@@ -100,6 +105,45 @@ const SHARD_FLAG = /\s--shard=(\d+)\/(\d+)(?=\s|$)/;
    513,354. A red here is fixed by making the file smaller (a repeated note said once, a job's narrative cut to its numbers, a family
    moved to a reusable workflow), never by raising this past a size GitHub has not been seen to take. */
 const WORKFLOW_MAX_BYTES = 508_000;
+/* CI-SHAPE-16: a step's note, the whole line with its indent. One line of this is a pointer or a short why; anything longer is the
+   guard's story, and that is told once, in the guard's own header. */
+const STEP_NOTE_MAX = 120;
+
+/**
+ * CI-SHAPE-16's reader. Every run of comment lines inside a job's `steps:` — from one step's `- ` line to the next, so a note
+ * split by blank lines or sitting inside a step is one note — that is more than one line, or one line longer than STEP_NOTE_MAX.
+ * Block content (a `#` in a `run: |` is the shell's) and the generated SELF-REGISTERED regions (CI-SHAPE-13's) are not notes.
+ * Pure: text in, [{ job, line, lines, longest, before }] out.
+ */
+export function longStepNotes(workflowText, max = STEP_NOTE_MAX) {
+  const out = [];
+  let block = -1; let inJobs = false; let inSteps = false; let job = null; let region = false; let note = [];
+  const judge = (before) => {
+    if (note.length > 1 || note.some((n) => n.text.length > max)) {
+      out.push({ job, line: note[0].line, lines: note.length, longest: Math.max(...note.map((n) => n.text.length)), before });
+    }
+    note = [];
+  };
+  workflowText.split('\r\n').join('\n').split('\n').forEach((raw, i) => {
+    const indent = raw.length - raw.trimStart().length;
+    if (block >= 0) { if (raw.trim() === '' || indent > block) return; block = -1; }
+    if (raw === REGION_OPEN) { judge('the generated region'); region = true; return; }
+    if (raw === REGION_CLOSE) { region = false; return; }
+    if (region || raw.trim() === '') return;
+    const comment = raw.trimStart().startsWith('#');
+    if (!comment && indent === 0) { judge('the end of the jobs'); inJobs = raw === 'jobs:'; inSteps = false; return; }
+    if (!inJobs) return;
+    if (!comment && indent === 2) { judge('the next job'); job = raw.trim().replace(/:$/, ''); inSteps = false; return; }
+    if (!comment && indent === 4) { judge('the job\'s next key'); inSteps = raw === '    steps:'; return; }
+    if (!inSteps) return;
+    if (comment) { if (indent >= 6) note.push({ line: i + 1, text: raw }); return; }
+    if (/^ {6}- /.test(raw)) judge(`step "${raw.trim().replace(/^- (?:name|uses): /, '')}"`);
+    const m = /^(\s*)(?:-\s+)?[A-Za-z][\w-]*:\s*[|>][-+]?\s*$/.exec(raw);
+    if (m) block = m[1].length + (/^\s*-\s/.test(raw) ? 2 : 0);
+  });
+  judge('the end of the file');
+  return out;
+}
 
 /** An environment step, not a guard. Derived from the step NAME, never a list. */
 export function isInfraStep(step) {
@@ -172,6 +216,11 @@ export function analyse({ workflowText, baseline, listText, actions = [], header
   if (bytes > maxBytes) {
     fail('CI-SHAPE-15', `the workflow is ${bytes.toLocaleString('en-US')} bytes as committed, over ${maxBytes.toLocaleString('en-US')}: GitHub refuses a file `
       + 'this size with "a workflow file issue" and runs no job on any push. Make it smaller (WORKFLOW_MAX_BYTES says how), never raise the cap.');
+  }
+  for (const n of longStepNotes(workflowText)) {
+    fail('CI-SHAPE-16', `job "${n.job}" line ${n.line}: a note of ${n.lines} line(s), the longest ${n.longest} characters, above ${n.before}. `
+      + `A step's note is one line of at most ${STEP_NOTE_MAX} characters: what a guard proves, costs and why it sits here goes in the `
+      + 'guard\'s own header (the file its run: line names, under "CI notes"), and a note on no one step in its job\'s comment.');
   }
 
   for (const j of jobs) {
@@ -475,6 +524,27 @@ async function selftest() {
     return ls.join('\n');
   };
   const harness = (m) => { const e = new Error(m); e.harness = true; return e; };
+  /** Raw lines inserted directly above the named job's FIRST step (edge: its checkout, which carries no note). */
+  const aboveFirstStep = (jobName, extra) => {
+    const ls = [...lines];
+    const at = ls.findIndex((l) => l === `  ${jobName}:`);
+    if (at < 0) throw harness(`--selftest: no job "${jobName}"`);
+    const st = ls.findIndex((l, i) => i > at && /^ {6}- /.test(l));
+    if (st < 0) throw harness(`--selftest: job "${jobName}" has no step`);
+    if (/^ {6}#/.test(ls[st - 1])) throw harness(`--selftest: job "${jobName}"'s first step already carries a note, so a planted one is not judged alone`);
+    ls.splice(st, 0, ...extra);
+    return ls.join('\n');
+  };
+  /** Raw lines inserted after the last step of the job ABOVE the named one (under that job's steps, over the named job's comment). */
+  const afterLastStepAbove = (jobName, extra) => {
+    const ls = [...lines];
+    let at = ls.findIndex((l) => l === `  ${jobName}:`);
+    if (at < 0) throw harness(`--selftest: no job "${jobName}"`);
+    while (at > 0 && (/^ {2}#/.test(ls[at - 1]) || ls[at - 1].trim() === '')) at--;
+    if (!/^ {6,}\S/.test(ls[at - 1])) throw harness(`--selftest: the job above "${jobName}" does not end on a step line`);
+    ls.splice(at, 0, ...extra);
+    return ls.join('\n');
+  };
   /** The actions, with ONE edit to the browser install action (structural: its deadlines are measurements and move). */
   const inAction = (re, to) => actions.map((a) => {
     if (!a.path.includes('/playwright-chromium/')) return a;
@@ -494,6 +564,20 @@ async function selftest() {
       const pad = WORKFLOW_MAX_BYTES - Buffer.byteLength(workflowText) + 1;
       if (pad < 1) throw harness('--selftest: the real workflow is already over WORKFLOW_MAX_BYTES');
       const wf = insertInJob('edge', [`      # ${'x'.repeat(Math.max(0, pad - 9))}`]);
+      return { workflowText: wf, baseline, listText: listOf(wf) };
+    }],
+    ['a guard\'s story written back above its step (two note lines: the prose that filled the file to 506,963 bytes)', 'CI-SHAPE-16', () => {
+      const wf = aboveFirstStep('edge', ['      # A PLANTED STORY: what the guard proves, measured locally,', '      # and the lane that moved it here.']);
+      return { workflowText: wf, baseline, listText: listOf(wf) };
+    }],
+    ['one note line a character past STEP_NOTE_MAX', 'CI-SHAPE-16', () => {
+      const line = `      # ${'y'.repeat(STEP_NOTE_MAX - 8 + 1)}`;
+      if (line.length !== STEP_NOTE_MAX + 1) throw harness(`--selftest: the planted note is ${line.length} characters, not ${STEP_NOTE_MAX + 1}`);
+      const wf = aboveFirstStep('edge', [line]);
+      return { workflowText: wf, baseline, listText: listOf(wf) };
+    }],
+    ['a note on no one step, left under a job\'s last step', 'CI-SHAPE-16', () => {
+      const wf = afterLastStepAbove('edge', ['', '      # A PLANTED NOTE on no step: a retired guard\'s history,', '      # two lines of it.']);
       return { workflowText: wf, baseline, listText: listOf(wf) };
     }],
     ['the matrix collapsed back to something unparseable', 'CI-SHAPE-1', () => ({
@@ -622,6 +706,17 @@ async function selftest() {
     ['NEGATIVE CONTROL: a blank line added inside a job', () => ({
       workflowText: insertInJob('edge', ['']), baseline, listText,
     })],
+    ['NEGATIVE CONTROL: a step note of exactly STEP_NOTE_MAX characters, a long job comment, and shell comments in a run: block', () => {
+      const note = `      # ${'z'.repeat(STEP_NOTE_MAX - 8)}`;
+      if (note.length !== STEP_NOTE_MAX) throw harness(`--selftest: the control note is ${note.length} characters, not ${STEP_NOTE_MAX}`);
+      const ls = aboveFirstStep('edge', [note]).split('\n');
+      const job = ls.indexOf('  edge:');
+      ls.splice(job, 0, '  # a job\'s comment says what it likes,', '  # over as many lines as its budget needs,', `  # ${'w'.repeat(200)}`);
+      const run = ls.findIndex((l, i) => i > job && l === '        run: |');
+      if (run < 0) throw harness('--selftest: the edge job has no `run: |` block to put a shell comment in');
+      ls.splice(run + 1, 0, '          # the shell\'s own comment, block content and no note,', '          # two lines of it');
+      return { workflowText: ls.join('\n'), baseline, listText };
+    }],
     ['NEGATIVE CONTROL: a comment and a message in an action\'s shell that name apt-get update', () => ({
       workflowText, baseline, listText,
       actions: inAction(/^( *)seed=\(\)$/m, '$1seed=()\n$1# sudo apt-get update -qq (a note, not a call)\n$1echo "sudo apt-get update is next"'),

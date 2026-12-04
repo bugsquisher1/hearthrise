@@ -462,11 +462,13 @@ export const MEMBER_LAST = '1062-store-step.sql';   // (restated whole there, la
    splice it in place after tower-climb's restatement (the scaled mark on the member's own row, then the scaled item bound). The memberPlant
    mutants never read this (they plant into the live body), the anchor selftest does. */
 const MEMBER_PATCH_LAST = '1062-store-step.sql';   // (1053-hunt-report.sql's report fold and 1056-danger-scale.sql's scale bound, then 1062's whole restatement: no patch since)
-/* A PATCH IS AN AUTHOR: hr_hunt_section_view is restated last by READ_RESTATE_LAST and then spliced in place (anchored replaces of
-   pg_get_functiondef) by READ_PATCH_LAST, so its last author is a patch. (Re-aimed 2026-11-14, lane/c-target-kind: the probe was
-   hr_hunt_instance_read, which 2027-04-22-target-kind.sql restates WHOLE after its two splices, so it has no patch on top any more.) */
-const READ_RESTATE_LAST = '2026-10-27-core-bodies.sql';
-const READ_PATCH_LAST = '2027-01-25-town-defaults.sql';
+/* A RESTATEMENT AFTER A PATCH IS THE LAST AUTHOR IN BOTH READINGS: hr_hunt_section_view was restated whole by 2026-10-27-core-bodies.sql,
+   spliced in place by 2027-01-25-town-defaults.sql (an anchored replace of pg_get_functiondef), then restated WHOLE again by
+   1124-removed-by.sql (lane/set-reds-1204d, tests/patch-chain-guard.mjs PATCH-1), so with or without `patches` its last author is 1124.
+   (A patch on top of a restatement, the "a patch is an author" reading, is hr_hunt_instance_read's probe below: READ_LAST vs
+   READ_PATCH_LAST_INSTANCE.) */
+const READ_RESTATE_LAST = '1124-removed-by.sql';
+const READ_PATCH_LAST = READ_RESTATE_LAST;
 /* hr_hunt_instance_read's last author (A-PARTY plants its kick line there): restated whole, no splice after it
    (2027-04-24-tower-climb.sql §5: 2027-04-25-boss-daily.sql's splice of 2027-04-23-session-modes.sql's text plus the
    instance's tower_floor; it applies after boss-daily). */
@@ -644,9 +646,9 @@ async function main() {
      2026-12-23-tally-tasks.sql) must be flagged: a body's end is read from its dollar quotes, not guessed. */
   const inBody = staleAnchors([{ arm: 'SELFTEST', file: '2026-12-15-account-gold.sql', find: '      if public.hr_purse_of(v_u) < v_f then\n' }]);
   if (!inBody.some((s) => s.includes('hr_hunt_apply_instance'))) { console.error('✗ ANCHOR selftest: a plant in 12-15\'s superseded hr_hunt_apply_instance was not flagged'); process.exit(1); }
-  /* ...and a plant in a body a later file PATCHES (2026-10-23-hunt-world-state.sql's hr_hunt_section_view, restated whole by
-     READ_RESTATE_LAST, then spliced in place by READ_PATCH_LAST) must be flagged, naming the LAST author: a patch is an
-     author. Without `patches` the last author is the restatement. */
+  /* ...and a plant in a body later files restate, PATCH and restate again (2026-10-23-hunt-world-state.sql's hr_hunt_section_view:
+     core-bodies, town-defaults' splice, then READ_RESTATE_LAST whole) must be flagged, naming the LAST author in both readings:
+     the patch in between never outranks the restatement after it. */
   const SECTION = "  v_shape public.hr_hunt_world_shape%rowtype;\n  v_wj    jsonb;\n  v_uf    jsonb;\n  v_units jsonb := '[]'::jsonb;\n";
   const patched = staleAnchors([{ arm: 'SELFTEST', file: '2026-10-23-hunt-world-state.sql', find: SECTION }], { patches: true });
   if (!patched.some((s) => s.endsWith(`restated last by ${READ_PATCH_LAST}; plant it there`))) { console.error('✗ ANCHOR selftest: a plant in hunt-world-state\'s patched hr_hunt_section_view was not flagged as ' + READ_PATCH_LAST + '\'s: ' + JSON.stringify(patched)); process.exit(1); }

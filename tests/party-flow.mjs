@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -75,6 +75,8 @@
 //   PF-ONCE-IDEM a second apply of 2027-04-10-own-hunt-nudge-once.sql is byte-identical
 //   PF-M8       (#4) the dormant M8 verbs and their baseline rows are gone
 //   PF-IDEM     a second apply of both files is byte-identical
+//   PF-PLANT    every `file` mutant plants in the file the apply order applies LAST that writes its function whole (database-free,
+//               read on the plain run too: a later restatement leaves an older plant dead)
 //   PF-GRANT    the four verbs are authenticated-only; the sweep and the
 //               helpers are nobody's
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
@@ -95,6 +97,7 @@ import { pathToFileURL } from 'node:url';
 import { bootReplay, inventory, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 import { ownHeroSlots } from './_slots.mjs';
+import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 /* The real client modules PF-MENU drives (the town walker reader, the menu, its providers). */
@@ -127,8 +130,10 @@ const TRUTH = '2027-02-18-party-truth.sql';
 /* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
    hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
 const PENDING = '1106-party-pending-start.sql';
-/* 2027-05-11-party-alone.sql restates the kick, leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
+/* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
+/* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
+const REMOVED = '1124-removed-by.sql';
 /* 1059-no-party-finder.sql restates hr_party_join_for last (no listing argument): the join mutants plant there. */
 const NOFINDER = '1059-no-party-finder.sql';
 /* 1112-party-notice-risk.sql restates hr_party_notice last (the Risk in the far-pick notice): its mutants plant there. */
@@ -1345,11 +1350,11 @@ MUTANTS.push(
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
-  { arm: 'PF-KICK-HUNT', file: ALONE, why: 'a kicked hunter keeps hunting and sharing',
+  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kicked hunter keeps hunting and sharing',
     find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;', repl: '  if false then\n    v_leaving := true;' },
-  { arm: 'PF-KICK-HUNT', file: ALONE, why: 'a kick pends a walking hunter at now(), inside the look-ahead its viewer was shown',
-    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1 where id = v_s.id;\n    end if;\n  end if;\n  delete from public.hunt_party_members',
-    repl: '      update public.hunt_sessions set leave_at = now(), version = version + 1 where id = v_s.id;\n    end if;\n  end if;\n  delete from public.hunt_party_members' },
+  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kick pends a walking hunter at now(), inside the look-ahead its viewer was shown',
+    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1,\n             removed_by_user',
+    repl: '      update public.hunt_sessions set leave_at = now(), version = version + 1,\n             removed_by_user' },
 );
 
 /* The party says what the server knows (2027-02-18-party-truth.sql, blind panel 2026-11-01). */
@@ -1372,7 +1377,7 @@ MUTANTS.push(
     repl: '(v_own = p_party)' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a refused invite tells nobody',
     find: "  perform public.hr_party_notice(v_from, v_from_slot, 'declined', v_uid, p_slot);\n", repl: '' },
-  { arm: 'PF-NOTICE', file: ALONE, why: 'a removed hero is told nothing',
+  { arm: 'PF-NOTICE', file: REMOVED, why: 'a removed hero is told nothing',
     find: "  perform public.hr_party_notice(v_t.user_id, v_t.slot, 'removed', v_uid, p_slot);\n", repl: '' },
   { arm: 'PF-NOTICE', file: TRUTH, why: 'a closed party tells no seat',
     find: "    perform public.hr_party_notice(v_m.user_id, v_m.slot, 'disbanded', v_uid, p_slot);\n", repl: '    perform 1;\n' },
@@ -1459,7 +1464,7 @@ MUTANTS.push(
     repl: '  delete from public.hunt_party_members where party_id = v_pid and user_id = v_uid and slot = p_slot;\n  if not public.hr_party_close_if_alone(v_pid) then\n' },
   { arm: 'PF-ALONE', file: ALONE, why: 'a lost seat pushes the seat it leaves alone twice (the drop, then the pass)',
     find: '    if not public.hr_party_close_if_alone(v_m.party_id, true, v_m.user_id, v_m.slot) then\n', repl: '    if true then\n' },
-  { arm: 'PF-ALONE', file: ALONE, why: 'a kick leaves its leader in a party of one',
+  { arm: 'PF-ALONE', file: REMOVED, why: 'a kick leaves its leader in a party of one',
     find: "  perform public.hr_party_close_if_alone(v_pid);\n  v_r := jsonb_build_object('ok', true, 'leaving'", repl: "  v_r := jsonb_build_object('ok', true, 'leaving'" },
   { arm: 'PF-ALONE', file: ALONE, why: 'the sweep never closes a party alone now (a declined invite, a listing taken down)',
     find: '     where p.closed_at is null and public.hr_party_alone(p.id)\n     order by p.created_at, p.id\n     limit greatest',
@@ -1522,6 +1527,37 @@ function plantedStatements(text, edits, plant = true) {
   return [...out.entries()].sort((a, b) => a[0] - b[0]).map(([, s]) => s);
 }
 
+/* PF-PLANT A PLANT THE CHAIN NEVER RUNS (lane/set-reds-1204d: 1124-removed-by.sql restated hr_hunt_party_kick after 2027-05-11-party-alone.sql,
+   and the four kick mutants still planted in ALONE's body went red only under --mutate, on GitHub): every `file` mutant plants in the file
+   the apply order applies LAST that writes its function whole (tests/town-walk.mjs TW-PLANT, tests/alpha-server.mjs staleAnchors: the same
+   rule). Database-free and read on the plain run too, so the push that restates a body says so. A later SPLICE of a body is the `fn` form's
+   (planted into the live body); main()'s chain-end check still refuses a `file` plant whose body no longer runs. */
+function lastWriterOf(fn, order) {
+  const re = new RegExp('create\\s+or\\s+replace\\s+function\\s+(?:public\\.)?' + fn + '\\s*\\(', 'i');
+  let last = null;
+  for (const f of order) { let t; try { t = SRC(f); } catch { continue; } if (re.test(t)) last = f; }
+  return last;
+}
+function deadPlants(mutants = MUTANTS) {
+  const order = loadApplyOrder(ROOT).order;
+  const out = [];
+  for (const mu of mutants) {
+    if (mu.fn) continue;
+    const f = mu.file || FILE;
+    let text;
+    try { text = SRC(f); } catch { out.push(`PF-PLANT ${mu.arm} (${mu.why}): ${f} is not a migration`); continue; }
+    for (const x of [mu.find, ...(mu.also ? [mu.also[0]] : [])]) {
+      const at = text.indexOf(x);
+      if (at < 0) { out.push(`PF-PLANT ${mu.arm} (${mu.why}): its anchor is not in ${f}`); continue; }
+      const fn = statementAt(text, at);
+      if (!fn) continue;   // a whole statement outside any function (a grant): it runs as written
+      const last = lastWriterOf(fn.name, order);
+      if (last !== f) out.push(`PF-PLANT ${mu.arm} (${mu.why}) plants ${fn.name} in ${f}, but the chain writes it last in ${last}: plant it there`);
+    }
+  }
+  return out;
+}
+
 async function runArm(db, name, prelude) {
   await db.query('begin');
   try {
@@ -1532,19 +1568,27 @@ async function runArm(db, name, prelude) {
 }
 
 async function main() {
+  /* PF-PLANT, before the chain boots (database-free). Its own probe first: a plant in ALONE's superseded kick must be named as
+     REMOVED's, or the check is blind. */
+  const probe = deadPlants([{ arm: 'SELFTEST', file: ALONE, why: 'probe', find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;' }]);
+  const dead = [...(probe.some((s) => s.endsWith(`the chain writes it last in ${REMOVED}: plant it there`)) ? []
+    : ['PF-PLANT is blind: a plant in ' + ALONE + '\'s superseded hr_hunt_party_kick was not named as ' + REMOVED + '\'s: ' + JSON.stringify(probe)]),
+  ...deadPlants()];
+  for (const x of dead) console.error('✗ ' + x);
+  if (!dead.length) console.log(`✓ PF-PLANT (${MUTANTS.filter((m) => !m.fn).length} file mutants plant in their function's last writer)`);
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 400)); process.exit(2); }
   if (!MUTATE) {
-    let bad = 0;
+    let bad = dead.length ? 1 : 0;
     for (const name of Object.keys(ARMS)) {
       const p = await runArm(db, name);
       if (p.length) { bad++; for (const x of p) console.error(`✗ ${name}: ${x}`); } else console.log(`✓ ${name}`);
     }
-    console.log(bad ? `party-flow: ${bad} of ${Object.keys(ARMS).length} arms red` : `party-flow: green — ${Object.keys(ARMS).length} arms`);
+    console.log(bad ? `party-flow: ${bad} of ${Object.keys(ARMS).length + 1} arms red` : `party-flow: green — ${Object.keys(ARMS).length} arms + PF-PLANT`);
     await db.close().catch(() => {});
     process.exit(bad ? 1 : 0);
   }
-  let missed = 0;
+  let missed = dead.length;
   /* Each mutant's statements, as shipped and planted; a function its file no longer defines at the chain end is red. */
   const live = async (name) => (await db.query(`select replace(prosrc, chr(13), '') s from pg_proc
                                                  where pronamespace = 'public'::regnamespace and proname = $1`, [name])).rows.map((r) => r.s);

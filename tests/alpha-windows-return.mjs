@@ -73,7 +73,9 @@ async function checks(overrides, shots, opts) {
       const { ctx, page, s, errors, up } = await open({ mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
       if (!up) fails.push('AW-78 the page did not mount');
       else {
-        s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+        /* the ended session as hr_hunt_view sends it, with the action set it ran on (`preset`): with none the card reads Hunt again off ("Hunt
+           settings not saved"), and a greyed press is never the gold one (QA pass 15 B, hunt-summary.js), so the sale's gold Hunt again needs it */
+        s.env.hunt = Object.assign({}, s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         s.env.state = Object.assign({}, s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(page, s);
         await wait(page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);
@@ -120,7 +122,7 @@ async function checks(overrides, shots, opts) {
       const phone = await open({ viewport: { width: 922, height: 423 }, mutateEnv: home5, residue: { coach: { read: ['bar_intro'] } } });
       if (!phone.up) fails.push('AW-78 the phone page did not mount');
       else {
-        phone.s.env.hunt = Object.assign({}, phone.s.env.hunt, { ended: true, session: { end_reason: 'left', ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
+        phone.s.env.hunt = Object.assign({}, phone.s.env.hunt, { ended: true, session: { end_reason: 'left', preset: 0, ended_at: '2026-10-25T00:20:00Z', phase: 'ended' } });
         phone.s.env.state = Object.assign({}, phone.s.env.state, { active_kind: 'idle', active_id: null });
         await pushEnvelope(phone.page, phone.s);
         await wait(phone.page, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-built]'), null, 3000);

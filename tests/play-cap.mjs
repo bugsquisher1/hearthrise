@@ -163,9 +163,15 @@ const ARMS = {
           && at('public.hr_play_lock_for(v_uid)') < at('public.hr_hunt_enter_check(v_uid') && at('public.hr_hunt_enter_check(v_uid') < at('public.hr_play_refusal(v_uid'))) {
       p.push('hr_hunt_enter_for no longer takes the play locks after the character lock and before the count');
     }
-    const ps = String(await one(db, "select prosrc from pg_proc where oid = 'public.hr_hunt_party_start(integer,text,uuid)'::regprocedure"));
-    if (!(ps.indexOf('public.hr_play_lock_seats(v_pid)') > 0 && ps.indexOf('public.hr_play_lock_seats(v_pid)') < ps.indexOf('-- EVERY MEMBER OR NONE'))) {
-      p.push('hr_hunt_party_start no longer pre-locks the seats before it enters the first');
+    /* ...and a party's Start: every seat's character (its first loop), then the seats' accounts and networks (hr_play_lock_seats), then the
+       first write (a planned hero seated, hr_company_seat_pending) and the first enter (hr_hunt_enter_for). Read off the CODE, comments cut:
+       a comment is no lock, and its words change (1127-party-start-leaves-away.sql renamed "EVERY MEMBER OR NONE", the anchor this read
+       until 2026-12-04, with the order untouched). */
+    const ps = String(await one(db, "select prosrc from pg_proc where oid = 'public.hr_hunt_party_start(integer,text,uuid)'::regprocedure")).replace(/--[^\n]*/g, '');
+    const seatLock = ps.indexOf('public.hr_hunt_lock(v_m.user_id, v_m.slot)'), playLock = ps.indexOf('public.hr_play_lock_seats(v_pid)');
+    const firstEnter = ps.indexOf('public.hr_hunt_enter_for('), firstSeat = ps.indexOf('public.hr_company_seat_pending(');
+    if (!(seatLock > 0 && playLock > seatLock && firstEnter > playLock && (firstSeat < 0 || firstSeat > playLock))) {
+      p.push(`hr_hunt_party_start no longer pre-locks the seats before it enters the first (the seats' characters at ${seatLock}, the play locks at ${playLock}, the first seat written at ${firstSeat}, the first enter at ${firstEnter})`);
     }
     return p;
   },
@@ -323,12 +329,23 @@ const fnText = async (db, sig) => String(await one(db, `select pg_get_functionde
 async function plant(db, sig, from, to) {
   const t = await fnText(db, sig);
   if (t.split(from).length !== 2) throw new Error(`mutant anchor not found once in ${sig}: ${from.slice(0, 60)}`);
-  await db.exec(t.replace(from, to));
+  await db.exec(t.replace(from, () => to));
+}
+/* hr_hunt_party_start with its play-lock call cut out and written again beside `anchor` (`put` gives the anchor back with the call on one side) */
+async function movePlayLock(db, anchor, put) {
+  const CALL = '  perform public.hr_play_lock_seats(v_pid);\n';
+  const t = await fnText(db, 'hr_hunt_party_start(integer,text,uuid)');
+  if (t.split(CALL).length !== 2 || t.split(anchor).length !== 2) throw new Error(`mutant anchor not found once in hr_hunt_party_start: ${anchor.slice(0, 60)}`);
+  await db.exec(t.replace(CALL, '').replace(anchor, () => put(anchor)));
 }
 const MUTANTS = [
   { arm: 'PC-EMPTY', why: 'an empty slot answers the bare no_character', go: (db) => plant(db, 'hr_load(integer)', "'hero_slots', public.hr_hero_slots_of(v_uid), 'account', public.hr_account_view(v_uid, coalesce(p_slot, 0)));\n  end if;\n  -- A CHARACTER ENTERS", "'_', 0);\n  end if;\n  -- A CHARACTER ENTERS") },
   { arm: 'PC-CLOSED', why: 'the cap admits everyone', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', '  -- THE ACCOUNT.\n', '  return null;\n  -- THE ACCOUNT.\n') },
   { arm: 'PC-CLOSED', why: 'no guard trigger: the engine town door is uncapped', go: (db) => db.exec('drop trigger hr_play_cap_guard_upd on public.player_state') },
+  /* A PARTY'S START TAKES THE PLAY LOCKS BEFORE ITS FIRST ENTER (PC-CLOSED's read of the body): none, after its enters, before its seats' characters */
+  { arm: 'PC-CLOSED', why: 'a party\'s Start takes no play lock', go: (db) => plant(db, 'hr_hunt_party_start(integer,text,uuid)', '  perform public.hr_play_lock_seats(v_pid);\n', '') },
+  { arm: 'PC-CLOSED', why: 'a party\'s Start takes the play locks after it enters', go: (db) => movePlayLock(db, '  if v_n = 0 then return', (at) => at + '  perform public.hr_play_lock_seats(v_pid);\n') },
+  { arm: 'PC-CLOSED', why: 'a party\'s Start takes the play locks before its seats\' characters', go: (db) => movePlayLock(db, '  for v_m in select m.user_id, m.slot from public.hunt_party_members m\n', (at) => '  perform public.hr_play_lock_seats(v_pid);\n' + at) },
   { arm: 'PC-VIEWED', why: 'the hunt door counts after it writes (no clean refusal)', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if false then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'a yield counts as a start', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if true then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'the settle\'s resume counts as a start', go: (db) => plant(db, 'hr_play_cap_guard()', "    if position(' ' || v_key || ' ' in coalesce(current_setting('hr.play_stopped', true), '') || ' ') > 0 then return null; end if;\n", '') },

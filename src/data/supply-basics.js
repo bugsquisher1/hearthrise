@@ -167,9 +167,12 @@ export function storeUsePrice(id, step) {
 const BY_SLOT = 'a food or drink slot names one item, then the next fires';
 const FREE_RUNG = 'the free tier-1 rung, ammoPerShot 0, never spent';
 const HONE = 'a whetstone raises melee\'s ceiling, never its swing';
+
+/* THE FREE RUNG (12-targets 23.6): never made, sold, spent or bought back; its source is HERO_KIT (supplies-catalogue S3) */
+export const FREE_RUNGS = Object.freeze(['bronze_arrows']);
 export const NO_STORE_PARTNER = Object.freeze(Object.assign(Object.create(null), {
   cooked_pikeperch: BY_SLOT, cooked_goldgill: BY_SLOT, cooked_frostfin: BY_SLOT, cooked_moonfish: BY_SLOT,
-  bronze_arrows: FREE_RUNG,
+  ...Object.fromEntries(FREE_RUNGS.map((id) => [id, FREE_RUNG])),
   coarse_whetstone: HONE, iron_whetstone: HONE, steel_whetstone: HONE, mithril_whetstone: HONE,
   rune_whetstone: HONE, ember_whetstone: HONE, dawn_whetstone: HONE,
 }));

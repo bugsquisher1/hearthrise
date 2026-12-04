@@ -888,6 +888,11 @@
         "bytes": 3802820,
         "on": "2026-12-04",
         "why": "qa14-trades: core/trades.js setGoods counts a free shot (Bronze Arrows) at its kind's least spent rate, so the first arrow rung lands 1,500 a set like its neighbours (QA pass 14 item 1); 184 B"
+      },
+      {
+        "bytes": 3802950,
+        "on": "2026-12-04",
+        "why": "lane/set-reds-1204h: supply-basics.js declares FREE_RUNGS (the free Bronze Arrow rung, 12-targets 23.6), the one list NO_STORE_PARTNER and supplies-catalogue S3 read, +130 bytes"
       }
     ]
   }

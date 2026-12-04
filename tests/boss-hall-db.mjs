@@ -7,7 +7,7 @@
 //   node tests/boss-hall-db.mjs            the guard
 //   node tests/boss-hall-db.mjs --mutate   every planted defect must turn it red
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1130-hall-every-seat-here.sql supabase/migrations/2027-04-20-boss-hall.sql supabase/migrations/2027-04-24-hall-key-any-seat.sql supabase/migrations/2027-04-25-boss-daily.sql
 //
 //   (lane/c-krell-daily, 2027-04-24-hall-key-any-seat.sql and 2027-04-25-boss-daily.sql)
 //   HD-SEAT    ANY SEAT'S KEY OPENS IT: with the leader holding none, the leader's press takes the MEMBER's key, exactly one, journalled in the
@@ -26,7 +26,9 @@
 //              replay of the press spends nothing; a press under another key finds the hero in the room and keeps the last key
 //   HD-LOCK    the second press of one key, run as it runs after the locks it waited on (its first key read cut out), answers the first's
 //              receipt and moves nothing (2027-04-19-key-under-lock.sql)
-//   HD-PARTY   a party's leader spends HIS key and both heroes walk in; the member's key stays; a start the party can't make spends nothing
+//   HD-PARTY   a party's leader spends HIS key and both heroes walk in; the member's key stays; a start the party can't make spends nothing:
+//              an away member holds the hall back not_ready, named (a hall goes with every seat or none, 1130-hall-every-seat-here.sql), and
+//              the away member's own key is never spent on a fight it is not in
 //   HD-REUSE   (QA pass 12, P1) ONE PARTY, ONE INSTANCE, EVERY HUNT IT STARTS, on both doors: ground to hall on each Risk, a fall back, a death and a
 //              leave between, the hall again on another Risk, a called room after a hall and a hall after it, under a new leader: every open
 //              takes one key and opens, and exactly one of the ground's Risk and the room's stands on the instance (1117-boss-room-risk.sql).
@@ -245,6 +247,19 @@ async function verbArms(boot) {
   await db.query(`delete from public.social_presence where user_id = $1`, [e]);
   v = await enter(db, d);
   if (v.ok === true || await keysOf(db, d) !== 1 || await hallRows(db, d) || await openIn(db, pid2)) bad.push('HD-PARTY a start the party can\'t make answered ' + JSON.stringify(v).slice(0, 160) + ', keys ' + await keysOf(db, d));
+  /* ...A HALL GOES WITH EVERY SEAT OR NONE (1130-hall-every-seat-here.sql): a ground's Start leaves an away seat in town (1127), a hall's never (its
+     one door is this press, so the seat could not walk in after): the refusal names the away seat as not_ready does, and when the only key is the
+     AWAY member's own, it is never spent on a fight that member is not in */
+  if (v.error !== 'not_ready' || !Array.isArray(v.seats) || v.seats.length !== 1 || v.seats[0].error !== 'away') bad.push('HD-PARTY an away member\'s hall answered ' + JSON.stringify(v).slice(0, 200) + ' (want not_ready naming the away seat)');
+  const [w, x] = UIDS.slice(9, 11);
+  const pid5 = await party(db, M, [w, x], { names: 'Hallw', keys: [0, 1] });
+  await db.query(`update public.hunt_party_members set joined_at = now() - interval '7 days' where party_id = $1 and user_id = $2`, [pid5, x]);
+  await db.query(`delete from public.social_presence where user_id = $1`, [x]);
+  v = await enter(db, w);
+  if (v.ok === true || v.error !== 'not_ready' || await keysOf(db, x) !== 1 || await hallRows(db, x) || await hallRows(db, w) || await openIn(db, pid5)
+      || Number(await one(db, 'select count(*) from public.hunt_sessions where user_id in ($1, $2)', [w, x]))) {
+    bad.push('HD-PARTY the away member\'s own key: the leader\'s press answered ' + JSON.stringify(v).slice(0, 160) + ', the member holds ' + await keysOf(db, x) + ' keys');
+  }
   /* HD-SEAT: the leader holds none and the member two: the leader's press takes ONE of the member's, in the member's ledger, its version forward */
   const [f, g, h, i] = UIDS.slice(5, 9);
   const pid3 = await party(db, M, [f, g], { names: 'Halls', keys: [0, 2] });
@@ -653,6 +668,8 @@ const MUTANTS = [
   { name: 'a claim may be anything', fn: FN.take, find: "  if v_prize is not null and v_prize is distinct from 'true'::jsonb then", repl: '  if false then', arm: 'claim', want: /HD-CLAIM a claim that is not true/ },
   { name: 'an unclaimed prize passes', fn: FN.take, find: '  if v_n > 0 then\n    v_items := v_items - array(select jsonb_object_keys(v_got));', repl: '  if false then\n    v_items := v_items - array(select jsonb_object_keys(v_got));', arm: 'claim', want: /HD-CLAIM a prize with no_claim/ },
   { name: 'the key is never spent', fn: FN.verb, find: "jsonb_build_object('items', jsonb_build_object(v_h.key_item, -1),", repl: "jsonb_build_object('items', jsonb_build_object(v_h.key_item, 0),", arm: 'verb', want: /HD-KEY|HD-PARTY/ },
+  /* EVERY SEAT OR NONE (1130-hall-every-seat-here.sql): the check cut, the leader walks in alone and spends a key, his or the away seat's */
+  { name: 'a hall goes without its away seat (a ground\'s Go without at a hall)', fn: FN.verb, find: "    if jsonb_typeof(v_r->'left') = 'array' and jsonb_array_length(v_r->'left') > 0 then", repl: '    if false then', arm: 'verb', want: /HD-PARTY/ },
   { name: 'a refused start still spends the key', fn: FN.verb, find: "    if coalesce(v_r->>'ok', 'false') <> 'true' then\n      v_no := v_r;", repl: "    if false then\n      v_no := v_r;", arm: 'verb', want: /HD-PARTY|HD-WORDS/ },
   { name: 'the felled end is a call\'s only', fn: FN.settle, find: "                              or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id)\n", repl: '', arm: 'doors', want: /HD-BOTH|THREW/ },
   { name: 'the limit is not owed in a hall', fn: FN.settle, find: '       or exists (select 1 from public.hr_boss_halls h where h.hunt_id = v_s.hunt_id and v_to > v_s.hunt_from + make_interval(secs => h.limit_ms / 1000.0) + c_skew)\n', repl: '', arm: 'owed', want: /HD-OWED/ },

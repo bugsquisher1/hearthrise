@@ -71,7 +71,8 @@ import {
   SUPPLY_KINDS, COMBAT_BUFF_TYPES, IDLE_BUFF_TYPES, SUPPLY_ROWS, MANA_SUPPLY_ROWS, SUPPLIES, HEAL_ORDER,
   supplyKindOf, BAG_TARGET_HOURS, BAG_GUIDE_BY_HUNT, BAG_GUIDE_BY_TIER, bagGuideFor,
 } from '../src/data/supplies.js';
-import { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, BASIC_AMMO_PREMIUM, NO_STORE_PARTNER, STORE_RUNE_PRICE } from '../src/data/supply-basics.js';
+import { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, BASIC_AMMO_PREMIUM, NO_STORE_PARTNER, STORE_RUNE_PRICE, FREE_RUNGS } from '../src/data/supply-basics.js';
+import { HERO_KIT } from '../src/data/start-kit.js';
 import { isRune, runeTierOf } from '../src/data/runes.js';
 import { FOOD_HEAL_SCALE } from '../src/data/core-model.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../src/data/drinks.js';
@@ -133,8 +134,22 @@ function crafted(sources, id) {
   return (sources.get(id) || []).some((l) => l === 'shop' || l.startsWith('made by '));
 }
 
-/* (A FREE KIT RUNG once stood in for a source: the Air Rune, kit-only, never spent and worth nothing. It left with the
-   old rune ladder, 2026-10-23, so every packed supply now needs a recipe or a listed shop row: S3 has no exemption.) */
+/* THE FREE RUNG IS A SOURCE ONLY WHILE EVERY CLAIM HOLDS (supply-basics.js FREE_RUNGS; 12-targets 23.6: the free rung is never made). A kit
+   stack is a source only for a supply whose stack can never shrink, so each declared id must be an ammo the per-slot kit gives (HERO_KIT, so
+   every slot's first hero holds one), that the engine spends nothing of (the row's own `ammoPerShot` is 0: a missing field is not a
+   declaration), that the vendor never buys (its bid, catalogue.js vendorPriceOf, is 0) and that nothing makes or sells (free ammo ends where
+   made ammo begins). Returns null for an id not declared, else what it breaks. Every other supply with no recipe and no listed shop row is
+   red as before (the Air Rune, the last kit-only rung, left with the old rune ladder 2026-10-23). */
+function freeRungBreaks(d, sources, id) {
+  if (!d.freeRungs.includes(id)) return null;
+  const it = d.items[id] || {}, why = [];
+  if (supplyKindOf(it) !== 'ammo') why.push('it is no ammo');
+  if (!(Number(d.heroKit[id]) > 0) || !(sources.get(id) || []).includes('start kit')) why.push('the per-slot start kit gives none');
+  if (it.ammoPerShot !== 0) why.push(`a shot spends ${it.ammoPerShot}`);
+  if (d.vend(d.items, id) !== 0) why.push(`the vendor bids ${d.vend(d.items, id)} g`);
+  if (crafted(sources, id)) why.push('it is made or sold');
+  return why;
+}
 
 /** What one point (or one shot) of a partner costs at book value. */
 function partnerUnit(p, kind) {
@@ -144,7 +159,7 @@ function partnerUnit(p, kind) {
 }
 
 function checkPacked(d, f) {
-  const sources = itemSources();
+  const sources = d.sources;
   const seen = new Set();
   const listed = Object.create(null);
   for (const [kind, id, essential] of d.rows) {
@@ -156,11 +171,14 @@ function checkPacked(d, f) {
     if (!SUPPLY_KINDS.includes(kind)) f('S2', `supply '${id}' has unknown kind '${kind}'`);
     const real = supplyKindOf(it);
     if (real !== kind) f('S2', `supply '${id}' is listed as '${kind}' but its item data says '${real}'`);
-    if (!crafted(sources, id)) f('S3', `supply '${id}' has no recipe and no shop offer (sources: ${(sources.get(id) || []).join(', ') || 'none'})`);
+    const free = freeRungBreaks(d, sources, id);
+    if (free && free.length) f('S3', `free rung '${id}' is no source: ${free.join(', ')} (supply-basics.js FREE_RUNGS)`);
+    else if (!free && !crafted(sources, id)) f('S3', `supply '${id}' has no recipe and no shop offer (sources: ${(sources.get(id) || []).join(', ') || 'none'})`);
     const want = kind === 'heal' ? true : (kind === 'buff' || kind === 'mana') ? false
       : styleNeedsAmmo(AMMO_FAMILY[it.reqSkill] || 'sword');
     if (essential !== want) f('S6', `supply '${id}' essential=${essential}, the rule says ${want}`);
   }
+  for (const id of d.freeRungs) if (!seen.has(id)) f('S3', `FREE_RUNGS names '${id}', which is no packed supply`);
   for (const id of Object.keys(d.items)) {
     if (supplyKindOf(d.items[id]) && !(id in listed)) f('S5', `'${id}' is a ${supplyKindOf(d.items[id])} item with no supply row`);
   }
@@ -389,6 +407,8 @@ const REAL = () => ({
   runePrices: STORE_RUNE_PRICE,
   limits: SESSION_LIMITS, endOrder: END_ORDER, endCopy: END_REASON_COPY, checkValues: true, offers: SHOP_OFFERS,
   noPartner: NO_STORE_PARTNER,
+  /* S3's sources (catalogue-coherence.js itemSources) and the free rung's declaration and its kit (supply-basics.js FREE_RUNGS, HERO_KIT) */
+  sources: itemSources(), freeRungs: FREE_RUNGS, heroKit: HERO_KIT,
 });
 
 const withBasic = (d, id, patch) => { d.basics = d.basics.map((b) => (b.id === id ? { ...b, ...patch } : b)); };
@@ -400,6 +420,19 @@ function selftest() {
       ITEMS[PLANT] = { n: 'Planted Stew', v: 1, heals: 5, foodClass: 'healing' };
       d.rows = [...d.rows, ['heal', PLANT, true]];
     }],
+    /* THE FREE RUNG (supply-basics.js FREE_RUNGS): the declaration is what makes a kit stack a source, and each of its claims bites */
+    ['S3', 'the free rung undeclared (a kit-only stack is no source by itself)', (d) => { d.freeRungs = []; }],
+    ['S3', 'the free rung spent a shot again (its stack would run out)', (d) => { d.items = { ...d.items, bronze_arrows: { ...d.items.bronze_arrows, ammoPerShot: 1 } }; }],
+    ['S3', 'the free rung with its ammoPerShot field gone (a missing field is no declaration)', (d) => { const { ammoPerShot: _gone, ...rest } = d.items.bronze_arrows; d.items = { ...d.items, bronze_arrows: rest }; }],
+    ['S3', 'the free rung out of the per-slot kit', (d) => { const { bronze_arrows: _gone, ...rest } = d.heroKit; d.heroKit = rest; }],
+    ['S3', 'a vendor that buys the free rung (a hero could sell its only stack)', (d) => { const real = d.vend; d.vend = (items, id) => (id === 'bronze_arrows' ? 1 : real(items, id)); }],
+    ['S3', 'the free rung made again (Fletch Bronze Arrows back)', (d) => { d.sources = new Map(d.sources); d.sources.set('bronze_arrows', [...(d.sources.get('bronze_arrows') || []), 'made by woodcrafting']); }],
+    ['S3', 'a heal declared a free rung (a meal is eaten)', (d) => {
+      ITEMS[PLANT] = { n: 'Planted Stew', v: 0, heals: 5, foodClass: 'healing', ammoPerShot: 0 };
+      d.rows = [...d.rows, ['heal', PLANT, true]]; d.freeRungs = [...d.freeRungs, PLANT]; d.heroKit = { ...d.heroKit, [PLANT]: 5 };
+      d.sources = new Map(d.sources); d.sources.set(PLANT, ['start kit']);
+    }],
+    ['S3', 'a free rung that is no packed supply', (d) => { d.freeRungs = [...d.freeRungs, 'iron_bar']; }],
     ['S1', 'an unknown item id', (d) => { d.rows = [...d.rows, ['heal', 'not_an_item', true]]; }],
     ['K1', 'a kind with no shop supply paid per use', (d) => { d.basics = d.basics.filter((b) => b.kind !== 'mana'); }],
     ['B1', 'a shop heal cheaper per point than the cooked one', (d) => { withBasic(d, 'salted_shark', { price: 1 }); }],

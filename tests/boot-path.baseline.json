@@ -1262,6 +1262,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "sec-fix-e/set-reds-1204h merged words (hall every-seat refusal, reserved-name line) on top of sec-fix-d (+<0.1 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 825443,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "QA pass 16 (lane qa16-client): the right-click menu asks once before an action on another player (context-menu.js, social-menu.js ask rows), every paid press reads Need <price> off a short purse (intent-words.js purseShort), Hunt again's Go without / Wait (go-ask.js), Chat cramped in a hunt goes to the far end (hud.js homeAt)"
       }
     ]
   }

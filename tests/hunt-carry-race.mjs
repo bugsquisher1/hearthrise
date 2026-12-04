@@ -349,17 +349,27 @@ async function pressAndSettle(M, first, packed, label, viewed = false) {
   const saw = first === 'press' ? packed : packed - p.uses;
   if (a && a.left !== saw) w.problems.push(`${label}: CONTROL: the ${first} did not run first (the press read ${a.left}, want ${saw})`);
   /* the next windows spend the carried units, before the store (a window with no blow taken eats nothing: several) */
-  /* (the store may sell until the carry lands, the window to its horizon; never after it while a carried shrimp is left) */
-  let mark = null;
+  /* C-1 (1129-carry-horizon.sql): the carry waits on its pending line until its lands_at (the press's own answer, the seed horizon) and
+     joins only the windows that start at or after it; no window settled short of it may hold it. The store may sell until it lands, never
+     after it while a carried shrimp is left. The next windows run past the horizon until the hero has eaten from the landed line: R6's line
+     was empty at the press, so the store fed the hero while the carry waited and it may go a minute unhurt after it lands. */
+  const landsAt = a && a.lands_at ? Date.parse(a.lands_at) : null;
+  if (ok(a) && !(landsAt > 0)) w.problems.push(`${label}: the press named no lands_at: ${JSON.stringify(a).slice(0, 200)}`);
+  let mark = null, eatenAtLand = null;
   const before = n.left_ + n.pending;
-  for (const t of [40000, 60000, 80000, 100000]) {
+  let n2 = n;
+  for (const t of [40000, 60000, 80000, 100000, 140000, 180000, 240000, 300000]) {
+    if (!(await row(w.db, 'select ended_at is null o from public.hunt_sessions where id = $1', [w.h.sid])).o) break;
     await settle(w, M, FROM + t);
     const nt = await audit(w, w.h.sid, 100, `${label} at +${t} ms`);
-    if (mark === null && nt.pending === 0) mark = Number((await row(w.db, 'select coalesce(max(id), 0)::bigint m from public.player_ledger')).m);
+    const st = Number((await row(w.db, 'select floor(extract(epoch from settled_to) * 1000)::bigint s from public.hunt_sessions where id = $1', [w.h.sid])).s);
+    if (landsAt && st < landsAt && nt.pending !== 25) w.problems.push(`${label}: the carry landed before its lands_at (settled to +${st - FROM} ms, lands at +${landsAt - FROM} ms: ${JSON.stringify(nt)})`);
+    if (mark === null && nt.pending === 0) { mark = Number((await row(w.db, 'select coalesce(max(id), 0)::bigint m from public.player_ledger')).m); eatenAtLand = nt.eaten; }
+    n2 = nt;
+    if (mark !== null && nt.eaten > eatenAtLand) break;
   }
-  const n2 = await audit(w, w.h.sid, 100, `${label} next windows`);
   if (mark === null) w.problems.push(`${label}: the carry never landed (${JSON.stringify(n2)})`);
-  if (!(n2.left_ + n2.pending < before)) w.problems.push(`${label}: the next windows spent none of the ${before} carried (${JSON.stringify(n2)})`);
+  if (!(n2.left_ + n2.pending < before) || !(eatenAtLand !== null && n2.eaten > eatenAtLand)) w.problems.push(`${label}: the next windows spent none of the ${before} carried (${JSON.stringify(n2)})`);
   const bought = Number((await row(w.db, `select count(*)::int c from public.player_ledger where session_id = $1 and intent = 'supply_buy' and id > $2 and meta->'items' ? 'salted_shrimp'`, [w.h.sid, mark ?? 0])).c);
   if (n2.left_ > 0 && bought) w.problems.push(`${label}: the store sold food while ${n2.left_} carried shrimp were left`);
   w.notes.push(`the press read ${a && a.left} (read ${packed}, window used ${p.uses}); line after ${n.left_}, after the next windows ${n2.left_}`);
@@ -399,6 +409,12 @@ const liveBody = async (db) => {
   const stop = src.indexOf('end $$;', at) + 'end $$;'.length;
   await db.exec(src.slice(at, stop));
 };
+/* a body other than the verb's (the landing, hr_hunt_carry_land): its name first, so the find and the replacement are the call's last two */
+const patchIn = (fn, find, to) => async (db) => {
+  const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [fn])).rows[0].d).split(String.fromCharCode(13)).join('');
+  if (def.split(find).length !== 2) throw new Error(`mutant anchor not found exactly once: ${find.slice(0, 60)}`);
+  await db.exec(def.replace(find, () => to));
+};
 const noLock = patch('  v_s := public.hr_hunt_lock(v_uid, p_slot);',
   '  select * into v_s from public.hunt_sessions where user_id = v_uid and slot = p_slot and ended_at is null;');
 const MUTANTS = [
@@ -406,7 +422,10 @@ const MUTANTS = [
   /* without the lock a press runs past a settle that holds it: the row locks still add up, but the end's close no longer has the last word */
   { name: 'the press takes no character lock', plant: noLock, races: ['R7b'], want: /the press answered/ },
   /* CARRY-HORIZON (1129-carry-horizon.sql): the line grows where the carry lands */
-  { name: 'the landing overwrites the line it adds to', plant: patch('qty_left = qty_left + v_r.qty', 'qty_left = v_r.qty', 'public.hr_hunt_carry_land()'), races: ['R5a'], want: /UNITS/ },
+  { name: 'the landing overwrites the line it adds to', plant: patchIn('public.hr_hunt_carry_land()', 'qty_left = qty_left + v_r.qty', 'qty_left = v_r.qty'), races: ['R5a'], want: /UNITS/ },
+  /* C-1: a carry that joins the next commit whatever its lands_at (the hole 1129 closed) lands inside the seeds shown */
+  { name: 'a carry lands at the next commit, before its lands_at', plant: patchIn('public.hr_hunt_carry_land()', '  v_upto := new.settled_to;\n', '  v_upto := \'infinity\'::timestamptz;\n'),
+    races: ['R6a'], want: /landed before its lands_at/ },
   { name: 'the press never takes the units out of the backpack', plant: patch('update public.player_inventory set qty = qty - p_qty where user_id = v_uid and slot = p_slot and item_id = p_item;', 'perform 1;'), races: ['R1'], want: /UNITS/ },
 ];
 

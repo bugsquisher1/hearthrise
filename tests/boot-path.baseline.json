@@ -1084,6 +1084,12 @@
         "gzipBytes": 820237,
         "on": "2026-12-04",
         "why": "farm-removed: 'Removed by <leader>' words and the hunt section's removed_by reader on the end card (+0.1 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821128,
+        "on": "2026-12-04",
+        "why": "keys-2: Backspace leaves the hunt, the Hunts list as one Tab stop, modal focus traps and the stamina-buy panel's focus (window-focus.js, hunts.js, stamina-buy.js; +0.8 KB town)"
       }
     ]
   }

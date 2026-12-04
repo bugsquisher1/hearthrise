@@ -36,6 +36,7 @@ import { refusalWords } from '../intent-words.js';
 import { answerWithin } from '../bar-draft.js';
 import { holdAsks } from '../armed-ask.js';
 import { t } from '../../render/player-text.js';
+import { tabRound } from '../window-focus.js';
 
 const PREMIUM_HOURS = Math.round((STAMINA_MAX_MS.premium - STAMINA_MAX_MS.free) / 3600000);
 const STATE = new WeakMap();   // the bar element -> { open, pending, msg, off }
@@ -142,8 +143,11 @@ export function patchStaminaBuy(el, ctx) {
   box.style.left = Math.round(Math.max(0, Math.min(bar.width - box.offsetWidth, plus.left - bar.left + plus.width / 2 - box.offsetWidth / 2))) + 'px';
 }
 
-function setOpen(ctx, el, open, repaint) {
-  const s = stateOf(el);
+/* `key`: a key opened it (keys-2: Tab left it open behind, its Buy out of reach): its first control takes the focus, Tab goes round
+   its own, and however it closes with the focus in it the + has it again. */
+function setOpen(ctx, el, open, repaint, key) {
+  const s = stateOf(el), plus = el.querySelector('.hb-stam-buy'), box = el.querySelector('.hb-buy');
+  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });
   if (s.off) { s.off(); s.off = null; }
   s.open = open;
   s.asking = null;
@@ -151,21 +155,26 @@ function setOpen(ctx, el, open, repaint) {
     s.msg = '';
     /* the quote is the hero's last read, and town rest lowers it by the minute: opening reads it again (one hr_load, single-flight) */
     if (ctx.character && typeof ctx.character.load === 'function') answerWithin(() => ctx.character.load()).then(() => { if (s.open) repaint(); });
-    const doc = ctx.doc, box = el.querySelector('.hb-buy'), plus = el.querySelector('.hb-stam-buy');
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(ctx, el, false, repaint); } };
+    const doc = ctx.doc;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); setOpen(ctx, el, false, repaint); }
+      else if (e.key === 'Tab' && (key || box.contains(doc.activeElement)) && tabRound(box, e)) e.stopPropagation();
+    };
     const onDown = (e) => { if (!box.contains(e.target) && !plus.contains(e.target)) setOpen(ctx, el, false, repaint); };
     doc.addEventListener('keydown', onKey, true);
     doc.addEventListener('pointerdown', onDown, true);
     s.off = () => { doc.removeEventListener('keydown', onKey, true); doc.removeEventListener('pointerdown', onDown, true); };
   }
   repaint();
+  const go = box.querySelector('.hb-buy-go');
+  if (open && key) (go.disabled ? box.querySelector('[data-hs-act="stam-close"]') : go).focus({ preventScroll: true });
 }
 
 /** The bar's stam-* actions; true when handled. */
 export function actStaminaBuy(ctx, el, action, ev, repaint) {
   if (ev.type !== 'click') return action.startsWith('stam-');
   const s = stateOf(el);
-  if (action === 'stam-buy') { setOpen(ctx, el, !s.open, repaint); return true; }
+  if (action === 'stam-buy') { setOpen(ctx, el, !s.open, repaint, ev.isTrusted && !ev.detail); return true; }
   if (action === 'stam-close') { setOpen(ctx, el, false, repaint); return true; }
   if (action === 'stam-no') { s.asking = null; repaint(); return true; }
   if (action !== 'stam-go') return false;

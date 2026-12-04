@@ -125,7 +125,7 @@ export function mountShell(root, o) {
     schedule: (fn, ms) => host.setTimeout(fn, ms),
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
-  const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer });
+  const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });
   const insetListeners = new Set(); let passAt = null;
   const ctx = {
     wm, hud, refresh, doc, get glyphs() { return host.HR_GLYPHS || {}; }, character: opts.character || null,

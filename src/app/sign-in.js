@@ -119,7 +119,8 @@ export function renderAuthScreen(box, auth, mode, on, email) {
     form.classList.toggle('is-sent', !!r.ok && mode === 'create');
     if (r.ok && (mode === 'sign-in' || mode === 'set-password' || r.signedIn)) on.signedIn();
   });
-  focusOffTouch(form.querySelector('input'));
+  /* the first field still empty: back from Create an account the email is kept, so the caret waits in Password (keys-2) */
+  focusOffTouch(Array.from(form.querySelectorAll('input')).find((i) => !i.value) || form.querySelector('input'));
 }
 
 /**

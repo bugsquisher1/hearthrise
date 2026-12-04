@@ -10,13 +10,14 @@
 // ci-run: node tests/window-focus.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
 //
-// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js
+// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js src/shell/windows/hunts.js src/shell/widgets/stamina-buy.js
 // mutant-writes-tree: no — page mutants are served overrides
 //
 // QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
 // stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json, at 1440x900, in town.
 //   WF-1  EVERY WINDOW BY ITS KEY (the catalogue's rows with a key, no section switch, not the Game Master's): with nothing focused
-//         the key puts the focus on the window's frame, a dialog named by the title it shows; one Tab stands inside it, one Shift+Tab
+//         the key puts the focus on the window's frame (or on the control the window names first, Hunts' picked line: WF-8), a dialog
+//         named by the title it shows; one Tab stands inside it, one Shift+Tab
 //         from there is the frame's side of it, never past the page; Escape closes it and the focus goes back to nothing, so Enter is
 //         Chat's again and the frame is no stop left behind. Enter on Chat puts the caret in its field, as before
 //   WF-2  BACK TO WHERE IT WAS: a key pressed with the focus on an icon of the top bar (the row is redrawn as a window opens), on the
@@ -28,6 +29,14 @@
 //   WF-5  A PRESS KEEPS ITS PLACE: Buy in the Shop pressed by Enter (off while the server answers) has the focus again with the answer, so
 //         a second Enter is Buy's, not Chat's (src/shell/press-ack.js)
 //   WF-4  ESCAPE IN A FIELD (Settings' search): leaves the field for its window, still open, its words kept; the next closes it
+//   keys-2, ten minutes of keyboard-only play:
+//   WF-8  H TO HUNTING IN TWO PRESSES: H puts the focus on Hunts' picked line, the list's one Tab stop; Down and Up pick the next and
+//         the last line (the page follows) and keep the focus; Enter on the line presses the page's Enter, never Chat's
+//   WF-7  A MODAL HOLDS TAB (Configure action by K): forty Tabs and forty Shift+Tabs stay inside it; the focus put behind it comes back in
+//         on the next Tab; Escape closes it and the focus goes back to the icon it was opened from. The bar's stamina panel, opened by
+//         Enter on its +, takes the focus, holds Tab, and Escape gives the + the focus again
+//   WF-6  LEAVE HUNT BY ITS KEY (out on the fixture's hunt): Backspace with nothing focused sends ONE hr_hunt_leave; in Chat's field,
+//         held, or under a modal it sends none; the button's tip and the Settings key list name it
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -41,20 +50,25 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 
 const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
+const { SETTINGS } = await import(pathToFileURL(join(ROOT, 'src/data/settings.js')).href);
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
 
-async function stub(page) {
+/* `hunting`: the hero is out on the fixture's hunt (WF-6). `calls`: every RPC name the page sent. */
+async function stub(page, { hunting = false, calls = [] } = {}) {
   const env = clone(BASE_ENV), residue = {};
-  for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
-  env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });
+  if (!hunting) {
+    for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
+    env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });
+  }
   env.shop = Object.assign({}, env.shop, { offers: [{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 5 }] });
   let version = 1;
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
+    calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     if (name === 'hr_put_client_state') { Object.assign(residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); return json({ ok: true }); }
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(env)), { version: ++version, ok: true, client_state: clone(residue) }));
@@ -67,33 +81,42 @@ const at = (page) => page.evaluate(() => {
   const a = document.activeElement, w = a && a.closest('.hs-win');
   return { frame: a && a.matches('.hs-win') ? a.getAttribute('data-hs-win') : null, inside: w ? w.getAttribute('data-hs-win') : null, none: !a || a === document.body,
     name: a ? a.getAttribute('aria-label') : null, role: a ? a.getAttribute('role') : null, title: w ? w.querySelector('.hs-win-name').textContent : null,
+    wrole: w ? w.getAttribute('role') : null, wname: w ? w.getAttribute('aria-label') : null, first: !!a && a.hasAttribute('data-hs-first'),
     open: a ? a.getAttribute('data-hs-open') || (a.getAttribute('data-hs-group') ? 'group:' + a.getAttribute('data-hs-group') : a.getAttribute('data-app')) : null,
     tag: a ? a.tagName + '.' + a.className : null };
 });
 const frameHas = (page, id, ms = 3000) => wait(page, (i) => document.activeElement && document.activeElement.matches('.hs-win[data-hs-win="' + i + '"]'), id, ms);
+/* ...or the control it names first (data-hs-first: Hunts' picked line) */
+const holds = (page, id, ms = 3000) => wait(page, (i) => { const a = document.activeElement, w = a && a.closest('.hs-win'); return !!w && w.matches('[data-hs-win="' + i + '"]') && (a === w || a.hasAttribute('data-hs-first')); }, id, ms);
 const shut = (page, id) => wait(page, (i) => !document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
 const opened = (page, id) => wait(page, (i) => document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
 const drop = (page) => page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
 const keyOf = (r) => (r.key === 'escape' ? 'Escape' : r.key === 'enter' ? 'Enter' : r.key);
+
+/* Sign in and play slot 0, the world up with Chat open (in town) or the hunt bar (out hunting). */
+async function signIn(page, port, o) {
+  page.setDefaultTimeout(8000);
+  await stub(page, o);
+  await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
+  await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+  await page.fill('input[name=email]', 'qa@example.test');
+  await page.fill('input[name=password]', 'not-a-real-password');
+  await page.click('.auth-submit');
+  await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+  await page.click('[data-app="play"][data-slot="0"]');
+  return wait(page, (w) => document.querySelector('.hs-launchers .hs-launch') && document.querySelector(w), o.hunting ? '[data-hs-widget="hunt-topbar"]' : '[data-hs-win="chat"]');
+}
+const sent = (calls, name) => calls.filter((c) => c === name).length;
 
 async function checks(overrides, { stopAtFirst = false } = {}) {
   const fails = [];
   if (stopAtFirst) stopAtFirstRed(fails);
   const { server, port } = await serve(overrides);
   const browser = await leaseBrowser(chromium);
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } }), ctx2 = await browser.newContext({ viewport: { width: 1440, height: 900 } });   // ctx2: WF-6, signed in afresh
   try {
-    const page = await ctx.newPage();
-    page.setDefaultTimeout(8000);
-    await stub(page);
-    await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
-    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
-    await page.fill('input[name=email]', 'qa@example.test');
-    await page.fill('input[name=password]', 'not-a-real-password');
-    await page.click('.auth-submit');
-    await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
-    await page.click('[data-app="play"][data-slot="0"]');
-    if (!(await wait(page, () => document.querySelector('.hs-launchers .hs-launch') && document.querySelector('[data-hs-win="chat"]')))) { fails.push('WF-1 fixture: the World never came up with Chat open'); return fails; }
+    const page = await ctx.newPage(), calls = [];
+    if (!(await signIn(page, port, { calls }))) { fails.push('WF-1 fixture: the World never came up with Chat open'); return fails; }
     await page.waitForTimeout(500);
     /* a window the game opens itself (Chat, at start) takes no focus */
     if ((await at(page)).inside) fails.push('WF-3 a window the game opened took the focus: ' + JSON.stringify(await at(page)));
@@ -113,9 +136,10 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         continue;
       }
       if (!(await opened(page, r.id))) { fails.push('WF-1 fixture: ' + r.key + ' did not open ' + r.id + ': ' + JSON.stringify(await at(page)) + ' ' + (await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win')).map((w) => w.getAttribute('data-hs-win') + (w.matches('.is-leaving') ? ' leaving' : '')).join()))); continue; }
-      if (!(await frameHas(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] .hs-close'); continue; }
+      if (!(await holds(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] .hs-close'); continue; }
       const f = await at(page);
-      if (f.role !== 'dialog' || !f.name || f.name !== f.title) fails.push('WF-1 ' + r.id + ': a reader hears ' + JSON.stringify([f.role, f.name]) + ' for "' + f.title + '"');
+      if (f.wrole !== 'dialog' || !f.wname || f.wname !== f.title) fails.push('WF-1 ' + r.id + ': a reader hears ' + JSON.stringify([f.wrole, f.wname]) + ' for "' + f.title + '"');
+      if (r.id === 'hunts' && !f.first) fails.push('WF-8 H put the focus on ' + JSON.stringify(f) + ', not on the picked line');
       await page.keyboard.press('Tab');
       if ((await at(page)).inside !== r.id || (await at(page)).frame) fails.push('WF-1 ' + r.id + ': a Tab from its frame stands at ' + JSON.stringify(await at(page)));
       await page.keyboard.press('Shift+Tab');
@@ -136,7 +160,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const from = (await at(page)).open;
         if (want && from !== want) fails.push('WF-2 fixture: ' + words + ' took no focus');
         await page.keyboard.press('h');
-        if (!(await frameHas(page, 'hunts'))) { fails.push('WF-2 ' + words + ': H from it left the focus at ' + JSON.stringify(await at(page))); continue; }
+        if (!(await holds(page, 'hunts'))) { fails.push('WF-2 ' + words + ': H from it left the focus at ' + JSON.stringify(await at(page))); continue; }
         if (how === 'the X') { await page.focus('[data-hs-win="hunts"] .hs-close'); await page.keyboard.press('Enter'); } else await page.keyboard.press(how === 'Escape' ? 'Escape' : 'h');
         await shut(page, 'hunts');
         const now = await at(page);
@@ -180,7 +204,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     if ((await at(page)).open !== 'group:town') fails.push('WF-3 ' + line + ' closed and the Town icon has no focus: ' + JSON.stringify(await at(page)));
     await drop(page);
     await page.keyboard.press('h');
-    await frameHas(page, 'hunts');
+    await holds(page, 'hunts');
     const CREATURE = '[data-hs-win="hunts"] button[data-hs-goto^="monster|"], [data-hs-win="hunts"] [data-hs-goto^="monster|"] button';
     await wait(page, (s) => Array.from(document.querySelectorAll(s)).some((b) => b.getClientRects().length), CREATURE, 4000);
     const creature = await page.evaluate((s) => { const b = Array.from(document.querySelectorAll(s)).find((x) => x.getClientRects().length); if (b) b.focus(); return b ? b.textContent : null; }, CREATURE);
@@ -234,10 +258,99 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     if (!(await frameHas(page, 'settings', 1500)) || kept !== 'chat') fails.push('WF-4 Escape in the search left ' + JSON.stringify([await at(page), kept]) + ', want Settings open, its frame holding the focus and the words kept');
     await page.keyboard.press('Escape');
     if (!(await shut(page, 'settings'))) fails.push('WF-4 the second Escape did not close Settings');
+
+    /* ── WF-8 ── */
+    const onLine = () => page.evaluate(() => {
+      const a = document.activeElement, w = document.querySelector('[data-hs-win="hunts"]');
+      return { hunt: a && a.getAttribute('data-hunt'), picked: !!a && a.getAttribute('aria-selected') === 'true', stops: w ? w.querySelectorAll('.hw-hunt[tabindex="0"]').length : 0,
+        page: w ? w.querySelector('.hw-hd-name').textContent : null, name: a && a.querySelector('.hw-hunt-name') ? a.querySelector('.hw-hunt-name').textContent : null };
+    });
+    await drop(page);
+    await page.keyboard.press('h');
+    await holds(page, 'hunts');
+    const l0 = await onLine();
+    if (!l0.hunt || !l0.picked || l0.stops !== 1) fails.push('WF-8 H stood the focus at ' + JSON.stringify(l0) + ', want the picked line, the list one Tab stop');
+    await page.keyboard.press('ArrowDown');
+    await page.waitForTimeout(150);
+    const l1 = await onLine();
+    if (!l1.hunt || l1.hunt === l0.hunt || !l1.picked || l1.stops !== 1 || l1.page !== l1.name) fails.push('WF-8 Down from ' + l0.hunt + ' stood at ' + JSON.stringify(l1) + ', want the next line picked, focused and its page shown');
+    await page.keyboard.press('ArrowUp');
+    await page.waitForTimeout(150);
+    if ((await onLine()).hunt !== l0.hunt) fails.push('WF-8 Up did not go back to ' + l0.hunt + ': ' + JSON.stringify(await onLine()));
+    await page.evaluate(() => { window.__wfEnter = 0; document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-hs-win="hunts"] .hw-hunt-enter')) window.__wfEnter++; }, true); });
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(300);
+    const went = await page.evaluate(() => ({ enter: window.__wfEnter, chat: !!document.activeElement && document.activeElement.matches('.hc-field') }));
+    if (went.enter !== 1 || went.chat) fails.push('WF-8 Enter on the picked line pressed the page\'s Enter ' + went.enter + ' time(s)' + (went.chat ? ' and opened Chat' : ''));
+    await page.keyboard.press('Escape');
+    await shut(page, 'hunts');
+
+    /* ── WF-7 ── */
+    await page.focus('.hs-launchers > [data-hs-open="inventory"]');
+    await page.keyboard.press('k');
+    const modalId = 'configure-action';
+    if (!(await opened(page, modalId))) fails.push('WF-7 fixture: K opened no Configure action');
+    else {
+      const inModal = () => page.evaluate((i) => !!document.activeElement && !!document.activeElement.closest('.hs-win[data-hs-win="' + i + '"]'), modalId);
+      if (!(await inModal())) fails.push('WF-7 K opened the modal with the focus at ' + JSON.stringify(await at(page)));
+      for (const k of ['Tab', 'Shift+Tab']) {
+        for (let i = 0; i < 40; i++) {
+          await page.keyboard.press(k);
+          if (!(await inModal())) { fails.push('WF-7 ' + k + ' ' + (i + 1) + ' left the modal for ' + JSON.stringify(await at(page))); break; }
+        }
+      }
+      await page.focus('.hs-launchers > [data-hs-open="character"]');
+      await page.keyboard.press('Tab');
+      if (!(await inModal())) fails.push('WF-7 the focus put behind the modal stayed there on Tab: ' + JSON.stringify(await at(page)));
+      await page.keyboard.press('Escape');
+      if (!(await shut(page, modalId))) fails.push('WF-7 Escape did not close the modal');
+      else if ((await at(page)).open !== 'inventory') fails.push('WF-7 the modal closed and the focus is at ' + JSON.stringify(await at(page)) + ', want the bag\'s icon it was opened from');
+    }
+    /* the bar's stamina panel (a dialog over the bar), opened by Enter on its + */
+    await page.focus('.hb-stam-buy');
+    await page.keyboard.press('Enter');
+    const inBuy = () => page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'));
+    if (!(await wait(page, () => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'), null, 3000))) fails.push('WF-7 Enter on the stamina + left the focus at ' + JSON.stringify(await at(page)));
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press(i % 2 ? 'Shift+Tab' : 'Tab');
+      if (!(await inBuy())) { fails.push('WF-7 Tab ' + (i + 1) + ' left the open stamina panel for ' + JSON.stringify(await at(page))); break; }
+    }
+    await page.keyboard.press('Escape');
+    if (await page.evaluate(() => !document.activeElement || !document.activeElement.matches('.hb-stam-buy') || document.querySelector('.hb-buy.is-on'))) fails.push('WF-7 the stamina panel closed and the focus is at ' + JSON.stringify(await at(page)) + ', want its +');
+
+    /* ── WF-6 ── */
+    const out = await ctx2.newPage(), hc = [];
+    if (!(await signIn(out, port, { hunting: true, calls: hc }))) fails.push('WF-6 fixture: the hunting world never came up');
+    else {
+      const LEAVE = '[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]';
+      if (!(await wait(out, (s) => { const b = document.querySelector(s); return !!b && b.getClientRects().length > 0 && !b.disabled; }, LEAVE, 8000))) fails.push('WF-6 fixture: no Leave hunt to press');
+      const tip = await out.evaluate((s) => [document.querySelector(s).title, document.querySelector(s).getAttribute('aria-keyshortcuts')], LEAVE);
+      if (!/Backspace/.test(tip[0] || '') || tip[1] !== 'Backspace') fails.push('WF-6 Leave hunt\'s tip names no key: ' + JSON.stringify(tip));
+      await out.keyboard.press('Enter');   // Chat, its caret in its field
+      if (!(await wait(out, () => document.activeElement && document.activeElement.matches('.hc-field'), null, 3000))) fails.push('WF-6 fixture: Enter put no caret in Chat');
+      await out.keyboard.press('Backspace');
+      await out.evaluate(() => document.activeElement.blur());
+      await out.keyboard.press('k');
+      if (!(await opened(out, modalId))) fails.push('WF-6 fixture: K opened no modal out hunting');
+      await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await out.keyboard.press('Backspace');
+      await out.waitForTimeout(250);
+      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-6 Backspace in Chat\'s field or under a modal sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
+      await out.click('[data-hs-win="' + modalId + '"] .hs-close');
+      await shut(out, modalId);
+      await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await out.keyboard.down('Backspace');
+      await out.keyboard.down('Backspace');   // a held key repeats: still one press
+      await out.keyboard.up('Backspace');
+      await out.waitForTimeout(600);
+      if (sent(hc, 'hr_hunt_leave') !== 1) fails.push('WF-6 Backspace with nothing focused sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s), want one');
+      if (!SETTINGS.some((r) => r.type === 'hotkey' && r.key === 'Backspace' && r.label === 'Leave hunt')) fails.push('WF-6 the Settings key list does not name Backspace for Leave hunt');
+    }
   } catch (e) {
     if (e !== FIRST_RED) throw e;
   } finally {
     await ctx.close();
+    await ctx2.close();
     server.close();
   }
   return fails;
@@ -245,8 +358,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
 
 /* [name, file, from, to] */
 const MUTANTS = [
-  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        if (!wm.row(id).typing) take(frame);\n', ''],
-  ['Chat\'s caret is taken off its field (WF-1)', 'src/shell/window-focus.js', '        if (!wm.row(id).typing) take(frame);\n', '        take(frame);\n'],
+  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        else take(frame);\n', ''],
+  ['Chat\'s caret is taken off its field (WF-1)', 'src/shell/window-focus.js', 'if (wm.row(id).typing) { /* its field takes the caret */ } else if', 'if (false) { /* its field takes the caret */ } else if'],
   ['a closed window leaves the focus where it fell (WF-1)', 'src/shell/shell.js', ' focus.left();', ''],
   ['a reader hears the row\'s label, not the title (WF-1)', 'src/shell/window-head.js', "  attr(frame, 'aria-label', says);", ''],
   ['a frame stays a Tab stop (WF-1)', 'src/shell/window-focus.js', "    frame.addEventListener('blur', () => frame.removeAttribute('tabindex'), { once: true });\n", ''],
@@ -257,6 +370,14 @@ const MUTANTS = [
   ['a menu\'s line is looked for after its menu is gone (WF-3)', 'src/shell/window-focus.js', "at = el.closest('[data-hs-group-box]') || el;", 'at = el;'],
   ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
   ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
+  ['Hunts opens on its frame, 15 Tabs from Enter (WF-8)', 'src/shell/window-focus.js', '} else if (open(first)) first.focus({ preventScroll: true });\n', '}\n'],
+  ['the list takes no key (WF-8)', 'src/shell/windows/hunts.js', "if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);", "if (ev.type === 'keydown') return false;"],
+  ['a modal lets Tab out behind it (WF-7)', 'src/shell/window-focus.js', 'return hold(e) || run(true,', 'return run(true,'],
+  ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
+  ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
+  ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
+  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && !modal() ?', '!modal() ?'],
+  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],
 ];
 
 async function main() {

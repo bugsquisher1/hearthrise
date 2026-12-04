@@ -6,7 +6,9 @@
 //                Role comes from the equipped WEAPON (src/data/hunt-roles.js
 //                roleForWeapon), never the outfit (parity PP-02).
 //   HOTKEYS      the Settings window's hotkeys list beyond the window keys
-//                (parity SH-10), display only. Hunts are idle, so no key casts.
+//                (parity SH-10). Hunts are idle, so no key casts. A row with
+//                `widget` and `act` presses that HUD control, as a click does
+//                (src/shell/window-focus.js press): `code` is the KeyboardEvent key.
 //   WEAPON_WORDS each weapon TYPE (hunt-roles.js WEAPON_ROLES keys) in words,
 //                for the party board and the Hunt prep lines
 //   BAR_SLOTS    the bottom bar's tablets: rows x columns (parity BB-02, the
@@ -27,8 +29,11 @@ export const ROLE_GLYPH = Object.freeze({
 
 /* Keys that are not a window's own (each window row's `key` is listed from
    src/data/shell-windows.js, so a window's key is never typed twice). */
+/** @type {ReadonlyArray<Readonly<{key: string, does: string, code?: string, help?: string, widget?: string, act?: string}>>} */
 export const HOTKEYS = Object.freeze([
   Object.freeze({ key: 'Esc', does: 'Close the top window, or open Settings if none is open' }),
+  /* keys-2: Leave hunt stood up to 69 Tabs away. Every letter is a window's or a walk key, so the key that goes back. */
+  Object.freeze({ key: 'Backspace', code: 'Backspace', does: 'Leave hunt', help: 'Press this key to leave the hunt you are in', widget: 'hunt-topbar', act: 'leave' }),
 ]);
 
 export const WEAPON_WORDS = Object.freeze({

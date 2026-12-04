@@ -2355,7 +2355,7 @@ jobs:
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/shelf-icons.mjs
-      - name: Shelf icons - two wearables the Shop or one ground's loot shows side by side never read as one picture
+      - name: Shelf icons - one shelf's wearables never share a look
         if: ${{ !cancelled() }}
         run: |
           node tests/shelf-icons.mjs

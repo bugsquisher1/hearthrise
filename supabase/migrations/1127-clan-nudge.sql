@@ -206,10 +206,14 @@ begin
       raise exception 'k1c: the inviter was told of its own invite'; end if;
 
     -- ── k2: A RENEWED INVITE, AND A CLOSED GAME ───────────────────────────────
-    -- k2a (Security part D, D-3): a renewal inside the cooldown pushes nothing, however often; one after it pushes once
+    -- k2a (Security part D, D-3): a renewal inside the cooldown pushes nothing, however often; one after it pushes once.
+    --     now() is one instant inside this transaction, so each renewal first steps the standing invite back a second (an update of
+    --     created_at, which the trigger reads as a renewal too): without the cooldown every step and every renewal pushes.
     delete from realtime.messages where topic = public.hr_chat_inbox_topic(c_b);
     delete from public.hr_rate_counters where user_id = any (v_u);
     for v_i in 1 .. 5 loop
+      update public.clan_invites set created_at = created_at - interval '1 second' where user_id = c_b and clan_id = v_clan
+         and accepted_at is null and revoked_at is null;
       v := public.hr_clan_invite(c_b::text);
       if coalesce(v->>'ok', '') <> 'true' then raise exception 'k-fixture: A''s renewal answered %', v; end if;
     end loop;
@@ -219,6 +223,8 @@ begin
     update public.clan_invites set created_at = now() - interval '1 hour' where user_id = c_b and clan_id = v_clan
        and accepted_at is null and revoked_at is null;   -- an older invite stands
     v := public.hr_clan_invite(c_b::text);
+    update public.clan_invites set created_at = created_at - interval '1 second' where user_id = c_b and clan_id = v_clan
+       and accepted_at is null and revoked_at is null;   -- and one more renewal at once, a new instant
     v := public.hr_clan_invite(c_b::text);
     if (select count(*) from realtime.messages where topic = public.hr_chat_inbox_topic(c_b) and event = 'clan') <> 1 then
       raise exception 'k2a: a renewal after the cooldown (and one more at once) pushed % time(s), want once',

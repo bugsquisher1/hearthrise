@@ -11,7 +11,7 @@
 // ci-run: node tests/player-offers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-offers.mjs --mutate
 //
-// mutant-anchors: supabase/migrations/1092-market-reserved.sql src/session/offer-intents.js src/shell/windows/market/offers.js
+// mutant-anchors: supabase/migrations/1092-market-reserved.sql supabase/migrations/1129-press-keys-hold.sql src/session/offer-intents.js src/shell/windows/market/offers.js
 //
 // THE FIXTURE: three accounts, each one fresh hero: A (the seller, Storage stocked), B (the friend, a hero name the server knows),
 // C (a stranger). The market switched on at Level 1 (the eligibility rule is tests/market-v2.mjs M5b's). Every write goes the way
@@ -36,6 +36,10 @@
 //   PO-PANEL   the Trade tab's presses (src/shell/windows/market/offers.js actOffers) on the real session layer: Offer sends what
 //              the form holds; an answer lost on the way back keeps its key, so the second press is replayed (one listing)
 //   PO-SURFACE the grants: the three verbs the signed-in player's only, on the client baseline; the one body nobody's
+//   PO-ORACLE  a key decided for B, resent with the seller's read budget spent, answers B's name, B's other hero, B's account id, a name
+//              nobody has and a stranger's id ALIKE and moves nothing (1129-press-keys-hold.sql; the pre-EA Security review 2026-12-04
+//              Part A F2: 1121's early read resolved the name typed for free, so B's names answered `replayed` and every other name
+//              `rate_limited`, a silent "is this name that player's alt?" oracle)
 // Exit: 0 green · 1 red · 2 harness.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -58,6 +62,12 @@ const RESERVED_LINE = "                     and l.reserved_for is null   -- MARK
 /* §8 disarmed under a mutant, so a planted defect must be caught by an ARM here, never by the file refusing to install. */
 const SELF_CHECK_OFF = ["do $$\ndeclare\n  v_a constant uuid := '000000c0-0000-4000-a000-0000a2910a01';",
   "create or replace function pg_temp.hr_offer_selfcheck_off() returns void language plpgsql as $$\ndeclare\n  v_a constant uuid := '000000c0-0000-4000-a000-0000a2910a01';"];
+
+/* 1129-press-keys-hold.sql's §4 disarmed the same way (it proves the no-oracle answer itself, and its post pins refuse a planted body). */
+const HOLD = '1129-press-keys-hold.sql';
+const HOLD_CHECK_OFF = ["do $chk$\ndeclare\n  c_a constant uuid := '000000c0-0000-4000-a000-0000f1290001';",
+  "create or replace function pg_temp.hr_hold_selfcheck_off() returns void language plpgsql as $chk$\ndeclare\n  c_a constant uuid := '000000c0-0000-4000-a000-0000f1290001';"];
+const CHECK_OFF = { [MIG]: SELF_CHECK_OFF, [HOLD]: HOLD_CHECK_OFF };
 
 /* ── THE MUTATION CATALOGUE: [file, find, replace] each; a SQL one plants in the migration's text, a client one in a temp copy. ── */
 const S = (find, repl) => [MIG_PATH, find, repl];
@@ -108,6 +118,9 @@ const MUTANTS = {
     patches: [['src/session/offer-intents.js', '    if (cs.status !== \'closed\') await cs.load(b);\n', '']] },
   panel_new_key_each_press: { why: 'a press after a lost answer sends a NEW key, so the server lists the offer twice',
     patches: [['src/shell/windows/market/offers.js', '  const g = f.gesture || holdGesture(f, {', '  const g = holdGesture(f, {']] },
+  decided_key_resolves_name_free: { why: 'a decided key resolves the name typed with no read token (F2): a spent budget tells which names are the recipient\'s heroes',
+    patches: [['supabase/migrations/' + HOLD, '    if v_read then v_for := public.hr_social_resolve(v_to); end if;\n    if not v_read or v_for = v_was then\n',
+      '    v_for := public.hr_social_resolve(v_to);\n    if v_for = v_was then\n']] },
 };
 
 // ── args ────────────────────────────────────────────────────────────────
@@ -159,12 +172,21 @@ async function run(mutation) {
   const m = mutation ? MUTANTS[mutation] : null;
   if (mutation && !m) { const e = new Error(`unknown mutant ${mutation}`); e.harness = true; throw e; }
   const all = m ? m.patches : [];
-  const sqlPairs = all.filter(([f]) => f === MIG_PATH).map(([, a, b]) => [a, b]);
-  const mods = await loadModules(all.filter(([f]) => f !== MIG_PATH));
+  /* a SQL patch plants in its migration's text, that file's self-check disarmed with it (CHECK_OFF); the replay stops at the newest */
+  const MIGS = 'supabase/migrations/';
+  const sql = new Map();
+  for (const [f, a, b] of all.filter(([f]) => f.startsWith(MIGS))) {
+    const name = f.slice(MIGS.length);
+    if (!CHECK_OFF[name]) { const e = new Error(`a SQL mutant in ${name}, whose self-check this guard cannot disarm`); e.harness = true; throw e; }
+    if (!sql.has(name)) sql.set(name, []);
+    sql.get(name).push([a, b]);
+  }
+  for (const [name, list] of sql) list.push(CHECK_OFF[name]);
+  const mods = await loadModules(all.filter(([f]) => !f.startsWith(MIGS)));
   const { req, mk, ei, mi, oi, mm, st, pane, tx } = mods;
   let db;
   try {
-    db = (await bootReplay(sqlPairs.length ? { patches: new Map([[MIG, [...sqlPairs, SELF_CHECK_OFF]]]), upTo: LAST_PATCHED } : {})).db;
+    db = (await bootReplay(sql.size ? { patches: sql, upTo: LAST_PATCHED } : {})).db;
   } catch (e) {
     if (e.harness) throw e;
     ok(false, `the migration chain refused: ${String(e.message).split('\n')[0]}`);
@@ -492,6 +514,33 @@ async function legs(db, { req, mk, ei, mi, oi, mm, st, pane, tx }) {
     const p = await one(`select bool_or(has_function_privilege(r, 'public.hr_market_place(uuid,integer,bigint,uuid,text,text,bigint,bigint,uuid)', 'execute')) x
                           from unnest(array['anon', 'authenticated', 'service_role', 'hr_engine']) r`);
     ok(p.x === false, 'PO-SURFACE: a client or the engine can run hr_market_place');
+  });
+
+  // ══ PO-ORACLE ═════════════════════════════════════════════════════════
+  await leg('PO-ORACLE', async () => {
+    await stock();
+    /* B's second hero: another name of B's account */
+    const NAMEB2 = 'Zx' + uuid().replace(/[^a-f]/g, '').slice(0, 7) + 'ard';
+    await q("select set_config('request.jwt.claim.sub', $1, false)", [B]);
+    const h = (await one('select public.hr_create_character(1) r')).r;
+    await q("select set_config('request.jwt.claim.sub', '', false)");
+    if (!h || h.ok !== true) { const e = new Error(`fixture: B's second hero refused ${brief(h)}`); e.harness = true; throw e; }
+    await q('insert into public.character_names (user_id, slot, name, canonical, updated_at) values ($1, 1, $2, public.hr_canon_display_name($2), now())', [B, NAMEB2]);
+    const key = uuid();
+    const first = await offer(pA, { qty: 2, to: NAMEB, key });
+    ok(first && first.ok === true, `PO-ORACLE: the offer answered ${brief(first)}`);
+    if (!first || !first.ok) return;
+    const g0 = await goldAll(), i0 = await itemsAll(), n0 = Number((await one('select count(*)::int n from public.market_listings where user_id = $1', [A])).n);
+    /* the seller's 'market_read' budget spent (every bucket the first press filled), then one decided key resent under five names */
+    await q('update public.hr_rate_counters set n = 100000, window_start = now() where user_id = $1', [A]);
+    const names = [NAMEB, NAMEB2, B, NAMEB + 'q', C];
+    const said = [];
+    for (const to of names) said.push(await as(A, 'select public.hr_offer_send(0, $1::uuid, $2, 2, $3::bigint, $4) r', [key, ITEM, FLOOR, to]));
+    const one0 = JSON.stringify(said[0]);
+    ok(said.every((x) => JSON.stringify(x) === one0),
+      `PO-ORACLE: with the read budget spent, one decided key answered names differently: ${names.map((n, i) => n.slice(0, 12) + ' ' + brief(said[i]).slice(0, 80)).join(' | ')}`);
+    ok(await goldAll() === g0 && await itemsAll() === i0 && Number((await one('select count(*)::int n from public.market_listings where user_id = $1', [A])).n) === n0,
+      'PO-ORACLE: a resend of a decided key moved something');
   });
 }
 

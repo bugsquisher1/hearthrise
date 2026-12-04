@@ -21,7 +21,10 @@
 -- hr_carry_on_plan_of(p_uid uuid, p_slots int[]) -> jsonb   RESTATED WHOLE (§2), one condition added to the parked rule; every answer key,
 --   state, why and refusal as before. A hero it lets through reads `go` or `no` with the door's own why, as every other hero does.
 --   AMENDED IN PLACE (lane/qa14-trades, 2026-12-04, QA pass 14): a line's `short` is of what the last hunt SPENT of it (its loaded count
---   less the close's hunt_return hand-back), never of what it carried: Enter carries the whole stack, so any use read as short.
+--   less the close's hunt_return hand-back), never of what it carried: Enter carries the whole stack, so any use read as short. The
+--   hand-back is read bounded by that hunt (`at >= entered_at`, lane/set-reds-1204e), never as a lifetime ledger scan (tests/ledger-rollup.mjs);
+--   a last hunt older than the ledger's retain_days reads its hand-back pruned, so short shows what it carried (a display line, the press
+--   tops up the same).
 -- hr_carry_on   ONE ANCHORED SPLICE (§3): step (0) takes the pending seat (hero_plans.party_with) of a FREE hero only, never of one at a trade
 --   job (1106's rule at a hero's own start: one that cannot walk in stays planned). The card's press names the whole account now, a hero at a
 --   job with it: naming the others instead lifted the parked rule for them (p_slots null), so one worker sent out every hero taken out by hand.
@@ -56,7 +59,7 @@ begin
      or to_regprocedure('public.hr_ground_setup_of(uuid,integer,text)') is null then
     raise exception 'PRECONDITION: a helper this file reads is missing (apply 1051-company-start.sql first)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
-  if v_md5 is null or v_md5 not in ('e26422a4e4cf97b98c067b8a23d21351', '0cae122609b07aa39bf2edc173bf6255') then
+  if v_md5 is null or v_md5 not in ('e26422a4e4cf97b98c067b8a23d21351', '283df2b4b99057f348e5b6664e2626ec') then
     raise exception 'PIN: hr_carry_on_plan_of prosrc md5 is %, expected 1051-company-start.sql''s e26422a4e4cf97b98c067b8a23d21351 or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
@@ -227,12 +230,14 @@ begin
     -- from the account's Storage, no further than Storage holds after the heroes before this one; a new bag stack needs room. A hero with
     -- no last hunt on this ground brings no lines: the store tops it up inside the hunt, as ever.
     -- SHORT IS OF WHAT THE LAST HUNT SPENT (QA pass 14: Brannoc held 22,829 Cooked Shrimp and read "Short: 780", the 780 his last hunt ate
-    -- out of the whole stack Enter carried): its loaded count less what the close handed back (the hunt_return journal of its bag side).
+    -- out of the whole stack Enter carried): its loaded count less what the close handed back (the hunt_return journal of its bag side),
+    -- read inside that hunt's own window (its rows are journalled at or after its entry), never a lifetime scan of the ledger.
     if v_why is null then
       select count(*) into v_stacks from public.player_inventory i where i.user_id = p_uid and i.slot = v_st.slot;
       select coalesce(jsonb_object_agg(x.item_id, x.n), '{}'::jsonb) into v_back
         from (select l.item_id, -sum(l.qty) as n from public.player_ledger l
-               where l.session_id = v_s.id and l.intent = 'hunt_return' and l.qty < 0 group by l.item_id) x;
+               where l.session_id = v_s.id and l.intent = 'hunt_return' and l.qty < 0 and l.at >= v_s.entered_at
+               group by l.item_id) x;
       for v_b in select b.item_id, b.qty_loaded, coalesce(pi.qty, 0)::bigint as held, coalesce(ab.qty, 0)::bigint as stored
                    from public.hunt_bag b
                    left join public.player_inventory pi on pi.user_id = p_uid and pi.slot = v_st.slot and pi.item_id = b.item_id
@@ -310,7 +315,7 @@ declare
   v_s2 uuid; v_food text;   -- (g)'s last hunt and its supply
   v_s0 uuid; v_s1 uuid;   -- the press's two sessions, named by id: hunt_sessions keeps milliseconds (hr_hunt_clock_ms), now() microseconds
 begin
-  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure) <> '0cae122609b07aa39bf2edc173bf6255'
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure) <> '283df2b4b99057f348e5b6664e2626ec'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_home_with(uuid,integer,uuid)'::regprocedure) <> '655e86f7cfef9c14477ddf514fe19d3d' then
     raise exception 'carry-on-company-home §4(a): a body is not this file''s'; end if;
   for r in select g.role, f.fn from unnest(array['anon', 'authenticated', 'service_role', 'hr_engine']) g(role),

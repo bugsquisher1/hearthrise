@@ -2197,28 +2197,39 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
     else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
   }
-  /* the REAL 1124: graded alone (its own order), its note STAGED, production carrying every body the chain builds */
+  /* 1124 graded alone (its own order), its note STAGED, production carrying every body the chain builds. The VALUES-loop arms read
+     the FROZEN splice text (tests/fixtures/live-hash-1124-values-splice.sql, 1124 before d9fea8e36b restated its two readers whole):
+     the real file has no splice left, so on it the pre-fix reader is silent too and those arms would prove nothing. The real file
+     keeps its own arms: its whole bodies touch kick and section view, never the hr_character_name they call. */
   const R1124 = '1124-removed-by.sql';
   const REAL_VALUES = [];
   {
-    const src = new Map([[R1124, await readFile(join(MIGDIR, R1124), 'utf8')]]);
-    const now = await sweep(src), was = await sweep(src, undefined, { noValues: true });
     const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
     const order = { order: [R1124], _order_notes: { [R1124]: 'STAGED, NOT APPLIED (planted).' } };
     const md5 = 'd'.repeat(32);
     const keys = (t, n) => classify(order, { functions: [{ sig: `${n}(planted)`, name: n, touched_by: fp(t, n) || [], live: { md5 }, replay: { md5 } }] })
       .findings.map((f) => f.key);
     const RED = [`stale-staged ${R1124}`];
+    const frozen = new Map([[R1124, await readFile(join(ROOT, 'tests/fixtures/live-hash-1124-values-splice.sql'), 'utf8')]]);
+    const fNow = await sweep(frozen), fWas = await sweep(frozen, undefined, { noValues: true });
+    const real = new Map([[R1124, await readFile(join(MIGDIR, R1124), 'utf8')]]);
+    const rNow = await sweep(real);
     REAL_VALUES.push(
-      ['real_1124_call_is_not_a_touch', fp(now, 'hr_character_name') !== null && !fp(now, 'hr_character_name').length
-        && (fp(was, 'hr_character_name') || []).includes(R1124)
-        && ['hr_hunt_party_kick', 'hr_hunt_section_view'].every((n) => (fp(now, n) || []).includes(R1124)),
-        `hr_character_name ${JSON.stringify(fp(now, 'hr_character_name'))} (pre-fix ${JSON.stringify(fp(was, 'hr_character_name'))}), `
-        + `kick ${JSON.stringify(fp(now, 'hr_hunt_party_kick'))}, section view ${JSON.stringify(fp(now, 'hr_hunt_section_view'))}`],
-      ['real_1124_honesty_called_name_silent', keys(now, 'hr_character_name').join('|') === '' && keys(was, 'hr_character_name').join('|') === RED.join('|'),
-        `hr_character_name: ${JSON.stringify(keys(now, 'hr_character_name'))} (pre-fix reader ${JSON.stringify(keys(was, 'hr_character_name'))})`],
-      ['real_1124_honesty_splice_target_red', keys(now, 'hr_hunt_party_kick').join('|') === RED.join('|'),
-        `hr_hunt_party_kick: ${JSON.stringify(keys(now, 'hr_hunt_party_kick'))}`],
+      ['frozen_1124_call_is_not_a_touch', fp(fNow, 'hr_character_name') !== null && !fp(fNow, 'hr_character_name').length
+        && (fp(fWas, 'hr_character_name') || []).includes(R1124)
+        && ['hr_hunt_party_kick', 'hr_hunt_section_view'].every((n) => (fp(fNow, n) || []).includes(R1124)),
+        `hr_character_name ${JSON.stringify(fp(fNow, 'hr_character_name'))} (pre-fix ${JSON.stringify(fp(fWas, 'hr_character_name'))}), `
+        + `kick ${JSON.stringify(fp(fNow, 'hr_hunt_party_kick'))}, section view ${JSON.stringify(fp(fNow, 'hr_hunt_section_view'))}`],
+      ['frozen_1124_honesty_called_name_silent', keys(fNow, 'hr_character_name').join('|') === '' && keys(fWas, 'hr_character_name').join('|') === RED.join('|'),
+        `hr_character_name: ${JSON.stringify(keys(fNow, 'hr_character_name'))} (pre-fix reader ${JSON.stringify(keys(fWas, 'hr_character_name'))})`],
+      ['frozen_1124_honesty_splice_target_red', keys(fNow, 'hr_hunt_party_kick').join('|') === RED.join('|'),
+        `hr_hunt_party_kick: ${JSON.stringify(keys(fNow, 'hr_hunt_party_kick'))}`],
+      ['real_1124_call_is_not_a_touch', !(fp(rNow, 'hr_character_name') || []).length
+        && ['hr_hunt_party_kick', 'hr_hunt_section_view'].every((n) => (fp(rNow, n) || []).includes(R1124)),
+        `hr_character_name ${JSON.stringify(fp(rNow, 'hr_character_name'))}, kick ${JSON.stringify(fp(rNow, 'hr_hunt_party_kick'))}, `
+        + `section view ${JSON.stringify(fp(rNow, 'hr_hunt_section_view'))}`],
+      ['real_1124_honesty_splice_target_red', keys(rNow, 'hr_hunt_party_kick').join('|') === RED.join('|'),
+        `hr_hunt_party_kick: ${JSON.stringify(keys(rNow, 'hr_hunt_party_kick'))}`],
     );
   }
   /* the narrowing must not drop a real install the over-collection used to cover: a file that CREATES an aggregate touches it

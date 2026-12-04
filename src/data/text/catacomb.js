@@ -97,4 +97,6 @@ export const CATACOMB_TEXT = Object.freeze({
   alert_home: 'Party came home · {member} carried up · No XP lost',
   end_rooms: 'Rooms cleared: {rooms}',
   again_off: 'Start: Burning Tower → Catacombs',
+  /* a descent's end card: its own door, the Tower window's Catacombs tab (src/shell/windows/hunt-summary.js) */
+  descend_again: 'Descend again',
 });

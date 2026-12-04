@@ -28,7 +28,7 @@
 //         is not in the chest says "Armor coming soon" (on the slot and on Use, which stays off and sends nothing); Use sends ONE
 //         hr_chest_open for that key; an armor answer draws the piece with its slot and weight, the reveal in its metal
 //   CT-5  A DESCENT ON THE HUNT BAR AND ITS END: the bar says the room ("Room 10, Keeper" on a vault door); a fall costs nothing: a descent that ended `died` opens no death popup, its card says "Carried up, no XP lost" and offers no Hunt
-//         again (its start is the Catacombs tab), and "What happened" says "was carried up" (the Tower's "spat out" stays the Tower's)
+//         again: its press is Descend again, gold, opening the Catacombs tab (QA pass 15 B: a greyed gold Hunt again stood there), and "What happened" says "was carried up" (the Tower's "spat out" stays the Tower's)
 //   CT-6  THE PHONE (922x423): the Tower window a sheet inside the screen, the Catacombs tab's wings, doors and Enter inside it, nothing
 //         overflowing sideways, no text under 12 px
 //   CT-8  THE TAB ABOVE THE BAR, IN ONE FACE (QA pass 11: the Descent rows lay wholly under the sticky door, and the vault doors stood in the browser's
@@ -444,11 +444,18 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const w = document.querySelector('[data-hs-win="hunt-summary"]');
         const again = w && w.querySelector('[data-hs-act="again"]');
         return { death: !!document.querySelector('[data-hs-win="death"]'), reason: w && !w.querySelector('.hsum-reason').hidden ? w.querySelector('.hsum-reason').textContent : '',
-          again: again ? (again.disabled ? 'off' : 'on') + ':' + (again.getAttribute('title') || '') : null };
+          again: again ? (again.hidden ? 'hidden' : (again.disabled ? 'off' : 'on') + ':' + (again.getAttribute('title') || '')) : null,
+          door: (() => { const b = w && w.querySelector('[data-hs-act="tower-climb"]'); return !b ? null : b.hidden ? 'hidden' : (b.disabled ? 'off' : 'on') + (b.classList.contains('is-primary') ? '*' : '') + ':' + b.textContent; })(),
+          offLine: w ? w.querySelector('.hsum-actions + .hh-intent-msg, .hh-intent-msg').textContent : '' };
       });
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
-      if (card.again !== 'off:Start: Burning Tower → Catacombs') fails.push('CT-5 Hunt again on a descent reads ' + JSON.stringify(card.again));
+      /* QA pass 15 B: no greyed gold Hunt again on a descent: its own door, the Catacombs tab, is the card's press */
+      if (card.again !== 'hidden' || card.door !== 'on*:Descend again' || /Hunt again off/.test(card.offLine)) fails.push('CT-5 the descent's presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
+      else {
+        await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
+        if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');
+      }
       const falls = await page.evaluate(async () => {
         const src = Array.from(document.querySelectorAll('script[type="module"]')).map((e) => e.src).find((u) => u.includes('?v=')) || '';
         const v = src ? '?v=' + src.split('?v=')[1] : '';
@@ -641,7 +648,9 @@ const MUTANTS = [
   ['CT-8 the vault doors scroll with the column', 'src/styles/tower.css', '.tk-doors-box { position: sticky; top: 0; }\n', ''],
   ['CT-7 a descent watched draws the town','src/world/hunt-maps.js', 'export const HUNT_MAP_INDEX = huntMapIndex(DRAWN_MAPS, HUNT_INDEX);', 'export const HUNT_MAP_INDEX = huntMapIndex(WORLD_MAPS, HUNT_INDEX);'],
   ['CT-7 the staged hunting ground routes to its map', 'src/world/hunt-maps.js', '{ hunts: Object.freeze(m.hunts.filter((h) => runRulesOf(h))) }', '{ hunts: m.hunts }'],
-  ['CT-5 Hunt again offered on a descent','src/shell/windows/hunt-summary.js', '    const again = runRulesOf(cur.hunt) ? null : huntAgainOf(cur);', '    const again = cur.hunt === TOWER_RULES.hunt ? null : huntAgainOf(cur);'],
+  ['CT-5 a descent\'s card keeps its greyed Hunt again and no door (QA pass 15 B)', 'src/shell/windows/hunt-summary.js', "    const descent = !climb && !cur.live && !!run && run.family === 'catacomb' && !!catacombOf(cs);", '    const descent = false;'],
+  /* a descent's Hunt again is now hidden by its door's branch (QA pass 15 B): this plants the offer there, where the player would see it */
+  ['CT-5 Hunt again offered on a descent','src/shell/windows/hunt-summary.js', "    } else if (descent) {\n      prop(go, 'hidden', true);", "    } else if (descent) {\n      prop(go, 'hidden', false);"],
 ];
 
 async function main() {

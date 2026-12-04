@@ -1172,6 +1172,42 @@ async function pureRules(M, base) {
     return (lows(centre).length === 1 && /^Corwen: 5 min of stamina left, then (Tyler and Mira|Mira and Tyler) come home too$/.test(lows(centre)[0].text)) || 'low again after a refill raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
   });
 
+  /* AL-QA14 (QA pass 14: a one-account party of three ran low together, and System chat said it three times at 15 min and three toasts stood
+     at 7): every hero read the OTHER two seats as a friend's low stamina, one line a seat. Low together is ONE line for the party, naming
+     every low hero at the soonest one's minutes, re-worded each read; a hero not low is the one it sends home. */
+  await t('AL-QA14', async () => {
+    const srv = fakeServer();
+    const env0 = srv.env[0];
+    env0.party.members = clone(FIXTURE.characters[0].party.members).concat([{ unit: 3, seat: 2, name: 'Corwen', hunting: true, weapon: 'sword', role_pick: 'tank', hp: 200, hp_max: 220 }]);
+    for (const m of env0.party.members) m.hunting = true;
+    const names = env0.party.members.slice().sort((a, b) => a.seat - b.seat).map((m) => m.name);
+    for (const s of [1, 2]) {
+      srv.env[s] = Object.assign(clone(env0), { name: names[s] });
+      srv.env[s].party.self_seat = s;
+      srv.env[s].hunt = Object.assign(clone(env0.hunt), { session_id: '5d1c0f2e-0000-4000-8000-0000000000c' + s });
+    }
+    if (env0.party.self_seat !== 0) return 'HARNESS: the fixture hero sits at seat ' + env0.party.self_seat;
+    env0.name = names[0];
+    const low = (ms) => { for (const e of Object.values(srv.env)) for (const m of e.party.members) m.stamina_low_ms = ms; };
+    const lows = (c) => c.list().filter((a) => /^lowstam:/.test(a.id));
+    low(15 * 60000);
+    const acc = account(M, srv);
+    const centre = M.AL.createAlertCenter(acc);
+    const heroes = [];
+    for (const s of [0, 1, 2]) heroes.push((await acc.open(s)).session);
+    for (const cs of heroes) await cs.load();
+    const all = names[0] + ', ' + names[1] + ' and ' + names[2];
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 15 min of stamina left') return 'three own heroes low together raised ' + JSON.stringify(lows(centre).map((x) => [x.id, x.text]));
+    low(7 * 60000);
+    for (const cs of heroes.slice().reverse()) await cs.load();
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== all + ': 7 min of stamina left') return 'at 7 min the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
+    /* one of them refilled: the line names the two still low, and sends the third home with them */
+    for (const e of Object.values(srv.env)) e.party.members.find((m) => m.seat === 1).stamina_low_ms = null;
+    for (const cs of heroes) await cs.load();
+    if (lows(centre).length !== 1 || lows(centre)[0].text !== names[0] + ' and ' + names[2] + ': 7 min of stamina left, then ' + names[1] + ' comes home too') return 'one refilled, the lines read ' + JSON.stringify(lows(centre).map((x) => x.text));
+    return true;
+  });
+
   /* AL-QA9 (QA pass 9: "Mirelle: Left the hunt · The rest hunt on" closed, 12 s, reload: back on every hero): the server's seat end carries a
      jsonb timestamptz ("2026-12-02T16:03:11.123456+00:00"), and an id with its "+" was dropped by the saved list's sanitizer, so the close held
      for the page only. Every alert kind's id, built from the server's own value shapes, is kept by the saved list as the centre fires it. */
@@ -1203,7 +1239,7 @@ async function pureRules(M, base) {
     const { sanitizeResidueField, alertSeenId } = await import(M.U('src/session/residue.js'));
     const S = '5d1c0f2e-0000-4000-8000-000000000001';
     const ids = ['invite:' + S, 'party:' + S, 'party:12345', 'tally:' + S, 'trained:' + S, 'ended:' + S, 'death:' + S, 'low:' + S + ':cooked_shrimp',
-      'low:' + S + ':noshot', 'lowstam:' + S + ':2', 'partyend:' + S + ':2:' + AT, 'rare:' + S + ':k_12_3', 'out:' + S + ':d_4_1', 'away:' + S + ':1764691391123',
+      'low:' + S + ':noshot', 'lowstam:' + S + ':party', 'partyend:' + S + ':2:' + AT, 'rare:' + S + ':k_12_3', 'out:' + S + ':d_4_1', 'away:' + S + ':1764691391123',
       'work:inner_flame_bones:1764691391123', 'job:' + S, 'title:gray_wolf_bane', 'piece:' + S, 'spell:power_strike', 'market:sold.1764691391123',
       'offer:' + S, 'friend:' + S, 'died:' + S, 'endread:' + S];
     for (const id of ids) {
@@ -1508,7 +1544,7 @@ async function pureRules(M, base) {
     hunting.stamina_low_ms = 13.5 * 60000;
     srv.env[0].party.leave_together = true;
     await cs.load();
-    const stam = centre.list().find((a) => a.id === 'lowstam:' + srv.env[0].hunt.session_id + ':' + hunting.seat);
+    const stam = centre.list().find((a) => a.id === 'lowstam:' + srv.env[0].hunt.session_id + ':party');
     if (!stam || stam.text !== hunting.name + ': 14 min of stamina left, then Tyler comes home too') return 'the low-stamina line reads ' + JSON.stringify(centre.list().map((a) => a.text));
     if (M.PP.stateWords({ staminaLowMs: 13.5 * 60000 }) !== 'Stamina 14 min') return 'the panel reads ' + M.PP.stateWords({ staminaLowMs: 13.5 * 60000 });
     if (M.PP.rosterOf(cs).members.find((m) => m.seat === hunting.seat).staminaLowMs !== 13.5 * 60000) return 'the roster drops the low stamina';
@@ -2236,7 +2272,9 @@ const PURE_MUTANTS = [
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],
-  ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/party-end-lines.js', '.filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null)', '.filter(() => false)'],
+  ['a friend\'s low stamina warns nobody (PR-TRUTH)', 'src/shell/party-end-lines.js', '.filter((s) => s.hunting && s.staminaLowMs !== null)', '.filter(() => false)'],
+  ['an own hero low with its friends is left out of the party\'s line (AL-QA14)', 'src/shell/party-end-lines.js', '.filter((s) => s.hunting && s.staminaLowMs !== null)', '.filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null)'],
+  ['each own hero folds the party\'s line under its own first low friend (AL-QA14)', 'src/shell/party-end-lines.js', "kind: 'partywarn', session, party: p.id, seat: null,", "kind: 'partywarn', session, party: p.id, seat: low.find((s) => s.seat !== p.me).seat,"],
   ['each own hero raises its own line for one seat\'s low stamina (AL-QA13)', 'src/shell/alerts.js', '    if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }', ''],
   ['a friends-row invite that worked says nothing (PR-TRUTH)', 'src/shell/windows/friends.js', "r && typeof r.done === 'string' ? r.done\n", "false ? ''\n"],
   ['a low-stamina warning outlives its hunt (PR-TRUTH)', 'src/shell/alerts.js', "const stale = a.kind === 'partywarn' && (a.session ? a.session !== open : !!open);", 'const stale = a.kind === \'partywarn\' && !a.session && !!open;'],

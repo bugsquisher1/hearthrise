@@ -67,11 +67,15 @@ export function noticeWords(n, ctx = {}) {
   return line.replaceAll('{who}', n ? n.who : '').replaceAll('{name}', ctx.name || 'the hero').replaceAll('{ground}', ctx.ground || 'a hunt');
 }
 
-/** "Mira: 14 min of stamina left, then Oren comes home too" (`together`: this hero's own box). `hero` is one name or the account's own heroes
-    in that party, all named in one line (QA pass 13: one line a seat, never one a hero): "then Oren and Tibb come home too". Pure. */
+/* "Oren", "Oren and Tibb", "Oren, Tibb and Mira" */
+const andWords = (names) => (names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || '');
+
+/** "Mira: 14 min of stamina left, then Oren comes home too" (`together`: this hero's own box). `member` is the low seat or every low seat of
+    the party, `hero` one name or the account's own heroes in that party that are not low, each list in one line (QA pass 13: one line a seat,
+    never one a hero; QA pass 14: one line a party): "Mira and Pell: 6 min of stamina left, then Oren and Tibb come home too". Pure. */
 export function staminaLowWords(member, ms, hero, together) {
   const min = Math.max(1, Math.ceil(ms / 60000));
-  const names = [].concat(hero);
-  const who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
-  return member + ': ' + min + ' min of stamina left' + (together ? ', then ' + who + (names.length > 1 ? ' come' : ' comes') + ' home too' : '');
+  const names = [].concat(hero).filter(Boolean);
+  return andWords([].concat(member)) + ': ' + min + ' min of stamina left'
+    + (together && names.length ? ', then ' + andWords(names) + (names.length > 1 ? ' come' : ' comes') + ' home too' : '');
 }

@@ -24,15 +24,18 @@ const seatEndId = (p, s) => 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.a
 
 /** A SEAT CAME HOME AND THIS HERO (`hero`, its name; `p`, its party or null) HUNTS ON (1093-party-rule.sql: the party's rule kept the rest
     hunting): said once, with who is left, as candidate lines. Not an own hero's seat (`ownSeat`): that hero says it itself (ownSeatEnd). Pure. */
-/** A friend's low stamina, before it sends anyone home (the server says it only once it is low), for hunt session `session`: ONE line a
-    seat for the account (alerts.js fire, QA pass 13: four own heroes each raised it), so it names every own hero of the party it would
-    send home (`ownSeat`: another open own hero's seat), this one (`hero`) first. Live: its words are each read's (alerts.js LIVE). */
+/** A friend's low stamina, before it sends anyone home (the server says it only once it is low), for hunt session `session`: ONE line A
+    PARTY for the account (alerts.js fire folds it by party: QA pass 13, four own heroes each raised it; QA pass 14, three own heroes low
+    together raised one line a seat), raised once another seat than this hero's is low. It names every low seat (this hero's too, `hero`),
+    at the soonest one's minutes, then the own heroes it would send home that are not low themselves (`ownSeat`: another open own hero's
+    seat), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
 export function staminaLines(p, session, hero, ownSeat) {
-  return (p ? p.seats : []).filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null).map((s) => {
-    const ours = [hero].concat(p.seats.filter((o) => o.seat !== p.me && o.seat !== s.seat && ownSeat(p.id, o.seat)).map((o) => o.name));
-    return { id: 'lowstam:' + session + ':' + s.seat, kind: 'partywarn', session, party: p.id, seat: s.seat,
-      text: staminaLowWords(s.name, s.staminaLowMs, ours, p.leaveTogether === true) };
-  });
+  const low = p ? p.seats.filter((s) => s.hunting && s.staminaLowMs !== null) : [];
+  if (!low.some((s) => s.seat !== p.me)) return [];
+  const named = (s) => (s.seat === p.me ? hero : s.name);
+  const ours = p.seats.filter((o) => (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
+  return [{ id: 'lowstam:' + session + ':party', kind: 'partywarn', session, party: p.id, seat: null,
+    text: staminaLowWords(low.slice().sort((a, b) => a.seat - b.seat).map(named), Math.min(...low.map((s) => s.staminaLowMs)), ours, p.leaveTogether === true) }];
 }
 
 export function seatEnds(p, hero, ownSeat) {

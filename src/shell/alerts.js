@@ -33,7 +33,7 @@
 //           members[].ended, 1093-party-rule.sql), id = session + seat + its end
 //   partywarn  a warning first: the leader is about to take the party above this
 //           hero's level (a `party_notices` ground_warn, id = the notice's; the newest alone stands, and only while the server lists it), or a
-//           friend's stamina is low (`stamina_low_ms`, id = session + seat)
+//           friend's stamina is low (`stamina_low_ms`, id = session + ':party', one a party)
 //   spell   a level-up in the record unlocked moves for the weapon worn (spell-news.js:
 //           the projection's own diff, never on a load), one line for all of them,
 //           id = each move's (`also` records the rest); it goes once they are on the bar
@@ -202,7 +202,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card) {
     }
     const noShot = noShotWords(cs);
     if (noShot) out.push({ id: 'low:' + h.sessionId + ':noshot', kind: 'low', session: h.sessionId, text: who(cs) + ': ' + noShot });
-    /* A friend's stamina, before it sends anyone home: one line a seat (party-end-lines.js staminaLines) */
+    /* A friend's stamina, before it sends anyone home: one line a party (party-end-lines.js staminaLines) */
     const p = partyMembershipOf(cs);
     out.push(...staminaLines(p, h.sessionId, who(cs), ownSeat), ...seatEnds(p, who(cs), ownSeat));
   }
@@ -319,8 +319,8 @@ export function createAlertCenter(account, opts) {
     /* A PARTY'S LINE IS ONE LINE FOR EVERY OWN HERO (QA pass 8: "Piet: Died · The rest hunt on" came back on every reload): a DEDUPE line any own
        hero has seen or closed, on this page or in its saved list, is seen by all, so a hero opened later never raises it again. */
     if (DEDUPE.has(c.kind) && account.characters().some((o) => wasSeen(o, c.id))) { mine.add(c.id); if (!c.transient) keepSeen(cs, stored, [c.id]); return false; }
-    /* ONE WARNING A SEAT (QA pass 13: four own heroes in one party each raised the same friend's low stamina, and System chat said it four
-       times): a seat's low stamina already standing for another own hero of that party IS this line. Seen here, so it stays one line while
+    /* ONE WARNING A PARTY (QA pass 13: four own heroes in one party each raised the same friend's low stamina, and System chat said it four
+       times; QA pass 14: three low together said it three times): the party's low stamina already standing for another own hero IS this line. Seen here, so it stays one line while
        the server keeps saying it; when the server stops, forget() lets it be news again. */
     const seatLine = c.party ? alerts.find((a) => a.kind === c.kind && a.party === c.party && a.seat === c.seat) : null;
     if (seatLine) { mine.add(c.id); keepSeen(cs, stored, [c.id]); return false; }

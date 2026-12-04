@@ -1,26 +1,9 @@
-// ============================================================================
-// supabase/functions/hr-accrue/press-decided.js — A PRESS ALREADY DECIDED ANSWERS ITS DECISION (1121-press-key-first.sql).
-//
-// A keyed press whose answer was lost is sent again under its key (src/session/press-keys.js). The resend can meet a refusal
-// before anything reads the key (the gate, the settle, hunt_open): it asks once, then, whether its key was decided for this hero
-// and this request, and the decision is the answer.
-//
-// IT ASKS ONLY WHEN THE KEY WAS NEVER READ. The RPC a press's key is bound to (hr_apply, hr_unlock_buy, hr_market_*) reads the key
-// before any refusal of its own but a budget, and answers a decided key itself. So a refusal from that statement is fresh and asks
-// nothing (one statement fewer, and the refusal keeps its own words); a press refused before that statement, or rate_limited
-// anywhere (every budget is spent before a key is read), asks. The RPC is known by the key among its binds: no other statement a
-// verb runs carries the press's key (a settle's is its own, intentIdFor).
-//
-// PURE ESM behind the injected `exec`. No Deno, no fetch, no globals.
-// ============================================================================
-
+// hr-accrue/press-decided.js (1121, 1123): a keyed press refused before its key was read (the gate, the settle, hunt_open), or
+// rate_limited, asks once whether the key was decided. A refusal from the RPC holding the key is fresh: it asks nothing.
 export const DECIDED_SQL = 'select public.hr_press_decided($1::uuid, $2::int, $3::uuid, $4::text) as said';
 
-/**
- * @param o      { exec, user, slot, verb, intentId }
- * @param press  { name: the request's journal name (absent: refused on shape), receipt, field: the decision's own object }
- * @param run    (exec) => the verb's { status, body }, run on an exec that notes whether a statement carried the key
- */
+/* o { exec, user, slot, verb, intentId }; press { name (absent: refused on shape), receipt, field }; run(exec) runs the verb on an
+   exec that takes a statement binding the key for the key read */
 export async function decidedFirst(o, press, run) {
   let keyRead = false;
   const out = await run((sql, args) => {

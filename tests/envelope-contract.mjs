@@ -542,6 +542,7 @@ async function readers(root) {
     GT: await import(u('src/session/gate-sections.js')), BC: await import(u('src/data/boss-calls.js')),
     CFG: await import(u('src/session/config.js')), CSN: await import(u('src/session/character-session.js')),
     M: await import(u('src/data/monsters.js')), SHOP: await import(u('src/data/shops.js')),
+    TC: await import(u('src/core/trades.js')),
   };
 }
 
@@ -637,7 +638,10 @@ async function jobsContract(db, M, R, H) {
   const need = (cond, msg) => { if (!cond) out.push({ sec: 'trade_jobs', msg }); };
   const uid = H.UIDS[3];
   if (!(await H.one(db, "select to_regprocedure('public.hr_trade_job_quotes(integer)') is not null"))) return [{ sec: 'trade_jobs', msg: 'the chain has no hr_trade_job_quotes: the Jobs list reads nothing' }];
-  await H.character(db, M, uid, { inv: { shrimp: 30 } });
+  /* the hero holds one Cook Shrimp set, counted as the catalogue counts it (TRADE_LEVERS.perInput, jobRecipes), so its quote opens */
+  const cook = R.TC.jobRecipes().find((r) => r.id === 'meal_b0');
+  if (!cook) return [{ sec: 'trade_jobs', msg: 'the catalogue has no Cook Shrimp (meal_b0)' }];
+  await H.character(db, M, uid, { inv: { ...cook.inputs } });
   const as = async (q, p) => { await db.query('reset role'); await db.query("select set_config('request.jwt.claim.sub', $1, true)", [uid]); return H.one(db, q, p || []); };
   await as("select public.hr_character_name_set(0, 'Jobber', gen_random_uuid())");
   const calls = [];

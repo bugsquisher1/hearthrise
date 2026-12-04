@@ -248,8 +248,9 @@ export const LEVER_MOVES = Object.freeze({
      (09 section 6) through 1063-trade-formulas-catalogue.generated.sql; no hunt cell reads them */
   'econ.trade-work': [['+sink.other', 'more work-hours behind a kit-hour raise every crafted good\'s V (trades.js tradeCatalogue, value), so its job fee and the store\'s ask'],
     ['-town.skill', 'more work a good is fewer goods a day for the same XP: XP is time, so the Level a day reaches is unchanged and the goods it makes fall']],
-  'econ.trade-curve': [['+gold.day', 'a higher yield, speed or quality makes a work-hour\'s goods worth more (trades.js yieldPm, speedPm, finePm): 0.18 hours of wage at Level 1 to 0.46 at 99 with a Mastery and a bench']],
+  'econ.trade-curve': [['+gold.day', 'a higher yield, speed or quality makes a work-hour\'s goods worth more (trades.js yieldPm, speedPm, finePm), and more sureRungs hold more rungs at full yield from their own Level: 0.18 hours of wage at Level 1 to 0.46 at 99 with a Mastery and a bench']],
   'econ.trade-table': [['-town.skill', 'more hours to 99 lower the trade Level a day of work reaches (trades.js tradeXpTable, hr_trade_xp)']],
+  'econ.per-input': [['+sale.price', 'a unit change (trades.js perInputCap, jobRecipes): a higher make cap counts fewer goods of a town input a set, so the store bids more for each (a set\'s floor pay over its goods); a set\'s work, fee and value never move, and meal and refine stay 1 by rule (validate)']],
   'econ.job-fee': [['+sink.other', 'a share of every finished good\'s V burned at its job\'s start (trades.js jobFee, hr_trade_job_fee)']],
   'econ.store-lag': [['~sink.other', 'a store further behind asks V at a lower step (a smaller sink, a weaker good); a higher floor share bids more for surplus (a larger faucet, inside the day budget)']],
   'econ.tool-wear': [['-sink.other', 'a longer tool life buys fewer tools and rents fewer hours (trades.js toolLifeMs, toolRentPerHour)']],

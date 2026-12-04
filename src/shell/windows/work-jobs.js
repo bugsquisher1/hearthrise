@@ -33,6 +33,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { tradeUnlockLine } from './skills.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
@@ -92,6 +93,23 @@ export function leadRow(rows, trade) {
     if (!lead || r.rLevel < lead.rLevel || (r.rLevel === lead.rLevel && r.band < lead.band)) lead = r;
   }
   return lead;
+}
+
+/** THE SKILLS TAB'S NEXT LINE, AS THE JOBS LIST SHOWS IT (the Work window hands it to skills.js tradeLedger): the server's quotes' lead row,
+    "Lv 21: Chop Willow Logs" for a trade Level short and "Chop Oak Logs · Hunt Mosslight Glade first" for a band's depth record; nothing
+    once none is shut so; tradeUnlockLine's Level line only until the quotes are read. { one, more, all }. Pure over the session's sections. */
+export function tradeNextLine(cs, trade, level) {
+  const rows = jobListOf(cs).rows;
+  if (!rows.length) return tradeUnlockLine(trade, level);
+  const lead = leadRow(rows, trade);
+  if (!lead) return { one: '', more: '', all: '' };
+  if (lead.quote.error === 'band_locked') {
+    const one = t('work.skill_next_gate', { name: lead.name, gate: shutWords(cs, lead) });
+    return { one, more: '', all: one };
+  }
+  const at = rows.filter((r) => r.trade === trade && r.quote && r.quote.error === 'rung_locked' && r.rLevel === lead.rLevel);
+  return { one: t('work.skill_next', { level: lead.rLevel, name: lead.name }), more: at.length > 1 ? t('work.skill_more', { count: at.length - 1 }) : '',
+    all: t('work.skill_next', { level: lead.rLevel, name: at.map((r) => r.name).join(', ') }) };
 }
 
 /** THE COMPANY'S REACH: the highest Level among the account's heroes (a band opens on any hero's depth record, 1073 hr_trade_band_open),

@@ -23,7 +23,7 @@ import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeLedger } from './skills.js';
 import { workBlocksPaneHtml, patchWorkBlocksPane, actTimeRule } from './time-rule-pane.js';
-import { jobsPaneHtml, patchJobsPane, actJobsPane } from './work-jobs.js';
+import { jobsPaneHtml, patchJobsPane, actJobsPane, tradeNextLine } from './work-jobs.js';
 import { hallmarkOf } from '../../session/jewelry-sections.js';
 import { paneDoor } from '../window-door.js';
 import { JEWEL_STEP_BENCHES } from '../../data/jewelry.js';
@@ -85,7 +85,8 @@ renderWork.patch = function patchWork(body, ctx) {
   prop(mark, 'hidden', !bench);
   const pane = bench ? HALLMARK.show(mark, (m) => m.hallmarkPaneHtml(), () => ctx.refresh('skills-trade')) : null;
   if (pane) pane.patchHallmarkPane(root, ctx, sc, bench);
-  tradeLedger.patch(root, ctx);
+  /* the trades' next line is the Jobs list's own (work-jobs.js tradeNextLine), so the two never disagree (QA pass 14) */
+  tradeLedger.patch(root, ctx, tradeNextLine);
   text(root.querySelector('.hh-intent-msg'), sc.msg);
   cls(root, 'is-pending', sc.pending);
 };

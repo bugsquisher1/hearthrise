@@ -34,9 +34,6 @@ import { TRADES } from '../../data/trades.js';
 import { jobRecipes, tradeXpTable } from '../../core/trades.js';
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { characterSheetOf } from '../../session/character-sections.js';
-import { jobListOf } from '../../session/job-quotes.js';
-import { leadRow } from './work-jobs.js';
-import { shutWords } from '../job-words.js';
 import { t } from '../../render/player-text.js';
 
 /* Is this the skill's last level? The server says so: no XP across it (need 0, a capped skill at 99). */
@@ -169,24 +166,6 @@ export function tradeUnlockLine(trade, level) {
     all: t('work.skill_next', { level: next[0].R, name: at.map((j) => j.name).join(', ') }) };
 }
 
-/** A TRADE'S NEXT UNLOCK AS THE JOBS LIST SHOWS IT (QA pass 14: "Lv 21: Chop Willow Logs" stood at Woodcutting 15 while Chop Oak Logs
-    waited on a ground): the server's quotes' lead row (work-jobs.js leadRow), "Lv 21: Chop Willow Logs" for a trade Level short and
-    "Chop Oak Logs · Hunt Mosslight Glade first" for a band's depth record; nothing once none is shut so; tradeUnlockLine's Level line
-    only until the quotes are read. Pure over the session's sections. */
-export function tradeNextLine(cs, trade, level) {
-  const rows = jobListOf(cs).rows;
-  if (!rows.length) return tradeUnlockLine(trade, level);
-  const lead = leadRow(rows, trade);
-  if (!lead) return { one: '', more: '', all: '' };
-  if (lead.quote.error === 'band_locked') {
-    const one = t('work.skill_next_gate', { name: lead.name, gate: shutWords(cs, lead) });
-    return { one, more: '', all: one };
-  }
-  const at = rows.filter((r) => r.trade === trade && r.quote && r.quote.error === 'rung_locked' && r.rLevel === lead.rLevel);
-  return { one: t('work.skill_next', { level: lead.rLevel, name: lead.name }), more: at.length > 1 ? t('work.skill_more', { count: at.length - 1 }) : '',
-    all: t('work.skill_next', { level: lead.rLevel, name: at.map((r) => r.name).join(', ') }) };
-}
-
 /** A trade's { level, into, need } for the bar: the server's Level and XP, the marks from the trades' one table; null when the server's XP
     is not inside the server's Level there (then the bar is not drawn, never a level of ours). Pure. */
 export function tradeProgress(r) {
@@ -219,7 +198,7 @@ export function tradeLedger() {
     + '</div>';
 }
 
-tradeLedger.patch = function patchTradeLedger(body, ctx) {
+tradeLedger.patch = function patchTradeLedger(body, ctx, nextLine = null) {
   const root = body.querySelector('.hw-trades');
   if (!root) return;
   const s = tradeJobsOf(ctx.character);
@@ -239,7 +218,7 @@ tradeLedger.patch = function patchTradeLedger(body, ctx) {
         cls(li, 'is-nobar', !p);
         if (p) patchSkillProgress(li, p, 0);
         else text(li.querySelector('.hw-skill-xp'), whole(r.xp) + ' XP');
-        const u = tradeNextLine(ctx.character, id, r.level);
+        const u = nextLine ? nextLine(ctx.character, id, r.level) : tradeUnlockLine(id, r.level);
         const next = li.querySelector('.hw-skill-next');
         text(next.querySelector('.hw-skill-one'), u.one);
         text(next.querySelector('.hw-skill-more'), u.more);

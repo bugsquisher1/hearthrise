@@ -213,10 +213,10 @@ async function jobsRules(base) {
     seen.answer = () => ({ ok: true, body: quotesAnswer(wc, now, 7) });
     const hero = heroOf(5);
     hero.sections = { trade_jobs: { trades: wc.trades, job: null } };
-    want('the Skills line before the quotes are read', SK.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv 21: Chop Willow Logs');
+    want('the Skills line before the quotes are read', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv 21: Chop Willow Logs');
     await ask(hero, true);
     seen.answer = was;
-    want('the Skills line at Woodcutting 15, Oak behind a ground', SK.tradeNextLine(hero, 'woodcutting', 15).one, 'Chop Oak Logs · Hunt Mosslight Glade first');
+    want('the Skills line at Woodcutting 15, Oak behind a ground', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Chop Oak Logs · Hunt Mosslight Glade first');
     const rows5 = JQ.jobListOf(hero).rows;
     const fold = WJ0.foldRows(rows5, (r) => !!(r.quote && r.quote.ok), (r) => WJ0.farRow(r, 5));
     if (fold.shown.map((r) => r.id).join() !== 'log_b0,log_b1') fails.push('AW-J1n the Jobs list at Level 5 shows ' + fold.shown.map((r) => r.id).join() + ', want log_b0,log_b1 (the Skills tab\'s Oak)');
@@ -615,6 +615,9 @@ async function checks(overrides, shots, opts) {
         await page.click(W + ' .hw-tab[data-tab="skills"]');
         const trades = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-trades .hw-skill')).map((li) => li.getAttribute('data-key') + ':' + li.querySelector('.hw-skill-lv').textContent), W);
         if (trades.length !== 9 || !trades.includes('cooking:3') || !trades.includes('smithing:5')) fails.push('AW-22 the trades read ' + JSON.stringify(trades));
+        /* AW-J1n in the window (QA pass 14): Artificing's next line is the Jobs list's shut Fire Ward and what opens it, never a Level line */
+        const art = await page.evaluate((w) => { const li = document.querySelector(w + ' .hw-trades .hw-skill[data-key="artificing"] .hw-skill-one'); return li ? li.textContent : null; }, W);
+        if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
         if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
@@ -917,7 +920,8 @@ const MUTANTS = [
   /* QA pass 14 */
   ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
   ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
-  ['skills: a trade\'s next is its Level line only', 'src/shell/windows/skills.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
+  ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
+  ['jobs: the Work window keeps the Skills tab on its Level line', 'src/shell/windows/work.js', '  tradeLedger.patch(root, ctx, tradeNextLine);', '  tradeLedger.patch(root, ctx);'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],
   ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],

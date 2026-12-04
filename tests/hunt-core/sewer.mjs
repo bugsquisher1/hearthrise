@@ -1178,6 +1178,11 @@ const cases = {
     const drink = T.slots.findIndex((s) => s.id === 'thin_turnip_juice');
     const drank = say(R({ ...inThicket, supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }));
     if (!drank || drank.id !== 'first_drink' || drank.text !== 'Plant turnips for juice' || drank.barSlot !== drink) return 'the drink card reads ' + JSON.stringify(drank && drank.text);
+    /* the card speaks of the drink the hero HAD (QA pass 14: the untouched bar holds its own Turnip Juice before the store's): its own juice drunk */
+    const ownDrink = T.slots.findIndex((s) => s.id === 'turnip_juice');
+    const brewed = say(R({ ...inThicket, supplies: [{ item: 'turnip_juice', source: 'own', count: 1, gold: 0 }] }));
+    if (ownDrink < 0 || !brewed || brewed.id !== 'first_drink' || brewed.text !== 'Brew more Turnip Juice before it runs out' || brewed.barSlot !== ownDrink) {
+      return 'with its own juice drunk the drink card reads ' + JSON.stringify(brewed && brewed.text) + ' on slot ' + (brewed && brewed.barSlot) + ' (own juice on slot ' + ownDrink + ')'; }
     const beat = say(R({ ...inThicket, supplies: own(3) }, 'first_eat'));
     if (!beat || beat.id !== 'fight_settings' || beat.text !== 'Set the stance on your bar to Defensive') return 'the stance card reads ' + JSON.stringify(beat && beat.text);
     if ((say(R({ ...inThicket, supplies: own(3), stance: 'defensive' }, 'first_eat')) || {}).id === 'fight_settings') return 'the stance changed, yet the stance card is up';
@@ -2300,6 +2305,8 @@ const mutants = [
   { name: 'the launcher keeps the pointer in a hunt (over Leave hunt)', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher.js', "(ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx))", 'pointerFor(ctx)']] },
   /* QA gate 2026-11-17: a free Tower fall raised "Defeated" and a Bless upsell; the Tower had no tip */
+  { name: 'the drink card names the bar\'s first drink, not the one it had', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', '    let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;', '    let i = -1;']] },
   { name: 'a free-death mode raises the death card', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "f.endReason === 'died' && f.freeDeath !== true,", "f.endReason === 'died',"]] },
   { name: 'the Tower card never comes', case: 'tutorial-reactive',

@@ -1083,7 +1083,11 @@ const SAY = Object.freeze({
     return { text: t('coach.first_eat', { item: name(item) }), barSlot: i };
   },
   first_drink: (f) => {
-    const i = slotOf(f, (s) => isDrink(s) && below(s, 'self_mana_pct') !== null);
+    /* the slot of the drink it drank, else the bar's first (QA pass 14: own juice stands before the store's, and a hero with none drinks the store's) */
+    const d = used(f, 'drink'), had = d && d.length ? d[0].item : null;
+    const mana = (s) => isDrink(s) && below(s, 'self_mana_pct') !== null;
+    let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;
+    if (i < 0) i = slotOf(f, mana);
     if (i < 0) return null;
     const s = f.slots[i];
     if (isStore(s) && priceOf(f, s.id) === null) return null;

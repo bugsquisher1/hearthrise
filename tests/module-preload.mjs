@@ -77,6 +77,7 @@ export const ON_NEED = Object.freeze({
   'src/core/trait-roll.js': 'trait pieces (the engine\'s)',
   'src/core/personal-loot.js': 'personal loot dealing (the engine\'s)',
   'src/shell/windows/talents/index.js': 'the Roads map: src/shell/windows/talents.js loads it on the window\'s first open',
+  'src/session/clan-intents.js': 'the clan\'s intents: the Clan window loads them, and a clan invite\'s Accept (src/shell/widgets/alerts.js) by URL (lane/signin-weight)',
   'src/styles/roads.css': 'the Roads map\'s stylesheet, loaded with the map',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
@@ -298,6 +299,13 @@ if (process.argv.includes('--selftest')) {
     ['the shipped page', html, readFile, list, sizeOf, null],
     ['a module the sign-in half gained, not listed', html, withBoot("\nimport { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
     /* QA pass 14: src/shell/renderers.js read `/* … *\/import { renderWiki } …` on one line, and the Book's module was never preloaded */
+    /* lane/signin-weight: qa15-social gave social-watch.js (a sign-in module) the game's words, and the whole text table (41 files, +39 KB gzip)
+       stood before the sign-in form; the list regenerated, the weight alone must still be red */
+    ['a sign-in module takes the game\'s words (the whole text table before the form)', (() => {
+      const words = withBoot("\nimport { t as words } from '../render/player-text.js" + version + "';\n");
+      const h = halvesOf(entryOf(html), words);
+      return html.slice(0, html.indexOf(BEGIN)) + blockFor(h.boot, version, classicOf(html)) + html.slice(html.indexOf(END) + END.length);
+    })(), withBoot("\nimport { t as words } from '../render/player-text.js" + version + "';\n"), list, sizeOf, 'MP-6'],
     ['an import behind a comment on its own line, not listed', html, withBoot("\n/* a note */import { x } from './never-listed.js" + version + "';\n"), list, sizeOf, 'MP-1'],
     /* the page's own line endings (a Windows checkout is CRLF): the planted edit lands either way */
     ['a module dropped from the block', html.replace(new RegExp('<link rel="modulepreload" href="' + deep.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '(?:\\?v=[^"]*)?">\\r?\\n'), ''), readFile, list, sizeOf, 'MP-1'],

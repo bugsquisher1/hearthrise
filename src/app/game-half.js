@@ -24,6 +24,8 @@ export { paintWhatsNew } from './whats-new.js';
 export { createAlertCenter } from '../shell/alerts.js';
 export { mountMarketWatch } from '../shell/market-watch.js';
 export { mountOfferWatch } from '../shell/offer-watch.js';
+/* the social watch says a clan's word in the game's own words (the whole text table): game half, never the sign-in screen's (lane/signin-weight) */
+export { mountSocialWatch } from '../shell/social-watch.js';
 export { mountTownCriers } from '../shell/town-criers.js';
 export { SocialSession } from '../social/social-session.js';
 export { arriveByLink } from '../social/friend-link.js';

@@ -48,7 +48,6 @@ import { SESSION_CONFIG } from '../session/config.js';
 import { createServerLink } from '../session/server.js';
 import { renderAuthScreen, AUTH_BRAND } from './sign-in.js';
 import { renderBannedNotice, renderClosedNotice } from './closed-notice.js';
-import { mountSocialWatch } from '../shell/social-watch.js';
 import { createSocialRealtime } from '../social/realtime.js';
 import { startObservability, track, trackOnce, useHeroReaders } from '../net/observability.js';
 import { GAME_MODULES } from './game-modules.js';
@@ -258,7 +257,7 @@ function startApp(win) {
       if (s === 'lost' || s === 'held') gone = true;
       else if (s === 'ok' && gone) { gone = false; if (account) account.backOnline(); }
     });
-    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), mountSocialWatch(account, alerts),
+    watchers = [{ destroy: offLine }, mountPressAck(doc, account.intents), mountConnectionLine(doc), mountOffWhy(doc), mountLauncherNames(doc), G.mountMarketWatch(win, account, alerts), G.mountSocialWatch(account, alerts),
       G.mountOfferWatch(account, alerts), G.mountTownCriers(win, account)];   // the town criers' tips in Global chat (display only, never sent)
     if (liveOverlayWanted(win.location.search)) watchers.push(mountLiveOverlay(win, account));
     account.social.chat.followAlerts(alerts);   // the alerts are also the chat's System lines

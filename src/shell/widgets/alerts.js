@@ -38,8 +38,12 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
-import { join as joinClan } from '../../session/clan-intents.js';
+import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
+
+/* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
+   pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
+const CLAN_INTENTS = new URL('../../session/clan-intents.js', import.meta.url).href + new URL(import.meta.url).search;
 
 const OPENS = Object.freeze({ bag: 'inventory', show: null, market: 'market', party: 'hunt-party', chat: 'chat', friends: 'friends', training: 'training', titles: 'character', clan: 'clan' });
 /* What the line says once its card was made (src/shell/share-card.js shareCard's answer). */
@@ -158,7 +162,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     if (!a.clanId) return;
     ctx.alerts.mark(a.key, true, '');
     renderAlerts.patch(el, ctx);
-    const r = await joinClan(ctx.account, a.clanId).catch(() => ({ ok: false, error: 'network' }));
+    const r = await lateImport(CLAN_INTENTS).then((m) => m.join(ctx.account, a.clanId)).catch(() => ({ ok: false, error: 'network' }));
     if (r.ok) ctx.alerts.dismiss(a.key); else ctx.alerts.mark(a.key, false, refusalWords(r.error, 'clan'));
     renderAlerts.patch(el, ctx);
     return;

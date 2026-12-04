@@ -269,14 +269,15 @@ export const CLIENT_FUNCTIONS = Object.freeze({
 export const CLIENT_EDGE_INTENTS = Object.freeze({
   equip: ['equip'],
   vendor_sell_many: ['lines'],
-  shop_buy: ['offer', 'qty'],
+  /* shown (Security B-4): the unit gold the Buy row showed, a consent echo that can only refuse quote_changed (hr-accrue request.js readShown) */
+  shop_buy: ['offer', 'qty', 'shown'],
   eat: ['item'],
   /* the Character window's ask: the slot only; the engine computes the sheet (hr-accrue character-sheet.js) */
   sheet: [],
   /* the Inventory's Bury: an artisan recipe by id, or idle to stop; the engine collects before it switches (hr-accrue set-activity.js) */
   set_activity: ['activity'],
   /* the House window: a property tier or room rung by offer id; hr_unlock_buy prices, gates and debits it (home-intents.js buyHome) */
-  unlock_buy: ['offer'],
+  unlock_buy: ['offer', 'shown'],   // shown: the gold the window showed, compared under the lock (1130-unlock-shown-price.sql)
   /* the Weighhouse (market lane 2; hr-accrue market.js): one `market` object per ask, its subfields pinned below;
      src/session/market-intents.js sends them for the market window (lane 4) */
   market_list: ['market'],

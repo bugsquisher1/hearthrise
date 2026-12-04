@@ -103,7 +103,9 @@
 //   C21 ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13: a kit turned 1 Raw Shrimp
 //       into 146 Cooked Shrimp): no job makes more goods a set than its kind's perInputCap times each town input's count (a cook, a press
 //       or a refine one for one, any other make 15; an ore, log, bar or plank keeps its bulk unit; a hunted input binds a set), a one-for-one input is
-//       gathered a whole try at a time, and the start kit hands out a job's input only in whole tries of it.
+//       gathered a whole try at a time, and the start kit hands out a job's input only in whole tries of it. A RUNG LANDS WHAT ITS NEIGHBOURS
+//       DO (QA pass 14: Fletch Bronze Arrows made 1 arrow a set, Iron 1,500, so 143 Bronze Arrows cost 32,354 gp): no kind's set lands
+//       RUNG_SPREAD times more or fewer goods than the rung beside it.
 //
 // THE PENDING LIST is shrink-only. It names the few gaps the audit assigned to
 // OTHER W0 lanes, with the lane. An id that gains a use must be removed from it
@@ -339,6 +341,9 @@ export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, it
    set by the cover rule), the job
    that gathers a good lands what its consumer spends, and a kit hands out a job's input only in whole tries of that job. */
 export const INPUT_RATIO_KIT = Object.freeze({ shrimp: 'meal_b0' });
+/* the most one kind's set may land over (or under) the rung beside it: an order of magnitude. A meal's set falls about 1.8x a band as the
+   food heals more (146 to 23 over nine bands); a rung ten times off its neighbour is a set counted on another basis (QA pass 14). */
+export const RUNG_SPREAD = 10;
 export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit = KIT_RATIO_PLANT || START_INVENTORY, kitJobs = INPUT_RATIO_KIT } = {}) {
   const out = [];
   if (jobs.length < 100) out.push(`C21 only ${jobs.length} job recipes: nothing to judge`);
@@ -353,6 +358,18 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
       if (cap != null && r.out > n * cap) out.push(`C21 ${r.id} makes ${r.out} ${r.face} from ${n} ${id}: ${r.out / n} goods an input, over the ${cap} its kind allows (src/data/trades.js TRADE_LEVERS.perInput)`);
       const g = madeBy.get(id);
       if (cap === 1 && g && g.out !== n) out.push(`C21 ${g.id} lands ${g.out} ${id} a try while ${r.id} spends ${n}: one try of the gather is not one try of its cook`);
+    }
+  }
+  /* a rung lands what its neighbours do: each kind's sets by band, each beside the band under it */
+  const byKind = new Map();
+  for (const r of jobs) { if (!byKind.has(r.kind)) byKind.set(r.kind, []); byKind.get(r.kind).push(r); }
+  for (const list of byKind.values()) {
+    list.sort((a, b) => a.band - b.band);
+    for (let i = 1; i < list.length; i++) {
+      const a = list[i - 1], b = list[i];
+      if (a.band === b.band || !(a.out > 0) || !(b.out > 0)) continue;
+      const lo = a.out < b.out ? a : b, hi = lo === a ? b : a;
+      if (hi.out >= lo.out * RUNG_SPREAD) out.push(`C21 ${lo.id} lands ${lo.out} ${lo.face} a set beside ${hi.id}'s ${hi.out}: ${Math.round(hi.out / lo.out)}x off its neighbour (RUNG_SPREAD ${RUNG_SPREAD})`);
     }
   }
   for (const [id, recipe] of Object.entries(kitJobs)) {
@@ -1102,6 +1119,9 @@ async function mutate() {
   run('a refine turns one ore into two bars', 'C21 bar_b1 makes 2', recipe('bar_b1', () => ({ out: 2 })));
   run('a rune batch binds 1,500 runes from 2 Blank Runes again', 'C21 rune_fire_b0 makes 1500', recipe('rune_fire_b0', (r) => ({ inputs: { ...r.inputs, rune_blank: 2 } })));
   run('Catch Shrimp lands one shrimp a try again', 'C21 fish_b0 lands 1', recipe('fish_b0', () => ({ out: 1 })));
+  run('Fletch Bronze Arrows lands one arrow a set again (QA pass 14)', 'C21 arrow_b0 lands 1 bronze_arrows a set', recipe('arrow_b0', () => ({ out: 1 })));
+  run('Forge Bronze Arrowheads lands one head a bar again (QA pass 14)', 'C21 arrowhead_b0 lands 1 bronze_arrowheads a set', recipe('arrowhead_b0', () => ({ out: 1 })));
+  run('a deep meal set lands twenty times its neighbours', 'C21 meal_b4 lands 47', recipe('meal_b5', (r) => ({ out: r.out * 20 })));
   run('the kit holds ten raw shrimp again', 'C21 the start kit holds 10 shrimp', () => {
     KIT_RATIO_PLANT = { ...START_INVENTORY, shrimp: 10 };
     return { restore: () => { KIT_RATIO_PLANT = null; } };

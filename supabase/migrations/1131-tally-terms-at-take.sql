@@ -63,7 +63,11 @@ begin
   ) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
-    if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
+    -- A RETRY AFTER 1133-tally-outgrown.sql (staged after this file; AMENDED IN PLACE, STAGED) finds both bodies at 1133's images:
+    -- restated whole with this file's four splice lines in them verbatim, so the splices below find their post text and move nothing.
+    if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
+       and not (v_r.fn = 'public.hr_tally_claim(uuid,integer,uuid)' and v_md5 = 'ae1fddc4b15a64df32a9dba7e6219040')
+       and not (v_r.fn = 'public.hr_tally_view(integer)' and v_md5 = 'aecd98785f681e2af268d80b9dd1f986') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-derive',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;
@@ -183,8 +187,11 @@ declare
   v jsonb; v_task text; v_gold bigint; v_item text; v_qty int; v_g0 bigint; v_b0 bigint; v_ok boolean; v_line jsonb; v_r text;
 begin
   -- (a)
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_claim(uuid,integer,uuid)'::regprocedure) is distinct from '62b31c51ac66b7e97e5a77f37cdf3961'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_view(integer)'::regprocedure) is distinct from 'eadbf9c9d9da0cf73af293e93b80e756' then
+  -- (a retry of the staged tail after 1133-tally-outgrown.sql finds 1133's images, which carry these splices: AMENDED IN PLACE, STAGED)
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_claim(uuid,integer,uuid)'::regprocedure)
+       not in ('62b31c51ac66b7e97e5a77f37cdf3961', 'ae1fddc4b15a64df32a9dba7e6219040')
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_view(integer)'::regprocedure)
+       not in ('eadbf9c9d9da0cf73af293e93b80e756', 'aecd98785f681e2af268d80b9dd1f986') then
     raise exception 'tally-terms-at-take §4(a): a body did not land on its post pin'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role'] loop
     if has_function_privilege(v_r, 'public.hr_tally_task_terms()', 'execute') or has_function_privilege(v_r, 'public.hr_tally_held_pick(uuid,integer,text)', 'execute')

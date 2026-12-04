@@ -17,8 +17,10 @@
 --   (hr_hunt_admit) answers `outgrown` for that hero and ground (2027-05-28-cellar-outgrown.sql: its Level at or over the ground's
 --   ends_at_level). One rule, read where it is decided, never copied.
 -- hr_tally_view (RESTATED WHOLE, marker TALLY-OUTGROWN): her board offers no task on a ground the hero has outgrown; a held task there
---   stays on it (its own line) with `outgrown: true`. The answer adds `released`: the tasks she let go in the last 24 hours, newest first
---   ({ task, hunt, at }, read from the journal), so her window can say it.
+--   stays on it (its own line); every line says `outgrown`. The answer adds `released`: the tasks she let go in the last 24 hours, newest
+--   first ({ task, hunt, at }, read from the journal), so her window can say it. 1131's four splice lines stay in both bodies verbatim.
+-- 1131-tally-terms-at-take.sql AMENDED IN PLACE (STAGED): its pins and its §4(a) accept this file's two images, so a retry of the staged
+--   tail lays 1131 again over them (its splices find their post text and move nothing) and this file after it.
 -- hr_tally_accept (RESTATED WHOLE, marker TALLY-OUTGROWN; a keyed verb, its key and receipt untouched): a task on a ground the hero has
 --   outgrown is refused `outgrown` { hunt, level }, before anything is written.
 -- hr_tally_claim (RESTATED WHOLE, marker TALLY-OUTGROWN): the town visit (the settle that brings the hero home, Carry on, her window's
@@ -96,16 +98,15 @@ begin
   if not exists (select 1 from public.player_state ps where ps.user_id = v_uid and ps.slot = p_slot) then
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
   return jsonb_build_object('ok', true,
-    'board', coalesce((select jsonb_agg(jsonb_build_object('task', b.task_id, 'hunt', b.hunt_id, 'monster', b.monster_id,
-                         'target', b.target, 'gold', b.gold, 'party', b.party, 'band_min', b.band_min, 'held', b.held,
-                         'pick', public.hr_tally_held_pick(v_uid, p_slot, b.task_id))
-                         || case when b.outgrown then jsonb_build_object('outgrown', true) else '{}'::jsonb end order by b.ord)
-                         from (select t.task_id, t.hunt_id, t.monster_id, t.target, t.party, t.ord, h.band_min,
-                                      coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold) as gold,
-                                      exists (select 1 from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id) as held,
-                                      public.hr_tally_outgrown(v_uid, p_slot, t.hunt_id) as outgrown
-                                 from public.hr_tally_tasks t left join public.hr_hunts h on h.hunt_id = t.hunt_id) b
-                        where b.held or not b.outgrown), '[]'::jsonb),
+    'board', coalesce((select jsonb_agg(jsonb_build_object('task', t.task_id, 'hunt', t.hunt_id, 'monster', t.monster_id,
+                         'target', t.target, 'gold', coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold), 'party', t.party, 'band_min', h.band_min,
+                         'held', exists (select 1 from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id),
+                         'outgrown', public.hr_tally_outgrown(v_uid, p_slot, t.hunt_id),
+                         'pick', public.hr_tally_held_pick(v_uid, p_slot, t.task_id)) order by t.ord)
+                         from public.hr_tally_tasks t left join public.hr_hunts h on h.hunt_id = t.hunt_id
+                        -- TALLY-OUTGROWN: a held task keeps its line; no other task on a ground the hero has outgrown is offered
+                        where exists (select 1 from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id)
+                           or not public.hr_tally_outgrown(v_uid, p_slot, t.hunt_id)), '[]'::jsonb),
     'hunting', exists (select 1 from public.hunt_sessions s where s.user_id = v_uid and s.slot = p_slot and s.ended_at is null),
     'released', coalesce((select jsonb_agg(jsonb_build_object('task', l.meta->>'task', 'hunt', l.meta->>'hunt', 'at', l.at) order by l.at desc, l.id desc)
                             from (select x.meta, x.at, x.id from public.player_ledger x

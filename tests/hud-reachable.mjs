@@ -79,6 +79,7 @@ import { join, resolve } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { mutantShard } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
@@ -963,15 +964,13 @@ async function main() {
     console.log(fails.length ? 'hud-reachable: ' + fails.length + ' rule(s) RED' : 'hud-reachable: every panel and window in reach at ' + SIZES.length + ' desktop sizes, solo and in a party of 4; the away card follows the server and blocks nothing');
     process.exit(fails.length ? 1 : 0);
   }
-  /* A gated push proves only the mutants its diff touches (tools/lib/mutant-scope.mjs); the nightly proves them all. */
-  const ALL = scopedMutants('tests/hud-reachable.mjs', MUTANTS);
-  /* --shard=K/N (lane/ci-reds-1127: 27 mutants ran 27-33 min alone, in-page-46 36.5 min whole on 45948810667): every Nth mutant from the
-     Kth, as tests/tally-window.mjs does; the clean control runs in every shard that holds one. Malformed: exit 2. */
-  const sh = process.argv.find((a) => a.startsWith('--shard'));
-  const sm = sh && /^--shard=(\d+)\/(\d+)$/.exec(sh);
-  if (sh && (!sm || +sm[1] < 1 || +sm[1] > +sm[2])) { console.error('  HARNESS: bad ' + sh + ' (want --shard=K/N, 1 <= K <= N)'); process.exit(2); }
-  const MINE = sm ? ALL.filter((_, i) => i % +sm[2] === +sm[1] - 1) : ALL;
-  if (sm) console.log('  shard ' + sm[1] + '/' + sm[2] + ': ' + MINE.length + ' of ' + ALL.length + ' mutants');
+  /* --shard=K/N (lane/ci-reds-1127: 27 mutants ran 27-33 min alone, in-page-46 36.5 min whole on 45948810667): every Nth mutant of the
+     MUTANTS literal from the Kth (tests/_mutant-shard.mjs; tests/page-mutant-shards.mjs books each shard's job against its timeout), then a
+     gated push proves only the shard's mutants its diff touches (tools/lib/mutant-scope.mjs), the nightly all of them. Malformed: exit 2. */
+  const shard = mutantShard('tests/hud-reachable.mjs', MUTANTS);
+  if (shard.harness) { console.error('  ' + shard.harness); process.exit(2); }
+  if (shard.line) console.log(shard.line);
+  const MINE = scopedMutants('tests/hud-reachable.mjs', shard.list, { tag: shard.tag });
   if (!MINE.length) process.exit(0);
   const clean = await cleanControl(() => checks(null, null));
   console.log(clean.line);
@@ -984,7 +983,7 @@ async function main() {
     if (!text.includes(from)) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found in ' + file); counts.harness++; continue; }
     console.log(report(name, await judge(() => checks({ [file]: text.replace(from, to) }, null, { stopAtFirst: true, rules: rulesOf(name) })), counts));
   }
-  console.log(exitOf(counts) ? 'hud-reachable --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hud-reachable --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
+  console.log(exitOf(counts) ? 'hud-reachable --mutate' + shard.tag + ': ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'hud-reachable --mutate' + shard.tag + ': ' + MINE.length + '/' + MINE.length + ' mutants caught, each by a named rule');
   process.exit(exitOf(counts));
 }
 

@@ -1,0 +1,7 @@
+-- ════════════════════════════════════════════════════════════════════════
+-- supabase/migrations/1125-drink-own-first.sql — <one line: what this migration does>
+--
+-- STATUS: supabase/migration-notes/1125-drink-own-first.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base.
+-- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+-- ════════════════════════════════════════════════════════════════════════

@@ -26,6 +26,11 @@
 //   G2b a party ground's card never offers it alone below its measured break-even (designer
 //       2026-10-21, CONFLICTS item 2): the Warrens reads "Best with 2 to 4, and alone it pays from Level 45"
 //       and every ground reads "Players: 1 to N" (the size the server allows)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt floor warning - mutation proof"):
+//  A hunt's level floor is a warning (Tyler 10-18): the picker warns, the
+//  server refuses only 15+ levels under it (the data margin), and the
+//  enter answer's below_range reaches the window.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

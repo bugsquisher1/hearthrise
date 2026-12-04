@@ -27,6 +27,12 @@
 //   TB-IDEM   a second apply of the file is byte-identical: the schema inventory, every body it states, the board rows
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Burning Tower board — places, once a rise both paths, read-only (11 mutants)"):
+//  THE BURNING TOWER'S BOARD (2027-04-30-tower-board.sql; Tyler 2026-11-14 "a leaderboard"): places by best floor, ties by who got there
+//  first (one instant one place), the two above and below with no account id, a party seat never a rival, a hidden hero never shown;
+//  the board written once a rise on both paths (browser closed, hunt viewed) and never on a re-climb; a record climb's place and the
+//  heroes it passed; the tables and reads refused to the client role; the depth; a second apply byte-identical. --mutate (11).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

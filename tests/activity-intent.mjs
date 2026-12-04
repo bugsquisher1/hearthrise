@@ -52,6 +52,17 @@
 //   node tests/activity-intent.mjs --mutate=<id>
 // A mutation nothing catches is reported as SLIPPED and exits 1: a guard that
 // cannot demonstrate it sees failure is treated as broken, not as a pass.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "The activity intent — collect-before-switch, replay, key hygiene"):
+//  THE PLAYER INTENTS. Both run the REAL Edge-Function modules — the same
+//  bytes tools/pack-edge.mjs ships — behind their one injected `exec` seam,
+//  against the REAL migration chain on an in-process PostgreSQL.
+//
+//  ⚠ activity-intent was NOT ON THIS LIST until b349, and it should have
+//    been from the day it landed: 27 mutation-proven invariants that
+//    nothing on any push ever ran. It is the whole contract the other eight
+//    intents copy. Found while wiring the second intent in, which is the
+//    ordinary way a coverage hole surfaces — the second time you do a thing.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

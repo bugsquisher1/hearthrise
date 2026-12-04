@@ -25,6 +25,11 @@
 //
 //   node tests/refusal-words.mjs            run
 //   node tests/refusal-words.mjs --mutate   each planted defect must turn a claim red
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Refusal words - every refusal code reads in plain English"):
+//  REFUSAL WORDS (Andy live 10-21: "Not done. The server refused it." on a
+//  requirement the server named): every code a client RPC, the edge or the
+//  client can answer with reads as plain words from ONE table.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

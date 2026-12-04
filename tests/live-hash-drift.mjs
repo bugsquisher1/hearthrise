@@ -141,6 +141,37 @@
 //     different code from the repo: that is an incident, not a docs gap.
 //
 // Exit: 0 green · 1 a real problem · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Live-hash drift — the repo's belief about deployed bodies"):
+//  MOVED FROM db-replay-2 2026-11-28 (lane/ci-midnight-shard), the pair together: db-replay-2 took 42.4 of 47 min on
+//  run 46132371081 (90%), these two 13.5 of it; this job had room once the UTC midnight shard left (34.0 -> ~7.7 of 39).
+//  ...AND DOES PRODUCTION CARRY THE BODIES THE REPO BELIEVES IT CARRIES?
+//  schema-drift fingerprints SIGNATURES; its own header names function
+//  BODIES as blind spot (C). On 2026-08-30 the renown-faucet migration ran
+//  on production while the repo went on recording it as staged for a full
+//  day, and nothing in this repository could have said so: the platform's
+//  migration ledger is frozen (applies go through execute_sql) and the
+//  migrations' own md5 pins fire only at APPLY time — they answer "may I
+//  install?", never "what is installed right now?".
+//
+//  This is the credential-free half. It DERIVES every hash-pinned and
+//  programmatically-patched function from supabase/migrations/** — never a
+//  hand list, which would be one migration from being wrong, and the
+//  function that fell off it is the one nobody is watching — replays the
+//  chain, and fails if the repo no longer rebuilds to the body the baseline
+//  records. --selftest plants 16 defects (a mutated live hash, a deleted
+//  baseline entry, a prod-only OVERLOAD of a hash-pinned function, a STAGED
+//  migration found applied, a truncated paste, an unexplained divergence,
+//  --write's own REVIEW placeholder left in place, two unreadable patcher
+//  idioms) and requires each to be caught by the NAMED assertion written
+//  for it, after a false-positive floor check. --mutate plants three in the
+//  REAL migration text, including a comment edited into a body after it was
+//  applied — invisible to every other guard in this repo.
+//
+//  The PRODUCTION half (--live / --live-sql / --live-compare / --codediff)
+//  is deliberately NOT here: the repository is public and this job runs npm
+//  lifecycle scripts, so no database credential belongs in it. It is an
+//  operator ritual — run it before any migration, restore or cutover step.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile, readdir, unlink } from 'node:fs/promises';

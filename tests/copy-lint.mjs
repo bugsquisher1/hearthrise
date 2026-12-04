@@ -34,6 +34,11 @@
 //   stale-name    a pinned name that no longer exists: drop its row (--prune-names)
 //
 // Exit: 0 green · 1 a slip found · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Presentation floor - copy reads like a person wrote it"):
+//  b568 (Tyler: "craft 60 items in all ... sounds like broken english"):
+//  player copy carries no "in all" padding, no "item(s)" hack, no "a"/"an"
+//  before a plural item name, no double spaces and no glued "·".
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, readdirSync, statSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';

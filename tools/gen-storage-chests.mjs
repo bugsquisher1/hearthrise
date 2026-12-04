@@ -21,6 +21,14 @@
 // REFUSES (throws, nothing written): a bad id or name, a duplicate id, stacks
 // outside 1..1000, a tier outside the property ladder or below the chest before
 // it, a cost with no gold, a material that is not an item, a base outside 1..1000.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Storage chests — the depot's space is the account's, bought with chests"):
+//  THE DEPOT'S SPACE (Tyler 2026-10-22): the account's base + the storage chests it
+//  built. The catalogue is generated from src/data/homestead-tiers.js (--check, its
+//  refusals --selftest); the guard drives the real hr_storage_chest_build and
+//  hr_bank_move on a replayed chain: the cap, the build (gold + materials once,
+//  journalled), every refusal moving nothing, the ACCOUNT's home tier, the lock
+//  order and the ACL. 8 mutations, the migration's own checks short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

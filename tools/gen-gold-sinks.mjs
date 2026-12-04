@@ -14,6 +14,12 @@
 // Tyler 2026-11-22, lane/c-company; 1049-setups-free.sql dropped the verb that sold one); a
 // powder that sells one of the Hearth's named flames, which are never for sale; an offer on two rows; a row with two prices or
 // none; a show that can't fit its own booking; a Crier that takes more than a chat line does.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Gold sinks - the rules, the seams, the town's shows, the Crier"):
+//  THE GOLD SINKS (Tyler 2026-11-04): every price is a row generated into hr_sink_rules; the shared seams (the title on a chat row and
+//  the town label, the hero's colors, the town read's extras) reach a stranger, a later lane's body survives a second apply. Hearth powders,
+//  rounds, the Crier and Gold Given: no XP, the climb per account, a refused show charges nothing; TS-NO-METER is the standing guard that
+//  no gold ever reaches the Hearthrise meter.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

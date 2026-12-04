@@ -28,6 +28,10 @@
 //   AW-70 SELL SPARE GEAR sells what the hero has outgrown in ONE sale, its total first; never what it wears or wants, a higher tier, a Rare, the kit, a locked or planned stack
 //   AW-64 HUNT PREP AND BEFORE YOU GO PRINT ONE READER of what the hero can use NOW (the hunt bag in
 //         a hunt), every tier of food, drink, ammo and runes, ammo in the engine's order (Andy #74)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Alpha windows cross-window pure rules (no browser)"):
+//  THE ALPHA WINDOWS' CROSS-WINDOW PURE RULES (split out 2026-11-19, see in-page-10): no browser, so in this job.
+//  Plain, then every mutant, each judged on a planted copy of src (148 mutants, 2.5 min measured on Tyler's PC).
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

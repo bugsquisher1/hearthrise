@@ -38,6 +38,13 @@
 //   A-FUSE-HOLDS   the fuse still bites on real load: with the channel at max_owned, the next fresh hero waits.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "World tick — a town bench run is settled by the server, browser closed"):
+//  THE ARTISAN CHANNEL (2027-02-10-artisan-tick.sql + hr-accrue tick-artisan.js; report #68).
+//  The owner's browser CLOSED: a spent Hearth run is enrolled, leased and settled to idle by
+//  the shipped runTick in one fire (one craft row, src tick), another player's town read stops
+//  showing it working, the tick pays what the owner's own stop pays, a long run is settled one
+//  window a fire and keeps running, a second fire pays nothing. --mutate: 4 edge-copy + 4 SQL.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

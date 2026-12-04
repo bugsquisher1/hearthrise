@@ -25,6 +25,17 @@
 // missing or not #rrggbb, a dye that is not a world palette colour, a look naming
 // a piece src/data/factions.js FACTION_OUTFITS lacks or pieces of two sides, or
 // a faction piece no look is owned by (a claim that would dress nothing).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Outfit catalogue and the character sheet core"):
+//  THE CHARACTER WINDOW (2026-10-25): the outfit catalogue is GENERATED
+//  (gen-outfits --check); one XP formula, the sheet reads only what its
+//  fingerprint covers, every put carries the engine version
+//  (character-sheet-core); the sheet's numbers come only from the server's
+//  section, after this opening's ask (a stale one shows none); nothing the
+//  engine lacks is drawn; Save is ONE hr_outfit_set; the death log is the
+//  server's; the trade skills hold no combat skill and each unlock names
+//  its kind. The window's own run is registered by tests/character-window.mjs's header (the region
+//  below), its two mutant shards in in-page-55 and in-page-56.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

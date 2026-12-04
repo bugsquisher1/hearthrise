@@ -43,6 +43,14 @@
 // The death loss Inner Flame keeps (both paths) is tests/hunt-sessions-settle.mjs DEATHXP-FLAME;
 // the bench's XP rate is tests/hearth-fuel-rate.mjs. TRUE CONCURRENCY is unverified (PGlite is one
 // backend); the lock order is the migration header's.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "The Great Hearth — Inner Flame from fuel, named fuels colour the square"):
+//  THE GREAT HEARTH (Tyler 2026-10-25: Inner Flame replaces Prayer): a hero fuels the
+//  Hearth through the real edge intent (its body stands at a fuel stand, the collect pays
+//  the bench's XP and journals it), a named fuel burns once through hr_hearth_burn (refused
+//  in words while hunting, with none, for a non-fuel, below its level), the square's colour
+//  reaches another player's town read, and the client offers, holds and draws it from the
+//  server's answers. 10 planted defects.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, rmSync, writeFileSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';

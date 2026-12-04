@@ -27,6 +27,11 @@
 //   node tests/craft-wages.mjs --mutate   each arm driven red by a planted defect on the live objects (a frozen table through the copy it reads: LADDER)
 //
 // Exit: 0 green · 1 a finding or a mutant escaped · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Craft wages - what a skill row pays at the shop"):
+//  THE CRAFT WAGE (designer 2026-11-01, src/data/items.js BULK_GOODS): a hero's hour at the rock and the bench pays
+//  under hunting at the hours it takes to reach, each step down the chain pays more, a forged piece sells above its
+//  metal, a cook can list under the store, a house bench is a long goal. --mutate plants seventeen defects, each CAUGHT by its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { isMain as isEntryModule } from './_is-main.mjs';
 import { ITEMS } from '../src/data/items.js';

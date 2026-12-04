@@ -64,6 +64,12 @@
 //         desktop keeps it bottom-left and on screen. The Tally drags by its title without opening her window
 //         (a plain press still does) and, moved, sits where it was dropped, stacked under nothing; Put back
 //         (HUD layout) returns the analyzer. The phone (844x390) folds and keeps the fold, and never drags.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-20, step "Tally window (play.html)"):
+//  TAMSIN'S TALLY ON SCREEN (lane c-tally-tasks): her window (Q) draws the server's
+//  tallies and her board, hands a due tally in once in town, Take sends ids only,
+//  refusals in words, nothing taken or handed in mid-hunt, the HUD and the hunt
+//  list read the server's count, fails safe. --mutate plants eight defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -22,6 +22,13 @@
 //   RP-5  nothing on the page threw
 //   RP-6  on the phone sheet (922x423) a refusal line is wholly on screen (v0.2.24 gate:
 //         it ran below the edge)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-21, step "Report a problem (play.html)"):
+//  REPORT A PROBLEM (2026-10-21): the launcher row and Settings > Help open
+//  it; Send posts ONE body to the bug-report-bridge Edge Function (stubbed)
+//  with the player's token, the character, its hunt, the envelope version,
+//  this load's console errors and a JPEG of the World; "Sent." and the rate
+//  limit read plainly. --mutate plants eight defects (two: the phone sheet answer line).
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';

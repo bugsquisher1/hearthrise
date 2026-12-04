@@ -29,6 +29,13 @@
 // a reference step outside 0..stepMax; a non-whole pay step in ppm; an hours lever that is not a positive whole number; a rowsKillsHead
 // (the kill rate a ground's coin and drop rows were written at, src/core/hunt/danger.js rowsKeptOf) that is no whole kill rate; a formulaStep (where a
 // formula ground's reference monsters stand, danger.js formulaStepOf) off the scale.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Danger scale — the server freezes the stance and bounds the climb, both paths (7 mutants)"):
+//  THE DANGER SCALE IS THE SERVER'S (1056-danger-scale.sql, lane/v1-climb wave 1): the plan's stance frozen with its start a margin under the
+//  lowest step the party last held, browser closed and hunt viewed storing one world and paying one Level XP (the share of each hero's own
+//  Level, never the row's), the section and the end stamp the server's. The catalogue is GENERATED (tools/gen-danger.mjs --check holds it
+//  to src/data/danger.js, --selftest proves each refusal). --mutate (7): the margin, the overlay, the climb bound, the end stamp, the section,
+//  the party's lowest held step, a stance with none.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

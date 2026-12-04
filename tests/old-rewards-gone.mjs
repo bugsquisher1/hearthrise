@@ -61,6 +61,16 @@
 //         `farm_land` section); comments are not code
 //
 // Pure text + two data imports, no database, no network. Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Old-client rewards stay cut"):
+//  OLD-CLIENT REWARDS STAY CUT (Tyler 2026-10-22). The quests, collection
+//  milestones, renown rank claims, daily/weekly goals, the old login cycle and
+//  the Fox Companion with its slot were cut (2026-12-02-old-rewards-cut.sql).
+//  No shipped code names them, their data files stay deleted, and at the
+//  chain end every cut function, table and client-baseline row is dropped.
+//  Replaces quest-reward-parity, goal-catalogue-drift, quest-xp-absence-pay,
+//  collection-renown-claim-drift, login-reward-off and goal-counter-kinds.
+//  Pure text, seconds. --selftest plants thirteen revivals.
 // ═══════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, existsSync } from 'node:fs';

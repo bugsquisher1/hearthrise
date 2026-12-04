@@ -38,6 +38,18 @@
 //   PGlite ms per read (full and delta, p50/p95) and the payload bytes. PGlite is one
 //   WASM backend: the reads run one after another, so ms per read is the measure and
 //   30 reads/s needs it under ~33 ms.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-24, step "Town stands — every body on its server stand"):
+//  THE REAL TOWN'S STANDS (2026-10-25, Tyler: heroes stacked on one tile; L2 of the
+//  real-town plan): the SERVER places every body on a stand of its activity's station
+//  (2027-01-28-town-stands.sql), one body a stand, in town instances of 60 players,
+//  read through a windowed delta (hr_town_view). The catalogue is generated from
+//  src/data/world/stations.js and the town map rows (--check is the twin guard, its
+//  refusals --selftest: a stand off the map, on a blocked tile, shared, an activity
+//  that lands nowhere); the guard plays the verbs on a replayed chain call by call
+//  with the real clock: closed-browser workers on their stands, the viewed hero
+//  placed, steered, moved and sent to a counter, a hunt out (gone) and back (the
+//  arrival), an empty delta. --mutate plants 6 defects in the migration.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

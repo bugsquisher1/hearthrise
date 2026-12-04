@@ -24,6 +24,14 @@
 //   node tests/catacombs.mjs              the guard (credential-free)
 //   node tests/catacombs.mjs --arm=lean   one arm
 //   node tests/catacombs.mjs --mutate     each defect below planted in the booted chain (or a file) must turn its arm red (--selftest: the same)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Catacombs descent — wings, both paths, keys per family, the lean, two boards (13 + 29 mutants)"):
+//  THE UNMARKED CATACOMBS' DESCENT (2027-05-08-catacombs.sql and its five catalogues; Tyler 2026-11-16, the board's "2026-11-16 The Unmarked
+//  Catacombs descent"): two wings on the Tower's engine (their rosters, Dunn at every vault door), a descent browser closed and hunt viewed
+//  landing the same (the catacomb mode, the wing's record, a Bone Key a door, no death price, coin or Bestiary, the solo board); the door
+//  (switch, wing, Level, checkpoints per wing, a replayed key); six a family a week and the held cap across the account; both families on one
+//  chest, each its warmth, the 70/30 slot lean and the worn weight; the solo and party boards and the clamp; a second apply. --mutate (13).
+//  The 24 armor rows' own rules (src/data/catacomb-armor.js: twin + one attribute, the twelve that ship are items): --mutate (29).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

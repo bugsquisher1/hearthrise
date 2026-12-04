@@ -90,6 +90,27 @@
 // Exit: 0 green · 1 an unacknowledged global statement, or a stale/unused
 // acknowledgement · 2 harness (the census manifest is unreadable, or
 // --selftest could not plant a defect).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Self-checks may not delete a row they did not create"):
+//  A SELF-CHECK MAY NOT DELETE A ROW IT DID NOT CREATE. 2026-09-20:
+//  2026-09-19-lifetime-facts-off-the-ledger.sql was refused by production
+//  (23514) for running `delete from public.player_ledger where at < now() -
+//  interval '1 day'` inside its section-4 block — every player's money
+//  journal, in a self-check, on the only copy of every value movement in
+//  the game. It failed closed on hr_ledger_immutable, which is luck and not
+//  design: every fixture row in that block was dated outside the retention
+//  window and therefore deletable. The replay could not see it (its
+//  player_ledger holds nothing but the block's own fixture), so this reads
+//  the TEXT of every migration instead: any DELETE/UPDATE/TRUNCATE on a
+//  player-value table inside a DO block, or any call to a prune function
+//  that is global by construction, must bind an owner column to a variable
+//  the block declared — or carry a written acknowledgement here. Text-only,
+//  no database, milliseconds; the executed half is schema-drift's bystander
+//  seed in db-replay. --selftest plants sixteen defects — one per bypass
+//  family from the 2026-09-20 security review (S-SC-1) — plus a stale and an
+//  unused acknowledgement, with five negative controls. The .bypass proof is
+//  the same ten shapes end to end; it went green with the families and is
+//  registered here in that commit, never before (CLAUDE.md §4, b512).
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, readdir } from 'node:fs/promises';

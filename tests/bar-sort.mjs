@@ -18,6 +18,10 @@
 //   BS-6  THE AMMO LANE IS attackOrder'S: ruled, then plain, exactly as a shot walks them
 //   BS-7  NOTHING LOST: every filled slot of the input is in the output once, the same object, an unknown type too
 // Exit: 0 green · 1 a rule red · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Bar sort - mutation proof"):
+//  Sort automatically on the Hunt prep builder (lane/b-hunt-prep-builder, 2026-11-11): a pure reorder of the bar
+//  by the engine's own lane rule (src/shell/bar-sort.js); --mutate plants seven defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';

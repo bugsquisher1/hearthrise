@@ -27,6 +27,14 @@
 //             seat short of wins, is refused by its own self-check (the replay stops there)
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Entry gates — the Tower's Level, Call out's natural wins, both paths (13 mutants)"):
+//  THE TWO DOORS (2027-05-05-entry-gates.sql; Tyler 2026-11-18: a minimum Level for the Tower, a boss beaten on his ground before he is
+//  called out). The numbers are the data's rows; a hero or a seat under the Level is refused tower_level / tower_party_level and nothing
+//  opens, the key unspent; a hero or a seat short of natural wins is refused call_wins / party_wins, uncharged (called wins never count);
+//  the count lands through both doors (browser closed, hunt viewed); a second apply moves nothing. --mutate (13): the door's Level, its
+//  seats, a missing Level, the quote's gate, the called row's count, the caller only, the count's period, the section's two oks and its
+//  Level, the section row, and the file's own §5 twice.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

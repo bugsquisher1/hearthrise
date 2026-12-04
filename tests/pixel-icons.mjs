@@ -47,6 +47,13 @@
 // mutant-anchors: assets/icons-bundle/pixel/items/ assets/icons-bundle/pixel/heads/ src/data/monster-art.js assets/icons-bundle/pixel/supplies/ assets/icons-bundle/pixel/abilities/ src/data/item-art.js art/world/palette.json tools/world-art/longbow-icon.mjs tools/world-art/twin-icons.mjs tools/world-art/march-shield-icons.mjs tools/world-art/ladder-icons.mjs tools/world-art/ability-tiles.mjs tools/world-art/krell-icons.mjs tools/world-art/step-tier-icons.mjs tools/world-art/arrowhead-icons.mjs tools/world-art/signature-icons.mjs assets/icons-bundle/pixel/factions/ tools/world-art/faction-icons.mjs art/world-src/gen-2026-11-18/faction-icons/picks/ src/data/factions.js
 //
 // Exit: 0 green · 1 a finding or a mutant escaped · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Pixel item icons - mutation proof"):
+//  Pixel item icons (2026-10-14): one 32x32, palette-locked, binary-alpha PNG per
+//  ITEMS key under assets/icons-bundle/pixel/items/, none orphaned, and the one
+//  ITEM_ART_SET switch still wired. --selftest plants a missing icon, an orphan,
+//  a 16x16, an off-palette pixel, a partial-alpha pixel, an empty icon and a
+//  lost switch.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync, copyFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

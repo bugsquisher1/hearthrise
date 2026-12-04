@@ -33,6 +33,14 @@
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
 // TRUE CONCURRENCY: PGlite is one backend, so two heroes crediting one trade at once are played one after the other; the lock order
 // that makes the real race safe for a job's XP is 1073's (company_trade_xp, `xp = xp + n`).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Company trades and the work day — one total, the day's end, both paths (5 mutants)"):
+//  COMPANY TRADES AND THE WORK DAY (1059-company-trades*.sql, lane/r12-company-trades; Tyler 2026-11-22 CR-Q1 a, CR-Q3 b): one company,
+//  two heroes, both doors (viewed and the tick) mine into ONE trade total every hero reads; a hero's town work stops at its day's end
+//  (work_cap) with the window open and with the browser closed; the server refuses a window past the day and a new job on a spent
+//  day; the JS rule and its SQL twin agree. The catalogue is GENERATED (tools/gen-work-day.mjs --check holds it to src/data/work-day.js,
+//  --selftest proves each refusal). --mutate (5): no stop in the engine, no carry between tick polls, no refusal in hr_apply, no
+//  fan-out to the other heroes, a credit that replaces the total.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

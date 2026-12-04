@@ -57,6 +57,14 @@
 // Exit: 0 green · 1 a hole · 2 a harness or usage problem.
 // The proof plants into in-memory copies of the plan and its readers, never a tree file. Its art cases are drawn from:
 // mutant-anchors: src/data/item-art.js src/data/items.js src/data/supply-basics.js src/data/world/atlas-sets.js src/data/world/art-budget.js
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Site publish set - every file the game asks for is in the Pages artifact"):
+//  THE SITE IS WHAT THE GAME LOADS (2026-11-10: Pages published the whole repository, 253 MB, and v0.2.114's
+//  deploy timed out four times). .github/workflows/pages.yml deploys the folder tools/build-site.mjs builds from
+//  its allowlist. A file a page, a module, a stylesheet or an art row asks for that the allowlist lacks is red
+//  HERE, on the release branch, not at the deploy after main is pushed. A new art folder: one PUBLISH row there.
+//  The build also writes the release stamp (?v=<version>) onto every import and page tag (SITE-9, architecture
+//  audit 2026-11-18 item 1); tools/strip-version-stamps.mjs is the one-time codemod that takes it out of the source.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync, mkdtempSync, copyFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

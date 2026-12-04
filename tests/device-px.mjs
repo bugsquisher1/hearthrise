@@ -25,6 +25,11 @@
 //         resolution query hears it; a browser zoom or a new display scale resizes the page. Pure (a stand-in window, since a
 //         headless Chromium cannot change its scale without a resize): the query's change and a resize each rewrite --dpr and arm
 //         the query for the new ratio. In the page: a scale and size change under a running World is written
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-26, step "Display scale (play.html)"):
+//  PIXEL ART AT A DISPLAY SCALE (Tyler 2026-11-16: blurry and grainy at Windows' 125 % and 150 %): on a real
+//  100/110/125/150/175 % Chromium every pixel frame is whole device px an art px, every item icon a whole
+//  scale inside its pocket, and a changed scale is written again. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';

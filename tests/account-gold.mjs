@@ -63,6 +63,18 @@
 // serialised by the purse's row lock (hr_purse_move: select ... for update), whose
 // ORDER (characters, then purses in user order, before any other shared row) is
 // pinned by reading the installed bodies (G10).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-3, step "Account gold — one purse for every hero of an account"):
+//  ONE GOLD PURSE PER ACCOUNT (Tyler 2026-10-23: "it should just be account gold").
+//  Real RPCs and the real hunt settle on a replayed chain (PGlite, no credentials), the
+//  real Mill Cellar ground: the fold of per-hero gold (replayed to the file BEFORE) is
+//  the exact sum; two heroes read one purse at one version; two heroes spending it are
+//  refused in either order; two hunts of one account racing on it re-run on both doors
+//  (tick and the player's settle); a party of one account pays its store bills after
+//  every member's coins; the floor holds on the account purse; every gold row states the
+//  purse after it (chain balances); no body reads per-hero gold; re-apply a no-op; the
+//  helpers are owner-only. 10 mutations (SQL + engine + edge), the migration's own checks
+//  short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, mkdtemp, rm, cp } from 'node:fs/promises';
 import { join } from 'node:path';

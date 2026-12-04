@@ -29,6 +29,11 @@
 //   TH-6  THE READER: t() fills placeholders, picks plural forms by {count} (1 → one, 0 and 2 → other),
 //         and in node throws on a missing row, a missing value or a plural row with no count.
 // Exit: 0 green · 1 a rule red · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Presentation floor - player text lives in one table"):
+//  lane/b-text-home (Tyler 2026-11-07): every word a player reads lives in
+//  src/data/text/ and is read through t(); the text still written in the
+//  windows' code may only go down, and every call names a real row.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, normalize, relative, sep } from 'node:path';

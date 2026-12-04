@@ -33,6 +33,14 @@
 //       exit); and a stale later restatement P2 must name.
 //
 // Exit: 0 green · 1 a finding · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Frame push revive — settles and writes push the whole character once, to an open client (base + mutate)"):
+//  THE PUSH CHANNEL, REVIVED (2026-12-25-frame-push-revive.sql). A committed
+//  settle and an accepted write each push the WHOLE character once to a
+//  character open in a client, never the requester's echo; the RLS lets only
+//  the owner receive its topic and no client write one. Catalog checks on the
+//  chain's final state; --mutate plants 12 defects the file's §6 must refuse
+//  by name. MEASURED locally 2026-10-23: ~5 s plain (template warm) + 31 s mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

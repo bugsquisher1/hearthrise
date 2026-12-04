@@ -39,6 +39,9 @@
 // process). What it cannot exercise: the pooler, `set local role hr_engine` as
 // a connection property, the JWT, and TRUE concurrency (PGlite is one backend).
 // Those are named rather than implied.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-10, step "Equip intent — mutation proof (4 planted defects in the verb)"):
+//  PROOF ARMS (2026-11-13, lane/a-audit-guards): plain runs live in run-smoke.mjs; these are the halves CI never ran. Measured locally: 82 s.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 /* HR_EQUIP_MODULE: --mutate runs this file against a PLANTED copy of the verb (a temp copy of src/ and the

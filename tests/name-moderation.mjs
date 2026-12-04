@@ -26,6 +26,15 @@
 //   no_fold, no_clans_trigger, mod_granted, no_ledger_row, service_role_kept,
 //   no_clan_charset, no_token_match, exact_as_substring
 // --mutate replays only UP TO this file (tests/schema-replay.mjs replayScopeError).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Name moderation — server content filter, moderator rename"):
+//  2026-10-11-name-moderation.sql (Security): a name other players see is
+//  the server's to refuse and to take back. On the WHOLE chain, as the
+//  client roles: blocked variants refused name_blocked (never echoed), the
+//  Scunthorpe set passes, no direct clan insert, the moderator RPC and the
+//  blocklist unreachable, a moderator rename reaches the board, the ledger,
+//  the stamped copies and the envelope. --mutate plants five defects, each
+//  CAUGHT by a named §13 gate.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -54,6 +54,18 @@
 //     poll_interval_ms, which is not a GUC, not SQL-settable and not exposed
 //     in the dashboard — no repo-side guard can reach it.
 //   · That chat actually delivers. That is a play-gate question.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Realtime cost — publication == client subscriptions, both directions"):
+//  REALTIME COST. Measured on production 2026-09-06 over 20.25 days: the
+//  Realtime WAL poller is 2,706,517 calls / 15,669 s / max 9.8 s — ~61% of
+//  all exec time and ~36x the #2 statement — for two published tables, one
+//  of which no client subscribed to. The guard asserts an EQUALITY, both
+//  directions: the publication set == the postgres_changes subscriptions in
+//  src/**. Published-but-unsubscribed is pure poller cost; subscribed-but-
+//  unpublished is a feature that silently never fires (which is what the
+//  market panel shipped for months). Per C4, base AND selftest: a
+//  selftest-only registration cannot tell a broken migration from a working
+//  guard.
 // ════════════════════════════════════════════════════════════════════════
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -63,6 +63,13 @@
 // A guard that has never been red is not a guard.
 //
 // Headless, fixtures only. No network, no Supabase client, no production read.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "Settle carry - the watermark advances by accounted time"):
+//  The settle watermark advances by ACCOUNTED time, not to now(): the sub-tick
+//  remainder rolls into the next window instead of being forfeited (1.3-1.7% of
+//  attended combat, up to 6.7% on 7 s nodes). Four refusals keep it from becoming a
+//  mint (capped, final window, a whole tick left over, an attended row newer than
+//  the watermark); --mutate plants the old now() stamp and each refusal's removal.
 // ============================================================================
 
 import { computeAccrual, settledWatermarkMs, CALLER_AUTHORITY }

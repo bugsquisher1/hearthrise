@@ -18,6 +18,11 @@
 // a gem that isn't its tier's, a fee or level that isn't its tier's, a skill that isn't the piece's own bench; a reforge that isn't
 // a Hallmarked piece into the Hallmarked piece of the tier above with the same perks, at that tier's metal, bars, gem, level and the
 // fee difference; a day limit outside 1..1000, a ceiling under 100x book.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Jewelry - the sources, the Shop's stats, the Hallmark catalogue"):
+//  JEWELRY (Tyler 2026-11-05; the bench cut, 2026-11-28, retired the roll and tests/jewelry-rolls.mjs with it): its doors, its gems, its
+//  stats, and the Hallmark step's generated catalogue. The verb's own proof is its migration's §4 (db-replay); the perks' fight is
+//  tests/hunt-core/jewelry-play.mjs in the hunt-core step.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

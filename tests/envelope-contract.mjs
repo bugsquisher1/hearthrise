@@ -26,6 +26,17 @@
 // --mutate renames one field in each server producer (the live function body,
 // rolled back; the settle response in a temp copy of the edge) and requires
 // the section that reads it to go red.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Envelope contract — the real projections through the client's readers"):
+//  THE ENVELOPE CONTRACT (2026-10-18; two server-vs-client shape mismatches in a
+//  row — party seats vs members, the raw world vs huntOf — are a CLASS): a
+//  premium two-hero party settled through the player door on the replayed
+//  chain, its body handed to the real CharacterSession, every client
+//  section reader required to yield the fields its widget draws (hunt,
+//  timeline, settings, analyzer, party, stamina, premium, account, bag,
+//  gear, skills, state), and every read('k') in src/ either contracted or
+//  PENDING with an owner. --mutate renames one field per server producer
+//  (and the settle response's timeline keys) and each must go red.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, mkdtempSync, cpSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -34,6 +34,11 @@
 //     careers: [ { id, party, hours, reached, hoursTo {L: h}, grounds, deaths, skillsAt, profitPerHByLevel } ],
 //     summary: { levelHours, curve, party, upgrades, deathCost } }
 // Filter by ground x style x level x partySize x density; colour by difficulty; plot levelXpPerH / profitPerH.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests, step "Balance simulator — smoke (one cell on the real engine, deterministic)"):
+//  THE BALANCE SIMULATOR'S SMOKE (Tyler's balance ruling 2026-10-25, §11): one 15-minute cell played on the
+//  real engine twice must answer identical, sane numbers. NOT a balance guard (no tolerances yet, by the
+//  ruling): it keeps the local tool (tools/balance-sim, heavy runs stay local) runnable as the engine moves.
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAxes, buildPlan } from './plans.mjs';

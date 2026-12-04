@@ -26,6 +26,16 @@
 //   FLOOR   the floor's answer: no `have` or any other version is the whole character; exactly the held version is
 //           the start point alone (no hr_state_of statement); after a tick settle the old `have` is whole again
 //   PERKS   the perk read prices no renown, and the engine's stack is the same from the old answer and the new
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Watched settle cost — own off-screen frames at a dial, the slim floor answer, identical rows (base + mutate)"):
+//  A WATCHED HUNT'S SETTLE COSTS LESS (2027-03-31-watched-settle-cost.sql + the
+//  settle floor's answer in hunt-settle.js). One account's two heroes and a
+//  stranger in one instance through the shipped edge: at the shipped dial (0)
+//  every frame goes as before; at 30 only the asker's own off-screen hero waits
+//  for a mark, never its hunt's end or its Level; the asker's answers and every
+//  row the commits wrote are identical; the floor answers without the character
+//  only at the version the client holds. --mutate plants 8 defects, each red at
+//  its own arm.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

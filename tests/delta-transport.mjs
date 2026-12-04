@@ -110,6 +110,17 @@
 //   node tests/delta-transport.mjs --selftest    every mutation must be CAUGHT
 //   node tests/delta-transport.mjs --mutate=<id>
 // A mutation nothing catches is reported as SLIPPED and exits 1.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Delta transport — mutation proof (every apply site, every jsonb argument)"):
+//  TWO MORE PROOFS ADOPTED (b569), both RED on origin/main and registered
+//  nowhere (plain runs are in run-smoke). delta-transport --selftest died as
+//  a HARNESS error: hr_tick_settle grew a 10th argument, so the tick-fence
+//  anchor matched nothing — and T6 only graded the LAST argument, which is
+//  no longer the delta; it now grades every bound jsonb argument.
+//  skill-row-upsert --mutate: M2/M3 SLIPPED (they edited a body later
+//  restated and patched forward) and M1 "caught" only a chain that would
+//  not apply; M1-M3 now plant into the FINAL hr_apply after the replay.
+//  Measured locally: 34 s and ~100 s.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, readdir, cp, writeFile, mkdtemp, rm } from 'node:fs/promises';

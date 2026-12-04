@@ -22,6 +22,12 @@
 //   FC-5 ANOTHER ACCOUNT's clear on the same plot index is empty_plot and touches nothing.
 //   FC-6 THE ACL: authenticated only, never anon or PUBLIC; on hr_client_rpc_baseline.
 //   FC-7 A SECOND APPLY IS A NO-OP: the schema fingerprint, the body and the rows are byte-identical.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Farm — harvest and clear a regrowing plot"):
+//  HARVEST AND CLEAR PLOT (report #66; 2027-01-26-farm-harvest-clear.sql): a regrowing vine is
+//  harvested once and removed (plot empty, journalled), a plain harvest still regrows, a replay
+//  is cached, another account touches nothing, authenticated only, a second apply is a no-op.
+//  --mutate: 4.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -39,6 +39,10 @@
 //   WK-6  THE CHRONICLE FOLLOWS THE SERVER, IN THE PAGE (1440x900): the pages an envelope opens are the ones shown, a shut page says
 //         what opens it and its ground's name opens that ground in Hunts; an envelope that adds a ground opens its page while
 //         the Book is open; a RELOAD on the same envelope shows the same pages (nothing kept by the browser)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Wiki window (play.html)"):
+//  THE WIKI (lane/b-wiki, work ledger item 9): skills, grounds and formulas generated from the data
+//  and the engine; every worked example equals its stated terms by hand. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

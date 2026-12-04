@@ -59,6 +59,16 @@
 // direct `$n::timestamptz` cast would describe, and R-A proves an ARMED window pays.
 //
 // Exit: 0 green (or, under --mutate, the mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "World tick — resumes within one cadence after a re-point"):
+//  THE SHADOW STALL AFTER A RE-POINT (2026-09-28). Production ran 21.9 h
+//  (combat) and 14.7 h (gather) of `window_already_settled` on every fire
+//  after a set_activity: the switch stamps the mark from a MICROSECOND
+//  now(), the drivers bind a MILLISECOND window start, and the fence's CAS
+//  refuses it for ever. PGlite's clock is ms-resolution, so no replay saw
+//  it; this guard drives the shipped runSetActivity + runTick and restores
+//  the µs a production clock carries. --mutate reverts the fix in a temp
+//  copy of the function directory and requires R-G-a/R-C-a to go red.
 // ============================================================================
 
 import { readFile, writeFile, cp, mkdtemp } from 'node:fs/promises';

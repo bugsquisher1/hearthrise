@@ -21,6 +21,12 @@
 //   HPR-8 A READ WRITES NOTHING: the setup rows' clocks and the intent journal are as before.
 //
 // The mutants are SQL patched into the booted replay (the file's own §4 refuses most of them at apply time); their anchors are the landed bodies' text.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Hunt preset read — one setup whole, in use or not"):
+//  ONE SAVED SETUP READ WHOLE, IN USE OR NOT (2027-04-13-hunt-preset-read.sql, the Hunt prep builder): two setups read back their own
+//  bars and options, parity with hunt_settings on the one in use, an unset number reads the role default, own hero only, every number
+//  the data allows, the name clamp, the shape, a read writes nothing. --mutate: the number ignored, the role default dropped, the filled
+//  bar answered as stored, the clamp widened, a read that writes, anon granted, STABLE, an overload naming a player.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { ACTION_SET_LIMITS } from '../src/data/rule-subjects.js';

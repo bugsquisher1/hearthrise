@@ -26,6 +26,12 @@
 //           refused
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "Party hunt — start refused unless combat is armed"):
+//  Security P3 on the party-reaper verdict: a party hunt started while
+//  combat is disarmed is never ticked, so its members' accrue is refused
+//  for up to 24 h. hr_party_hunt_start now refuses hunt_channel_disarmed
+//  (journalled) unless the tick is enabled and combat armed. --mutate: 7.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

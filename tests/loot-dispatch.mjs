@@ -33,6 +33,15 @@
 //              destination's own plan back to keep, its lock kept) and answers the destination's section; a source slot that holds only
 //              ANOTHER account's hero is refused no_source and writes nothing; the same key again answers the same and writes nothing
 //   LD-IDEM    a second apply of the file, and of 2027-04-24-loot-plan-copy.sql, is byte-identical (bodies, schema, baseline rows)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Loot plan and Dispatch loot — no pickup sale, deposit and sell in town"):
+//  THE LOOT PLAN AND DISPATCH LOOT (Tyler 2026-10-25, 2027-01-23-loot-dispatch.sql): a
+//  real hunt with deposit / sell / keep / sell-but-locked plans picks up loot and SELLS
+//  NOTHING at pickup; Dispatch mid-hunt is refused; after the real leave it moves the
+//  deposit stack whole to Storage, sells the sell stack at the catalogue bid (= the edge's
+//  vendorPriceOf), one bank row and one vendor_sell_many row, one version step; a replay
+//  moves nothing; Storage room by kind; the setter's refusals; a byte-identical re-apply.
+//  --mutate plants seven defects, each red on its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

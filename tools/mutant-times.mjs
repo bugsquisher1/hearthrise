@@ -26,6 +26,12 @@
 // each was booked at the slowest (286 s), and all 27 shards were booked 23.6-24.1 min against the 22-min budget:
 // --shard-plan exit 1. The 47 of them already on release/v0.2.140 had been timed on GitHub by the gated runs that
 // proved them; nothing read those times back, and the file had no writer but a hand-run parse of one nightly.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Mutant times — the shard plans' seconds are read off real runs"):
+//  THE TIMES THE PLANS BOOK ARE MEASURED (set/v0.2.141: 63 new mutants unmeasured put all 27 alpha-windows shards
+//  over budget). tools/mutant-times.mjs writes a guard's mutant-times.json from GitHub runs' logs (or a local
+//  run); its --selftest proves the method on a planted log: verdict to verdict, under a second books 1, an escape
+//  books nothing, the longer of two, only the unmeasured added. 4 planted defects. No browser, no network.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';

@@ -28,6 +28,15 @@
 // mutant-anchors: none — every mutant is planted in a live function body read from the booted replay (pg_get_functiondef); no tracked
 //   file is patched
 // CI: .github/workflows/smoke.yml "Store priced at the buyer's step" (with tools/gen-store-prices.mjs --check and --selftest).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Store priced at the buyer's step — the server's depth or Level, both paths (13 mutants)"):
+//  THE STORE PRICED AT THE BUYER'S STEP (1061-store-step-catalogue.generated.sql, 1062-store-step.sql, lane/econ-followups; Tyler
+//  2026-11-22: goods are priced by depth): a store use costs its row at the depth the hunt stands at as each window opens (the wage's
+//  unit), off the scale at the hero's Level. The twin is the JS at every step; a four falling back from step 760 on Muster is billed
+//  each window's depth, browser closed and hunt viewed; the engine's input and the client's list read the same price; no function
+//  prices a use from a row's list price. The catalogue is GENERATED (tools/gen-store-prices.mjs --check holds it to src/data, --selftest
+//  proves each refusal). --mutate (13): the list price in the bill, the read, the view, the gold_out proof and a called room; the step
+//  taken late, frozen at the start, raw, by Level, uncapped, or 1 in town; the twin rounding down or losing its floor.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';

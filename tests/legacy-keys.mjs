@@ -36,6 +36,11 @@
 //
 // --live never holds a secret and prints only names, states and status codes. The legacy anon
 // key it probes with is public; it is read from git history so no JWT stays in the tree.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Legacy keys — nothing we run falls back to a key the old secret signed"):
+//  Legacy keys (the JWT secret exposed 2026-11-01): the client ships a publishable key, hr-accrue reads no API
+//  key, the bridge prefers the platform's publishable key, no tool or workflow holds a legacy key, and the real
+//  driver on the replayed chain posts apikey alone. --selftest: 22 mutations, one replay.
 // ═══════════════════════════════════════════════════════════════════════════════════
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';

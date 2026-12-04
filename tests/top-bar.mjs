@@ -38,6 +38,12 @@
 //         fold, close) overlaps the menu, and each still takes its press (the topmost element at its middle is its own). Both of the
 //         desktop card's places: docked in the World's right column (1440x900, hud-room.js dockTownCoach), and hung under the row when
 //         the column has no room for it (1440x420 under a full Tally): each steps left of the open menu by its own rule (shell.css)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "Top bar (play.html)"):
+//  THE TOP BAR STAYS SHORT (Tyler 2026-11-16: "our top menu bar is starting to get long again"): at most 8 buttons;
+//  every window two presses from the row and one by its key at 1440x900, 922x423 and 667x375; the group menus shut
+//  as menus do and keep the keyboard through an envelope; the coach rings the group, then the line, and the row
+//  carries its own ring; a phone's menu is a sheet; an open menu never covers the coach card's presses. --mutate plants seventeen.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

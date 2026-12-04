@@ -40,6 +40,16 @@
 // TRUE CONCURRENCY: PGlite is one backend; two presses on one key racing on the hero's lock are the house pattern tests/key-under-lock.mjs
 // proves on the time blocks (the Blessing and the reset read the key before and under the same lock). A new UTC day is not waited for:
 // the day's count reads the ledger's `at`, which the append-only journal will not let a test move.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Per-hero costs by Level - the death in hours, one Blessing at the wage, the reset behind the Talents switch, both paths (13 mutants)"):
+//  PER-HERO COSTS BY LEVEL (1063-level-costs*.sql, lane/level-costs; Tyler 2026-11-22: per-hero costs read the wage at the hero's
+//  Level): a death takes the lesser of 6% of the Level XP and 7.5 hours of progress at the hero's Level, the same on the tick door
+//  (browser closed) and the player door (hunt viewed) at Level 200, blessed and not; the ONE Blessing is an hour of the wage at the
+//  hero's Level (free under 30) and halves one death; the Talent reset is priced 0.5 h of the wage x2 a paid reset, first free,
+//  Premium's first of the day free, and DARK (no client role). The catalogue is GENERATED (tools/gen-level-costs.mjs --check holds it
+//  to src/data, --selftest proves each refusal). --mutate (13, with a reset that ignores the Talents switch): the bound without the hours, at Level 1 or open with no row, the Blessing at the Level 1
+//  wage, no reset growth, a quarter cut, a Blessing never used up, no price check, a second Blessing, no free first, Premium every
+//  time, a reset at an unquoted price.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';

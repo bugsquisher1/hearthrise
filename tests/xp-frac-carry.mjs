@@ -59,6 +59,13 @@
 //       · check-gone — each must stop the migration's own §4 self-check.
 //
 // Exit: 0 green (or, under --mutate, every mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "XP fraction carry — exact under batching, AWAY-1 parity (base + mutate)"):
+//  FRACTIONAL XP IS CARRIED (2026-10-09-xp-frac-carry.sql). Batching moves
+//  no unit, +2% pays on the slime, attended == away == world tick in XP AND
+//  remainder, the seeded draws are unchanged, the remainder is clamped and
+//  server-only. --mutate plants five JS defects in a copy of src/ and three
+//  SQL defects into the migration, each of which its arm / §4 must stop.
 // ============================================================================
 
 import { readFile, writeFile, cp, mkdtemp } from 'node:fs/promises';

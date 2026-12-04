@@ -22,6 +22,12 @@
 //   H6  THE ACL: the home readers are server-only.
 // TRUE CONCURRENCY is unverified locally (PGlite is one backend); H5 pins the
 // order that makes it correct.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "House — one home per account"):
+//  ONE HOME PER ACCOUNT (Tyler 2026-10-15): the property and the rooms bought on one
+//  hero are every hero's (hr_unlock_levels, hr_unlock_buy's held rung and tier gate,
+//  the `home` section), never bought twice, a plot stays the character's, the home
+//  lock order and the readers' ACL. 7 mutations, the migration's own §5 short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 

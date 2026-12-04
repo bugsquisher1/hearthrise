@@ -53,6 +53,15 @@
 // --selftest also requires 2027-04-08-tally-worn.sql's §4 to REFUSE a pick that pays a worn piece.
 // TRUE CONCURRENCY is unverified locally (PGlite is one backend); the lock order is pinned in
 // the migration header and its §8.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-3, step "Tamsin's tally — server-counted kill tasks, paid once on the way home"):
+//  TAMSIN'S TALLY (designer 2026-10-23, Tyler: "build it"): kill tasks counted by the
+//  server inside the ONE instance settle, paid once in the settle that brings the hero
+//  home. The catalogue is generated from src/data/tally-tasks.js and the loot bands
+//  (--check, its refusals --selftest); the guard drives the real settle (both doors, a
+//  party) and the five RPCs on a replayed chain: count, pay, cap, retry, a forged count,
+//  her pick, keep, own hero only, refusals, the client reader, a second apply. 16 planted
+//  defects, and 5 bodies the migration's own §8 must refuse.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, rmSync, writeFileSync, cpSync } from 'node:fs';
 import { join } from 'node:path';

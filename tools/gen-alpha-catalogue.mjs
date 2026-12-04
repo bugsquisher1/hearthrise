@@ -25,6 +25,16 @@
 // find, or one not at the store's ask (src/data/store-kit.js storeAsk: storeCeiling x its book, K-3); a SEED row (the seed counter,
 // designer 2026-10-22) for an item that is not a crop's seed, not at the store's ask, or with a basic;
 // and any refill table its own validate() rejects.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-9, step "Lane S2 server — locks, loot filter, refill, stamina, blessings, party start"):
+//  LANE S2 (2026-10-25-*.sql): the alpha windows' and the party UI's server
+//  half. The catalogue (supply offers, stamina refill, blessings) is GENERATED
+//  from src/data; on the real chain every S2 file re-applies byte-identically,
+//  the edge shop_buy and the SQL refill price one offer alike, a locked item is
+//  refused at the REAL vendor_sell_many, the loot filter and a blessed death run
+//  in the REAL settle (tick and player door), and the leader's one start enters each member
+//  with its own bag. (The mid-hunt stamina purchase is tests/hunting-blocks.mjs HB-BOTH
+//  since 1058-hunting-blocks.sql retired the refill.) --mutate plants each defect, red on its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';

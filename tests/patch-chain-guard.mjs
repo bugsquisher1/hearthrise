@@ -103,6 +103,18 @@
 //
 // Credential-free, database-free, no replay, milliseconds.
 // Exit: 0 green (or green-with-note) · 1 a chain grew · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Patch-chain guard — no new patch onto a chain 2+ deep"):
+//  A BODY THAT EXISTS ONLY AS A STACK OF REGEXES IS NOT AUTHORED. hr_state_of
+//  has taken 12 anchored programmatic edits from 11 migrations since its last
+//  full restatement, hr_apply 10 from 3. The text production actually runs is
+//  in no file — it must be replayed to be read or reviewed — and each new
+//  anchor depends on what the previous patch happened to leave behind, the
+//  failure mode being a patch that matches nothing and no-ops IN SILENCE.
+//  Today's chains are grandfathered and named so slice 7 has its target list;
+//  a NEW migration may not patch a chain already >= 2 deep without writing
+//  `-- RESTATEMENT-DEBT-ACK: <why>` into its own header. Text-only: no
+//  database, no replay, no credential.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';

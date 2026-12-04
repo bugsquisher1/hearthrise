@@ -54,6 +54,23 @@
 // monster — and hr_renown_of read as the engine reads it.
 //
 // Exit: 0 green · 1 a real problem · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests, step "Renown faucet — every mutation caught by its NAMED assertion"):
+//  THE RENOWN FAUCET'S MUTATION HARNESS — the half that proves the guard
+//  itself can fail. The guard already runs inside run-smoke; its --selftest
+//  was wired into NOTHING, which is the restore-census mistake below,
+//  repeated. Worse, until 2026-08-31 it graded ANY throw as a catch: eight
+//  of eleven mutations demonstrated only "the apply threw", and a reviewer's
+//  SYNTAX-ONLY non-defect duly reported ✓ CAUGHT. Every mutation now names
+//  WHICH mechanism must catch it (the migration's own §3 gate, or this
+//  file's assertions) and a regex the catch must MATCH; a syntax error or an
+//  unplantable anchor is classified HARNESS and exits 2; and two permanent
+//  NEGATIVE CONTROLS — the reviewer's syntax-only plant and a comment-only
+//  plant — must never read as catches. Making `by` explicit also exposed
+//  that R2's counter equality, R6 and R9 had no mutation that reached them
+//  at all (§3 refused every defect aimed at them first), so all three were
+//  assertions nothing had ever fired; they now have gate-blind twins.
+//  14 mutations + 2 controls, ~2 minutes of real PostgreSQL.
 // ════════════════════════════════════════════════════════════════════════
 
 import { fileURLToPath } from 'node:url';

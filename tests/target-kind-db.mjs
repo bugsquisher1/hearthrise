@@ -26,6 +26,11 @@
 //
 // The mutants are SQL patched into the booted replay; their anchors are their owning file's text (FILE's, or
 // 1005-lever-horizon.sql's for the instance read it restated whole).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "First target — the server's per-ground kind, both paths"):
+//  THE FIRST TARGET IS THE SERVER'S (2027-04-22-target-kind.sql): a hero names a healer first on a ground and is on it, browser closed and
+//  hunt viewed storing one world; refused not clamped; read afresh every settle; each hero its own; the bar offers only what the server takes.
+//  --mutate: the engine never reads it, a member plays the leader's, another ground's kind taken, a kind off the ground served, None drops the row.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';

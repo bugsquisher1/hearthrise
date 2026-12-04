@@ -89,6 +89,13 @@
 //         mana)", re-read when an envelope takes a piece off); a worn plate helmet's tooltip names its weight and its
 //         share; PURE: every armor row's tooltip line, vitals.js adding that same share, and Tamsin's card (as written
 //         and as the coach says it) and the Help note saying all three weights (`armor words:` mutants judge these).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Alpha windows shard plans — every mutant in exactly one shard, every shard in budget"):
+//  ALPHA-WINDOWS SHARD PLANS (2026-11-15, lane a-133-ci-time: release/v0.2.132 run 43714997994
+//  CANCELLED two of six round-robin shards at 60 min; one check a guard since the split, 2026-11-19, see in-page-10).
+//  For each alpha-windows guard: smoke.yml registers its shards 1..N of one N, every mutant in exactly one
+//  time-balanced shard, none booked over 22 min (tests/alpha-windows-<family>.mutant-times.json); the same four
+//  planted defects caught. No browser, ~1 s each.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

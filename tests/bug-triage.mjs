@@ -33,6 +33,10 @@
 //
 //   node tests/bug-triage.mjs [--mutate]
 // Exit: 0 clean · 1 assertion failed · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-12, step "Bug triage, feast catalogue drift, native dialogs — mutation proofs"):
+//  BATCH 4 PROOF ARMS (2026-11-13, lane/a-audit-guards): plain runs in run-smoke.mjs. bug-triage --mutate 12 s
+//  (plants into the tree; mutation-safety restores), clan-feast-catalogue-drift --selftest 4 s, native-dialog --mutate < 1 s.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

@@ -151,6 +151,33 @@
 // assertion recommended there (fold into the next `hr_assert_grant_hygiene`
 // restatement) is what would close it, and this file's Q-1 is written so that
 // such an assertion does not trip it.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "T-5 — pg_net's request queue is unreachable from any client surface"):
+//  T-5.The tick bearer transits `net.http_request_queue` — pg_net inserts
+//  the request row, headers included, and the worker deletes it after the
+//  send. Measured on production 2026-09-22: SELECT on that table is granted
+//  to PUBLIC by supabase_admin, and the applying role `postgres` is not a
+//  member of supabase_admin, so we CANNOT revoke it (the staged
+//  2026-09-22-pg-net-queue-lockdown.sql refused the apply for exactly that
+//  reason). What keeps the bearer unreadable is therefore not the grant but
+//  REACHABILITY: PostgREST exposes only public + graphql_public, no routine
+//  or view in an exposed schema reads the queue, and no queue table is
+//  published over Realtime. All three are repo-controlled — CLAUDE.md §2
+//  makes supabase/migrations the only write path to production — which is
+//  what makes a static scan a complete detector rather than a sample.
+//
+//  --selftest plants the eighteen ways in — a definer bridge, the same
+//  bridge in a dynamic EXECUTE, a view and a matview, four grants, `net` on
+//  PostgREST's schema list from a migration and from config.toml, three
+//  publication spellings, and the variants a reviewer asks about (quoted
+//  identifiers, uppercase, an unqualified routine, `from` across newlines,
+//  _http_response alone) — and eight controls that must stay silent, among
+//  them a public function ASSERTING on the privilege, which is the
+//  in-database half of this guard and must never trip it.
+//
+//  `--live` re-runs the external probe with the anon key. It needs egress
+//  to the project and exits 2 if an intermediary answers, so it is the
+//  Coordinator's before arming, not CI's.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { readFile, readdir } from 'node:fs/promises';

@@ -78,6 +78,16 @@
 //   PF-GRANT    the four verbs are authenticated-only; the sweep and the
 //               helpers are nobody's
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-15, step "Party flow — invite, own join, accept, leave, kick, disband, start, seat keep"):
+//  THE ONE-WAY PARTY FLOW (2026-10-28-party-flow.sql, PARTY_SPEC + Tyler
+//  10-19): every step on the real chain as `authenticated` — the first
+//  invite makes the party, an own character joins at once (slot or name),
+//  accept, leave (the lead passes on), kick, disband (leader, town only),
+//  start on the leader's ground all-or-none (an away member holds it back),
+//  the 10-minute seat keep (a hunter is never dropped), a byte-identical
+//  second apply, the grants. --mutate plants nine defects into the file,
+//  applied in a rolled-back transaction after a clean control.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

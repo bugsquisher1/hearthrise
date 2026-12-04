@@ -41,6 +41,11 @@
 //         reload): a module the page loads makes no import() of a URL it built itself but through src/utils/late-import.js (whose own
 //         import() is the one; a JSON manifest, `with: { type: 'json' }`, is a leaf that draws stubs), and late-import's reader of a
 //         file's imports (SPEC) finds every one this file's readers find, as written and as the site minifies them.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Client module preload"):
+//  play.html's generated modulepreload block IS the page's module graph, so every
+//  module is asked for at once (10-23: eight import levels, 1.61 s of a cold boot).
+//  After adding or dropping an import: node tests/module-preload.mjs --write
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';

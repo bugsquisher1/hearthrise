@@ -34,6 +34,14 @@
 //   IP-7  THE ANSWER IS IN VIEW (Tyler 2026-11-01: "it was hard to see"): a refused Shop Buy and a refused job Start,
 //         pressed in a window that scrolls, say why on screen, and the pressed control stays there, uncovered: the Buy is
 //         pressed at the body's foot, where the answer lands (press-ack.js clearOfAnswer), the Start high in its list
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Instant press and the live overlay (play.html)"):
+//  EVERY PRESS ANSWERS AT ONCE (tracker r20, r21): a press that sends an
+//  ask is pending in its own frame (Play, a purchase) until the server's
+//  answer AND the re-read envelope, a second click in flight reaches no
+//  handler, a refusal is marked and worded, a press that sends nothing is
+//  never marked; the ?debug=live corner shows only with the flag.
+//  --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

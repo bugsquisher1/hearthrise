@@ -105,6 +105,14 @@
 // ════════════════════════════════════════════════════════════════════════
 
 // mutant-anchors: none — the proof drives the classifier and ratchet on in-memory fixtures
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Comment-ratio ratchet — prose may not outgrow code"):
+//  THE NARRATIVE MAY NOT OUTGROW THE CODE. src/net/record.js is 1,145
+//  comment lines over 655 code lines. The comments here are unusually good,
+//  which is precisely why nobody has ever been told no. Per-file ratio
+//  ceilings on the 16 largest files, plus a corpus-wide ceiling on lines
+//  that narrate a BUILD NUMBER — archaeology that git log already holds,
+//  and that starts lying three builds later (the b454 arm-flag class).
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';

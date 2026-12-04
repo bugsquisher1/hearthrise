@@ -19,6 +19,12 @@
 //        what it would write, not by the committed file (which --check alone would ask to regenerate).
 //   RL-2 THE CHAIN'S END: the whole replay lands every crop's regrow_limit at REGROW_LIMITS (a later
 //        migration that resets hr_crops again is red here).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Farm — regrowing crops keep their finite limit through a catalogue regen"):
+//  THE REGROW LIMIT SURVIVES A CATALOGUE REGEN (2027-01-27-items-catalogue.generated.sql): a
+//  fresh generation writes hr_crops.regrow_limit = src/core/farm.js REGROW_LIMITS for every crop,
+//  and the replayed chain ends with them (every regen from 2026-08-22 to 2027-01-14 dropped it to
+//  0 = no limit). --mutate: 2 (the generator drops the column / writes 0).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile, mkdtemp, rm, cp, mkdir } from 'node:fs/promises';
 import { join } from 'node:path';

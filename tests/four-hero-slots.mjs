@@ -22,6 +22,10 @@
 //
 //   node tests/four-hero-slots.mjs            the guard
 //   node tests/four-hero-slots.mjs --mutate   every planted defect must turn it red
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "Hero slots - four heroes an account"):
+//  FOUR HEROES AN ACCOUNT (Tyler 2026-11-07, lane/c-four-slots): slot 4 is never offered, sold or made; an old slot-4 hero is kept.
+//  (All four free from the start since 2026-11-21: tests/hero-slot-buy.mjs.)
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

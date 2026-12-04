@@ -21,6 +21,13 @@
 // hunt with two modes. PHASE 2 (lane/c-tower-climb) lifted phase 1's last line ("a ground naming a mode that pays less than a hunt"):
 // the engine pays a mode's row (src/core/hunt-rewards.js, xp-share.js) and the settle refuses a window that pays more (mode_pays, every
 // XP bound at the mode's share: 2027-04-24-tower-climb.sql), so the Tower names `tower`.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Session modes — no death loss in a mode, both paths (9 mutants)"):
+//  NO DEATH LOSS IS A SESSION MODE (2027-04-23-session-modes.sql; Tyler 2026-11-14, the Burning Tower's §3): the mode frozen from the
+//  server's own catalogue; a death in the no-loss mode takes nothing and spends no Blessing while a hunt's is unchanged, browser closed and
+//  hunt viewed, swing for swing the same fight; the engine proposes an empty loss and the database refuses any; no intent carries a mode.
+//  --mutate (9): die() ignores the mode, the default is the no-loss row, the bound unscaled, the Blessing still spent, an intent carries a
+//  mode, the table check (twice), the freeze keeps a caller's value, the edge reads a mode off the request.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

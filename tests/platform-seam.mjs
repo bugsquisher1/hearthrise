@@ -33,6 +33,13 @@
 //         behaves the same; keys() is a snapshot; the tab store is its own backend.
 //   PS-5  non-vacuity: ≥ 50 shipped files scanned, and src/app/boot.js names the seam
 //         (the client injects the stores from boot; no other module may reach for one).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Platform seam - web storage only through src/platform/storage.js"):
+//  PLATFORM SEAM (W4.1, Steam/mobile shells): shipped src reaches web storage
+//  only through src/platform/storage.js, which loads first; the tab id stays in
+//  the tab store; the seam's never-throw / refused-write contract is executed
+//  in a vm. --selftest plants a direct localStorage use, a late seam, a shared
+//  tab id and five broken seams, plus two negative controls.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';

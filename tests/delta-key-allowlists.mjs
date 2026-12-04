@@ -70,6 +70,18 @@
 // skipped silently); P0 and PI still run at their own chain position, where the function exists.
 //
 // Exit: 0 green (or, under --mutate, every mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Delta-key allowlists cover the engine (base + mutate)"):
+//  EVERY DELTA-KEY ALLOWLIST COVERS EVERY KEY THE ENGINE CAN PROPOSE
+//  (2026-10-13-party-settle-frac-keys.sql). The proposable set is DERIVED
+//  from accrual.js / tick-gather.js; hr_apply's c_delta_keys, the party
+//  settle's c_delta_ok + c_stamp and foldDeltas must cover it, and an armed
+//  party window carrying xp_frac + companion_xp_frac pays each member what
+//  a solo hr_apply pays their twin (control: the pre-fix body refuses it
+//  unknown_delta_key). --mutate: 20 mutants, one per allowlist missing a key,
+//  a NEW engine key and three dotted spellings of one (camelCase, spaced,
+//  split), eight non-literal key writes (K0), a format(%I) reader
+//  of c_delta_ok (KR), a dormant key's column appearing, the scan narrowed.
 // ============================================================================
 
 import { readFile, readdir } from 'node:fs/promises';

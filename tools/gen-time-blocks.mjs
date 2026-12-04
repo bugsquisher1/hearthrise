@@ -30,6 +30,14 @@
 // REFUSES (throws, nothing written): a table time-blocks.js validate() refuses (a non-positive number, a later block cheaper than the
 // one before it, a block hour no dearer than what an hour of its kind earns back, a ruled number moved, a kind no verb sells), a wage
 // whose levers are not a positive whole base and a step in (0, 0.05), a price at the last step past a safe integer, and an empty table.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Hunting day and blocks — 10 h, two blocks at x1.5, the third refused, both paths (7 mutants)"):
+//  THE HUNTING DAY AND BOUGHT BLOCKS (1058-hunting-blocks.sql, lane/r8-hunting-day; Tyler 2026-11-22): a free hero hunts 10 h on the
+//  server and ends `stamina` to the swing, buys two 2 h blocks at x1.5 through the real client, and a third is refused block_limit;
+//  two blocks bought mid-hunt run it to exactly 14 h on the tick door (browser closed) and the player door (hunt viewed) alike;
+//  Premium's 12 h day banks to 16 h; a replayed key moves nothing and a stale price is quote_changed. The catalogue is GENERATED
+//  (tools/gen-time-blocks.mjs --check holds it to src/data/time-blocks.js, --selftest proves each refusal). --mutate (7): the cap
+//  off by one, no x1.5, the pool never written, the wrong instant, the ceiling forgets the blocks, no ceiling, no price check.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

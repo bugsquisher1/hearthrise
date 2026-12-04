@@ -90,6 +90,14 @@
 // mutant-anchors: assets/world/ art/world/ tools/world-art/ src/data/world/ src/data/hunt-outfits.js
 //
 // Exit: 0 green · 1 a finding, drift, or a mutant escaped · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "World art - mutation proof"):
+//  World art (lane W2): every committed world atlas keeps one scale and stands
+//  on the floor - class body budget, locked palette, shared 64x64 character
+//  anchor, contact row, no baked shadow, no isometric corner, atlas <= 2048 -
+//  and equals a rebuild of art/world/** (tools/world-art/build.mjs). --selftest
+//  plants a floated chest, a 50 px hero, an off-palette pixel, a baked shadow,
+//  an iso-corner chest and a hand-edited atlas pixel into real sprites.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, existsSync, writeFileSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { join, sep } from 'node:path';

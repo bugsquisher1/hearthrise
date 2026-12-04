@@ -40,6 +40,11 @@
 //
 // Run standalone:  node tests/goal-counters.mjs
 // Also invoked as a guard by tests/run-smoke.mjs.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "Goal counters — mutation proof"):
+//  MOVED HERE FROM db-replay-7 2026-10-24: db-replay-7 ran 25.1-33.0 min of its 43
+//  (77%) on runs 40034325773..40043808165, this proof 200-274 s of it; this job ran
+//  4.7-5.9 min of 20. db-replay-7 ~28.4 min worst (66%), this job ~10.5 (53%).
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile, unlink } from 'node:fs/promises';

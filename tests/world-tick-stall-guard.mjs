@@ -40,6 +40,17 @@
 // with one load-bearing line broken, and requires the named arm to go red.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "World tick — a stall is red from the database alone"):
+//  A STALLED TICK IS RED FROM THE DATABASE ALONE (2026-09-28). The 22 h
+//  stall above read green on every cron-grain query because the edge's
+//  verdict lived only in pg_net's ~6 h response table.
+//  2026-09-28-world-tick-stall-observability.sql folds it into
+//  hr_tick_cron_log.detail.edge and states "rostered >= 1 and shadow
+//  rows/h < 30 for 2 h => stalled" as hr_tick_stall_status(). This proves
+//  both on planted histories plus a byte-identical second apply;
+//  --selftest re-creates one function at a time with a load-bearing line
+//  broken and requires its arm red.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

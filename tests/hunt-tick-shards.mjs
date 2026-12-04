@@ -82,6 +82,35 @@
 //            time — bodies are concurrent edge invocations) vs the same 100 in
 //            one body; the packed fire must fit the 10 s cadence and its
 //            slowest body pg_net's 9 s timeout
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Hunt tick shards — packed bodies, leases, budget, world bound"):
+//  THE WORLD TICK'S HUNT SETTLES, PACKED BY LOAD (2026-11-04-hunt-tick-shards.sql,
+//  tick.js HUNT_BODY_BUDGET_MS, accrual.js accrueHunt's world bound): one fire
+//  over 26 due hunts queues 3 bodies of <= hunt_body_max, disjoint, each
+//  leased to its own holder; a second fire re-posts none; every body settles
+//  every hunt once through the shipped runTick; a body past its budget starts
+//  nothing; an oversized world is refused, never committed. --load is the
+//  100-hunt measurement (local, not a gate). Measured 2026-10-21 locally:
+//  plain 12 s, --mutate (11 mutants) 61 s. + lane/c-tick-span (2026-10-28):
+//  RECLAIM (a landed settle's lease ends at the next fire), FUSE (a body runs most
+//  behind first and starts nothing past its engine budget), LADDER (no degrade or
+//  retry past it, a player's catch-up stops at it), SPAN-IDEM; 11 mutants more. OUTAGE,
+//  CATCH-UP and the 2027-02-04 §5 bites run in db-replay-3.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Hunt tick span — a 30-min outage drains, every body under the edge's CPU"):
+//  A TICK OUTAGE DRAINS (lane/c-tick-span, 2027-02-04-tick-span.sql + hunt-settle.js
+//  HUNT_SETTLE_SPAN_MS / HUNT_ENGINE_BUDGET_MS). tests/hunt-tick-shards.mjs OUTAGE, its
+//  own step HERE because it replays a 30-min outage of a full body (4 four-hero parties on
+//  the real Millrace Sewer) twice through the real cron and the shipped runTick: db-replay-8,
+//  which runs the rest of that file, measured 22.1 of its 30 min. It must drain within
+//  2 x ceil(30 min / (span - cadence)) fires with every body's engine CPU under the edge's
+//  2 s, both paths (browser closed; two heroes viewing), no time lost or doubled, tally =
+//  ledger, and both paths write the rows the pre-fix 15-min windows write. CATCH-UP: after a
+//  10-min outage a mid-hunt verb is refused only settle_first until the player's own settle
+//  catches the hunt up slice by slice within its budget, then it lands (both paths, <= 3
+//  rounds). --mutate --outage plants THE BUG (the 15-min span), a one-slice player door, and
+//  2027-02-04-tick-span.sql's four §5 bites. MEASURED 2026-10-28 locally on a busy box:
+//  plain ~4.5 min, mutants ~6 min (the §5 replays); this job's fast runs were 8.5 min of 21.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

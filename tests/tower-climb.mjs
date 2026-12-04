@@ -51,6 +51,14 @@
 //              probe puts the switch back as it found it) and leaves it armed
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Burning Tower climb — floors, both paths, forged windows refused, the switch armed (17 mutants)"):
+//  THE BURNING TOWER'S CLIMB (2027-04-24-tower-climb.sql; Tyler 2026-11-14, the board's §2-§4): floor F's room at Level F, a Keeper on each
+//  landing; the engine climbs floor after floor, a death costs nothing, no coin, item or Bestiary, XP at the mode's share, a room out of time
+//  ends floor_time; one hero from floor 1 browser closed and hunt viewed lands the same run, landing and best; forged windows refused; the
+//  one door behind its switch; the switch off before 2027-05-03-tower-arm.sql and on for everyone after it, a second apply moving nothing.
+//  --mutate (17): the stair, coin, the Bestiary, the split, the floor's time, the order check, the mode's pay, the bound's share, the
+//  checkpoints, the party's record and start, the ordinary door, the landing write, the arm's second apply, another switch, the re-apply.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

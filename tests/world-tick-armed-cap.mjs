@@ -39,6 +39,13 @@
 //           2026-10-06 body's, and its shadow_stalled equals the old stalled
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — armed windows stay inside the offline cap; armed stalls are judged"):
+//  Security SEC_GATHER_ARM_RUNBOOK_2026-10-06 F1 + F2: an ARMED window
+//  never pays time the offline cap forfeits (one span or a drip from an old
+//  mark is refused fenced_cap), and an armed channel's stall is judged on
+//  its tick ledger rate; the shadow verdict is diffed against the
+//  2026-10-06 body. --mutate re-creates one body with one line broken.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

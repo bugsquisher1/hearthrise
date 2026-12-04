@@ -25,6 +25,11 @@
 // clone passes a SELECT-only filter, except --disarm's two statements, which go only to a ref that is NOT production and whose
 // project was created after the plan was written. Nothing here calls a restore endpoint: the clone is made by Tyler in the
 // dashboard (no API exists for a restore to a new project, runbook §9), and an in-place restore of production is never a drill.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "PITR drill - the recovery-point verdict and the refusals, offline"):
+//  THE PITR DRILL, READY (docs/design/restore-runbook.md §9b, lane/c-ops-gates 2026-11-19): the recovery-point verdict on
+//  planted marker rows (PASS, too early, past T, unread), the SELECT-only filter, and --disarm's two refusals (production's
+//  ref, a project older than the plan). Offline fixtures, no token, under 1 s measured locally; the drill itself waits on PITR.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';

@@ -22,6 +22,12 @@
 // planted PostgREST, REST-URL and raw-SQL read) must be found by P-GREP.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Party hunt — no client reads the table directly"):
+//  party_hunt SELECT lockdown (2026-10-15-party-hunt-select-lockdown.sql,
+//  Security GO-WITH-CHANGES #2): stopped_by can carry a co-member uuid, so
+//  no client reads party_hunt directly — zero policies, no client grant,
+//  a grep proof over src/** + supabase/functions/**. --mutate: 5 mutants.
 // ============================================================================
 
 import { readFile, readdir } from 'node:fs/promises';

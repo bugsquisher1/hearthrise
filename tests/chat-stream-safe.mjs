@@ -18,6 +18,13 @@
 //   S4  a client reads the window but cannot move it, nor run the mask
 // mutant-anchors: supabase/migrations/2026-11-19-chat-stream-safe.sql
 // --mutate replays only UP TO this file (tests/schema-replay.mjs replayScopeError).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Chat stream-safe — history epoch, word mask on write and read"):
+//  2026-11-19-chat-stream-safe.sql (the 10-22 playtest: a new hero's first
+//  Global showed old dev chat with profanity; Tyler streams). As the client
+//  roles: no line before the server's epoch/horizon is read (history RPCs,
+//  direct selects), a listed word is masked on write and on read with item
+//  links kept, the window is not client-movable. --mutate plants eight defects.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

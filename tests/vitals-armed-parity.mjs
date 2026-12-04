@@ -38,6 +38,13 @@
 //   V17 ★ logged past_horizon, mark still owed 1 h       a sentinel: judged, STALLED
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "Vitals armed stall judge equals hr_tick_stall_status (G1)"):
+//  Security G1 (party-fences review): tools/vitals.mjs restates the armed
+//  stall judge (the read-only role cannot execute hr_tick_stall_status).
+//  Both judges run on the same 15 replayed fixtures (F2b: online = not
+//  judged; hr_partied: a live party hunt member is not a sentinel) and
+//  must agree; --mutate: 15 vitals mutants (V16 parked, V17 logged-but-owed), each RED by name.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

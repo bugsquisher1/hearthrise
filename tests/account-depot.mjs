@@ -39,6 +39,15 @@
 // characters serialise on the depot key; nothing takes a character lock after
 // it, so no cycle); the overlapping run itself is unverified locally (no real
 // Postgres on this machine, and a Supabase branch is paid spend).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-3, step "Account depot — one storage for every character of an account"):
+//  ONE DEPOT PER ACCOUNT (Tyler 2026-10-15 / 2026-10-22). Real hr_bank_move on a
+//  replayed chain (PGlite, no credentials): slot 0's deposit is in slot 1's envelope
+//  and withdrawable there; two slots' interleaved moves conserve every item and
+//  journal each; the fold of per-character banks sums per item (replayed to the file
+//  BEFORE the migration, rows planted, migration applied); a second apply is a no-op;
+//  the character -> depot lock order is pinned. 8 mutations, the migration's own
+//  self-checks short-circuited so each catch is the guard's.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

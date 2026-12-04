@@ -42,6 +42,35 @@
 //    the other door the same debt walks through (inline styles, canvas fills).
 //
 // Exit: 0 green (or green-with-note) · 1 a count rose · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Presentation floor - colour and !important ratchet"):
+//  -- THE PRESENTATION-LAYER FLOOR (cleanup slice 1) --------------------
+//  Three ratchets on the things CLAUDE.md has asserted for months while
+//  nothing measured them. None of them asks for the existing debt to be paid
+//  today; each one freezes today's number and goes red when it grows.
+//
+//  1. HARDCODED COLOURS. Section 7 says "every colour is a CSS token from
+//     theme-cozy.css". Nine stylesheets carry 2,011 raw colour literals and
+//     1,096 !important. Per file, per metric, that is now the ceiling.
+//     Token definitions inside :root / body[data-theme...] are exempt - the
+//     ladder is the fix, not the debt. A second table ratchets hex colours
+//     inside JS strings (533 across 43 files), the other door the same debt
+//     walks through.
+//  2. BREAKPOINTS. Twenty-eight distinct @media spellings across nine
+//     sheets, including three different spellings of the mobile rail. The
+//     set is frozen; a NEW spelling is red. (Measured: the mobile rail is
+//     540/1024 x25 vs 900/1024 x8, and the string section 7 documents
+//     appears zero times.)
+//  3. THE PLAYER'S-EYE PASS, with teeth. tests/visual-qa.mjs has always
+//     exited 0 by design - "a REPORT, not a gate" - so a clipped heading
+//     could ship at no cost. The wrapper fails ONLY on a P0/ERR or on a P1
+//     at a (screen, viewport, kind, selector) key that is not in the
+//     committed baseline. Pixel and copy deltas on a known finding are not
+//     regressions. `.hr-desktopmode-banner` is excluded as environmental -
+//     all 84 under-fixed-bar findings sit under that harness strip.
+//
+//  Every one carries --selftest: planted mutations that must be caught by
+//  THAT guard. A ratchet that has never bitten is a decoration.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, cpSync, rmSync, existsSync } from 'node:fs';

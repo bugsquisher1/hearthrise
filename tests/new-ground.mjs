@@ -31,6 +31,14 @@
 //         cap at the scale's stepMax (report.candidate 'top-free'), never under the top the last cut set (a capped strong four reads a few
 //         steps under its cap, so each re-cut lowered the top: Carter's Rest 75 -> 70 while its four held 98 free); the candidate's one edit
 //         is the engine's cap line, found exactly once in src/core/hunt/danger.js, and nothing else (the row, its depth reading, the pay)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Content coherence - grounds, Traits, moves and Signatures have their homes (29 mutants)"):
+//  THE CONTENT PIPELINE (lane/content-pipeline, docs/design/redesign/24-content-pipeline.md): every scale ground has its band,
+//  gear base, drop home and Trait pool, its band is the one tools/new-ground.mjs measured on its current rows, every Trait and
+//  Signature has a home that exists, every live move its icon (and its road and Signature once the Roads are live). The
+//  new-ground tool cuts R10's bands back from R10's reports; the move and weapon checklists tick from the data.
+//  THE FOUNDATIONS (lane/foundations-block): a band in absolute steps is a formula of its row, one depth for the browser and the edge, and
+//  the sustain levers defined against the reference company (tests/bands.mjs, tests/sustain.mjs).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

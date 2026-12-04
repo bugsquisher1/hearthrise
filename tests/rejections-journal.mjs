@@ -60,6 +60,60 @@
 //   · Cardinality at 100x players. The bound is structural (the key is a day
 //     bucket and the map is capped), and P4 proves the cap on the real
 //     function; it does not simulate 600 players.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Rejections journal — a refusal is recorded, and nothing else moves"):
+//  DOES A REFUSAL LEAVE A TRACE, WITH ITS VERB, AND CHANGE NOTHING?
+//  2026-09-11: Paione needed 4-8 taps to equip a staff and stop-combat
+//  snapped back into the fight — version_conflict refusals during a fight.
+//  His hr_rejections row for the day read `version_conflict | accrue | n=10`
+//  and the equips were IN that 10, unreadable: the aggregate key is (user,
+//  slot, day, code) and `intent` was last-writer-wins. Worse, most refusals
+//  never reached the journal at all — hr_farm_plant had 12 refusal sites and
+//  0 recorder calls, and farming sat at zero for ten days with nobody able
+//  to see it.
+//
+//  2026-09-12-hr-rejections-journal.sql fixes both by PATCHING 56 bodies it
+//  does not own, so CHAIN END is the only place the property can be
+//  asserted: a later migration restating any of them from a template
+//  silently deletes the seam (the b484-b487 wave). This replays the WHOLE
+//  chain and drives a real player through the REAL rate-gated RPCs.
+//
+//  The load-bearing assertion is not "a row appears". It is that the
+//  envelope the PLAYER receives is byte-identical across the decorator, that
+//  an ACCEPTED call writes nothing, and that the journal cannot become
+//  game_events: one row per (user, slot, day, code) however many verbs, at
+//  most 25 keys in the map however many a caller invents, at most one
+//  occurrence per transaction, and — the four the security review found in
+//  the first revision — rate_limited never journalled here (a 200-call
+//  storm costs 63 writes, MEASURED with pg_stat_get_xact_*, not 203), a
+//  client-chosen slot folded to -1 instead of multiplying rows in the
+//  primary key, a caller-shaped code folded to malformed_code, and a
+//  wrapper that does not return jsonb SKIPPED rather than decorated —
+//  claim_beta_invite returns json, and json -> jsonb is an ASSIGNMENT cast,
+//  so decorating it installs clean, passes every text sweep and kills the
+//  signup door at first execution. That one is why P6c CALLS it.
+//
+//  2026-09-13-rejections-verb-map-2.sql adds the second half, and this step
+//  grades both files in one replay: it RESTATES hr_record_rejection (chain
+//  depth 1 -> 0), so P15 requires every one of the 29 catalogued Security
+//  rulings in c_incident / c_escalating to survive the restatement - the
+//  named reason the first file refused to restate that body. P14 and P19
+//  prove bad_zone and buff_not_paid escalate on the COUNTER (each normal at
+//  49, incident at 50, with a code on neither list still normal at 60;
+//  buff_not_paid is ESCALATING and not c_incident because it is a release
+//  code on an unwritten emitter, so the incident profile would make a
+//  first-version missing-debit bug an alarm on every honest eat), P16 proves the new whys
+//  breakdown splits buff_at_max's segment-budget fuse from its duration cap
+//  in ONE row whose values sum to n and cap at 12 + (other), P17 proves the
+//  code-to-verb fallback names the gesture under hr_apply's unattributable
+//  'apply' label and NEVER overrides a real one, and P18 bounds the why
+//  token. Note for the next person restating anything: cap_loosened went
+//  MISSED the first time this landed because the cap literal moved files
+//  with the restatement - re-run --selftest after any restatement.
+//
+//  --selftest plants twenty defects and requires each to be caught here.
+//
+//  No credentials; production untouched. Base AND selftest, per C4.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

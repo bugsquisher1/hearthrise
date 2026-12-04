@@ -45,6 +45,17 @@
 // here. F6 pins the lock ORDER that makes the concurrent case correct (two heroes
 // serialise on the account farm key; nothing takes a hero lock after it); the
 // overlapping run itself is unverified locally.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-3, step "Shared farm — one field for every hero of an account"):
+//  ONE FIELD PER ACCOUNT (Tyler 2026-10-23: the farm is shared like the house).
+//  Real farm verbs on a replayed chain (PGlite, no credentials): hero 0 plants and
+//  hero 1 reads the same field and envelope; hero 1 harvests hero 0's crop for its
+//  own crop and XP (hero 0's seed spent); the roll is the plant's; the tier and its
+//  stale check are the account's; a seedless replant charges the acting hero only;
+//  an extra plot harvests once; the fold of per-hero farms (replayed to the file
+//  BEFORE, seeded through the OLD verbs) keeps every crop; re-apply a no-op; another
+//  account sees and touches nothing; hero -> farm lock order pinned; hr_apply has no
+//  `farm` key. 16 mutations, the migration's own checks short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

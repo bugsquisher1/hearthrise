@@ -21,6 +21,9 @@
 //             home in a pocket that names no wave is healed, not sent away
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "Ground boss - his lines, his wave, his reset, both paths"):
+//  A GROUND'S BOSS (lane/b-muster-barrows, Tyler 2026-11-05 boss rules): Captain Hask's two lines on the one engine, his wave, his reset, every cut.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

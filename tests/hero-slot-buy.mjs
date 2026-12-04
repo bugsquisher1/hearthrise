@@ -17,6 +17,9 @@
 //   HS-LIVE  the live-shaped account: its heroes byte for byte, its purse not refunded, all four slots owned
 //
 // mutant-anchors: supabase/migrations/1036-four-starter-slots.sql
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Hero slots — mutation proof (four free slots, the purchase gone, a live account kept whole)"):
+//  PROOF ARMS (2026-11-13, lane/a-audit-guards): money and credit, plain runs in run-smoke.mjs (plot-tier-price-replay: spawned plain by plot-tier-parity's REPLAY arm). Measured locally: 136 s.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, closeReplays, chainFiles } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';

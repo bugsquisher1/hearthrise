@@ -19,6 +19,11 @@
 //   TR-3  non-vacuity: at least MIN_FILES files read, by both the compiler and the lint
 //
 // Exit: 0 green (or green with a note) · 1 a count rose · 2 harness (no install, no baseline, tool failed).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Type and bug-class ratchet"):
+//  A WRONG FIELD OR NAME GOES RED, AND OLD DEBT BLOCKS NOBODY (lane b-type-check, 2026-11-04): one whole-program
+//  TypeScript check over src/** with no build step, one bug-class lint, per file and error kind against a baseline that
+//  may only fall. Measured 37-73 s here, with other lanes on the machine; the proof 102-165 s, only on a push that touches it.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

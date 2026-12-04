@@ -35,6 +35,11 @@
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and
 // requires the named test to fail. No ?v= on imports here (tests/**).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Storage sort and filter - mutation proof"):
+//  The Storage window's sort and filter (Tyler 10-22): the kind chips, the
+//  search, the five sorts and the "recently added" residue marks, on the
+//  pure models; --selftest plants 11 defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

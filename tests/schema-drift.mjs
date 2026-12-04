@@ -101,6 +101,37 @@
 // through, and it fails as a HARNESS error (exit 2) if an anchor no longer
 // matches — because a bug that was never planted is the same defect as a probe
 // that is always null.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-16, step "Schema drift — the repo must rebuild the database"):
+//  CAN THE REPO REBUILD THE DATABASE? After cutover the database is the ONLY
+//  copy of every player's progression, and disaster recovery rests entirely
+//  on "we can rebuild the schema from the repo". On 2026-08-14 that was
+//  FALSE — 15 objects existed in production and in no file, and applying the
+//  migrations in filename order got 23 of 41 files in — and there was no
+//  test that could have said so. This replays supabase/schema.sql + every
+//  migration onto a real in-process PostgreSQL in the order declared by
+//  the apply order (tools/lib/apply-order.mjs), then fingerprints the result against a
+//  committed baseline. It ALSO fails if a new migration is not placed in
+//  that order, so a file cannot be silently omitted from a rebuild.
+//  No credentials; production untouched.
+//
+//  --mutate plants seven real defects in the real migration text (a gutted
+//  reconstruction, a vanished policy, a renamed column, RLS switched off on
+//  a watched table AND on an unwatched one, a silent type change, and the
+//  A11 lockdown GUC removed) and demands every one is caught. This repo has
+//  shipped a guard that asserted nothing twelve times; this one does not get
+//  to claim it works.
+//
+//  --live-selftest proves the PRODUCTION half can fail. That half cannot run
+//  here (it needs a live database, and no credentials belong in CI), but the
+//  classifier behind it can: it plants a prod-only table, a repo-only table,
+//  a changed table, a changed category with no per-table breakdown, and a
+//  partial paste, and requires each to be reported. From 2026-08-14 to
+//  2026-08-30 the production delta was unfalsifiable prose that had been
+//  measured exactly once; this is what stops it going back to that.
+//
+//  Its own job since 2026-11-28 (db-replay-16's header). It seeds bystander rows into its replay, so it never read
+//  the snapshot db-replay's verify builds: a cold replay there and here alike.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile } from 'node:fs/promises';

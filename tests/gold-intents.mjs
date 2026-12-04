@@ -62,6 +62,9 @@
 //   node tests/gold-intents.mjs --mutate=<id>
 // A mutation nothing catches is reported as SLIPPED and exits 1: a guard that
 // cannot demonstrate it sees failure is treated as broken, not as a pass.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-12, step "Gold intents — shop_buy and vendor_sell at the catalogue price (25 mutants)"):
+//  BATCH 3 PROOF ARMS (2026-11-13, lane/a-audit-guards), measured locally one at a time. gold-intents was allowlisted ("overlaps conservation-fuzz") and ran NOWHERE: plain 7 s + --selftest 49 s.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

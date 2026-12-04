@@ -142,6 +142,14 @@
 //          (hr_skill_block), fed one that DISAGREES with this build's curve for the same XP (lane/c-skills-from-server)
 //   SKL-2  no section (or a broken cell) draws no bar, never this build's curve; a pushed frame's marks replace the load's
 //   (SKL-3, the town ticker's burn check, retired with the bench: 09-crafting 4.17, lane/bench-cut-client)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Client session rules"):
+//  THE REBUILT CLIENT (2026-10-17). session-core: one rule per session law
+//  (envelope replace, frame order, residue allowlist, per-character
+//  isolation, the concurrent cap, sign-out clears every copy, the tab id,
+//  honest sign-up copy, channel re-join/hello). client-intent-surface: the
+//  client's whole RPC surface, pinned. client-module-size: no module over
+//  600 lines. Each with its mutation proof. Pure node, seconds.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

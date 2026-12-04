@@ -34,6 +34,12 @@
 //   CT-PICK    a hero's tier pick never spawns a second dummy
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "Combat training - one engine, one skill, the hour's fee, the items, both paths"):
+//  COMBAT TRAINING (Tyler 2026-11-08, lane/c-combat-training): the yard by the hour and the house dummy, on the one engine. tests/combat-training.mjs is the
+//  engine's half on the real settle; tests/combat-training-db.mjs the server's (the verbs, the one door, the hourly charge and gold_out through both doors).
+//  THE TRAINING ITEMS (Tyler 2026-11-14, lane/c-training-gear): tests/training-gear-db.mjs, the Arms Master's buy, the open, the switch, the
+//  Level gate, the exact rate and the item time through both doors, the next item opening itself, forged claims, bound never listed.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

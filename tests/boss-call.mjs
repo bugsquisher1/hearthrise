@@ -36,6 +36,9 @@
 //   BC-RECORD  the server's record of a fight: where he stood, read through a leader's death (a called room never resets), and what each hero's bar fired, the same however the windows are cut
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Call out - pays nothing, one door, the leader's fee, both paths"):
+//  CALL OUT (Tyler 2026-11-04, lane/c-boss-call): a paid fight that can't pay XP, coin or a drop. tests/boss-call.mjs is the money line on the real settle, tests/boss-call-db.mjs the server's half.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

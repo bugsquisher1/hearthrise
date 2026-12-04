@@ -21,6 +21,12 @@
 //         host goes to https with the same host (port included), path, query
 //         and hash; https is left alone; localhost, 127.0.0.1, [::1] and
 //         *.localhost stay on http (local dev)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Every root page moves http to https first"):
+//  2026-10-20 (Coordinator QA): http://hearthrise.net served the game and
+//  hr-accrue answers https origins only, so every hunt call was refused.
+//  Every root page moves an http visit to https as its FIRST script, before
+//  any module; local dev stays on http. --selftest plants 14 defects.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

@@ -17,6 +17,10 @@
 //   node tests/first-objective.mjs --mutate   each planted defect must turn its own line red
 //
 // mutant-anchors: src/styles/shell.css src/data/shell-windows.js src/shell/launcher-coach.js
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-19, step "First objective clear of Chat (play.html)"):
+//  THE FIRST OBJECTIVE IS NEVER UNDER CHAT (designer D-1 section 1.3, FB-5): at 1280x720 and 1920x1080 with Chat open at its home,
+//  the coach's card and the control it rings stand clear of Chat, the ring is a screen control, and so in the window it opens.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { readFile } from 'node:fs/promises';

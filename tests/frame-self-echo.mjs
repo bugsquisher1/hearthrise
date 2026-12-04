@@ -40,6 +40,15 @@
 //                    plus two edge defects F2 must catch.
 //
 // Exit: 0 green · 1 a finding · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Frame self-echo — own writes not echoed, tick + others + forged still sent (base + mutate)"):
+//  NO SELF-ECHO FRAMES (2026-10-09-frame-self-echo.sql). A player's own
+//  HTTP write is not pushed back to their own topic; another character's
+//  write, a world-tick settle and every client-shaped request still are.
+//  Executed on the replayed chain's final state; --mutate plants five
+//  defects the file's own §9 must refuse (forged marker, unbound marker,
+//  self-before-tick, …), a negative control without the file, and two
+//  edge defects (the tick path marking, an apply site unmarked).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

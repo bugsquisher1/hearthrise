@@ -36,6 +36,15 @@
 //
 // TRUE CONCURRENCY is unverified here (PGlite is one backend): two presses of one hero are ordered by hr_hunt_lock (the migration's header).
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-12, step "Factions - standing from the settle, the even rule, the catalogue, the looks (22 + 12 + 15 mutants)"):
+//  THE TWO FACTIONS (Tyler 2026-11-14, lane/c-faction-standing): join after the server counted a Krell kill, standing only from the
+//  settle's own window on a ground that pays a side (both doors), the day's ceiling, a swap of ten hours a week apart, pieces on server
+//  standing; the data rule (every ground after Krell pays one side, evenly per region); the catalogue's drift. Measured locally:
+//  faction-standing-db plain 26 s + --mutate 95 s (22 mutants); the other four under 10 s each.
+//  THE FACTION LOOKS (lane/c-faction-outfit-path): a claim owns its look through the one outfit reader, worn, reloaded, shown to a
+//  party mate and the town, kept across a swap; the other doors unchanged; both files re-apply byte-identical. Measured locally:
+//  faction-outfit-db plain 21 s, --mutate about 4 min (15 mutants).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';

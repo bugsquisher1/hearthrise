@@ -29,6 +29,13 @@
 //        viewer's answers the casters' first casts start at different instants, not all at once; a door that staggers otherwise stores another world.
 //
 // The text mutants patch a file's SQL before it is applied (its own self-check may be what refuses it: that counts, by name).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Area spells — both paths, only the area rows differ, the Defense bound"):
+//  AREA SPELLS, THE SERVER HALF (the three 2027-03-28-area-* files, lane/b-area-set): a monster's whole-group spell and a marked one
+//  land on a party of four with the browser closed and the hunt viewed, the same world and tallies; Turning Cut, Hoarfrost and
+//  Spring Tide are saved through the real bar check and cast on both doors; the Defense bound has room; against the chain as one
+//  difficulty leaves it only the area rows differ (nothing an apply could roll back); a second apply moves nothing.
+//  Measured locally 2026-11-10 on a cached chain: plain 18 s, --mutate 108 s (8 mutants).
 import { isMain } from './_is-main.mjs';
 import { bootReplay as bootReplayRaw, manifest } from './schema-replay.mjs';
 import { offScale } from './_off-scale.mjs';

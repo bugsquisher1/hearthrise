@@ -29,6 +29,14 @@
 // mutant-anchors: supabase/migrations/2026-08-14-leaderboard-view-lockdown.sql
 //
 // Exit codes: 0 = clean · 1 = an assertion failed · 2 = harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Leaderboard view lockdown — F5 reproduces, closes, and §5 refuses five mutants"):
+//  F5 LOCKDOWN, ADOPTED (b569). Registered nowhere and red since the file
+//  entered the order (42P01: it replayed the WHOLE chain, which already
+//  dropped public.leaderboard, then looked for the hole to reproduce). It
+//  now replays up to its predecessor — the state the migration targets —
+//  reproduces F5, applies, proves the revoke + controls, and requires §5 to
+//  refuse five broken variants by name. Measured 12 s locally.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

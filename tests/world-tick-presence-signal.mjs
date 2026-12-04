@@ -40,6 +40,15 @@
 //           last_seen_at; the stamp is executable by no role
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — presence signal, the heartbeat carries the horizon"):
+//  Presence signal (2026-10-14-world-tick-presence-signal.sql, Game
+//  Designer precondition B3): a stamped hr_heartbeat (JWT uid, server
+//  clock, 20 s floor, 6/min bucket) raises the return anchor inside the
+//  horizon, so a partied online player who only beats is never dropped,
+//  an offline one still parks/drops at R + cap, and a beat after a spent
+//  horizon pays nothing back. --mutate: 10 mutants. Measured locally
+//  2026-10-14: 2 s plain + 4 s mutate template-warm (~35 s each cold).
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

@@ -49,6 +49,14 @@
 // THE SELFTEST lifts the ECONOMY RULES block out of this file, runs planted in-memory ledgers through it (each alarm silent on
 // a healthy fixture and firing on its planted one), then plants each mutant and requires an assertion to go red.
 // mutant-anchors: none — the proof lifts the ECONOMY RULES block out of this file and plants into fixtures (a guard is its own anchor)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Economy watch - every alarm fires on a planted ledger, every mutant caught"):
+//  THE ECONOMY WATCH (lane/r-economy-watch, 2026-11-07). tools/economy-watch.local.mjs reads gold in against gold out per
+//  UTC day from player_ledger, read-only, and raises five alarms: a source running away, net per hero past the sheet, a
+//  recurring sink at zero for two days, a kind or gold key it does not know, the purses against the journal. Its plain run
+//  reads production and is the Coordinator's. --selftest runs planted in-memory ledgers through the lifted rules and plants
+//  36 mutants, each required red. It is also red when gold-sinks.js gains a row the watch has no journal key for.
+//  Sub-second, no DB, no token.
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';

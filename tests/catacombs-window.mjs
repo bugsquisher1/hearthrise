@@ -36,6 +36,13 @@
 //         press has the window's face, the chest's keys too; scrolled to its end, every Descent row stands whole over the door
 //   CT-7  THE WINGS' ROOMS: a descent watched routes to the Catacombs' own map (src/world/hunt-maps.js RUN_MAPS, the vault lane/a-catacomb-art
 //         painted), while the staged 165-185 hunting ground on that map and its monsters route nowhere and every shipped map stays first
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-39, step "Catacombs tab (play.html)"):
+//  THE UNMARKED CATACOMBS ON SCREEN (lane/b-catacombs-client, 2026-11-18): the Tower window's Catacombs tab only with the
+//  `catacomb` section; the server's wings, vault doors and checkpoints the only picks and one Enter one hr_catacomb_start (wing and
+//  door); off with why (the door's Level, a stale list, a hunt); the chest's key families and armor keys ("Armor coming soon");
+//  a fall costs nothing (no death popup, "carried up"), the hunt bar's room; the wings drawn on the Catacombs' own map
+//  (src/world/hunt-maps.js RUN_MAPS); a sheet on the phone. --mutate: each mutant runs only the arm its name starts with.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

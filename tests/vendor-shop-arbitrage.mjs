@@ -44,6 +44,13 @@
 //
 // Only vendor > SHOP_BUYBACK_RATE × shop is red; exactly half is the ruling.
 // Exit 0 clean, 1 on any violation (each named with both prices), 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Vendor/shop arbitrage - no offer is cheaper than its vendor bid"):
+//  VENDOR/SHOP ARBITRAGE (b564): no shop_buy offer may cost less gold than
+//  vendor_sell pays for what it grants (buy -> sell -> repeat is a faucet).
+//  Reads the edge GOLD_OFFERS + vendorPriceOf and hr_items.value at the end
+//  of the apply order; --selftest raises one item's bid in each source and
+//  requires the offer named, and an unparsed hr_items.value write to fail closed.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

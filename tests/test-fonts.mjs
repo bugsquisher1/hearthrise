@@ -30,6 +30,11 @@
 //         gone is answered by nothing. Read over fake routes, so it holds on every machine.
 //
 // mutant-anchors: none — the proof plants into in-memory copies of the guards' text and into the stylesheet the page is served
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-23, step "Test fonts - the page guards draw GitHub's fallback on every machine"):
+//  supabase-js asks no other tab unless a refresh is due (src/net/auth-lock.js): a held
+//  lock never delays the roster, one refresher across tabs, sign-out and a dead session hold.
+//  One font on every machine, or a green on Windows says nothing of this runner (tests/_test-fonts.mjs).
 import { readFileSync, readdirSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { dirname, join } from 'node:path';

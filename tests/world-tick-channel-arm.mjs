@@ -48,6 +48,15 @@
 // hr_tick_settle and hr_tick_stall_status over the channel-arm file.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — each channel arms alone, one statement de-arms all"):
+//  Security SEC_WORLD_TICK_ARM_2026-10-05 rulings 5 + 1 (admission):
+//  armed_channels is the one arming authority. Presents hr_engine as the
+//  edge does and measures: gather armed alone writes one ledger row per
+//  window while combat writes none; one UPDATE de-arms every channel;
+//  shadow admission ends at 7 d and is logged; the armed 24 h fence holds;
+//  the migration re-applies byte-identically; a party follows combat's mode. --selftest plants eight
+//  defects and requires each red (self-check or arm, by name).
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

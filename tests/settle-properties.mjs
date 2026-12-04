@@ -54,6 +54,17 @@
 // Every red, every run size and the coverage floor (a run that exercised too little is red: NOT VACUOUS) are exit codes.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job settle-properties, step "Settle properties — generated hunts and cadences, shrunk counterexamples (engine + replayed chain)"):
+//  fast-check GENERATES hunts (a real ground, a party of 1-4, bags, purses, stamina, Leave, stop rules, buffs, tiers)
+//  and settle cadences (cuts anywhere, attended cuts just before each end and death, lost commits, retries), drives the
+//  world tick's settle (accrual.js accrueHunt) and the real replayed chain (readHuntSettle / commitHuntSettle), and on
+//  a red SHRINKS the case and prints `--seed S --path P` to replay it. Any cut list == one window (TICK-1, AWAY-1), a
+//  window plays only itself, a lost or retried proposal moves nothing, nothing goes negative, a replayed key moves
+//  nothing twice, the ledger conserves gold and items, and a run that exercised too little is red. A fixed seed here;
+//  the nightly (schedule) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
+//  switch at a settle-dependent instant when a partner's hunt ends) is reported and pinned until fixed. --mutate: 5
+//  engine + 3 database defects, each caught and shrunk to at most 2 heroes and 2 cuts, green on the clean tree.
 // ════════════════════════════════════════════════════════════════════════
 import fc from 'fast-check';
 import { join, dirname } from 'node:path';

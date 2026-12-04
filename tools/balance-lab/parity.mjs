@@ -17,6 +17,15 @@
 //   v3knobs   a v3 lab created with knobs (one read at a blow, one the monster rows are written from) plays what the scratch copy plays
 //   v3regen   the rows the v3 lab re-writes from the formula are the rows matrix-regen.mjs writes, field for field
 //   v3metrics the page's live metrics (lab-v3.mjs liveMetrics) are the matrix's (matrix-metrics.mjs cellMetrics) on the same answer
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-9, step "Balance tools — the Lab plays the sim's game, training pays one fixed rate"):
+//  BALANCE TOOLS THAT RAN NOWHERE (lane/a-guard-proofs-2, 2026-11-14). The Balance Lab (Tyler's simulator) must answer
+//  tools/balance-sim's numbers digit for digit: it had been red since 2026-11-08 (cell.mjs gained `spellsIn` with the
+//  area spells, lab-core.mjs did not) and nothing ran it. The training gate (lane/c-training-gear, Tyler 2026-11-14: one fixed rate
+//  for every skill and Level, 2:1 with the item): every skill, place and point pays exactly 30,000 an hour and 60,000 with an item's
+//  hours, on the real settle with the server's xp carry, and its proof. No database. Measured locally: parity 10 s + --mutate 9 s,
+//  yard-table 24 s + --selftest 4 s. Call out's money line (lane/a-compare-lines, re-landed by lane/a-honesty-rescue; option B:
+//  no XP or coin, a win drops his table and his call-only piece, nothing else): boss-call-table --selftest plants each payout, under 1 s.
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname, resolve } from 'node:path';

@@ -34,6 +34,20 @@
 // backend; the per-character lock is hr_apply's and is graded there), and the
 // HTTP shell. The client half is graded in-page (BULK-SELL-* in
 // src/features/smoke/monsters-inventory-and-brand.js).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Bulk vendor sell — one answer, catalogue price, all or nothing"):
+//  b564 — THE BULK SALE (`vendor_sell_many`), against the real chain, through
+//  the real edge bytes (parseIntent -> runVendorSellMany -> hr_apply as
+//  hr_engine). A client `unit`/`price` on a line never reaches the delta; one
+//  short line refuses the WHOLE batch (gold, stacks and ledger unchanged); one
+//  sweep is ONE shop rate token and ONE ledger row; the cap sits under
+//  hr_apply's c_max_item_kinds; same key + same lines replays, same key +
+//  different lines is intent_mismatch; the receipt sums to the gold moved.
+//  --mutate plants eight defects (client price trusted, per-line applies,
+//  unknown line skipped, duplicates, cap dropped, digest dropped, receipt
+//  invented, settle-first off) and each must turn it red.
+//  No credentials; production untouched. MEASURED 2026-10-06: base ~30 s,
+//  --mutate ~20 s on the dev machine (template-warm).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile, mkdtemp, cp } from 'node:fs/promises';
 import { join } from 'node:path';

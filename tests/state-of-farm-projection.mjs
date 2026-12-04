@@ -41,6 +41,24 @@
 // Prove RED:  node tests/state-of-farm-projection.mjs --selftest
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-3, step "State-of farm projection - plot tier and watering history survive a reload"):
+//  THE TWO SERVER-OWNED FARM FACTS THAT WERE LOST ON RELOAD (Q-2 + Q-5,
+//  supabase/migrations/2026-09-06-state-of-farm-projection.sql). hr_state_of
+//  projected NEITHER player_state.plot_level nor player_farm.waterings, so a
+//  paid Plot Lv 3 read back as Lv 1 (unlocked seeds gone, the Upgrade button
+//  quoting the wrong tier's price) and a crop watered 4-8x came back with a
+//  ONE-element history, its client isReady disagreeing with the server's and
+//  stranding a ready crop behind a Water button. The guard drives the WHOLE
+//  path on a replayed chain: the real hr_farm_upgrade_plot / hr_farm_water
+//  write the rows, hr_state_of projects them, the real accrue.js
+//  reconcileFarm rebuilds a FRESH G, and src/core/farm.js growthHours() on
+//  the rebuilt plot must EQUAL hr_farm_growth_hours() on the server row --
+//  the agreement check, which a projection that is array-SHAPED but not
+//  array-VALUED fails while passing every key-existence assertion.
+//  5 defects x 2 arms; the gate-blind arm short-circuits the migration's own
+//  SEC-2 commit gate so the tick is the guard's and not the migration's.
+//  No credentials; production untouched.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

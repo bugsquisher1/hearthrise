@@ -44,6 +44,22 @@
 // Prove RED:  node tests/hearthfind-boss-rate.mjs --selftest
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-4, step "Hearthfind - the boss kill rate IS what the one engine does"):
+//  THE MEASUREMENT BEHIND THE ODDS (Designer ruling 2026-09-08 SS4).
+//  A hearthfind is authored as EXPECTED HOURS at its source and the build
+//  derives the per-roll denominator: nodes from the node's own `ms`, bosses
+//  from a MEASURED kills/hour. For a node that is self-checking; for a boss
+//  it is a number somebody wrote down -- and every other guard in the repo
+//  still passes if it is wrong, because expected_hours is oneIn/killsPerHour
+//  and oneIn is round(killsPerHour x hours), i.e. the band is true by
+//  construction whatever the rate says. This step re-measures the rate with
+//  the ONE engine (simulateSpan, 1 h, fixed seed, the tier-8 level-90 band
+//  character, fed) and demands the pinned number match EXACTLY, so a combat
+//  balance change that moves the kill rate turns this red instead of
+//  silently retuning the rarest event in the game. It also enforces the
+//  ruling's BOSSES-ONLY rule on combat sources (the cut goblin row).
+//  4 mutations + a clean-tree negative control, no credentials, no DB.
 // ════════════════════════════════════════════════════════════════════════
 
 import { HEARTHFIND_TABLE, HEARTHFIND_HOURS_MIN, HEARTHFIND_HOURS_MAX } from '../src/data/hearthfind.js';

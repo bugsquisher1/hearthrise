@@ -55,6 +55,13 @@
 // ════════════════════════════════════════════════════════════════════════
 
 // mutant-anchors: none — the proof drives the shared driver on in-memory scenarios
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-9, step "Tool and driver proofs — mutation driver, bash hook, vitals alarms, local world, race harness, recipe faucet"):
+//  PROOF ARMS NO WORKFLOW RAN (lane/a-guard-proofs-2, 2026-11-14; guard-hygiene RULE 7 now refuses one). The shared
+//  mutation driver every bespoke proof leans on; the §2 bash hook; the vitals and hunt-health alarms; the local
+//  world's production refusal; the race harness against its own stand-in (no network, no credentials); the recipe
+//  faucet (run-smoke's preflight also calls it, before the browser). Measured locally, one at a time: 0.1 + 0.1 +
+//  0.1 + 0.1 + 0.2 + 25 + < 1 s, about 27 s.
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { isMain } from './_is-main.mjs';

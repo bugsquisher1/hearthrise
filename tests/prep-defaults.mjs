@@ -30,6 +30,10 @@
 //         every one (bare hands on the club's list say Bare hands); before the read it is the feature's name and off; with no
 //         weapon type it says so and is off; it leads (the window's gold press) only while the copy's bar is empty
 // Exit: 0 green · 1 a rule red · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Prep defaults and new spell prompt - mutation proof"):
+//  Hunt prep's Basic setup per weapon type and the new spell prompt (lane/b-prep-defaults, Tyler 2026-11-16): pure, over
+//  the real modules with a fake hero and server; --mutate plants fifteen defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';

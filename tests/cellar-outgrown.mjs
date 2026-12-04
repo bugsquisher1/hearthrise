@@ -24,6 +24,13 @@
 //   CO-IDEM    a second apply of the two files moves no body, catalogue row or end reason (on the chain up to them: catacombs.mjs's rule)
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Cellar exit — the door at Level 5, the settle's proof, the engine on any cut (7 mutants)"):
+//  THE CELLAR'S EXIT (2027-05-28-cellar-outgrown.sql; the board's 2026-11-19 complete balance look, change 1): the number is the data's
+//  (hunt-grounds.js endsAtLevel); a hero at it is refused `outgrown` by the door and nothing opens, unless the hunt plays scaled; the
+//  settle proves the end from the Level it holds; the engine ends a hunt at the exit at the same instant on any cut, and a hero already
+//  past it at its first boundary; a second apply moves nothing. --mutate (7): the door's Level, a Level early, the scale, the proof, and
+//  the engine's end, early and once a window. The hunt viewed and with the browser closed: tests/hunt-live.mjs LV-OUTGROWN.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -58,6 +58,11 @@
 //      that uses only known placeholders and never says "1 times"
 //
 // Exit 0 clean, 1 on any violation, 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Supplies catalogue - hunt bag, action bar and end card data"):
+//  HUNT SESSIONS DATA (ruling HR-2026-10-14, lane D): every bag supply is
+//  crafted or sold, the action-bar vocabulary is the ruling's, every hunt
+//  has a walk and a sensible bag, and every end reason has plain copy.
 // ============================================================
 
 import { fileURLToPath } from 'node:url';

@@ -75,6 +75,12 @@
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
 //         drops it; a hero the live view knows first is drawn, and an unnamed one wears no "Hero"
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt scene"):
+//  The live hunt in the World pane: a new envelope never restarts an
+//  animation, each event plays once, units stay inside their track, the
+//  same instant draws the same at any frame rate, every event type mapped
+//  to the shipped vfx atlas.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

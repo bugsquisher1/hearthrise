@@ -34,6 +34,17 @@
 // model's race legs (#2 four parallel lists at 49 open; #3 a party settle and a buy
 // into one bag) need a multi-connection database; the Deno shell and the JWT.
 // mutant-anchors: src/session/market-intents.js supabase/functions/hr-accrue/market.js supabase/functions/hr-accrue/request.js supabase/functions/hr-accrue/intents.js src/session/edge-intents.js supabase/migrations/2027-01-21-market-same-network.sql
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-15, step "Market edge — the six market verbs through hr-accrue, and the same-network flag"):
+//  THE WEIGHHOUSE THROUGH THE EDGE (market lane 2: hr-accrue market.js + 2027-01-21-
+//  market-same-network.sql), on the real chain end: the wire (request.js readMarket, the
+//  registry, the client builder agree), the switch OFF (market_closed, bare), list ->
+//  browse -> buy -> mine -> cancel through src/session/market-intents.js with every side
+//  conserved, a replay that moves nothing, the same-network sale flagged and absent from
+//  every history read, settle-first on the bag path only, the counters each verb spends,
+//  zero statements for a shape refusal, index.ts's literal dispatch, a byte-identical
+//  second apply. --selftest plants 14 defects (edge bytes, client builder, the migration
+//  with its §6 silenced so a leg must catch each).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile, mkdtemp, cp } from 'node:fs/promises';
 import { join } from 'node:path';

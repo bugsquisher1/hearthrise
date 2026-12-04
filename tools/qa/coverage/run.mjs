@@ -30,6 +30,14 @@
 // against src/data/core-model.js LEVEL_PACE and src/data/balance-sheet.js.
 // --selftest plants its twins into fixtures, --mutate its faults into its own worlds' memory; the bot's own files are what it proves:
 // mutant-anchors: tools/qa/coverage/
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Coverage bot - its map, brain and verdicts"):
+//  THE COVERAGE BOT'S PARTS (lane/b-coverage-bot, tools/qa/coverage/): catalogue coherence proves every item has a
+//  door and a use on paper; the bot proves it in PLAY. Here only its parts, on fixtures, under a second: the map is
+//  the data (a new ground, recipe or offer is a row with no edit), every brain rule answers on its own fixture, the
+//  journal and the report's verdicts bite (each check runs a planted twin). The PLAY itself needs Node 23.6+ and the
+//  replayed chain (tools/qa/local-world.mjs), about 40 min a hero for 20 in-game hours: a local and nightly tool, as
+//  is its --mutate (a lost source, a blocked skill and a refused buy, each in its own world).
 // ════════════════════════════════════════════════════════════════════════
 import { mkdirSync, writeFileSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

@@ -38,6 +38,19 @@
 // Prove RED:  node tests/hearthfind-roll.mjs --selftest
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-4, step "Hearthfind - the seeded roll, AWAY-1 parity, and the mint guard"):
+//  THE ENGINE HALF + THE MINT GUARD. The roll is seeded and replayable (an
+//  away grant that cannot be re-derived cannot be audited); a source with NO
+//  table row draws NO random number, which is what keeps every pre-existing
+//  seeded replay byte-identical to its pre-Hearthfind self; an away span and
+//  an attended replay find the SAME trophy at the SAME tick (AWAY-1, one
+//  engine); no drop multiplier, dropRate buff or featured boss moves the roll
+//  at all ("must NOT be boostable by anything paid"); there is exactly ONE
+//  roll site per engine file and NONE in legacy.js (AWAY-12); and no trophy
+//  is tradeable, vendorable, a priced currency, or reachable from any other
+//  faucet -- drop table, recipe, start kit, dungeon loot or Quartermaster.
+//  7 mutations, no credentials, production untouched.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

@@ -74,6 +74,16 @@
 //
 // Exit: 0 green · 1 the shape is wrong · 2 harness (unparseable, or --selftest
 // could not plant a defect).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "CI shape - every guard command in exactly one job"):
+//  THE SHAPE OF THIS FILE IS ITSELF A GUARD. The matrix above is six jobs;
+//  a step can be dropped while moving between them, land in two jobs, or be
+//  added while run-ci-local stops enumerating it -- and none of those shows
+//  up as red, because four jobs go green and the fifth simply never had the
+//  step. This asserts the partition: every guard command in exactly one job,
+//  every registered command still present, every job with a timeout and a
+//  checkout, and run-ci-local --list still covering the whole matrix.
+//  --selftest plants one defect per assertion and two negative controls.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile, readdir } from 'node:fs/promises';

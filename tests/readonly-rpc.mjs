@@ -44,6 +44,23 @@
 // cannot see a volatility flip).
 //
 // Exit: 0 green · 1 a failed arm · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Client RPCs declared read-only really are (PostgREST read-only transaction)"):
+//  (BACK IN db-replay-2 2026-10-24, with the five steps above it: see the note
+//  where they left db-replay. Live-hash drift and Apply-order honesty left for
+//  db-replay-14 on 2026-11-28.) MOVED TO db-replay FROM db-replay-2, 2026-09-26 CI
+//  REBALANCE: run 36219670449
+//  (next@94767e81) was CANCELLED at db-replay-2's own 19-min timeout
+//  (ran 19.3 min) with three prior runs at 18.5/16.2/14.7 min, while this
+//  job finished ~9.9 min against its 16-min budget. Same PGlite chain
+//  replay this job already pays for; no other job installs anything this
+//  step needs. Measured locally: 31.3 s base + 2.4 s --selftest + 34.0 s
+//  --mutate = ~68 s, moving load from the tighter job to the one with
+//  headroom without raising either budget.
+//
+//  A CLIENT RPC DECLARED STABLE/IMMUTABLE RUNS READ ONLY UNDER POSTGREST
+//  (2026-09-26, live b553: hr_party_view wrote the rate bucket and every
+//  roster read answered 405/25006). Calls the whole class read-only.
 // ════════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

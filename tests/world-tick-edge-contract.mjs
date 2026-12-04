@@ -113,6 +113,48 @@
 //
 // Run: node tests/world-tick-edge-contract.mjs
 //      node tests/world-tick-edge-contract.mjs --selftest   (EC-3d's control, mutated)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — EC-3d control, mutation proof"):
+//  EC-3d, the control, carries its own proof since 2026-09-22. It shipped
+//  asserting the literal `+00:00` on the accrue path's rendering, which is
+//  the replay session's TimeZone talking — PGlite takes that GUC from the
+//  host's UTC offset — so the arm was red on any machine off UTC and green
+//  here, where the runner is UTC, with a failure message naming a spelling
+//  collision that had not happened. Database-free and milliseconds: the
+//  verdict is a pure function of three renderings and a label hash, and
+//  --selftest plants four defects in it (a converged tick spelling, a
+//  converged roster spelling, a canonicalising hr_seed, an accrue rendering
+//  that is no longer Postgres's) plus the two negative controls — a UTC
+//  session and an off-UTC one — that must stay silent. Per C4 the plain run
+//  above stays registered: only it answers "is this green when it should
+//  be" against the real Postgres renderings.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "World tick — the entry against the transport it deploys on"):
+//  AND DOES THE ENTRY SPEAK THE TRANSPORT IT DEPLOYS ON?
+//  (SEC_WORLD_TICK_M1_2026-09-21.md OP:TICK REVIEW findings T-1 and T-2,
+//  both P0.) tests/edge-tick-gate.mjs drives the same entry and was GREEN
+//  through both of them, because its `exec` stub answered `select now()`
+//  with an ISO STRING while `postgres` — and PGlite — parse OID 1184 into a
+//  JS Date. The entry did `String(<Date>)` and handed the result back as a
+//  `$::timestamptz`, which Postgres refuses (22P02), so probeWatermark —
+//  the FIRST engine statement of every character of every fire — threw, the
+//  fire still answered HTTP 200, and the 48 h shadow parity run that GATES
+//  arming would have journalled zero rows with every dashboard green.
+//
+//  The same class covers the per-window PRNG label: hr_seed hashes the
+//  LABEL, and the accrue path spells the instant the way Postgres renders a
+//  timestamptz into JSON (`.739123+00:00`, index.ts:785) while the tick and
+//  the roster spelled it `.739Z`. Same instant, different stream, so the
+//  parity number would have measured the PRNG rather than the tick.
+//
+//  So this file uses the transport: a real Postgres, the shipped `runTick`
+//  driving its own round trips through it, tick.js's own SEED_LABEL_EXPR
+//  and hr_tick_roster itself — no arm quotes the source back at itself.
+//  EC-1c, EC-2b, EC-2c and EC-3d are the negatives and they stay: EC-2c in
+//  particular pins a property nothing else asserts (the watermark probe is
+//  WRITE-CAPABLE and what stops it is hr_tick_settle step (7)'s null-version
+//  refusal — Security I-5). It was RED BY DESIGN and deliberately
+//  unregistered while the review was open; it is green, so it is here.
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';

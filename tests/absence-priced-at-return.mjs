@@ -68,6 +68,15 @@
 //   S3   the receipt reaches the client: `collected` on the body equals what
 //        the database moved, the envelope is the post-settle+commit state, and
 //        a commit refused AFTER a paid settle still carries `collected`.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Settle before mutate — the absence is priced at the state it was earned in"):
+//  SETTLE BEFORE MUTATE (Security F1, 2026-09-28). Every edge verb that adds
+//  or changes a priceable input settles the open window at the OLD state
+//  first. Measured orders, not markers: a pickaxe bought at return vs
+//  accrue-first at production shape (R1), a claim that settles (R1c), a
+//  feast eaten at return (R2), the cross-slot self-market loop (R3), the
+//  sub-minute no-write, the deferred remainder, the receipt on success and
+//  refusal, and the party fence's second class. --mutate plants five.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

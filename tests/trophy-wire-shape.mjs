@@ -36,6 +36,23 @@
 //
 // Exit: 0 green · 1 a finding · 2 harness (an anchor moved, a module would not
 // load, or --selftest could not plant a defect).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Trophy wire - the key is absent when the server did not answer"):
+//  ABSENCE MUST STAY ABSENCE ON THE TROPHY WIRE (Security F3, 2026-09-22).
+//  hr-accrue/index.ts reads the claimed trophy rows behind a savepoint that
+//  degrades on 42883 -- a database without hr_trophy_of, which is also this
+//  feature's own documented rollback. The emit said the key is "OMITTED
+//  entirely" on that path and then sent `trophies: []`, which the client
+//  mirror reads as "the server holds none for you" rather than "the server
+//  did not say" -- a Claim button live on a trophy the server answers
+//  already_owned with. Node cannot import a Deno .ts file, so the emit is
+//  lifted out of index.ts's BYTES at named anchors and EXECUTED, and the
+//  mirror is executed off disk after it: the assertions end at the question
+//  a player can see, not at a JSON key.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Trophy wire - base run"):
+//  A --selftest-only registration cannot tell a broken guard from a caught
+//  defect. Run the plain body too: only it answers "green when nothing is wrong".
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

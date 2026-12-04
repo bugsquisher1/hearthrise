@@ -47,6 +47,13 @@
 //                  still reads "Last hunt: ..." beside Summary, never an empty box (v0.2.131 visual gate, 922x423)
 //   DP-7 AN END ALREADY SEEN IS OVER  (party panel 2026-11-03) "Pip left the hunt, so Kell came home too", of a hero it ended off screen, stands
 //                  once that hero is shown with its summary (none beside the summary of the hero on screen: QA pass 13), and goes when the summary is closed, with no new answer from the server, and with or without a stored card to mark closed
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-24, step "Death popup (play.html)"):
+//  THE DEATH POPUP (tracker r15, Tyler 2026-10-19): a death opens a centred
+//  popup whose every line is the server's death row (where, the killer, the
+//  XP dying cost, what a Blessing kept, back in town), viewed, after a reload
+//  and on return from away; OK / Hunt summary store the dismissal so it never
+//  shows twice. --mutate plants nine defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

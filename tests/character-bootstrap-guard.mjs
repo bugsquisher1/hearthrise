@@ -56,6 +56,13 @@
 //   node tests/character-bootstrap-guard.mjs --mutate=<id>
 // A mutation that nothing catches is reported as SLIPPED and exits 1: a guard
 // that cannot demonstrate it sees failure is treated as broken, not as a pass.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Character bootstrap — an ensure that grants exactly the start kit"):
+//  CHARACTER BOOTSTRAP (2026-08-14-character-bootstrap.sql): hr_create_character
+//  is an ENSURE and grants exactly src/data/start-kit.js, read in Node. Base AND
+//  --selftest (19 mutants). catalogue_gold_drift was toothless until 2026-11-13:
+//  it patched the root catalogue, whose gold the shipped kit row then overwrote.
+//  MEASURED 2026-11-13 on the dev machine: ~3 s base + 14 s selftest.
 // ════════════════════════════════════════════════════════════════════════
 
 import { join } from 'node:path';

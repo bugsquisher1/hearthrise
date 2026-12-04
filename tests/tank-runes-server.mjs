@@ -22,6 +22,13 @@
 //        move, and two rune spells on skill melee.
 //   TR-4 BEFORE AND AFTER: before the two files the tank's two slots are refused (hr_hunt_slot_check); after, accepted.
 //   TR-5 A SECOND APPLY of the two files, in order, self-checks included, moves nothing.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Tank rune spells — both paths in a party, never alone, only the tank rows differ"):
+//  THE TANK RUNE SPELLS, THE SERVER HALF (the two 2027-05-25-tank-runes-* files, lane/b-tank-runes; Tyler 2026-11-19): a tank's bar with
+//  Frost Slam and Shelter is saved through the real bar check and both cast beside a Healer on both doors (the same world and tallies),
+//  never alone (party only); against the chain before them only the tank rows differ (two abilities, the shape's shieldBy, two rune
+//  spells on Melee); refused before and accepted after; a second apply moves nothing.
+//  Measured locally 2026-11-19: plain 142 s, --mutate 18 s on a cached chain (8 mutants).
 import { isMain } from './_is-main.mjs';
 import { bootReplay, manifest } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';

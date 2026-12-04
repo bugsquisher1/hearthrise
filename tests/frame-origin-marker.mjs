@@ -36,6 +36,14 @@
 // reading, so a marker that only appears in a comment does not count.
 //
 // Exit: 0 green · 1 a finding · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Frame origin marker — tick writers mark, the emitter asks (base + mutate)"):
+//  TICK FRAMES ONLY TO A LIVE WINDOW (2026-10-07-frame-emit-online-only.sql,
+//  REL_M5_FLIP F4c). The gate is marked by ONE line in each tick settle;
+//  the migration's §9 v1 checks the catalog at apply. This catches a later
+//  restatement or a new tick writer that loses the marker, or an emitter
+//  that stops asking hr_frame_wanted. No DB, milliseconds. The executed
+//  arms run in schema-drift --mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

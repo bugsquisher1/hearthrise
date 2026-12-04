@@ -49,6 +49,13 @@
 // because that gate can only exercise the keyless path.
 //
 // Exit: 0 clean · 1 a violation or a slipped mutation · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Anon rate gate (F4)"):
+//  THE ANON RATE GATE (F4, 2026-08-13). Reproduces Security's probe — 30
+//  anonymous calls against a limit of 20 must produce refusals — with the
+//  authenticated control that made the original finding legible, plus the
+//  forged-x-forwarded-for test that separates a real key from a decorative
+//  one. Must stay green before A11's server half is applied.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, existsSync } from 'node:fs';

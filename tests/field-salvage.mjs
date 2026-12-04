@@ -37,6 +37,17 @@
 // Prove RED:  node tests/field-salvage.mjs --selftest   (clean control arm too)
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-4, step "Field salvage - the tier armour drop rows keep the faucet rules"):
+//  FIELD SALVAGE (content pack 6). A {id, ch, salvage:true} row is a server
+//  faucet too: own-tier helm/boots/gloves/belt from GEAR_ITEMS, tradeable,
+//  art, no other source, not lucky; the monster has no lucky row and is not
+//  a fixture, boss or Hearthfind source; ch <= the tier rate and <= 4% of the
+//  gp midpoint per row, <= 5% for ALL the monster's gear rows; 0.5-10
+//  MEASURED hours (>= 0.25 h at the ceiling); LAST, one per monster, and a
+//  salvage-shaped row never ships unflagged (a walked ground's `gear: true` equipment row is
+//  tests/hunt-core/drop-tables.mjs's, run by the hunt-core step); bounty proof unchanged. Both
+//  paths on wild_boar. 12 mutations + a clean control arm, no DB.
 // ════════════════════════════════════════════════════════════════════════
 
 import { MONSTERS } from '../src/data/monsters.js';

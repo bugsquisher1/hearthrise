@@ -30,6 +30,11 @@
 // --proofs is the old full run. --remote hands the same plan to GitHub: a workflow_dispatch rehearsal of the lane's own range
 // (its base's merge base..HEAD), which the gate plans as a release push of that range: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Guards-for and player-read - the local tools' own proofs"):
+//  BATCH 5 PROOF ARMS (2026-11-13, lane/a-audit-guards): two local tools whose selftests are offline fixtures
+//  (< 1 s each, measured locally). guards-for picks the tests a lane's diff loads; player-read lists the player
+//  lines a release changed for the person who reads them.
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';

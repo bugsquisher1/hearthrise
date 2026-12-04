@@ -90,6 +90,15 @@
 //         stand the hero WALKS there (display only) and publishes the walk; the
 //         Home button leaves town; back in town, set down by the server mid-walk,
 //         it walks on to its stand; zero console errors
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-13, step "Town presence (play.html)"):
+//  TOWN PRESENCE (2026-10-18, lane/town-presence): two accounts in The
+//  Common see each other (the server's id, name, level, role, tiles), the
+//  position publish is capped, blocks are hidden at once, leaving leaves
+//  (Home, close, an in-flight publish), each answer replaces the list, a
+//  stale one shows nobody, and in the page a peer walks beside the hero
+//  with the one player menu. The server half is 2026-10-25-town-walk.sql's
+//  §6. The walking itself is world-town-home family T. --mutate plants 13.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

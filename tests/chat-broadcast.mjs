@@ -30,6 +30,14 @@
 //       reason is not a catch).
 //
 // Exit: 0 green · 1 a finding · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Chat broadcast — every line and whisper to exactly who may hear it (base + mutate)"):
+//  CHAT ON PRIVATE BROADCAST (2026-12-26-chat-broadcast.sql + -27-chat-
+//  unpublish.sql). Every stored line and whisper is broadcast once to exactly
+//  who may hear it (public topics, the account inbox for party lines and
+//  whispers, never a blocker), no client can send, and the chat tables are
+//  unpublished. --mutate plants 12 defects the file's §5 must refuse by name.
+//  MEASURED locally 2026-10-23: ~5 s plain + 139 s mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

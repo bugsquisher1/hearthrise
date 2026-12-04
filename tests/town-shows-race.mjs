@@ -27,6 +27,10 @@
 // scratch cluster. HR_PG_TEMPLATE = an existing chain database to clone, this lane's files applied over it, instead of the build of the whole chain.
 // mutant-anchors: supabase/migrations/2027-02-27-town-shows.sql, supabase/migrations/2027-03-04-town-works.sql, supabase/migrations/2027-05-05-hearth-moods.sql
 // Exit: 0 green (--mutate: every mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job pg17, step "Town shows and Town Works races (PostgreSQL 17)"):
+//  What gold buys in Havora, raced: the sink lock's price climb, the Hearth's last booking, the Crier's 30 s, a named
+//  fuel against a powder (the deadlock this race found), the Town Works' day cap and stage line, one key pressed twice.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

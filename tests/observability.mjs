@@ -70,6 +70,13 @@
 //         screen or signing out stops it; boot.js reports the game screen only after the account's other heroes have been read.
 //         (browser, the real SDK and the real Settings window) with the choice off and the game screen showing, the recorder is off and no
 //         recording is sent; ticking the switch starts it and unticking it stops it at once
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-21, step "Observability (Sentry + PostHog)"):
+//  TELEMETRY (2026-10-20): play.html served as hearthrise.net with the REAL
+//  vendored Sentry and PostHog, their ingest hosts routed: both wired with
+//  the account id only, inputs and chat masked, replay only in the game,
+//  the named events sent; nothing loads on localhost or with ?noanalytics=1.
+//  --mutate plants eleven defects (masking off, kill switch ignored, ...).
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { launchOptions } from './_chrome.mjs';

@@ -42,6 +42,14 @@
 // ============================================================================
 
 // mutant-anchors: none — the proof audits synthetic fake/*.js sources held in memory
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Arm-flag honesty — no comment may contradict its flag's value"):
+//  ARM-FLAG HONESTY: the comment above an arm flag is the ONLY documentation
+//  of where authority lives for that field, and every reader trusts it before
+//  the value. The b454 cutover armed everything in one commit and left eight
+//  comments saying "DORMANT" over a literal `true`; on 2026-08-31 the same
+//  staleness on MARKS_RECORD_ARM_ENABLED produced a real misdiagnosis. Pure
+//  source scan, no browser — run it with the other cheap gates.
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';

@@ -37,6 +37,19 @@
 // survives hr_ledger_prune while an aged accrue row beside it does not.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Account wallet — gems are paid once per account and seen by every hero"):
+//  ONE GEM WALLET PER ACCOUNT (2026-10-19-account-wallet.sql, Game Designer
+//  ruling 2026-10-11). Gems and Hearth Tokens moved from player_state (one per
+//  hero, so every gem source paid up to 5x per account and a hero-slot buy
+//  charged whichever hero was playing) to public.account_wallet, written only
+//  by an owner-only choke point (hr_wallet_credit / hr_wallet_debit) that keys
+//  every grant ONCE PER ACCOUNT, reads the ACCOUNT's day cap and journals each
+//  movement as one kind='wallet' ledger row. The migration's §8 is the arms;
+//  this guard runs it on the replay, plus the carry (per-hero balances summed
+//  once, journalled), the privilege probe as the real `authenticated` role, a
+//  byte-identical re-apply and the edge receipt (gems_paid, not the price).
+//  --mutate: eleven defects, each named by its arm. No credentials.
 // ============================================================================
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

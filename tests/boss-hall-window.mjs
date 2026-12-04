@@ -24,6 +24,10 @@
 //         before the wave, shows nothing
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-23, step "Keyed hall window (play.html)"):
+//  A KEYED HALL ON ITS GROUND'S PAGE (lane/b-barrow-boss-room, the Krell's Hold design's pieces 5-7): the press off with no key, one confirm
+//  sending ONE hr_boss_hall_enter, the boss bar's countdown of a hasted spell and its named add's line.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

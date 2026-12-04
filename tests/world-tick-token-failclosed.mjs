@@ -51,6 +51,20 @@
 //
 // Run:  node tests/world-tick-token-failclosed.mjs
 //       node tests/world-tick-token-failclosed.mjs --selftest   (mutation proof)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — a tick that could not derive refuses the apply"):
+//  SECURITY T-1 (SEC_WORLD_TICK_TOKEN_2026-09-23.md), P1. The token
+//  migration used to APPLY GREEN on a database where pgcrypto could not be
+//  resolved, and the world tick then answered `no_hmac` on every fire for
+//  ever — a migration that succeeds while disabling the feature it
+//  configures, with a `raise notice` as the only warning. This guard builds
+//  all three states the discriminator (`vault.decrypted_secrets`) can be in
+//  and reads the APPLY's own verdict: Vault + no pgcrypto must be REFUSED,
+//  the credential-free replay must still apply and still fail closed with a
+//  journalled `no_hmac`, and the working shape must pay nothing for the
+//  gate. --selftest: §0b off is still caught by d10, both off reproduces
+//  T-1, and §0b over-firing breaks the credential-free replay. (d10 alone
+//  is unobservable behind §0b; its control is tests/mutant-control.mjs.)
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';

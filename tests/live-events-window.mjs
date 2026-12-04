@@ -25,6 +25,11 @@
 //             counts down ("ends in 42 min"); when the window closes on the server's clock the plate goes at once
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-44, step "Live events window (play.html)"):
+//  LIVE EVENTS IN THE GAME (lane/b-live-events-client): switched off is invisible; an event end to end (the plate, the Hunts
+//  lines, the ground's page, a FREE Call out sent at the quoted 0); the server's clock (soon, the last hour, a window closing).
+//  The server's half is tests/live-events.mjs, the section's shape tests/envelope-contract.mjs.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

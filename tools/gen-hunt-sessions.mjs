@@ -124,6 +124,15 @@
 // unknown lane, a ground naming an unknown hunt or monster, an on-empty default
 // that is not `switch`, a stamina cap that is not a whole minute or a premium
 // cap below the free one, and a training id that collides with a named hunt.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Hunt sessions DB — bag, one open session, settle applier, tally = ledger"):
+//  Lane C1 hunt sessions (2026-10-21-hunt-sessions*.sql, ruling HR-2026-10-14):
+//  the catalogue is GENERATED from src/data (supplies, rule subjects, limits,
+//  travel, vendor value); on the real chain the bag conserves across pack /
+//  settle / restock / change / leave, one session is open, forged qty / time /
+//  windows are refused, a press only re-orders, tally = Σ ledger, and a second
+//  apply is byte-identical. --mutate plants eleven body defects (each red on
+//  its arm) and two text defects the file's own §8 must refuse.
 // ════════════════════════════════════════════════════════════════════════
 import { wholeViewOrRerun } from './pack/whole.mjs';
 import { readFile, writeFile } from 'node:fs/promises';

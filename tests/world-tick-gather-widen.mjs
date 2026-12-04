@@ -49,6 +49,14 @@
 // advisory lock serialising enrol and unenrol.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — gather widens by server enrolment; one stuck gatherer is named"):
+//  Gather widen, stage 1 (2026-10-10-world-tick-gather-widen.sql): the
+//  server enrols a RETURNING gatherer into tick ownership (hash bucket <
+//  permille, raw accrued_to inside 600 s, armed, unpartied, under the
+//  max_owned fuse), journalled, paying nothing; unenrol restores the
+//  operator cohort exactly; the stall judge names ONE stuck gatherer the
+//  aggregate floor hides; vitals' V6 restatement agrees; parked (mark at the horizon) is never a sentinel. --mutate: 25 mutants.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

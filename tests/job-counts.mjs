@@ -24,6 +24,11 @@
 //   J-ONCE     a second fire over the ended job writes nothing.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "Job counts — a job of 20 stops at 20 and does its THEN, both paths"):
+//  A JOB'S COUNT AND ITS "THEN" (1026-job-counts.sql + hr-accrue; plan L08). A gathering job of 20 swings
+//  exactly 20 and ends itself with the window open (the viewed settle) and the browser closed (the shipped
+//  runTick); its THEN of hunt is started once by the minute sweep, and never loops. --mutate: 4 edge-copy.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

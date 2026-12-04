@@ -29,6 +29,13 @@
 //                   detail_minutes keeps its detail, the cursor ends at the first hour it may not fold
 //   FENCE           a delete without the fold's flag, an update of an hour row, an early delete of an hour row: refused
 //   SWITCH          hourly = false: the cron's fold answers off and moves nothing
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Hourly journal — a fold moves no day read and keeps nothing it should not"):
+//  THE HOURLY JOURNAL (1047-hourly-journal.sql, FB-4). Plays four fixtures through their own doors, spreads their journal
+//  across a UTC midnight, folds it into hour rows and reads every day read before and after (day budget, the store's day
+//  cap, meta sums, journal rows, the monthly rollup by running the prune): all the same. Both doors save on after a fold;
+//  the cron's cursor keeps rows before the release and inside detail_minutes; the fence and the switch. --mutate: 10 defects.
+//  MEASURED locally on a cached chain: 9 s plain, 70 s --mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';

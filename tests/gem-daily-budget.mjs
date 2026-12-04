@@ -49,6 +49,11 @@
 //     measured headroom check when claim_reward merges.
 //
 // Exit codes: 0 = clean · 1 = a check failed · 2 = harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Gem daily budget — the per-day gem ceiling, and its mutation proof"):
+//  Was in tests/guards-unregistered.json as "asserts:false"; re-measured
+//  2026-10-07: the plain run asserts the 5,000/day gem ceiling (2.2 s) and
+//  --mutate installs a no-ceiling body and goes RED on it. Both run here.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

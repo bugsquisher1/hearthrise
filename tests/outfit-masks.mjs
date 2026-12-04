@@ -30,6 +30,14 @@
 // mutant-anchors: none — every --selftest mutant edits an in-memory copy of what it reads
 //
 // Exit: 0 green · 1 a finding, or a mutant escaped · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Outfit masks - mutation proof"):
+//  Hero outfit region masks (dyes, lane c-hero-masks 2026-11-05): every outfit is masked or held with a
+//  reason; each mask lines up with its shipped frames (no key on a transparent pixel), holds only the four
+//  region keys, is what a second byte-identical run of tools/world-art/outfit-masks.mjs writes, and its set
+//  loads on need, never at first open. --selftest plants a shifted mask, a key on the floor, a fifth colour,
+//  a half-transparent key, a moved anchor, a forgotten / doubly-listed / missing outfit, a non-repeatable run,
+//  hand edits, and the set loaded at first open.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';

@@ -42,6 +42,11 @@
 //   node tests/gear-stats.mjs --mutate   each rule driven red by a defect planted on an in-memory copy
 //
 // mutant-anchors: none — every mutant edits an in-memory copy of the rows or the sources, never a file
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Gear stats - derived by one formula, the scale view (12 mutants)"):
+//  EVERY PIECE OF GEAR IS THE ONE FORMULA'S (lane/gear-catalogue-steps, src/core/gear-stats.js, src/data/gear-profiles.js): the
+//  generated stat table is what the generator writes, no item module types a stat by hand, rarity never sizes the base, and on a
+//  Danger-scale ground every reader fights each piece halfway from the ground's base item Level to its own (the power step carries the tier).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';

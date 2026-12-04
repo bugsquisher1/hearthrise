@@ -58,6 +58,14 @@
 // One more is a runtime dial on <html> — --vh — in RUNTIME_ROOT.
 //
 // Exit: 0 green (or green-with-notes) · 1 an assertion failed · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Presentation floor - one source for design tokens"):
+//  slice 5 step 1 - src/styles/tokens.css is the single source of design
+//  tokens. Before it, 367 token declarations lived in four sheets at four
+//  points in the load order and 41 of them were shadowed later with a
+//  DIFFERENT value. This guard keeps the source single, keeps the four
+//  legitimate component-scoped variables on an allowlist with reasons, and
+//  ratchets the bare var() reads that nothing declares.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, cpSync, rmSync, existsSync, statSync } from 'node:fs';

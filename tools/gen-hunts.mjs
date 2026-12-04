@@ -19,6 +19,14 @@
 // (Security C2) a spawn that carries its OWN gate — a skill requirement, or a
 // boss/champion flag — because a hunt's only gate is band[0] and a gated
 // monster inside a hunt would be fought without its own gate ever being asked.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Hunts as named areas — generated catalogue, one engine, band gate"):
+//  Lane C1 (2026-10-20-hunts-*.sql): hunts as named areas. The hunt catalogue
+//  is GENERATED from src/data/hunts.js (unknown monster ids refused); the ONE
+//  engine rolls the next foe from the hunt's weights on its seeded rng; the
+//  attended loop and the away span agree on a mixed hunt (AWAY-1); the server
+//  files per-monster bestiary ops; training prices as before; the chain
+//  replays and re-applies byte-identically with the §4 band gate executed.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';

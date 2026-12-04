@@ -38,6 +38,15 @@
 // TRUE CONCURRENCY: PGlite is one backend. Two racing starts are serialised by the play locks every start takes
 // before it counts; the migration's §7 proves a start HOLDS them (pg_locks) and that the second of two starts for one
 // slot is refused; the lock order is read from the installed bodies (PC-CLOSED's last check).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-15, step "Play cap — four heroes at once per account and per network, every start door"):
+//  THE PLAY CAP (2027-01-19-play-cap.sql, Tyler 2026-10-17: up to four heroes
+//  play at once, per account and per hashed IP), on the real chain: the browser
+//  closed (the hunt door + the REAL edge set_activity refuse a fifth) and the hunt
+//  viewed (a CharacterSession's Enter is refused, its words say why), a yield /
+//  ground change / settle resume never counted twice, four on one network across
+//  accounts, and the party view's `ready` equal to what Start does. --mutate
+//  plants eleven defects on the chain end, each red on its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';

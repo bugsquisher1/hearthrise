@@ -37,6 +37,14 @@
 //             code and status, and the app turns that answer into the notice.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Closed rebuild — only the allowlist gets in; the wipe is one clean slate"):
+//  Closed rebuild (2026-10-21-closed-mode.sql + 2026-10-21-closed-rebuild-wipe.sql):
+//  a non-allowlisted account is refused hr_closed by the pre-request hook,
+//  hr_rpc_gate, hr_rate_gate and RLS; the allowlisted one plays; the wipe
+//  empties every player table once and keeps accounts and catalogues; the
+//  generated allowlist files admit and remove; anon reads no player-written
+//  table while closed. --mutate: 20 SQL/tool + 2 client mutants.
 // ============================================================================
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

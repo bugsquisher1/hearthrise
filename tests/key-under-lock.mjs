@@ -31,6 +31,15 @@
 //   KL-AGAIN    a second apply of the file AT ITS OWN PLACE in the chain (a boot up to it: 1058-hunting-blocks.sql later revokes the
 //               refill this file grants, so a chain-end re-apply re-grants a retired door) is byte-identical (schema, the three bodies
 //               and grants, hr_companion_grant's ACL, the client baseline), and its §0 pins refuse a body another file moved
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Key under lock — a second press of one key moves nothing (scaled hours, the Hearth, stamina) and the class census"):
+//  A SECOND PRESS OF ONE KEY ANSWERS THE FIRST, UNDER THE LOCK (2027-04-19-key-under-lock.sql, lane/c-audit-db-fixes): the audit's P1.
+//  hr_scaled_hunt_buy, hr_hearth_burn and hr_stamina_refill read their key only before hr_hunt_lock, so a second press that waited on
+//  the lock reached hr_apply with a decided key (ok, replayed, nothing charged) and banked hours / lit a town flame / refilled stamina
+//  free. The second press is played as the body it runs after the lock; KL-CLASS holds every definer verb of that shape to a read under
+//  its lock or a named check that refuses the second press. KL-TIME holds hr_time_buy (the hunting block that replaced the refill,
+//  1058-hunting-blocks.sql) to the same; KL-AGAIN re-applies the file at its own place. --mutate restores each old body (and drops a safe
+//  verb's check): 7 mutants.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

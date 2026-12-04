@@ -79,6 +79,16 @@
 //     hand to EXECUTE. PL/pgSQL EXECUTE does accept a multi-statement string.
 //
 // Exit codes: 0 = clean · 1 = a check failed · 2 = harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Server-tier static lints — grants, rate refusals, derivation chains, delta keys"):
+//  THE SERVER TIER'S STATIC LINTS, REGISTERED 2026-11-10. tests/run-sql-tests.mjs
+//  (grant hygiene, rate-limit refusals recorded, the hr_apply / hr_state_of
+//  derivation chains, every delta key classified) ran in NO job: it sat red on
+//  main with 77 fails for two weeks and four lanes reported it "pre-existing".
+//  Read: 56 were the lint behind the schema (29 in-place restatements, 24 Game
+//  Master journal, 1 undeclared chain line, 2 delta keys); 21 were 11 real
+//  findings, pinned by name in its OPEN_SERVER_FINDINGS (printed every run,
+//  stale pins fail). No database, about 2 s; --selftest plants 12 defects.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

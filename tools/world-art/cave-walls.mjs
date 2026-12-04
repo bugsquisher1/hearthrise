@@ -28,6 +28,12 @@
 //   node tools/world-art/cave-walls.mjs --selftest   a synthetic cave: no rock on a walked cell (and the count bites when it is
 //        planted), no straight run left on a staircase, faces on the south edges inside the wall row, a one-cell pillar kept,
 //        deterministic, palette-closed
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Cave walls - proof"):
+//  Cave walls (lane a-cave-walls 2026-11-17): tools/world-art/cave-walls.mjs draws a cave's walls from its map rows, the foot
+//  curving inside the wall cells only. --selftest: no px of a walked cell drawn as wall (and a wall grown onto the floor is
+//  counted), a one-cell staircase bends (no straight edge over 20 px), a south face stands in its wall row, a lone pillar
+//  keeps its rock, deterministic and palette-closed.
 // ════════════════════════════════════════════════════════════════════════
 import { createImage } from './png.mjs';
 import { noise, hash2 } from './ground-finish.mjs';

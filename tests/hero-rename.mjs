@@ -32,6 +32,15 @@
 // TRUE CONCURRENCY (two heroes claiming one name at once) is unverified locally
 // (PGlite is one backend): the charge and the name update share one
 // subtransaction and the unique canonical index decides, so the loser pays nothing.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Hero rename — the first name is free, a new one costs gold"):
+//  A HERO'S NAME (Tyler 2026-10-22): the first name is free, a change costs gold.
+//  The guard drives the real hr_hero_rename / hr_character_name_set on a replayed
+//  chain: the price row = src/data/hero-rename.js, the Level quote, every refusal
+//  moving nothing (gold, rules, taken, display name, hunt, other user), one charge,
+//  one ledger row, the replay free, one a day, the ACL. 8 mutations, §6 short-
+//  circuited. The client half (one priced intent, the section read safely, the
+//  refusal words, no free path) is pure node.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

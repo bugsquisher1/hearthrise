@@ -39,6 +39,19 @@
 // Prove RED:  node tests/hearthfind-authority.mjs --selftest
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-4, step "Hearthfind - hr_apply grants, journals, broadcasts, and clamps"):
+//  THE SQL HALF, ON A REAL DATABASE (PGlite, the ordered migration chain).
+//  An honest find pays ONE trophy + ONE ledger row + ONE broadcast + a
+//  receipt, with the SERVER's odds read from the catalogue (there is no delta
+//  field that could supply them); every shape forgery is bad_hearthfind and
+//  moves nothing; the ordinary `items` delta CANNOT mint a trophy, so the
+//  hearthfind arm is the only door and "broadcast what the ledger journalled"
+//  is true by construction; the 3-per-UTC-day clamp DROPS the find without
+//  costing the player the rest of the apply; the 30-second clamp suppresses
+//  only the public line, never the value; world_finds is public-read and
+//  client-unwritable; and re-applying the migration is a no-op.
+//  15 mutations, no credentials, production untouched.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

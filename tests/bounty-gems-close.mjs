@@ -20,6 +20,14 @@
 // --mutate plants the defects this lane is about into the file and requires
 // each to be refused at install by its §4 (a bug that cannot be applied beats
 // one that is detected) or caught by a named arm here.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Bounty RPCs gone, gem credit refuses (K4/K37), second apply identical"):
+//  2026-10-23-demolition-bounty-gems-close.sql (BETA_PLAN K4 + K37): at chain
+//  end the bounty RPCs do not resolve for a player, and the ONE gem credit
+//  refuses gems_retired (a 1-gem start kit is refused end to end, 0 gems land).
+//  The file re-applies byte-identically. --mutate plants four defects (a paying
+//  credit, a surviving claim, a kept baseline row, a client grant) and requires
+//  each refused at install by the file's §4.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

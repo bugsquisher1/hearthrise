@@ -41,6 +41,13 @@
 //      never on a body's tile (ART_DIRECTION §11)
 // --selftest copies the closure to a temp dir, plants one defect per family,
 // and requires that family to go red after a clean control.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "World hunt - mutation proof"):
+//  The hunt scene (lane W3) on the REAL engine's attended tick: the foe is
+//  G.activeMonster and next to the hero at every swing for tickMs 600..3600;
+//  knocked out = down with no floats; a swap breaks off with no corpse;
+//  no item name before the receipt; the overlay prints only the settled
+//  Analyzer; the room camera; one engine. --selftest plants 8 defects.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

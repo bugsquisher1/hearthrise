@@ -37,6 +37,15 @@
 //   M12 RE-APPLY IS A NO-OP. The file applied a second time leaves the schema fingerprint, the baseline rows and
 //       hr_bank_move's md5 identical.
 // TRUE CONCURRENCY is unverified locally (PGlite is one backend); M10 pins the order that makes it correct.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Bank move many — many stacks in one call is N single calls, all or nothing"):
+//  MANY STACKS IN ONE CALL (the UX flow audit 2026-11-11; 2027-04-13-bank-move-many.sql):
+//  hr_bank_move_many / hr_item_lock_many on a replayed chain, two accounts with the same
+//  kit: N single calls vs ONE bulk call leave Storage, the bag and the journal
+//  byte-identical; a locked stack, a full Storage, a hunting hero and bad input refuse
+//  the whole press by name and move nothing; one key, one rate token; lock order and
+//  ACL pinned; a second apply is a no-op. 12 mutations, the migration's own §0 / §6
+//  short-circuited so each catch is the guard's.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

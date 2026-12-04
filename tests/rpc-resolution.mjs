@@ -94,6 +94,29 @@
 //   node tests/rpc-resolution.mjs                  # check against the baseline
 //   node tests/rpc-resolution.mjs --update-baseline
 //   node tests/rpc-resolution.mjs --json           # machine-readable result
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "RPC resolution vs baseline"):
+//  THE POSTGREST RPC RESOLUTION GATE.
+//  The A9 retrofit (2026-08-11) rewrapped 35 live RPCs; every wrapper had to
+//  keep the original PARAMETER NAMES, because that is what PostgREST resolves
+//  on. Get one wrong and the migration reports success while the RPC starts
+//  answering PGRST202 to real players. That was checked by hand exactly once.
+//  This checks it on every push, against a committed baseline, with a control
+//  that must NOT resolve so the probe cannot silently go blind.
+//
+//  Read-only against production and needs no secret: 38 of the 41 calls are
+//  refused by Postgres before the body runs, 2 read the public leaderboard,
+//  and the anon key is public by design and already committed in
+//  src/net/supabase-bootstrap.js. `continue-on-error` is DELIBERATELY ABSENT —
+//  an RPC the client can no longer see is a player-facing outage.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "RPC resolution — mutation proof"):
+//  The RPC resolution comparator, mutation-proven against a REAL probe of
+//  production: an RPC that vanished (PGRST202 — the shipped failure), one
+//  opened to anon, a retired signature that resolved again, a changed
+//  return shape, an unbaselined RPC, one that stopped being probed, and the
+//  control blinded. Probes once and mutates the measurement, so this adds
+//  no extra network round trips.
 // ════════════════════════════════════════════════════════════════════════
 
 import fs from 'node:fs';

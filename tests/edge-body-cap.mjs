@@ -14,6 +14,13 @@
 //   BC-2  a declared Content-Length past it is refused before a byte is read
 //   BC-3  a body at the cap, and an ordinary intent, are read whole and parsed
 //   BC-4  index.ts reads the body only through readBodyBytes at MAX_INTENT_BYTES (no req.json / req.text)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "Edge request body is capped (64 KB, read through a counted stream)"):
+//  The verify_jwt verdict, mutation-proven offline: the 2026-08-23 finding
+//  itself (our own body answered a garbage bearer), verify_jwt = false, an
+//  undeclared function directory, declared-but-not-deployed, our own 401
+//  mistaken for the gateway's, and the lookahead parser bug that would
+//  check n-1 of n sections and report green.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

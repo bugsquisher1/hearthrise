@@ -29,6 +29,17 @@
 // full chain is replayed, and it is CAUGHT only when a LATER file refuses to
 // apply with an error that NAMES the mutated object. Any other failure is a
 // harness error (exit 2), never a catch.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Bounty abandon fee — server-priced, contract ends, second apply identical"):
+//  2026-10-04-bounty-abandon-server-fee.sql (Security P2): the abandon fee is
+//  priced from the server's active_bounty + Bounty-Hunter level, never a client
+//  number. Replays the chain up to the K4 retirement (bounty-gems-close drops
+//  these RPCs at chain end) and drives the gated wrapper as
+//  `authenticated`: the file re-applies byte-identically, the retired
+//  (level, reward) call does not resolve, a level-15 abandon pays 10 and ends
+//  the contract, a second abandon is refused, level 9 pays 0, and the ungated
+//  body reaches no client. --mutate plants four defects (§5 switched off so
+//  they reach these arms) and requires each CAUGHT by its named arm.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -41,6 +41,16 @@
 // mutant-anchors: supabase/migrations/ services/world-tick/
 //   (the mutants plant into the REPLAYED bodies of hr_apply / hr_tick_settle / hr_tick_roster, which
 //    any later migration may restate; 14 s, so any migration re-proves it)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "World tick — the security verdict, executed"):
+//  THE SECURITY VERDICT, AS AN EXIT CODE. Every arm of
+//  SEC_WORLD_TICK_GATHER_2026-09-19.md, executed: the tick reaches the
+//  writer only through the fence (S-1), the version CAS prevents a
+//  tick/accrue double pay (S-2), a replayed window is refused on the
+//  watermark alone (S-3), one gather roster call leases one channel and
+//  returns the character once (S-4), and an honest deferral is no longer
+//  counted as an overlap (S-5). It was RED BY DESIGN and deliberately
+//  unregistered while the review was open; it is green, so it is here.
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';

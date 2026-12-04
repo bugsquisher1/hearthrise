@@ -31,6 +31,14 @@
 //   F8  THE ACL: hr_materials_take is owner-only.
 //   F9  A SECOND APPLY IS A NO-OP: the schema, the three bodies and the rows are byte-identical.
 // TRUE CONCURRENCY is unverified locally (PGlite is one backend); F7 pins the order.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "House — builds take the bag, then Storage"):
+//  THE HOUSE BUILDS FROM STORAGE TOO (player feedback 2026-10-24): a deed, a room or a
+//  chest takes each material from the hero's bag first, then the ACCOUNT's Storage, all
+//  or nothing, the purse last, journalled by source (meta.from). The guard drives the
+//  real hr_unlock_buy (as the engine) and hr_storage_chest_build on a replayed chain:
+//  the regression (empty bag, full Storage builds), bag first, all or nothing, one
+//  account, not the house, the lock order and the ACL. 8 mutations, §5 short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

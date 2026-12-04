@@ -53,6 +53,34 @@
 // Exit: 0 green · 1 a real problem · 2 harness problem.
 //
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Client-state retired fields — a retired key strips, an authority key refuses"):
+//  A RETIRED KEY IS NOT AN AUTHORITY KEY.
+//  hr_put_client_state__ungated refused the WHOLE residue patch on any denied
+//  name. Right for `gold`; wrong for `buffs`, which was legitimate residue
+//  until 2026-09-13 20:47 UTC. One real player's hidden pre-b544 tab has sent
+//  it ever since — 603 refusals by 2026-09-14, 927-955/day by 2026-09-22,
+//  ~99% of every refusal vitals reports — and that account has saved no
+//  lootFilter, achievements or bestiary for nine days while the noise hid any
+//  real burst underneath it.
+//  2026-09-23-client-state-retired-fields.sql restates the body and splits the
+//  list: AUTHORITY names still refuse the whole patch, RETIRED names are
+//  stripped, journalled as `retired_field` (severity normal, one `why` per
+//  name so the breakdown says WHICH BUILD the tab is running) and the honest
+//  remainder saves.
+//
+//  This replays the REAL ordered chain and drives the REAL GATED WRAPPER the
+//  browser calls, so hr_rpc_gate and the hr_note_rejection decorator are
+//  exercised rather than modelled. The two assertions that carry it: the
+//  forged buff queue is stripped while lootFilter IS stored (the outage, and
+//  the 2026-09-13 security property, in one arm), and {gold:999} is still
+//  refused forbidden_field/gold with nothing stored and NOT filed as retired.
+//
+//  --without replays the chain STOPPING at the migration before this one —
+//  the database production runs today — and REQUIRES the guard to be RED, so
+//  it cannot go green against a chain that does not contain its own file.
+//  --selftest plants nine defects, each gate and gate-blind, plus --without
+//  and a comment-only negative control. No credentials; production untouched.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

@@ -19,6 +19,12 @@
 // GM hero, a gatherer until no gather activity survived, works the hearth's fuel run like BENCH.
 //   CAPPED  an idle hero whose stored HP is over its vitals' maximum (both reads cap it)
 // and every key tick.js reads (ok, version, state.active_kind / active_id / active_since / accrued_to) is the same.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Narrow town read — the tick's read gives the town engine what the whole hero gives it"):
+//  THE NARROW TOWN READ (1048-narrow-town-read.sql, FB-4). The world tick reads a town hero through hr_tick_town_state, not
+//  hr_state_of: for an artisan on a counted run with Storage, buffs and a tool carry, a Game Master gatherer with a carried
+//  fight, and an idle hero over its HP cap, the town engine's inputs and the tick's keys are identical from both reads.
+//  --mutate: 7 planted omissions in the read, each red on its hero. MEASURED locally on a cached chain: 4 s plain, 6 s --mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';

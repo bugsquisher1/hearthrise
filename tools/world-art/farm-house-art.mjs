@@ -17,6 +17,13 @@
 // and every candidate in each folder's note.json and candidates-*.png), drawn on hr-world-56-v2 and kept as returned: the plot is cut to
 // its opaque box, a house keeps its 64x64 cell (every pick stands its base on row 61, so the six line up). Nothing is scaled and nothing
 // is drawn here; a pick off the palette or with a partial alpha stops the run. The window lays them at x2 (calc(N * var(--art-px))).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Farm window (play.html)"):
+//  THE FARM WINDOW (2026-10-22, lane b-farm-window): plots at the server's cap
+//  (`farm_land`), plant / water / harvest / harvest-and-replant as intents,
+//  the plot tier at its quoted price, refusals in words. --mutate plants its defects.
+//  The window's art: tools/world-art/farm-house-art.mjs (--check: the plot and the House's tier pictures fresh from their PixelLab
+//  picks, and windows.css laying each at its own size).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';

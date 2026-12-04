@@ -21,6 +21,14 @@
 // KEY CENSUS: the retired storage keys may not appear at all — the rebuilt
 // client (2026-10-17) keeps no save, so a new reader or writer is a new rival.
 // ALLOW is empty; an entry needs a reason and is reported once it goes stale.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Retired capability copy - no sentence promises a local save"):
+//  RETIRED CAPABILITIES STAY RETIRED (2026-09-27). The cutover retired the blob,
+//  guest play, offline play and save files; Settings kept offering all four. A
+//  phrase-level scan of shipped copy (comments out, strings in, split literals
+//  joined) plus a census of the retired storage keys. --selftest: every rule
+//  injected goes red, comments/console/negative controls stay green, a stale
+//  ALLOW entry goes red. No browser, under a second.
 // ============================================================================
 
 import { readFile, readdir } from 'node:fs/promises';

@@ -26,6 +26,12 @@
 //
 // The selftest copies the modules to a temp tree, plants one defect per arm and
 // requires the named test to fail. No ?v= on imports here (tests/**, b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "World shell core - mutation proof"):
+//  The World shell (src/shell/*, not mounted until the cutover): the window
+//  manager (cap of 3, 60% dock, Esc, focus, phone sheet, keys, motion, inset)
+//  and the HUD contract (defaults, per-size-class layout, reset) on the pure
+//  modules; --selftest plants 11 defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

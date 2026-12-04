@@ -18,6 +18,11 @@
 // REFUSES (throws, nothing written): a price that is not a whole positive number of gold; a name or tag length out of the clans
 // table's own bounds; slow mode steps that are not strictly rising in both the room's rate and the wait; a batch that waits longer than
 // it sends, or more lines than a message holds; a friend link window past 30 days.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Social layer — the generated rules, clans, the friend link from both sides, the presence strip"):
+//  THE SOCIAL LAYER (1036 to 1039, lane/c-social FB-12): the clan, chat, friend link and presence rules the server reads are GENERATED
+//  from src/data/clans.js and chat-channels.js (tools/gen-social-catalogue.mjs); the clans, the clan chat with the castle hidden, the
+//  friend link from both sides and the strip are tests/social-layer.mjs, on the replayed chain.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';

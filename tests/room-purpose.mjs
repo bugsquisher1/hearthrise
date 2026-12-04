@@ -20,6 +20,11 @@
 //       rung pays is one the engine or the House window knows.
 // The Trophy Room's mounts are proven where they are drawn: tests/world-town-home.mjs F.
 // Ships with: 2026-11-30-room-perks-catalogue.generated.sql, 2026-12-01-garden-beds.sql.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "House — every room does one thing"):
+//  ROOM PURPOSE (game-designer ruling 2026-10-22): the Library speeds rune binding
+//  through the server perk channel, the Garden adds farm beds through the real
+//  hr_farm_plant, no room pays XP or yield. 4 mutations, the migration's §3 short-circuited.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 import { makeBonus, normalisePerkState, ROOM_PERKS, ROOM_PERK_KEYS } from '../src/core/perks.js';

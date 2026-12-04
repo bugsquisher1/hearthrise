@@ -18,6 +18,12 @@
 // nightly schedule, every dispatch, a pull request and every other branch run in full. A read that fails, an answer that
 // does not parse, or no such run: proven=false, and every job runs as it always did. A failure here can only cost a full run.
 // mutant-anchors: none — the selftest plants into planted run lists and copies of the rule list, never a file
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Release preflight, release-proven and the nightly line - their own proofs"):
+//  THE RELEASE'S OWN SPEED TOOLS (lane/ci-speed, 2026-11-18), offline fixtures, under 2 s together: release-preflight
+//  finds the pins (every --check twin in any job, mutant anchors, the CI shape) before a push; release-proven lets main
+//  skip a commit a green release run proved and can be fooled by no planted run; nightly-health says when a red,
+//  cancelled or stale nightly turns every release into a full sweep.
 import { appendFileSync } from 'node:fs';
 import { isMain } from '../tests/_is-main.mjs';
 import { PROOF_RULES, provedBy, readProved } from './lib/ci-history.mjs';

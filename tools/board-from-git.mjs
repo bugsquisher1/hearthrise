@@ -4,6 +4,24 @@
 // marker; everything above it is rewritten by this tool. Sources: BUILD.cache + CHANGELOG head,
 // origin/main vs local main, release/next branches, tests/schema-apply-order.json notes,
 // the last five merges, and the live-hash/apply-order guards' verdicts.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Board-from-git - CRLF-safe generated block, never a silent no-op"):
+//  THE BOARD'S GENERATED BLOCK MUST NEVER BE A SILENT NO-OP (2026-09-28).
+//  tools/board-from-git.mjs rewrites the STATUS table above the `_Last
+//  updated:` line in docs/planning/PRIORITY_BOARD.md (CLAUDE.md §8: the
+//  status section is GENERATED, never typed). The original replace regex
+//  hardcoded a `\n\n` tail on the END GENERATED marker, so a CRLF board
+//  (the file is edited on Windows as often as Linux) never matched --
+//  `--write` printed "board status section written" and left the file
+//  byte-identical, so the stamp went stale while the tool kept reporting
+//  success. Fixed to detect the file's own EOL, match `\r?\n(?:\r?\n)?`,
+//  emit the block in that EOL, and exit non-zero on --write if neither the
+//  marker nor the `_Last updated:` fallback anchor matched. --selftest
+//  plants a CRLF board and an LF board with a stale 2026-09-08 stamp,
+//  requires the fixed logic to update and EOL-preserve both, and requires
+//  the OLD hardcoded-`\n\n` regex to MISS the CRLF plant (the mutation
+//  proof that this selftest exercises the real bug). No database, no
+//  browser, sub-second.
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';

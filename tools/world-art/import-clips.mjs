@@ -22,6 +22,10 @@
 // The sheet keeps every row it had (idle, walk, the shipped clips) and the rows are rewritten in the sidecar's anim order.
 // Re-running is a no-op: a facing it writes is recomputed from its sources, so --check is the drift guard.
 // Exit 0 green · 1 drift or a missing source · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Hunt clips - drift"):
+//  The hunt's combat clips (lane a-hunt-clips 2026-11-10): every swing, flinch and fall in the sheets is what
+//  tools/world-art/import-clips.mjs lays from the reviewed raw frames named in tools/world-art/hunt-clips.mjs.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';

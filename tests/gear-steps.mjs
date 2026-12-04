@@ -35,6 +35,10 @@
 //   node tests/gear-steps.mjs --mutate   each rule driven red by a defect planted on a copy of the data
 //
 // mutant-anchors: none — every mutant edits an in-memory copy of the rows (structuredClone), never a file
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Gear steps - slot weights, the tier, five hidden Traits (33 mutants)"):
+//  PLAIN GEAR IN STEPS AND THE FIRST FIVE TRAITS (designer, lane/g-gear-steps): the slot weights sum to one, a tier is tierSteps,
+//  the Trait budget holds 04 section 10's guards, each Trait is a rule in the bar's own conditions, and the sample stays hidden.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';

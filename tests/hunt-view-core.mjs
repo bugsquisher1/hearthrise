@@ -43,6 +43,11 @@
 //         save already holds, and no pool over its max
 //   HUD-4 on the Danger scale the gold line between saves reads the swing's coin multiple (the dial's coinPm, as payKill pays), not the
 //         row's bare roll: a kill at coinPm 6400 shows 6.4 x its coin (lane/arch-pass; it read 1x and stepped up 6.4x at each save)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt view core"):
+//  The hunt screen's pure rules: the visual timeline (events once, a new
+//  envelope never restarts an animation, gaps hold, poses are walked to),
+//  sections replace, roles from weapons, float defaults, intents only.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, readFileSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';

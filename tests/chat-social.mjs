@@ -125,6 +125,15 @@
 //   CW-4  [page] the right-click menu on a name opens at page level with Inspect,
 //         Message, Add friend, Invite to party, Block (no Trade); a press on it never reaches the World;
 //         Inspect shows the worn items; zero console errors throughout
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-45, step "Chat and social (play.html)"):
+//  THE CHAT WINDOW AND THE SOCIAL SIDE (2026-10-18, lane/chat): lines are
+//  the server's rows (time, name, level, the weapon's role), one intent
+//  per send naming no sender fact, the server's channels, unread dots,
+//  whispers, blocks, item links from the catalogue, the one player menu
+//  at page level, and typing that never reaches the World's walk keys.
+//  The server half runs in the two 2026-10-25 migrations' self-checks.
+//  A right-click on the World opens the same menu. --mutate plants 23.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -27,6 +27,12 @@
 //         never wealth, clan power, renown, bosses or a skill no hero can have
 //   HP-8  the phone (922x423): the window is a sheet no wider than 400 px, nothing overflows sideways,
 //         and no text in it is under 12 px
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Roll of Honor window (play.html)"):
+//  THE ROLL OF HONOR ON SCREEN (lane/b-leaderboards): Z opens it; the server's rows,
+//  places (a tie is one place twice) and marks; ONE read naming a board only; the
+//  viewed hero found off the top list; empty boards honest; refusals in words and not
+//  hammered; only sourced boards offered; a sheet on the phone. --mutate plants nine.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -15,6 +15,15 @@
 // can never match there, and a red that cannot clear hides every other red behind it. So on `next` the mismatch is
 // REPORTED (printed, the run continues); on release/** and main, where the deploy must already have happened, and on every
 // other ref (a lane, a local run) it still FAILS. Packability (pack-edge's own problems) fails everywhere.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Edge bundle ceiling + the engine's map index"):
+//  THE EDGE PAYLOAD ONLY SHRINKS (architecture audit 2026-11-18, item 4). Each edge function's packed bytes
+//  (tools/pack-edge.mjs, what the deploy ships) stay under a ceiling that rises only with a written reason
+//  (--raise), and the engine reads maps through src/data/world/maps/grids.js, never the renderer's index.
+//  --selftest plants 17 defects and checks the writer 4 ways; about 2 s, no credentials.
+//  The Smoke suite's Edge payload guard reports a deployed-payload mismatch on `next` (the big release deploys the
+//  edge at the release, CLAUDE.md §3.3b) and fails it on release/** and main: tests/edge-payload-scope.mjs, a pure
+//  scope over every ref shape and its wiring in run-smoke, --selftest plants 10 defects. Under a second.
 // ═════════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';

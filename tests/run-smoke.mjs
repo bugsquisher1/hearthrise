@@ -16,6 +16,12 @@
 // ⚠ THIS FILE IS NOT THE GATE. IT IS ONE STEP OF THE GATE: the GitHub matrix
 // (.github/workflows/smoke.yml) is, and `node tests/run-ci-local.mjs` derives
 // the same list locally.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page, step "Smoke suite (node guards)"):
+//  The node guard suite (server, engine, economy, catalogue, secret,
+//  supply-chain, migration and edge-payload checks). Until the client reset
+//  (2026-10-17) this step also booted the old client and ran its in-page
+//  suite; both are deleted.
 // ============================================================
 
 import { runAll as coreGuards } from './core-purity.mjs';

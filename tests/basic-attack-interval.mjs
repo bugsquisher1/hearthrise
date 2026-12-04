@@ -21,6 +21,12 @@
 //
 // A HUNT swings at exactly this constant (accrual.js accrueHunt; the settle
 // holds paid = swings x interval). No gear, weapon or style scales it.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests, step "Basic attack — one 2.0 s interval, one source"):
+//  THE ONE BASIC-ATTACK INTERVAL (Tyler 2026-10-14: 2.0 s, every player and
+//  monster basic attack). I1 the value; I2 core, hr-accrue and a real hunt
+//  agree on it; I3 moving the constant moves the engine, and no second
+//  numeric copy exists under src/ or the edge. --mutate: five defects.
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';

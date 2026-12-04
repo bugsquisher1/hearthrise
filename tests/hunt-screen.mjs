@@ -126,6 +126,22 @@
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
 //   HS-31 ITS ANALYZER shows the trained skill's level, its XP an hour, the fee and the gold paid (the server's training section and
 //         skill_levels), and none of the hunt's rows (it read "Monsters killed 0, Level XP 0, Gold 0")
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-3, step "Hunt screen panels (play.html)"):
+//  THE HUNT SCREEN'S PANELS (2026-10-17, week plan steps 10-14): the party
+//  board, analyzer, bottom bar, settings editor, combat log and Settings on
+//  the fixture envelope. Built once and patched in place; edits are intents
+//  with the controls off until the server confirms; the analyzer shows only
+//  the server's section and only for premium; the bleed badge defaults;
+//  each log line once. --mutate plants ten defects; HS-7 is the bar slot editor.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Hunt screen shard plan — every mutant in exactly one shard, every shard in budget"):
+//  HUNT-SCREEN SHARD PLAN (2026-10-22, run 39765799475: shard 1/3 CANCELLED at
+//  46 min). No browser: the --shard=K/N lines in this file are 1..N of one N,
+//  the time-balanced plan for N puts every hunt-screen mutant in exactly one
+//  shard, and no shard is booked over 18 min (tests/hunt-screen.mutant-times
+//  .json). Four planted defects (a dropped shard, an off-by-one plan, a mutant
+//  planned twice, a shard over budget) must each be caught in the same run.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

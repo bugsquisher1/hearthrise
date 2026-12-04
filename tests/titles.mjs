@@ -27,6 +27,10 @@
 //   TT-AGAIN   a second apply of both files is byte-identical
 //   TT-CLIENT  the reader refuses junk; ONE intent with the QUOTE and no count; a stale quote re-reads; the refusals in the design's words; the hero's own town label
 // TRUE CONCURRENCY is unverified here (PGlite is one backend); two presses on one hero are ordered by hr_hunt_lock (the migration's header).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Gold sinks - setup slots, titles"):
+//  THE HERO SINKS (Tyler 2026-11-04): setups free then bought (a saved setup is never blocked, a new number past the count is refused by every verb);
+//  titles, where gold unlocks one only after the kills are earned. One key charges once, a forged price is quote_changed, per hero.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, rmSync, writeFileSync, cpSync } from 'node:fs';
 import { join, dirname } from 'node:path';

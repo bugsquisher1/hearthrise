@@ -37,6 +37,35 @@
 // ════════════════════════════════════════════════════════════════════════════
 // migration-arm: --execute hr_state_of
 // mutant-anchors: src/session/envelope.js src/session/residue.js
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Projected key set — hr_state_of's real keys vs the client's pin"):
+//  THE PROJECTED KEY SET, BY EXECUTION. hr_state_of is created once and then
+//  programmatically PATCHED by later migrations, so its shipped body is in no
+//  file and a grep is a guess. This replays the chain, calls hr_state_of on a
+//  probe character and fails if the real key set is not the one
+//  tests/no-client-copy-of-projection.baseline.json pins — i.e. the day a
+//  migration adds a projection, this is red until the client half is mapped.
+//  The TEXT half of the same guard (residue collisions, missing readers, the
+//  raw-read ratchet) runs in client-guards with no database.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "No client copy of a server projection"):
+//  THE META-GUARD. Every tests/*.mjs must be registered here, invoked by
+//  run-smoke.mjs, chained from another guard, or listed in
+//  tests/guards-unregistered.json with a written reason — and every step
+//  that passes --selftest must have a file that IMPLEMENTS it. Both halves
+//  exist because both failed silently: 12 guard files were reachable by
+//  nothing, and a --selftest flag a file ignores is a vacuous proof that
+//  reads exactly like a real one in a green log.
+//  THE CLASS TYLER NAMED ON 2026-09-14: "this has been part of releases like
+//  over a dozen times now" — auto-eat food, the play streak and the Renown
+//  record each regressed after they were fixed, because each fix landed the
+//  SERVER projection while the client kept its own persisted copy in
+//  RESIDUE_FIELDS and screens went on reading the copy. This forbids a
+//  persisted client copy of a projected value (except by name, with a
+//  reason), demands that every reader a mapping names actually EXISTS, and
+//  ratchets raw `G.<field>` reads in src/render, src/features and legacy.js
+//  so a new gate on the copy is red the day it is written. Text-only: the
+//  executed key set is pinned by the db-replay half above.
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';

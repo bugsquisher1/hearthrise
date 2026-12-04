@@ -64,6 +64,20 @@
 //   node tests/edge-jwt-gate.mjs
 //   node tests/edge-jwt-gate.mjs --strict     # unreachable control = failure
 //   node tests/edge-jwt-gate.mjs --json
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "Edge Functions verify JWT at the gateway"):
+//  IS verify_jwt ACTUALLY ON, ON THE DEPLOYED FUNCTIONS?
+//  supabase/config.toml pins it true for both functions and
+//  bug-report-bridge's own header states it as its contract. On
+//  2026-08-23 the deployed bug-report-bridge answered its own 400 to a
+//  caller holding `Bearer aaa.bbb.ccc`, while hr-accrue — same header,
+//  same project — was refused by the gateway. A file is not a deployment,
+//  and the existing guard (accrual-engine.mjs) only ever read the file.
+//
+//  Read-only against production and needs no secret, exactly like the RPC
+//  probe above: one POST per function with a garbage token, plus a control
+//  (the public leaderboard) that MUST succeed, so an unreachable project
+//  is reported as INCONCLUSIVE rather than as a green tick.
 // ════════════════════════════════════════════════════════════════════════════
 
 import fs from 'node:fs';

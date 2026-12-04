@@ -37,6 +37,11 @@
 //   CL-REACH     no client or engine role can reach the relay; one job, exact schedule and command.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "Alert relay — the watch, the relay, the dead-man"):
+//  WHO HEARS IT (2027-02-22-alert-relay.sql): the watch files only what is broken, the relay posts new criticals
+//  (capped, deduped, the webhook in Vault and nowhere else), the dead-man pings only if both ran clean. Against stub
+//  Vault, pg_net and pg_cron run history. --mutate: 39.
 // ═════════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

@@ -32,6 +32,12 @@
 //   CW-ONCE     a second apply is a no-op: the new hero is untouched
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Character wipe — the whole procedure, nothing left, the way back in"):
+//  The declared character wipe (2027-02-25-character-wipe.sql, STAGED in `excluded`): replayed CLOSED, a played account goes
+//  through the whole procedure in order. Refused with the market on or full, the sweep on, the game open, or any public
+//  table on no list; after it nothing but its account and social rows names it, read as text from every relation; two
+//  slots; every scheduled job answers on the empty world; it plays again. --mutate: 14 SQL mutants, one replay.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

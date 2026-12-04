@@ -30,6 +30,15 @@
 //       catch).
 //
 // Exit: 0 green · 1 a finding · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Server perf — per-hero accrue budget, rosters on live presence, cron history kept a week (base + mutate)"):
+//  SERVER PERF (2027-01-01-server-perf.sql). Each hero of an account has its
+//  own accrue budget (two heroes, 30 each: red on the old per-account gate),
+//  activity stays the account's; both hunt rosters read character_presence,
+//  never the dead last_seen_at; the cron detector keeps a week of pg_cron run
+//  history and logs its phase times. --mutate plants 15 defects the file's §4
+//  must refuse by name. MEASURED locally 2026-10-24: ~45 s plain cold (the
+//  chain boot) + 40 s mutate.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { ownHeroSlots } from './_slots.mjs';

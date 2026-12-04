@@ -33,6 +33,11 @@
 //         and has a Cancel that asks first (the swap time it loses) and sends ONE hr_faction_swap_cancel; FW-1 / FW-6 a ground's page names
 //         the side it pays ("Standing: Last Ember", with its mark) only while the factions are on (the Mill Cellar planted as paying in this
 //         test's copy); FW-6 a worn look with no row (a staged add-on's) is titled by its outfit, never its id
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-39, step "Faction window (play.html)"):
+//  THE FACTIONS ON SCREEN (lane/b-faction-ui, Tyler 2026-11-14): hidden with the `factions` switch off; the join prompt asks
+//  once with both sides drawn the same and "Not now" kept; ONE join naming a side, the side shown from the re-read; claims and
+//  swaps off until the server's numbers allow; a sheet on the phone. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

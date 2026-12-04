@@ -22,6 +22,11 @@
 //   R-CLIENT   no client role can execute the prune.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "DB retention — frames, the fire log, the run history"):
+//  WHAT THE DATABASE STOPS KEEPING (2027-02-11-db-retention.sql): frames past an hour go, chat
+//  lines stay, a run is bounded; the file's own §4 against stub Realtime + pg_cron schemas (PGlite
+//  has neither, so the chain replay skips those claims). --mutate: 6.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

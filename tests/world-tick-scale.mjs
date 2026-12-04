@@ -70,6 +70,12 @@
 //        leaves in the cut's F1 pass. The parked skip F9 also read is R9's.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — scale (due-only roster, shards, catch-up, ledger fold)"):
+//  World-tick scale (2026-10-11-world-tick-*.sql, the stage 2/3 gates of
+//  the gather widen): the roster serves only DUE characters and never
+//  hydrates them (counted calls), and the shipped runTick settles every one
+//  it serves. Arms grow with S2-S4. --mutate: every mutant red on its arm.
 // ============================================================================
 
 import { readFile, writeFile, cp, mkdtemp, rm } from 'node:fs/promises';

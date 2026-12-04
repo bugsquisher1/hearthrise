@@ -20,6 +20,11 @@
 //       limits (title 256, description 4096, field 1024, total 6000).
 //   B6  index.ts reads through readBodyBytes and builds through buildEmbed —
 //       no `arrayBuffer()`, no second local embed builder.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job edge, step "bug-report-bridge — metered body read + escaped staff embed"):
+//  bug-report-bridge: a chunked body past 3 MB is refused by a byte counter
+//  on the stream (never arrayBuffer()), and player text reaches the staff
+//  Discord embed escaped (no masked links) and capped per field. Offline.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';

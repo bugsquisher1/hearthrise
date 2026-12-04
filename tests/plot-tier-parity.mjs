@@ -51,6 +51,26 @@
 //                                               mutated in memory)
 //
 // Exit: 0 green · 1 a real problem · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Plot-tier price parity — client mirror vs server catalogue"):
+//  MOVED FROM client-guards 2026-11-28 (lane/ci-midnight-shard) with the self-check step below: client-guards took
+//  31.0 of 36 min on the fallback run 46117646677 (86%), these two 9.9 of it.
+//  THE PLOT-TIER PRICE — the client and the server may never disagree.
+//  b510 re-priced the farm plot tier in GOLD behind a farming level after
+//  production measured farm plants per day falling to ZERO for nine days
+//  (the only way off tier 1 was a 0.1%-drop Farmer's Deed, and turnip is
+//  the only tier-1 crop). That price now exists in FOUR authored places —
+//  the migration's UPDATE, the migration's own self-check, the client
+//  mirror src/core/farm.js PLOT_TIER_PRICES, and the GENERATED deed_cost
+//  catalogue — and a re-price that moves three of them quotes the player a
+//  number the RPC will not charge. It also guards the RULING: every tier's
+//  required farming level must stay STRICTLY BELOW the earliest crop it
+//  unlocks, so the tier can never become the wall again.
+//  Credential-free and text-only (it parses the four files, no replay), so
+//  it costs milliseconds. --selftest plants 9 defects, each of which must
+//  be caught by its NAMED assertion, plus 2 negative controls (a comment
+//  edit and a whitespace edit) that must stay silent; --mutate plants 3 in
+//  the real file text.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync } from 'node:fs';

@@ -54,6 +54,11 @@
 // --selftest copies the module closure (and the manifests) to a temp dir,
 // plants one defect per rule family into the copy (never the tree), and
 // requires the named family to go red — after a clean control.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "World core - mutation proof"):
+//  The renderer's pure rules on the real modules: y-sort, roofs, shadows,
+//  zoom/camera steps, map lint + mask hashes, A*, Wang, routing, art budget,
+//  layer order. --selftest plants 18 defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { judgeMutants, inMutantBatch } from './_mutant-batch.mjs';

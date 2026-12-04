@@ -58,6 +58,19 @@
 //
 // Exit: 0 green · 1 an assertion failed · 2 harness.
 // NO ?v= on the imports (this is tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "hr_apply final body — the restatement's pins still bite"):
+//  …AND THE RESTATEMENT THAT PAID hr_apply's CHAIN DOWN KEEPS ITS PINS. A
+//  restatement is the one migration shape that can silently DISCARD work: it
+//  overwrites a body wholesale, so if production has drifted the drift
+//  vanishes with no error. 2026-09-14-hr-apply-restatement.sql answers that
+//  with two assertions — §0 refuses to run over a body it cannot name, §3(a)
+//  sweeps one derived section-unique marker per section of the COMMENT-
+//  STRIPPED text — and this is their mutation proof (Security C1/C2). It also
+//  holds the FINAL-BODY constants tests/buff-queue.mjs, renown-projection.mjs
+//  and away-receipt-journal.mjs import to find the file that owns the live
+//  text, so a stale blind anchor fails here rather than making their arms
+//  vacuous. Replays the chain in PGlite; no credential.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

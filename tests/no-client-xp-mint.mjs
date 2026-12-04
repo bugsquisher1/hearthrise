@@ -67,6 +67,16 @@
 //
 // Usage:  node tests/no-client-xp-mint.mjs [--selftest] [--list]
 // Exit:   0 green · 1 the ratchet moved the wrong way · 2 harness
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "No client XP mint — every addXp is a prediction or a server value"):
+//  NO CLIENT XP MINT (b521): the same shape as the farm guard, one rung up.
+//  buryBones() was `removeItem + addXp('prayer', …)` with no intent, no RPC
+//  and no settle for 256 builds — paione: "I can bury a gazillion times and
+//  get the exp and keep the bones." A grep for addXp is not a verdict (most
+//  sites are legitimate predictions or apply a value the server returned),
+//  so this RATCHETS the count of call sites OUTSIDE a written-down
+//  classification, at 0, plus the three named direct `G.skills.x =` writes.
+//  --selftest plants the exact deleted line back and requires it red.
 // ============================================================================
 
 import { readFileSync, readdirSync } from 'node:fs';

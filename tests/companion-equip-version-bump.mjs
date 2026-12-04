@@ -46,6 +46,15 @@
 // Exit: 0 green (or, under --mutate, every mutant caught) · 1 red · 2 harness.
 // Protocol: tests/mutant-control.mjs (`[mutants] N`, `[mutant] <id> caught|survived`;
 // HR_MUTANT_CONTROL=1 plants nothing).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Companion equip bumps version (base + mutate)"):
+//  EVERY WRITE OF THE EQUIPPED PET BUMPS THE ROW VERSION. hr_apply's
+//  companion_not_equipped refusal is a stall, not a bug, only because a
+//  swap turns an in-flight settle into version_conflict. CE0 the scan sees
+//  hr_companion_equip; CE1 every UPDATE/upsert SET of companion_equipped
+//  carries version = version + 1 in the same statement; CE2 no record-field,
+//  dynamic-SQL or MERGE write; CE3 no client role holds UPDATE on the column;
+//  CE4 a real equip moves version by exactly 1. --mutate: 10 mutants.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay } from './schema-replay.mjs';
 

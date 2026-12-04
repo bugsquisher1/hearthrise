@@ -37,6 +37,11 @@
 // shrinks. A dead export or orphan not on it is RED; an entry that is alive again, or gone, is RED as STALE until its
 // line is deleted (--write prunes). The edge's own dead paths (the worker, rested and away imports in accrual.js) are
 // alive by this definition because the edge imports them: cutting those is an engine lane, not this guard.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Cleanup slice 3 - dead export census"):
+//  slice 3 — deletions proven dead (derived censuses, never hand-pinned).
+//  Appended at the END of the file on purpose: slice 2 is appending its own
+//  steps here too, and two blocks under distinct comments merge cleanly.
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';

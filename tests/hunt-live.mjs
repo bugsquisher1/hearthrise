@@ -156,6 +156,15 @@
 //         factor and a same-class pair its own smaller cell, on the server's commits (browser closed, one long settle) and
 //         viewed (the prediction's own `xp` events), the same XP on every path; every commit matches. The swing the
 //         prediction runs past the last commit shows what the server's next commit pays.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job artisan-selftest, step "Hunt live view"):
+//  MOVED HERE FROM client-guards 2026-10-24: client-guards ran 20.3-20.9 min of
+//  its 24 (87%) on runs 40034325773..40043808165, this step 500-546 s of it; this
+//  job ran 2.7-3.6 min of 56. Node only, no browser, no database: any job serves.
+//  client-guards ~11.8 min (49%), this job ~12.7 min (23%).
+//  The live view (option B, 2026-10-19): the browser's swings are the server's (determinism over
+//  commits and seed refreshes, solo and party), loot is not foreseeable from what the browser
+//  holds, a divergence eases back, and a melee hero holds its tile like the sim's.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

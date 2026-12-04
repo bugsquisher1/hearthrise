@@ -39,6 +39,16 @@
 //
 // NO CREDENTIALS. NO NETWORK. NO `?v=` on the imports (tests/**, b332).
 // Exit: 0 green · 1 a violation · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Settle before mutate — an unpaid window refuses a priced-input write"):
+//  THE ABSENCE IS PRICED AT THE STATE THAT EXISTED DURING IT (Security F2/F3,
+//  2026-09-28, docs/planning/SEC_ABSENCE_PRICED_AT_RETURN_2026-09-28.md).
+//  R5: a client-direct RPC (and a non-stamping hr_apply) on a 7.25 h-stale row
+//  is refused settle_first and writes nothing; the same claim pays once the
+//  window is settled. R4: in the world-tick harness a mid-absence tool swap
+//  prices each window at its own state and the split settle equals the tick
+//  fold. S1: both migrations re-apply byte-identically. --selftest plants a
+//  12 h threshold and a tick that skips the version re-seed; both must go RED.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

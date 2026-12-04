@@ -30,6 +30,15 @@
 // src/ and supabase/functions/hr-accrue/ (Node cannot import a string, and the
 // edge reaches src/ by relative path), so the mutant sits on disk at the same
 // relative depth as the real file.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "W0 - ammo runs dry, Runecrafting starts alone, Prayer wards every path"):
+//  W0 COHERENCE AUDIT, TOP-10 #7 / #8 + THE RUNECRAFTING RULING.
+//  An empty bow/staff slot is "run dry" (never better than running out),
+//  attended and away; the free tier-1 rung of every ammo ladder is in the
+//  starter kit and the shop; Runecrafting's level-1 loop (mine essence ->
+//  cut blanks -> bind Earth -> spend it casting) closes with nothing else
+//  trained; the Prayer ward lands identically attended, away and on the
+//  10 s world tick. 10 mutations, credential-free, seconds.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile, cp, mkdtemp, rm } from 'node:fs/promises';

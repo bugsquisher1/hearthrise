@@ -55,6 +55,14 @@
 // A set-returning body becomes `return query <body>` (rows compared as a multiset: a SQL function's row order is no
 // contract). Still left, each for a guard that cannot move here: hr_hunt_member_read, hr_shop_view (full-chain
 // mutants patch them in their own files, see above). Volatile SQL (hr_admitted, an RLS predicate) is not this class.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Settle budget — calls a watched 4-hero settle may make; the plan-cache files change no byte"):
+//  WHAT ONE WATCHED SETTLE MAY CALL (lane/c-settle-cost-2, 2026-10-30): tools/settle-cost.mjs's viewed door
+//  (four heroes, frames on, live's 4 live asks per 3 settles) on the replay, CALL COUNTS, never ms: hr_state_of
+//  <= 5.33 a settle (SB-1), the weapon lookup read once (SB-2), no stable SQL helper re-planned per call on
+//  PostgreSQL 17 (SB-3), and the lane's two files change no envelope, engine input or hunt view byte (SB-4).
+//  --mutate: the hunter's hello reads the envelope again (index.ts text and the bench), a per-row weapon
+//  lookup, a helper back to SQL, a helper answering one key differently.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';

@@ -13,6 +13,15 @@
 //   DC-8 the top bar's depth sits in its own quiet mark (.ht-mark, the body face), never inside the ground's Cinzel name
 //   DC-12 a saved Risk says "from next hunt" only while the hero is hunting (audit 2026-11-30 P4-c)
 //   DC-9 a plan with no Risk shows the server's default (Steady) pressed with its line, never "Pick a Risk"; the server's own stance wins
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Danger client - Risk pick and depth on the band"):
+//  SAY WHY (Tyler 10-25: "if I try to do something and can't, tell me
+//  why"; the item menu's Cook all was greyed with no words): every intent
+//  site in the shell shows its refusal, every control off for a rule says
+//  why on screen (not a title), the words carry the server's numbers, and
+//  play.html shows Cook all, a short Shop buy and a locked hunt saying why.
+//  THE DANGER SCALE'S CLIENT HALF (1056-danger-scale.sql): the Risk pick is one intent, the depth reads
+//  "Depth N of 20" on the ground's band and never the raw step.
 // ════════════════════════════════════════════════════════════════════════
 import { dangerOf, parseDanger, depthOf, onScale, STANCE_IDS } from '../src/session/danger-sections.js';
 import { setRisk, riskOk } from '../src/session/danger-intents.js';

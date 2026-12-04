@@ -15,6 +15,10 @@
 //   D2  src/shell/hud.js imports nothing from src/net, src/core or the engine,
 //       and calls no intent, RPC, fetch or server client
 // A new reader is a design decision: move the field out of the residue first.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "HUD layout display-only - mutation proof"):
+//  The `hudLayout` residue is display-only: read by the HUD and the residue
+//  store alone, and the HUD talks to no server.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, readdirSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname, relative, sep } from 'node:path';

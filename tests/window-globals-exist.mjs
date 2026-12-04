@@ -30,6 +30,11 @@
 // Prove RED:  node tests/window-globals-exist.mjs --selftest   (plants each shape)
 //
 // NO ?v= on the imports (tests/**, not a browser module — b332).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Cleanup slice 3 - window globals census"):
+//  slice 3 (b515) - the window.Hearthrise* census. A misspelt global is silently
+//  undefined, so the feature behind it is DEAD rather than loudly broken:
+//  window.HearthriseAccrue kept the dungeon-settle arm off while the flag said ON.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, readdirSync, statSync } from 'node:fs';

@@ -29,6 +29,10 @@
 //
 // The selftest copies src/ to a temp tree, plants one defect per arm and requires the
 // named test to fail. No ?v= on imports here (tests/**).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Market window - mutation proof"):
+//  The Weighhouse before a press: the buy plan, the fee and cut, the refusal words, the
+//  gesture's key, the notices, the price sample; --selftest plants 14 defects into a temp copy.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

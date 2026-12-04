@@ -60,6 +60,11 @@
 //       dummy, a hero slot, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
 //       "Need N more"; every price the server's; Show opens where it is bought
 // No ?v= on imports here (tests/**).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
+//  The end-of-hunt summary and the death explanation: names the killing
+//  blows, an event id counts once, Hunt again is ONE hr_hunt_enter with
+//  the same settings, the stored history is bounded.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, mkdtempSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

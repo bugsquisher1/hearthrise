@@ -28,6 +28,12 @@
 //              so inside a Hearthrise window a hunt reads no XP window and a Friday reads like a Tuesday
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Armed switches — scaled hunts, the Bonus XP weekend and Open Halls for a stranger, and the guards' quiet calendar"):
+//  THE ARMED FEATURES, PLAYED BY A STRANGER (2027-05-14-arm-switches.sql, lane/c-arm-switches): on the live calendar a stranger buys a
+//  scaled hour and hunts the Cellar at its Level, earns the Bonus XP weekend's +25% and calls the Rat King for no gold in Open Halls;
+//  a second apply moves nothing. Every other guard boots the quiet calendar (tests/schema-replay.mjs quietCalendar), so no guard reads
+//  another fee or Level XP on a Wednesday evening or a bonus weekend: AS-QUIET holds that. A scaled run sets no best. --mutate: 8 defects.
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

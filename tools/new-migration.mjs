@@ -34,6 +34,37 @@
 // rewrite every such literal is replaced. A chain that does not replay as it stands moves nothing;
 // --no-repin moves the name alone (a NAME-4 sibling whose body is re-derived by hand anyway) and
 // says so. tests/live-hash-drift.baseline.json is the Coordinator's and is never re-pinned here.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-14, step "Apply-order honesty — the deployment record vs the measurement"):
+//  ...AND DOES THE DEPLOYMENT RECORD AGREE WITH THAT MEASUREMENT?
+//  The step above measures what production runs. The apply notes (one sidecar
+//  per migration, supabase/migration-notes/, since 2026-11-19; before that
+//  tests/schema-apply-order.json) are what an OPERATOR reads to decide what
+//  still has to be run — and on
+//  2026-09-06 its `_order_notes` said "STAGED, NOT APPLIED" for FOURTEEN
+//  migrations that were measurably live, including three whose own notes
+//  predicted the post-apply hash the baseline had already measured as the
+//  LIVE one. Both records existed; nothing compared them. An operator acting
+//  on the file would have re-applied all fourteen believing they were new;
+//  every one happened to be anchor-guarded and idempotent, so they would have
+//  failed closed — the next one might not.
+//
+//  Credential-free by construction: it reads the sidecars and the baseline and
+//  nothing else, no replay and no database, so it costs milliseconds and can
+//  sit next to the guard whose measurements it consumes. A file is called
+//  APPLIED only when it is the LAST file in the apply order touching a
+//  tracked body that production carries — "last" because a later restatement
+//  already contains an earlier file's change, so anything short of that
+//  proves nothing and the guard stays silent rather than accusing.
+//  --selftest plants both directions (a STAGED note on a live migration, an
+//  APPLIED note on a body the baseline measured as absent), a structural
+//  drift between the two files, and two NEGATIVE CONTROLS that must stay
+//  silent.
+//
+//  MIGRATION NAMES (CLAUDE.md rule 12, 2026-11-19): every migration has its
+//  sidecar, a new one is NNNN-<slug>.sql from tools/new-migration.mjs, and two
+//  same-sequence siblings (two lanes cut from one base) never write one
+//  function. The tools that make and flip those files prove themselves here.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, renameSync, mkdirSync, mkdtempSync, rmSync, readdirSync, statSync, cpSync } from 'node:fs';
 import { join, normalize, basename } from 'node:path';

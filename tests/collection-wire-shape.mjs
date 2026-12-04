@@ -22,6 +22,15 @@
 //   C4  every `...(bestiary ? { bestiary } : {})` emit carries the collection spread
 //
 // Exit: 0 green · 1 a finding · 2 harness (an anchor moved).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Collection wire - the log earns rungs from server counts only"):
+//  LEDGER OF FIRSTS (2026-09-27): the Collection log earns a rung ONLY from
+//  the server's counts. hr-accrue reads count(hr_collection_of) in its own
+//  savepoint and emits `collection: { found }` beside every bestiary spread
+//  (omitted on 42883, any other error propagates); collection-log.js gates
+//  on that and on the hr_bestiary_of mirror, never on G.bestiary /
+//  G.collection. The read and projection are lifted out of index.ts's bytes
+//  and executed; the consumer runs in a vm. --selftest plants each defect.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';

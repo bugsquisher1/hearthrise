@@ -92,6 +92,13 @@
 //   over the §3 block is the part §3 cannot see: the whole replayed chain rather
 //   than one file, the aged/live boundary across twelve kinds and two
 //   characters, and property (4) — that no per-day ceiling in any RPC moves.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-2, step "Ledger rollup — a prune conserves every currency and moves no ceiling"):
+//  THE 90-DAY LEDGER ROLLUP HAS NEVER FIRED ON PRODUCTION (first real fire ~2026-11-21).
+//  This replays the chain, seeds aged ledger rows, runs hr_ledger_prune the way cron
+//  does and asserts every currency is conserved to the unit (gold, xp in AND out, qty,
+//  gems), the prune is idempotent, no per-day ceiling moves, and takes a census of every
+//  function that reads a LIFETIME fact out of a 90-day table. --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
 
 import { bootReplay } from './schema-replay.mjs';

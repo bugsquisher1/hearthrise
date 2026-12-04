@@ -27,6 +27,13 @@
 //         tips turns the switch off for every open hero, now and after a reload; the setting on brings the card back,
 //         now and after a reload
 // Exit: 0 green · 1 a rule red · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-13, step "Town criers and the tips switch"):
+//  THE TOWN CRIERS AND THE TIPS SWITCH (2026-11-11, lane/b-town-criers, Tyler: tips
+//  are never mandatory; NPCs call out tips in Local chat): the rows, a fresh hero's
+//  first line, the clock and its turns, quiet in a viewed hunt, the Show tips switch
+//  and its Settings row, the re-read keeping a crier's line, Got it and Don't show
+//  tips now and after a reload. Pure node. --mutate plants 11.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

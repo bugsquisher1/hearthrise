@@ -110,6 +110,14 @@
 // ════════════════════════════════════════════════════════════════════════
 // mutant-rule-functions: checks
 // mutant-runner-functions: main sweep bounded selftest
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page, step "Client boot (play.html, index.html)"):
+//  THE NEW CLIENT, BOOTED (2026-10-17). play.html in a real Chromium with
+//  supabase-js and the two REST paths stubbed: sign-in, the characters
+//  screen, the World pane + shell for a character, a second character
+//  beside it, sign-out clearing every session copy, the reset link and the
+//  closed-game notice; plus the static notice page at /. Its --mutate
+//  (98 planted defects) runs in in-page-41..43, a third each.
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
 import { readFile } from 'node:fs/promises';

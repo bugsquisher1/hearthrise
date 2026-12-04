@@ -25,6 +25,13 @@
 // caught) is the guard's own CI step; this file adds only the half nobody ran.
 //
 // Register a guard here once it speaks the protocol.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-15, step "Mutant control — every arm survives when nothing is planted"):
+//  THE CONTROL HALF OF A MUTATION PROOF. Every registered guard is re-run
+//  with HR_MUTANT_CONTROL=1 (nothing planted, scope kept); any arm that
+//  still reads "caught" is caught by something other than its mutant
+//  (measured 2026-10-07: world-tick-token-failclosed MF2). --selftest feeds
+//  it the five ways a control can lie.
 // ════════════════════════════════════════════════════════════════════════
 
 import { spawn } from 'node:child_process';

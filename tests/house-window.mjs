@@ -39,6 +39,12 @@
 //         Room hangs nothing): the server still lists its next rung, open and payable,
 //         and the window says nothing is to build, claims no perk and offers no purchase;
 //         before the home opens it, the next deed does not name it and it waits on nothing
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "House window (play.html)"):
+//  THE HOUSE WINDOW (2026-10-22): the account's one home from the server
+//  (`home`, `depot`), a chest at its quoted price after a confirmation, a
+//  room rung through the engine's unlock_buy, refusals in words, fails safe.
+//  --mutate plants six defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

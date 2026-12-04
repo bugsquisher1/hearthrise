@@ -41,6 +41,13 @@
 //       `.id` that would let `monsterIdIn` short-circuit.
 //
 // Credential-free, database-free. Exit: 0 green · 1 a finding · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Trophy call sites - one drop rate, no ladder lift (selftest)"):
+//  ONE NUMBER FOR A KILL (Security F4/F5, re-pointed by the closed rebuild).
+//  The Fight screen, the loot preview and the hunt engine's ctx, lifted out
+//  of the shipped bytes and executed for a top-trophy/top-charm holder, quote
+//  the same drop and damage multipliers and name no ladder lift. --selftest
+//  plants 4 defects (each caught by name) and a silent control.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

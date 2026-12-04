@@ -42,6 +42,15 @@
 //
 //   node tests/balance-calibration.mjs            the guard
 //   node tests/balance-calibration.mjs --mutate   plants each drift below and proves the guard turns red on it
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests, step "Balance calibration — the simulator against recorded hunts"):
+//  THE SIMULATOR REPRODUCES REAL HUNTS (Tyler 2026-11-19: "rebuild the audit auto hunts to make sure what we are testing is
+//  accurate to the game"): the recorded parties in tests/fixtures/balance-calibration.json (aggregated, anonymous) replayed on
+//  the real engine with each seat's own XP, kit, bar and stock must land on the server's tally: 10% on kills, Level XP, coin
+//  and damage dealt, 15% on damage taken, 25% on healing, 40% on store gold, no deaths where the record has none; and the
+//  played profile (tools/balance-sim/played.mjs) within 20%. A balance change made on purpose declares its shift in the
+//  guard. --mutate: monsters harder, more HP, more XP, more coin, the recorded bars ignored, a bent record, the played
+//  profile lost, an account key or a stored slot id in the fixture, nothing judged.
 import { readFileSync } from 'node:fs';
 import { run, FIXTURE } from '../tools/balance-sim/calibrate.mjs';
 import { loadCellRunner } from '../tools/balance-sim/cell.mjs';

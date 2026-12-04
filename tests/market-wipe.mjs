@@ -28,6 +28,13 @@
 //   W-REOPEN   market-on then applies, a new listing lands, and a third apply of the wipe leaves it alone.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Market wipe — one clean market, sweep paused, nothing else moved"):
+//  The market's half of a declared wipe (2027-02-20-market-wipe.sql + -resume.sql, STAGED in `excluded`;
+//  Security market review change 3): replayed CLOSED, a real market trades, the wipe empties listings, sales and
+//  the daily rows with the sweep unscheduled, once; refused with the market on or the game open; no character,
+//  bag, Storage, purse or ledger row moves; pre-wipe goods cannot come back; market-on waits for the resume.
+//  --mutate: 10 SQL mutants.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

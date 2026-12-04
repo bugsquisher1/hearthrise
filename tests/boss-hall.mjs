@@ -35,6 +35,11 @@
 //              the windows are cut
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "Keyed hall - pays, one door, the key under the lock, both paths"):
+//  A KEYED HALL (lane/b-barrow-boss-room, the Krell's Hold design's engine pieces 5, 6, 7): a room a key opens that PAYS, a named add with his own
+//  kit, a spell that speeds up under a line. tests/boss-hall.mjs is the engine on the real settle, tests/boss-hall-db.mjs the server's half, both doors.
+//  WHAT A HALL'S CARD SAYS WINS, WINS (lane/d-audit-f22, the QA audit's F22): tests/boss-hall-advice.mjs plays Krell's Hall card as written.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

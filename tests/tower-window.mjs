@@ -62,6 +62,16 @@
 //         set the record, and then the board's Rank #N (+ heroes passed) and Passed <name> (last.board), never on a climb that set
 //         none, never "died"; Open chest and Climb again open the Tower's tabs, Hunt again is off, and the death popup never opens for the Tower; its "What happened" (and Just now) says a fall in
 //         the Tower's own words ("was spat out", "The last blow") while a hunt's still says "died"
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-39, step "Tower window (play.html)"):
+//  THE BURNING TOWER ON SCREEN (lane/b-tower-window, Tyler 2026-11-14): hidden with the `burning_tower` switch off; the server's
+//  start floors the only picks and one Enter one floor; forged and stale floors never sent; the chest's odds the server's and Use
+//  sends the saved stokes (never a number); off with why; a sheet on the phone; the climb's bar and end card. Direction A "The
+//  Chimney" (2026-11-16): the tower drawn from the server's floors (landings in their keys' metal, the dark above the best, you and
+//  your party on it), a landing tapped picks only a listed start, the chest beside the fire and the reveal where it sits, the end
+//  card's run. The window's art: tools/world-art/tower-window-art.mjs (--check: fresh, placed where the town map puts chest and fire).
+//  The board (2027-04-30-tower-board.sql): the Climb tab's rank (#N, or #1,000+ past the board's depth) and rivals, and the end card's
+//  Rank (+ heroes passed) and Passed on a record climb only. --mutate: each mutant runs only the arm its name starts with.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

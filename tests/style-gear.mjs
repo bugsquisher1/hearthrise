@@ -34,6 +34,11 @@
 //   node tests/style-gear.mjs --mutate   each arm driven red by a planted defect on the live objects
 //
 // Exit: 0 green · 1 a finding or a mutant escaped · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Style gear - every way to fight climbs"):
+//  THE STYLE LADDER (designer 2026-10-22, src/data/style-gear.js): every style's practice weapon has a
+//  rung a player can reach by skill 15 that beats it, the cloth line is made at tiers 1 and 2, and no
+//  made piece sells above its inputs' book. --mutate plants nine defects, each CAUGHT by its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { fileURLToPath } from 'node:url';
 import { isMain as isEntryModule } from './_is-main.mjs';

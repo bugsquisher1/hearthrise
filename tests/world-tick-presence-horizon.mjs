@@ -40,6 +40,13 @@
 //           hr_offline_cap_ms there
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-13, step "World tick — presence horizon, no absence paid twice or past its cap"):
+//  Presence horizon (2026-10-10-world-tick-presence-horizon.sql, Game
+//  Designer ruling on B1): the armed tick pays nothing past last REAL
+//  return + hr_offline_cap_ms, and the return pays only the remainder.
+//  Away (tick) and attended (return) paths; one cap source; the edge reads
+//  hr_accrue_cap_ms at all four accrue-cap sites. --mutate: 13 mutants.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

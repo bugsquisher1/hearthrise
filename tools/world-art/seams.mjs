@@ -53,6 +53,11 @@
 //        a wang sheet: one row per variant, the 16 keys across in WANG_KEYS order (NW NE SW SE, '1' = upper); + sheet.json
 //   node tools/world-art/seams.mjs --selftest   determinism, the variant ring, palette closure, a straight seam broken
 // Deterministic: a seed per ground or pair, so an import is repeatable.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "Ground seams - proof"):
+//  Ground seams (lane a-ground-seams 2026-11-16): tools/world-art/seams.mjs redraws where two ground materials meet.
+//  --selftest: a dead-straight border is broken (100% of rows on one column before, under 35% after), the output is
+//  deterministic and palette-closed, and every wang variant keeps its key's outer ring.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync } from 'node:fs';
 import { decodePNG, encodePNG, createImage } from './png.mjs';

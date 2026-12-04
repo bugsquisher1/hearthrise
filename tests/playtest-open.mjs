@@ -28,6 +28,13 @@
 //   O-CLOSE   the reverse UPDATE shuts the new account out again (reversibility).
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Playtest open — a new account reaches its first hunt once the switch is open"):
+//  The playtest open switch (2027-02-10-playtest-open.sql, STAGED in `excluded`):
+//  replayed CLOSED, applied twice (the second moves nothing); a brand-new account
+//  signs up, boots, creates a hero and enters mill_cellar, ten at once from ten
+//  addresses; anon still cannot write; the reverse UPDATE closes it again.
+//  --mutate: 3 SQL mutants (no flip, churn, re-close).
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

@@ -87,6 +87,14 @@
 //
 // BUDGET-PIN. The capacity sampler (1002-ops-capacity-sample.sql) reads a body's engine time against
 // hr_ops.capacity_config.edge_budget_ms; this run also holds that number to the shipped HUNT_ENGINE_BUDGET_MS.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Per-hero server cost ratchet and client writes answer with the envelope (rules 10, 11)"):
+//  ARCHITECTURE AUDIT RULES 10 AND 11 (CLAUDE.md §6, lane/c-ops-gates 2026-11-19). per-player-cost: statements a settle, ledger rows
+//  a hero-hour and row writes a settle for a lone hero and a party of four, on the replay with the shipped engine, browser closed;
+//  the baseline only shrinks (--selftest: a ledger-duplicating trigger and one extra round trip a settle must each go red).
+//  write-answers-state: every client write RPC that writes a table the envelope carries answers with the envelope (hr_state_of),
+//  or is on an allowlist that only shrinks (--selftest: a new {ok:true} write, a commented-out hr_state_of, two stale entries).
+//  MEASURED locally on a cached chain: per-player-cost 4 s plain, ~12 s --selftest; write-answers-state 3 s each.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';

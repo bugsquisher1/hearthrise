@@ -50,6 +50,10 @@
 //         (Back, title, ? where it has help, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-11, step "Alpha windows — Window frame mutants, shard 2 of 2 (play.html)"):
+//  tests/alpha-windows-frame.mjs --mutate shard 2 of 2: 20 mutants, 9.8 min booked (see in-page-10).
+//  Then the live hunt scene.
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';

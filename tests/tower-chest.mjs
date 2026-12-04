@@ -53,6 +53,12 @@
 //               random secret every replay, so it must pass on all of them; lane/fix135-chest-midnight)
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Hearth Chest — keys from landings, the server's dice, forged values refused (17 mutants)"):
+//  THE HEARTH CHEST (2027-04-27-tower-chest.sql; Tyler 2026-11-14, the Burning Tower board §5): a key from every landing row, both paths
+//  (browser closed, hunt viewed), once; the open on the server's seeded dice at 16 / 8 / 4.5 / 2% x the warmth x the stoke, half the
+//  family worn; the warmth grows and caps, a weapon cools it, a stoke burns its Cinders bag then Storage; every forged chest, key,
+//  count and stoke refused, a key used once, the bag checked before any roll. --mutate (17).
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

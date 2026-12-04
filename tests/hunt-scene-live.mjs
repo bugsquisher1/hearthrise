@@ -100,6 +100,11 @@
 //   LV-4  THE PAGE (headless Chrome, the real client, the same server answers): the hunt
 //         draws, no page error, and the frame loop holds budget against the frozen sim
 //         (prototypes/hunt-sim) measured the same way.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt scene, live envelope"):
+//  The live hunt from a REAL post-rebuild envelope (the v0.2.7 P0): a read alone draws the
+//  hero and the pose's monsters, windows at the player door's cadence play with no jump and
+//  no burst, regen reads per second. The page half (frame budget vs the sim) runs in in-page.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';

@@ -28,6 +28,13 @@
 //   RS2  bootReplay itself refuses an unscoped mutant BEFORE booting anything.
 //   RS3  every bootReplay call site that passes patches names upTo or fullChain
 //        (an options object built in a variable must set .upTo or .fullChain).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-5, step "Replay scope — a mutant stops at its own guard's files"):
+//  A guard's mutant replay stops at its own files (upTo / LAST_PATCHED), or
+//  says why the whole chain must judge it (fullChain). Without that, a
+//  NEWER migration's §0 lock refuses first and blinds the guard — CI
+//  db-replay-5 on set/b564. RS1-RS3: the predicate, the engine's refusal,
+//  every bootReplay caller. --selftest: 7 mutants + 5 negative controls.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';

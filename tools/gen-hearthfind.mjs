@@ -26,6 +26,14 @@
 //   own self-check (executed SQL against `expected_hours`, not a marker). The
 //   migration also holds a CHECK constraint, so a hand-INSERTed out-of-band row
 //   is rejected by Postgres even if every generator in the repo were bypassed.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-4, step "Hearthfind catalogue - generated from src/data, never hand-typed"):
+//  THE HEARTHFIND (Feature Slate 2) -- the super-rare drop moment.
+//  THE CATALOGUE IS GENERATED, NEVER HAND-TYPED. hr_hearthfind_items /
+//  hr_hearthfind_sources are machine-written from src/data/hearthfind.js +
+//  src/data/items.js; a hand edit to the .sql is reverted by the next
+//  generation, and here the copy would be the CLAMP on the rarest odds in the
+//  game, so drift would silently widen them.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';

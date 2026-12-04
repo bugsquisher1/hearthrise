@@ -17,6 +17,12 @@
 //   runs on the assembled tree, so the block is re-derived here (BUMP-4).
 // Exit: 0 bumped · 1 the tree is not fit after the bump (the guard's lines say why) · 2 usage or harness.
 // mutant-anchors: none — --selftest bumps scratch copies of src/, the pages and CHANGELOG.md, never this tree
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Cache-buster invariant — mutation proof"):
+//  The release bump, proven on scratch copies of the tree, stamped and bare:
+//  version, cache and date move together, a stamped source moves to the new
+//  release and a bare one gets no stamp, the CHANGELOG heading goes in once,
+//  and a stale preload block is re-derived (with a control that leaves it).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, mkdirSync, cpSync, rmSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';

@@ -41,6 +41,12 @@
 //   LE-ANNOUNCE one System line a window edge, once, its words filled in UTC; a testers' event says nothing to everyone
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Live events — the XP dial, the fee dial, the section and the announcer, both paths"):
+//  LIVE EVENTS, STEPS 1 AND 2 (2027-03-22-live-events*.sql, lane/c-live-events): a Level XP dial paid by each kill's own time to the
+//  accounts whose switch is on, browser closed and hunt viewed alike, kept apart on the tally so a personal best leaves it out; the
+//  commit's bound grows by the account's own dial only; Open Halls makes a Call out free through the quote, journalled and counted;
+//  the section and the announcer. The catalogue is GENERATED from src/data/live-events.js (tools/gen-live-events.mjs).
 // ════════════════════════════════════════════════════════════════════════
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

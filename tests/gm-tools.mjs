@@ -44,6 +44,10 @@
 //   GM-TOOL       tools/gm-allow.mjs: its migration makes a fresh account the GM, twice over the same; refuses an account with a hero; a typo admits nobody
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Game Master tools — the powers refuse strangers, the wall holds"):
+//  The Game Master tools (2027-03-13-gm-tools.sql): every power refuses a stranger, every shared surface refuses a forged
+//  call from the walled account, by the door and by the row. --mutate: one mutant per power and per wall, the file's §9 dropped.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

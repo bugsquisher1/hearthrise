@@ -39,6 +39,11 @@
 // machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster. Env: HR_PG_PORT, HR_PG_DATA, HR_PG_BIN;
 // HR_PG_TEMPLATE = an existing chain database to clone, this lane's files applied over it, instead of the build
 // of the whole chain (45 s on a GitHub runner, measured 2026-11-14). Exit: 0 green (--mutate: every mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job pg17, step "Hunt carry-in races — no unit duplicated or lost (PostgreSQL 17)"):
+//  Carry-in (2027-02-21-hunt-carry-in.sql) on real backends: two presses at once, a press against the settle that
+//  spends the line or ends the hunt, a Leave, a Storage move, a party settle, the storm. The book after every race:
+//  backpack + Storage + hunt bag + eaten = what the hero began with. --mutate plants 4 defects in hr_hunt_restock.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

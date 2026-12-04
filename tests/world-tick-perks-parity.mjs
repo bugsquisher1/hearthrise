@@ -30,6 +30,19 @@
 // zero-perk price (the control: the perk actually moved the number).
 //
 // Exit: 0 green (or, under --mutate, the mutant caught) · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "World tick — a tick window prices the perks an accrue prices"):
+//  THE PERK STACK (2026-09-28). hr_perks_of is not an envelope field, so
+//  the tick priced every window at zero perks — the standing -2.56% XP gap.
+//  tick.js (1b) now makes the accrue path's read; this fires the shipped
+//  runTick for a Library-5 character and requires its shadow XP to equal
+//  the accrue path's over the same window, seed and perks. --mutate
+//  removes the read in a temp copy and requires P3 red.
+//  THE BESTIARY (2026-09-28, Security N4) moved with combat in lane C2:
+//  tests/world-tick-bestiary-parity.mjs drove the SOLO combat tick, which
+//  is retired (a solo fight is a hunt session). Its property and both of
+//  its mutants ("read dropped", "wrong fold") are tests/hunt-sessions-settle
+//  .mjs arm BESTIARY, registered under "Hunt sessions settle".
 // ============================================================================
 
 import { readFile, writeFile, cp, mkdtemp } from 'node:fs/promises';

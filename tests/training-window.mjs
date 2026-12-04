@@ -31,6 +31,11 @@
 //   TR-8  BUY ASKS FIRST: one click on Buy sends nothing and shows "Training Sword (12 h): 250,000 gold"; Cancel sends nothing; Buy in
 //         the confirm sends the one hr_training_gear_buy at the price shown
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Training window (play.html)"):
+//  COMBAT TRAINING (2026-11-13 spec, lane/b-combat-training-client): the yard's
+//  Training window and the House dummy from the server's `training` section,
+//  start / stop / unlock as intents, say-why on every off state, sizes.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

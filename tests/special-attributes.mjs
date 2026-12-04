@@ -26,6 +26,12 @@
 //   node tests/special-attributes.mjs --mutate   each rule driven red by a defect planted on a copy of the data
 //
 // mutant-anchors: none — every mutant edits an in-memory copy of the sample (structuredClone), never a file
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-3, step "Special-attribute gear - the sample hidden or shipped as written (25 mutants)"):
+//  SPECIAL-ATTRIBUTE GEAR (designer, lane/d-special-attributes; Tyler 2026-11-14 "sprinkle items like this throughout the game"): each of the
+//  five sample rows in src/data/special-attributes.js is the standard piece plus one attribute at its tier's size, with a home a player can
+//  reach; a row not shipped is on no item list or drop table, and the two that ship (Krell's Tollgate, the Banded Legguards) ship exactly as
+//  written. Under a second plain; --mutate (25) plants in an in-memory copy, about 14 s.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';

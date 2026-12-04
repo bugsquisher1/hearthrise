@@ -123,6 +123,41 @@
 // NO CREDENTIALS. NO NETWORK. Production is untouched — this is a rebuild.
 // NO `?v=` on the imports (tests/**, not a browser module — b332).
 // Exit: 0 green · 1 a violation · 2 a harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-3, step "Buff queue — the server owns the buff clock, by execution"):
+//  MOVED FROM db-replay-4 2026-10-20 (see the note above that job), byte for byte.
+//  CAN A BROWSER GIVE ITSELF A BUFF?
+//  2026-09-13-consumable-buffs.sql moves the buff clock onto the server:
+//  player_state.buffs = [{type, magnitude, until}] with an ABSOLUTE expiry, one
+//  delta key `buff_apply = {item}` that resolves type/magnitude/duration from
+//  the generated hr_item_buffs catalogue under the character lock and stamps
+//  `until` from now(), merge-by-type with a 60-minute ceiling, and a top-level
+//  projection the accrual engine drains. Its companion takes the forgeable
+//  client_state copy away.
+//
+//  The migrations' own §4 blocks are strong, but a §4 fires ONCE at apply time;
+//  the regression that brings a forgery back is a LATER migration restating
+//  hr_apply from a stale template, at which point no §4 runs again. So this
+//  replays the REAL ordered chain and CALLS hr_apply as the engine role: a
+//  forged until/magnitude/type/duration_ms/remaining_ms/scale is refused BY
+//  NAME with the queue unmoved, an unknown or non-buff item is refused, a
+//  second helping extends rather than restarts, magnitude is max(old,new) in
+//  both directions, the tail clamps onto the ceiling and the next consume is
+//  refused buff_at_max WITHOUT debiting the same delta's gold, a replayed
+//  intent buffs once, the catalogue equals src/data/items.js row for row, and
+//  the accrual engine is byte-identical with no live buff and demonstrably
+//  richer with one (the arm that separates "inert" from "not wired").
+//
+//  ⚠ IT ALREADY EARNED ITS KEEP: the first draft refused only on
+//    `base >= cap`, which is UNREACHABLE in production because the cap moves
+//    with now(). The migration's §4 passed (a migration applies inside ONE
+//    transaction, where now() is frozen) and THIS guard, which calls hr_apply
+//    the way production does, showed 200 consumes with no refusal at all.
+//
+//  --selftest plants 14 defects in the REAL migration text and runs every one
+//  GATE-BLIND (both §4 blocks short-circuited), so each tick comes from the
+//  guard's own assertions rather than from the migration refusing to install.
+//  Base AND selftest, per C4. No credentials; production untouched.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile, writeFile, rm } from 'node:fs/promises';

@@ -33,6 +33,12 @@
 //         set has one (HEAD_ART, the Briarcoat Wolf), and no well at all for a creature it has none for (the same page with the
 //         wolf's head taken out of the set); the Hunts window's header never carries it
 //   MF-7  (no browser) every monster on an open ground has a page, and every word its row can ask for exists
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-25, step "Monster facts page (play.html)"):
+//  A MONSTER'S PAGE (lane/b-monster-facts, Tyler 2026-11-09: every monster's stats are
+//  visible): a creature on a hunt's page opens it beside Hunts; every number equals its
+//  data row, worked out in the test with plain arithmetic; uses link to their windows;
+//  a sheet on the phone with a way back. --mutate plants nine.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -78,6 +78,13 @@
 //         opens on Your party with both seats, the leader's crown, the next step and a Leave party that is ONE
 //         hr_hunt_party_leave, off from the press
 //   UI-4  the command centre lists every open character; zero console errors throughout
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-13, step "Party UI (play.html)"):
+//  THE PARTY UI (2026-10-18, week plan 16 + QoL 3/7): the character strip,
+//  the command centre, the Party window and the alert lines on the party
+//  fixture. One alert per event id (a re-read or a reload repeats none);
+//  every party control one intent naming slot, ids or a seat, off until
+//  the server answered; roles from the weapon. --mutate plants eleven.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

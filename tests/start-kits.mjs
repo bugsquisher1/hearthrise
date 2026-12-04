@@ -24,6 +24,10 @@
 //   node tests/start-kits.mjs --mutate   every planted defect must turn its own arm red
 //
 // mutant-anchors: supabase/migrations/1038-start-kits.sql supabase/migrations/1039-account-coach.sql supabase/migrations/1097-start-body.sql
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "First hour - start kits, the pick, the account coach"):
+//  THE FIRST HOUR (FB-5, lane/c-first-hour, 2026-11-21): the kit once an account and once a slot, the weapon picked at creation,
+//  every live account and hero marked paid (L-02) and taught once (L-03); the Path names a next thing at every Level to 30.
 // ════════════════════════════════════════════════════════════════════════
 import { bootReplay, closeReplays, chainFiles } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';

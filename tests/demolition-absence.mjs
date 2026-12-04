@@ -35,6 +35,15 @@
 // keys) lands with M1/M2 in tests/ alongside the migrations.
 //
 // Pure text, no database, no network, milliseconds. Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Demolition absence — the demolished systems stay gone"):
+//  DEMOLITION ABSENCE (2026-10-14 clean slate). Clans, raids, the party,
+//  muster, rally, world events, renown, dailies, login streaks, deeds,
+//  bounty, marks, traits, dungeons, the Quartermaster, gem unlocks, themes,
+//  IAP, the Hearth Token, charms, the Hunter's Ledger, companions, pets,
+//  BotD, Set the Night and enchanting left the client. Their names, verbs,
+//  files and doors stay gone; the engine reads C2/B1 still carry are an
+//  allowlist that may only shrink. --selftest re-plants one of each.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';

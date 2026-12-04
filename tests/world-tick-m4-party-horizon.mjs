@@ -25,6 +25,20 @@
 // One mutant (bodyDrift) keeps the stale pins and must be refused by k0.
 //
 // Exit: 0 green · 1 red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "World tick — M4 party horizon + cohort, and the combat arm file arms only on its evidence"):
+//  M4 (2026-10-14, lane b568-m4-combat-arm). The party path gets the
+//  presence horizon and the combat cohort, the cap read loses its partied
+//  short-circuit, and a combat-armed config cannot push a stack frame
+//  (2026-10-14-world-tick-m4-party-horizon.sql): applied on the replayed
+//  chain, self-check m1-m9, byte-identical re-apply, and P-BASE (the
+//  restated settle is the frac-keys body plus inserted runs only); --mutate
+//  16 defects, §7's pins
+//  re-measured so the behaviour arms are reached. Then the combat ARM file
+//  (excluded from the chain, like the gather one) on a live-shaped fixture,
+//  rolled back: arms only 2-4 h after a real return, only with a filled
+//  pin, 12 probes with retained input, one owned sentinel; --mutate 19.
+//  Measured locally 2026-10-08: 3 s + 4 s + 3 s + 24 s.
 // ============================================================================
 
 import { readFile } from 'node:fs/promises';

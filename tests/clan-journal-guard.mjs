@@ -56,6 +56,14 @@
 //   node tests/clan-journal-guard.mjs --mutate=<id>
 //   node tests/clan-journal-guard.mjs --list
 // Exit: 0 clean · 1 a violation or a slipped mutation · 2 harness problem.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job economy-selftests-2, step "Clan journal + per-day caps (F1/F3)"):
+//  THE CLAN JOURNAL INVARIANT (F1 + F3, 2026-08-13). "Every RPC that writes
+//  a shared table emits a clan_ledger row in the same transaction" — proven
+//  by calling the real RPCs on an in-process PostgreSQL with the real clan
+//  migration chain applied, not by a regex over migration text. --selftest
+//  plants seven regressions; FOUR of them are invisible to the migrations'
+//  own commit gates and are caught only here.
 // ════════════════════════════════════════════════════════════════════════
 
 import { bootChain } from './pglite-chain.mjs';

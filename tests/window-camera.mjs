@@ -63,6 +63,14 @@
 //   WC-10 THE BITMAP IS ITS BOX (Steam shell lane 2026-11-04: 2 px over, so a screen at x2 lost two columns and two rows of art): at
 //         1440x900, 1366x768, 1280x800 and 844x390, each at DPR 1, 1.25, 1.5 and 2, the canvas's bitmap is the stage's inner box in device px
 //         as the browser snaps it, its box is that box, its zoom is whole, and nothing keeps resizing
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Windows, camera and right-click (play.html)"):
+//  WINDOWS, CAMERA AND RIGHT-CLICK (Tyler's playtest, 2026-10-18): the X
+//  closes on a real press (docked windows keep their slots; focus never
+//  re-sorts the dock); presses in a window move no window, camera or hero;
+//  the stage cannot scroll under a focused control; the camera eases on an
+//  inset change; a right-click on a peer (figure or name) opens the player
+//  menu with the browser menu suppressed. --mutate plants six defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -92,6 +92,10 @@
 // A run ends with THE AUDIT: every session's journalled window ms == its clock's move (nothing lost or paid twice), every
 // tally == its ledger, no intent id twice. A drill passes only if the audit is clean and the lag came back.
 // Exit: 0 audit clean (and, --shape=krell4, the band green) · 1 audit or band red · 2 harness.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job pg17, step "Beta load audit — mutation proof (PostgreSQL 17)"):
+//  tools/beta-load.mjs's end-of-run audit (journalled window ms == the clock's move, tally == ledger, no intent twice)
+//  must go red on a planted double pay, lost time, an unjournalled purse and a tally off its ledger, with a clean control.
 // ════════════════════════════════════════════════════════════════════════
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { execFileSync } from 'node:child_process';

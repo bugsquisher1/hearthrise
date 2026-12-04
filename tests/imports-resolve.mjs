@@ -20,6 +20,10 @@
 //                                              and the clean tree must be green
 //
 // NO version query on the imports (tests/**, not a browser module).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-4, step "Imports resolve - no lost import, no missing export"):
+//  A MERGE MUST NOT DROP AN IMPORT (2026-11-11, the v0.2.122 chain: bigPullParts, patchParts, t, three times). Every
+//  name a src/** module uses is declared or imported, every import resolves and the target exports it; zero findings.
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';

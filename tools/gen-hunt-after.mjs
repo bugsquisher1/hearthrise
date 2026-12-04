@@ -16,6 +16,12 @@
 // REFUSES (throws, nothing written): hunt-after.js validateAfter's problems (an unknown `runs`, a training choice with no
 // place or a place nobody trains at, a default that is no row or costs gold, no way to wait in town), and validateJobNexts'
 // (the job THEN rows the server's active_next CHECK lists, 1026-job-counts.sql).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-12, step "Hunt itinerary - the choices' catalogue (8 refusals)"):
+//  WHEN THE HUNT ENDS (Tyler 2026-11-15, lane/c-hunt-itinerary): the server's copy of the choices is generated from
+//  src/data/hunt-after.js; this holds the drift and the generator's refusals. The behaviour (each choice through an automatic
+//  end on both doors, the yard's fee once, forged picks, two seats) is tests/hunt-sessions-settle.mjs ITINERARY, in its own job.
+//  Measured locally: under 2 s each.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';

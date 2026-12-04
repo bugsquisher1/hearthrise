@@ -37,6 +37,15 @@
 // ════════════════════════════════════════════════════════════════════════
 
 // mutant-anchors: src/data/ supabase/migrations/2026-09-10-dungeon-catalogue.generated.sql
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Recovery relief - nothing in any catalogue sells a way off the floor"):
+//  R10, THE STANDING RULE: RECOVERY IS NOT FOR SALE.
+//  No trait, unlock, gold-ladder rung, Quartermaster offer, clan bond, perk,
+//  renown rank, glyph or companion may key a mechanical effect on recovery
+//  duration, a recovery skip, or a death counter. Relief is bought with FOOD
+//  (hr_rest) or it is not bought. The catalogues are DATA and grow by rows,
+//  so this fails on the day such a row is WRITTEN rather than the day it is
+//  noticed. Static, credential-free, milliseconds.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

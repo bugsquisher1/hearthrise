@@ -25,6 +25,13 @@
 // mistaken for a run.
 //
 //   node tools/verdict-cache.mjs --selftest   mutation proof of the key and the green-only rule
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Verdict cache - a green is keyed by its inputs, a red is never kept"):
+//  The local runner's memory (tools/lane-done.mjs, guard diet 2026-10-10): a
+//  chain-replay step's GREEN is kept under a sha256 of every byte it reads
+//  (its import closure, the chain, the lockfile, Node, its flags, HR_*), and
+//  a red is never kept. This job never reads the cache — it is the proof that
+//  the key moves when any input does. Sub-second.
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, existsSync, mkdirSync, writeFileSync, unlinkSync, rmSync, renameSync } from 'node:fs';
 import { mkdtempSync } from 'node:fs';

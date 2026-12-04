@@ -25,6 +25,14 @@
 //
 //   node tests/hero-creation.mjs            the guard
 //   node tests/hero-creation.mjs --mutate   each planted defect must turn it red
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-4, step "Hero creation — name, colours, the practice kit, no name no world"):
+//  2026-11-02-hero-creation.sql (Tyler 2026-10-20): a hero is created with a
+//  name and four colours in ONE intent, owns all six starter weapon sets
+//  (none sells), and an unnamed character does not enter the world. The same
+//  guard holds the browser half of 2026-11-02-shop-no-supplies.sql (no Refill,
+//  no Restock, no supply offer); its server half is alpha-server A-NO-SUPPLY.
+//  --mutate plants four server and seven data/client defects.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

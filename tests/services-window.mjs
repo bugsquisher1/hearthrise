@@ -32,6 +32,12 @@
 //   SV-11 BLESS ALL (designer re-read 2026-11-11: three presses to bless again after every death): one press sends one hr_blessing_buy per
 //         missing tier, in order, each at the price the envelope its last purchase brought back quotes; no client total; the button goes
 //         once nothing is missing
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Services window (play.html)"):
+//  THE SERVICES WINDOW (lane S2, 2026-10-18): stamina at the server's quoted
+//  price after a confirmation, blessings only in order at their prices, the
+//  name change, every control off while in flight, missing sections fail
+//  safe. --mutate plants five defects.
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';

@@ -31,6 +31,18 @@
 // database-free, milliseconds.
 //
 // Exit: 0 green · 1 red · 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Item flavour coverage - every item has a line"):
+//  ITEM FLAVOUR COVERAGE — every catalogued item has a "what is it" line.
+//  Content pack 4 closed 419/538 to 538/538 in the base ITEM_DESC literal;
+//  this is the floor that keeps it there. Client-only (item-descriptions.js
+//  is not one of the 19 files hr-accrue vendors), so no database or
+//  credentials — milliseconds. --selftest plants the nine defect classes
+//  the brief names, each caught by its own named FLV assertion.
+//  lore-notes.mjs rides the same step: one lore line per companion, rank
+//  and trophy stage, charset-guarded (the lines render as raw HTML).
+//  companion-pays-parity / companion-promise-parity: a companion shows and
+//  applies only what the engine pays (COMPANION_KEYS), away and on screen.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFileSync } from 'node:fs';

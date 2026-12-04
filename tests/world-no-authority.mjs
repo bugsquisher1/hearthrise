@@ -24,6 +24,12 @@
 // (a docstring may say "Math.random"); import specifiers are read separately.
 // A scan that reads too few files is itself red — a rule that reads nothing
 // reports nothing.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-2, step "World no-authority - mutation proof"):
+//  The World pane renders server state and writes nothing but G._world:
+//  no engine imports, no server calls, no simulate*, no Math.random /
+//  setInterval, no storage (AWAY-12's one-engine rule, extended to
+//  src/world). --selftest plants 24 violations + 5 negative controls.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';

@@ -48,6 +48,16 @@
 //     exact.
 // ============================================================================
 // mutant-anchors: none — the proof lifts the STALL RULE block out of this file (a guard is its own anchor)
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Vitals world-tick - the STALL restatement matches the function's rule"):
+//  THE WORLD-TICK STALL RULE IN vitals.mjs (2026-09-28). The management
+//  endpoint's read-only role cannot execute hr_tick_stall_status() (42501),
+//  so tools/vitals.mjs restates "rostered >= 1 and shadow rows/h < 30 for
+//  2 h => STALL" in JS over hr_tick_cron_log + hr_tick_shadow. --selftest
+//  feeds fixture rows (no DB, no token) through the rule and the day
+//  roll-up and plants nine mutants (a < 300 threshold, one hour, roster
+//  ignored, ...), each required to turn an assertion red. Sub-second.
+//  The plain run reads production and is the Coordinator's, not CI's.
 import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';

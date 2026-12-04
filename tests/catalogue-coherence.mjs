@@ -106,6 +106,15 @@
 // (a stale row fails), and no id may be added without a lane to own it.
 //
 // Exit 0 clean, 1 on any violation, 2 harness error.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Catalogue coherence - every item has a source and a use"):
+//  CATALOGUE COHERENCE (W0.4, coherence audit 2026-10-10): every item has a
+//  source AND a use, every declared effect kind is live, every skill has a
+//  consumer, the Local Shop sells starter gear only, and the Collection Log
+//  counts obtainableItemIds(). --mutate plants nine defects on the live data
+//  objects (orphan item, dead drop, lost use, stale pending row, dormant
+//  effect, idle skill, stale coded source, Iron in the shop, raw-ITEMS log)
+//  and requires each CAUGHT by its own arm.
 // ============================================================
 
 import { readFileSync, readdirSync } from 'node:fs';

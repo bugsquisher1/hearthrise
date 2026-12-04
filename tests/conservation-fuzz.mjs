@@ -123,6 +123,23 @@
 //
 // Exit codes: 0 = clean · 1 = a violation (or a slipped injection) · 2 = harness
 // problem (missing dependency, migration would not apply).
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job artisan-selftest, step "Conservation fuzz + injection selftest"):
+//  MOVED HERE FROM economy-selftests 2026-10-24 (lane i-v0241): the market lane
+//  grew the fuzz (Storage + packed hunt supplies, 22 plants), --selftest ~270 ->
+//  ~370 s locally. economy-selftests ran 18.7-37.2 min of its 61 (61%) on runs
+//  39788815419..40072613184, this step 146-351 s of it; on v0.2.38's slow runner
+//  (35.3 min, no fuzz) plus the grown fuzz (~466 s) it projected ~44 min (73%).
+//  This job ran 0.5-13.6 min of 56. economy-selftests ~36 min worst (59%), this
+//  job ~22.5 (40%, one cold chain-prefix build here). Its own PGlite chain, no browser.
+//  THE CONSERVATION FUZZ. Randomised, seeded operations across several
+//  characters against the REAL server-authority migrations, running on an
+//  in-process PostgreSQL — no database credentials, no branch, nothing to
+//  clean up. --selftest runs the clean pass AND plants known conservation
+//  violations, demanding that every one of them is caught: a fuzz that
+//  cannot fail on a planted bug is decoration, and this repo has shipped six
+//  always-null probes. Bounded op count here; soak with
+//  `npm run test:conservation:soak`.
 // ════════════════════════════════════════════════════════════════════════
 
 import { readFile } from 'node:fs/promises';

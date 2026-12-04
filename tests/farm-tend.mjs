@@ -30,6 +30,12 @@
 //   FT-7 THE WORDS: each seed row says what a Cooking job makes of its crop (Turnip Juice's mana), and nothing where no job takes it.
 //   FT-8 THE ACL: authenticated only, the plan and the view the owner's; on hr_client_rpc_baseline.
 //   FT-9 A SECOND APPLY IS A NO-OP: the schema fingerprint, the three bodies, the section and the baseline row.
+//
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-7, step "Farm — tend the field in one press"):
+//  TEND THE FIELD (build plan L09; 1017-tend-the-field.sql): a real session reads the server's
+//  seed bill and ONE press harvests every ready plot, plants it again and waters the field at
+//  that bill's gold; a stale price is quote_changed and re-read; a chosen crop fills an empty
+//  plot; a replay is the receipt; forged presses and another account move nothing. --mutate: 6.
 // ════════════════════════════════════════════════════════════════════════
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';

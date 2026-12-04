@@ -936,6 +936,8 @@
   .hs-win .hh-tool, .hs-win .hh-select, .hs-win .hh-seg, .hs-win .hh-num, .hs-win .hw-search, .hs-win .hf-name, .hs-win .st-search, .hs-win .hs-close { min-height: 40px; }
   .hs-win .hs-close { min-width: 40px; }
   .hs-win .hw-tab { min-height: 40px; }
+  /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
+  .hs-win .hw-work-row > .hw-job-count { width: 52px; margin-right: 4px; }
   .hs-win input[type="checkbox"] { width: 20px; height: 20px; }
 }
 

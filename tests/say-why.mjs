@@ -308,6 +308,9 @@ export const REASONS = Object.freeze({
     { cond: '!st.rules', words: "'Loading loot plans…'", where: 'the This hunt tab: the plan select is off before bag_rules loads and the tab note says so' },
     { cond: '!cur', words: "cls(pick, 'is-on', !!cur)", where: 'More sits on the picked line, which shows only with a stack picked' },
   ],
+  'src/shell/windows/inventory/key-ring.js': [
+    { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
+  ],
   'src/shell/windows/inventory/doll.js': [
     { cond: '!worn || locked', words: 'GEAR_HUNT_WORDS.one', where: 'the slot line says a hunt is running' },
     { cond: 'locked || short', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : '')", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28")' },
@@ -393,6 +396,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/chat-crier.js': [
     { cond: '!q || q.price === null', words: "q && q.price === null ? CRIER.done", where: 'Cry it and Again: past the day\'s last line the button itself reads the Crier\'s day is done; before the first quote the line under them reads Asking the Crier…' },
     { cond: 'muted', words: "muted ? refusalWords('muted', 'crier')", where: 'Cry it and Again while the server\'s quote says a mute stands (2027-03-16-crier-muted.sql): the line under them says the Game Master muted you' },
+    { cond: 'purseShort(ctx.character, q.price)', words: "cryWords(q ? q.price : null), ctx.character)", where: 'Cry it and Again with a purse the server says is short of the price: Cry it reads "Need 1,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/havora/index.js': [
     { cond: 'pPrice === null', words: "s && pPrice === null ? 'No more powders today'", where: 'the powder button says it; until the first read answers it has no price, and the window\'s line says any refusal' },
@@ -439,6 +443,7 @@ export const REASONS = Object.freeze({
   'src/shell/windows/clan.js': [
     { cond: 'st.pending || full', words: "text(b, full ? t('clan.full')", where: 'Join on a full clan: the press reads "Clan full", beside its row\'s "12 of 12 members"' },
     { cond: '!quoted', words: "t('clan.found_wait')", where: 'Found a clan before the server quotes the price: the press reads "Waiting for the price"' },
+    { cond: 'purseShort(ctx.character, r.price)', words: "t('clan.found_go', { gold: whole(r.price) }), ctx.character)", where: 'Found a clan with a purse the server says is short: the press itself reads "Need 100,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/widgets/party-panel.js': [
     { cond: 'pending || !!why', words: "attr(b, 'title', why || null)", where: 'Leave party and Disband while the party hunts: a press on either says "Not during a hunt" or "Party still hunting" beside it (off-why.js)' },

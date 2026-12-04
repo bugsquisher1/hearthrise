@@ -27,6 +27,12 @@
 // and in a hunt). In a hunt the viewed hero is at the middle of that part
 // unless that would show the void (frameView).
 //
+// A KEEP-ONLY COVER (game designer 2026-12-03: the hero is never drawn under
+// Chat at its home). The inset's `keep` strips (Chat at its home, on a walked
+// map: shell.js insetNow) never move the centring; the hero is held clear of
+// them, and a showpiece leans only as far as that allows. A window opened for
+// a moment is in neither, so it never moves the World (Tyler 10-19).
+//
 // A SHOWPIECE. A walked map may name a landmark the camera frames when the hero
 // stands near it (map row `shows`, map-compile.js): it looks up to the
 // landmark's top and across its width as far as the hero allows (showAt).
@@ -72,10 +78,17 @@ export function fpsFor(isMobile) {
   return isMobile ? 30 : 60;
 }
 
-/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent. */
+/** The covered strips {left, right, top, bottom}: numbers, never negative, 0 when absent; its `keep` (keep-only strips) cleaned the same, when given. */
 export function cleanInset(inset) {
   const v = (k) => Math.max(0, Number(inset && inset[k]) || 0);
-  return { left: v('left'), right: v('right'), top: v('top'), bottom: v('bottom') };
+  const out = { left: v('left'), right: v('right'), top: v('top'), bottom: v('bottom') };
+  return inset && inset.keep ? Object.assign(out, { keep: cleanInset(inset.keep) }) : out;
+}
+
+/** Two clean insets cover the same strips, keep-only ones included. */
+export function sameInset(a, b) {
+  const one = (p, q) => p.left === q.left && p.right === q.right && p.top === q.top && p.bottom === q.bottom;
+  return one(a, b) && !a.keep === !b.keep && (!a.keep || one(a.keep, b.keep));
 }
 
 /* A window opening or closing changes the inset at once; the CAMERA eases to its new place over
@@ -116,16 +129,21 @@ function shown(c, u, k, s, hold) {
  * `k` (the hero, when given) at least `m` inside the uncovered part, and clamps to
  * the span. `whole`: the whole view, covered strips included, stays on the span
  * (NO VOID). `art` (a hunt): the map's art [lo, hi] the whole view stays on, the
- * span being the room inside it. Returns where the whole view starts (the covered
- * strip before it included).
+ * span being the room inside it. `ka`/`kb`: keep-only strips (cleanInset's `keep`)
+ * the hero is held clear of too; they never centre anything, and one that leaves the
+ * hero under two margins of room is dropped. Returns where the whole view starts
+ * (the covered strip before it included).
  */
-function axis(t, k, v, a, b, lo, hi, m, whole, art, show) {
+function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
   const u = Math.max(1, v - a - b), span = hi - lo;
-  const keep = Math.min(m, u / 2);
-  const hold = (c) => (k != null ? Math.min(k - keep, Math.max(k + keep - u, c)) : c);
+  let ea = Math.max(0, ka - a), eb = Math.max(0, kb - b);
+  if (u - ea - eb < 2 * m) ea = eb = 0;
+  const keep = Math.min(m, (u - ea - eb) / 2);
+  const hold = (c) => (k != null ? Math.min(k - keep - ea, Math.max(k + keep + eb - u, c)) : c);
   let c;
   if (span <= u) c = lo + (span - u) / 2;
   else c = shown(t - u / 2, u, k, show, hold);
+  if (span <= u && (ea || eb)) c = hold(c);   // a small room centred, slid only as far as keeps the hero clear of a keep-only cover
   if (art) {
     /* A HUNT (frameView): the uncovered part on the hero and inside the room; then NO VOID on the
        map's art, which outranks the middle; then the hero, which outranks everything (it is never
@@ -149,7 +167,7 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show) {
 /**
  * Camera top-left (art px) for a `view` over a `world` ({x?, y?, w, h}, art px),
  * looking at `target` in the part of the view `inset` leaves uncovered, and
- * keeping `keep` (when given) `margin` inside that part. By default the whole
+ * keeping `keep` (when given) `margin` inside that part and clear of `inset.keep`. By default the whole
  * view stays on the world (NO VOID); `o.wholeView === false` clamps only the
  * uncovered part to it. `o.art` ({x, y, w, h}, a hunt, frameView): the world is
  * the room and the whole view stays on this art instead. `o.show` ({x, y}: each
@@ -157,10 +175,10 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show) {
  * @param {{wholeView?: boolean, art?: any, show?: any}} [o]
  */
 export function follow(target, view, world, inset, keep, margin, o = {}) {
-  const i = cleanInset(inset), x0 = world.x || 0, y0 = world.y || 0, whole = o.wholeView !== false, A = o.art, S = o.show;
+  const i = cleanInset(inset), x0 = world.x || 0, y0 = world.y || 0, whole = o.wholeView !== false, A = o.art, S = o.show, K = i.keep || cleanInset(null);
   return {
-    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x),
-    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y),
+    x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x, K.left, K.right),
+    y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y, K.top, K.bottom),
   };
 }
 

@@ -45,6 +45,19 @@ const COACH_TIP_IN = 18;
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
+
+/**
+ * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
+ * open for a moment lies over the World (Tyler 10-19). On a walked map (`on`) a home window (Chat held to the World's bottom-left, not
+ * dragged off it: .is-home) adds its column to `inset` as `keep`, a strip the camera holds the hero clear of and never centres on
+ * (src/world/core/camera.js). Layout boxes, so a Chat sliding in counts where it will sit and one sliding out is gone. Not in a hunt:
+ * there the hero stands in the middle of the World and Chat steps aside, so opening it moves no inset (hunt-screen HS-26).
+ */
+export function homeKeep(inset, layer, on) {
+  let left = 0;
+  if (on) for (const w of layer.querySelectorAll('.hs-win.is-home:not(.is-leaving)')) if (w.offsetWidth > 0 && w.offsetHeight > 0) left = Math.max(left, w.offsetLeft + w.offsetWidth);
+  return left > 0 ? Object.assign(inset, { keep: { left: Math.round(left), right: 0, top: 0, bottom: 0 } }) : inset;
+}
 /* The hero's spot around the point the camera frames: the sprite with its name plate and bars (docs/ART_DIRECTION.md §4: about 40 art px, drawn at up to x3). */
 const HERO_HALF_W = 48, HERO_UP = 80, HERO_DOWN = 44;
 

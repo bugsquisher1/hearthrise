@@ -16,7 +16,7 @@
 // no pixels. THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer); moving, a frame composes it directly.
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
-import { zoomFor, frameView, cleanInset } from '../core/camera.js';
+import { zoomFor, frameView, cleanInset, sameInset } from '../core/camera.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
@@ -452,8 +452,10 @@ export function createCanvasBackend(o) {
     /* ONE zoom for every scene (measure()); the camera looks at the hero (or `state.camera`) inside, and keeps
        the hero in, the part of the stage the docked windows leave uncovered */
     const k = dpr / z;
+    const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
+    /* ...and holds it clear of the keep-only cover (Chat at its home, camera.js), which centres nothing */
     return frameView(state.camera || state.hero, W / z, H / z, map, z, T,
-      { inset: { left: inset.left * k, right: inset.right * k, top: inset.top * k, bottom: inset.bottom * k }, keep: state.hero,
+      { inset: Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}), keep: state.hero,
         from: camFrom, sinceMs: t0 - insetSince });
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */
@@ -648,7 +650,7 @@ export function createCanvasBackend(o) {
     setInset(o) {
       const next = cleanInset(o), first = !insetHeard;
       insetHeard = true;
-      if (next.left === inset.left && next.right === inset.right && next.top === inset.top && next.bottom === inset.bottom) return;
+      if (sameInset(next, inset)) return;   // the keep-only cover too: Chat opening at its home eases the camera like any inset change
       camFrom = reduceMotion() || first ? null : lastCam;
       insetSince = win.performance.now();
       inset = next;

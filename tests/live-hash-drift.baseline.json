@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 2905,
+  "replay_ms": 4359,
   "counts": {
-    "tracked_names": 1241,
-    "entries": 1043
+    "tracked_names": 1243,
+    "entries": 1045
   },
   "functions": [
     {
@@ -4203,6 +4203,42 @@
       },
       "agree": false,
       "why": "2026-10-24 (lane b-ci-speed, --codediff): CODE-IDENTICAL — the whole 341-char delta is comments/whitespace."
+    },
+    {
+      "sig": "hr_clan_nudge(p_user uuid, p_other uuid, p_payload jsonb)",
+      "name": "hr_clan_nudge",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1127-clan-nudge.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "5327b9417c073ed92a315656d985603e",
+        "norm_len": 1121,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-clan-nudge.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-clan-nudge.sql."
+    },
+    {
+      "sig": "hr_clan_nudge_trg()",
+      "name": "hr_clan_nudge_trg",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1127-clan-nudge.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b0633b14a0968f931db9d9d834661038",
+        "norm_len": 1251,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-clan-nudge.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-clan-nudge.sql."
     },
     {
       "sig": "hr_clan_order_create(p_clan_id uuid, p_building text, p_by uuid)",

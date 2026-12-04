@@ -1222,6 +1222,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa15-party: 'Go without <name>' / 'Wait' ask and the seat-kept line in go-ask, hunts, the end card (+0.5 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 824425,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa15-social clan push alerts + hunt summary/log names (~1.1 KB) and next-buy-tier's drop-source line (~0.3 KB); signin-weight cut the rest (+1.4 KB town)"
       }
     ]
   }

@@ -69,12 +69,45 @@ export function pagesVerdict(runs, live, ver) {
   return { state: 'idle', line: `pages: serving v${live}, not v${ver} yet (the last deploy, ${sha.slice(0, 9)}, finished)` };
 }
 
+/* A JOB CUT OFF BY ITS OWN CLOCK (lane/inpage-timeouts, 2026-12-04: in-page-21, -44, -46 and -54 read "cancelled" on every push of
+   `next` for a day, each at its own timeout-minutes with every mutant it reached caught, and this line said only "cancelled").
+   GitHub ends a job past its timeout-minutes as `cancelled`, the word a superseded run's jobs get too, and no step of it reads
+   `failure`. So a cancelled job is measured: started to completed against its timeout-minutes in smoke.yml (timeoutsOf), with
+   the step GitHub cancelled, the one that was running, and its own minutes. Pure: a job of the API's list, its limit or undefined. */
+export function jobWhy(job, limit) {
+  const failed = (job.steps || []).filter((s) => s.conclusion === 'failure').map((s) => s.name);
+  if (failed.length) return failed.join(' | ');
+  if (job.conclusion !== 'cancelled') return job.conclusion;
+  const min = (s) => (Date.parse(s.completed_at) - Date.parse(s.started_at)) / 60000;
+  const ran = min(job);
+  const at = (job.steps || []).find((s) => s.conclusion === 'cancelled');
+  const step = at ? ` in "${at.name}"` + (Number.isFinite(min(at)) ? ` (${min(at).toFixed(1)} min in it)` : '') : '';
+  if (!Number.isFinite(ran)) return 'cancelled' + step;
+  if (!Number.isFinite(limit)) return `cancelled at ${ran.toFixed(1)} min${step} (no timeout-minutes read for it)`;
+  if (ran >= limit - 1) return `OUT OF TIME, cancelled by its timeout-minutes ${limit} at ${ran.toFixed(1)} min${step}: a slow or hung step, not a verdict (read that step's last lines)`;
+  return `cancelled at ${ran.toFixed(1)} min of its ${limit}${step}, before its limit: the run was cancelled`;
+}
+
+/** Each job's timeout-minutes in smoke.yml's text: Map(job -> minutes). Pure. */
+export function timeoutsOf(text) {
+  const out = new Map();
+  let inJobs = false, job = null;
+  for (const l of String(text).split(/\r?\n/)) {
+    if (/^\S/.test(l)) { inJobs = /^jobs:\s*$/.test(l); job = null; continue; }
+    const j = inJobs && /^ {2}([A-Za-z0-9_-]+):\s*$/.exec(l);
+    if (j) { job = j[1]; continue; }
+    const t = job && /^ {4}timeout-minutes:\s*(\d+)\s*$/.exec(l);
+    if (t) out.set(job, Number(t[1]));
+  }
+  return out;
+}
+
 /**
  * One branch's smoke line. runs: the API's list, newest first, or null when it did not answer. sha: a release branch's
  * head on origin ('' = not on origin, null = unreadable); undefined for main, whose newest run is read.
- * none: the branch is on origin and GitHub lists no smoke run for its head.
+ * none: the branch is on origin and GitHub lists no smoke run for its head. limits: timeoutsOf this checkout's smoke.yml.
  */
-async function ciVerdict(branch, runs, sha, jobsOf) {
+async function ciVerdict(branch, runs, sha, jobsOf, limits = new Map()) {
   if (runs === null) return { done: false, line: `${branch}: GitHub's API did not answer (rate limit?), run unknown` };
   if (sha === null) return { done: false, line: `${branch}: could not read its head from origin (git ls-remote failed)` };
   if (sha === '') return { done: false, line: `${branch}: not on origin` };
@@ -88,7 +121,7 @@ async function ciVerdict(branch, runs, sha, jobsOf) {
   if (!all) return { done: true, ok: false, line: `${branch}: RED (${w.head_sha.slice(0, 9)}) ${w.html_url} (its jobs could not be read)` };
   const jobs = all.filter((j) => j.conclusion !== 'success');
   if (!jobs.length) return { done: true, ok: false, line: `${branch}: RED (${w.head_sha.slice(0, 9)}) with NO jobs: the workflow file failed to load ${w.html_url}` };
-  const why = jobs.map((j) => `    ✗ ${j.name}: ${(j.steps || []).filter((s) => s.conclusion === 'failure').map((s) => s.name).join(' | ') || j.conclusion}`);
+  const why = jobs.map((j) => `    ✗ ${j.name}: ${jobWhy(j, limits.get(j.name))}`);
   return { done: true, ok: false, line: `${branch}: RED (${w.head_sha.slice(0, 9)}) ${w.html_url}\n` + why.join('\n') };
 }
 
@@ -103,7 +136,8 @@ export async function check(ver, wait, io) {
     const sha = await io.head(branch);
     /* main's list is read once and serves both lines: the smoke run and the deploy */
     const [relRuns, mainRuns, live, edge] = await Promise.all([io.runs(branch, 10), io.runs('main', 20), io.live(), io.edge()]);
-    const [rel, main] = await Promise.all([ciVerdict(branch, relRuns, sha, io.jobs), ciVerdict('main', mainRuns, undefined, io.jobs)]);
+    const limits = io.limits();
+    const [rel, main] = await Promise.all([ciVerdict(branch, relRuns, sha, io.jobs, limits), ciVerdict('main', mainRuns, undefined, io.jobs, limits)]);
     const pages = pagesVerdict(mainRuns || [], live, ver);
     const night = await io.nightly();
     io.log(`\nv${ver} at ${new Date(io.now()).toLocaleTimeString()}\n  ${rel.line}\n  ${night.line}\n  ${main.line}\n  ${pages.line}\n  ${edge}`);
@@ -161,15 +195,36 @@ const WAITS = [
     { code: 0, sends: 0, text: [/NIGHTLY RED \(stub\)/, /FULL: 3 job\(s\) of this release ran every proof/] }, { loud: true, full: ['a', 'b', 'c'], line: 'NIGHTLY RED (stub)' }],
   ['a stale nightly: every job ran full', true, '1.2.3', () => [smokeRun(HEAD, 'push', 'completed', 'success')], true,
     { code: 0, sends: 0, text: [/FULL: every job of this release/] }, { loud: true, full: 'all', line: 'NIGHTLY STALE (stub)' }],
+  ['a job cut off by its timeout-minutes: red, and the line says it ran out of time in which step', false, '1.2.2',
+    () => [smokeRun(HEAD, 'push', 'completed', 'cancelled')], true,
+    { code: 1, sends: 0, text: [/✗ a job: OUT OF TIME, cancelled by its timeout-minutes 40 at 40\.3 min in "a slow step" \(21\.1 min in it\)/] }, undefined,
+    [{ name: 'a job', conclusion: 'cancelled', started_at: '2026-12-04T06:06:01Z', completed_at: '2026-12-04T06:46:19Z',
+      steps: [{ name: 'a step before', conclusion: 'success' }, { name: 'a slow step', conclusion: 'cancelled', started_at: '2026-12-04T06:25:06Z', completed_at: '2026-12-04T06:46:12Z' }] }]],
 ];
 
-async function play(checkFn, [, wait, live, list, works, , night = { loud: false, full: [], line: 'nightly: green (stub)' }]) {
+/* jobWhy on planted jobs: [name, job, limit, the line it must say] */
+const at = (from, min) => ({ started_at: from, completed_at: new Date(Date.parse(from) + min * 60000).toISOString() });
+const WHYS = [
+  ['a failed step is named', { conclusion: 'failure', steps: [{ name: 'x', conclusion: 'success' }, { name: 'y', conclusion: 'failure' }] }, 40, /^y$/],
+  ['cut off at its limit: out of time, in the step that was running', { conclusion: 'cancelled', ...at('2026-12-04T06:00:00Z', 40.2), steps: [{ name: 'done', conclusion: 'success' }, { name: 'slow', conclusion: 'cancelled', ...at('2026-12-04T06:20:00Z', 20.1) }, { name: 'next', conclusion: 'skipped' }] },
+    40, /^OUT OF TIME, cancelled by its timeout-minutes 40 at 40\.2 min in "slow" \(20\.1 min in it\)/],
+  ['cut off a few seconds short of its limit (GitHub\'s clock and the job\'s): still out of time', { conclusion: 'cancelled', ...at('2026-12-04T06:00:00Z', 39.4), steps: [] }, 40, /^OUT OF TIME/],
+  ['cancelled 3 min in: the run was cancelled, not out of time', { conclusion: 'cancelled', ...at('2026-12-04T06:00:00Z', 3), steps: [{ name: 'slow', conclusion: 'cancelled', ...at('2026-12-04T06:01:00Z', 2) }] },
+    40, /^cancelled at 3\.0 min of its 40 in "slow" \(2\.0 min in it\), before its limit/],
+  ['no limit read: its minutes and its step, no verdict on time', { conclusion: 'cancelled', ...at('2026-12-04T06:00:00Z', 50), steps: [{ name: 'slow', conclusion: 'cancelled' }] }, undefined, /^cancelled at 50\.0 min in "slow" \(no timeout-minutes read for it\)$/],
+  ['skipped reads as skipped', { conclusion: 'skipped', steps: [] }, 40, /^skipped$/],
+];
+const wrongWhys = (fn) => WHYS.filter(([, job, limit, re]) => !re.test(fn(job, limit))).map(([name]) => name);
+
+const RED_JOB = [{ name: 'a job', conclusion: 'failure', steps: [{ name: 'a step', conclusion: 'failure' }] }];
+async function play(checkFn, [, wait, live, list, works, , night = { loud: false, full: [], line: 'nightly: green (stub)' }, jobs = RED_JOB]) {
   let t = 0, sent = null;
   const sends = [], out = [];
   const io = {
     head: async () => HEAD,
     runs: async (branch) => (branch === 'main' ? [] : list(t, sent)),
-    jobs: async () => [{ name: 'a job', conclusion: 'failure', steps: [{ name: 'a step', conclusion: 'failure' }] }],
+    jobs: async () => jobs,
+    limits: () => new Map([['a job', 40]]),
     dispatch: async (branch) => { sends.push({ branch, t }); if (!works) return { ok: false, why: 'gh not found' }; sent = t; return { ok: true }; },
     live: async () => live, edge: async () => 'engine: stub', nightly: async () => night, now: () => t, log: (s) => out.push(s),
     sleep: async (ms) => { t += ms; if (t > 4 * 3600000) throw new Error('--wait never ended'); },
@@ -228,7 +283,7 @@ async function selftest() {
   const loopSource = ciVerdict.toString() + '\n' + check.toString();
   const plantedLoop = (from, to) => {
     if (loopSource.split(from).length !== 2) throw new Error('no single place to plant into: ' + from);
-    return new Function('SMOKE', 'DISPATCH_AFTER_MS', 'POLL_MS', 'pagesVerdict', loopSource.replace(from, to) + '\nreturn check;')(SMOKE, DISPATCH_AFTER_MS, POLL_MS, pagesVerdict);
+    return new Function('SMOKE', 'DISPATCH_AFTER_MS', 'POLL_MS', 'pagesVerdict', 'jobWhy', loopSource.replace(from, to) + '\nreturn check;')(SMOKE, DISPATCH_AFTER_MS, POLL_MS, pagesVerdict, jobWhy);
   };
   const loopMutants = [
     ['a push that starts no run is never started by hand', 'await io.dispatch(branch)', '({ ok: true })'],
@@ -241,7 +296,25 @@ async function selftest() {
     ['an API that does not answer reads as no run', 'runs === null', 'false'],
     ['the release never says it ran full', "if (rel.done && (night.full === 'all'", "if (false && (night.full === 'all'"],
     ['the nightly line is not printed', '\\n  ${night.line}', ''],
+    ['a red job is named by its conclusion alone', 'jobWhy(j, limits.get(j.name))', 'j.conclusion'],
+    ['the limits are never handed over', 'io.jobs, limits), ciVerdict(', 'io.jobs), ciVerdict('],
   ];
+  /* jobWhy's mutants plant into a copy of it */
+  const whySource = jobWhy.toString();
+  const plantedWhy = (from, to) => {
+    if (whySource.split(from).length !== 2) throw new Error('no single place to plant into: ' + from);
+    return new Function('return ' + whySource.replace(from, to))();
+  };
+  const whyMutants = [
+    ['a timeout reads as a plain cancel', 'if (ran >= limit - 1)', 'if (false)'],
+    ['every cancel reads as a timeout', 'if (ran >= limit - 1)', 'if (true)'],
+    ['the limit is the job\'s minutes to the second', 'ran >= limit - 1', 'ran >= limit'],
+    ['the step that was running is never named', "(s) => s.conclusion === 'cancelled'", '() => false'],
+    ['a failed step is not named', "if (failed.length) return failed.join(' | ');", ''],
+  ];
+  /* the real smoke.yml: every job's limit read (a job with none is CI-SHAPE-2's red) */
+  let real = null, jobsIn = 0;
+  try { const y = readFileSync(SMOKE, 'utf8'); real = timeoutsOf(y); jobsIn = (y.slice(y.search(/^jobs:\s*$/m)).match(/^ {2}[A-Za-z0-9_-]+:\s*$/gm) || []).length; } catch (e) { /* below */ }
   let bad = 0;
   const clean = wrong(pagesVerdict);
   console.log((clean.length ? '✗' : '✓') + ' the Pages line on ' + cases.length + ' run lists' + (clean.length ? ': wrong on ' + clean.join(' | ') : ''));
@@ -251,6 +324,17 @@ async function selftest() {
     console.log((caught.length ? '✓' : '✗') + ' mutant: ' + name + (caught.length ? ' → caught by "' + caught[0] + '"' : ' → SURVIVED'));
     if (!caught.length) bad++;
   }
+  const cleanWhy = wrongWhys(jobWhy);
+  console.log((cleanWhy.length ? '✗' : '✓') + ' a red job\'s line on ' + WHYS.length + ' planted jobs' + (cleanWhy.length ? ': wrong on ' + cleanWhy.join(' | ') : ''));
+  if (cleanWhy.length) bad++;
+  for (const [name, from, to] of whyMutants) {
+    const caught = wrongWhys(plantedWhy(from, to));
+    console.log((caught.length ? '✓' : '✗') + ' mutant: ' + name + (caught.length ? ' → caught by "' + caught[0] + '"' : ' → SURVIVED'));
+    if (!caught.length) bad++;
+  }
+  const readAll = !!real && jobsIn > 1 && real.size === jobsIn;
+  console.log((readAll ? '✓' : '✗') + ' ' + SMOKE + ': ' + (real ? real.size : 0) + ' of ' + jobsIn + ' jobs\' timeout-minutes read');
+  if (!readAll) bad++;
   const cleanWait = await wrongWaits(check);
   console.log((cleanWait.length ? '✗' : '✓') + ' the wait loop on ' + WAITS.length + ' stubbed GitHubs' + (cleanWait.length ? ': wrong on ' + cleanWait.join(' | ') : ''));
   if (cleanWait.length) bad++;
@@ -260,7 +344,7 @@ async function selftest() {
     if (!caught.length) bad++;
   }
   if (bad) { console.error('✗ release-check --selftest: ' + bad + ' wrong'); return 1; }
-  console.log('✓ release-check --selftest: ' + cases.length + ' run lists and ' + WAITS.length + ' waits read right, all ' + (mutants.length + loopMutants.length) + ' mutants caught');
+  console.log('✓ release-check --selftest: ' + cases.length + ' run lists, ' + WHYS.length + ' red jobs and ' + WAITS.length + ' waits read right, all ' + (mutants.length + loopMutants.length + whyMutants.length) + ' mutants caught');
   return 0;
 }
 
@@ -294,6 +378,8 @@ const realIo = {
   runs: async (branch, n) => (await api(`/actions/runs?branch=${encodeURIComponent(branch)}&per_page=${n}`))?.workflow_runs || null,
   /* One page holds every job (82 since lane/ci-speed): at 50 a red job past the 50th was never named. tools/lib/nightly-health.mjs --selftest keeps smoke.yml under JOBS_PAGE. */
   jobs: async (id) => (await api(`/actions/runs/${id}/jobs?per_page=${JOBS_PAGE}`))?.jobs || null,
+  /* each job's timeout-minutes, from this checkout's smoke.yml (none read: a cancelled job is named by its minutes alone) */
+  limits: () => { try { return timeoutsOf(readFileSync(SMOKE, 'utf8')); } catch (e) { return new Map(); } },
   dispatch: async (branch) => {
     if (!gh()) return { ok: false, why: 'gh not found' };
     try { await exec(gh(), ['workflow', 'run', 'smoke.yml', '--ref', branch, '-R', REPO], { windowsHide: true }); return { ok: true }; }

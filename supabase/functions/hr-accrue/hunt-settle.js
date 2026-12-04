@@ -393,6 +393,23 @@ export async function huntOpenOf(exec, user, slot) {
 
 const num = (v) => (v === null || v === undefined || v === '') ? null : Number(v);
 
+/**
+ * A MID-HUNT CARRY LANDS AT ITS HORIZON (1129-carry-horizon.sql; Security review 2026-12-04 C-1): the instant a settle of the instance
+ * settled to `fromMs` must stop at, the earliest `carry_at_ms` of its members' sessions (hr_hunt_member_read: the next pending carry's
+ * lands_at, the server's hr_hunt_lever_at at the press), or Infinity. The commit that reaches it lands the carry (the trigger
+ * hr_hunt_carry_land, on the session's settled_to), so the next window plays it from its first swing, the same however the windows were cut.
+ * A carry the window already stands on cuts nothing. NEVER A STALL: lands_at is past the carrying session's own next swing + 32 s at the
+ * press, and every window short of it plays that session's swings before it, so a cut window always walks. Pure; never a client value.
+ */
+export function carryStopMs(members, fromMs) {
+  let stop = Infinity;
+  for (const m of members || []) {
+    const at = num(m && m.session && m.session.carry_at_ms);
+    if (Number.isFinite(at) && at > Math.floor(Number(fromMs)) && at < stop) stop = Math.floor(at);
+  }
+  return stop;
+}
+
 /** The engine-shape session input of one member (newHuntSession builds it). Field by field. */
 export function huntSessionFromRead(h, instanceId) {
   return {
@@ -707,8 +724,9 @@ export async function readHuntSettle(o, mode) {
   }
   const endMs = Number.isFinite(Number(o.atMs)) ? Math.min(nowMs, Math.floor(Number(o.atMs))) : nowMs;
   const toMs = Math.min(endMs, fromMs + HUNT_SETTLE_SPAN_MS);
-  /* A YARD SESSION STOPS AT ITS NEXT UNPAID HOUR (src/core/hunt/training.js trainingStopMs): the commit that lands there pays it or ends the session `gold_out`. */
-  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));
+  /* A YARD SESSION STOPS AT ITS NEXT UNPAID HOUR (src/core/hunt/training.js trainingStopMs): the commit that lands there pays it or ends the session `gold_out`.
+     A WINDOW STOPS AT A MEMBER'S NEXT CARRY (carryStopMs, 1129-carry-horizon.sql): the commit that reaches it lands the carry. */
+  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));
   if (!(paidTo > fromMs)) return notDue();
   return { envOf, inst, members, where, fromMs, toMs: paidTo, endMs, nowMs, pending, look: ask === 'look', version: Number(mine.state.version), worldMaxBytes: o.worldMaxBytes };
 }

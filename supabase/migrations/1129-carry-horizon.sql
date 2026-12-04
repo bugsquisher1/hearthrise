@@ -136,7 +136,7 @@ comment on column public.hunt_sessions.carry_at is '1129-carry-horizon.sql: the 
 -- ── §2 THE LANDING (trigger) ─────────────────────────────────────────────────
 create or replace function public.hr_hunt_carry_land()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_r record; v_n int;
+declare v_r record; v_n int; v_upto timestamptz;
 begin
   -- CARRY-HORIZON (1129-carry-horizon.sql): fired only on a session holding a carry on its way (WHEN new.carry_at is not null).
   if new.ended_at is not null then
@@ -150,10 +150,12 @@ begin
     new.carry_at := null;
     return new;
   end if;
-  if new.settled_to is null or new.settled_to < new.carry_at then return new; end if;
+  -- THE INSTANT THE NEXT WINDOW STARTS: a line lands only when it is at or before it (never at the press: lands_at is the seed horizon).
+  v_upto := new.settled_to;
+  if v_upto is null or v_upto < new.carry_at then return new; end if;
   -- THE LANDING: the windows from new.settled_to on play every line whose lands_at it has reached. A kind already in the hunt bag grows its
   -- line (an UPDATE: hunt_bag's line fuse is an INSERT trigger); a new kind is a new line (hr_hunt_restock counted it under the fuse).
-  for v_r in with d as (delete from public.hunt_bag_pending p where p.session_id = new.id and p.lands_at <= new.settled_to returning p.item_id, p.qty)
+  for v_r in with d as (delete from public.hunt_bag_pending p where p.session_id = new.id and p.lands_at <= v_upto returning p.item_id, p.qty)
              select d.item_id, sum(d.qty)::bigint as qty from d group by d.item_id order by d.item_id loop
     update public.hunt_bag set qty_loaded = qty_loaded + v_r.qty, qty_left = qty_left + v_r.qty
      where session_id = new.id and item_id = v_r.item_id;

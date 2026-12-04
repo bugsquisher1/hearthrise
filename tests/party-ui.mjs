@@ -60,6 +60,9 @@
 //         answered, and a refusal names who was not ready; a member's Enter stays off. The
 //         Party window is Your party + Invites (no finder: 1059-no-party-finder.sql): Invites opens
 //         with no party, Join is ONE hr_hunt_party_accept
+//   UI-AWAY (QA pass 15 B, 1127-party-start-leaves-away.sql) a seat the server says is away is asked about first: "Mira is
+//         away", the button Go without Mira, Wait beside it; Wait sends nothing and takes the ask down; Go without Mira is ONE
+//         hr_hunt_party_start and its answer's `left` reads "Mira: away, seat kept"
 //   UI-5  the party note is the PICKED ground's, from its catalogue row, on its Hunts line
 //   UI-6  an invite reaches the player as an alert line with Join / Decline; Join is ONE
 //         hr_hunt_party_accept for that character, off until the server answered
@@ -2057,6 +2060,38 @@ async function pageRules(overrides, shots) {
         s.env[0].party.members = all;
         delete s.env[0].level;
         await pushEnvelope(page, s, 0);
+        /* UI-AWAY (QA pass 15 B, P2: "Nobody went in. Corwenna is away." and Enter with party stayed lit with no way to go without her, while Carry
+           on had gone without her). THE HUNT VIEWED: a seat the server says is away is asked about first: the line names her, the button reads
+           Go without Mira, Wait beside it. Wait sends nothing and takes the ask down; Go without Mira is ONE hr_hunt_party_start (slot, hunt, key:
+           the server leaves her, 1127-party-start-leaves-away.sql) and its answer's `left` is said: her seat kept. */
+        const away = all.find((m) => m.name === 'Mira');
+        Object.assign(away, { away: true, seat_ms: 420000, hunting: false });
+        await pushEnvelope(page, s, 0);
+        await page.click(W + '.hw-hunt[data-hunt="millrace_sewer"] .hw-hunt-name');
+        await page.waitForTimeout(150);
+        const page3 = () => page.evaluate((q) => {
+          const wait = document.querySelector(q + '[data-hs-act="ask-wait"]');
+          return [document.querySelector(q + '.hw-hunt-detail [data-hs-act="enter"]').textContent, document.querySelector(q + '.hh-intent-msg').textContent, wait && !wait.hidden ? wait.textContent : '-'].join('|');
+        }, W);
+        const s0 = sent(s, 'hr_hunt_party_start').length;
+        if ((await page3()) !== 'Enter with party||-') fails.push('UI-AWAY [' + tag + '] CONTROL: before the press the page reads ' + JSON.stringify(await page3()));
+        await page.click(go);
+        await page.waitForTimeout(250);
+        if ((await page3()) !== 'Go without Mira|Mira is away|Wait' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] the first press reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
+        await page.click(W + '[data-hs-act="ask-wait"]').catch(() => fails.push('UI-AWAY [' + tag + '] Wait is not on screen'));
+        await page.waitForTimeout(250);
+        if ((await page3()) !== 'Enter with party||-' || sent(s, 'hr_hunt_party_start').length !== s0) fails.push('UI-AWAY [' + tag + '] Wait reads ' + JSON.stringify(await page3()) + ', starts ' + (sent(s, 'hr_hunt_party_start').length - s0));
+        await page.click(go);
+        await page.waitForTimeout(250);
+        s.startReplies.push({ ok: true, entered: 1, left: [{ seat: 1, name: 'Mira', error: 'away' }] });
+        await page.click(go);
+        await page.waitForTimeout(800);
+        const went = sent(s, 'hr_hunt_party_start').slice(s0);
+        if (went.length !== 1 || Object.keys(went[0].body).sort().join() !== 'p_hunt,p_idem,p_slot' || went[0].body.p_slot !== 0 || went[0].body.p_hunt !== 'millrace_sewer') fails.push('UI-AWAY [' + tag + '] Go without Mira sent ' + JSON.stringify(went.map((c) => c.body)));
+        const told = await page.evaluate((q) => document.querySelector(q + '.hh-intent-msg').textContent, W);
+        if (told !== 'Party heading to The Sewer · Mira: away, seat kept') fails.push('UI-AWAY [' + tag + '] the answer reads ' + JSON.stringify(told));
+        Object.assign(away, { away: false, seat_ms: null });
+        await pushEnvelope(page, s, 0);
       }
       /* UI-4: the command centre lists both characters. */
       if (!(await openWin(page, 'o', 'characters'))) fails.push('UI-4 [' + tag + '] O did not open the command centre');
@@ -2326,6 +2361,13 @@ const PAGE_MUTANTS = [
   ['a Risk changed after the warning is never told (UI-TRUTH, 12-targets 12)', 'src/shell/go-ask.js', "s.seat).join() + ':' + (risk || 'none');", 's.seat).join();'],
   ['the warning is said and the seat is never told (UI-TRUTH)', 'src/shell/windows/hunts.js', '() => warnPartyGround(ctx.account, cs, hunt)', '() => Promise.resolve({ ok: true })'],
   ['the button never says Enter anyway (UI-TRUTH)', 'src/shell/windows/hunts.js', "text(enter, armed ? askedPressWords(ask) : ", 'text(enter, '],
+  /* QA pass 15 B: a seat away is asked about first, Go without her / Wait, and the answer says who stayed */
+  ['a seat that is away is never asked about: Enter with party goes unasked (UI-AWAY)', 'src/shell/go-ask.js', '  if (!away.length) return ask;\n', '  return ask;\n'],
+  ['the button reads Enter anyway over a seat it leaves in town (UI-AWAY)', 'src/shell/go-ask.js', 'ask && Array.isArray(ask.without) && ask.without.length ?', 'false ?'],
+  ['Wait is never offered (UI-AWAY)', 'src/shell/windows/hunts.js', "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', !(armed && ask.without));", "prop(det.querySelector('[data-hs-act=\"ask-wait\"]'), 'hidden', true);"],
+  ['Wait leaves the ask standing, one press from going (UI-AWAY)', 'src/shell/windows/hunts.js', "if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }", "if (action === 'ask-wait') { repaint(); return true; }"],
+  ['the answer never says who stayed in town (UI-AWAY)', 'src/shell/go-ask.js', "left.length ? t('hunts.party_left'", "false ? t('hunts.party_left'"],
+  ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
   ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', !!now);"],

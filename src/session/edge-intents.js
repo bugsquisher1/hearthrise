@@ -26,9 +26,7 @@
 // exception: market_list's `ask_each`, the seller's own price for their own
 // goods, which the server bounds between the shop's bid and its ceiling (the
 // buyer is charged the server's listing row, never a number from a body;
-// market_buy's `max_each` can only refuse). And `shown` on shop_buy and
-// unlock_buy (Security B-4): the gold the window showed, which can only refuse
-// (`quote_changed` with the server's price); what is charged is the server's. edgeBody refuses an unknown verb or
+// market_buy's `max_each` can only refuse; `shown`, the gold shown, too). edgeBody refuses an unknown verb or
 // field rather than drop it, so a typo is loud, never silent.
 // tests/client-intent-surface.mjs pins this table and MARKET_FIELDS (IS-5): a
 // new verb or field is a reviewed edit there as well as here.
@@ -120,8 +118,7 @@ const FIELD = Object.freeze({
   },
   offer: (v) => (typeof v === 'string' && v.length <= 64 && OFFER.test(v) ? v : null),
   qty: (v) => (qtyOk(v) ? v : null),
-  /* The gold the window showed for the offer (a Buy row's unit price, a rung's whole price): the engine refuses quote_changed unless it
-     charges exactly that (request.js readShown). */
+  /* the gold shown: refused quote_changed unless it is the charge (request.js readShown) */
   shown: (v) => (Number.isSafeInteger(v) && v >= 0 && v <= EDGE_LIMITS.shown ? v : null),
   /* The verb's own subfields only (MARKET_FIELDS); a missing one is refused unless the verb's are optional. */
   market(v, verb) {

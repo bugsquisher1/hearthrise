@@ -269,7 +269,6 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
     sc.wear = false;
     sc.msgAt = null;
     if (!o) return true;
-    /* the unit price this row shows goes with the press: a price that moved since refuses quote_changed and charges nothing */
     runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: sc.qty[offer] || 1, shown: o.price }), 'Buying…',
       (r) => { sc.wear = !!o && o.kind === 'gear'; return r && Number.isSafeInteger(r.paid) ? 'Paid ' + gold(Math.abs(r.paid)) + '.' : 'Bought.'; });
     return true;

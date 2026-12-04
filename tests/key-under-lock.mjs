@@ -31,6 +31,11 @@
 //   KL-AGAIN    a second apply of the file AT ITS OWN PLACE in the chain (a boot up to it: 1058-hunting-blocks.sql later revokes the
 //               refill this file grants, so a chain-end re-apply re-grants a retired door) is byte-identical (schema, the three bodies
 //               and grants, hr_companion_grant's ACL, the client baseline), and its §0 pins refuse a body another file moved
+//   KL-BANK     hr_bank_move and hr_bank_move_many (1129-press-keys-hold.sql; the pre-EA Security review 2026-12-04 Part A F3): no hr_apply,
+//               the same hole by another road. Each read its key only before the hero's row and wrote its decision `on conflict do
+//               nothing` after the move, so the second press after the lock moved the stack again (100 more ore into Storage) and the
+//               bulk one answered `insufficient_item` for a press that had landed. The second press after the lock moves nothing (bag,
+//               Storage, journal) and answers the first press's decision, word for word
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-11, step "Key under lock — a second press of one key moves nothing (scaled hours, the Hearth, stamina) and the class census"):
 //  A SECOND PRESS OF ONE KEY ANSWERS THE FIRST, UNDER THE LOCK (2027-04-19-key-under-lock.sql, lane/c-audit-db-fixes): the audit's P1.
@@ -39,7 +44,7 @@
 //  free. The second press is played as the body it runs after the lock; KL-CLASS holds every definer verb of that shape to a read under
 //  its lock or a named check that refuses the second press. KL-TIME holds hr_time_buy (the hunting block that replaced the refill,
 //  1058-hunting-blocks.sql) to the same; KL-AGAIN re-applies the file at its own place. --mutate restores each old body (and drops a safe
-//  verb's check): 7 mutants.
+//  verb's check): 8 mutants, KL-BANK's two among them (each Storage verb without its read under the lock, 1129).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -51,12 +56,28 @@ const { one, q, inTx, UIDS } = H;
 const UID = UIDS[0];
 const HOUR = 3600000;
 const FILE = '2027-04-19-key-under-lock.sql';
-const ARMS = ['KL-HEARTH', 'KL-TIME', 'KL-CLASS', 'KL-AGAIN'];
+const ARMS = ['KL-HEARTH', 'KL-TIME', 'KL-CLASS', 'KL-AGAIN', 'KL-BANK'];
 const SIG = Object.freeze({
   /* (FILE restates it; 1072-retire-tier-chain.sql drops it later in the chain: KL-AGAIN's alone) */
   scaled: 'public.hr_scaled_hunt_buy(integer,text,integer,bigint,uuid)',
   hearth: 'public.hr_hearth_burn(integer,text,uuid)',
   time: 'public.hr_time_buy(text,integer,bigint,uuid)',
+  /* KL-BANK's (1129-press-keys-hold.sql) */
+  bank: 'public.hr_bank_move(integer,text,bigint,text,uuid)',
+  many: 'public.hr_bank_move_many(integer,jsonb,uuid)',
+});
+/* Their first key reads and first locks (the texts afterLock cuts and orders by), and the reads 1129 put under the lock (their mutants). */
+const BANK = Object.freeze({
+  read: "select public.hr_intent_replay(v_uid, p_slot, p_idem, 'bank_' || p_dir) into v_cached;",
+  lock: 'where user_id = v_uid and slot = p_slot for update;',
+  under: "  v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, 'bank_' || p_dir);\n  if v_cached is not null then\n"
+    + "    return case when v_cached ->> 'error' = 'intent_mismatch' then public.hr_note_rejection('bank_move', p_slot, v_cached) else v_cached end; end if;\n",
+});
+const MANY = Object.freeze({
+  read: 'v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);',
+  lock: 'v_s := public.hr_hunt_lock(v_uid, p_slot);',
+  under: '  v_cached := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);\n  if v_cached is not null then\n'
+    + "    return case when v_cached ->> 'error' = 'intent_mismatch' then public.hr_note_rejection(c_verb, p_slot, v_cached) else v_cached end; end if;\n",
 });
 /* The three bodies FILE restates, read by KL-AGAIN at its own place in the chain. */
 const FILE_SIGS = Object.freeze([SIG.scaled, SIG.hearth, 'public.hr_stamina_refill(integer,bigint,uuid)']);
@@ -89,13 +110,14 @@ async function hero(db, M, o) {
   await H.character(db, M, UID, o);
 }
 
-/* THE SECOND PRESS AFTER THE LOCK: the live body, its FIRST key read (the one before the lock) cut out, installed as public.<as>. */
-async function afterLock(db, sig, as) {
+/* THE SECOND PRESS AFTER THE LOCK: the live body, its FIRST key read (the one before the lock) cut out, installed as public.<as>.
+   `read` and `lock` are the texts of that read and of the first lock (the hr_apply verbs' READ and LOCK unless named). */
+async function afterLock(db, sig, as, read = READ, lockText = LOCK) {
   const def = String(await one(db, 'select pg_get_functiondef($1::regprocedure)', [sig])).replace(/\r/g, '');
   const head = 'FUNCTION public.' + sig.slice('public.'.length, sig.indexOf('(')) + '(';
   if (def.split(head).length !== 2) throw new Error('harness: the header of ' + sig + ' is not found once');
   const body = def.replace(head, () => 'FUNCTION public.' + as + '(');
-  const at = body.indexOf(READ), lock = body.indexOf(LOCK);
+  const at = body.indexOf(read), lock = body.indexOf(lockText);
   if (at < 0 || lock < 0 || at > lock) throw new Error('harness: ' + sig + ' has no key read before its lock');
   const end = body.indexOf('end if;', at) + 'end if;'.length;
   await db.exec(body.slice(0, at) + body.slice(end));
@@ -183,6 +205,33 @@ const DB_ARMS = {
     return bad;
   },
 
+  /* THE STORAGE VERBS (no hr_apply: they move the stack and write their decision themselves, after the hero's row and the depot's key) */
+  'KL-BANK': async (db, M) => {
+    const bad = [];
+    const item = 'copper_ore';
+    await hero(db, M, { inv: { [item]: 300 } });
+    const snap = async () => JSON.stringify((await q(db, `select
+        (select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2)::int as bag,
+        (select qty from public.account_bank where user_id = $1 and item_id = $2)::int as storage,
+        (select count(*) from public.player_ledger where user_id = $1 and intent like 'bank\\_%')::int as rows`, [UID, item]))[0]);
+    for (const [sig, as, how, call] of [
+      [SIG.bank, 'hr__kl_bank', BANK, (fn, k) => press(db, `select public.${fn}(0, $1, 100::bigint, 'deposit', $2::uuid) as r`, [item, k])],
+      [SIG.many, 'hr__kl_bank_many', MANY, (fn, k) => press(db, `select public.${fn}(0, $1::jsonb, $2::uuid) as r`, [JSON.stringify([{ item, dir: 'deposit' }]), k])],
+    ]) {
+      const name = sig.slice('public.'.length, sig.indexOf('('));
+      const k = crypto.randomUUID();
+      const a = await call(name, k);
+      const s1 = await snap();
+      if (!a || a.ok !== true) return ['harness: ' + name + '\'s first press answered ' + JSON.stringify(a).slice(0, 160) + ' to ' + s1];
+      await afterLock(db, sig, as, how.read, how.lock);
+      const b = await call(as, k);
+      const s2 = await snap();
+      if (s2 !== s1) bad.push(name + ': the second press of one key, run after the lock it waited on, moved ' + s1 + ' to ' + s2 + ' (the stack moved twice)');
+      else if (JSON.stringify(b) !== JSON.stringify(a)) bad.push(name + ': the second press after the lock answered ' + JSON.stringify(b).slice(0, 160) + ', want the first press\'s decision ' + JSON.stringify(a).slice(0, 120));
+    }
+    return bad;
+  },
+
   /* A SECOND APPLY of the file AT ITS OWN PLACE (`db` here is the boot up to FILE, againDb below): byte-identical (the schema, the
      three bodies and their grants, the companion grant's ACL, the client baseline), and its §0 pins still accept their own image. */
   'KL-AGAIN': async (db) => {
@@ -241,6 +290,9 @@ const DB_MUTANTS = [
     edits: [{ find: "  if exists (select 1 from public.player_titles h where h.user_id = v_uid and h.slot = p_slot and h.title_id = p_title) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'title_owned', 'title', p_title)); end if;\n", replace: '' }] },
   { arm: 'KL-AGAIN', name: 'another file moved a restated body (the §0 pin must refuse to overwrite it)', fn: SIG.hearth,
     edits: [{ find: "  c_per_min constant int := 10;\n", replace: "  c_per_min constant int := 10;   -- moved by another lane\n" }] },
+  /* the pre-EA Security review 2026-12-04 Part A F3: each Storage verb as it was before 1129-press-keys-hold.sql */
+  { arm: 'KL-BANK', name: 'the Storage move reads its key only before the hero\'s row (F3: the stack moves twice)', fn: SIG.bank, edits: [{ find: BANK.under, replace: '' }] },
+  { arm: 'KL-BANK', name: 'the bulk Storage move reads its key only before the hero\'s lock (a landed press answered insufficient_item)', fn: SIG.many, edits: [{ find: MANY.under, replace: '' }] },
 ];
 
 async function main() {

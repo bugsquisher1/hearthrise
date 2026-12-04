@@ -19,12 +19,13 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { CLAN_RULES } from '../../data/clans.js';
+import { CHAT_LIMITS } from '../../data/chat-channels.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 
 const STATE = new WeakMap();
 const stateOf = (body) => {
   let s = STATE.get(body);
-  if (!s) { s = holdAsks('clan', { roster: null, list: null, query: '', pending: false, msg: '', read: false, leaving: false }, { leaving: false }); STATE.set(body, s); }
+  if (!s) { s = holdAsks('clan', { roster: null, list: null, query: '', pending: false, msg: '', read: false, leaving: false, loading: false, readAt: null, words: 0 }, { leaving: false }); STATE.set(body, s); }
   return s;
 };
 
@@ -70,11 +71,26 @@ export function renderClan() {
     + '</section><p class="hh-intent-msg hcl-msg" role="status" aria-live="polite"></p></div>';
 }
 
-async function load(ctx, body, st) {
-  const r = await readRoster(ctx.account);
+/* THE OPEN WINDOW FOLLOWS THE CLAN (QA pass 16 A: a removed member's open window kept 2 members and Leave clan, the leader's kept "Invited · Withdraw"
+   after the accept until reopened). The roster is read again on each clan word the server pushes this account (1127-clan-nudge.sql: an invite, a
+   removal; SocialSession.clanWords) and every CHAT_LIMITS.clanRosterMs while open, since a join, a leave, a rank and who is online push it nothing. */
+const wordsOf = (account) => (account && account.social && Number.isInteger(account.social.clanWords) ? account.social.clanWords : 0);
+const nowOf = (ctx) => (typeof ctx.now === 'function' ? ctx.now() : null);
+/** Is a fresh read of the roster due (`words`: the clan words heard, `now`: the display clock)? Not while a read or a press is in flight. Pure. */
+export function rosterDue(st, words, now) {
+  if (!st.read) return true;
+  if (st.loading || st.pending) return false;
+  return words !== st.words || (now !== null && st.readAt !== null && now - st.readAt >= CHAT_LIMITS.clanRosterMs);
+}
+
+/* `timed`: a read the clock asked keeps the clan list it has (a first read, a press's or a word's asks the list again) */
+async function load(ctx, body, st, timed = false) {
+  st.loading = true; st.readAt = nowOf(ctx); st.words = wordsOf(ctx.account);
+  let r;
+  try { r = await readRoster(ctx.account); } finally { st.loading = false; }
   st.roster = r.ok ? r : st.roster;
   if (!r.ok) st.msg = refusalWords(r.error, 'clan');
-  if (r.ok && !r.clan) {
+  if (r.ok && !r.clan && (!timed || st.list === null)) {
     const b = await browse(ctx.account, st.query);
     st.list = b.ok ? b.clans : st.list;
   }
@@ -84,7 +100,8 @@ async function load(ctx, body, st) {
 renderClan.patch = function patchClan(body, ctx) {
   const st = stateOf(body);
   if (!ctx.account) return;
-  if (!st.read) { st.read = true; load(ctx, body, st); }
+  const words = wordsOf(ctx.account), now = nowOf(ctx);
+  if (rosterDue(st, words, now)) { const timed = st.read && words === st.words; st.read = true; load(ctx, body, st, timed); }
   const r = st.roster;
   const mine = !!(r && r.clan);
   cls(body.querySelector('.hcl-none'), 'is-on', !!r && !mine);

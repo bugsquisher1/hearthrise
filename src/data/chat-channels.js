@@ -66,6 +66,9 @@ export const CHAT_LIMITS = Object.freeze({
   /* A friend's ask, answer or removal pushed to the inbox (1091-social-nudge.sql) re-reads hr_social_state at most once in this long:
      15 a minute at worst, plus the poll's 2, inside the server's social:read limit of 20. */
   friendsNudgeGapMs: 4000,
+  /* An OPEN Clan window reads its roster again this often (src/shell/windows/clan.js; QA pass 16 A): a join, a leave, a rank and who is
+     online push this account nothing. 4 a minute while open, inside hr_clan_roster's clan:read limit of 30. */
+  clanRosterMs: 15000,
   /* Private broadcast topics one client may join for chat at once (src/social/realtime.js): global and
      system are two, and the account's inbox (its whispers, its party's lines and its clan's lines) is the
      third; the rest is slack. Each join is one authorization and one socket subscription on Realtime,

@@ -57,6 +57,7 @@ export class SocialSession {
     this._offNudge = null; this._nudgeDue = false; this._nudgeAt = -Infinity; this._dead = false;
     this._nudgeFns = new Set();   // onNudge: who else answers the burst
     this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
+    this.clanWords = 0;   // how many clan words arrived: an open Clan window reads its roster again when this moves (windows/clan.js)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
     this.inspected = null;
     this.wanted = null;
@@ -122,6 +123,7 @@ export class SocialSession {
      every word is handed to who listens (src/shell/social-watch.js says it). */
   _clanWord(w) {
     if (this._dead || !w) return;
+    this.clanWords += 1;
     if (w.kind === 'removed') this.chat.refresh();
     for (const fn of Array.from(this._clanFns)) { try { fn(w); } catch (e) { console.error('[social] a clan listener failed', e); } }
   }

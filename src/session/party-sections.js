@@ -35,7 +35,7 @@
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { ARTISAN_RECIPES } from '../data/recipes.js';
-import { huntOf, staminaOf, cappedAt } from './hunt-sections.js';
+import { huntOf, staminaOf, cappedAt, serverNowOf } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
 import { STANCE_IDS } from './danger-sections.js';
@@ -59,16 +59,22 @@ function read(cs, key) {
   return v;
 }
 
-function seatOf(s, hunt) {
+/* AN AWAY SEAT'S KEEP COUNTS DOWN (QA pass 16 A: "Away, seat kept 2 min" stood frozen for 3 min): `seat_ms` is the keep at the answer's server
+   instant `at`, so what is left is that less the server-clock time since (`now`, the session's server clock), never under 0; the answer's own
+   figure while either instant is unknown. */
+const keepLeft = (ms, at, now) => (ms === null || !Number.isFinite(at) || !Number.isFinite(now) ? ms : Math.max(0, ms - Math.max(0, now - at)));
+
+function seatOf(s, hunt, at, now) {
   if (!isObj(s) || seatNo(s.seat) === null) return null;
   const w = weapon(s.weapon);
   const pick = typeof s.role_pick === 'string' ? s.role_pick : typeof s.role === 'string' ? s.role : null;
+  const seatMs = keepLeft(s.away === true && num(s.seat_ms) !== null && s.seat_ms >= 0 ? s.seat_ms : null, at, now);
   return {
     seat: s.seat, name: name(s.name), weapon: w, role: roleForWeapon(w, pick),
     hunting: s.hunting === true, hp: cappedAt(num(s.hp), num(s.hp_max)), hpMax: num(s.hp_max), dealt: num(s.dealt), healed: num(s.healed),
     level: Number.isInteger(s.level) && s.level >= 0 ? s.level : null,
     /* 2026-10-28-party-flow.sql: an away member keeps its seat for `seat_ms` more (ms; null when not away). */
-    away: s.away === true, seatMs: s.away === true && num(s.seat_ms) !== null && s.seat_ms >= 0 ? s.seat_ms : null,
+    away: s.away === true, seatMs,
     /* 2027-02-18-party-truth.sql: a hunting seat's stamina once the server says it is low (15 min or under), else null. */
     staminaLowMs: num(s.stamina_low_ms) !== null && s.stamina_low_ms >= 0 ? s.stamina_low_ms : null,
     /* 1093-party-rule.sql: while the party hunts on, how this seat's own hunt ended (the rest are told) */
@@ -81,7 +87,8 @@ export function partyMembershipOf(cs) {
   const p = read(cs, 'party');
   if (!isObj(p) || typeof p.id !== 'string' || !UUID.test(p.id) || !Array.isArray(p.members)) return null;
   const hunt = typeof p.hunt === 'string' && HUNT.test(p.hunt) ? p.hunt : null;
-  const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt)).filter(Boolean).sort((a, b) => a.seat - b.seat);
+  const at = Date.parse(String(read(cs, 'now'))), now = serverNowOf(cs);
+  const seats = p.members.slice(0, 8).map((m) => seatOf(m, hunt, at, now)).filter(Boolean).sort((a, b) => a.seat - b.seat);
   const me = seatNo(p.self_seat);
   if (me === null || !seats.some((s) => s.seat === me)) return null;
   const max = Number.isInteger(p.max) && p.max >= 1 && p.max <= 8 ? p.max : null;
@@ -100,6 +107,8 @@ export function partyMembershipOf(cs) {
     /* who this party has asked and not heard from (names, oldest first); null when the server did not say */
     invited: Array.isArray(p.invited) ? p.invited.slice(0, 8).filter((n) => typeof n === 'string' && n.trim()).map(name) : null,
     anyHunting: seats.some((s) => s.hunting),
+    /* a seat the server holds away: the display reads the party again until it comes back or its keep runs out (town-poll.js settleAwaySeat) */
+    anyAway: seats.some((s) => s.away),
     full: max !== null && seats.length >= max,
   };
 }

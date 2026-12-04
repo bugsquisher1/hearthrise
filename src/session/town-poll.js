@@ -17,6 +17,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { SESSION_CONFIG } from './config.js';
 import { openJobOf } from './trade-sections.js';
+import { partyMembershipOf } from './party-sections.js';
 
 /** Does the server say this hero works in town (a fuel run at the Great Hearth: the one artisan pointer left), with no hunt open? */
 export function townWorkRunning(state, hunt) {
@@ -109,3 +110,23 @@ const JOBS = new WeakMap();
 /* past the end by the sweep's own start; and the most a page waits between two reads of one ended job */
 const JOB_SLACK_MS = 2000;
 const JOB_WAIT_MAX_MS = 60000;
+
+/**
+ * AN AWAY SEAT IS READ AGAIN (QA pass 16 A: a member who came back still read "Away, seat kept 2 min" for 3 min, on its own screen and the
+ * leader's). The server says a seat is away from its owner's presence stamp, and neither its return nor its keep running out pushes anybody: while
+ * the viewed hero's party holds an away seat, the hero is re-read (one hr_load, no settle) at most every townPollMs since the later of its last ask
+ * and its last applied answer, so a party that hunts (whose answers flow) asks nothing more. The answer REPLACES the record (§6). True when it asked.
+ */
+export function settleAwaySeat(cs) {
+  const p = cs && typeof cs.read === 'function' && typeof cs.load === 'function' ? partyMembershipOf(cs) : null;
+  if (!p || !p.anyAway) return false;
+  let a = AWAY.get(cs);
+  if (!a) { a = { at: null, busy: false }; AWAY.set(cs, a); }
+  const now = typeof cs.now === 'function' ? cs.now() : Date.now();
+  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;
+  a.busy = true;
+  a.at = now;
+  Promise.resolve().then(() => cs.load()).catch(() => false).then(() => { a.busy = false; });
+  return true;
+}
+const AWAY = new WeakMap();

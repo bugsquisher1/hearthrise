@@ -17,7 +17,8 @@
 //         words the text home's and its link the stand's window; it counts unread while Chat is closed; it is never
 //         sent (no rpc but the chat's own read)
 //   TC-3  THE CLOCK: no second line inside the gap; the next line comes from ANOTHER crier; a hero with nothing left
-//         undone hears nothing (never noise)
+//         undone hears nothing (never noise); a tip is said once while its situation stands, and a new situation (a new
+//         task) is said once (QA pass 16 A)
 //   TC-4  QUIET IN A VIEWED HUNT: a hunt open on the viewed hero holds every line; back in town they return
 //   TC-5  THE SWITCH SILENCES THEM: "Show tips" off (the residue pick) holds every line; on again, they return; the
 //         Settings row ui.tips reads and writes that pick into every open hero
@@ -33,7 +34,7 @@
 //  are never mandatory; NPCs call out tips in Local chat): the rows, a fresh hero's
 //  first line, the clock and its turns, quiet in a viewed hunt, the Show tips switch
 //  and its Settings row, the re-read keeping a crier's line, Got it and Don't show
-//  tips now and after a reload. Pure node. --mutate plants 11.
+//  tips now and after a reload. Pure node. --mutate plants 13.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -206,14 +207,31 @@ async function pureRules(M) {
     if (m.at(CRIER_CLOCK.firstMs + 10 * SEC).length !== 1) fail('TC-3 a second line came inside the gap');
     let now = CRIER_CLOCK.firstMs;
     const names = [first[0] && first[0].name];
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 2; i++) {
       now += CRIER_CLOCK.everyMs;
       const lines = m.at(now);
       if (lines.length !== i + 2) { fail('TC-3 at ' + (now / SEC) + ' s expected ' + (i + 2) + ' lines, got ' + lines.length); break; }
       names.push(lines[lines.length - 1].name);
     }
     for (let i = 1; i < names.length; i++) if (names[i] === names[i - 1]) fail('TC-3 two lines in a row from ' + names[i] + ': ' + names.join(' > '));
-    if (new Set(names).size < 3) fail('TC-3 six lines did not go round all three criers: ' + names.join(' > '));
+    if (new Set(names).size < 3) fail('TC-3 three lines did not go round all three criers: ' + names.join(' > '));
+    /* A TIP IS SAID ONCE WHILE ITS SITUATION STANDS (QA pass 16 A: "Dying costs you XP. Each Blessing cuts..." three times in one sitting):
+       an hour in town says each of the hero's five tips once, then nothing; a new task of Tamsin's is a new situation, and she says it */
+    for (let s = now; s <= now + 60 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
+    const ids = m.lines().map((l) => l.id.split(':').slice(1, 3).join('/'));
+    if (ids.length !== 5 || new Set(ids).size !== 5) fail('TC-3 an hour in town says a tip more than once, or not every tip: ' + ids.join(' > '));
+    cs.set('tally', Object.assign({}, cs.read('tally'), { held: [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 3, target: 25, done: false }] }));
+    for (let s = now + 61 * MIN; s <= now + 80 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
+    const owe = m.lines().filter((l) => l.id.startsWith('crier:tamsin:owe:'));
+    if (owe.length !== 1) fail('TC-3 a new task of Tamsin\'s is said ' + owe.length + ' times, want once');
+    /* a Blessing bought, then run out: the situation came back, so its tip is said once more */
+    const bless = (held) => cs.set('blessings', { permille: 0, tiers: [{ tier: 1, permille: 250, price: 100, held }] });
+    bless(true);
+    m.at(now + 82 * MIN);
+    bless(false);
+    for (let s = now + 84 * MIN; s <= now + 110 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
+    const told = m.lines().filter((l) => l.id.startsWith('crier:crier:blessing:'));
+    if (told.length !== 2) fail('TC-3 a Blessing that ran out is told ' + told.length + ' times in all, want 2 (once, and once on its return)');
     /* the pure pick, where only the turn rule tells: A spoke last and has a line never said, B's line was said once; B speaks */
     const A = { id: 'a', name: 'A', stand: 'tally', everyMs: CRIER_CLOCK.everyMs, lines: [{ id: 'x', when: 'no_task' }, { id: 'y', when: 'no_task' }] };
     const B = { id: 'b', name: 'B', stand: 'tally', everyMs: CRIER_CLOCK.everyMs, lines: [{ id: 'z', when: 'no_task' }] };
@@ -329,6 +347,8 @@ async function pureRules(M) {
 const MUTANTS = [
   ['a re-read drops the crier\'s lines', 'src/social/chat-store.js', "(tab === 'system' && l.system) || l.npc === true", "tab === 'system' && l.system"],
   ['the same crier twice in a row', 'src/shell/town-criers.js', 'const pool = others.length ? others : fits;', 'const pool = fits;'],
+  ['a tip said is said again', 'src/shell/town-criers.js', 'if (fact && !(clock.told && clock.told[key] === factMark(fact))) fits.push(', 'if (fact) fits.push('],
+  ['a new task is never said', 'src/shell/town-criers.js', 'if (!facts[l.when]) delete clock.told[', 'if (false) delete clock.told['],
   ['no gap between lines', 'src/shell/town-criers.js', "const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : CRIER_CLOCK.everyMs;", 'const gap = clock.lastAt === null ? CRIER_CLOCK.firstMs : 0;'],
   ['the criers talk over a viewed hunt', 'src/shell/town-criers.js', '|| (h && !h.ended) ||', '|| false ||'],
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],

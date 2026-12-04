@@ -57,7 +57,7 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy } from '../hunt-view/summary-recorder.js';
 import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { watchTown, settleSpentBench, settleStaleTown, settleDoneJob } from '../session/town-poll.js';
+import { watchTown, settleSpentBench, settleStaleTown, settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
 import { STAMP_EVERY_MS } from './away-recap.js';
 import { fuelSpentAtMs } from '../session/hearth-sections.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
@@ -458,6 +458,8 @@ export function mountShell(root, o) {
     for (const p of ctx.peers()) { settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }
     /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js). */
     if (ctx.character && !doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS);
+    /* An away seat on the viewed hero's party comes back, or loses its keep, with no push: it is read again (town-poll.js settleAwaySeat). */
+    if (ctx.character) settleAwaySeat(ctx.character);
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');

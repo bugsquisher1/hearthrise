@@ -8,7 +8,7 @@
 // (CRIER_CLOCK and the crier's own everyMs), puts ONE line into the chat's Global
 // tab as a named speaker with a link that opens the place (src/shell/goto.js).
 // Never two in a row from the same crier; the line said the fewest times goes
-// first. Quiet while a hunt is viewed, and quiet when "Show tips" is off
+// first; a line is said once while its situation stands (factMark). Quiet while a hunt is viewed, and quiet when "Show tips" is off
 // (src/data/tips.js, the player's switch for every hero). A line is this client's and
 // display-only: it is never sent to the server and no other player sees it
 // (ChatStore.tell), and nothing here gates or spends anything.
@@ -35,9 +35,17 @@ export function crierTarget(crier, line, fact) {
   return opens.open === 'window' ? { win: opens.window, tab, find: null } : null;
 }
 
+/** A fact's situation as a mark: its words (a task's label, ground and hunt), never a number that counts on (her task's kills), so a line said
+    of one task is not said again as its count moves, and is said of the next. A plain fact is 'on'. Pure. */
+export function factMark(fact) {
+  if (!fact || typeof fact !== 'object') return 'on';
+  return JSON.stringify(Object.keys(fact).sort().filter((k) => typeof fact[k] === 'string').map((k) => [k, fact[k]]));
+}
+
 /**
- * The pure pick. `clock`: { lastCrier, lastAt, saidAt: { crierId: ms }, said: { 'crier/line': n }, started: ms the hero was
- * first seen in town }. Null when nothing is due or no line fits the facts.
+ * The pure pick. `clock`: { lastCrier, lastAt, saidAt: { crierId: ms }, said: { 'crier/line': n }, told: { 'crier/line': the factMark
+ * it was said under }, started: ms the hero was first seen in town }. A line told under its fact's mark is not said again until that
+ * fact goes (mountTownCriers forgets it) or its mark moves. Null when nothing is due or no line fits the facts.
  */
 export function pickCry(criers, facts, clock, now) {
   if (!facts) return null;
@@ -51,8 +59,9 @@ export function pickCry(criers, facts, clock, now) {
     const at = clock.saidAt[crier.id];
     if (Number.isFinite(at) && now - at < crier.everyMs) continue;
     for (const line of crier.lines) {
-      const fact = facts[line.when];
-      if (fact) fits.push({ crier, line, fact, n: clock.said[crier.id + '/' + line.id] || 0 });
+      const fact = facts[line.when], key = crier.id + '/' + line.id;
+      /* A TIP IS SAID ONCE WHILE ITS SITUATION STANDS (QA pass 16 A: the Blessing line three times in one sitting) */
+      if (fact && !(clock.told && clock.told[key] === factMark(fact))) fits.push({ crier, line, fact, n: clock.said[key] || 0 });
     }
   }
   /* never two in a row from the same crier while another has a line; then the line said the fewest times, the turn's order breaking a tie */
@@ -84,7 +93,7 @@ export function mountTownCriers(win, account, o = {}) {
   const clear = o.timers && o.timers.clearTimer ? o.timers.clearTimer : (h) => win.clearInterval(h);
   const now = o.now || (() => Date.now());
   const hidden = o.hidden || (() => !!win.document && win.document.hidden === true);
-  const clock = { lastCrier: null, lastAt: null, saidAt: {}, said: {}, started: null };
+  const clock = { lastCrier: null, lastAt: null, saidAt: {}, said: {}, told: {}, started: null };
   let n = 0;
   const viewed = () => (account.viewed !== null && account.viewed !== undefined ? account.character(account.viewed) : null);
   function tick() {
@@ -96,13 +105,17 @@ export function mountTownCriers(win, account, o = {}) {
     if (clock.started === null) clock.started = at;
     const social = account.social;
     if (!social || !social.chat || typeof social.chat.tell !== 'function') return;
-    const pick = pickCry(TOWN_CRIERS, crierFactsOf(cs), clock, at);
+    const facts = crierFactsOf(cs);
+    /* a situation that has passed lets its line be said again when it comes back (a Blessing that ran out, a new task) */
+    if (facts) for (const c of TOWN_CRIERS) for (const l of c.lines) if (!facts[l.when]) delete clock.told[c.id + '/' + l.id];
+    const pick = pickCry(TOWN_CRIERS, facts, clock, at);
     if (!pick) return;
     clock.lastCrier = pick.crier.id;
     clock.lastAt = at;
     clock.saidAt[pick.crier.id] = at;
     const key = pick.crier.id + '/' + pick.line.id;
     clock.said[key] = (clock.said[key] || 0) + 1;
+    clock.told[key] = factMark(pick.fact);
     social.chat.tell('global', cryLine(pick, at, ++n));
   }
   const timer = set(tick, CRIER_CLOCK.tickMs);

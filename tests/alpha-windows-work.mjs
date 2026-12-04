@@ -352,7 +352,7 @@ async function jobWordRules(base) {
   {
     const open = { id: 'meal_b0', name: 'Cook Shrimp', trade: 'cooking', band: 0, rLevel: 1, face: 'cooked_shrimp', inputs: { shrimp: 1 }, quote: { ok: true, count: 10, made: 1095, fee: 0, ruleMs: 0, lenMs: 2460000 } };
     want('a row while this hero\'s job runs', WJ.quoteLine(purse(0), open, { job: { recipe: 'meal_b0' }, purse: 0 }), null);
-    want('the same row with no job', WJ.quoteLine(purse(0), open, { job: null, purse: 0 }), 'Makes about 1,095 (' + nb('8 h') + ' of hunting) · ' + nb('41 m'));
+    want('the same row with no job', WJ.quoteLine(purse(0), open, { job: null, purse: 0 }), 'Makes about 1,095 Cooked Shrimp (' + nb('8 h') + ' of hunting) · ' + nb('41 m'));
   }
   want('a kit under an hour of hunting', WJ.quoteWords({ ok: true, count: 1, made: 110, fee: 0, ruleMs: 0 }, '4 m', 146), 'Makes about 110 (' + nb('45 m') + ' of hunting) · ' + nb('4 m'));
   if (WJ.perTryOf('meal_b0') !== 146 || WJ.perTryOf('bar_b0') !== 1) fails.push('AW-J2k goods a try read ' + WJ.perTryOf('meal_b0') + ' / ' + WJ.perTryOf('bar_b0'));
@@ -360,7 +360,7 @@ async function jobWordRules(base) {
      150 h: a try is 50 blanks, an hour of runes 100) */
   {
     const blanks = { id: 'cut_stone_b0', name: 'Cut Blank Runes', trade: 'runecutting', band: 0, rLevel: 1, face: 'rune_blank', inputs: { rune_essence: 50 }, quote: { ok: true, count: 150, made: 7500, fee: 0, ruleMs: 0, lenMs: 3600000 } };
-    want('Cut Blank Runes, 7,500 made', WJ.quoteLine(purse(0), blanks, { job: null, purse: 0 }), 'Makes about 7,500 (' + nb('75 h') + ' of hunting) · ' + nb('1 h'));
+    want('Cut Blank Runes, 7,500 made', WJ.quoteLine(purse(0), blanks, { job: null, purse: 0 }), 'Makes about 7,500 Blank Runes (' + nb('75 h') + ' of hunting) · ' + nb('1 h'));
     const hour = ['shrimp', 'rune_essence', 'rune_blank', 'bronze_arrowheads', 'chalked_fire_rune'].map((f) => WJ.hourGoodsOf(f));
     if (hour.join() !== '146,100,100,100,1500') fails.push('AW-J2h goods a hunted hour reads ' + hour.join() + ', want 146,100,100,100,1500');
   }
@@ -620,7 +620,7 @@ async function checks(overrides, shots, opts) {
         if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
         const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
         if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
         /* A JOB'S NAME READS WHOLE (QA pass 10: "Cut Chalked E..." twelve times at 1440 px): the longest name and its Level, planted on the row, are cut nowhere, the Level beside or under it */

@@ -563,7 +563,7 @@ async function checks(overrides, shots, opts = {}) {
         if (room.threw) fails.push('HARNESS CP-ROOM threw: ' + room.threw);
         else for (const k of ['call', 'hall']) {
           const r = room[k], hunt = room.rooms[k], eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 of 1, -50% death XP loss']
+          const want = ['Can die (no fall back)', 'Death: about −' + half.toLocaleString('en-US') + ' Level XP + skill XP (with Blessings)', 'Blessings: 1 of 1, \u221250% death XP loss']
             .concat(room.seated ? ['Death, Fenn: about −' + levelDeathLoss(xp).toLocaleString('en-US') + ' Level XP + skill XP'] : []);
           const says = (w, at, lines, red) => { if (!eq(at.lines, lines) || at.above !== 'above' || at.red !== lines.map(() => red).join()) fails.push('CP-ROOM the ' + k + ' on ' + w + ' says before its press (' + at.above + ', red ' + at.red + ') ' + JSON.stringify(at.lines)); };
           const asks = (w, at, lines, falls) => { if (!eq(at.note, lines) || at.ends !== falls) fails.push('CP-ROOM the ' + k + '\'s confirm on ' + w + ' says ' + JSON.stringify(at.note) + ', ends on a fall back: ' + at.ends); };

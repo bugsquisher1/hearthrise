@@ -796,7 +796,7 @@ async function runTests(M) {
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
     const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +22 health, -1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +22 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */

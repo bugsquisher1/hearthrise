@@ -59,7 +59,7 @@ const HUNT_VIEW = Object.freeze({ session_id: 's7', ended: true, session: { id: 
   entered_at: new Date(START).toISOString(), end_reason: 'stamina', risk_end: 'steady', danger_end: 632, tally: { kills: 50, report: REPORT } } });
 const HERO = Object.freeze({ kills: 50, xp: { level: 9000 }, coins: 7000, loot_value: 2624, waste: 1900, balance: 7724,
   per_hour: { xp: 4500, gold: 4812, waste: 950, balance: 3862 } });
-const EARNED = 'Coins and loot/hr: 4,812 · Supplies/hr: 950';
+const EARNED = 'Coins and loot/hr: 4,812 · Store supplies/hr: 950';
 
 /* the Hunts window's Risk pick, as tests/danger-client.mjs DC-9 draws it: a box with its buttons and lines */
 const el = (a = {}) => ({ a: Object.assign({}, a), textContent: '', hidden: false, disabled: false,

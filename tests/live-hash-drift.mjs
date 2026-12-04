@@ -1917,7 +1917,7 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   /* ...and through apply-order-honesty: the file last in the order, its note STAGED, production carrying A's body */
   const { classify } = await import('./apply-order-honesty.mjs');
   const verdict = async (third, plant = false) => {
-    const touched = filesFor(await sweep(new Map(filesOf(third)), undefined, { oneScope: plant }), A);
+    const touched = filesFor(await sweep(new Map(filesOf(third)), undefined, typeof plant === 'object' ? plant : { oneScope: plant }), A);
     const order = { order: filesOf(third).map(([f]) => f), _order_notes: { '9100-03-last.sql': 'STAGED, NOT APPLIED - REVIEW ONLY; the Coordinator applies.' } };
     const md5 = 'c'.repeat(32);
     const base = { functions: [{ sig: `${A}(p_slot integer)`, name: A, touched_by: touched, live: { md5 }, replay: { md5 } }] };
@@ -1931,6 +1931,77 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     const got = await verdict(third, plant);
     if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
     else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+
+  /* ── A BODY KEPT IN A SETTING IS THE KEEP'S OWN TARGETS (2026-12-03, 1017 / 1040 on the set/v0.2.144 reseed) ──
+     §0 pins A and B in a LOOP (prosrc where oid = to_regprocedure(v_sig): every literal of the file is taken), §0b keeps a
+     body in a setting, the last block puts it back with `execute current_setting(…)`. The put-back restates what the stash
+     read names and nothing else, so a keep of B leaves A (only pinned) unattributed. Controls, the loud direction: a stash
+     that names no body, names it with `not in`, or a setting no body read fills, is still `all`; a keep naming A is A's
+     toucher. The planted pre-fix reader (noSettings) reads every keep as `all` (the case bites), through classify() too,
+     and on the REAL 1017 / 1040 text. */
+  const PIN_AB = 'do $mig$\ndeclare v_sig text; v_md5 text;\nbegin\n'
+    + `  for v_sig in values ('${ASIG}'), ('${BSIG}') loop\n`
+    + '    select md5(prosrc) into v_md5 from pg_proc where oid = to_regprocedure(v_sig);\n'
+    + "    if v_md5 is null then raise exception 'PIN: %', v_sig; end if;\n  end loop;\nend $mig$;\n";
+  const STASH = (pick) => "do $keep$\nbegin\n  perform set_config('hr.keep_t', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\\n' "
+    + `order by p.proname) from pg_proc p\n    where p.pronamespace = 'public'::regnamespace and ${pick}), ''), false);\nend $keep$;\n`;
+  const PUT_BACK = "do $keep$\nbegin\n  if coalesce(current_setting('hr.keep_t', true), '') <> '' then\n    execute current_setting('hr.keep_t');\n"
+    + "  end if;\n  perform set_config('hr.keep_t', '', false);\nend $keep$;\n";
+  const KEEP_OF = (pick) => PIN_AB + STASH(pick) + PUT_BACK;
+  const KEEP_B = KEEP_OF(`p.proname in ('${B}')`);
+  const KEEP_A = KEEP_OF(`p.proname in ('${A}')`);
+  const BOTH = { a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'] };
+  const KEEP = {
+    keep_restates_only_what_it_names: { third: KEEP_B, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a keep of B (proname in) put back by execute current_setting: B is touched, A (only pinned in the loop) is not' },
+    keep_by_oid_literal: { third: KEEP_OF(`p.oid = 'public.${B}(integer)'::regprocedure`), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'the 1079 shape, a keep read by one oid literal: the same narrowing' },
+    keep_naming_a_touches_a: { third: KEEP_A, a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql'],
+      what: 'a keep that names A really puts A back: A is touched (the narrowing never hides a real install)' },
+    keep_naming_no_body_stays_all: { third: KEEP_OF("p.prosrc like '%x%'"), ...BOTH,
+      what: 'a stash whose read names no body cannot say what it puts back: every literal is attributed, as before' },
+    keep_not_in_stays_all: { third: KEEP_OF(`p.proname not in ('${B}')`), ...BOTH,
+      what: 'proname NOT IN keeps everything else: not a positive name, so every literal is attributed' },
+    keep_widened_by_a_pattern_stays_all: { third: KEEP_OF(`(p.proname in ('${B}') or p.proname like 'hr_selftest_%')`), ...BOTH,
+      what: 'a named keep widened by a pattern keeps more than it names: one mention it cannot read and every literal is attributed' },
+    setting_without_a_body_stays_all: { third: PIN_AB + "do $keep$\nbegin\n  perform set_config('hr.keep_t', 'select 1', false);\nend $keep$;\n" + PUT_BACK, ...BOTH,
+      what: 'a setting no pg_get_functiondef fills is no stash: its execute is still an unreadable patch' },
+  };
+  for (const [id, c] of Object.entries(KEEP)) {
+    const t = await sweep(new Map(filesOf(c.third)));
+    const ga = filesFor(t, A), gb = filesFor(t, B);
+    if (t.has(A) && t.has(B) && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else {
+      console.error(`  ✗  ${id} — A tracked ${t.has(A)} ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B tracked ${t.has(B)} ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})\n     ${c.what}`);
+      process.exitCode = 1; bad += 1;
+    }
+  }
+  const keepOld = anchoredPatches(codeOnly(KEEP_B), { settings: false }), keepNew = anchoredPatches(codeOnly(KEEP_B));
+  if (keepOld.all && !keepNew.all && [...keepNew.names].join('|') === B) console.log('  ok  planted_no_settings_reader      the pre-fix reading calls the keep a patcher of anything; the new one names B');
+  else { console.error(`  ✗  planted_no_settings_reader — old all=${keepOld.all} (want true), new all=${keepNew.all} names ${JSON.stringify([...keepNew.names])} (want false, [B])`); process.exitCode = 1; bad += 1; }
+  for (const [id, third, plant, want] of [
+    ['honesty_keep_of_b_is_silent', KEEP_B, false, []],
+    ['honesty_planted_no_settings_is_red', KEEP_B, { noSettings: true }, ['stale-staged 9100-03-last.sql']],
+    ['honesty_keep_of_a_stays_red', KEEP_A, false, ['stale-staged 9100-03-last.sql']],
+  ]) {
+    const got = await verdict(third, plant);
+    if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
+    else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+  /* the REAL files: 1017 pins hr_farm_lock and keeps only the tend plan and view; 1040 reads hr_put_client_state__ungated in its
+     self-check and keeps only hr_apply. Graded alone (each file its own order); the planted pre-fix reader must attribute the pins. */
+  const REAL_KEEP = [
+    ['1017-tend-the-field.sql', 'hr_farm_lock', 'hr_farm_tend_plan'],
+    ['1040-rested-bank-cut.sql', 'hr_put_client_state__ungated', 'hr_apply'],
+  ];
+  for (const [file, pinned, kept] of REAL_KEEP) {
+    const src = new Map([[file, await readFile(join(MIGDIR, file), 'utf8')]]);
+    const now = await sweep(src), was = await sweep(src, undefined, { noSettings: true });
+    const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
+    const ok = fp(now, pinned) && !fp(now, pinned).length && (fp(now, kept) || []).includes(file) && (fp(was, pinned) || []).includes(file);
+    if (ok) console.log(`  ok  real_keep_${file.slice(0, 4)}                   ${pinned} tracked, not touched (the pre-fix reader touched it); ${kept} touched`);
+    else { console.error(`  ✗  real_keep_${file.slice(0, 4)} — ${pinned} now ${JSON.stringify(fp(now, pinned))} (want []), pre-fix ${JSON.stringify(fp(was, pinned))} (want [${file}]), ${kept} ${JSON.stringify(fp(now, kept))}`); process.exitCode = 1; bad += 1; }
   }
 
   /* ── AN AGGREGATE IS MEASURED (2026-11-21, hr_ledger_meta_fold) ─────────────
@@ -2013,7 +2084,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     process.exit(1);
   }
   console.log(`\nall ${Object.keys(cases).length + Object.keys(SHAPES).length + Object.keys(ONCE).length
-    + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3} planted defects caught by their NAMED assertion`);
+    + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3
+    + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length} planted defects caught by their NAMED assertion`);
 }
 
 // ── --mutate: the same proof, against the REAL migration text ──────────────

@@ -420,19 +420,67 @@ export function plpgsqlScopes(sql) {
  *   has always preferred over a silent miss, and the direction that keeps the
  *   apply-order guard LOUD rather than quiet. Each block is its own scope (above).
  */
-export function anchoredPatches(sql, { oneScope = false } = {}) {
+export function anchoredPatches(sql, { oneScope = false, settings = true } = {}) {
   const names = new Set();
   let all = false;
+  const kept = settings ? settingStashes(sql) : new Map();   // file-wide: a setting outlives the block that set it
   for (const scope of oneScope ? [sql] : plpgsqlScopes(sql)) {
-    const r = anchoredPatchesIn(scope);
+    const r = anchoredPatchesIn(scope, kept);
     for (const n of r.names) names.add(n);
     all = all || r.all;
   }
   return { names, all };
 }
 
-/* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`. */
-function anchoredPatchesIn(sql) {
+/* ── A BODY KEPT IN A SETTING (the retry keep, 2026-12-03) ────────────────────────────────────────────────────────────
+   1017, 1040, 1059, 1073, 1075 and 1079 (lane/bench-cut-guards, 2026-11-28) remember a body a LATER file restated, in §0b:
+     perform set_config('hr.keep_1017', coalesce((select string_agg(pg_get_functiondef(p.oid), …) from pg_proc p
+       where p.pronamespace = 'public'::regnamespace and p.proname in ('hr_farm_tend_plan', 'hr_farm_tend_view') and …), ''), false);
+   and their last block puts it back: `execute current_setting('hr.keep_1017');`. A setting is the session's, not a PL/pgSQL
+   variable, so it crosses blocks and is read file-wide. Before this the execute connected to no variable, so the file was
+   read as a patcher of an unreadable target (`all`) and every literal its §0 loop pin names (hr_farm_lock, hr_rpc_gate,
+   hr_intent_replay, …; 1040's self-check read of hr_put_client_state__ungated) was attributed: on the set/v0.2.144 reseed
+   apply-order-honesty called the honest STAGED notes of 1017 and 1040 stale-staged. The put-back restates exactly the bodies
+   the stash read names, so those, and only those, are its patch targets.
+   Read narrowly, the loud direction everywhere else: the stash statement (the balanced set_config call) must read a body
+   with pg_get_functiondef, and EVERY `proname` / `oid =` it mentions must be a positive literal shape (proname in ('a', …),
+   proname = 'a', oid = 'public.a(…)'::regprocedure or to_regprocedure('public.a(…)')). `proname not in`, `like`, `<>`, a
+   variable oid, or no name at all: the stash's target is null and its execute is `all`, as before. A setting no body read
+   fills is no stash, so its execute stays `all` too. Returns key -> Set(name | null). */
+export function settingStashes(sql) {
+  const kept = new Map();
+  for (const m of sql.matchAll(/\bset_config\s*\(\s*'([^']+)'\s*,/gi)) {
+    const open = m.index + m[0].indexOf('(');
+    let depth = 0, end = -1, quoted = false;
+    for (let i = open; i < sql.length && end < 0; i += 1) {
+      const ch = sql[i];
+      if (ch === "'") quoted = !quoted;
+      else if (quoted) continue;
+      else if (ch === '(') depth += 1;
+      else if (ch === ')') { depth -= 1; if (depth === 0) end = i; }
+    }
+    /* an `order by p.proname` orders the kept bodies, it selects none: not a mention to account for */
+    const call = (end < 0 ? sql.slice(open) : sql.slice(open, end + 1))
+      .replace(/\border\s+by\s+(?:[a-z_][a-z0-9_]*\.)?[a-z_][a-z0-9_]*(?:\s*::\s*[a-z_]+)*/gi, ' ');
+    if (!/pg_get_functiondef\s*\(/i.test(call)) continue;     // a flag, a clear (set_config(k, '', false)): no body in it
+    const names = new Set();
+    let consumed = 0;
+    const lit = (s) => { if (SIGLIT.test(s)) names.add(s.replace(/^public\./, '').replace(/\(.*$/s, '')); };
+    for (const x of call.matchAll(/\bproname\s+in\s*\(([^)]*)\)/gi)) { consumed += 1; for (const q of x[1].matchAll(/'([a-z_][a-z0-9_]*)'/g)) names.add(q[1]); }
+    for (const x of call.matchAll(/\bproname\s*=\s*'([a-z_][a-z0-9_]*)'/gi)) { consumed += 1; names.add(x[1]); }
+    let oids = 0;
+    for (const x of call.matchAll(/\boid\s*=\s*(?:'([^']+)'\s*::\s*regprocedure|to_regprocedure\(\s*'([^']+)'\s*\))/gi)) { oids += 1; lit(x[1] || x[2]); }
+    for (const x of call.matchAll(/pg_get_functiondef\(\s*(?:'([^']+)'\s*::\s*regprocedure|to_regprocedure\(\s*'([^']+)'\s*\))/g)) lit(x[1] || x[2]);
+    const exact = consumed === (call.match(/\bproname\b/gi) || []).length && oids === (call.match(/\boid\s*=/gi) || []).length;
+    const into = kept.get(m[1]) || new Set();
+    for (const n of (exact && names.size ? names : [null])) into.add(n);
+    kept.set(m[1], into);
+  }
+  return kept;
+}
+
+/* anchoredPatches over ONE scope: a variable here is the same variable everywhere in `sql`; `kept` is the file's settings. */
+function anchoredPatchesIn(sql, kept = new Map()) {
   /* The signatures a single statement reads back — the same four shapes the pin
      sweep below understands. `null` is a read whose signature is a loop or
      record expression (`r.sig::regprocedure`) that no static reading resolves. */
@@ -468,6 +516,9 @@ function anchoredPatchesIn(sql) {
     const names = sigNamesIn(sql.slice(from, to));
     for (const n of (names.size ? names : [null])) add(lhs, n);
   }
+  /* …and a body kept in a setting (settingStashes) lands in a variable the same way: `v := current_setting('hr.keep_x')`. */
+  const keptIn = (s) => [...s.matchAll(/current_setting\s*\(\s*'([^']+)'/gi)].filter((x) => kept.has(x[1])).map((x) => kept.get(x[1]));
+  for (const m of sql.matchAll(/([a-z_][a-z0-9_]*)\s*:=\s*([^;]*)/g)) for (const ns of keptIn(m[2])) for (const n of ns) add(m[1], n);
 
   // (2) PROPAGATE — `v_new := replace(v_src, anchor, repl)` carries the body on.
   for (let pass = 0; pass < 4; pass += 1) {
@@ -484,6 +535,10 @@ function anchoredPatchesIn(sql) {
   for (const m of sql.matchAll(EXEC_STMT)) {
     if (EXEC_LITERAL_HEAD.test(m[1])) continue;
     let hit = 0;
+    for (const ns of keptIn(m[1])) {   // `execute current_setting('hr.keep_x')`: the stash's own targets
+      hit += 1;
+      for (const n of ns) { if (n === null) all = true; else names.add(n); }
+    }
     for (const [v, ns] of taint) {
       if (!mentions(v, m[1])) continue;
       hit += 1;
@@ -503,8 +558,9 @@ function anchoredPatchesIn(sql) {
  * @param {Map<string,[string,string][]>} [patches] filename -> [[find, replace]] applied to the disk
  *        text (LF), each anchor exactly once — the --mutate plants, so the sweep reads the same
  *        mutated chain the replay builds.
- * @param {{oneScope?: boolean}} [plant] the selftest's planted reader: `oneScope` reads a file as ONE
- *        variable namespace, as the sweep did before 2026-11-19 (anchoredPatches)
+ * @param {{oneScope?: boolean, noSettings?: boolean}} [plant] the selftest's planted readers: `oneScope` reads a file as ONE
+ *        variable namespace, as the sweep did before 2026-11-19; `noSettings` ignores a body kept in a setting, as it
+ *        did before 2026-12-03 (anchoredPatches, settingStashes)
  * @returns {Promise<Map<string,{rules:Set<string>, files:Set<string>}>>} name -> provenance
  */
 export async function sweep(sources, patches, plant = {}) {
@@ -570,7 +626,7 @@ export async function sweep(sources, patches, plant = {}) {
     /* (attribution) the two shapes that RESTATE a body — see ATTRIBUTION above.
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
-    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope });
+    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings });
     const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a
@@ -1861,7 +1917,7 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
   /* ...and through apply-order-honesty: the file last in the order, its note STAGED, production carrying A's body */
   const { classify } = await import('./apply-order-honesty.mjs');
   const verdict = async (third, plant = false) => {
-    const touched = filesFor(await sweep(new Map(filesOf(third)), undefined, { oneScope: plant }), A);
+    const touched = filesFor(await sweep(new Map(filesOf(third)), undefined, typeof plant === 'object' ? plant : { oneScope: plant }), A);
     const order = { order: filesOf(third).map(([f]) => f), _order_notes: { '9100-03-last.sql': 'STAGED, NOT APPLIED - REVIEW ONLY; the Coordinator applies.' } };
     const md5 = 'c'.repeat(32);
     const base = { functions: [{ sig: `${A}(p_slot integer)`, name: A, touched_by: touched, live: { md5 }, replay: { md5 } }] };
@@ -1875,6 +1931,77 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     const got = await verdict(third, plant);
     if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
     else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+
+  /* ── A BODY KEPT IN A SETTING IS THE KEEP'S OWN TARGETS (2026-12-03, 1017 / 1040 on the set/v0.2.144 reseed) ──
+     §0 pins A and B in a LOOP (prosrc where oid = to_regprocedure(v_sig): every literal of the file is taken), §0b keeps a
+     body in a setting, the last block puts it back with `execute current_setting(…)`. The put-back restates what the stash
+     read names and nothing else, so a keep of B leaves A (only pinned) unattributed. Controls, the loud direction: a stash
+     that names no body, names it with `not in`, or a setting no body read fills, is still `all`; a keep naming A is A's
+     toucher. The planted pre-fix reader (noSettings) reads every keep as `all` (the case bites), through classify() too,
+     and on the REAL 1017 / 1040 text. */
+  const PIN_AB = 'do $mig$\ndeclare v_sig text; v_md5 text;\nbegin\n'
+    + `  for v_sig in values ('${ASIG}'), ('${BSIG}') loop\n`
+    + '    select md5(prosrc) into v_md5 from pg_proc where oid = to_regprocedure(v_sig);\n'
+    + "    if v_md5 is null then raise exception 'PIN: %', v_sig; end if;\n  end loop;\nend $mig$;\n";
+  const STASH = (pick) => "do $keep$\nbegin\n  perform set_config('hr.keep_t', coalesce((select string_agg(pg_get_functiondef(p.oid), E';\\n' "
+    + `order by p.proname) from pg_proc p\n    where p.pronamespace = 'public'::regnamespace and ${pick}), ''), false);\nend $keep$;\n`;
+  const PUT_BACK = "do $keep$\nbegin\n  if coalesce(current_setting('hr.keep_t', true), '') <> '' then\n    execute current_setting('hr.keep_t');\n"
+    + "  end if;\n  perform set_config('hr.keep_t', '', false);\nend $keep$;\n";
+  const KEEP_OF = (pick) => PIN_AB + STASH(pick) + PUT_BACK;
+  const KEEP_B = KEEP_OF(`p.proname in ('${B}')`);
+  const KEEP_A = KEEP_OF(`p.proname in ('${A}')`);
+  const BOTH = { a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'] };
+  const KEEP = {
+    keep_restates_only_what_it_names: { third: KEEP_B, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'a keep of B (proname in) put back by execute current_setting: B is touched, A (only pinned in the loop) is not' },
+    keep_by_oid_literal: { third: KEEP_OF(`p.oid = 'public.${B}(integer)'::regprocedure`), a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'the 1079 shape, a keep read by one oid literal: the same narrowing' },
+    keep_naming_a_touches_a: { third: KEEP_A, a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql'],
+      what: 'a keep that names A really puts A back: A is touched (the narrowing never hides a real install)' },
+    keep_naming_no_body_stays_all: { third: KEEP_OF("p.prosrc like '%x%'"), ...BOTH,
+      what: 'a stash whose read names no body cannot say what it puts back: every literal is attributed, as before' },
+    keep_not_in_stays_all: { third: KEEP_OF(`p.proname not in ('${B}')`), ...BOTH,
+      what: 'proname NOT IN keeps everything else: not a positive name, so every literal is attributed' },
+    keep_widened_by_a_pattern_stays_all: { third: KEEP_OF(`(p.proname in ('${B}') or p.proname like 'hr_selftest_%')`), ...BOTH,
+      what: 'a named keep widened by a pattern keeps more than it names: one mention it cannot read and every literal is attributed' },
+    setting_without_a_body_stays_all: { third: PIN_AB + "do $keep$\nbegin\n  perform set_config('hr.keep_t', 'select 1', false);\nend $keep$;\n" + PUT_BACK, ...BOTH,
+      what: 'a setting no pg_get_functiondef fills is no stash: its execute is still an unreadable patch' },
+  };
+  for (const [id, c] of Object.entries(KEEP)) {
+    const t = await sweep(new Map(filesOf(c.third)));
+    const ga = filesFor(t, A), gb = filesFor(t, B);
+    if (t.has(A) && t.has(B) && ga.join('|') === c.a.join('|') && gb.join('|') === c.b.join('|')) console.log(`  ok  ${id.padEnd(32)} A ${JSON.stringify(ga)}, B ${JSON.stringify(gb)}`);
+    else {
+      console.error(`  ✗  ${id} — A tracked ${t.has(A)} ${JSON.stringify(ga)} (want ${JSON.stringify(c.a)}), B tracked ${t.has(B)} ${JSON.stringify(gb)} (want ${JSON.stringify(c.b)})\n     ${c.what}`);
+      process.exitCode = 1; bad += 1;
+    }
+  }
+  const keepOld = anchoredPatches(codeOnly(KEEP_B), { settings: false }), keepNew = anchoredPatches(codeOnly(KEEP_B));
+  if (keepOld.all && !keepNew.all && [...keepNew.names].join('|') === B) console.log('  ok  planted_no_settings_reader      the pre-fix reading calls the keep a patcher of anything; the new one names B');
+  else { console.error(`  ✗  planted_no_settings_reader — old all=${keepOld.all} (want true), new all=${keepNew.all} names ${JSON.stringify([...keepNew.names])} (want false, [B])`); process.exitCode = 1; bad += 1; }
+  for (const [id, third, plant, want] of [
+    ['honesty_keep_of_b_is_silent', KEEP_B, false, []],
+    ['honesty_planted_no_settings_is_red', KEEP_B, { noSettings: true }, ['stale-staged 9100-03-last.sql']],
+    ['honesty_keep_of_a_stays_red', KEEP_A, false, ['stale-staged 9100-03-last.sql']],
+  ]) {
+    const got = await verdict(third, plant);
+    if (got.join('|') === want.join('|')) console.log(`  ok  ${id.padEnd(32)} ${got.join(', ') || 'no finding'}`);
+    else { console.error(`  ✗  ${id} — apply-order-honesty said ${JSON.stringify(got)}, want ${JSON.stringify(want)}`); process.exitCode = 1; bad += 1; }
+  }
+  /* the REAL files: 1017 pins hr_farm_lock and keeps only the tend plan and view; 1040 reads hr_put_client_state__ungated in its
+     self-check and keeps only hr_apply. Graded alone (each file its own order); the planted pre-fix reader must attribute the pins. */
+  const REAL_KEEP = [
+    ['1017-tend-the-field.sql', 'hr_farm_lock', 'hr_farm_tend_plan'],
+    ['1040-rested-bank-cut.sql', 'hr_put_client_state__ungated', 'hr_apply'],
+  ];
+  for (const [file, pinned, kept] of REAL_KEEP) {
+    const src = new Map([[file, await readFile(join(MIGDIR, file), 'utf8')]]);
+    const now = await sweep(src), was = await sweep(src, undefined, { noSettings: true });
+    const fp = (t, n) => (t.has(n) ? filesFor(t, n) : null);
+    const ok = fp(now, pinned) && !fp(now, pinned).length && (fp(now, kept) || []).includes(file) && (fp(was, pinned) || []).includes(file);
+    if (ok) console.log(`  ok  real_keep_${file.slice(0, 4)}                   ${pinned} tracked, not touched (the pre-fix reader touched it); ${kept} touched`);
+    else { console.error(`  ✗  real_keep_${file.slice(0, 4)} — ${pinned} now ${JSON.stringify(fp(now, pinned))} (want []), pre-fix ${JSON.stringify(fp(was, pinned))} (want [${file}]), ${kept} ${JSON.stringify(fp(now, kept))}`); process.exitCode = 1; bad += 1; }
   }
 
   /* ── AN AGGREGATE IS MEASURED (2026-11-21, hr_ledger_meta_fold) ─────────────
@@ -1957,7 +2084,8 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     process.exit(1);
   }
   console.log(`\nall ${Object.keys(cases).length + Object.keys(SHAPES).length + Object.keys(ONCE).length
-    + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3} planted defects caught by their NAMED assertion`);
+    + Object.keys(CHAINS).length + Object.keys(ABSENCE).length + Object.keys(ATTRIB).length + 1 + 3
+    + Object.keys(KEEP).length + 1 + 3 + REAL_KEEP.length} planted defects caught by their NAMED assertion`);
 }
 
 // ── --mutate: the same proof, against the REAL migration text ──────────────
@@ -1976,18 +2104,19 @@ const MUTATIONS = {
      exactly the shape of all seven divergences this baseline records. This guard
      is the only thing in the repository that can see it. */
   comment_edited_after_apply: {
-    // FINAL BODY, PINNED BY NONE: hr_lb_skills (the ranked board's skill list) — four restatements, last
-    // 2027-01-31-total-level-flame.sql §1, and no file reads its prosrc (sweep rules restate,chain; no pin).
-    // NOT hr_renown_of (its home until 2027-02-10): 2027-02-10-settle-plan-cache.generated.sql md5-pins its
-    // pre-image AND its own post-image, so a plant in either file stops the chain replaying (a pin's catch,
-    // not this guard's). A later file that pins or restates hr_lb_skills must move this plant again.
-    file: '2027-01-31-total-level-flame.sql',
-    what: 'a comment is edited into hr_lb_skills AFTER the file was applied, so the repo stops '
+    // FINAL BODY, PINNED BY NONE: hr_tick_cron_note (the world tick's cron journal) — three restatements, last
+    // 2026-09-28-tick-harvest-off-rpc-surface.sql §3, and no file reads its prosrc (sweep rules restate,chain; no pin).
+    // NOT hr_lb_skills (its home until 2026-12-03): 1079-one-town-work-cut.sql md5-pins its pre-image, and NOT
+    // hr_renown_of (until 2027-02-10): 2027-02-10-settle-plan-cache.generated.sql pins it, so a plant there stops
+    // the chain replaying (a pin's catch, not this guard's). A later file that pins or restates hr_tick_cron_note
+    // must move this plant again.
+    file: '2026-09-28-tick-harvest-off-rpc-surface.sql',
+    what: 'a comment is edited into hr_tick_cron_note AFTER the file was applied, so the repo stops '
         + 'describing the body production actually runs. Behaviour is unchanged, so every other '
         + 'guard in this repo stays green',
-    expect: 'replay hr_lb_skills()',
-    find: "    'cooking','crafting','smithing','runecrafting','stonemason','bountyHunter'\n  ]\n$function$;",
-    repl: "    'cooking','crafting','smithing','runecrafting','stonemason','bountyHunter'\n  ]  -- [edited after apply]\n$function$;",
+    expect: 'replay hr_tick_cron_note(p_outcome text, p_ms integer, p_rostered integer, p_eff integer, p_detail jsonb)',
+    find: '  values (p_outcome, coalesce(p_ms, 0), coalesce(p_rostered, 0), p_eff, v_detail);\nend $$;',
+    repl: '  values (p_outcome, coalesce(p_ms, 0), coalesce(p_rostered, 0), p_eff, v_detail);  -- [edited after apply]\nend $$;',
   },
   gate_bucket_added: {
     // FINAL BODY: hr_rpc_gate's last author is 2026-10-25-character-sheet.sql §2a
@@ -2010,15 +2139,16 @@ const MUTATIONS = {
      replay by that pin (v0.2.44 run 40131714242), which proves nothing about this rule. hr_market_rules is restated
      by one file (2027-01-12-market-account.sql) and pinned by none; when a later file pins it, `only` names it. */
   restated_once_untracked: {
-    /* hr_market_browse, not hr_market_rules or hr_market_mine: later files md5-PIN both (rules restate + pin), so
-       this rule's catch must be planted on a body restateOnlyOf() still names. */
-    file: '2027-01-12-market-account.sql',
-    only: 'hr_market_browse',
-    what: 'a comment is edited into hr_market_browse (restated by ONE migration, pinned by none) after it was '
+    /* hr_chat_epoch_forward (the chat history epoch's forward-only trigger, one file names it), not hr_market_browse
+       (its home until 2026-12-03: 1092-market-reserved.sql restates and pins it) nor hr_market_rules / hr_market_mine
+       (later files md5-PIN both, rules restate + pin): this rule's catch must be planted on a body restateOnlyOf() still names. */
+    file: '2026-11-19-chat-stream-safe.sql',
+    only: 'hr_chat_epoch_forward',
+    what: 'a comment is edited into hr_chat_epoch_forward (restated by ONE migration, pinned by none) after it was '
         + 'applied, and a new body is created once and never pinned: both are bodies production is believed to carry',
-    expect: ['replay hr_market_browse(p_user uuid, p_slot integer, p_items text[], p_after text, p_limit integer)', 'untracked hr_mut_restated_once'],
-    find: "  return jsonb_build_object('ok', true, 'items', v_items, 'next', v_next, 'rules', public.hr_market_rules());\nend $$;\n",
-    repl: "  return jsonb_build_object('ok', true, 'items', v_items, 'next', v_next, 'rules', public.hr_market_rules()); -- [edited after apply]\nend $$;\n"
+    expect: ['replay hr_chat_epoch_forward()', 'untracked hr_mut_restated_once'],
+    find: '  return new;\nend $$;\nrevoke execute on function public.hr_chat_epoch_forward() from public, anon, authenticated, service_role;\n',
+    repl: '  return new;  -- [edited after apply]\nend $$;\nrevoke execute on function public.hr_chat_epoch_forward() from public, anon, authenticated, service_role;\n'
         + 'create or replace function public.hr_mut_restated_once(p_slot integer) returns integer language sql stable as $m$ select p_slot $m$;\n'
         + 'revoke execute on function public.hr_mut_restated_once(integer) from public, anon, authenticated, service_role;\n',
   },
@@ -2026,7 +2156,8 @@ const MUTATIONS = {
      lockdown.sql, the A9 gate), so no file wrote it under its own name, the sweep never derived it, and the name
      filter the measurement then had kept it out of both hashes: its drift was measured by nobody. The plant makes a
      body the same way. The source name is restated once and never built at the chain end (rule `restate` skips
-     it), so `untracked hr_mut_renamed_twin` can only come from the catalogue. Same anchor as the case above. */
+     it), so `untracked hr_mut_renamed_twin` can only come from the catalogue. Anchored after hr_market_browse's body in
+     2027-01-12: it only plants beside that body, so a later pin of hr_market_browse does not move this case. */
   renamed_body_untracked: {
     file: '2027-01-12-market-account.sql',
     what: 'a migration makes a body by `alter function … rename to`, the A9 idiom that hid clan_feast_call__ungated: '

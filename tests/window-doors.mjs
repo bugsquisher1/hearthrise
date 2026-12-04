@@ -553,7 +553,7 @@ export async function checks(overrides, shots, opts = {}) {
         if (!(await paneSays('outfit', LOST, 4000))) fails.push('WD-OUTFIT a lost file reads ' + JSON.stringify(await page.evaluate((q) => (document.querySelector(q) || {}).textContent, pane('outfit'))));
         if (!(await wait(page, (q) => document.querySelector(q + ' > .hw-of .hw-of-preview, ' + q + ' .hw-of-preview'), pane('outfit'), 12000))) fails.push('WD-OUTFIT the Outfit tab never came after outfit.js was lost once (' + lost.asks + ' asks)');
         else {
-          const card = '[data-hs-win="character"] .hw-of-card:not(.is-worn)';
+          const card = '[data-hs-win="character"] .hw-of-card:not([aria-pressed="true"])';
           const pick = await page.evaluate((q) => { const b = document.querySelector(q); if (!b) return null; b.click(); return b.getAttribute('data-outfit'); }, card);
           if (!pick || !(await wait(page, (id) => { const b = document.querySelector('[data-hs-win="character"] .hw-of-card[data-outfit="' + id + '"]'); return b && b.getAttribute('aria-pressed') === 'true'; }, pick, 2000))) fails.push('WD-OUTFIT a press on the loaded tab is not heard (' + JSON.stringify(pick) + ')');
         }
@@ -651,7 +651,8 @@ const MUTANTS = [
   ['WD-SETTINGS the Effects door\'s page is forgotten', 'src/shell/windows/settings.js', 'if (want && SETTING_CATEGORIES.some((c) => c.id === want))', 'if (false)'],
   ['WD-SETTINGS Settings\' door fetches a file that is not there', 'src/shell/windows/settings-door.js', "new URL('./settings.js'", "new URL('./setting.js'"],
   ['WD-REPORT its door fetches a file that is not there', 'src/shell/windows/report-door.js', "new URL('./report.js'", "new URL('./reports.js'"],
-  ['WD-REPORT the box is never heard', 'src/shell/windows/report.js', "renderReport.events = ['input'];", 'renderReport.events = [];'],
+  /* a press reaches the window through its door (a typed word re-paints Send on any envelope too, so the input event is no witness) */
+  ['WD-REPORT Send on the first open is never heard', 'src/shell/windows/report.js', "  } else if (action === 'send' && ev.type === 'click') {\n    send(ctx, root);", "  } else if (action === 'send' && ev.type === 'click') {\n    void root;"],
   ['WD-FRIENDS the block list loads with the town', 'src/shell/renderers.js', "import { renderFriends } from './windows/friends-door.js';", "import { renderFriends } from './windows/friends.js';"],
   ['WD-FRIENDS the window hears no key', 'src/shell/windows/friends.js', "renderFriends.events = Object.freeze(['keydown']);", 'renderFriends.events = Object.freeze([]);'],
   ['WD-INSPECT its door fetches a file that is not there', 'src/shell/windows/inspect-door.js', "new URL('./inspect.js'", "new URL('./inspects.js'"],

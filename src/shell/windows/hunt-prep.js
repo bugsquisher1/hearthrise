@@ -59,8 +59,8 @@ export function renderHuntPrep(ctx) {
     + '<ul class="hw-ledger hw-carry" hidden></ul><p class="hh-empty hw-carry-none"></p></section>'
     + builderHtml()
     + '</div>'
-    + '<p class="hh-intent-msg hpb-msg" role="status" aria-live="polite"></p>'
-    + '<div class="hpb-foot"><p class="hpb-state"></p><button type="button" class="hpb-ready hw-ready-line" data-hs-act="ready" aria-expanded="false" title="' + t('prep.ready_label') + '"><b></b></button>'
+    /* the answer stands in the foot, over the presses it answers: before it, it lay on Close and Save (QA pass 13) */
+    + '<div class="hpb-foot"><p class="hh-intent-msg hpb-msg" role="status" aria-live="polite"></p><p class="hpb-state"></p><button type="button" class="hpb-ready hw-ready-line" data-hs-act="ready" aria-expanded="false" title="' + t('prep.ready_label') + '"><b></b></button>'
     + '<button type="button" class="hh-tool hpb-load" data-hs-act="load-again" hidden>' + t('prep.load_again') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="close">' + t('controls.close') + '</button>'
     + '<button type="button" class="hh-tool hpb-save" data-hs-act="save">' + t('prep.save') + '</button>'

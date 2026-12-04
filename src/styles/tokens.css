@@ -39,8 +39,7 @@
 
 
 /* ══════════════════════════════════════════════════════════════════════════
-   1 · from legacy.css — the original v2 ladder, the two viewport dials, and
-   the two legacy themes (lane1, dark). Most of the base :root ladder here was
+   1 · from legacy.css — the original v2 ladder and the two viewport dials. Most of the base :root ladder here was
    shadowed later by theme-cozy and art-direction; what survives is what still
    wins somewhere.
    ══════════════════════════════════════════════════════════════════════════ */
@@ -91,82 +90,9 @@
   :root {--nav-w:calc(220px * var(--ui-scale, 1))}
 }
 
-/* ── legacy.css · theme "lane1" (Stardew retheme, behind data-theme)
-   · 26 tokens ── */
-body[data-theme="lane1"] {
-  --bg-0:#3a1812;
-  --bg-1:#5b2618;
-  --bg-2:#793930;
-  --bg-3:#945540;
-  --bg-card:#f8d878;
-
-  --line:#5b2618;
-  --line-soft:rgba(77,38,19,.18);
-  --line-strong:#f9c54e;
-
-  --ink:#4d2613;
-  --ink-2:#7a4623;
-  --ink-3:#a07045;
-
-  --gold:#e8a838;
-  --gold-2:#f9c54e;
-  --gold-bg:rgba(249,197,78,.18);
-
-  --aqua:#8a8272;
-  --aqua-2:#a49a86;
-  --aqua-bg:rgba(98,150,180,.16);
-
-  --green:#5e9f4a;
-  --red:#c44a2c;
-  --red-bg:rgba(196,74,44,.20);
-
-  --r-sm:6px;
-  --r:10px;
-  --r-lg:14px;
-
-  --f-display:'Fredoka','Quicksand',system-ui,sans-serif;
-  --f-ui:'Quicksand',system-ui,'Segoe UI',Roboto,sans-serif;
-}
-
-/* ── legacy.css · theme "dark" (cozy dark wood, behind data-theme)
-   · 26 tokens ── */
-body[data-theme="dark"] {
-  --bg-0:#1f0f08;
-  --bg-1:#3a1812;
-  --bg-2:#4d2418;
-  --bg-3:#5b2618;
-  --bg-card:#5b2618;
-
-  --line:#7a4225;
-  --line-soft:rgba(232,200,150,.10);
-  --line-strong:#f9c54e;
-
-  --ink:#fdde98;
-  --ink-2:#e8c896;
-  --ink-3:#a88458;
-
-  --gold:#c8881e;
-  --gold-2:#f9c54e;
-  --gold-bg:rgba(249,197,78,.14);
-
-  --aqua:#a49a86;
-  --aqua-2:#c0b49a;
-  --aqua-bg:rgba(139,184,212,.14);
-
-  --green:#8bc26a;
-  --red:#e8746a;
-  --red-bg:rgba(232,116,106,.16);
-
-  --r-sm:6px; --r:10px; --r-lg:14px;
-
-  --f-display:'Fredoka','Quicksand',system-ui,sans-serif;
-  --f-ui:'Quicksand',system-ui,'Segoe UI',Roboto,sans-serif;
-}
-
 
 /* ══════════════════════════════════════════════════════════════════════════
-   2 · from theme-cozy.css — Cozy Day (the retired secondary), Cozy Dark,
-   Classic, and the HEARTHLIGHT base block that puts dark on :root so a token
+   2 · from theme-cozy.css — Cozy Day (the retired secondary) and the HEARTHLIGHT base block that puts dark on :root so a token
    resolved outside the body scope is still dark.
    ══════════════════════════════════════════════════════════════════════════ */
 
@@ -232,92 +158,6 @@ body[data-theme="dark"] {
 
 
   --gem:         #5b8fa8;              /* dusty blue — premium */
-}
-
-/* ── theme-cozy.css · theme "cozy-dark"
-   · 30 tokens ── */
-body[data-theme="cozy-dark"] {
-  --bg-0:        #2a1f15;              /* deep warm chocolate */
-  --bg-1:        #36281b;              /* sidebar */
-  --bg-2:        #3f2f20;              /* card */
-  --bg-3:        #4a3825;              /* elevated */
-  --bg-card:     linear-gradient(180deg,#3f2f20,#2f2317);
-
-  --line:        rgba(232,184,96,.18);
-  --line-soft:   rgba(255,235,200,.05);
-  --line-strong: rgba(232,184,96,.40);
-
-  --ink:         #f4e4bc;
-  --ink-2:       #c8b088;
-  --ink-3:       #8a7656;
-
-  --gold:        #e0b85f;
-  --gold-2:      #f3d181;
-  --gold-bg:     rgba(224,184,95,.14);
-
-  --aqua:        #8f8a72;
-  --aqua-2:      #b3a98c;
-  --aqua-bg:     rgba(111,168,150,.18);
-
-  --green:       #7da563;
-
-  --red:         #d56a4f;
-  --red-bg:      rgba(213,106,79,.18);
-  --red-line:    #e0836a;
-
-
-  --gem:         #7fb8d8;
-}
-
-/* ── theme-cozy.css · theme "classic" (behind the beta toggle)
-   · 35 tokens ── */
-body[data-theme="classic"] {
-  --bg-0:        #2b2620;              /* dark stone */
-  --bg-1:        #1f1a14;              /* sidebar */
-  --bg-2:        #d4b896;              /* parchment cards */
-  --bg-3:        #e0c8a4;
-  --bg-card:     #d4b896;
-
-  --line:        #5c4a2e;
-  --line-soft:   rgba(92,74,46,.18);
-  --line-strong: #b8893e;
-
-  --ink:         #1f1a14;              /* dark text on parchment */
-  --ink-2:       #4a3a22;
-  --ink-3:       #7a6643;
-
-  --gold:        #b8893e;              /* brass */
-  --gold-2:      #d4a55a;
-  --gold-bg:     rgba(184,137,62,.18);
-
-  --aqua:        #5a7c8b;
-  --aqua-2:      #7898a8;
-  --aqua-bg:     rgba(90,124,139,.18);
-
-  --green:       #5e7d2a;
-
-  --red:         #8b2e1f;
-  --red-bg:      rgba(139,46,31,.18);
-  --red-line:    #b8452e;
-
-
-  --gem:         #4a6f8b;
-
-  --r-sm:        4px;
-  --r:           6px;
-  --r-lg:        8px;
-
-  --f-display:   'Cinzel','Times New Roman',serif;
-  --f-ui:        'Courier New','Lucida Console',monospace;
-}
-
-/* ── theme-cozy.css · iOS safe-area insets
-   · 4 tokens ── */
-:root {
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --safe-t: env(safe-area-inset-top, 0px);
-  --safe-l: env(safe-area-inset-left, 0px);
-  --safe-r: env(safe-area-inset-right, 0px);
 }
 
 /* ── theme-cozy.css · HEARTHLIGHT base — the default. Declared on :root as well as on the body scope, so a token resolved outside <body> is still dark

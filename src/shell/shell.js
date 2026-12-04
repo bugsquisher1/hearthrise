@@ -64,6 +64,7 @@ import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
 import { hideTipIfGone } from './windows/item-tip.js';
+import { createWindowFocus } from './window-focus.js';
 import { startShut, createHomeAside } from './start-open.js';
 import { followAsks, ageAsks } from './armed-ask.js';
 
@@ -124,7 +125,7 @@ export function mountShell(root, o) {
     schedule: (fn, ms) => host.setTimeout(fn, ms),
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
-  const hud = createShellHud({ host, opts, wm, phoneMq });
+  const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer });
   const insetListeners = new Set(); let passAt = null;
   const ctx = {
     wm, hud, refresh, doc, get glyphs() { return host.HR_GLYPHS || {}; }, character: opts.character || null,
@@ -272,7 +273,7 @@ export function mountShell(root, o) {
       for (const e of edgeEls) {
         const keep = unsqueeze(e, hud.row(e.getAttribute('data-hs-widget')).keepClear);
         const home = rel(e), others = edgeEls.filter((o) => o !== e).map(rel);
-        const left = squeezeInto(e, keep, fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left, () => squeezeOfDock(home, fixed, others, DOCK_EDGE));
+        const left = squeezeInto(e, keep, fixed.length && anchorOf(e)[1] === 'r' ? clearOfDock(home, fixed, others, DOCK_EDGE, stage) : home.left, () => squeezeOfDock(home, fixed, edgeEls.filter((o) => o !== e).map((o) => rel(o.firstElementChild || o)), DOCK_EDGE));   // beside what is drawn: the party's box is wider than its panel
         if (left === home.left) { dockHome.delete(e); continue; }
         dockHome.set(e, home.left);
         if (left !== null) e.style.left = left + 'px';
@@ -397,14 +398,13 @@ export function mountShell(root, o) {
   let summaryWasOpen = false;
   function onWm() {
     /* the player closed an ended hunt's summary: its hunt bar leaves town with it (huntUp) */
-    const so = wm.isOpen('hunt-summary');
+    const so = wm.isOpen('hunt-summary'); focus.left();   // ...and the window closing with the focus in it gives it back (./window-focus.js)
     if (summaryWasOpen && !so) { summaryClosedBy(ctx.character); if (ctx.alerts) ctx.alerts.rescan(ctx.character); }
     summaryWasOpen = so;
     paintWindows();
     /* an open window asked to show another tab (R on an open Shop: window-manager.js openTab) shows it at once */
     for (const id of wm.openIds()) if (wm.wantsTab(id) || wm.wantsFind(id) || wm.wantsCaret(id)) refresh(id);   // ...and Enter on an open Chat takes the caret now, not a tick later
-    paintWidgets();
-    coach();
+    paintWidgets(); coach(); focus.took();
   }
   /* The coach (launcher-coach.js heldCard) inside the window it points into, and its gold ring (launcher-coach.js ringCoach), after every
      paint and on the display tick; a card that gives way on the tick (a held card read) redraws the icon row too. */
@@ -521,7 +521,7 @@ export function mountShell(root, o) {
       hud.setVisible(t.getAttribute('data-hs-wshow'), t.checked);
     }
   }
-  function onKey(e) { if (!ownsKey(e) && wm.handleKey(e)) e.preventDefault(); }
+  function onKey(e) { if (!ownsKey(e) && focus.key(e, () => wm.handleKey(e))) e.preventDefault(); }
   /* A press on a window raises it (z only: the dock never moves, window-manager.js slots); a press on
      its head (desktop) drags it off the dock. The X is a button: its press raises nothing and drags
      nothing, so the click lands on the same X and closes. */
@@ -552,8 +552,8 @@ export function mountShell(root, o) {
   function onSizeClass() { wm.resize(); hud.reload(); }
   function onResize() { paintWindows(); paintWidgets(); }
 
-  shell.addEventListener('click', onClick);
-  screen.addEventListener('click', onClick);
+  const clicked = (e) => focus.run(e.isTrusted && !e.detail, () => onClick(e));   // no pointer: a key pressed it (./window-focus.js)
+  for (const box of [shell, screen]) box.addEventListener('click', clicked);
   for (const type of EXTRA_EVENTS) { shell.addEventListener(type, onExtra); screen.addEventListener(type, onExtra); }
   shell.addEventListener('input', onInput);
   shell.addEventListener('change', onInput);

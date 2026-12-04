@@ -121,6 +121,7 @@ export function validateWindowRows(rows) {
     if (r.typing !== undefined && r.typing !== true) throw new Error('shell windows: ' + r.id + ' typing is true or absent');
     if ((r.home || r.resizable) && !(r.height > 0)) throw new Error('shell windows: ' + r.id + ' needs a positive height to sit home or resize');
     if ((r.home || r.resizable) && r.modal) throw new Error('shell windows: ' + r.id + ' a modal neither sits home nor resizes');
+    if (r.share !== undefined && !(r.share > 0 && r.share < 1 && r.home && r.resizable)) throw new Error('shell windows: ' + r.id + ' share is a part of the World, on a resizable home row');
     if (r.beside !== undefined && !(Array.isArray(r.beside) && r.beside.length && r.beside.every((x) => typeof x === 'string' && x !== r.id))) throw new Error('shell windows: ' + r.id + ' beside is a list of other windows');
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
@@ -213,7 +214,7 @@ export function createWindowManager(o) {
     if (!r.resizable) return { w: r.width, h: r.height || null };
     const s = sized.get(id) || sizeOf(id) || {};
     const wd = world();
-    const w = Number.isFinite(s.w) ? s.w : r.width, h = Number.isFinite(s.h) ? s.h : r.height;
+    const w = Number.isFinite(s.w) ? s.w : Math.min(r.width, wd.width * (r.share || 1)), h = Number.isFinite(s.h) ? s.h : r.height;
     return {
       w: Math.round(Math.max(RESIZE_MIN.w, Math.min(Math.max(RESIZE_MIN.w, wd.width - 2 * DOCK_EDGE), w))),
       h: Math.round(Math.max(RESIZE_MIN.h, Math.min(Math.max(RESIZE_MIN.h, wd.height - HOME_BOTTOM - DOCK_EDGE), h))),
@@ -313,7 +314,8 @@ export function createWindowManager(o) {
     if (isPhone() && !isModal(id)) for (const other of open.slice()) drop(other);
     /* The cap counts the dock and the floats only: a modal floats over them and never closes one
        (Tyler v0.2.6: Configure action evicted the oldest docked window and the camera moved). */
-    const sheets = () => open.filter((x) => !isModal(x));
+    /* ...nor one sliding out (QA pass 13: B, Escape, C, Escape, H in a breath closed Chat, the oldest) */
+    const sheets = () => open.filter((x) => !isModal(x) && !leaving.has(x));
     if (!isModal(id)) while (sheets().length >= MAX_OPEN) drop(sheets()[0]);
     if (starting) open.unshift(id); else open.push(id);   // opened by itself it stands under what the player has open (back in town: under the summary)
     if (!starting && rows.get(id).startsOpen) mine.add(id);

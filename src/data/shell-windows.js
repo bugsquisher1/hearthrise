@@ -26,6 +26,7 @@
 //            while it is open hands the caret back instead of closing it; the open at start leaves the caret alone
 //   resizable true: a grip resizes it, the size kept per character (src/shell/window-sizes.js)
 //   height   the starting height of a home or resizable row, CSS px
+//   share    the most of the World's width a home row takes until the player sizes it (QA pass 13: at 1280x720 Chat stood on half the hero)
 //   tabKeys  { letter: tab }: more shortcuts, each opening this window on that tab (window-manager.js openTab)
 //   title   the frame's words when they are not the label (the Market's "The Weighhouse")
 //   gm       true: shown only when the server's `gm` section says so (launcher.js, characters.js)
@@ -156,7 +157,7 @@ export const SHELL_WINDOWS = Object.freeze([
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', typing: true }),
+    startsOpen: 'chatOpen', typing: true, share: 0.281 }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

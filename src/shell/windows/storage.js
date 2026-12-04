@@ -53,7 +53,8 @@ import { whole, gold } from '../../render/format.js';
 import { glyphSvg } from '../launcher.js';
 import { itemName, itemNameFor } from '../widgets/bits.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { BAG_CATS, BAG_SORTS, view } from '../bag-model.js';
+import { BAG_SORTS, view } from '../bag-model.js';
+import { kindPickHtml, kindRowHtml, patchKinds } from './kind-row.js';
 import { storePrefsOf, markStored, materialsToStore, queuePress, nextBatch, storeAwayWords } from '../storage-model.js';
 import { runIntent } from '../intent-words.js';
 import { pocketHtml, patchCount, patchNeed } from './inventory/pockets.js';
@@ -77,9 +78,9 @@ const bagSeenOf = (cs, bag) => residueOf(cs).bagSeen || Object.fromEntries(bag.m
 export function renderStorage(ctx) {
   const g = ctx.glyphs;
   return '<div class="hw-store">'
-    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>'
+    + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="search" placeholder="' + t('bag.store_search') + '" aria-label="' + t('bag.store_search') + '" autocomplete="off"></span>' + kindPickHtml('cat')
     + '<label class="hw-sort"><span>' + t('controls.sort') + '</span><select class="hh-select" data-hs-act="sort">' + BAG_SORTS.map(([id, l]) => '<option value="' + id + '">' + esc(l) + '</option>').join('') + '</select></label></div>'
-    + '<div class="hw-cats" role="group" aria-label="Show">' + BAG_CATS.map(([id, l]) => '<button type="button" class="hw-cat" data-hs-act="cat" data-cat="' + id + '" aria-pressed="false">' + esc(l) + '</button>').join('') + '</div>'
+    + kindRowHtml('cat')
     + '<p class="hs-note hw-store-note"></p>'
     /* the two containers: their heads on one line, their wells on the next (windows.css lays them out; a phone stacks them, the bag first).
        Each well's first class is its own: window-fit.js reads boxes of one tag and first class side by side as rows, and on a phone's sheet
@@ -209,7 +210,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   const input = root.querySelector('.hw-q');
   if (ctx.doc.activeElement !== input) prop(input, 'value', sc.query);
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
-  for (const b of root.querySelectorAll('.hw-cat')) attr(b, 'aria-pressed', String(b.getAttribute('data-cat') === prefs.cat));
+  patchKinds(root, prefs.cat);
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
     : !bank ? t('bag.store_reading') : (ctx.isPhone && ctx.isPhone() ? t('bag.store_help_touch') : t('bag.store_help_mouse')));
   const depot = depotOf(cs);
@@ -333,6 +334,7 @@ renderStorage.act = function actStorage(ctx, body, action, ev, el) {
   const repaint = () => renderStorage.patch(body, ctx);
   if (action === 'search' && ev.type === 'input') { sc.query = el.value.slice(0, 40); repaint(); return false; }
   if (action === 'sort' && ev.type === 'change') { setPref(cs, 'sort', el.value); repaint(); return false; }
+  if (action === 'cat-pick' && ev.type === 'change') { setPref(cs, 'cat', el.value); repaint(); return false; }
   if (action === 'cat' && ev.type === 'click') { setPref(cs, 'cat', el.getAttribute('data-cat')); repaint(); return true; }
   /* a stack pressed while one of these is out waits in the queue: sent once its answer is in */
   const then = (p) => Promise.resolve(p).then(() => pump(ctx.account, cs, sc, repaint));

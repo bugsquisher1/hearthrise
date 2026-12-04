@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/window-focus.mjs — A WINDOW A KEY OPENS TAKES THE FOCUS AND GIVES IT BACK (src/shell/window-focus.js).
+//
+//   node tests/window-focus.mjs            the rules, in a real Chromium
+//   node tests/window-focus.mjs --mutate   every planted defect must turn a named rule RED
+//   ... --mutate --only=<name fragment>    just those mutants, after the clean control
+//
+// ci-step: in-page-21 | A window opened by a key takes the focus, Tab and Escape work in it, and it gives the focus back (play.html)
+// ci-run: node tests/window-focus.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/window-focus.mjs --mutate
+//
+// mutant-anchors: src/shell/window-focus.js src/shell/shell.js src/shell/window-head.js src/shell/press-ack.js
+// mutant-writes-tree: no — page mutants are served overrides
+//
+// QA pass 13: a window opened by its key took no focus and stood 51 to 61 Tabs away. play.html with supabase-js and the REST paths
+// stubbed (tests/_client-harness.mjs) on tests/fixtures/alpha-envelope.json, at 1440x900, in town.
+//   WF-1  EVERY WINDOW BY ITS KEY (the catalogue's rows with a key, no section switch, not the Game Master's): with nothing focused
+//         the key puts the focus on the window's frame, a dialog named by the title it shows; one Tab stands inside it, one Shift+Tab
+//         from there is the frame's side of it, never past the page; Escape closes it and the focus goes back to nothing, so Enter is
+//         Chat's again and the frame is no stop left behind. Enter on Chat puts the caret in its field, as before
+//   WF-2  BACK TO WHERE IT WAS: a key pressed with the focus on an icon of the top bar (the row is redrawn as a window opens), on the
+//         strip's All characters and on a control inside another window: each has the focus again after Escape, after the key pressed a
+//         second time, and after Enter on the window's X. A control gone since: the window it stood in has it
+//   WF-3  A PRESS A KEY MADE: Enter on an icon, Enter on a menu's line (back to its group's icon), Enter on a creature in Hunts (the
+//         page it opens, and the creature again after Back): the same. A mouse press on an icon leaves the focus out of the window, and
+//         a window the game opens itself takes none
+//   WF-5  A PRESS KEEPS ITS PLACE: Buy in the Shop pressed by Enter (off while the server answers) has the focus again with the answer, so
+//         a second Enter is Buy's, not Chat's (src/shell/press-ack.js)
+//   WF-4  ESCAPE IN A FIELD (Settings' search): leaves the field for its window, still open, its words kept; the next closes it
+// ════════════════════════════════════════════════════════════════════════
+import { chromium } from 'playwright';
+import { leaseBrowser } from './_chrome.mjs';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
+import { judge, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
+import { pinFonts } from './_test-fonts.mjs';
+import { withServerLevel } from './_server-level.mjs';
+
+const { SHELL_WINDOWS } = await import(pathToFileURL(join(ROOT, 'src/data/shell-windows.js')).href);
+const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { timeout: ms }).then(() => true, () => false);
+
+async function stub(page) {
+  const env = clone(BASE_ENV), residue = {};
+  for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
+  env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });
+  env.shop = Object.assign({}, env.shop, { offers: [{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 }, { offer: 'supply.carrot_seed', item: 'carrot_seed', kind: 'seed', price: 5 }] });
+  let version = 1;
+  await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
+  await pinFonts(page);
+  await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', (r) => {
+    const name = r.request().url().split('?')[0].split('/').pop();
+    const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    if (name === 'hr_put_client_state') { Object.assign(residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(env)), { version: ++version, ok: true, client_state: clone(residue) }));
+    return json({ ok: true });
+  });
+}
+
+/* Where the focus stands: the window whose frame holds it, the window it is inside, and the control. */
+const at = (page) => page.evaluate(() => {
+  const a = document.activeElement, w = a && a.closest('.hs-win');
+  return { frame: a && a.matches('.hs-win') ? a.getAttribute('data-hs-win') : null, inside: w ? w.getAttribute('data-hs-win') : null, none: !a || a === document.body,
+    name: a ? a.getAttribute('aria-label') : null, role: a ? a.getAttribute('role') : null, title: w ? w.querySelector('.hs-win-name').textContent : null,
+    open: a ? a.getAttribute('data-hs-open') || (a.getAttribute('data-hs-group') ? 'group:' + a.getAttribute('data-hs-group') : a.getAttribute('data-app')) : null,
+    tag: a ? a.tagName + '.' + a.className : null };
+});
+const frameHas = (page, id, ms = 3000) => wait(page, (i) => document.activeElement && document.activeElement.matches('.hs-win[data-hs-win="' + i + '"]'), id, ms);
+const shut = (page, id) => wait(page, (i) => !document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
+const opened = (page, id) => wait(page, (i) => document.querySelector('.hs-win[data-hs-win="' + i + '"]:not(.is-leaving)'), id, 3000);
+const drop = (page) => page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+const keyOf = (r) => (r.key === 'escape' ? 'Escape' : r.key === 'enter' ? 'Enter' : r.key);
+
+async function checks(overrides, { stopAtFirst = false } = {}) {
+  const fails = [];
+  if (stopAtFirst) stopAtFirstRed(fails);
+  const { server, port } = await serve(overrides);
+  const browser = await leaseBrowser(chromium);
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  try {
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(8000);
+    await stub(page);
+    await page.goto('http://127.0.0.1:' + port + '/play.html', { waitUntil: 'load', timeout: 45000 });
+    await wait(page, () => document.querySelector('form[data-auth="sign-in"]'));
+    await page.fill('input[name=email]', 'qa@example.test');
+    await page.fill('input[name=password]', 'not-a-real-password');
+    await page.click('.auth-submit');
+    await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
+    await page.click('[data-app="play"][data-slot="0"]');
+    if (!(await wait(page, () => document.querySelector('.hs-launchers .hs-launch') && document.querySelector('[data-hs-win="chat"]')))) { fails.push('WF-1 fixture: the World never came up with Chat open'); return fails; }
+    await page.waitForTimeout(500);
+    /* a window the game opens itself (Chat, at start) takes no focus */
+    if ((await at(page)).inside) fails.push('WF-3 a window the game opened took the focus: ' + JSON.stringify(await at(page)));
+
+    /* ── WF-1 ── */
+    const rows = SHELL_WINDOWS.filter((r) => r.key && !r.section && !r.gm && !r.modal && r.id !== 'inspect');
+    if (rows.length < 18) fails.push('WF-1 CONTROL: the catalogue holds only ' + rows.length + ' windows with a key');
+    for (const r of rows) {
+      /* Chat opened afresh by its key, not raised */
+      if (r.typing) { await page.click('[data-hs-win="' + r.id + '"] .hs-close'); await shut(page, r.id); }
+      await drop(page);
+      await page.keyboard.press(keyOf(r));
+      if (r.typing) {
+        if (!(await wait(page, () => document.activeElement && document.activeElement.matches('.hc-field'), null, 3000))) fails.push('WF-1 ' + r.id + ': its key put no caret in its field: ' + JSON.stringify(await at(page)));
+        await page.click('[data-hs-win="' + r.id + '"] .hs-close');   // one the player opened takes the Escape that opens Settings
+        await shut(page, r.id);
+        continue;
+      }
+      if (!(await opened(page, r.id))) { fails.push('WF-1 fixture: ' + r.key + ' did not open ' + r.id + ': ' + JSON.stringify(await at(page)) + ' ' + (await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win')).map((w) => w.getAttribute('data-hs-win') + (w.matches('.is-leaving') ? ' leaving' : '')).join()))); continue; }
+      if (!(await frameHas(page, r.id))) { fails.push('WF-1 ' + r.id + ': opened by ' + r.key + ' it took no focus: ' + JSON.stringify(await at(page))); await page.click('[data-hs-win="' + r.id + '"] .hs-close'); continue; }
+      const f = await at(page);
+      if (f.role !== 'dialog' || !f.name || f.name !== f.title) fails.push('WF-1 ' + r.id + ': a reader hears ' + JSON.stringify([f.role, f.name]) + ' for "' + f.title + '"');
+      await page.keyboard.press('Tab');
+      if ((await at(page)).inside !== r.id || (await at(page)).frame) fails.push('WF-1 ' + r.id + ': a Tab from its frame stands at ' + JSON.stringify(await at(page)));
+      await page.keyboard.press('Shift+Tab');
+      await drop(page);
+      await page.evaluate((i) => { const w = document.querySelector('.hs-win[data-hs-win="' + i + '"] .hs-close'); w.focus(); }, r.id);
+      await page.keyboard.press('Escape');
+      if (!(await shut(page, r.id))) { fails.push('WF-1 ' + r.id + ': Escape did not close it'); await page.click('[data-hs-win="' + r.id + '"] .hs-close').catch(() => {}); }
+      const after = await at(page);
+      if (!after.none) fails.push('WF-1 ' + r.id + ': closed, the focus is at ' + JSON.stringify(after) + ', want nothing, as before it opened');
+      if (await page.evaluate(() => !!document.querySelector('.hs-win[tabindex]'))) fails.push('WF-1 ' + r.id + ': a frame is a stop after it gave the focus back');
+    }
+
+    /* ── WF-2 ── */
+    const froms = [['the bag\'s icon', '.hs-launchers > [data-hs-open="inventory"]', 'inventory'], ['the Town icon', '.hs-launchers [data-hs-group="town"]', 'group:town'], ['All characters', '.char-tool[data-app="characters"], .char-tool', null]];
+    for (const [words, sel, want] of froms) {
+      for (const how of ['Escape', 'its key', 'the X']) {
+        await page.focus(sel);
+        const from = (await at(page)).open;
+        if (want && from !== want) fails.push('WF-2 fixture: ' + words + ' took no focus');
+        await page.keyboard.press('h');
+        if (!(await frameHas(page, 'hunts'))) { fails.push('WF-2 ' + words + ': H from it left the focus at ' + JSON.stringify(await at(page))); continue; }
+        if (how === 'the X') { await page.focus('[data-hs-win="hunts"] .hs-close'); await page.keyboard.press('Enter'); } else await page.keyboard.press(how === 'Escape' ? 'Escape' : 'h');
+        await shut(page, 'hunts');
+        const now = await at(page);
+        if (now.open !== from || now.inside) fails.push('WF-2 ' + words + ': Hunts closed by ' + how + ' gave the focus to ' + JSON.stringify(now) + ', want it back on ' + words);
+      }
+    }
+    /* a control in another window, and one that is gone when its turn comes */
+    await drop(page);
+    await page.keyboard.press('v');
+    await frameHas(page, 'shop');
+    await page.focus('[data-hs-win="shop"] .hw-tab[data-tab="services"]');
+    await page.keyboard.press('b');
+    if (!(await frameHas(page, 'inventory'))) fails.push('WF-2 B from a tab of the Shop left the focus at ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('Escape');
+    await shut(page, 'inventory');
+    const tab = await page.evaluate(() => document.activeElement.getAttribute('data-tab'));
+    if (tab !== 'services') fails.push('WF-2 the bag closed and the Shop\'s tab has no focus: ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('b');
+    await frameHas(page, 'inventory');
+    await page.evaluate(() => { document.querySelector('[data-hs-win="shop"] .hw-tab[data-tab="services"]').disabled = true; });
+    await page.keyboard.press('Escape');
+    await shut(page, 'inventory');
+    if ((await at(page)).frame !== 'shop') fails.push('WF-2 the tab is gone and the Shop has not the focus: ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('Escape');
+    await shut(page, 'shop');
+
+    /* ── WF-3 ── */
+    await page.focus('.hs-launchers > [data-hs-open="character"]');
+    await page.keyboard.press('Enter');
+    if (!(await frameHas(page, 'character'))) fails.push('WF-3 Enter on its icon opened Character with no focus: ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('Escape');
+    await shut(page, 'character');
+    if ((await at(page)).open !== 'character') fails.push('WF-3 Character closed and its icon has no focus: ' + JSON.stringify(await at(page)));
+    await page.focus('.hs-launchers [data-hs-group="town"]');
+    await page.keyboard.press('ArrowDown');
+    const line = (await at(page)).open;
+    await page.keyboard.press('Enter');
+    if (!(await frameHas(page, line))) fails.push('WF-3 Enter on the ' + line + ' line of the Town menu left the focus at ' + JSON.stringify(await at(page)));
+    await page.keyboard.press('Escape');
+    await shut(page, line);
+    if ((await at(page)).open !== 'group:town') fails.push('WF-3 ' + line + ' closed and the Town icon has no focus: ' + JSON.stringify(await at(page)));
+    await drop(page);
+    await page.keyboard.press('h');
+    await frameHas(page, 'hunts');
+    const CREATURE = '[data-hs-win="hunts"] button[data-hs-goto^="monster|"], [data-hs-win="hunts"] [data-hs-goto^="monster|"] button';
+    await wait(page, (s) => Array.from(document.querySelectorAll(s)).some((b) => b.getClientRects().length), CREATURE, 4000);
+    const creature = await page.evaluate((s) => { const b = Array.from(document.querySelectorAll(s)).find((x) => x.getClientRects().length); if (b) b.focus(); return b ? b.textContent : null; }, CREATURE);
+    if (!creature) fails.push('WF-3 fixture: no creature to press in Hunts');
+    else {
+      await page.keyboard.press('Enter');
+      const paged = await wait(page, () => document.querySelector('.hs-win[data-hs-win="hunts"].has-page') && document.activeElement.matches('.hs-win[data-hs-win="hunts"]'), null, 3000);
+      if (!paged) fails.push('WF-3 a creature\'s page opened by Enter left the focus at ' + JSON.stringify(await at(page)));
+      await page.focus('[data-hs-win="hunts"] .hs-back');
+      await page.keyboard.press('Enter');
+      await wait(page, () => !document.querySelector('.hs-win.has-page'), null, 3000);
+      const back = await page.evaluate(() => document.activeElement.textContent);
+      if (back !== creature) fails.push('WF-3 Back from the page gave the focus to ' + JSON.stringify(await at(page)) + ', want the creature');
+    }
+    await page.keyboard.press('Escape');
+    await shut(page, 'hunts');
+    await drop(page);
+    await page.click('.hs-launchers > [data-hs-open="inventory"]');
+    await opened(page, 'inventory');
+    await page.waitForTimeout(250);
+    if ((await at(page)).inside) fails.push('WF-3 a mouse press on the bag\'s icon moved the focus into the bag: ' + JSON.stringify(await at(page)));
+    await page.click('.hs-launchers > [data-hs-open="inventory"]');
+    await shut(page, 'inventory');
+
+    /* ── WF-5 ── */
+    await drop(page);
+    await page.keyboard.press('v');
+    await frameHas(page, 'shop');
+    const BUY = '[data-hs-win="shop"] [data-hs-act="buy"]:not(:disabled)';
+    if (!(await wait(page, (s) => Array.from(document.querySelectorAll(s)).some((b) => b.getClientRects().length), BUY, 4000))) fails.push('WF-5 fixture: nothing in the Shop can be bought');
+    else {
+      await page.evaluate((s) => { const b = Array.from(document.querySelectorAll(s)).find((x) => x.getClientRects().length); b.id = 'wf-buy'; b.focus(); }, BUY);
+      await page.keyboard.press('Enter');
+      await wait(page, () => { const b = document.getElementById('wf-buy'); return !!b && !b.hasAttribute('aria-busy') && !b.disabled; }, null, 4000);
+      await page.waitForTimeout(400);
+      const now = await page.evaluate(() => ({ id: document.activeElement.id, tag: document.activeElement.tagName, answered: Array.from(document.querySelectorAll('[data-hs-win="shop"] .hh-intent-msg')).map((m) => m.textContent).join('') }));
+      if (!now.answered) fails.push('WF-5 fixture: the Shop said nothing to the press');
+      else if (now.id !== 'wf-buy') fails.push('WF-5 Buy pressed by Enter lost the focus to ' + JSON.stringify(now) + ' once its answer came');
+    }
+    await page.keyboard.press('Escape');
+    await shut(page, 'shop');
+
+    /* ── WF-4 ── */
+    await drop(page);
+    await page.keyboard.press('Escape');
+    await frameHas(page, 'settings');
+    await page.focus('[data-hs-win="settings"] .st-search');
+    await page.keyboard.type('chat');
+    await page.keyboard.press('Escape');
+    const kept = await page.evaluate(() => { const i = document.querySelector('[data-hs-win="settings"]:not(.is-leaving) .st-search'); return i ? i.value : null; });
+    if (!(await frameHas(page, 'settings', 1500)) || kept !== 'chat') fails.push('WF-4 Escape in the search left ' + JSON.stringify([await at(page), kept]) + ', want Settings open, its frame holding the focus and the words kept');
+    await page.keyboard.press('Escape');
+    if (!(await shut(page, 'settings'))) fails.push('WF-4 the second Escape did not close Settings');
+  } catch (e) {
+    if (e !== FIRST_RED) throw e;
+  } finally {
+    await ctx.close();
+    server.close();
+  }
+  return fails;
+}
+
+/* [name, file, from, to] */
+const MUTANTS = [
+  ['a window a key opens takes no focus (WF-1)', 'src/shell/window-focus.js', '        if (!wm.row(id).typing) take(frame);\n', ''],
+  ['Chat\'s caret is taken off its field (WF-1)', 'src/shell/window-focus.js', '        if (!wm.row(id).typing) take(frame);\n', '        take(frame);\n'],
+  ['a closed window leaves the focus where it fell (WF-1)', 'src/shell/shell.js', ' focus.left();', ''],
+  ['a reader hears the row\'s label, not the title (WF-1)', 'src/shell/window-head.js', "  attr(frame, 'aria-label', says);", ''],
+  ['a frame stays a Tab stop (WF-1)', 'src/shell/window-focus.js', "    frame.addEventListener('blur', () => frame.removeAttribute('tabindex'), { once: true });\n", ''],
+  ['the redrawn icon is never found again (WF-2)', 'src/shell/window-focus.js', '[el, name && doc.querySelector(name)].find(open)', '[el].find(open)'],
+  ['a control that is gone leaves the focus nowhere (WF-2)', 'src/shell/window-focus.js', '    else if (frame) take(frame);\n', ''],
+  ['a press a key made is a pointer\'s (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(false, () => onClick(e))'],
+  ['a mouse press moves the focus (WF-3)', 'src/shell/shell.js', 'focus.run(e.isTrusted && !e.detail, () => onClick(e))', 'focus.run(true, () => onClick(e))'],
+  ['a menu\'s line is looked for after its menu is gone (WF-3)', 'src/shell/window-focus.js', "at = el.closest('[data-hs-group-box]') || el;", 'at = el;'],
+  ['a press a key made loses its place (WF-5)', 'src/shell/press-ack.js', "key: e.type === 'click' && e.isTrusted && !e.detail };", 'key: false };'],
+  ['Escape in a field does nothing (WF-4)', 'src/shell/window-focus.js', '      if (field) { take(field); return true; }\n', ''],
+];
+
+async function main() {
+  if (!process.argv.includes('--mutate')) {
+    const fails = await checks(null);
+    for (const x of fails) console.log('  ✗ ' + x);
+    console.log(fails.length ? 'window-focus: ' + fails.length + ' rule(s) RED' : 'window-focus: every window a key opens takes the focus, says its name and gives the focus back');
+    process.exit(fails.length ? 1 : 0);
+  }
+  const only = (process.argv.find((x) => x.startsWith('--only=')) || '').slice(7);
+  const MINE = scopedMutants('tests/window-focus.mjs', MUTANTS).filter((m) => m[0].includes(only));
+  if (!MINE.length) process.exit(0);
+  const clean = await cleanControl(() => checks(null));
+  console.log(clean.line);
+  if (clean.code) process.exit(clean.code);
+  const counts = { caught: 0, harness: 0, escaped: 0 };
+  for (const [name, file, from, to] of MINE) {
+    const text = (await readFile(join(ROOT, file), 'utf8')).replace(/\r\n/g, '\n');
+    if (text.split(from).length !== 2) { console.log('  ✗ ' + name + ' — HARNESS: anchor not found once in ' + file); counts.harness++; continue; }
+    console.log(report(name, await judge(() => checks({ [file]: text.replace(from, () => to) }, { stopAtFirst: true })), counts));
+  }
+  console.log(exitOf(counts) ? 'window-focus --mutate: ' + counts.escaped + ' escaped, ' + counts.harness + ' HARNESS (not catches)' : 'window-focus --mutate: ' + MINE.length + '/' + MINE.length + ' mutants caught');
+  process.exit(exitOf(counts));
+}
+
+main().catch((e) => { console.error(e); process.exit(2); });

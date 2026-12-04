@@ -104,7 +104,7 @@ export function mountPressAck(doc, ledger, o) {
         return;
       }
     }
-    const press = { el: t, open: 0, refused: false, settling: false };
+    const press = { el: t, open: 0, refused: false, settling: false, key: e.type === 'click' && e.isTrusted && !e.detail };
     armed = press;
     /* The press binds what its own handling starts: the timer fires after this task and its microtasks. */
     setTimer(() => { if (armed === press) armed = null; }, 0);
@@ -116,6 +116,8 @@ export function mountPressAck(doc, ledger, o) {
     mark(p.el, false);
     if (p.refused) refuse(p.el);
     clearOfAnswer(p.el);
+    /* a press a key made: off while its ask was out, the control lost the focus, and the next Enter opened Chat (QA pass 13, the Shop's Buy) */
+    if (p.key && doc.activeElement === doc.body && p.el.isConnected && !p.el.disabled && !p.el.closest('.is-leaving')) p.el.focus({ preventScroll: true });
   }
 
   const off = ledger.subscribe((kind, entry) => {

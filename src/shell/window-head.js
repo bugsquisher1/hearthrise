@@ -104,7 +104,9 @@ export function paintHead(frame, ctx, renderers) {
   text(crumb, page ? (row.title || row.label) + ' › ' : '');
   /* a window that names what it shows now (the Tower window on its Catacombs tab) says so through its renderer's `title`; else its row's */
   const named = !page && render && typeof render.title === 'function' ? render.title(ctx) : null;
-  text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), page ? (page.title || page.label) : (named || row.title || row.label));
+  const says = page ? (page.title || page.label) : (named || row.title || row.label);
+  text(frame.querySelector(':scope > .hs-win-head .hs-win-name'), says);
+  attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }
 
 /** A press on the band's Back (with no act of a renderer's own) or ?: handled here. False for any other press. */

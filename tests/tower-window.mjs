@@ -42,6 +42,10 @@
 //         view; at 1440x900 the rules, the supplies and the plan read with no scroll. A party of 20-letter names: every marker's name is whole,
 //         inside the stage and off the next marker, on the Climb tab at both and on the phone (922x423), four heroes on one low floor none under
 //         the stage's foot; on a climb's end card the hero's name the same. No label is cut by the stage's top as the tab opens
+//   TW-13 THE CLIMB IN VIEW (QA pass 13, 1280x720: after Enter the window lay over the climb, its tabs scrolled under the title and its start and
+//         Enter under the answer): a refusal stands in the door's foot, whole in view, over no press or line of it, the tabs where they were; once the
+//         server says the climb runs, the window closes, and Havora's that opened it; opened again while it runs, its tabs are in view, its
+//         door holds the plan's line alone (no start, no Enter) and the tower keeps at least 130 px of the window
 //   TW-4  THE CHEST: the firebox with THE CHEST ON THE LEDGE BESIDE THE FIRE, never over it (Tyler 2026-11-16 on mock A); a slot a key
 //         row in its metal with the count held and its weapon chance (one not held is no press); the saved stokes as presses with their
 //         Cinders, "Chance" = the server's chance_ppm; a stoke press saves the default (ONE hr_chest_stoke_default); Use sends ONE
@@ -243,7 +247,7 @@ const chestView = (page) => page.evaluate(() => {
    red a whole run prints, since no arm reads another's state. It stops at its first red (hunt-screen's stopAtFirst), so the waits
    its defect leaves hanging cost nothing: the 53 took 6.1 min after the clean control (1.8), at the runner's pace. The plain run and
    the clean control run every arm, every rule and the tail. */
-const ARMS = ['TW-1', 'TW-2', 'TW-3', 'TW-10', 'TW-11', 'TW-12', 'TW-4', 'TW-7', 'TW-5', 'TW-6', 'TW-9'];
+const ARMS = ['TW-1', 'TW-2', 'TW-3', 'TW-10', 'TW-11', 'TW-12', 'TW-13', 'TW-4', 'TW-7', 'TW-5', 'TW-6', 'TW-9'];
 const armOf = (name) => ARMS.find((a) => name.startsWith(a + ' ')) || null;
 const STOP = Symbol('first red');
 
@@ -646,6 +650,53 @@ async function checks(overrides, shots, { arm = null } = {}) {
         if (m.ms.length !== 4 || m.lost.length) fails.push('TW-12 [922x423] a name is cut, off the stage or on another: ' + JSON.stringify(m.lost.length ? m.lost : m.ms));
       }
       await ph.ctx.close();
+    }
+    if (runs('TW-13')) { // TW-13
+      /* opened on a wide screen, where Havora stays beside it, then at a 125 % laptop, where the door is a foot over what scrolls */
+      const { ctx, page, errors, s } = await open({ width: 1920, height: 1080 }, { tower: section() });
+      s.env.hunt_after = { choice: 'wait', skill: null, grace_s: 60, job: null, now: null, last: null };
+      s.answer = (name) => (name === 'hr_tower_start' ? { ok: false, error: 'tower_level', need: 10, have: 9 } : { ok: true });
+      await replay(page);
+      if (!(await openTower(page)) || !(await page.$('[data-hs-win="havora"]'))) fails.push('TW-13 fixture: the Tower window did not open beside Havora');
+      await page.setViewportSize({ width: 1024, height: 576 });
+      await page.waitForTimeout(700);
+      const read = () => page.evaluate(() => {
+        const w = document.querySelector('[data-hs-win="tower"]');
+        if (!w) return null;
+        const r = (e) => (e && e.getClientRects().length ? e.getBoundingClientRect() : null), body = w.querySelector('[data-hs-body]'), v = body.getBoundingClientRect();
+        const msg = r(w.querySelector('.hh-intent-msg')), foot = r(w.querySelector('.tt-climb-foot')), stage = r(w.querySelector('.tt-climb-stage'));
+        const presses = Array.from(w.querySelectorAll('.tt-climb-foot :is(select, button)')).map(r).filter(Boolean);
+        return { tabs: Math.round(r(w.querySelector('.hw-tabs')).top - v.top), words: w.querySelector('.hh-intent-msg').textContent, seen: !!msg && msg.top >= v.top && msg.bottom <= v.bottom + 1,
+          on: msg ? presses.concat(Array.from(w.querySelectorAll('.tt-climb-foot :is(.tt-before li, .hw-after-note)')).map(r).filter(Boolean)).filter((q) => q.top < msg.bottom - 1 && q.bottom > msg.top + 1 && q.left < msg.right && q.right > msg.left).length : null,
+          cut: presses.filter((q) => q.bottom > v.bottom + 1 || q.top < v.top).length, door: presses.length, after: !!r(w.querySelector('.tt-climb-foot .hw-after-note')),
+          tower: Math.round(Math.min(v.bottom, foot.top) - Math.max(v.top, stage.top)) };
+      });
+      const before = await read();
+      await page.click('[data-hs-win="tower"] .tt-go');
+      await wait(page, () => /Requires Level 10/.test(document.querySelector('[data-hs-win="tower"] .hh-intent-msg')?.textContent || ''));
+      await page.waitForTimeout(400);
+      const no = await read();
+      if (!no || !no.seen || no.on || no.cut || no.tabs !== before.tabs) fails.push('TW-13 a refusal at the door reads ' + JSON.stringify(no) + ', the tabs at ' + before.tabs + ' before it');
+      await page.setViewportSize({ width: 1280, height: 720 });
+      await page.waitForTimeout(500);
+      /* the server takes it: its next envelope holds the climb */
+      s.answer = () => {
+        s.env = Object.assign(s.env, { hunt: Object.assign(clone(BASE_ENV.hunt), { hunt_id: 'the_burning_tower' }) });
+        s.tower = section({ run: { session: SID, start: 21, top: 20, floors: 0, floor: 21 } });
+        return { ok: true, session_id: SID, landing: 20, floor: 21 };
+      };
+      await page.click('[data-hs-win="tower"] .tt-go').catch(() => null);
+      if (!(await wait(page, () => document.querySelector('[data-hs-act="leave"]')))) fails.push('TW-13 CONTROL: no climb came up');
+      if (!(await wait(page, () => !document.querySelector('[data-hs-win="tower"], [data-hs-win="havora"]'), null, 3000))) fails.push('TW-13 the climb runs and over it stand ' + JSON.stringify(await page.evaluate(() => Array.from(document.querySelectorAll('.hs-win')).map((w) => w.getAttribute('data-hs-win')))));
+      /* opened again while it runs */
+      if (await openTower(page)) {
+        await page.waitForTimeout(600);
+        const run = await read();
+        if (!run || run.tabs < 0 || run.door || !run.after || !(run.tower >= 130)) fails.push('TW-13 opened over a climb the window reads ' + JSON.stringify(run));
+        if (shots) await page.screenshot({ path: join(shots, 'tower-running-1280x720.png') });
+      } else fails.push('TW-13 CONTROL: the Tower window did not open over the climb');
+      if (errors.length) fails.push('TW-13 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
     }
     if (runs('TW-4')) { // TW-4
       const st = { tower: section({ held: { bronze: { bag: 2, storage: 1, ring: 0 } } }) };
@@ -1120,7 +1171,7 @@ const MUTANTS = [
   ['TW-6 a kind\'s lowest landing is not kept', 'src/shell/tower-words.js', ' had.from = Math.min(had.from, m.landing); }', ' }'],
   /* TW-11, When the hunt ends at the door (lane/d-catacomb-gold-platinum, the designer's ruling 2026-11-18) */
   ['TW-11 the Climb\'s door hides When the hunt ends', 'src/shell/windows/tower.js', "    + afterHtml() + '<label class=\"tt-start-row\">", "    + '<label class=\"tt-start-row\">"],
-  ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "    patchAfter(root.querySelector('[data-pane=\"' + sc.tab + '\"]'), ctx, { off: sc.pending, now: !!(h && !h.ended) });", "    void h;"],
+  ['TW-11 the door draws no plan from the server', 'src/shell/windows/tower.js', "  if (sc.tab !== 'chest') patchAfter(pane, ctx, { off: sc.pending, now: hunting });\n", ''],
   ['TW-11 a change of plan at the door is never sent', 'src/shell/windows/tower.js', "  if (action === 'after') return actAfter(", "  if (action === 'after-x') return actAfter("],
   /* TW-10, the door's Level (lane/c-entry-gates) */
   ['TW-10 Enter ignores the door\'s Level', 'src/shell/windows/tower.js', "  if (!gate.ok) return t('tower.off_level', { level: gate.need });", '  if (false) return \'\';'],
@@ -1138,6 +1189,11 @@ const MUTANTS = [
   ['TW-3 a dropped checkpoint is still sent', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];'],
   ['TW-2 the Start Floor picker defaults below the best', 'src/shell/windows/tower.js', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[tw.checkpoints.length - 1];', '  return sc.landing !== null && tw.checkpoints.includes(sc.landing) ? sc.landing : tw.checkpoints[0];'],
   ['TW-3 a party seat that does not lead may press Enter', 'src/shell/windows/tower.js', "  if (party && !party.isLeader) return t('tower.off_leader');", '  if (false) return \'\';'],
+  ['TW-13 the window stays over the climb it started', 'src/shell/windows/tower.js', '  if (sc.closeOnHunt && hunting) {', '  if (sc.closeOnHunt && !hunting) {'],
+  ['TW-13 Havora stays over the climb it led to', 'src/shell/windows/tower.js', " if (by && by !== 'tower') ctx.wm.close(by);", ''],
+  ['TW-13 the answer stands under the door, on its presses', 'src/shell/windows/tower.js', '  if (msg.parentNode !== foot) foot.append(msg);\n', ''],
+  ['TW-13 the answer sticks over the start and Enter', 'src/styles/tower.css', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1;', '.hs-win .tt-foot > .hh-intent-msg:not(:empty) { position: static; order: 1; transform: translateY(50px);'],
+  ['TW-13 a climb running keeps its door', 'src/shell/windows/tower.js', "  cls(root.querySelector('.tt-climb-foot'), 'is-running', !!out && !out.ended);\n", ''],
   ['TW-3 Enter is on while hunting', 'src/shell/windows/tower.js', "  if (h && !h.ended) return h.huntId === tw.hunt ? t('tower.off_climbing') : busyWords(cs, t('tower.off_hunting'));", '  if (false) return \'\';'],
   ['TW-3 a refusal is not re-read', 'src/session/tower-intents.js', "const RE_READS = Object.freeze(['bad_landing', ", "const RE_READS = Object.freeze(['nope', "],
   ['TW-4 Use sends a stoke count of its own', 'src/session/tower-intents.js', 'p_count: count, p_stokes: null, p_idem: newIdem()', 'p_count: count, p_stokes: 1, p_idem: newIdem()'],
@@ -1200,7 +1256,7 @@ const MUTANTS = [
   ['TW-2 N2: the Hearth Chest has no Town menu line', 'src/data/shell-windows.js', ", menuTabs: Object.freeze([Object.freeze({ tab: 'chest', label: 'Hearth Chest', glyph: 'uiKey' })])", ''],
   ['TW-2 N2: the Hearth Chest line opens the Tower on its Climb', 'src/shell/launcher-menu.js', 'if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id);', 'ctx.wm.open(id);'],
   ['TW-2 N2: the menu draws no line of a row\'s tabs', 'src/shell/launcher.js', " + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')", ''],
-  ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!(h && !h.ended) && typeof cs.load === 'function') cs.load();", 'void h;'],
+  ['TW-2 QA: an opening reads nothing', 'src/shell/windows/tower.js', "if (!hunting && typeof cs.load === 'function') cs.load();", ''],
   ['TW-2 QA: the Story stays over a tab', 'src/shell/windows/tower.js', "sc.msg = ''; sc.story = false; sc.scrolled = false;", "sc.msg = ''; sc.scrolled = false;"],
   ['TW-4 QA: the chest\'s chance is a bare number', 'src/shell/windows/tower-chest.js', ": t('tower.weapon_chance', { pct }));", ': pct);'],
   ['TW-6 QA: a party member leaving says nothing', 'src/shell/tower-words.js', "Object.hasOwn(END_WORDS, card.reason)) rows.push(", 'false) rows.push('],

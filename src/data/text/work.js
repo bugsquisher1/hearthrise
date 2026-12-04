@@ -70,16 +70,17 @@ export const WORK_TEXT = Object.freeze({
   job_collect_tip: 'Ready when the job ends',
   job_stop_tip: 'End the job early',
   job_start: 'Start',
-  job_quote: 'Makes {count} · Cost {fee} · {hours}',
-  job_quote_free: 'Makes {count} · {hours}',
+  /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
+  job_quote: 'Makes {count} {item} · Cost {fee} · {hours}',
+  job_quote_free: 'Makes {count} {item} · {hours}',
   /* the server's expected goods (1109 made) when they differ from the tries: a miss makes nothing (QA pass 9: "Makes about 107 from 143
      tries" read as jargon; "about" says a try can miss) */
-  job_quote_about: 'Makes about {made} · Cost {fee} · {hours}',
-  job_quote_about_free: 'Makes about {made} · {hours}',
+  job_quote_about: 'Makes about {made} {item} · Cost {fee} · {hours}',
+  job_quote_about_free: 'Makes about {made} {item} · {hours}',
   /* a kit (a meal set 146 bites, a rune set 1,500 casts, each about one hero's hunted hour; lane/kit-sizes): the goods and the hunting
      they cover, {hunt} like "8 h" (QA pass 9) */
-  job_quote_kit: 'Makes about {made} ({hunt} of hunting) · Cost {fee} · {hours}',
-  job_quote_kit_free: 'Makes about {made} ({hunt} of hunting) · {hours}',
+  job_quote_kit: 'Makes about {made} {item} ({hunt} of hunting) · Cost {fee} · {hours}',
+  job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · {hours}',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs to unlock',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */

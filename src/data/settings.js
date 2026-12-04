@@ -68,6 +68,10 @@ export const SETTING_CATEGORIES = Object.freeze([
 
 const NO_BIND = Object.freeze({ store: 'none' });
 const row = (r) => Object.freeze(Object.assign({ scope: 'residue', bind: NO_BIND, default: null }, r));
+/* A LABEL INSIDE A SENTENCE (QA pass 15: "Show level xp gained"): a plain first word is lowercased ("Damage dealt" reads "damage dealt"); a game
+   word or a name keeps its capitals ("Level XP gained", the glossary's own). A window is named as its title reads ("the Tamsin's tally window"). */
+const KEEP_CAPS = /^(Level|XP|HUD)\b|[A-Z].*[A-Z]|['’]/;
+const inSentence = (label) => (KEEP_CAPS.test(label) ? label : label.charAt(0).toLowerCase() + label.slice(1));
 
 /* ── Combat text: one toggle per floating-number type, over monsters and over bosses ── */
 const TARGET_WORDS = Object.freeze({ regular: 'monsters', boss: 'bosses' });
@@ -75,7 +79,7 @@ const FLOAT_ROWS = FLOAT_TYPES.flatMap((f) => FLOAT_TARGETS.map((target) => row(
   id: 'float.' + f.id + '.' + target,
   category: 'combat_text',
   label: f.label + ' - ' + TARGET_WORDS[target],
-  help: 'Show ' + f.label.toLowerCase() + ' over ' + TARGET_WORDS[target] + ' during a hunt.',
+  help: 'Show ' + inSentence(f.label) + ' over ' + TARGET_WORDS[target] + ' during a hunt.',
   type: 'toggle',
   default: f.on[target],
   bind: Object.freeze({ store: 'float', type: f.id, target }),
@@ -144,8 +148,8 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
   category: 'interface',
   label: w.label,
   help: w.when === 'hunt'
-    ? 'Show the ' + w.label.toLowerCase() + ' panel in hunts'
-    : 'Show the ' + w.label.toLowerCase() + ' panel',
+    ? 'Show the ' + inSentence(w.label) + ' panel in hunts'
+    : 'Show the ' + inSentence(w.label) + ' panel',
   type: 'toggle',
   default: w.visible,
   bind: Object.freeze({ store: 'hud', id: w.id }),
@@ -156,7 +160,7 @@ const PANEL_ROWS = HUD_WIDGETS.filter((w) => w.removable).map((w) => row({
 /* ── Controls: every window's key, then the shell's own (display only: hunts play themselves) ── */
 const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && w.key).map((w) => row({
   id: 'key.' + w.id, category: 'controls', label: 'Open ' + w.label,
-  help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',
+  help: 'Press this key to open or close the ' + w.label + ' window.',
   type: 'hotkey', key: w.key,
 })).concat(HOTKEYS.map((k, i) => row(Object.assign({
   id: 'key.shell' + i, category: 'controls', label: k.does,

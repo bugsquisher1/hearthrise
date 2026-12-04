@@ -17,7 +17,8 @@
 //                one short heading and one or two sentences each, searchable.
 //
 // No number is restated that the game holds elsewhere except the ruled ones
-// (8 h free stamina, 4 heroes at once, all 4 slots free from the start); copy only. The armor
+// (the stamina day, 4 heroes at once, one hero first and its recruits at Level 5); copy only. Every line is held to what the game
+// does now (QA pass 15: Help said a hunt stops a job, crafting uses the bag and all 4 slots open from the start, none of it true). The armor
 // weights' words and numbers are read from src/data/armour-weights.js, the
 // death's share and hours from src/data/hunt-sessions.js DEATH_XP_LOSS and DEATH_HOURS, the Blessing's free Level from
 // src/data/blessings.js BLESSING (lane/level-costs: one Blessing).
@@ -109,15 +110,15 @@ export const HELP_NOTES = Object.freeze([
   note('talents', 'Talents',
     'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nCharacter → Talents → Spend as suggested\nA fork: pick one of its options, or keep the suggested one'),
   note('weapon', 'Weapons and styles',
-    'No classes: the weapon sets the style\nSword and shield: hold monsters\nAxes or hammer: hit hard\nBow or crossbow: shoot from range\nWand and spellbook: cast spells\nStaff: heal\nSwitch: equip another weapon from the bag'),
+    'No classes: the weapon sets the style\nSword and shield: hold monsters\nHatchets or a club: hit hard up close\nBow or crossbow: shoot from range\nWand and spellbook: cast spells\nStaff: heal\nSwitch: equip another weapon from the bag'),
   note('supplies', 'Food and drink',
-    'Food heals, drink restores mana\nCarried supplies: used first, free\nStore supplies: gold each use, the hunt ends when gold runs out\nRaw meat and fish: Bag → Cook all'),
+    'Food heals, drink restores mana\nCarried supplies: used first, free\nStore supplies: gold each use, the hunt ends when gold runs out\nRaw fish and meat: Cook in the bag opens its Cooking job'),
   note('bar', 'Action bar',
     'Each slot: one spell, food or drink, up to 3 conditions\nThe first slot that can fire, fires\nPut the most important slot first'),
   note('loot', 'Selling and keeping loot',
     'Loot lands in the bag as it drops\nMaterials: used by recipes, the House or Tempering\nJunk: Shop → Sell all junk\nSell spare gear: outgrown armor and weapons, never worn or Rare\nPlans: set Sell or Deposit once in an item\'s menu\nDispatch loot: every plan in one press, in town'),
   note('gold', 'Gold',
-    'Store supplies: gold as they are used\nShop: gloves, belts, jewelry and tools\nServices: stamina and Blessings'),
+    'Store supplies: gold as they are used\nShop: starter weapons, gloves, belts, capes, jewelry and seeds\nServices: stamina and Blessings'),
   note('armour', 'Armor and Defense',
     'Defense: rises only in armor, from blows taken\nMonster drops: helmets, bodies, legs and boots\nGloves and belts: the Shop\n'
     + WEIGHT_ORDER.map(weightSentence).join('\n') + '\nWeights mix freely, any piece at its Level'),
@@ -126,9 +127,9 @@ export const HELP_NOTES = Object.freeze([
   note('levels', 'Level and skills',
     'Every kill earns Level XP\nEach Level: more health and mana\nGear: worn by Level\nOwn skill: arrows, whetstones and runes\nCombat skills: rise with use\nLevel: no cap'),
   note('town', 'Work in town',
-    'Between hunts: chop, mine, fish, cook, smith, craft and bind runes\nGathering and crafting (G): press a skill, then a job\nGathering: keeps going offline\nCrafting: uses the bag\nStarting a hunt stops the job\nAfter the hunt: back to the job, wait or train'),
+    'Between hunts: gather, farm and craft in town\nWork (G): press a skill, then a job\nJobs: keep going offline\nCrafting: uses materials from the bag, then Storage\nMade goods: Storage\nAt a job: stop it before a hunt\nWhen the hunt ends: back to the job, wait or train'),
   note('heroes', 'Several heroes',
-    'All 4 hero slots are yours from the start\nLevel ' + RECRUITS.atLevel + ': ' + RECRUITS.count + ' recruits join in one press\nAll 4 heroes play at once\nOwn heroes join the party at once'),
+    'You start with one hero\nLevel ' + RECRUITS.atLevel + ': ' + RECRUITS.count + ' recruits join in one press\nAll ' + (RECRUITS.count + 1) + ' heroes play at once\nOwn heroes join the party at once'),
   note('death', 'Death',
     'Only on Bold: Careful and Steady fall back first\nThe hunt ends, the hero returns to town\nCost: ' + Math.round(DEATH_XP_LOSS * 100) + '% of Level XP, at most ' + DEATH_HOURS + ' hours of progress, can take a Level\nBlessing: Shop → Services, free below Level ' + BLESSING.freeUntilLevel),
 ]);

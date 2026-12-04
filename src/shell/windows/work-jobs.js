@@ -173,14 +173,15 @@ const huntWords = (made, per) => {
     make (a miss makes nothing, a meal set makes an hour of them). A row says the goods, "Makes about 15" when the two differ and "Makes
     20" when they agree (QA pass 9: "from 143 tries" was a word no new player reads); a kit says the hunting it covers, "Makes about 1,095
     (8 h of hunting)", `per` the goods a hunted hour burns (hourGoodsOf); the time counts the standing work rule's blocks when the server
-    says it does. Every number the server's. */
-export function quoteWords(q, hours, per = 1) {
+    says it does. `face`: the goods the row makes, named after every count (QA pass 15: "Makes about 20,878" said no Turnips). Every number the server's. */
+export function quoteWords(q, hours, per = 1, face = null) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
   const kit = about && per > 1;
   const key = kit ? (q.fee > 0 ? 'work.job_quote_kit' : 'work.job_quote_kit_free')
     : about ? (q.fee > 0 ? 'work.job_quote_about' : 'work.job_quote_about_free') : (q.fee > 0 ? 'work.job_quote' : 'work.job_quote_free');
-  const words = t(key, { count: whole(q.count), made: whole(about ? q.made : q.count), hunt: kit ? keep(huntWords(q.made, per)) : '',
-    fee: keep(gold(q.fee)), hours: keep(hours) });
+  const n = about ? q.made : q.count;
+  const words = t(key, { count: whole(q.count), made: whole(n), item: face ? itemNameFor(face, n) : '', hunt: kit ? keep(huntWords(q.made, per)) : '',
+    fee: keep(gold(q.fee)), hours: keep(hours) }).replace(/ {2,}/g, ' ');
   return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
 }
 
@@ -209,7 +210,7 @@ export function quoteLine(cs, r, v) {
   const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
   /* a kit's hours are its goods over what a hunted hour burns of them (hourGoodsOf), never over a try's goods */
   const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;
-  return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perHour);
+  return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perHour, r.face);
 }
 
 function patchRow(cs, li, r, sc, v) {

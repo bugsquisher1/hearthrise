@@ -101,6 +101,16 @@ export function staminaBuyHtml() {
     + '<p class="hh-intent-msg hb-buy-msg" role="status" aria-live="polite"></p></div>';
 }
 
+/** THE STAMINA NOW, OUT OF THE DAY IT HAS (QA pass 15: "13 h 17 m of 12 h"): a bought block lifts the pool past the day's cap, so the line
+    reads it out of the cap plus today's bought blocks, both the server's ("13 h 17 m of 14 h"). Stamina past even that (a block bought on an
+    earlier day still unspent) says the cap it rests over: "13 h 17 m · Day: 12 h + bought". '' with no stamina read. */
+export function staminaNowWords(st, q) {
+  if (!st) return '';
+  const day = st.capMs + (q && q.boughtToday > 0 ? q.boughtToday * q.blockMs : 0);
+  return st.shownMs <= day ? t('hud.stam_now', { left: hoursWords(st.shownMs), cap: hoursWords(day) })
+    : t('hud.stam_now_over', { left: hoursWords(st.shownMs), cap: hoursWords(st.capMs) });
+}
+
 /* Why the next block cannot be bought, in the server's refusal words, or null. */
 function whyNot(q, purse) {
   if (!q) return t('hud.stam_unpriced');
@@ -119,7 +129,7 @@ export function patchStaminaBuy(el, ctx) {
   if (!s.open) return;
   const st = staminaOf(cs), q = huntBlockOf(cs), purse = goldOf(cs);
   const why = whyNot(q, purse);
-  text(box.querySelector('.hb-buy-now'), st ? t('hud.stam_now', { left: hoursWords(st.shownMs), cap: hoursWords(st.capMs) }) : '');
+  text(box.querySelector('.hb-buy-now'), staminaNowWords(st, q));
   /* the question is the one asked: another price or another hero covered takes it back (QA pass 10 F4) */
   if (s.asking && (why || staminaAskWords(q) !== s.asking)) s.asking = null;
   const each = covers(q).length > 1;

@@ -64,7 +64,7 @@ export const SHOP_TEXT = Object.freeze({
   upgrade_tie_resist: '{plain} adds {gain}, {worn} cuts {cuts}',
   upgrade_resist_cut: '{element} damage by {pct}%',
   /* A resistance a pick adds, in the preview: "-10% Fire damage taken" ({element} is the monster page's own word, monster.el_*). */
-  upgrade_resist_gain: '-{pct}% {element} damage taken',
+  upgrade_resist_gain: '−{pct}% {element} damage taken',
   /* Why Dispatch loot is off in town (src/shell/loot-dispatch.js dispatchBlock): no plan yet, or a plan with nothing left in the bag to move. */
   dispatch_none_set: 'No loot plans set',
   dispatch_all_moved: 'Nothing left to move',

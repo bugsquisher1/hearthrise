@@ -102,6 +102,12 @@ function billLines(b) {
   return out.filter(Boolean);
 }
 
+/** Has any plot a crop of its own to go back in? A plot the server would replant, a ready one, or an empty one it names a crop for. A field
+    never planted has none, and its first choice says to pick one (QA pass 15: "The same crop as before" over a field never sown). Pure. */
+export function ownCrop(all) {
+  return !!all && (all.plant.length > 0 || all.harvest.length > 0 || all.empty.some((e) => !!e.crop));
+}
+
 /** The bill and the press, painted from the server's section; returns whether a bill is on screen. */
 export function patchTend(root, cs, sc, doc) {
   const sec = root.querySelector('.hw-tend');
@@ -109,7 +115,7 @@ export function patchTend(root, cs, sc, doc) {
   cls(sec, 'is-on', !!b);
   if (!b) return false;
   const sel = sec.querySelector('[data-hs-act="tendcrop"]');
-  const opts = [['', t('farm.tend_pick_own')]].concat([...b.all.choices.keys()].map((c) => [c, cropName(c)]));
+  const opts = [['', t(ownCrop(b.all) ? 'farm.tend_pick_own' : 'farm.tend_pick_none')]].concat([...b.all.choices.keys()].map((c) => [c, cropName(c)]));
   const sig = opts.map((o) => o[0]).join(',');
   if (sel.getAttribute('data-sig') !== sig) {
     sel.innerHTML = opts.map(([v, w]) => '<option value="' + esc(v) + '">' + esc(w) + '</option>').join('');

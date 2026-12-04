@@ -32,6 +32,7 @@ import { whole, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, monsterName, abilityName, skillName } from './widgets/bits.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
+import { CONSUMABLES } from '../data/consumables.js';
 import { spanWords } from './after-hunt.js';
 import { nameOf, sourceName } from '../render/source-names.js';
 import { HUNT_REPORT } from '../data/hunt-report.js';
@@ -127,12 +128,41 @@ export function earnedLine(rates, d) {
 /* Why a slot never fired, in words: a move above the hero's skill names the level it waits for. */
 const whyWords = (uses, why) => (why === 'unlock' && ABILITIES[uses] ? t('report.why_unlock', { skill: skillName(abilitySkill(ABILITIES[uses])), level: ABILITIES[uses].unlock }) : t('report.why_' + why));
 
-/** The rules block's lines: slots that fired (bar order), then those that never fired, at most HUNT_REPORT.rulesShown, the change line last. */
-export function rulesLines(r, prev) {
+const firedWords = (uses, n, kind, pm) => (kind && pm >= 0
+  ? t(kind === 'd' ? 'report.fired_dealt' : 'report.fired_healed', { count: n, n: whole(n), what: what(uses), pct: pct(pm) }) : t('report.fired', { count: n, n: whole(n), what: what(uses) }));
+const consumeKind = (id) => (Object.prototype.hasOwnProperty.call(CONSUMABLES, id) ? CONSUMABLES[id].kind : null);
+
+/** A FOOD OR DRINK SLOT COUNTS BY WHAT IT ATE (QA pass 15: "Salted Trout used 499 times" beside Salted Shrimp ×483 and Trout ×16 in Supplies
+    used). The server counts a slot's uses by its rule, and the bar it keeps is the bar as last played: a slot whose food changed mid-hunt
+    named only its last food for both. The card's supplies used (`supplies` [[item, source, n]], the server's tally) say each food's own
+    count, so a consume slot says its own food's, and the foods of its kind no slot names now follow it with theirs. Every food is said
+    once: two slots naming one food, or no supplies to read, keep the rule's count. Answers [[uses, n, kind, pm]] a fired slot. */
+function firedByFood(fired, supplies) {
+  const used = new Map();
+  for (const s of Array.isArray(supplies) ? supplies : []) {
+    if (Array.isArray(s) && consumeKind(s[0]) && Number.isSafeInteger(s[2]) && s[2] > 0) used.set(s[0], (used.get(s[0]) || 0) + s[2]);
+  }
+  const named = fired.map((x) => x[1]).filter(consumeKind);
+  if (!used.size || new Set(named).size !== named.length) return fired.map(([, uses, , n, , kind, pm]) => [uses, n, kind, pm]);
+  const loose = [...used.keys()].filter((id) => !named.includes(id));
+  const out = [];
+  for (const [, uses, , n, , kind, pm] of fired) {
+    const k = consumeKind(uses);
+    if (!k) { out.push([uses, n, kind, pm]); continue; }
+    const own = used.get(uses) || 0;
+    const more = own < n ? loose.filter((id) => consumeKind(id) === k) : [];
+    if (own > 0 || !more.length) out.push([uses, own || n, kind, pm]);
+    for (const id of more) { out.push([id, used.get(id), '', -1]); loose.splice(loose.indexOf(id), 1); }
+  }
+  return out;
+}
+
+/** The rules block's lines: slots that fired (bar order), then those that never fired, at most HUNT_REPORT.rulesShown, the change line last.
+    `supplies`: the card's supplies used, so a food or drink slot counts each food it ate (firedByFood). */
+export function rulesLines(r, prev, supplies = null) {
   if (!r) return [];
   const bar = r.rules.slice().sort((a, b) => a[2] - b[2]);
-  const fired = bar.filter((x) => x[3] > 0).map(([, uses, , n, , kind, pm]) => (kind && pm >= 0
-    ? t(kind === 'd' ? 'report.fired_dealt' : 'report.fired_healed', { count: n, n: whole(n), what: what(uses), pct: pct(pm) }) : t('report.fired', { count: n, n: whole(n), what: what(uses) })));
+  const fired = firedByFood(bar.filter((x) => x[3] > 0), supplies).map(([uses, n, kind, pm]) => firedWords(uses, n, kind, pm));
   const never = bar.filter((x) => x[3] === 0).map(([, uses, , , why]) => t('report.never', { what: what(uses), why: whyWords(uses, why) }));
   const out = fired.concat(never).slice(0, HUNT_REPORT.rulesShown).map((s) => ({ text: s }));
   const ch = changedSlot(r, prev);
@@ -163,7 +193,7 @@ function lineRows(host, doc, lines) {
 /** Both blocks for the card `cur` (a stored or live summary), `prev` the hunt before it on the same ground (the change line), or null. */
 export function patchReport(root, doc, cur, prev) {
   const r = cur && !cur.train ? cur.report || null : null;
-  const risk = riskLines(r, cur ? cur.xpH : null, cur), rules = rulesLines(r, prev ? prev.report : null);
+  const risk = riskLines(r, cur ? cur.xpH : null, cur), rules = rulesLines(r, prev ? prev.report : null, cur ? cur.supplies : null);
   cls(root.querySelector('.hsum-report-risk .hw-ledger-head'), 'is-on', risk.length > 0);
   lineRows(root.querySelector('.hsum-risk'), doc, risk);
   cls(root.querySelector('.hsum-report-rules .hw-ledger-head'), 'is-on', rules.length > 0);

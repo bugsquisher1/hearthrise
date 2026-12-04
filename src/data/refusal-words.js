@@ -9,9 +9,7 @@
 // family reads as REFUSAL_FALLBACK, which still says nothing changed.
 // tests/refusal-words.mjs walks every client RPC's server bodies, the edge's
 // codes and the client's own, and goes red on a code that would read as the
-// fallback. src/shell/intent-words.js is the only reader.
-//
-// PURE ESM. Data only.
+// fallback. src/shell/intent-words.js is the only reader. PURE ESM, data only.
 // ════════════════════════════════════════════════════════════════════════
 
 import { MAX_CONDITIONS, MAX_IGNORED } from './condition-metrics.js';

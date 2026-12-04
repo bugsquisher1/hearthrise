@@ -54,17 +54,21 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+import { importsOf } from './layering.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const V = sourceQuery(ROOT);
 
+/* The modules load() imports, in its order; --selftest copies their import closure (copyList). */
+const ENTRIES = [
+  'src/core/combat-sim.js', 'src/core/rng.js', 'src/world/beat.js', 'src/world/hunt-scene.js',
+  'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/data/world/maps/index.js', 'src/data/world/terrain.js',
+  'src/data/hunts.js', 'src/data/monsters.js', 'src/data/items.js', 'src/data/world/atlas-sets.js', 'src/world/core/book.js',
+];
+
 async function load(base) {
   const imp = (p) => import(pathToFileURL(join(base, p)).href + V);
-  const [sim, rng, obs, scene, camera, mapc, maps, terrain, hunts, monsters, items, sets, bookm] = await Promise.all([
-    'src/core/combat-sim.js', 'src/core/rng.js', 'src/world/beat.js', 'src/world/hunt-scene.js',
-    'src/world/core/camera.js', 'src/world/core/map-compile.js', 'src/data/world/maps/index.js', 'src/data/world/terrain.js',
-    'src/data/hunts.js', 'src/data/monsters.js', 'src/data/items.js', 'src/data/world/atlas-sets.js', 'src/world/core/book.js',
-  ].map(imp));
+  const [sim, rng, obs, scene, camera, mapc, maps, terrain, hunts, monsters, items, sets, bookm] = await Promise.all(ENTRIES.map(imp));
   const manifests = {};
   for (const set of sets.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
   const book = bookm.createBook(manifests);
@@ -232,7 +236,18 @@ function check(M) {
   return fails;
 }
 
-const COPY = ['src/world', 'src/data', 'src/core', 'src/build-info.js', 'assets/world'];
+/* What --selftest copies: the import closure of ENTRIES and of every file a mutant plants in (layering's importsOf, so
+   a new import, e.g. choreo.js -> src/render/format.js, rides along), plus the atlas manifests load() reads by path. */
+function copyList() {
+  const seen = new Set();
+  const walk = (rel) => {
+    if (seen.has(rel)) return;
+    seen.add(rel);
+    for (const dep of importsOf(rel, readFileSync(join(ROOT, rel), 'utf8'))) walk(dep);
+  };
+  for (const rel of [...ENTRIES, ...MUTANTS.map((m) => m[2])]) walk(rel);
+  return [...seen, 'assets/world'];
+}
 const MUTANTS = [
   ['H2', 'floats drawn while knocked out', 'src/world/choreo.js', [['floats: down ? [] : floats.map(', 'floats: floats.map('], ['const quiet = down || b.downAfter;', 'const quiet = false;']]],
   ['H3', 'a swap kills the shown foe', 'src/world/choreo.js', [['else if (foe.id !== f.foe) { breakOff(t);', 'else if (foe.id !== f.foe) { kill({ tickMs: 0, next: null }, t);']]],
@@ -247,7 +262,7 @@ const MUTANTS = [
 
 function copyTree() {
   const dir = mkdtempSync(join(tmpdir(), 'world-hunt-'));
-  for (const p of COPY) {
+  for (const p of copyList()) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
     cpSync(join(ROOT, p), join(dir, p), { recursive: true, filter: (s) => !s.endsWith('.png') });
   }

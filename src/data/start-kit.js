@@ -142,11 +142,11 @@ export const START_BAR = Object.freeze([
      STARTER_SETS   every practice weapon, to EVERY hero: the picked set in hand, the rest in the bag. A hero made
                     again in a slot that was paid gets these and nothing else: practice items sell for nothing
    The pick is the player's at creation (hr_create_hero p_set, checked against these rows). */
-/* ONE COOK TRY OF RAW SHRIMP (lane/job-input-ratio, designer 2026-12-03): a try spends 146 for 146 (jobRecipes meal_b0), so the kit is
-   exactly the tutorial's one Cook press, about an hour of Level 1 food. tests/catalogue-coherence.mjs C21 holds it to the recipe. */
+/* TWO COOK TRIES (lane/job-input-ratio): a try spends 146 Raw Shrimp and lands at 0.75 at Cooking 1, so the first Cook press lands
+   food 15 times in 16 (one try failed 1 in 4). catalogue-coherence C21 holds whole tries. */
 export const ACCOUNT_KIT = Object.freeze({
   turnip_seed: 8,
-  shrimp: 146,
+  shrimp: 292,
 });
 
 /* 150 COOKED SHRIMP (the designer, lane/b-econ2 2026-11-29; the 2026-11-29b audit's B-03, "60 lasts 12 to 25 minutes"). MEASURED on the real

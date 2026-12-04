@@ -65,6 +65,7 @@ import { dispatchBlock, runDispatch } from '../loot-dispatch.js';
 import { t } from '../../render/player-text.js';
 import { heroGroundOf } from '../widgets/first-target.js';
 import { MOBILE_QUERY } from '../../render/mobile-query.js';
+import { keylessOn } from '../key-words.js';
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = { query: '', pending: false, msg: '', press: null, pressed: false, queue: [] }; SCRATCH.set(cs, s); } return s; };
@@ -212,7 +213,7 @@ renderStorage.patch = function patchStorage(body, ctx) {
   prop(root.querySelector('[data-hs-act="sort"]'), 'value', prefs.sort);
   patchKinds(root, prefs.cat);
   text(root.querySelector('.hw-store-note'), away ? storeAwayWords(cs)
-    : !bank ? t('bag.store_reading') : (ctx.isPhone && ctx.isPhone() ? t('bag.store_help_touch') : t('bag.store_help_mouse')));
+    : !bank ? t('bag.store_reading') : (keylessOn(ctx) ? t('bag.store_help_touch') : t('bag.store_help_mouse')));
   const depot = depotOf(cs);
   const phone = !!(ctx.isPhone && ctx.isPhone());
   patchSide(root, ctx, 'bank', bank || [], view(bank || [], Object.assign({ seen: marks || residueOf(cs).storeSeen || {} }, o)), off, depot, null,

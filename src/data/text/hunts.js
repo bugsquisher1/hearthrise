@@ -195,10 +195,11 @@ export const HUNTS_TEXT = Object.freeze({
   bringing: 'Bringing {name}…',
   joined: '{name} joined the party',
   telling: 'Notifying party…',
-  party_warned: 'Party warned · Press Enter anyway to go',
+  party_warned: 'Party warned · Press again to go',
   /* the far-pick warning was refused or never reached the server: {why} is the refusal's own words (src/shell/intent-words.js) */
   party_not_warned: 'Party not warned · {why}',
-  enter_anyway_hint: 'Press Enter anyway to go',
+  /* "Press again" (QA pass 14: "Press Enter" read as the keyboard's key, and a phone has none) */
+  enter_anyway_hint: 'Press again to go',
   /* Set as next hunt over a ground above the hero (QA pass 10 F3): the same ask, its press named */
   plan_anyway_hint: 'Press Set anyway to plan it',
   /* one press sending heroes to their own grounds (src/shell/go-ask.js groupAskOf): {who} is seats_under's line */

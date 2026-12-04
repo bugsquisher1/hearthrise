@@ -9,13 +9,14 @@
 // ci-run: node tests/question-rows.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/question-rows.mjs --mutate
 //
-// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js
+// mutant-anchors: src/styles/windows.css src/shell/windows/work-jobs.js src/shell/windows/hunts.js src/shell/windows/work.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
 //   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
 //             row moves, and the question stands whole in the window, under its tabs, with its Sell in reach
 //   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it)
 //   QR-START  a job's Start and its Stop moved the list 35 to 68 px (the running line, the why and the quotes came and went): no row moves
+//             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; they stand at the list's foot)
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, pushEnvelope, openWin, sent, wait, plain, mutate } from './_alpha-windows.mjs';
@@ -84,9 +85,6 @@ async function checks(overrides, shots, opts = {}) {
         await openWin(page, 'g', 'skills-trade');
         await wait(page, (w) => document.querySelectorAll(w + '.hw-job').length > 0, WIN('skills-trade'));
         await page.waitForTimeout(500);
-        await holds(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', WIN('skills-trade') + '.hw-job', () => tap(page, WIN('skills-trade') + '[data-hs-act="wblock-ask"]'));
-        await tap(page, WIN('skills-trade') + '[data-hs-act="wblock-no"]');
-        await page.waitForTimeout(300);
       }
       { // QR-START: the server takes the job, then ends it (the stub moves its own record, as hr_trade_job_start and _end do)
         const W = WIN('skills-trade');
@@ -104,6 +102,21 @@ async function checks(overrides, shots, opts = {}) {
         if (await quote() === 'visible') fails.push('QR-START [' + tag + '] a quote still reads while the job runs');
         await shot(page, 'question-rows-job-' + tag);
         await holds(page, 'QR-START', '[' + tag + '] a job\'s Stop', W + '.hw-job', () => tap(page, W + '[data-hs-act="tjob-stop"]'));
+      }
+      { // QR-ASK on a spent day: the bought hours stand over the jobs (work.js; with work left they are the list's foot) and their question pushes none of them
+        const W = WIN('skills-trade');
+        s.onCall = null;
+        s.env.work_day = { cap_ms: 36000000, today_ms: 36000000, left_ms: 0, premium: false };
+        await pushEnvelope(page, s);
+        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs');
+          return !!b && !!j && !b.hidden && !!(b.compareDocumentPosition(j) & 4); }, W, 3000);
+        if (!over) fails.push('QR-ASK [' + tag + '] CONTROL: on a spent day the bought hours do not stand over the jobs');
+        else {
+          await page.waitForTimeout(300);
+          await holds(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', W + '.hw-job', () => tap(page, W + '[data-hs-act="wblock-ask"]'));
+          await tap(page, W + '[data-hs-act="wblock-no"]');
+          await page.waitForTimeout(300);
+        }
       }
       if (tag === 'desk') { // QR-ENTER
         s.onCall = null;
@@ -137,6 +150,7 @@ const MUTANTS = [
   ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', '  if (!v.job) patchParts(quote, short ?', '  patchParts(quote, short ?'],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],
+  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); });", ' });'],
 ];
 

@@ -983,6 +983,9 @@
    Sign out. The desktop has the strip, the tooltips and the right-click, and shows none of them. */
 .hw-phone-only, .hw-char-invite { display: none; }
 .hw-char-waits, .hw-phone-word { display: none; }
+/* a touch screen of any size holds where a mouse right-clicks (QA pass 14: a tablet read "Right-click") */
+:root.is-touch .hw-phone-word { display: inline; }
+:root.is-touch .hw-desk-word { display: none; }
 /* The rename panel (Tyler 10-22: a new name costs gold): shown only for the hero whose Rename was pressed. */
 .hw-rename { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .hw-rename.is-on { display: block; }
@@ -1253,9 +1256,11 @@
 .hw-tally { display: flex; flex-direction: column; font-variant-numeric: lining-nums tabular-nums; }
 /* her answer to a press, under her words (tally.js): in flow, held at the top while the window scrolls, never over a row from the foot */
 .hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }
-.ht-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
+.ht-say { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
 .ht-who { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
-.ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }
+/* her name whole, the day's count wrapping under itself in a narrow sheet (QA pass 14, 667x375: "Tamsin Reev" ran under "Paid today") */
+.ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); text-align: right; }
+.ht-day > * { white-space: nowrap; }
 .ht-day-paid { color: var(--ink); font-weight: 700; }
 .ht-day.is-full .ht-day-paid { color: var(--gold-2); }
 .ht-voice { grid-column: 1 / -1; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }
@@ -1465,7 +1470,10 @@
 .hcl-explain { margin: 0 2px 10px; font-size: var(--t-small); color: var(--ink-2); line-height: 1.4; }
 .hcl-line, .hcl-found { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 8px; }
 .hcl-field { flex: 1; min-width: 0; min-height: 30px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
-.hcl-found .hcl-ftag { flex: 0 0 76px; text-transform: uppercase; }
+/* the name and the tag each keep room for their words (QA pass 14: "2 to 4 letters" was cut at every size); the hint is not a tag, so not in capitals */
+.hcl-found .hcl-fname { flex: 1 1 120px; }
+.hcl-found .hcl-ftag { flex: 0 0 128px; text-transform: uppercase; }
+.hcl-found .hcl-ftag::placeholder { text-transform: none; }
 .hcl-check { display: flex; align-items: center; gap: 6px; font-size: var(--t-small); color: var(--ink-2); }
 .hcl-found .hh-tool.is-primary { flex-basis: 100%; }
 .hcl-list { margin: 0 0 8px; padding: 0; list-style: none; }

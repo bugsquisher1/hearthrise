@@ -23,6 +23,7 @@ import { escapeHtml as esc } from '../utils/dom.js';
 import { t } from '../render/player-text.js';
 import { attr, text, cls } from '../render/paint.js';
 import { keyLabel, glyphSvg } from './launcher.js';
+import { keylessOn } from './key-words.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
@@ -44,6 +45,9 @@ export function keysHtml(row, touch) {
   const hint = (h) => { const at = h.indexOf(' to '); return at < 0 ? esc(h) : '<kbd>' + esc(h.slice(0, at)) + '</kbd>' + esc(h.slice(at)); };
   return '<ul class="hs-help-keys">' + row.helpKeys.map((id) => '<li>' + hint(t(id)) + '</li>').join('') + '</ul>';
 }
+
+/** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
+export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx));
 
 /** The band every window wears, then its folded help line (and its keys, when the row lists them). */
 export function headHtml(row, glyphs, touch) {

@@ -14,6 +14,7 @@ import { itemName, itemIconHtml } from '../widgets/bits.js';
 import { showTip, hideTip } from './item-tip.js';
 import { rows, text, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
+import { keylessOn } from '../key-words.js';
 
 export function renderInspect() {
   return '<div class="hi-inspect"><h3 class="hs-sub hi-who"></h3><p class="hi-line"></p>'
@@ -32,7 +33,7 @@ renderInspect.patch = function patchInspect(body, ctx) {
       + '<small class="hi-slot">' + esc((EQUIP_SLOT_META[g.slot] && EQUIP_SLOT_META[g.slot].label) || g.slot) + '</small><b class="hi-name">' + esc(itemName(g.item)) + '</b></li>'),
     patch: () => {},
   });
-  text(body.querySelector('.hi-msg'), !v ? (ctx.isPhone && ctx.isPhone() ? 'Hold a player’s name' : 'Right-click a player') + ' and pick Inspect gear.'
+  text(body.querySelector('.hi-msg'), !v ? (keylessOn(ctx) ? 'Hold a player’s name' : 'Right-click a player') + ' and pick Inspect gear.'
     : v.pending ? 'Looking…' : v.error ? refusalWords(v.error) : !v.gear.length ? 'Nothing worn' : '');
 };
 

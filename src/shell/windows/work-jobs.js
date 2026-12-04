@@ -163,7 +163,11 @@ function patchRow(cs, li, r, sc, v) {
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');
   if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
-  prop(li.querySelector('[data-hs-act="work-go"]'), 'disabled', !startable(r, v) || sc.pending);
+  const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(r, v);
+  prop(go, 'disabled', off || sc.pending);
+  /* AN OFF START SAYS ITS OWN WHY (QA pass 14: a press on it read the row's quote, "Makes about 20,878", and left "Job started" standing): the hero's
+     block, the running job, the list's refusal, else the row's own line; the press puts it on the window's line too (work.js) */
+  attr(go, 'data-off-why', off ? v.why || (v.job ? t('work.jobs_one') : v.offWhy) || said || null : null);
   cls(li, 'is-off', !(q && q.ok) || poor);
   cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
@@ -213,8 +217,8 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {} };
-  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : list.off && !list.loading ? offWords(list.why) : '') || '\u00a0');   // a no-break space holds its line
+  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: list.off && !list.loading ? offWords(list.why) : '' };
+  text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : v.offWhy) || '\u00a0');   // a no-break space holds its line
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */

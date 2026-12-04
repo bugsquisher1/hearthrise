@@ -332,7 +332,7 @@ async function run(base) {
   ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, armed ? t('controls.enter_anyway') :"), 'the press and the page do not read the one ask');
   {
     const sc = { msg: '' };
-    AA.armAsk(sc, 'k', 'Press Enter anyway to go');
+    AA.armAsk(sc, 'k', 'Press again to go');
     ok('W2', AA.askStands(sc, 'k') && !AA.askStands(sc, 'other'), 'CONTROL: an ask just made does not stand');
     sc.msg = '';
     ok('W2', !AA.askStands(sc, 'k'), 'an ask whose words left the screen still counts as given');

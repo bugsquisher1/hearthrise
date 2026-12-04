@@ -4111,3 +4111,15 @@ Password (the email is kept). Left: hero creation's 64 colour swatches are 64 Ta
 5 Tabs from a picked way to Enter town; an auto-opened Hunt summary is 48 Tabs away (L twice, then 6 Tabs to Hunt again); at 1280x720 the
 leave countdown's line under the hunt bar is cut by the Hunt analyzer ("Leaves after the cu..."); a window key still opens a window behind an
 open modal. Miss: a one-shot bash heredoc edit was refused by the worktree guard; Edit is the way for multi-line source edits.
+
+## 2026-12-04 lane/qa14-phone (QA pass 14 player B on a phone: key chips on touch, a Work sheet with no job above the fold; Coordinator add-on: touch words, cut placeholders, a stale "Job started")
+Keyless is ONE definition (key-words.js keylessOn: :root.is-touch OR the phone layout); CSS and JS both read it now. A phone whose browser
+reports a hover never gets is-touch, so the phone query alone must hide every key: the group sheet's .hs-launch-key, the bar's .hs-keytip chip,
+the help line's "Shortcut:" (window-head.js headFor), the Controls rows (settings-model.js visible, by tab and by search), and Storage, Inspect
+and Party's right-click words. Work: the bought hours sit at the Jobs list's foot and rise under the day only once it is spent; the company note
+is a footnote under the list (at 667x375 it pushed the first Start into window-fit's whole-row trim). A disabled Start carries data-off-why and
+its press puts that why on the window's line (sayOff, as the Shop's Buy). "Press Enter anyway" read as the key on every screen: "Press again to
+go". Placeholders are measured in the box's own font under the test's wide fallback (PH-43): chat "Message everyone…", the clan tag box 128 px,
+the hero name's word over a full-width box on a phone. Tamsin's name ran under her day count at 667: the count wraps under itself now.
+PH-41/42/43 in phone-touch, each mutant-proved. Miss: the local-world driver cannot play a second account in one world (createHero timed out);
+one world per size.

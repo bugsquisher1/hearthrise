@@ -89,7 +89,7 @@ export const HEROES_TEXT = Object.freeze({
   create_name: 'Name',
   /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
   recruits_same: 'Two recruits named {name} · Pick another name',
-  create_name_hint: '3 to 20 letters or numbers',
+  create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
   create_go: 'Enter town',
   create_more: 'More below',
   /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */

@@ -625,8 +625,10 @@ select.ca-token { field-sizing: content; }
 .hc-pill { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); min-height: 28px; padding: 0 12px; border: 2px solid var(--steel-btn); border-radius: 0; background: var(--bg-2); color: var(--gold-2); font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); cursor: pointer; box-shadow: 0 4px 10px color-mix(in srgb, var(--world-shadow) 50%, transparent); }
 .hc-pill:hover { background: var(--bg-3); }
 .hc-pill[hidden] { display: none; }
-.hc-input { display: flex; gap: 6px; margin-top: 6px; }
-.hc-field { flex: 1; min-width: 0; min-height: 32px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
+/* THE BOX KEEPS ROOM FOR ITS WORDS (QA pass 14: "Message everyo" at 1024x768, where Chat is 283 px): under 200 px the Town Crier and Send take a line
+   of their own, at the right */
+.hc-input { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; margin-top: 6px; }
+.hc-field { flex: 1 1 200px; min-width: 0; min-height: 32px; padding: 0 8px; font-family: var(--f-ui); font-size: var(--t-small); }
 .hc-field:focus { outline: 2px solid var(--gold); outline-offset: -1px; }
 .hc-field:disabled { color: var(--ink-3); }
 .hc-msg { min-height: 1em; margin: 3px 0 0; font-size: var(--t-micro); color: var(--red); }

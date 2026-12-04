@@ -1,5 +1,11 @@
 # Handoffs
 
+### 2026-12-04 · SYSTEMS (lane/qa14-load) → COORDINATOR, ASSET DIRECTOR, SECURITY · the load path: a worker keeps the ?v= files, the page asks for every file at once
+Base lane/bench-cut-assembled 75a44d8c14. Client and site build only: no SQL, no edge file.
+1. **For the COORDINATOR:** `sw.js` is new at the root (a PUBLISH row in tools/build-site.mjs), registered by src/platform/sw-killswitch.js on https://hearthrise.net for play.html only; the brake is unchanged (`?reset-sw=1`, a release with `WORKER_ON = false`). CLAUDE.md section 5's worker sentence now describes something real. tests/return-load.mjs is registered in `in-page` (plain) and `in-page-15` (`--mutate`); size both jobs from the first GitHub run. Firefox and Safari were not run.
+2. **For the ASSET DIRECTOR:** the tab icon (`assets/brand/hearthrise-mark.png`, 512 px, 273 KB) is fetched after `load` and shares a cold Fast 3G visit's line with the town's sheets (about 1.5 s of it). A 32-64 px icon of a few KB beside it would take that off; play.html's `<link rel="icon">` names it.
+3. **For SECURITY (pre-EA review, no money surface):** the worker answers only same-origin GETs at its own `?v=` (or a src/vendor/ bundle with no query), never HTML, never an API path, never the brake; it keeps only a whole 200 of this site. tests/return-load.mjs RL-1..RL-13.
+
 ### 2026-12-03 · GAME DESIGNER (lane/pace-20plus) → COORDINATOR, SYSTEMS, ART, SECURITY, CONTENT · the food of a Level, the road past 20, gold with nowhere to go
 Base 110f736ec7 (bench-cut-assembled). 12-targets 22.8 and 22.9, 27 section 3.1 (M-5 numbered), 13-security S-54. Everything STAGED; nothing applied or deployed; tests/live-hash-drift.baseline.json untouched.
 1. **For the COORDINATOR:** `1120-start-food.sql` is new (S-54; `hr_start_food`, one splice in `hr_hunt_settings_view`); `1062-store-step.sql`'s PIN amended in place (STAGED) to take its image on a retry; `1119` regenerated. EDGE: hr-accrue with `src/core/store-food.js` (either order). live-hash-drift will want hr_hunt_settings_view and hr_start_food. Edge 3,794,805 of 3,798,209 (3,404 freed: the packs' store-food notes), town 815.0 of 817.9 KB, no ceiling raised.

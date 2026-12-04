@@ -527,7 +527,7 @@ const MUTANTS = [
   ['the link opens the Shop without asking for the row (11-08)', 'src/shell/shell.js', '    seekRow(wm, id, body);', '    void seekRow;'],
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
-  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if (!ownsKey(e) && wm.handleKey(e))', 'if (wm.handleKey(e))',
+  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if (!ownsKey(e) && focus.key(e, () => wm.handleKey(e)))', 'if (focus.key(e, () => wm.handleKey(e)))',
     [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */

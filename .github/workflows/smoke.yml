@@ -4734,6 +4734,9 @@ jobs:
 
   # in-page-54: HUD in reach --mutate, shard 2 of 2 (lane/ci-reds-1127, 2026-11-27; see in-page-46). On 45948810667's mutant times: setup
   # 1.1 + the gate 1.2 + the clean control 4.3 + 13 mutants 13.4 = 20.0 min; x2 = 40. Registered by the guard's own header.
+  # 2026-12-04 (lane/inpage-timeouts): CANCELLED at its 40 on every push of next from 47249509715 on (control 6.7 + 17 of 23 mutants in
+  # 32.2, 1.9 min each, every one caught; see in-page-46). Each mutant now runs its own rule's blocks. Measured locally: setup 0.7 + the
+  # gate 0.6 + control 6.8 + 23 mutants 6.7 (17.4 s each) = 14.8 min; x2 = 30, with 20 min for the install's own deadlines 35, under 40.
   in-page-54:
     runs-on: ubuntu-latest
     needs: release-proven

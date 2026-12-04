@@ -7,15 +7,15 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-04",
- "digest": "1374fb079df4b52f0bf99901cd4db302d6e94df170a0ff14eac40c27db82c509",
+ "digest": "b95a0eb21ec758bd3c83ef6a2289cec841ae38a32caf7873849caa3713b1011e",
  "counts": {
-  "relations": 389,
+  "relations": 390,
   "functions": 1054,
   "policies": 124,
   "indexes": 549,
-  "triggers": 134,
+  "triggers": 135,
   "constraints": 1808,
-  "columns": 2335,
+  "columns": 2340,
   "rls": 360,
   "event_triggers": 1
  },
@@ -410,6 +410,7 @@
    "r trade_jobs",
    "r trait_pieces",
    "r world_finds",
+   "v hr_gm_action_day",
    "v hr_market_items"
   ],
   "functions": [
@@ -2190,6 +2191,7 @@
    "hr_gm_accounts :: hr_gm_account_hide",
    "hr_gm_log :: hr_gm_log_immutable",
    "hr_gm_log :: hr_gm_log_no_truncate",
+   "hr_hearth_fire_day :: hr_gm_wall",
    "hr_hunt_world_shape :: hr_hunt_world_shape_move",
    "hr_live_events :: hr_live_events_guard",
    "hr_settings :: hr_settings_touch_trg",
@@ -4844,6 +4846,11 @@
    "hr_gm_accounts.added_at timestamp with time zone NOT NULL",
    "hr_gm_accounts.note text NOT NULL",
    "hr_gm_accounts.user_id uuid NOT NULL",
+   "hr_gm_action_day.actor uuid",
+   "hr_gm_action_day.day date",
+   "hr_gm_action_day.ok integer",
+   "hr_gm_action_day.refused integer",
+   "hr_gm_action_day.verb text",
    "hr_gm_log.actor uuid NOT NULL",
    "hr_gm_log.at timestamp with time zone NOT NULL",
    "hr_gm_log.id bigint NOT NULL",

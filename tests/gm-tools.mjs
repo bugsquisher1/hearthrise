@@ -6,7 +6,7 @@
 //   node tests/gm-tools.mjs            the guard, on the replayed chain
 //   node tests/gm-tools.mjs --mutate   each planted defect must turn its own arm red
 //
-// mutant-anchors: supabase/migrations/2027-03-13-gm-tools.sql
+// mutant-anchors: supabase/migrations/2027-03-13-gm-tools.sql supabase/migrations/1129-gm-wall-shared.sql
 //
 // Every call runs as PostgREST runs it: the JWT subject, the request path, `set role authenticated`. The real engine verb
 // (hr-accrue gm-stop.js, set-activity.js) runs as hr_engine. A "forged" call is a real RPC with arguments the client chose. "Past the
@@ -43,6 +43,19 @@
 //   GM-WIPE       the wipe's lists say who stays
 //   GM-TOOL       tools/gm-allow.mjs: its migration makes a fresh account the GM, twice over the same; refuses an account with a hero; a typo admits nobody
 //
+// THE CHAIN END (Security review part E, 2026-12-04; 1129-gm-wall-shared.sql). The arms above run where 2027-03-13-gm-tools.sql lands;
+// these run on the WHOLE chain, where later files added shared numbers (the Great Hearth's fire, the weekly actives) and 1129 added the
+// door check and the moderation bound. Their mutants plant into 1129 (its §4 dropped) on the chain just before it.
+//   GM-W-FIRE     ★ E-1: the GM's own granted bones, burnt through the edge's set_activity fuel run, fold 0 into the world fire while a
+//                 player's run folds; each lock alone holds (the fold's reading with the day row's lock off; the day row's lock by any path)
+//   GM-W-ACTIVES  a walled account is no weekly active (the fire's goal, every sized Works goal): not by its town job, not by its hunt
+//   GM-DOOR-LIVE  E-4: every name on the door is a live client verb; the strict detector names a planted dead name and a closed verb
+//   GM-DAY-CAP    E-5: ban 50, mute 100, stop 100 ok answers a UTC day, then day_limit (journalled, nothing moves, one critical row);
+//                 a reversal has no day bound; a key answered before the bound replays its answer after it
+//   GM-ALERT      E-5: the 21st moderation act in an hour pages once (critical, one row an hour); the count view counts the log and no
+//                 request role reads it
+//   GM-W-FUTURE   again on the chain end, with the fire's day rows on its list
+//
 // Exit: 0 green · 1 red · 2 harness.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-6, step "Game Master tools — the powers refuse strangers, the wall holds"):
@@ -58,6 +71,8 @@ const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--sel
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
 const FILE = '2027-03-13-gm-tools.sql';
 const MIG = join(ROOT, 'supabase', 'migrations', FILE);
+const END_FILE = '1129-gm-wall-shared.sql';
+const END_MIG = join(ROOT, 'supabase', 'migrations', END_FILE);
 const WIPE = join(ROOT, 'supabase', 'migrations', '2027-02-25-character-wipe.sql');
 const lf = (s) => s.replace(/\r\n/g, '\n');
 const mod = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -780,7 +795,7 @@ const ARMS = {
   },
   'GM-W-FUTURE': async (W, say) => {
     const { k } = W;
-    for (const t of ['account_gold_given', 'town_works_gifts', 'town_works_totals', 'town_shows', 'hearth_bursts']) {
+    for (const t of ['account_gold_given', 'town_works_gifts', 'town_works_totals', 'town_shows', 'hearth_bursts', 'hr_hearth_fire_day']) {
       const present = await k.one('select to_regclass($1) is not null', ['public.' + t]);
       if (!present) continue;
       const locked = await k.one(`select exists (select 1 from pg_trigger g where g.tgrelid = $1::regclass and g.tgname like 'hr_gm_wall%' and not g.tgisinternal)`, ['public.' + t]);
@@ -824,6 +839,223 @@ const ARMS = {
 async function db_setEmailProbe(k) {
   if (!await k.one(`select count(*)::int from auth.users where email like '%secret@%'`)) throw harness('no email on the fixture accounts');
 }
+
+/* ── THE CHAIN END'S WORLD: the GM (walled before it had a hero, as tools/gm-allow.mjs does) and two players, one hero each ──── */
+async function endWorld(db) {
+  const k = kit(db);
+  await db.query('update public.hr_hunt_config set enabled = true where id');
+  const dye = await k.one('select min(idx) from public.hr_outfit_dyes');
+  const colors = js({ head: dye, body: dye, legs: dye, feet: dye });
+  for (const u of [GM, A, B]) {
+    await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [u]);
+    await db.query(`insert into public.hr_access_allowlist (user_id, note) values ($1, 'gm-tools guard, the chain end') on conflict (user_id) do nothing`, [u]);
+  }
+  await db.query(`insert into public.hr_gm_accounts (user_id, note) values ($1, 'gm-tools guard, the chain end')`, [GM]);
+  for (const [u, name] of [[GM, 'Warden'], [A, 'Marlow'], [B, 'Tamsel']]) {
+    const r = await k.call(u, 'select public.hr_create_hero(0, $1, $2::jsonb, $3::uuid)', [name, colors, key()], { door: true });
+    if (!r || r.ok !== true) throw harness(`hr_create_hero(${name}) at the chain end: ${js(r)}`);
+  }
+  const run = Object.keys(FUEL_RUNS).filter((id) => Number(FUEL_RUNS[id].recipe.req || 1) <= 1).sort()[0];
+  if (!run) throw harness('no fuel run a Level 1 hero may burn');
+  await k.fresh();
+  return { k, run, fuelItem: FUEL_RUNS[run].recipe.input };
+}
+/* The edge's own town job (set_activity as hr_engine, no PostgREST door on this path): start, an hour, collect and stop. */
+async function burnHour(k, u, run) {
+  const s = await SA.runSetActivity({ exec: k.engine, user: u, slot: 0, intentId: key(), activity: { kind: 'artisan', id: run } });
+  if (s.status !== 200) throw harness(`the fuel run refused ${u}: ${js(s.body).slice(0, 200)}`);
+  await k.db.query(`update public.player_state set active_since = now() - interval '1 hour', accrued_to = now() - interval '1 hour' where user_id = $1 and slot = 0`, [u]);
+  const stop = await SA.runSetActivity({ exec: k.engine, user: u, slot: 0, intentId: key(), activity: { kind: 'idle' } });
+  if (stop.status !== 200) throw harness(`the fuel run's collect refused ${u}: ${js(stop.body).slice(0, 200)}`);
+}
+/* One transaction the arm reads inside and always rolls back: the GM log is append-only, so a planted day never outlives its arm. */
+async function rolledBack(k, fn) {
+  await k.db.exec('begin');
+  try { return await fn(); } finally { await k.db.exec('rollback'); }
+}
+/* Inside rolledBack: one statement as a request role (PostgREST's subject, path and role), back to the owner after. */
+async function asRole(k, u, sql, params, o = {}) {
+  await k.db.query(`select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true), set_config('request.path', $3, true)`,
+    [u || '', u ? js({ sub: u, role: 'authenticated' }) : '', o.path || '']);
+  await k.db.exec(`set local role ${o.role || 'authenticated'}`);
+  const r = await k.one(sql, params);
+  await k.db.exec('reset role');
+  return r;
+}
+/* Plant n ok answers of a verb in the GM's log at `at` (an SQL expression). */
+const plantLog = (k, verb, n, at) => k.db.query(`insert into public.hr_gm_log (actor, verb, target_user, reason, outcome, at)
+  select $1, $2, $3, 'gm-tools guard', 'ok', ${at} from generate_series(1, $4::int) s(n)`, [GM, verb, A, n]);
+const DAY_AT = `greatest(public.hr_utc_day_start(now()), now() - interval '3 hours') + make_interval(secs => s.n)`;
+
+const END_ARMS = {
+  'GM-W-FIRE': async (W, say) => {
+    const { k, run, fuelItem } = W;
+    await k.db.query(`update public.hr_hearth_fire set folded_to = now() - interval '2 hours', fuel = 0 where id`);
+    await k.db.query('delete from public.hr_hearth_fire_day');
+    /* THE REVIEW'S EXPLOIT: the GM's fuel is its own grant (the door admits it), burnt through the engine's town job. */
+    const g = await k.call(GM, 'select public.hr_gm_grant_item(0, $1, 1000::bigint, $2, $3::uuid)', [fuelItem, 'fuel for the Hearth', key()], { door: true });
+    if (!g || g.ok !== true) throw harness('the GM\'s grant refused: ' + js(g));
+    await k.db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1000) on conflict (user_id, slot, item_id) do update set qty = 1000', [A, fuelItem]);
+    for (const u of [GM, A]) await burnHour(k, u, run);
+    for (const u of [GM, A]) {
+      if (!await k.one(`select exists (select 1 from public.player_ledger where user_id = $1 and kind = 'craft' and intent = 'accrue' and meta->>'skill' = 'inner_flame' and meta->>'recipe' = $2)`, [u, run])) {
+        throw harness('no fuel run journalled for ' + u);
+      }
+    }
+    const share = async (u) => Number(await k.one('select coalesce(sum(fuel), 0)::bigint from public.hr_hearth_fire_day where user_id = $1', [u]));
+    const added = Number(await k.one('select public.hr_hearth_fire_fold(now())'));
+    const fire = Number(await k.one('select fuel from public.hr_hearth_fire where id'));
+    const gmDay = await share(GM), aDay = await share(A);
+    if (!(aDay > 0)) say(`a player's fuel run folded nothing (the control): ${aDay}`);
+    if (gmDay > 0) say(`the GM's granted fuel stands on the fire's day rows: ${gmDay}`);
+    if (added !== aDay || fire !== aDay) say(`the fire gained ${added} (now ${fire}) for a player's share of ${aDay}: the GM's granted fuel reached every hero's Level XP dial`);
+    /* EACH LOCK ALONE. (1) The fold's own reading: the day row's lock off, the same journal folded again. */
+    const locked = await k.one(`select exists (select 1 from pg_trigger t where t.tgrelid = 'public.hr_hearth_fire_day'::regclass and t.tgname = 'hr_gm_wall' and not t.tgisinternal)`);
+    if (!locked) say('the fire\'s day row carries no row lock (hr_gm_wall)');
+    const alone = await rolledBack(k, async () => {
+      if (locked) await k.db.exec('alter table public.hr_hearth_fire_day disable trigger hr_gm_wall');
+      await k.db.query(`update public.hr_hearth_fire set folded_to = now() - interval '2 hours', fuel = 0 where id`);
+      await k.db.query('delete from public.hr_hearth_fire_day');
+      const n = Number(await k.one('select public.hr_hearth_fire_fold(now())'));
+      return { n, gm: await share(GM), a: await share(A) };
+    });
+    if (alone.gm > 0 || alone.n !== alone.a) say(`with the day row's lock off the fold read the GM: added ${alone.n}, GM ${alone.gm}, player ${alone.a}`);
+    /* (2) The day row's lock, whatever path writes it: a GM row goes nowhere, a player's stands. */
+    const row = await rolledBack(k, async () => {
+      await k.db.query(`insert into public.hr_hearth_fire_day (user_id, day, fuel) values ($1, current_date - 3, 363), ($2, current_date - 3, 363)`, [GM, A]);
+      return { gm: await k.one('select count(*)::int from public.hr_hearth_fire_day where user_id = $1 and day = current_date - 3', [GM]),
+        a: await k.one('select count(*)::int from public.hr_hearth_fire_day where user_id = $1 and day = current_date - 3', [A]) };
+    });
+    if (row.gm !== 0) say('a GM day row written past the fold stands on the fire');
+    if (row.a !== 1) say('the day row\'s lock refused a player\'s row');
+    await k.fresh();
+  },
+  'GM-W-ACTIVES': async (W, say) => {
+    const { k, run, fuelItem } = W;
+    const count = (u) => k.one('select public.hr_weekly_actives_count(array[$1]::uuid[])', [u]);
+    /* THE JOB ARM: a town job running, no hunt in the week. */
+    for (const u of [GM, B]) await k.db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 20000) on conflict (user_id, slot, item_id) do update set qty = 20000', [u, fuelItem]);
+    for (const u of [GM, B]) {
+      const s = await SA.runSetActivity({ exec: k.engine, user: u, slot: 0, intentId: key(), activity: { kind: 'artisan', id: run } });
+      if (s.status !== 200) throw harness('a fuel run refused: ' + js(s.body).slice(0, 200));
+    }
+    if (await k.one('select count(*)::int from public.hunt_sessions where user_id in ($1, $2)', [GM, B])) throw harness('a hunt stands before the job arm');
+    if (await count(GM) !== 0) say('a walled account on a town job is a weekly active');
+    if (await count(B) !== 1) say('a player on a town job is not a weekly active (the control)');
+    for (const u of [GM, B]) await SA.runSetActivity({ exec: k.engine, user: u, slot: 0, intentId: key(), activity: { kind: 'idle' } });
+    if (await k.one('select count(*)::int from public.player_state where user_id in ($1, $2) and active_kind <> \'idle\'', [GM, B])) throw harness('a job still runs');
+    /* THE HUNT ARM: a hunt entered this week and over; no job. */
+    for (const u of [GM, B]) {
+      const e = await k.call(u, `select public.hr_hunt_enter(0, 'mill_cellar', '[]'::jsonb, 0, null, $1::uuid)`, [key()], { door: true });
+      if (!e || e.ok !== true) throw harness('a hunt refused: ' + js(e).slice(0, 200));
+      await k.db.query(`update public.hunt_sessions set leave_at = now() - interval '1 minute', ended_at = now(), end_reason = 'left' where user_id = $1 and ended_at is null`, [u]);
+      await k.db.query(`update public.player_state set active_kind = 'idle', active_id = null where user_id = $1`, [u]);
+    }
+    if (await count(GM) !== 0) say('a walled account that hunted this week is a weekly active');
+    if (await count(B) !== 1) say('a player who hunted this week is not a weekly active (the control)');
+    const all = await k.one('select public.hr_weekly_actives_count(array[$1, $2]::uuid[])', [GM, B]);
+    if (all !== 1) say(`the GM and a player count ${all} weekly actives, not 1`);
+    await k.fresh();
+  },
+  'GM-DOOR-LIVE': async (W, say) => {
+    const { k } = W;
+    const dead = await k.row(`select coalesce(jsonb_agg(a.rpc order by a.rpc), '[]'::jsonb) from public.hr_gm_wall_allow a
+      where not exists (select 1 from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = a.rpc and has_function_privilege('authenticated', p.oid, 'execute'))`);
+    if (dead.length) say('the door names what no client can call: ' + js(dead));
+    const rep = await k.row('select public.hr_assert_grant_hygiene(false)');
+    if (!rep || js(rep.gm_door_dead_names) !== '[]') say('the detector reads the door as ' + js(rep && rep.gm_door_dead_names));
+    /* A NAME WITH NO VERB BEHIND IT, and A LISTED VERB CLOSED TO CLIENTS: each is a dead name to the detector, and strict raises. */
+    for (const [what, plant, name] of [
+      ['a planted dead name', `insert into public.hr_gm_wall_allow (rpc, why) values ('hr_gm_door_probe_dead', 'gm-tools guard')`, 'hr_gm_door_probe_dead'],
+      ['a listed verb closed to clients', 'revoke execute on function public.hr_server_now() from authenticated', 'hr_server_now']]) {
+      const seen = await rolledBack(k, async () => {
+        await k.db.exec(plant);
+        const lax = await k.one('select public.hr_assert_grant_hygiene(false)');
+        await k.db.exec('savepoint s');
+        let strict = null;
+        try { await k.db.query('select public.hr_assert_grant_hygiene(true)'); } catch (e) { strict = String(e.message); }
+        await k.db.exec('rollback to savepoint s');
+        return { lax: lax && lax.gm_door_dead_names, strict };
+      });
+      if (!Array.isArray(seen.lax) || !seen.lax.includes(name)) say(`the detector did not name ${what}: ${js(seen.lax)}`);
+      if (!seen.strict || !seen.strict.includes(name)) say(`the strict detector passed ${what}: ${js(seen.strict && seen.strict.slice(0, 120))}`);
+    }
+  },
+  'GM-DAY-CAP': async (W, say) => {
+    const { k } = W;
+    const ban = (idem) => asRole(k, GM, 'select public.hr_gm_ban($1::uuid, $2, $3::uuid)', [B, 'a ban to count', idem || key()], { path: '/rpc/hr_gm_ban' });
+    const capRef = (verb) => k.one(`select count(*)::int from public.maintenance_alerts where ref = 'gm-day-cap:' || $1::text || ':' || $2::text || ':' || to_char(now() at time zone 'UTC', 'YYYY-MM-DD') and severity = 'critical' and source = 'gm'`, [GM, verb]);
+    /* BAN: 49 ok today, the 50th goes through, the 51st and 52nd are refused, journalled, move nothing, and page once. A key answered at 49
+       replays its answer at 50 (the replay is read before the bound). */
+    const b = await rolledBack(k, async () => {
+      await k.db.query('delete from public.hr_rate_counters');
+      await plantLog(k, 'ban', 49, DAY_AT);
+      const k50 = key();
+      const r50 = await ban(k50);
+      const banned50 = await k.one('select count(*)::int from public.hr_bans where user_id = $1', [B]);
+      await k.db.query('delete from public.hr_bans where user_id = $1', [B]);
+      const r51 = await ban();
+      const r52 = await ban();
+      /* the replay in its own savepoint: a bound read before the replay journals a second row under the same key and raises */
+      await k.db.exec('savepoint replay');
+      let replay;
+      try { replay = await ban(k50); } catch (e) { replay = { raised: String(e.message).split('\n')[0] }; await k.db.exec('rollback to savepoint replay'); }
+      return { r50, banned50, r51, r52, replay, banned: await k.one('select count(*)::int from public.hr_bans where user_id = $1', [B]),
+        refused: await k.one(`select count(*)::int from public.hr_gm_log where actor = $1 and verb = 'ban' and outcome = 'refused' and result->>'error' = 'day_limit'`, [GM]),
+        pages: await capRef('ban') };
+    });
+    if (!b.r50 || b.r50.ok !== true || b.banned50 !== 1) say('the 50th ban of the day was refused: ' + js(b.r50));
+    if (js(b.r51) !== '{"ok":false,"error":"day_limit","per_day":50}' || js(b.r52) !== js(b.r51)) say(`the 51st and 52nd bans answered ${js(b.r51)} and ${js(b.r52)}`);
+    if (b.banned !== 0) say('a ban past the day\'s bound moved a ban');
+    if (b.refused !== 2) say(`the journal holds ${b.refused} day_limit rows, not 2`);
+    if (b.pages !== 1) say(`the day's bound paged ${b.pages} times, not once`);
+    if (!b.replay || b.replay.ok !== true) say('a key answered before the bound did not replay its answer: ' + js(b.replay));
+    /* MUTE 100, STOP 100 (the engine's gate), and a reversal has no day bound. */
+    const m = await rolledBack(k, async () => {
+      await k.db.query('delete from public.hr_rate_counters');
+      await plantLog(k, 'mute', 100, DAY_AT);
+      await plantLog(k, 'stop', 100, DAY_AT);
+      await plantLog(k, 'unban', 200, DAY_AT);
+      const mute = await asRole(k, GM, 'select public.hr_gm_mute($1::uuid, 60, $2, $3::uuid)', [B, 'a mute to count', key()], { path: '/rpc/hr_gm_mute' });
+      const stop = await asRole(k, null, 'select public.hr_gm_stop_gate($1::uuid, $2::uuid, 0, $3, $4::uuid)', [GM, A, 'a stop to count', key()], { role: 'hr_engine' });
+      const unban = await asRole(k, GM, 'select public.hr_gm_unban($1::uuid, $2, $3::uuid)', [B, 'an unban to count', key()], { path: '/rpc/hr_gm_unban' });
+      return { mute, stop, unban, muted: await k.one('select count(*)::int from public.hr_chat_mutes where user_id = $1', [B]), pages: [await capRef('mute'), await capRef('stop')] };
+    });
+    if (js(m.mute) !== '{"ok":false,"error":"day_limit","per_day":100}' || m.muted !== 0) say(`the 101st mute of the day answered ${js(m.mute)} (muted ${m.muted})`);
+    if (js(m.stop) !== '{"ok":false,"error":"day_limit","per_day":100}') say(`the 101st stop of the day answered ${js(m.stop)}`);
+    if (!m.unban || m.unban.ok !== true) say('an unban was held to a day\'s bound: ' + js(m.unban));
+    if (js(m.pages) !== '[1,1]') say('the mute and stop bounds paged ' + js(m.pages));
+    await k.fresh();
+  },
+  'GM-ALERT': async (W, say) => {
+    const { k } = W;
+    const pages = () => k.one(`select count(*)::int from public.maintenance_alerts where ref like 'gm-burst:' || $1::text || ':%' and severity = 'critical' and source = 'gm'`, [GM]);
+    const mute = () => asRole(k, GM, 'select public.hr_gm_mute($1::uuid, 60, $2, $3::uuid)', [B, 'a mute to count', key()], { path: '/rpc/hr_gm_mute' });
+    const a = await rolledBack(k, async () => {
+      await k.db.query('delete from public.hr_rate_counters');
+      await plantLog(k, 'unmute', 19, `now() - interval '20 minutes'`);
+      const r20 = await mute();
+      const at20 = await pages();
+      const r21 = await mute();
+      const at21 = await pages();
+      const r22 = await mute();
+      const at22 = await pages();
+      const view = await k.one(`select ok from public.hr_gm_action_day where actor = $1 and verb = 'mute' and day = (now() at time zone 'UTC')::date`, [GM]);
+      return { ok: [r20, r21, r22].every((r) => r && r.ok === true), at20, at21, at22, view,
+        log: await k.one(`select count(*)::int from public.hr_gm_log where actor = $1 and verb = 'mute' and outcome = 'ok' and at >= public.hr_utc_day_start(now())`, [GM]) };
+    });
+    if (!a.ok) say('a moderation act past the burst was refused (the page is not a bound)');
+    if (a.at20 !== 0) say('the 20th moderation act of the hour paged');
+    if (a.at21 !== 1) say(`the 21st moderation act of the hour paged ${a.at21} times`);
+    if (a.at22 !== 1) say(`the 22nd act paged again: ${a.at22} rows in one hour`);
+    if (a.view !== a.log || a.view !== 3) say(`the count view reads ${a.view} mutes today, the log ${a.log}`);
+    for (const role of ['anon', 'authenticated', 'service_role', 'hr_engine']) {
+      if (await k.one(`select has_table_privilege($1, 'public.hr_gm_action_day', 'select')`, [role])) say(`${role} reads the count view`);
+    }
+    await k.fresh();
+  },
+  'GM-W-FUTURE': (W, say) => ARMS['GM-W-FUTURE'](W, say),
+};
 
 /* ── THE MUTANTS. Each drops the file's §9 first, so a behaviour arm has to catch it (the §9 is proved by the plain run). ─ */
 const WALL = (t, args) => `create or replace trigger hr_gm_wall before insert on public.${t} for each row execute function public.hr_gm_wall_guard(${args});\n`;
@@ -877,9 +1109,38 @@ const MUTANTS = [
   { id: 'shows_unlocked', arm: 'GM-W-FUTURE', why: 'the shows table carries no row lock', edits: [[WALL('town_shows', "'user_id'"), '']] },
 ];
 
-const dropSelfCheck = (sql) => {
-  const i = sql.indexOf('-- ── §9 SELF-CHECK');
-  if (i < 0) throw harness('no §9 in the migration');
+/* ── THE CHAIN END'S MUTANTS: each plants into 1129-gm-wall-shared.sql with its §4 dropped, on the chain just before it. ─────────── */
+const FIRE_PRED = '         and not exists (select 1 from public.hr_gm_accounts g where g.user_id = l.user_id)\n';
+const FIRE_DAY_LOCK = 'create or replace trigger hr_gm_wall before insert or update on public.hr_hearth_fire_day\n  for each row execute function public.hr_gm_wall_quiet();\n';
+const END_MUTANTS = [
+  { id: 'fire_fold_reads_gm', arm: 'GM-W-FIRE', why: 'the fold reads a walled account\'s fuel (the day row\'s lock alone is left)', edits: [[FIRE_PRED, '']] },
+  { id: 'fire_day_unlocked', arm: 'GM-W-FIRE', why: 'the fire\'s day row takes a walled account\'s row (the fold\'s reading alone is left)', edits: [[FIRE_DAY_LOCK, '']] },
+  { id: 'fire_counts_dropped_rows', arm: 'GM-W-FIRE', why: 'the fold reads the GM and adds what a dropped day row would have', edits: [[FIRE_PRED, ''],
+    ['        if v_wrote > 0 then v_added := v_added + (v_new - v_old); end if;\n', '        v_added := v_added + (v_new - v_old);\n']] },
+  { id: 'fire_unwalled', arm: 'GM-W-FIRE', why: 'the review\'s finding: neither lock, 1043\'s fold as it was', edits: [[FIRE_PRED, ''], [FIRE_DAY_LOCK, '']] },
+  { id: 'fire_day_off_future', arm: 'GM-W-FUTURE', why: 'the fire\'s day rows carry no row lock', edits: [[FIRE_DAY_LOCK, '']] },
+  { id: 'actives_count_gm_jobs', arm: 'GM-W-ACTIVES', why: 'a walled account\'s town job is a weekly active', edits: [['       and not exists (select 1 from public.hr_gm_accounts g where g.user_id = ps.user_id)\n', '']] },
+  { id: 'actives_count_gm_hunts', arm: 'GM-W-ACTIVES', why: 'a walled account\'s hunt is a weekly active', edits: [['       and not exists (select 1 from public.hr_gm_accounts g where g.user_id = h.user_id)\n', '']] },
+  { id: 'door_keeps_dead_name', arm: 'GM-DOOR-LIVE', why: 'the dropped hero-slot verb stays on the door', edits: [["delete from public.hr_gm_wall_allow where rpc = 'hr_buy_hero_slot';\n", '']] },
+  { id: 'detector_blind_report', arm: 'GM-DOOR-LIVE', why: 'the detector reports no dead name', edits: [["    'gm_door_dead_names',              v_gm_door,\n", "    'gm_door_dead_names',              '[]'::jsonb,\n"]] },
+  { id: 'detector_lax_on_door', arm: 'GM-DOOR-LIVE', why: 'the strict detector passes a dead name', edits: [['                or jsonb_array_length(v_gm_door) > 0\n', '']] },
+  { id: 'detector_reads_names_only', arm: 'GM-DOOR-LIVE', why: 'a listed verb closed to clients reads as live', edits: [["                        where n.nspname = 'public' and p.proname = a.rpc\n                          and has_function_privilege('authenticated', p.oid, 'execute'));\n", "                        where n.nspname = 'public' and p.proname = a.rpc);\n"]] },
+  { id: 'ban_uncapped', arm: 'GM-DAY-CAP', why: 'bans have no day bound', edits: [["    v_cap := case p_verb when 'ban' then c_ban_day when 'mute'", "    v_cap := case p_verb when 'ban' then null when 'mute'"]] },
+  { id: 'stop_uncapped', arm: 'GM-DAY-CAP', why: 'the engine\'s stop has no day bound', edits: [[" when 'stop' then c_stop_day end;", ' end;']] },
+  { id: 'cap_unpaged', arm: 'GM-DAY-CAP', why: 'the bound pages nobody', edits: [["p_verb || ':' || v_day, 'critical',", "p_verb || ':' || v_day, 'info',"]] },
+  { id: 'cap_before_replay', arm: 'GM-DAY-CAP', why: 'a key answered before the bound is refused after it', edits: [
+    ['  if p_idem is not null then\n    select l.result, true into v_result, v_found from public.hr_gm_log l where l.actor = p_actor and l.idem = p_idem;\n    if v_found then return coalesce(v_result, jsonb_build_object(\'ok\', false, \'error\', \'refused\')); end if;\n  end if;\n', ''],
+    ['      on conflict (ref) do nothing;\n    end if;\n  end if;\n  return null;\n', "      on conflict (ref) do nothing;\n    end if;\n  end if;\n  if p_idem is not null then\n    select l.result, true into v_result, v_found from public.hr_gm_log l where l.actor = p_actor and l.idem = p_idem;\n    if v_found then return coalesce(v_result, jsonb_build_object('ok', false, 'error', 'refused')); end if;\n  end if;\n  return null;\n"]] },
+  { id: 'burst_off', arm: 'GM-ALERT', why: 'a burst of moderation pages nobody', edits: [['    if v_n >= c_burst then\n', '    if false then\n']] },
+  { id: 'burst_pages_each', arm: 'GM-ALERT', why: 'a burst pages on every act', edits: [[`to_char(now() at time zone 'UTC', 'YYYY-MM-DD"T"HH24'), 'critical',`, "gen_random_uuid()::text, 'critical',"]] },
+  { id: 'burst_refuses', arm: 'GM-ALERT', why: 'the page refuses the act it reports', edits: [['      on conflict (ref) do nothing;\n    end if;\n  end if;\n  return null;\n',
+    "      on conflict (ref) do nothing;\n      return jsonb_build_object('ok', false, 'error', 'rate_limited');\n    end if;\n  end if;\n  return null;\n"]] },
+  { id: 'count_view_readable', arm: 'GM-ALERT', why: 'a player reads the count view', edits: [], plant: 'grant select on public.hr_gm_action_day to authenticated' },
+];
+
+const dropSelfCheck = (sql, mark = '-- ── §9 SELF-CHECK') => {
+  const i = sql.indexOf(mark);
+  if (i < 0) throw harness('no self-check section (' + mark + ') in the migration');
   return sql.slice(0, i);
 };
 const plant = (sql, edits) => {
@@ -893,50 +1154,68 @@ const plant = (sql, edits) => {
 };
 const withDb = (W, db) => { W.k.db = db; return W; };
 
-async function runArms(W, ids) {
+async function runArms(W, ids, table = ARMS) {
   const red = new Map();
   for (const id of ids) {
     const bad = [];
-    try { await ARMS[id](W, (m) => bad.push(m)); }
+    try { await table[id](W, (m) => bad.push(m)); }
     catch (e) { if (e.harness) throw e; bad.push('threw: ' + String(e.message).split('\n')[0]); }
     if (bad.length) red.set(id, bad);
   }
   return red;
 }
+const report = (red, ids, tag) => {
+  let n = 0;
+  for (const id of ids) {
+    if (red.has(id)) { n++; for (const m of red.get(id)) console.log(`  ✗ ${tag}${id} — ${m}`); }
+    else console.log(`  ✓ ${tag}${id}`);
+  }
+  return n;
+};
 
 async function main() {
   const src = lf(await readFile(MIG, 'utf8'));
-  /* The chain as it stands just before this file, whatever lands ahead of it. */
+  const endSrc = lf(await readFile(END_MIG, 'utf8'));
+  /* The chain as it stands just before each file, whatever lands ahead of it. */
   const order = (await manifest()).order;
   const PREV = order[order.indexOf(FILE) - 1];
+  if (order.indexOf(END_FILE) < 1) throw harness(`${END_FILE} is not on the apply order`);
+  const END_PREV = order[order.indexOf(END_FILE) - 1];
   if (!MUTATE) {
+    let n = 0;
     const { db } = await bootReplay({ upTo: PREV });
     try {
       await db.exec(src);
       await db.exec(src);   // the second apply: every statement idempotent, §9 again
       const W = withDb(await world(db), db);
-      const red = await runArms(W, Object.keys(ARMS));
-      let n = 0;
-      for (const id of Object.keys(ARMS)) {
-        if (red.has(id)) { n++; for (const m of red.get(id)) console.log(`  ✗ ${id} — ${m}`); }
-        else console.log(`  ✓ ${id}`);
-      }
-      console.log(n ? `\ngm-tools: RED (${n} arms)` : `\ngm-tools: green (${Object.keys(ARMS).length} arms)`);
-      process.exitCode = n ? 1 : 0;
+      n += report(await runArms(W, Object.keys(ARMS)), Object.keys(ARMS), '');
     } finally { await db.close().catch(() => {}); }
+    /* THE CHAIN END: every file, then 1129 once more (its §4 again on its own image). */
+    const end = await bootReplay({});
+    try {
+      await end.db.exec(endSrc);
+      const W = withDb(await endWorld(end.db), end.db);
+      n += report(await runArms(W, Object.keys(END_ARMS), END_ARMS), Object.keys(END_ARMS), 'chain end: ');
+    } finally { await end.db.close().catch(() => {}); }
+    const total = Object.keys(ARMS).length + Object.keys(END_ARMS).length;
+    console.log(n ? `\ngm-tools: RED (${n} arms)` : `\ngm-tools: green (${total} arms)`);
+    process.exitCode = n ? 1 : 0;
     return;
   }
   console.log('\ngm-tools --mutate\n');
   let survived = 0;
+  const all = [...MUTANTS.map((mu) => ({ ...mu, end: false })), ...END_MUTANTS.map((mu) => ({ ...mu, end: true }))];
   const base = dropSelfCheck(src);
-  for (const mu of MUTANTS) {
-    const { db } = await bootReplay({ upTo: PREV });
+  const endBase = dropSelfCheck(endSrc, '-- ── §4 SELF-CHECK');
+  for (const mu of all) {
+    const { db } = await bootReplay({ upTo: mu.end ? END_PREV : PREV });
     let red;
     try {
-      await db.exec(CONTROL ? base : plant(base, mu.edits));
+      const b = mu.end ? endBase : base;
+      await db.exec(CONTROL ? b : plant(b, mu.edits));
       if (mu.plant && !CONTROL) await db.exec(mu.plant);
-      const W = withDb(await world(db), db);
-      red = await runArms(W, [mu.arm]);
+      const W = withDb(await (mu.end ? endWorld(db) : world(db)), db);
+      red = await runArms(W, [mu.arm], mu.end ? END_ARMS : ARMS);
     } catch (e) {
       if (e.harness) { console.error(`gm-tools: HARNESS — ${mu.id}: ${String(e.message).split('\n')[0]}`); process.exit(2); }
       red = new Map([[mu.arm, [String(e.message).split('\n')[0]]]]);
@@ -946,7 +1225,7 @@ async function main() {
     console.log(caught ? `  ✓ ${mu.id} — caught by ${mu.arm} (${mu.why})` : `  ✗ ${mu.id} — SURVIVED (${mu.why})`);
     if (!caught) survived++;
   }
-  console.log(survived ? `\ngm-tools --mutate: ${survived} survived` : `\ngm-tools --mutate: ${MUTANTS.length}/${MUTANTS.length} caught`);
+  console.log(survived ? `\ngm-tools --mutate: ${survived} survived` : `\ngm-tools --mutate: ${all.length}/${all.length} caught`);
   process.exitCode = survived ? 1 : 0;
 }
 

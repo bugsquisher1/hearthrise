@@ -660,16 +660,18 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     if (run('HR-9')) { // HR-9 a hunt in view is never an absence: the clock passes the stamp's age with the page open, no card; the stamp renews
       const { ctx, page, s, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: env.hunt_server_now_ms - 596000, xp: env.state.level_xp, gold: 0, kills: 1 } }); });
       if (up) {
-        /* the stamp turns ten minutes old with the page open */
+        /* the stamp turns ten minutes old with the page open, on the SERVER's clock: the next envelope says nine seconds passed (the stub's clock
+           stood still, and the page's own drift past a 4 s margin decided the rule: the mutant escaped on a loaded runner, run 47304155447 in-page-54) */
+        const was = s.env.hunt_server_now_ms - 596000;
         await page.waitForTimeout(9000);
+        s.env.hunt_server_now_ms += 9000;
+        s.env.now = new Date(s.env.hunt_server_now_ms).toISOString();
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const shown = await page.evaluate(() => (document.querySelector('[data-hs-win="away"]')?.innerText || '') + Array.from(document.querySelectorAll('.hw-alert-text')).map((e) => e.textContent).join(' | '));
         if (/\bAway \d/.test(shown)) fails.push('HR-9 a hunt on screen says "While you were away": ' + shown);
-        /* ...and the stamp renews, PUT to the server (the stub keeps it): the card alone leaned on the page's clock passing a 4 s margin, and with
-           no renewal it escaped on a loaded runner (run 47304155447, in-page-54); a stamp that never renews is the absence the next read judges */
+        /* ...and the stamp renews, PUT to the server (the stub keeps it): a stamp that never renews is the absence the next read judges */
         const stampAt = () => (s.env.client_state && s.env.client_state.awaySeen ? s.env.client_state.awaySeen.at : null);
-        const was = s.env.hunt_server_now_ms - 596000;
         for (let i = 0; i < 40 && !(stampAt() > was); i++) await page.waitForTimeout(100);
         if (!(stampAt() > was)) fails.push('HR-9 a hunt on screen past the stamp\'s age left the stamp where it was (' + stampAt() + ')');
       } else fails.push('HR-9 the screen did not mount');

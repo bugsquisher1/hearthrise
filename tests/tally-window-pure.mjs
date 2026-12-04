@@ -181,6 +181,22 @@ async function pure(base) {
       const got = M.TW.keeperSay(tally, hunting, justPaid);
       if (got !== want) fails.push('TW-14 [' + name + '] her window reads ' + JSON.stringify({ voice: got }));
     }
+    /* [released] (QA pass 16 item 2; 1133-tally-outgrown.sql): a task on a ground the hero outgrew, let go at the town visit, read off her
+       answer (tally-intents.js tallyBoard `released`): she says so while nothing else is held; a held task speaks first */
+    const outgrew = clone(BOARD);
+    outgrew.released = [{ task: 'cellar_giant_rats', hunt: 'mill_cellar', at: '2025-10-17T11:50:00.000Z' }, { task: 'bad id!', hunt: 'mill_cellar', at: 'x' }];
+    const ask = { server: { rpc: async () => ({ ok: true, status: 200, body: outgrew, closed: false }) } };
+    const answer = await M.TI.tallyBoard(ask, characterOf(TOWN));
+    const rel = answer && answer.ok ? answer.released : null;
+    if (!rel || rel.length !== 1 || rel[0].task !== 'cellar_giant_rats') fails.push('TW-14 [released] her answer reads ' + JSON.stringify(rel));
+    const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
+    const said = M.TW.keeperSay(empty, false, false, false, rel);
+    if (said !== 'You\'ve outgrown Mill Cellar, so I took 15 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
+    for (const [kills, line] of [[112, '112 down, 88 to go. Every one counts, even while you\'re away.'],
+      [0, '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.']]) {
+      const busy = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [wolves(kills)], paid_today: 0 }) }));
+      if (M.TW.keeperSay(busy, false, false, false, rel) !== line) fails.push('TW-14 [released] a held task at ' + kills + ' kills no longer speaks first');
+    }
   }
 
   { // TW-15 the pure half of the once note: her answer's rows carry pick.kind (tally-intents.js boardRow), and sharedPieces reads that
@@ -235,6 +251,10 @@ const MUTANTS = [
   /* TW-14: her line per state (mocks 2026-11-11) */
   ['her line counts one kill more than the server', 'src/shell/windows/tally.js', "{ down: whole(open.kills), left: whole(open.target - open.kills) }", "{ down: whole(open.kills + 1), left: whole(open.target - open.kills - 1) }"],
   ['her line is the same in every state', 'src/shell/windows/tally.js', "  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);", "  return t('tally.say_none');\n  const capped = tally.paidToday >= tally.perDay;\n  const done = tally.held.find((h) => h.done);"],
+  /* QA pass 16 item 2 (1133-tally-outgrown.sql): what she let go is said, read off her answer */
+  ['she never says what she let go', 'src/shell/windows/tally.js', '  const gone = !open && Array.isArray(released) ? released[0] : null;', '  const gone = null;'],
+  ['her answer drops what she let go', 'src/session/tally-intents.js', '      released: Object.freeze((Array.isArray(b.released) ? b.released : [])', '      released: Object.freeze(([])'],
+  ['what she let go speaks over a task just taken', 'src/shell/windows/tally.js', '  const gone = !open && Array.isArray(released) ? released[0] : null;', '  const gone = Array.isArray(released) ? released[0] : null;'],
   /* TW-15, TW-17: the once note's reader and the creature's head */
   ['sharedPieces reads pick.pick again (the 11-11 bug)', 'src/shell/windows/tally.js', "if (!r.pick || r.pick.kind !== 'piece') continue;", "if (!r.pick || r.pick.pick !== 'piece') continue;"],
   ['a creature with no head still gets a head path', 'src/shell/windows/tally.js', '  const src = headPathFor(monster);', "  const src = headPathFor(monster) || 'assets/icons-bundle/pixel/heads/' + monster + '.png';"],

@@ -750,8 +750,8 @@ export async function sweep(sources, patches, plant = {}) {
        Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
        VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */
     const aggregates = new Set([...sql.matchAll(/create\s+(?:or\s+replace\s+)?aggregate\s+public\.([a-z_0-9]+)\s*\(/gi)].map((m) => m[1]));
-    for (const n of aggregates) aggregated.set(n, (aggregated.get(n) || new Set()).add(f));
-    const restates = (n) => authored.has(n) || aggregates.has(n) || patched.all || patched.names.has(n);
+    for (const n of aggregates) aggregated.set(n, (aggregated.get(n) || new Set()).add(f));   // attributed after the sweep, below
+    const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a
     // file may drop a function without ever reading a body back.
@@ -2144,9 +2144,9 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
     + `  for v_r in select * from (values ('${BSIG_I}', '${'0'.repeat(32)}')) t(fn, pre) loop\n`
     + '    select md5(prosrc) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);\n'
     + "    if v_md5 is distinct from v_r.pre then raise exception 'PIN: % moved', v_r.fn; end if;\n  end loop;\nend $mig$;\n";
-  const VSPLICE = (fnCell, { col = 'fn', repl = `$b$ select public.${A}(1) $b$` } = {}) => PIN_A_B
+  const VSPLICE = (fnCell, { col = 'fn', repl = `$b$ select public.${A}(1) $b$`, more = '' } = {}) => PIN_A_B
     + 'do $mig$\ndeclare v_r record; v_def text;\nbegin\n'
-    + `  for v_r in select * from (values\n    (1, ${fnCell},\n     $a$ select 1 $a$,\n     ${repl})\n  ) t(n, fn, find, repl) order by n loop\n`
+    + `  for v_r in select * from (values\n    (1, ${fnCell},\n     $a$ select 1 $a$,\n     ${repl})${more}\n  ) t(n, fn, find, repl) order by n loop\n`
     + `    v_def := replace(pg_get_functiondef(v_r.${col}::regprocedure), chr(13), '');\n`
     + '    execute replace(v_def, v_r.find, v_r.repl);\n  end loop;\nend $mig$;\n';
   const SPLICE_B = VSPLICE(`'${BSIG_I}'`), SPLICE_A = VSPLICE(`'${ASIG_I}'`);
@@ -2155,8 +2155,16 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       what: 'the 1124 shape: A existence-checked in §0 and CALLED in the replacement text, B the splice\'s fn: B is touched, A is not' },
     values_splice_of_a_touches_a: { third: SPLICE_A, a: ['9100-01-make-a.sql', '9100-03-last.sql'], b: ['9100-02-make-b.sql'],
       what: 'a splice whose fn is A really patches A: A is touched (the narrowing never hides a real install)' },
-    values_cell_an_expression_stays_all: { third: VSPLICE(`'public.' || '${B}(integer)'`), ...BOTH,
-      what: 'a fn cell that is an expression cannot be read: every literal is attributed, as before' },
+    values_cell_an_expression_stays_all: {
+      third: VSPLICE(`'${BSIG_I}'`, { more: `,\n    (2, 'public.' || '${B}(integer)', $a$ select 1 $a$, $b$ select 2 $b$)` }), ...BOTH,
+      what: 'one fn cell that is an expression (beside a literal one) cannot be read: every literal is attributed, as before' },
+    values_nearest_loop_binds: {
+      third: `${PIN_A_B}do $mig$\ndeclare v_r record; v_def text; v_md5 text;\nbegin\n`
+        + `  for v_r in select * from (values ('${ASIG_I}', 'pre')) t(fn, pre) loop\n    v_md5 := md5(pg_get_functiondef(v_r.fn::regprocedure));\n  end loop;\n`
+        + `  for v_r in select * from (values (1, '${BSIG_I}', $a$ select 1 $a$, $b$ select 2 $b$)) t(n, fn, find, repl) order by n loop\n`
+        + "    v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');\n    execute replace(v_def, v_r.find, v_r.repl);\n  end loop;\nend $mig$;\n",
+      a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql', '9100-03-last.sql'],
+      what: 'two VALUES loops bind v_r in one block (a pin of A, then the splice of B): the splice\'s read is bound by the loop nearest before it' },
     values_column_not_in_the_alias_stays_all: { third: VSPLICE(`'${BSIG_I}'`, { col: 'sig' }), ...BOTH,
       what: 'a read of a column the alias does not name binds nothing: every literal is attributed, as before' },
     execute_in_replacement_text_is_data: { third: VSPLICE(`'${BSIG_I}'`, { repl: `$b$\n  execute v_sql;\n  perform public.${A}(1);\n$b$` }),

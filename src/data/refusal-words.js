@@ -648,6 +648,9 @@ export const REFUSAL_WORDS = Object.freeze({
   name_reserved: 'Name reserved, pick another',
   tag_reserved: 'Tag reserved, pick another',
   tag_taken: 'Tag taken',
+  /* 1129-clan-review-d.sql: an invite the clan's leader must lift the ban for, or one the player already declined */
+  target_banned: 'Only the leader can lift that ban',
+  declined: 'Invite declined, try later',
   cannot_invite_self: 'That is you',
   cannot_rank_self: 'That is you',
   clan_full: 'Clan full',

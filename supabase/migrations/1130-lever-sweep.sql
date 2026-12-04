@@ -18,7 +18,7 @@
 --   LIVE   hr_party_leave_together_set (and, through the same column, hr_company_line_set's "If one comes home" line): the leader's
 --          "All come home" is read by every settle (hr_hunt_instance_read `leave_together`, the engine's cascade; hr_hunt_settle_session's
 --          party_member_died / party_member_left proof). Pressed after member A's death was shown, it sent member B home at A's death
---          instead of B's own foreseen one (part-c-probes/p07-leave-together-dodge.mjs). NOW HELD, as the hold seat is (1053-lever-gates.sql):
+--          instead of B's own foreseen one (played: tests/hunt-sessions-settle.mjs LEAVE-TOGETHER-HORIZON). NOW HELD, as the hold seat is (1053-lever-gates.sql):
 --          the pick is the leader's at once (the party view shows it); the settle plays it from the latest seed horizon of the party's open
 --          sessions (player_state.party_leave_together_from), the value before it until then (party_leave_together_was).
 --   DARK   hr_temper_rank and hr_temper_seat (read each settle through hr_perks_of); hr_talent_spend, _spend_plan, _spend_suggested,

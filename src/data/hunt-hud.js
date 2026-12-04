@@ -29,6 +29,7 @@ export const ROLE_GLYPH = Object.freeze({
 
 /* Keys that are not a window's own (each window row's `key` is listed from
    src/data/shell-windows.js, so a window's key is never typed twice). */
+/** @type {ReadonlyArray<Readonly<{key: string, does: string, code?: string, help?: string, widget?: string, act?: string}>>} */
 export const HOTKEYS = Object.freeze([
   Object.freeze({ key: 'Esc', does: 'Close the top window, or open Settings if none is open' }),
   /* keys-2: Leave hunt stood up to 69 Tabs away. Every letter is a window's or a walk key, so the key that goes back. */

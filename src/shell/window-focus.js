@@ -18,7 +18,7 @@ import { keyBelongsToField } from '../utils/dom.js';
 import { HOTKEYS } from '../data/hunt-hud.js';
 
 /* What Tab can stop on. */
-const STOPS = 'a[href], button, input, select, textarea, summary, [tabindex]';
+const STOPS = ['a[href]', 'button', 'input', 'select', 'textarea', 'summary', '[tabindex]'].join();
 
 /** Tab (Shift+Tab) `e` goes round `box`'s own stops, from outside it to its first (last); false when it has none. A modal, and a
     panel that holds the keys while it is open (widgets/stamina-buy.js). */

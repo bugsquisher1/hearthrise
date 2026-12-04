@@ -340,6 +340,14 @@
         "rounds": 2,
         "on": "2026-12-04",
         "why": "qa14-server: the start bar's own-drink line (d_drink_own) and the coach reading the hero's real bar (start-kit.js, hunt-tutorial.js; +0.1 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 133676,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-04",
+        "why": "QA pass 15 (qa15-ui) after its first raise: the Leave key's busy rule took the modal check in, and Eat on time reads the server's struck slot; sign-in moved by bytes (the game list it carries), no new module"
       }
     ],
     "town": [

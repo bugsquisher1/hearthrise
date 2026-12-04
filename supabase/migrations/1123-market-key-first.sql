@@ -34,7 +34,7 @@
 -- of the key: the answer is this account's own past decision, and the engine refuses a closed account at the request (closed-gate.js).
 --
 -- EDGE: either order. An old engine asks hr_press_decided once more on a refusal (answer unchanged); a new engine over the old bodies
---   answers a decided market press closed or settle_first, as before 1121.
+--   answers a decided market press closed or settle_first, as it did until 1121.
 -- CLIENT: none.
 -- ORDER: 1123 in its name, after 1092-market-reserved.sql (the images §0 pins; its retry pin accepts this file's hr_market_buy) and
 --   1121-press-key-first.sql. After apply: live-hash-drift --live --write (two bodies move).

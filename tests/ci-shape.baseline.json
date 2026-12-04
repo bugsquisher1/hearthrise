@@ -1017,6 +1017,8 @@
     "node tools/mutant-gate.mjs node tools/gen-trait-pieces.mjs --selftest": "db-replay-17",
     "node tests/trait-pieces-db.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/trait-pieces-db.mjs --mutate": "db-replay-17",
+    "node tests/vendor-one-price.mjs": "db-replay-17",
+    "node tools/mutant-gate.mjs node tests/vendor-one-price.mjs --mutate": "db-replay-17",
     "node tests/whats-new.mjs": "db-replay-17",
     "node tools/mutant-gate.mjs node tests/whats-new.mjs --mutate": "db-replay-17",
     "node tests/work-blocks.mjs": "db-replay-17",

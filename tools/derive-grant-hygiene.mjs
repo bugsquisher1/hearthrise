@@ -439,6 +439,18 @@ export const LINKS = [
     target: '1032-approved-cuts.sql',
     patchIds: ['old_dungeons_cut', 'narrow_town_read', 'company_wear', 'hunt_watch_note', 'press_decided'],
   },
+  /* Link 26 (lane/sec-fix-e, 2026-12-04; Security review part E-4) — FOUR INSERTIONS, NO REMOVAL. 1129-gm-wall-shared.sql adds check
+     (10), gm_door_dead_names: every name on the Game Master's door list (hr_gm_wall_allow) must be a public function `authenticated`
+     can execute, STRICT. The declaration, the check, its report key and its strict term, the shape of link 15's check (9). Its
+     declared-removals list in tests/run-sql-tests.mjs PART 1f-ii is EMPTY. A NEW LINK, not a sixth patch on link 25: the check is strict,
+     and between 1036 (which dropped hr_buy_hero_slot) and this file (which deletes its door row) every strict call would raise. So TWO
+     staged files restate the detector: 1032's §0 accepts this link's image too (a retry of the staged tail re-applies 1032 over it, and
+     the next file to restate is this one, which puts it back). Its base is link 25's TARGET. It is the new last toucher. */
+  {
+    base: '1032-approved-cuts.sql',
+    target: '1129-gm-wall-shared.sql',
+    patchIds: ['gm_door_decl', 'gm_door_check', 'gm_door_report', 'gm_door_strict'],
+  },
 ];
 
 const OPEN = 'create or replace function public.hr_assert_grant_hygiene(';
@@ -472,6 +484,54 @@ export function innerBody(block) {
    already authorised for." Both justifications below re-derive that claim
    rather than asserting it — see the migration header for the long form. */
 export const PATCHES = [
+  /* ── LINK 26 — THE GAME MASTER'S DOOR NAMES ONLY LIVE CLIENT VERBS (Security part E-4; four insertions, no removal) ── */
+  {
+    id: 'gm_door_decl',
+    name: 'the declare block (link 26: v_gm_door)',
+    find: '  v_ops_reach     jsonb;   -- T-5: the pg_net sink hr_ops reachable by a client/engine role\n',
+    add: '  v_gm_door       jsonb;   -- E-4: names on the Game Master\'s door list no client can call\n',
+    where: 'after',
+  },
+  {
+    id: 'gm_door_check',
+    name: 'check (10), before the report is built (link 26)',
+    find: '  v_report := jsonb_build_object(\n',
+    add: `  -- (10) E-4 — THE GAME MASTER'S DOOR NAMES ONLY LIVE CLIENT VERBS (Security
+  --      review part E, 2026-12-04). hr_access_check admits a walled account to
+  --      an RPC BY NAME from hr_gm_wall_allow, so a name whose function was
+  --      dropped is a standing pre-approval of whatever a later file re-creates
+  --      under it, unreviewed (hr_buy_hero_slot sat there after 1036 dropped
+  --      it). Every listed name must be a public function some overload of
+  --      which \`authenticated\` can execute: a file that drops or closes a
+  --      listed verb deletes its row in the same file. A database with no GM
+  --      tools has no door, so nothing to read.
+  if to_regclass('public.hr_gm_wall_allow') is not null then
+    select coalesce(jsonb_agg(a.rpc order by a.rpc), '[]'::jsonb) into v_gm_door
+      from public.hr_gm_wall_allow a
+     where not exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                        where n.nspname = 'public' and p.proname = a.rpc
+                          and has_function_privilege('authenticated', p.oid, 'execute'));
+  else
+    v_gm_door := '[]'::jsonb;
+  end if;
+
+`,
+    where: 'before',
+  },
+  {
+    id: 'gm_door_report',
+    name: 'the report object (link 26: gm_door_dead_names)',
+    find: "    'ungated_client_rpcs',             v_ungated);\n",
+    add: "    'gm_door_dead_names',              v_gm_door,\n",
+    where: 'before',
+  },
+  {
+    id: 'gm_door_strict',
+    name: 'the strict-mode raise condition (link 26)',
+    find: '                or jsonb_array_length(v_ungated) > 0) then\n',
+    add: '                or jsonb_array_length(v_gm_door) > 0\n',
+    where: 'before',
+  },
   /* ── LINK 25, FIFTH PATCH — A REFUSED PRESS'S DECISION (an insertion at the head of c_engine_allow) ── */
   {
     id: 'press_decided',

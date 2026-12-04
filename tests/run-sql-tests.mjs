@@ -708,6 +708,9 @@ const ALSO_LINTED = [
      bench's Storage take out), the hearth's owner-only bridge hr_hearth_fuel_of, the farm verbs restated (ACLs kept) and the bench
      tax's, the bench inputs' and the recipe verbs' drops. */
   '1079-one-town-work-cut.sql',
+  /* THE GM WALL ON SHARED NUMBERS (lane/sec-fix-e, 2026-12-04; Security review part E): link 26 of HR_GRANT_HYGIENE_CHAIN, the fold,
+     the weekly actives and the GM door restated owner-only, and the count view's revokes are linted here. */
+  '1129-gm-wall-shared.sql',
 ];
 
 // ── THE hr_apply DERIVATION CHAIN ────────────────────────────────────────
@@ -1107,6 +1110,10 @@ const HR_GRANT_HYGIENE_CHAIN = [
   // (lane/c-settle-cost FB-4 adds one INSERTION to the same link: hr_tick_town_state at the head of c_engine_allow, for
   // 1048-narrow-town-read.sql; ONE staged file restates the detector, so its removals do not move.)
   '1032-approved-cuts.sql',
+  // link 26 (lane/sec-fix-e, Security review part E-4) — check (10), gm_door_dead_names: every name on the Game Master's door list is a
+  // live client verb, STRICT. FOUR insertions (declaration, check, report key, strict term), the shape of link 15, so its
+  // declared-removals list stays EMPTY. Its base is link 25's TARGET. It is the new last toucher.
+  '1129-gm-wall-shared.sql',
 ];
 
 const HR_RATE_GATE_CHAIN = [

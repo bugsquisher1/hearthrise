@@ -113,7 +113,8 @@ begin
   if v_md5 not in ('da61e5f17e005006466464900f8100ac', 'c2f9a557ce4b6f3eb51a110d5167bdd8') then
     raise exception 'PIN: hr_server_now moved (md5 %): re-derive this restatement from the new body', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_assert_grant_hygiene(boolean)'::regprocedure;
-  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '64bb0e3d724c8ed7649d8df980f59d07') then
+  -- 97d083a7…: link 26's image (1129-gm-wall-shared.sql, check (10)), which a retry of the staged tail finds; 1129 restates it again.
+  if v_md5 not in ('e941ed280b7c9e6fbd4fd20f87b4ee11', '64bb0e3d724c8ed7649d8df980f59d07', '97d083a7aa669edcbcafa6bc09bdf8b6') then
     raise exception 'PIN: hr_assert_grant_hygiene is neither link 24''s body nor this file''s own: md5 % - re-derive (tools/derive-grant-hygiene.mjs)', v_md5; end if;
 
   -- NOTHING STRANDED (measured 0 live). A value held in a cut thing would be lost with it: refuse and let a human decide.

@@ -56,6 +56,7 @@ async function load(root) {
   M.sets = await imp('src/data/world/atlas-sets.js');
   M.classes = await imp('src/data/monster-classes.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
+  M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
   M.hl = await imp('src/shell/hunt-list.js');
@@ -2016,6 +2017,74 @@ const cases = {
      markCoachHid; a card that teaches is read instead, first-hour-never-walls). At each step of the walked chain, hiding the card up puts up
      exactly the card the chain shows without that card (never nothing, never one further on: no card the player has not seen is passed); the
      reported case, in town at Level 3 with 12 Bones, moves from the Hearth to the farm; and the shell hands the hidden set to the chain. */
+  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2; shots d1-06 and d1-10): at Level 2 in the Cellar, "Out to the brook" and Tamsin's
+     count hidden with Got it, the next card up said "Cash in: Leave the hunt"; back in town at Level 3 "Into the Thicket" stood beside Hunts'
+     "2 Levels under". No card that sends the hero on is up under the Thicket's floor, and at the floor they all are again. */
+  'tutorial-one-script': async (M) => {
+    const T = tutKit(M, 'tank');
+    const floor = M.hunts.HUNT_INDEX.meadowbrook_thicket.band[0];
+    const RATS = 'cellar_giant_rats';
+    const ON = new Set(['leave_cellar', 'tamsins_task', 'into_the_thicket']);
+    const id = (c) => (c ? c.id : null);
+    const cellar = tutAt(M, T, floor - 3, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), tally: tallyFact([[RATS, 4, false, 15]], []),
+      hid: new Set(['earn_the_thicket', 'rats_count']) });
+    /* every card the player could press Got it on, one after another: none of them sends the hero on */
+    for (let f = cellar, i = 0; i < 30; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      if (ON.has(c.id)) return 'at Level ' + (floor - 3) + ' in the Cellar, Out to the brook hidden, the coach is on ' + c.id;
+      f = { ...f, hid: new Set([...f.hid, c.id]) };
+    }
+    for (const L of [floor - 2, floor - 1]) {
+      const town = tutAt(M, T, L, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]), hid: new Set(['earn_the_thicket']) });
+      let f = town;
+      for (let i = 0; i < 30; i++) {
+        const c = M.tut.currentCard(f);
+        if (!c) break;
+        if (ON.has(c.id)) return 'in town at Level ' + L + ' (the Thicket opens at ' + floor + ') the coach is on ' + c.id;
+        f = { ...f, hid: new Set([...f.hid, c.id]) };
+      }
+    }
+    /* at the floor the way on is spoken again: walking the town's cards with Got it reaches Tamsin's wolves or the Thicket */
+    let f = tutAt(M, T, floor, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]) });
+    const met = [];
+    for (let i = 0; i < 30; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      met.push(c.id);
+      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
+    }
+    if (!met.includes('tamsins_task') || !met.includes('into_the_thicket')) return 'at Level ' + floor + ' in town the cards walk ' + met.join(' > ') + ', want Tamsin\'s wolves and Into the Thicket';
+    return null;
+  },
+  /* QA PASS 16 B's OTHER COACH FINDINGS (12-targets 24.2, 24.5, 24.6): the morning's What next leads with the day's goal, never the harvest;
+     a four that levels together still meets "Pick a Risk" (not a knowledge card a second hero past Level 5 passes by); the gear line names a
+     weapon the hero's hands wield, and where it drops. */
+  'qa16-coach': async (M) => {
+    const T = tutKit(M, 'tank');
+    const roster = [0, 1, 2, 3].map((slot) => ({ slot, level: 8, name: 'H' + slot }));
+    const home = { owned: true, next: { name: 'Fieldworth Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
+    const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, gold: 600000,
+      tally: tallyFact([['sewer_rat_king', 0, false, 1]], []), inParty: true, roster, slotsOwned: 4 });
+    const g = M.tut.nextGoal(morning);
+    if (!g || /Harvest/.test(g.text) || !/Farmstead/.test(g.text)) return 'the morning\'s What next leads with ' + JSON.stringify(g && g.text) + ', want the Farmstead the purse covers, the harvest after it';
+    if (![g.text, ...g.also].some((x) => /Harvest/.test(x))) return 'the harvest left What next: ' + JSON.stringify(g);
+    /* Pick a Risk for the four, back in town from the Sewer at Level 8 with no Risk picked: every other card it meets pressed Got it */
+    let f = tutAt(M, T, 8, { visited: new Set(['mill_cellar', 'millrace_sewer']), danger: { risk: null, held: {}, playing: null }, inParty: true, roster, advised: 'millrace_sewer' });
+    const met = [];
+    for (let i = 0; i < 40; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      met.push(c.id);
+      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
+    }
+    if (!met.includes('risk_pick')) return 'a four at Level 8 home from the Sewer never meets Pick a Risk: ' + met.join(' > ');
+    /* the gear line: a club hears of hammers and where they drop, never a sword */
+    const club = M.tut.nextGoal(tutAt(M, T, 9, { role: 'melee_dps', weapon: 'practice_club', visited: new Set(['mill_cellar', 'millrace_sewer']) }));
+    const gear = club && [club.text, ...club.also].find((x) => /^Next gear/.test(x));
+    if (!gear || /Sword/.test(gear) || !/ · /.test(gear)) return 'a club at Level 9 reads ' + JSON.stringify(gear) + ', want a hammer and the ground that drops it';
+    return null;
+  },
   'tutorial-got-it-moves-on': async (M) => {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
     const L = await imp('src/shell/launcher-coach.js');
@@ -2241,6 +2310,17 @@ const mutants = [
   { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
   /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5) */
+  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2) */
+  { name: 'Cash in speaks under the Thicket\'s floor (QA pass 16 d1-06)', case: 'tutorial-one-script',
+    edits: [['src/data/hunt-tutorial.js', "{ holdOpen: true, when: [THICKET_OPEN] }", '{ holdOpen: true }']] },
+  { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
+    edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name, when: [THICKET_OPEN] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name }"]] },
+  { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) lines.push(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }));\n  const deed = deedLine(facts, offer);\n"]] },
+  { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,", "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,"]] },
+  { name: 'the gear line tells a club of a sword', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', "return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;", 'return true;']] },
   { name: 'a card hidden with Got it stays hidden on every later visit', case: 'tutorial-got-it-moves-on',
     edits: [['src/shell/launcher-coach.js', 'Array.isArray(r.hid) && r.hidIn === visitOf(cs) ? r.hid : []', 'Array.isArray(r.hid) ? r.hid : []']] },
   { name: 'Sell junk read once never comes back', case: 'tutorial-got-it-moves-on',

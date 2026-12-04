@@ -283,6 +283,10 @@
 //              unit carries exactly that pick; a saved option wins.
 //   FIRST-MANA before a hunt's first settle the hero and every hunting member read their full
 //              mana (hunt-spawn.js), never null; the client's readers get a number.
+//   VALUE-CEILING  the Danger Level XP ceiling is read before the credit it bounds (Security 2026-12-04 C-3, p04): two forged
+//              windows on the real Meadowbrook Thicket are refused against ONE ceiling; mutant: the bounds read after hr_apply.
+//   LEAVE-TOGETHER-HORIZON  All come home (the verb and the company line) pressed 2 s before the leader's foreseen death sends
+//              nobody home with it (Security C-2, E-2): the pick at once, played from the seed horizon; two cuts; mutants: no hold, the pick played.
 //   VALUE      every bound refuses a forgery and moves nothing: gold / XP /
 //              item (value_over), kills (kills_over), the world's size, shape and
 //              swing, the store without consent (store_off), the lane caps

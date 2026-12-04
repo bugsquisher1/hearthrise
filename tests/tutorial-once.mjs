@@ -13,6 +13,7 @@
 //   TO-6  a screen with no keys (touch, the phone layout) is told no window key: the coach's "Tamsin's tally (Q)" drops its key there, and only there
 //         (QA pass 9 F8)
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
+//   TO-7  the food card comes when the food will run out within the hour at the hunt's rate, never at the first meal (QA pass 14)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -110,6 +111,16 @@ export async function rules(base) {
   const lone = hero(2, null);
   const l0 = L.heldCard(ctx(lone, 0));
   if (!l0 || l0.id !== first.id) fails.push('TO-4 a hero with no recorder starts on ' + (l0 && l0.id) + ', not the chain\'s first card');
+  /* TO-7 (QA pass 14: "Cook more ... before it runs out" at 149 of 150): the food card waits for food that runs out inside the hour at the
+     hunt's own rate, read over enough meals to be a rate; then it names the food */
+  const eatRow = T.HUNT_TUTORIAL.filter((r) => r.id === 'first_eat');
+  const meal = { type: 'consume', id: 'cooked_shrimp', on: true, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }] };
+  const ate = (eaten, left, min) => ({ charLevel: 3, huntId: 'mill_cellar', sessionId: 's1', back: null, huntMs: min * 60000, read: new Set(), slots: [meal],
+    supplies: [{ item: 'cooked_shrimp', source: 'own', count: eaten }], carried: { cooked_shrimp: left } });
+  for (const [eaten, left, min, shows] of [[1, 149, 2, false], [6, 144, 30, false], [3, 2, 5, false], [30, 20, 60, true], [6, 4, 10, true]]) {
+    const card = T.currentCard(ate(eaten, left, min), eatRow), said = card ? T.cardFor(card, ate(eaten, left, min)) : null;
+    if (!!card !== shows || (said && !/^Cook more Cooked Shrimp/.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
+  }
   return fails;
 }
 
@@ -124,6 +135,8 @@ const MUTANTS = [
   ['the phone layout counts as a screen with keys (TO-6)', 'src/shell/key-words.js', ' || !!(ctx && typeof ctx.isPhone === \'function\' && ctx.isPhone())', '', 'TO-6'],
   ['the card inside its window never asks (TO-6)', 'src/shell/launcher-coach.js', 'coachHtml(ctx.character, card, true, false, keylessOn(ctx))', 'coachHtml(ctx.character, card, true, false)', 'TO-6'],
   ['the card by the icon row never asks (TO-6)', 'src/shell/launcher-coach.js', 'restsNow(ctx, card), keylessOn(ctx))', 'restsNow(ctx, card))', 'TO-6'],
+  ['the food card comes at the first meal (TO-7)', 'src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }", 'TO-7'],
+  ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
 ];
 

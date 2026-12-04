@@ -13,9 +13,18 @@
 // control the focus in place of its frame, so H then Enter goes hunting. A MODAL takes the focus however it opens and holds Tab: Tab and
 // Shift+Tab go round its own controls, never behind it, and its close gives the focus back. A key in the HOTKEYS list that names a HUD
 // control (Backspace: Leave hunt) presses it as a click does, never from a field, a held key or under a modal. It sends nothing itself.
+// QA pass 14: Escape left the Bag's search for the Bag, the next Backspace started a leave nobody can take back. Such a key acts only from
+// the World or the HUD (nothing focused, or a HUD control), never from inside a window, a sheet or a dialog; and a row that asks `twice`
+// takes a second press inside TWICE_MS: the first one says so in its widget's status line, and Escape or any other key lets it go.
 // ════════════════════════════════════════════════════════════════════════
 import { keyBelongsToField } from '../utils/dom.js';
 import { HOTKEYS } from '../data/hunt-hud.js';
+import { t } from '../render/player-text.js';
+
+/* How long a `twice` key waits for its second press. */
+const TWICE_MS = 4000;
+/* Where a HUD key never acts from: a window (a sheet on a phone), a dialog over the bar, a question. */
+const AWAY = '.hs-win, [role="dialog"], [role="alertdialog"]';
 
 /* What Tab can stop on. */
 const STOPS = ['a[href]', 'button', 'input', 'select', 'textarea', 'summary', '[tabindex]'].join();
@@ -71,11 +80,28 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
     if (!tabRound(m, e)) take(m);
     return true;
   }
+  /* The World or the HUD has the keys: nothing focused, or a control of the HUD outside every window and dialog. */
+  const onWorld = (el) => !el || el === doc.body || el === doc.documentElement || (boxes.some((x) => x.contains(el)) && !el.closest(AWAY));
+  /* A `twice` key's first press: { k, line, words, timer } while it waits for the second. */
+  let armed = null;
+  function letGo() {
+    if (!armed) return;
+    clearTimeout(armed.timer);
+    if (armed.line && armed.line.textContent === armed.words) armed.line.textContent = '';
+    armed = null;
+  }
   /* A HOTKEYS row's HUD control, pressed as a click does. */
   function press(e) {
-    const k = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !keyBelongsToField(e.target, e.key) && !modal() ? HOTKEYS.find((h) => h.widget && h.code === e.key) : null;
+    const k = !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !keyBelongsToField(e.target, e.key) && onWorld(e.target) && !modal() ? HOTKEYS.find((h) => h.widget && h.code === e.key) : null;
     const b = k && boxes.map((x) => x.querySelector('[data-hs-widget="' + k.widget + '"] [data-hs-act="' + k.act + '"]')).find(open);
     if (!b) return false;
+    if (k.twice && (!armed || armed.k !== k)) {
+      const line = b.closest('[data-hs-widget]').querySelector('[role="status"]'), words = t(k.twice);
+      if (line) line.textContent = words;
+      armed = { k, line, words, timer: setTimeout(letGo, TWICE_MS) };
+      return true;
+    }
+    letGo();
     b.focus({ preventScroll: true });
     b.click();
     return true;
@@ -84,6 +110,8 @@ export function createWindowFocus({ doc, wm, layer, boxes }) {
     run,
     /** A keydown the shell may take. */
     key(e, fn) {
+      /* a `twice` key waiting: Escape lets it go and does nothing else; any other key lets it go and does its own work */
+      if (armed && e.key !== armed.k.code) { const esc = e.key === 'Escape'; letGo(); if (esc) return true; }
       const field = e.key === 'Escape' && !e.defaultPrevented && keyBelongsToField(e.target, e.key) ? e.target.closest('.hs-win') : null;
       if (field) { take(field); return true; }
       return hold(e) || run(true, () => fn() || press(e));

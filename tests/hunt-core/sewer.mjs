@@ -1167,7 +1167,10 @@ const cases = {
     const say = (f) => { const c = M.tut.currentCard(f); return c ? M.tut.cardFor(c, f) : null; };
     const R = (f, ...ids) => ({ ...f, read: new Set([...(inThicket.read || [])].filter((x) => x !== 'first_eat' && x !== 'fight_settings').concat(ids)) });
     const own = (n) => [{ item: 'cooked_shrimp', source: 'own', count: n, gold: 0 }];
-    const ate = say(R({ ...inThicket, supplies: own(2), carried: { cooked_shrimp: 18 } }));
+    /* the food card waits for food that runs low (QA pass 14: it came at the first meal, 149 of 150 left): six meals in half an hour with four left is
+       twenty minutes of food; two meals with eighteen left is not news */
+    const ate = say(R({ ...inThicket, supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }));
+    if ((say(R({ ...inThicket, supplies: own(2), carried: { cooked_shrimp: 18 } })) || {}).id === 'first_eat') return 'the food card came at the second meal with 18 left';
     const food = T.slots.findIndex((s) => s.id === 'cooked_shrimp'), shop = T.slots.findIndex((s) => s.id === 'salted_shrimp');
     const ateWant = 'Cook more Cooked Shrimp before it runs out';
     if (!ate || ate.id !== 'first_eat' || ate.text !== ateWant || ate.barSlot !== food || shop < 0) return 'the ate card reads ' + JSON.stringify(ate && ate.text) + ', wanted it to start "' + ateWant + '"';
@@ -1185,10 +1188,10 @@ const cases = {
     /* BACK FROM AN ABSENCE, the "just now" cards stand aside for that hunt (they speak of what the player did not see) and come back on the next */
     const sid = { sessionId: 's-back' };
     const backNow = (more) => say(R({ ...inThicket, ...sid, back: 's-back', ...more }));
-    if ((backNow({ supplies: own(2), carried: { cooked_shrimp: 18 } }) || {}).id === 'first_eat') return 'on a return "Your hero just ate" is up';
+    if ((backNow({ supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 }) || {}).id === 'first_eat') return 'on a return "Your hero just ate" is up';
     if ((backNow({ supplies: [{ item: 'thin_turnip_juice', source: 'store', count: 1 }] }) || {}).id === 'first_drink') return 'on a return "Your hero just drank" is up';
     if ((say(R({ ...inThicket, ...sid, back: 's-back', supplies: own(3) }, 'first_eat')) || {}).id === 'fight_settings') return 'on a return "Taking a beating?" is up';
-    if ((say(R({ ...inThicket, sessionId: 's-next', back: 's-back', supplies: own(2), carried: { cooked_shrimp: 18 } })) || {}).id !== 'first_eat') return 'the next hunt never says "Your hero just ate"';
+    if ((say(R({ ...inThicket, sessionId: 's-next', back: 's-back', supplies: own(6), carried: { cooked_shrimp: 4 }, huntMs: 30 * 60000 })) || {}).id !== 'first_eat') return 'the next hunt never says "Your hero just ate"';
     /* THE RECRUITS (Tyler RD-Q6 a, 1053-recruits.sql): one hero whose server section says the recruit press is ready */
     const one = { roster: [{ slot: 0, level: 6, name: 'Corliss', open: true, hunting: true }], slotsOwned: 4, playLimit: 4, name: 'Corliss',
       recruits: { ready: true, count: 3, level: 6 } };
@@ -1221,9 +1224,9 @@ const cases = {
       blessings: { held: [], permille: 0, free_until: M.blessings.BLESSING.freeUntilLevel, tiers: tiers(held, L) } });
     const died = (e, sh) => { const c = tsb.pointerCardOf({ read: (k) => e[k], slot: 0 }, sh); return c || {}; };
     /* a return, through the real envelope: the open hunt's session against the shell's `back` */
-    const hungry = { state: { level_xp: M.xp.charXpForLevel(6) }, level: srvLevel(M, M.xp.charXpForLevel(6)), hunt: { session_id: 's-b', hunt_id: 'meadowbrook_thicket', ended: false, session: {}, hero: {}, pose: { units: [] } },
+    const hungry = { state: { level_xp: M.xp.charXpForLevel(6) }, level: srvLevel(M, M.xp.charXpForLevel(6)), hunt: { session_id: 's-b', hunt_id: 'meadowbrook_thicket', ended: false, session: { bag: [{ item: 'cooked_shrimp', left: 4, loaded: 10 }] }, hero: {}, pose: { units: [] } },
       hunt_settings: { preset: 0, role: T.role, discipline: T.discipline, stance: T.stance || 'balanced', store: T.storeRows, slots: T.slots.map((s) => ({ action: { type: s.type, id: s.id }, conditions: s.conditions, join: 'and', usable: s.usable, count: s.count })), bar: [] },
-      hunt_analyzer: { hero: { supplies: { own: { cooked_shrimp: 2 } } } } };
+      hunt_analyzer: { hunt_ms: 30 * 60000, hero: { supplies: { own: { cooked_shrimp: 6 } } } } };   // six meals in half an hour, four left: the food runs low
     const onEnv = (back) => (tsb.pointerCardOf({ read: (k) => hungry[k], slot: 0 }, { read: ['bar_intro', 'plant_land'], back }) || {}).id;
     if (onEnv(null) !== 'first_eat') return 'through the envelope a hero who ate sees ' + onEnv(null);
     if (onEnv('s-b') === 'first_eat') return 'through the envelope a return still says "Your hero just ate"';
@@ -2565,8 +2568,10 @@ const mutants = [
      was "caught" only by a plant missing src/hunt-view. Loaded, no rule can catch it: the death card is a label since the 11-14 ruling
      ("Shop → Services → Bless"), and no card reads `death.saved` any more (hunt-tutorial.js: `died` and `below_free` only). An equivalent
      mutant on a field with no reader; the field itself is DISCOVERIES 2026-11-20 #4. */
-  { name: 'the ate card never sees the analyzer', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  ate: (p, f) => known(used(f, 'food', 'own'), (r) => r.length > 0),", '  ate: () => false,']] },
+  { name: 'the food card never sees the analyzer', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "  food_low: (p, f) => (!f.carried ? null : known(used(f, 'food', 'own'),", "  food_low: (p, f) => (!f.carried ? null : known(null,"]] },
+  { name: 'the food card comes at the first meals (QA pass 14)', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }"]] },
   /* PLAN L08 (retention R3): the day-one town cards wait for the stamina end, and the house card sets the job's count */
   { name: 'the house card speaks before the stamina runs out', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'home_unowned' }", "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }"]] },

@@ -1248,7 +1248,11 @@ async function panelLeftovers(base) {
   /* AW-63b THE WAY BACK IN, AND BOLD AT THE FLOOR (party audit 2026-11-29 R-09, R-16), from the server's party seats, leave_at and Risk. */
   {
     const HW = await imp('src/shell/windows/hunts.js');
-    const left = { isLeader: false, leaderName: 'Brenna', hunt: 'mill_cellar', me: 1, seats: [{ seat: 0, name: 'Brenna', level: 3, hunting: true }, { seat: 1, name: 'Corin', level: 3, hunting: false }] };
+    const left = { isLeader: false, leaderName: 'Brenna', hunt: 'mill_cellar', me: 1, seats: [{ seat: 0, name: 'Brenna', level: 3, hunting: true }, { seat: 1, name: 'Corin', level: 3, hunting: false, ended: { why: 'left', at: null, hunt: 'mill_cellar' } }] };
+    /* QA pass 14: a hero new to the party, that never went, reads Join; one the server says came home from it reads Rejoin */
+    const fresh = { ...left, seats: [left.seats[0], { seat: 1, name: 'Corin', level: 3, hunting: false, ended: null }] };
+    if (HW.rejoinWord(left) !== 'hunts.rejoin' || HW.rejoinWord(fresh) !== 'hunts.join' || !/· Join to hunt with them$/.test(HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: fresh })))
+      fails.push('AW-63b the way in reads ' + JSON.stringify([HW.rejoinWord(left), HW.rejoinWord(fresh), HW.leadWords({ rejoin: 'mill_cellar', follower: true, party: fresh })]));
     const rj = HW.rejoinOf(left, null);
     if (rj !== 'mill_cellar' || HW.enterOffWords(left, rj, 'mill_cellar') !== '' || HW.enterOffWords(left, rj, 'meadowbrook_thicket') === '') fails.push('AW-63b a member who left the party hunt has no Rejoin: ' + rj);
     if (HW.rejoinOf({ ...left, seats: left.seats.map((x) => ({ ...x, hunting: false })) }, null) !== null || HW.rejoinOf(left, { huntId: 'mill_cellar' }) !== null) fails.push('AW-63b Rejoin offered with nobody out, while hunting, or to the leader');
@@ -1314,6 +1318,8 @@ async function panelLeftovers(base) {
 }
 
 const MUTANTS = [
+  /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */
+  ['qa14: a seat that never went reads Rejoin', 'src/shell/windows/hunts.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
   ['qa9: a party with no ground picked reads a hunt', 'src/shell/windows/characters.js', "  if (!party.hunt || !party.anyHunting) return t(party.isLeader ? 'heroes.party_leads_bare' : 'heroes.party_in_bare');\n", ''],
   ['qa11: a party home reads the ground it last took', 'src/shell/windows/characters.js', '!party.hunt || !party.anyHunting', '!party.hunt'],
@@ -1494,6 +1500,7 @@ const JUDGES = {
   'item truth:': (over) => tickerMutant(over, itemTruthRules),
   'qa9:': (over) => tickerMutant(over, panelLeftovers),
   'qa11:': (over) => tickerMutant(over, panelLeftovers),
+  'qa14:': (over) => tickerMutant(over, panelLeftovers),
 };
 
 async function main() {

@@ -29,6 +29,24 @@ export function keyBelongsToField(t, key) {
   return TEXT_TYPES.has(type);
 }
 
+/* The keys that move within a one-stop group, as a step: a whole row for Up and Down, the ends for Home and End. */
+const ROVE = Object.freeze({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: 'up', ArrowDown: 'down', Home: 'first', End: 'last' });
+
+/**
+ * ROVING FOCUS (QA pass 14: the hero step's 64 colors were 64 Tabs): a group of `n` choices laid `cols` to a row is ONE Tab stop, and the
+ * arrows move inside it. The index key `key` moves to from `at`, `at` itself at an edge, or -1 for a key that is not a move. Pure.
+ * @param {string} key  KeyboardEvent.key
+ * @param {number} at
+ * @param {number} n
+ * @param {number} cols
+ */
+export function roveStep(key, at, n, cols) {
+  const s = Object.prototype.hasOwnProperty.call(ROVE, key) ? ROVE[key] : null;
+  if (s === null) return -1;
+  const to = s === 'first' ? 0 : s === 'last' ? n - 1 : s === 'up' ? at - cols : s === 'down' ? at + cols : at + s;
+  return to >= 0 && to < n ? to : at;
+}
+
 /**
  * Escape characters that have special meaning in HTML so that
  * untrusted text can be safely interpolated into innerHTML.

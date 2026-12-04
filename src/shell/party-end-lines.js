@@ -1,9 +1,9 @@
 /* PARTY END LINES: when a party's "came home" line is over and what it says, for the alert centre (src/shell/alerts.js, which re-exports
    these for its tests). Pure: reads the character's party section, writes nothing. Split from alerts.js (client-module-size). */
-import { partyMembershipOf } from '../session/party-sections.js';
+import { partyMembershipOf, noticesOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
-import { cameHomeWords, staminaLowWords } from '../data/party-words.js';
+import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
 import { runRulesOf } from '../data/tower.js';
@@ -24,15 +24,29 @@ const seatEndId = (p, s) => 'partyend:' + p.id + ':' + s.seat + ':' + (s.ended.a
 
 /** A SEAT CAME HOME AND THIS HERO (`hero`, its name; `p`, its party or null) HUNTS ON (1093-party-rule.sql: the party's rule kept the rest
     hunting): said once, with who is left, as candidate lines. Not an own hero's seat (`ownSeat`): that hero says it itself (ownSeatEnd). Pure. */
-/** A friend's low stamina, before it sends anyone home (the server says it only once it is low), for hunt session `session`: ONE line a
-    seat for the account (alerts.js fire, QA pass 13: four own heroes each raised it), so it names every own hero of the party it would
-    send home (`ownSeat`: another open own hero's seat), this one (`hero`) first. Live: its words are each read's (alerts.js LIVE). */
+/** A friend's low stamina, before it sends anyone home (the server says it only once it is low), for hunt session `session`: ONE line A
+    PARTY for the account (alerts.js fire folds it by party: QA pass 13, four own heroes each raised it; QA pass 14, three own heroes low
+    together raised one line a seat), raised once another seat than this hero's is low. It names every low seat (this hero's too, `hero`),
+    at the soonest one's minutes, then the own heroes it would send home that are not low themselves (`ownSeat`: another open own hero's
+    seat), in seat order so every own hero words it alike. Live: its words are each read's (alerts.js LIVE). */
 export function staminaLines(p, session, hero, ownSeat) {
-  return (p ? p.seats : []).filter((s) => s.seat !== p.me && s.hunting && s.staminaLowMs !== null).map((s) => {
-    const ours = [hero].concat(p.seats.filter((o) => o.seat !== p.me && o.seat !== s.seat && ownSeat(p.id, o.seat)).map((o) => o.name));
-    return { id: 'lowstam:' + session + ':' + s.seat, kind: 'partywarn', session, party: p.id, seat: s.seat,
-      text: staminaLowWords(s.name, s.staminaLowMs, ours, p.leaveTogether === true) };
-  });
+  const low = p ? p.seats.filter((s) => s.hunting && s.staminaLowMs !== null) : [];
+  if (!low.some((s) => s.seat !== p.me)) return [];
+  const named = (s) => (s.seat === p.me ? hero : s.name);
+  const ours = p.seats.filter((o) => (o.seat === p.me || ownSeat(p.id, o.seat)) && !low.includes(o)).sort((a, b) => a.seat - b.seat).map(named);
+  return [{ id: 'lowstam:' + session + ':party', kind: 'partywarn', session, party: p.id, seat: null,
+    text: staminaLowWords(low.slice().sort((a, b) => a.seat - b.seat).map(named), Math.min(...low.map((s) => s.staminaLowMs)), ours, p.leaveTogether === true) }];
+}
+
+/** ONE PICK, ONE WARNING (QA pass 14 sweep: the server writes a `ground_warn` notice to EACH hero under the ground's floor, so three own heroes
+    read three lines for one pick): for notice `n` of hero `cs`, every open own hero holding the same warning (who, ground, Risk), in slot order,
+    named by `who`, and the key alerts.js fire folds the party's line by (`party`, `seat`); null for any other notice or a hero in no party. Pure. */
+export function warnedOf(account, cs, n, who) {
+  const p = n.kind === 'ground_warn' ? partyMembershipOf(cs) : null;
+  if (!p) return null;
+  const same = (m) => m.kind === 'ground_warn' && m.who === n.who && m.hunt === n.hunt && m.risk === n.risk;
+  const heroes = account.characters().filter((o) => o === cs || (noticesOf(o) || []).some(same)).sort((a, b) => a.slot - b.slot);
+  return { names: andWords(heroes.map(who)), party: p.id, seat: 'warn:' + n.who + ':' + n.hunt + ':' + n.risk };
 }
 
 export function seatEnds(p, hero, ownSeat) {

@@ -29,7 +29,7 @@ import { DANGER_GROUNDS } from '../../data/danger.js';
 import { recommendation, advisedHunt } from '../hunt-list.js';
 import { huntName } from '../../session/party-sections.js';
 import { rosterOf, stateWords, leaveOrDisband, disbandWord, seatPlayer, patchKick, removeSeat, leaveOff, disbandOff, patchOff } from '../widgets/party-panel.js';
-import { rejoinOf, rejoinOff } from './hunts.js';
+import { rejoinOf, rejoinOff, rejoinWord } from './hunts.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { markPlayer } from '../context-menu.js';
 import { patchRoleGlyph } from '../widgets/bits.js';
@@ -154,10 +154,10 @@ export function patchRoster(root, ctx, sc, p) {
   const classLine = classLineOf(p, r, ctx.character);
   text(root.querySelector('.hw-party-class'), classLine);
   prop(root.querySelector('.hw-party-class'), 'hidden', !classLine);
-  /* a seat its party hunts on without: Rejoin, in the Hunts window, which opens on that ground (QA pass 12: the window said only "Left the hunt") */
+  /* a seat its party hunts on without: Rejoin (Join for one that never went), in the Hunts window, which opens on that ground (QA pass 12: the window said only "Left the hunt") */
   const hunts = root.querySelector('[data-hs-act="party-hunts"]'), h = huntOf(ctx.character), back = rejoinOf(p, h && !h.ended ? h : null);
   prop(hunts, 'hidden', !back && !(r.isLeader && !r.anyHunting));
-  text(hunts, t(back ? 'hunts.rejoin' : 'controls.pick_hunt'));
+  text(hunts, t(back ? rejoinWord(p) : 'controls.pick_hunt'));
   prop(root.querySelector('[data-hs-act="disband"]'), 'hidden', !r.isLeader);
   text(root.querySelector('[data-hs-act="disband"]'), disbandWord(sc));
   patchOff(root.querySelector('[data-hs-act="leave"]'), leaveOff(r), sc.pending);

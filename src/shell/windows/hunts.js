@@ -127,6 +127,13 @@ export function rejoinOf(party, now) {
   return party.seats.some((s) => s.seat !== party.me && s.hunting) ? party.hunt : null;
 }
 
+/** The way in's word for a seat its party hunts without (`party`): "Rejoin" when the server says the seat came home from that hunt (its
+    `ended`, 1093-party-rule.sql), "Join" for one that never went (QA pass 14: a hero new to the party read "Rejoin"). A text key. Pure. */
+export function rejoinWord(party) {
+  const mine = party ? party.seats.find((s) => s.seat === party.me) : null;
+  return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';
+}
+
 /** Why a party's hunt takes no one back in, or '': a called room and a keyed hall have one door, and it shuts behind the party (2027-04-20-boss-hall.sql
     `hall_only`). The way back in is a listed ground's own Enter. Pure. */
 export const rejoinOff = (rejoin) => (rejoin && !huntRows().some((r) => r.hunt === rejoin) ? t('hunts.lead_room', { ground: huntName(rejoin) }) : '');
@@ -139,7 +146,7 @@ export function leadWords(o) {
   if (o.trains) return t('training.busy_hunts', o.trains);
   if (o.now && o.leaving) return t('hunts.lead_leaving', { ground: huntName(o.now.huntId) });
   if (o.now) return t('hunts.lead_hunting', { ground: huntName(o.now.huntId) });
-  if (o.rejoin) return rejoinOff(o.rejoin) || t('hunts.lead_rejoin', { ground: huntName(o.rejoin) });
+  if (o.rejoin) return rejoinOff(o.rejoin) || t(rejoinWord(o.party) === 'hunts.join' ? 'hunts.lead_join' : 'hunts.lead_rejoin', { ground: huntName(o.rejoin) });
   return o.follower ? t('hunts.lead_follower') : o.party ? t('hunts.lead_party') : t('hunts.lead_solo');
 }
 
@@ -356,7 +363,7 @@ function patchPage(det, ctx, sc, v) {
   const enter = det.querySelector('.hw-hunt-enter');
   attr(enter, 'data-hunt', r.hunt);
   const armed = !!ask && askStands(sc, ask.key);
-  text(enter, armed ? t('controls.enter_anyway') : back ? t('hunts.rejoin') : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
+  text(enter, armed ? t('controls.enter_anyway') : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
   for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out. */

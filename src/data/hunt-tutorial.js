@@ -195,6 +195,9 @@ const BEATING_PER_HOUR = 30;
 const FOOD_LESSON_EATS = 6;
 const FOOD_LESSON_PER_HOUR = 12;
 const SPENDING_FOOD = Object.freeze({ kind: 'eating_fast', n: FOOD_LESSON_EATS, perHour: FOOD_LESSON_PER_HOUR });
+/* "Cook more before it runs out" waits for food that WILL run out (QA pass 14: it came at the first meal, 149 of 150 left): the own food this hunt
+   eats lasts under FOOD_LOW_MIN at the hunt's own rate, read over at least FOOD_LESSON_EATS meals (an hour is time to cook a batch in town). */
+const FOOD_LOW_MIN = 60;
 /* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100). */
 const BAG_NEAR_FULL = 0.8;
 /* "Drink your own juice" waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
@@ -338,9 +341,9 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Shop → Services → Bless',
     'services', { kind: 'blessed' }, { reactive: true, when: [IN_TOWN, { kind: 'died' }, { kind: 'below_free' }],
       inWindow: 'Press Bless', hooks: TO_BLESS }),
-  step('first_eat', 'Food eaten',
+  step('first_eat', 'Food running low',
     'Cook more food to save gold',
-    'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'ate' }] }),
+    'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }] }),
   step('first_drink', 'Drink used',
     'Brew your own drinks to save gold',
     'action_bar', READ, { reactive: true, when: [HUNTING, FRESH, { kind: 'drank' }] }),
@@ -776,11 +779,12 @@ const FACTS = Object.freeze({
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
   stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
   /* this hunt, as the analyzer counts it */
-  ate: (p, f) => known(used(f, 'food', 'own'), (r) => r.length > 0),
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
   bought_drinks: (p, f) => known(used(f, 'drink', 'store'), (r) => sum(r) >= p.n),
   eaten_at_least: (p, f) => known(used(f, 'food'), (r) => sum(r) >= p.n),
   eating_fast: (p, f) => known(used(f, 'food'), (r) => sum(r) >= p.n && sum(r) * 3600000 >= p.perHour * (f.huntMs || 0)),
+  /* an own food this hunt eats (p.n meals at least) runs out inside p.min minutes at the hunt's rate: what is carried over meals a ms */
+  food_low: (p, f) => (!f.carried ? null : known(used(f, 'food', 'own'), (r) => f.huntMs > 0 && r.some((x) => x.count >= p.n && (f.carried[x.item] || 0) * f.huntMs < p.min * 60000 * x.count))),
   stamina_low: (p, f) => known(f.staminaMs, (ms) => ms <= STAMINA_LOW_MIN * 60000),
   /* the bag, loot and gear */
   sellable: (p, f) => known(f.sellable, (n) => n > 0),
@@ -844,7 +848,7 @@ const FACTS = Object.freeze({
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
 const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], skill_xp: ['skill'], trade_xp: ['trade'],
-  tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], heroes: ['atLeast'], drink_slot: ['item'],
+  tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
   carries: ['item'], wields: ['item'], kills: ['atLeast'], fuel_held: ['n'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */

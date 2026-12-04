@@ -393,7 +393,7 @@
 /* A colour strip: the swatches sunk in one well (a slot row is sunk, never framed), the picked one ringed in gold. */
 .hero-dyes { display: grid; grid-template-columns: repeat(8, 18px); gap: 2px; width: max-content; padding: 4px; background: var(--bg-0); box-shadow: var(--steel-well); }
 .hero-dye { width: 18px; height: 18px; padding: 0; border: 0; border-radius: 0; background: var(--hero-dye); cursor: pointer; }
-.hero-dye[aria-pressed="true"] { outline: 2px solid var(--gold-2); outline-offset: 1px; }
+.hero-dye[aria-checked="true"] { outline: 2px solid var(--gold-2); outline-offset: 1px; }
 .hero-dye:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 /* "How this hero fights" (GR-24, chapter 08 section 2.1): no class is locked, the weapon in hand is the style, and the player picks it
    here. A column beside the form behind a steel rule, under a Forged Steel section head (.hs-sub). */

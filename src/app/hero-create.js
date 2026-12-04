@@ -25,7 +25,7 @@
 
 import { HOW_YOU_FIGHT, HOW_YOU_FIGHT_LEAD, STARTER_PICKS, START_GOLD_LINE } from '../data/how-to-play.js';
 import { STARTER_SETS } from '../data/start-kit.js';
-import { escapeHtml as esc } from '../utils/dom.js';
+import { escapeHtml as esc, roveStep } from '../utils/dom.js';
 import { sepHtml } from '../render/format.js';
 import { BASE_REGIONS, BASE_DEFAULT_COLORS, DYE_COUNT, REGION_LABEL, REGION_PIECE, HERO_DYES_SHOWN, OUTFIT_ROWS } from '../data/outfits.js';
 import { OUTFITS, ROLE_OUTFIT } from '../data/hunt-outfits.js';
@@ -99,6 +99,17 @@ export function pickCardsHtml(picked) {
       + '</button>').join('') + '</div>';
 }
 
+/** One region's colors (`g`, `at` the dye picked) as a radio group that is ONE Tab stop (QA pass 14: name to Enter town was 72 Tabs, 64 of
+    them colors): the picked one alone is a stop, and the arrows move the pick (renderHeroCreate onKey, utils/dom.js roveStep). Pure. */
+export function swatchesHtml(g, at) {
+  let h = '';
+  for (let i = 0; i < DYE_COUNT; i++) {
+    h += '<button type="button" class="hero-dye" role="radio" data-hero-region="' + g + '" data-hero-dye="' + i + '" style="--hero-dye: var(--dye-' + i + ')"'
+      + ' aria-label="' + REGION_LABEL[g] + ' color ' + (i + 1) + '" aria-checked="' + (at === i) + '" tabindex="' + (at === i ? 0 : -1) + '"></button>';
+  }
+  return h;
+}
+
 /** The "How this hero fights" column: the rule, then the cards to pick from (the account's hero slots are the Characters screen's line, not
     this step's: art review 2026-11-21 #4, the room is the cards'). Pure. */
 export function howYouFightHtml(picked = null) {
@@ -157,14 +168,6 @@ export function renderHeroCreate(card, o) {
   /* the first choice a player makes is theirs: no way is picked for them */
   let picked = null;
   const dyes = o.dyes === undefined ? HERO_DYES_SHOWN : o.dyes === true;
-  const swatches = (g) => {
-    let h = '';
-    for (let i = 0; i < DYE_COUNT; i++) {
-      h += '<button type="button" class="hero-dye" data-hero-region="' + g + '" data-hero-dye="' + i + '" style="--hero-dye: var(--dye-' + i + ')"'
-        + ' aria-label="' + REGION_LABEL[g] + ' color ' + (i + 1) + '" aria-pressed="' + (colors[g] === i) + '"></button>';
-    }
-    return h;
-  };
   card.innerHTML = '<h1 class="auth-title">' + t('heroes.create_title') + '</h1>'
     /* a phone's step shows one thing at a time: its own layout of the same step (Tyler 2026-10-25), not a smaller desktop */
     + (dyes ? '<button type="button" class="hh-tool hero-pick" aria-pressed="false">' + t('controls.pick_colors') + '</button>' : '')
@@ -174,7 +177,7 @@ export function renderHeroCreate(card, o) {
       + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + START_GOLD_LINE + '</p></div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
-    + (dyes ? '<div class="hero-colors">' + BASE_REGIONS.map((g) => '<fieldset class="hero-region"><legend><span class="hero-region-k" aria-hidden="true">' + REGION_LABEL[g] + '</span><span class="hero-region-says" data-hero-legend="' + g + '">' + regionWords(g, picked) + '</span></legend><div class="hero-dyes">' + swatches(g) + '</div></fieldset>').join('') + '</div>' : '')
+    + (dyes ? '<div class="hero-colors">' + BASE_REGIONS.map((g) => '<fieldset class="hero-region"><legend><span class="hero-region-k" aria-hidden="true">' + REGION_LABEL[g] + '</span><span class="hero-region-says" data-hero-legend="' + g + '">' + regionWords(g, picked) + '</span></legend><div class="hero-dyes" role="radiogroup" aria-label="' + t('heroes.create_dyes', { region: REGION_LABEL[g] }) + '">' + swatchesHtml(g, colors[g]) + '</div></fieldset>').join('') + '</div>' : '')
     + '</div>' + howYouFightHtml(picked) + '</div>'
     + '<p class="auth-message" role="status" aria-live="polite"></p>'
     + '<div class="auth-foot"><button type="button" class="auth-link hero-back">' + t('controls.back') + '</button>'
@@ -201,7 +204,11 @@ export function renderHeroCreate(card, o) {
   }
   const repaint = previewer(card, colors, o.colorOf, () => picked);
   const paintColors = () => {
-    for (const b of card.querySelectorAll('[data-hero-dye]')) b.setAttribute('aria-pressed', String(colors[b.getAttribute('data-hero-region')] === Number(b.getAttribute('data-hero-dye'))));
+    for (const b of card.querySelectorAll('[data-hero-dye]')) {
+      const on = colors[b.getAttribute('data-hero-region')] === Number(b.getAttribute('data-hero-dye'));
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
     repaint();
   };
 
@@ -256,7 +263,19 @@ export function renderHeroCreate(card, o) {
     if (e.target.closest('.hero-confirm')) submit();
     else if (e.target.closest('.hero-back')) o.back();
   };
-  const onKey = (e) => { if (e.key === 'Enter' && e.target === input) submit(); };
+  const onKey = (e) => {
+    if (e.key === 'Enter' && e.target === input) submit();
+    const sw = e.altKey || e.ctrlKey || e.metaKey ? null : e.target.closest('[data-hero-dye]');
+    if (!sw) return;
+    /* a region's colors are ONE Tab stop: an arrow picks the next one, Up and Down a row as they stand on screen */
+    const row = Array.from(sw.parentElement.querySelectorAll('[data-hero-dye]')), top = row[0].offsetTop;
+    const to = roveStep(e.key, row.indexOf(sw), row.length, Math.max(1, row.filter((b) => b.offsetTop === top).length));
+    if (to < 0) return;
+    e.preventDefault();
+    colors[sw.getAttribute('data-hero-region')] = Number(row[to].getAttribute('data-hero-dye'));
+    paintColors();
+    row[to].focus();
+  };
   card.addEventListener('click', onClick);
   card.addEventListener('keydown', onKey);
   focusOffTouch(input);

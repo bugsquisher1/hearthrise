@@ -35,8 +35,12 @@
 //   WF-7  A MODAL HOLDS TAB (Configure action by K): forty Tabs and forty Shift+Tabs stay inside it; the focus put behind it comes back in
 //         on the next Tab; Escape closes it and the focus goes back to the icon it was opened from. The bar's stamina panel, opened by
 //         Enter on its +, takes the focus, holds Tab, and Escape gives the + the focus again
-//   WF-6  LEAVE HUNT BY ITS KEY (out on the fixture's hunt): Backspace with nothing focused sends ONE hr_hunt_leave; in Chat's field,
-//         held, or under a modal it sends none; the button's tip and the Settings key list name it
+//   WF-6  LEAVE HUNT BY ITS KEY (out on the fixture's hunt): Backspace twice with nothing focused sends ONE hr_hunt_leave; in Chat's field
+//         or under a modal it sends none; the button's tip and the Settings key list name it
+//   WF-9  NO LEAVE BY ACCIDENT (QA pass 14: Escape out of the Bag's search, then Backspace, started a leave nobody can take back): two
+//         presses from the Bag's frame, after an Escape out of its search, on its X or in the bar's stamina dialog send none; from the World
+//         one press (held as long as you like) only asks, in the bar's status line; Escape lets it go and opens nothing; after the wait a
+//         press asks again
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -334,16 +338,68 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!(await opened(out, modalId))) fails.push('WF-6 fixture: K opened no modal out hunting');
       await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
       await out.keyboard.press('Backspace');
+      await out.keyboard.press('Backspace');
       await out.waitForTimeout(250);
-      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-6 Backspace in Chat\'s field or under a modal sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
+      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-6 Backspace in Chat\'s field or twice under a modal sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
       await out.click('[data-hs-win="' + modalId + '"] .hs-close');
       await shut(out, modalId);
+      /* WF-9 (QA pass 14: Escape out of the Bag's search, then Backspace, started a leave nobody can take back): from inside a window (its
+         frame, its controls, after an Escape out of its field) or the bar's stamina dialog, two presses send none */
+      const twice = async (where) => {
+        await out.keyboard.press('Backspace');
+        await out.keyboard.press('Backspace');
+        await out.waitForTimeout(250);
+        if (sent(hc, 'hr_hunt_leave')) fails.push('WF-9 Backspace twice ' + where + ' sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s)');
+      };
       await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await out.keyboard.press('b');
+      if (!(await frameHas(out, 'inventory'))) fails.push('WF-9 fixture: B opened no Bag out hunting');
+      else {
+        await twice('on the Bag\'s frame');
+        await out.focus('[data-hs-win="inventory"] .hw-q');
+        await out.keyboard.type('x');
+        await out.keyboard.press('Backspace');
+        await out.keyboard.press('Escape');
+        if (!(await frameHas(out, 'inventory', 1500))) fails.push('WF-9 fixture: Escape in the Bag\'s search left the focus at ' + JSON.stringify(await at(out)));
+        await twice('after an Escape out of the Bag\'s search');
+        await out.focus('[data-hs-win="inventory"] .hs-close');
+        await twice('on the Bag\'s X');
+        await out.keyboard.press('Escape');
+        await shut(out, 'inventory');
+      }
+      await out.focus('.hb-stam-buy');
+      await out.keyboard.press('Enter');
+      if (!(await wait(out, () => !!document.activeElement && !!document.activeElement.closest('.hb-buy.is-on'), null, 3000))) fails.push('WF-9 fixture: the stamina panel took no focus');
+      else await twice('in the stamina panel');
+      await out.keyboard.press('Escape');
+      /* ...and from the World: a held key, however long, is one press, and one press only asks (the bar's status line says so); Escape lets
+         it go and opens nothing; a second press after the wait asks again; two presses leave, once */
+      await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      const asks = () => out.evaluate(() => (document.querySelector('[data-hs-widget="hunt-topbar"] .hh-intent-msg') || {}).textContent || '');
       await out.keyboard.down('Backspace');
       await out.keyboard.down('Backspace');   // a held key repeats: still one press
+      await out.keyboard.down('Backspace');
       await out.keyboard.up('Backspace');
+      await out.waitForTimeout(300);
+      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-9 one held Backspace with nothing focused sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s), want it to ask first');
+      if (!/Backspace again/.test(await asks())) fails.push('WF-9 one Backspace from the World asked nothing: the bar says ' + JSON.stringify(await asks()));
+      const wins = () => out.evaluate(() => Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).map((w) => w.getAttribute('data-hs-win')).sort().join());
+      const before = await wins();
+      await out.keyboard.press('Escape');
+      await out.waitForTimeout(200);
+      if (await asks()) fails.push('WF-9 Escape left the question up: ' + JSON.stringify(await asks()));
+      if ((await wins()) !== before) fails.push('WF-9 the Escape that let the question go moved the windows too: ' + before + ' -> ' + (await wins()));
+      await out.keyboard.press('Backspace');
+      await out.waitForTimeout(4400);
+      await out.keyboard.press('Backspace');
+      await out.waitForTimeout(250);
+      if (sent(hc, 'hr_hunt_leave')) fails.push('WF-9 a second Backspace after the wait sent a leave, want it to ask again');
+      await out.keyboard.press('Escape');
+      await out.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
+      await out.keyboard.press('Backspace');
+      await out.keyboard.press('Backspace');
       await out.waitForTimeout(600);
-      if (sent(hc, 'hr_hunt_leave') !== 1) fails.push('WF-6 Backspace with nothing focused sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s), want one');
+      if (sent(hc, 'hr_hunt_leave') !== 1) fails.push('WF-6 Backspace twice with nothing focused sent ' + sent(hc, 'hr_hunt_leave') + ' leave(s), want one');
       if (!SETTINGS.some((r) => r.type === 'hotkey' && r.key === 'Backspace' && r.label === 'Leave hunt')) fails.push('WF-6 the Settings key list does not name Backspace for Leave hunt');
     }
   } catch (e) {
@@ -376,7 +432,12 @@ const MUTANTS = [
   ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
   ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
   ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
-  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && !modal() ?', '!modal() ?'],
+  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) && !modal() ?', '!modal() ?'],
+  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) && !modal() ?', ' && !modal() ?'],
+  ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
+  ['a held Leave key confirms itself (WF-9)', 'src/shell/window-focus.js', 'const k = !e.repeat && !e.ctrlKey', 'const k = !e.ctrlKey'],
+  ['the Escape that lets the question go moves the windows too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
+  ['the question never lets go by itself (WF-9)', 'src/shell/window-focus.js', 'timer: setTimeout(letGo, TWICE_MS) };', 'timer: 0 };'],
   ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],
 ];
 

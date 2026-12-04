@@ -262,9 +262,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const tw = towerOf(cs);
     const climb = climbEnd(tw, cur, TOWER_RULES.hunt);
     /* ...and a climb's card names how it ended at its head like every other card (QA pass 15 B: a death on Floor 69 read only "New best", the
-       "Spat out" row sat below the fold): the climb model's own end row, in its label */
+       "Spat out" row sat below the fold): its end in the run's own words ("Spat out, no XP lost", as a descent's "Carried up, no XP lost"),
+       and the floor it ended on from the climb's own end row */
     const out = climb && climb.rows.find((r) => r.id === 'out');
-    const why = cur.live ? '' : climb ? (out ? (out.v ? out.k + ': ' + out.v : out.k) : '') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).join(' · ');
+    const why = cur.live ? '' : climb ? [reasonWords(cur, nameOf(cs), null, null), cur.reason === 'died' && out && out.v].filter(Boolean).join(' · ') : [reasonWords(cur, nameOf(cs), st ? st.shownMs : null, Number.isSafeInteger(cur.floor) ? cur.floor : goldFloorOf(cs)), roomsCleared(catacombOf(cs), cur)].filter(Boolean).join(' · ');
     /* two sentences: the reason may end on a label ("Stamina now: 17 min"), so it takes its full stop before what came after (v0.2.141 gate) */
     text(root.querySelector('.hsum-reason'), [why && after && !/[.!?…]$/.test(why) ? why + '.' : why, after].filter(Boolean).join(' '));
     prop(root.querySelector('.hsum-reason'), 'hidden', !why && !after);

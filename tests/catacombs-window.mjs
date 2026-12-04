@@ -28,7 +28,7 @@
 //         is not in the chest says "Armor coming soon" (on the slot and on Use, which stays off and sends nothing); Use sends ONE
 //         hr_chest_open for that key; an armor answer draws the piece with its slot and weight, the reveal in its metal
 //   CT-5  A DESCENT ON THE HUNT BAR AND ITS END: the bar says the room ("Room 10, Keeper" on a vault door); a fall costs nothing: a descent that ended `died` opens no death popup, its card says "Carried up, no XP lost" and offers no Hunt
-//         again: its press is Descend again, gold, opening the Catacombs tab (QA pass 15 B: a greyed gold Hunt again stood there), and "What happened" says "was carried up" (the Tower's "spat out" stays the Tower's)
+//         again: its press is Descend again (gold when no step leads), opening the Catacombs tab (QA pass 15 B: a greyed gold Hunt again stood there), and "What happened" says "was carried up" (the Tower's "spat out" stays the Tower's)
 //   CT-6  THE PHONE (922x423): the Tower window a sheet inside the screen, the Catacombs tab's wings, doors and Enter inside it, nothing
 //         overflowing sideways, no text under 12 px
 //   CT-8  THE TAB ABOVE THE BAR, IN ONE FACE (QA pass 11: the Descent rows lay wholly under the sticky door, and the vault doors stood in the browser's
@@ -451,7 +451,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
       if (card.death) fails.push('CT-5 the death popup opened for a descent');
       if (!/^Carried up, no XP lost/.test(card.reason) || /died/i.test(card.reason)) fails.push('CT-5 the card\'s reason reads ' + JSON.stringify(card.reason));
       /* QA pass 15 B: no greyed gold Hunt again on a descent: its own door, the Catacombs tab, is the card's press */
-      if (card.again !== 'hidden' || card.door !== 'on*:Descend again' || /Hunt again off/.test(card.offLine)) fails.push('CT-5 the descent's presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
+      if (card.again !== 'hidden' || !/^on\*?:Descend again$/.test(card.door) || /Hunt again off/.test(card.offLine)) fails.push('CT-5 the descent presses read ' + JSON.stringify([card.again, card.door, card.offLine]));
       else {
         await page.evaluate(() => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="tower-climb"]').click());
         if (!(await wait(page, () => document.querySelector('[data-hs-win="tower"] [data-pane="catacomb"].is-on')))) fails.push('CT-5 Descend again opened no Catacombs tab');

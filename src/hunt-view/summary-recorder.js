@@ -14,7 +14,7 @@ import { huntOf, partyOf, analyzerOf, goldFloorOf, settingsOf, liveHeroOf, unitO
 import { roleIdOf, partyMembershipOf } from '../session/party-sections.js';
 import { monsterName } from '../shell/widgets/bits.js';
 import { explainDeaths } from './death-explain.js';
-import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, atStart, levelLine, standingLine, trainedIn, runFallWords } from './summary-model.js';
+import { createRecorder, endedSessionOf, buildSummary, withSummary, withPastSummary, withTrainingStop, withLateLoot, atStart, levelLine, standingLine, trainedIn, runFallWords } from './summary-model.js';
 import { factionOf } from '../session/faction-sections.js';
 import { trainingOf } from '../session/training-sections.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
@@ -135,6 +135,12 @@ function fillTraining(cs, stop) {
   const filled = withTrainingStop(summariesOf(cs)[0], stop);
   if (filled) cs.setResidue('huntSummaries', withSummary(summariesOf(cs), filled));
 }
+/* ...and a hunt card stored before its loot landed takes the server's rows of that session when they come (summary-model.js withLateLoot) */
+function fillLoot(cs, id) {
+  const card = summariesOf(cs).find((x) => x && x.id === id);
+  const filled = card ? withLateLoot(card, analyzerOf(cs)) : null;
+  if (filled) cs.setResidue('huntSummaries', withSummary(summariesOf(cs), filled));
+}
 
 /* THE HUNT'S START, STAMPED ONCE (UI audit 2026-11-18 #1): the server's Level and skill levels while the session has paid nothing yet
    (summary-model.js atStart), so the end card can say "Level 9 → 10" from two server answers. A session first read mid-hunt is not
@@ -174,6 +180,7 @@ export function attach(cs) {
     }
     const tr = trainingOf(cs);
     const stop = tr ? tr.lastStop : null;
+    if (a.done.has(s.id)) fillLoot(cs, s.id);
     if (a.done.has(s.id)) return fillTraining(cs, stop);
     a.done.add(s.id);
     /* Recorded on an earlier page: it is not opened again by itself; its hunt bar keeps the way back until it is closed (summaryDone). */

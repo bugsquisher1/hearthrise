@@ -283,6 +283,20 @@ export function withTrainingStop(summary, stop) {
 }
 
 /**
+ * A CARD STORED BEFORE ITS LOOT LANDED (QA pass 15 B: a party member's Rat King card read no Top loot though the ledger paid it Bones): the
+ * card is made from the envelope that first says the hunt ended, and a boss's drop can come in the next one. When the server's analyzer of
+ * THIS session (its `session.id`) lists loot the stored card has none of, the card takes the server's rows, ranked as buildSummary ranks them.
+ * The card with them, or null when nothing is owed. Pure.
+ */
+export function withLateLoot(summary, an) {
+  const hero = an && an.hero;
+  if (!summary || summary.train || (summary.loot && summary.loot.length) || !hero || !an.session || an.session.id !== summary.id) return null;
+  const loot = rankLoot(hero.loot.filter((l) => id(l.item) && num(l.count) !== null && l.count > 0)).map((l) => [l.item, l.count]);
+  if (!loot.length) return null;
+  return sanitizeSummary(Object.assign({}, summary, { loot, lootValue: hero.lootValue ?? summary.lootValue ?? null }));
+}
+
+/**
  * IS THE HUNT STILL AT ITS START? The server's tally of this session has paid no kill and no Level XP yet (none at all before its first
  * settle), so the Level and skill levels the server states now are the ones the hunt began at. Pure.
  */

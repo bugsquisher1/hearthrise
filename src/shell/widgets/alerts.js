@@ -127,7 +127,7 @@ async function settle(ctx, el, a, send) {
   let r;
   try { r = await send(cs); } catch (e) { r = { ok: false, error: 'network' }; }
   if (r.ok) ctx.alerts.dismiss(a.key);
-  else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : refusalWords(r.error, a.action === 'join' ? 'party_join' : a.action === 'clanjoin' ? 'clan' : undefined));
+  else ctx.alerts.mark(a.key, false, playCapOf(r) ? '' : refusalWords(r.error, a.action === 'join' ? 'party_join' : undefined));
   renderAlerts.patch(el, ctx);
 }
 
@@ -152,8 +152,17 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
   if (action !== 'alert-do') return;
-  /* A clan's invite: Accept is the account's join, the server's to decide (the clan may be full, or the invite withdrawn) */
-  if (a.action === 'clanjoin') { if (a.clanId) await settle(ctx, el, a, () => joinClan(ctx.account, a.clanId)); return; }
+  /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn): a
+     refusal in the clan's own words */
+  if (a.action === 'clanjoin') {
+    if (!a.clanId) return;
+    ctx.alerts.mark(a.key, true, '');
+    renderAlerts.patch(el, ctx);
+    const r = await joinClan(ctx.account, a.clanId).catch(() => ({ ok: false, error: 'network' }));
+    if (r.ok) ctx.alerts.dismiss(a.key); else ctx.alerts.mark(a.key, false, refusalWords(r.error, 'clan'));
+    renderAlerts.patch(el, ctx);
+    return;
+  }
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
   if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }

@@ -23,6 +23,7 @@ import { sourceName, traitNames } from '../render/source-names.js';
 import { BOSS_CALL_WORDS, isGuarded } from '../data/boss-calls.js';
 import { BOSS_HALL_WORDS, roomOfHunt, namedWaveOf } from '../data/boss-halls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
+import { HUNT_ROLES } from '../data/hunt-roles.js';
 import { ABILITIES, abilitySkill } from '../data/abilities.js';
 import { huntOf, partyOf, livesOf } from '../session/hunt-sections.js';
 import { monsterName, itemName, abilityName, skillName } from '../shell/widgets/bits.js';
@@ -61,7 +62,16 @@ function namer(cs) {
       if (heroes.has(u)) return heroes.get(u);
       const x = units.get(u) || {};
       const kind = x.kind || cs.timeline.kindOf(u);
-      return x.name || (kind && monsterName(kind)) || 'Someone';
+      if (x.name) return x.name;
+      /* A HERO IS NEVER ITS ROLE (QA pass 15 B: "Giant Rat hits Tank", "Melee dps hits..."): a hero unit's kind is its role key (hunt-spawn.js),
+         so a party member the sections had not tied to its unit yet was spelled from that key. The party's one member of that role whose unit
+         is not another's is that hero; two of a role with neither tied, or none, is "Ally", never the role. */
+      if (kind && Object.hasOwn(HUNT_ROLES, kind)) {
+        const tied = new Set(heroes.keys());
+        const may = (p ? p.members : []).filter((m) => m.role === kind && !(m.unit !== null && m.unit !== u && tied.has(m.unit)));
+        return may.length === 1 ? may[0].name : t('log.party_member');
+      }
+      return (kind && monsterName(kind)) || 'Someone';
     },
     isHero: (u) => heroes.has(u) || (units.get(u) || {}).side === 'hero',
     /* Does monster `u` shoot (monsters.js monsterRangeOf: Hask's Lookout)? Its blow reads as a shot (the hand play 2026-11-14: "hits for 30" from 5 tiles off). */

@@ -709,6 +709,7 @@ export async function sweep(sources, patches, plant = {}) {
     if (file && rule === 'pin' && build) addKeyed(builtIn, name, file, key);
   };
   const restated = new Map();
+  const aggregated = new Map();   // name -> Set(file) that creates it as an aggregate (attribution only)
   const shapeless = [];
   const ord = await applyOrder(sources);
   const builtIn = new Map();   // name -> Set(file) that CREATES or PATCHES it
@@ -745,7 +746,12 @@ export async function sweep(sources, patches, plant = {}) {
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
     const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
-    const restates = (n) => authored.has(n) || patched.all || patched.names.has(n);
+    /* `create [or replace] aggregate public.<name>(` installs a body too (measured since 2026-11-21: hr_ledger_meta_fold, 1047).
+       Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
+       VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */
+    const aggregates = new Set([...sql.matchAll(/create\s+(?:or\s+replace\s+)?aggregate\s+public\.([a-z_0-9]+)\s*\(/gi)].map((m) => m[1]));
+    for (const n of aggregates) aggregated.set(n, (aggregated.get(n) || new Set()).add(f));
+    const restates = (n) => authored.has(n) || aggregates.has(n) || patched.all || patched.names.has(n);
 
     // (drop) the one shape above — read BEFORE any early `continue`, since a
     // file may drop a function without ever reading a body back.
@@ -882,6 +888,7 @@ export async function sweep(sources, patches, plant = {}) {
      side without widening this one would have replaced a false toucher with no
      toucher at all. Runs after FLOOR so floor-only names are included. */
   for (const [n, fs_] of restated) if (byName.has(n)) for (const f of fs_) byName.get(n).files.add(f);
+  for (const [n, fs_] of aggregated) if (byName.has(n)) for (const f of fs_) byName.get(n).files.add(f);
 
   /* The drop decision, in APPLY order. `>=` on the build side means a file that
      drops and then re-creates a signature (the market_v2 idiom) counts as a
@@ -2205,6 +2212,20 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       ['real_1124_honesty_splice_target_red', keys(now, 'hr_hunt_party_kick').join('|') === RED.join('|'),
         `hr_hunt_party_kick: ${JSON.stringify(keys(now, 'hr_hunt_party_kick'))}`],
     );
+  }
+  /* the narrowing must not drop a real install the over-collection used to cover: a file that CREATES an aggregate touches it
+     (1047 creates hr_ledger_meta_fold; it was credited only by its splice's `all` until the splice was read) */
+  {
+    const AGG = 'hr_selftest_agg';
+    const AGG_MAKE = 'create or replace function public.hr_selftest_agg_step(a jsonb, b jsonb) returns jsonb language sql immutable as $s$ select a || b $s$;\n'
+      + `create or replace aggregate public.${AGG}(jsonb) (sfunc = public.hr_selftest_agg_step, stype = jsonb, initcond = '{}');\n`;
+    const AGG_PIN = `do $chk$\ndeclare v text;\nbegin\n  foreach v in array array['public.${AGG}(jsonb)'] loop\n`
+      + "    if (select md5(prosrc) from pg_proc where oid = to_regprocedure(v)) is null then raise exception 'gone %', v; end if;\n  end loop;\nend $chk$;\n";
+    const t = await sweep(new Map([['9100-01-agg.sql', AGG_MAKE + AGG_PIN], ['9100-02-pin.sql', AGG_PIN]]));
+    const real = await sweep(new Map([['1047-hourly-journal.sql', await readFile(join(MIGDIR, '1047-hourly-journal.sql'), 'utf8')]]));
+    const got = filesFor(t, AGG), gotReal = filesFor(real, 'hr_ledger_meta_fold');
+    REAL_VALUES.push(['aggregate_create_is_a_touch', t.has(AGG) && got.join('|') === '9100-01-agg.sql' && gotReal.join('|') === '1047-hourly-journal.sql',
+      `${AGG} touched_by ${JSON.stringify(got)} (want the creating file only), real hr_ledger_meta_fold ${JSON.stringify(gotReal)} (want 1047)`]);
   }
   for (const [id, ok, said] of REAL_VALUES) {
     if (ok) console.log(`  ok  ${id.padEnd(36)} ${said}`);

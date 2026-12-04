@@ -1256,9 +1256,11 @@
 .hw-tally { display: flex; flex-direction: column; font-variant-numeric: lining-nums tabular-nums; }
 /* her answer to a press, under her words (tally.js): in flow, held at the top while the window scrolls, never over a row from the foot */
 .hs-win .hw-tally > .ht-msg { top: 0; bottom: auto; margin: 0 0 10px; }
-.ht-say { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
+.ht-say { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; align-items: baseline; margin: 0 2px 10px; }
 .ht-who { white-space: nowrap; font-family: var(--f-display); font-weight: 700; font-size: var(--t-small); letter-spacing: .04em; color: var(--gold-2); }
-.ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); white-space: nowrap; }
+/* her name whole, the day's count wrapping under itself in a narrow sheet (QA pass 14, 667x375: "Tamsin Reev" ran under "Paid today") */
+.ht-day { justify-self: end; font-size: var(--t-micro); color: var(--ink-3); text-align: right; }
+.ht-day > * { white-space: nowrap; }
 .ht-day-paid { color: var(--ink); font-weight: 700; }
 .ht-day.is-full .ht-day-paid { color: var(--gold-2); }
 .ht-voice { grid-column: 1 / -1; margin: 6px 0 0; padding-left: 10px; border-left: 2px solid var(--gold); font-size: var(--t-small); line-height: 1.35; color: var(--ink); }

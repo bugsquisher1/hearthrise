@@ -483,8 +483,7 @@ async function seedS2(db, M, H) {
   const me = H.UIDS[0], other = H.UIDS[2];
   await db.query('delete from public.hr_rate_counters');
   await ok(me, 'select public.hr_character_name_set(0, $1, gen_random_uuid())', [SEED.name]);
-  await ok(me, 'select public.hr_item_lock(0, $1, true, gen_random_uuid())', [SEED.lock]);
-  await ok(me, "select public.hr_loot_rule_set(0, $1, 'sell', gen_random_uuid())", [SEED.loot]);
+  /* (the lock and the loot rule are set in town, before Enter: realBody's beforeEnter; 1130-lever-sweep.sql refuses them in a hunt) */
   /* An invite to this character, found by its name (the first invite makes the inviter's party). */
   await H.character(db, M, other, { inv: {} });
   await ok(other, 'select public.hr_character_name_set(0, $1, gen_random_uuid())', [SEED.inviter]);
@@ -561,6 +560,11 @@ async function realBody(db, M, H) {
     /* The First target on the Cellar (2027-04-22-target-kind.sql), named in town: the Giant Rat (the fixture ground's rows: rats and a wolf). */
     const fk = await H.one(db, "select public.hr_hunt_target_kind_set(0, 'mill_cellar', 'rat', gen_random_uuid())");
     if (!fk || fk.ok !== true) throw new Error('S2 seed refused: the First target in town -> ' + JSON.stringify(fk));
+    /* A lock and a loot plan, set in town (1130-lever-sweep.sql, Security 2026-12-04 E-2: a settle reads them, so a hunt refuses them) */
+    const lk = await H.one(db, 'select public.hr_item_lock(0, $1, true, gen_random_uuid())', [SEED.lock]);
+    if (!lk || lk.ok !== true) throw new Error('S2 seed refused: the lock in town -> ' + JSON.stringify(lk));
+    const lr = await H.one(db, "select public.hr_loot_rule_set(0, $1, 'sell', gen_random_uuid())", [SEED.loot]);
+    if (!lr || lr.ok !== true) throw new Error('S2 seed refused: the loot plan in town -> ' + JSON.stringify(lr));
   } });
   /* Monsters are units only mid-pull: sample the pose after every tick so the monster path is proven. */
   const poses = [];

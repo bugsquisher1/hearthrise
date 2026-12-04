@@ -2435,6 +2435,9 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       what: 'a body read in a DECLARE line (`v_def text := replace(pg_get_functiondef(v_fn::regprocedure), …)`) lands in v_def, not in `text`' },
     literal_variable_execute: { third: LITERAL_VAR, a: ['9100-01-make-a.sql'], b: ['9100-02-make-b.sql'],
       what: 'an execute of a variable that only holds literal SQL (adjacent literals) installs no read body: nothing is touched' },
+    literal_then_read_into_is_a_patch: {
+      third: READ_B(`  v_q text := 'select 1';\nbegin\n  select pg_get_functiondef('${BSIG_I}'::regprocedure) into v_q;\n  execute v_q;\n`), ...ONLY_B,
+      what: 'a variable that starts as a literal and is then handed a body read (`select … into`) is a patch of that body, not literal SQL' },
     foreach_array_binds: { third: FOREACH, ...ONLY_B,
       what: 'foreach v_sig in array array[B] binds the read: B is touched, A is not' },
     rebound_variable_is_unread: { third: REBOUND, ...BOTH,
@@ -2510,6 +2513,12 @@ select pg_get_functiondef('public.${V}(p_user uuid, p_slot integer)'::regprocedu
       ['real_1129_honesty_patched_red', ['hr_bank_move', 'hr_offer_send'].every((n) => keys(now, n).join() === RED),
         ['hr_bank_move', 'hr_offer_send'].map((n) => `${n}: ${JSON.stringify(keys(now, n))}`).join(', ')],
     );
+    /* the REAL chain is graded by UNREAD_PATCHERS: one execute the reader cannot follow, planted in 1129, stops the sweep */
+    const PUT = '    execute replace(v_def, v_r.find, v_r.repl);\n';
+    let msg = null;
+    try { await sweep(undefined, new Map([[R1129, [[PUT, `${PUT}    execute v_unread_probe;\n`]]]])); } catch (e) { if (!e.harness) throw e; msg = String(e.message); }
+    REAL_NAMING.push(['real_chain_is_graded', !!msg && msg.includes(`${R1129}: the reader cannot name what it installs`),
+      msg ? `HARNESS: ${msg.split('\n')[1].trim().slice(0, 110)}` : 'the real chain swept an undeclared unread patcher silently']);
   }
   for (const [id, ok, said] of REAL_NAMING) {
     if (ok) console.log(`  ok  ${id.padEnd(36)} ${said}`);

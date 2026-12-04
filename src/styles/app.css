@@ -382,7 +382,7 @@
   background: url('../../assets/ui/ground-shadow.png') 50% calc(100% - 8px) / calc(48 * var(--art-px)) calc(10 * var(--art-px)) no-repeat, var(--bg-2); box-shadow: var(--steel-well); }
 .hero-others { display: flex; justify-content: space-between; }
 .hero-other { display: block; width: 64px; height: 64px; image-rendering: pixelated; background: var(--bg-2); box-shadow: var(--steel-well); }
-.hero-note, .hero-purse { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hero-note, .hero-purse, .hero-no-colors { margin: 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hero-colors { display: flex; flex-direction: column; gap: 8px; }
 .hero-pick { display: none; }
 .hero-form { flex: none; min-width: 16rem; display: flex; flex-direction: column; gap: 8px; }

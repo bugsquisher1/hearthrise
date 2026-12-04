@@ -588,7 +588,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       if (await wait(ended.page, () => /Out of stamina/.test(document.querySelector('[data-hs-win="away"] .haway-hero')?.innerText || ''))) {
         ended.s.env.stamina = Object.assign({}, ended.s.env.stamina, { ms: 3 * HOURS });
         await pushEnvelope(ended.page, ended.s);
-        if (!(await wait(ended.page, () => /Stamina 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-hero')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
+        if (!(await wait(ended.page, () => /Stamina now: 3 h 0 min/.test(document.querySelector('[data-hs-win="away"] .haway-hero')?.innerText || ''), null, 5000))) fails.push('HR-7 the card about an ended hunt keeps an old stamina: ' + JSON.stringify(await card()));
         /* THE CARD ENDS ABOVE THE ACTION BAR (QA pass 10, 1440x900: it lay over the bar's right half): however long it is (a company's card, planted), its foot's press in view */
         await ended.page.evaluate(() => { document.querySelector('[data-hs-win="away"] .haway-hero').style.minHeight = '900px'; });
         await ended.page.setViewportSize({ width: 1440, height: 901 });

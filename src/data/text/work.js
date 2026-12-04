@@ -72,6 +72,12 @@ export const WORK_TEXT = Object.freeze({
   job_start: 'Start',
   /* a job row's tries to start, the whole quote until one is picked (QA pass 15: Smelt took every Copper Ore) */
   job_amount: 'Amount',
+  /* ...and what it counts, under the box (QA pass 16 A: "143" beside "Makes about 20,878" had no unit): a kit's batches, any other row's times */
+  job_amount_batches: 'Amount in batches',
+  job_unit_batches: 'batches',
+  job_unit_times: 'times',
+  /* a kit that uses nothing (Pull Turnips): its batch, the Amount's unit */
+  job_batch: 'A batch is {per} {item}',
   /* every count names its good, {item} the row's goods (QA pass 15: "Makes about 20,878" named no Turnips) */
   job_quote: 'Makes {count} {item} · Cost {fee} · {hours}',
   job_quote_free: 'Makes {count} {item} · {hours}',

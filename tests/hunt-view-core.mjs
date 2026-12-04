@@ -347,7 +347,7 @@ async function rules(M) {
     ok('LOG-1', byKey['i:s1:4'] && byKey['i:s1:4'].type === 'loot' && /Slime Gel/.test(byKey['i:s1:4'].text), 'a kill with loot names the loot: ' + JSON.stringify(byKey['i:s1:4']));
   }
 
-  for (const [hunt, kill, death] of [['the_burning_tower', 'Tyler was spat out.', 'Tyler was spat out.'], ['unmarked_bone_wing', 'Tyler was carried up.', 'Tyler was carried up.'], ['mill_cellar', 'Tyler dies.', 'Tyler was killed by Giant Rat.']]) {
+  for (const [hunt, kill, death] of [['the_burning_tower', 'Tyler was knocked out.', 'Tyler was knocked out.'], ['unmarked_bone_wing', 'Tyler was carried up.', 'Tyler was carried up.'], ['mill_cellar', 'Tyler dies.', 'Tyler was killed by Giant Rat.']]) {
     // LOG-10 (QA pass 11): a climb or a descent kills nobody, and the log says so as every other line about it does (summary-model.js runFallWords)
     const body = clone(FIXTURE), hit = FIXTURE.hunt_events.find((e) => e.type === 'dmg' && e.u === 1);
     body.hunt.hunt_id = hunt;

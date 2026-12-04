@@ -97,10 +97,9 @@ export const HEROES_TEXT = Object.freeze({
   /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */
   create_start: 'Starting outfit: {outfit}',
   create_start_none: 'Outfit: set by the weapon',
-  /* a color region's legend: the part it dyes on the outfit shown, or that it shows on the others (hero-create.js regionWords) */
+  /* a color region's legend: the part it dyes on the outfit shown (hero-create.js regionWords). A region that outfit leaves as drawn is not
+     offered at all (QA pass 16 A: "Legs: Pants (hidden)"), as on the Outfit tab: regionShown */
   create_region_part: '{region}: {part}',
-  /* a region this outfit leaves as drawn: its plain piece name (QA pass 8: "Legs: Pants (other outfits)" read odd), marked hidden on this one */
-  create_region_other: '{region}: {part} (hidden)',
   name_short: 'Name: at least 3 letters',
   name_long: 'Name: at most 20 letters',
   name_charset: 'Letters, numbers, spaces, hyphens and apostrophes only',

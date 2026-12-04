@@ -918,8 +918,8 @@ async function runTests(mods) {
     ok(walked && /Party came home · Bramwell left the hunt/.test(walked.text), 'a friend who left on the return line: ' + JSON.stringify(walked && walked.text));
     /* A RUN KILLS NOBODY (QA pass 11): a climb's own end, and the fall of a friend in one, in the run's words on the return line; a hunt's keep Died */
     const runEnd = (hunt, reason, by) => { const e = env(T0 + H2, true), r = e.read; return AR.awayRecapOf(Object.assign(e, { read: (k) => (k === 'hunt' ? { ...r(k), hunt_id: hunt, session: { end_reason: reason, end_by: by } } : r(k)) })).text; };
-    const falls = [['the_burning_tower', 'died', undefined, / · Spat out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
-      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home · Beryl spat out · No XP lost/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Party came home · Beryl died/]];
+    const falls = [['the_burning_tower', 'died', undefined, / · Knocked out, no XP lost/], ['unmarked_bone_wing', 'died', undefined, / · Carried up, no XP lost/], ['meadowbrook_thicket', 'died', undefined, / · Died/],
+      ['the_burning_tower', 'party_member_died', 'Beryl', / · Party came home · Beryl knocked out · No XP lost/], ['meadowbrook_thicket', 'party_member_died', 'Beryl', / · Party came home · Beryl died/]];
     for (const [hunt, reason, by, want] of falls) ok(want.test(runEnd(hunt, reason, by)), hunt + ' ' + reason + ' on the return line: ' + runEnd(hunt, reason, by));
     /* THE RETURN SAYS WHAT NEXT (panel 2026-11-01): the stamina left, how long ago a hunt ended, the stamina rested since; never "1:1" */
     const withStamina = (cs, ms, at) => { const r = cs.read; return Object.assign(cs, { read: (k) => (k === 'stamina' ? { ms, max_ms: 43200000 } : k === 'hunt' && at ? { ...r(k), session: { ...r(k).session, ended_at: at } } : r(k)) }); };
@@ -1254,7 +1254,7 @@ async function runTests(mods) {
   t('R3c the browser closed: the away card says the hero waited in town, and the one thing that would have filled it', () => {
     const night = AR.awayRecapOf(wrenna(NOW, idleSince(END + 8000)));
     ok(night && night.text.includes('Hunt ended · Out of stamina · Waited in town: 5 h 46 min · '
-      + STAMINA_NEXT + ' · Stamina 5 h 46 min')
+      + STAMINA_NEXT + ' · Stamina now: 5 h 46 min')
       && !/ ago\./.test(night.text), 'the second night: ' + JSON.stringify(night && night.text));
     /* the line follows the record while the card is up: the wait grows, and it is the server's clock that says so */
     ok(AR.awayLineNow(wrenna(NOW + 10 * MIN, idleSince(END + 8000)), night).includes('Waited in town: 5 h 56 min'), 'the wait is the record\'s now');
@@ -1346,7 +1346,7 @@ async function runTests(mods) {
     const away = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'gold_out', { settings: bar, inventory: { cooked_trout: 12 } })) || {}).text || '';
     ok(away.includes('Waited in town: 5 h 46 min · Tip: put Cooked Trout on the bar'), 'the away card says it too: ' + away);
     const hall = (AR.awayRecapOf(wrenna(NOW, idleSince(END), 'boss_felled', { hunt: 'krells_hold_hall' })) || {}).text || '';
-    ok(hall.includes('Waited in town: 5 h 46 min · Stamina 5 h 46 min') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
+    ok(hall.includes('Waited in town: 5 h 46 min · Stamina now: 5 h 46 min') && !/Start mining|  /.test(hall), 'the away card after a hall: ' + JSON.stringify(hall));
   });
   /* R3f WHEN THE HUNT ENDS (Tyler 2026-11-15, the itinerary; src/shell/hunt-after.js): the hunt page's one control, the running
      hunt's plan and what came of an ended hunt's choice, each from the server's sections alone. */
@@ -1779,7 +1779,7 @@ async function runTests(mods) {
         members: [{ seat: 0, name: 'Wrenna', level: 12, weapon: 'sword' }, { seat: 1, name: 'Mira', level: 12, weapon: 'bow' }] } } }).go, 'summary', 'in a party: the press is the Hunt summary, never a refused restart');
       /* another end with stamina short: the line of its own heads the presses */
       const hours = card({ reason: 'hours' });
-      eq([hours.rest && hours.rest.head, loops(hours)], ['No stamina needed', ['train:Training Yard', WORK, 'farm:Farm']], 'a time limit with stamina short');
+      eq([hours.rest && hours.rest.head, loops(hours)], ['While stamina refills', ['train:Training Yard', WORK, 'farm:Farm']], 'a time limit with stamina short');
       /* CONTROL: stamina enough for a real hunt (5 h of 12) offers nothing more */
       eq(card({ env: { stamina: { ms: 5 * H, max_ms: 12 * H, at: iso(T0 + 13 * H), hunting: false } } }).rest, null, 'stamina for a hunt: no loops row');
     });

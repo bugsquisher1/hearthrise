@@ -154,7 +154,7 @@ async function checks(overrides, shots, opts = {}) {
         await press(page, S + '[data-hs-act="again"]', 'CP-TWICE', { dbl: true, ms: 700 });
         if (entered()) fails.push('CP-TWICE a double-click on Hunt again walked the hero in');
         const asked = await said();
-        if (!/^Enter anyway \| \d+ Levels under · .*Press again to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
+        if (!/^Enter anyway \| \d+ Levels under this ground · .*Press again to go$/.test(asked)) fails.push('CP-GO Hunt again over a ground above the hero reads ' + JSON.stringify(asked) + ', and sent ' + entered());
         await shot(page, 'again-asked');
         /* CP-LEAVE: closed and opened, at once and after the slide-out */
         for (const ms of [30, 500]) {

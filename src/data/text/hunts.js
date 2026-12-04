@@ -49,7 +49,8 @@ export const HUNTS_TEXT = Object.freeze({
   /* further under, where the store bill passes the pay (hunt-list.js LOSES_GOLD_UNDER, measured) */
   far_may_lose: 'Few kills, can lose gold',
   far_loses_gold: 'Few kills, loses gold',
-  range_under: { one: '{count} Level under', other: '{count} Levels under' },
+  /* under what, said (QA pass 16 A: "4 Levels under · Fewer kills, better loot" named nothing), the death popup's own words (death.js why_under) */
+  range_under: { one: '{count} Level under this ground', other: '{count} Levels under this ground' },
   range_die: 'Death: −{loss}% Level XP',
   /* the same, with Blessings on: the share a death would really take, the server's held cut (hr_blessing_view permille) */
   range_die_blessed: 'Death: −{loss}% Level XP (with Blessings)',

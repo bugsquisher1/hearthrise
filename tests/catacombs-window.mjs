@@ -465,7 +465,7 @@ async function checks(overrides, shots, { arm = null } = {}) {
         const say = (hunt) => D.explainDeaths(evs, { whoOf: R.whoOf, words: R.fallWordsOf(hunt) }).deaths.map((d) => d.lines.join(' ')).join(' ');
         return { bone: say('unmarked_bone_wing'), tower: say('the_burning_tower') };
       }).catch((e) => ({ error: String(e && e.message || e) }));
-      if (!/^Ashby was carried up: /.test(falls.bone || '') || !/^Ashby was spat out: /.test(falls.tower || '')) fails.push('CT-5 a fall in What happened reads ' + JSON.stringify(falls));
+      if (!/^Ashby was carried up: /.test(falls.bone || '') || !/^Ashby was knocked out: /.test(falls.tower || '')) fails.push('CT-5 a fall in What happened reads ' + JSON.stringify(falls));
       if (errors.length) fails.push('CT-5 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
@@ -635,7 +635,7 @@ const MUTANTS = [
   ['CT-4 a key pressed opens the chest on another family', 'src/shell/windows/tower-catacombs.js', "sc.tab = 'chest'; sc.fam = k.family; sc.key = k.key;", "sc.tab = 'chest'; sc.fam = 'tower'; sc.key = k.key;"],
   ['CT-5 the death popup opens in the Catacombs', 'src/session/character-sections.js', "if (typeof r.hunt === 'string' && sessionModeOfHunt(r.hunt).deathLossPm === 0) continue;", "if (r.hunt === 'the_burning_tower') continue;"],
   ['CT-5 a Catacombs fall said as the Tower\'s', 'src/hunt-view/summary-model.js', "fell: (name) => t(up ? 'catacomb.fell' : 'tower.fell', { name }),", "fell: (name) => t('tower.fell', { name }),"],
-  ['CT-5 a descent\'s card says spat out', 'src/hunt-view/summary-model.js', "own: t(up ? 'catacomb.end_carried' : 'summary.end_spat')", "own: t('summary.end_spat')"],
+  ['CT-5 a descent\'s card says knocked out', 'src/hunt-view/summary-model.js', "own: t(up ? 'catacomb.end_carried' : 'summary.end_spat')", "own: t('summary.end_spat')"],
   ['CT-2 the band says The Burning Tower on the Catacombs tab', 'src/shell/windows/tower.js', "return cs && scratchOf(cs).tab === 'catacomb' && offered(cs, 'catacomb') ? t('catacomb.title') : null;", 'return null;'],
   ['CT-6 a Rank beside a wing never descended', 'src/shell/windows/tower-catacombs.js', "prop(el, 'hidden', !f || !ranked);", "prop(el, 'hidden', !f);"],
   ['CT-6 the empty wing says the long label', 'src/data/text/catacomb.js', "wing_none: 'Deepest: —',", "wing_none: 'Deepest Room: None',"],

@@ -112,7 +112,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* WHY THE HUNT ENDED (src/hunt-view/summary-model.js END_WORDS, one per END_ORDER name): labels on the end card. */
   end_died: 'Died',
   /* a death in a mode that takes nothing for one (the Burning Tower spits you out: session-modes.js deathLossPm 0) */
-  end_spat: 'Spat out, no XP lost',
+  end_spat: 'Knocked out, no XP lost',
   died_in: '{name} died in {ground}',
   /* a boss down, under Top loot: this hero's bag took nothing, and what another hero of the party took ("Ida: 1 Rat Tail") */
   no_find: 'No find for {name}',

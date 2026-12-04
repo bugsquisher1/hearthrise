@@ -24,7 +24,8 @@
 //         Settings row ui.tips reads and writes that pick into every open hero
 //   TC-6  THE LINES SURVIVE A RE-READ: the chat's history read replaces the server's lines and keeps a crier's
 //   TC-7  NO TIP IS MANDATORY: every card offers Got it and Don't show tips; Got it on a card a server fact finishes
-//         hides it, now and after a reload (the residue the server holds), and the next card still shows; Don't show
+//         hides it, now and after a reload (the residue the server holds), the card it would raise waits for the next
+//         visit (QA pass 16 A: a tip holds until its situation changes), and the next card then shows; Don't show
 //         tips turns the switch off for every open hero, now and after a reload; the setting on brings the card back,
 //         now and after a reload
 // Exit: 0 green · 1 a rule red · 2 harness error.
@@ -34,7 +35,7 @@
 //  are never mandatory; NPCs call out tips in Local chat): the rows, a fresh hero's
 //  first line, the clock and its turns, quiet in a viewed hunt, the Show tips switch
 //  and its Settings row, the re-read keeping a crier's line, Got it and Don't show
-//  tips now and after a reload. Pure node. --mutate plants 13.
+//  tips now and after a reload. Pure node. --mutate plants 15.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -318,6 +319,14 @@ async function pureRules(M) {
       /* ...and passed by, not held: the next card whose conditions hold shows, or none (2026-11-18: a hidden card held every later one) */
       const after = L.heldCard(ctxOf(cs));
       if (after && after.id === card.id) fail('TC-7 the card is still held after Got it');
+      /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute): the card the press would
+         raise waits for this visit (it is there: the same hides without the quiet mark show it), and shows on the next visit (below) */
+      const c0 = cs.record.residue.coach || {};
+      const loud = hero(M, { residue: { coach: { hid: c0.hid, hidIn: c0.hidIn } } });
+      const raised = L.heldCard(ctxOf(loud));
+      if (!raised || raised.id === card.id || c0.quiet !== raised.id) fail('TC-7 Got it kept no card quiet: ' + JSON.stringify([c0, raised && raised.id]));
+      if (after) fail('TC-7 Got it raised the next tip at once: ' + JSON.stringify(after.id));
+      if (L.heldCard(ctxOf(reloaded(M, cs)))) fail('TC-7 the quiet card shows after a reload on the same visit');
       const again = reloaded(M, cs);
       const back = L.heldCard(ctxOf(again));
       if (back && back.id === card.id) fail('TC-7 the card came back after a reload');
@@ -354,7 +363,9 @@ const MUTANTS = [
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],
   ['the line loses its link', 'src/shell/town-criers.js', 'if (target) parts.push(', 'if (false) parts.push('],
   ['a hero who has hunted is told the gate', 'src/session/crier-facts.js', 'unhunted: lv.xp === 0,', 'unhunted: true,'],
-  ['the coach ignores a hidden card', 'src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
+  ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    markCoachQuiet(cs, ctx.account);\n', ''],
+  ['the coach ignores its quiet card', 'src/shell/launcher-coach.js', 'if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }', ''],
+  ['the coach ignores a hidden card','src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
   ['the coach ignores Show tips', 'src/shell/launcher-coach.js', 'if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }', ''],
   ['Got it records nothing on a server-fact card', 'src/shell/launcher-coach.js', 'if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);', 'if (card.gotIt || readable(card)) markCoachRead(cs, card);'],
   ['Don\'t show tips presses nothing', 'src/shell/launcher-coach.js', "if (action === 'coach-off') { setSwitch(heroesOf(ctx), TIPS, false, serverNowOf(cs)); return true; }", "if (action === 'coach-off') return true;"],

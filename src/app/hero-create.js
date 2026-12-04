@@ -77,12 +77,35 @@ export function startWords(set) {
 }
 
 /** A color region's legend on the outfit the big preview wears (`set`: the way picked, or none yet): the part it dyes there ("Head: Plume"),
-    or, for a region that outfit leaves as drawn, that it shows on the other outfits ("Body: other outfits"), so no picker looks dead (audit
-    2026-11-29 R-20). The parts are the outfit row's (outfits.js OUTFIT_ROWS), the same the masks key (tests/hero-colors.mjs HC-ART). Pure. */
+    else the region's plain piece ("Legs: Pants"). The parts are the outfit row's (outfits.js OUTFIT_ROWS), the same the masks key
+    (tests/hero-colors.mjs HC-ART). Pure. */
 export function regionWords(g, set) {
   const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
-  const part = row && row.parts[g];
-  return t(part ? 'heroes.create_region_part' : 'heroes.create_region_other', { region: REGION_LABEL[g], part: part || REGION_PIECE[g] });
+  return t('heroes.create_region_part', { region: REGION_LABEL[g], part: (row && row.parts[g]) || REGION_PIECE[g] });
+}
+
+/** ONE RULE FOR EVERY COLOR PICKER (QA pass 16 A: "Legs: Pants (hidden)" offered a color the hero did not show): the step offers a region only
+    where the outfit the big preview wears dyes it, as the Outfit tab does (windows/character/outfit.js lists row.regions). A region it leaves
+    as drawn keeps the color it has and comes back when a pick's outfit shows it. Pure. */
+export function regionShown(g, set) {
+  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+  return !!row && row.regions.includes(g);
+}
+
+/** The line under the colors when the outfit shown dyes nothing (the Grove Robe): its own words (outfits.js `plain`), else ''. Pure. */
+export function noColorsWords(set) {
+  const row = OUTFIT_ROWS[set ? outfitFor(set) : START_OUTFIT];
+  return row && !row.regions.length ? row.plain || '' : '';
+}
+
+/** The color pickers as drawn for `colors` (the dye indices) and `set` (the way picked, or null): a region the outfit shown leaves as drawn is
+    hidden (regionShown), and an outfit that dyes nothing says so. The pick moves the same marks in place (renderHeroCreate). Pure. */
+export function colorsHtml(colors, set) {
+  const none = noColorsWords(set);
+  return '<div class="hero-colors">' + BASE_REGIONS.map((g) => '<fieldset class="hero-region"' + (regionShown(g, set) ? '' : ' hidden') + '><legend>'
+    + '<span class="hero-region-k" aria-hidden="true">' + REGION_LABEL[g] + '</span><span class="hero-region-says" data-hero-legend="' + g + '">' + regionWords(g, set) + '</span></legend>'
+    + '<div class="hero-dyes" role="radiogroup" aria-label="' + t('heroes.create_dyes', { region: REGION_LABEL[g] }) + '">' + swatchesHtml(g, colors[g]) + '</div></fieldset>').join('')
+    + '<p class="hero-no-colors"' + (none ? '' : ' hidden') + '>' + esc(none) + '</p></div>';
 }
 
 /** One card a way to fight (STARTER_PICKS): its name and mark, what it does and uses, its honest tag and its cost line.
@@ -177,7 +200,7 @@ export function renderHeroCreate(card, o) {
       + '<p class="hero-note">' + startWords(picked) + '</p><p class="hero-purse">' + START_GOLD_LINE + '</p></div>' : '')
     + '<div class="hero-form">'
     + '<label class="auth-field">' + t('heroes.create_name') + '<input type="text" class="hero-name" maxlength="20" autocomplete="off" spellcheck="false" placeholder="' + t('heroes.create_name_hint') + '"></label>'
-    + (dyes ? '<div class="hero-colors">' + BASE_REGIONS.map((g) => '<fieldset class="hero-region"><legend><span class="hero-region-k" aria-hidden="true">' + REGION_LABEL[g] + '</span><span class="hero-region-says" data-hero-legend="' + g + '">' + regionWords(g, picked) + '</span></legend><div class="hero-dyes" role="radiogroup" aria-label="' + t('heroes.create_dyes', { region: REGION_LABEL[g] }) + '">' + swatchesHtml(g, colors[g]) + '</div></fieldset>').join('') + '</div>' : '')
+    + (dyes ? colorsHtml(colors, picked) : '')
     + '</div>' + howYouFightHtml(picked) + '</div>'
     + '<p class="auth-message" role="status" aria-live="polite"></p>'
     + '<div class="auth-foot"><button type="button" class="auth-link hero-back">' + t('controls.back') + '</button>'
@@ -249,7 +272,13 @@ export function renderHeroCreate(card, o) {
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
       const note = card.querySelector('.hero-note');
       if (note) note.textContent = startWords(picked);
-      for (const lg of card.querySelectorAll('[data-hero-legend]')) lg.textContent = regionWords(lg.getAttribute('data-hero-legend'), picked);
+      for (const lg of card.querySelectorAll('[data-hero-legend]')) {
+        const g = lg.getAttribute('data-hero-legend'), fs = lg.closest('.hero-region');
+        lg.textContent = regionWords(g, picked);
+        if (fs) fs.hidden = !regionShown(g, picked);
+      }
+      const none = card.querySelector('.hero-no-colors');
+      if (none) { none.textContent = noColorsWords(picked); none.hidden = !none.textContent; }
       repaint();
       return;
     }

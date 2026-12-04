@@ -158,10 +158,16 @@ function rowHtml(g, r) {
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
     /* THE AMOUNT (QA pass 15: Smelt took all 143 Copper Ore and stranded the House deed): the tries to start, the list's whole count until one is picked */
-    + '<input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
-    + '" aria-label="' + esc(t('work.job_amount')) + '" title="' + esc(t('work.job_amount')) + '">'
+    /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
+    + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
+    + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
     + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
 }
+
+/** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
+    unit under it and its name. Pure. */
+export const unitWords = (id) => t(perTryOf(id) > 1 ? 'work.job_unit_batches' : 'work.job_unit_times');
+export const amountWords = (id) => t(perTryOf(id) > 1 ? 'work.job_amount_batches' : 'work.job_amount');
 
 /** WHAT A ROW'S START SENDS (QA pass 15 item 2): the row with the quote its Start would send, the picked count's server quote (null while
     it is asked: nothing to send) or the list's whole quote. Pure over the session's state. */
@@ -203,11 +209,12 @@ const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee
 const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && !v.job && !v.off && !v.why;
 
 /** What one try uses (QA pass 9 B: a kit's "Uses 1 Raw Shrimp each" beside "Makes about 1,095" had no unit): a kit names the goods a try
-    lands, "Uses 1 Raw Shrimp per 146 Cooked Shrimp"; any other row "Uses 1 Copper Ore each". '' for a row that uses nothing. */
+    lands, "Uses 1 Raw Shrimp per 146 Cooked Shrimp"; any other row "Uses 1 Copper Ore each". A kit that uses nothing says its batch, "A batch is 146 Turnips"; any other row that uses nothing, ''. */
 export function inputWords(r) {
   const ins = Object.entries(r.inputs || {}).map(([id, n]) => whole(n) + ' ' + itemNameFor(id, n));
-  if (!ins.length) return '';
   const per = perTryOf(r.id);
+  /* a kit that uses nothing still says its batch, the Amount's unit (QA pass 16 A: Pull Turnips' "143" read as nothing) */
+  if (!ins.length) return per > 1 ? t('work.job_batch', { per: whole(per), item: itemNameFor(r.face, per) }) : '';
   return per > 1 ? t('work.job_inputs_kit', { list: listWords(ins), per: whole(per), item: itemNameFor(r.face, per) }) : t('work.job_inputs', { list: listWords(ins) });
 }
 
@@ -235,9 +242,9 @@ function patchRow(cs, li, r, sc, v) {
   const said = (s.picked && !s.picked.asking && !s.quote ? offWords(s.picked.why || 'lost') : quoteLine(cs, s, v)) || '';
   /* an open row only; while a job runs it is unsaid and its room kept, as the quote's (no row moves under the press). Never off: a pick
      only asks a quote, and Start is what the server judges */
-  const amt = li.querySelector('.hw-job-count');
-  attr(amt, 'hidden', q && q.ok ? null : '');
-  style(amt, 'visibility', v.job ? 'hidden' : '');
+  const amt = li.querySelector('.hw-job-count'), box = li.querySelector('.hw-job-amt');
+  attr(box, 'hidden', q && q.ok ? null : '');
+  style(box, 'visibility', v.job ? 'hidden' : '');
   if (amt && q && q.ok) {
     attr(amt, 'max', String(q.count));
     /* never over a number the player is typing */

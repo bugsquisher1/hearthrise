@@ -16,8 +16,8 @@ export const AWAY_TEXT = Object.freeze({
   free_work: 'work a job',
   free_farm: 'farm',
   /* THE RETURN WITH STAMINA SHORT (audit 2026-11-19 L4: 1 h 9 min of 12 h and one press, Hunt again): the away card's line and its presses,
-     each opening that loop's window. */
-  rest_head: 'No stamina needed',
+     each opening that loop's window. Said as the refill's own words (QA pass 16 A: "No stamina needed" stood beside "Stamina 2 h 44 min"). */
+  rest_head: 'While stamina refills',
   /* THE HALL'S WORKS (12-targets 9.5): the work the plan built while the player was away, {work} its name (src/data/hall-works.js) */
   built_work: 'Built the {work}',
   free_go_yard: 'Training Yard',
@@ -51,7 +51,8 @@ export const AWAY_TEXT = Object.freeze({
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',
   card_ended_when: 'Ended {time} ago',
-  card_stamina: 'Stamina {time}',
+  /* the stamina the hero has now ({time}), the server's: "now", since it sits beside an end that ran it out */
+  card_stamina: 'Stamina now: {time}',
   card_summary: 'Hunt summary',
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the

@@ -139,14 +139,16 @@ export const TOWER_TEXT = Object.freeze({
   bar_left: '{time} left',
   bar_keeper_tip: 'Keeper: {key}',
 
-  /* THE END CARD of a climb (src/shell/tower-end-card.js, tower-words.js climbEnd): label rows, the run's words on the tower, its presses. */
+  /* THE END CARD of a climb (src/shell/tower-end-card.js, tower-words.js climbEnd): label rows, the run's words on the tower, its presses.
+     A fall is "knocked out", the genre's word for a fall that costs nothing (QA pass 16 A: "Corwenna spat out" told a stranger nothing; the
+     lore keeps the Hearth spitting climbers out). */
   end_best: '{floor} (+{plus})',
   end_cleared: 'Floors cleared',
   end_climbed: '{from} to {to}',
-  end_spat: 'Spat out',
+  end_spat: 'Knocked out',
   end_ended: 'Ended',
   end_time: 'Floor time limit',
-  end_member_out: 'Party member spat out',
+  end_member_out: 'Party member knocked out',
   end_xp: 'XP lost',
   end_withheld: 'Key limit reached',
   end_not_dropped: '{count} not dropped',
@@ -165,9 +167,9 @@ export const TOWER_TEXT = Object.freeze({
   end_open: 'Open chest',
   climb_again: 'Climb again',
   /* "What happened" on a climb's card and in its Just now (death-explain.js words): a Tower fall costs nothing, so it never says "died". */
-  fell: '{name} was spat out',
+  fell: '{name} was knocked out',
   fell_blow: 'The last blow',
-  alert_spat: '{name}: spat out of the Burning Tower · No XP lost',
+  alert_spat: '{name}: knocked out in the Burning Tower · No XP lost',
   /* the same fall for the others it brought home (party-end-lines.js cameHomeLine) */
-  alert_home: 'Party came home · {member} spat out · No XP lost',
+  alert_home: 'Party came home · {member} knocked out · No XP lost',
 });

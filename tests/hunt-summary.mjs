@@ -273,12 +273,12 @@ async function runTests(M) {
 
   /* S9 (audit 2026-11-18 A5): the hunt history listed a Burning Tower climb as "Died", though the Tower spits you out and takes nothing. A death in a
      mode that takes nothing for one (session-modes.js deathLossPm 0) reads as the climb's own end, in the summary and in Earlier hunts; a hunt's death keeps "Died". */
-  await t('S9 a climb the Tower spat out never reads Died; a hunt\'s death still does', () => {
-    eq(MD.endWords('died', false, null, 'Wren', null, 'the_burning_tower'), 'Spat out, no XP lost', 'a Tower death');
-    eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Spat out, no XP lost', 'the end card\'s reason');
+  await t('S9 a climb the Tower knocked out never reads Died; a hunt\'s death still does', () => {
+    eq(MD.endWords('died', false, null, 'Wren', null, 'the_burning_tower'), 'Knocked out, no XP lost', 'a Tower death');
+    eq(MD.reasonWords({ reason: 'died', hunt: 'the_burning_tower' }, 'Wren', null), 'Knocked out, no XP lost', 'the end card\'s reason');
     eq(MD.endWords('died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.died, 'a hunt\'s death keeps Died');
     /* ...and a member's fall the server named nobody for (QA pass 11): the run's own words there too */
-    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home · A party member spat out · No XP lost', 'a nameless member\'s fall in a climb');
+    eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'the_burning_tower'), 'Party came home · A party member knocked out · No XP lost', 'a nameless member\'s fall in a climb');
     eq(MD.endWords('party_member_died', false, null, 'Wren', null, 'wickstead'), MD.END_WORDS.party_member_died, 'a nameless member\'s death in a hunt');
     eq(MD.endWords('died'), MD.END_WORDS.died, 'no hunt named: Died');
     eq(MD.endWords('floor_time', false, null, 'Wren', null, 'the_burning_tower'), MD.END_WORDS.floor_time, 'another Tower end keeps its own words');

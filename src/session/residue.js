@@ -215,7 +215,8 @@ function sanitizePanelAlpha(v) {
    front of them (a goal id joins its parts, so it may run long). What the coach has TAUGHT is the account's, not this hero's
    (src/session/account-coach.js, 1039-account-coach.sql); and `back`, the hunt session the player last came back to after an absence, with `backAt`, the stamp it was told from (src/shell/away-recap.js);
    and `hid`, the cards the player pressed Got it on that a server fact finishes (Tyler 2026-11-11: tips are never mandatory): the
-   card stays hidden, the chain's own progress stays the server's (ids, oldest first, bounded; a goal id joins its parts).
+   card stays hidden, the chain's own progress stays the server's (ids, oldest first, bounded; a goal id joins its parts); and `quiet`, the
+   card that Got it would have raised at once, held back for that visit (`quietIn`) until the chain moves on its own.
    Display state like the death popup's seen mark: a read only finishes a card that teaches; it gates and spends nothing. */
 export const COACH_HID_MAX = 64;
 function sanitizeCoach(v) {
@@ -229,6 +230,10 @@ function sanitizeCoach(v) {
   }
   /* the visit those hides hold for (src/shell/launcher-coach.js visitOf: the hunt's session and in or back in town); a hide outlives no visit */
   if (out.hid && typeof v.hidIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.hidIn)) out.hidIn = v.hidIn;
+  /* the card a Got it brought up, kept quiet for that visit until the chain moves on its own (launcher-coach.js markCoachQuiet; QA pass 16 A) */
+  if (typeof v.quiet === 'string' && /^[a-z0-9_]{1,256}$/.test(v.quiet) && typeof v.quietIn === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.quietIn)) {
+    out.quiet = v.quiet; out.quietIn = v.quietIn;
+  }
   if (typeof v.back === 'string' && /^[A-Za-z0-9_:.-]{1,64}$/.test(v.back)) out.back = v.back;
   /* the last-seen stamp that return's line was told from (away-recap.js awayMinMsOf) */
   if (out.back && Number.isSafeInteger(v.backAt) && v.backAt >= 0) out.backAt = v.backAt;

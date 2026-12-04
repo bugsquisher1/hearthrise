@@ -202,6 +202,23 @@ export function markCoachHid(cs, card) {
   return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(card.id).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
 }
 
+/* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: three tips in a minute, "Into the sewer, together", "Take the Rat King", "Into the Thicket",
+   each Got it raising the next at once). Got it puts the card it answered away; the card that would take its place at that press is kept quiet
+   for the visit (visitOf), and shows once the chain moves to another card on its own facts, or on the next visit. Display state (residue
+   `coach.quiet`, `coach.quietIn`); the chain's progress stays the server's. */
+const quietOn = (cs, card) => {
+  const r = cs && cs.record && cs.record.residue && cs.record.residue.coach;
+  return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs);
+};
+/** After a Got it on `cs` (the hide or the read already written): keep the card it would raise quiet for this visit. True when written. */
+export function markCoachQuiet(cs, account) {
+  if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
+  const next = pointerCardOf(cs, coachFactsOf(cs, account || null));
+  const r = Object.assign({}, (cs.record.residue && cs.record.residue.coach) || {});
+  delete r.quiet; delete r.quietIn;
+  return cs.setResidue('coach', next ? Object.assign(r, { quiet: next.id, quietIn: visitOf(cs) }) : r);
+}
+
 /* A card a read finishes (read on sight, or its Got it): the player may close it, which records the read. A card that
    finishes on a server fact cannot be closed by a click (CLAUDE.md §6: its done is the server's); it only folds. */
 const readable = (card) => !!card && !!card.done && (card.done.kind === 'read'
@@ -261,6 +278,8 @@ export function heldCard(ctx) {
   if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }
   /* a card hidden with Got it is never the pointer's, nor HELD for its reading time: a press always acts ("Fights on its own" ignored Got it, 2026-11-20) */
   const sh = cs ? coachFactsOf(cs, ctx.account || null) : undefined, card = pointerCardOf(cs, sh), gone = (c) => !!(sh && sh.hid && sh.hid.has(c.id));
+  /* the card a Got it raised waits for its own moment (quietOn) */
+  if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }
   const now = typeof ctx.now === 'function' ? ctx.now() : null;
   if (!cs || now === null) return card;
   const had = HELD.get(cs);
@@ -433,6 +452,7 @@ export function actCoach(ctx, el, action, ev) {
     if (ctx.isPhone && ctx.isPhone() && coachWindow(card)) RESTED.set(cs, coachWindow(card));
     /* a card that teaches is read; one a server fact finishes is hidden until that fact (Tyler 2026-11-11: never mandatory) */
     if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);
+    markCoachQuiet(cs, ctx.account);
     return true;
   }
   /* DON'T SHOW TIPS: the player's switch off, into every open hero (src/data/tips.js); Settings > Interface turns it back on */
@@ -441,11 +461,12 @@ export function actCoach(ctx, el, action, ev) {
   const doc = el.ownerDocument;
   const hadFocus = !!doc && !!doc.activeElement && el.contains(doc.activeElement);
   /* Opening clears the mark: the card the player now sees is the one they have seen. The reads are the account's and do not move. */
-  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string }} */
+  /** @type {{ back?: string, backAt?: number, hid?: string[], hidIn?: string, quiet?: string, quietIn?: string }} */
   const keep = {};
   const r = cs.record && cs.record.residue && cs.record.residue.coach;
   if (r && r.back) { keep.back = r.back; if (Number.isSafeInteger(r.backAt)) keep.backAt = r.backAt; }
   if (r && Array.isArray(r.hid) && r.hid.length && typeof r.hidIn === 'string') { keep.hid = r.hid.slice(); keep.hidIn = r.hidIn; } // a fold keeps this visit's hides
+  if (r && typeof r.quiet === 'string' && typeof r.quietIn === 'string') { keep.quiet = r.quiet; keep.quietIn = r.quietIn; }   // ...and its quiet card
   cs.setResidue('coach', Object.assign(action === 'coach-min' ? { min: true, seen: card.id } : { seen: card.id }, keep));
   /* The box is redrawn on the residue change (one repaint per task): keep the keyboard on the coach's control. */
   if (hadFocus) queueMicrotask(() => { const b = el.querySelector('[data-hs-act^="coach-"]'); if (b) b.focus(); });

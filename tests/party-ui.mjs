@@ -987,7 +987,7 @@ async function pureRules(M, base) {
     }
     /* A RUN KILLS NOBODY (QA pass 10 F11: "Party came home · Beryl died" beside Beryl's own "spat out of the Burning Tower · No XP lost") */
     const run = ['the_burning_tower', 'unmarked_bone_wing', 'mill_cellar'].map((huntId) => M.AL.cameHomeLine({ huntId, endReason: 'party_member_died', endBy: 'Beryl' }, 'Alma'));
-    if (run[0] !== 'Party came home · Beryl spat out · No XP lost' || run[1] !== 'Party came home · Beryl carried up · No XP lost' || M.SM.endWords('party_member_died', false, 'Beryl', 'Alma', null, 'the_burning_tower') !== run[0] || run[2] !== 'Party came home · Beryl died' || M.AL.cameHomeLine({ huntId: 'the_burning_tower', endReason: 'party_member_left', endBy: 'Beryl' }, 'Alma') !== 'Party came home · Beryl left the hunt') return 'a climb\'s fall brings the party home as ' + JSON.stringify(run);
+    if (run[0] !== 'Party came home · Beryl knocked out · No XP lost' || run[1] !== 'Party came home · Beryl carried up · No XP lost' || M.SM.endWords('party_member_died', false, 'Beryl', 'Alma', null, 'the_burning_tower') !== run[0] || run[2] !== 'Party came home · Beryl died' || M.AL.cameHomeLine({ huntId: 'the_burning_tower', endReason: 'party_member_left', endBy: 'Beryl' }, 'Alma') !== 'Party came home · Beryl left the hunt') return 'a climb\'s fall brings the party home as ' + JSON.stringify(run);
     const sum = [M.SM.endWords('party_member_left', false, 'Mira', 'Tyler'), M.SM.endWords('party_member_died', false, 'Mira', 'Tyler')];
     if (sum[0] !== left || sum[1] !== fell) return 'the summary says ' + JSON.stringify(sum);
     /* THE TRANSITION, THE REST HUNT ON, on the fixture's hunting party (Tyler seat 0 leads, Mira seat 1) */
@@ -1027,7 +1027,7 @@ async function pureRules(M, base) {
     /* the words for a death and a stamina end, and "the rest" when another seat still hunts */
     /* A RUN KILLS NOBODY (QA pass 11: the party line still said Died for a climb): a seat's fall there, through the section, its panel row and the rest's
        line, and the own hero's; a hunt's death beside it keeps Died, and a seat that left a climb still left */
-    for (const [hunt, word, home] of [['the_burning_tower', 'Spat out', 'spat out'], ['unmarked_bone_wing', 'Carried up', 'carried up'], ['mill_cellar', 'Died', null]]) {
+    for (const [hunt, word, home] of [['the_burning_tower', 'Knocked out', 'knocked out'], ['unmarked_bone_wing', 'Carried up', 'carried up'], ['mill_cellar', 'Died', null]]) {
       const seats = (why) => [{ seat: 0, name: 'Alma', hunting: true, unit: 1 }, { seat: 1, name: 'Beryl', hunting: false, unit: null, ended: { why, at: AT } }];
       const sec = (self, why = 'died') => ({ read: (k) => (k === 'party' ? { id: '00000000-0000-4000-8000-000000000001', hunt, max: 4, leader_seat: 0, self_seat: self, leave_together: false, members: seats(why) } : undefined) });
       const p = M.PS.partyMembershipOf(sec(0)), row = p.seats.find((x) => x.seat === 1);
@@ -1064,7 +1064,7 @@ async function pureRules(M, base) {
     await tcs.load();
     if (ruleOf(tdom, tctx) !== LABEL + ':.e+e') return 'after starting again the leader reads ' + ruleOf(tdom, tctx);
     /* A RUN'S WAY HOME WEARS NO SKULL (QA pass 11): Mira's fall in a climb or a descent brings Tyler home as party news; in a hunt it stays a death */
-    for (const [n, hunt, kind, said] of [['1', 'the_burning_tower', 'party', 'Mira spat out'], ['2', 'unmarked_bone_wing', 'party', 'Mira carried up'], ['3', 'mill_cellar', 'death', 'Mira died']]) {
+    for (const [n, hunt, kind, said] of [['1', 'the_burning_tower', 'party', 'Mira knocked out'], ['2', 'unmarked_bone_wing', 'party', 'Mira carried up'], ['3', 'mill_cellar', 'death', 'Mira died']]) {
       const id = '5d1c0f2e-0000-4000-8000-0000000000b' + n;
       tsrv.env[0].hunt = Object.assign(clone(FIXTURE.characters[0].hunt), { session_id: id, hunt_id: hunt, ended: true });
       tsrv.env[0].hunt.session = Object.assign({}, tsrv.env[0].hunt.session, { id, end_reason: 'party_member_died', end_by: 'Mira', ended_at: AT, phase: 'ended' });
@@ -1293,12 +1293,12 @@ async function pureRules(M, base) {
     for (const first of [0, 1]) {
       const got = [await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first }), await run({ ground: 'mill_cellar', mine: 'died', theirs: 'party_member_died', first }),
         await run({ ground: 'mill_cellar', mine: 'left', theirs: 'party_member_left', first })];
-      const want = ['Party came home · Mira spat out · No XP lost', 'Party came home · Mira died', 'Party came home · Mira left the hunt'];
+      const want = ['Party came home · Mira knocked out · No XP lost', 'Party came home · Mira died', 'Party came home · Mira left the hunt'];
       if (JSON.stringify(got) !== JSON.stringify(want)) return 'one end (record ' + first + ' first) reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
       const old = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, at: OLD });
-      if (!/Mira: spat out of the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
+      if (!/Mira: knocked out in the Burning Tower/.test(old)) return 'an end of its own beside an older one reads ' + JSON.stringify(old);
       const shut = await run({ ground: RUN, mine: 'died', theirs: 'party_member_died', first, off: 'party' });
-      if (shut !== 'Mira: spat out of the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
+      if (shut !== 'Mira: knocked out in the Burning Tower · No XP lost') return 'with the other hero\'s Deaths off it reads ' + JSON.stringify(shut);
     }
     /* the door */
     const door = async (hunt) => {

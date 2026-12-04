@@ -7,8 +7,9 @@
 //   node tests/lever-horizon-sweep.mjs --list       every settle-read column a client verb writes, and how each writer is held
 //   node tests/lever-horizon-sweep.mjs --selftest   each planted defect turns it red; the clean chain is green
 //
-// ci-step: db-replay | Lever sweep: every client write a settle reads is refused in a hunt or held to the seed horizon (C-2, E-2)
-// ci-run: node tests/lever-horizon-sweep.mjs && node tests/lever-horizon-sweep.mjs --selftest
+// ci-step: db-replay | Lever sweep - every client write a settle reads is refused in a hunt or held to the seed horizon (C-2, E-2)
+// ci-run: node tests/lever-horizon-sweep.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/lever-horizon-sweep.mjs --selftest
 //
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the

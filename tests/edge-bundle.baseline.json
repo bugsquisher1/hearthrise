@@ -888,6 +888,11 @@
         "bytes": 3802820,
         "on": "2026-12-04",
         "why": "qa14-trades: core/trades.js setGoods counts a free shot (Bronze Arrows) at its kind's least spent rate, so the first arrow rung lands 1,500 a set like its neighbours (QA pass 14 item 1); 184 B"
+      },
+      {
+        "bytes": 3803668,
+        "on": "2026-12-04",
+        "why": "lane/sec-fix-c (Security 2026-12-04 C-1): hunt-settle.js carryStopMs cuts a window at a member's next mid-hunt carry (1129-carry-horizon.sql), 848 bytes of comment and code"
       }
     ]
   }

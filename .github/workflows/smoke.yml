@@ -4491,6 +4491,12 @@ jobs:
         run: |
           node tests/frame-delta.mjs
           node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
+      # tests/lever-horizon-sweep.mjs
+      - name: Lever sweep - every client write a settle reads is refused in a hunt or held to the seed horizon (C-2, E-2)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/lever-horizon-sweep.mjs
+          node tools/mutant-gate.mjs node tests/lever-horizon-sweep.mjs --selftest
       # tests/offer-alert.mjs
       - name: A trade offer reaches the friend's open screen at once, never the seller's, and says one line
         if: ${{ !cancelled() }}

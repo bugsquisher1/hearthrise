@@ -650,6 +650,8 @@
     "node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate": "db-replay",
     "node tests/frame-delta.mjs": "db-replay",
     "node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate": "db-replay",
+    "node tests/lever-horizon-sweep.mjs": "db-replay",
+    "node tools/mutant-gate.mjs node tests/lever-horizon-sweep.mjs --selftest": "db-replay",
     "node tests/offer-alert.mjs": "db-replay",
     "node tools/mutant-gate.mjs node tests/offer-alert.mjs --mutate": "db-replay",
     "node tests/party-hunting-blocks.mjs": "db-replay",

@@ -53,7 +53,8 @@ import {
    open?" read. A hunter's window is the SESSION's — a collect for a hunter is a
    hunt settle, and a hunter may not switch (hr_hunt_leave moves the pointer). */
 import { settleHunt, huntOpenOf, HUNT_SETTLE_MIN_MS, OWED_WINDOW_REASONS } from './hunt-settle.js';
-import { refusalBody, decidedFirst } from './envelope.js';
+import { refusalBody } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 import { FUEL_RUNS } from './catalogue.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { MONSTERS } from '../../../src/data/monsters.js';
@@ -257,7 +258,7 @@ export const APPLY_SQL = `
  */
 export async function runSetActivity(o) {
   const press = {};
-  return decidedFirst({ ...o, verb: VERB }, press, await switchOnce(o, press));
+  return decidedFirst({ ...o, verb: VERB }, press, (exec) => switchOnce({ ...o, exec }, press));
 }
 
 async function switchOnce(o, press) {

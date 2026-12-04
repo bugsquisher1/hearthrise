@@ -20,7 +20,7 @@
 --    decision of that account's key when it was decided for that hero AND that very request (the journal name; a house rung's name carries
 --    its rung after the offer), else null: not decided, still out, another request, another hero, another account, a caller the game does
 --    not admit. One primary-key read; no write, no budget, no state. The engine asks it only for a press it is about to refuse
---    (hr-accrue envelope.js decidedFirst), so an accepted press pays nothing for it.
+--    (hr-accrue press-decided.js decidedFirst), so an accepted press pays nothing for it.
 -- §2 THE SPLICES (marker PRESS-KEY-FIRST): the key read moves ahead of the refusal on the six RPCs above; nothing else of them moves. A
 --    decided clan answers with its card. A decided offer (sent or declined) answers its decision, with the envelope while the verb's own
 --    bucket allows the read (the state read is what that budget bounds; without it the client re-reads its hero).
@@ -80,7 +80,7 @@ returns jsonb language sql stable security definer set search_path = public, pg_
      and public.hr_admitted(p_user)
 $fn$;
 comment on function public.hr_press_decided(uuid, integer, uuid, text) is
-  '1121-press-key-first.sql: what a press already decided was told (hr-accrue envelope.js decidedFirst asks it for a press it is about to refuse). hr_engine only; no write, no budget, no state.';
+  '1121-press-key-first.sql: what a press already decided was told (hr-accrue press-decided.js decidedFirst asks it for a press it is about to refuse). hr_engine only; no write, no budget, no state.';
 do $mig$
 declare v_role text;
 begin

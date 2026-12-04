@@ -54,7 +54,7 @@ import { UNLOCK_OFFERS, UNLOCK_REFUSALS } from './unlock-catalogue.js';
 import { isGoldLadderOffer } from './gold-ladder-catalogue.js';
 import { isCompanionOffer } from './companion-catalogue.js';
 import { gateAndRead, refusalBody, shapeRefusal } from './spend.js';
-import { decidedFirst } from './envelope.js';
+import { decidedFirst } from './press-decided.js';
 
 /** The verb's own name — returned in every body so one client dispatcher can
     route a response without remembering what it asked for. */
@@ -137,7 +137,7 @@ export function resolveUnlockOffer(offerId) {
  */
 export async function runUnlockBuy(o) {
   const press = {};
-  return decidedFirst({ ...o, verb: VERB }, press, await buyOnce(o, press));
+  return decidedFirst({ ...o, verb: VERB }, press, (exec) => buyOnce({ ...o, exec }, press));
 }
 
 async function buyOnce(o, press) {

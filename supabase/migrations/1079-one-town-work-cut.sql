@@ -174,10 +174,13 @@ end $mig$;
 -- A RETRY AFTER 1094-bag-full-ends-hunt.sql KEEPS 1094's hr_apply (lane/b-bag-cap, as 1075's §3b keeps this file's): 1094 splices
 -- the stack fuse into this file's body, so a body carrying its marker is remembered here and put back by the block after §8, once this
 -- file's own checks ran on its own image. A first apply, and any apply before 1094, remembers nothing and puts nothing back.
+-- So too 1121-press-key-first.sql's hr_farm_harvest (this file's, its key read moved ahead of settle_first): a retry after 1121 keeps it.
 do $keep$
 begin
   perform set_config('hr.keep_1079', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
     where p.oid = 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)'::regprocedure and position('BAG-FULL-ENDS-HUNT (1094' in p.prosrc) > 0), ''), false);
+  perform set_config('hr.keep_1079_harvest', coalesce((select pg_get_functiondef(p.oid) from pg_proc p
+    where p.oid = 'public.hr_farm_harvest(integer,integer,uuid)'::regprocedure and position('PRESS-KEY-FIRST, 1121-press-key-first.sql' in p.prosrc) > 0), ''), false);
 end $keep$;
 
 -- ── §1 THE HEARTH'S BRIDGE: THE ITEM A FUEL RUN BURNS ────────────────────────────────────────────────────────────────────────
@@ -3869,7 +3872,7 @@ begin
   raise notice 'one-town-work-cut: the bench, its tax, its recipes and the old trades are gone; the hearth keeps its run; the farm pays the company; all green';
 end $$;
 
--- THE RETRY'S PUT-BACK (the block before §1): a body 1094-bag-full-ends-hunt.sql spliced goes back, byte for byte.
+-- THE RETRY'S PUT-BACK (the block before §1): a body 1094-bag-full-ends-hunt.sql or 1121-press-key-first.sql spliced goes back, byte for byte.
 do $keep$
 begin
   if coalesce(current_setting('hr.keep_1079', true), '') <> '' then
@@ -3877,6 +3880,11 @@ begin
     raise notice 'a retry after 1094-bag-full-ends-hunt.sql: its hr_apply is kept';
   end if;
   perform set_config('hr.keep_1079', '', false);
+  if coalesce(current_setting('hr.keep_1079_harvest', true), '') <> '' then
+    execute current_setting('hr.keep_1079_harvest');
+    raise notice 'a retry after 1121-press-key-first.sql: its hr_farm_harvest is kept';
+  end if;
+  perform set_config('hr.keep_1079_harvest', '', false);
 end $keep$;
 
 -- ── §9 THE SWITCH: the job slice is the town work from this instant (09 4.11 row 1). THE LAST STATEMENT ─────────────────────

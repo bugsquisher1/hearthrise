@@ -2732,7 +2732,7 @@ async function rules(M) {
       if (r.ok || r.message !== C[key]) return 'new password ' + name + ' reads ' + JSON.stringify(r.message) + ', not ' + key;
     }
     /* The forms: the rule under the Password field before any press, at the one minimum. */
-    const el = () => ({ textContent: '', disabled: false, classList: { toggle() {} }, addEventListener() {}, focus() {}, querySelector: () => el(), elements: { namedItem: () => null } });
+    const el = () => ({ textContent: '', disabled: false, classList: { toggle() {} }, addEventListener() {}, focus() {}, querySelector: () => el(), querySelectorAll: () => [], elements: { namedItem: () => null } });
     const screen = (mode) => { let html = ''; SI.renderAuthScreen({ set innerHTML(v) { html = v; }, querySelector: () => el() }, {}, mode, {}); return html; };
     const rule = '<p class="auth-lead" id="auth-password-rule">' + C.passwordRule + '</p>';
     for (const mode of ['create', 'set-password']) {

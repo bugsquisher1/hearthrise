@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: b7126fdb76206c413d622130ff8869ff4f1416f75539145aed39461c671b61a1
+--   digest: d1c474ed835673402a59b1ff3c54c532dd4326385993493d2cb55d20d055651d
 --   60 supplies, 168 hunts (named + training), 49 limits, 21 end reasons,
---   607 vendor values, 48 store supplies paid per use, 5 target modes,
+--   606 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
@@ -1709,7 +1709,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('bonesetters_staff', 65),
   ('bramble_blade', 45),
   ('briar_burr', 4),
-  ('bronze_arrowheads', 4),
   ('bronze_bar', 5),
   ('bronze_belt', 55),
   ('bronze_boots', 25),
@@ -2331,7 +2330,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 168
      or (select count(*) from public.hr_hunt_limits) <> 49
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 607
+     or (select count(*) from public.hr_hunt_vendor_value) <> 606
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

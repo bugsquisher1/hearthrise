@@ -447,8 +447,8 @@ const MUTANTS = [
   ['the stamina panel lets Tab out (WF-7)', 'src/shell/widgets/stamina-buy.js', ' && tabRound(box, e)) e.stopPropagation();', ') e.stopPropagation();'],
   ['the stamina panel gives no focus back (WF-7)', 'src/shell/widgets/stamina-buy.js', '  if (!open && box.contains(ctx.doc.activeElement)) plus.focus({ preventScroll: true });\n', ''],
   ['Leave hunt has no key (WF-6)', 'src/shell/window-focus.js', '() => fn() || press(e)', 'fn'],
-  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) && !modal() ?', '!modal() ?'],
-  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) && !modal() ?', ' && !modal() ?'],
+  ['Backspace in a field leaves the hunt (WF-6)', 'src/shell/window-focus.js', '!keyBelongsToField(e.target, e.key) && onWorld(e.target) ?', 'true ?'],
+  ['a window, a sheet or the stamina dialog passes the Leave key (WF-9)', 'src/shell/window-focus.js', ' && onWorld(e.target) ?', ' ?'],
   ['one press of the Leave key leaves (WF-9)', 'src/shell/window-focus.js', 'if (k.twice && (!armed || armed.k !== k)) {', 'if (false) {'],
   ['a held Leave key confirms itself (WF-9)', 'src/shell/window-focus.js', 'const k = !e.repeat && !e.ctrlKey', 'const k = !e.ctrlKey'],
   ['the Escape that lets the question go moves the windows too (WF-9)', 'src/shell/window-focus.js', ' if (esc) return true; }', ' }'],
@@ -457,7 +457,7 @@ const MUTANTS = [
   ['a window opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen) || Array', 'Array'],
   ['a popup opened by mouse passes the Leave key (WF-9, QA pass 15)', 'src/shell/window-focus.js', ' || Array.from(doc.querySelectorAll(POPUP)).some((x) => x.getClientRects().length > 0);', ';'],
   ['Chat open holds the Leave key (WF-6)', 'src/shell/window-focus.js', '!(wm.row(id) || {}).startsOpen', '!!id'],
-  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', ' && !modal() ? HOTKEYS', ' ? HOTKEYS'],
+  ['a key under a modal leaves the hunt (WF-6)', 'src/shell/window-focus.js', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen)', 'wm.openIds().some((id) => !(wm.row(id) || {}).startsOpen && !(wm.row(id) || {}).modal)'],
 ];
 
 async function main() {

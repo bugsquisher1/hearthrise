@@ -209,6 +209,13 @@ export const HUNTS_TEXT = Object.freeze({
   ask_ground: '{ground}: {who}',
   gathering: 'Gathering the party for {ground}…',
   party_on_way: 'Party heading to {ground}',
+  /* A LEADER'S START TAKES THE SEATS THAT ARE HERE (1127-party-start-leaves-away.sql; QA pass 15 B): the ask before it, its two presses,
+     and the line after it when a seat stayed in town (its seat kept, it joins the hunt when it is back) */
+  seat_away: '{names} is away',
+  seats_away: '{names} are away',
+  go_without: 'Go without {names}',
+  wait: 'Wait',
+  party_left: '{names}: away, seat kept',
   setting_off: 'Setting off for {ground}…',
   on_way: 'Heading to {ground}',
 });

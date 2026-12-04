@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 4399,
+  "replay_ms": 2905,
   "counts": {
     "tracked_names": 1241,
     "entries": 1043
@@ -10464,6 +10464,7 @@
       ],
       "touched_by": [
         "1106-party-pending-start.sql",
+        "1127-party-start-leaves-away.sql",
         "2026-10-25-party-invites.sql",
         "2026-10-27-core-bodies.sql",
         "2026-10-28-party-flow.sql",
@@ -10478,12 +10479,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "3a51cdcb6b5298255cace93fa16cedf6",
-        "norm_len": 8015,
+        "md5": "ebd22c817d40015bac37261f2082064b",
+        "norm_len": 8846,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1106-party-pending-start.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1106-party-pending-start.sql."
+      "why": "STAGED for the v0.2.144 release by 1106-party-pending-start.sql, 1127-party-start-leaves-away.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1127-party-start-leaves-away.sql."
     },
     {
       "sig": "hr_hunt_party_sweep(p_limit integer)",

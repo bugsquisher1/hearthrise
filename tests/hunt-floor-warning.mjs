@@ -329,7 +329,7 @@ async function run(base) {
   }
   ok('W2', asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }) }) === null && asks({ party: Object.assign(lead([]), { isLeader: false, me: 1 }), rejoining: true }) !== null, 'a member\'s Enter (the leader\'s) or its Rejoin asks wrong');
   ok('W2', /:alone$/.test((asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] }) || {}).key || '') && asks({ level: 20, free: [{ slot: 1, name: 'Kett' }], rejoining: true }) === null, 'a hero leaving its own in town is asked ' + JSON.stringify(asks({ level: 20, free: [{ slot: 1, name: 'Kett' }] })));
-  ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, armed ? t('controls.enter_anyway') :"), 'the press and the page do not read the one ask');
+  ok('W2', win.includes('if (ask && !askStands(sc, ask.key)) {') && win.includes('const armed = !!ask && askStands(sc, ask.key);') && win.includes("text(enter, armed ? askedPressWords(ask) :"), 'the press and the page do not read the one ask');
   {
     const sc = { msg: '' };
     AA.armAsk(sc, 'k', 'Press again to go');

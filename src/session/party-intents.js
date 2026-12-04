@@ -7,8 +7,10 @@
 // adds, each ONE intent naming only this character's slot and a hunt id or an
 // own slot (never a user id, never a number of the server's):
 //   startPartyHunt(account, cs, hunt)   the leader picks the ground at Start;
-//                                       every member walks in, or nobody
-//                                       (`not_ready` names each seat and why); an own
+//                                       every member who is here walks in, or nobody
+//                                       (`not_ready` names each seat and why); an away
+//                                       seat stays in town, seat kept, named in `left`
+//                                       (1127-party-start-leaves-away.sql); an own
 //                                       hero planned beside a seat walks in with them
 //                                       when it can (1106-party-pending-start.sql)
 //   dropPartyPick(account, cs)          the leader, when that press is over and went nowhere: the seats it warned are told no longer
@@ -68,7 +70,11 @@ async function settled(cs, ans, reread) {
   if (ans && ans.ok && b.ok === true) {
     await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
     /* 1051 hr_party_seat_own: while either hero hunts the answer is ok with `pending` (it joins at the next Start), no seat now (QA pass 2) */
-    return b.pending === true ? { ok: true, pending: true } : { ok: true };
+    const out = b.pending === true ? { ok: true, pending: true } : { ok: true };
+    /* 1127-party-start-leaves-away.sql: a Start names the seats it left in town (away, seat kept), by the names the server read */
+    const left = Array.isArray(b.left) ? b.left.slice(0, 8).filter((x) => x && typeof x.name === 'string' && x.name.trim())
+      .map((x) => ({ seat: Number.isInteger(x.seat) ? x.seat : null, name: x.name.trim().slice(0, 40), error: typeof x.error === 'string' ? x.error : null })) : [];
+    return left.length ? Object.assign(out, { left }) : out;
   }
   await afterRefusal(cs, ans);
   return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused', seats: seatsOf(b),

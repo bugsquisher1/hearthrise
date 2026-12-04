@@ -1214,6 +1214,14 @@
         "rounds": 3,
         "on": "2026-12-04",
         "why": "qa15-econ (deed gold-only rows) + qa15-server (the Work row's Amount picker and the server's count quote, the Carry on card's Storage draw) (+0.5 KB town, +0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 822976,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-04",
+        "why": "qa15-party: 'Go without <name>' / 'Wait' ask and the seat-kept line in go-ask, hunts, the end card (+0.5 KB town)"
       }
     ]
   }

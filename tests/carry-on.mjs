@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -86,6 +86,11 @@
 //              four in the party's instance, hero 0 leading. A stop of one hero alone stands (The rest hunt on, then another's cascade), a hero
 //              that cannot go is named, a company that stays leaves its leaver in town, another account's leader is waited for. THE HUNT
 //              VIEWED: the real client's Leave, stamps, card and press; the card comes 60 min after the last stamp whatever the hunt's length
+//   CO-AWAY    ONE RULE FOR A SEAT THAT IS AWAY, BY BOTH DOORS (1127-party-start-leaves-away.sql; QA pass 15 B: Enter with party answered "Nobody
+//              went in. Corwenna is away." where Carry on had gone without her). BROWSER CLOSED: Wren leads Marlow (another account, page
+//              closed); Wren's two bought blocks read whole after a day idle; Enter with party walks Wren into the party's instance and names
+//              Marlow in `left`, untouched on the same seat clock; the world tick settles Wren alone to her stamina end; Carry on does the same;
+//              unseen past the keep the sweep drops Marlow and Wren hunts on (the hunt viewed: tests/party-ui.mjs UI-AWAY)
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -1473,9 +1478,66 @@ async function homeViewed(db, M) {
   return bad;
 }
 
+/* ── CO-AWAY: ONE RULE FOR A SEAT THAT IS AWAY, BY BOTH DOORS, BROWSER CLOSED (1127-party-start-leaves-away.sql; QA pass 15 B: Brannoc's Enter
+   with party answered "Nobody went in. Corwenna is away." while the away card's Carry on had gone without her) ── */
+async function awayArm(db, M) {
+  const bad = [];
+  return H.inTx(db, async () => {
+    await heroes(db, M, A, 1, 400);
+    await heroes(db, M, B, 1, 400);
+    for (const u of [A, B]) await levelTo(db, M, u, 0, 10);
+    const r = await as(db, A, 'select public.hr_hunt_party_invite(0, $1, $2::uuid)', [NAMES[B][0], idem()]);
+    if (!r || r.ok !== true) return ['CO-AWAY HARNESS: the invite answered ' + JSON.stringify(r && r.error)];
+    const inv = await one(db, 'select id from public.hunt_party_invites where to_user = $1 and to_slot = 0 order by created_at desc limit 1', [B]);
+    const ac = await as(db, B, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [inv, idem()]);
+    if (!ac || ac.ok !== true) return ['CO-AWAY HARNESS: the accept answered ' + JSON.stringify(ac && ac.error)];
+    const party = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)', [A]);
+    /* Wren's page is open; Marlow's closed two minutes ago (seat kept eight more) */
+    await db.query(`insert into public.social_presence (user_id, slot, seen_at) values ($1, 0, now()), ($2, 0, now() - interval '2 minutes')
+                    on conflict (user_id) do update set seen_at = excluded.seen_at`, [A, B]);
+    await db.query("update public.hunt_party_members set joined_at = now() - interval '2 minutes' where party_id = $1", [party]);
+    const marlow = async () => (await q(db, `select (select count(*)::int from public.hunt_sessions where user_id = $1) sessions,
+      (select count(*)::int from public.hunt_party_members where party_id = $2 and user_id = $1) seated,
+      (select joined_at = now() - interval '2 minutes' from public.hunt_party_members where party_id = $2 and user_id = $1) clock`, [B, party]))[0];
+    /* NOTHING PAID IS LOST TO THE WAIT: Wren holds two bought blocks (a 16 h pool) and sat a day idle; the pool reads whole */
+    await db.query("update public.player_state set stamina_ms = 57600000, stamina_at = now() - interval '1 day' where user_id = $1 and slot = 0", [A]);
+    const pool = Number(await one(db, 'select public.hr_stamina_of($1::uuid, 0, now())::text', [A]));
+    if (pool !== 57600000) bad.push('CO-AWAY a day idle lowered the bought pool to ' + pool);
+    /* (a) ENTER WITH PARTY: Wren walks in on the party's instance, Marlow is named and stays seated, untouched, on the same clock */
+    const s = await as(db, A, 'select public.hr_hunt_party_start(0, $1, $2::uuid)', [THICKET, idem()]);
+    const open = await openOf(db, A);
+    if (!s || s.ok !== true || s.entered !== 1 || JSON.stringify((s.left || []).map((x) => x.name + ':' + x.error)) !== '["Marlow:away"]'
+      || open.length !== 1 || open[0].instance_id !== party) bad.push('CO-AWAY Enter with party answered ' + JSON.stringify(s && (s.error || s.left)) + ', open ' + JSON.stringify(open));
+    let m = await marlow();
+    if (m.sessions || m.seated !== 1 || m.clock !== true) bad.push('CO-AWAY Enter with party touched the away seat: ' + JSON.stringify(m));
+    /* ...the browser closes: the world tick settles the instance with Wren alone until her hunt ends on stamina; Marlow is never in it */
+    await backdate(db, A, 6, 60000);
+    await tickUntilHome(db, M, A);
+    if (await endsOf(db, A) !== '0:stamina') bad.push('CO-AWAY the tick ended ' + await endsOf(db, A));
+    m = await marlow();
+    if (m.sessions || m.seated !== 1) bad.push('CO-AWAY the world tick touched the away seat: ' + JSON.stringify(m));
+    /* (b) CARRY ON, the other door, on the same party: the same answer, Wren goes, Marlow stays seated on the same clock */
+    await db.query('update public.player_state set stamina_ms = 36000000, stamina_at = now() where user_id = $1 and slot = 0', [A]);
+    await ageEnded(db, A);
+    const p = await plan(db, A);
+    const v = await press(db, A, p ? p.gold : 0);
+    const again = await openOf(db, A);
+    if (!v || v.went !== 1 || again.length !== 1 || again[0].instance_id !== party) bad.push('CO-AWAY Carry on answered ' + JSON.stringify(v && (v.error || v.went)) + ', open ' + JSON.stringify(again));
+    m = await marlow();
+    if (m.sessions || m.seated !== 1 || m.clock !== true) bad.push('CO-AWAY Carry on touched the away seat: ' + JSON.stringify(m));
+    /* ...unseen past the keep, the sweep drops Marlow, and Wren hunts on */
+    await db.query("update public.social_presence set seen_at = now() - interval '11 minutes' where user_id = $1", [B]);
+    await db.query("update public.hunt_party_members set joined_at = now() - interval '11 minutes' where party_id = $1 and user_id = $2", [party, B]);
+    await db.query('select public.hr_hunt_party_sweep(200)');
+    m = await marlow();
+    if (m.seated !== 0 || (await openOf(db, A)).length !== 1) bad.push('CO-AWAY the sweep past the keep: Marlow seated ' + m.seated + ', Wren open ' + (await openOf(db, A)).length);
+    return bad;
+  });
+}
+
 const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: idemArm, bless: blessArm, loot: lootArm, apart: apartArm, words: wordsArm, apply: applyArm,
   four: fourArm, one: oneArm, door: doorArm, setup: setupArm, dress: dressArm, lines: linesArm, lead: leadArm, regear: regearArm, controls: controlsArm,
-  pending: pendingArm, carry: carryArm, home: homeArm };
+  pending: pendingArm, carry: carryArm, home: homeArm, away: awayArm };
 
 /* ── THE MUTANTS: a defect planted in the booted chain's live body (SQL) or a served copy of a client module ── */
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
@@ -1593,6 +1655,12 @@ const MUTANTS = [
     find: '  if p_preset <> 0 and not exists', replace: '  if false and not exists' },
   { name: 'another account\'s party is re-led', arm: 'lead', want: /^CO-LEAD another account/, fn: 'public.hr_party_lead_set(integer,integer,uuid)',
     find: '  if not public.hr_party_is_own(v_party, v_uid) then', replace: '  if false then' },
+  /* ONE RULE FOR AN AWAY SEAT (1127-party-start-leaves-away.sql; QA pass 15 B) */
+  { name: 'an away seat holds Enter with party back while Carry on goes without it (QA pass 15 B)', arm: 'away', want: /^CO-AWAY Enter with party answered/,
+    fn: 'public.hr_hunt_party_start(integer,text,uuid)', find: "      if v_why->>'error' = 'away' then", replace: '      if false then' },
+  { name: 'the party\'s Start marches the away seat in', arm: 'away', want: /^CO-AWAY Enter with party (answered|touched)/,
+    fn: 'public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)',
+    find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then', replace: '  if false then' },
   /* THE PENDING SEAT BY EVERY DOOR (1106-party-pending-start.sql) */
   { name: 'Enter with party never takes a planned seat (the QA bug)', arm: 'pending', want: /^CO-PENDING (closed\/start|viewed): the next/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
     find: "        if public.hr_company_seat_pending(v_uid, v_j) = 'seated' then\n          v_why := public.hr_party_seat_ready(v_pid,",

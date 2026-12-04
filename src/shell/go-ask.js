@@ -25,6 +25,7 @@ import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { levelOf } from '../session/character-sections.js';
 import { blessingsOf, nameOf } from '../session/item-sections.js';
 import { t } from '../render/player-text.js';
+import { listWords } from '../render/format.js';
 
 let ROWS = null;
 const rowOf = (hunt) => (ROWS || (ROWS = new Map(huntRows().map((r) => [r.hunt, r])))).get(hunt) || null;
@@ -48,18 +49,48 @@ const warnKey = (hunt, seats, risk) => hunt + ':' + seats.map((s) => s.seat).joi
  * button read "Enter with party" over an armed confirm). A leader's OTHER seats under the floor hear it first (`tell`: hr_hunt_party_warn goes
  * with the ask); heroes of this account left idle in town are named beside Bring (R-12; never a Rejoin); a hero above whom the ground stands reads
  * its words on the page and is asked once. `o`: { r, party, level, risk, free, rejoining }. Pure.
- * @returns {{ key: string, words: string, tell: boolean }|null}
+ * `without`: the names of the seats a leader's Start would leave in town (away), when there are any.
+ * @returns {{ key: string, words: string, tell: boolean, without?: string[] }|null}
  */
 export function enterAskOf(o) {
-  const { r, party, level } = o;
+  const { r, party } = o;
   if (!r || (party && !party.isLeader && !o.rejoining)) return null;
   const lead = party && !o.rejoining ? party : null;
+  const ask = floorAskOf(o, lead);
+  /* ...AND WHO IT WOULD LEAVE IN TOWN (QA pass 15 B: "Nobody went in. Corwenna is away." and Brannoc sat a day with Enter lit): the server's
+     Start takes the seats that are here (1127-party-start-leaves-away.sql), so the leader is asked first and the button reads Go without them */
+  const away = awaySeatsOf(lead);
+  if (!away.length) return ask;
+  const names = away.map((s) => s.name);
+  return { key: (ask ? ask.key : r.hunt) + ':without:' + away.map((s) => s.seat).join(), tell: ask ? ask.tell : false, without: names,
+    words: [t(names.length > 1 ? 'hunts.seats_away' : 'hunts.seat_away', { names: listWords(names) }), ask && ask.words].filter(Boolean).join(' · ') };
+}
+
+/* The rule's floor half: a seat under the ground's floor (told first), this account's idle heroes, this hero above whom it stands. */
+function floorAskOf(o, lead) {
+  const { r, party, level } = o;
   /* every seat under the floor is named, the leader too (QA pass 7: the ask read the three members and not Brennick); the party hears it only for its others */
   const under = lead ? seatsUnder(r, lead, level).under : [];
   if (under.some((s) => s.seat !== lead.me)) return { key: warnKey(r.hunt, under, o.risk), words: underWords(r, under, o.risk) + ' · ' + t('hunts.party_warned'), tell: true };
   const alone = o.rejoining ? '' : aloneWords(party, o.free);
   if (alone) return { key: r.hunt + ':alone', words: alone + ' · ' + t('hunts.enter_anyway_hint'), tell: false };
   return rangeWords(r, level) ? { key: r.hunt + ':me', words: t('hunts.enter_anyway_hint'), tell: false } : null;
+}
+
+/** THE SEATS A LEADER'S START WOULD LEAVE IN TOWN: another seat the server says is away (its page closed past the server's minute) and not
+    hunting. The leader's own heroes are never away. [] with no party to lead. Pure. */
+export function awaySeatsOf(lead) {
+  return lead && lead.isLeader ? lead.seats.filter((s) => s.seat !== lead.me && s.away && !s.hunting) : [];
+}
+
+/** The button an armed ask reads: "Go without Corwenna" when it leaves seats in town, else Enter anyway. Pure. */
+export const askedPressWords = (ask) => (ask && Array.isArray(ask.without) && ask.without.length ? t('hunts.go_without', { names: listWords(ask.without) }) : t('controls.enter_anyway'));
+
+/** A PARTY'S START, ANSWERED: where it went, and who the server left in town with the seat kept (1127-party-start-leaves-away.sql `left`,
+    names the server read): "Party heading to The Sewer · Corwenna: away, seat kept". Pure. */
+export function partyWentWords(hunt, res) {
+  const left = res && Array.isArray(res.left) ? res.left.filter((x) => x && typeof x.name === 'string' && x.name).map((x) => x.name.slice(0, 40)) : [];
+  return [t('hunts.party_on_way', { ground: huntName(hunt) }), left.length ? t('hunts.party_left', { names: listWords(left) }) : ''].filter(Boolean).join(' · ');
 }
 
 /* The Level the server states for this hero, or null. */

@@ -57,7 +57,7 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords } from '../go-ask.js';
 
 /* THE BLESS STEP ASKS BEFORE GOLD (QA pass 11 F4: 14,635 gp on one press, while Services asks): its question by its price, '' for a free one. */
 const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
@@ -308,7 +308,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
     const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? t('controls.enter_anyway') : own ? againAllWords(own.length) : t('controls.hunt_again'));
+    /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql) */
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(ask && askStands(sc, ask.key) ? ask : null) : own ? againAllWords(own.length) : t('controls.hunt_again'));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
     const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
@@ -524,5 +525,5 @@ function askedFirst(ctx, cs, sc, repaint, hunt, how) {
 /* THE LEADER'S HUNT AGAIN is the party's Start, as Enter's is (hunts.js). */
 function leadAgain(ctx, cs, sc, repaint, hunt) {
   if (askedFirst(ctx, cs, sc, repaint, hunt, 'party')) return;
-  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), 'Gathering the party for ' + huntName(hunt) + '…', () => 'Party heading to ' + huntName(hunt), cs);
+  runIntent(sc, repaint, () => startPartyHunt(ctx.account, cs, hunt), 'Gathering the party for ' + huntName(hunt) + '…', (res) => partyWentWords(hunt, res), cs);
 }

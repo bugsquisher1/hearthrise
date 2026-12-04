@@ -18,7 +18,7 @@
 //   S8 every buff type is sorted into COMBAT or IDLE, and only once
 //   S9 HEAL_ORDER is every heal, cheapest first
 //   M1 every drink is a mana item a Cooking job makes from one crop (the bench cut: src/data/trades.js jobFaces),
-//      a flavour line, and one drink never vends for more than 5x its crop
+//      a flavour line, and one drink never sells to the NPC for more than 5x its crop (both at vendorPriceOf: one crop is one drink)
 //   K1 heal, mana and ammo each have a shop supply paid per use
 //   B1 every shop supply is not an item, names a crafted partner of its kind,
 //      gives 3/4 of the partner's heal or mana (an arrow: 3/4 of its ammo bonus,
@@ -192,8 +192,10 @@ function checkDrinks(d, f) {
     if (!r) { f('M1', `'${id}' has no Cooking job`); continue; }
     const ins = r.inputs;
     if (ins.length !== 1 || !crops.has(ins[0])) f('M1', `'${id}' is not made from one Farming crop`);
-    const cropVendor = vendorPriceOf(ITEMS, ins[0]);
-    if (it.v > BATCH_FAUCET_CAP * cropVendor) f('M1', `'${id}' vends ${it.v} g a drink from a ${cropVendor} g crop (over ${BATCH_FAUCET_CAP}x)`);
+    /* what the NPC PAYS, both sides (lane/job-input-ratio): a drink's book is never its sale, the edge caps a job good at its set's share
+       (vendorPriceOf), and one crop presses into one drink, so the faucet is the drink's sale against its crop's */
+    const cropVendor = d.vend(ITEMS, ins[0]), drinkVendor = d.vend({ ...ITEMS, ...d.drinks }, id);
+    if (drinkVendor > BATCH_FAUCET_CAP * cropVendor) f('M1', `'${id}' sells for ${drinkVendor} g a drink from a ${cropVendor} g crop (over ${BATCH_FAUCET_CAP}x)`);
   }
 }
 
@@ -373,7 +375,7 @@ export function check(d) {
 }
 
 const REAL = () => ({
-  rows: SUPPLY_ROWS, items: ITEMS, drinks: DRINK_ITEMS, drinkJobs: jobFaces().filter((j) => j.trade === 'cooking'), basics: BASIC_SUPPLIES,
+  rows: SUPPLY_ROWS, items: ITEMS, drinks: DRINK_ITEMS, drinkJobs: jobFaces().filter((j) => j.trade === 'cooking'), basics: BASIC_SUPPLIES, vend: vendorPriceOf,
   combatBuffs: COMBAT_BUFF_TYPES, targets: TARGET_MODES, consumable: CONSUMABLE_RULES, supply: SUPPLY_SOURCE, onEmpty: ON_EMPTY,
   hunts: HUNTS, guides: BAG_GUIDE_BY_HUNT,
   /* every rune of a family an active spell spends (a slot may name any tier of it): the ability row keys the Chalked one */
@@ -422,7 +424,7 @@ function selftest() {
         cost: [{ kind: 'currency', id: 'gold', amount: gold }], grant: [{ kind: 'item', id: 'cooked_shrimp', amount: 5 }] }];
     }],
     ['B3', 'a big shop heal cheaper per point than a small one (Lobster 3.3 g vs Trout 4.0 g)', (d) => { withBasic(d, 'salted_lobster', { price: 60 }); }],
-    ['M1', 'a drink batch that vends over 5x its crop', (d) => { d.drinks = { ...d.drinks, turnip_juice: { ...d.drinks.turnip_juice, v: 100 } }; }],
+    ['M1', 'a drink that sells for over 5x its crop (the job cap stops holding it)', (d) => { const real = d.vend; d.vend = (items, id) => (id === 'turnip_juice' ? 100 : real(items, id)); }],
     ['M1', 'a drink no Cooking job makes', (d) => { d.drinkJobs = d.drinkJobs.filter((r) => r.output !== 'pumpkin_cider'); }],
     ['L1', 'the food cooldown back at 1 s', (d) => { d.consumable = Object.freeze({ ...CONSUMABLE_RULES, laneMs: 1000 }); }],
     ...['earth', 'water', 'fire', 'ice', 'poison', 'rupture'].map((family, i) => ['B1', `a free ${family} rune behind its store row`, (d) => {

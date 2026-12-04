@@ -759,7 +759,8 @@ async function runTests(M) {
   await t('T5 with gold to spend the card names ONE next buy the purse covers, from the server\'s sections, last and never the gold press', async () => {
     const { NB } = M;
     /* audit 2026-11-15 F12/F20 and the Practice Shield worn to 87: a tank at 31 with an Ironbound Shield on offer (the Bronze-Rimmed is the Practice Shield's equal since 28-named-pieces.md) */
-    const tank = { weapon: 'steel_sword', shield: 'practice_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
+    const tank = { weapon: 'steel_sword', shield: 'practice_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt',
+      necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
     const noBelt = { ...tank }; delete noBelt.belt;
     const sk = { defense: { level: 31, xp: 0 }, melee: { level: 31, xp: 0 } };
     const shop = (...o) => ({ offers: o.map(([item, price, kind]) => ({ offer: 'shop.' + item, item, kind: kind || 'gear', price })), bids: new Map() });
@@ -771,8 +772,9 @@ async function runTests(M) {
     eq(shield && [shield.kind, shield.title, shield.words, shield.icon, shield.place], ['gear', 'Next buy: Ironbound Shield (200 gp)', GUARD, 'ironbound_shield',
       { kind: 'shop', item: 'ironbound_shield' }], 'a Shop piece better than the worn one, its price and what it adds');
     /* a bare slot first, though dearer; a piece worse than the worn one, another style's, or past the purse is never named */
-    const bare = buy({ equipment: noBelt, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
-    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Absorb armor, +22 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
+    /* at Level 12, where the Bronze Belt is one tier behind (23.8: past that a bare slot is a find) */
+    const bare = buy({ equipment: noBelt, level: 12, shop: shop(['ironbound_shield', 200], ['bronze_belt', 250]) });
+    eq(bare && [bare.title, bare.words], ['Next buy: Bronze Belt (250 gp)', '+2 Absorb armor, +12 health, empty belt slot'], 'an empty slot comes first, though dearer (the Ironbound at 200 is cheaper)');
     /* A TANK'S SHIELD BEHIND ITS LEVEL IS A FIND (12-targets 22.9; QA pass 13: Practice Shield to Level 38, no shield ever suggested): the best it may wear and where
        it drops; none past the worn one's tier */
     const kept = { ...tank, shield: 'coppercap_shield' }, off = buy({ shop: shop() });
@@ -793,8 +795,9 @@ async function runTests(M) {
     const dressed = tank;
     const noGloves = { ...dressed, shield: 'coppercap_shield' }; delete noGloves.gloves;
     const gloves = shop(['leather_gloves', 160]);
-    eq(buy({ equipment: noGloves, shop: gloves }).title, 'Next buy: Leather Gloves (160 gp)', 'a heavy hero\'s bare gloves slot is sold the medium pair (a bare slot takes any weight)');
-    eq(buy({ equipment: noGloves, shop: gloves, prefer: 'medium', chosen: 'medium' }).title, 'Next buy: Leather Gloves (160 gp)', 'a medium hero is sold them too');
+    /* at Level 12, where the tier-1 pair is one tier behind (23.8) */
+    eq(buy({ equipment: noGloves, level: 12, shop: gloves }).title, 'Next buy: Leather Gloves (160 gp)', 'a heavy hero\'s bare gloves slot is sold the medium pair (a bare slot takes any weight)');
+    eq(buy({ equipment: noGloves, level: 12, shop: gloves, prefer: 'medium', chosen: 'medium' }).title, 'Next buy: Leather Gloves (160 gp)', 'a medium hero is sold them too');
     const isFind = (find, kind) => { const fit = find && ITEMS[find.icon];
       return [find && find.kind, find && new RegExp('^Next upgrade: .+ \\(' + kind + '\\)$').test(find.title), fit && fit.slot, fit && fit.armourClass, fit && fit.reqLv <= 31, find && find.words, find && find.place]; };
     const want = (find, slot) => ['find', true, slot, 'plate', true, (wherePlaces(find && find.icon)[0] || {}).words, (wherePlaces(find && find.icon)[0] || {}).place];
@@ -806,8 +809,8 @@ async function runTests(M) {
     eq(isFind(helmFind, 'heavy helmet'), want(helmFind, 'helmet'), 'a better piece of a worn off weight is never the buy');
     /* the Shop's Bronze Belt moves a worn Leather Belt to the chosen weight, and the line says what the move gives up beside what it adds; a worn
        Studded Leather Belt (tier 2) is never moved to it (a lower tier) */
-    const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, shop: shop(['bronze_belt', 220]) });
-    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +22 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
+    const move = buy({ equipment: { ...dressed, belt: 'leather_belt' }, level: 12, shop: shop(['bronze_belt', 220]) });
+    eq(move && [move.kind, move.title, move.words], ['gear', 'Next buy: Bronze Belt (220 gp)', '+2 Absorb armor, +12 health, −1 Dodge armor vs Leather Belt'], 'a move to the chosen weight, its cost said');
     eq(buy({ equipment: { ...dressed, belt: 'studded_belt' }, shop: shop(['bronze_belt', 220]) }).kind, 'find', 'never a lower tier');
     eq(buy({ equipment: { ...dressed, shield: 'coppercap_shield' }, shop: gloves }), null, 'a full set of the hero\'s weight: nothing to find');
     /* the dummy's next skill, a house to hold it, nobody on it */
@@ -839,6 +842,24 @@ async function runTests(M) {
       'with the bag sorted the card still names the buy, and Hunt again stays the press');
     const all = steps({ buy: shield });
     eq([all.steps.map((s) => s.id), all.primary], [['equip', 'sell', 'deposit', 'bless', 'buy'], 'equip'], 'after the other steps, never ahead of them');
+    /* NEVER A PIECE FAR BEHIND THE HERO (designer, 12-targets 23.8 (1); QA pass 15: "Next buy: Fang Studs (195 gp)" at Level 100 with 17M gold):
+       a Shop piece more than one gear tier under what the hero's Level wears is never the buy, and the find names the hero's own piece and
+       where it drops; the jewelry slots are read as armor is, and a slot with no fitting piece anywhere names nothing, never a starter piece */
+    const rune = { weapon: 'rune_sword', shield: 'runebound_shield', helmet: 'rune_helm', body: 'rune_platebody', pants: 'rune_platelegs', boots: 'rune_boots',
+      gloves: 'rune_gauntlets', belt: 'rune_belt', necklace: 'wolfbone_torc', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const at100 = (over) => buy(Object.assign({ purse: 17000000, equipment: rune, skills: { defense: { level: 100, xp: 0 }, melee: { level: 100, xp: 0 } }, level: 100,
+      shop: shop(['fang_studs', 195], ['seam_jasper_band', 1500]) }, over || {}));
+    eq(at100(), null, 'Level 100, earrings bare: never the Fang Studs, nor the Seam Jasper Band over a worn Banded Signet, and no starter piece named as a find');
+    const noGl = { ...rune }; delete noGl.gloves;
+    const g100 = at100({ equipment: noGl, shop: shop(['leather_gloves', 160], ['fang_studs', 195]) });
+    eq(g100 && [g100.kind, g100.title, g100.icon, g100.place], ['find', 'Next upgrade: Rune Gauntlets (heavy gloves)', 'rune_gauntlets', { kind: 'hunt', hunt: 'pyre_field' }],
+      'Level 100, gloves bare: the gloves its Level wears and the ground that drops them, not the Shop\'s Leather Gloves');
+    const noEar = { ...tank }; delete noEar.earrings;
+    const sk40 = { defense: { level: 40, xp: 0 }, melee: { level: 40, xp: 0 } };
+    const e40 = buy({ equipment: noEar, skills: sk40, level: 40, shop: shop(['fang_studs', 195]) });
+    eq(e40 && [e40.kind, e40.title], ['gear', 'Next buy: Fang Studs (195 gp)'], 'Level 40: the Fang Studs are one tier behind, still the buy');
+    const f40 = buy({ equipment: noEar, skills: sk40, level: 40, purse: 150, shop: shop(['fang_studs', 195]) });
+    eq(f40 && [f40.kind, f40.title, f40.place], ['find', 'Next upgrade: Fang Studs (earrings)', { kind: 'shop', item: 'fang_studs' }], 'a bare earrings slot is read as armor is');
   });
 
   await t('T6 THE NEXT GROUND: back from a ground the Hunts list no longer recommends, the card names the step up it does, by the server\'s Levels, and Show opens it', async () => {
@@ -1039,7 +1060,8 @@ async function runTests(M) {
   await t('T9 NEXT BUY WALKS THE WHOLE SHELF: each shelf\'s next rung, the cheapest the purse covers, else the nearest with what it needs', async () => {
     const { NB } = M;
     const { targetOf } = await import(pathToFileURL(join(M.ROOT, 'src/shell/goto.js')).href);
-    const tank = { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
+    const tank = { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt',
+      necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
     const sk = { defense: { level: 31, xp: 0 }, melee: { level: 31, xp: 0 }, mining: { level: 1, xp: 0 } };
     const shelf = (over) => NB.nextBuy(Object.assign({ purse: 5000, equipment: tank, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null,
       bag: [], bank: [], chests: null, bagGrow: null, slot: null, refill: null }, over || {}));
@@ -1085,7 +1107,7 @@ async function runTests(M) {
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
     eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');
     eq([shelf({ equipment: noGloves, refill }).kind, shelf({ refill }).kind], ['find', 'refill'], 'a refill behind a find');
-    eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.bronze_belt', item: 'bronze_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
+    eq(shelf({ ...all, equipment: bare, shop: { offers: [{ offer: 'shop.iron_belt', item: 'iron_belt', kind: 'gear', price: 200 }], bids: new Map() } }).kind, 'gear', 'gear first');
     const said = [shelf(all), bagRow, shelf({ refill })].flatMap((b) => [b.title, b.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
     eq(said, [], 'every line a label, no full stop, semicolon or dash');
 
@@ -1266,8 +1288,13 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "r.kind !== 'refill')" },
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill')", to: "!r.waits)" },
   { test: 'T5', file: NEXT, from: '    const p = now[0] || later[0];', to: '    const p = later[0] || now[0];' },
-  { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)));", to: '&& false));' },
+  { test: 'T5', file: NEXT, from: "&& offWeight(ITEMS[eq[s]], o.chosen)) : []);", to: '&& false) : []);' },
   { test: 'T5', file: NEXT, from: '.concat((p.costs || []).slice(0, 1))', to: '' },
+  { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id)' },
+  { test: 'T5', file: NEXT, from: 'price.has(p.id) && fitsLevel(ITEMS[p.id], o.level)', to: 'price.has(p.id) && (p.replaces || fitsLevel(ITEMS[p.id], o.level))' },
+  { test: 'T5', file: NEXT, from: 'pool.filter((id) => fitsLevel(ITEMS[id], level))', to: 'pool.filter(() => true)' },
+  { test: 'T5', file: NEXT, from: '.concat(jewelSlots().filter((s) => !eq[s]))', to: '' },
+  { test: 'T5', file: NEXT, from: 'const TIERS_BEHIND = 1;', to: 'const TIERS_BEHIND = 0;' },
   { test: 'T3', file: TOWN, from: "else if (did.has(step.id)) out.push(Object.assign(step, { done: true, title: step.doneTitle || did.get(step.id) || step.title, words: '' }));", to: '' },
   { test: 'T3', file: TOWN, from: "done: true, title: step.doneTitle || did.get(step.id) || step.title, words: ''", to: "done: true, words: ''" },
   { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },

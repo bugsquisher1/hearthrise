@@ -449,11 +449,10 @@ export function createCanvasBackend(o) {
   }
 
   function viewOf(state, t0) {
-    /* ONE zoom for every scene (measure()); the camera looks at the hero (or `state.camera`) inside, and keeps
-       the hero in, the part of the stage the docked windows leave uncovered */
+    /* ONE zoom for every scene (measure()); the camera looks at the hero (or `state.camera`) inside the part of the
+       stage the docked windows leave uncovered, clear of the keep-only cover (Chat at its home), which centres nothing */
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
-    /* ...and holds it clear of the keep-only cover (Chat at its home, camera.js), which centres nothing */
     return frameView(state.camera || state.hero, W / z, H / z, map, z, T,
       { inset: Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}), keep: state.hero,
         from: camFrom, sinceMs: t0 - insetSince });

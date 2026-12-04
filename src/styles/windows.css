@@ -983,6 +983,9 @@
    Sign out. The desktop has the strip, the tooltips and the right-click, and shows none of them. */
 .hw-phone-only, .hw-char-invite { display: none; }
 .hw-char-waits, .hw-phone-word { display: none; }
+/* a touch screen of any size holds where a mouse right-clicks (QA pass 14: a tablet read "Right-click") */
+:root.is-touch .hw-phone-word { display: inline; }
+:root.is-touch .hw-desk-word { display: none; }
 /* The rename panel (Tyler 10-22: a new name costs gold): shown only for the hero whose Rename was pressed. */
 .hw-rename { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line-soft); }
 .hw-rename.is-on { display: block; }

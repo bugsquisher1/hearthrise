@@ -34,7 +34,7 @@ const HALLMARK = paneDoor(new URL('./hallmark-pane.js', import.meta.url).href + 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs' }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
 
-/** The skeleton: the hearth's line, the work day, the bought work, the Jobs list, the trades, the press's answer. */
+/** The skeleton: the hearth's line, the work day, the Jobs list, the bought work, the trades, the press's answer. */
 export function renderWork() {
   const tab = (id, label) => '<button type="button" role="tab" class="hw-tab" data-hs-act="tab" data-tab="' + id + '">' + esc(label) + '</button>';
   /* the list scrolls, the press's answer stands under it in its own room (QA pass 10: stuck to the list's foot it lay over the rows) */
@@ -45,11 +45,12 @@ export function renderWork() {
     + '<div class="hw-burying hw-work-now" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="work-stop">' + t('controls.stop') + '</button></div>'
     /* THE WORK DAY (1059-company-trades.sql): today's town work left; nothing gates on it here, the server stops the work */
     + '<p class="hs-note hw-work-day" role="status"></p>'
-    + workBlocksPaneHtml()
     /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17) */
     + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
     + jobsPaneHtml()
     + '<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>'
+    /* THE BOUGHT WORK AT THE LIST'S FOOT (QA pass 14: at 844x390 it stood over every job and no Start showed unscrolled); patch lifts it under the day once the day is spent */
+    + workBlocksPaneHtml()
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -77,6 +78,9 @@ renderWork.patch = function patchWork(body, ctx) {
   const dayEl = root.querySelector('.hw-work-day');
   text(dayEl, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
   cls(dayEl, 'is-off', !day);
+  /* a spent day's next press is a block, so the block stands under the day; with work left, the first job does */
+  const blocks = root.querySelector('.hw-work-blocks'), above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-hallmark');
+  if (above.nextElementSibling !== blocks) above.after(blocks);
   patchWorkBlocksPane(root, ctx, sc);
   patchJobsPane(root, ctx, sc);
   /* a crafted piece's Hallmark or reforge, while the server offers this hero one at that bench */

@@ -575,6 +575,9 @@
   .hs-launchers::before { content: ''; position: absolute; left: -2px; right: 0; bottom: 0; border-bottom: var(--art-3) solid transparent;
     border-image: url('../../assets/ui/steel-frame-thin.png') 3 / 0 0 var(--art-3) 0 stretch; image-rendering: pixelated; pointer-events: none; }
   .hs-win-head .hs-key, .hs-launch::before { display: none; }
+  /* THE PHONE LAYOUT HAS NO KEYS EITHER (key-words.js keylessOn; QA pass 14: a phone whose browser reports a hover never gets
+     :root.is-touch, and the Town sheet stood a key under every window): no key in a group's sheet, no hover chip (the Controls page and a help line's keys: settings-model.js, shell.js) */
+  .hs-launch-key, .hs-keytip::before { display: none; }
   /* A GROUP'S MENU IS A SHEET (CLAUDE.md §7: never a bottom nav): it slides out at the right under the icon row, where a window's sheet
      stands, with the sheet's steel spine; its windows two to a line at a thumb's height, so eight fit the shortest phone unscrolled. */
   .hs-launch-menu {

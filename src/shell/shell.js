@@ -49,6 +49,7 @@ import { createHudRoom, homeKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headHtml, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
+import { keylessOn } from './key-words.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen } from './launcher-coach.js';
 import { coachWindow } from '../data/hunt-tutorial.js';
 import { WINDOW_RENDERERS, WIDGET_RENDERERS } from './renderers.js';
@@ -148,7 +149,7 @@ export function mountShell(root, o) {
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-label', row.label);
     /* one band for every window: glyph, Back, title, ?, key, Close (./window-head.js) */
-    el.innerHTML = headHtml(row, ctx.glyphs, doc.documentElement.classList.contains('is-touch'))
+    el.innerHTML = headHtml(row, ctx.glyphs, keylessOn(ctx))   // no key in the help line on a touch screen or the phone layout
       /* the coach's card when it points into this window (coach() below), above the body: it covers nothing */
       + '<div class="hs-win-coach"></div>'
       + '<div class="hs-win-body" data-hs-body></div>' + gripHtml(row);

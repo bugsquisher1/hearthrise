@@ -17,6 +17,7 @@
 import { floatShown, withFloat } from '../hunt-view/float-prefs.js';
 import { switchOn, setSwitch, switchValue, setSwitchValue } from '../session/player-switch.js';
 import { serverNowOf } from '../session/hunt-sections.js';
+import { keylessOn } from './key-words.js';
 
 const residueOf = (ctx) => (ctx.character && ctx.character.record && ctx.character.record.residue) || {};
 /* Every hero this account has open, the viewed one among them (a store that is the player's, not one hero's). */
@@ -25,7 +26,9 @@ export const peersOf = (ctx) => {
   return !ctx.character || all.includes(ctx.character) ? all : all.concat(ctx.character);
 };
 
+/* A key row (Controls) is listed only where there are keys: never on a touch screen or the phone layout, by tab or by search (QA pass 14). */
 export function visible(ctx, row) {
+  if (row.type === 'hotkey' && keylessOn(ctx)) return false;
   return typeof row.visibleWhen !== 'function' || row.visibleWhen(ctx) !== false;
 }
 

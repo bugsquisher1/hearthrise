@@ -1401,13 +1401,20 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 ### 23.5 The Homestead deed is gold alone (QA pass 15 A; designer, lane/qa15-econ, 2026-12-04)
 
-**How it plays:** after the first party hunt the House reads "Hearthside Homestead · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crate, the Garden and the Farmstead open as their goods come in.
+**How it plays:** after the first party hunt the House reads "Hearthside Homestead · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
 
 **Found (QA pass 15 A, build 4c883f4d7c):** a four held 486,449 gold on day 1 and 1,052,364 on day 3 with nothing bought. The deed asked for 20 Copper Ore and 30 Normal Log. Every room, chest and the dummy sat behind it, and a company hunts its first day before any hero works (a hero hunts or works, never both), so day 1 had nothing open. The 23.1 model bought the whole first House on day 1 because it never asked for the goods, and it left the dummy out.
 
 **Ruled: the door is gold, the rooms are town work.** `src/data/shops.js` `property.homestead` asks 26,000 and nothing else (`1011` regenerated, STAGED, S-56). Every other deed, room and chest keeps its goods. The model now waits a night for a row's town goods (`first-weeks.mjs` `GOODS_FROM_DAY` 2) and counts the dummy's ladder as a House row. The band tightens from 3 days to half a day of idle pay (`PURSE_DAYS_MAX` 0.5, EL-WEEK): on no day of week one does a company hold its pay with nothing open to save for. MEASURED (the model): the most idle day, every shape, 1.0 day of pay with the old deed, 0.0 now. A new EL-WEEK mutant puts the ore and logs back and turns red.
 
-PLAYED_AFTER
+**PLAYED** (`tools/qa/local-world.mjs`, a fresh account: the Cellar to Level 5, the recruit press, the four on the advised ground, every buy pressed in the House window, the night's Mining and Woodcutting jobs, day skips; no console error). The four earns 436,000 to 471,000 a day either way.
+
+| | Day 1 | Day 2 | Day 3 |
+|---|---|---|---|
+| Old deed | 0 bought, purse 443,532 (a day of pay idle) | deed, crate, dummy x3 (839,000), purse 82,700 | |
+| Gold deed | deed, dummy x2 (426,000), purse 14,642 | crate, dummy (413,000), purse 72,966 | Thicketwood Chest, purse 488,614, saving for the dummy's last skill (600,000) |
+
+With the old deed a player who runs no job (QA's, whose ore a smelt took) idles every day: 1,052,364 on day 3. With the gold deed the dummy carries days 1 to 3 on gold alone and the goods rows follow the jobs.
 
 ### 23.6 No Bronze arrow is made (QA pass 15 A)
 

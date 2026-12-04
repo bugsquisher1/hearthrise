@@ -16,7 +16,7 @@
 //   PG-3  the party block's question names who is covered AND, from the server's quote, who is not ("Not covered: Brenna (another
 //         player)"); the Shop's Services quote line says the same; a party of one never reads "One block" in the bar's panel
 //   PG-6  a job stopped before its first set reads "Last job: Turnip stopped · Fee returned", never "0 Turnip · +0 Farming XP"; a job
-//         that worked any set keeps the made line; the Work window draws it
+//         that worked any set keeps the made line; the Work window draws it (its box always holds a line: no job yet reads work.job_none)
 //   PG-7  one Blessing bought: the Bless all line under it does not repeat the answer's "Blessed"
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
@@ -48,7 +48,7 @@ async function run(base) {
   const none = { name: 'Turnip', attempts: 0, plain: 0, fine: 0, master: 0, refunded: 143, xp: 0 };
   ok('PG-6', JW.nothingMadeWords(none) === 'Last job: Turnip stopped · Fee returned', 'a job that made nothing reads ' + JSON.stringify(JW.nothingMadeWords(none)));
   ok('PG-6', JW.nothingMadeWords({ ...none, attempts: 2, plain: 2, xp: 40 }) === '' && JW.nothingMadeWords(null) === '', 'a job that worked a set loses its made line');
-  ok('PG-6', read('src/shell/windows/work-jobs.js').includes("!last || job ? '' : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
+  ok('PG-6', read('src/shell/windows/work-jobs.js').includes("job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last',"), 'the Work window does not draw it');
   /* PG-7 */
   const b = { tiers: [1] };
   ok('PG-7', SV.blessAllWhy(b, 0, { msg: 'Blessed', pending: false }, false) === '', 'one Blessing reads Blessed twice');

@@ -504,6 +504,8 @@ async function checks(overrides, shots, opts) {
         /* (the gathering tools' warnings, on a sale and in Storage, left with the tools: 09-crafting 4.17) */
         /* The House: a short material's source sits under its cost. */
         await openWin(page, 'e', 'house');
+        /* the House loads on its first open (lane/boot-doors2): its door's one line stands until the deed is drawn */
+        await wait(page, () => document.querySelector('[data-hs-win="house"] .hw-deed > *'), null, 4000);
         const house = await say('[data-hs-win="house"] .hw-deed');
         if (!/Oak Plank 6 \(none in bag or Storage\)/.test(house || '') || !/Silk Thread 8[^.]*Dropped by .* at Mill Cellar/.test(house || '')) fails.push('AW-60 the House reads ' + house);
         /* (a bench row's short input and no-buyer tag, and the tool line, left with the client's bench: 09-crafting 4.17) */

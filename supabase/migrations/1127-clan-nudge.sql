@@ -23,7 +23,9 @@
 --    exception block: a push failure never fails the clan verb.
 -- §2 THE TRIGGERS, the one place every path passes:
 --      clan_invites AFTER INSERT OR UPDATE   a live invite (not accepted, not revoked) that is new or renewed (created_at moved: hr_clan_invite
---                                            upserts a standing invite): the invited account, from the inviter
+--                                            upserts a standing invite): the invited account, from the inviter. A RENEWAL tells again
+--                                            only when the invite it renews is 10 minutes old or more (Security part D, D-3: an officer's
+--                                            loop pushed every renewal); hr_clan_invite_decline (1129-clan-review-d.sql) is the invited's no
 --      clan_members AFTER DELETE             a member row gone by ANOTHER account's act (clan_kick): the removed account, from the remover.
 --                                            Its own Leave is the caller (§1 spares it); a cascade from a deleted clan names no live clan
 --                                            and sends nothing.
@@ -78,12 +80,17 @@ end $fn$;
 -- ── §2 THE TRIGGERS ───────────────────────────────────────────────────────────────────────────────
 create or replace function public.hr_clan_nudge_trg()
 returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
-declare v_c public.clans%rowtype; v_by uuid;
+declare
+  -- A RENEWAL'S COOLDOWN (pre-EA Security review part D, D-3, lane/sec-fix-d 2026-12-04): an officer looping hr_clan_invite renewed the
+  -- standing invite 12 times a minute and each renewal pushed an alert with Accept. A renewal tells again only once the invite it renews
+  -- is this old; the invited account says no with hr_clan_invite_decline (1129-clan-review-d.sql).
+  c_renew constant interval := interval '10 minutes';
+  v_c public.clans%rowtype; v_by uuid;
 begin
   -- CLAN-NUDGE (1127-clan-nudge.sql): an invite new or renewed tells the invited; a member removed by another tells the removed.
   if tg_table_name = 'clan_invites' then
     if new.accepted_at is not null or new.revoked_at is not null then return null; end if;
-    if tg_op = 'UPDATE' and old.created_at is not distinct from new.created_at then return null; end if;
+    if tg_op = 'UPDATE' and (old.created_at is not distinct from new.created_at or old.created_at > now() - c_renew) then return null; end if;
     select * into v_c from public.clans where id = new.clan_id;
     if v_c.id is null then return null; end if;
     perform public.hr_clan_nudge(new.user_id, new.invited_by, jsonb_build_object('kind', 'invite', 'clan', v_c.name, 'tag', v_c.tag,
@@ -124,7 +131,8 @@ end $grants$;
 --   k0  grants: no client or engine role may execute either function; hygiene STRICT
 --   k1  ★ an invite reaches the invited account's inbox once, as { t:'clan', kind:'invite' } under event 'clan', privately, naming the clan
 --       and the inviter; never the inviter's
---   k2  a renewed invite tells again; an account closed in every client gets none
+--   k2  renewals inside the cooldown tell nothing, one after it tells once (amended for Security D-3: k2a required every renewal to
+--       push); an account closed in every client gets none
 --   k3  ★ a removal reaches the removed account, naming the clan and the remover; a member's own Leave tells nobody
 --   k4  a push failure never fails the clan verb (probe transport only)
 do $$
@@ -198,12 +206,23 @@ begin
       raise exception 'k1c: the inviter was told of its own invite'; end if;
 
     -- ── k2: A RENEWED INVITE, AND A CLOSED GAME ───────────────────────────────
-    update public.clan_invites set created_at = now() - interval '1 hour' where user_id = c_b and clan_id = v_clan;   -- an older invite stands
+    -- k2a (Security part D, D-3): a renewal inside the cooldown pushes nothing, however often; one after it pushes once
     delete from realtime.messages where topic = public.hr_chat_inbox_topic(c_b);
     delete from public.hr_rate_counters where user_id = any (v_u);
+    for v_i in 1 .. 5 loop
+      v := public.hr_clan_invite(c_b::text);
+      if coalesce(v->>'ok', '') <> 'true' then raise exception 'k-fixture: A''s renewal answered %', v; end if;
+    end loop;
+    if (select count(*) from realtime.messages where topic = public.hr_chat_inbox_topic(c_b) and event = 'clan') <> 0 then
+      raise exception 'k2a: % renewals inside the cooldown pushed % time(s), want none (part-d D-3: an officer''s loop alerted every renewal)', 5,
+        (select count(*) from realtime.messages where topic = public.hr_chat_inbox_topic(c_b) and event = 'clan'); end if;
+    update public.clan_invites set created_at = now() - interval '1 hour' where user_id = c_b and clan_id = v_clan
+       and accepted_at is null and revoked_at is null;   -- an older invite stands
+    v := public.hr_clan_invite(c_b::text);
     v := public.hr_clan_invite(c_b::text);
     if (select count(*) from realtime.messages where topic = public.hr_chat_inbox_topic(c_b) and event = 'clan') <> 1 then
-      raise exception 'k2a: a renewed invite was not told again (the invite upserts its standing row)'; end if;
+      raise exception 'k2a: a renewal after the cooldown (and one more at once) pushed % time(s), want once',
+        (select count(*) from realtime.messages where topic = public.hr_chat_inbox_topic(c_b) and event = 'clan'); end if;
     v := public.hr_clan_invite(c_d::text);
     if exists (select 1 from realtime.messages where topic = public.hr_chat_inbox_topic(c_d)) then
       raise exception 'k2b: an account closed in every client was pushed to'; end if;

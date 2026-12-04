@@ -243,6 +243,42 @@ const CHAIN_AT = 3;
 const codeOnly = (src) => src.replace(/\r\n/g, '\n').split('\n')
   .filter((l) => !/^\s*--/.test(l)).join('\n');
 
+/* ── COMMENTS READ AS A LEXER READS THEM (2026-12-04, 1129-press-keys-hold.sql) ────────────────────────────────────────
+   codeOnly() drops every line that starts with `--`, which is right for prose and wrong inside a STRING: 1129's splice anchor
+   ends on a body comment line (`  -- THE STACKS, in list order,$a$,`), so the line went and took the `$a$` that closes the
+   anchor with it; the VALUES list no longer parsed, the splice read as a patch of anything (`all`) and every name 1129 calls
+   or pins (hr_intent_replay, hr_note_rejection, hr_social_name, hr_social_resolve) was credited to it. The attribution
+   reader now reads this instead: a `--` comment or a block comment becomes spaces (newlines kept, so offsets and line
+   anchors hold) only where it IS a comment. In a file, `$tag$` opens a body that is CODE (a function or a do block), and
+   inside it a single-quoted string or another `$tag$` is a STRING, kept whole, comment-looking text and all. The tracking
+   rules keep codeOnly() (unchanged: no body leaves or joins the tracked set). */
+export function sqlCode(src) {
+  const s = String(src).replace(/\r\n/g, '\n');
+  let out = '';
+  let body = null;   // the tag of the code body we are in, or null at file level
+  const blank = (t) => t.replace(/[^\n]/g, ' ');
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (ch === '-' && s[i + 1] === '-') { const e = s.indexOf('\n', i); const j = e < 0 ? s.length : e; out += blank(s.slice(i, j)); i = j; continue; }
+    if (ch === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2); const j = e < 0 ? s.length : e + 2; out += blank(s.slice(i, j)); i = j; continue; }
+    if (ch === "'") {
+      let j = i + 1;
+      while (j < s.length && !(s[j] === "'" && s[j + 1] !== "'")) j += s[j] === "'" ? 2 : 1;
+      out += s.slice(i, j + 1); i = j + 1; continue;
+    }
+    const tag = ch === '$' ? /^\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$/.exec(s.slice(i, i + 64)) : null;
+    if (tag) {
+      if (body === null) { body = tag[0]; out += tag[0]; i += tag[0].length; continue; }        // a body opens: code
+      if (tag[0] === body) { body = null; out += tag[0]; i += tag[0].length; continue; }        // the body closes
+      const close = s.indexOf(tag[0], i + tag[0].length);                                       // a string inside the body
+      const j = close < 0 ? s.length : close + tag[0].length;
+      out += s.slice(i, j); i = j; continue;
+    }
+    out += ch; i += 1;
+  }
+  return out;
+}
+
 /* ── AN ABSENCE ASSERTION (2027-04-24-tower-climb.sql §10a, lane/fix135-drift-absent) ─────────────────────
    `if to_regclass('public.tower_landings') is not null or to_regprocedure('public.hr_tower_starts(uuid,integer)')
    is not null then raise …` says the file needs that body GONE. The loop over-collect below took the literal as a
@@ -745,7 +781,9 @@ export async function sweep(sources, patches, plant = {}) {
     /* (attribution) the two shapes that RESTATE a body — see ATTRIBUTION above.
        Everything the pin rules below derive is TRACKED; only a name this
        predicate accepts is ATTRIBUTED to this file in `touched_by`. */
-    const patched = anchoredPatches(sql, { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
+    /* the attribution reader reads comments as a lexer does (sqlCode): a comment-looking line inside a string is the string's */
+    const patched = anchoredPatches(plant.lineComments ? sql : sqlCode(raw),
+      { oneScope: !!plant.oneScope, settings: !plant.noSettings, values: !plant.noValues });
     /* `create [or replace] aggregate public.<name>(` installs a body too (measured since 2026-11-21: hr_ledger_meta_fold, 1047).
        Attributed only: the tracking rules above stay as they were. Until 2026-12-03 1047 was credited only by the `all` its
        VALUES splice made, so reading that splice would have dropped the file that really creates the aggregate. */

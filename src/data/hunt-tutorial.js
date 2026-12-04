@@ -744,7 +744,8 @@ const FACTS = Object.freeze({
   job_due: (p, f) => !!f.job && f.job.due === true,
   job_idle: (p, f) => known(f.job, (j) => j === false),
   turnips: (p, f) => (f.land == null && f.bag == null ? null : !!(f.land && f.land.ready && f.land.ready.turnip > 0) || !!(f.bag && f.bag.turnip > 0)),
-  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || FACTS.drink_slot({ item: 'turnip_juice' }, f) === true),
+  /* made: juice in the bag, or own juice drunk (QA pass 14: the start bar names Turnip Juice, so a saved bar holding it says nothing made) */
+  juice_made: (p, f) => (f.bag == null ? null : f.bag.turnip_juice > 0 || (used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),
   home_unowned: (p, f) => known(f.home, (h) => !h.owned && !!h.next),
   home_owned: (p, f) => known(f.home, (h) => h.owned),
   /* Tamsin */
@@ -773,7 +774,12 @@ const FACTS = Object.freeze({
   food_order_bad: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) !== null : null),
   food_order: (p, f) => (Array.isArray(f.slots) ? storeFirst(f) === null : null),
   bar_saved: (p, f) => (Array.isArray(f.stored) ? f.stored.some(Boolean) : null),
-  drink_slot: (p, f) => (Array.isArray(f.stored) ? f.stored.some((s) => isDrink(s) && s.id === p.item) : null),
+  /* the bar the hero RUNS drinks its own `item` before any store drink (the start bar does: QA pass 14, 1125-drink-own-first.sql) */
+  drink_slot: (p, f) => {
+    if (!Array.isArray(f.slots)) return null;
+    const own = slotOf(f, (s) => isDrink(s) && s.id === p.item), st = slotOf(f, (s) => isDrink(s) && isStore(s));
+    return own >= 0 && (st < 0 || own < st);
+  },
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),

@@ -1271,10 +1271,14 @@ const cases = {
     /* own juice in the bag: asked once a hunt has bought the store's drinks (a Mage's twenty minutes), never for a hero who
        hardly drinks (played 10-31: a sword hero drank one store juice in twelve hours and the card hid What next for days) */
     const storeJuice = (n) => [{ item: 'thin_turnip_juice', source: 'store', count: n }];
-    const slotJ = say(R({ ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
-    if (!slotJ || slotJ.id !== 'juice_slot' || slotJ.text !== 'Put Turnip Juice in a slot before slot ' + (drink + 1) || slotJ.barSlot !== drink) return 'the juice slot card reads ' + JSON.stringify(slotJ && slotJ.text);
+    /* the start bar drinks its own juice first (QA pass 14), so the card asks only of a bar that does not: here one saved without it */
+    const noOwn = after.slots.filter((s) => !(s && s.id === 'turnip_juice')), storeAt = noOwn.findIndex((s) => s && s.id === 'thin_turnip_juice');
+    const slotJ = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
+    if (storeAt < 0 || !slotJ || slotJ.id !== 'juice_slot' || slotJ.text !== 'Put Turnip Juice in a slot before slot ' + (storeAt + 1) || slotJ.barSlot !== storeAt) return 'the juice slot card reads ' + JSON.stringify(slotJ && slotJ.text);
+    const ownFirst = say(R({ ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: storeJuice(12) }));
+    if (after.slots.findIndex((s) => s && s.id === 'turnip_juice') < 0 || (ownFirst && ownFirst.id === 'juice_slot')) return 'a bar that drinks its own juice first is asked to slot it (' + JSON.stringify(ownFirst && ownFirst.text) + ')';
     for (const sup of [storeJuice(1), null]) {
-      const sip = say(R({ ...after, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: sup }));
+      const sip = say(R({ ...after, slots: noOwn, home: { owned: true, next: null }, bag: { turnip_juice: 6 }, carried: { turnip_juice: 6 }, supplies: sup }));
       if (sip && sip.id === 'juice_slot') return 'a hero who bought ' + (sup ? '1 store drink' : 'nothing (in town)') + ' is asked to slot own juice';
     }
     /* the player put Flame Strike on the bar, store rune on (the kit's sword sets hold no rune spell: playtest 2026-10-29 #9) */
@@ -2305,6 +2309,10 @@ const mutants = [
   { name: 'the launcher keeps the pointer in a hunt (over Leave hunt)', case: 'tutorial-launcher-card',
     edits: [['src/shell/launcher.js', "(ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx))", 'pointerFor(ctx)']] },
   /* QA gate 2026-11-17: a free Tower fall raised "Defeated" and a Bless upsell; the Tower had no tip */
+  { name: 'a saved bar naming Turnip Juice counts as juice made (the harvest card never comes)', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "(used(f, 'drink', 'own') || []).some((r) => r.item === 'turnip_juice')),", "(Array.isArray(f.stored) && f.stored.some((s) => !!s && s.id === 'turnip_juice'))),"]] },
+  { name: 'the juice slot card asks of a bar that drinks its own juice first', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', '    return own >= 0 && (st < 0 || own < st);', '    return false;']] },
   { name: 'the drink card names the bar\'s first drink, not the one it had', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', '    let i = had ? slotOf(f, (s) => mana(s) && s.id === had) : -1;', '    let i = -1;']] },
   { name: 'a free-death mode raises the death card', case: 'tutorial-reactive',

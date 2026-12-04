@@ -375,7 +375,14 @@ export class CharacterSession {
   async inviteByName(name) {
     const n = String(name || '').trim().slice(0, 40);
     if (this._closed || n.length < 2) return { ok: false, error: 'bad_intent' };
-    return this._ask('hunt_party_invite', () => this._server.rpc('hr_hunt_party_invite', { p_slot: this.slot, p_name: n, p_idem: newIdem() }));
+    /* the server's answer names the hero as it is spelled (`invited`, hr_character_name): the line says that, never the name as typed (QA pass 15 B) */
+    let invited = null;
+    const r = await this._ask('hunt_party_invite', async () => {
+      const ans = await this._server.rpc('hr_hunt_party_invite', { p_slot: this.slot, p_name: n, p_idem: newIdem() });
+      invited = ans && ans.ok && ans.body && typeof ans.body.invited === 'string' && ans.body.invited.trim() ? ans.body.invited.trim().slice(0, 40) : null;
+      return ans;
+    });
+    return r.ok && invited ? Object.assign({}, r, { invited }) : r;
   }
 
   /** Answer an invite to this character: accept takes the seat, decline forgets it. */

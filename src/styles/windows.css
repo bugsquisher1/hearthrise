@@ -942,6 +942,8 @@
   /* a job's Amount stays narrow, so its row's words keep their lines and the first Start stays in the sheet (phone-touch PH-42) */
   .hs-win .hw-work-row > .hw-job-amt { margin-right: 4px; }
   .hs-win .hw-job-amt > .hw-job-count { width: 52px; }
+  /* ...and keeps its row's height: a kit's batch is said in its inputs line (work-jobs.js inputWords) */
+  .hs-win .hw-job-unit { display: none; }
   .hs-win input[type="checkbox"] { width: 20px; height: 20px; }
 }
 

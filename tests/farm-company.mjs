@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/farm-company.mjs — THE FARM AT THE CHAIN END: THE COMPANY'S FARMING, PAID ONCE A CROP, GATED ON ONE STORE, JOURNALLED TO THE LAST POINT
+// tests/farm-company.mjs — THE FARM AT THE CHAIN END: THE COMPANY'S FARMING, PAID ONCE A TRY, GATED ON ONE STORE, JOURNALLED TO THE LAST POINT
 //   (lane/bench-cut-guards; supabase/migrations/1079-one-town-work-cut.sql restates six hr_farm_* bodies. farm-tend, shared-farm,
 //   farm-harvest-clear and skills-from-storage judge the farm as of an EARLIER file (`upTo`), so every arm here plays the chain end.)
 //
@@ -13,8 +13,12 @@
 // ci-run: node tests/farm-company.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/farm-company.mjs --mutate
 //
-//   FC-HARVEST a first harvest and a second ADD to one company total (crop_xp a crop), the second hero's too; the crops land in the bag of
-//              the hero who pressed; no hero's skill row, version beside its own, or XP budget moves
+//   FC-HARVEST a first harvest and a second ADD to one company total (crop_xp a Press try), the second hero's too; the crops land in the
+//              bag of the hero who pressed; no hero's skill row, version beside its own, or XP budget moves
+//   FC-TRIES   (1123-farm-press-tries.sql; the designer's one good in, a handful out) A PLOT GROWS PRESS TRIES: every crop's harvest is its
+//              tries (the plant's roll plus the companion's perk) times the Farming job's set of that crop, the one src/core/trades.js
+//              jobRecipes gives (146 Turnips; one crop where no job presses it), and pays crop_xp a try; the journal says the tries and the
+//              set; every crop a Garden rung asks is whole tries (src/data/homestead-tiers.js, the server's offer rows)
 //   FC-ONCE    a crop pays once: the same key answers the same receipt, a new key on the emptied plot is empty_plot (either hero), a key
 //              spent on another verb or slot is intent_mismatch, an unripe crop not_ready; a vine regrows from now and withers at its limit
 //   FC-PLANT   one seed, the bag then Storage, journalled, no XP to anyone; an occupied plot, no seed, a plot past the field and a replay move
@@ -23,7 +27,8 @@
 //   FC-GATE    plant, plot upgrade, the tend plan and the tend bill read the COMPANY's Farming: a hero's own level 99 row opens nothing, the
 //              company's row alone opens all four, another account's opens nothing
 //   FC-JOURNAL every door (harvest, harvest-clear, harvest-replant, one Tend press, two heroes): the store's Farming is EXACTLY the sum of
-//              the journalled trade_xp, every row positive, under farming, crop_xp x its own quantity; plants and waterings journal none
+//              the journalled trade_xp, every row positive, under farming, crop_xp x its own tries (its quantity their crops); plants and
+//              waterings journal none
 //   FC-FUSE    the day's fuse on company Farming XP (1079): MEASURED, it sits 2x to 10x over the honest most the catalogue allows in a day;
 //              a harvest over it is refused day_budget (dim trade_xp) and the crop stays ripe, one exactly at it pays; the other hero's rows
 //              count, yesterday's and another account's do not
@@ -37,6 +42,7 @@
 import { bootReplay } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
+import { jobRecipes } from '../src/core/trades.js';
 
 const js = (v) => String(JSON.stringify(v === undefined ? null : v)).slice(0, 300);
 const U = '000000c0-0000-4000-a000-0000f1c00001';
@@ -44,6 +50,10 @@ const V = '000000c0-0000-4000-a000-0000f1c00002';
 const CROP = 'turnip', SEED = 'turnip_seed';
 let seq = 0;
 const key = () => '000000c0-0000-4000-a000-' + String(107957000000 + (++seq)).padStart(12, '0');
+/* A PRESS TRY'S CROPS, the rule's own count (src/core/trades.js jobRecipes: the Farming job's set of each crop it pulls); a crop no job
+   pulls is one crop a try. The server reads its generated copy (hr_trade_recipes), so this is the drift guard between the two. */
+const TRY = Object.fromEntries(jobRecipes().filter((r) => r.trade === 'farming').map((r) => [r.face, r.out]));
+const tryOf = (crop) => TRY[crop] || 1;
 
 function toolkit(db) {
   const one = async (sql, p) => { const r = (await db.query(sql, p)).rows[0]; return r ? Object.values(r)[0] : undefined; };
@@ -107,10 +117,10 @@ const ARMS = {
       await t.sow(plot, 200);
       const b0 = await t.bag(CROP, slot);
       const r = await t.harvest(plot, { slot });
-      if (!r || r.ok !== true || !(r.qty >= 1)) { p.push('hero ' + slot + ' on plot ' + plot + ' answered ' + js(r)); return p; }
-      want += r.qty * per; made += r.qty;
-      if (r.xp !== r.qty * per) p.push('the receipt says ' + r.xp + ' XP for ' + r.qty + ' crops at ' + per);
-      if (await t.xp() !== want) p.push('after ' + made + ' crops the company has ' + await t.xp() + ' Farming XP, want ' + want);
+      if (!r || r.ok !== true || !(r.qty >= 1) || !(r.tries >= 1)) { p.push('hero ' + slot + ' on plot ' + plot + ' answered ' + js(r)); return p; }
+      want += r.tries * per; made += r.tries;
+      if (r.xp !== r.tries * per || r.qty !== r.tries * tryOf(CROP)) p.push('the receipt says ' + r.xp + ' XP and ' + r.qty + ' crops for ' + r.tries + ' tries at ' + per + ' XP and ' + tryOf(CROP) + ' crops a try');
+      if (await t.xp() !== want) p.push('after ' + made + ' tries the company has ' + await t.xp() + ' Farming XP, want ' + want);
       if (await t.bag(CROP, slot) !== b0 + r.qty) p.push('hero ' + slot + '\'s bag gained ' + (await t.bag(CROP, slot) - b0) + ' of ' + r.qty);
     }
     if (js(await skills()) !== before) p.push('a harvest moved a hero\'s skill row: ' + before + ' -> ' + js(await skills()));
@@ -118,6 +128,38 @@ const ARMS = {
     if (used !== 0) p.push('a harvest spent ' + used + ' of the hero\'s own XP budget');
     const qty = await t.num("select (public.hr_day_budget_used($1, 0)->>'qty')", [U]);
     if (!(qty > 0)) p.push('a harvest spends none of the hero\'s item budget');
+    return p;
+  },
+
+  async 'FC-TRIES'(db, t) {
+    const p = [];
+    const per = await t.num('select crop_xp::text from public.hr_trade_levers where id');
+    if (tryOf('turnip') !== 146) p.push('CONTROL: the rule says a Turnip try is ' + tryOf('turnip') + ' crops, not 146');
+    const crops = (await db.query('select crop_id, prod_item, yield_min::int lo, yield_max::int hi from public.hr_crops order by crop_id')).rows;
+    if (crops.length < 6 || !crops.some((c) => tryOf(c.prod_item) === 1)) p.push('CONTROL: the catalogue holds ' + crops.length + ' crops, none of them unpressed');
+    /* the companion's +1 is a try (a crop pressed 146 to a try would gain one Turnip from it) */
+    const perk = (await db.query("select perk_key, farm_yield::int y from public.hr_farm_yield_perk where perk_key like 'companion:%' and farm_yield > 0 order by perk_key limit 1")).rows[0];
+    for (const [c, withPerk] of crops.map((c) => [c, false]).concat(perk ? [[crops.find((c) => c.crop_id === CROP), true]] : [])) {
+      await db.query('update public.player_state set companion_equipped = $2 where user_id = $1 and slot = 0', [U, withPerk ? perk.perk_key.slice('companion:'.length) : null]);
+      await t.sow(0, 2000, c.crop_id);
+      const x0 = await t.xp(), b0 = await t.bag(c.prod_item);
+      const r = await t.harvest(0);
+      const add = withPerk ? perk.y : 0;
+      const what = c.crop_id + (withPerk ? ' with the companion' : '');
+      if (!r || r.ok !== true) { p.push(what + ' answered ' + js(r)); continue; }
+      if (!(r.tries >= c.lo + add && r.tries <= c.hi + add) || r.tries !== r.base + r.perk || r.perk !== add) p.push(what + ': ' + r.tries + ' tries (base ' + r.base + ', perk ' + r.perk + '), want ' + (c.lo + add) + ' to ' + (c.hi + add));
+      if (r.qty !== r.tries * tryOf(c.prod_item)) p.push(what + ': ' + r.qty + ' crops for ' + r.tries + ' tries, want ' + tryOf(c.prod_item) + ' a try');
+      if (r.xp !== r.tries * per || await t.xp() - x0 !== r.xp) p.push(what + ': ' + r.xp + ' XP answered, ' + (await t.xp() - x0) + ' paid, want ' + per + ' a try');
+      if (await t.bag(c.prod_item) - b0 !== r.qty) p.push(what + ': the bag gained ' + (await t.bag(c.prod_item) - b0) + ' of ' + r.qty);
+      const m = await t.one("select meta || jsonb_build_object('qty', qty) from public.player_ledger where user_id = $1 and intent = 'farm_harvest' order by id desc limit 1", [U]);
+      if (!m || m.tries !== r.tries || m.per_try !== tryOf(c.prod_item) || m.trade_xp !== r.xp || m.qty !== r.qty) p.push(what + ': the journal reads ' + js(m));
+      if (process.env.FC_MEASURE) console.log('    ' + what + ': ' + r.tries + ' tries, ' + r.qty + ' crops, ' + r.xp + ' Farming XP');
+    }
+    await db.query('update public.player_state set companion_equipped = null where user_id = $1', [U]);
+    /* EVERY CROP A RUNG ASKS IS WHOLE TRIES, as a plot grows them (the offer rows hr_unlock_buy charges) */
+    const asks = (await db.query("select o.offer_id, i.key as item, i.value::int as n from public.hr_unlock_offers o, jsonb_each_text(coalesce(o.items, '{}'::jsonb)) i where i.key in (select prod_item from public.hr_crops)")).rows;
+    if (!asks.some((a) => tryOf(a.item) > 1)) p.push('CONTROL: no offer asks a pressed crop: ' + js(asks));
+    for (const a of asks) if (!(a.n > 0) || a.n % tryOf(a.item) !== 0) p.push(a.offer_id + ' asks ' + a.n + ' ' + a.item + ': not whole tries of ' + tryOf(a.item));
     return p;
   },
 
@@ -281,7 +323,9 @@ const ARMS = {
       const r = await press();
       if (!r || r.ok !== true) { p.push(name + ' answered ' + js(r)); continue; }
       const gained = await t.xp() - x0, s1 = await sums();
-      if (!(gained > 0) || gained !== r.qty * per || Number(s1.x) - Number(s0.x) !== gained || s1.n !== s0.n + 1) p.push(name + ': the company gained ' + gained + ', the receipt ' + r.qty + ' crops, the journal ' + (Number(s1.x) - Number(s0.x)) + ' in ' + (s1.n - s0.n) + ' row(s)');
+      /* a harvest-clear or -replant answers the harvest's own receipt, its tries with it */
+      const tries = r.tries;
+      if (!(gained > 0) || gained !== tries * per || Number(s1.x) - Number(s0.x) !== gained || s1.n !== s0.n + 1) p.push(name + ': the company gained ' + gained + ', the receipt ' + tries + ' tries, the journal ' + (Number(s1.x) - Number(s0.x)) + ' in ' + (s1.n - s0.n) + ' row(s)');
     }
     /* ONE TEND PRESS: two ripe plots, harvested, planted again and watered */
     await db.query('delete from public.account_farm_plots where user_id = $1', [U]);
@@ -289,14 +333,14 @@ const ARMS = {
     const plan = await t.one('select public.hr_farm_tend_plan($1, 0, null, 0)', [U]);
     const x0 = await t.xp(), s0 = await sums();
     const r = await t.as(U, 'select public.hr_farm_tend(0, null, $1::bigint, $2::uuid)', [plan && plan.gold, key()]);
-    const crops = r && r.ok === true ? r.harvested.reduce((a, h) => a + h.qty, 0) : -1;
+    const tries = r && r.ok === true ? r.harvested.reduce((a, h) => a + h.qty / tryOf(h.produce), 0) : -1;
     const s1 = await sums();
-    if (crops < 2 || r.harvested.length !== 2 || r.planted.length !== 2 || r.watered.length !== 2 || r.xp !== crops * per || await t.xp() - x0 !== r.xp || Number(s1.x) - Number(s0.x) !== r.xp || s1.n !== s0.n + 2) {
+    if (tries < 2 || r.harvested.length !== 2 || r.planted.length !== 2 || r.watered.length !== 2 || r.xp !== tries * per || await t.xp() - x0 !== r.xp || Number(s1.x) - Number(s0.x) !== r.xp || s1.n !== s0.n + 2) {
       p.push('one Tend press answered ' + js(r && (r.ok ? { xp: r.xp, harvested: r.harvested, planted: r.planted, watered: r.watered, failed: r.failed } : r)) + ', the company gained ' + (await t.xp() - x0) + ', the journal ' + (Number(s1.x) - Number(s0.x)) + ' in ' + (s1.n - s0.n));
     }
-    /* THE WHOLE STORE IS THE JOURNAL: every row positive, farming's, its own quantity, no hero's XP beside it */
-    const rows = (await db.query("select intent, qty::int as qty, skill_id, xp, xp_in, meta->>'trade' as trade, (meta->>'trade_xp')::bigint::int as x from public.player_ledger where user_id = $1 and meta ? 'trade_xp' order by id", [U])).rows;
-    for (const w of rows) if (w.intent !== 'farm_harvest' || w.trade !== 'farming' || !(w.x > 0) || w.x !== w.qty * per || w.skill_id !== null || w.xp !== null || w.xp_in !== null) p.push('a journal row reads ' + js(w));
+    /* THE WHOLE STORE IS THE JOURNAL: every row positive, farming's, its own tries (its quantity their crops), no hero's XP beside it */
+    const rows = (await db.query("select intent, qty::int as qty, skill_id, xp, xp_in, meta->>'trade' as trade, (meta->>'trade_xp')::bigint::int as x, (meta->>'tries')::int as tries, (meta->>'per_try')::int as per_try from public.player_ledger where user_id = $1 and meta ? 'trade_xp' order by id", [U])).rows;
+    for (const w of rows) if (w.intent !== 'farm_harvest' || w.trade !== 'farming' || !(w.x > 0) || w.x !== w.tries * per || w.qty !== w.tries * w.per_try || w.per_try !== tryOf(CROP) || w.skill_id !== null || w.xp !== null || w.xp_in !== null) p.push('a journal row reads ' + js(w));
     const by = await t.one("select coalesce(jsonb_object_agg(x.trade_id, x.xp), '{}'::jsonb) from public.company_trade_xp x where x.user_id = $1", [U]);
     const led = await t.one("select coalesce(jsonb_object_agg(q.tr, q.s), '{}'::jsonb) from (select l.meta->>'trade' as tr, sum((l.meta->>'trade_xp')::bigint) as s from public.player_ledger l where l.user_id = $1 and l.meta ? 'trade_xp' group by 1) q", [U]);
     if (rows.length !== 6 || js(by) !== js(led)) p.push('the store reads ' + js(by) + ', the journal ' + js(led) + ' in ' + rows.length + ' rows');
@@ -390,7 +434,13 @@ const heroGate = (u, what = "'farming'") => [`public.hr_trade_level_of(${u}, 'fa
 const MUTANTS = [
   ['FC-HARVEST', H, 'the second harvest replaces the company\'s total', 'do update set xp = x.xp + excluded.xp', 'do update set xp = excluded.xp'],
   ['FC-HARVEST', H, 'the second harvest is dropped', 'on conflict (user_id, trade_id) do update set xp = x.xp + excluded.xp', 'on conflict (user_id, trade_id) do nothing'],
-  ['FC-HARVEST', H, 'a harvest pays the plant, not the crop', '::bigint * v_qty;', '::bigint * 1;'],
+  ['FC-HARVEST', H, 'a harvest pays the plant, not the try', '::bigint * v_tries;', '::bigint * 1;'],
+  ['FC-HARVEST', H, 'a harvest pays a crop again, not a try', '::bigint * v_tries;', '::bigint * v_qty;'],
+  ['FC-TRIES', H, 'a try is one crop', 'v_qty := v_tries * v_per_try;', 'v_qty := v_tries;'],
+  ['FC-TRIES', H, 'a try is read off another trade\'s job', "where r.trade = 'farming' and r.face = v_crop.prod_item", "where r.trade = 'cooking' and r.face = v_crop.prod_item"],
+  ['FC-TRIES', H, 'the companion adds a crop, not a try', 'v_qty := v_tries * v_per_try;', 'v_qty := v_base * v_per_try + greatest(0, v_bonus);'],
+  ['FC-TRIES', H, 'the journal forgets the tries', "'tries', v_tries, 'per_try', v_per_try,", ''],
+  ['FC-TRIES', H, 'a crop no job presses grows a pressed crop\'s try', 'r.face = v_crop.prod_item), 1);', 'r.face = v_crop.prod_item), 146);'],
   ['FC-HARVEST', H, 'the bag\'s stack is replaced', 'do update set qty = inv.qty + excluded.qty', 'do update set qty = excluded.qty'],
   ['FC-HARVEST', H, 'a harvest pays the hero\'s own Farming too', "  -- the company's XP row last", "  insert into public.player_skills as s (user_id, slot, skill_id, xp) values (v_uid, p_slot, 'farming', v_xp) on conflict (user_id, slot, skill_id) do update set xp = s.xp + excluded.xp;\n  -- the company's XP row last"],
   ['FC-HARVEST', H, 'the item budget is not spent', "            v_qty, null, jsonb_build_object('crop'", "            0, null, jsonb_build_object('crop'"],

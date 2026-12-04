@@ -71,10 +71,11 @@ begin
     -- After 1077-worn-imbues.sql, at 1077's (restated whole again: each member's worn imbuements added).
     -- After 1117-boss-room-risk.sql, both at 1117's (a boss room's Risk in the read, its fall back in the settle's proof: one splice each).
     -- After 1093-party-rule.sql, the party view at 1093's image: this file's splice in it, each seat's own end and the invites added.
+    -- After 1130-lever-sweep.sql, at 1130's (1093's, its switch reading the leader's pick).
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
        and not (v_r.fn = 'public.hr_hunt_instance_read(uuid,integer)'
                 and v_md5 in ('43c031340d414ede76522755f7060233', '558e8c46c20b0d06bd770fa67c2ec6f9', '4bea2795d54d2a680390d46b8d7c0f0b', '293bfcbd1027c4665941a29de791ba6e', '251299cf2e9abba9e5071de2fe8308d9', '3d6b400342a45792fd331fb61566c862', 'f90bff161e33d7db33ac8ff585156ede', '2e5d08fc525e5f5a5ed8dc6d7571a4cf'))
-       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8'))
+       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 in ('8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8', 'c5a68bea662df4d9779f8755ad0baee0'))
        -- ...or 1094-bag-full-ends-hunt.sql's (1062's plus its bag_full proof): this file restates its own, and 1062's and 1094's retries splice back
        -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof): this file restates its own, and 1096's retry restates that
        and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a2991dfe16b083693b702f7a910ede1e', 'a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d', '7eaaba18533cd22d4d807a454a1ad37c')) then
@@ -498,8 +499,11 @@ begin
      $b$    'leave_together', public.hr_party_leave_together_of(p_user, p_slot, v_pid));$b$)) t(fn, find, repl) loop
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
     v_n := (length(v_def) - length(replace(v_def, v_r.find, ''))) / length(v_r.find);
-    -- a second apply: the body already reads the helper (its post pin, §0) and the old text is gone
-    if v_n = 0 and strpos(v_def, v_r.repl) > 0 then continue; end if;
+    -- a second apply: the body already reads the helper (its post pin, §0) and the old text is gone; or, the party view, it reads the
+    -- leader's PICK (1130-lever-sweep.sql: the switch shows the pick, the settle plays the line from the seed horizon through the helper)
+    if v_n = 0 and (strpos(v_def, v_r.repl) > 0
+                    or (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and strpos(v_def, 'public.hr_party_leave_together_pick(p_user, p_slot, v_pid)') > 0)) then
+      continue; end if;
     if v_n <> 1 then raise exception 'SPLICE: % holds its anchor % times, want 1', v_r.fn, v_n; end if;
     execute replace(v_def, v_r.find, v_r.repl);
   end loop;
@@ -523,7 +527,9 @@ begin
     raise exception 'own-apart §4(a): the column is not nullable with no default'; end if;
   foreach v_fn in array array['public.hr_hunt_instance_read(uuid,integer)', 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
                               'public.hr_hunt_party_view(uuid,integer)'] loop
-    if strpos(pg_get_functiondef(v_fn::regprocedure), 'hr_party_leave_together_of(') = 0
+    -- (the party view reads the leader's pick once 1130-lever-sweep.sql has run: hr_party_leave_together_pick, the same reading of the box)
+    if (strpos(pg_get_functiondef(v_fn::regprocedure), 'hr_party_leave_together_of(') = 0
+        and strpos(pg_get_functiondef(v_fn::regprocedure), 'hr_party_leave_together_pick(') = 0)
        or strpos(pg_get_functiondef(v_fn::regprocedure), 'select ps.party_leave_together') > 0 then
       raise exception 'own-apart §4(c): % does not read the box through the helper', v_fn; end if;
   end loop;
@@ -555,8 +561,11 @@ begin
     v_party := public.hr_hunt_party_of(v_a, 0);
     if public.hr_party_leave_together_of(v_a, 0, v_party) or public.hr_party_leave_together_of(v_a, 1, v_party) then
       raise exception 'own-apart §4(b): an own party reads on unsaid'; end if;
-    -- (d) the party panel shows it
-    if (public.hr_hunt_party_view(v_a, 0)->>'leave_together') is distinct from 'false' then
+    -- (d) the party panel shows it. A RETRY AFTER 1130-lever-sweep.sql finds the panel reading the leader's pick (hr_party_leave_together_pick,
+    --     1111's reading, which this file's retry does not restate): the reading is then this file's helper's, read directly.
+    if (case when strpos(pg_get_functiondef('public.hr_hunt_party_view(uuid,integer)'::regprocedure), 'hr_party_leave_together_pick(') > 0
+             then public.hr_party_leave_together_of(v_a, 0, v_party)::text
+             else public.hr_hunt_party_view(v_a, 0)->>'leave_together' end) is distinct from 'false' then
       raise exception 'own-apart §4(d): the own party''s panel reads %', public.hr_hunt_party_view(v_a, 0)->'leave_together'; end if;
     -- another account's hero in the seats: on, unsaid
     insert into public.hunt_party_members (party_id, user_id, slot, seat) values (v_party, v_b, 0, 3);
@@ -572,7 +581,9 @@ begin
     v := public.hr_party_leave_together_set(1, true, (k || '003')::uuid);
     if coalesce(v->>'ok', '') <> 'true' or not public.hr_party_leave_together_of(v_a, 1, v_party) then
       raise exception 'own-apart §4(b): a tick in an own party reads off (%)', v; end if;
-    if (public.hr_hunt_party_view(v_a, 1)->>'leave_together') is distinct from 'true' then
+    if (case when strpos(pg_get_functiondef('public.hr_hunt_party_view(uuid,integer)'::regprocedure), 'hr_party_leave_together_pick(') > 0
+             then public.hr_party_leave_together_of(v_a, 1, v_party)::text
+             else public.hr_hunt_party_view(v_a, 1)->>'leave_together' end) is distinct from 'true' then
       raise exception 'own-apart §4(d): the ticked hero''s panel reads %', public.hr_hunt_party_view(v_a, 1)->'leave_together'; end if;
     raise exception using errcode = 'HRA11', message = 'own-apart §4 complete - rolling back';
   exception when sqlstate 'HRA11' then

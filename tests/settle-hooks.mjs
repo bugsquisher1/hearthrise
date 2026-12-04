@@ -73,18 +73,23 @@ const ARMS = {
   'H-ALL': async (db, { H, M }) => {
     const p = [];
     const uid = H.UIDS[0];
-    const h = await H.hunter(db, M, { ...FALLER, row: H.mixedRow });
-    const start = await snap(H, db, uid, h.sid);
-    const lid = Number(await H.one(db, 'select coalesce(max(id), 0) from public.player_ledger'));
+    /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): the commit reads the loot rules and the member read a lock, so they are
+       set in town: run A has none, then back to before Enter, the rules set, and the SAME hunt entered again (the uuid sequence wound back:
+       the instance, its secret and its dice are the first one's) */
+    const seq = (await db.query('select last_value::text as v, is_called as c from public.hr_test_uuid_seq')).rows[0];
+    await db.query('savepoint s2_town');
+    let h = await H.hunter(db, M, { ...FALLER, row: H.mixedRow });
+    let start = await snap(H, db, uid, h.sid);
+    let lid = Number(await H.one(db, 'select coalesce(max(id), 0) from public.player_ledger'));
     const once = async (capture) => {
       const r = await H.settleTo(db, M, h.from + WINDOW_MS, { tamper: (c) => { capture.push(JSON.parse(JSON.stringify(c.members[0].hunt.death_xp || []))); } });
       if (r.skipped || !r.res || r.res.ok !== true) throw new Error('the window was not settled: ' + JSON.stringify(r.skipped || r.res).slice(0, 300));
     };
     /* A: the same window with no rule and no blessing (pinned dice: the same fight). */
-    await db.query('savepoint s2_hooks');
     await once([]);
     const A = await snap(H, db, uid, h.sid);
-    await db.query('rollback to savepoint s2_hooks');
+    const sid0 = h.sid;
+    await db.query('rollback to savepoint s2_town');
     const picked = [];
     for (const k of Object.keys(A.loot).sort()) {
       if (Number(A.loot[k]) >= 1 && await H.one(db, 'select unit from public.hr_hunt_vendor_value where item_id = $1', [k]) != null) picked.push(k);
@@ -92,12 +97,18 @@ const ARMS = {
     if (picked.length < 3) return [`CONTROL: the window picked up ${picked.length} priced item kinds (need 3): ${JSON.stringify(A.loot)}`];
     const [sellIt, ignoreIt, lockIt] = picked;
     /* B: the rules, the lock and the blessings (tiers 1-2 before the window, tier 3 during it). */
-    await db.query('delete from public.hr_rate_counters');
     const say = async (sql, params) => { const r = await asAuth(db, uid, sql, params); if (!r || r.ok !== true) throw new Error(sql.slice(14, 40) + ' refused ' + JSON.stringify(r)); };
-    await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
-    await say("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ignoreIt, idem()]);
-    await say("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [lockIt, idem()]);
-    await say('select public.hr_item_lock(0, $1, true, $2::uuid)', [lockIt, idem()]);
+    await db.query('select setval($1::regclass, $2::bigint, $3::boolean)', ['public.hr_test_uuid_seq', seq.v, seq.c]);
+    h = await H.hunter(db, M, { ...FALLER, row: H.mixedRow, beforeEnter: async () => {
+      await db.query('delete from public.hr_rate_counters');
+      await say("select public.hr_loot_rule_set(0, $1, 'sell', $2::uuid)", [sellIt, idem()]);
+      await say("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [ignoreIt, idem()]);
+      await say("select public.hr_loot_rule_set(0, $1, 'ignore', $2::uuid)", [lockIt, idem()]);
+      await say('select public.hr_item_lock(0, $1, true, $2::uuid)', [lockIt, idem()]);
+    } });
+    if (h.sid !== sid0) return [`CONTROL: the second Enter is another hunt (${h.sid} vs ${sid0}): the dice are not the same`];
+    start = await snap(H, db, uid, h.sid);
+    lid = Number(await H.one(db, 'select coalesce(max(id), 0) from public.player_ledger'));
     /* the ONE Blessing (1063-level-costs.sql), bought before the window: its cut is the catalogue's */
     await db.query(`insert into public.player_blessings (user_id, slot, tier, paid, bought_at) values ($1, 0, 1, 0, now() - interval '2 days')`, [uid]);
     const pm2 = Number(await H.one(db, 'select bless_cut_pm from public.hr_level_costs where id'));
@@ -140,20 +151,34 @@ const ARMS = {
 async function coverArm(db, { H, M }, forged) {
   const p = [];
   const uid = H.UIDS[0];
-  const h = await H.hunter(db, M, COVERER);
+  /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 E-2): a lock is set in town, so the locked run enters the SAME hunt again (the uuid
+     sequence wound back to before the first Enter) with the lock said before it */
+  const seq = (await db.query('select last_value::text as v, is_called as c from public.hr_test_uuid_seq')).rows[0];
+  await db.query('savepoint s2_cover_town');
+  let h = await H.hunter(db, M, COVERER);
   const item = 'bones';
+  const lockedAgain = async (inv) => {
+    const sid0 = h.sid;
+    await db.query('rollback to savepoint s2_cover_town');
+    await db.query('select setval($1::regclass, $2::bigint, $3::boolean)', ['public.hr_test_uuid_seq', seq.v, seq.c]);
+    h = await H.hunter(db, M, { ...COVERER, beforeEnter: async () => {
+      await db.query('delete from public.hr_rate_counters');
+      const r = await asAuth(db, uid, 'select public.hr_item_lock(0, $1, true, $2::uuid)', [item, idem()]);
+      if (!r || r.ok !== true) throw new Error('the lock in town answered ' + JSON.stringify(r));
+    } });
+    await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, 50) on conflict (item_id) do update set unit = 50', [item]);
+    if (inv) await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3) on conflict (user_id, slot, item_id) do update set qty = $3', [uid, item, inv]);
+    return h.sid === sid0;
+  };
   /* 50 g a bone: one pickup covers a store heal, so EVERY seed reaches the cover case (at 1 g a
      bone only ~1 seed in 6 picked up enough before gold_out ended the hunt — the H-COVER flake). */
   await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, 50) on conflict (item_id) do update set unit = 50', [item]);
   if (forged) {
     await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 5) on conflict (user_id, slot, item_id) do update set qty = 5', [uid, item]);
     const go = async () => (await H.settleTo(db, M, h.from + 90000, { tamper: (c) => { c.members[0].hunt.cover = { [item]: 1 }; } })).res;
-    await db.query('savepoint s2_forged');
     const open = await go();
-    await db.query('rollback to savepoint s2_forged');
     if (open && open.error === 'item_locked') return ['CONTROL: an unlocked cover line was refused item_locked'];
-    await db.query('delete from public.hr_rate_counters');
-    await asAuth(db, uid, 'select public.hr_item_lock(0, $1, true, $2::uuid)', [item, idem()]);
+    if (!(await lockedAgain(5))) return ['CONTROL: the locked Enter is another hunt: the dice are not the same'];
     const r = await go();
     if (!r || r.ok !== false || r.error !== 'item_locked') p.push(`a forged cover of the locked ${item} answered ${JSON.stringify(r).slice(0, 200)}`);
     return p;
@@ -169,12 +194,9 @@ async function coverArm(db, { H, M }, forged) {
       inv: Number(await H.one(db, 'select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)', [uid, item])),
       loot: Number((await H.one(db, 'select loot from public.hunt_session_tally where session_id = $1', [h.sid]) || {})[item] || 0) };
   };
-  await db.query('savepoint s2_cover');
   const A = await run();
-  await db.query('rollback to savepoint s2_cover');
   if (A.refused || !(A.soldQ > 0)) return [`CONTROL: unlocked, sell-to-cover never sold ${item}: ${JSON.stringify(A)}`];
-  await db.query('delete from public.hr_rate_counters');
-  await asAuth(db, uid, 'select public.hr_item_lock(0, $1, true, $2::uuid)', [item, idem()]);
+  if (!(await lockedAgain(0))) return ['CONTROL: the locked Enter is another hunt: the dice are not the same'];
   const B = await run();
   if (B.refused) p.push(`with ${item} locked a settle was refused: ${JSON.stringify(B.refused).slice(0, 200)}`);
   else {

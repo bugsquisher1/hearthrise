@@ -31,8 +31,8 @@
 //   R10  a party's settle (the instance lock, then each hero) with a press on each hero: no deadlock, both conserve
 //   R11  the storm: every round a real settle, three presses (one a replayed key) and a Storage move, all at once
 //
-// THE BOOK, after every race, for the hero and item: backpack + Storage + hunt bag + eaten = what the hero began with;
-// journal's bag side - eaten = the hunt bag (tests/hunt-sessions-db.mjs B1); journal's inventory side = the backpack's move;
+// THE BOOK, after every race, for the hero and item: backpack + Storage + hunt bag + on their way + eaten = what the hero began with;
+// journal's bag side - eaten = the hunt bag + on their way (tests/hunt-sessions-db.mjs B1; 1129-carry-horizon.sql's pending line); journal's inventory side = the backpack's move;
 // every carry's pair matched (one +qty, one -qty).
 //
 // CI: smoke.yml's pg17 job, plain + --mutate (.github/actions/postgres-17, since 2026-11-14). Never touches production or the
@@ -43,7 +43,8 @@
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job pg17, step "Hunt carry-in races — no unit duplicated or lost (PostgreSQL 17)"):
 //  Carry-in (2027-02-21-hunt-carry-in.sql) on real backends: two presses at once, a press against the settle that
 //  spends the line or ends the hunt, a Leave, a Storage move, a party settle, the storm. The book after every race:
-//  backpack + Storage + hunt bag + eaten = what the hero began with. --mutate plants 4 defects in hr_hunt_restock.
+//  backpack + Storage + hunt bag + on their way + eaten = what the hero began with (1129-carry-horizon.sql: a carry waits on a pending line
+//  until its seed horizon). --mutate plants 4 defects in hr_hunt_restock and its landing.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -159,6 +160,8 @@ async function book(db, sid, uid = UID, item = SHRIMP) {
       coalesce((select qty from public.account_bank where user_id = $1 and item_id = $3), 0)::bigint bank,
       coalesce((select qty_left from public.hunt_bag where session_id = $2 and item_id = $3), 0)::bigint left_,
       coalesce((select qty_loaded from public.hunt_bag where session_id = $2 and item_id = $3), 0)::bigint loaded,
+      coalesce((select sum(p.qty) from public.hunt_bag_pending p where p.session_id = $2 and p.item_id = $3), 0)::bigint pending,
+      coalesce((select sum(l.qty) from public.player_ledger l where l.session_id = $2 and l.intent = 'hunt_pack' and l.meta->>'side' = 'bag' and l.item_id = $3), 0)::bigint packed,
       coalesce((select sum((l.meta->'items'->>$3)::bigint) from public.player_ledger l where l.session_id = $2 and l.intent = 'supply_own'), 0)::bigint eaten,
       coalesce((select sum(l.qty) from public.player_ledger l where l.session_id = $2 and l.kind = 'hunt' and l.meta->>'side' = 'bag' and l.item_id = $3), 0)::bigint bag_side,
       coalesce((select sum(l.qty) from public.player_ledger l where l.user_id = $1 and l.slot = 0 and l.kind = 'hunt' and l.meta->>'side' = 'inventory' and l.item_id = $3), 0)::bigint inv_side,
@@ -170,8 +173,9 @@ async function audit(w, sid, start, label, uid = UID) {
   const b = await book(w.db, sid, uid);
   const num = Object.fromEntries(Object.entries(b).map(([k, v]) => [k, Number(v)]));
   const say = JSON.stringify(num);
-  if (num.held + num.bank + num.left_ + num.eaten !== start) w.problems.push(`${label}: UNITS: backpack ${num.held} + Storage ${num.bank} + hunt bag ${num.left_} + eaten ${num.eaten} <> the ${start} it began with ${say}`);
-  if (num.bag_side - num.eaten !== num.left_) w.problems.push(`${label}: the journal's bag side less eaten <> the hunt bag ${say}`);
+  /* CARRY-HORIZON (1129-carry-horizon.sql): a carry's units wait on a pending line until its seed horizon; they are the hunt's from the press */
+  if (num.held + num.bank + num.left_ + num.pending + num.eaten !== start) w.problems.push(`${label}: UNITS: backpack ${num.held} + Storage ${num.bank} + hunt bag ${num.left_} + on their way ${num.pending} + eaten ${num.eaten} <> the ${start} it began with ${say}`);
+  if (num.bag_side - num.eaten !== num.left_ + num.pending) w.problems.push(`${label}: the journal's bag side less eaten <> the hunt bag and the units on their way ${say}`);
   if (num.bag_rows !== num.inv_rows) w.problems.push(`${label}: hunt_pack rows are not matched pairs ${say}`);
   return num;
 }
@@ -184,9 +188,9 @@ const RACES = {
     const [a, b] = await race(w, [[w.A, (c) => carry(c, 30)], [w.B, (c) => carry(c, 40)]]);
     if (!ok(a) || !ok(b)) w.problems.push(`two keys answered ${JSON.stringify([a, b])}`);
     const n = await audit(w, w.h.sid, 100, 'R1');
-    if (n.loaded !== 70 || n.left_ !== 70 || n.held !== 30 || n.bag_rows !== 2) w.problems.push(`R1: two carries of 30 and 40 left ${JSON.stringify(n)}`);
-    if (a.left !== 30 || b.left !== 70) w.problems.push(`R1: the second press did not read the first's line: ${a.left} then ${b.left}`);
-    w.notes.push(`answers: left ${a.left} then ${b.left}; book ${JSON.stringify(n)}`);
+    if (n.pending !== 70 || n.left_ !== 0 || n.held !== 30 || n.bag_rows !== 2) w.problems.push(`R1: two carries of 30 and 40 left ${JSON.stringify(n)}`);
+    if (a.pending !== 30 || b.pending !== 70) w.problems.push(`R1: the second press did not read the first's pending line: ${a.pending} then ${b.pending}`);
+    w.notes.push(`answers: pending ${a.pending} then ${b.pending}; book ${JSON.stringify(n)}`);
     return w;
   },
   async R2(M) {
@@ -196,7 +200,7 @@ const RACES = {
     const refused = [a, b].filter((r) => r && r.error === 'insufficient_item');
     if (landed.length !== 1 || refused.length !== 1 || refused[0].have !== 3 || refused[0].need !== 7) w.problems.push(`stock for one answered ${JSON.stringify([a, b])}`);
     const n = await audit(w, w.h.sid, 10, 'R2');
-    if (n.left_ !== 7 || n.held !== 3 || n.bag_rows !== 1) w.problems.push(`R2: left ${JSON.stringify(n)}`);
+    if (n.pending !== 7 || n.held !== 3 || n.bag_rows !== 1) w.problems.push(`R2: left ${JSON.stringify(n)}`);
     w.notes.push(`answers: ${JSON.stringify([a, b])}`);
     return w;
   },
@@ -206,7 +210,7 @@ const RACES = {
     const [a, b] = await race(w, [[w.A, (c) => carry(c, 5, key)], [w.B, (c) => carry(c, 5, key)]]);
     if (!ok(a) || !ok(b) || H.canon(a) !== H.canon(b)) w.problems.push(`one key twice answered ${JSON.stringify([a, b])}`);
     const n = await audit(w, w.h.sid, 100, 'R3');
-    if (n.left_ !== 5 || n.held !== 95 || n.bag_rows !== 1) w.problems.push(`R3: ONE KEY MOVED TWICE: ${JSON.stringify(n)}`);
+    if (n.left_ + n.pending !== 5 || n.held !== 95 || n.bag_rows !== 1) w.problems.push(`R3: ONE KEY MOVED TWICE: ${JSON.stringify(n)}`);
     w.notes.push(`answers equal: ${H.canon(a) === H.canon(b)}; book ${JSON.stringify(n)}`);
     return w;
   },
@@ -245,7 +249,7 @@ const RACES = {
     const landed = [a, b].filter(ok);
     if (landed.length !== 1 || [a, b].filter((r) => r && r.error === 'insufficient_item').length !== 1) w.problems.push(`one stack, two movers answered ${JSON.stringify([a, b]).slice(0, 400)}`);
     const n = await audit(w, w.h.sid, 10, 'R9');
-    if (n.held !== 2 || n.left_ + n.bank !== 8) w.problems.push(`R9: left ${JSON.stringify(n)}`);
+    if (n.held !== 2 || n.left_ + n.pending + n.bank !== 8) w.problems.push(`R9: left ${JSON.stringify(n)}`);
     w.notes.push(`carry ${ok(a) ? 'landed' : a.error}, deposit ${ok(b) ? 'landed' : b && b.error}; book ${JSON.stringify(n)}`);
     return w;
   },
@@ -269,7 +273,7 @@ const RACES = {
     for (const [i, u] of [u0, u1].entries()) {
       const sid = w.h.sids[i];
       const n = await audit(w, sid, 100, `R10 hero ${i}`, u);
-      if (n.loaded !== 20 + (i ? 25 : 15)) w.problems.push(`R10 hero ${i}: ${JSON.stringify(n)}`);
+      if (n.loaded + n.pending !== 20 + (i ? 25 : 15)) w.problems.push(`R10 hero ${i}: ${JSON.stringify(n)}`);
       w.notes.push(`hero ${i} book ${JSON.stringify(n)}`);
     }
     return w;
@@ -317,8 +321,9 @@ const RACES = {
     }
     const n = await audit(w, w.h.sid, START, 'R11 at home');
     const want = [...landed.values()].reduce((x, y) => x + y, 50);
-    if (n.loaded !== want) w.problems.push(`R11: the line loaded ${n.loaded}, the landed keys say ${want}`);
-    if (n.left_ !== 0) w.problems.push(`R11: ${n.left_} units still in an ended hunt`);
+    /* (a carry that had not landed when the hunt ended came home off its pending line: the journal's packs count every one) */
+    if (n.packed !== want) w.problems.push(`R11: the hunt packed ${n.packed}, the landed keys say ${want}`);
+    if (n.left_ !== 0 || n.pending !== 0) w.problems.push(`R11: ${n.left_ + n.pending} units still in an ended hunt`);
     if (n.bank !== moved) w.problems.push(`R11: Storage holds ${n.bank}, the answers say ${moved}`);
     if (!(n.eaten > 0)) w.problems.push('R11: CONTROL: nothing was eaten, so no settle raced a press over stock');
     if (!(landed.size > 10)) w.problems.push(`R11: CONTROL: only ${landed.size} presses landed`);
@@ -339,17 +344,23 @@ async function pressAndSettle(M, first, packed, label, viewed = false) {
   if (!res || res.ok !== true) w.problems.push(`${label}: the settle answered ${JSON.stringify(res).slice(0, 300)} (a press must cost it no retry)`);
   if (viewed && !(res && res.state && res.state.ok !== false)) w.problems.push(`${label}: CONTROL: the viewed settle built no envelope: ${JSON.stringify(res).slice(0, 200)}`);
   const n = await audit(w, w.h.sid, 100, label);
-  if (n.left_ !== packed + 25 - p.uses) w.problems.push(`${label}: the line is ${n.left_}, want read ${packed} + carried 25 - used ${p.uses}`);
-  /* which order ran, from the press's own answer: it saw the debit, or it did not */
-  const saw = first === 'press' ? packed + 25 : packed - p.uses + 25;
+  if (n.left_ !== packed - p.uses || n.pending !== 25) w.problems.push(`${label}: the line is ${n.left_} with ${n.pending} on their way, want read ${packed} - used ${p.uses} and the carried 25 on their way`);
+  /* which order ran, from the press's own answer (the line as it stood): it saw the debit, or it did not */
+  const saw = first === 'press' ? packed : packed - p.uses;
   if (a && a.left !== saw) w.problems.push(`${label}: CONTROL: the ${first} did not run first (the press read ${a.left}, want ${saw})`);
   /* the next windows spend the carried units, before the store (a window with no blow taken eats nothing: several) */
-  const mark = Number((await row(w.db, 'select coalesce(max(id), 0)::bigint m from public.player_ledger')).m);
-  const before = n.left_;
-  for (const t of [40000, 60000, 80000, 100000]) { await settle(w, M, FROM + t); await audit(w, w.h.sid, 100, `${label} at +${t} ms`); }
+  /* (the store may sell until the carry lands, the window to its horizon; never after it while a carried shrimp is left) */
+  let mark = null;
+  const before = n.left_ + n.pending;
+  for (const t of [40000, 60000, 80000, 100000]) {
+    await settle(w, M, FROM + t);
+    const nt = await audit(w, w.h.sid, 100, `${label} at +${t} ms`);
+    if (mark === null && nt.pending === 0) mark = Number((await row(w.db, 'select coalesce(max(id), 0)::bigint m from public.player_ledger')).m);
+  }
   const n2 = await audit(w, w.h.sid, 100, `${label} next windows`);
-  if (!(n2.left_ < before)) w.problems.push(`${label}: the next windows spent none of the ${before} carried (${JSON.stringify(n2)})`);
-  const bought = Number((await row(w.db, `select count(*)::int c from public.player_ledger where session_id = $1 and intent = 'supply_buy' and id > $2 and meta->'items' ? 'salted_shrimp'`, [w.h.sid, mark])).c);
+  if (mark === null) w.problems.push(`${label}: the carry never landed (${JSON.stringify(n2)})`);
+  if (!(n2.left_ + n2.pending < before)) w.problems.push(`${label}: the next windows spent none of the ${before} carried (${JSON.stringify(n2)})`);
+  const bought = Number((await row(w.db, `select count(*)::int c from public.player_ledger where session_id = $1 and intent = 'supply_buy' and id > $2 and meta->'items' ? 'salted_shrimp'`, [w.h.sid, mark ?? 0])).c);
   if (n2.left_ > 0 && bought) w.problems.push(`${label}: the store sold food while ${n2.left_} carried shrimp were left`);
   w.notes.push(`the press read ${a && a.left} (read ${packed}, window used ${p.uses}); line after ${n.left_}, after the next windows ${n2.left_}`);
   return w;
@@ -368,7 +379,7 @@ async function pressAndEnd(M, first, label) {
   if (first === 'press' ? !ok(a) : (!a || a.error !== 'no_hunt')) w.problems.push(`${label}: the press answered ${JSON.stringify(a).slice(0, 240)}`);
   const n = await audit(w, w.h.sid, 100, label);
   if (n.left_ !== 0 || n.held !== 100 - n.eaten) w.problems.push(`${label}: the ended hunt left ${JSON.stringify(n)}`);
-  if (first === 'press' && n.loaded !== 25) w.problems.push(`${label}: the press landed but the line loaded ${n.loaded}`);
+  if (first === 'press' && (n.loaded !== 0 || n.pending !== 0 || n.packed !== 25)) w.problems.push(`${label}: the press landed but the hunt did not bring its 25 home off the pending line ${JSON.stringify(n)}`);
   if (first !== 'press' && n.loaded !== 0) w.problems.push(`${label}: a refused press loaded ${n.loaded}`);
   w.notes.push(`press: ${ok(a) ? 'landed, ' + a.left + ' left' : a && a.error}; hunt ended ${s.r}; book ${JSON.stringify(n)}`);
   return w;
@@ -376,8 +387,8 @@ async function pressAndEnd(M, first, label) {
 
 /* ── MUTANTS: a defect planted in the body each race then runs on. Each must go red, on a named problem. ── */
 const RESTOCK = 'public.hr_hunt_restock(integer,text,bigint,uuid)';
-const patch = (find, to) => async (db) => {
-  const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [RESTOCK])).rows[0].d).split(String.fromCharCode(13)).join('');
+const patch = (find, to, fn = RESTOCK) => async (db) => {
+  const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [fn])).rows[0].d).split(String.fromCharCode(13)).join('');
   if (def.split(find).length !== 2) throw new Error(`mutant anchor not found exactly once: ${find.slice(0, 60)}`);
   await db.exec(def.replace(find, () => to));
 };
@@ -394,7 +405,8 @@ const MUTANTS = [
   { name: 'the live body (2026-10-21): the key is replayed before any lock', plant: liveBody, races: ['R3'], want: /ONE KEY MOVED TWICE/ },
   /* without the lock a press runs past a settle that holds it: the row locks still add up, but the end's close no longer has the last word */
   { name: 'the press takes no character lock', plant: noLock, races: ['R7b'], want: /the press answered/ },
-  { name: 'the press overwrites the line it adds to', plant: patch('qty_left = qty_left + p_qty', 'qty_left = p_qty'), races: ['R5a'], want: /UNITS/ },
+  /* CARRY-HORIZON (1129-carry-horizon.sql): the line grows where the carry lands */
+  { name: 'the landing overwrites the line it adds to', plant: patch('qty_left = qty_left + v_r.qty', 'qty_left = v_r.qty', 'public.hr_hunt_carry_land()'), races: ['R5a'], want: /UNITS/ },
   { name: 'the press never takes the units out of the backpack', plant: patch('update public.player_inventory set qty = qty - p_qty where user_id = v_uid and slot = p_slot and item_id = p_item;', 'perform 1;'), races: ['R1'], want: /UNITS/ },
 ];
 

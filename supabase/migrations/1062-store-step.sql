@@ -85,9 +85,10 @@ begin
        -- ...or 1096-no-kills.sql's (1094's restated whole with the no_kills proof, this file's splice in it), or 1117-boss-room-risk.sql's (its fell_back proof)
        and not (v_r.fn = 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)' and v_md5 in ('a71d426808657646666b9fa14b682697', 'a34cc44d622b2fd59bc56893d84df36d', '7eaaba18533cd22d4d807a454a1ad37c'))
        -- ...or, for the two bodies restated whole below, 1097-charge-sheaf.sql's (this file's plus THE SHEAF: a retry of the staged tail
-       -- restates them whole again, and 1097 splices them again)
-       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 = 'a4bfea7ba9912c9b9f221b533ff445eb')
-       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 = '2ce6dea7e582e6786eaa37870569f4ed')
+       -- restates them whole again, and 1097 splices them again), or 1129-carry-horizon.sql's (1097's plus its CARRY-HORIZON and SEC-C3
+       -- splices, which a retry lays again)
+       and not (v_r.fn = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)' and v_md5 in ('a4bfea7ba9912c9b9f221b533ff445eb', '02d5643275169698d4da788ec631c493'))
+       and not (v_r.fn = 'public.hr_hunt_member_read(public.hunt_sessions)' and v_md5 in ('2ce6dea7e582e6786eaa37870569f4ed', 'deabd8403b522284568459538b4fc566'))
        -- ...or 1120-start-food.sql's (this file's plus its starter-bar splice), or 1125-drink-own-first.sql's (1120's plus its own drink)
        and not (v_r.fn = 'public.hr_hunt_settings_view(uuid,integer)' and v_md5 in ('cf1360caad36867aad50097489e745f0', 'f97c9df84fc5752e1918987e7e6be736')) then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin', v_r.fn, v_r.pre, v_r.post, v_md5;

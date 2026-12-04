@@ -136,7 +136,12 @@
 //              and its commit (that window neither spends nor loses it; the next spends it first); two carries at
 //              once (two keys add up, one key moves once); a carry racing the end (the end's close gives it back
 //              whole; after it, no_hunt; a pending Leave, hunt_leaving).
+//              CARRY-HORIZON (1129-carry-horizon.sql): the carried units wait on a pending line and land at the seed horizon, so
+//              no window starting before it eats one, and a carry racing the end comes home off that line.
 //   CARRY-IN-IDEM  a second apply of 2027-02-21-hunt-carry-in.sql is byte-identical (bodies, grants, baseline row).
+//   CARRY-HORIZON  a death the viewer's seeds showed cannot be dodged by a carry (Security 2026-12-04 C-1, part-c-probes/p06): on one
+//              set of dice a Bold hero dies at D; 40 Cooked Shark carried 2 s before D still die at D, end `died`, eat no carried
+//              shark and come home whole, with the browser closed and the hunt viewed. Mutants: the landing ignores lands_at; lands_at = now().
 //   RUNE-TRUTH  a spell slot is struck exactly when the engine would not cast it (2027-02-21-hunt-carry-in.sql): runes packed
 //              at Enter read ready and are spent (the false strike); runes left in the backpack mid-hunt read struck and are
 //              not, until carried in; a tier above the hero's level in the SPELL'S skill is rune_level and casts nothing; a
@@ -278,6 +283,10 @@
 //              unit carries exactly that pick; a saved option wins.
 //   FIRST-MANA before a hunt's first settle the hero and every hunting member read their full
 //              mana (hunt-spawn.js), never null; the client's readers get a number.
+//   VALUE-CEILING  the Danger Level XP ceiling is read before the credit it bounds (Security 2026-12-04 C-3, p04): two forged
+//              windows on the real Meadowbrook Thicket are refused against ONE ceiling; mutant: the bounds read after hr_apply.
+//   LEAVE-TOGETHER-HORIZON  All come home (the verb and the company line) pressed 2 s before the leader's foreseen death sends
+//              nobody home with it (Security C-2, E-2): the pick at once, played from the seed horizon; two cuts; mutants: no hold, the pick played.
 //   VALUE      every bound refuses a forgery and moves nothing: gold / XP /
 //              item (value_over), kills (kills_over), the world's size, shape and
 //              swing, the store without consent (store_off), the lane caps
@@ -2500,6 +2509,9 @@ const DB_ARMS = {
     const mark = async () => Number(await one(db, 'select coalesce(max(id), 0)::bigint from public.player_ledger'));
     const line = async (sid) => (await q(db, `select qty_loaded::int l, qty_left::int r from public.hunt_bag where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]))[0] || null;
     const held = async () => Number(await one(db, `select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'cooked_shrimp'), 0)::int`, [UID]));
+    /* CARRY-HORIZON (1129-carry-horizon.sql): the carried units on their way (hunt_bag_pending), and when they land */
+    const pend = async (sid) => Number(await one(db, `select coalesce(sum(qty), 0)::int from public.hunt_bag_pending where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]));
+    const landsAt = async (sid) => { const v = await one(db, 'select floor(extract(epoch from carry_at) * 1000)::bigint from public.hunt_sessions where id = $1', [sid]); return v == null ? null : Number(v); };
     const carry = async (qty, key) => {
       await asUser(db, UID);
       try { return await one(db, `select public.hr_hunt_restock(0, 'cooked_shrimp', $1::bigint, $2::uuid)`, [qty, key || idem()]); }
@@ -2541,16 +2553,35 @@ const DB_ARMS = {
           if (await line(h.sid)) problems.push(`${path}: CONTROL: Enter packed the shrimp`);
           /* more than the food lane can eat in the windows after it (one a 2 s lane), so "before the store" always binds */
           const c = await carry(90);
-          if (!c || c.ok !== true || c.left !== 90 || c.have !== 10 || c.qty !== 90) problems.push(`${path}: the carry answered ${JSON.stringify(c)}`);
-          const after = await mark();
-          if (await go(d.after)) {
+          /* CARRY-HORIZON (1129-carry-horizon.sql): the bag pays at the press; the units land at the seed horizon, on a pending line until then */
+          if (!c || c.ok !== true || c.left !== 0 || c.pending !== 90 || c.have !== 10 || c.qty !== 90) problems.push(`${path}: the carry answered ${JSON.stringify(c)}`);
+          const lands = await landsAt(h.sid);
+          if (!(lands >= h.from + 60000 + 32000) || await line(h.sid) || await pend(h.sid) !== 90) {
+            problems.push(`${path}: the carry joined the hunt bag at the press, or lands at ${lands && new Date(lands).toISOString()}, inside the seeds shown`);
+          }
+          /* every window after the press, each with its start: none that starts before lands_at eats a carried shrimp, and the store
+             sells no food from the first window that starts at or after it while a carried shrimp is left */
+          let after = null;
+          const each = async (cuts) => {
+            for (const t of cuts) {
+              const from0 = Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [h.sid]));
+              const l0 = await line(h.sid);
+              const r = await settleAt(door, h.from + t);
+              if (!r || r.outcome !== 'paid') { problems.push(`${path}: the window to +${t} ms answered ${r && r.outcome}/${r && r.reason} ${JSON.stringify(r && r.body).slice(0, 200)}`); return false; }
+              const l1 = await line(h.sid);
+              if (from0 < lands && l1 && l0 && l1.r < l0.r) problems.push(`${path}: the window from ${new Date(from0).toISOString()} ate a carried shrimp before it landed at ${new Date(lands).toISOString()}`);
+              if (after === null && l1) after = await mark();
+            }
+            return true;
+          };
+          if (await each(d.after)) {
             const s = await snapshot(db, h.sid);
             const l = await line(h.sid);
             const used = l ? l.l - l.r : 0;
-            if (!l || l.l !== 90) problems.push(`${path}: the hunt bag's shrimp line is ${JSON.stringify(l)}, not 90 carried in`);
+            if (!l || l.l !== 90 || await pend(h.sid) !== 0) problems.push(`${path}: the hunt bag's shrimp line is ${JSON.stringify(l)}, not 90 carried in and landed`);
             if (!(used > 0)) problems.push(`${path}: the hero ate none of the 90 Cooked Shrimp it carried in`);
             if (!l || !(l.r > 0)) problems.push(`${path}: CONTROL: the carried shrimp ran out, so "before the store" does not bind (${JSON.stringify(l)})`);
-            else if ((await boughtFood(h.sid, after)) > 0) problems.push(`${path}: the store sold food while ${l.r} carried shrimp were left`);
+            else if (after === null || (await boughtFood(h.sid, after)) > 0) problems.push(`${path}: the store sold food while ${l.r} carried shrimp were left`);
             if (s.inv.cooked_shrimp !== 10) problems.push(`${path}: the bag holds ${s.inv.cooked_shrimp} shrimp, not the 10 left after the carry`);
             if (!s.ledger.hunt_pack || Number(s.ledger.hunt_pack[1]) !== 90) problems.push(`${path}: the hunt's journal packed ${JSON.stringify(s.ledger.hunt_pack)}, not the 90 carried`);
             if (!s.ledger.supply_own || Number(s.ledger.supply_own[1]) !== -used) problems.push(`${path}: supply_own ${JSON.stringify(s.ledger.supply_own)} is not the ${used} eaten`);
@@ -2564,25 +2595,33 @@ const DB_ARMS = {
       problems.push(`a carry with the browser closed and with the hunt viewed wrote different rows ${firstDiff(canon(seen.closed), canon(seen.viewed))}`);
     }
 
-    /* (2) A CARRY BETWEEN A SETTLE'S READ AND ITS COMMIT: the window was priced on the 3 packed; the commit debits what it
-       used from the line AS IT STANDS, so the 25 carried are neither spent nor lost by it, and the next windows eat them
+    /* (2) A CARRY BETWEEN A SETTLE'S READ AND ITS COMMIT: the window was priced on the 40 packed; the commit debits what it
+       used from the line AS IT STANDS, so the 55 carried are neither spent nor lost by it, and the next windows eat them
        before the store. The carry costs the settle no retry (its CAS is the world's swing, which a carry never moves). */
     await inTx(db, async () => {
       await pinNow(FROM);
-      const h = await hunter(db, M, { ...HERO, inv: { cooked_shrimp: 73 }, bag: [{ item: 'cooked_shrimp', qty: 3 }] });
+      const h = await hunter(db, M, { ...HERO, inv: { cooked_shrimp: 110 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
       const x = await raced(h.from + 20000, () => carry(55));
       if (x.skipped || !x.res || x.res.ok !== true) { problems.push(`race: the settle read before the carry answered ${JSON.stringify(x.skipped || x.res).slice(0, 300)}`); return; }
       if (!x.mid || x.mid.ok !== true) problems.push(`race: the carry mid-settle answered ${JSON.stringify(x.mid)}`);
       if (!(x.uses > 0)) problems.push('race: CONTROL: the window read before the carry ate none of the packed shrimp');
       const l = await line(h.sid);
-      if (!l || l.l !== 58 || l.r !== 3 + 55 - x.uses) problems.push(`race: the line is ${JSON.stringify(l)} after a window that ate ${x.uses}, want loaded 58, left ${3 + 55 - x.uses}`);
+      /* CARRY-HORIZON (1129-carry-horizon.sql): the 55 wait on their pending line (they land at the seed horizon, past this window) */
+      if (!l || l.l !== 40 || l.r !== 40 - x.uses || await pend(h.sid) !== 55) {
+        problems.push(`race: the line is ${JSON.stringify(l)} (pending ${await pend(h.sid)}) after a window that ate ${x.uses}, want loaded 40, left ${40 - x.uses}, 55 on their way`);
+      }
       if (await held() !== 15) problems.push(`race: the bag holds ${await held()} shrimp, not 15`);
-      const after = await mark();
       /* to +180 s, as (1) runs: on the formula's rats (lane/b-ground-formula-2, fewer bites) a hero full after the race's window
-         went 60 s unhurt, so two windows to +80 s ate nothing */
-      for (const t of [50000, 80000, 120000, 180000]) await settleAt({ mode: 'tick', session: h.sid }, h.from + t);
+         went 60 s unhurt, so two windows to +80 s ate nothing. The store may sell food until the carry lands (the window to it), never after. */
+      let after = null, lr = null;
+      for (const t of [50000, 80000, 120000, 180000]) {
+        await settleAt({ mode: 'tick', session: h.sid }, h.from + t);
+        const lt = await line(h.sid);
+        if (after === null && lt && lt.l === 95) { after = await mark(); lr = lt; }
+      }
       const l2 = await line(h.sid);
-      if (!l2 || !(l2.r < l.r)) problems.push(`race: the next windows ate none of the carried shrimp (${JSON.stringify(l)} -> ${JSON.stringify(l2)})`);
+      if (!lr) problems.push(`race: the 55 never landed (line ${JSON.stringify(l2)}, pending ${await pend(h.sid)})`);
+      if (!l2 || !lr || !(l2.r < lr.r)) problems.push(`race: the next windows ate none of the carried shrimp (${JSON.stringify(lr)} -> ${JSON.stringify(l2)})`);
       if (!l2 || !(l2.r > 0)) problems.push(`race: CONTROL: the carried shrimp ran out, so "before the store" does not bind (${JSON.stringify(l2)})`);
       else if ((await boughtFood(h.sid, after)) > 0) problems.push(`race: the store sold food while ${l2.r} carried shrimp were left`);
       const bagSide = Number(await one(db, `select coalesce(sum(qty), 0)::int from public.player_ledger where session_id = $1 and kind = 'hunt' and meta->>'side' = 'bag' and item_id = 'cooked_shrimp'`, [h.sid]));
@@ -2602,13 +2641,14 @@ const DB_ARMS = {
       if (!a || a.ok !== true || !b || b.ok !== true) problems.push(`two carries: ${JSON.stringify(a)} / ${JSON.stringify(b)}`);
       if (canon(a2) !== canon(a)) problems.push(`one key twice answered ${JSON.stringify(a2)}, not the first answer ${JSON.stringify(a)}`);
       const l = await line(h.sid);
-      if (!l || l.l !== 12 || l.r !== 12 || await held() !== 88) problems.push(`two carries left the line ${JSON.stringify(l)} and the bag ${await held()}, want 12 / 88`);
+      /* CARRY-HORIZON (1129-carry-horizon.sql): both on their way, none in the hunt bag before the seed horizon */
+      if (l || await pend(h.sid) !== 12 || await held() !== 88) problems.push(`two carries left the line ${JSON.stringify(l)}, ${await pend(h.sid)} on their way and the bag ${await held()}, want none / 12 / 88`);
       const pairs = Number(await one(db, `select count(*)::int from public.player_ledger where user_id = $1 and slot = 0 and intent = 'hunt_pack' and item_id = 'cooked_shrimp'`, [UID]));
       if (pairs !== 4) problems.push(`two carries journalled ${pairs} hunt_pack rows, not two pairs`);
     });
 
     /* (4) A CARRY RACING THE END. Read first, carry, then the commit that ends the hunt (its stamina runs out in the
-       window): the close gives back the 25 whole. After the end, no_hunt. Past the slack, settle_first; a Leave
+       window, before the carry's seed horizon): the close gives back the 25 whole, off their pending line. After the end, no_hunt. Past the slack, settle_first; a Leave
        pending, hunt_leaving. Nothing moves on a refusal. */
     await inTx(db, async () => {
       await pinNow(FROM);
@@ -2619,7 +2659,7 @@ const DB_ARMS = {
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason !== 'stamina') problems.push(`end race: CONTROL: the window did not end the hunt on stamina (${s.session.end_reason})`);
       const l = await line(h.sid);
-      if (!l || l.l !== 25 || l.r !== 0 || await held() !== 100) problems.push(`end race: the close left the line ${JSON.stringify(l)} and the bag ${await held()}, want the 25 back home (100)`);
+      if (l || await pend(h.sid) !== 0 || await held() !== 100) problems.push(`end race: the close left the line ${JSON.stringify(l)}, ${await pend(h.sid)} on their way and the bag ${await held()}, want the 25 back home (100)`);
       if (Number(await one(db, `select coalesce(sum(qty), 0)::int from public.player_ledger where session_id = $1 and kind = 'hunt' and meta->>'side' = 'bag'`, [h.sid])) !== 0) {
         problems.push('end race: the ended hunt\'s bag journal does not balance to 0');
       }
@@ -2639,7 +2679,7 @@ const DB_ARMS = {
       if (!lv || lv.ok !== true) problems.push(`CONTROL: Leave answered ${JSON.stringify(lv)}`);
       const leaving = await carry(5);
       if (!leaving || leaving.error !== 'hunt_leaving') problems.push(`a carry with a Leave pending answered ${JSON.stringify(leaving)}`);
-      if (await line(h.sid) || await held() !== 100) problems.push('a refused carry moved the shrimp');
+      if (await line(h.sid) || await pend(h.sid) || await held() !== 100) problems.push('a refused carry moved the shrimp');
     });
     return problems;
   },
@@ -2657,11 +2697,15 @@ const DB_ARMS = {
     /* The view moved on (2027-03-08-rune-ladder-slots.sql): this file's §0 accepts only its own two images, so its own image goes back first, inside this rolled-back transaction.
        Its 4-argument hr_hunt_rune_state was dropped by 2027-03-24-rune-supply.sql (the ticked runes' 5-argument form replaced it), so it goes back the same way. */
     const carryIn = readFileSync(join(ROOT, 'supabase', 'migrations', '2027-02-21-hunt-carry-in.sql'), 'utf8').replace(/\r\n/g, '\n');
+    /* The verb moved on too (1129-carry-horizon.sql: a carry lands at the seed horizon), with its baseline row's note: both go back the same way. */
     for (const head of ['create or replace function public.hr_hunt_rune_state(p_user uuid, p_slot int, p_session uuid, p_ability text)',
-      'create or replace function public.hr_hunt_settings_view(p_user uuid, p_slot int)']) {
+      'create or replace function public.hr_hunt_settings_view(p_user uuid, p_slot int)',
+      'create or replace function public.hr_hunt_restock(p_slot int, p_item text, p_qty bigint, p_idem uuid)', 'update public.hr_client_rpc_baseline']) {
       const from = carryIn.indexOf(head);
       if (from < 0) return ['HARNESS: 2027-02-21-hunt-carry-in.sql no longer creates ' + head];
-      await db.exec(carryIn.slice(from, carryIn.indexOf('end $$;', from) + 'end $$;'.length));
+      const tail = head.startsWith('update') ? "and grantee = 'authenticated';" : 'end $$;';
+      const end = carryIn.indexOf(tail, from) + tail.length;
+      await db.exec(carryIn.slice(from, end));
     }
     await db.exec('revoke execute on function public.hr_hunt_rune_state(uuid, int, uuid, text) from public, anon, authenticated, service_role');
     await db.exec('revoke execute on function public.hr_hunt_settings_view(uuid, int) from public, anon, authenticated, service_role');
@@ -2678,6 +2722,92 @@ const DB_ARMS = {
     if (!before || !before.baseline) return [`CONTROL: the replay holds no hr_hunt_restock baseline row: ${JSON.stringify(before)}`];
     return canon(after) === canon(before) ? [] : [`a second apply moved ${firstDiff(canon(before), canon(after))}`];
   }),
+  /* CARRY-HORIZON (1129-carry-horizon.sql; Security review 2026-12-04 part C, C-1, from part-c-probes/p06-carry-dodge.mjs): A DEATH THE
+     VIEWER'S SEEDS SHOWED CANNOT BE DODGED BY A CARRY (CLAUDE.md §6). A Bold Level 5 hero on the deadly ground whose bar eats its own Cooked
+     Shark first and the store's Salted Shrimp behind it, none packed: the store's food cannot keep up and it dies at D (CONTROL: twice on one
+     set of dice, the same D on both doors). The SAME hunt on the SAME dice, the browser closed (the tick's 2 s windows) and the hunt viewed
+     (a player's irregular asks): settled short of D, 40 Cooked Shark carried in 2 s before D (inside the 32 s of seeds every answer shows and
+     the 20 s slack). It still dies at D and ends `died`, eats none of the carried shark, and the 40 come home whole; the carry was due at the
+     seed horizon, past D. (Before the fix the carried shark played from the window's start and the hero lived to the span's end.) */
+  'CARRY-HORIZON': async (db, M) => {
+    const problems = [];
+    const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
+    const SEED = 3000;   // p06's dying control on this ground: Level 5, the death at +19,000 ms
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const exec = makeExec(db);
+    const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
+    const HERO = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200 }, bag: [],
+      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+    const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
+    const SPAN = 120000;
+    /* the closed door's windows: every 2 s; the viewed door's: a player's irregular asks, each past the 15 s floor */
+    const cutsOf = (door, a, b) => {
+      const o = [];
+      if (door === 'closed') { for (let t = Math.ceil((a + 1) / 2000) * 2000; t <= b; t += 2000) o.push(t); return o; }
+      for (let t = a + 15731; t < b; t += 15731) o.push(t);
+      o.push(b);
+      return o;
+    };
+    const play = (door, pre, press) => inTx(db, async () => {
+      await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SEED]);
+      await pinNow(FROM);
+      const h = await hunter(db, M, HERO);
+      const d = door === 'closed' ? { ...DOORS.closed, session: h.sid } : DOORS.viewed;
+      const ended = async () => (await q(db, 'select ended_at, end_reason from public.hunt_sessions where id = $1', [h.sid]))[0];
+      const settleAt = async (t) => {
+        await pinNow(h.from + t);
+        return M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, ...d });
+      };
+      for (const t of pre) await settleAt(t);
+      let carried = null;
+      if (press !== null) {
+        await pinNow(h.from + press);
+        await asUser(db, UID);
+        try { carried = await one(db, `select public.hr_hunt_restock(0, 'cooked_shark', 40, $1::uuid)`, [idem()]); }
+        finally { await db.query(`select set_config('request.jwt.claim.sub', '', true)`); }
+      }
+      for (const t of cutsOf(door, press === null ? (pre.length ? pre[pre.length - 1] : 0) : press, SPAN)) {
+        if ((await ended()).ended_at) break;
+        await settleAt(t);
+      }
+      const death = await one(db, `select floor(extract(epoch from at) * 1000)::bigint from public.hunt_session_events where session_id = $1 and type = 'death' order by id limit 1`, [h.sid]);
+      const e = await ended();
+      return { death: death == null ? null : Number(death) - h.from, end: e.end_reason, carried,
+        landsAt: carried && carried.lands_at ? Date.parse(carried.lands_at) - h.from : null,
+        eaten: Number(await one(db, `select coalesce(sum((meta->'items'->>'cooked_shark')::int), 0)::int from public.player_ledger where session_id = $1 and intent = 'supply_own'`, [h.sid])),
+        home: Number(await one(db, `select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'cooked_shark'), 0)::int`, [UID])),
+        pending: Number(await one(db, 'select count(*)::int from public.hunt_bag_pending where session_id = $1', [h.sid])) };
+    });
+    /* the pre-press windows of a press at p: closed, every 2 s cut before it; viewed, one ask past the floor if the press is past it */
+    const preOf = (door, p) => (door === 'closed' ? cutsOf('closed', 0, p - 1) : p > 15500 ? [15500] : []);
+    let D = null;
+    for (const door of ['closed', 'viewed']) {
+      const control = await play(door, preOf(door, 12000), null);
+      const again = await play(door, preOf(door, 12000), null);
+      if (control.end !== 'died' || control.death === null) { problems.push(`${door}: CONTROL: the hero did not die (${JSON.stringify(control)})`); continue; }
+      if (again.death !== control.death) problems.push(`${door}: CONTROL: the same dice died at +${again.death} ms, not +${control.death} ms`);
+      if (D === null) D = control.death;
+      else if (control.death !== D) problems.push(`viewed: CONTROL: the hunt viewed died at +${control.death} ms, the browser closed at +${D} ms`);
+      /* two presses: 2 s before the death (p06's), and 8 s before it (a window lands before the death on the closed door, so a carry
+         that landed at the next commit instead of at its horizon would be eaten) */
+      for (const lead of [2000, 8000]) {
+        const press = control.death - lead;
+        const pre = preOf(door, press);
+        const last = pre.length ? pre[pre.length - 1] : 0;
+        if (!(press > last && press - last <= 20000)) { problems.push(`${door}: HARNESS: the press at +${press} ms is not inside the carry's slack after +${last} ms`); continue; }
+        const dodge = await play(door, pre, press);
+        const at = `${door}, a carry ${lead / 1000} s before the death`;
+        if (!dodge.carried || dodge.carried.ok !== true) { problems.push(`${at}: the carry answered ${JSON.stringify(dodge.carried)}`); continue; }
+        if (dodge.death !== control.death || dodge.end !== 'died') {
+          problems.push(`${at}: it dodged a death the seeds showed: died at ${dodge.death === null ? 'never' : '+' + dodge.death + ' ms'}, ended ${dodge.end} (control: +${control.death} ms)`);
+        }
+        if (!(dodge.landsAt >= press + 32000)) problems.push(`${at}: it lands at +${dodge.landsAt} ms, inside the 32 s of seeds shown after the press at +${press} ms`);
+        if (dodge.eaten !== 0) problems.push(`${at}: the hero ate ${dodge.eaten} of the carried shark before it landed`);
+        if (dodge.home !== 200 || dodge.pending !== 0) problems.push(`${at}: it did not come home whole at the death (${dodge.home} shark in the bag, ${dodge.pending} lines on their way)`);
+      }
+    }
+    return problems;
+  },
   /* RUNE-TRUTH (2027-02-21-hunt-carry-in.sql; §6): the server's `usable` on a rune spell, measured against what the real
      engine does with the same hero in the next windows. One bar slot naming the spell, no store rune behind it. */
   'RUNE-TRUTH': async (db, M) => {
@@ -2747,9 +2877,13 @@ const DB_ARMS = {
           await db.query(`select set_config('request.jwt.claim.sub', '', true)`);
           if (!c || c.ok !== true) problems.push(`${path}: the carry answered ${JSON.stringify(c)}`);
           const v1 = await slot0();
-          if (v1.usable !== true) problems.push(`${path}: after the carry the slot reads ${said(v1)}`);
+          /* CARRY-HORIZON (1129-carry-horizon.sql): the runes are on their way until the seed horizon and the engine casts none before it,
+             so the slot still reads struck; once a settle has landed them it reads ready (the truth either side of the landing) */
+          if (v1.usable !== false) problems.push(`${path}: the carry is on its way and the slot already reads ${said(v1)}`);
           if (await settle(path, h, [90000, 120000, 150000])) {
             if (!(await burnt(h.sid, 'chalked_fire_rune') > 0)) problems.push(`${path}: the carried runes were not cast`);
+            const v2 = await slot0();
+            if (v2.usable !== true) problems.push(`${path}: after the carry landed the slot reads ${said(v2)}`);
             seen2[path] = await snapshot(db, h.sid);
           }
         }
@@ -4359,9 +4493,12 @@ const DB_ARMS = {
      tick's settle at that same instant writes the same rows. */
   'LEAVE-FLOOR': async (db, M) => inTx(db, async () => {
     const problems = [];
-    const h = await hunter(db, M, { party: [{ ...STRONG, minutesAgo: 2 }, { ...STRONG }] });
-    await asUser(db, UIDS[0]);
-    const line = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    /* the leader says The rest hunt on in town, before Enter (1130-lever-sweep.sql: said while the party hunts, it plays from the seed horizon) */
+    let line = null;
+    const h = await hunter(db, M, { party: [{ ...STRONG, minutesAgo: 2 }, { ...STRONG }], beforeEnter: async () => {
+      await asUser(db, UIDS[0]);
+      line = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
+    } });
     if (!line || line.ok !== true) return ['the leader\'s line was refused: ' + JSON.stringify(line)];
     const now = Math.floor(Number(await one(db, 'select extract(epoch from now()) * 1000')));
     const base = makeExec(db);
@@ -4508,6 +4645,13 @@ const DB_ARMS = {
     const hold = await one(db, 'select public.hr_party_leave_together_set(0, false, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     if (!hold || hold.ok !== true) return [...problems, 'the leader\'s The rest hunt on was refused: ' + JSON.stringify(hold)];
+    /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): pressed while the party hunts, the line is every seat's pick at once
+       (the party sections) and the settle plays it from the seed horizon: the windows of this backlog all start before it, so they still
+       play All come home (LEAVE-TOGETHER-HORIZON plays the press against a death). The rest of this arm is the rule's effect, so the
+       fixture then moves the hold behind the hunt, as if the leader had said it in town before Enter. */
+    if (await shownAll() !== 'false,false,false,false') problems.push(`pressed mid-hunt, the party sections read ${await shownAll()}, not the leader's pick at once`);
+    if (await rules() !== 'true,true,true,true') problems.push(`pressed mid-hunt, the settle already plays ${await rules()} inside the seed horizon`);
+    await db.query('update public.player_state set party_leave_together_was = null, party_leave_together_from = null where user_id = $1 and slot = 0', [UIDS[0]]);
     if (await rules() !== 'false,false,false,false') return [`the party's rule reads ${await rules()}, not the leader's The rest hunt on on every seat (a member's own line moved it?)`];
     if (await shownAll() !== 'false,false,false,false') problems.push(`the party sections read ${await shownAll()}`);
     if (await heroRules() !== 'false,false,false,false') problems.push(`the settle's heroes carry ${await heroRules()}`);
@@ -4556,6 +4700,12 @@ const DB_ARMS = {
     const set = await one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     if (!set || set.ok !== true) return [...problems, 'the leader\'s line was refused: ' + JSON.stringify(set)];
+    /* LEVER-SWEEP (1130-lever-sweep.sql): pressed in the hunt, it is the pick at once and played from the seed horizon (above); the fixture
+       moves the hold behind the hunt, so the windows below play the rule's effect */
+    if (await shownAll() !== 'true,true,true,true' || await rules() !== 'false,false,false,false') {
+      problems.push(`pressed mid-hunt, All come home reads ${await shownAll()} in the party sections and ${await rules()} in the settle, want the pick at once and the old line until the horizon`);
+    }
+    await db.query('update public.player_state set party_leave_together_was = null, party_leave_together_from = null where user_id = $1 and slot = 0', [UIDS[0]]);
     if (await rules() !== 'true,true,true,true' || await heroRules() !== 'true,true,true,true') problems.push(`after the leader's All come home the rule reads ${await rules()} / the heroes ${await heroRules()}`);
     await db.query('savepoint party_home');
     const home = await go(ticksOf(90000, SPAN_MS));
@@ -4635,6 +4785,73 @@ const DB_ARMS = {
     if (by !== 'Adventurer') problems.push(`seat 1's end names ${JSON.stringify(by)}, not the fallen seat 0`);
     if ((home[1].deaths || []).length || (home[2].deaths || []).length) problems.push('under All come home a survivor paid for a death it did not have');
     if (canon(home) !== canon(homeViewed)) problems.push(`All come home: viewed and tick wrote different rows ${firstDiff(canon(home), canon(homeViewed))}`);
+    return problems;
+  }),
+  /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2 and E-2): "ALL COME HOME" PRESSED INSIDE THE SEEDS SHOWN
+     PLAYS FROM THE SEED HORIZON. PARTY-LEAVE-DIED's party: the frail leader (seat 0) on The rest hunt on dies at D. The leader presses All
+     come home through the real verb 2 s before D (and, the second door, the company card's line does): seats 1 and 2 still hunt on past D,
+     as the line the seeds were shown under said, with the browser closed and the hunt viewed. The press is the party view's pick at once and
+     is held to the horizon (party_leave_together_from). CONTROL: the line set before the hunt (no hold) sends them home at D. Before the fix
+     the press played from the window's start and sent them home at D. */
+  'LEAVE-TOGETHER-HORIZON': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const STOUT = { ...STRONG, level: 60 };
+    const FRAIL = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 5, options: { on_empty: 'end' } };
+    const h = await hunter(db, M, { deadly: true, party: [{ ...FRAIL, keepKit: true }, { ...STOUT, keepKit: true }, { ...STOUT, keepKit: true }], beforeEnter: async () => {
+      for (const u of UIDS.slice(0, 3)) await admin(db, u, { equip: { weapon: 'practice_club', shield: null } });
+      await db.query('update public.player_state set party_leave_together = false where user_id = $1 and slot = 0', [UIDS[0]]);
+    } });
+    const SPAN = 10 * 60000;
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const onClock = { user: UIDS[2], clock: pinNow };
+    const ends = async () => Promise.all(h.sids.map(async (sid) => (await q(db, 'select ended_at, end_reason from public.hunt_sessions where id = $1', [sid]))[0]));
+    const deathAt = async () => { const v = await one(db, `select floor(extract(epoch from at) * 1000)::bigint from public.hunt_session_events where session_id = $1 and type = 'death' order by id limit 1`, [h.sids[0]]); return v == null ? null : Number(v); };
+    const PRESS = {
+      verb: () => one(db, 'select public.hr_party_leave_together_set(0, true, $1::uuid)', [idem()]),
+      company: () => one(db, `select public.hr_company_line_set('if_one_falls', 'all_home', $1::uuid)`, [idem()]),
+    };
+    /* the control: where the doomed leader dies (the tick's 90 s windows) */
+    await db.query('savepoint lt_horizon');
+    await run(db, M, h.from, ticksOf(90000, SPAN), onClock);
+    const D = await deathAt();
+    await db.query('rollback to savepoint lt_horizon');
+    if (D === null) return ['CONTROL: the frail leader did not die'];
+    const DOORS = {
+      closed: (a, b) => { const o = []; for (let t = a + 2000; t < b; t += 2000) o.push(t); o.push(b); return o; },
+      viewed: (a, b) => { const o = []; for (let t = a + 15731; t < b; t += 15731) o.push(t); o.push(b); return o; },
+    };
+    for (const [door, cuts] of Object.entries(DOORS)) {
+      for (const [how, press] of Object.entries(PRESS)) {
+        await db.query('savepoint lt_horizon');
+        try {
+          const before = Math.max(h.from + 2000, D - 12000);
+          await run(db, M, h.from, () => cuts(h.from, before).filter((t) => t <= before), onClock);
+          await pinNow(D - 2000);
+          await db.query("delete from public.hr_rate_counters");
+          await asUser(db, UIDS[0]);
+          let r;
+          try { r = await press(); } finally { await db.query(`select set_config('request.jwt.claim.sub', '', true)`); }
+          if (!r || r.ok !== true) { problems.push(`${door}/${how}: the press answered ${JSON.stringify(r).slice(0, 200)}`); continue; }
+          const pick = await one(db, `select public.hr_hunt_party_view($1::uuid, 0)->>'leave_together'`, [UIDS[1]]);
+          if (pick !== 'true') problems.push(`${door}/${how}: the party view does not show the leader's pick at once (${pick})`);
+          const from = await one(db, 'select floor(extract(epoch from party_leave_together_from) * 1000)::bigint from public.player_state where user_id = $1 and slot = 0', [UIDS[0]]);
+          if (!(Number(from) >= D - 2000 + 32000)) problems.push(`${door}/${how}: the press is held only to ${from && new Date(Number(from)).toISOString()}, inside the seeds shown`);
+          await run(db, M, h.from, () => cuts(before, Math.min(D + 60000, h.from + SPAN)).filter((t) => t > before), onClock);
+          const e = await ends();
+          if (await deathAt() !== D || e[0].end_reason !== 'died') problems.push(`${door}/${how}: CONTROL: the leader ended ${e[0].end_reason}, not died at D`);
+          for (const i of [1, 2]) {
+            if (e[i].end_reason === 'party_member_died') {
+              problems.push(`${door}/${how}: All come home pressed 2 s before the leader's death sent seat ${i} home with it (${e[i].end_reason} at ${e[i].ended_at})`);
+            }
+          }
+        } finally { await db.query('rollback to savepoint lt_horizon'); }
+      }
+    }
+    /* CONTROL: the line set before the hunt plays at once: the seats go home at D */
+    await db.query("update public.player_state set party_leave_together = true where user_id = $1 and slot = 0", [UIDS[0]]);
+    await run(db, M, h.from, ticksOf(90000, SPAN), onClock);
+    const e = await ends();
+    for (const i of [1, 2]) if (e[i].end_reason !== 'party_member_died') problems.push(`CONTROL: under All come home set before the hunt seat ${i} ended ${e[i].end_reason}`);
     return problems;
   }),
   /* PARTY-ROSTER (KNOWN-F1, found by tests/settle-properties.mjs 2026-11-18), through the replayed chain, BOTH PATHS: a Mage
@@ -5398,6 +5615,42 @@ const DB_ARMS = {
     if (!honest.res || honest.res.ok !== true) problems.push(`an honest settle answered ${JSON.stringify(honest.res).slice(0, 200)}`);
     return problems;
   }),
+  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security review 2026-12-04 part C, C-3, part-c-probes/p04-self-ceiling.mjs): THE LEVEL
+     XP CEILING IS READ BEFORE THE CREDIT IT BOUNDS. On the Danger scale (the real Meadowbrook Thicket, a weak ground on the scale, where the hero's own Level's share is the binding ceiling) the per-kill Level XP ceiling
+     is "the hero's Level and the two under it"; read after hr_apply it was the POST-credit Level, so a forged credit lifted its own ceiling.
+     Two forged windows (a fortune, then the reported ceiling + 1) are each refused value_over against ONE ceiling, the same for both (it reads
+     no forged credit); CONTROL: the ceiling is above zero, the ceiling + 1 would lift the hero a Level (the exploit's precondition), and the
+     honest window lands. */
+  'VALUE-CEILING': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const { from } = await hunter(db, M, { ...STRONG, realGround: true, hunt: 'meadowbrook_thicket' });
+    /* the walk in and the first fights, honest; then the window a forgery claims (kills in it) */
+    await settleTo(db, M, from + 120000);
+    /* the hero stands 1,000 Level XP under its next Level: on Meadowbrook Thicket its own Level's share binds the ceiling (the ground's kill bound under
+       it), and the forged ceiling + 1 crosses the Level (p04: a forged window lifts Levels) */
+    await db.query("update public.player_state set level_xp = public.hr_char_xp_for_level(public.hr_char_level(level_xp) + 1) - 1000 where user_id = $1 and slot = 0", [UID]);
+    const forge = async (lx) => {
+      await db.query('savepoint value_ceiling');
+      try {
+        const x = await settleTo(db, M, from + 210000, { tamper: (c) => { c.members[0].delta.level_xp = lx; } });
+        return x.res || {};
+      } finally { await db.query('rollback to savepoint value_ceiling'); }
+    };
+    /* under hr_apply's per-call clamp (c_max_xp_delta 12,000,000), so the value bound is the one that answers */
+    const big = await forge(10000000);
+    const B = Number(big.detail && big.detail.what === 'level_xp' ? big.detail.max : big.max);
+    const maxOf = (r) => Number((r.detail && r.detail.max) ?? r.max);
+    if (big.error !== 'value_over' || !(B > 0)) return [`CONTROL: a forged fortune in Level XP answered ${JSON.stringify(big).slice(0, 300)}, not value_over against a ceiling above zero`];
+    const x0 = Number(await one(db, 'select level_xp from public.player_state where user_id = $1 and slot = 0', [UID]));
+    const lifts = Number(await one(db, 'select public.hr_char_level($1::bigint) - public.hr_char_level($2::bigint)', [x0 + B + 1, x0]));
+    if (!(lifts >= 1)) problems.push(`CONTROL: the ceiling + 1 (${B + 1}) lifts the hero no Level, so a post-credit read would not move it`);
+    const over = await forge(B + 1);
+    if (over.error !== 'value_over') problems.push(`a window forging the ceiling + 1 (${B + 1} Level XP) answered ${JSON.stringify(over).slice(0, 300)}, not value_over`);
+    else if (maxOf(over) !== B) problems.push(`the Level XP ceiling moved with the forged credit: ${B} for a fortune, ${maxOf(over)} for ${B + 1} (read after the credit)`);
+    const honest = await settleTo(db, M, from + 210000, { raw: true });
+    if (!honest.res || honest.res.ok !== true) problems.push(`CONTROL: the honest window answered ${JSON.stringify(honest.res).slice(0, 300)}`);
+    return problems;
+  }),
   /* P1 2026-10-20 (546 WORKER_RESOURCE_LIMIT): a refused instance re-simulated its whole growing
      backlog every fire. One settle simulates at most HUNT_SETTLE_SPAN_MS; the rest is owed.
      lane/c-tick-span: the span is sized to the edge's CPU — above the steady window (the 90 s flush + a 10 s
@@ -5596,6 +5849,10 @@ const MUTANTS = [
   { arm: 'DEPLOY', name: '[deploy] a settle-before-mutate verb mutates ahead of the window a deploy gap owes', file: join(FN, 'set-activity.js'),
     from: "    if ((v.outcome === 'nothing' && !OWED_WINDOW_REASONS.includes(v.reason)) || v.outcome === 'none') {",
     to: "    if (v.outcome === 'nothing' || v.outcome === 'none') {" },
+  /* CARRY-HORIZON (1129-carry-horizon.sql): no cut at the next carry, so each door lands it at its own next window: the doors part */
+  { arm: 'CARRY-IN', name: '[carry-horizon] a window runs past a member\'s next carry (no cut at carry_at_ms)', file: join(FN, 'hunt-settle.js'),
+    from: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
+    to: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));' },
   { arm: 'SPAN', name: '[546 P1] a settle simulates the whole backlog again', file: join(FN, 'hunt-settle.js'),
     from: '  const toMs = Math.min(endMs, fromMs + HUNT_SETTLE_SPAN_MS);', to: '  const toMs = endMs;' },
   /* THE FLUSH (lane/c-settle-flush): the confirm door, and each reason it saves at once, planted away */
@@ -5983,8 +6240,25 @@ const DB_MUTANTS = [
   { arm: 'CARRY-IN', name: '[carry-in] a carry never takes the shrimp out of the bag (a dupe)', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  if v_have = p_qty then\n    delete from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = p_item;\n  else\n    update public.player_inventory set qty = qty - p_qty where user_id = v_uid and slot = p_slot and item_id = p_item;\n  end if;',
     replace: '  null;' },
-  { arm: 'CARRY-IN', name: '[carry-in] a carry overwrites the line it adds to (the stock already in it is lost)', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
-    find: 'qty_left = qty_left + p_qty', replace: 'qty_left = p_qty' },
+  /* (CARRY-HORIZON, 1129-carry-horizon.sql: the line grows where the carry lands, hr_hunt_carry_land) */
+  { arm: 'CARRY-IN', name: '[carry-in] a carry overwrites the line it adds to (the stock already in it is lost)', fn: 'public.hr_hunt_carry_land()',
+    find: 'qty_left = qty_left + v_r.qty', replace: 'qty_left = v_r.qty' },
+  /* CARRY-HORIZON (1129-carry-horizon.sql; Security 2026-12-04 C-1): the landing ignores lands_at (the old read: the bag as it stands), or
+     lands_at is the press itself. Each lets the carry play inside the seeds shown, and the foreseen death is dodged. */
+  { arm: 'CARRY-HORIZON', name: '[carry-horizon] a pending carry lands at the next commit, whatever its lands_at', fn: 'public.hr_hunt_carry_land()',
+    find: '  v_upto := new.settled_to;\n', replace: "  v_upto := 'infinity'::timestamptz;\n" },
+  /* LEAVE-TOGETHER-HORIZON (1130-lever-sweep.sql; Security 2026-12-04 C-2, E-2): the put holds nothing, or the settle plays the pick. */
+  { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] a press while the party hunts is held to no horizon', fn: 'public.hr_party_leave_together_put(uuid,integer,boolean)',
+    find: '         party_leave_together_from = greatest(v_until, coalesce(party_leave_together_from, v_until))', replace: '         party_leave_together_from = null' },
+  { arm: 'LEAVE-TOGETHER-HORIZON', name: '[leave-horizon] the settle plays the leader\'s pick inside the horizon', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
+    find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then ps.party_leave_together else ps.party_leave_together end' },
+  /* VALUE-CEILING (1129-carry-horizon.sql SEC-C3; Security 2026-12-04 C-3): the two bounds that read the hero moved back AFTER hr_apply (the
+     body before 1129, its reads in their old order): the forged credit lifts its own Level XP ceiling. */
+  { arm: 'VALUE-CEILING', name: '[sec-c3] the Level XP ceiling is read after the credit it bounds', fn: AM,
+    find: "  v_win := floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint;\n  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n",
+    replace: "  -- (3) THE VALUE HALF: hr_apply, every row it writes stamped with the session.\n  perform set_config('hr.hunt_session', p_session::text, true);\n  v_a := public.hr_apply(p_user, p_slot, v_ver, p_intent, p_delta);\n  v_win := floor(extract(epoch from (v_to - v_s.settled_to)) * 1000)::bigint;\n  if v_dz is not null then\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n  end if;\n  v_vit := public.hr_vitals_of(p_user, p_slot);\n" },
+  { arm: 'CARRY-HORIZON', name: '[carry-horizon] a carry lands at the press (lands_at = now())', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
+    find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
   { arm: 'CARRY-IN', name: '[carry-in] one key moves the stack twice', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n', replace: '' },
   { arm: 'CARRY-IN', name: '[carry-in] a pending Leave takes a carry', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
@@ -6061,15 +6335,17 @@ const DB_MUTANTS = [
   { arm: 'PARTY-LEAVE', name: '[leave together] the engine read carries no box', fn: 'public.hr_hunt_instance_read(uuid,integer)',
     find: "'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),", replace: '' },
   { arm: 'PARTY-LEAVE', name: '[leave together] the party section shows a box that is not the hero\'s', fn: 'public.hr_hunt_party_view(uuid,integer)',
-    find: "    'leave_together', public.hr_party_leave_together_of(p_user, p_slot, v_pid));",
+    /* (1130-lever-sweep.sql: the section shows the leader's pick) */
+    find: "    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid));",
     replace: "    'leave_together', true);" },
   { arm: 'PARTY-ROLE-WORN', name: '[party truth] the party section shows a fixed weapon over the world that pays the worn one', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: 'public.hr_hunt_weapon_of(m.user_id, m.slot) as weapon, h.id as sid,', replace: "'shield'::text as weapon, h.id as sid," },
   { arm: 'PARTY-LEAVE', name: '[leave together] a cascaded hero names another cascaded hero as the one who left', fn: 'public.hr_hunt_view(uuid)',
     find: "         and o.end_reason not in ('party_member_died', 'party_member_left')\n", replace: '' },
-  { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
-    find: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;',
-    replace: '  update public.player_state set party_leave_together = p_on where slot = p_slot;' },
+  /* (1130-lever-sweep.sql: the box is written by the one writer, hr_party_leave_together_put; a line said in town takes its plain path) */
+  { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_put(uuid,integer,boolean)',
+    find: '     where user_id = p_user and slot = p_slot;\n    return;',
+    replace: '     where slot = p_slot;\n    return;' },
   /* ONE RULE A PARTY (1093-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
   { arm: 'PARTY-LEAVE', name: '[party rule] each seat reads its own line (the per-hero box)', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
@@ -6079,8 +6355,9 @@ const DB_MUTANTS = [
     find: "        'ended', case when v_r.sid is null and v_r.since is not null then (", replace: "        'ended', case when false then (" },
   { arm: 'PARTY-LEAVE-DIED', name: '[party rule] a seat that died is told as one that left', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: "select jsonb_build_object('why', e.end_reason, 'at', e.ended_at)", replace: "select jsonb_build_object('why', 'left', 'at', e.ended_at)" },
+  /* (asOf since 1130-lever-sweep.sql restates the setter: a body with a later author is not carried over, so the plant goes on the arm's chain) */
   { arm: 'PARTY-LEAVE-IDEM', name: '[leave together] a second apply rewrites a body the file owns', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
-    find: "hr_rpc_gate('party')", replace: "hr_rpc_gate('chat')" },
+    find: "hr_rpc_gate('party')", replace: "hr_rpc_gate('chat')", asOf: true },
   /* `asOf`: every spliced body now has a later author (hr_hunt_view 2027-02-10-settle-plan-cache.generated.sql,
      hr_hunt_instance_read 2027-02-02-settle-cost.sql, hr_hunt_party_view 2027-01-25-town-defaults.sql,
      hr_hunt_settle_session 2027-02-11-no-fight-settle.sql), so none is carried over: the plant goes on the arm's chain. */

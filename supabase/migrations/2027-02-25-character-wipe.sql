@@ -77,6 +77,8 @@ declare
     'hr_character_sheets', 'hr_combat_xp_credit_log', 'hr_discord_gift_claims', 'hr_import_marker', 'hr_kill_credit_log',
     'hr_rate_counters', 'hr_rejections', 'hr_return_anchor',
     'hr_tick_enrolment', 'hr_tick_horizon_log', 'hr_tick_ownership', 'hr_tick_probe', 'hr_tick_shadow', 'hr_world_notices',
+    /* a carry waiting for its horizon (1129-carry-horizon.sql, Security C-1): a wiped hero's pending carries go with its bag */
+    'hunt_bag_pending',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */

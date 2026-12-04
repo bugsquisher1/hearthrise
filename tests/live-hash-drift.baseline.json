@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 2828,
+  "replay_ms": 3281,
   "counts": {
-    "tracked_names": 1251,
-    "entries": 1054
+    "tracked_names": 1255,
+    "entries": 1058
   },
   "functions": [
     {
@@ -4539,6 +4539,7 @@
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2026-08-20-companion-model.sql",
         "2026-10-22-closed-mode-ungated-rpcs.sql"
       ],
@@ -4549,11 +4550,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7d5ff57df0bc48aedea5b7e880d93762",
-        "norm_len": 4824,
+        "md5": "b54472f3b75205dbfc1cb8eee8352fc2",
+        "norm_len": 5206,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_companion_grant(p_slot integer, p_companion text, p_source text, p_idem uuid)",
@@ -4609,16 +4611,17 @@
       ],
       "touched_by": [
         "1051-company-start.sql",
-        "1111-party-home-together.sql"
+        "1111-party-home-together.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "666ff31cea5a01fb13f8117d2703a8b2",
-        "norm_len": 2609,
+        "md5": "5e4a49da47bf92339a41130687879c6e",
+        "norm_len": 2875,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1051-company-start.sql, 1111-party-home-together.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1111-party-home-together.sql."
+      "why": "STAGED for the v0.2.144 release by 1051-company-start.sql, 1111-party-home-together.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_company_seat_pending(p_uid uuid, p_slot integer)",
@@ -6594,19 +6597,21 @@
       "sig": "hr_flame_stoke_set(p_rule jsonb, p_slot integer, p_idem uuid)",
       "name": "hr_flame_stoke_set",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1063-flame-temper.sql"
+        "1063-flame-temper.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "2e758bc7d3dcc622311b4bd224084312",
-        "norm_len": 1517,
+        "md5": "9905dfaec7be17a8659e1c0d13b5e39a",
+        "norm_len": 2966,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1063-flame-temper.sql."
+      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_flame_temper_settle()",
@@ -9145,6 +9150,7 @@
         "1056-danger-scale.sql",
         "1062-store-step.sql",
         "1097-charge-sheaf.sql",
+        "1129-carry-horizon.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -9174,12 +9180,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "1345eda2eedf6482b434e3ac31529b01",
-        "norm_len": 44116,
+        "md5": "8f827194986bbf50f2f7a42ffd1a3389",
+        "norm_len": 44765,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1005-lever-horizon.sql, 1053-hunt-report.sql, 1056-danger-scale.sql, 1062-store-step.sql, 1097-charge-sheaf.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1097-charge-sheaf.sql."
+      "why": "STAGED for the v0.2.144 release by 1005-lever-horizon.sql, 1053-hunt-report.sql, 1056-danger-scale.sql, 1062-store-step.sql, 1097-charge-sheaf.sql, 1129-carry-horizon.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1129-carry-horizon.sql."
     },
     {
       "sig": "hr_hunt_bag_fuse()",
@@ -9391,6 +9397,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_carry_land()",
+      "name": "hr_hunt_carry_land",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1129-carry-horizon.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "8b4e63ee5e03e2a9cb80568f41a3cf51",
+        "norm_len": 2428,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1129-carry-horizon.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1129-carry-horizon.sql."
     },
     {
       "sig": "hr_hunt_change(p_slot integer, p_hunt text, p_idem uuid)",
@@ -10003,6 +10028,7 @@
       "sig": "hr_hunt_ledger_pair(p_user uuid, p_slot integer, p_from_session uuid, p_to_session uuid, p_item text, p_qty bigint, p_intent text)",
       "name": "hr_hunt_ledger_pair",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -10173,6 +10199,7 @@
         "1046-settle-plans.sql",
         "1062-store-step.sql",
         "1097-charge-sheaf.sql",
+        "1129-carry-horizon.sql",
         "2026-10-23-hunt-world-state.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -10187,12 +10214,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "87cffc684f6d4927fab85300c0f97d5e",
-        "norm_len": 4347,
+        "md5": "95051de19d9232d4d80b398dd0140604",
+        "norm_len": 4732,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1005-lever-horizon.sql, 1046-settle-plans.sql, 1062-store-step.sql, 1097-charge-sheaf.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1097-charge-sheaf.sql."
+      "why": "STAGED for the v0.2.144 release by 1005-lever-horizon.sql, 1046-settle-plans.sql, 1062-store-step.sql, 1097-charge-sheaf.sql, 1129-carry-horizon.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1129-carry-horizon.sql."
     },
     {
       "sig": "hr_hunt_member_state(p_user uuid, p_slot integer)",
@@ -10317,6 +10344,25 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_hunt_open_refusal(p_verb text, p_user uuid, p_slot integer)",
+      "name": "hr_hunt_open_refusal",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1130-lever-sweep.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b03e6481bdd9ae347e3422d7c1f07122",
+        "norm_len": 809,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_hunt_open_session(p_user uuid, p_slot integer, p_hunt text, p_prev uuid, p_preset integer, p_hours integer, p_instance uuid, p_from timestamp with time zone, p_seat integer)",
@@ -10642,6 +10688,7 @@
         "1025-own-heroes-apart.sql",
         "1059-no-party-finder.sql",
         "1093-party-rule.sql",
+        "1130-lever-sweep.sql",
         "2026-10-23-hunt-party.sql",
         "2026-10-25-settle-hooks.sql",
         "2026-10-27-core-bodies.sql",
@@ -10664,12 +10711,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "cad30e41ad279cdc33f12f6c010fbce0",
-        "norm_len": 10679,
+        "md5": "3ceedba573ef9f00f9808c01e9d2e8b7",
+        "norm_len": 10796,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1093-party-rule.sql."
+      "why": "STAGED for the v0.2.144 release by 1025-own-heroes-apart.sql, 1059-no-party-finder.sql, 1093-party-rule.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)",
@@ -10988,10 +11035,12 @@
       "sig": "hr_hunt_restock(p_slot integer, p_item text, p_qty bigint, p_idem uuid)",
       "name": "hr_hunt_restock",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1129-carry-horizon.sql",
         "2026-10-21-hunt-sessions.sql",
         "2027-02-21-hunt-carry-in.sql"
       ],
@@ -11002,11 +11051,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "15be4b5480034aff4f132e53c9a757ee",
-        "norm_len": 5753,
+        "md5": "d1928d3cd9d998a8564628df1974ad87",
+        "norm_len": 6414,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1129-carry-horizon.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1129-carry-horizon.sql."
     },
     {
       "sig": "hr_hunt_resume(p_user uuid, p_slot integer, p_session uuid, p_end text, p_ev0 bigint)",
@@ -12219,9 +12269,11 @@
       "sig": "hr_item_lock(p_slot integer, p_item text, p_locked boolean, p_idem uuid)",
       "name": "hr_item_lock",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2026-10-25-bag-rules.sql"
       ],
       "live": {
@@ -12231,19 +12283,22 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5404ddd09f552cc920faae8d90bd6d92",
-        "norm_len": 2252,
+        "md5": "6cca8e6d487c1f5613303cbf7c4d5058",
+        "norm_len": 2491,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_item_lock_many(p_slot integer, p_items jsonb, p_locked boolean, p_idem uuid)",
       "name": "hr_item_lock_many",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2027-04-13-bank-move-many.sql"
       ],
       "live": {
@@ -12253,11 +12308,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7b61b99783ba76a00fac31e63357cdec",
-        "norm_len": 3239,
+        "md5": "53816ed09e085cf5917d6514f1cd24f7",
+        "norm_len": 3483,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_item_locked(p_user uuid, p_slot integer, p_item text)",
@@ -13439,9 +13495,11 @@
       "sig": "hr_loot_plan_copy(p_slot integer, p_from integer, p_idem uuid)",
       "name": "hr_loot_plan_copy",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2027-04-24-loot-plan-copy.sql"
       ],
       "live": {
@@ -13451,11 +13509,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "d7371cacfe267517375f8b0f640f29cc",
-        "norm_len": 3043,
+        "md5": "a32ece89f8e32ce833d9adeee04b9a90",
+        "norm_len": 3298,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_loot_plan_refusal(p_item text, p_plan text)",
@@ -13488,6 +13547,7 @@
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2026-10-25-bag-rules.sql",
         "2027-01-23-loot-dispatch.sql"
       ],
@@ -13498,11 +13558,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "57d2304cdfb89520fffd7a6ee13ac8b2",
-        "norm_len": 2794,
+        "md5": "a306f9534349b2e864159e2cd6a7746a",
+        "norm_len": 3045,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_mark_seen(p_slot integer, p_session uuid, p_event_id bigint)",
@@ -15098,22 +15159,62 @@
       "sig": "hr_party_leave_together_of(p_user uuid, p_slot integer, p_party uuid)",
       "name": "hr_party_leave_together_of",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1025-own-heroes-apart.sql",
         "1093-party-rule.sql",
-        "1111-party-home-together.sql"
+        "1111-party-home-together.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "8e119562eb65f03709d89ee8d1dc947a",
-        "norm_len": 1127,
+        "md5": "ee1f63712f8b87690b72f57a34cc5826",
+        "norm_len": 1494,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1025-own-heroes-apart.sql, 1093-party-rule.sql, 1111-party-home-together.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1111-party-home-together.sql."
+      "why": "STAGED for the v0.2.144 release by 1025-own-heroes-apart.sql, 1093-party-rule.sql, 1111-party-home-together.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
+    },
+    {
+      "sig": "hr_party_leave_together_pick(p_user uuid, p_slot integer, p_party uuid)",
+      "name": "hr_party_leave_together_pick",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1130-lever-sweep.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "4f28b3102a821598059036ef6b39b7c5",
+        "norm_len": 1144,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
+    },
+    {
+      "sig": "hr_party_leave_together_put(p_user uuid, p_slot integer, p_on boolean)",
+      "name": "hr_party_leave_together_put",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1130-lever-sweep.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6bf2c528aad8e486c8a646ea02d0bf79",
+        "norm_len": 2062,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_party_leave_together_set(p_slot integer, p_on boolean, p_idem uuid)",
@@ -15123,6 +15224,7 @@
         "restate"
       ],
       "touched_by": [
+        "1130-lever-sweep.sql",
         "2026-12-18-party-leave-together.sql"
       ],
       "live": {
@@ -15132,11 +15234,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "7c81f3ddc311446d62c03bb584a50262",
-        "norm_len": 1763,
+        "md5": "fcdc06566be8ebb1da65d598a3ea7307",
+        "norm_len": 1940,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_party_level(p_user uuid, p_slot integer)",
@@ -18595,16 +18698,17 @@
       ],
       "touched_by": [
         "1069-talent-standing-rule.sql",
-        "1073-talents-plan-server.sql"
+        "1073-talents-plan-server.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "a8239a779c28d09ef0299a299f7a0ee4",
-        "norm_len": 3480,
+        "md5": "fbf7fc5431e00deb540b181f7bd3cc1e",
+        "norm_len": 3748,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1069-talent-standing-rule.sql, 1073-talents-plan-server.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1073-talents-plan-server.sql."
+      "why": "STAGED for the v0.2.144 release by 1069-talent-standing-rule.sql, 1073-talents-plan-server.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_talent_build_problem(p_nodes jsonb)",
@@ -18705,16 +18809,17 @@
       ],
       "touched_by": [
         "1063-level-costs.sql",
-        "1064-roads-sample.sql"
+        "1064-roads-sample.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "f3c7cc4b25c9cb1640f6d26276e815fe",
-        "norm_len": 4925,
+        "md5": "f478fb1adc17a2c918ecc7c2b5a111ed",
+        "norm_len": 5166,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1063-level-costs.sql, 1064-roads-sample.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1064-roads-sample.sql."
+      "why": "STAGED for the v0.2.144 release by 1063-level-costs.sql, 1064-roads-sample.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_talent_reset_price(p_level integer, p_paid integer)",
@@ -18758,37 +18863,41 @@
       "sig": "hr_talent_spend(p_slot integer, p_node text, p_pick text, p_idem uuid)",
       "name": "hr_talent_spend",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1064-roads-sample.sql"
+        "1064-roads-sample.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "023e235ac65625b6c8f8670dc2a9542e",
-        "norm_len": 3695,
+        "md5": "b7c0ac980c824ec7ae986587286b69b1",
+        "norm_len": 3936,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1064-roads-sample.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1064-roads-sample.sql."
+      "why": "STAGED for the v0.2.144 release by 1064-roads-sample.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_talent_spend_plan(p_slot integer, p_hunt text, p_idem uuid)",
       "name": "hr_talent_spend_plan",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1073-talents-plan-server.sql"
+        "1073-talents-plan-server.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "9768072b4b7e0263b11c674c51b96869",
-        "norm_len": 3708,
+        "md5": "4552dcc00f6bbc93bb5b2242305f673e",
+        "norm_len": 3948,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1073-talents-plan-server.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1073-talents-plan-server.sql."
+      "why": "STAGED for the v0.2.144 release by 1073-talents-plan-server.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_talent_spend_problem(p_nodes jsonb, p_node text, p_pick text, p_level integer)",
@@ -18817,16 +18926,17 @@
       ],
       "touched_by": [
         "1064-roads-sample.sql",
-        "1069-talent-standing-rule.sql"
+        "1069-talent-standing-rule.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "e98fef9e327c8cb2d2cef251e3a69833",
-        "norm_len": 3193,
+        "md5": "01a64a30b051122192c96443e9f74d9c",
+        "norm_len": 3438,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1064-roads-sample.sql, 1069-talent-standing-rule.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1069-talent-standing-rule.sql."
+      "why": "STAGED for the v0.2.144 release by 1064-roads-sample.sql, 1069-talent-standing-rule.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_talent_spent(p_nodes jsonb)",
@@ -19246,20 +19356,22 @@
       "sig": "hr_temper_rank(p_slot integer, p_equip_slot text, p_price bigint, p_idem uuid)",
       "name": "hr_temper_rank",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
         "1063-flame-temper.sql",
-        "1071-tp-im-server.sql"
+        "1071-tp-im-server.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "e7a6c74ffed28591b251484ce99b0bd6",
-        "norm_len": 6279,
+        "md5": "d9d1f63f6175e0bdf34a8ebb43be4ea0",
+        "norm_len": 6508,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql, 1071-tp-im-server.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1071-tp-im-server.sql."
+      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql, 1071-tp-im-server.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_temper_rank_cap(p_level integer)",
@@ -19322,19 +19434,21 @@
       "sig": "hr_temper_seat(p_slot integer, p_equip_slot text, p_price bigint, p_idem uuid)",
       "name": "hr_temper_seat",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1063-flame-temper.sql"
+        "1063-flame-temper.sql",
+        "1130-lever-sweep.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "fb8138a392bd018ceef6ddca7c8d2162",
-        "norm_len": 3982,
+        "md5": "c4dc252747b98959e304f040649f99e7",
+        "norm_len": 4218,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1063-flame-temper.sql."
+      "why": "STAGED for the v0.2.144 release by 1063-flame-temper.sql, 1130-lever-sweep.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1130-lever-sweep.sql."
     },
     {
       "sig": "hr_temper_seat_price(p_slot text, p_ranks integer, p_item_level integer)",

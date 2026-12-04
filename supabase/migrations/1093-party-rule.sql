@@ -73,7 +73,10 @@ begin
     ('public.hr_hunt_party_view(uuid,integer)', '8a1c6092767da47b0399a6a2d7ad91a4', '751f7874baf1187f56d987705d7ffbb8')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
-    if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
+    -- A RETRY AFTER 1130-lever-sweep.sql finds the party view at 1130's image (this file's, its switch reading the leader's pick): this
+    -- file restates its own, and 1130's retry splices it again.
+    if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post
+       and not (v_r.fn = 'public.hr_hunt_party_view(uuid,integer)' and v_md5 = 'c5a68bea662df4d9779f8755ad0baee0') then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-pin',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;

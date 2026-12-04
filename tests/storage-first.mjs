@@ -10,10 +10,25 @@
 //              quarter; the consumable lane caps it; a store row is never drawn
 //   SF1-DOORS  ★ the doors on a hero made by the real verb, juice and food only in Storage: the client's Enter (hr_hunt_enter, its packFor
 //              bag) carries exactly the hunt's worth and Storage gives exactly that, one bank_withdraw row a line; a refused start moves
-//              nothing; Hunt again (hr_hunt_restart) draws again; the Carry on card's storage lines are what the press withdraws and the
-//              hunt carries
-//   SF1-SHARE  four heroes, one Storage of two and a half heroes' worth, one Carry on press: each takes its worth in slot order from what
-//              the heroes before it left, the card and the press agree, Storage ends at 0 and never below
+//              nothing; Hunt again (hr_hunt_restart) draws again; the Carry on card's storage lines are the two heroes' SHARE of a Storage
+//              short of both (1132), and are what the press withdraws and the hunts carry
+//   SF1-SHARE  four heroes, one Storage of two and a half heroes' worth, one Carry on press: Storage is SPLIT among the four by their
+//              wants (1132-storage-share.sql; the oracle below), never in slot order; the card and the press agree, Storage ends at 0
+//   THE SHARE (lane/qa16-server, QA pass 16 item 1: Ysolde pressed 146 Turnip Juice, the party start gave all 146 to the leader Brannoc and
+//   she bought 4,387 Thin Turnip Juice; Carry on gave all 150 of Pellam's Cooked Shrimp to Brannoc; 1132-storage-share.sql):
+//   SF2-SPLIT  the rule (hr_hunt_draw_split) against an oracle written here: wants that fit are taken whole; a short Storage splits in
+//              proportion, the units left over by the largest remainder, then the larger want, then the lower slot; never past Storage
+//   SF2-PARTY  ★ THE QA REPRO, a party start of three heroes made by the real verb: Brannoc drank 100 an hour, Ysolde 300, Pellam's bar
+//              drinks nothing (its drink slot off, hr_action_set_put); 146 Turnip Juice in Storage. The Start gives Brannoc and Ysolde the
+//              oracle's split of their wants (Ysolde three quarters) and Pellam none, Storage ends at 0, one bank_withdraw row a hero; with
+//              Ysolde leading (her seat first) every hero carries exactly the same
+//   SF2-CARRY  Carry on: Brannoc's last hunt carried 150 Cooked Shrimp (its line, the whole stack) and ate 10 an hour, Ysolde ate 30; Pellam's
+//              150 in Storage are split by what each eats, never topped up to Brannoc's line; the card, the press and the hunts agree; the
+//              card's read (hr_carry_on_plan) leaves no split on its transaction
+//   SF2-BOTH   BOTH PATHS, the real settle: Brannoc and Ysolde play the bags the party start drew, a party of two whose untouched bars
+//              drink (the engine's Mages: at Level 3 a melee or healer seat in a party drinks nothing), the hunt viewed (10 s windows)
+//              and closed (10 min windows): Ysolde drinks her own juice and buys no Thin Turnip Juice while it lasts, the paths agree.
+//              CONTROL: the start order's bags (all 146 to Brannoc) make Ysolde buy the store's
 //   SF1-KEY    the door only TRIES the account's Storage key, never waits for it (a party start holds its seats' play locks before the door
 //              and Carry on takes the key before them: a wait could deadlock the two; PGlite is one backend, so the live body is read)
 //   SF1-BOTH   BOTH PATHS, the real settle (play-ground.mjs run): the hunt bag the Enter door packed, played by a lone Level 3 Mage on its
@@ -38,6 +53,8 @@ import { setGoods } from '../src/core/trades.js';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const A = '00000000-0000-4000-8000-0000011270a1';
 const B = '00000000-0000-4000-8000-0000011270b1';
+const P = '00000000-0000-4000-8000-0000011320a1';
+const Q = '00000000-0000-4000-8000-0000011320b1';
 const HUNT = 'mill_cellar';
 const KIT = setGoods('drink', 'turnip_juice');
 const harness = (m) => Object.assign(new Error(m), { harness: true });
@@ -69,6 +86,28 @@ const closeAll = async (db, uid) => {
   await db.query(`select public.hr_hunt_close(h.id, 'stamina', now(), true) from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null`, [uid]);
   await db.query(`update public.hunt_sessions set entered_at = entered_at - interval '1 hour' where user_id = $1 and ended_at is not null`, [uid]);
 };
+
+/** THE SHARE'S ORACLE (1132-storage-share.sql's rule, written again here): `wants` { slot: { item: n } }, `stock` { item: n } ->
+    { slot: { item: share } } for every slot. Wants that fit are taken whole; else floor(S x want / total) each and the units left over
+    one each by the largest remainder, then the larger want, then the lower slot. */
+export function splitOracle(wants, stock) {
+  const out = Object.fromEntries(Object.keys(wants).map((s) => [s, {}]));
+  const items = [...new Set(Object.values(wants).flatMap((w) => Object.keys(w || {})))];
+  for (const item of items) {
+    const rows = Object.entries(wants).map(([s, w]) => ({ s, w: Math.floor(Number((w || {})[item]) || 0) })).filter((r) => r.w >= 1);
+    const S = Math.max(0, Math.floor(Number(stock[item]) || 0)), T = rows.reduce((a, r) => a + r.w, 0);
+    if (T <= S) { for (const r of rows) out[r.s][item] = r.w; continue; }
+    for (const r of rows) { r.base = Math.floor((S * r.w) / T); r.rem = (S * r.w) % T; }
+    let spare = S - rows.reduce((a, r) => a + r.base, 0);
+    for (const r of [...rows].sort((a, b) => b.rem - a.rem || b.w - a.w || Number(a.s) - Number(b.s))) {
+      if (r.rem > 0 && spare > 0) { r.base += 1; spare -= 1; }
+    }
+    for (const r of rows) if (r.base > 0) out[r.s][item] = r.base;
+  }
+  return out;
+}
+const wantsOf = (db, uid, slot) => one(db, `select public.hr_hunt_draw_wants($1, $2, public.hr_stamina_of($1, $2, now()),
+  coalesce((select jsonb_object_agg(item_id, least(qty, 100000)) from public.player_inventory where user_id = $1 and slot = $2 and qty > 0), '{}'))`, [uid, slot]);
 
 /** THE READINGS, all on one replay in one rolled-back transaction. */
 export async function readings(db) {
@@ -140,6 +179,8 @@ export async function readings(db) {
     await store(db, A, { turnip_juice: d.want.turnip_juice + 7 });
     await db.query(`insert into public.hero_plans (user_id, slot, hunt_id, updated_at) values ($1, 1, $2, now())
       on conflict (user_id, slot) do update set hunt_id = excluded.hunt_id, updated_at = excluded.updated_at`, [A, HUNT]);
+    d.planWants = { 0: await wantsOf(db, A, 0), 1: await wantsOf(db, A, 1) };
+    d.planStock = { turnip_juice: d.want.turnip_juice + 7 };
     d.plan = await one(db, 'select public.hr_carry_on_plan_of($1, array[0, 1])', [A]);
     await free(db, A);
     d.press = await one(db, 'select public.hr_carry_on(array[0, 1], $1, gen_random_uuid()) - \'envelopes\'', [Number(d.plan.gold)]);
@@ -161,12 +202,118 @@ export async function readings(db) {
       await db.query(`insert into public.hero_plans (user_id, slot, hunt_id, updated_at) values ($1, $2, $3, now())
         on conflict (user_id, slot) do update set hunt_id = excluded.hunt_id, updated_at = excluded.updated_at`, [B, slot, HUNT]);
     }
+    s.wants = {};
+    for (let slot = 0; slot < 4; slot++) s.wants[slot] = await wantsOf(db, B, slot);
     s.plan = await one(db, 'select public.hr_carry_on_plan_of($1, null)', [B]);
     await free(db, B);
     s.press = await one(db, 'select public.hr_carry_on(null, $1, gen_random_uuid()) - \'envelopes\'', [Number(s.plan.gold)]);
     s.bags = [];
     for (let slot = 0; slot < 4; slot++) s.bags.push(await huntBagOf(db, B, slot));
     s.storage = await storageOf(db, B);
+  } finally { await db.exec('rollback'); }
+  return out;
+}
+
+/* Each hero's last hunt, an hour long, spent `per[slot]` of the kind `use` names ({ bought: id } a store row, { own: id } its own item),
+   home and an hour back: hr_hunt_draw_target reads that hunt as the hero's use. */
+async function lastHunts(db, uid, per, use) {
+  for (let slot = 0; slot < per.length; slot++) {
+    await free(db, uid);
+    const e = await one(db, `select public.hr_hunt_enter($1, $2, public.hr_hunt_saved_bag($3, $1), 0, null, gen_random_uuid())`, [slot, HUNT, uid]);
+    if (!e || e.ok !== true) throw harness('hero ' + slot + ' enter refused: ' + JSON.stringify(e));
+    const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = $2 and ended_at is null', [uid, slot]);
+    await closeAll(db, uid);
+    await db.query(`update public.hunt_session_tally set paid_ms = 3600000, supplies = $2::jsonb, bought = $3::jsonb where session_id = $1`,
+      [sid, JSON.stringify(use.own ? { [use.own]: per[slot] } : {}), JSON.stringify(use.bought ? { [use.bought]: per[slot] } : {})]);
+  }
+}
+/* A hero whose bar drinks nothing: its own bar saved with the drink slot off (hr_action_set_put, the Setup in use). */
+async function noDrink(db, uid, slot) {
+  const slots = (await one(db, 'select public.hr_hunt_settings_view($1, $2)->\'slots\'', [uid, slot])) || [];
+  /* the bar as the hero would save it: the projection's own keys off (hr_hunt_slot_check takes only these) */
+  const pick = (o, keys) => Object.fromEntries(keys.filter((k) => o[k] !== undefined).map((k) => [k, o[k]]));
+  const saved = slots.map((s) => (s && typeof s === 'object' ? { ...pick(s, ['id', 'conditions', 'join', 'enabled', 'ignore']),
+    action: pick(s.action || {}, ['type', 'id', 'store', 'own', 'onEmpty']) } : s));
+  const off = saved.map((s) => (s && s.action && s.action.type === 'consume' && s.action.id === 'turnip_juice' ? { ...s, enabled: false } : s));
+  if (JSON.stringify(off) === JSON.stringify(saved)) throw harness('hero ' + slot + '\'s bar names no Turnip Juice to turn off: ' + JSON.stringify(slots).slice(0, 300));
+  await free(db, uid);
+  const r = await one(db, 'select public.hr_action_set_put($1, public.hr_hunt_active_set($2, $1), $3, $4::jsonb, gen_random_uuid())', [slot, uid, 'No drink', JSON.stringify(off)]);
+  if (!r || r.ok !== true) throw harness('hr_action_set_put refused: ' + JSON.stringify(r));
+}
+
+/** SF2's READINGS: the rule on fixed wants, the QA's party start in both seat orders, and Carry on's food; each its own rolled-back
+    transaction. */
+export async function shareReadings(db) {
+  const out = { split: [], party: [], carry: {} };
+  /* SF2-SPLIT: the server's split of fixed wants over Storage the probe sets */
+  const cases = [
+    [{ 0: { turnip_juice: 100, cooked_shrimp: 40 }, 1: { turnip_juice: 300 }, 2: {} }, { turnip_juice: 146, cooked_shrimp: 1000 }],
+    [{ 2: { turnip_juice: 70 }, 0: { turnip_juice: 70 }, 1: { turnip_juice: 70 } }, { turnip_juice: 146 }],
+    [{ 0: { turnip_juice: 1 }, 3: { turnip_juice: 5 } }, { turnip_juice: 4 }],
+    [{ 0: { turnip_juice: 7 }, 1: { turnip_juice: 9 } }, {}],
+    [{ 0: { turnip_juice: 50 }, 1: { turnip_juice: 96 } }, { turnip_juice: 146 }],
+  ];
+  await db.exec('begin');
+  try {
+    await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [P]);
+    for (const [wants, stock] of cases) {
+      await db.query('delete from public.account_bank where user_id = $1', [P]);
+      await store(db, P, stock);
+      out.split.push({ wants, stock, got: await one(db, `select public.hr_hunt_draw_split($1, $2::jsonb, '{}'::jsonb)`, [P, JSON.stringify(wants)]) });
+    }
+  } finally { await db.exec('rollback'); }
+
+  /* SF2-PARTY: Brannoc (0) 100 an hour from the store, Ysolde (1) 300, Pellam (2) a bar that drinks nothing; once with Brannoc leading
+     (seat order 0, 1, 2) and once with Ysolde leading (1, 0, 2) */
+  for (const lead of [0, 1]) {
+    await db.exec('begin');
+    try {
+      await account(db, P, 3);
+      await db.query(`delete from public.player_inventory where user_id = $1 and item_id = 'turnip_juice'`, [P]);
+      await lastHunts(db, P, [100, 300, 50], { bought: 'thin_turnip_juice' });
+      await noDrink(db, P, 2);
+      const order = lead === 0 ? [0, 1, 2] : [1, 0, 2];
+      for (const s of order.slice(1)) {
+        await free(db, P);
+        const r = await one(db, 'select public.hr_hunt_party_invite_own($1, $2, gen_random_uuid())', [order[0], s]);
+        if (!r || r.ok !== true) throw harness('the own invite refused: ' + JSON.stringify(r));
+      }
+      await store(db, P, { turnip_juice: 146 });
+      const wants = { 0: await wantsOf(db, P, 0), 1: await wantsOf(db, P, 1), 2: await wantsOf(db, P, 2) };
+      await free(db, P);
+      const start = await one(db, 'select public.hr_hunt_party_start($1, $2, gen_random_uuid())', [order[0], HUNT]);
+      const seats = (await db.query(`select h.slot, h.seat from public.hunt_sessions h where h.user_id = $1 and h.ended_at is null order by h.seat`, [P])).rows.map((x) => x.slot);
+      const bags = [await huntBagOf(db, P, 0), await huntBagOf(db, P, 1), await huntBagOf(db, P, 2)];
+      const ledger = (await db.query(`select slot, qty from public.player_ledger where user_id = $1 and intent = 'bank_withdraw' and item_id = 'turnip_juice' order by slot`, [P])).rows
+        .map((x) => [x.slot, Number(x.qty)]);
+      out.party.push({ lead, seats, wants, start: start && { ok: start.ok, error: start.error, entered: start.entered }, bags, storage: await storageOf(db, P), ledger });
+    } finally { await db.exec('rollback'); }
+  }
+
+  /* SF2-CARRY: Brannoc (0) went out on 150 Cooked Shrimp (his line: the whole stack) and ate 10 an hour, Ysolde (1) ate 30; Pellam's 150
+     wait in Storage, the bags hold none */
+  const c = out.carry;
+  await db.exec('begin');
+  try {
+    await account(db, Q, 2);
+    await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'cooked_shrimp', 150)
+      on conflict (user_id, slot, item_id) do update set qty = 150`, [Q]);
+    await lastHunts(db, Q, [10, 30], { own: 'cooked_shrimp' });
+    c.line = Number(await one(db, `select b.qty_loaded from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id
+      where h.user_id = $1 and h.slot = 0 and b.item_id = 'cooked_shrimp' order by h.entered_at desc limit 1`, [Q]));
+    await db.query(`delete from public.player_inventory where user_id = $1 and item_id = 'cooked_shrimp'`, [Q]);
+    await store(db, Q, { cooked_shrimp: 150 });
+    c.wants = { 0: await wantsOf(db, Q, 0), 1: await wantsOf(db, Q, 1) };
+    c.plan = await one(db, 'select public.hr_carry_on_plan_of($1, array[0, 1])', [Q]);
+    await free(db, Q);
+    c.press = await one(db, 'select public.hr_carry_on(array[0, 1], $1, gen_random_uuid()) - \'envelopes\'', [Number(c.plan.gold)]);
+    c.bags = [await huntBagOf(db, Q, 0), await huntBagOf(db, Q, 1)];
+    c.storage = await storageOf(db, Q);
+    /* the card's READ leaves no split on its transaction (only a press decides): home again, two heroes the card would send */
+    await closeAll(db, Q);
+    await free(db, Q);
+    c.read = await one(db, 'select public.hr_carry_on_plan(array[0, 1])');
+    c.after = JSON.parse((await one(db, `select coalesce(nullif(current_setting('hr.depot_share', true), ''), '{}')`)) || '{}');
   } finally { await db.exec('rollback'); }
   return out;
 }
@@ -205,15 +352,19 @@ export function doorsRed(d) {
   if (!d.again || d.again.ok !== true || (d.againBag.turnip_juice || 0) !== d.want.turnip_juice) {
     out.push(`SF1-DOORS Hunt again carries ${JSON.stringify(d.againBag)} (answered ${JSON.stringify(d.again && d.again.error)}), want ${d.want.turnip_juice} juice`);
   }
+  /* the card: Storage (hero 0's worth + 7) short of both heroes' wants is SPLIT between them (1132), not hero 0's worth and the 7 left */
   const card = (d.plan && d.plan.heroes) || [];
-  if (juiceOf(card[0] && card[0].storage) !== d.want.turnip_juice || juiceOf(card[1] && card[1].storage) !== 7) {
-    out.push('SF1-DOORS the Carry on card reads ' + JSON.stringify(card.map((h) => h.storage)));
+  const split = splitOracle(d.planWants || {}, d.planStock || {});
+  const wantCard = [0, 1].map((s) => (split[s] || {}).turnip_juice || 0);
+  if (!((d.planWants || {})[1] || {}).turnip_juice || wantCard[0] >= d.want.turnip_juice) out.push('SF1-DOORS CONTROL: the plan\'s wants ' + JSON.stringify(d.planWants) + ' leave Storage unshort');
+  if (juiceOf(card[0] && card[0].storage) !== wantCard[0] || juiceOf(card[1] && card[1].storage) !== wantCard[1]) {
+    out.push('SF1-DOORS the Carry on card reads ' + JSON.stringify(card.map((h) => h.storage)) + ', want the split ' + JSON.stringify(wantCard));
   }
   const press = (d.press && d.press.heroes) || [];
   if (!d.press || d.press.ok !== true || d.press.went !== 2 || [0, 1].some((i) => JSON.stringify(press[i] && press[i].storage) !== JSON.stringify(card[i] && card[i].storage))) {
     out.push('SF1-DOORS the press took ' + JSON.stringify(press.map((h) => h.storage || h.why)) + ', the card said ' + JSON.stringify(card.map((h) => h.storage)));
   }
-  if (JSON.stringify(d.pressBags.map((b) => b.turnip_juice || 0)) !== JSON.stringify([d.want.turnip_juice, 7]) || Object.keys(d.pressStorage).length) {
+  if (JSON.stringify(d.pressBags.map((b) => b.turnip_juice || 0)) !== JSON.stringify(wantCard) || Object.keys(d.pressStorage).length) {
     out.push('SF1-DOORS the press\'s hunts carry ' + JSON.stringify(d.pressBags) + ', Storage holds ' + JSON.stringify(d.pressStorage));
   }
   return out;
@@ -230,7 +381,10 @@ export function keyRed(door) {
 
 export function shareRed(s) {
   const out = [];
-  const want = [s.worth, s.worth, s.stock - 2 * s.worth, 0];
+  /* 1132: Storage split among the four by their wants (the oracle), never each its worth in slot order ([w, w, rest, 0]) */
+  const split = splitOracle(s.wants || {}, { turnip_juice: s.stock });
+  const want = [0, 1, 2, 3].map((slot) => (split[slot] || {}).turnip_juice || 0);
+  if (JSON.stringify(want) === JSON.stringify([s.worth, s.worth, s.stock - 2 * s.worth, 0])) out.push('SF1-SHARE CONTROL: the oracle shares in slot order');
   const card = (s.plan && s.plan.heroes) || [];
   const press = (s.press && s.press.heroes) || [];
   if (!(s.worth > 0)) out.push('SF1-SHARE CONTROL: a hero\'s worth is ' + s.worth);
@@ -241,6 +395,104 @@ export function shareRed(s) {
   if (JSON.stringify(s.bags.map((b) => b.turnip_juice || 0)) !== JSON.stringify(want) || Object.keys(s.storage).length) {
     out.push('SF1-SHARE the hunts carry ' + JSON.stringify(s.bags.map((b) => b.turnip_juice || 0)) + ', Storage holds ' + JSON.stringify(s.storage));
   }
+  return out;
+}
+
+const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const norm = (o) => Object.fromEntries(Object.keys(o || {}).sort().map((k) => [k, Object.fromEntries(Object.keys(o[k] || {}).sort().map((i) => [i, Number(o[k][i])]))]));
+
+export function splitRed(x) {
+  const out = [];
+  for (const c of x.split) {
+    const want = splitOracle(c.wants, c.stock);
+    if (!sameJson(norm(c.got), norm(want))) out.push(`SF2-SPLIT wants ${JSON.stringify(c.wants)} over ${JSON.stringify(c.stock)} split ${JSON.stringify(c.got)}, want ${JSON.stringify(want)}`);
+    for (const item of Object.keys(c.stock)) {
+      const sum = Object.values(c.got || {}).reduce((a, m) => a + Number((m || {})[item] || 0), 0);
+      if (sum > c.stock[item]) out.push(`SF2-SPLIT ${item}: ${sum} handed out of ${c.stock[item]}`);
+    }
+  }
+  return out;
+}
+
+export function partyRed(x) {
+  const out = [];
+  const rows = x.party;
+  if (rows.length !== 2) return ['SF2-PARTY harness: ' + rows.length + ' readings'];
+  for (const r of rows) {
+    const who = r.lead === 0 ? 'Brannoc leading' : 'Ysolde leading';
+    if (!r.start || r.start.ok !== true || r.start.entered !== 3) { out.push(`SF2-PARTY ${who}: the Start answered ${JSON.stringify(r.start)}`); continue; }
+    if (r.seats[0] !== r.lead) out.push(`SF2-PARTY harness (${who}): the first seat is hero ${r.seats[0]}`);
+    const w = (s) => ((r.wants[s] || {}).turnip_juice || 0);
+    /* CONTROLS: each of the two drinkers alone would take all 146 (the QA's start order), Ysolde wants three times Brannoc, Pellam none */
+    if (!(w(0) >= 146 && w(1) >= 146 && Math.abs(w(1) - 3 * w(0)) <= 2)) out.push(`SF2-PARTY CONTROL (${who}): the wants read ${JSON.stringify(r.wants)}`);
+    if (w(2) !== 0) out.push(`SF2-PARTY ${who}: Pellam's bar drinks nothing and wants ${w(2)} Turnip Juice`);
+    const split = splitOracle(r.wants, { turnip_juice: 146 });
+    const want = [0, 1, 2].map((s) => (split[s] || {}).turnip_juice || 0);
+    const got = r.bags.map((b) => b.turnip_juice || 0);
+    if (!sameJson(got, want)) out.push(`SF2-PARTY ${who}: the hunts carry ${JSON.stringify(got)} Turnip Juice (Brannoc, Ysolde, Pellam), want the split of their wants ${JSON.stringify(want)}, never all 146 to the first seat`);
+    if (Object.keys(r.storage).length) out.push(`SF2-PARTY ${who}: Storage keeps ${JSON.stringify(r.storage)}`);
+    if (!sameJson(r.ledger, [0, 1, 2].filter((s) => want[s] > 0).map((s) => [s, want[s]]))) out.push(`SF2-PARTY ${who}: the journal reads ${JSON.stringify(r.ledger)}, want one bank_withdraw a hero`);
+  }
+  if (rows[0].bags && rows[1].bags && !sameJson(rows[0].bags.map((b) => b.turnip_juice || 0), rows[1].bags.map((b) => b.turnip_juice || 0))) {
+    out.push(`SF2-PARTY the seat order moved the shares: Brannoc leading ${JSON.stringify(rows[0].bags.map((b) => b.turnip_juice || 0))}, Ysolde leading ${JSON.stringify(rows[1].bags.map((b) => b.turnip_juice || 0))}`);
+  }
+  return out;
+}
+
+export function carryRed(c) {
+  const out = [];
+  const w = (s) => ((c.wants[s] || {}).cooked_shrimp || 0);
+  if (!(c.line >= 150) || !(w(0) > 0) || !(w(1) > 0) || w(0) + w(1) <= 150 || Math.abs(w(1) - 3 * w(0)) > 2) {
+    out.push(`SF2-CARRY CONTROL: Brannoc's last line ${c.line}, the wants ${JSON.stringify(c.wants)}`);
+  }
+  const split = splitOracle(c.wants, { cooked_shrimp: 150 });
+  const want = [0, 1].map((s) => ((split[s] || {}).cooked_shrimp ? [{ item: 'cooked_shrimp', qty: split[s].cooked_shrimp }] : []));
+  const lines = (ls) => (ls || []).map((l) => ({ item: l.item, qty: Number(l.qty) }));
+  const card = ((c.plan && c.plan.heroes) || []).map((h) => lines(h.storage));
+  if (!sameJson(card, want)) out.push(`SF2-CARRY the card's Storage lines read ${JSON.stringify(card)}, want each one's share of Pellam's 150 by what it eats ${JSON.stringify(want)} (never topped up to Brannoc's line of ${c.line})`);
+  const press = ((c.press && c.press.heroes) || []).map((h) => lines(h.storage));
+  if (!c.press || c.press.ok !== true || c.press.went !== 2 || !sameJson(press, want)) out.push('SF2-CARRY the press took ' + JSON.stringify(c.press && (c.press.heroes || c.press)));
+  const bags = c.bags.map((b) => b.cooked_shrimp || 0), wantBags = want.map((l) => (l[0] ? l[0].qty : 0));
+  if (!sameJson(bags, wantBags) || Object.keys(c.storage).length) out.push(`SF2-CARRY the hunts carry ${JSON.stringify(bags)} Cooked Shrimp, want ${JSON.stringify(wantBags)}; Storage keeps ${JSON.stringify(c.storage)}`);
+  if (!c.read || c.read.ok !== true || ((c.read.go | 0) !== 2)) out.push('SF2-CARRY harness: the card\'s read answered ' + JSON.stringify(c.read && { ok: c.read.ok, go: c.read.go }));
+  if (Object.prototype.hasOwnProperty.call(c.after || {}, Q)) out.push('SF2-CARRY the card\'s read left a split on its transaction: ' + JSON.stringify(c.after));
+  return out;
+}
+
+/** SF2-BOTH's reading: Brannoc and Ysolde as two Level 3 Mages at the Cellar on their untouched bars (seats that drink; a melee or healer
+    seat in a party drinks nothing at Level 3) play the juice the party start drew (seat 0 and 1), by path; the control plays the start
+    order's bags (all 146 to Brannoc). Juice drunk and bought, per seat. */
+export async function playParty(share) {
+  const { run } = await loadPlay(ROOT);
+  const play = (b, windowMs) => {
+    const uses = [{}, {}], buys = [{}, {}];
+    const add = (to, from) => { for (const [id, n] of Object.entries(from || {})) if (/juice/.test(id)) to[id] = (to[id] || 0) + n; };
+    run(HUNT, 3, ['mage', 'mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], holdLevel: true,
+      bag: (role, seat) => (b[seat] ? { turnip_juice: { loaded: b[seat] } } : {}),
+      onWindow: (w, members) => {
+        for (const m of w.members || []) {
+          const seat = members.findIndex((x) => x.key === m.key);
+          if (seat >= 0) { add(uses[seat], m.hunt && m.hunt.uses); add(buys[seat], m.hunt && m.hunt.buys); }
+        }
+      } });
+    return { uses, buys };
+  };
+  return { share, viewed: play(share, 10000), closed: play(share, 600000), control: play([share[0] + share[1], 0], 600000) };
+}
+export function partyBothRed(p) {
+  const out = [];
+  /* Each path on its own: this fixture's 10 min cut walks other kills than its 10 s cut (a lone Mage at the Cellar: 462 and 456 kills in
+     20 min, 26 and 25 juice in 30), so the two are held to the same RULE here, each hero on its own share; SF1-BOTH keeps its 20 min
+     equality where the two cuts agree. */
+  for (const k of ['viewed', 'closed']) {
+    for (const [seat, who] of [[0, 'Brannoc'], [1, 'Ysolde']]) {
+      const drank = p[k].uses[seat].turnip_juice || 0, bought = p[k].buys[seat].thin_turnip_juice || 0;
+      if (!(drank > 0)) out.push(`SF2-BOTH the hunt ${k}: ${who} never drank the ${p.share[seat]} juice the start drew for him or her (${JSON.stringify(p[k])})`);
+      if (drank > p.share[seat]) out.push(`SF2-BOTH the hunt ${k}: ${who} drank ${drank} of a share of ${p.share[seat]}`);
+      if (bought && drank < p.share[seat]) out.push(`SF2-BOTH the hunt ${k}: ${who} bought ${bought} Thin Turnip Juice with ${p.share[seat] - drank} of the share left`);
+    }
+  }
+  if (!((p.control.buys[1].thin_turnip_juice || 0) > 0) || p.control.uses[1].turnip_juice) out.push('SF2-BOTH CONTROL: with none of her own Ysolde drank ' + JSON.stringify(p.control));
   return out;
 }
 
@@ -279,11 +531,17 @@ const sqlSwap = async (db, sig, from, to) => {
 async function guard() {
   const { db } = await bootReplay({});
   const x = await readings(db);
-  const red = [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door), ...bothRed(await playBoth(x.doors.bag))];
+  const y = await shareReadings(db);
+  const lead = y.party[0] || { bags: [] };
+  const pp = await playParty([0, 1].map((s) => ((lead.bags[s] || {}).turnip_juice || 0)));
+  const red = [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door), ...bothRed(await playBoth(x.doors.bag)),
+    ...splitRed(y), ...partyRed(y), ...carryRed(y.carry), ...partyBothRed(pp)];
   for (const r of red) console.error('✗ ' + r);
   if (!red.length) {
     console.log(`✓ storage first: SF1-RULE (kit ${KIT} an hour, measured, dry, lane), SF1-DOORS (Enter carried ${x.doors.bag.turnip_juice} juice + `
-      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt again, Carry on), SF1-SHARE (${x.share.stock} juice for four: ${x.share.worth} each in turn), SF1-KEY, SF1-BOTH (viewed and closed)`);
+      + `${x.doors.bag.cooked_shrimp} food, refused, Hunt again, Carry on), SF1-SHARE (${x.share.stock} juice for four, split by want), SF1-KEY, SF1-BOTH (viewed and closed); `
+      + `SF2-SPLIT (${y.split.length} cases), SF2-PARTY (146 juice: Brannoc ${pp.share[0]}, Ysolde ${pp.share[1]}, Pellam 0, either seat first), `
+      + `SF2-CARRY (150 shrimp by what each eats), SF2-BOTH (Ysolde drank ${pp.viewed.uses[1].turnip_juice} of her own viewed, ${pp.closed.uses[1].turnip_juice} closed, no store juice)`);
   }
   return red.length ? 1 : 0;
 }
@@ -292,10 +550,15 @@ async function mutate() {
   const { db } = await bootReplay({});
   const misses = [];
   const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
-  const all = (x) => [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door)];
+  const all = async () => {
+    const x = await readings(db), y = await shareReadings(db);
+    return [...ruleRed(x.rule), ...doorsRed(x.doors), ...shareRed(x.share), ...keyRed(x.door), ...splitRed(y), ...partyRed(y), ...carryRed(y.carry)];
+  };
   const x0 = await readings(db);
-  const clean = all(x0);
+  const y0 = await shareReadings(db);
+  const clean = await all();
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
+  const DRAW = 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', PLAN = 'public.hr_carry_on_plan_of(uuid,integer[])', SPLIT = 'public.hr_hunt_draw_split(uuid,jsonb,jsonb)';
   for (const [name, sig, from, to, arm] of [
     ['the door draws nothing (the old door)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
       '      p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->\'bag\';\n', '', 'SF1-DOORS'],
@@ -310,21 +573,39 @@ async function mutate() {
       'join public.hr_hunt_basic_supplies q on q.basic_id = b.key and q.kind = v_kind and false', 'SF1-RULE'],
     ['a dry line is measured over the whole hunt', 'public.hr_hunt_draw_target(uuid,integer,text,bigint)', 'if v_own * v_den > v_num * v_dms then', 'if false then', 'SF1-RULE'],
     ['no lane cap', 'public.hr_hunt_draw_target(uuid,integer,text,bigint)', 'then p_hours_ms / v_lane + 1 else 0 end', 'then 100000 else 0 end', 'SF1-RULE'],
-    ['the draw takes all of Storage', 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)',
-      'greatest(public.hr_hunt_draw_target(p_uid, p_slot, v_item, v_ms) - coalesce(v_line, 0), 0)', 'v_stored', 'SF1-DOORS'],
-    ['the card leaves the bar\'s draw out', 'public.hr_carry_on_plan_of(uuid,integer[])', '      if v_ms > 0 then\n', '      if false then\n', 'SF1-DOORS'],
-    ['the card forgets what the heroes before took', 'public.hr_carry_on_plan_of(uuid,integer[])',
-      'v_avail := greatest(0, v_stored - coalesce((v_drawn->>v_item)::bigint, 0));', 'v_avail := v_stored;', 'SF1-SHARE'],
+    ['the draw takes all of Storage, past its share', DRAW, 'v_take := least(v_e.qty, ', 'v_take := least(100000, ', 'SF1-DOORS'],
+    ['the card leaves the bar\'s draw out', PLAN, '        v_w := v_w || jsonb_build_object(v_item, v_bw->v_item); v_order := v_order || v_item;\n', '        null;\n', 'SF1-DOORS'],
+    /* THE SHARE (1132), each rule back to the bug one at a time */
+    ['the press is the door\'s hero alone: start order (QA 16: all 146 to the leader)', DRAW,
+      '    if v_party is not null and not exists (select 1 from public.hunt_sessions h', '    if false and not exists (select 1 from public.hunt_sessions h', 'SF2-PARTY'],
+    ['a later door splits Storage\'s leftover, not the kept split', DRAW, '  if v_acct ? p_slot::text then\n', '  if false then\n', 'SF2-PARTY'],
+    ['Carry on tops food up to the last hunt\'s line (QA 16: all of Pellam\'s shrimp to Brannoc)', PLAN,
+      '        continue when v_b.meal or v_b.stored <= 0;\n', '        continue when v_b.stored <= 0;\n', 'SF2-CARRY'],
+    ['the card\'s split is not the press\'s (each door draws past it)', PLAN, '  perform set_config(\'hr.depot_share\', (v_g || jsonb_build_object(p_uid::text,',
+      '  perform set_config(\'hr.depot_unused\', (v_g || jsonb_build_object(p_uid::text,', 'SF1-SHARE'],
+    ['the card\'s read leaves its split on the transaction', 'public.hr_carry_on_plan(integer[])',
+      '  if jsonb_typeof(v_g) = \'object\' then perform set_config(\'hr.depot_share\', (v_g - v_uid::text)::text, true); end if;\n', '', 'SF2-CARRY'],
+    ['every hero takes its whole want (Storage first come)', SPLIT, 'case when t.total <= t.stock then t.want else floor(t.stock * t.want / t.total) end as base',
+      't.want as base', 'SF2-SPLIT'],
+    ['the units left over stay in Storage', SPLIT, '(r.base + case when r.rem > 0 and r.rk <= r.spare then 1 else 0 end)::bigint', 'r.base::bigint', 'SF2-SPLIT'],
+    ['the units left over go to the higher slot', SPLIT, 'order by b.rem desc, b.want desc, b.slot::int)', 'order by b.rem desc, b.want desc, b.slot::int desc)', 'SF2-SPLIT'],
+    ['a drink slot turned off still draws (the healer\'s drink to a bar that drinks none)', 'public.hr_hunt_draw_items(jsonb)',
+      ' and coalesce(s.e->>\'enabled\', \'true\') <> \'false\'', '', 'SF2-PARTY'],
   ]) {
     const back = await sqlSwap(db, sig, from, to);
-    try { want(name, all(await readings(db)), arm); } finally { await back(); }
+    try { want(name, await all(), arm); } finally { await back(); }
   }
-  /* SF1-BOTH: the readings planted */
+  /* SF1-BOTH and SF2-BOTH: the readings planted */
   const p = await playBoth(x0.doors.bag);
   if (bothRed(p).length) { console.error('HARNESS: SF1-BOTH control is red: ' + bothRed(p)[0]); return 2; }
   want('the closed hunt runs the old door\'s bag', bothRed({ ...p, closed: p.control }), 'SF1-BOTH');
   want('the viewed hunt never drinks', bothRed({ ...p, viewed: { uses: {}, buys: p.viewed.buys } }), 'SF1-BOTH');
   want('the control drinks juice it was never given', bothRed({ ...p, control: p.viewed }), 'SF1-BOTH');
+  const pp = await playParty([0, 1].map((s) => ((y0.party[0].bags[s] || {}).turnip_juice || 0)));
+  if (partyBothRed(pp).length) { console.error('HARNESS: SF2-BOTH control is red: ' + partyBothRed(pp)[0]); return 2; }
+  want('the closed party hunt runs the start order\'s bags', partyBothRed({ ...pp, closed: pp.control }), 'SF2-BOTH');
+  want('Ysolde never drinks her share while viewed', partyBothRed({ ...pp, viewed: { uses: [pp.viewed.uses[0], {}], buys: pp.viewed.buys } }), 'SF2-BOTH');
+  want('the control gives Ysolde juice', partyBothRed({ ...pp, control: pp.viewed }), 'SF2-BOTH');
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;
 }

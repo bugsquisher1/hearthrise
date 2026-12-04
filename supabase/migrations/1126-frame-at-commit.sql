@@ -292,6 +292,21 @@ begin
     if v_p0 < 2 * 3600000 - 60000 or v_p1 < 2 * 3600000 - 60000 then
       raise exception 'frame-at-commit §5(a): CONTROL: the pools are % and % ms (the block did not land on both)', v_p0, v_p1; end if;
 
+    -- (a2) one hero written twice in one transaction (two hr_apply): ONE frame at the commit, of the second write's state
+    perform set_config('hr.frame_due', '', true); perform set_config('hr.frame_asked', '', true); perform set_config('hr.frame_sent', '', true);
+    delete from realtime.messages where topic in (v_t0, v_t1);
+    delete from public.hr_frame_memo where user_id = c_a;
+    select ps.version into v_ver from public.player_state ps where ps.user_id = c_a and ps.slot = 1;
+    v := public.hr_apply(c_a, 1, v_ver, gen_random_uuid(), jsonb_build_object('gold', 1, 'journal', jsonb_build_object('kind', 'admin', 'intent', 'frame_commit_probe')));
+    v := public.hr_apply(c_a, 1, v_ver + 1, gen_random_uuid(), jsonb_build_object('gold', 1, 'journal', jsonb_build_object('kind', 'admin', 'intent', 'frame_commit_probe')));
+    if coalesce(v->>'ok', '') <> 'true' or exists (select 1 from realtime.messages where topic = v_t1) then
+      raise exception 'frame-at-commit §5(a2): CONTROL: the two writes answered % or framed before the commit', v; end if;
+    set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;
+    if (select count(*) from realtime.messages where topic = v_t1) <> 1
+       or (select (payload->>'frame')::bigint from realtime.messages where topic = v_t1 limit 1) <> v_ver + 2 then
+      raise exception 'frame-at-commit §5(a2): one hero written twice has % frames at the commit (want ONE, at version %)',
+        (select count(*) from realtime.messages where topic = v_t1), v_ver + 2; end if;
+
     -- (b) a lone hero's own block (A0 leaves the party first): ONE frame, built after its pool was written
     v := public.hr_hunt_party_leave(0, (k || '11260103')::uuid);
     set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;

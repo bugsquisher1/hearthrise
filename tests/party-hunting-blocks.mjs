@@ -12,7 +12,7 @@
 // ci-run: node tests/party-hunting-blocks.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/party-hunting-blocks.mjs --mutate
 //
-// mutant-anchors: supabase/migrations/1090-party-hunting-blocks.sql src/shell/widgets/stamina-buy.js src/session/item-sections.js src/session/account-session.js src/session/character-session.js
+// mutant-anchors: supabase/migrations/1090-party-hunting-blocks.sql supabase/migrations/1126-frame-at-commit.sql src/shell/widgets/stamina-buy.js src/session/item-sections.js src/session/account-session.js src/session/character-session.js
 //
 // THE FIXTURE: one account's heroes Wren (0) and Bryn (1) seated in one party, Tess (2) alone, Level 25, on the harness's fixture ground
 // (tests/hunt-sessions-settle.mjs HARNESS), the beta Premium switch off (a 10 h day); Marlow, another account's hero.
@@ -35,6 +35,10 @@
 //             "Party block: +2 h each for <total>", for whom and at what price each, what a block is priced at, and who it does not
 //             cover (Marlow, another player); Buy asks naming both, the second press sends ONE hr_time_buy at the total, and Wren's open
 //             session takes the envelope the answer carries for her (no hr_load of her); Tess alone reads one block at her Level
+//   PB-LOST   THE ANSWER LOST (QA pass 14: "Brannoc 82,044, Oswin 54,696", stamina unchanged; 1126-frame-at-commit.sql): Wren and Bryn open
+//             in the real client, push on (a stand-in transport); Bryn's party press lands and its answer never arrives. No state frame
+//             leaves before the commit; at the commit each topic carries ONE whole frame, the state the press left; the client takes the
+//             frames through its own onFrame and shows each hero's committed purse and pool, with no read of its own
 // Exit: 0 green · 1 red · 2 harness.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -468,6 +472,82 @@ const ARMS = {
     } finally { await acc.signOut().catch(() => {}); }
     return p;
   },
+
+  /* PB-LOST (QA pass 14: a dropped +2 h showed "Brannoc 82,044, Oswin 54,696" with stamina unchanged): THE ANSWER IS LOST, the frames are
+     all the client gets. Wren and Bryn open in the real client (hr_load), both on screen, push on; Bryn's party press lands on the server
+     and its answer never reaches the client. Nothing leaves before the commit; at the commit each topic carries ONE frame; the client takes
+     each through its own onFrame, and every hero then shows the server's committed purse and pool. Never the purse after one price, never
+     a pool before its block. (1126-frame-at-commit.sql; before it hr_apply pushed each hero from the middle of the press.) */
+  'PB-LOST': async (db, M) => {
+    const p = [];
+    const p1 = await price(db, 1);
+    await company(db, M, {});
+    await probeTransport(db);
+    await db.query("insert into public.character_presence (user_id, slot, seen_at) values ($1, 0, now()), ($1, 1, now()) on conflict (user_id, slot) do update set seen_at = now()", [A]);
+    const calls = [];
+    const acc = await accountOf(db, calls);
+    try {
+      for (const s of [0, 1]) { const o = await acc.open(s); if (!o || o.ok !== true) return ['HARNESS: ' + NAMES[s] + ' did not open: ' + JSON.stringify(o)]; }
+      const { goldOf } = await imp('src/session/item-sections.js'), { staminaOf } = await imp('src/session/hunt-sections.js');
+      const shown = (s) => ({ gold: goldOf(acc.character(s)), ms: (staminaOf(acc.character(s)) || {}).msLeft });
+      const before = [shown(0), shown(1)], loads = () => calls.filter((c) => c.startsWith('hr_load:')).length, loaded = loads();
+      /* a join's rebase: the next frame on each topic is whole (1076); the setup's own writes are an earlier transaction */
+      await db.query('delete from public.hr_frame_memo where user_id = $1', [A]);
+      await freshTx(db);
+      const g0 = await purse(db);
+      const r = await press(db, 1, 2 * p1);   // THE PRESS; its answer is thrown away
+      if (!r || r.ok !== true || (r.heroes || []).length !== 2) return ['HARNESS: Bryn\'s party press answered ' + JSON.stringify(r).slice(0, 240)];
+      const mid = await stateFrames(db);
+      if (mid.length) p.push(`${mid.length} state frame(s) left before the press committed (${mid.map((m) => m.topic.slice(-1) + ': gold ' + (m.payload.env && m.payload.env.state && m.payload.env.state.gold)).join(', ')}): a half-written state on the wire`);
+      await commitHook(db);
+      const frames = await stateFrames(db);
+      const server = {};
+      for (const s of [0, 1]) {
+        const env = await one(db, 'select public.hr_state_of($1::uuid, $2)', [A, s]);
+        server[s] = { gold: Number(env.state.gold), ms: Number(env.stamina.ms), version: Number(env.version) };
+        const mine = frames.filter((f) => f.topic === 'hr:' + A + ':' + s);
+        if (mine.length !== 1) p.push(`${NAMES[s]}'s topic carried ${mine.length} frames for one press, want one`);
+        for (const f of mine) {
+          const e = f.payload.env || {};
+          if (f.payload.t !== 'state' || Number(f.payload.frame) !== server[s].version || Number(e.state && e.state.gold) !== server[s].gold || Number(e.stamina && e.stamina.ms) !== server[s].ms) {
+            p.push(`${NAMES[s]}'s frame says gold ${e.state && e.state.gold}, pool ${e.stamina && e.stamina.ms} at version ${f.payload.frame}; the press left gold ${server[s].gold}, pool ${server[s].ms} at ${server[s].version}`);
+          }
+        }
+      }
+      if (server[0].gold !== g0 - 2 * p1 || server[1].ms < before[1].ms + BLOCK - 60000) p.push('CONTROL: the press left ' + JSON.stringify(server) + ' from gold ' + g0);
+      /* the client, with only the frames: every hero shows what the server committed, at once */
+      for (const f of frames) { const s = Number(f.topic.split(':').pop()); acc.character(s).onFrame(f.payload); }
+      for (const s of [0, 1]) {
+        const now = shown(s);
+        if (now.gold !== server[s].gold || now.ms !== server[s].ms) {
+          p.push(`with the answer lost ${NAMES[s]} shows gold ${now.gold} and a pool of ${now.ms} ms; the server holds ${server[s].gold} and ${server[s].ms} (before the press: ${before[s].gold}, ${before[s].ms})`);
+        }
+      }
+      if (loads() !== loaded) p.push('the client read a hero again: the frames were not enough (' + calls.join() + ')');
+    } finally { await acc.signOut().catch(() => {}); }
+    return p;
+  },
+};
+
+/* PB-LOST's stand-in transport (Realtime is absent in the replay): realtime.send records each message in send order, as
+   2027-02-11-party-nudge.sql's probe does, inside the arm's own transaction (rolled back with it). */
+async function probeTransport(db) {
+  if (await one(db, "select to_regnamespace('realtime') is not null")) throw new Error('HARNESS: a realtime schema already stands in the replay');
+  await db.exec(`create schema realtime;
+    create table realtime.messages (n bigserial primary key, topic text not null, extension text not null default 'broadcast', event text, payload jsonb, private boolean);
+    create function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void language sql as
+      'insert into realtime.messages (topic, extension, event, payload, private) values ($3, ''broadcast'', $2, $1, $4)';
+    update public.hr_tick_config set frame_push = true where id;`);
+}
+/* The commit's own hook, run here because the arm's transaction never commits: SET CONSTRAINTS ... IMMEDIATE fires every deferred
+   event now, exactly as COMMIT would (1126-frame-at-commit.sql §5). */
+const commitHook = (db) => db.exec('set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;');
+const stateFrames = (db) => q(db, "select topic, payload from realtime.messages where coalesce(payload->>'t', '') <> 'nudge' order by n", []);
+/* The arm is one transaction; a press is its own in play. This ends the one before (its hook, its marks) so the next starts clean. */
+const freshTx = async (db) => {
+  await commitHook(db);
+  await db.query("select set_config('hr.frame_due', '', true), set_config('hr.frame_asked', '', true), set_config('hr.frame_sent', '', true)");
+  await db.query('delete from realtime.messages');
 };
 
 async function runArm(db, M, name) {
@@ -508,6 +588,12 @@ const MUTANTS = [
   { arm: 'PB-RULE', want: /sweep key/, name: 'the rule buys under a key of its own, not each hero\'s sweep key', fn: 'public.hr_time_auto_party(uuid,integer)',
     find: "      v_idem := md5('time_auto:' || p_user::text || ':' || v_s::text || ':' || 'hunt' || ':' || v_day || ':' || (h->>'n'))::uuid;",
     replace: "      v_idem := md5('party_auto:' || p_user::text || ':' || v_s::text || ':' || v_day || ':' || (h->>'n'))::uuid;" },
+  /* THE FRAME (1126-frame-at-commit.sql): the old sender, hr_apply's frame from the middle of the press; a hook that frames nobody (one frame a
+     hero a transaction when one hero is written twice is the migration's own §5(a2)) */
+  { arm: 'PB-LOST', want: /before the press committed|shows gold|frame says/, name: 'hr_apply pushes its hero from the middle of the press (no commit gate)', fn: 'public.hr_frame_send(uuid,integer,jsonb)',
+    find: "    if strpos(coalesce(current_setting('hr.frame_due', true), ''), v_key) > 0\n", replace: '    if false\n' },
+  { arm: 'PB-LOST', want: /frames for one press|shows gold/, name: 'the commit frames nobody', fn: 'public.hr_frame_commit()',
+    find: "    perform public.hr_frame_send(new.user_id, new.slot, null);", replace: '    perform 1;' },
   /* the client: the panel, the reader and the session that hands the other heroes their envelopes */
   { arm: 'PB-PANEL', want: /for reads/, name: 'the panel never says who the block is for',
     src: ['src/shell/widgets/stamina-buy.js', "  text(box.querySelector('.hb-buy-for'), q && q.available && !s.asking ? forWords(q) : '');", "  text(box.querySelector('.hb-buy-for'), '');"] },

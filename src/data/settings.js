@@ -158,10 +158,10 @@ const HOTKEY_ROWS = SHELL_WINDOWS.filter((w) => !('escape' in w && w.escape) && 
   id: 'key.' + w.id, category: 'controls', label: 'Open ' + w.label,
   help: 'Press this key to open or close the ' + w.label.toLowerCase() + ' window.',
   type: 'hotkey', key: w.key,
-})).concat(HOTKEYS.map((k, i) => row({
+})).concat(HOTKEYS.map((k, i) => row(Object.assign({
   id: 'key.shell' + i, category: 'controls', label: k.does,
-  help: k.help || 'Keys open windows, hunts play themselves', type: 'hotkey', key: k.key,
-})));
+  help: 'Keys open windows, hunts play themselves', type: 'hotkey', key: k.key,
+}, k.help ? { help: k.help } : {}))));
 
 /* ── Help: how the game works (src/data/how-to-play.js HELP_NOTES, read-only notes the search finds),
    then the problem report, which opens its own window (src/shell/windows/report.js) ── */

@@ -64,9 +64,9 @@ export const TRADE_LEVERS = Object.freeze({
   jobFee: 0.25,
   /* ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13 "1 Raw Shrimp into 146"): a
      cook or a press makes one good from one raw good, a refine one from one, any other make at most `make` from one good of each town
-     input. A charge set is held to its hour of shots (lane/kit-sizes): bars, planks and blanks are counted by the hall, chests and shop
-     too, so they are never cut finer for one line. A hunted input binds a set by the cover rule */
-  perInput: Object.freeze({ meal: 1, refine: 1, make: 15 }),
+     input. A `counted` kind (ore, log, bar, plank) keeps its bulk unit, as the hall, chests and properties count it too, and a hunted
+     input binds a set by the cover rule */
+  perInput: Object.freeze({ meal: 1, refine: 1, make: 15, counted: Object.freeze(['ore', 'log', 'bar', 'shaft']) }),
   /* 09 2.5, 4.6: the store's basics sit storeLag item steps (one gear tier) behind the hero's band and cost storeCeiling (STORE_KIT) times
      the crafted good's V there; the store bids floorShare of V, at most storeBudget hours of wage an account a day */
   store: Object.freeze({ lagSteps: 20, floorShare: 0.4, budgetHours: 1 }),

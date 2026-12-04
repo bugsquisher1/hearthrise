@@ -830,8 +830,8 @@ const ARMS = {
   },
 
   /* ONE MEAL-LINE SET MAKES A KIT (QA pass 7 item 5; the designer's ruling; 1110-meal-set-makes-a-kit.sql, core/trades.js setGoods).
-     (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), a good a cook spends one for one what
-     its cook spends (lane/job-input-ratio, Catch Shrimp 146), every other kind 1, the server's row
+     (1) every recipe's set goods: a meal or a drink round(refRestore x split / its face's restore), a material one catalogue unit of what
+     its consumer spends (lane/job-input-ratio, Catch Shrimp 146), every other kind 1, the server's row
      the same; (2) THE RULING'S TEST: at every band one set's fee a use is under the store's use price there (with one good a set it is
      far over: the control); (3) no set's goods sell to the NPC for more than the set's fee and inputs (the server's vendor values);
      (4) the settle: a Cook Shrimp job lands 146 a made set, a Catch Shrimp job 146 */
@@ -843,10 +843,10 @@ const ARMS = {
       const k = KINDS[r.kind], c = CONSUMABLES[r.face];
       /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing) */
       const per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
-      /* lane/job-input-ratio: a good a meal-line set spends one for one lands what that set spends (Catch Shrimp 146) */
-      const cook = RECIPES.find((x) => KINDS[x.kind].line === 'meal' && x.inputs[r.face]);
+      /* lane/job-input-ratio: a material lands one catalogue unit of what its consumer spends (Catch Shrimp 146, Mine Rune Essence 50) */
+      const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => (RECIPES.find((x) => x.id === nm.id) || { inputs: {} }).inputs[r.face] / i.n)).find((x) => x > 0);
       const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))
-        : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : cook ? cook.inputs[r.face] : 1;
+        : k.line === 'charge' && per > 0 ? Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per)) : unit || 1;
       const s = rows.find((x) => x.recipe === r.id);
       if (r.out !== want || !s || s.out !== want) p.push(r.id + ' lands ' + js(s && s.out) + ' on the server, ' + r.out + ' in JS, want ' + want + ' a set');
       if (k.line === 'meal' && Object.values(r.inputs).some((n) => n !== r.out)) p.push(r.id + ' spends ' + js(r.inputs) + ' for ' + r.out + ': a cook is one raw good for one');

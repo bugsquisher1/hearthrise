@@ -102,7 +102,7 @@
 //       ships (supabase/functions/hr-accrue, src/core) spells a `recipe:` key, the flag such an arm would write.
 //   C21 ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13: a kit turned 1 Raw Shrimp
 //       into 146 Cooked Shrimp): no job makes more goods a set than its kind's perInputCap times each town input's count (a cook, a press
-//       or a refine one for one, any other make 15; a charge is its hour of shots; a hunted input binds a set), a one-for-one input is
+//       or a refine one for one, any other make 15; an ore, log, bar or plank keeps its bulk unit; a hunted input binds a set), a one-for-one input is
 //       gathered a whole try at a time, and the start kit hands out a job's input only in whole tries of it.
 //
 // THE PENDING LIST is shrink-only. It names the few gaps the audit assigned to
@@ -129,7 +129,7 @@ import {
   ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
 } from '../src/data/catalogue-coherence.js';
 
-import { jobFaces, STREAM_FACES, IMBUE_JOBS } from '../src/data/trades.js';
+import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trades.js';
 import { jobRecipes, perInputCap } from '../src/core/trades.js';
 import { unclassifiedGrantIds } from '../src/data/item-authority.js';
 import { JEWEL_SHOP_PRICE } from '../src/data/jewelry.js';
@@ -326,7 +326,8 @@ export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, it
 
 /* C21. ONE GOOD IN, A HANDFUL OUT AT MOST (lane/job-input-ratio, the game designer 2026-12-03; QA pass 13: a kit turned 1 Raw Shrimp into
    146 Cooked Shrimp). Every job's goods a set over each town input's count a set stays at or under its kind's perInputCap (a cook, a press
-   or a refine 1, any other make 15; a charge is its hour of shots, setGoods, and a hunted input binds a set by the cover rule), the job
+   or a refine 1, any other make 15, a charge too; a counted kind, ore, log, bar or plank, keeps its bulk unit and a hunted input binds a
+   set by the cover rule), the job
    that gathers a good lands what its consumer spends, and a kit hands out a job's input only in whole tries of that job. */
 export const INPUT_RATIO_KIT = Object.freeze({ shrimp: 'meal_b0' });
 export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit = KIT_RATIO_PLANT || START_INVENTORY, kitJobs = INPUT_RATIO_KIT } = {}) {
@@ -334,10 +335,12 @@ export function inputRatioFails({ jobs = JOBS_RATIO_PLANT || jobRecipes(), kit =
   if (jobs.length < 100) out.push(`C21 only ${jobs.length} job recipes: nothing to judge`);
   const madeBy = new Map(jobs.filter((r) => !Object.keys(r.inputs).length).map((r) => [r.face, r]));
   const hunted = new Set(Object.values(STREAM_FACES).flat().concat(IMBUE_JOBS.map((j) => j.part)));
+  /* each face's kind (KIT_FACES), so a bar or a plank fed to a charge keeps its load (perInputCap's null) and fed to anything else is capped */
+  const kindOfFace = new Map(Object.entries(KIT_FACES).flatMap(([k, faces]) => faces.filter(Boolean).map((f) => [f, k])));
   for (const r of jobs) {
-    const cap = perInputCap(r.kind);
     for (const [id, n] of Object.entries(r.inputs)) {
       if (hunted.has(id)) continue;
+      const cap = perInputCap(r.kind, kindOfFace.get(id));
       if (cap != null && r.out > n * cap) out.push(`C21 ${r.id} makes ${r.out} ${r.face} from ${n} ${id}: ${r.out / n} goods an input, over the ${cap} its kind allows (src/data/trades.js TRADE_LEVERS.perInput)`);
       const g = madeBy.get(id);
       if (cap === 1 && g && g.out !== n) out.push(`C21 ${g.id} lands ${g.out} ${id} a try while ${r.id} spends ${n}: one try of the gather is not one try of its cook`);
@@ -1088,6 +1091,7 @@ async function mutate() {
   run('Cook Shrimp spends 1 Raw Shrimp for 146 again (QA pass 13)', 'C21 meal_b0 makes 146', recipe('meal_b0', () => ({ inputs: { shrimp: 1 } })));
   run('a smith turns 3 Iron Bars into 60 Temper Salts (20 an input, over 15)', 'C21 temper_kit_b1 makes 60', recipe('temper_kit_b1', () => ({ out: 60 })));
   run('a refine turns one ore into two bars', 'C21 bar_b1 makes 2', recipe('bar_b1', () => ({ out: 2 })));
+  run('a rune batch binds 1,500 runes from 2 Blank Runes again', 'C21 rune_fire_b0 makes 1500', recipe('rune_fire_b0', (r) => ({ inputs: { ...r.inputs, rune_blank: 2 } })));
   run('Catch Shrimp lands one shrimp a try again', 'C21 fish_b0 lands 1', recipe('fish_b0', () => ({ out: 1 })));
   run('the kit holds ten raw shrimp again', 'C21 the start kit holds 10 shrimp', () => {
     KIT_RATIO_PLANT = { ...START_INVENTORY, shrimp: 10 };

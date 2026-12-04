@@ -8,9 +8,9 @@
 --   src/data/premium.js, src/core/hunt/world-state.js and the vendor price
 --   (hr-accrue/catalogue.js). Any hand edit FAILS `node tools/gen-hunt-sessions.mjs --check`.
 --
---   digest: cc8ef18a109dc19aa559192dad4f00700ea712bb2805cd8f1daf826a7dfd98e7
+--   digest: b7126fdb76206c413d622130ff8869ff4f1416f75539145aed39461c671b61a1
 --   60 supplies, 168 hunts (named + training), 49 limits, 21 end reasons,
---   609 vendor values, 48 store supplies paid per use, 5 target modes,
+--   607 vendor values, 48 store supplies paid per use, 5 target modes,
 --   4 lanes, 25 abilities, 10 action-set options, 25 hunt grounds
 --
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
@@ -1785,7 +1785,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('crown_shard', 150),
   ('culvert_bat_fang', 6),
   ('dark_sigil', 180),
-  ('dawn_arrowheads', 160),
+  ('dawn_arrowheads', 1),
   ('dawn_bar', 77),
   ('dawn_belt', 201),
   ('dawn_boots', 201),
@@ -1862,7 +1862,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('eelskin_helmet', 248),
   ('eelskin_pants', 454),
   ('elderscale_heart', 9000),
-  ('ember_arrowheads', 80),
+  ('ember_arrowheads', 1),
   ('ember_bar', 64),
   ('ember_belt', 156),
   ('ember_boots', 156),
@@ -1931,7 +1931,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('imbue_fire_ward', 100),
   ('imbue_life_leech', 104),
   ('imbue_mana_leech', 120),
-  ('iron_arrowheads', 5),
   ('iron_bar', 6),
   ('iron_belt', 55),
   ('iron_boots', 25),
@@ -1988,7 +1987,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('midwifes_hat', 33),
   ('millwrights_mallet', 72),
   ('mirewort_drops', 112),
-  ('mithril_arrowheads', 40),
+  ('mithril_arrowheads', 1),
   ('mithril_bar', 50),
   ('mithril_belt', 63),
   ('mithril_boots', 63),
@@ -2063,7 +2062,7 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('ruby', 400),
   ('ruby_signet', 297),
   ('rubyfire_studs', 148),
-  ('rune_arrowheads', 80),
+  ('rune_arrowheads', 1),
   ('rune_bar', 59),
   ('rune_belt', 82),
   ('rune_blank', 1),
@@ -2137,7 +2136,6 @@ insert into public.hr_hunt_vendor_value (item_id, unit) values
   ('spider_eye', 220),
   ('spidereye_studs', 70),
   ('spidersilk_choker', 140),
-  ('steel_arrowheads', 20),
   ('steel_bar', 25),
   ('steel_belt', 55),
   ('steel_boots', 39),
@@ -2333,7 +2331,7 @@ begin
      or (select count(*) from public.hr_hunt_travel) <> 168
      or (select count(*) from public.hr_hunt_limits) <> 49
      or (select count(*) from public.hr_hunt_end_reasons) <> 21
-     or (select count(*) from public.hr_hunt_vendor_value) <> 609
+     or (select count(*) from public.hr_hunt_vendor_value) <> 607
      or (select count(*) from public.hr_hunt_basic_supplies) <> 48
      or (select count(*) from public.hr_hunt_cover_items) <> 0
      or exists (select 1 from public.hr_hunt_basic_supplies where cardinality(coalesce(tiers, '{}'::int[])) > 0)

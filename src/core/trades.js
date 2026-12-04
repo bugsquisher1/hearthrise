@@ -183,11 +183,14 @@ export function setGoods(kindId, face) {
   return 1;
 }
 
-/** The most goods one town input may make in a recipe of `kindId` (TRADE_LEVERS.perInput); null for a charge (setGoods holds it). */
-export function perInputCap(kindId) {
+/** The most goods one good of an input of kind `inputKind` may make in a recipe of `kindId` (TRADE_LEVERS.perInput); null when no cap
+    holds it: a gather, or a COUNTED kind (ore, log, bar, plank: the hall, chests and properties count it too) fed to a charge or a charge's
+    part, whose set is its hour of shots (setGoods) from one load of the town's bulk. */
+export function perInputCap(kindId, inputKind = null) {
   const k = KINDS[kindId];
   if (!k) return null;
-  if (k.line === 'charge') return null;
+  const host = k.budget && typeof k.budget === 'object' ? KINDS[k.budget.of] : null;
+  if ((k.line === 'charge' || (host && host.line === 'charge')) && TRADE_LEVERS.perInput.counted.includes(inputKind)) return null;
   if (k.line === 'meal') return TRADE_LEVERS.perInput.meal;
   if (k.stage === 'refine') return TRADE_LEVERS.perInput.refine;
   return k.stage === 'make' ? TRADE_LEVERS.perInput.make : null;
@@ -201,12 +204,12 @@ export function perInputCap(kindId) {
 export function jobRecipes(cat = null) {
   const c = cat || tradeCatalogue();
   const out = [];
-  const pending = [];
+  const pending = [], kindOf = new Map();
   const row = (id, kind, band, name, rung, face, town, hunted, imbue) => pending.push({ id, kind, band, name, rung, face, town, hunted, imbue });
   for (const n of c.named) {
     const town = {}, hunted = {};
     let ok = true;
-    for (const i of n.inputs) { if (!i.face) ok = false; else town[i.face] = (town[i.face] || 0) + i.n; }
+    for (const i of n.inputs) { if (!i.face) ok = false; else { town[i.face] = (town[i.face] || 0) + i.n; kindOf.set(i.face, i.kind); } }
     for (const h of n.hunted) {
       const u = huntedUnits(h.stream, h.pm, c);
       if (!h.face || !u) ok = false; else hunted[h.face] = (hunted[h.face] || 0) + u;
@@ -234,9 +237,10 @@ export function jobRecipes(cat = null) {
     if (pass > pending.length) throw new Error('trades: the input denominations do not settle');
     moved = false;
     for (const p of pending) {
-      const cap = perInputCap(p.kind);
-      if (cap == null) continue;
       for (const [f, n] of Object.entries(p.town)) {
+        /* a counted kind is never re-cut here (the hall counts it): a consumer it does not fit is catalogue-coherence C21's red */
+        const cap = perInputCap(p.kind, kindOf.get(f));
+        if (cap == null || TRADE_LEVERS.perInput.counted.includes(kindOf.get(f))) continue;
         const need = Math.ceil(goodsOf(p) / (n * cap));
         if (need > dOf(f)) { D.set(f, need); moved = true; }
       }

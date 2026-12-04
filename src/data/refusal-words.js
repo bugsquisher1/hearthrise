@@ -111,6 +111,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     count_cap: 'More than one work day',
     quote_changed: 'Price changed, check it again',
     short_inputs: 'Not enough materials',
+    /* 1129-terms-at-start.sql (Security B-2): the goods and the handed-back inputs need Storage space the job cannot find */
+    storage_full: 'Storage full · Make room first',
   }),
   trade_job_end: Object.freeze({
     not_open: 'Jobs are not open yet',

@@ -42,6 +42,7 @@
 --   {i, step 'plant', error 'bag_full'}; the bill charged is never more than the plan's. Two splices.
 -- hr_farm_harvest_replant: the seed it would buy (none held in the bag or Storage) is not bought into a bag at its cap: replant
 --   {ok false, error 'bag_full', seed}; the harvest before it stands. One splice.
+-- Both trigger functions are SECURITY DEFINER (they read the catalogue whatever the writer may read) and reach no client role.
 -- REFUSAL CODES NEW to these verbs: storage_full (trade_job), bag_full (farm_harvest and every door through it, the tend's plant step, the
 --   replant's second half). Both read already (src/data/refusal-words.js).
 --
@@ -122,7 +123,7 @@ end $mig$;
 comment on column public.account_farm_plots.per_try is '1129-terms-at-start.sql: the crops one Press try of this crop is, the Farming job''s set at the planting (hr_farm_plot_terms); a regrow keeps it; the harvest pays tries x this.';
 
 create or replace function public.hr_trade_job_terms()
-returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- TERMS-AT-START (1129-terms-at-start.sql; Security B-1): a job's goods a set are the catalogue's AT ITS START, in the transaction that
   -- took its inputs and its fee. Every insert path gets them here; nothing may move them after.
@@ -142,7 +143,7 @@ create trigger hr_trade_job_terms before insert or update of out on public.trade
   for each row execute function public.hr_trade_job_terms();
 
 create or replace function public.hr_farm_plot_terms()
-returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 begin
   -- TERMS-AT-START (1129-terms-at-start.sql; Security B-1): a plot's crops a try are its crop's AT THE PLANTING (1123's rule: the Farming
   -- job's set of the produce, one crop where no job presses it). A row whose crop changes is a new planting; a regrow keeps the seed's terms.

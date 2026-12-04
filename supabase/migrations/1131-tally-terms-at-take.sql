@@ -17,7 +17,8 @@
 -- ── THE CONTRACT ───────────────────────────────────────────────────────────
 -- hero_tally_tasks.gold bigint NOT NULL CHECK (gold > 0): the task's gold at the take. hero_tally_tasks.reward_item text /
 --   reward_qty int: the material her pick would pay at the take (hr_tally_materials, the task's own rotation: its material claims so far,
---   in `ord`); both null for a task with no materials, both set or neither (CHECK). Written only by the trigger hr_tally_task_terms: at the
+--   in `ord`); both null for a task with no materials, both set or neither (CHECK). Written only by the trigger hr_tally_task_terms (SECURITY
+--   DEFINER: it reads the catalogue and the claims whatever the writer may read; no client role runs it): at the
 --   INSERT (hr_tally_accept, hr_tally_take_on_entry, any fixture) and when a DONE task is held again (done_at back to null: the claim's
 --   "Keep this task", a new take on the then-catalogue). Any other UPDATE that moves them raises HRT22.
 -- hr_tally_held_pick(p_user, p_slot, p_task) -> jsonb  NEW, owner-only, STABLE: her pick as she pays it: hr_tally_pick (a piece is a
@@ -70,7 +71,7 @@ end $mig$;
 
 -- ── §1 THE TERMS, FROZEN AT THE TAKE ─────────────────────────────────────────
 create or replace function public.hr_tally_task_terms()
-returns trigger language plpgsql set search_path = public, pg_catalog as $fn$
+returns trigger language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare v_len bigint; v_n bigint;
 begin
   -- TALLY-TERMS (1131-tally-terms-at-take.sql; Security E-3): a held task's gold and material are the catalogue's AT THE TAKE: the

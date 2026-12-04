@@ -200,6 +200,27 @@ async function jobsRules(base) {
   /* a trade's unlock line and its bar */
   const u = SK.tradeUnlockLine('smithing', 5), top = SK.tradeUnlockLine('smithing', 99);
   if (!/^Lv 11: /.test(u.one) || !/^\+\d+ more$/.test(u.more) || !u.all.startsWith(u.one) || top.one !== '') fails.push('AW-J1 the Smithing unlock reads ' + JSON.stringify([u, top]));
+  /* AW-J1n QA PASS 14: the Skills tab names the trade's next job as the Jobs list shows it, from the server's quotes. At Woodcutting 15
+     (hero Level 5) it said "Lv 21: Chop Willow Logs" while Chop Oak Logs, Level 11, waited on Mosslight Glade and the list hid it */
+  {
+    const wc = tradeJobsFixture(now, { woodcutting: 15 });
+    const row = (id, name, band, rl, quote) => ({ id, name, trade: 'woodcutting', kind: 'log', band, face: id.replace('log_b', 'log'), r_level: rl, inputs: {}, quote });
+    wc.recipes = [row('log_b0', 'Chop Normal Logs', 0, 1, { ok: true, count: 10, fee: 0, ends_at: now }), row('log_b1', 'Chop Oak Logs', 1, 11, { ok: false, error: 'band_locked', band: 1 }),
+      row('log_b2', 'Chop Willow Logs', 2, 21, { ok: false, error: 'rung_locked', level: 15, need: 21 })];
+    const WJ0 = await imp('src/shell/windows/work-jobs.js');
+    const want = (what, got, expected) => { if (got !== expected) fails.push('AW-J1n ' + what + ' reads ' + JSON.stringify(got) + ', want ' + JSON.stringify(expected)); };
+    const was = seen.answer;
+    seen.answer = () => ({ ok: true, body: quotesAnswer(wc, now, 7) });
+    const hero = heroOf(5);
+    hero.sections = { trade_jobs: { trades: wc.trades, job: null } };
+    want('the Skills line before the quotes are read', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Lv 21: Chop Willow Logs');
+    await ask(hero, true);
+    seen.answer = was;
+    want('the Skills line at Woodcutting 15, Oak behind a ground', WJ0.tradeNextLine(hero, 'woodcutting', 15).one, 'Chop Oak Logs · Hunt Mosslight Glade first');
+    const rows5 = JQ.jobListOf(hero).rows;
+    const fold = WJ0.foldRows(rows5, (r) => !!(r.quote && r.quote.ok), (r) => WJ0.farRow(r, 5));
+    if (fold.shown.map((r) => r.id).join() !== 'log_b0,log_b1') fails.push('AW-J1n the Jobs list at Level 5 shows ' + fold.shown.map((r) => r.id).join() + ', want log_b0,log_b1 (the Skills tab\'s Oak)');
+  }
   const tbl = tradeXpTable();
   const mid = SK.tradeProgress({ xp: tbl[4] + 10, level: 5 });
   if (!mid || mid.into !== 10 || mid.need !== tbl[5] - tbl[4] || SK.tradeProgress({ xp: 0, level: 5 }) !== null || SK.tradeProgress({ xp: tbl[5], level: 5 }) !== null)
@@ -335,6 +356,14 @@ async function jobWordRules(base) {
   }
   want('a kit under an hour of hunting', WJ.quoteWords({ ok: true, count: 1, made: 110, fee: 0, ruleMs: 0 }, '4 m', 146), 'Makes about 110 (' + nb('45 m') + ' of hunting) · ' + nb('4 m'));
   if (WJ.perTryOf('meal_b0') !== 146 || WJ.perTryOf('bar_b0') !== 1) fails.push('AW-J2k goods a try read ' + WJ.perTryOf('meal_b0') + ' / ' + WJ.perTryOf('bar_b0'));
+  /* AW-J2h QA PASS 14: a material's hours are what a hunted hour burns of it, down the chain, never its try (Cut Blank Runes said 7,500 was
+     150 h: a try is 50 blanks, an hour of runes 100) */
+  {
+    const blanks = { id: 'cut_stone_b0', name: 'Cut Blank Runes', trade: 'runecutting', band: 0, rLevel: 1, face: 'rune_blank', inputs: { rune_essence: 50 }, quote: { ok: true, count: 150, made: 7500, fee: 0, ruleMs: 0, lenMs: 3600000 } };
+    want('Cut Blank Runes, 7,500 made', WJ.quoteLine(purse(0), blanks, { job: null, purse: 0 }), 'Makes about 7,500 (' + nb('75 h') + ' of hunting) · ' + nb('1 h'));
+    const hour = ['shrimp', 'rune_essence', 'rune_blank', 'bronze_arrowheads', 'chalked_fire_rune'].map((f) => WJ.hourGoodsOf(f));
+    if (hour.join() !== '146,100,100,100,1500') fails.push('AW-J2h goods a hunted hour reads ' + hour.join() + ', want 146,100,100,100,1500');
+  }
   {
     const rr = (id, trade, rLevel, ok) => ({ id, trade, rLevel, quote: { ok } });
     const f = WJ.foldRows([rr('a', 'cooking', 1, true), rr('b', 'cooking', 11, false), rr('c', 'cooking', 21, false), rr('d', 'cooking', 81, false), rr('e', 'smithing', 1, false), rr('f', 'smithing', 11, false)], (r) => r.quote.ok);
@@ -586,6 +615,9 @@ async function checks(overrides, shots, opts) {
         await page.click(W + ' .hw-tab[data-tab="skills"]');
         const trades = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-trades .hw-skill')).map((li) => li.getAttribute('data-key') + ':' + li.querySelector('.hw-skill-lv').textContent), W);
         if (trades.length !== 9 || !trades.includes('cooking:3') || !trades.includes('smithing:5')) fails.push('AW-22 the trades read ' + JSON.stringify(trades));
+        /* AW-J1n in the window (QA pass 14): Artificing's next line is the Jobs list's shut Fire Ward and what opens it, never a Level line */
+        const art = await page.evaluate((w) => { const li = document.querySelector(w + ' .hw-trades .hw-skill[data-key="artificing"] .hw-skill-one'); return li ? li.textContent : null; }, W);
+        if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
         if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
@@ -885,6 +917,11 @@ const MUTANTS = [
   ['jobs: a value breaks across a line', 'src/shell/windows/work-jobs.js', "const keep = (s) => String(s).replace(/ /g, '\\u00a0');", 'const keep = (s) => String(s);'],
   ['jobs: a shut band reads its inputs in the server\'s order', 'src/shell/job-words.js', 'for (const id of inputs.slice().sort((a, b) => dropHuntsOf(a).length - dropHuntsOf(b).length)) {', 'for (const id of inputs) {'],
   ['jobs: a quote hides the work rule', 'src/shell/windows/work-jobs.js', "  return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;", '  return words;'],
+  /* QA pass 14 */
+  ['jobs: a kit\'s hours are its try\'s goods', 'src/shell/windows/work-jobs.js', '  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;', '  const perHour = perTryOf(r.id);'],
+  ['jobs: a trade\'s far lead row folds', 'src/shell/windows/work-jobs.js', 'isOpen(r) || leads.has(r) || (!far(r)', 'isOpen(r) || (!far(r)'],
+  ['jobs: the Skills tab\'s next is its Level line only', 'src/shell/windows/work-jobs.js', '  if (!rows.length) return tradeUnlockLine(trade, level);', '  if (rows.length >= 0) return tradeUnlockLine(trade, level);'],
+  ['AW-J1n the Work window keeps the Skills tab on its Level line', 'src/shell/windows/work.js', '  tradeLedger.patch(root, ctx, tradeNextLine);', '  tradeLedger.patch(root, ctx);'],
   ['jobs: a row with less time than a try says the day is used', 'src/shell/job-words.js', "  if (q.error === 'work_cap' && q.needMs > 0 && q.leftMs > 0) return", "  if (false) return"],
   ['jobs: a meal job counts its goods as tries', 'src/shell/job-words.js', '  const made = Number.isSafeInteger(r.sets) ? n(r.sets) : ', '  const made = '],
   ['jobs: a job past its end is never read', 'src/session/town-poll.js', '  if (!job || !Number.isFinite(serverNow) || serverNow < job.endsAt + JOB_SLACK_MS) return false;', '  if (true) return false;'],

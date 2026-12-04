@@ -273,7 +273,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (!opened) fails.push('FW-7 the window did not open');
       else {
         if (errors.length) fails.push('FW-7 console errors: ' + errors.join(' | ').slice(0, 300));
-        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared land: /.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
+        if (!(await shown(page, W + '.hw-farm-shared')) || !/^Shared land: any hero can harvest any plot /.test((await txt(page, W + '.hw-farm-shared')) || '')) fails.push('FW-7 the window does not say the land is shared: ' + JSON.stringify(await txt(page, W + '.hw-farm-shared')));
         const drawn = await page.evaluate(() => [...document.querySelectorAll('[data-hs-win="farm"] .hw-plot')].map((li) => li.getAttribute('data-plot')));
         if (drawn.join() !== '0,1,3') fails.push('FW-7 the field draws plots ' + JSON.stringify(drawn) + ', want 0,1 and the extra 3');
         const by0 = await txt(page, W + '.hw-plot[data-plot="0"] .hw-plot-by');
@@ -527,7 +527,7 @@ const MUTANTS = [
   ['the link opens the Shop without asking for the row (11-08)', 'src/shell/shell.js', '    seekRow(wm, id, body);', '    void seekRow;'],
   /* Two layers keep Enter on the link: goto.js ownsKey in the shell, and the window manager's pressesControl (a focused button, audit
      2026-11-13). The link is a button, so either alone holds it: the mutant takes both (its fifth element: further [file, from, to]). */
-  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if (!ownsKey(e) && wm.handleKey(e))', 'if (wm.handleKey(e))',
+  ['Enter on a link opens Chat (11-08)', 'src/shell/shell.js', 'if (!ownsKey(e) && focus.key(e, () => wm.handleKey(e)))', 'if (focus.key(e, () => wm.handleKey(e)))',
     [['src/shell/window-manager.js', "  if (tag === 'button' || tag === 'summary') return true;", "  if (tag === 'summary') return true;"]]],
   ['Plant in all runs past a refusal (0.2.95)', 'src/shell/windows/farm-body.js', 'if (!r.ok) return n ? { ok: true, n, at, stop: r } : r;', 'if (!r.ok) continue;'],
   /* Tend the field (build plan L09): the server's bill on screen, then ONE press at that bill's gold. */

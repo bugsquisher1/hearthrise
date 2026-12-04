@@ -198,7 +198,7 @@ export function tradeLedger() {
     + '</div>';
 }
 
-tradeLedger.patch = function patchTradeLedger(body, ctx) {
+tradeLedger.patch = function patchTradeLedger(body, ctx, nextLine = null) {
   const root = body.querySelector('.hw-trades');
   if (!root) return;
   const s = tradeJobsOf(ctx.character);
@@ -218,7 +218,7 @@ tradeLedger.patch = function patchTradeLedger(body, ctx) {
         cls(li, 'is-nobar', !p);
         if (p) patchSkillProgress(li, p, 0);
         else text(li.querySelector('.hw-skill-xp'), whole(r.xp) + ' XP');
-        const u = tradeUnlockLine(id, r.level);
+        const u = nextLine ? nextLine(ctx.character, id, r.level) : tradeUnlockLine(id, r.level);
         const next = li.querySelector('.hw-skill-next');
         text(next.querySelector('.hw-skill-one'), u.one);
         text(next.querySelector('.hw-skill-more'), u.more);

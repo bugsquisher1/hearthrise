@@ -36,7 +36,7 @@
 //
 // PURE ESM, dual-runtime. No clock, no Math.random: the dice are src/core/rng.js from the job's seed.
 // ════════════════════════════════════════════════════════════════════════
-import { TRADE_LEVERS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, faceOf, streamFaceOf } from '../data/trades.js';
+import { TRADE_LEVERS, BORROWED, TRADES, KINDS, RAW_UNIT_OF, LINE_SHARE, validate, KIT_RECIPES, IMBUE_JOBS, KIT_FACES, faceOf, streamFaceOf } from '../data/trades.js';
 import { IMBUE } from '../data/imbue-rules.js';
 import { STORE_KIT } from '../data/store-kit.js';
 import { CONSUMABLES } from '../data/consumables.js';
@@ -162,7 +162,8 @@ export function huntedUnits(stream, pm, cat = null) {
  * use at a time, so a set lands the USES that hour spends, on the same basis the store prices a use (store-kit.js storeTerms):
  *   a meal or a drink   round(refRestore x split / its face's restore)       (Cook Shrimp 146, Cooked Moonfish 23)
  *   a charge            round(refCharges x split x its face's ammoPerShot)   (an arrow, bolt or rune 1,500; a whetstone 30; lane/kit-sizes)
- * never under one; a face the hunt never spends (the free rung, no ammoPerShot) and every other kind land one good a set. So one set's fee
+ * never under one; a FREE shot (Bronze Arrows) at its kind's least spent rate, so it lands what its neighbours do (QA pass 14, C21);
+ * every other kind one good a set. So one set's fee
  * a use stays under the store's use at every band (tests/trade-jobs.mjs TJ-KIT). The band 0 meal count is NOT a flood (lane/kit-sizes,
  * designer 2026-12-02): a lone Level 1 hero eats 90 to 175 Cooked Shrimp of healing an hour (start-kit.js HERO_KIT, measured), so 146 is
  * about that hero's own hour. `kindId` a KINDS id, `face` the recipe's good.
@@ -176,8 +177,9 @@ export function setGoods(kindId, face) {
     return Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount));
   }
   if (k.line === 'charge') {
-    const per = Number(ITEMS[face] && ITEMS[face].ammoPerShot);
-    if (!(per > 0)) return 1;
+    const rate = (f) => Number(ITEMS[f] && ITEMS[f].ammoPerShot) || 0;
+    const per = rate(face) || Math.min(...(KIT_FACES[kindId] || []).map(rate).filter((r) => r > 0));
+    if (!(per > 0 && per < Infinity)) return 1;
     return Math.max(1, Math.round(STORE_KIT.refCharges * k.split * per));
   }
   return 1;

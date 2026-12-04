@@ -112,7 +112,7 @@ const { workStopMs } = await mod('src/core/work-day.js');
 const { imbueRecipe } = await mod('src/core/imbue.js');
 const { ITEMS } = await mod('src/data/items.js');
 const { DANGER_GROUNDS, GEAR_STEPS } = await mod('src/data/danger.js');
-const { KINDS } = await mod('src/data/trades.js');
+const { KINDS, KIT_FACES } = await mod('src/data/trades.js');
 const { STORE_KIT, storePriceOf, storeTerms } = await mod('src/data/store-kit.js');
 const { CONSUMABLES } = await mod('src/data/consumables.js');
 const { BASIC_SUPPLIES, BASIC_EFFECT_SHARE, storeUsePrice, sheafOf } = await mod('src/data/supply-basics.js');
@@ -841,8 +841,11 @@ const ARMS = {
     let meals = 0, charges = 0;
     for (const r of RECIPES) {
       const k = KINDS[r.kind], c = CONSUMABLES[r.face];
-      /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing) */
-      const per = Number(ITEMS[r.face] && ITEMS[r.face].ammoPerShot) || 0;
+      /* lane/kit-sizes: a charge lands the shots an hour spends, by its ammoPerShot (a whetstone wears 0.02 a swing); a free shot (Bronze
+         Arrows, 0) at its kind's least spent rate, so it lands what its neighbours do (QA pass 14: one arrow a set sold at 226 gp) */
+      const rate = (f) => Number(ITEMS[f] && ITEMS[f].ammoPerShot) || 0;
+      const spent = (KIT_FACES[r.kind] || []).map(rate).filter((x) => x > 0);
+      const per = rate(r.face) || (spent.length ? Math.min(...spent) : 0);
       /* lane/job-input-ratio: a material lands one catalogue unit of what its consumer spends (Catch Shrimp 146, Mine Rune Essence 50) */
       const unit = CAT.named.flatMap((nm) => nm.inputs.filter((i) => i.face === r.face).map((i) => (RECIPES.find((x) => x.id === nm.id) || { inputs: {} }).inputs[r.face] / i.n)).find((x) => x > 0);
       const want = k.line === 'meal' && c && c.amount > 0 ? Math.max(1, Math.round((STORE_KIT.refRestore * k.split) / c.amount))

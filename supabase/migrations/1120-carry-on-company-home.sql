@@ -20,6 +20,8 @@
 -- hr_carry_on_home_with(p_uid uuid, p_slot int, p_session uuid) -> boolean   NEW, owner-only, STABLE, a read (§1).
 -- hr_carry_on_plan_of(p_uid uuid, p_slots int[]) -> jsonb   RESTATED WHOLE (§2), one condition added to the parked rule; every answer key,
 --   state, why and refusal as before. A hero it lets through reads `go` or `no` with the door's own why, as every other hero does.
+--   AMENDED IN PLACE (lane/qa14-trades, 2026-12-04, QA pass 14): a line's `short` is of what the last hunt SPENT of it (its loaded count
+--   less the close's hunt_return hand-back), never of what it carried: Enter carries the whole stack, so any use read as short.
 -- hr_carry_on   ONE ANCHORED SPLICE (§3): step (0) takes the pending seat (hero_plans.party_with) of a FREE hero only, never of one at a trade
 --   job (1106's rule at a hero's own start: one that cannot walk in stays planned). The card's press names the whole account now, a hero at a
 --   job with it: naming the others instead lifted the parked rule for them (p_slots null), so one worker sent out every hero taken out by hand.
@@ -36,7 +38,8 @@
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- Off the settle path. Only for a hero parked before: two primary-key reads, the party of the hero, and for each own mate (three at most)
---   one read of hunt_sessions_char_recent and, when it came home at that instant, the door's predicate. No row.
+--   one read of hunt_sessions_char_recent and, when it came home at that instant, the door's predicate. No row. A hero with a last hunt
+--   adds one grouped read of that session's hunt_return journal rows (player_ledger_session: session_id, id) for its short lines.
 --
 -- CLIENT: src/shell/carry-on.js (the lines name every hero, the one that stays and the one out hunting; the whole account is always the scope).
 -- GUARDS: tests/carry-on.mjs CO-HOME (viewed and closed). REVERSIBLE: restate hr_carry_on_plan_of from 1051-company-start.sql, drop the helper,
@@ -53,7 +56,7 @@ begin
      or to_regprocedure('public.hr_ground_setup_of(uuid,integer,text)') is null then
     raise exception 'PRECONDITION: a helper this file reads is missing (apply 1051-company-start.sql first)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
-  if v_md5 is null or v_md5 not in ('e26422a4e4cf97b98c067b8a23d21351', '625528619eb4b69a1a20c3b51dbcaabe') then
+  if v_md5 is null or v_md5 not in ('e26422a4e4cf97b98c067b8a23d21351', '0cae122609b07aa39bf2edc173bf6255') then
     raise exception 'PIN: hr_carry_on_plan_of prosrc md5 is %, expected 1051-company-start.sql''s e26422a4e4cf97b98c067b8a23d21351 or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
@@ -120,6 +123,8 @@ declare
   v_stacks  int;
   v_storage jsonb;
   v_short   jsonb;
+  v_back    jsonb;                             -- what the last hunt's close handed back, per item
+  v_need    bigint;                            -- what the last hunt spent of a line
   v_tiers   int[];
   v_tier    int;
   v_lv      int;
@@ -221,8 +226,13 @@ begin
     -- STORAGE FIRST, THEN THE STORE (Tyler 10-16; 27-retention.md "26 home"): each line of the last hunt topped up to its loaded count
     -- from the account's Storage, no further than Storage holds after the heroes before this one; a new bag stack needs room. A hero with
     -- no last hunt on this ground brings no lines: the store tops it up inside the hunt, as ever.
+    -- SHORT IS OF WHAT THE LAST HUNT SPENT (QA pass 14: Brannoc held 22,829 Cooked Shrimp and read "Short: 780", the 780 his last hunt ate
+    -- out of the whole stack Enter carried): its loaded count less what the close handed back (the hunt_return journal of its bag side).
     if v_why is null then
       select count(*) into v_stacks from public.player_inventory i where i.user_id = p_uid and i.slot = v_st.slot;
+      select coalesce(jsonb_object_agg(x.item_id, x.n), '{}'::jsonb) into v_back
+        from (select l.item_id, -sum(l.qty) as n from public.player_ledger l
+               where l.session_id = v_s.id and l.intent = 'hunt_return' and l.qty < 0 group by l.item_id) x;
       for v_b in select b.item_id, b.qty_loaded, coalesce(pi.qty, 0)::bigint as held, coalesce(ab.qty, 0)::bigint as stored
                    from public.hunt_bag b
                    left join public.player_inventory pi on pi.user_id = p_uid and pi.slot = v_st.slot and pi.item_id = b.item_id
@@ -238,8 +248,9 @@ begin
           v_storage := v_storage || jsonb_build_array(jsonb_build_object('item', v_b.item_id, 'qty', v_take));
           v_drawn := v_drawn || jsonb_build_object(v_b.item_id, coalesce((v_drawn->>v_b.item_id)::bigint, 0) + v_take);
         end if;
-        if v_b.qty_loaded - v_b.held - v_take > 0 then
-          v_short := v_short || jsonb_build_array(jsonb_build_object('item', v_b.item_id, 'qty', v_b.qty_loaded - v_b.held - v_take));
+        v_need := greatest(v_b.qty_loaded - coalesce((v_back->>v_b.item_id)::bigint, 0), 0);
+        if v_need - v_b.held - v_take > 0 then
+          v_short := v_short || jsonb_build_array(jsonb_build_object('item', v_b.item_id, 'qty', v_need - v_b.held - v_take));
         end if;
       end loop;
       v_purse := v_purse - v_bgold;
@@ -290,14 +301,16 @@ end $mig$;
 -- (d) A COMPANY THAT STAYS: his stamina is out, so her Leave's company goes nowhere: she is parked, nobody goes
 -- (e) the party let go (he left it): her Leave is her own again
 -- (f) a hero at a trade job, planned beside another, is not seated by the press, and stays planned
+-- (g) short is of what the last hunt spent of a line (its loaded count less the close's hand-back), never of what it carried
 do $chk$
 declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000001120a1';
   k   constant text := '000000d7-0000-4000-b000-0000112';
   v jsonb; v_hunt text; v_party uuid; v_n int; r record;
+  v_s2 uuid; v_food text;   -- (g)'s last hunt and its supply
   v_s0 uuid; v_s1 uuid;   -- the press's two sessions, named by id: hunt_sessions keeps milliseconds (hr_hunt_clock_ms), now() microseconds
 begin
-  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure) <> '625528619eb4b69a1a20c3b51dbcaabe'
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_plan_of(uuid,integer[])'::regprocedure) <> '0cae122609b07aa39bf2edc173bf6255'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_carry_on_home_with(uuid,integer,uuid)'::regprocedure) <> '655e86f7cfef9c14477ddf514fe19d3d' then
     raise exception 'carry-on-company-home §4(a): a body is not this file''s'; end if;
   for r in select g.role, f.fn from unnest(array['anon', 'authenticated', 'service_role', 'hr_engine']) g(role),
@@ -388,6 +401,26 @@ begin
        or (select party_with from public.hero_plans where user_id = c_a and slot = 1) is distinct from 0
        or not exists (select 1 from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 1 and h->>'why' = 'trade_job_open') then
       raise exception 'carry-on-company-home §4(f): a planned hero at a job was seated by the press: %', v->'heroes'; end if;
+    -- (g) SHORT IS OF WHAT THE LAST HUNT SPENT (QA pass 14): hero 2's last hunt carried 1,000 of a supply. Holding 40 with nothing handed
+    --     back it spent all 1,000 (short 960); once its close hands back 900 it spent 100 (short 60), and holding 900 it is short of nothing
+    select h.id into v_s2 from public.hunt_sessions h where h.user_id = c_a and h.slot = 2 order by h.entered_at desc, h.id limit 1;
+    select s.item_id into v_food from public.hr_hunt_supplies s order by s.item_id limit 1;
+    delete from public.account_bank where user_id = c_a and item_id = v_food;
+    insert into public.hunt_bag (session_id, user_id, slot, item_id, qty_loaded, qty_left, essential) values (v_s2, c_a, 2, v_food, 1000, 0, true);
+    insert into public.player_inventory (user_id, slot, item_id, qty) values (c_a, 2, v_food, 40)
+      on conflict (user_id, slot, item_id) do update set qty = excluded.qty;
+    v := public.hr_carry_on_plan_of(c_a, array[2]);
+    if (select h->>'state' from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 2) <> 'go'
+       or (select h->'short' from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 2) <> jsonb_build_array(jsonb_build_object('item', v_food, 'qty', 960)) then
+      raise exception 'carry-on-company-home §4(g): a hunt that handed nothing back reads %', v->'heroes'; end if;
+    perform public.hr_hunt_ledger_pair(c_a, 2, v_s2, null, v_food, 900, 'hunt_return');
+    v := public.hr_carry_on_plan_of(c_a, array[2]);
+    if (select h->'short' from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 2) <> jsonb_build_array(jsonb_build_object('item', v_food, 'qty', 60)) then
+      raise exception 'carry-on-company-home §4(g): a hero 60 under what its last hunt spent reads %', v->'heroes'; end if;
+    update public.player_inventory set qty = 900 where user_id = c_a and slot = 2 and item_id = v_food;
+    v := public.hr_carry_on_plan_of(c_a, array[2]);
+    if (select h->'short' from jsonb_array_elements(v->'heroes') h where (h->>'slot')::int = 2) <> '[]'::jsonb then
+      raise exception 'carry-on-company-home §4(g): a hero holding what its last hunt spent reads %', v->'heroes'; end if;
     raise exception using errcode = 'HRQ13', message = 'carry-on-company-home §4 complete - rolling back';
   exception when sqlstate 'HRQ13' then null;
   end;

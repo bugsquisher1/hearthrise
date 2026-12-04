@@ -220,6 +220,19 @@ async function closedArm(db, M) {
     const took = (s) => ((p.heroes.find((h) => h.slot === s) || {}).storage || []).reduce((n, l) => n + l.qty, 0);
     if (!p || p.ok !== true || go.length !== 4 || p.go !== 4) bad.push('CO-CLOSED the plan reads ' + JSON.stringify(p));
     else if (took(0) !== 15 || took(1) !== 15 || took(2) !== 10 || took(3) !== 0) bad.push('CO-CLOSED Storage is not shared in slot order: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.storage, h.short])));
+    /* QA PASS 14 (Brannoc held 22,829 Cooked Shrimp and read "Short: 780"): short is of what the last hunt SPENT (its 20 carried less what
+       its close handed back, the hunt_return journal), never of the 20 it carried. Each spent under the 5 it holds: none is short (of the
+       20 carried slot 3 read 15). With Storage empty and 1 held, slot 2 is short what it spent less that 1 (of the carried 20 it read 19) */
+    const shortOf = (pl, s) => ((pl && pl.heroes || []).find((h) => h.slot === s) || {}).short || [];
+    if (p && p.heroes && p.heroes.some((h) => (h.short || []).length)) bad.push('CO-CLOSED short reads of what the last hunt carried: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.short])));
+    const spent2 = 20 - Number(await one(db, "select coalesce(-sum(qty), 0)::int from public.player_ledger where session_id = (select id from public.hunt_sessions where user_id = $1 and slot = 2 order by entered_at desc, id limit 1) and intent = 'hunt_return' and qty < 0", [A]));
+    await db.query('delete from public.account_bank where user_id = $1 and item_id = $2', [A, FOOD]);
+    await db.query('update public.player_inventory set qty = 1 where user_id = $1 and slot = 2 and item_id = $2', [A, FOOD]);
+    const lean = await plan(db, A);
+    const s2 = shortOf(lean, 2);
+    if (!(spent2 > 1) || s2.length !== 1 || s2[0].item !== FOOD || s2[0].qty !== spent2 - 1) bad.push('CO-CLOSED a hero 1 held short of a hunt that spent ' + spent2 + ' reads ' + JSON.stringify(shortOf(lean, 2)));
+    await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, 40, now())', [A, FOOD]);
+    await db.query('update public.player_inventory set qty = 5 where user_id = $1 and slot = 2 and item_id = $2', [A, FOOD]);
     if (await bankOf(db, A) !== 40) bad.push('CO-CLOSED the plan read moved Storage');
     const v = await press(db, A, p ? p.gold : 0);
     const open = await openOf(db, A);
@@ -1473,6 +1486,9 @@ const MUTANTS = [
     find: '      v_hunt := coalesce(v_p.hunt_id, public.hr_hero_ground_of(v_p.leader_user, v_p.leader_slot), v_hunt,', replace: "      v_hunt := coalesce('meadowbrook_thicket', v_hunt," },
   { name: 'the hours limit is dropped', arm: 'closed', want: /^CO-CLOSED slot 1 lost/, fn: FN.plan,
     find: '    v_hours := case when v_s.id is not null and v_s.hunt_id = v_hunt then v_s.hours_limit end;', replace: '    v_hours := null;' },
+  /* QA pass 14: short read of what the last hunt carried (Brannoc, 22,829 held, "Short: 780") */
+  { name: 'short is of what the last hunt carried, not what it spent', arm: 'closed', want: /^CO-CLOSED (short reads of what|a hero 1 held short)/, fn: FN.plan,
+    find: '        v_need := greatest(v_b.qty_loaded - coalesce((v_back->>v_b.item_id)::bigint, 0), 0);', replace: '        v_need := v_b.qty_loaded;' },
   { name: 'a refused hero stops the press for all', arm: 'refuse', want: /^(CO-REFUSE at the door|THREW)/, fn: FN.press,
     find: "    exception when sqlstate 'HRC70' or sqlstate 'HRJ01' then", replace: "    exception when sqlstate 'HRC79' or sqlstate 'HRJ01' then" },
   { name: 'the door\'s predicate is not asked', arm: 'refuse', want: /^CO-REFUSE the plan/, fn: FN.plan,

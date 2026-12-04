@@ -8,7 +8,7 @@
 // here can be spent; the words are the shell's (src/shell/hunt-report.js).
 //
 //   reportFacts(rep, o)   the compact facts one summary keeps (the residue's `report`, bounded by src/session/hunt-summaries.js):
-//                         { word, low [pm, monster, blow] | null, close, dry [[item, ms into the hunt]], ranOut reason | null,
+//                         { word, low [pm, monster, blow] | null, close, died [name] (the party's deaths, when any), dry [[item, ms into the hunt]], ranOut reason | null,
 //                           fell [name, pm, monster] (only on one a boss room's fall back ended: BR-1), deaths [[xp, saved, blessings, skillBits]], rules [[rule, uses, place, fired, why, kind, sharePm]], depth | null }
 //   depthFacts(rep, o)    THE CAUSE LINE'S FACTS on the Danger scale (lane R5, 12-targets.md 2.6 and 3.4: "Held depth 14 of 20 on
 //                         Steady"): { risk, held, deep, of, n, last [name, pm, monster] | null }, every depth on the ground's band
@@ -60,9 +60,10 @@ const settled = (falls, o) => falls.some((x) => x.pm === 0) || (Array.isArray(o.
 function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   const permille = (n, all) => Math.round((n * 1000) / all);
   const heals = Object.entries((rep && rep.heal) || {}).filter(([, n]) => n > 0), healAll = heals.reduce((a, [, n]) => a + n, 0);
-  const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]);
+  /* a share that rounds to nothing is no row (QA pass 14: a hero kicked in the first minutes read "Maelis 0%" on a 12 h party card) */
+  const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]).filter((x) => x[1] > 0);
   const took0 = ((rep && rep.took) || []).filter((x) => x[1] > 0), tookAll = took0.reduce((a, x) => a + x[1], 0);
-  const took = took0.slice().sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([seat, n, name]) => [name || '', seat, permille(n, tookAll)]);
+  const took = took0.slice().sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([seat, n, name]) => [name || '', seat, permille(n, tookAll)]).filter((x) => x[2] > 0);
   /* A BUCKET SPANS MORE THAN ONE DEPTH OF A SHORT BAND, and its middle is not where the hunt was (QA pass 9: "Supplies/hr at Depth 2" on a hunt that never
      left Depth 1): the bucket the hunt stands in reads the step it stands at, any other its middle, never past the deepest step reached */
   const at = new Map(), top = rep && Number.isSafeInteger(rep.deep) ? rep.deep : Infinity;
@@ -143,7 +144,10 @@ export function reportFacts(rep, o = {}) {
     return [rule, uses, place, fired, fired > 0 ? '' : heldBack(uses, rep.waits[rule], o) || whyNever(rep.waits[rule]), kind, sharePm];
   });
   const low = rep.low ? [rep.low.pm, rep.low.by, rep.low.blow] : null;
-  return { word: riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, dry,
+  /* THE PARTY'S DEATHS (QA pass 14: a leader's card read "Safe · Never under 25% health" on a hunt where Yeva died): the company's falls
+     at no health, every hero credited them alike, by name; one makes the hunt's word Near death */
+  const died = [...new Set((rep.falls || []).filter((x) => x.pm === 0).map((x) => x.name || ''))].slice(0, 4);
+  return { word: died.length ? 'near' : riskWord(rep.low ? rep.low.pm : null, rep.close), low, close: rep.close, ...(died.length ? { died } : {}), dry,
     ranOut: RAN_OUT.includes(o.reason) ? o.reason : null, deaths, rules, depth: depthFacts(rep, o),
     ...(o.reason === 'fell_back' && rep.falls && rep.falls.length ? { fell: lastFall(rep.falls) } : {}) };
 }

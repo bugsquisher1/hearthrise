@@ -20,7 +20,7 @@ import { jobListOf, askJobQuotes } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
-import { TRADES } from '../../data/trades.js';
+import { TRADES, KINDS } from '../../data/trades.js';
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { jobRecipes } from '../../core/trades.js';
 import { text, cls, prop, attr, style, rows, element } from '../../render/paint.js';
@@ -33,6 +33,7 @@ import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { tradeUnlockLine } from './skills.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
@@ -42,16 +43,73 @@ const tradeName = (id) => (TRADES[id] && TRADES[id].name) || id;
 let PER = null;
 export const perTryOf = (id) => { if (!PER) PER = new Map(jobRecipes().map((r) => [r.id, r.out])); return PER.get(id) || 1; };
 
+/* GOODS A HUNTED HOUR BURNS (QA pass 14: Cut Blank Runes said 7,500 was 150 h, but 100 blanks cut 1,500 runes, one hour): a meal or a
+   charge set is one hero's hunted hour (core/trades.js setGoods), and any other good is what its consumers spend for that hour, followed
+   down the chain (50 Rune Essence cut 50 Blank Runes, 100 of those one hour of runes). The fewest any consumer spends; null for a good no
+   hunted hour burns. Display only, from the catalogue the server's rows are generated from. */
+let HOUR = null;
+export function hourGoodsOf(face) {
+  if (!HOUR) {
+    HOUR = new Map();
+    const all = jobRecipes();
+    const walk = (f, seen) => {
+      if (HOUR.has(f)) return HOUR.get(f);
+      if (seen.has(f)) return null;
+      seen.add(f);
+      const kit = all.find((r) => r.face === f && ['meal', 'charge'].includes(KINDS[r.kind] && KINDS[r.kind].line));
+      let n = kit ? kit.out : null;
+      for (const c of kit ? [] : all.filter((r) => r.inputs[f] > 0)) {
+        const h = walk(c.face, seen);
+        if (h) n = Math.min(n ?? Infinity, (c.inputs[f] * h) / c.out);
+      }
+      HOUR.set(f, n);
+      return n;
+    };
+    for (const r of all) walk(r.face, new Set());
+  }
+  return HOUR.get(face) ?? null;
+}
+
 /** WHICH ROWS SHOW (QA pass 8: a Level 7 hero's list ran to Level 81): every row the server quotes open, and of the shut ones only each
     trade's NEXT unlock (its lowest shut Level), so the list says what comes next without the whole ladder. A shut row whose input sits
-    on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too, and
-    is never a trade's next unlock. Answers { shown, hidden }. */
+    on a ground out of reach (`isFar`, QA pass 9: a Level 6 hero saw five imbuements that need the Warrens and the Barrows) folds too,
+    except each trade's LEAD (leadRow), the one the Skills tab names, so the two never disagree (QA pass 14). Answers { shown, hidden }. */
 export function foldRows(rows, isOpen, isFar = (_r) => false) {
   const next = {};
   const far = (r) => !isOpen(r) && isFar(r);
   for (const r of rows) if (!isOpen(r) && !far(r)) next[r.trade] = Math.min(next[r.trade] ?? Infinity, r.rLevel);
-  const shown = rows.filter((r) => isOpen(r) || (!far(r) && r.rLevel <= next[r.trade]));
+  const leads = new Set([...new Set(rows.map((r) => r.trade))].map((tr) => leadRow(rows, tr)).filter(Boolean));
+  const shown = rows.filter((r) => isOpen(r) || leads.has(r) || (!far(r) && r.rLevel <= next[r.trade]));
   return { shown, hidden: rows.length - shown.length };
+}
+
+/** A TRADE'S NEXT UNLOCK (QA pass 14: at Woodcutting 15 the Skills tab promised "Lv 21: Chop Willow Logs" while Chop Oak Logs, Level 11,
+    waited on Mosslight Glade): of the rows the server shuts by the trade Level or the band, the lowest Level, then the shallowest band,
+    then the server's order; null when none is shut so. The Jobs list always shows it and the Skills tab names it in its words. Pure. */
+export function leadRow(rows, trade) {
+  let lead = null;
+  for (const r of rows) {
+    if (r.trade !== trade || !r.quote || r.quote.ok || !['rung_locked', 'band_locked'].includes(r.quote.error)) continue;
+    if (!lead || r.rLevel < lead.rLevel || (r.rLevel === lead.rLevel && r.band < lead.band)) lead = r;
+  }
+  return lead;
+}
+
+/** THE SKILLS TAB'S NEXT LINE, AS THE JOBS LIST SHOWS IT (the Work window hands it to skills.js tradeLedger): the server's quotes' lead row,
+    "Lv 21: Chop Willow Logs" for a trade Level short and "Chop Oak Logs · Hunt Mosslight Glade first" for a band's depth record; nothing
+    once none is shut so; tradeUnlockLine's Level line only until the quotes are read. { one, more, all }. Pure over the session's sections. */
+export function tradeNextLine(cs, trade, level) {
+  const rows = jobListOf(cs).rows;
+  if (!rows.length) return tradeUnlockLine(trade, level);
+  const lead = leadRow(rows, trade);
+  if (!lead) return { one: '', more: '', all: '' };
+  if (lead.quote.error === 'band_locked') {
+    const one = t('work.skill_next_gate', { name: lead.name, gate: shutWords(cs, lead) });
+    return { one, more: '', all: one };
+  }
+  const at = rows.filter((r) => r.trade === trade && r.quote && r.quote.error === 'rung_locked' && r.rLevel === lead.rLevel);
+  return { one: t('work.skill_next', { level: lead.rLevel, name: lead.name }), more: at.length > 1 ? t('work.skill_more', { count: at.length - 1 }) : '',
+    all: t('work.skill_next', { level: lead.rLevel, name: at.map((r) => r.name).join(', ') }) };
 }
 
 /** THE COMPANY'S REACH: the highest Level among the account's heroes (a band opens on any hero's depth record, 1073 hr_trade_band_open),
@@ -114,7 +172,8 @@ const huntWords = (made, per) => {
 /** AN OPEN ROW'S QUOTE IN WORDS (QA pass 7): the server's count is the TRIES the time left fits (1109), and `made` the goods they should
     make (a miss makes nothing, a meal set makes an hour of them). A row says the goods, "Makes about 15" when the two differ and "Makes
     20" when they agree (QA pass 9: "from 143 tries" was a word no new player reads); a kit says the hunting it covers, "Makes about 1,095
-    (8 h of hunting)"; the time counts the standing work rule's blocks when the server says it does. Every number the server's. */
+    (8 h of hunting)", `per` the goods a hunted hour burns (hourGoodsOf); the time counts the standing work rule's blocks when the server
+    says it does. Every number the server's. */
 export function quoteWords(q, hours, per = 1) {
   const about = Number.isSafeInteger(q.made) && q.made !== q.count;
   const kit = about && per > 1;
@@ -148,7 +207,9 @@ export function quoteLine(cs, r, v) {
   if (v.job) return null;
   const q = r.quote;
   const hours = q && q.ok && q.lenMs !== null ? hoursWords(q.lenMs) : '';
-  return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perTryOf(r.id));
+  /* a kit's hours are its goods over what a hunted hour burns of them (hourGoodsOf), never over a try's goods */
+  const perHour = perTryOf(r.id) > 1 ? hourGoodsOf(r.face) || 1 : 1;
+  return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perHour);
 }
 
 function patchRow(cs, li, r, sc, v) {

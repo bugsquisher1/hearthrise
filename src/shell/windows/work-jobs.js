@@ -232,14 +232,16 @@ function patchRow(cs, li, r, sc, v) {
   /* THE AMOUNT: the row's words and its Start are the picked count's server quote ("Loading…" while it is asked, the server's why if refused) */
   const s = startRowOf(cs, r);
   const said = (s.picked && !s.picked.asking && !s.quote ? offWords(s.picked.why || 'lost') : quoteLine(cs, s, v)) || '';
+  /* an open row only; while a job runs it is unsaid and its room kept, as the quote's (no row moves under the press). Never off: a pick
+     only asks a quote, and Start is what the server judges */
   const amt = li.querySelector('.hw-job-count');
-  attr(amt, 'hidden', q && q.ok && !v.job ? null : '');
+  attr(amt, 'hidden', q && q.ok ? null : '');
+  style(amt, 'visibility', v.job ? 'hidden' : '');
   if (amt && q && q.ok) {
     attr(amt, 'max', String(q.count));
     /* never over a number the player is typing */
     if (li.ownerDocument.activeElement !== amt) prop(amt, 'value', String(s.picked ? s.picked.count : q.count));
   }
-  prop(amt, 'disabled', !!sc.pending || !!v.off || !!v.why || !!v.job);
   /* while a job runs the quote is unsaid and its room kept, so no row moves under the press */
   const quote = li.querySelector('.hw-job-quote');
   style(quote, 'visibility', v.job ? 'hidden' : '');

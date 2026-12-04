@@ -61,7 +61,7 @@ function ledgerFacts(rep, hunt, heldDepth = null, heldStep = null) {
   const permille = (n, all) => Math.round((n * 1000) / all);
   const heals = Object.entries((rep && rep.heal) || {}).filter(([, n]) => n > 0), healAll = heals.reduce((a, [, n]) => a + n, 0);
   /* a share that rounds to nothing is no row (QA pass 14: a hero kicked in the first minutes read "Maelis 0%" on a 12 h party card) */
-  const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]).filter((x) => x[1] > 0);
+  const heal = heals.sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, HUNT_REPORT.ledgerShown).map(([src, n]) => [src, permille(n, healAll)]).filter((x) => /** @type {number} */ (x[1]) > 0);
   const took0 = ((rep && rep.took) || []).filter((x) => x[1] > 0), tookAll = took0.reduce((a, x) => a + x[1], 0);
   const took = took0.slice().sort((a, b) => b[1] - a[1] || a[0] - b[0]).map(([seat, n, name]) => [name || '', seat, permille(n, tookAll)]).filter((x) => x[2] > 0);
   /* A BUCKET SPANS MORE THAN ONE DEPTH OF A SHORT BAND, and its middle is not where the hunt was (QA pass 9: "Supplies/hr at Depth 2" on a hunt that never

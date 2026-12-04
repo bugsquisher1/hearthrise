@@ -37,7 +37,7 @@
 //        one; the hunt ending or another starting takes the card away, on screen and after a reload. A card about a hunt that ended
 //        while away keeps saying so, with the stamina now
 //   HR-8 THE PHONE KEEPS ITS OWN RULES (922x423): no desktop room is written on the Party panel or the alerts
-//   HR-9 A HUNT IN VIEW IS NOT AN ABSENCE: past the stamp's age with the page open, no "While you were away"
+//   HR-9 A HUNT IN VIEW IS NOT AN ABSENCE: past the stamp's age with the page open, no "While you were away", and the stamp renews
 //   HR-10 THE NEW-VERSION BANNER (live 1365x846, 2026-11-01: the launcher row lay over Reload and Later): raised and dismissed on a
 //        live page at each size and two phones, its line and presses are clear, the launchers and every panel sit in the room below it
 //        and take their presses, a window's close too; Later gives the room back
@@ -660,12 +660,20 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     if (run('HR-9')) { // HR-9 a hunt in view is never an absence: the clock passes the stamp's age with the page open, no card; the stamp renews
       const { ctx, page, s, up } = await open((env) => { env.client_state = Object.assign({}, env.client_state, { awaySeen: { s: env.hunt.session_id, at: env.hunt_server_now_ms - 596000, xp: env.state.level_xp, gold: 0, kills: 1 } }); });
       if (up) {
-        /* the stamp turns ten minutes old with the page open */
+        /* the stamp turns ten minutes old with the page open, on the SERVER's clock: the next envelope says nine seconds passed (the stub's clock
+           stood still, and the page's own drift past a 4 s margin decided the rule: the mutant escaped on a loaded runner, run 47304155447 in-page-54) */
+        const was = s.env.hunt_server_now_ms - 596000;
         await page.waitForTimeout(9000);
+        s.env.hunt_server_now_ms += 9000;
+        s.env.now = new Date(s.env.hunt_server_now_ms).toISOString();
         await pushEnvelope(page, s);
         await page.waitForTimeout(300);
         const shown = await page.evaluate(() => (document.querySelector('[data-hs-win="away"]')?.innerText || '') + Array.from(document.querySelectorAll('.hw-alert-text')).map((e) => e.textContent).join(' | '));
         if (/\bAway \d/.test(shown)) fails.push('HR-9 a hunt on screen says "While you were away": ' + shown);
+        /* ...and the stamp renews, PUT to the server (the stub keeps it): a stamp that never renews is the absence the next read judges */
+        const stampAt = () => (s.env.client_state && s.env.client_state.awaySeen ? s.env.client_state.awaySeen.at : null);
+        for (let i = 0; i < 40 && !(stampAt() > was); i++) await page.waitForTimeout(100);
+        if (!(stampAt() > was)) fails.push('HR-9 a hunt on screen past the stamp\'s age left the stamp where it was (' + stampAt() + ')');
       } else fails.push('HR-9 the screen did not mount');
       await ctx.close();
     }

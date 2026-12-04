@@ -550,8 +550,12 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         /* HS-18 FOOD IS THE HUNT BAG'S (Brannoc 10-22: "Food ×0" while the server's hunt bag held 20 Cooked Shrimp; Enter
            moves the food out of the bag): the socket counts the open hunt's hunt bag, and the next envelope replaces it. */
         const foodK = () => page.evaluate(() => document.querySelector('.hb-socket.is-food .hb-socket-k').textContent);
+        /* the icons this rule draws finish loading while they stand: a fetch the browser still held back (an image is a delayable request) landed
+           inside HS-17's five repaints on a loaded runner (run 47304155447, in-page-8: cooked_shrimp and salted_shrimp, this rule's icons) */
+        const iconsIn = () => wait(page, () => Array.from(document.images).every((i) => i.complete), null);
         s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [{ item: 'cooked_shrimp', left: 20, loaded: 20, essential: true }, { item: 'chalked_fire_rune', left: 50, loaded: 50, essential: true }] } });
         await pushEnvelope(page, s);
+        await iconsIn();
         const f1 = await foodK();
         s.env.hunt.session.bag[0].left = 17;
         await pushEnvelope(page, s);
@@ -562,6 +566,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         const barWas = s.env.hunt_settings.slots;
         s.env.hunt_settings.slots = [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [] }];
         await pushEnvelope(page, s);
+        await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
         if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in hunt bag · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
         s.env.hunt_settings.slots = [];
@@ -590,6 +595,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
            new <img> is a request: (a) five envelopes with moving numbers, (b) the server's bar leaving for
            one envelope and coming back, twice, (c) a loot line leaving and coming back, twice, all fetch
            no image. Garbage is collected while each is gone, so nothing rides on what the browser held. */
+        await iconsIn();   // what the page drew before this rule has loaded: the count starts at the five repaints
         const pngs = [];
         const onReq = (q) => { if (/\.png(\?|$)/.test(q.url())) pngs.push(q.url().replace(base + '/', '')); };
         page.on('request', onReq);

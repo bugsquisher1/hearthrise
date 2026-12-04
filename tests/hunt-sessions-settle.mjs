@@ -6335,15 +6335,17 @@ const DB_MUTANTS = [
   { arm: 'PARTY-LEAVE', name: '[leave together] the engine read carries no box', fn: 'public.hr_hunt_instance_read(uuid,integer)',
     find: "'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),", replace: '' },
   { arm: 'PARTY-LEAVE', name: '[leave together] the party section shows a box that is not the hero\'s', fn: 'public.hr_hunt_party_view(uuid,integer)',
-    find: "    'leave_together', public.hr_party_leave_together_of(p_user, p_slot, v_pid));",
+    /* (1130-lever-sweep.sql: the section shows the leader's pick) */
+    find: "    'leave_together', public.hr_party_leave_together_pick(p_user, p_slot, v_pid));",
     replace: "    'leave_together', true);" },
   { arm: 'PARTY-ROLE-WORN', name: '[party truth] the party section shows a fixed weapon over the world that pays the worn one', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: 'public.hr_hunt_weapon_of(m.user_id, m.slot) as weapon, h.id as sid,', replace: "'shield'::text as weapon, h.id as sid," },
   { arm: 'PARTY-LEAVE', name: '[leave together] a cascaded hero names another cascaded hero as the one who left', fn: 'public.hr_hunt_view(uuid)',
     find: "         and o.end_reason not in ('party_member_died', 'party_member_left')\n", replace: '' },
-  { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
-    find: '  update public.player_state set party_leave_together = p_on where user_id = v_uid and slot = p_slot;',
-    replace: '  update public.player_state set party_leave_together = p_on where slot = p_slot;' },
+  /* (1130-lever-sweep.sql: the box is written by the one writer, hr_party_leave_together_put; a line said in town takes its plain path) */
+  { arm: 'PARTY-LEAVE', name: '[leave together] one player\'s set writes every hero in that slot', fn: 'public.hr_party_leave_together_put(uuid,integer,boolean)',
+    find: '     where user_id = p_user and slot = p_slot;\n    return;',
+    replace: '     where slot = p_slot;\n    return;' },
   /* ONE RULE A PARTY (1093-party-rule.sql): the leader's line, every seat's; a seat in town while the rest hunt on says how it ended */
   { arm: 'PARTY-LEAVE', name: '[party rule] each seat reads its own line (the per-hero box)', fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
@@ -6353,8 +6355,9 @@ const DB_MUTANTS = [
     find: "        'ended', case when v_r.sid is null and v_r.since is not null then (", replace: "        'ended', case when false then (" },
   { arm: 'PARTY-LEAVE-DIED', name: '[party rule] a seat that died is told as one that left', fn: 'public.hr_hunt_party_view(uuid,integer)',
     find: "select jsonb_build_object('why', e.end_reason, 'at', e.ended_at)", replace: "select jsonb_build_object('why', 'left', 'at', e.ended_at)" },
+  /* (asOf since 1130-lever-sweep.sql restates the setter: a body with a later author is not carried over, so the plant goes on the arm's chain) */
   { arm: 'PARTY-LEAVE-IDEM', name: '[leave together] a second apply rewrites a body the file owns', fn: 'public.hr_party_leave_together_set(integer,boolean,uuid)',
-    find: "hr_rpc_gate('party')", replace: "hr_rpc_gate('chat')" },
+    find: "hr_rpc_gate('party')", replace: "hr_rpc_gate('chat')", asOf: true },
   /* `asOf`: every spliced body now has a later author (hr_hunt_view 2027-02-10-settle-plan-cache.generated.sql,
      hr_hunt_instance_read 2027-02-02-settle-cost.sql, hr_hunt_party_view 2027-01-25-town-defaults.sql,
      hr_hunt_settle_session 2027-02-11-no-fight-settle.sql), so none is carried over: the plant goes on the arm's chain. */

@@ -59,7 +59,7 @@ import { resolveHearthfind } from './hearthfind.js';
 import { magicXpFor } from './hunt/xp-share.js';
 import { splitEven, itemOwner, rareRoll } from './party-split.js';
 import { rollKillFor } from './trait-roll.js';
-import { signatureSeats, rollSignatures } from './signature-roll.js';
+import { signatureSwing, signatureSeats, rollSignatures } from './signature-roll.js';
 import { coinLevelRatio } from './hunt/danger.js';
 import { noteTookPart, rollersOf } from './hunt/took-part.js';
 import { makeEvent } from './hunt/events.js';
@@ -166,7 +166,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   const lead = killer || present[0];
   /* THE SIGNATURE ROLL (src/core/signature-roll.js; only when the server hands the window one, on its signatures switch): who rolls, read
      before the kill pays (the prize clears what it reads), rolled after the Trait roll on each hero's own `n:<unit>` stream */
-  const sig = ctx.signatureDrops ? signatureSeats(ctx.signatureDrops, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
+  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;
   /* A KEYED HALL'S BOSS (ctx.prize, combat-sim.js from the room): his rows are the hall's DAILY PRIZE, each hero's own roll (payPrize),
      never the shared table. Every other kill, his adds' included, rolls as it always did, draw for draw. */
   if (ctx.prize === kind) payPrize(present, ids, row, ctx, atMs);
@@ -309,6 +309,9 @@ export function rewardSwing(members, events, world, ctx) {
   if (ctx.call) return calledSwing(members, events, world, unitOf, ctx.call.monster, ctx);
   /* A TRAINING GROUND (src/core/hunt/training.js): the trained skill only, at its share; nothing else by any route. */
   if (ctx.train) return trainingSwing(members, events, unitOf);
+  /* THE SIGNATURE ROLL (src/core/signature-roll.js), built once a swing when the server hands one (combat-sim.js: ctx.signatureDrops on its
+     signatures switch, the swing's step on the scale, each hero's own stream, seed domain n:<unit>); never in a called room or a yard */
+  if (ctx.signatureDrops) ctx = { ...ctx, sg: signatureSwing(ctx.signatureDrops, ctx.ground, ctx.sigStep, ctx.sigStreamOf) };
   const fell = fallsAt(members, events);
   /* A SESSION MODE'S SHARE OF EVERY SKILL ROUTE (session-modes.js xpPm; Level XP takes it at the split, xp-share.js): never multiplied at 1000. */
   const pm = ctx.pay && Number.isInteger(ctx.pay.xpPm) && ctx.pay.xpPm !== 1000 ? ctx.pay.xpPm : null;

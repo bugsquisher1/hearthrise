@@ -70,7 +70,6 @@ import { syncTraits } from './hunt/trait-rules.js';
 import { imbuesAt } from './imbue.js';
 import { syncSignature } from './hunt/signature-rules.js';
 import { traitSwing } from './trait-roll.js';
-import { signatureSwing } from './signature-roll.js';
 import { scaleItems } from './gear-stats.js';
 
 /* The engine's front door: `combatSim`. */
@@ -307,7 +306,6 @@ function lootStreams(ctx, sw) {
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
  *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
- *        signatureDrops? (the server's Signature roll, src/core/signature-roll.js signatureSwing: handed only on its signatures switch),
  *        personalLoot? (true: PERSONAL LOOT, each hero that took part in a kill rolls its own drops on its own stream, hunt-rewards.js
  *        payPersonal; the instance's own frozen rule, hr_hunt_instance_read `personal_loot`; absent, the party's one roll as before),
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
@@ -519,13 +517,10 @@ export function simulateHuntInstance(inst, ctx) {
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
       const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: play.monsters || ctx.monsters, tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
-        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e),
+        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)) } : {}),
         /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
            trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw))) } : {}),
-        /* THE SIGNATURE ROLL (src/core/signature-roll.js): only when the server hands one (ctx.signatureDrops, on its signatures switch), on a
-           home ground on the scale or in its keyed hall; each hero's own stream for the swing, seed domain n:<unit> */
-        ...(ctx.signatureDrops && !train ? { signatureDrops: signatureSwing(ctx.signatureDrops, ctx.ground, scale ? world.danger : null, (u) => createRng(seedOf(ctx, 'n:' + u, sw))) } : {}),
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
         ...(ctx.personalLoot === true ? { personal: true, lootRngOf: lootStreams(ctx, sw) } : {}),

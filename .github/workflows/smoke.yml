@@ -2209,6 +2209,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/chest-signatures-db.mjs
+      - name: Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1142)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/chest-signatures-db.mjs
+          node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
       # tests/early-pace.mjs
       - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
         if: ${{ !cancelled() }}
@@ -2222,7 +2228,7 @@ jobs:
           node tests/party-pay.mjs --keep-world
           node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
       # tests/signature-drop.mjs
-      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill (its planted mutants run inline)
+      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
         if: ${{ !cancelled() }}
         run: |
           node tools/gen-signature-drops.mjs --check

@@ -26,7 +26,7 @@
 //   CS-NEVER    Platinum and Silver keys at indexes a Gold key would find on: nothing, no roll recorded, never #40
 //
 // mutant-anchors: supabase/migrations/1142-chest-signatures.sql supabase/migrations/1141-chest-signatures-catalogue.generated.sql
-// ci-step: in-page-9 | Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never #40 (1142)
+// ci-step: in-page-9 | Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1142)
 // ci-run: node tests/chest-signatures-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
 // Exit: 0 green · 1 red · 2 harness.

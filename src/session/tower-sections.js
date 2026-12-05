@@ -16,7 +16,8 @@
 //             families [{ family, name, max, held_max, opened, held, dry, warmth_pm }],
 //             keys [{ key, family, item, name, from, held { bag, storage, ring }, base_pm, chance_ppm, stokes_default, stokes [{ n, pm, cost }],
 //                     inside { item: qty }, ready, skill_plus, outfits [{ outfit, item, pm }],
-//                     gear, ground, helmet_pm, armor [{ slot, weight, item }] (2027-05-08-catacombs.sql: a Catacomb key's armor) }] } }
+//                     gear, ground, helmet_pm, armor [{ slot, weight, item }] (2027-05-08-catacombs.sql: a Catacomb key's armor),
+//                     signatures [{ signature, slot, base, ppm }] (1142-chest-signatures.sql: the Signatures its lock finds, [] while dark) }] } }
 // The chest, the field and the board's place are read the same way for the Catacombs (./catacomb-sections.js imports them).
 //
 // CHECKPOINTS (Tyler 2026-11-16, lane/c-tower-checkpoints; replaces the week that started 60 floors under your best): a climb starts after
@@ -152,13 +153,18 @@ function keyOf(k) {
   const outfits = (Array.isArray(k.outfits) ? k.outfits : []).slice(0, 16)
     .filter((o) => isObj(o) && word(o.outfit) && word(o.item) && pos(o.pm) !== null && o.pm <= 1000)
     .map((o) => Object.freeze({ outfit: o.outfit, item: o.item, pm: o.pm }));
+  /* the Signatures this key's lock finds and a key's chance at each (parts per million), the server's rows (1142-chest-signatures.sql
+     hr_signature_chest_drops); [] while the switch signatures is off */
+  const signatures = (Array.isArray(k.signatures) ? k.signatures : []).slice(0, 16)
+    .filter((s) => isObj(s) && word(s.signature) && word(s.slot) && word(s.base) && pos(s.ppm) !== null && s.ppm <= 1000000)
+    .map((s) => Object.freeze({ signature: s.signature, slot: s.slot, base: s.base, ppm: s.ppm }));
   return Object.freeze({
     key: k.key, item: k.item, name: name(k.name), from: k.from, family: word(k.family), held, heldAll: heldSum(held),
     basePm: nat(k.base_pm), chancePpm: Number.isSafeInteger(k.chance_ppm) && k.chance_ppm >= 0 && k.chance_ppm <= 1000000 ? k.chance_ppm : null,
     /* the saved default must be a stoke count the server lists (or none) */
     stokesDefault: def === 0 || stokes.some((s) => s.n === def) ? def : null,
     stokes: Object.freeze(stokes), inside: Object.freeze(inside), ready: k.ready === true, skillPlus: pos(k.skill_plus),
-    outfits: Object.freeze(outfits),
+    outfits: Object.freeze(outfits), signatures: Object.freeze(signatures),
     /* what a hit pays (2027-05-08-catacombs.sql): 'weapon' (a Tower key) or 'armor' (a Catacomb key: a helmet or boots, `helmetPm` of them
        helmets, each slot and weight's piece the server's `armor` row); `ground` the run ground whose doors hand it out */
     gear: k.gear === 'armor' ? 'armor' : 'weapon', ground: word(k.ground),

@@ -1,0 +1,57 @@
+{
+ "description": "a single game icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "b46-emblems": {
+   "description": "a single ability emblem for an action bar tile, a bold simple symbol drawn in a few colours on a transparent background, no frame, no border, no tile, lit from the upper left, nothing else appears in the frame",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "items": {
+    "frost_lance": "a long spear of pale blue ice flying diagonally up-right, frost shards trailing behind it",
+    "parry": "a sword blade turning aside another blade, a small white spark where they cross",
+    "mend": "two cupped hands with a small green leaf glowing between them",
+    "shelter": "a curved pale blue dome of light over a small kneeling figure",
+    "stagger": "a heavy club striking down, a ring of small yellow stars spinning under it"
+   }
+  },
+  "b48-wands": {
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff",
+    "duskwood_bow",
+    "apprentice_staff",
+    "maple_crossbow",
+    "bronze_sword",
+    "cobalt_warhammer"
+   ],
+   "items": {
+    "practice_wand": "a short plain wooden practice wand drawn corner to corner, a rounded knob head, a cloth-wrapped grip",
+    "apprentice_wand": "a short wand of pale wood drawn corner to corner, a small carved acorn head, a blue cloth-wrapped grip",
+    "oak_wand": "a short oak wand drawn corner to corner, a carved oak-leaf head, a leather-wrapped grip",
+    "willow_wand": "a short slender willow wand drawn corner to corner, a curling carved tip, a green cord-wrapped grip",
+    "maple_wand": "a short maple wand drawn corner to corner, a carved maple-leaf head with a small red bead, a wrapped grip",
+    "yew_wand": "a short dark yew wand drawn corner to corner, a carved knotted head, a red cord-wrapped grip",
+    "rowan_wand": "a short rowan wand drawn corner to corner, a cluster of red rowan berries carved at its head, a wrapped grip",
+    "juniper_wand": "a short juniper wand drawn corner to corner, a twisted head holding a dusky blue berry stone, a wrapped grip"
+   }
+  },
+  "b47-busts": {
+   "description": "a townsfolk portrait bust for a window, head and shoulders, facing the viewer, 48 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": [
+    "styles/head48-farmhand.png",
+    "styles/head48-gatekeeper.png",
+    "styles/head48-drover.png",
+    "styles/head48-hasks_lookout.png"
+   ],
+   "items": {
+    "tamsin_reeve": "Tamsin Reeve, a wiry middle-aged rat-catcher woman, a long grey braid over one shoulder, a worn brown leather jerkin, a sharp tired face",
+    "aldous_pell": "Aldous Pell, an old weighmaster, round wire spectacles, a bald head with white side hair, a dark coat with a brass scale chain across the chest"
+   },
+   "slots": 16
+  }
+ }
+}

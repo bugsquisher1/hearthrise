@@ -213,8 +213,11 @@ const MUTANTS = [
 ];
 
 /* `patch`: 1136's own [find, replace] list, or a Map of file -> list (a mutant planted in another file the press reads) */
+/* A mutant in another file (the Map) replays to 1053, its scope before 1136: 1038's shot body is the live one there (1097 restates it
+   later, with a self-check of its own), and the press it reads is the same 1053 press either way. */
 async function boot(patch) {
-  const r = await bootReplay(patch ? { patches: patch instanceof Map ? patch : new Map([[FILE, patch]]), upTo: FILE } : {});
+  const upTo = patch instanceof Map ? '1053-recruits.sql' : FILE;
+  const r = await bootReplay(patch ? { patches: patch instanceof Map ? patch : new Map([[FILE, patch]]), upTo } : {});
   return r.db || r;
 }
 

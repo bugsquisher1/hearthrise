@@ -295,13 +295,19 @@ async function pure(base) {
 const MUTANTS = [
   ['the line forgets the heroes still to make (B-11)', 'src/app/slot-offer.js', "  return empty ? t('slots.play_to_make', { most, count: empty }) : t('slots.play_up_to', { most });", "  return t('slots.play_up_to', { most });"],
   ['the line counts a made hero as one to make (B-11)', 'src/app/slot-offer.js', '.filter((r) => r && !r.exists).length', '.length'],
-  /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero, the first one alone before any */
-  ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return all;'],
-  ['an account with no hero sees no slot to make one in (B-9r)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return held;'],
+  /* one hero first (Tyler RD-Q6 a): no empty slot beside a hero the press fills, the first one alone before any */
+  ['the empty slots stand beside the first hero again (B-9r)', 'src/app/slot-offer.js', '  if (!held.length) return all.slice(0, 1);', '  return all;'],
+  ['an account with no hero sees no slot to make one in (B-9r)', 'src/app/slot-offer.js', '  if (!held.length) return all.slice(0, 1);', '  if (!held.length) return held;'],
+  /* any company under four has a door (lane/recruit-any-count): the press for one to three heroes, empty slots where no press fills them */
+  ['the empty slots stand beside the press (B-9a)', 'src/app/slot-offer.js', 'heroes.every((r) => r.recruits === null)', 'true'],
+  ['a read with no word on the press opens empty slots (B-9a)', 'src/app/slot-offer.js', 'heroes.every((r) => r.recruits === null)', 'heroes.every((r) => !r.recruits)'],
+  ['a company no press fills has no slot to make one in (B-9a)', 'src/app/slot-offer.js', '.slice(0, Math.max(0, party - held.length))', '.slice(0, 0)'],
+  ['the line names the press only for one hero (B-9a)', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (offer && held.length === 1 && most > 1)"],
+  ['the roster row drops the server\'s word on the press (B-9a)', 'src/session/roster-read.js', "recruits: 'recruits' in body ? recruitsOf(read) : undefined };", 'recruits: undefined };'],
   /* an answer that did not come is not "no hero" (B-9u, QA pass 13) */
   ['a failed load reads as no hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true });', 'heroOf(null));'],
   ['a rate limited read reads as no hero (B-9u)', 'src/session/roster-read.js', "  return !!b && (b.ok === true || b.error === 'no_character' || b.error === 'needs_name');", '  return !!b;'],
-  ['an unanswered slot shows as the empty one (B-9u)', 'src/app/slot-offer.js', '  return held.length || all.some((r) => r.unknown) ? held : all.slice(0, 1);', '  return held.length ? held : all.slice(0, 1);'],
+  ['an unanswered slot shows as the empty one (B-9u)', 'src/app/slot-offer.js', '  if (all.some((r) => r.unknown)) return held;\n', ''],
   ['an unanswered slot forgets its hero (B-9u)', 'src/session/roster-read.js', 'heroOf(null), had, { unknown: true })', 'heroOf(null), { unknown: true })'],
   ['an unanswered roster is never asked again (B-9u)', 'src/session/account-session.js', '    if (this._rosterWaits || this._ending) return;', '    if (this) return;'],
   ['the card says nothing of a read the server did not answer (B-9u)', 'src/app/character-list.js', "    + (unsure ? line(t('slots.no_answer'), true) + WAIT_BAR : '')", ''],

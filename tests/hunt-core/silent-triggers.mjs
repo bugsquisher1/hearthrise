@@ -246,7 +246,8 @@ const cases = {
       return { f, cast: sc.events.some((e) => e.type === 'cast' && e.ability === 'green_sickness'), sum: got.reduce((a, b) => a + b, 0), n: got.length };
     };
     const lone = hits({}), duo = hits({ duo: true }), left = hits({ duo: true, fallen: true });
-    if (M.abilities.aloneIn(duo.f.inst.world, duo.f.me) || !M.abilities.aloneIn(left.f.inst.world, left.f.me)) return 'CONTROL: aloneIn misreads the duo or the fallen partner';
+    if (M.abilities.aloneIn(duo.f.inst.world, duo.f.me)) return 'CONTROL: a Healer beside a living partner reads alone';
+    if (!M.abilities.aloneIn(left.f.inst.world, left.f.me)) return 'a Healer whose partner fell does not read alone';
     if (!lone.cast || !duo.cast || !left.cast) return 'Green Sickness did not fire (alone ' + lone.cast + ', in a party ' + duo.cast + ', partner fallen ' + left.cast + '): the alone rule never gates the slot';
     if (!(duo.n > 0 && duo.sum > 0)) return 'CONTROL: Green Sickness landed no hit in a party';
     if (lone.sum !== 2 * duo.sum) return 'alone its hits land ' + lone.sum + ', beside a living partner ' + duo.sum + ': want double';

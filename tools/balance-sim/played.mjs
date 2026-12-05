@@ -73,7 +73,8 @@ export function playedBar(role, o) {
       spell('arcane_barrier', 'earth', 'chalked', [{ op: 'lt', value: 85, metric: 'self_hp_pct' }]), ...food];
   }
   if (role === 'healer') {
-    return [spell('green_sickness', 'poison', t, AOE(2)), spell('undertow', 'water', t),
+    /* (the recorded Undertow slot is gone with the move, cut 2026-12-05: Green Sickness carries the alone rule, 23-spell-audit.md section 4) */
+    return [spell('green_sickness', 'poison', t, AOE(2)),
       spell('spring_tide', 'water', t, [{ op: 'lt', value: 85, metric: 'party_hp_pct' }, { op: 'eq', value: true, metric: 'in_fight' }, { op: 'gte', value: 30, metric: 'self_mana_pct' }]),
       spell('circle_of_renewal', 'water', t, [{ op: 'gte', value: 2, metric: 'allies_below', subject: 'under_90' }]),
       spell('greater_mend', 'water', t, [{ op: 'lt', value: 80, metric: 'ally_hp_pct', subject: 'lowest' }]),

@@ -14,8 +14,7 @@
 //   RUNE is bought only when the slot names the store rune, `action.store`, which
 //   the bar shows and the player can change — designer 2026-11-05; a basic shot
 //   never buys one, shotLine),
-//   an `alone` row only while no other living hero shares the world (aloneIn),
-//   a `party` row only while another does (the tank's rune spells, Tyler 2026-11-19; a row party only
+//   a `party` row only while another living hero shares the world (aloneIn; the tank's rune spells, Tyler 2026-11-19; a row party only
 //   for some roles, partyOnly, binds a caster of those roles alone: Brand and Reave on the tank),
 //   a row that `replaces` others only while one of their cooldowns is up (clockOf: its cast takes it),
 //   and its target rule finds a target (AB-03). A slot the purse cannot pay
@@ -46,7 +45,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow } from '../../data/abilities.js';
+import { ABILITIES, ABILITY_LANES, ABILITY_RULES, ACTION_SET_SKIPS, abilitySkill, versionOf, AREA_TARGETS, areaSpec, hitRange, landsBlow, heals, shells, castAmount, partyOnly, castsNow, alonePmOf } from '../../data/abilities.js';
 import { resolveLine, storeLine, takeLine, canAfford, shopShotFor, basicOf, usePrices } from '../action-rules.js';
 import { runeTierOf, versionLevel } from '../../data/runes.js';
 import { BASIC_EFFECT_SHARE } from '../../data/supply-basics.js';
@@ -421,17 +420,15 @@ export function firstUsable(inst, hero, sc, only) {
   const ABILITIES = rowsFor(hero);
   /* Evaluated only while its LANE is free: a slot whose lane is shut is not even tested.
      One whose conditions pass but that waits on its cooldown, mana, stock or a target
-     in reach is the lane's `rule_wait` (conditions.js noteWait). An ALONE row with another
-     living hero in the world is not tested either (aloneIn): in a party it is as if absent. A PARTY row
-     is its mirror: a hero alone in the world never tests it (the bar says "Party only"), and a row party only
-     for some roles (Brand and Reave: the tank) a lone hero of those roles (partyOnly, the unit's own role). */
+     in reach is the lane's `rule_wait` (conditions.js noteWait). A PARTY row is not tested by a hero alone
+     in the world (aloneIn; the bar says "Party only"), and a row party only for some roles (Brand and Reave:
+     the tank) by a lone hero of those roles (partyOnly, the unit's own role). */
   const solo = aloneIn(inst.world, hero);
   /* (an AURA move is never cast: it holds while slotted, src/core/hunt/auras.js) */
   const rows = slotsFor(h, 'ability').filter((r) => (!only || only(ABILITIES[r.slot.action.id]))
     && !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].target === 'aura')
     && gateOf(hero, h, ABILITIES[r.slot.action.id], sc.atMs) !== 'lane'
-    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))
-    && (solo || !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].alone)));
+    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)));
   const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null), sc, 'ability');
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }
@@ -484,7 +481,8 @@ function leechBack(u, row, took, sc) {
 
 /* Apply a fired ability's effect (AB-08). `v` = { version, pm, back? }: the version cast (a status's rune tier,
    r03) and its output in permille of the row's share of the caster's blow (a version raises numbers only: never area,
-   targets, duration or cooldown). At 1000 a hit lands exactly its share (no `mult` is passed). `back`, a row that gives
+   targets, duration or cooldown). At 1000 a hit lands exactly its share (no `mult` is passed). `alonePm`, the alone rule's
+   permille on its hits (fire). `back`, a row that gives
    mana back's: { hits, kills } counted here, the mana fire() returns (every other row passes none, so its hits count nothing). */
 function effect(inst, u, row, t, sc, v) {
   const el = row.element || null;
@@ -507,8 +505,10 @@ function effect(inst, u, row, t, sc, v) {
     if (hc.traits || cast.tr) cast.tr = hc.traits;
     return a;
   };
+  /* (a hit's own multiplier: the cast's pm, times the alone rule's when the caster hunts alone, fire's v.alonePm) */
+  const hitPm = v && Number.isInteger(v.alonePm) ? Math.floor((pm * v.alonePm) / 1000) : pm;
   /** @type {{ id: string, mult?: number, weakPm?: number, area?: number }} */
-  const hitTag = pm === 1000 ? { id: row.id } : { id: row.id, mult: pm };
+  const hitTag = hitPm === 1000 ? { id: row.id } : { id: row.id, mult: hitPm };
   /* A row that lands only part of a weakness's bonus (`weakPm`, the fist line's strikes) carries its share to hurt(). */
   if (Number.isInteger(row.weakPm)) hitTag.weakPm = row.weakPm;
   /* A Surge (fire, surged) shows on its numbers with the crit mark. */
@@ -696,8 +696,12 @@ export function fire(inst, u, pick, sc) {
   const gold = pick.lines.reduce((a, l) => a + l.price, 0);
   const source = pick.lines.some((l) => l.source === 'store') ? 'store' : 'own';
   const rune = row.rune && pick.lines.length ? pick.lines[0].id : null;
-  /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any }} */
+  /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
+  /* THE ALONE RULE (abilities.js aloneHitPm, alonePmOf: Green Sickness): a strike's hits land its permille harder while no other living hero
+     shares the world, read at this cast as the kill XP reads the living heroes (aloneIn). Its hits only: never its status, never the cast's
+     power the analyzer counts (`power` below). Draws nothing. */
+  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));
   /* THE PIECES' CONTEXT (heal-rules.js), for a row that carries any */
   const cast = row.fx ? { inst, fx: row.fx, spent, near: false } : null;
   if (cast) v.cast = cast;

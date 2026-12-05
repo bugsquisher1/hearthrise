@@ -20,8 +20,7 @@
 //         Cleave's hatchet is one tile away, so this one shows what the axes do, not the axes.
 //   WARD  a gold-rimmed heater shield with a leaf on it inside a pale bubble: a shield put on someone else, not
 //         Challenge's steel one held up, and not the Barrier's blue disc.
-//   UNDERTOW (2026-11-09) a whirlpool winding down to a dark eye, foam on its lit outer turn: the Healer's own strike,
-//         water that drags, not Frost Lance's ice shard or the Barrier's disc.
+//   (UNDERTOW's whirlpool left with the move, cut 2026-12-05: 23-spell-audit.md section 4.)
 //   FROST SLAM (2026-11-19) the tank's steel sabaton stamping down, ice bursting out from under it every way.
 //   SHELTER    (2026-11-19) the earth's dome over the party: the tank's great helm in front, a mage's hat and a healer's hood.
 //         These two draw their emblems from the world palette only (ON_WORLD_PALETTE; the writer refuses a stray colour).
@@ -179,40 +178,6 @@ function ward() {
   // a glint on the bubble
   for (const [x, y] of [[7, 7], [6, 8], [8, 8], [7, 9]]) g[y][x] = BUBBLE.hi;
   g[8][7] = BUBBLE.spark;
-  return g;
-}
-
-/* UNDERTOW (lane/b-one-difficulty, 2026-11-09: the Healer's strike when it hunts alone): a whirlpool that pulls down, the
-   Water family's blues taken from its sibling tiles (Frost Lance's ice, the Barrier's deep blue) and the set's white foam.
-   One arm wound inward: bright foam where the outer turn meets the light (upper left), darker the deeper it winds. */
-const WATER = { foam: '#fdfeff', crest: '#b7f9fa', light: '#8be1fc', mid: '#60b1dc', body: '#3680b3', low: '#1173b6', deep: '#07497f' };
-
-function undertow() {
-  const g = frame();
-  const cx = 15.5, cy = 16, top = 3.55 * Math.PI, r0 = 1.4, grow = 2.75 / Math.PI;
-  const arm = [];
-  for (let y = 3; y < 29; y++) for (let x = 3; x < 29; x++) {
-    const rho = Math.hypot(x - cx, y - cy), phi = (Math.atan2(y - cy, x - cx) + 2 * Math.PI) % (2 * Math.PI);
-    let best = null;
-    for (let k = 0; k < 3; k++) {
-      const th = phi + 2 * Math.PI * k;
-      if (th > top) break;
-      const d = rho - (r0 + grow * th), w = 0.75 + 1.25 * (th / top);
-      if (Math.abs(d) <= w && (!best || Math.abs(d) < Math.abs(best.d))) best = { th, d, w };
-    }
-    if (!best) continue;
-    const t = best.th / top, e = best.d / best.w;
-    const lit = Math.cos(phi - 1.25 * Math.PI) > 0.2;                   // facing the upper-left light
-    const c = e > 0.35 && lit ? (t > 0.7 ? WATER.foam : WATER.crest)
-      : e < -0.45 ? (t > 0.55 ? WATER.body : WATER.deep)
-      : e > 0.35 ? WATER.light : t > 0.75 ? WATER.mid : t > 0.45 ? WATER.body : WATER.low;
-    arm.push([x, y, c]);
-  }
-  stamp(g, arm);
-  // the eye it pulls down into
-  for (const [x, y] of [[15, 16], [16, 16], [15, 15]]) g[y][x] = WATER.deep;
-  // spray thrown off the outer turn
-  for (const [x, y, c] of [[25, 6, WATER.foam], [26, 7, WATER.crest], [23, 4, WATER.crest]]) g[y][x] = c;
   return g;
 }
 
@@ -399,7 +364,7 @@ function gash() {
   return g;
 }
 
-export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, undertow, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash });
+export const DRAW = Object.freeze({ mend, rend, protective_ward: ward, frost_slam: frostSlam, shelter, stagger: quarryBlow, parry, gash });
 
 /** The tiles whose emblems are locked to the world palette (the four above them wear their sibling tiles' colours, as the header says). */
 const ON_WORLD_PALETTE = Object.freeze(['frost_slam', 'shelter', 'stagger', 'parry', 'gash']);

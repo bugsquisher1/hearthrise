@@ -85,8 +85,8 @@ export function waitReason(sl, party, test) {
 }
 
 /** Configure action's line: what the conditions being set up will mean, '' when they ask nothing surprising. `d` is the draft slot.
-    An alone spell in a party says so first: it never fires there, whatever its conditions (abilities.js `alone`), as a party spell
-    alone does (`role`: the hero's hunt role, a spell party only for some roles: abilities.js partyOnly). */
+    A party spell for a hero alone says so first: it never fires there, whatever its conditions (abilities.js `party`; `role`: the
+    hero's hunt role, a spell party only for some roles: abilities.js partyOnly). */
 export function setupNote(d, party, role) {
   if (!d || !d.action || !d.action.id) return '';
   const alone = aloneNote(d.action, party, role);
@@ -111,7 +111,7 @@ export function whyFacts(cs) {
     party: p ? p.members.length : 1,
     /* the ground this hero hunts now, its Level and its full HP: what a weak store food is judged against (weakFood) */
     ground: hero ? h.huntId : null, level: hero ? v.level : null, hpMax: hero ? v.hpMax : null,
-    /* Does the hero hunt alone (an alone spell's gate)? The running prediction's own world when one runs (live-engine.js
+    /* Does the hero hunt alone (a party spell's gate)? The running prediction's own world when one runs (live-engine.js
        alone: the engine's aloneIn, so a party whose others went home reads alone, as the server does), else the server's party. */
     alone: (hero ? live?.alone?.(hero.unit) : null) ?? !(p && p.members.length > 1),
     /* (Bug #61: the viewed tank holds every engaged monster, so its Challenge slot reads "Holding".) */

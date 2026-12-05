@@ -96,15 +96,14 @@ function whyNever(w) {
 }
 
 /* WHAT KEPT A MOVE FROM EVER BEING TRIED, when the move's own row says so (QA pass 10 F14: Spring Tide, Magic 20 on a hero at 8, read "not enough
-   mana"; Undertow, Solo only in a party, "condition never met"). The engine asks a slot its mana before its Level, and never asks an alone or a
-   party row in the wrong company, so its counters say the one or nothing; the row's own rule, against the server's skills and party, is the reason:
-   '' when neither holds it. An alone or a party row the counters say waited was asked, so it is theirs. */
+   mana"; a tank's Frost Slam, Party only on a lone hunt, "condition never met"). The engine asks a slot its mana before its Level, and never asks
+   a party row with no party, so its counters say the one or nothing; the row's own rule, against the server's skills and party, is the reason:
+   '' when neither holds it. A party row the counters say waited was asked, so it is theirs. */
 function heldBack(uses, w, o) {
   const r = Object.prototype.hasOwnProperty.call(ABILITIES, uses) ? ABILITIES[uses] : null;
   if (!r) return '';
   if (r.unlock && o.skills && (o.skills[abilitySkill(r)] || { level: 1 }).level < r.unlock) return 'unlock';
   if (isObj(w)) return '';
-  if (r.alone && o.party === true) return 'alone';
   return o.party === false && partyOnly(r, o.role) ? 'party_only' : '';
 }
 

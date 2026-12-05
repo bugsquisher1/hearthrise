@@ -730,11 +730,14 @@ async function checks(overrides, shots, opts) {
              down and asks that count's quote; the Start stays on, waits for the quote and sends it, ONE hr_trade_job_start at the picked count */
           s.countMs = 700;
           const starts0 = sent(s, 'hr_trade_job_start').length;
+          /* the count put in (Tab), its quote still out when Start is pressed: Start stays on and its press waits for that quote */
           await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '4');
-          await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
+          await page.keyboard.press('Tab');
+          /* (force: a press lands as the player's does, at once, never waiting for the button to come on) */
+          await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]', { force: true });
           await page.waitForTimeout(2200);
           const typed = sent(s, 'hr_trade_job_start').slice(starts0);
-          if (typed.length !== 1 || typed[0].body.p_count !== 4 || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 4)) fails.push('AW-22 a count typed, then one Start, sent ' + JSON.stringify(typed.map((c) => c.body)));
+          if (typed.length !== 1 || typed[0].body.p_count !== 4 || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 4)) fails.push('AW-22 a count put in, then one Start while its quote was out, sent ' + JSON.stringify(typed.map((c) => c.body)));
           /* ...and the row redrawn under the press (played on the local world: the quote's Loading… moved Start, and the click landed on the row):
              the press went down on Start and comes up beside it, and still ONE hr_trade_job_start at the typed count */
           const starts1 = sent(s, 'hr_trade_job_start').length;

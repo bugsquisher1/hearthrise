@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1136-temper-armed.sql — TEMPER ON STEPS ON FOR EVERYONE: the hr_flags switch `temper_steps` lit
+-- supabase/migrations/1142-temper-armed.sql — TEMPER ON STEPS ON FOR EVERYONE: the hr_flags switch `temper_steps` lit
 --   (lane/arm-talents-temper, backend-architect, 2026-12-05; docs/design/redesign/12-targets.md section 23.8 item 4: "Temper ships dark and
 --   is armed at release"; the pre-EA Security review 2026-12-04 is GO and covers S-8, S-20 and S-22, its lighting condition C-2 closed by
 --   1130-lever-sweep.sql: hr_temper_rank and hr_temper_seat answer hunt_open while the hero hunts).
 --
--- STATUS: supabase/migration-notes/1136-temper-armed.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1142-temper-armed.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1063-flame-temper.sql (the switch row, seeded off `on conflict do
 --   nothing`, so its re-apply never reverts this flip), 1069-gear-phase-b-flame-temper-catalogue.generated.sql and 1071-tp-im-server.sql
 --   (the catalogue and the kit-priced verbs) and 1130-lever-sweep.sql (the hunt_open refusals, §0 refuses a chain without them). Applied as
@@ -62,7 +62,7 @@ declare v_before text; v_after text;
 begin
   select string_agg(key || '=' || enabled, ',' order by key) into v_before from public.hr_flags where key <> 'temper_steps';
   update public.hr_flags set enabled = true, updated_at = now(),
-         note = '1063-flame-temper.sql: Temper on steps (hr_temper_rank / _seat, hr_perks_of temperSteps). Lit by 1136-temper-armed.sql (12-targets 23.8: armed at release).'
+         note = '1063-flame-temper.sql: Temper on steps (hr_temper_rank / _seat, hr_perks_of temperSteps). Lit by 1142-temper-armed.sql (12-targets 23.8: armed at release).'
    where key = 'temper_steps' and not enabled;
   select string_agg(key || '=' || enabled, ',' order by key) into v_after from public.hr_flags where key <> 'temper_steps';
   if v_after is distinct from v_before then raise exception 'TEMPER-ARMED: another switch moved (% -> %)', v_before, v_after; end if;
@@ -75,8 +75,8 @@ end $mig$;
 -- block below compares both over every worn slot of every hero and Levels -1 to 400, before and after. Signature, volatility, SECURITY
 -- DEFINER and SET clause kept; CREATE OR REPLACE keeps the owner and grants. hr_temper_rank_cap's SQL copy is tools/gen-flame-temper.mjs's
 -- template: its next forward file must emit this form (tests/settle-budget.mjs SB3_HINT names it).
-drop table if exists pg_temp.hr_1136_pre;
-create temp table hr_1136_pre as
+drop table if exists pg_temp.hr_1142_pre;
+create temp table hr_1142_pre as
   select 'worn:' || e.user_id::text || ':' || e.slot::text || ':' || e.equip_slot as k, public.hr_worn_level(e.user_id, e.slot, e.equip_slot)::text as v
     from public.player_equipment e
   union all
@@ -102,7 +102,7 @@ $fn$;
 do $mig$
 declare v_n int;
 begin
-  select count(*) into v_n from pg_temp.hr_1136_pre p
+  select count(*) into v_n from pg_temp.hr_1142_pre p
    where p.v is distinct from (case when p.k like 'worn:%'
                                     then public.hr_worn_level(split_part(p.k, ':', 2)::uuid, split_part(p.k, ':', 3)::int, split_part(p.k, ':', 4))::text
                                     else public.hr_temper_rank_cap(split_part(p.k, ':', 2)::int)::text end);
@@ -112,7 +112,7 @@ begin
      or not (select prosecdef from pg_proc where oid = 'public.hr_worn_level(uuid,integer,text)'::regprocedure) then
     raise exception 'TEMPER-ARMED §2: a helper is not plpgsql, or hr_worn_level lost SECURITY DEFINER'; end if;
 end $mig$;
-drop table pg_temp.hr_1136_pre;
+drop table pg_temp.hr_1142_pre;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ─────────────
 -- (a) the switch is on for everyone (hr_flag_on), and the verbs are still exactly the signed-in client's.
@@ -138,7 +138,7 @@ begin
   select g.hunt_id into v_hunt from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
    order by coalesce(h.band_min, 0), g.hunt_id limit 1;
   insert into auth.users (id) values (c_a) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1136 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1142 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_a::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character refused: %', v; end if;

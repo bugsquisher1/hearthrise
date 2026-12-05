@@ -52,7 +52,7 @@ export const ALLOW = Object.freeze({
 const SB3_HINT = Object.freeze({
   hr_char_xp_for_level: 'tools/gen-level-curve.mjs writes it: the next curve file must emit it as plpgsql'
     + ' (2027-02-11-settle-plan-cache-2.generated.sql\'s form)',
-  hr_temper_rank_cap: 'tools/gen-flame-temper.mjs writes it: its next forward file must emit it as plpgsql (1136-temper-armed.sql\'s form)',
+  hr_temper_rank_cap: 'tools/gen-flame-temper.mjs writes it: its next forward file must emit it as plpgsql (1142-temper-armed.sql\'s form)',
 });
 
 /** One measurement: the viewed door's counters over WINDOWS settles, and the hot SQL functions. */

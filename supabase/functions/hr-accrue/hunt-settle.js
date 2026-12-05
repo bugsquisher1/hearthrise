@@ -810,7 +810,7 @@ function memberInput(m, inst, perks) {
     relicMults: env.account_bestiary && typeof env.account_bestiary === 'object' && env.account_bestiary.relic_mult
       && typeof env.account_bestiary.relic_mult === 'object' ? env.account_bestiary.relic_mult : null,
     _weaponType: weaponType, _options: options, _bar: m.session.bar,
-    /* THE ROADS (hr_hunt_member_state's `talents`, hr_talents_engine_of: 1135-talents-armed.sql; hr_state_of's section carries the same keys):
+    /* THE ROADS (hr_hunt_member_state's `talents`, hr_talents_engine_of: 1141-talents-armed.sql; hr_state_of's section carries the same keys):
        the hero's owned nodes, null while the switch is off; the engine grants them at every boundary (src/core/talents.js grantsOf,
        combat-sim.js syncUnit) */
     _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,

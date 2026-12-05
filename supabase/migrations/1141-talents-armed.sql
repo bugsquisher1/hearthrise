@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1135-talents-armed.sql — THE SETTLE READS THE ROADS, AND THE STANDING RULE'S INPUTS HOLD FOR THE HUNT
+-- supabase/migrations/1141-talents-armed.sql — THE SETTLE READS THE ROADS, AND THE STANDING RULE'S INPUTS HOLD FOR THE HUNT
 --   (lane/arm-talents-temper, backend-architect, 2026-12-05; pre-EA Security review 2026-12-04 part C, finding C-2's Talents lighting
 --   condition and its standing-rule note: .claude/coordination/security-review-2026-12-04/part-c.md; 13-security-list.md S-12, S-25).
 --
--- STATUS: supabase/migration-notes/1135-talents-armed.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1141-talents-armed.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1130-lever-sweep.sql (hr_hunt_open_refusal), 1094-bag-full-ends-hunt.sql
 --   (hr_hunt_member_state's last body), 1073-talents-plan-server.sql (hr_talents_view's and hr_talent_plan_walk's), 1064-roads-sample.sql
 --   (hr_talent_build_save's) and 1051-company-start.sql (hr_hero_ground_of, read, never restated); BEFORE the forward catalogue file that
@@ -84,7 +84,7 @@ create or replace function public.hr_talent_plan_ground(p_user uuid, p_slot inte
 returns text language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_g text;
 begin
-  -- TALENTS-ARMED (1135-talents-armed.sql): the ground whose saved build the standing rule walks. HELD FOR THE HUNT: while a hunt is open, the
+  -- TALENTS-ARMED (1141-talents-armed.sql): the ground whose saved build the standing rule walks. HELD FOR THE HUNT: while a hunt is open, the
   -- ground the hero last entered that is not a yard (hr_hero_ground_of's own second branch), never a plan written after it opened; in town,
   -- hr_hero_ground_of. The engine reads the build it names at the window's start and the commit walks it at the window's end: one ground.
   if exists (select 1 from public.hunt_sessions s where s.user_id = p_user and s.slot = p_slot and s.ended_at is null) then
@@ -95,25 +95,25 @@ begin
   end if;
   return public.hr_hero_ground_of(p_user, p_slot);
 end $fn$;
-comment on function public.hr_talent_plan_ground(uuid, integer) is '1135-talents-armed.sql: the ground whose saved build the standing rule walks, held while a hunt is open. Internal.';
+comment on function public.hr_talent_plan_ground(uuid, integer) is '1141-talents-armed.sql: the ground whose saved build the standing rule walks, held while a hunt is open. Internal.';
 
 create or replace function public.hr_talent_walk_draft(p_user uuid, p_slot integer)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_g text; v_d jsonb;
 begin
-  -- TALENTS-ARMED (1135-talents-armed.sql): the saved build hr_talent_plan_walk walks first (hr_talent_plan_ground's), or null.
+  -- TALENTS-ARMED (1141-talents-armed.sql): the saved build hr_talent_plan_walk walks first (hr_talent_plan_ground's), or null.
   v_g := public.hr_talent_plan_ground(p_user, p_slot);
   if v_g is null then return null; end if;
   select b.nodes into v_d from public.hero_talent_builds b where b.user_id = p_user and b.slot = p_slot and b.hunt_id = v_g;
   return v_d;
 end $fn$;
-comment on function public.hr_talent_walk_draft(uuid, integer) is '1135-talents-armed.sql: the saved build the standing rule walks first, or null. Internal.';
+comment on function public.hr_talent_walk_draft(uuid, integer) is '1141-talents-armed.sql: the saved build the standing rule walks first, or null. Internal.';
 
 create or replace function public.hr_talents_engine_of(p_user uuid, p_slot integer)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_auto text; v_nodes jsonb;
 begin
-  -- TALENTS-ARMED (1135-talents-armed.sql): THE ROADS AS THE ENGINE READS THEM (hunt-settle.js memberInput): the build it grants at every
+  -- TALENTS-ARMED (1141-talents-armed.sql): THE ROADS AS THE ENGINE READS THEM (hunt-settle.js memberInput): the build it grants at every
   -- boundary, the standing rule's plan and the saved build that rule walks first (src/core/talents.js standingBuild plays the walk from the
   -- swing a Level arrives). Null while the switch is off (no settle grants a node, no hero pays an idle point) or for no hero.
   if not coalesce((select r.live from public.hr_talent_rules r where r.id), false) then return null; end if;
@@ -123,7 +123,7 @@ begin
   return jsonb_build_object('live', true, 'nodes', v_nodes, 'auto', v_auto,
     'walk', case when v_auto is not null then public.hr_talent_walk_draft(p_user, p_slot) end);
 end $fn$;
-comment on function public.hr_talents_engine_of(uuid, integer) is '1135-talents-armed.sql: the Roads as the engine reads them (nodes, auto, walk), null while the switch is off. Internal.';
+comment on function public.hr_talents_engine_of(uuid, integer) is '1141-talents-armed.sql: the Roads as the engine reads them (nodes, auto, walk), null while the switch is off. Internal.';
 
 do $mig$
 declare v_fn text; v_role text;
@@ -146,7 +146,7 @@ begin
      $a$    'gm', public.hr_gm_section(p_user, v_st.slot),
 $a$,
      $b$    'gm', public.hr_gm_section(p_user, v_st.slot),
-    -- TALENTS-ARMED (1135-talents-armed.sql): the Roads as the engine reads them (hunt-settle.js memberInput: the build, the standing rule's
+    -- TALENTS-ARMED (1141-talents-armed.sql): the Roads as the engine reads them (hunt-settle.js memberInput: the build, the standing rule's
     -- plan and the saved build it walks), null while the switch is off. hr_state_of's `talents` section carries the same three keys.
     'talents', public.hr_talents_engine_of(p_user, v_st.slot),
 $b$),
@@ -155,14 +155,14 @@ $b$),
      $a$    'auto', v_auto,
 $a$,
      $b$    'auto', v_auto,
-    -- TALENTS-ARMED (1135-talents-armed.sql): `walk`, the saved build the standing rule walks first (hr_talent_plan_ground's), while the rule is on
+    -- TALENTS-ARMED (1141-talents-armed.sql): `walk`, the saved build the standing rule walks first (hr_talent_plan_ground's), while the rule is on
     'walk', case when v_auto is not null then public.hr_talent_walk_draft(p_user, p_slot) end,
 $b$),
     -- (3) the rule walks the ground held for the hunt
     (3, 'public.hr_talent_plan_walk(uuid,integer,boolean)',
      $a$  hunt := public.hr_hero_ground_of(p_user, p_slot);
 $a$,
-     $b$  -- TALENTS-ARMED (1135-talents-armed.sql): the plan's ground held while a hunt is open (hr_talent_plan_ground), the ground the engine read
+     $b$  -- TALENTS-ARMED (1141-talents-armed.sql): the plan's ground held while a hunt is open (hr_talent_plan_ground), the ground the engine read
   hunt := public.hr_talent_plan_ground(p_user, p_slot);
 $b$),
     -- (4) the walked ground's saved build is saved in town only
@@ -176,7 +176,7 @@ $a$,
   if v_r is not null then return v_r; end if;
   if not exists (select 1 from public.player_state where user_id = v_uid and slot = p_slot) then
     return public.hr_note_rejection('talent_build', p_slot, jsonb_build_object('ok', false, 'error', 'no_character')); end if;
-  -- TALENTS-ARMED (1135-talents-armed.sql; Security 2026-12-04 C-2, the lighting note): the saved build the standing rule walks while the hero
+  -- TALENTS-ARMED (1141-talents-armed.sql; Security 2026-12-04 C-2, the lighting note): the saved build the standing rule walks while the hero
   -- hunts (hr_talent_plan_ground's) holds for the hunt: saved in town only. A build for any other ground is a plan and saves any time.
   if p_hunt = public.hr_talent_plan_ground(v_uid, p_slot) then
     v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);
@@ -237,7 +237,7 @@ begin
    where g.hunt_id <> v_hunt and not exists (select 1 from public.hr_training_grounds t where t.hunt_id = g.hunt_id) order by g.hunt_id limit 1;
   if v_hunt is null or v_hunt2 is null then raise exception 'VERIFY-harness: two hunting grounds are needed'; end if;
   insert into auth.users (id) values (c_a) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1135 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1141 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_a::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character refused: %', v; end if;

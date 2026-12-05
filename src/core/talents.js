@@ -218,7 +218,7 @@ export function spendSuggested(nodes, discipline, plan, level) {
    the engine plays the same walk itself: at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js
    syncUnit, hunt-spawn.js heroAtLevel), and a Level's point plays from the swing it arrives however the windows are cut. A point the rule
    will place never idles. Every input is held while the hero hunts (the nodes, the setting, the worn weapon, the plan's ground and its
-   saved build: 1135-talents-armed.sql), so the build the commit writes is the build the engine played. */
+   saved build: 1141-talents-armed.sql), so the build the commit writes is the build the engine played. */
 
 /**
  * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the

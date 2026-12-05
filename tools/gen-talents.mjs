@@ -38,7 +38,7 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* ARMING (lane/arm-talents-temper, 2026-12-05): with TALENT_RULES.live true the next OUT_NAME is a NEW forward file (node tools/new-migration.mjs
-   <slug> --generated): 1064 is APPLIED history. A lit file carries a §0 that refuses a chain without 1135-talents-armed.sql (the settle's read)
+   <slug> --generated): 1064 is APPLIED history. A lit file carries a §0 that refuses a chain without 1141-talents-armed.sql (the settle's read)
    and VERIFY(e), and applies after the hr-accrue that plays the standing rule (EDGE-ORDER: after). A dark file is 1064's bytes. */
 export const OUT_NAME = '1064-roads-sample-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
@@ -134,7 +134,7 @@ export function buildSql(r) {
 -- HELD: ${r.held.length} rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 ${heldText}
 ${R.live ? `-- ORDER: the sequence in its name (${OUT_NAME}); the tables' first copy is 1064-roads-sample-catalogue.generated.sql. LIT: after
--- 1135-talents-armed.sql (the settle reads the build and the standing rule's inputs; §0 refuses a chain without it) and after the hr-accrue
+-- 1141-talents-armed.sql (the settle reads the build and the standing rule's inputs; §0 refuses a chain without it) and after the hr-accrue
 -- that plays the standing rule (src/core/talents.js standingBuild). Idempotent: tables made if missing and their rows rewritten whole, so a
 -- second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Catalogue tables, RLS on, no policy, no grant to any client role.
@@ -150,7 +150,7 @@ do $mig$
 begin
   if to_regprocedure('public.hr_talents_engine_of(uuid,integer)') is null
      or position('public.hr_talents_engine_of(p_user, v_st.slot)' in (select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_member_state(uuid,integer)'))) = 0 then
-    raise exception 'PRECONDITION: apply 1135-talents-armed.sql first: lit, the settle''s member read must hand the engine the build'; end if;
+    raise exception 'PRECONDITION: apply 1141-talents-armed.sql first: lit, the settle''s member read must hand the engine the build'; end if;
 end $mig$;
 ` : ''}
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
@@ -278,11 +278,11 @@ async function selftest() {
   plant('a town that lends nothing', (d) => { d.T.borrowBand = (m, w) => (m === 'rend' || m === 'raking_shot' ? null : base.T.borrowBand(m, w)); });
   const sql = buildSql(rowsOf(base));
   for (const k of ['VERIFY(a)', 'VERIFY(b)', 'VERIFY(c)', 'VERIFY(d)', 'hr_talent_rules', 'hr_talent_suggest', 'hr_talent_disciplines']) if (!sql.includes(k)) bites.push('the file does not carry ' + k);
-  /* lane/arm-talents-temper: a lit file refuses a chain whose settle never reads the build (1135-talents-armed.sql) and checks its switch; a
+  /* lane/arm-talents-temper: a lit file refuses a chain whose settle never reads the build (1141-talents-armed.sql) and checks its switch; a
      dark one asks nothing (1064's bytes) */
   const lit = buildSql({ ...rowsOf(base), rules: { ...rowsOf(base).rules, live: true } });
   const dark = buildSql({ ...rowsOf(base), rules: { ...rowsOf(base).rules, live: false } });
-  if (!lit.includes('PRECONDITION: apply 1135-talents-armed.sql first') || !lit.includes('VERIFY(e)')) bites.push('a lit file does not refuse a settle that never reads the build, or does not check its switch');
+  if (!lit.includes('PRECONDITION: apply 1141-talents-armed.sql first') || !lit.includes('VERIFY(e)')) bites.push('a lit file does not refuse a settle that never reads the build, or does not check its switch');
   if (dark.includes('hr_talents_engine_of')) bites.push('a dark file asks for the settle\'s read');
   if (bites.length) { console.error('gen-talents --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-talents --selftest: 8 refusals bite, the file carries its self-check');

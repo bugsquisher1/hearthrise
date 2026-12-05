@@ -228,7 +228,7 @@
 //              engine inputs (hr_hunt_member_state): the engine input built from
 //              it is the one built from hr_state_of, and three windows proposed
 //              from it and from a twin read of whole envelopes are byte-identical.
-//   TALENTS-LIT  (lane/arm-talents-temper; 1135-talents-armed.sql) the data's Roads switch and the chain's agree; lit in the arm's
+//   TALENTS-LIT  (lane/arm-talents-temper; 1141-talents-armed.sql) the data's Roads switch and the chain's agree; lit in the arm's
 //              transaction, the settle reads the build: AN EXISTING HERO (its Level 25 written while the switch was off,
 //              nothing spent, "Spend as suggested" on by default) reads 24 points to spend and the next fork in its envelope, and plays
 //              its first window exactly as the same hero already on the suggested road (never weaker for the points it holds); with the
@@ -4409,7 +4409,7 @@ const DB_ARMS = {
     }
     return problems;
   }),
-  /* TALENTS-LIT (lane/arm-talents-temper; 1135-talents-armed.sql): THE SWITCH LIT (here, in the arm's transaction, as the arming file will
+  /* TALENTS-LIT (lane/arm-talents-temper; 1141-talents-armed.sql): THE SWITCH LIT (here, in the arm's transaction, as the arming file will
      light it) and the settle reads the build. The data's switch and the chain's agree. An EXISTING hero is one whose Level was written
      while the switch was off (nothing spent; "Spend as suggested" on, the column's default): its envelope says 24 points to spend and names
      the next fork (the Talents tab, the coach card), the member read hands the engine its empty build and the rule, and its first window
@@ -5940,7 +5940,7 @@ async function runArms(root, db, only) {
 /* JS mutants: planted in a temp copy of the edge + src/core + src/data. A name
    in [brackets] is the C2 mutant this one re-anchors (its catch is kept). */
 const MUTANTS = [
-  /* TALENTS (lane/arm-talents-temper, 1135-talents-armed.sql): the standing rule played at the commit only, and the settle's read of the Roads */
+  /* TALENTS (lane/arm-talents-temper, 1141-talents-armed.sql): the standing rule played at the commit only, and the settle's read of the Roads */
   { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not the standing rule's walk (C-2 lighting note)", file: join('src', 'core', 'hunt', 'talent-rows.js'),
     from: '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);',
     to: '  const g = grantsOf(hero.talents, hero.discipline, level);' },
@@ -6335,7 +6335,7 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
-  /* TALENTS-LIT (1135-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
+  /* TALENTS-LIT (1141-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
   { arm: 'TALENTS-LIT', name: '[talents] the lean state drops the Roads', fn: 'public.hr_hunt_member_state(uuid,integer)',
     find: "    'talents', public.hr_talents_engine_of(p_user, v_st.slot),\n", replace: '' },
   /* THE ANALYZER'S COINS (2027-05-15-analyzer-cover-coins.sql): each half of the cover read goes red on its own. */

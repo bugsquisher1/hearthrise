@@ -463,7 +463,7 @@ function sheetContract(R, cs, body) {
      from). DARK: the server projects null and the reader yields null (the tab stays hidden). LIT (the arming file): the hero's Roads as the
      server holds them, a point a Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so
      the standing rule placed every point, the reader says none left and names the next fork, and the section carries the engine's `walk`
-     (1135-talents-armed.sql) */
+     (1141-talents-armed.sql) */
   const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
   need('talents', R.TD.TALENT_RULES.live === true
     ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent

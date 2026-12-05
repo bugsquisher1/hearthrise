@@ -45,7 +45,7 @@
 //
 // ALL BEHIND ONE SWITCH: TALENT_RULES.live (false). The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
 // hr_talents_view projects nothing (so no settle reads a node and no hero pays an idle point) and every Talents verb refuses
-// talents_closed. Arming is this flag and a regenerated catalogue, one row; the settle's read is 1135-talents-armed.sql.
+// talents_closed. Arming is this flag and a regenerated catalogue, one row; the settle's read is 1141-talents-armed.sql.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -59,7 +59,7 @@ const isStatus = (id) => typeof id === 'string' && Object.prototype.hasOwnProper
 
 /* THE RULES (17 section 2). `opensAt` and `pointLevels` are the Path's (src/data/the-path.js FB11_TALENTS). */
 export const TALENT_RULES = Object.freeze({
-  /* THE SWITCH: off. C-2 is closed (1130, 1135) and no node is held; still owed: a road for every live move (content-coherence CC-5:
+  /* THE SWITCH: off. C-2 is closed (1130, 1141) and no node is held; still owed: a road for every live move (content-coherence CC-5:
      Undertow has none). Arming: this flag and a forward catalogue file (tools/gen-talents.mjs OUT_NAME), after the hr-accrue */
   live: false,
   /* 1 point every Level, from Level 2 (17 section 2): points(L) = max(0, L - pointFrom + 1) */

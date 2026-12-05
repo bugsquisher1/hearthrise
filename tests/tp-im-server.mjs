@@ -30,7 +30,7 @@
 //   TP-BOTH     BOTH PATHS (CLAUDE.md §4): a Level 40 hunter tempers its weapon from Storage in town; every settle's perk read carries
 //               temperSteps { weapon: 1 } on the tick door (browser closed) and on the player door (hunt viewed) alike; a rank asked
 //               mid-hunt answers hunt_open and moves nothing (1130-lever-sweep.sql, Security 2026-12-04 C-2: a settle reads the ranks)
-//   TP-ARMED    THE SWITCH IS ON (lane/arm-talents-temper, 1136-temper-armed.sql): at the chain's end, lit by no arm, hr_flag_on is
+//   TP-ARMED    THE SWITCH IS ON (lane/arm-talents-temper, 1142-temper-armed.sql): at the chain's end, lit by no arm, hr_flag_on is
 //               true, a hero's section is there and a town rank answers its own checks (rank_locked at Level 30), never not_open; TP-BOTH
 //               plays both doors on that switch
 //   IM-LOCK     THE BAND LOCK (item 3a): Brute Edge (band 70) on a Level 59 hero is band_locked and moves nothing, and the section says it
@@ -272,7 +272,7 @@ const ARMS = {
       /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): every settle reads the ranks (hr_perks_of), so a rank is bought in town:
          the hero tempers its weapon from Storage before Enter, and a rank asked mid-hunt answers hunt_open and moves nothing */
       let il = 0, Q = null, kit = null, r = null;
-      /* THE CHAIN'S OWN SWITCH (1136-temper-armed.sql): nothing here lights it, so both doors play Temper as it is armed */
+      /* THE CHAIN'S OWN SWITCH (1142-temper-armed.sql): nothing here lights it, so both doors play Temper as it is armed */
       const h = await H.hunter(db, M, { ...H.STRONG, level: 40, minutesAgo: 50, gold: 10000000, beforeEnter: async () => {
         await wear(db, 'weapon', 'steel_sword');
         il = await ilOf(db, 'steel_sword'); Q = rankQuote('weapon', 1, il); kit = temperKitAt(il);
@@ -305,13 +305,12 @@ const ARMS = {
     return p;
   },
 
-  /* TP-ARMED (lane/arm-talents-temper, 1136-temper-armed.sql; 12-targets 23.8: "armed at release"): THE SWITCH IS ON at the chain's end,
+  /* TP-ARMED (lane/arm-talents-temper, 1142-temper-armed.sql; 12-targets 23.8: "armed at release"): THE SWITCH IS ON at the chain's end,
      for everyone, and no arm lights it: hr_flag_on answers true, a hero's section is there, and a town rank answers its own checks (a
-     Level 30 hero's first rank opens at 40: rank_locked), never not_open. The imbuements stay off (1136 moves one row) */
+     Level 30 hero's first rank opens at 40: rank_locked), never not_open. The other switches are 1142's §1 to compare */
   'TP-ARMED': async (db, M) => {
     const p = [];
-    if (await one(db, "select public.hr_flag_on('temper_steps')") !== true) return ['the temper_steps switch is off at the end of the chain: Temper is not armed (1136-temper-armed.sql)'];
-    if (await one(db, "select public.hr_flag_on('imbuements')") !== false) p.push('the imbuements switch is on at the end of the chain: arming Temper moved another row');
+    if (await one(db, "select public.hr_flag_on('temper_steps')") !== true) return ['the temper_steps switch is off at the end of the chain: Temper is not armed (1142-temper-armed.sql)'];
     await H.character(db, M, UID, { level: 30, gold: 10000000 });
     const sec = await one(db, 'select public.hr_temper_steps_view($1, 0)', [UID]);
     if (!sec || !sec.weapon || sec.weapon.rank !== 0 || sec.weapon.next_at !== 40) p.push('the armed section reads ' + JSON.stringify(sec && sec.weapon) + ', want rank 0, next at Level 40');

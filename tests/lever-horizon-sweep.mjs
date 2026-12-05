@@ -14,7 +14,7 @@
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
 //   column directly; a NEW client verb writes the leader's line unguarded; hr_talent_build_save saves the walked ground's build mid-hunt,
-//   1135-talents-armed.sql); no tracked file is patched
+//   1141-talents-armed.sql); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -222,7 +222,7 @@ export async function play(db) {
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
-      /* 1135-talents-armed.sql: the saved build the standing rule walks while the hero hunts (the hunted ground's) is saved in town only */
+      /* 1141-talents-armed.sql: the saved build the standing rule walks while the hero hunts (the hunted ground's) is saved in town only */
       ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => [ground, key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
@@ -273,7 +273,7 @@ export async function play(db) {
 const PLAY_VERBS = 14;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
-  { name: 'hr_talent_build_save saves the walked ground\'s build mid-hunt again (1135: the standing rule\'s plan, held for the hunt)',
+  { name: 'hr_talent_build_save saves the walked ground\'s build mid-hunt again (1141: the standing rule\'s plan, held for the hunt)',
     fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
     find: "    v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);\n    if v_r is not null then return v_r; end if;\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',

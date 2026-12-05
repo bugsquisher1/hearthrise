@@ -22,7 +22,7 @@ export const SKILL_GUIDE = Object.freeze({
   magic: row('uiStaff', 'Spells land more often and hit harder', 'Spend mana on spells.'),
   defense: row('uiShield', 'Monsters hit less often', 'Take blows in armor, a shield block counts double'),
   /* (its recovery retired, 1137-retire-old-flame-regen.sql; the skill row itself leaves with the fuel runs, HANDOFFS 2026-12-05) */
-  inner_flame: row('uiCamp', 'Replaced by the company flame', 'Open the Hearth panel at the Great Hearth in Havora.'),
+  inner_flame: row('uiCamp', 'Replaced by the company flame', 'Fuel the Great Hearth in Havora with bones and other fuel.'),
   /* the trades (src/data/trades.js TRADES that ship): every one is worked as jobs in the Work window */
   mining: row('uiPickaxe', 'Ore for Smithing and essence for Runecutting', 'Mine jobs in the Work window.'),
   woodcutting: row('uiAxe', 'Logs for Woodcrafting', 'Chop jobs in the Work window.'),

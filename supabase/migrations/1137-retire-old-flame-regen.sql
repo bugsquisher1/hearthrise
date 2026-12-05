@@ -7,7 +7,7 @@
 -- STATUS: supabase/migration-notes/1137-retire-old-flame-regen.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base (the APPLIED 1069 hunt-sessions catalogue wrote
 --   hr_hunt_limits' two flame_regen_* rows; tools/gen-hunt-sessions.mjs RETIRING_LIMITS still emits them so --check matches that applied
---   file; this file deletes them once their one reader is gone) and before 1138-arm-inner-flame.sql (the switch).
+--   file; this file deletes them once their one reader is gone) and before 1140-arm-inner-flame.sql (the switch).
 -- EDGE: src/core/vitals.js REGEN_BASE_PM (the engine's twin of §1). Either order is safe for money and drops (no settle bound reads regen);
 --   deploy the edge first so the fight and hr_vitals_of agree from the first settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.

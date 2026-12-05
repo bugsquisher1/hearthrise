@@ -22,7 +22,7 @@
 //   IF-3 NAMED    a Den Knot burns ONCE for a hero at Inner Flame 1 (1137-retire-old-flame-regen.sql:
 //                 no Level asked, no XP paid): the item leaves the bag, one craft row (intent
 //                 hearth_burn:den_knot) naming the burst, one system line naming the hero, the body
-//                 at the Hearth, the answer's envelope; ON THE CHAIN AS SHIPPED (1138-arm-inner-flame.sql
+//                 at the Hearth, the answer's envelope; ON THE CHAIN AS SHIPPED (1140-arm-inner-flame.sql
 //                 lights inner_flame) the company flame rises by its Level's burst, and a burn at the
 //                 room stands it over the room by the burst once, never further; ANOTHER player's town
 //                 read in the square carries the amber flame (the shared surface); a retried key burns
@@ -223,8 +223,8 @@ const ARMS = {
     /* Inner Flame 1, under the Den Knot's old req_lv (1137: no Level is asked) */
     await setXp(db, U1, 0);
     if (!(fuel.req_lv > 1)) out.push('CONTROL: the Den Knot\'s old req_lv is ' + fuel.req_lv + ', so Level 1 proves no gate');
-    /* THE CHAIN AS SHIPPED: 1138-arm-inner-flame.sql lights the company flame */
-    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1138-arm-inner-flame.sql lights it for v0.3.0');
+    /* THE CHAIN AS SHIPPED: 1140-arm-inner-flame.sql lights the company flame */
+    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1140-arm-inner-flame.sql lights it for v0.3.0');
     const burst = Number(await one(db, 'select public.hr_flame_burst_mpts(1)'));
     const room = Number(await one(db, 'select public.hr_flame_room_mpts(1)'));
     const x0 = await xp(db, U1);

@@ -1,12 +1,12 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1138-arm-inner-flame.sql — THE COMPANY FLAME ON FOR v0.3.0: the server switch `inner_flame` lit
+-- supabase/migrations/1140-arm-inner-flame.sql — THE COMPANY FLAME ON FOR v0.3.0: the server switch `inner_flame` lit
 --   (lane/cloud-company-flame, systems engineer, 2026-12-05; 02-architecture.md 2b "The Inner Flame is luck", 20-v030-the-roads.md F1,
 --   21-flame-temper-imbue-loot.md section 1; the pattern is 1136-arm-traits.sql's).
 --
--- STATUS: supabase/migration-notes/1138-arm-inner-flame.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1140-arm-inner-flame.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): LAST on this lane, after 1136-arm-traits.sql (trait_drops lit: the roll the
---   flame's luck feeds) and 1137-retire-old-flame-regen.sql (the old skill's regen and the named fuel's XP and Level gone, the named fuel's
---   burst written). §0 refuses without both.
+--   flame's luck feeds), 1137-retire-old-flame-regen.sql (the old skill's regen and the named fuel's XP and Level gone, the named fuel's
+--   burst written) and 1139-flame-spares-cover.sql (the walk spares what a window's sell-to-cover sells). §0 refuses without all three.
 -- EDGE FIRST: deploy the edge that carries this lane BEFORE this apply (src/core/vitals.js REGEN_BASE_PM; the hunt's Remains claims are
 --   the edge's since 1074 and read the instance's `flame`, null until this flip, so the edge is safe either side of it).
 -- CLIENT: the Hearth panel (src/shell/windows/hearth.js, src/session/flame-intents.js) rides the same release; it renders the `flame`
@@ -30,7 +30,7 @@
 --   no claim and lands as before. The UPDATE matches only a row not already on, so a second apply writes nothing: the second apply is
 --   byte-identical. §1 compares every OTHER flag row before and after and refuses if one moved.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-70, with S-69 for 1137) ──
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-70, with S-69 for 1137 and S-71 for 1139) ──
 -- Lit: the settle re-proves every Remains claim against the member's own delta, its span, one seq order and the kill bound (1074, FS-4);
 --   the burn and the stoke rule are server-catalogue verbs on the caller's own account, keyed, rate-gated and journalled (hr_flame_burn's
 --   ledger row names units, band, top and both heights). The luck is bounded by the room (hr_flame_luck_pm of at most room + burst) and is
@@ -58,6 +58,9 @@ begin
      or position('flame_too_low' in (select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure)) > 0
      or position('hr_flame_burst_mpts' in (select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure)) = 0 then
     raise exception 'arm-inner-flame §0: the old Inner Flame skill still gives regen or gates a named fuel (1137-retire-old-flame-regen.sql first)'; end if;
+  -- 1139 landed: lit, the fire never takes what a thin purse's cover sells (else every such window is refused cover_over)
+  if position('FLAME-SPARES-COVER (1139-flame-spares-cover.sql)' in (select prosrc from pg_proc where oid = 'public.hr_flame_settle(uuid,text,jsonb)'::regprocedure)) = 0 then
+    raise exception 'arm-inner-flame §0: the settle''s walk still burns what the cover sells (1139-flame-spares-cover.sql first)'; end if;
   if to_regprocedure('public.hr_flame_view(uuid,integer)') is null or to_regprocedure('public.hr_flame_burn(text,integer,integer,uuid)') is null
      or to_regprocedure('public.hr_flame_stoke_set(jsonb,integer,uuid)') is null or to_regprocedure('public.hr_flame_session_freeze()') is null
      or to_regprocedure('public.hr_trait_drops_of(uuid,integer)') is null or to_regprocedure('public.hr_flame_settle(uuid,text,jsonb)') is null

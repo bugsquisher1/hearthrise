@@ -1,0 +1,4 @@
+{ "calls": {
+  "knight-attack-s": { "object": "e6b1bc58-8481-40c0-b361-77f9eed15927", "directions": ["south"], "action": "swings the sword in a wide cut from the right shoulder down to the left hip, then draws back to guard, the shield stays on the left arm, both feet stay planted, nothing else appears in the frame" },
+  "ranger-attack-e": { "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489", "directions": ["east"], "action": "draws the bow to the cheek, looses, lowers the bow, both feet stay planted, no arrow is drawn in flight, nothing else appears in the frame" },
+  "sorcerer-attack-s": { "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8", "directions": ["south"], "action": "thrusts the staff forward at chest height, the crystal flares for one frame, draws the staff back upright, the robe sways, nothing else appears in the frame" } } }

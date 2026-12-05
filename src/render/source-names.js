@@ -11,20 +11,22 @@
 //   an engine piece     src/data/text/fight.js piece_<id> (a blow the engine names itself: damage.js `bodyguard`, reactions.js `carry`)
 //   a reaction          the Roads node or option that grants it (src/data/talents.js `n`: Draining Sickness's heal, Shield Priest's)
 //   a worn Trait        its row's `name` (src/data/traits.js through gear-steps.js): a `dmg` or `heal` event's `tr` names the Traits that
-//                       held on it (src/core/hunt/trait-rules.js). DARK: no event carries one while GEAR_STEPS.traitsLive is false
+//                       held on it (src/core/hunt/trait-rules.js), on a hero that wears a Trait piece (live in v0.3.0)
 //   a worn imbuement    its row's `name` (src/data/imbue-rules.js): a worn Leech's heal names it (src/core/hunt/imbue-leech.js, damage.js
 //                       landHit). DARK: none is worn while the imbuements switch is off
 //
 //   nameOf(id)       the name, or null when nothing names `id` (tests/hunt-event-names.mjs holds every id the engine emits named)
 //   sourceName(id)   the name, else the id spelled out: a source this build does not know still reads as words, never as a code
 //   traitNames(ev)   the names of the Traits an event's `tr` lists, in its order ([] for none)
+//   traitRule(id, rank)   what a Trait does at a rank, in a player's words: its row's `tip` with the rank's shown percent
+//                    (GEAR_STEPS.shownPct; lane/traits-live: a piece's card names its rule, not its name alone), or null
 // ════════════════════════════════════════════════════════════════════════
 import { ABILITIES } from '../data/abilities.js';
 import { spellRow } from '../data/monster-spells.js';
 import { roleSpellRow } from '../data/monster-roles.js';
 import { STATUSES } from '../data/statuses.js';
 import { TALENT_NODES } from '../data/talents.js';
-import { TRAITS } from '../data/gear-steps.js';
+import { TRAITS, GEAR_STEPS } from '../data/gear-steps.js';
 import { IMBUE_RULES } from '../data/imbue-rules.js';
 import { t, hasText } from './player-text.js';
 
@@ -61,6 +63,13 @@ export function nameOf(id) {
 export function traitNames(ev) {
   const tr = ev && typeof ev.tr === 'string' && ev.tr ? ev.tr.split(',') : [];
   return tr.map((id) => sourceName(id));
+}
+
+/** What Trait `id` does at `rank` (1 to 3; the header's traitRule), or null for an id no Trait has. */
+export function traitRule(id, rank) {
+  if (typeof id !== 'string' || !Object.hasOwn(TRAITS, id) || typeof TRAITS[id].tip !== 'string') return null;
+  const shown = GEAR_STEPS.shownPct, i = Math.max(0, Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1);
+  return TRAITS[id].tip.replace('{pct}', String(shown.rank[i])).replace('{gain}', String(shown.tradeGain[i]));
 }
 
 const spelled = (id) => { const s = String(id).replace(/_/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };

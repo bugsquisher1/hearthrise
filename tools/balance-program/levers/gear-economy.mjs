@@ -105,15 +105,15 @@ export const GEAR_ECONOMY = [
     range: 'rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)',
     touches: 'how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
-    perturb: NP('not-built', 'no roller or fight reads Traits until wave 4 (V7 sizes them on the engine)'),
+    perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7)'),
     ev: 'STATED (04 section 10: 6 steps of spread on a 20-step tier)' }),
   L('gear.traits', 'equipment', 'content', 'Traits: the rule, its condition and its source', {
     rows: rows('the 40 Traits (when values, slot, source, key; lane/traits-20)', [home(TR + '#TRAITS', 'keys')]),
     def: 'each Trait raises offense, defense or heal by its rank\'s steps while its `when` (a bar condition) holds; it rolls on its source ground',
     range: 'a `when` value inside its condition\'s picker (GS-4); never the always-true condition',
-    touches: 'which hero wants which Rare on which ground (hidden until wave 4)', out: [...KILL, ...SURVIVE], f: [],
+    touches: 'which hero wants which Rare on which ground (live in v0.3.0: the 15 of the open grounds)', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-4 and GS-5 the rows']], testReads: ['TRAITS'],
-    perturb: NP('not-built', 'hidden: nothing rolls or plays them'),
+    perturb: NP('not-in-runs', 'live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql); the matrix cells wear none: v1-climb --traits plays them'),
     ev: 'STATED (Tyler picked all 40 of 14-trait-candidates.md, 2026-11-22)' }),
   L('gear.signatures', 'equipment', 'content', 'Signatures: each named piece\'s one rule, as reaction rows', {
     rows: rows('the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`)', [home('src/data/signatures.js#SIGNATURES', 'keys')]),
@@ -131,7 +131,7 @@ export const GEAR_ECONOMY = [
     range: 'each rung inside its band (rare 30 to 60, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
-    perturb: NP('not-built', 'dark: GEAR_STEPS.traitsLive false, nothing hands the settle a roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
+    perturb: NP('not-in-runs', 'live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
     ev: 'STATED (09-crafting 5.6 and 13-market 3.2: 40 and 400; 15: 30 to 60; 12-targets 3.3: x1 to x3; 21 D-4: the top rank)' }),
   L('gear.trait-trade', 'equipment', 'global', 'A trade Trait\'s gain, and the percents a Trait card shows', {
     at: [at(GS, 'tradeSteps: Object.freeze([7, 13, 18]),'), at(GS, 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),')],
@@ -139,7 +139,7 @@ export const GEAR_ECONOMY = [
     range: 'gain over its cost, net at most one rank, rank 3 gain at most conditionalStepsMax; a shown percent within 0.25 of its steps at powerStep (GS-3)',
     touches: 'how much a risk/reward Trait pays against what it costs, and what the card says', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
-    perturb: NP('not-built', 'hidden: nothing rolls or plays Traits until wave 4'),
+    perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
   L('gear.ground-tier', 'equipment', 'archetype', 'The base tier a scale ground drops', {
     at: [at('src/data/danger.js', "gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'),")],

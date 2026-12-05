@@ -4,13 +4,14 @@
 //   pieceName(p)          the piece's name: its Signature's, else its base item's
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
+//   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
 //   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id)
 // Display only: every fact is the server's row (src/session/piece-sections.js). Nothing here counts or prices.
 // ════════════════════════════════════════════════════════════════════════
-import { nameOf } from '../render/source-names.js';
+import { nameOf, traitRule } from '../render/source-names.js';
 import { SIGNATURES } from '../data/signatures.js';
 import { itemName } from './widgets/bits.js';
 import { huntName } from '../session/party-sections.js';
@@ -31,6 +32,9 @@ export const pieceName = (p) => (p && p.signature && own(SIGNATURES, p.signature
 export const standingWord = (p) => (p && STANDING.includes(p.rarity) ? t('item.rarity_' + p.rarity) : '');
 export function traitWords(p) {
   return (p && p.traits ? p.traits : []).map((tr) => (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : '')).join(' · ');
+}
+export function traitRules(p) {
+  return (p && p.traits ? p.traits : []).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
 export function foundWords(p) {
   if (!p) return '';

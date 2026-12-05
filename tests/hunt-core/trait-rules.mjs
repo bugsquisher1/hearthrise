@@ -1,4 +1,4 @@
-// tests/hunt-core/trait-rules.mjs — A WORN TRAIT IN THE FIGHT: every one of the 40 rows plays its rule, dark for players (lane/traits-in-engine,
+// tests/hunt-core/trait-rules.mjs — A WORN TRAIT IN THE FIGHT: every one of the 40 rows plays its rule, live in v0.3.0 (lane/traits-in-engine,
 // systems, 2026-11-23; src/core/hunt/trait-rules.js, src/data/traits.js, 12-targets.md section 8, 19-power-ledger.md row 5). Run by run-all.mjs.
 //
 //   worn-list        the list the engine plays: an unknown id, a rank outside 1 to 3 and a Trait past its slot's pieces dropped; the key
@@ -16,9 +16,10 @@
 //   lab-kits         the Lab's Rare and Very Rare kits (tools/balance-program/trait-kits.mjs) are wearable: rank III, one a key, each slot
 //                    within the room the worn kit gives (no shield Trait beside a two-hander); lucky only the seat's own; the census covers
 //                    all 40 in wearable sets; a theory wears a party-wide key once a party
-//   dark             GEAR_STEPS.traitsLive is false and no src or server file but the engine's three readers names `wornTraits` (nothing
-//                    hands a hero a worn Trait); a hero with none writes no field and its rows come back untouched (the switch off plays
-//                    as before: engine-parity holds with no re-pin)
+//   live             (lane/traits-live, 2026-12-05) GEAR_STEPS.traitsLive is true (1136-arm-traits.sql lights the server's trait_pieces:
+//                    red if it goes back off) and no src or server file but the engine's three readers and the settle's read names
+//                    `wornTraits` (only the server's own read hands a hero a worn Trait); a hero with none writes no field and its rows
+//                    come back untouched (a hero who wears none plays as before: engine-parity holds with no re-pin)
 //
 // mutant-anchors: src/core/hunt/trait-rules.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/hunt/heal-rules.js src/core/hunt-spawn.js src/core/member.js src/core/combat-sim.js src/render/source-names.js src/hunt-view/combat-log.js src/data/gear-steps.js tools/balance-program/trait-kits.mjs supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/accrue-hunt.js
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -301,8 +302,8 @@ const cases = {
     if (new Set(party).size !== party.length) return 'a party-wide key worn twice in one party';
     return null;
   },
-  dark: (M) => {
-    if (M.GS.GEAR_STEPS.traitsLive !== false) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': worn Traits are dark until wave 4';
+  live: (M) => {
+    if (M.GS.GEAR_STEPS.traitsLive !== true) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': worn Traits play in v0.3.0 (1136-arm-traits.sql)';
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_traits`, null while
        the server's `trait_pieces` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js']);
@@ -317,7 +318,7 @@ const cases = {
     };
     const files = [...walk(join(M.root, 'src'), 'src', []), ...walk(join(M.root, 'supabase', 'functions'), 'supabase/functions', [])];
     if (files.length < 50) return 'CONTROL: ' + files.length + ' files read';
-    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait while Traits are dark';
+    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
     /* the settle hands only the read's own field, never a list of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornTraits\b/.test(strip(settle[1])) && !/_wornTraits: Array\.isArray\(m\.worn_traits\) && m\.worn_traits\.length \? m\.worn_traits : null,/.test(settle[1])) return 'hunt-settle.js hands worn Traits that are not the server read\'s worn_traits';
@@ -362,12 +363,12 @@ const mutants = [
   { name: 'the log forgets the Traits', case: 'view-names', edits: [['src/hunt-view/combat-log.js', 'text: ev.tr ? traitsSaid(ev, text) : text });', 'text });']] },
   { name: 'a Lab kit ignores a slot\'s room', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', "      if (keys.has(t.key) || (used[t.slot] || 0) >= (room[t.slot] || 0)) continue;", '      if (keys.has(t.key)) continue;']] },
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
-  { name: 'Traits switched on', case: 'dark', edits: [['src/data/gear-steps.js', '  traitsLive: false,', '  traitsLive: true,']] },
-  { name: 'the settle hands a hero its worn Traits', case: 'dark', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
-  { name: 'a hero whose Traits went keeps its rules', case: 'dark', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
+  { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
+  { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
+  { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
-  { name: 'another server file hands worn Traits', case: 'dark', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
-  { name: 'the settle hands worn Traits of its own making', case: 'dark', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '_wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,', "_wornTraits: [{ id: 'last_file', rank: 3 }],"]] },
+  { name: 'another server file hands worn Traits', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
+  { name: 'the settle hands worn Traits of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '_wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,', "_wornTraits: [{ id: 'last_file', rank: 3 }],"]] },
 ];
 
 /* the suite: cases on the repo, each mutant on a planted copy must be caught (h1's rule) */

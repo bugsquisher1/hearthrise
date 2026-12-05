@@ -164,6 +164,9 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
+  /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
+     the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
+  hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
   /* The factions (2027-04-22-faction-standing.sql, behind the `factions` switch 2027-04-23-faction-section.sql): a slot, a side or a piece
      id and a fresh key, never a number; the server reads the Krell count, standing, swap time and cooldown itself. Moves no value. */
   hr_faction_join: 'join a side once, after the server counted this hero\'s Krell kill (faction-intents.js joinFaction)',

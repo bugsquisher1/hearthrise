@@ -2,10 +2,11 @@
 // ════════════════════════════════════════════════════════════════════════
 // tools/release-plan.mjs — THE BIG RELEASE'S APPLY ORDER AND ITS EDGE POINT, DERIVED FROM THE SIDECARS (lane/r6-release-plan, 2026-11-22).
 //
-//   node tools/release-plan.mjs                     the plan: every STAGED file from 1009 on, in replay order, its fate, the edge point
+//   node tools/release-plan.mjs                     the plan: every STAGED file, in replay order, its fate, the edge point
 //   node tools/release-plan.mjs --strict            the same, and exit 1 while anything is still owed (held, blocked)
 //   node tools/release-plan.mjs --keep 1012,1028    a what-if: those files' fate is Keep for this run (nothing is written)
-//   node tools/release-plan.mjs --from 1009         the first sequence it plans (default 1009)
+//   node tools/release-plan.mjs --from 1136         the first sequence it plans (default: the first STAGED file, or one past the chain's
+//                                                   last numbered file when none is; v0.3.0 planned from 1009 and shipped 1009-1135)
 //   node tools/release-plan.mjs --json              the plan as JSON
 //   node tools/release-plan.mjs --replay            and PROVE it: replay the whole chain on PGlite with every held and blocked file
 //                                                   blanked; a release file that needed one of them fails to apply (a dependency the
@@ -26,6 +27,8 @@
 //   an order no replay has proven is not offered. A file is planned when its note's leading claim is STAGED and its sequence >= --from.
 // FATE (12-targets 2.7): Keep -> planned; Retire / Re-cut -> HELD (out of this release, owed). A file the table does not name is Keep
 //   (the handoff's order, or newer). "Keep, re-derived after NNNN" waits on NNNN: if NNNN is held, so is the re-derivation (BLOCKED).
+//   The table holds the NEXT release's fates only. A row on a file that is not STAGED is STALE and refuses the plan; on an APPLIED file
+//   the refusal says so, because the release that shipped it spent the row, and the row leaves the table in the apply's own commit.
 //   A RETIRED file leaves the chain only by `node tools/chain-retire.mjs --retire` with its end state proven identical; that tool takes
 //   APPLIED catalogues only, so a STAGED file it cannot take is listed as OWED with what carries it.
 // DEPENDENCY. Read from the note's own words (the sidecar is the only placement record, CLAUDE.md section 4 rule 12):
@@ -196,11 +199,28 @@ function fileOfRow(row, files) {
 
 // ── THE PLAN (pure) ──────────────────────────────────────────────────────────
 /**
- * @param {{chain:string[], notes:Record<string,any>, fateRows:object[], from?:number, keep?:number[]}} input
- *   chain: every replayed file in replay order (applied or not); notes: file -> note; fateRows: fatesFrom(12-targets)
- * @returns {{plan:object[], edgeAfter:string|null, held:object[], blocked:object[], refusals:string[], owed:string[], files:object[], unfated:object}}
+ * The first sequence the next release plans: the first STAGED numbered file, or one past the chain's last numbered file when nothing is
+ * STAGED (a release just shipped). Never a constant: a constant is the release before's start, and every file it shipped reads as owed.
  */
-export function planOf({ chain, notes, fateRows, from = 1009, keep = [] }, rules = RULES) {
+export function firstStagedSeq(chain, notes) {
+  let first = null, last = 0;
+  for (const f of chain) {
+    const q = seqOfName(f);
+    if (q === null) continue;
+    if (q > last) last = q;
+    if (claimOf(noteText(notes[f])).kind === 'staged' && (first === null || q < first)) first = q;
+  }
+  return first !== null ? first : last + 1;
+}
+
+/**
+ * @param {{chain:string[], notes:Record<string,any>, fateRows:object[], from?:number, keep?:number[]}} input
+ *   chain: every replayed file in replay order (applied or not); notes: file -> note; fateRows: fatesFrom(12-targets);
+ *   from: the first sequence planned (default firstStagedSeq)
+ * @returns {{from:number, plan:object[], edgeAfter:string|null, held:object[], blocked:object[], refusals:string[], owed:string[], files:object[], unfated:object}}
+ */
+export function planOf({ chain, notes, fateRows, from, keep = [] }, rules = RULES) {
+  if (from === undefined || from === null) from = firstStagedSeq(chain, notes);
   const refusals = [];
   const pos = new Map(chain.map((f, i) => [f, i]));
   const staged = chain.filter((f) => { const q = seqOfName(f); return q !== null && q >= from && claimOf(noteText(notes[f])).kind === 'staged'; });
@@ -219,7 +239,14 @@ export function planOf({ chain, notes, fateRows, from = 1009, keep = [] }, rules
   for (const row of fateRows) {
     const f = fileOfRow(row, chain);
     if (!f) { if (rules.staleFate) refusals.push(`STALE FATE: 12-targets 2.7 names ${row.seq} ${row.words.join(' ')}, which no chain file matches`); continue; }
-    if (!stagedSet.has(f)) { if (rules.staleFate) refusals.push(`STALE FATE: 12-targets 2.7 rules on ${f}, which is not STAGED from ${from} on`); continue; }
+    if (!stagedSet.has(f)) {
+      if (rules.staleFate) {
+        refusals.push(claimOf(noteText(notes[f])).kind === 'applied'
+          ? `STALE FATE: 12-targets 2.7 rules on ${f}, which is APPLIED: the release that shipped it spent the row, so the row leaves the table (this plan starts at ${from})`
+          : `STALE FATE: 12-targets 2.7 rules on ${f}, which is not STAGED from ${from} on`);
+      }
+      continue;
+    }
     if (!row.fate) { refusals.push(`UNREAD FATE: ${f}: "${row.text}"`); continue; }
     fate.set(f, { fate: row.fate, why: `12-targets 2.7: ${row.text}`, derive: rules.fateDerive ? row.derive : null });
   }
@@ -323,6 +350,7 @@ export function planOf({ chain, notes, fateRows, from = 1009, keep = [] }, rules
   }
 
   return {
+    from,
     plan: plan.map((x) => ({ file: x.file, edge: x.edge.cls, immediate: !!x.edge.immediate, why: x.edge.why, fate: fate.get(x.file).why })),
     edgeAfter: lastBefore ? lastBefore.file : null,
     held: held.map((f) => ({ file: f, fate: fate.get(f).fate, why: fate.get(f).why })),
@@ -340,7 +368,7 @@ export function realInput(root = ROOT) {
 
 function render(p) {
   const lines = [];
-  lines.push(`RELEASE PLAN: ${p.plan.length} file(s) in replay order; the hr-accrue edge deploys ${p.edgeAfter ? `right after ${p.edgeAfter}` : 'first (no file must precede it)'}`);
+  lines.push(`RELEASE PLAN from ${p.from}: ${p.plan.length} file(s) in replay order; the hr-accrue edge deploys ${p.edgeAfter ? `right after ${p.edgeAfter}` : 'first (no file must precede it)'}`);
   let i = 0, placed = !p.edgeAfter;
   if (placed) lines.push('   >>> EDGE DEPLOY (hr-accrue) <<<');
   for (const x of p.plan) {
@@ -420,6 +448,16 @@ export const CASES = [
   (p) => p.blocked.some((b) => b.file === '1010-b.sql' && b.kind === 're-derived after')],
   ['a fate row for no chain file is stale', () => planOf({ chain: ['1009-a.sql'], notes: { '1009-a.sql': N('EDGE: none.') }, fateRows: fatesFrom(FATES([['1077 gone', 'Retire']])) }, RULES),
   (p) => p.refusals.some((r) => /STALE FATE/.test(r))],
+  /* a release shipped (2026-12-05: v0.3.0 applied 1009-1135 and left 12-targets 2.7's 30 rows behind): the plan starts past it, and a row
+     on a shipped file is spent, refused by name until it leaves the table */
+  ['a fate row on an APPLIED file is stale: the release that shipped it spent it', () => planOf({ chain: ['1009-a.sql', '1010-b.sql'],
+    notes: { '1009-a.sql': 'APPLIED 2026-12-05 by the Coordinator. Was: STAGED, NOT APPLIED (lane/x).', '1010-b.sql': N('EDGE: none.') }, fateRows: fatesFrom(FATES([['1009 a', 'Keep']])) }, RULES),
+  (p) => p.refusals.some((r) => /STALE FATE: .*1009-a\.sql, which is APPLIED/.test(r)) && p.from === 1010 && p.plan.map((x) => x.file).join() === '1010-b.sql'],
+  ['the next release plans from its first STAGED file, and past the chain when nothing is STAGED', () => ({
+    staged: planOf({ chain: ['0999-old.sql', '1009-a.sql', '1010-b.sql', '1012-c.sql'], notes: { '0999-old.sql': 'APPLIED', '1009-a.sql': 'APPLIED',
+      '1010-b.sql': N('EDGE: none.'), '1012-c.sql': N('ORDER: after 1010. EDGE: none.') }, fateRows: [] }, RULES),
+    shipped: planOf({ chain: ['1009-a.sql', '1010-b.sql'], notes: { '1009-a.sql': 'APPLIED', '1010-b.sql': 'APPLIED' }, fateRows: [] }, RULES) }),
+  (p) => p.staged.from === 1010 && p.staged.plan.length === 2 && !p.staged.refusals.length && p.shipped.from === 1011 && !p.shipped.plan.length && !p.shipped.refusals.length],
   ['"folded into" makes the cut wait on the files that hold its half', () => planOf({ chain: ['1009-a.sql', '1010-b.sql'],
     notes: { '1009-a.sql': N('EDGE: none.'), '1010-b.sql': N('The other half is folded into the STAGED 1009-a. EDGE: none.') }, fateRows: fatesFrom(FATES([['1009 a', 'Retire']])) }, RULES),
   (p) => p.blocked.some((b) => b.file === '1010-b.sql' && b.kind === 'folded into')],
@@ -449,10 +487,10 @@ function runCases(rules) {
 function selftest() {
   const red = runCases(RULES);
   for (const [name] of CASES) console.log(`  ${red.includes(name) ? 'x  ' : 'ok '} ${name}`);
-  /* the real tree: every STAGED file from 1009 is classed (an unclassed note is a refusal on release day; better to know now) */
+  /* the real tree: every STAGED file the next release plans is classed (an unclassed note is a refusal on release day; better to know now) */
   const p = planOf(realInput());
   const unclassed = p.files.filter((x) => !x.edge);
-  console.log(`  ${unclassed.length ? 'x  ' : 'ok '} the real tree: all ${p.files.length} STAGED sidecars from 1009 class at the edge${unclassed.length ? ': ' + unclassed.map((x) => x.file).join(', ') : ''}`);
+  console.log(`  ${unclassed.length ? 'x  ' : 'ok '} the real tree: all ${p.files.length} STAGED sidecars from ${p.from} class at the edge${unclassed.length ? ': ' + unclassed.map((x) => x.file).join(', ') : ''}`);
   if (red.length || unclassed.length) { console.error(`\nrelease-plan --selftest: ${red.length + (unclassed.length ? 1 : 0)} case(s) red`); process.exit(1); }
   console.log(`\nrelease-plan --selftest: all ${CASES.length} planted trees judged as they must be, and the real tree classes`);
 }
@@ -474,7 +512,7 @@ async function main(argv) {
   if (argv.includes('--mutate')) return mutate();
   const val = (k) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : null; };
   const keep = (val('--keep') || '').split(',').filter(Boolean).map(Number);
-  const from = val('--from') ? Number(val('--from')) : 1009;
+  const from = val('--from') ? Number(val('--from')) : undefined;
   const p = planOf({ ...realInput(), from, keep });
   if (argv.includes('--json')) console.log(JSON.stringify(p, null, 1));
   else console.log(render(p));

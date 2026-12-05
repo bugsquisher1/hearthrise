@@ -54,10 +54,7 @@ export const SHARE_TEXT = Object.freeze({
   news_got_it: 'Got it',
   news_030_fresh: 'Your heroes came with you into this version. Hunts, gear and prices work differently now, so look over each hero before you hunt.',
   news_030_lead: 'Hunts now run on Risk. Three recruits join your company, and your heroes work trades between hunts.',
-  news_030_talents: 'Talents · 1 point every Level from Level 2',
-  news_030_depth: 'Depth · Every ground runs from Depth 1 to 20',
   news_030_risk: 'Risk · Careful, Steady or Bold · Only Bold can die',
   news_030_recruits: 'Recruits · 3 more heroes join at Level 5',
   news_030_day: 'Hunting day · 12 hours, plus Shop blocks',
-  news_030_share: 'Share plan · Send your whole plan as a code',
 });

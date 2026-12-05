@@ -86,51 +86,21 @@ Every ruling below is the designer's and final. None is a money call.
 - **T-03 "Party class XP" (`tests/party-class-xp-line.mjs`)** enforces the 10-31 rule that a party only beats solo with mixed classes. The redesign drops that rule: a four earns more because it holds deeper. **Retire it** with that reason, and V4 takes its place: "four of one style loses to a mixed four, and no lineup is best on every ground."
 - R6 does both, each with a mutation proof that the new check still bites.
 
-### 2.7 The 33 staged files missing from the apply order
+### 2.7 The fate table: the next release's staged files
 
-**How it plays:** players never see these. They all ship in this release. Old-design numbers are then replaced by new files as each redesign wave lands, not pulled out now.
+**How it plays:** players never see these. A STAGED file ships in the next release unless this table holds it out. Old-design numbers are replaced by new forward files as each redesign wave lands, not pulled out.
 
-**Re-fated 2026-11-22 (lane/r3c-fates), after `tools/release-plan.mjs`.** The first table (15 retire, 2 re-cut) could not ship. Today's `src/data` and `src/core` already hold the engine half of nearly every one of these files (`gen-hunt-sessions --check` matches 1012, 1021 and 1028), and the release's one hr-accrue deploy is packed from today's `src/`. Retiring a staged file would leave the database and the engine on two designs, or mean reverting `src` first. That is a lane of churn for numbers the redesign replaces within weeks anyway. A staged file also can't leave by `chain-retire` (it takes applied catalogues only). And the whole Danger scale (1054-1058) is built on these files: 1054 carries 1028 whole, 1055 reads 1016's curve, and 1048 and 1051 need 1032.
-
-**So the rule is now:** ship what `src` already plays, and let the redesign replace numbers through new forward files in its own wave. The "Replaced in" column below is that plan. The edge collision is cut out of the notes, not the SQL:
-- **1016 is re-cut to "either order"**, so it no longer needs the edge first. Between its apply and the one deploy, a Level 8-20 death can be refused once and then settles on the next tick, with nothing lost. Once 1054 is in, every settle waits for the world shape anyway.
-- **1020, 1023 and 1031 are withdrawn (lane/retire-tier-chain, 2026-11-26).** The tier rows and scaled hunts they carried are retired, and `1072-retire-tier-chain.sql` drops their tables.
-- **1028 goes "before" the edge**, by the Coordinator's ruling: 1054 carries it whole, the two apply back to back, and the single deploy follows 1054.
+**The table holds the next release's fates only.** A row names a STAGED file and its fate: Keep, Retire, Re-cut, or "Keep, re-derived after NNNN" (it waits on NNNN). A file it does not name is Keep. `node tools/release-plan.mjs` reads it, plans from the first STAGED file, and refuses a row on any file that is not STAGED. A row on an APPLIED file is spent: the release that shipped it used it, so the Coordinator's apply commit takes the shipped rows out with the sidecars it flips. `--strict` fails while a held or blocked file is owed.
 
 | File | Fate | Replaced in | Why it ships now |
 |---|---|---|---|
-| 1009 approved-rows alpha catalogue | Keep | Wave 2 (depth pay, bands) | The engine's rows already match it |
-| 1010 approved-rows gold ladders | Keep | Wave 5 (prices from `wage(L)`) | Same |
-| 1011 approved-rows unlock offers | Keep | Wave 5 | Same |
-| 1012 approved-rows hunt-sessions catalogue | Keep | Wave 2 | Carried by 1021 and 1032; `src/data` matches it |
-| 1013 approved-rows town-works catalogue | Keep | Wave 5 (company trades) | The engine's rows already match it |
-| 1014 works-goal-sized | Keep | Wave 5 | 1043 (the Great Hearth) needs it. Stays on the Security list |
-| 1016 level-curve new player | Keep, edge re-cut to either order | Wave 1 finish (the hours table) | 1055 reads this curve (Level 9: 625 in the engine) |
-| 1017 tend the field | Keep | Not replaced | Farming in one press is the first principle at work |
-| 1021 to-hit ratio hunt-sessions catalogue | Keep | Wave 3 | Carried by 1028, so by 1054 |
-| 1022 to-hit ratio hearthfind catalogue | Keep | Wave 3 | Carried by 1030 |
-| 1026 job counts | Keep, re-cut in R12 (2026-11-22) | Wave 5 (company trades: 1059-company-trades) | Its engine half is in `src`, and 1040 restates `hr_apply` with it. "A job takes a count" saves repeated decisions, so it stays. R12 withdrew the THEN of hunt, its sweep and cron job (D-11) and re-derived 1040 |
-| 1027 spell-rule default bar | Keep | Wave 3 (move list) | The engine's bar already plays it |
-| 1028 spell-rule hunt-sessions catalogue | Keep, edge before, with 1054 | Wave 3 | 1054 carries it whole |
-| 1029 spell-rule rune spells | Keep | Wave 3 | Same deploy as 1028 |
-| 1030 spell-rule hearthfind catalogue | Keep | Wave 3 | Same deploy as 1028 |
-| 1032 approved cuts | Keep | Not replaced | Cutting the old dungeons and the scrip holds under any design. 1048 and 1051 need it |
-| 1033 approved-cuts items catalogue | Keep | Not replaced | Same cut |
-| 1034 approved-cuts tally | Keep | Not replaced | Same cut |
-| 1035 approved-cuts unlocks | Keep | Not replaced | Same cut |
-| 1036 four starter slots | Keep | Not replaced | The Level 5 recruits need the slots. The first screen still shows one hero (RD-Q6 a) |
-| 1037 first-hour kit lines | Keep | Not replaced | The starting kit |
-| 1038 start kits | Keep | Not replaced | Security list (a grant) |
-| 1039 account coach | Keep | Not replaced | Lessons taught once an account |
-| 1040 rested bank cut | Keep, re-derived in R12 after 1026 | Not replaced | Removes a small bonus nobody feels |
-| 1040 social catalogue | Keep | Not replaced | FB-12 |
-| 1041 social clans | Keep | Not replaced | Security list (100,000 gold founding) |
-| 1042 live-events catalogue | Keep | Not replaced | The Coordinator sets the calendar anchor at apply |
-| 1043 the Great Hearth | Keep | Not replaced | FB-12 |
-| 1044 friend link | Keep | Not replaced | FB-12 |
-| 1045 ground presence | Keep | Not replaced | FB-12 |
 
-Totals: 33 keep (3 with an edge re-cut in their notes), 0 retire. `node tools/release-plan.mjs --strict` reads this table.
+**Shipped in v0.3.0 (applied 2026-12-05).** This table's 30 rows (1009 to 1045, re-fated 2026-11-22 by lane/r3c-fates) all shipped as Keep, so they left it: the rule was to ship what `src` already played and let the redesign replace numbers through forward files in its own wave. 1020, 1023 and 1031 were withdrawn on 2026-11-26 (`1072-retire-tier-chain.sql` dropped their tables). The waves that replace the shipped numbers:
+- **Wave 1 finish (the hours table):** 1016 level-curve new player.
+- **Wave 2 (depth pay, bands):** 1009 approved-rows alpha catalogue and 1012 hunt-sessions catalogue.
+- **Wave 3 (the move list):** 1021 and 1022 (to-hit ratio), 1027 to 1030 (spell rule).
+- **Wave 5 (company trades, prices from `wage(L)`):** 1010 gold ladders, 1011 unlock offers, 1013 town-works catalogue, 1014 works-goal-sized, 1026 job counts (through 1059-company-trades).
+- **Not replaced:** 1017 tend the field, 1032 to 1035 (the approved cuts), 1036 to 1039 (starter slots, first-hour kit, start kits, account coach), 1040 rested bank cut, and 1040 to 1045 (social catalogue, clans, live events, the Great Hearth, friend link, ground presence).
 
 ### 2.8 The naming pass
 
@@ -458,7 +428,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 - **Hask's Bargain** paid its cost in damage taken, so on a back-row hero who is rarely struck it was free offense. Below 90% health the trade lives where the blows land: the front pays it and gains on the same blows, and a hero who is never hit gets nothing from it. Its numbers are unchanged (net 3 / 6 / 8 steps).
 - **First Rank and Early Start** read the hero's own health, which a strong four keeps over 90% most of the hunt. Reading the target's health makes them the opening of each kill, alike for every seat. Over 90% was too narrow in packed pulls (2 to 6%: the area casts wear a target down before it is picked), so the line is 70%.
 - **Nothing was shrunk.** Every rank keeps its steps (4 / 7 / 10, shown +1.5 / 2.5 / 3.5%).
-- **V7 still owes the full check** on every scale ground and seat. Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
+- **V7 still owes the full check** on every scale ground and seat (read on the five open Trait grounds, 2026-12-05: 8.12). Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
 - **Tests:** `tests/hunt-core/trait-rules.mjs` (a scene for the target's health; the real settle wears Hask's Bargain on the tank, where it holds), `tests/gear-steps.mjs` (tooltips).
 
 **Walk-through (a steel set on the Warrens, today's data only):**
@@ -715,6 +685,49 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 | 6. A Rare roll: the Trait roll, per roller, at its chance x depth x (1 + its company's fire) with its own pity | `trait-roll.js rollKillFor`, `personal-loot.js`, 1074's frozen luck | Dark: `trait_drops` off until wave 4 |
 | 7. Coin splits four ways, the remainder starting at the same seat as step 4 | `party-split.js splitEven` | Yes |
 | 8. The Big Bones burn on that hero's company fire by its stoke rule | `inner-flame.js` REMAINS holds `big_bones` | Yes, once 1074 lights |
+
+### 8.12 Traits on, Rares only, and V7 on the five open grounds, ruled (2026-12-05, designer and systems, lane/traits-live)
+
+**How it plays:** every hunt on Muster Barrows, Hask's Ford, the Slake, the Pyre Field and Krell's Hold can now find a Rare: a piece of the ground's tier with one Trait, at rank I (rank II on the Pyre Field and the Hold). Its card names the Trait and what it does. Two-Trait Very Rares come in a later patch.
+
+**Built, APPLIED 2026-12-05:** `1136-arm-traits.sql` lights `trait_drops` and `trait_pieces` (with a §4 self-check). `GEAR_STEPS.traitsLive` is true. `1137-trait-pieces-catalogue.generated.sql` re-seeds the piece catalogue with the banned pair below. EDGE FIRST: the live edge rolls `['very_rare', 'rare']`, this one `['rare']`.
+
+| # | Call | Ruling | Why |
+|---|---|---|---|
+| 1 | How v0.3.x ships Rares without Very Rares | **A data line: `DROP_HOURS.rolls` is `['rare']`.** A rarity not listed draws no die and moves no pity. Very Rare joins (`['very_rare', 'rare']`) in the patch that ships it. The Lab plays pairs through the what-if `drops.rolls`, which the server never hands (DF-6) | The roller already reads its rarities from this list, so the edge, the Lab and the tests read one line. Very Rares never arrive by a flip alone: their patch re-reads the pairs on every ground a second Trait can come from (the pair rule draws it from any ground, staged ones too) and moves the edge with the banned list anyway. A server switch would be a second gate the edge and SQL must agree on, and a state where one says on and the other off |
+| 2 | V7's pairs: File Breaker with Ram's Head is the best Very Rare weapon in 42% of cells (over `dominanceMaxPm` 40%) | **Banned** (`veryRareBanned`, and the server's `hr_piece_rules` through 1137) | The plan's own fix (8.1 step 4): a pair over the line goes on the list, never a smaller number. Nothing rolls it in v0.3.x either way. The Very Rare patch reads the pairs again with the staged grounds' Traits in the pool |
+| 3 | Gate 6 (20 section 5): File Breaker is the top Trait in 40% of cells, over 25%. It is in 52% of best kits, over 40% | **Keep File Breaker as it is (8.4 kept it). Traits ship. The gate's Trait half is owned by the pool's next batch**, not by a number | It is the only mage-sized Trait of the 15 that roll, and the one area Trait every back-row seat casts into formula pulls. MEASURED with `--what-if`: at half its hold share, Ram's Head (37%) and Slack Water (31%) take the top; with Ram's Head halved too, Slack Water takes 63%. No `when` change clears the gate on this pool, which is 8.4's case: "the fix there is the pool's next batch". The 11 staged-ground Traits and the 14 cape and jewelry Traits (the bench's made piece) are that batch. No Trait is always on and the best kit is under half a tier (below), so the cost is variety, not power |
+| 4 | Six Traits are never worth a step on a Steady reference cell: Last File, Tarred Through, Pyre Tender, Carter's Flight, Scorched Grip, Long Rite | **Keep. Read on Bold before the Very Rare patch** | Each reads a hurt state (low health, a hurt party, a fall back) or two casters, which Steady's fall back and these grounds' rosters rarely reach. They are the Bold hero's and the caster ground's Traits by design (8: "earns its place on Bold"). The Bold cells (`run.sh` RISK=bold) were cut from this lane for time |
+| 5 | Step 2: most live Traits average 57 to 89% of their best ground over the five | **Read, not fixed here.** The five open grounds ask much the same questions (formula pulls with packs, brutes and a few casters) | A Trait's `when` is a party state here more than a ground's question. The owner is the grounds' rosters (R10, monster roles), and the staged grounds, built on one weakness or a caster wing, are where step 2 bites |
+| 6 | Visual read: a Rare's card said "Rare" and never which Trait or what it does | **Fixed.** The card names each Trait at its rank with its rule (`source-names.js traitRule`, the row's `tip` at the rank's shown percent), a free piece's slot line shows the card on hover, and the Rares strip's words carry the rule | A player who can't read what a find does can't choose it ("Why does this matter?") |
+
+**MEASURED** (`tools/balance-program/redesign/trait-depth/v7/run.sh` and `v7.mjs`; evidence `v7.txt`, `v7.json`): the reference company (MID kits at each ground's `refLevel`, v1-climb's `base` cell, Steady) in the tank's four and the mixed four on all five grounds and the axes' four on Muster Barrows, Hask's Ford and the Slake: 52 cells, a seat of a four on a ground. The census: plain 6 seeds x 10 h, then the 40 at rank III in three wearable sets, 6 seeds x 6 h each from the plain hold less 20, each seat's hold share of every Trait (MEASURED); expected steps and the best kits by `trait-kits.mjs theoryKits` (COMPUTED). The v0.3.0 pool is the 15 that roll plus Captain's Due on the Barrow-King's Mantle, as Rares.
+
+| Reading | Line | v0.3.0 pool | The 40 as Rares (record) |
+|---|---|---|---|
+| On top of a cell's kit | at most 25% (gate 6) | File Breaker 40% (mage 13, bow 4, healer 4). Next: First Rank 13%, Snuffed 13%, Ram's Head 15% | Hask's Bargain 38% |
+| In the best kit | at most 40% (8.1 step 3) | Slack Water 96% (its slot's only live rival, Goaded, reads a hurt party), File Breaker 52% | Slate Hand 98%, Slack Water 94%, Lime Pit 67%, Hask's Bargain and Sour Vault 60%, File Breaker 48% |
+| Always on (8.4: over half the events) | none | none: the highest median hold is File Breaker's 33% (max 47%). Worrier holds 64% on the axes' own bleeding targets, the party pick it is made for (Sour Vault's case, 8.4) | |
+| Best on no cell | none | the six of ruling 4 | 16 of 40 |
+| Very Rare pairs | at most 40% | (none roll) | File Breaker + Ram's Head 42%: banned. Next: File Breaker + Soft Scale 25% |
+
+**The best v0.3.0 kit, played** (rank III, the same dice, `run.sh` open): +5.3, +1.8 and +6.3 steps on Muster (tank, mixed, axes), +0.5 (the tank's four pins the top), +6.0 and +5.5 on the Ford, +3.8 and +8.3 on the Slake, +3.2 and -0.3 on the Pyre Field, +3.5 and +5.2 on Krell's Hold, se 0.3 to 3.5. One tier moves a hold about 16 steps (3.1a), so the best kit of the release is under half a tier, at rank III. Players find rank I and II.
+
+**Walk-through (a Level 60 mage's first Rare on Muster Barrows, real data):**
+
+| Step | What the hero holds or can reach (the steps before, plus its kit) | Doable? |
+|---|---|---|
+| 1. A Level 60 four with a mage enters Muster Barrows on Steady | Muster's band is 55 to 75 (`hunts.js`), on the scale (`DANGER_GROUNDS`) | Yes |
+| 2. Each kill rolls the mage's own Rare chance, a miss adds to its pity | `trait-roll.js rollKillFor`, `DROP_HOURS.rolls` `['rare']`, the read's pity (`hr_trait_drops_of`), lit by 1136 | Yes, once 1136 is applied on the new edge |
+| 3. A weapon Rare lands: File Breaker I on a Maple Wand | Muster's weapon cell (File Breaker, Snuffed) and its bases of the finder's kind (`traitBasesOf`, 8.6.1) | Yes (TP-2: 27 Rares on both doors, no Very Rare) |
+| 4. The alert says "Rare for the hero: Maple Wand · File Breaker I", the bag's Rares strip shows it | `piece-words.js pieceNewsOf`, `doll.js` strip | Yes (visual read 2026-12-05) |
+| 5. Its card reads "File Breaker I: +1.5% area damage when hitting 3+ enemies" | `item-tip.js`, `source-names.js traitRule` | Yes (visual read, IS-2) |
+| 6. In town it puts the wand on (Equip), and File Breaker plays on its area casts | `hr_piece_wear` (1072), `hr_worn_traits_of`, `trait-rules.js` | Yes (1136 §4, TP-3) |
+| 7. It never finds a two-Trait piece | `DROP_HOURS.rolls`, DF-6 | Yes, until the Very Rare patch |
+
+**Exploit review.** No bound moves: the land re-proves every piece (S-24) and the sale its price and day count (S-26), now reachable (S-69 on the security list). The one new window is the deploy order: 1136 applied under the old edge would roll Very Rares until the edge is deployed, so the edge goes first. A Very Rare the server receives is still landed if well formed; the fence is the edge's data.
+
+**Tests:** `tests/drop-formula.mjs` DF-6 (live, Rares only: the server's own roll on every open Trait ground, Very Rare hours planted fast, finds no Very Rare and moves no Very Rare pity; 5 new mutants), `tests/hunt-core/trait-rules.mjs` `live`, `tests/trait-pieces-db.mjs` TP-2 as shipped (both doors; 3 new mutants), `tests/envelope-contract.mjs` (the lit `pieces` section), `tests/item-standing.mjs` IS-2 (the card's Trait lines; 3 new mutants), the 1136 and 1137 self-checks.
 
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 

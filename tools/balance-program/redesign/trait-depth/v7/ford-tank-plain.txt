@@ -1,0 +1,31 @@
+
+V1 on hasks_ford (6 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady       649.3 +- 1        1.3  97.5   100    0.8    0.1     1.7     55.4      0     0  0 (0/0/0)                       6  {"hold":2153,"climb":1167,"fall":2}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.0008x  sd 0.0044  n 6  window 6 h  seeds 0.998 1.0053 1.0017 1.0026 0.9934 1.0039
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L52  coin 12496 +- 71  income 14654 +- 93  store 2954  kit share 0.2 (meal 221, drink 1376, charge 600, shot 757)  loot by band: common 487, uncommon 235, scarce 1436, other 0  n 6
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.729  bow 0.098  mage 0.072  healer 0.1
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       tank dps 10.26 land 59.45% hit 27.34 (6738.5/h) | bow dps 16.47 land 99.98% hit 85.25 (290.67/h) | mage dps 20.15 land 99.72% hit 61.8 (295.67/h) | healer dps 9.72 land 98.65% hit 80.81 (314/h)
+                    banded_pikeman(swarm) 214.9/h 31 s 434 | fordsunk(brute) 89.7/h 40.3 s 571 | bannerman(warder) 25.3/h 51 s 306 | ledger_wight(caster) 65.8/h 38.1 s 1527
+                    broke off by: fall:banded_pikeman@0 1, fall:ledger_wight@2 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":431,"brute":361,"caster":126,"warder":82} taken {"none":1000} | bow dealt {"swarm":453,"caster":249,"brute":229,"warder":69} taken {"none":1000} | mage dealt {"swarm":499,"caster":235,"brute":204,"warder":62} taken {"none":1000} | healer dealt {"swarm":441,"brute":343,"caster":135,"warder":81} taken {"none":1000}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 59.7 (depth 20)  free 114  spell 839  food 48  taken 24.85 pm/s
+
+wall 76 s

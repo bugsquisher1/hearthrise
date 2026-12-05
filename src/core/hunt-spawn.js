@@ -56,8 +56,8 @@ export function heroSetup(o) {
   /* THE ROADS (src/core/talents.js): the build the server projected (hr_talents_view `nodes`, none while the switch is off) */
   const talents = o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
   const { slots, fresh, borrowed, lentPm, discipline } = placedAt(o, role, talents);
-  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }]. DARK: nothing
-     hands one while GEAR_STEPS.traitsLive is false (tests/hunt-core/trait-rules.mjs dark); the Lab and the tests do */
+  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
+     the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
   /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection. DARK: nothing hands one while
      SIGNATURE_RULES.live is false (tests/hunt-core/signature-rules.mjs dark) */

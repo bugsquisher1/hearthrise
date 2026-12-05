@@ -59,8 +59,11 @@ export const DROP_HOURS = Object.freeze({
     very_rare: Object.freeze({ everyHours: 400, band: Object.freeze([300, 600]) }),
     signature: Object.freeze({ everyHours: 45, band: Object.freeze([30, 60]) }),
   }),
-  /* the rarities the Trait roller rolls, rarest first (one draw each, a hit on the rarer ends the kill's roll) */
-  rolls: Object.freeze(['very_rare', 'rare']),
+  /* the rarities the Trait roller rolls, rarest first (one draw each, a hit on the rarer ends the kill's roll). RARES ONLY in v0.3.0
+     (designer, lane/traits-live, 2026-12-05; 20-v030-the-roads.md 1.1: Very Rare is the next patch). 'very_rare' joins first, as
+     ['very_rare', 'rare'], in the patch that ships it, once V7's pair step plays every ground a second Trait can come from (12-targets 8.1
+     step 4, 8.12). Its hours, band, pity and pair rule stay as data; a rarity not listed draws no die and moves no pity (trait-roll.js) */
+  rolls: Object.freeze(['rare']),
   /* x1 at depth 1, x3 at depth 20 (12-targets 3.3), permille */
   depthPm: Object.freeze([1000, 3000]),
   topRankPm: 500,

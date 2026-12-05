@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "a965d08b47a8abb9",
+ "authored": "696d0cd5dd834c8c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -100,9 +100,9 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 40,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 46,
+   "not-playable:not-in-runs": 50,
    "variant": 5,
-   "not-playable:not-built": 28,
+   "not-playable:not-built": 24,
    "not-playable:sql-only": 6
   },
   "byTest": {
@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 741,
-  "typed": 21633,
+  "typed": 21634,
   "files": 258,
   "lever": 305,
   "notLever": 436,
@@ -5337,6 +5337,7 @@
      }
     ],
     "mentions": [
+     "tests/_alpha-windows.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5344,7 +5345,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5409,6 +5410,7 @@
      }
     ],
     "mentions": [
+     "tests/_alpha-windows.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5416,7 +5418,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5476,6 +5478,7 @@
      }
     ],
     "mentions": [
+     "tests/_alpha-windows.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5483,7 +5486,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5549,6 +5552,7 @@
      }
     ],
     "mentions": [
+     "tests/_alpha-windows.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5556,7 +5560,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7708,7 +7712,7 @@
      "tests/hunt-core/forest-cave.mjs",
      "tests/new-ground.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10814,7 +10818,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 71,
+    "mentionCount": 72,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11733,25 +11737,25 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 91,
+     "line": 93,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 92,
+     "line": 94,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 93,
+     "line": 95,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 94,
+     "line": 96,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -11812,8 +11816,8 @@
    },
    "perturb": {
     "kind": "not-playable",
-    "gap": "not-built",
-    "note": "no roller or fight reads Traits until wave 4 (V7 sizes them on the engine)",
+    "gap": "not-in-runs",
+    "note": "live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7)",
     "existingPatches": []
    },
    "flags": [],
@@ -11826,7 +11830,7 @@
    "sites": [],
    "definition": "each Trait raises offense, defense or heal by its rank's steps while its `when` (a bar condition) holds; it rolls on its source ground",
    "range": "a `when` value inside its condition's picker (GS-4); never the always-true condition",
-   "touches": "which hero wants which Rare on which ground (hidden until wave 4)",
+   "touches": "which hero wants which Rare on which ground (live in v0.3.0: the 15 of the open grounds)",
    "outcomes": [
     "dps",
     "dpsHero",
@@ -11871,8 +11875,8 @@
    },
    "perturb": {
     "kind": "not-playable",
-    "gap": "not-built",
-    "note": "hidden: nothing rolls or plays them",
+    "gap": "not-in-runs",
+    "note": "live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql); the matrix cells wear none: v1-climb --traits plays them",
     "existingPatches": []
    },
    "rows": {
@@ -11986,19 +11990,19 @@
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 65,
+     "line": 68,
      "text": "depthPm: Object.freeze([1000, 3000]),",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 66,
+     "line": 69,
      "text": "topRankPm: 500,",
      "binding": "DROP_HOURS"
     },
     {
      "file": "src/data/drop-hours.js",
-     "line": 67,
+     "line": 70,
      "text": "topRankMaxPm: 800,",
      "binding": "DROP_HOURS"
     }
@@ -12035,8 +12039,8 @@
    },
    "perturb": {
     "kind": "not-playable",
-    "gap": "not-built",
-    "note": "dark: GEAR_STEPS.traitsLive false, nothing hands the settle a roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)",
+    "gap": "not-in-runs",
+    "note": "live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)",
     "existingPatches": []
    },
    "flags": [],
@@ -12116,8 +12120,8 @@
    },
    "perturb": {
     "kind": "not-playable",
-    "gap": "not-built",
-    "note": "hidden: nothing rolls or plays Traits until wave 4",
+    "gap": "not-in-runs",
+    "note": "live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade",
     "existingPatches": []
    },
    "flags": [],
@@ -13161,7 +13165,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 117,
+     "line": 120,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 500, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     }
@@ -13200,7 +13204,7 @@
      "tests/client-state-retired-fields.mjs",
      "tests/core-purity.mjs"
     ],
-    "mentionCount": 22,
+    "mentionCount": 23,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14387,7 +14391,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 71,
+    "mentionCount": 72,
     "verdict": "mentioned only"
    },
    "perturb": {

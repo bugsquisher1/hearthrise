@@ -48,7 +48,7 @@
 //   and commit the baseline change in the SAME commit as the migration, so the
 //   review sees the client surface move.
 //
-// ── RETIRED SIGNATURES: FOUR ENTRIES THAT MUST STAY PGRST202 ─────────────
+// ── RETIRED SIGNATURES: ENTRIES THAT MUST STAY PGRST202 ──────────────────
 // Re-baselining a DROPPED RPC to "PGRST202 is expected" is only half a fix: it
 // silences the diff and leaves the REPLACEMENT — the signature real players
 // actually call — unprobed, which is precisely the coverage this file exists to
@@ -81,6 +81,13 @@
 //     DROPPED by 2026-08-19-muster-raid-rpc-credit.sql:89-90; §413 creates
 //     world_event_claim(p_day_key, p_slot), same reason.
 //     src/features/muster.js:1010 sends both.
+//   clan_rested_grant(p_clan_id)
+//     DROPPED by 1040-rested-bank-cut.sql §3 with clan_rested_grant__ungated
+//     (the rested bank cut; applied 2026-12-05 in v0.3.0, when this entry went
+//     401/42501 -> 404/PGRST202 on run 47540129797). Like buy_listing it has NO
+//     live twin: the Tavern's grant was cut and src/ holds no call site. The
+//     retired probe holds that a rebuild replaying 2026-08-09-bonus-rebase.sql
+//     without reaching 1040 is noticed.
 //
 // hr_leaderboard's 200-shape gained `available` in the same period:
 // 2026-08-18-leaderboard-server-source.sql:441/491 (Security condition S2 — the

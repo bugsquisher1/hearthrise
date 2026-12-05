@@ -90,8 +90,8 @@
   "shape": ""
  },
  "clan_rested_grant(p_clan_id)": {
-  "status": 401,
-  "code": "42501",
+  "status": 404,
+  "code": "PGRST202",
   "shape": ""
  },
  "hr_farm_upgrade_plot(p_idem,p_slot)": {

@@ -1,0 +1,236 @@
+{
+ "calls": {
+  "knight-attack-s": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "swings the sword in a wide cut from the right shoulder down to the left hip, then draws back to guard, the shield stays on the left arm, both feet stay planted, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "45642c5a-c03a-48cc-97e7-68b6b30a0172",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-attack-s",
+    "description": "swings the sword in a wide cut from the right shoulder down to the left hip, then draws back to guard, the shield stays on the left arm, both feet stay planted, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "fb9e6892-6cfe-4184-a88b-ef4b06284b01",
+      "animation_id": "ef6bf966-6271-47e7-a4b8-b2fcac8178e2"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5295,
+   "balance_after_submit": 5295,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "fb9e6892-6cfe-4184-a88b-ef4b06284b01",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-attack-e": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "draws the bow to the cheek, looses, lowers the bow, both feet stay planted, no arrow is drawn in flight, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "db74b33c-14cd-4e61-8c10-6a06b1ee1e8f",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-attack-e",
+    "description": "draws the bow to the cheek, looses, lowers the bow, both feet stay planted, no arrow is drawn in flight, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "fb51ee97-ae73-4ba8-8f96-c41bfb520099",
+      "animation_id": "6be3401f-8cf9-406f-897e-a7d7f41e5ef8"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5295,
+   "balance_after_submit": 5295,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "fb51ee97-ae73-4ba8-8f96-c41bfb520099",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "sorcerer-attack-s": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "thrusts the staff forward at chest height, the crystal flares for one frame, draws the staff back upright, the robe sways, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "57efb7b1-1fc0-4e6a-90a1-75cbb2fccd32",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "sorcerer-attack-s",
+    "description": "thrusts the staff forward at chest height, the crystal flares for one frame, draws the staff back upright, the robe sways, nothing else appears in the frame",
+    "object_id": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "d68977e5-8a95-4ded-b6ba-a962904cc430",
+      "animation_id": "b4d5e774-6fcc-4c57-ae99-436fc3f14a58"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5295,
+   "balance_after_submit": 5295,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "d68977e5-8a95-4ded-b6ba-a962904cc430",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "knight-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "src": "b40/knight-attack-s/south/0.png",
+   "description": "the same knight lying flat on his back on the ground, seen from the high top-down view, dead and still, arms out, the sword on the ground beside his right hand, the shield beside his left arm, the same armour, colours and size, nothing else appears in the frame",
+   "job": "80e0d24c-ff03-4247-bd7e-aee620755321",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5292,
+   "balance_after": 5287
+  },
+  "knight-attack-s-r2": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "a short downward chop with the sword in the right hand, it keeps facing the viewer the whole time and never turns, the shield stays strapped on the left arm in every frame, both feet stay planted, then it returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "20a6abf7-046b-4966-b3ab-e2288a2918b4",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-attack-s-r2",
+    "description": "a short downward chop with the sword in the right hand, it keeps facing the viewer the whole time and never turns, the shield stays strapped on the left arm in every frame, both feet stay planted, then it returns to its stance, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "fc1e148a-ea01-4c49-84ce-da4ebc7a4529",
+      "animation_id": "e1e0bec2-f0a2-415c-9649-fde2701c798b"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5287,
+   "balance_after_submit": 5287,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "fc1e148a-ea01-4c49-84ce-da4ebc7a4529",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-attack-e-r2": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "seen from the side facing right the whole time: raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, both feet stay planted and never lift, no arrow is drawn in flight, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "abb5fc80-2489-4c4b-b75a-b65abe7024ba",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-attack-e-r2",
+    "description": "seen from the side facing right the whole time: raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, both feet stay planted and never lift, no arrow is drawn in flight, the same colours throughout, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "f5f01432-4c0f-4e10-9250-1a8fbfc86f57",
+      "animation_id": "a712e788-def4-490a-871c-11b2879615f1"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5287,
+   "balance_after_submit": 5287,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "f5f01432-4c0f-4e10-9250-1a8fbfc86f57",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "knight-dead-pose-r2": {
+   "tool": "edit-image-pro-flash",
+   "usage": 5,
+   "note": "record restored by hand: a concurrent write dropped it; billed 5 (balance 5287 -> 5282 across it and the two clips)"
+  },
+  "knight-death-s": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "staggers, drops to one knee, falls over sideways onto his back and lies flat and still, the sword beside his hand, the shield on the ground, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "adac6ee7-9a5d-43ae-8ec4-1cac8f32a117",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-death-s",
+    "description": "staggers, drops to one knee, falls over sideways onto his back and lies flat and still, the sword beside his hand, the shield on the ground, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "2246c7cc-078f-4158-9fa5-3d954c26ef74",
+      "animation_id": "37e19499-8c30-4b2d-91a7-12b9f2fa88f3"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5280,
+   "balance_after_submit": 5280,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "2246c7cc-078f-4158-9fa5-3d954c26ef74",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  }
+ },
+ "balance_after_all": 5279
+}

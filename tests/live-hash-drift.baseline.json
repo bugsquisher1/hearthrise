@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-05",
- "replay_ms": 38210,
+ "replay_ms": 5022,
  "counts": {
   "tracked_names": 1259,
   "entries": 1062
@@ -16335,16 +16335,17 @@
     "restate"
    ],
    "touched_by": [
-    "1071-trait-pieces-catalogue.generated.sql"
+    "1071-trait-pieces-catalogue.generated.sql",
+    "1137-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "6604c983fe85d7af7f91a7c35e213e73",
+    "md5": "88ab169dc026f3d682e2285f09c78501",
     "norm_len": 483,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6604c983fe85d7af7f91a7c35e213e73",
+    "md5": "88ab169dc026f3d682e2285f09c78501",
     "norm_len": 483,
     "source": "computed-from-replay"
    },
@@ -16354,6 +16355,7 @@
    "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
    "name": "hr_piece_sell",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -16401,16 +16403,17 @@
     "restate"
    ],
    "touched_by": [
-    "1071-trait-pieces-catalogue.generated.sql"
+    "1071-trait-pieces-catalogue.generated.sql",
+    "1137-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c8c19406d63223991f9ea6b9c446dd87",
+    "md5": "b884c5470997ae68ea8bcde6ea233f29",
     "norm_len": 679,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c8c19406d63223991f9ea6b9c446dd87",
+    "md5": "b884c5470997ae68ea8bcde6ea233f29",
     "norm_len": 679,
     "source": "computed-from-replay"
    },
@@ -16420,6 +16423,7 @@
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
    "name": "hr_piece_wear",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -17314,20 +17318,22 @@
    "sig": "hr_recruit_company(p_names text[], p_idem uuid)",
    "name": "hr_recruit_company",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -17336,20 +17342,22 @@
    "sig": "hr_recruit_offer(p_uid uuid)",
    "name": "hr_recruit_offer",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "source": "computed-from-replay"
    },
    "agree": true

@@ -111,7 +111,7 @@ const ARMS = {
     const later = whatsNewOf({ version: '0.3.1', buildDate: day, read: new Set(), createdAtMs: at - DAY, rows: open });
     if (!later || later.fresh !== null) p.push('0.3.1 with no `since`: ' + JSON.stringify(later));
     /* only the NEWEST row: a newer release's card replaces an older unread one */
-    const rows = [{ version: '0.3.0', card: 'old_card', lines: ['share.news_030_talents'], fresh: null, since: null, forNew: true },
+    const rows = [{ version: '0.3.0', card: 'old_card', lines: ['share.news_030_day'], fresh: null, since: null, forNew: true },
       { version: '0.4.0', card: 'new_card', lines: ['share.news_030_risk'], fresh: null, since: null, forNew: true }];
     const newest = whatsNewOf({ version: '0.4.2', read: new Set(), rows });
     if (!newest || newest.card !== 'new_card') p.push('an older card than the newest: ' + JSON.stringify(newest));

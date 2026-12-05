@@ -40,7 +40,12 @@
 --   a hero's entry present = this transaction's press already decided its draw (Carry on's go heroes: empty, the press withdrew it);
 --   consumed by that hero's door. Storage promised to a hero of the split that has not drawn yet is held back from any later split.
 --   The read hr_carry_on_plan (RESTATED WHOLE) clears the account's entry after its plan, so a card read decides nothing.
--- KNOWN EDGES: (1) a party leader who presses plain Enter while its own seated heroes stay in town gets its share of a short Storage, the
+-- THE CLOCK (lane/set-reds-1206a, GitHub run 47459296289): "starting in this transaction" compares entered_at with now() CUT to the
+--   millisecond, as hunt_sessions stores it (hr_hunt_clock_ms). On the raw now() PostgreSQL 17's microseconds put this transaction's own
+--   seats before now(): the party read as already hunting and the first seat drew all 146 (green on PGlite, whose now() is whole ms).
+-- KNOWN EDGES: (0) a start whose transaction began in the same millisecond as the commit of the party's earlier start reads that start
+--   as its own: its door splits with the party's free own seats (their shares lapse at commit), never past Storage or a want.
+--   (1) a party leader who presses plain Enter while its own seated heroes stay in town gets its share of a short Storage, the
 --   rest held for them (they are the party; a join later draws what is left). (2) A Carry on that switches a hero's Setup (step 4) draws
 --   the card's lines, made from the bar in use at the plan; the door adds nothing for the new bar (the store tops its lines up).
 -- REFUSAL CODES NEW: none.
@@ -205,10 +210,14 @@ begin
     v_wants := jsonb_build_object(p_slot::text, public.hr_hunt_draw_wants(p_uid, p_slot, v_ms,
       coalesce((select jsonb_object_agg(l->>'item', l->'qty') from jsonb_array_elements(v_bag) l
                  where jsonb_typeof(l) = 'object' and jsonb_typeof(l->'qty') = 'number'), '{}'::jsonb)));
-    -- ...and, when its party's hunt starts in this transaction, each free own seat of the party by its saved bag and its last hours
+    -- ...and, when its party's hunt starts in this transaction, each free own seat of the party by its saved bag and its last hours.
+    -- ON THE HUNT'S CLOCK: hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts entered_at as it is written) while now() carries
+    -- microseconds on PostgreSQL 17, so a seat this transaction entered reads entered_at = now() cut, which is BEFORE now(): the earlier
+    -- seats are told apart from this transaction's on the same cut clock, never on the raw one.
     v_party := public.hr_hunt_party_of(p_uid, p_slot);
     if v_party is not null and not exists (select 1 from public.hunt_sessions h
-                                            where h.instance_id = v_party and h.ended_at is null and h.entered_at < now()) then
+                                            where h.instance_id = v_party and h.ended_at is null
+                                              and h.entered_at < date_trunc('milliseconds', now())) then
       for v_m in select m.slot,
                         (select x.hours_limit from public.hunt_sessions x where x.user_id = p_uid and x.slot = m.slot
                           order by x.entered_at desc, x.id limit 1) as hours

@@ -21,7 +21,8 @@
 //   SF2-PARTY  ★ THE QA REPRO, a party start of three heroes made by the real verb: Brannoc drank 100 an hour, Ysolde 300, Pellam's bar
 //              drinks nothing (its drink slot off, hr_action_set_put); 146 Turnip Juice in Storage. The Start gives Brannoc and Ysolde the
 //              oracle's split of their wants (Ysolde three quarters) and Pellam none, Storage ends at 0, one bank_withdraw row a hero; with
-//              Ysolde leading (her seat first) every hero carries exactly the same
+//              Ysolde leading (her seat first) every hero carries exactly the same; each on a millisecond clock (PGlite's) and a microsecond
+//              one (PostgreSQL 17's: a door that read this transaction's seats on the raw clock gave all 146 to the first seat there)
 //   SF2-CARRY  Carry on: Brannoc's last hunt carried 150 Cooked Shrimp (its line, the whole stack) and ate 10 an hour, Ysolde ate 30; Pellam's
 //              150 in Storage are split by what each eats, never topped up to Brannoc's line; the card, the press and the hunts agree; the
 //              card's read (hr_carry_on_plan) leaves no split on its transaction
@@ -214,6 +215,20 @@ export async function readings(db) {
   return out;
 }
 
+/* THE CLOCK (lane/set-reds-1206a; GitHub run 47459296289: the §4 QA repro of 1132 gave all 146 to the first seat on PostgreSQL 17 and on
+   every UTC midnight replay arm, green here). hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts entered_at as it is written);
+   PostgreSQL 17 serves now() to the microsecond, PGlite to the host's Date.now() (emscripten's _emscripten_date_now), which is whole
+   milliseconds. On a microsecond clock a seat this transaction entered reads entered_at before now(), so a door that told "this
+   transaction's" seats apart on the raw clock took the party for one already hunting and drew its hero's whole want. Every party start
+   here runs on both clocks: `ms` (every reading on its millisecond, PGlite's own) and `us` (every reading 437 µs into its millisecond,
+   PostgreSQL 17's case); the reading carries now()'s microseconds so a clock that never reached the database is a harness red. */
+const CLOCKS = { ms: 0, us: 437 };
+async function onClock(clock, fn) {
+  const native = Date.now;
+  Date.now = () => Math.floor(native.call(Date)) + CLOCKS[clock] / 1000;
+  try { return await fn(); } finally { Date.now = native; }
+}
+
 /* Each hero's last hunt, an hour long, spent `per[slot]` of the kind `use` names ({ bought: id } a store row, { own: id } its own item),
    home and an hour back: hr_hunt_draw_target reads that hunt as the hero's use. */
 async function lastHunts(db, uid, per, use) {
@@ -264,10 +279,11 @@ export async function shareReadings(db) {
   } finally { await db.exec('rollback'); }
 
   /* SF2-PARTY: Brannoc (0) 100 an hour from the store, Ysolde (1) 300, Pellam (2) a bar that drinks nothing; once with Brannoc leading
-     (seat order 0, 1, 2) and once with Ysolde leading (1, 0, 2) */
-  for (const lead of [0, 1]) {
+     (seat order 0, 1, 2) and once with Ysolde leading (1, 0, 2), each on both clocks (CLOCKS) */
+  for (const clock of Object.keys(CLOCKS)) for (const lead of [0, 1]) await onClock(clock, async () => {
     await db.exec('begin');
     try {
+      const usOfNow = Number(await one(db, 'select (extract(microseconds from now())::bigint % 1000)::int'));
       await account(db, P, 3);
       await db.query(`delete from public.player_inventory where user_id = $1 and item_id = 'turnip_juice'`, [P]);
       await lastHunts(db, P, [100, 300, 50], { bought: 'thin_turnip_juice' });
@@ -286,9 +302,10 @@ export async function shareReadings(db) {
       const bags = [await huntBagOf(db, P, 0), await huntBagOf(db, P, 1), await huntBagOf(db, P, 2)];
       const ledger = (await db.query(`select slot, qty from public.player_ledger where user_id = $1 and intent = 'bank_withdraw' and item_id = 'turnip_juice' order by slot`, [P])).rows
         .map((x) => [x.slot, Number(x.qty)]);
-      out.party.push({ lead, seats, wants, start: start && { ok: start.ok, error: start.error, entered: start.entered }, bags, storage: await storageOf(db, P), ledger });
+      out.party.push({ clock, usOfNow, lead, seats, wants, start: start && { ok: start.ok, error: start.error, entered: start.entered }, bags,
+        storage: await storageOf(db, P), ledger });
     } finally { await db.exec('rollback'); }
-  }
+  });
 
   /* SF2-CARRY: Brannoc (0) went out on 150 Cooked Shrimp (his line: the whole stack) and ate 10 an hour, Ysolde (1) ate 30; Pellam's 150
      wait in Storage, the bags hold none */
@@ -417,9 +434,10 @@ export function splitRed(x) {
 export function partyRed(x) {
   const out = [];
   const rows = x.party;
-  if (rows.length !== 2) return ['SF2-PARTY harness: ' + rows.length + ' readings'];
+  if (rows.length !== 2 * Object.keys(CLOCKS).length) return ['SF2-PARTY harness: ' + rows.length + ' readings'];
   for (const r of rows) {
-    const who = r.lead === 0 ? 'Brannoc leading' : 'Ysolde leading';
+    const who = `${r.lead === 0 ? 'Brannoc leading' : 'Ysolde leading'}, the ${r.clock} clock`;
+    if (r.usOfNow !== CLOCKS[r.clock]) out.push(`SF2-PARTY harness (${who}): now() sits ${r.usOfNow} µs into its millisecond, want ${CLOCKS[r.clock]}`);
     if (!r.start || r.start.ok !== true || r.start.entered !== 3) { out.push(`SF2-PARTY ${who}: the Start answered ${JSON.stringify(r.start)}`); continue; }
     if (r.seats[0] !== r.lead) out.push(`SF2-PARTY harness (${who}): the first seat is hero ${r.seats[0]}`);
     const w = (s) => ((r.wants[s] || {}).turnip_juice || 0);
@@ -433,8 +451,12 @@ export function partyRed(x) {
     if (Object.keys(r.storage).length) out.push(`SF2-PARTY ${who}: Storage keeps ${JSON.stringify(r.storage)}`);
     if (!sameJson(r.ledger, [0, 1, 2].filter((s) => want[s] > 0).map((s) => [s, want[s]]))) out.push(`SF2-PARTY ${who}: the journal reads ${JSON.stringify(r.ledger)}, want one bank_withdraw a hero`);
   }
-  if (rows[0].bags && rows[1].bags && !sameJson(rows[0].bags.map((b) => b.turnip_juice || 0), rows[1].bags.map((b) => b.turnip_juice || 0))) {
-    out.push(`SF2-PARTY the seat order moved the shares: Brannoc leading ${JSON.stringify(rows[0].bags.map((b) => b.turnip_juice || 0))}, Ysolde leading ${JSON.stringify(rows[1].bags.map((b) => b.turnip_juice || 0))}`);
+  const juice = (r) => JSON.stringify((r.bags || []).map((b) => b.turnip_juice || 0));
+  for (const r of rows.slice(1)) {
+    if (juice(r) !== juice(rows[0])) {
+      out.push(`SF2-PARTY the seat order or the clock moved the shares: Brannoc leading on the ${rows[0].clock} clock ${juice(rows[0])}, `
+        + `${r.lead === 0 ? 'Brannoc' : 'Ysolde'} leading on the ${r.clock} clock ${juice(r)}`);
+    }
   }
   return out;
 }
@@ -578,6 +600,8 @@ async function mutate() {
     /* THE SHARE (1132), each rule back to the bug one at a time */
     ['the press is the door\'s hero alone: start order (QA 16: all 146 to the leader)', DRAW,
       '    if v_party is not null and not exists (select 1 from public.hunt_sessions h', '    if false and not exists (select 1 from public.hunt_sessions h', 'SF2-PARTY'],
+    ['this transaction\'s seats told apart on the raw clock (PostgreSQL 17, run 47459296289: all 146 to the first seat)', DRAW,
+      'and h.entered_at < date_trunc(\'milliseconds\', now())) then', 'and h.entered_at < now()) then', 'SF2-PARTY'],
     ['a later door splits Storage\'s leftover, not the kept split', DRAW, '  if v_acct ? p_slot::text then\n', '  if false then\n', 'SF2-PARTY'],
     ['Carry on tops food up to the last hunt\'s line (QA 16: all of Pellam\'s shrimp to Brannoc)', PLAN,
       '        continue when v_b.meal or v_b.stored <= 0;\n', '        continue when v_b.stored <= 0;\n', 'SF2-CARRY'],

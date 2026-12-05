@@ -43,7 +43,7 @@
 //        the floor under the others' held starts; a four whose weakest hero saved a depth under the floor keeps it (a margin under,
 //        never raised to the floor). Control: the floor is past the start margin, so it is neither step 0 nor a held start.
 import { isMain } from './_is-main.mjs';
-import { bootReplay } from './schema-replay.mjs';
+import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { decodeStored } from '../src/core/hunt/world-state.js';
 import { DANGER, CLIMB, DEFAULT_RISK, DANGER_GROUNDS } from '../src/data/danger.js';
@@ -332,10 +332,23 @@ const MUTANTS = [
   { name: 'the section names nobody', fn: 'public.hr_hunt_view(uuid)', find: 'select public.hr_character_name(o.user_id, o.slot) from public.hunt_sessions o\n                                           where o.instance_id = s.instance_id and o.seat', repl: 'select null::text from public.hunt_sessions o\n                                           where o.instance_id = s.instance_id and o.seat', want: /^DZ-6/, falls: true },
 ];
 
+/* ONE CHECK'S REPLAYS AT A TIME (lane/full-sweep-budget). A replay is ~450 MB and is never collected until it is closed (tests/schema-replay.mjs
+   closeReplays). The plain run booted 12 and closed none (6.5 GB peak on the dev machine); --mutate booted 37 (one to four a mutant),
+   growing ~1.3 GB a mutant to 7.8 GB by its eighth of 17 when a 7.5 GB cap stopped it, about 17 GB at the end: past a GitHub runner's
+   16 GB. On a full sweep db-replay-8's "Danger scale" step then swapped for 48 minutes until "The hosted runner lost communication"
+   (47485177151, 47486391292; the same sweep took 3.5 min in 47475933443, just under the line). So every check closes what it booted, and
+   the loop holds the line three ways: the registry must have seen the mutant's boots, past the first WARM mutants the process may grow
+   at most RSS_GROWTH_MB over the largest it was during them, and a mutant still running at MUTANT_DEADLINE_MS is red (a hung mutant proves
+   nothing: neither caught nor escaped), the process ended there. Measured with the close (dev machine): 17/17 in 119 s, 3-11 s a mutant
+   (5-21 s on GitHub), peak 2.6 GB; after each close 0.9-2.6 GB, the first hunt's four replays the most, 0.8 GB over the first three
+   mutants' largest. Unclosed, a mutant adds ~1.3 GB, so the line is red by the second past WARM. */
+const RSS_GROWTH_MB = 2048, WARM = 3, MUTANT_DEADLINE_MS = 180000;
+const mb = (b) => Math.round(b / 1048576);
+
 async function main() {
   if (process.argv.includes('--mutate')) {
-    let escaped = 0;
-    for (const m of MUTANTS) {
+    let escaped = 0, base = 0;
+    for (const [i, m] of MUTANTS.entries()) {
       const boot = async () => {
         const b = await bootReplay();
         const def = await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn]);
@@ -343,19 +356,34 @@ async function main() {
         await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
         return b;
       };
+      const hung = setTimeout(() => {
+        console.log('danger-db --mutate: RED: "' + m.name + '" still ran at ' + MUTANT_DEADLINE_MS / 1000 + ' s (a mutant takes 3-21 s): a hung mutant proves nothing');
+        process.exit(1);
+      }, MUTANT_DEADLINE_MS);
       let got = [];
       try { got = m.four ? await aFour(boot) : m.off ? await byDefault(boot) : m.falls ? await fallsBothPaths(boot) : m.late ? await longThenShort(boot) : m.first ? await firstHunt(boot) : await bothPaths(boot); } catch (e) { got = ['THREW ' + String(e && e.message).slice(0, 200)]; }
+      clearTimeout(hung);
+      const booted = await closeReplays();
+      const rss = process.memoryUsage().rss;
+      if (i < WARM) base = Math.max(base, rss);
       if (got.some((p) => /HARNESS/.test(p))) { console.log('  HARNESS ' + m.name + ': ' + got[0]); process.exitCode = 2; return; }
       const hit = got.some((p) => m.want.test(p));
       if (!hit) escaped++;
-      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + (got[0] || 'every check held').slice(0, 160));
+      console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + (got[0] || 'every check held').slice(0, 160) + '  [rss ' + mb(rss) + ' MB]');
+      if (!booted) { console.log('danger-db --mutate: HARNESS: closeReplays saw no replay for "' + m.name + '": the registry is not seeing the boots it must close'); process.exitCode = 2; return; }
+      if (i >= WARM && mb(rss - base) > RSS_GROWTH_MB) {
+        console.log('danger-db --mutate: RED: the process grew ' + mb(rss - base) + ' MB past its first ' + WARM + ' mutants (' + mb(base) + ' -> ' + mb(rss) + ' MB, the line is ' + RSS_GROWTH_MB + '): a replay is not being closed');
+        process.exitCode = 1;
+        return;
+      }
     }
     console.log(escaped ? 'danger-db --mutate: ' + escaped + ' ESCAPED' : 'danger-db --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
     process.exitCode = escaped ? 1 : 0;
     return;
   }
   const boot = () => bootReplay();
-  const problems = [...await bothPaths(boot), ...await aFour(boot), ...await byDefault(boot), ...await fallsBothPaths(boot), ...await longThenShort(boot), ...await firstHunt(boot)];
+  const problems = [];
+  for (const c of [bothPaths, aFour, byDefault, fallsBothPaths, longThenShort, firstHunt]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'danger-db: ' + problems.length + ' FAILED' : 'danger-db: green (both paths, the section, the end stamp, a four from its lowest held step, the default stance, the falls both paths, a long window then a short one both paths, a first hunt at the floor both paths)');
   process.exitCode = problems.length ? 1 : 0;

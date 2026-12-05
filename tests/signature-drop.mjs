@@ -8,9 +8,11 @@
 //   node tests/signature-drop.mjs --no-mutants  the guard alone
 //
 //   SD-1  THE 23: SIGNATURE_DROPS is exactly the 23 of 20 1.3 by number, each on the home 20 1.3 names (its ground, its monster, Captain
-//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); #30, #39, #40 and every row homed on a
-//         staged ground have no drop row and roll nowhere (homesOn of every staged ground and every other open ground is empty); every
-//         monster home is killed on its ground (a share of its kills) or is its hall's boss; SIGNATURE_RULES.live is true
+//         Hask on Muster Barrows and Lord Krell in his hall; the Chest's three on their locks); all 23 drop: 20 through the settle
+//         (homesOn) and the Chest's three on their locks (src/core/chest-signatures.js chestHomes, the server's hr_chest_open), none
+//         both; #30, #39, #40 and every row homed on a staged ground have no drop row and roll nowhere (homesOn of every staged ground and
+//         every other open ground is empty, no lock prices them); every monster home is killed on its ground (a share of its kills) or
+//         is its hall's boss; SIGNATURE_RULES.live is true
 //   SD-2  THE BASE (the designer's rule, SIGNATURE_DROPS's header): a slot the ground drops is its plain piece at the ground's base item
 //         Level of the kind the Signature's seat wears there; a made slot (cape, jewelry) is the slot ladder's piece at that Level or the
 //         rung under it; each base fills the Signature's slot
@@ -28,9 +30,14 @@
 //         words (a Signature-only window with no Trait roll carries pity {}); no module but the rewards and the engine imports the roller
 //   SD-7  ONE PIECE A KILL: with the Trait roll handed too, no hero finds a Trait and a Signature on one kill, and the Trait finds are the
 //         same with the Signature roll as without it (the Traits' rate and pity are untouched)
+//   SD-8  THE CHEST (src/core/chest-signatures.js, the designer's rules): each Chest row's base is the item of its key's own weapon tier
+//         in the Signature's slot, of the kind its seat wears there (a made slot: the slot ladder's piece of that tier), the only one; a
+//         key is worth a week of the free hunting day over the family's opens (7 x 10 h / 6), each Signature on its lock at those hours
+//         over DROP_HOURS' (one given Signature in 45 h for a hero who opens that lock every week), the ppm the server's; a lock's rows
+//         stack inside a sure thing; the Platinum and Silver locks price none
 //
-// mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js
-// ci-step: in-page-9 | Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill (its planted mutants run inline)
+// mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js src/core/chest-signatures.js
+// ci-step: in-page-9 | Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill, the Chest's three (its planted mutants run inline)
 // ci-run: node tools/gen-signature-drops.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
 // ci-run: node tests/signature-drop.mjs
@@ -48,6 +55,9 @@ async function load(root) {
   const M = { root };
   M.SG = await imp('src/data/signatures.js');
   M.SR = await imp('src/core/signature-roll.js');
+  M.CHS = await imp('src/core/chest-signatures.js');
+  M.CH = await imp('src/data/chests.js');
+  M.HSS = await imp('src/data/hunt-sessions.js');
   M.DH = await imp('src/data/drop-hours.js');
   M.DR = await imp('src/core/drop-rate.js');
   M.D = await imp('src/data/danger.js');
@@ -76,7 +86,7 @@ const sigOfN = (M, n) => Object.values(M.SG.SIGNATURES).find((s) => s.n === n) |
 async function hunt(M, huntId, L, step, o = {}) {
   const P = await M.play();
   const sg = o.roll === false ? null : { found: [], hours: o.hours || 0.05 };
-  const tr = o.traits ? { luckPm: {}, pity: {}, found: [], hours: { rare: 0.05, very_rare: 1e9 } } : null;
+  const tr = o.traits ? { luckPm: {}, pity: {}, found: [], hours: { rare: o.traitHours || 0.05, very_rare: 1e9 } } : null;
   const r = P.run(huntId, L, FOUR, { spanMs: o.spanMs || 900000, windowMs: o.windowMs || 600000, secret: SECRET,
     options: () => ({ risk: 'steady', danger: step }),
     equipment: (role, i, lv) => ({ ...P.kitFor(lv, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
@@ -144,6 +154,15 @@ const cases = {
     const rolled = new Set([...Object.keys(M.G.OPEN_GROUNDS), ...Object.keys(M.G.OPEN_HALL_GROUNDS)].flatMap((g) => Object.values(M.SR.homesOn(g)).flat().map((h) => h.id)));
     if (rolled.size !== 20) return rolled.size + ' Signatures roll through the settle, want 20 (the 23 less the Chest\'s three)';
     for (const n of OUT) { const s = sigOfN(M, n); if (s && rolled.has(s.id)) return '#' + n + ' rolls'; }
+    /* the Chest's three drop on their locks (the rule prices each), never also through the settle: 23 of 23 drop */
+    const homes = M.CHS.chestHomes();
+    const atChest = Object.entries(homes).flatMap(([lock, xs]) => xs.map((h) => 'chest:' + lock + ':' + h.n)).sort();
+    const wantChest = Object.entries(THE_23).filter(([h]) => h.startsWith('chest:')).flatMap(([h, ns]) => ns.map((n) => h + ':' + n)).sort();
+    if (JSON.stringify(atChest) !== JSON.stringify(wantChest)) return 'the Chest prices ' + JSON.stringify(atChest) + ', want ' + JSON.stringify(wantChest);
+    const both = Object.values(homes).flat().filter((h) => rolled.has(h.id));
+    if (both.length) return both[0].id + ' drops at the Chest and through the settle';
+    if (rolled.size + atChest.length !== 23) return (rolled.size + atChest.length) + ' of the 23 drop';
+    for (const n of OUT) { const s = sigOfN(M, n); if (s && Object.values(homes).flat().some((h) => h.id === s.id)) return '#' + n + ' drops at the Chest'; }
     return null;
   },
   'SD-2': (M) => {
@@ -302,13 +321,52 @@ const cases = {
     return null;
   },
   'SD-7': async (M) => {
-    const both = await hunt(M, 'muster_barrows', 60, 570, { traits: true, hours: 0.03 });
-    const traitsOnly = await hunt(M, 'muster_barrows', 60, 570, { traits: true, roll: false });
+    /* the Traits at 0.02 h: at 0.05 the sample was 8 Traits, and 3 once the company flame's regen moved the fight (a control, not a rate) */
+    const both = await hunt(M, 'muster_barrows', 60, 570, { traits: true, hours: 0.03, traitHours: 0.02 });
+    const traitsOnly = await hunt(M, 'muster_barrows', 60, 570, { traits: true, roll: false, traitHours: 0.02 });
     if (both.traits.length < 5 || both.found.length < 5) return 'CONTROL: ' + both.traits.length + ' Traits and ' + both.found.length + ' Signatures found';
     const kills = new Set(both.traits.map((t) => t.key + ':' + t.kill + ':' + t.atMs));
     for (const f of both.found) if (kills.has(f.key + ':' + f.kill + ':' + f.atMs)) return f.key + ' found a Trait and a Signature on one kill';
     const canon = (l) => JSON.stringify(l.map((t) => [t.key, t.kill, t.atMs, t.slot, t.base, t.traits]));
     if (canon(both.traits) !== canon(traitsOnly.traits)) return 'the Trait finds moved with the Signature roll beside them';
+    return null;
+  },
+  'SD-8': (M) => {
+    const TS = M.GS.GEAR_STEPS.traitSlots;
+    const made = new Set(M.DH.DROP_HOURS.made.slots);
+    const weight = { plate: 'plate', heavy: 'plate', medium: 'leather', light: 'cloth' };
+    const H = M.DH.DROP_HOURS.rarity.signature.everyHours;
+    const keyOf = (lock) => M.CH.HEARTH_CHEST_KEYS.find((k) => k.id === lock) || null;
+    let read = 0;
+    for (const [id, d] of Object.entries(M.SG.SIGNATURE_DROPS)) {
+      if (!own(d, 'chest')) continue;
+      read += 1;
+      const s = M.SG.SIGNATURES[id], it = M.ITEMS[d.base], k = keyOf(d.chest);
+      if (!k) return id + ': the ' + d.chest + ' lock is no key row';
+      if (!it) return id + ': base ' + d.base + ' is no item';
+      if (M.DR.traitSlotOf(it.slot, TS) !== M.DR.traitSlotOf(s.slot, TS)) return id + ': base ' + d.base + ' fills ' + it.slot + ', not ' + s.slot;
+      if (it.tier !== k.weaponTier) return id + ': base ' + d.base + ' is tier ' + it.tier + ', the ' + d.chest + ' key\'s weapons are tier ' + k.weaponTier;
+      const fit = made.has(s.slot)
+        ? Object.keys(M.SLOT).filter((x) => M.ITEMS[x] && M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier)
+        : Object.keys(M.ITEMS).filter((x) => M.ITEMS[x].slot === it.slot && M.ITEMS[x].tier === k.weaponTier
+            && M.DR.kindOf(M.ITEMS[x]) === 'armor:' + weight[M.ROLES.WEIGHT_FOR_ROLE[s.best.seat]]);
+      if (fit.length !== 1 || fit[0] !== d.base) return id + ': the ' + s.best.seat + '\'s ' + s.slot + ' of tier ' + k.weaponTier + ' is ' + JSON.stringify(fit) + ', not ' + d.base;
+    }
+    if (read !== 3) return 'CONTROL: ' + read + ' Chest rows read';
+    /* THE RATE: a key is a week of the free hunting day over the family's opens; each Signature at those hours over the Signature's */
+    const homes = M.CHS.chestHomes();
+    for (const lock of ['bronze', 'gold']) {
+      const k = keyOf(lock), f = M.CH.KEY_FAMILIES[k.family];
+      const kh = (7 * M.HSS.STAMINA_MAX_MS.free) / 3600000 / f.opensPerWeek;
+      if (Math.abs(M.CHS.lockKeyHours(lock) - kh) > 1e-9 || Math.abs(kh - 70 / 6) > 1e-9) return 'the ' + lock + ' key is worth ' + M.CHS.lockKeyHours(lock) + ' h, want 7 x 10 h / 6';
+      for (const h of homes[lock] || []) {
+        const p = h.ppm / 1e6;
+        const hoursPerFind = (7 * M.HSS.STAMINA_MAX_MS.free / 3600000) / (f.opensPerWeek * p);
+        if (Math.abs(hoursPerFind / H - 1) > 1e-4) return h.id + ' on the ' + lock + ' lock is found once in ' + hoursPerFind.toFixed(2) + ' h of a hero opening the week, want ' + H;
+      }
+      if ((homes[lock] || []).reduce((a, h) => a + h.ppm, 0) > 1e6) return 'the ' + lock + ' lock\'s Signatures add past a sure thing';
+    }
+    for (const lock of ['silver', 'platinum']) if ((homes[lock] || []).length) return 'the ' + lock + ' lock prices ' + JSON.stringify(homes[lock]);
     return null;
   },
 };
@@ -318,12 +376,19 @@ const RL = 'src/core/signature-roll.js';
 const HR = 'src/core/hunt-rewards.js';
 const CS = 'src/core/combat-sim.js';
 const SGF = 'src/data/signatures.js';
+const CSF = 'src/core/chest-signatures.js';
 const HSF = 'supabase/functions/hr-accrue/hunt-settle.js';
 const mutants = [
   { name: 'Signatures switched back off', case: 'SD-1', edits: [[SGF, '  live: true,', '  live: false,']] },
   { name: 'a staged ground rolls its homes', case: 'SD-1', edits: [[RL, '  if (!own(OPEN_GROUNDS, groundId) && !own(OPEN_HALL_GROUNDS, groundId)) return {};\n', '']] },
   { name: 'a home rolls on every ground', case: 'SD-1', edits: [[RL, "    if (!d || d.ground !== groundId || !s ||", '    if (!d || !s ||']] },
-  { name: 'the Hearth Mason\'s Cloak drops', case: 'SD-1', edits: [[SGF, "  /* the Tower's Hearth Chest: ships with the chest's roll, owed */", "  hearth_masons_cloak: drop('muster_barrows', 'warband_bulwark'),\n  /* the Tower's Hearth Chest: ships with the chest's roll, owed */"]] },
+  { name: 'the Hearth Mason\'s Cloak drops', case: 'SD-1', edits: [[SGF, "  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */", "  hearth_masons_cloak: drop('muster_barrows', 'warband_bulwark'),\n  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */"]] },
+  { name: 'the Hearth Mason\'s Cloak on the Platinum lock', case: 'SD-1', edits: [[SGF, "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),", "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),\n  hearth_masons_cloak: Object.freeze({ chest: 'platinum', base: 'dawnlit_mantle' }),"]] },
+  { name: 'a Chest row loses its base', case: 'SD-1', edits: [[SGF, "  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),", "  lamplighters_robe: Object.freeze({ chest: 'bronze' }),"]] },
+  { name: 'a Chest base a tier off its key', case: 'SD-8', edits: [[SGF, "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),", "  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'sorcerer_pants' }),"]] },
+  { name: 'a Chest base of the wrong weight', case: 'SD-8', edits: [[SGF, "  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),", "  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'iron_platebody' }),"]] },
+  { name: 'a key is worth the Premium day', case: 'SD-8', edits: [[CSF, '(WEEK_DAYS * STAMINA_MAX_MS.free)', '(WEEK_DAYS * STAMINA_MAX_MS.premium)']] },
+  { name: 'the Chest prices a Signature at its hours alone', case: 'SD-8', edits: [[CSF, 'return kh && hours > 0 ? Math.min(1, kh / hours) : null;', 'return kh && hours > 0 ? Math.min(1, 1 / hours) : null;']] },
   { name: 'the Blade homed on a knight no ground spawns', case: 'SD-1', edits: [[SGF, "home: { kind: 'monster', id: 'muster_knight' }", "home: { kind: 'monster', id: 'barrow_knight' }"]] },
   { name: 'a base of the wrong armor class', case: 'SD-2', edits: [[SGF, "  cairn_belt: drop('muster_barrows', 'mithril_belt'),", "  cairn_belt: drop('muster_barrows', 'snakeskin_belt'),"]] },
   { name: 'a made slot a tier low', case: 'SD-2', edits: [[SGF, "  stokers_ring: drop('pyre_field', 'ruby_signet'),", "  stokers_ring: drop('pyre_field', 'seam_jasper_band'),"]] },

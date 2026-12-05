@@ -286,7 +286,7 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
-  /* Carry over (1136-carry-over.sql: hr_carry_over, hr_carry_quotes) */
+  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
   signature: 'A Signature cannot be carried over',
   no_trait: 'No Trait to carry over',
   lower_tier: 'Lower tier than the piece',

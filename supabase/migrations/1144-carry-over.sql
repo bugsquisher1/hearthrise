@@ -1,12 +1,12 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1136-carry-over.sql — CARRY-OVER: AN ARTIFICER MOVES EVERY TRAIT OF A FREE RARE ONTO A PLAIN BASE OF THE SAME SLOT
+-- supabase/migrations/1144-carry-over.sql — CARRY-OVER: AN ARTIFICER MOVES EVERY TRAIT OF A FREE RARE ONTO A PLAIN BASE OF THE SAME SLOT
 --   AND THE SAME OR A HIGHER TIER, AND THE OLD BASE IS GONE (lane/carry-over, backend-architect, 2026-12-05;
 --   docs/design/redesign/21-flame-temper-imbue-loot.md section 2.3, 02-architecture.md package 2, ruling D-6, 09-crafting.md "Enhancement",
---   20-v030-the-roads.md row CO, 13-security-list.md N-7 and S-69; the catalogue is 1136-carry-over-catalogue.generated.sql).
+--   20-v030-the-roads.md row CO, 13-security-list.md N-7 and S-73; the catalogue is 1143-carry-over-catalogue.generated.sql).
 --
--- STATUS: supabase/migration-notes/1136-carry-over.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1136-carry-over-catalogue.generated.sql (the rule it reads) and every
---   file on its base (1135-open-signups.sql the last). It restates NO existing body: every function here is new, so no pin of another file
+-- STATUS: supabase/migration-notes/1144-carry-over.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), after 1143-carry-over-catalogue.generated.sql (the rule it reads) and every
+--   file on its base (1142-temper-armed.sql the last). It restates NO existing body: every function here is new, so no pin of another file
 --   moves. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §6 self-check.
 --
 -- ── THE SWITCHES ─────────────────────────────────────────────────────────────
@@ -91,7 +91,7 @@
 --   bag and Storage (auth.uid()). The gold figure only refuses, it never sets the price. Nothing is minted: gold, parts and one base are
 --   destroyed; a piece's Traits are copied from its own server row, never from the request; its base and item Level are the catalogue's.
 --   The one value gain is the design's (a Trait on a higher base), priced by the catalogue. ON THE PRE-EA SECURITY LIST (13-security-list.md
---   S-69, N-7): what the reviewer should try is listed there.
+--   S-73, N-7): what the reviewer should try is listed there.
 --
 -- ── COST (100x: 2,000 accounts x 4 heroes) ───────────────────────────────────
 -- Off the settle path: no section, no engine read, no trigger. A carry: the hero lock, one advisory key, one piece row, a few indexed bag
@@ -108,7 +108,7 @@ do $mig$
 begin
   if to_regclass('public.hr_carry_terms') is null or to_regclass('public.hr_carry_slots') is null or to_regclass('public.hr_carry_parts') is null
      or to_regprocedure('public.hr_carry_need(jsonb)') is null or to_regprocedure('public.hr_carry_steps(jsonb)') is null then
-    raise exception 'PRECONDITION: the catalogue first (1136-carry-over-catalogue.generated.sql)'; end if;
+    raise exception 'PRECONDITION: the catalogue first (1143-carry-over-catalogue.generated.sql)'; end if;
   if to_regclass('public.hr_carry_rules') is null or to_regprocedure('public.hr_carry_fee(integer,integer)') is null or to_regclass('public.hr_item_levels') is null then
     raise exception 'PRECONDITION: the carry levers and item Levels first (1069-gear-phase-b-flame-temper-catalogue.generated.sql)'; end if;
   if to_regclass('public.trait_pieces') is null or to_regclass('public.hr_piece_signatures') is null or to_regclass('public.hr_piece_fixed') is null then
@@ -129,14 +129,14 @@ end $mig$;
 
 -- ── §1 THE SWITCH (armed at apply; a re-apply never flips it) ─────────────────
 insert into public.hr_flags (key, enabled, note) values
-  ('carry_over', true, '1136-carry-over.sql: carry-over (hr_carry_quotes, hr_carry_over). Armed at apply; reachable only while trait_pieces is lit (no piece exists before it). Off holds the verbs at not_open.')
+  ('carry_over', true, '1144-carry-over.sql: carry-over (hr_carry_quotes, hr_carry_over). Armed at apply; reachable only while trait_pieces is lit (no piece exists before it). Off holds the verbs at not_open.')
   on conflict (key) do nothing;
 
 -- ── §2 THE RULE (internal) ───────────────────────────────────────────────────
 create or replace function public.hr_carry_piece_refusal(p_piece public.trait_pieces)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- CARRY-OVER (1136-carry-over.sql): what shuts a piece itself, whatever the base: a Signature IS its piece (21 section 2.3), a worn piece
+  -- CARRY-OVER (1144-carry-over.sql): what shuts a piece itself, whatever the base: a Signature IS its piece (21 section 2.3), a worn piece
   -- comes off first, the market's hold is the market's. null for a piece that may move.
   if p_piece.rarity = 'signature' or p_piece.signature is not null then return jsonb_build_object('ok', false, 'error', 'signature'); end if;
   if p_piece.worn_slot is not null then
@@ -152,7 +152,7 @@ declare
   r public.hr_carry_terms%rowtype; v_il int; v_need jsonb; v_steps int; v_fee bigint; v_bag bigint; v_sto bigint; g record; it record;
   v_left bigint; v_have bigint; v_x bigint; v_take jsonb := '{}'::jsonb; v_parts jsonb := '[]'::jsonb; v_short jsonb; v jsonb;
 begin
-  -- CARRY-OVER (1136-carry-over.sql): THE ONE RULE for one piece onto one base, as the read and the press both state it. The piece's own
+  -- CARRY-OVER (1144-carry-over.sql): THE ONE RULE for one piece onto one base, as the read and the press both state it. The piece's own
   -- refusal (hr_carry_piece_refusal) is the caller's. The plan reads the hero's bag and the account's Storage as they stand; the press holds
   -- the depot lock while it does, so its plan is what hr_materials_take then takes.
   if p_base is null or p_base !~ '^[a-z0-9_]{1,64}$' or not exists (select 1 from public.hr_items i where i.item_id = p_base) then
@@ -202,7 +202,7 @@ end $fn$;
 
 create or replace function public.hr_carry_day_done(p_user uuid)
 returns int language sql stable set search_path = public, pg_catalog as $fn$
-  -- CARRY-OVER (1136-carry-over.sql): the account's carries since the UTC day began, from the append-only ledger (its gold index: a carry
+  -- CARRY-OVER (1144-carry-over.sql): the account's carries since the UTC day began, from the append-only ledger (its gold index: a carry
   -- always burns a fee). Read by the press under the account's carry key, so the count is exact across the account's heroes.
   select count(*)::int from public.player_ledger l
    where l.user_id = p_user and l.gold <> 0 and l.at >= public.hr_utc_day_start(now()) and l.kind = 'shop' and l.intent like 'carry\_over:%';
@@ -212,7 +212,7 @@ create or replace function public.hr_carry_quote_of(p_user uuid, p_slot int, p_p
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_p public.trait_pieces%rowtype; v_why jsonb; v_rules public.hr_carry_rules%rowtype; v_terms public.hr_carry_terms%rowtype;
 begin
-  -- CARRY-OVER (1136-carry-over.sql): THE READ'S BODY for one of the account's pieces as hero p_slot would carry it now: the piece's own
+  -- CARRY-OVER (1144-carry-over.sql): THE READ'S BODY for one of the account's pieces as hero p_slot would carry it now: the piece's own
   -- refusal, the work-hour against the hero's town day, the day fuse, and every base in the hero's bag or the account's Storage that fits
   -- the piece's slot with its quote (hr_carry_target), best item Level first.
   select * into v_p from public.trait_pieces p where p.id = p_piece and p.user_id = p_user;
@@ -247,7 +247,7 @@ create or replace function public.hr_carry_quotes(p_slot int, p_piece uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_limit constant int := 30; v_uid uuid := auth.uid(); v_ver bigint; v jsonb;
 begin
-  -- CARRY-OVER (1136-carry-over.sql §3): THE CALLER'S OWN HERO'S QUOTE for one of the account's pieces, read on demand; writes nothing but
+  -- CARRY-OVER (1144-carry-over.sql §3): THE CALLER'S OWN HERO'S QUOTE for one of the account's pieces, read on demand; writes nothing but
   -- its rate counter. A quote answered here is never a price: hr_carry_over prices the carry again under the hero's lock.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
@@ -271,7 +271,7 @@ declare
   v_uid uuid := auth.uid(); v_r jsonb; v_verb text; v_st public.player_state%rowtype; v_p public.trait_pieces%rowtype; v_q jsonb;
   v_fee bigint; v_done int; v_max int; v_need_ms bigint; v_left_ms bigint; v_take jsonb; v_a jsonb; v_day date;
 begin
-  -- CARRY-OVER (1136-carry-over.sql §4): every Trait of one free piece of the account onto one plain base, by hero p_slot, in town and
+  -- CARRY-OVER (1144-carry-over.sql §4): every Trait of one free piece of the account onto one plain base, by hero p_slot, in town and
   -- idle. The contract and the error taxonomy are this file's header.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if not public.hr_flag_on('trait_pieces') then return jsonb_build_object('ok', false, 'error', 'pieces_dark'); end if;
@@ -381,9 +381,9 @@ end $mig$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_carry_quotes', 'hr_carry_over');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_carry_quotes', 'p_slot integer, p_piece uuid', 'authenticated',
-   'added 1136-carry-over.sql (lane/carry-over): read-only - the caller''s own hero''s carry-over quote for one of the account''s pieces, 30 a minute; dark (trait_pieces, carry_over)'),
+   'added 1144-carry-over.sql (lane/carry-over): read-only - the caller''s own hero''s carry-over quote for one of the account''s pieces, 30 a minute; dark (trait_pieces, carry_over)'),
   ('hr_carry_over', 'p_slot integer, p_piece uuid, p_base text, p_fee bigint, p_idem uuid', 'authenticated',
-   'added 1136-carry-over.sql (lane/carry-over): MONEY AND ITEMS - every Trait of a free piece onto a plain base of the same slot and tier or higher, parts, a base and the fee burned, a town work-hour spent; refuses quote_changed, a day fuse an account; dark (trait_pieces, carry_over)');
+   'added 1144-carry-over.sql (lane/carry-over): MONEY AND ITEMS - every Trait of a free piece onto a plain base of the same slot and tier or higher, parts, a base and the fee burned, a town work-hour spent; refuses quote_changed, a day fuse an account; dark (trait_pieces, carry_over)');
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
 -- (a) DARK: with trait_pieces off both verbs answer pieces_dark; with carry_over off, not_open; nothing moves.

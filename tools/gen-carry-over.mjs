@@ -34,7 +34,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1136-carry-over-catalogue.generated.sql';
+export const OUT_NAME = '1143-carry-over-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 /* THE FUSE (a server safety clamp, not a balance number): the most carries one account may make in a UTC day. Honest play is about one
    a tier a slot (21 section 4: "it happens about once a tier a slot"), so a company of four moving up a tier with a Trait on every slot
@@ -122,17 +122,17 @@ export function buildSql(r) {
 --   src/data/traits.js (each Trait's home, through danger.js), src/data/grounds (each home's parts) and src/core/carry-over.js (the rule the
 --   twins are pinned to). Any hand edit FAILS \`node tools/gen-carry-over.mjs --check\`.
 --
--- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1136-carry-over.sql states the
+-- WHAT (lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6): what 1144-carry-over.sql states the
 -- rule with, so none is typed twice: hr_carry_terms (one row: tier_steps ${r.tierSteps}, tier_min ${r.tierMin}, day_max ${r.dayMax}), hr_carry_slots
 -- (${r.slots.length} rows), hr_carry_parts (${r.parts.length} parts of ${r.homes.length} home grounds), rewritten whole; hr_carry_need(traits) and
 -- hr_carry_steps(traits), internal (no client grant), the twins of carry-over.js carryQuote's parts and steps, pinned at ${r.pins.length} quotes
 -- (§3). The fee's twin is 1069's hr_carry_fee; the levers it reads (hr_carry_rules) are 1069's.
--- ORDER: 1136 in its name, before 1136-carry-over.sql (its reader); after 1071 (hr_piece_traits, each Trait's home) and 1069
+-- ORDER: 1143 in its name, before 1144-carry-over.sql (its reader); after 1071 (hr_piece_traits, each Trait's home) and 1069
 --   (hr_carry_rules). Idempotent: the tables are made if missing and their rows rewritten whole, the functions restated, so a second apply
 --   is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
--- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price and the parts of carry-over (13-security-list.md S-69).
--- REVERSIBLE: drop the two functions and the three tables (after 1136-carry-over.sql's readers are gone).
+-- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the price and the parts of carry-over (13-security-list.md S-73).
+-- REVERSIBLE: drop the two functions and the three tables (after 1144-carry-over.sql's readers are gone).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

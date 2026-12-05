@@ -1244,7 +1244,7 @@
   "hr_carry_parts": {
    "class": "seeded",
    "replay": 47,
-   "note": "Generated catalogue (1136-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/grounds): the rare parts of each ground a Trait calls home. Empty, every carry is short_parts. Rebuilt from repo, never restored."
   },
   "hr_carry_rules": {
    "class": "seeded",
@@ -1254,12 +1254,12 @@
   "hr_carry_slots": {
    "class": "seeded",
    "replay": 13,
-   "note": "Generated catalogue (1136-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from GEAR_STEPS.traitSlots): the equip slots each Trait slot fits. Empty, every base reads wrong_slot. Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from GEAR_STEPS.traitSlots): the equip slots each Trait slot fits. Empty, every base reads wrong_slot. Rebuilt from repo, never restored."
   },
   "hr_carry_terms": {
    "class": "seeded",
    "replay": 1,
-   "note": "Generated catalogue (1136-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js): carry-over's tier rule and its day fuse an account. Empty, every carry and read is refused (no rule). Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1143-carry-over-catalogue.generated.sql, tools/gen-carry-over.mjs from src/data/gear-steps.js): carry-over's tier rule and its day fuse an account. Empty, every carry and read is refused (no rule). Rebuilt from repo, never restored."
   },
   "hr_castle_buildings": {
    "class": "seeded",

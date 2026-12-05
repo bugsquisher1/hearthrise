@@ -2,7 +2,7 @@
 // mutant-rule-functions: pure
 // ════════════════════════════════════════════════════════════════════════
 // tests/carry-over-client.mjs — CARRY-OVER IN THE BROWSER: IT READS THE SERVER'S QUOTE, KEEPS EVERY CARRY OVER OFF UNTIL THE SERVER SAYS
-// IT MAY GO, AND SENDS ONLY IDS AND THE SERVER'S FEE (lane/carry-over, backend-architect, 2026-12-05; 1136-carry-over.sql, CLAUDE.md §6).
+// IT MAY GO, AND SENDS ONLY IDS AND THE SERVER'S FEE (lane/carry-over, backend-architect, 2026-12-05; 1144-carry-over.sql, CLAUDE.md §6).
 //
 //   node tests/carry-over-client.mjs            the rules
 //   node tests/carry-over-client.mjs --mutate   every planted defect must turn a rule RED

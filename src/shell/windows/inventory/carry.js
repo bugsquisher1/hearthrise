@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/windows/inventory/carry.js — CARRY OVER, UNDER A FREE PIECE IN THE INVENTORY'S SLOT LINE (lane/carry-over, 2026-12-05;
-//   supabase/migrations/1136-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md sections 2.3 and 2.6).
+//   supabase/migrations/1144-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md sections 2.3 and 2.6).
 //
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press opens this panel under the line:
 //     Carry over · <the piece's Traits and ranks>                      every one of them moves

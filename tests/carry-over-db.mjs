@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// tests/carry-over-db.mjs — CARRY-OVER ON THE REPLAYED CHAIN: THE CARRY PLAYED, EVERY REFUSAL, THE KEY, BOTH PATHS (1136-carry-over.sql,
+// tests/carry-over-db.mjs — CARRY-OVER ON THE REPLAYED CHAIN: THE CARRY PLAYED, EVERY REFUSAL, THE KEY, BOTH PATHS (1144-carry-over.sql,
 // lane/carry-over, backend-architect, 2026-12-05; 21-flame-temper-imbue-loot.md section 2.3, D-6; CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/carry-over-db.mjs            the guard
@@ -29,8 +29,8 @@
 //        carry pressed while the hunt is open is refused hunt_open (the lever rule, 1130-lever-sweep.sql) and moves nothing.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
-// mutant-anchors: supabase/migrations/1136-carry-over.sql
-// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1136)
+// mutant-anchors: supabase/migrations/1144-carry-over.sql
+// ci-step: in-page-6 | Carry-over - the carry played, every refusal, the key, both paths (1144)
 // ci-run: node tools/gen-carry-over.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
 // ci-run: node tests/carry-over-db.mjs

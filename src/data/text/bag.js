@@ -144,7 +144,7 @@ export const BAG_TEXT = Object.freeze({
   imbue_needs_level: 'Requires Level {level}',
   imbue_needs_piece: 'Wear a piece here first',
   imbue_short_gold: 'Not enough gold',
-  /* Carry over (inventory/carry.js; 1136-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
+  /* Carry over (inventory/carry.js; 1144-carry-over.sql): every Trait of a free piece onto a plain base, the old base destroyed */
   carry: 'Carry over',
   carry_head: 'Carry over · {traits}',
   carry_destroys: 'Destroys: {name}',

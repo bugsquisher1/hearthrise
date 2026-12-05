@@ -1,6 +1,6 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/carry-over.js — CARRY-OVER IN THE BROWSER: THE SERVER'S QUOTE FOR ONE PIECE, AND THE ONE PRESS (lane/carry-over, 2026-12-05;
-//   supabase/migrations/1136-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md section 2.3).
+//   supabase/migrations/1144-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md section 2.3).
 //
 // One read, hr_carry_quotes(p_slot, p_piece), asked when the Inventory opens a piece's Carry over; one press, hr_carry_over. The envelope
 // carries no carry quote (a quote in every envelope is the cost 1073's TJ-LEAN refuses): the held answer is per character session and

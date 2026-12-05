@@ -223,7 +223,7 @@ declare
     'hr_piece_rules', 'hr_piece_traits', 'hr_piece_fixed', 'hr_piece_grounds', 'hr_piece_depths', 'hr_piece_bases', 'hr_piece_signatures',
     /* the store's price for a Trait piece (1072-piece-verbs-catalogue.generated.sql) */
     'hr_piece_value_rules', 'hr_piece_value_hours',
-    /* carry-over's tier rule, slots and each home ground's parts (1136-carry-over-catalogue.generated.sql) */
+    /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';

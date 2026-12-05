@@ -1562,7 +1562,7 @@ Two money findings a new account meets: the code wiki's "the wage barely rises w
 
 **Verified.** The number is true: block 1 at Level 1 is 4 hours of wage(1), 51,724 gold, against a 3,200 purse. The yardstick is wrong. The purse is 0.25 h of wage by design (an hour of store kit, `start-kit.js`), a hero is Level 1 for under a minute (`levelHoursOf` 0.01 h), and a block adds nothing until the free 10 h day is spent. By then a new hero stands at Level 12 to 14 and has netted 77,000 (a mage alone) to 132,000 (a hammer alone), a four 427,000 (`first-weeks.mjs`, no buys), against a first block of about 54,000.
 
-**MEASURED on the real settle** (this set; `held-four.mjs` through the worker and `combat-sim`, one hour a cell, the given bar, Steady, the Level held; 78 cells, 0 deaths). Net gold a hero-hour, the better of the Sewer and the Thicket, from the hold (the Cellar from Depth 1), against the wage:
+**MEASURED on the real settle** (v0.3.0, `aa53dad54f`, before the Traits went live; `held-four.mjs` through the worker and `combat-sim`, one hour a cell, the given bar, Steady, the Level held; 78 cells, 0 deaths). Net gold a hero-hour, the better of the Sewer and the Thicket, from the hold (the Cellar from Depth 1), against the wage:
 
 | Level | four | hammer | bow | mage | healer | tank | wage |
 |---|---|---|---|---|---|---|---|

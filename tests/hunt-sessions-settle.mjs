@@ -228,8 +228,8 @@
 //              engine inputs (hr_hunt_member_state): the engine input built from
 //              it is the one built from hr_state_of, and three windows proposed
 //              from it and from a twin read of whole envelopes are byte-identical.
-//   TALENTS-ARMED  (lane/arm-talents-temper; 1135-talents-armed.sql, 1136-talents-live-catalogue.generated.sql) the Roads switch is ON
-//              at the chain's end, and the settle reads the build: AN EXISTING HERO (its Level 25 written while the switch was off,
+//   TALENTS-LIT  (lane/arm-talents-temper; 1135-talents-armed.sql) the data's Roads switch and the chain's agree; lit in the arm's
+//              transaction, the settle reads the build: AN EXISTING HERO (its Level 25 written while the switch was off,
 //              nothing spent, "Spend as suggested" on by default) reads 24 points to spend and the next fork in its envelope, and plays
 //              its first window exactly as the same hero already on the suggested road (never weaker for the points it holds); with the
 //              rule off it plays its idle points, and with the switch off it plays no build (the proposals differ).
@@ -1867,7 +1867,7 @@ const attendedCuts = (from, a) => {
   return [...new Set(cuts)].filter((t) => t > from && t <= from + SPAN_MS).sort((x, y) => x - y);
 };
 const STRONG = { minutesAgo: 25, level: 25, inv: { cooked_shrimp: 30 }, bag: [{ item: 'cooked_shrimp', qty: 25 }], gold: 100000 };
-/* THE ROADS' GROUND (TALENTS-ARMED, BOTH-PATH-TALENTS): a real ground on the Danger scale, where a build's power ledger rows play */
+/* THE ROADS' GROUND (TALENTS-LIT, BOTH-PATH-TALENTS): a real ground on the Danger scale, where a build's power ledger rows play */
 const TALENT_GROUND = 'meadowbrook_thicket';
 const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_empty: 'end' },
   level: 10 };
@@ -4409,21 +4409,20 @@ const DB_ARMS = {
     }
     return problems;
   }),
-  /* TALENTS-ARMED (lane/arm-talents-temper; 1135-talents-armed.sql, 1136-talents-live-catalogue.generated.sql): THE SWITCH IS ON and the
-     settle reads the build. An EXISTING hero is one whose Level was written while the switch was off (nothing spent; "Spend as suggested"
-     on, the column's default): its envelope says 24 points to spend and names the next fork (the Talents tab, the coach card), the member
-     read hands the engine its empty build and the rule, and its first window plays exactly as the same hero already on the suggested road
-     (src/core/talents.js standingBuild): no hero is weaker for the points it holds. The rule off plays its idle points; the switch off plays
-     no build at all. */
-  'TALENTS-ARMED': async (db, M) => inTx(db, async () => {
+  /* TALENTS-LIT (lane/arm-talents-temper; 1135-talents-armed.sql): THE SWITCH LIT (here, in the arm's transaction, as the arming file will
+     light it) and the settle reads the build. The data's switch and the chain's agree. An EXISTING hero is one whose Level was written
+     while the switch was off (nothing spent; "Spend as suggested" on, the column's default): its envelope says 24 points to spend and names
+     the next fork (the Talents tab, the coach card), the member read hands the engine its empty build and the rule, and its first window
+     plays exactly as the same hero already on the suggested road (src/core/talents.js standingBuild): no hero is weaker for the points it
+     holds. The rule off plays its idle points; the switch off plays no build at all. */
+  'TALENTS-LIT': async (db, M) => inTx(db, async () => {
     const problems = [];
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
     const TL = await imp('src/core/talents.js'), TD = await imp('src/data/talents.js');
     /* the client's reader, from the real tree (the mutant copies hold only the edge, src/core and src/data) */
     const SEC = await import(pathToFileURL(join(ROOT, 'src', 'session', 'talent-sections.js')).href);
-    if (TD.TALENT_RULES.live !== true || await one(db, 'select live from public.hr_talent_rules where id') !== true) {
-      return ['the Roads switch is off at the chain\'s end (src/data/talents.js TALENT_RULES.live, hr_talent_rules.live): arm it (1136)'];
-    }
+    const chain = await one(db, 'select live from public.hr_talent_rules where id');
+    if (chain !== (TD.TALENT_RULES.live === true)) problems.push(`the chain's switch (${chain}) is not the data's (src/data/talents.js TALENT_RULES.live ${TD.TALENT_RULES.live}): regenerate the catalogue`);
     await db.query('update public.hr_talent_rules set live = false where id');
     /* on the Danger scale (the real Meadowbrook Thicket): the build's steps and the idle points are power ledger rows, which the amount
        pipeline reads there (src/core/hunt/danger.js); the fixture ground plays its own rows as written */
@@ -5945,9 +5944,9 @@ const MUTANTS = [
   { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not the standing rule's walk (C-2 lighting note)", file: join('src', 'core', 'hunt', 'talent-rows.js'),
     from: '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);',
     to: '  const g = grantsOf(hero.talents, hero.discipline, level);' },
-  { arm: 'TALENTS-ARMED', name: '[talents] the settle never hands the engine the standing rule', file: join(FN, 'hunt-settle.js'),
+  { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the standing rule', file: join(FN, 'hunt-settle.js'),
     from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,", to: '    _talentAuto: null,' },
-  { arm: 'TALENTS-ARMED', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
+  { arm: 'TALENTS-LIT', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
     from: "    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,", to: '    _talents: null,' },
   { arm: 'DEPLOY', name: '[deploy v0.2.32] the edge proposes against a catalogue of another world shape', file: join(FN, 'hunt-settle.js'),
     from: '  if (worldShapePending(inst.world_shape)) {', to: '  if (false && worldShapePending(inst.world_shape)) {' },
@@ -6336,8 +6335,8 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
-  /* TALENTS-ARMED (1135-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
-  { arm: 'TALENTS-ARMED', name: '[talents] the lean state drops the Roads', fn: 'public.hr_hunt_member_state(uuid,integer)',
+  /* TALENTS-LIT (1135-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
+  { arm: 'TALENTS-LIT', name: '[talents] the lean state drops the Roads', fn: 'public.hr_hunt_member_state(uuid,integer)',
     find: "    'talents', public.hr_talents_engine_of(p_user, v_st.slot),\n", replace: '' },
   /* THE ANALYZER'S COINS (2027-05-15-analyzer-cover-coins.sql): each half of the cover read goes red on its own. */
   { arm: 'ANALYZER-COVER', name: '[analyzer coins] the coins leave out the loot sold to pay the store (the cards under-read the purse)', fn: 'public.hr_hunt_stats_of(uuid[],numeric,uuid,integer)',

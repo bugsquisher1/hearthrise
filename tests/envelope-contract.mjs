@@ -290,7 +290,7 @@ function contract(R, cs, body, tl) {
   const kr = R.IS.keyRingOf(cs);
   need('key_ring', !!kr && kr.unlocked === false && !!kr.offer && kr.offer.offer === 'key_ring.0' && Number.isInteger(kr.offer.gold) && kr.offer.gold > 0
     && Array.isArray(kr.keys) && kr.keys.length === 0, 'keyRingOf yields ' + JSON.stringify(kr) + ' from ' + JSON.stringify(body.key_ring));
-  /* Temper on steps (1063-flame-temper.sql, lit by 1137-temper-armed.sql): every Temper slot as the server holds it, the reader's rows the
+  /* Temper on steps (1063-flame-temper.sql, lit by 1136-temper-armed.sql): every Temper slot as the server holds it, the reader's rows the
      server's; a Level 25 hero has no rank bought and none open (rank 1 opens at Level 40: src/data/temper.js rankEvery). Imbuements stay off:
      the server projects null and the reader yields null (the Inventory shows no imbuement) */
   const tp = R.IS.temperStepsOf(cs), tps = body.temper_steps;
@@ -450,13 +450,17 @@ function sheetContract(R, cs, body) {
   const tt = R.CS.titlesOf(cs);
   need('titles', !!tt && tt.rows.length > 0 && tt.rows.every((r) => isNum(r.price) && isNum(r.kills) && isNum(r.have)),
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
-  /* talents (1064-roads-sample.sql, lit by 1136-talents-live-catalogue.generated.sql): the hero's Roads as the server holds them, a point a
-     Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so the standing rule placed every
-     point and the reader says none left and names the next fork on the road. The section carries the engine's `walk` (1135-talents-armed.sql) */
+  /* talents (1064-roads-sample.sql; the switch is src/data/talents.js TALENT_RULES.live, read through the data the catalogue is generated
+     from). DARK: the server projects null and the reader yields null (the tab stays hidden). LIT (the arming file): the hero's Roads as the
+     server holds them, a point a Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so
+     the standing rule placed every point, the reader says none left and names the next fork, and the section carries the engine's `walk`
+     (1135-talents-armed.sql) */
   const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
-  need('talents', !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
-    && tlr.left === tlr.points - tlr.spent && tlr.left === 0 && tlr.auto === 'party' && Object.prototype.hasOwnProperty.call(tls, 'walk')
-    && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length,
+  need('talents', R.TD.TALENT_RULES.live === true
+    ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
+      && tlr.left === tlr.points - tlr.spent && tlr.left === 0 && tlr.auto === 'party' && Object.prototype.hasOwnProperty.call(tls, 'walk')
+      && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length
+    : tls === null && tlr === null,
     'talentsOf yields ' + JSON.stringify(tlr) + ' from ' + JSON.stringify(tls));
   /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: the switch is off, so no piece reads worn */
   need('pieces', body.pieces === null && R.PC.piecesOf(cs) === null && R.PC.wornPieceOf(cs, 'body') === null,
@@ -541,6 +545,7 @@ async function readers(root) {
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
+    TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
     HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),

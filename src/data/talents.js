@@ -43,9 +43,9 @@
 // offense and defense (19 row 2: "An unspent point is -1/3"), never ramped. Every other number here is a STARTING VALUE for the Lab
 // (in band is enough), shown at full size (Level 200).
 //
-// ALL BEHIND ONE SWITCH: TALENT_RULES.live (true since lane/arm-talents-temper). The server's catalogue (tools/gen-talents.mjs) carries
-// it: while it is false hr_talents_view projects nothing (so no settle reads a node and no hero pays an idle point) and every Talents verb
-// refuses talents_closed. Arming was this flag and a regenerated catalogue, one row, plus the settle's read (1135-talents-armed.sql).
+// ALL BEHIND ONE SWITCH: TALENT_RULES.live (false). The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
+// hr_talents_view projects nothing (so no settle reads a node and no hero pays an idle point) and every Talents verb refuses
+// talents_closed. Arming is this flag and a regenerated catalogue, one row; the settle's read is 1135-talents-armed.sql.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -59,11 +59,14 @@ const isStatus = (id) => typeof id === 'string' && Object.prototype.hasOwnProper
 
 /* THE RULES (17 section 2). `opensAt` and `pointLevels` are the Path's (src/data/the-path.js FB11_TALENTS). */
 export const TALENT_RULES = Object.freeze({
-  /* THE SWITCH, ON (lane/arm-talents-temper, 2026-12-05): no node is held (29-tuning-pass.md 3.8, tests/hunt-core/talent-effects.mjs
-     every-option-playable), Security part C's C-2 is closed (1130-lever-sweep.sql: every Talents verb answers hunt_open; 1135-talents-armed.sql:
-     the saved build the standing rule walks is held for the hunt, and the engine plays the rule's walk from the swing a Level arrives) and the
-     2026-12-04 review is GO (S-12, S-25). The server's copy is 1136-talents-live-catalogue.generated.sql */
-  live: true,
+  /* THE SWITCH: off. No node is held (29-tuning-pass.md 3.8), Security part C's C-2 is closed (1130-lever-sweep.sql: every Talents verb
+     answers hunt_open; 1135-talents-armed.sql: the settle reads the build, the standing rule's inputs hold for the hunt, and the engine plays
+     the rule's walk from the swing a Level arrives) and the 2026-12-04 review is GO (S-12, S-25). STILL OWED (lane/arm-talents-temper,
+     2026-12-05): a road for every live move (tests/content-coherence.mjs CC-5: Undertow, the lone Healer's strike, has none). Arming is this
+     flag, a forward catalogue file (node tools/new-migration.mjs <slug> --generated, gen-talents OUT_NAME, regenerate: it lights after the
+     hr-accrue that plays the rule, its §0 refusing a chain without 1135) and tank-runes-server TR-2 read against Cold Footing (Frost Slam
+     usable solo is a waystone on the suggested road) */
+  live: false,
   /* 1 point every Level, from Level 2 (17 section 2): points(L) = max(0, L - pointFrom + 1) */
   pointFrom: 2,
   opensAt: 2,

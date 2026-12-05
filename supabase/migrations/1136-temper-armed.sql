@@ -1,18 +1,19 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1137-temper-armed.sql — TEMPER ON STEPS ON FOR EVERYONE: the hr_flags switch `temper_steps` lit
+-- supabase/migrations/1136-temper-armed.sql — TEMPER ON STEPS ON FOR EVERYONE: the hr_flags switch `temper_steps` lit
 --   (lane/arm-talents-temper, backend-architect, 2026-12-05; docs/design/redesign/12-targets.md section 23.8 item 4: "Temper ships dark and
 --   is armed at release"; the pre-EA Security review 2026-12-04 is GO and covers S-8, S-20 and S-22, its lighting condition C-2 closed by
 --   1130-lever-sweep.sql: hr_temper_rank and hr_temper_seat answer hunt_open while the hero hunts).
 --
--- STATUS: supabase/migration-notes/1137-temper-armed.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1136-temper-armed.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1063-flame-temper.sql (the switch row, seeded off `on conflict do
 --   nothing`, so its re-apply never reverts this flip), 1069-gear-phase-b-flame-temper-catalogue.generated.sql and 1071-tp-im-server.sql
 --   (the catalogue and the kit-priced verbs) and 1130-lever-sweep.sql (the hunt_open refusals, §0 refuses a chain without them). Applied as
 --   ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
--- ONE ROW: hr_flags.temper_steps -> enabled true (updated_at now()). No table, function, grant, policy, catalogue row or number moves; every
---   other hr_flags row is compared before and after in the same block (inner_flame, imbuements, personal_loot stay as they are).
+-- ONE ROW: hr_flags.temper_steps -> enabled true (updated_at now()). No table, grant, policy, catalogue row or number moves; every other
+--   hr_flags row is compared before and after in the same block (inner_flame, imbuements, personal_loot stay as they are). §2 moves two
+--   helpers a lit settle calls (hr_worn_level, hr_temper_rank_cap) from LANGUAGE sql to plpgsql, their answers proved unchanged.
 -- FROM THE NEXT CALL, for every hero: hr_temper_rank and hr_temper_seat stop answering not_open (their own checks stand: the Level a rank
 --   opens at, the seat, the server's quote, the band's kit from the bag then Storage, the key under the hero's lock, hunt_open in a hunt);
 --   the `temper_steps` section stops answering null; hr_perks_of's `temperSteps` carries each slot's seated ranks, which the engine's gear
@@ -61,11 +62,57 @@ declare v_before text; v_after text;
 begin
   select string_agg(key || '=' || enabled, ',' order by key) into v_before from public.hr_flags where key <> 'temper_steps';
   update public.hr_flags set enabled = true, updated_at = now(),
-         note = '1063-flame-temper.sql: Temper on steps (hr_temper_rank / _seat, hr_perks_of temperSteps). Lit by 1137-temper-armed.sql (12-targets 23.8: armed at release).'
+         note = '1063-flame-temper.sql: Temper on steps (hr_temper_rank / _seat, hr_perks_of temperSteps). Lit by 1136-temper-armed.sql (12-targets 23.8: armed at release).'
    where key = 'temper_steps' and not enabled;
   select string_agg(key || '=' || enabled, ',' order by key) into v_after from public.hr_flags where key <> 'temper_steps';
   if v_after is distinct from v_before then raise exception 'TEMPER-ARMED: another switch moved (% -> %)', v_before, v_after; end if;
 end $mig$;
+
+-- ── §2 THE TWO SQL HELPERS A LIT SETTLE CALLS, AS PLPGSQL (tests/settle-budget.mjs SB-3) ─────
+-- Lit, every settle's perk read calls hr_worn_level once a tempered slot (hr_temper_steps_of: 52 a watched 4-hero settle) and the section
+-- hr_temper_rank_cap: both `LANGUAGE sql` with a SET clause, which PostgreSQL 17 parses and plans again on every call. Restated in the
+-- plan-cache form (tools/gen-plan-cache.mjs's: the SQL body verbatim, its first row's one column), so no input answers differently: the
+-- block below compares both over every worn slot of every hero and Levels -1 to 400, before and after. Signature, volatility, SECURITY
+-- DEFINER and SET clause kept; CREATE OR REPLACE keeps the owner and grants. hr_temper_rank_cap's SQL copy is tools/gen-flame-temper.mjs's
+-- template: its next forward file must emit this form (tests/settle-budget.mjs SB3_HINT names it).
+drop table if exists pg_temp.hr_1136_pre;
+create temp table hr_1136_pre as
+  select 'worn:' || e.user_id::text || ':' || e.slot::text || ':' || e.equip_slot as k, public.hr_worn_level(e.user_id, e.slot, e.equip_slot)::text as v
+    from public.player_equipment e
+  union all
+  select 'cap:' || l::text, public.hr_temper_rank_cap(l)::text from generate_series(-1, 400) l;
+
+create or replace function public.hr_worn_level(p_user uuid, p_slot integer, p_equip_slot text)
+returns integer language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select hr_q.v from (
+  select l.item_level from public.player_equipment e join public.hr_item_levels l on l.item_id = e.item_id
+   where e.user_id = p_user and e.slot = p_slot and e.equip_slot = p_equip_slot
+) as hr_q(v) limit 1); end
+$fn$;
+
+create or replace function public.hr_temper_rank_cap(p_level integer)
+returns integer language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select hr_q.v from (
+  select least(r.ranks, greatest(0, coalesce(p_level, 0)) / r.rank_every) from public.hr_temper_rules r where r.id = 1
+) as hr_q(v) limit 1); end
+$fn$;
+
+do $mig$
+declare v_n int;
+begin
+  select count(*) into v_n from pg_temp.hr_1136_pre p
+   where p.v is distinct from (case when p.k like 'worn:%'
+                                    then public.hr_worn_level(split_part(p.k, ':', 2)::uuid, split_part(p.k, ':', 3)::int, split_part(p.k, ':', 4))::text
+                                    else public.hr_temper_rank_cap(split_part(p.k, ':', 2)::int)::text end);
+  if v_n <> 0 then raise exception 'TEMPER-ARMED §2: % answers of the plpgsql helpers differ from their SQL pre-images', v_n; end if;
+  if exists (select 1 from pg_proc p join pg_language g on g.oid = p.prolang
+              where p.oid in ('public.hr_worn_level(uuid,integer,text)'::regprocedure, 'public.hr_temper_rank_cap(integer)'::regprocedure) and g.lanname <> 'plpgsql')
+     or not (select prosecdef from pg_proc where oid = 'public.hr_worn_level(uuid,integer,text)'::regprocedure) then
+    raise exception 'TEMPER-ARMED §2: a helper is not plpgsql, or hr_worn_level lost SECURITY DEFINER'; end if;
+end $mig$;
+drop table pg_temp.hr_1136_pre;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, THE PROBE ROLLED BACK ─────────────
 -- (a) the switch is on for everyone (hr_flag_on), and the verbs are still exactly the signed-in client's.
@@ -91,7 +138,7 @@ begin
   select g.hunt_id into v_hunt from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
    order by coalesce(h.band_min, 0), g.hunt_id limit 1;
   insert into auth.users (id) values (c_a) on conflict (id) do nothing;
-  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1137 §4 probe') on conflict (user_id) do nothing;
+  insert into public.hr_access_allowlist (user_id, note) values (c_a, '1136 §4 probe') on conflict (user_id) do nothing;
   perform set_config('request.jwt.claim.sub', c_a::text, true);
   v := public.hr_create_character(0);
   if coalesce(v->>'ok', v->>'created', '') <> 'true' then raise exception 'VERIFY-harness: hr_create_character refused: %', v; end if;

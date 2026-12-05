@@ -3217,7 +3217,7 @@ begin
   ) d (item_id)
    where not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = d.item_id and v.unit >= 1) order by 1 limit 1;
   if v_t is not null then raise exception 'a ground drops % and the shop lost its bid', v_t; end if;
-  -- NO PLOT MINTS NPC GOLD (1136-plot-sale; the pre-EA Security review part B, B-3): for every crop the server grows, the vendor's bid for its
+  -- NO PLOT MINTS NPC GOLD (1138-plot-sale; the pre-EA Security review part B, B-3): for every crop the server grows, the vendor's bid for its
   -- produce x the most goods one seed grows (its harvests, 1 + regrow_limit for a vine, x (yield_max + the best Garden rung's and the best
   -- companion's farmYield, hr_farm_yield_perk) x the Farming job's set, hr_trade_recipes.out, one where no job presses it) is at most what the
   -- seed costs at the Shop (hr_shop_supply_offers). Read from the server's own catalogues, never the generator's numbers.

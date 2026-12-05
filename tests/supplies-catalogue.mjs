@@ -123,7 +123,7 @@ const PLACEHOLDERS = new Set(['hunt', 'item', 'skill', 'level', 'n', 'have', 'ne
 const BATCH_FAUCET_CAP = 5;                       // tests/recipe-yield-guard.mjs
 /* THE PRESS'S OWN WORK, one drink's share (lane/early-prices-farm, 2026-12-05; 12-targets 25.2): the floor's pay for the work a press adds,
    floorShare x V of its kind's own work at its band's step over the set's goods, computed HERE from the lever (never the cap under test). A
-   crop the vendor does not buy (the Turnip, and every pressed crop since 1136's plot cap: a plot grows it for a seed and no work hour) still
+   crop the vendor does not buy (the Turnip, and every pressed crop since 1138's plot cap: a plot grows it for a seed and no work hour) still
    leaves the press's work, which S-33 bounds by the work-hour; 5x a 0 g crop would refuse that floor pay, not a faucet. */
 const PRESS = (() => {
   const cat = tradeCatalogue(), floorPm = Math.round(TRADE_LEVERS.store.floorShare * 1000);

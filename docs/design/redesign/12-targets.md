@@ -1526,3 +1526,15 @@ Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 
 **How it plays:** a club at Level 9 reads "Next gear at Level 10: Iron Warhammer · Mosslight Glade". Below 5 it reads "Klappa's Klub · Meadowbrook Thicket".
 
 **Ruled and built:** `nextGoal`'s gear line keeps a weapon only of the family in the hero's hands (`wieldsLike`: the item's `weaponType`), and names the open ground that drops it (`dropGroundOf`, from `reachableSources`' door). A piece from the Shop or the kit keeps the line without a ground. Guard: `qa16-coach` and its mutant.
+
+### 24.7 One Got it rule, the quiet visit, What next and Hunt together (lane/qa16-design3; lanes qa16-words and qa16-flow)
+
+**How it plays:** Got it means "I have this". The card goes away for this visit (this hunt, or this stay in town) and comes back on the next one if its job is still undone. If the card was only on screen for you to read, because the game had already moved past it ("You killed your first monster" after the Level came), the card the game is on shows at once. If the card was still waiting on you, the next tip stays quiet until something changes or you come back, so three Got its never raise three tips in a minute. Got it on What next hides that line for the visit too. On a recruit's tab while your first hero hunts, "Hunt together" names him: Invite plans him in and he joins at the next Start.
+
+**Ruled:**
+1. **A held card gives way at once.** A card held past its own fact for its reading time (the server finished it) answers Got it with the card the chain is already on. Nothing new is raised, so nothing is kept quiet (`src/shell/launcher-coach.js` actCoach: the quiet applies only when the pressed card is the live pointer).
+2. **A live card's Got it keeps the next tip quiet for the visit** (qa16-words' `coach.quiet`, kept).
+3. **What next's Got it hides it for the visit** (qa16-flow's TO-8, kept). What next leads with the day's goal (24.2), so a hidden line is a goal the player has read.
+4. **Hunt together names the first hero while he hunts** (qa16-flow's flip of sewer D5, kept). A recruit idle in town has one useful press, and the plan is remembered (1051's pending seat). The first hero does not lead from mid-hunt: whoever invites leads, and the leader's Risk is the party's.
+
+Guards: `tests/hunt-core/sewer.mjs` coach-hold (new mutant: a held card's Got it kept quiet), tutorial-once TO-8 and TO-9, town-criers TC-7.

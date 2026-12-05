@@ -2603,6 +2603,8 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "  const solo = facts.inParty !== true;\n", '  const solo = false;\n']] },
   { name: 'a card the server finishes is replaced before it can be read', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '']] },
+  { name: 'Got it on a held card keeps the card the chain is on quiet (12-targets 24.7)', case: 'coach-hold',
+    edits: [['src/shell/launcher-coach.js', '    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);', '    markCoachQuiet(cs, ctx.account);']] },
   { name: 'Got it on a held card does nothing for its reading time', case: 'coach-hold',
     edits: [['src/shell/launcher-coach.js', '  if (auto(had.card) && !gone(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n', '  if (auto(had.card) && now - had.since < readMs(had.card)) return spent(had.card);\n']] },
   { name: 'a card the server passed while another was read is never shown', case: 'coach-hold',

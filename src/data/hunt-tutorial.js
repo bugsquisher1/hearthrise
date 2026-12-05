@@ -378,9 +378,8 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['.char-tab[data-slot="{other}"]'] }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
-     BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5: seven days and the Risk was never found): the
-     player has just watched "Risk Steady · Depth N of 20" in the hunt's bar, so the card comes when the word means something. Not a `knowledge`
-     card: a four levels together, so "another hero past Level 5" passed it by on every hero; the account's taught list shows it once. */
+     BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5), when "Risk Steady" has meant something in the
+     hunt's bar. Not `knowledge`: a four levels together, so "another hero past Level 5" passed it by on every hero; the taught list shows it once. */
   step('risk_pick', t('coach.risk_pick_title'), 'Hunts → Risk',
     'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,
       when: [IN_TOWN, { kind: 'level_at', at: RECRUITS.atLevel }, { kind: 'scale_ground' }, THICKET_BEHIND],

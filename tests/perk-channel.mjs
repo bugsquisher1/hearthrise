@@ -49,6 +49,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { join, normalize } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import './_pglite-clock.mjs';   // its PGlite serves now() to the microsecond, as production's does
 
 import {
   ROOM_PERKS, CAPSTONE_PERKS, CASTLE_TIER,

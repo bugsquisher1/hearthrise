@@ -48,6 +48,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
+import { withReplayMicros } from './_pglite-clock.mjs';
 import { loadPlay } from './hunt-core/fixtures/play-ground.mjs';
 import { setGoods } from '../src/core/trades.js';
 
@@ -217,17 +218,14 @@ export async function readings(db) {
 
 /* THE CLOCK (lane/set-reds-1206a; GitHub run 47459296289: the §4 QA repro of 1132 gave all 146 to the first seat on PostgreSQL 17 and on
    every UTC midnight replay arm, green here). hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts entered_at as it is written);
-   PostgreSQL 17 serves now() to the microsecond, PGlite to the host's Date.now() (emscripten's _emscripten_date_now), which is whole
-   milliseconds. On a microsecond clock a seat this transaction entered reads entered_at before now(), so a door that told "this
-   transaction's" seats apart on the raw clock took the party for one already hunting and drew its hero's whole want. Every party start
-   here runs on both clocks: `ms` (every reading on its millisecond, PGlite's own) and `us` (every reading 437 µs into its millisecond,
-   PostgreSQL 17's case); the reading carries now()'s microseconds so a clock that never reached the database is a harness red. */
+   PostgreSQL 17 serves now() to the microsecond; every replay here does too since lane/us-clock-replay (tests/_pglite-clock.mjs).
+   On a microsecond clock a seat this transaction entered reads entered_at before now(), so a door that told "this transaction's"
+   seats apart on the raw clock took the party for one already hunting and drew its hero's whole want. Every party start here runs on
+   both clocks: `ms` (every reading on its millisecond, PGlite's own before that lane) and `us` (every reading 437 µs into its
+   millisecond, PostgreSQL 17's case); the reading carries now()'s microseconds so a clock that never reached the database is a
+   harness red. */
 const CLOCKS = { ms: 0, us: 437 };
-async function onClock(clock, fn) {
-  const native = Date.now;
-  Date.now = () => Math.floor(native.call(Date)) + CLOCKS[clock] / 1000;
-  try { return await fn(); } finally { Date.now = native; }
-}
+const onClock = (clock, fn) => withReplayMicros(CLOCKS[clock], fn);
 
 /* Each hero's last hunt, an hour long, spent `per[slot]` of the kind `use` names ({ bought: id } a store row, { own: id } its own item),
    home and an hour back: hr_hunt_draw_target reads that hunt as the hero's use. */

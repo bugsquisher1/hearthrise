@@ -61,9 +61,12 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, readdir, stat, rm, rename, utimes } from 'node:fs/promises';
 import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { join, normalize, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
+/* Every replay's database serves now() to the microsecond, as production's does (tests/_pglite-clock.mjs). */
+import { clockTag, clockReading, clockProblems } from './_pglite-clock.mjs';
 
 export const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 
@@ -131,9 +134,12 @@ function sha256(buf) {
   return createHash('sha256').update(buf).digest('hex');
 }
 
+/* The clock is an input (lane/us-clock-replay, 2026-12-04): a file's self-check passes or refuses by it and the rows it leaves
+   carry its stamps, so a snapshot taken on PGlite's old whole-millisecond clock is unreachable from the microsecond one. */
 export function templateKey(parts) {
   const h = createHash('sha256');
   h.update(FORMAT);
+  h.update('\0'); h.update(clockTag());
   for (const p of parts) { h.update('\0'); h.update(String(p)); }
   return h.digest('hex').slice(0, 32);
 }
@@ -782,6 +788,14 @@ if (isMain(import.meta.url)) {
     ok('HR_PGLITE_CACHE=0 replay fingerprint == snapshot fingerprint', fpFresh === fpCold,
       `${(freshMs / 1000).toFixed(1)}s  ${fpFresh}`);
 
+    // 3b. THE CLOCK (tests/_pglite-clock.mjs): each of the three databases serves now() to the microsecond, as production's does.
+    const clocks = [];
+    for (const [label, d] of [['cold', cold.db], ['restored', warm.db], ['uncached', fresh.db]]) {
+      const p = clockProblems(await clockReading(d));
+      if (p.length) clocks.push(`${label}: ${p.join('; ')}`);
+    }
+    ok('every replay serves now() to the microsecond (cold, restored, uncached)', !clocks.length, clocks.join(' | '));
+
     // 4. THE REJECTION PATH. Both corruptions must be refused, loudly.
     // The chain END's key: the warm boot (2) restored it last, and MEM is an LRU,
     // so it is the newest entry (the cold build also stored the 200-step checkpoints).
@@ -814,13 +828,47 @@ if (isMain(import.meta.url)) {
     }
 
     await verifyIncremental(ok);
+    verifyClock(ok);
 
     console.log(`\n  ${fails.length ? `${fails.length} FAILED` : 'all checks green'}`);
     process.exit(fails.length ? 1 : 0);
   };
   if (argv.includes('--probe')) probe(Number(argv[argv.indexOf('--probe') + 1]))
     .catch((e) => { console.error(e.stack || e.message); process.exit(2); });
+  else if (argv.includes('--clock-probe')) clockProbe().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
   else run().catch((e) => { console.error(e.stack || e.message); process.exit(2); });
+}
+
+/* --clock-probe: a short replay (three files, the uncached path) in a child, its clocks read as tests/_pglite-clock.mjs reads them. */
+async function clockProbe() {
+  const { bootReplay, chainFiles } = await import('./schema-replay.mjs');
+  const files = await chainFiles();
+  const r = await bootReplay({ upTo: files[2][0], raw: true });
+  console.log(`CLOCK ${JSON.stringify(await clockReading(r.db))}`);
+  await r.db.close();
+  process.exit(0);
+}
+
+/* 6. THE CLOCK'S PROOF (lane/us-clock-replay, 2026-12-04): the arm above can go red. A replay on the clock truncated to whole
+      milliseconds (HR_PGLITE_CLOCK_MUTANT=ms, PGlite's own clock before that lane: the 1120, 1129 and 1132 self-checks passed
+      here and refused on PostgreSQL 17) and one whose wasm import was never wrapped (=unbound, a PGlite that renamed it) must
+      each read whole milliseconds, while the same probe unplanted reads microseconds. */
+function verifyClock(ok) {
+  const strip = Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'HR_PGLITE_CLOCK_MUTANT'));
+  const probeAt = (mutant) => {
+    const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--clock-probe'],
+      { env: mutant ? { ...strip, HR_PGLITE_CLOCK_MUTANT: mutant } : strip, encoding: 'utf8', timeout: 120000 });
+    const line = String(r.stdout || '').split('\n').find((l) => l.startsWith('CLOCK '));
+    if (!line) return { harness: `--clock-probe${mutant ? ` (${mutant})` : ''} produced no reading (exit ${r.status}): ${String(r.stderr || '').slice(-300)}` };
+    return { problems: clockProblems(JSON.parse(line.slice(6))) };
+  };
+  console.log('\n  the replay clock and its mutants');
+  const c = probeAt('');
+  ok('CONTROL: a short replay in a child serves now() to the microsecond', !c.harness && !c.problems.length, c.harness || c.problems.join('; '));
+  for (const [m, what] of [['ms', 'the clock truncated to whole milliseconds'], ['unbound', 'the wasm clock import never wrapped']]) {
+    const r = probeAt(m);
+    ok(`MUTANT ${m} (${what}): the clock arm goes red`, !r.harness && r.problems.length > 0, r.harness || r.problems.join('; ') || 'it read microseconds');
+  }
 }
 
 /* --probe <i>: one boot of the chain up to step i, in a child process, so every arm below starts

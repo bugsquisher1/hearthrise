@@ -2130,6 +2130,11 @@
    "replay": 67,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
+  "hr_signature_drops": {
+   "class": "seeded",
+   "replay": 20,
+   "note": "Generated catalogue (1137-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
+  },
   "hr_sink_rules": {
    "class": "seeded",
    "replay": 5,

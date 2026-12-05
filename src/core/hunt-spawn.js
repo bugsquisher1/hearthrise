@@ -59,8 +59,8 @@ export function heroSetup(o) {
   /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
      the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
-  /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection. DARK: nothing hands one while
-     SIGNATURE_RULES.live is false (tests/hunt-core/signature-rules.mjs dark) */
+  /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection, handed only by the server's
+     read (tests/hunt-core/signature-rules.mjs live); the Lab and the tests hand one too */
   const sg = wornSignatureOf(o.wornSignature);
   /* THE IMBUEMENTS IT WEARS (src/core/imbue.js): the server's projection of hero_worn_imbue, [{ id, band, msLeft }], one a kind, each to
      readAtMs + msLeft. DARK: nothing hands one while the `imbuements` switch is off; the Lab and the tests do (no readAtMs: the span) */

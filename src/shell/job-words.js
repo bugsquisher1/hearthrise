@@ -17,7 +17,6 @@
 import { openJobOf } from '../session/trade-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
-import { fuelRunOf } from '../session/hearth-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
@@ -90,7 +89,6 @@ export function pressJobBlock(cs, peers, party) {
 export function startJobBlock(cs) {
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, t('work.block_hunt'));
-  if (fuelRunOf(cs)) return t('work.block_fuel');
   const st = cs && typeof cs.read === 'function' ? cs.read('state') : null;
   return st && typeof st.active_kind === 'string' && st.active_kind !== 'idle' ? t('work.block_busy') : '';
 }

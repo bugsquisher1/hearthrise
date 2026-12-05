@@ -2,16 +2,14 @@
 // src/world/hearth-burn.js — THE GREAT HEARTH, BURNING WHAT IT IS FED (display only).
 //
 // Tyler 2026-10-25: "Fuel the hearth" → the hero walks to the Hearth → the item
-// burns in the fire. The SERVER decides everything (the bench run or the named
-// burn, the stand, the XP, the colour: 2027-01-31-inner-flame.sql); this module
-// only draws it, from what the server already said, so nothing here can be spent:
-//   A THROW  each hero working a fuel bench at a Hearth fuel stand throws one chunk
-//            every BURN_SHOW.throwEveryMs (each throw stands for what burnt since
-//            the last; the bag line counts the items): a 16 px world chunk
-//            (atlas-common fuel_*, never the UI item icon) in an arc from the hand
-//            into the firebox, then the fire's flare. Your own hero throws its
-//            fuel's chunk; a peer's everyday fuel is not anyone's business, so a
-//            peer throws a plain bone. A named burn throws its own chunk once.
+// burns in the fire. The SERVER decides everything (the named burn, the stand,
+// the colour: 2027-01-31-inner-flame.sql); this module only draws it, from what
+// the server already said, so nothing here can be spent:
+//   A THROW  a named burn throws its own 16 px world chunk ONCE (atlas-common
+//            fuel_*, never the UI item icon) in an arc from the hand into the
+//            firebox, then the fire's flare. The everyday fuel runs that threw on
+//            a beat retired with the old Inner Flame skill (lane/cloud-retire-
+//            flame-skill, 2026-12-05).
 //   THE COLOUR  while the town's answer names a burning flame (TownPresence
 //            hearth()), the fire, its flares and sparks are drawn in that colour's
 //            art (src/data/hearth.js FLAMES), and the sparks rise on a beat.
@@ -29,7 +27,7 @@
 // the plain fire (never a missing sprite).
 // PURE: no DOM, no window, no clock of its own (the caller passes `now`).
 // ════════════════════════════════════════════════════════════════════════
-import { FLAMES as NAMED_FLAMES, BURN_SHOW, HEARTH_FUELS, NAMED_FUELS, fuelRecipeId } from '../data/hearth.js';
+import { FLAMES as NAMED_FLAMES, BURN_SHOW, NAMED_FUELS } from '../data/hearth.js';
 import { SHOW_FLAMES, POWDER_CHUNK } from '../data/gold-sinks.js';
 import { CHEST_FLAMES, SMOKE_CLIP, SMOKE_BURST, CHEST_FLASH } from '../data/world/hearth-moods.js';
 import { POURS } from './pour.js';
@@ -40,18 +38,8 @@ const FLAMES = Object.freeze({ ...NAMED_FLAMES, ...SHOW_FLAMES, ...CHEST_FLAMES 
 /** The pour the flue's smoke takes under a flame, or null (the plain fire, or a flame with no ladder: smoke as drawn). */
 const smokeOf = (flame) => (flame && Object.hasOwn(POURS, 'smoke_' + flame) ? 'smoke_' + flame : null);
 
-const CHUNK_OF_RECIPE = new Map(HEARTH_FUELS.map((f) => [fuelRecipeId(f.item), f.chunk]));
 const FLARE_MS = 700;        // the flare's 6 frames at 10 fps, and a beat for the sparks
 const NAMED_SPARKS_MS = 1200;
-/* a stable phase per thrower (0..every), so two heroes side by side never throw in step */
-function phaseOf(key, every) {
-  let h = 2166136261;
-  for (let i = 0; i < key.length; i++) { h ^= key.charCodeAt(i); h = Math.imul(h, 16777619); }
-  return (h >>> 0) % every;
-}
-
-/** The world chunk a fuel bench throws, by the server's pointer (`active_id`), or null when it is not a fuel. */
-const chunkOfRecipe = (id) => CHUNK_OF_RECIPE.get(id) || null;
 /** The world chunk a named fuel throws, or null. */
 const chunkOfNamed = (item) => (NAMED_FUELS[item] ? NAMED_FUELS[item].chunk : SHOW_FLAMES[item] ? POWDER_CHUNK : null);
 
@@ -119,13 +107,9 @@ function createHearthBurn(map, o) {
   return {
     /**
      * One frame of the Hearth's effects.
-     * @param {{ me?: {key: string, x: number, y: number, chunk: string, since: number}|null,
-     *           burn?: {x: number, y: number, chunk: string, at: number}|null,
-     *           errand?: {x: number, y: number, chunk: string, at: number}|null,
-     *           peers?: {key: string, x: number, y: number}[], flame?: {flame: string, startedAt: number, kind?: string|null, key?: string}|null }} env
-     *   me: your hero at its fuel stand working a fuel bench (since: when it got there); burn: your named fuel,
-     *   thrown once from where the hero stands (at: when it arrived); errand: your one everyday fuel, the same;
-     *   peers: others working at the Hearth's stands; flame: TownPresence.hearth()
+     * @param {{ burn?: {x: number, y: number, chunk: string, at: number}|null,
+     *           flame?: {flame: string, startedAt: number, kind?: string|null, key?: string}|null }} env
+     *   burn: your named fuel, thrown once from where the hero stands (at: when it arrived); flame: TownPresence.hearth()
      * @param {number} now  ms
      * @returns {{ fx: object[], swap: object|null, life: {pour: object|null, puffs: object[]}|null, play: object|null }}  life: the flue's smoke
      *   (core/ambient.js lifeDraws); play: the chest's locks flashing (core/compose.js state.ambientPlay)
@@ -134,18 +118,9 @@ function createHearthBurn(map, o) {
       const fx = [];
       if (!mouth) return { fx, swap: null, life: null, play: null };
       const flame = env.flame && FLAMES[env.flame.flame] ? env.flame.flame : null;
-      const every = BURN_SHOW.throwEveryMs;
-      const cycle = (key, since, from, chunk) => {
-        if (!has(chunk)) return;
-        /* your hero throws on arrival, then on the beat; a peer on its own phase */
-        const start = since === null ? phaseOf(key, every) : since;
-        const age = (now - start) % every;
-        if (now >= start) throwFx(fx, from, chunk, age, flame);
-      };
-      for (const p of env.peers || []) cycle(p.key, null, p, 'fuel_bone');
-      if (env.me) cycle(env.me.key, env.me.since, env.me, env.me.chunk);
-      /* the throws made once: a named burn's, an errand's */
-      for (const b of [env.burn, env.errand]) if (b && has(b.chunk)) throwFx(fx, b, b.chunk, now - b.at, flame);
+      /* the throw made once: a named burn's */
+      const b = env.burn;
+      if (b && has(b.chunk)) throwFx(fx, b, b.chunk, now - b.at, flame);
       /* the colour's sparks rise on a beat while it burns */
       if (flame) {
         const a = (now - env.flame.startedAt) % NAMED_SPARKS_MS;
@@ -157,37 +132,28 @@ function createHearthBurn(map, o) {
   };
 }
 
-const XP_FLOAT_MS = 1500;
 const atStand = (place, me) => !!place && !!me && place.x === me.x && place.y === me.y && place.gx === me.x && place.gy === me.y;
 /* A burn is thrown at the stand its answer set the hero on, and only while the server still holds it there: the visit lasts the
    walk from anywhere in town and the throw (2027-03-23-town-visit-hold.sql), and its end moves the stand (no clock of ours). */
 const burnsHere = (burn, me) => !!burn.stand && burn.stand.station === me.station && burn.stand.stand === me.stand && burn.stand.since === me.since;
 
 /**
- * THE HEARTH AS THE TOWN FRAME DRAWS IT: who throws, the colour, and the hero's "+N Inner Flame" when a settle paid.
+ * THE HEARTH AS THE TOWN FRAME DRAWS IT: a named burn's throw and the colour.
  * One per town map (world-boot.js). frame() reads only what the server said and the frame already placed.
  * @param {object} map  compileMap() output (a town)
  * @param {{sprites: object}} o
  */
 export function createHearthView(map, o) {
   const burn = createHearthBurn(map, o);
-  let standKey = null, arrivedAt = null, lastXp = null;
-  /* AN ERRAND'S FUEL (2027-04-27-hearth-errand.sql): "Fuel the hearth" on one everyday fuel is a run of one the server ends in
-     seconds, while the visit it sends the hero on walks for ~25 s. The fuel the pointer named (on its rise, away from a work
-     stand at the fire) is held here and thrown ONCE when that visit gets to the fire, whatever the pointer says by then; a body
-     set down anywhere but the fire drops it. bodyKey: the hero's whole stand (any station), seenFuel: the last frame's fuel. */
-  let errand = null, bodyKey = null, seenFuel = null;
-  const floats = [];
+  let standKey = null, arrivedAt = null;
   return {
     /**
-     * @param {{ place: object, units: object[], walkers: object[], me: object|null, active: string|null,
-     *           burn: {item: string, at: number}|null, flame: object|null, xp: number|null, hero: {x: number, y: number} }} e
-     *   place: the walk frame's place; units: its drawn people (ref.player); walkers: TownPresence.walkers(); me:
-     *   TownPresence.me(); active: the server's artisan pointer (state.active_id) or null; burn: lastBurn(); flame:
-     *   hearth(); xp: the server's Inner Flame XP (skills section); hero: the hero as drawn
+     * @param {{ place: object, me: object|null, burn: {item: string, at: number}|null, flame: object|null, hero: {x: number, y: number} }} e
+     *   place: the walk frame's place; me: TownPresence.me(); burn: lastBurn(); flame: hearth(); hero: the hero as drawn
      * @param {number} now ms
      * @returns {{ fx: object[], floats: object[], ambientSwap: object|null, lifeTint: object|null, ambientPlay: object|null }}  lifeTint: the
-     *   flue's smoke (core/compose.js state.lifeTint); ambientPlay: the chest's locks flashing (state.ambientPlay)
+     *   flue's smoke (core/compose.js state.lifeTint); ambientPlay: the chest's locks flashing (state.ambientPlay); floats: none (the old
+     *   skill's "+N Inner Flame" retired with it)
      */
     frame(e, now) {
       /* WHEN THE HERO REACHED ITS HEARTH STAND (a new stand starts the clock again) */
@@ -196,37 +162,12 @@ export function createHearthView(map, o) {
       if (key !== standKey) { standKey = key; arrivedAt = null; }
       if (me && arrivedAt === null && atStand(e.place, me)) arrivedAt = now;
       const there = me && arrivedAt !== null && atStand(e.place, me);
-      /* a fuel bench's beat is a WORK stand's (the server's `work`): a visit throws its one fuel once, below */
-      const chunk = there && me.work && e.active ? chunkOfRecipe(e.active) : null;
       const hero = e.hero || { x: 0, y: 0 };
-      const fuel = e.active ? chunkOfRecipe(e.active) : null;
-      const body = e.me ? e.me.station + ':' + e.me.stand + ':' + e.me.since : null;
-      if (body !== bodyKey) { if (bodyKey !== null && !me) errand = null; bodyKey = body; }
-      if (me && me.work) errand = null;
-      else if (fuel && fuel !== seenFuel) errand = { chunk: fuel, at: null };
-      seenFuel = fuel;
-      if (errand && errand.at === null && there && !me.work) errand.at = now;
-      /* the peers working at the Hearth's stands, where the frame drew them */
-      const working = new Set((e.walkers || []).filter((w) => w.work && /^hearth/.test(w.station || '')).map((w) => w.id + ':' + w.slot));
-      const peers = [];
-      for (const u of e.units || []) {
-        const p = u.ref && u.ref.player;
-        if (p && working.has(p.id + ':' + p.slot)) peers.push({ key: p.id + ':' + p.slot, x: u.x, y: u.y });
-      }
       /* your named fuel, thrown once you stand at the fire (from the server's yes, never before) */
       const b = e.burn && there && burnsHere(e.burn, me) && chunkOfNamed(e.burn.item)
         ? { x: hero.x, y: hero.y, chunk: chunkOfNamed(e.burn.item), at: Math.max(e.burn.at, arrivedAt) } : null;
-      const thrown = errand && errand.at !== null && there ? { x: hero.x, y: hero.y, chunk: errand.chunk, at: errand.at } : null;
-      const out = burn.frame({ me: chunk ? { key: 'me', x: hero.x, y: hero.y, chunk, since: arrivedAt } : null, burn: b, errand: thrown,
-        peers, flame: e.flame }, now);
-      /* "+N Inner Flame": only what a settle PAID (the server's XP rising), over the hero while it is at the fire */
-      if (Number.isFinite(e.xp)) {
-        if (lastXp !== null && e.xp > lastXp && me) floats.push({ text: '+' + Math.round(e.xp - lastXp).toLocaleString('en-US') + ' Inner Flame', kind: 'xp', at: now });
-        lastXp = e.xp;
-      }
-      while (floats.length && now - floats[0].at > XP_FLOAT_MS) floats.shift();
-      return { fx: out.fx, ambientSwap: out.swap, lifeTint: out.life, ambientPlay: out.play,
-        floats: floats.map((f) => ({ text: f.text, kind: f.kind, x: hero.x, y: hero.y - 1, age: now - f.at, life: XP_FLOAT_MS })) };
+      const out = burn.frame({ burn: b, flame: e.flame }, now);
+      return { fx: out.fx, ambientSwap: out.swap, lifeTint: out.life, ambientPlay: out.play, floats: [] };
     },
   };
 }

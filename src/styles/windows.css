@@ -646,7 +646,6 @@
 .hw-trade { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .hw-trade-list { min-height: 0; overflow-y: auto; }
 .hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }
-.hw-trade .hw-work-now { margin: 0 0 8px; }
 /* a trade whose XP is not inside the Level the server says draws no bar (skills.js tradeProgress): the XP alone, the row's shape kept */
 .hw-skill.is-nobar .hw-skill-bar { visibility: hidden; }
 /* A count the server's engine has done and not yet paid reads as pending, never as a control (the hunt analyzer's skill line): italic in a

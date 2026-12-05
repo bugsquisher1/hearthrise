@@ -22,7 +22,7 @@
 // A fight on a hunt no map renders shows town or home with a slim banner offering the mapped hunt; a training session's says
 // where the hero trains and opens the Training window (idle-banner.js).
 // THE 64 PX SANDBOX: another art grid, loaded on first entry; its presence rule is sandbox-scene.js.
-// THE GREAT HEARTH (hearth-burn.js): a town frame's fuel throws, flame colour and "+N Inner Flame", from server answers.
+// THE GREAT HEARTH (hearth-burn.js): a town frame's named-fuel throw and flame colour, from server answers.
 // THE ART BY SCENE (atlas.js, scene-sets.js): every manifest on the first open, but a sheet only when a
 // scene drawing from it shows; a worn set (the faction looks), manifest and sheet, only with the first hero in view who wears one (worn-sets.js). The first scene opens whole; a later one (a ground entered, the town after
 // a hunt) switches once its sheets have arrived, the last frame holding meanwhile.
@@ -62,7 +62,6 @@ import { heroDyeOf } from './hero-dye.js';
 import { keyBelongsToField } from '../utils/dom.js';
 import { homeOf, chestsOf } from '../session/home-sections.js';
 import { trainingOf } from '../session/training-sections.js';
-import { skillsOf } from '../session/item-sections.js';
 import { createHearthView } from './hearth-burn.js';
 import { townWorksSwap } from './town-works.js';
 import { farmCropProps } from './town-farm.js';
@@ -242,11 +241,7 @@ export async function bootWorld(panel, opts) {
   /* THE GREAT HEARTH in a town frame, display only; the book's own sprites (an unloaded colour draws the plain fire) */
   function hearthState(map, f, now) {
     if (hearthMap !== map) { hearthMap = map; hearthView = createHearthView(map, { sprites: book.sprites }); showsView = createTownShows(map, { sprites: book.sprites }); }
-    const s = character && typeof character.read === 'function' ? character.read('state') : null;
-    const sk = character ? skillsOf(character) : null;
-    return hearthView.frame({ place: f.place, units: f.units, walkers: town.walkers(), me: town.me(), hero: f.hero,
-      active: s && s.active_kind === 'artisan' ? s.active_id : null, burn: town.lastBurn(), flame: town.hearth(),
-      xp: sk && sk.inner_flame && Number.isFinite(sk.inner_flame.xp) ? sk.inner_flame.xp : null }, now);
+    return hearthView.frame({ place: f.place, me: town.me(), hero: f.hero, burn: town.lastBurn(), flame: town.hearth() }, now);
   }
 
   function paintChrome(sc) {

@@ -10,7 +10,6 @@ import { SESSION_CONFIG } from './config.js';
 import { levelOf, outfitOf } from './character-sections.js';
 import { heroSprite } from './hero-look.js';
 import { assignmentOf } from './party-sections.js';
-import { fuelRunOver } from './hearth-sections.js';
 
 /* A read the server did not answer is asked again after these, the last over and over. Waits on this page, no rule of the game. */
 const AGAIN_MS = Object.freeze([1000, 2000, 4000, 8000]);
@@ -63,7 +62,7 @@ function doingOf(body) {
   const read = { read: (k) => body[k] };
   const a = assignmentOf(read);
   if (a.kind === 'hunting') return a.text;
-  return a.kind === 'busy' && !fuelRunOver(read, Date.parse(body.now)) ? a.text : null;
+  return a.kind === 'busy' ? a.text : null;
 }
 
 /** Is this answer the server's word on a slot? */

@@ -69,10 +69,12 @@ const bagsOf = async (db) => {
   for (const r of rows) { if (START[r.item_id]) continue; if (!out.has(r.seat)) out.set(r.seat, []); out.get(r.seat).push([r.item_id, Number(r.qty)]); }
   return JSON.stringify([...out.entries()]);
 };
-/* each seat's journalled hunt items, summed over its own ledger rows */
+/* each seat's journalled hunt items, summed over its own ledger rows (a party seat's row carries `items`; a lone hero's settle row the
+   compact delta, `delta.i`) */
 const journalOf = async (db) => JSON.stringify((await db.query(`select s.seat, x.key as item, sum((x.value #>> '{}')::numeric)::text as qty
     from public.player_ledger l join public.hunt_sessions s on s.id = l.session_id and s.hunt_id = $1
-    cross join lateral jsonb_each(case when jsonb_typeof(l.meta->'items') = 'object' then l.meta->'items' else '{}'::jsonb end) x
+    cross join lateral jsonb_each(case when jsonb_typeof(l.meta->'items') = 'object' then l.meta->'items'
+                                       when jsonb_typeof(l.meta->'delta'->'i') = 'object' then l.meta->'delta'->'i' else '{}'::jsonb end) x
    where jsonb_typeof(x.value) = 'number'
    group by s.seat, x.key order by s.seat, x.key`, [MUSTER])).rows.map((r) => [r.seat, r.item, r.qty]));
 

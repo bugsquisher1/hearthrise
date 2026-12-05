@@ -76,8 +76,10 @@ export const GEAR_STEPS = Object.freeze({
     cape: Object.freeze(['cape']), necklace: Object.freeze(['necklace']), ring: Object.freeze(['ring1', 'ring2']), earrings: Object.freeze(['earrings']),
   }),
   /* THE VERY RARE PAIR RULE (12-targets 8.1): the first Trait from the ground's pool for the slot, the second any other Trait of the
-     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'). Empty until the dominance check (V7) plays the 40 */
-  veryRareBanned: Object.freeze([]),
+     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'). V7 (12-targets 8.12, lane/traits-live): File Breaker
+     with Ram's Head was the best Very Rare weapon in 42% of the 52 cells read, over dominanceMaxPm. The patch that rolls Very Rares reads
+     the pairs again on every ground a second Trait can come from */
+  veryRareBanned: Object.freeze(['file_breaker+rams_head']),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
      CELL: the Traits whose home is the ground and whose slot is the piece's. A new Trait then dilutes only its own cell, never the

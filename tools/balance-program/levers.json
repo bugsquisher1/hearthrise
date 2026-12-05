@@ -11737,25 +11737,25 @@
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 91,
+     "line": 93,
      "text": "conditionalStepsMax: 20,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 92,
+     "line": 94,
      "text": "traitAverageSharePm: 500,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 93,
+     "line": 95,
      "text": "dominanceMaxPm: 400,",
      "binding": "GEAR_STEPS"
     },
     {
      "file": "src/data/gear-steps.js",
-     "line": 94,
+     "line": 96,
      "text": "rankDepths: Object.freeze([1, 8, 15]),",
      "binding": "GEAR_STEPS"
     }
@@ -13165,7 +13165,7 @@
    "sites": [
     {
      "file": "src/data/gear-steps.js",
-     "line": 118,
+     "line": 120,
      "text": "export const CARRY = Object.freeze({ hoursPerStepPm: 500, partsBase: 2, workPm: 1000 });",
      "binding": "CARRY"
     }

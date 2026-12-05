@@ -265,11 +265,11 @@ const STANDING = new WeakMap();
 /**
  * THE BUILD THE STANDING RULE HOLDS at Level `level`: `nodes` with `standing.walk` (the saved build for the ground the rule walks, or null)
  * walked first, then the suggested road of `discipline` on `standing.plan`, exactly as hr_talent_standing writes it at the commit that
- * credits the Level (no discipline: the plan alone, as hr_talent_walk spends nothing without one). No standing (the setting off): `nodes`.
- * Memoized per standing object and Level (a settle asks every swing).
+ * credits the Level (no discipline: the plan alone, as hr_talent_walk spends nothing without one). No standing (the setting off): `nodes`
+ * itself. Memoized per standing object and Level (a settle asks every swing).
  */
 export function standingBuild(nodesIn, discipline, standing, level) {
-  if (!standing || !STANDING_PLANS.includes(standing.plan)) return normalize(nodesIn);
+  if (!standing || !STANDING_PLANS.includes(standing.plan)) return nodesIn;
   const L = Math.max(1, Math.floor(Number(level) || 1));
   let memo = STANDING.get(standing);
   if (!memo || memo.nodes !== nodesIn || memo.discipline !== discipline) STANDING.set(standing, (memo = { nodes: nodesIn, discipline, at: new Map() }));

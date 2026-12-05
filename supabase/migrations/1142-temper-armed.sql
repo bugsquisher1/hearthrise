@@ -13,7 +13,7 @@
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
 -- ONE ROW: hr_flags.temper_steps -> enabled true (updated_at now()). No table, grant, policy, catalogue row or number moves; every other
 --   hr_flags row is compared before and after in the same block (inner_flame, imbuements, personal_loot stay as they are). §2 moves two
---   helpers a lit settle calls (hr_worn_level, hr_temper_rank_cap) from LANGUAGE sql to plpgsql, their answers proved unchanged.
+--   helpers a lit settle calls (hr_worn_level, hr_temper_rank_cap, hr_imbue_fee) from LANGUAGE sql to plpgsql, answers proved unchanged.
 -- FROM THE NEXT CALL, for every hero: hr_temper_rank and hr_temper_seat stop answering not_open (their own checks stand: the Level a rank
 --   opens at, the seat, the server's quote, the band's kit from the bag then Storage, the key under the hero's lock, hunt_open in a hunt);
 --   the `temper_steps` section stops answering null; hr_perks_of's `temperSteps` carries each slot's seated ranks, which the engine's gear
@@ -68,19 +68,22 @@ begin
   if v_after is distinct from v_before then raise exception 'TEMPER-ARMED: another switch moved (% -> %)', v_before, v_after; end if;
 end $mig$;
 
--- ── §2 THE TWO SQL HELPERS A LIT SETTLE CALLS, AS PLPGSQL (tests/settle-budget.mjs SB-3) ─────
+-- ── §2 THE SQL HELPERS A LIT SETTLE CALLS, AS PLPGSQL (tests/settle-budget.mjs SB-3) ─────
 -- Lit, every settle's perk read calls hr_worn_level once a tempered slot (hr_temper_steps_of: 52 a watched 4-hero settle) and the section
--- hr_temper_rank_cap: both `LANGUAGE sql` with a SET clause, which PostgreSQL 17 parses and plans again on every call. Restated in the
+-- hr_temper_rank_cap, and the lit imbuements section hr_imbue_fee (8 a settle since 1136-imbue-live.sql): each `LANGUAGE sql` with a SET
+-- clause, which PostgreSQL 17 parses and plans again on every call. Restated in the
 -- plan-cache form (tools/gen-plan-cache.mjs's: the SQL body verbatim, its first row's one column), so no input answers differently: the
--- block below compares both over every worn slot of every hero and Levels -1 to 400, before and after. Signature, volatility, SECURITY
--- DEFINER and SET clause kept; CREATE OR REPLACE keeps the owner and grants. hr_temper_rank_cap's SQL copy is tools/gen-flame-temper.mjs's
--- template: its next forward file must emit this form (tests/settle-budget.mjs SB3_HINT names it).
+-- block below compares them over every worn slot of every hero, Levels -1 to 400 and bands -1 to 400, before and after. Signature,
+-- volatility, SECURITY DEFINER and SET clause kept; CREATE OR REPLACE keeps the owner and grants. hr_temper_rank_cap's and hr_imbue_fee's
+-- SQL copies are tools/gen-flame-temper.mjs's template: its next forward file must emit this form (tests/settle-budget.mjs SB3_HINT).
 drop table if exists pg_temp.hr_1142_pre;
 create temp table hr_1142_pre as
   select 'worn:' || e.user_id::text || ':' || e.slot::text || ':' || e.equip_slot as k, public.hr_worn_level(e.user_id, e.slot, e.equip_slot)::text as v
     from public.player_equipment e
   union all
-  select 'cap:' || l::text, public.hr_temper_rank_cap(l)::text from generate_series(-1, 400) l;
+  select 'cap:' || l::text, public.hr_temper_rank_cap(l)::text from generate_series(-1, 400) l
+  union all
+  select 'fee:' || b::text, public.hr_imbue_fee(b)::text from generate_series(-1, 400) b;
 
 create or replace function public.hr_worn_level(p_user uuid, p_slot integer, p_equip_slot text)
 returns integer language plpgsql stable security definer set search_path = public, pg_catalog as $fn$
@@ -99,16 +102,27 @@ begin return (select hr_q.v from (
 ) as hr_q(v) limit 1); end
 $fn$;
 
+create or replace function public.hr_imbue_fee(p_band integer)
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select hr_q.v from (
+  select ceil(v.fee_hours_pm::numeric * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
+    from public.hr_imbue_levers v where v.id = 1
+) as hr_q(v) limit 1); end
+$fn$;
+
 do $mig$
 declare v_n int;
 begin
   select count(*) into v_n from pg_temp.hr_1142_pre p
    where p.v is distinct from (case when p.k like 'worn:%'
                                     then public.hr_worn_level(split_part(p.k, ':', 2)::uuid, split_part(p.k, ':', 3)::int, split_part(p.k, ':', 4))::text
-                                    else public.hr_temper_rank_cap(split_part(p.k, ':', 2)::int)::text end);
+                                    when p.k like 'cap:%' then public.hr_temper_rank_cap(split_part(p.k, ':', 2)::int)::text
+                                    else public.hr_imbue_fee(split_part(p.k, ':', 2)::int)::text end);
   if v_n <> 0 then raise exception 'TEMPER-ARMED §2: % answers of the plpgsql helpers differ from their SQL pre-images', v_n; end if;
   if exists (select 1 from pg_proc p join pg_language g on g.oid = p.prolang
-              where p.oid in ('public.hr_worn_level(uuid,integer,text)'::regprocedure, 'public.hr_temper_rank_cap(integer)'::regprocedure) and g.lanname <> 'plpgsql')
+              where p.oid in ('public.hr_worn_level(uuid,integer,text)'::regprocedure, 'public.hr_temper_rank_cap(integer)'::regprocedure,
+                              'public.hr_imbue_fee(integer)'::regprocedure) and g.lanname <> 'plpgsql')
      or not (select prosecdef from pg_proc where oid = 'public.hr_worn_level(uuid,integer,text)'::regprocedure) then
     raise exception 'TEMPER-ARMED §2: a helper is not plpgsql, or hr_worn_level lost SECURITY DEFINER'; end if;
 end $mig$;

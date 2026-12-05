@@ -1,0 +1,1158 @@
+{
+ "calls": {
+  "knight-death-south": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "a2bafee2-4eca-4d0e-afd9-fe0fd5aedf48",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "5bb36d64-3c9d-46eb-8b3b-bded575a94c2",
+      "animation_id": "e22d3ac4-d89a-4c4c-8a0f-796d20d2ca02"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "5bb36d64-3c9d-46eb-8b3b-bded575a94c2",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "knight-death-east": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "b2fa2605-c598-402a-9ca3-2984c5bcc85b",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "91524ea3-9666-41e0-b455-57a0ebbfe76f",
+      "animation_id": "948ad0ba-a448-4d27-aeea-fd196dd484e2"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "91524ea3-9666-41e0-b455-57a0ebbfe76f",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "knight-death-north": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "8eb7cfa4-b4f2-4c27-b0d2-24908725674a",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "f30d9827-a054-4da2-822f-52126be8785f",
+      "animation_id": "c8bf6bd6-ae90-48a2-a82e-b49c90887d54"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "f30d9827-a054-4da2-822f-52126be8785f",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "knight-death-west": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "3f5f0be9-0dea-4b7f-8e51-7707021f81b2",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "knight-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "f34f5a0d-3cf3-4176-945c-da09fd220a1a",
+      "animation_id": "953184e6-56cc-414e-b28f-b525ab81a9c2"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "f34f5a0d-3cf3-4176-945c-da09fd220a1a",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "berserker-death-south": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "03747ec4-6193-4f0e-a91b-ceac9c47523a",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "berserker-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "42d901e3-ed87-465e-93f6-a9b2ee6aa2b1",
+      "animation_id": "60c19d10-46ab-4add-8a72-f84335578452"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "42d901e3-ed87-465e-93f6-a9b2ee6aa2b1",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "berserker-death-east": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "80547032-3781-4bd8-972c-921f824f9b7a",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "berserker-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "d237f15b-c267-482d-a13e-d87cbf7de914",
+      "animation_id": "2ab3a622-8e8f-4f89-913b-c6188815fa3b"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "d237f15b-c267-482d-a13e-d87cbf7de914",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "berserker-death-north": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "7dcf2b66-fecf-480c-923d-320b41cc9ba4",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "berserker-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "940b4d18-9e80-4603-99ba-474553fa2b60",
+      "animation_id": "c0ba7aaf-4143-4bca-8042-f9d805195b8f"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "940b4d18-9e80-4603-99ba-474553fa2b60",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "berserker-death-west": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "859935a9-b44e-42ab-800c-696db5177dc0",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "berserker-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "36f7d308-9a34-4553-9895-c26eecf18fcd",
+      "animation_id": "23aeaaf6-d5dc-48f6-be6d-8b4b64751ff7"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "36f7d308-9a34-4553-9895-c26eecf18fcd",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "brute-death-south": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "b180ddce-6d1c-4e57-82bd-abedc420f041",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "brute-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "cef14844-6340-4204-9571-b1d7c0c639e2",
+      "animation_id": "d2765bb3-94ed-4c8d-bbe7-9055ea650236"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "cef14844-6340-4204-9571-b1d7c0c639e2",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "brute-death-east": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "2003f32c-7c6e-4bf5-a423-1e917f9d483d",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "brute-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "b15185ef-4872-4596-bb48-0afb6b741b06",
+      "animation_id": "07a62b53-fda8-4f29-a643-f6219095d230"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "b15185ef-4872-4596-bb48-0afb6b741b06",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "brute-death-north": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "a72f255d-8f85-4521-8674-845305362a47",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "brute-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "b39d8324-bc6f-47a4-b5ff-e8c31ddd2adc",
+      "animation_id": "5393093c-33cf-4104-9138-d17efe6d549e"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "b39d8324-bc6f-47a4-b5ff-e8c31ddd2adc",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "brute-death-west": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "2d5220bb-f168-4565-80f8-0c1a94eaca85",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "brute-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "cca0105b-dbdb-4416-a8d5-c56f179140fb",
+      "animation_id": "89e159ea-588e-4036-8ccd-1356fd8d93ca"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "cca0105b-dbdb-4416-a8d5-c56f179140fb",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "dawnward-death-south": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "12f22823-538e-49a2-a263-da3c5bc1df11",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "dawnward-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "478371a8-809e-4ee5-8722-96b008a3fa87",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "c860c437-b41d-46c0-9a97-59c5515281a8",
+      "animation_id": "fb246ca6-5bb0-4e68-92cf-cc26a2c83ce4"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "c860c437-b41d-46c0-9a97-59c5515281a8",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "dawnward-death-east": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "47a1a281-64f8-4608-b0a3-08d919caf6ec",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "dawnward-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "478371a8-809e-4ee5-8722-96b008a3fa87",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "8c745969-0d9e-438e-af2a-97d2a7f953d7",
+      "animation_id": "a214c97e-e5fe-41f5-a174-44182f13d74d"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "8c745969-0d9e-438e-af2a-97d2a7f953d7",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "dawnward-death-north": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "165b18a3-3b6d-4b11-8072-72ab1374ebea",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "dawnward-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "478371a8-809e-4ee5-8722-96b008a3fa87",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "e43df768-503b-4223-bc5a-dd8995933ee7",
+      "animation_id": "560caaac-eb2f-4048-ad46-79b903459ba9"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "e43df768-503b-4223-bc5a-dd8995933ee7",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "dawnward-death-west": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "e03944e0-f132-4afa-b4bd-9727d3260a20",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "dawnward-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "478371a8-809e-4ee5-8722-96b008a3fa87",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "d58e71e5-a182-4729-b73c-c12818fd2362",
+      "animation_id": "ff5d8453-e1a4-42df-a0a3-dba2da0cddc4"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5199,
+   "balance_after_submit": 5199,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "d58e71e5-a182-4729-b73c-c12818fd2362",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-death-south": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "bd76226c-371f-407d-a4ca-2dbe7d12a5bf",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "b97e26da-779c-47c8-8749-c30b5b92f263",
+      "animation_id": "c2145231-e27c-4047-b661-5836ecaeec27"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "b97e26da-779c-47c8-8749-c30b5b92f263",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-death-east": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "f9547ac6-3e83-40dc-8231-5fa4c51eb693",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "57ea454d-22fd-4d4f-9f67-2477803d9d49",
+      "animation_id": "9c744c2e-354b-47a6-a4d0-e4cf93679ea6"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "57ea454d-22fd-4d4f-9f67-2477803d9d49",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-death-north": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "6c062cac-e7d0-49da-84e2-11c7f5af25f9",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "6fd9e8cd-03c2-4ac4-97d2-031562221274",
+      "animation_id": "19f46e58-8aa4-48b8-80af-ac3888dba5e6"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "6fd9e8cd-03c2-4ac4-97d2-031562221274",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "ranger-death-west": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "11f62426-e7fb-4d7b-8cc8-9d13d0d293b7",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "ranger-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "953f307f-dbc2-4d0e-a8e0-237c5bfc7f85",
+      "animation_id": "230a1042-0a19-4342-99f8-3f1569e5b223"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "953f307f-dbc2-4d0e-a8e0-237c5bfc7f85",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "druid-death-south": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "3c3c71b2-b20b-4c66-ad3e-e1f1bc1f8bee",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "druid-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "f19e89a9-1974-4a18-a882-b8b04e6052db",
+      "animation_id": "4b5ca76f-62f0-4667-b8cd-a9fa038cb8b6"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "f19e89a9-1974-4a18-a882-b8b04e6052db",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "druid-death-east": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "9429e615-3df5-4ec8-a008-94d341def205",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "druid-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "05172cc6-cbe6-46bf-9c5e-5ec3481186be",
+      "animation_id": "b6d7e7c3-9001-452d-a516-512ec0869b83"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "05172cc6-cbe6-46bf-9c5e-5ec3481186be",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "druid-death-north": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "46cff4c4-8127-4335-91db-50f0350fe7cc",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "druid-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "30d84a38-2c1d-4183-aedd-877ea23b3685",
+      "animation_id": "00b7f33a-ecd8-497c-8714-321ec6a6ec13"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "30d84a38-2c1d-4183-aedd-877ea23b3685",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "druid-death-west": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "0fd96f18-6a27-45a2-8d57-29bc637b9348",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "druid-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "fd23f7db-d603-4d85-8d42-a7261d73d3c5",
+      "animation_id": "2c64da4e-61b3-4dc8-b5ee-5f0d1cb0658e"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "fd23f7db-d603-4d85-8d42-a7261d73d3c5",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "sorcerer-death-south": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "3747f690-c1a9-47c6-9e14-92fe165aa20e",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "sorcerer-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "52090aca-7871-49f6-abee-72d5d50fdd7c",
+      "animation_id": "ecaba74d-16c7-489b-8339-c9979ba28841"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "52090aca-7871-49f6-abee-72d5d50fdd7c",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "sorcerer-death-east": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "135bb6ef-276a-464b-b70d-87806635b019",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "sorcerer-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "ffab1c09-a821-42fd-b76b-d3dafb8e79de",
+      "animation_id": "afa37a16-08a8-432d-ae4d-24574b41678d"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "ffab1c09-a821-42fd-b76b-d3dafb8e79de",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "sorcerer-death-north": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "ea4f1f2b-afc1-4f75-a850-006167dcb32c",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "sorcerer-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "d6424563-2f29-40a6-8526-2497900570f0",
+      "animation_id": "45976182-1cd1-4abf-805f-e54faca57cc8"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "d6424563-2f29-40a6-8526-2497900570f0",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "sorcerer-death-west": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "0e77bc0b-4a93-4a1d-a555-c6aceed7c9fa",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "sorcerer-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "0c5efc12-c179-4d4c-a10d-e973687dec45",
+      "animation_id": "c78c98af-f9fa-42c5-9b31-1829f07f9d38"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "0c5efc12-c179-4d4c-a10d-e973687dec45",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "witch-death-south": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "e2671745-1669-4899-a3e7-0210c7eb95bd",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "witch-death-south",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "85ae81a0-1164-4a49-9101-48960535f0bc",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "22bc110a-151b-47cf-9f3b-908c245adfe2",
+      "animation_id": "4b9f2aba-912c-4a83-a597-26a2345141f1"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "south": {
+     "job": "22bc110a-151b-47cf-9f3b-908c245adfe2",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "witch-death-east": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "5d161721-59d8-4810-b93c-9ac632788b03",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "witch-death-east",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "85ae81a0-1164-4a49-9101-48960535f0bc",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "65293f42-6c9d-432a-8acd-ddb7b6db9ca8",
+      "animation_id": "377e5508-df4c-47cd-93f2-4e4a796006cc"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "65293f42-6c9d-432a-8acd-ddb7b6db9ca8",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "witch-death-north": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "north"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "7692e4d1-af93-4a3e-bee4-792d4c7a21fb",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "witch-death-north",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "85ae81a0-1164-4a49-9101-48960535f0bc",
+    "submissions": [
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "cac6ad61-de29-4fd3-bbc0-884e504ef1e5",
+      "animation_id": "e83573ea-b6af-4ba4-a51c-07cbfd5bec59"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "north": {
+     "job": "cac6ad61-de29-4fd3-bbc0-884e504ef1e5",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  },
+  "witch-death-west": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "west"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "7ed080ae-e9ee-49a2-a693-5277a7b4b873",
+    "mode": "v3",
+    "frame_count": 8,
+    "display_name": "witch-death-west",
+    "description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame",
+    "object_id": "85ae81a0-1164-4a49-9101-48960535f0bc",
+    "submissions": [
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "bc4a8a03-4f20-495c-b248-257562e78978",
+      "animation_id": "bc8fc127-f67c-4bcd-b488-6f85ec646293"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 5181,
+   "balance_after_submit": 5181,
+   "usage": 1,
+   "dirs": {
+    "west": {
+     "job": "bc4a8a03-4f20-495c-b248-257562e78978",
+     "status": "completed",
+     "frames": 9
+    }
+   }
+  }
+ },
+ "strays": "2 death clips (knight south, ranger south) were submitted by a first run that died before writing its note (missing folder): billed 2, left on the objects, not fetched",
+ "balance_after_all": 5165
+}

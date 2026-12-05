@@ -429,6 +429,8 @@ export function memberSide(mi, ctx) {
         /* a borrow handed whole with its price (heroSetup `lentPm`, the Lab's seam): only on a hero handed one */
         ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
+        /* THE LEVEL ITS BAR WAS PLACED AT and its source (hunt-spawn.js heroAtLevel), only on a hero a Level decides */
+        ...(Number.isInteger(h.barLevel) && h.barSource && typeof h.barSource === 'object' ? { barLevel: h.barLevel, barSource: h.barSource } : {}),
         /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed them */
         ...(Array.isArray(h.wornTraits) && h.wornTraits.length ? { wornTraits: h.wornTraits } : {}),
         /* THE IMBUEMENTS IT WEARS (src/core/imbue.js wornImbuesOf; hunt-spawn.js heroSetup): DARK, only on a hero handed them */

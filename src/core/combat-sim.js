@@ -51,7 +51,7 @@ import { charLevelFromXp } from './xp.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
-import { newHuntWorld, joinHero, leaveHero } from './hunt-spawn.js';
+import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -147,14 +147,14 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
 
 /* The settings and combat snapshot the settle writes onto a member's unit
    (roles.js / damage.js read them there): the hero's options, its role and its
-   gear, skills and Level as they stand NOW, so a level gained mid-window counts
+   gear, skills and Level as they stand NOW, and the bar and borrows that Level places (hunt-spawn.js heroAtLevel), so a level gained mid-window counts
    from the next swing however the window was cut. Max HP and max mana are
    raise-only inside a hunt (a Level is never lost in one: a death ends it).
    `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
 const PIPELINE_SNAP = Object.freeze(['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']);
 function syncUnit(u, m, roles, atMs) {
-  const snap = m.snapshot(m.state);
+  const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */
   u.heroLv = snap.level;

@@ -79,9 +79,45 @@ function askInView(el, setTimer) {
   if (!scope || el.closest(CONFIRM)) return;
   const was = new Set(asksUp(scope));
   const view = el.ownerDocument.defaultView;
-  const look = () => { for (const c of asksUp(scope)) if (!was.has(c)) { was.add(c); revealInWindow(c); } };
+  const look = () => { for (const c of asksUp(scope)) if (!was.has(c)) { was.add(c); askToView(c); } };
   setTimer(() => (view && view.requestAnimationFrame ? view.requestAnimationFrame(look) : look()), 0);
   setTimer(look, ASK_LATE_MS);
+}
+
+/* A QUESTION IN VIEW MOVES NO ROW UNDER THE HAND (tests/question-rows.mjs QR-ASK; boss-call-window BW-10):
+   - one drawn OVER the rows (position absolute: the stamina and work block questions, windows.css) is lifted inside its box, never scrolled: the
+     rows under it keep their place, and only what still does not fit scrolls;
+   - one in the flow scrolls into view whole, and its answer row at least when it is taller than the room (the call-out's warning). */
+function askToView(c) {
+  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {
+    c.style.removeProperty('translate');
+    const room = roomOf(c);
+    const r = c.getBoundingClientRect(), over = room ? r.bottom - room.floor + 8 : 0;
+    const lift = Math.min(over, room ? r.top - room.top - 8 : 0);
+    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');
+    if (over > lift) revealInWindow(c);
+    return;
+  }
+  revealInWindow(c);
+  const go = Array.from(c.querySelectorAll('button')).pop();
+  if (go) revealInWindow(go);
+}
+
+/* The room `el` shows in: the nearest scroll box between it and its [data-hs-win] (`box`), its top, and its floor (its foot, or the
+   top of a line stuck over that foot), or null when nothing between scrolls. */
+function roomOf(el) {
+  for (let p = el && el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) {
+    if (p.scrollHeight <= p.clientHeight + 1) continue;
+    const oy = p.ownerDocument.defaultView.getComputedStyle(p).overflowY;
+    if (oy !== 'auto' && oy !== 'scroll') continue;
+    const b = p.getBoundingClientRect();
+    /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
+       Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
+    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
+    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
+    return { box: p, top: b.top, floor };
+  }
+  return null;
 }
 
 /**
@@ -90,19 +126,11 @@ function askInView(el, setTimer) {
  * "press Sell all loot and nothing seems to happen"). True when it scrolled. (widgets/bits.js re-exports it.)
  */
 export function revealInWindow(el) {
-  for (let p = el && el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) {
-    if (p.scrollHeight <= p.clientHeight + 1) continue;
-    const oy = p.ownerDocument.defaultView.getComputedStyle(p).overflowY;
-    if (oy !== 'auto' && oy !== 'scroll') continue;
-    const r = el.getBoundingClientRect(), b = p.getBoundingClientRect();
-    if (r.top < b.top) { p.scrollTop -= b.top - r.top + 8; return true; }
-    /* The answer line stands stuck to the box's foot (windows.css): a press under it is no more in view than one under the fold. On a phone the next
-       Bless, ringed, lay behind "Blessing I is yours." (door panel 2026-11-04). */
-    /* ...and so is a foot that sticks (the cards that report); a line that stands in its card's flow is no floor */
-    const floor = Math.min(b.bottom, ...Array.from(p.querySelectorAll('.hh-intent-msg:not(:empty), .haway-foot, .hsum-foot')).filter((l) => l !== el && !l.contains(el) && getComputedStyle(l).position === 'sticky').map((l) => l.getBoundingClientRect().top));
-    if (r.bottom > floor) { p.scrollTop += r.bottom - floor + 8; return true; }
-    return false;
-  }
+  const room = roomOf(el);
+  if (!room) return false;
+  const r = el.getBoundingClientRect();
+  if (r.top < room.top) { room.box.scrollTop -= room.top - r.top + 8; return true; }
+  if (r.bottom > room.floor) { room.box.scrollTop += r.bottom - room.floor + 8; return true; }
   return false;
 }
 

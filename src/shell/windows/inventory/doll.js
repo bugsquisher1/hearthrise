@@ -38,6 +38,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
+import { imbueLineHtml, patchImbueLine } from './imbue-line.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -121,6 +122,9 @@ export function slotLineHtml() {
   return '<div class="hw-slotline"><h3 class="hw-slothead"></h3>'
     + '<div class="hw-worn"><span class="hw-ico"></span><span class="hw-worn-name"></span><button type="button" class="hh-tool" data-hs-act="unequip">' + t('controls.unequip') + '</button></div>'
     + '<p class="hw-why hw-slot-why" role="status" aria-live="polite"></p>'
+    /* the imbuement the slot wears and the ones the account holds for it, each with Imbue (imbue-line.js; dark until the server sends
+       `imbues`), under the line its answers and its replace question are said on, so the question stands right over the press */
+    + imbueLineHtml()
     + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p>'
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price */
     + '<ul class="hw-fits hw-piece-fits"></ul></div>';
@@ -212,6 +216,7 @@ export function patchSlotLine(root, st, ctx) {
   });
   const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy, skills, level: lv ? lv.level : null });
   cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces);
+  patchImbueLine(line, st, ctx);
 }
 
 /** The equip slot a piece's base goes in first (a ring's: the first ring), or null. */

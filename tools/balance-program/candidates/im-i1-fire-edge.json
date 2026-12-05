@@ -1,0 +1,17 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "im-i1-fire-edge",
+ "why": "lane/imbue-live (21 section 3.8 I1 and 11.6.4 \"What is left\"): fire_edge ALONE at its part's band (70), Muster Barrows L60, every seat of the mixed four; paired against the same four wearing nothing on the same 36 seeds (imbue/run.sh i1 steps)",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/core/combat-sim.js",
+   "from": "  const imb = imbuesAt(m.hero.wornImbues, atMs);",
+   "to": "  const imb = imbuesAt([{\"id\":\"fire_edge\",\"band\":70,\"untilMs\":null}], atMs);"
+  }
+ ],
+ "assumptions": [
+  "the imbuement at its part's real band (imbueBandOf); it never runs out inside the hunt (untilMs null)",
+  "the fire sizes, the Leech permille and the conversion share are the data's (src/data/imbue-rules.js), read through the engine's own rows (src/core/imbue.js) at the contest curve"
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "schema": "hearthrise.balance-candidate/1",
+ "id": "im-i1-mana-leech-pm30",
+ "why": "lane/imbue-live: the Mana Leech coin bar (21 D-18) at the TOP of its permille band (30, D-18: pm 5 to 30), the owning dial, on the mage alone at Pyre Field L80, 36 seeds: does any in-band dial reach the bar",
+ "base": "tree",
+ "edits": [
+  {
+   "file": "src/core/combat-sim.js",
+   "from": "  const imb = imbuesAt(m.hero.wornImbues, atMs);",
+   "to": "  const imb = imbuesAt(m.hero.role === 'mage' ? [{\"id\":\"mana_leech\",\"band\":55,\"untilMs\":null}] : m.hero.wornImbues, atMs);"
+  },
+  {
+   "file": "src/data/imbue-rules.js",
+   "from": "leech: { of: 'mana', pm: 10 }",
+   "to": "leech: { of: 'mana', pm: 30 }"
+  }
+ ],
+ "assumptions": [
+  "the imbuement at its part's real band (imbueBandOf); it never runs out inside the hunt (untilMs null)",
+  "the fire sizes, the Leech permille and the conversion share are the data's (src/data/imbue-rules.js), read through the engine's own rows (src/core/imbue.js) at the contest curve",
+  "the Mana Leech at 30 permille (its band top) in place of 10"
+ ]
+}

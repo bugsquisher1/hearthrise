@@ -59,13 +59,8 @@ const isStatus = (id) => typeof id === 'string' && Object.prototype.hasOwnProper
 
 /* THE RULES (17 section 2). `opensAt` and `pointLevels` are the Path's (src/data/the-path.js FB11_TALENTS). */
 export const TALENT_RULES = Object.freeze({
-  /* THE SWITCH: off. No node is held (29-tuning-pass.md 3.8), Security part C's C-2 is closed (1130-lever-sweep.sql: every Talents verb
-     answers hunt_open; 1135-talents-armed.sql: the settle reads the build, the standing rule's inputs hold for the hunt, and the engine plays
-     the rule's walk from the swing a Level arrives) and the 2026-12-04 review is GO (S-12, S-25). STILL OWED (lane/arm-talents-temper,
-     2026-12-05): a road for every live move (tests/content-coherence.mjs CC-5: Undertow, the lone Healer's strike, has none). Arming is this
-     flag, a forward catalogue file (node tools/new-migration.mjs <slug> --generated, gen-talents OUT_NAME, regenerate: it lights after the
-     hr-accrue that plays the rule, its §0 refusing a chain without 1135) and tank-runes-server TR-2 read against Cold Footing (Frost Slam
-     usable solo is a waystone on the suggested road) */
+  /* THE SWITCH: off. C-2 is closed (1130, 1135) and no node is held; still owed: a road for every live move (content-coherence CC-5:
+     Undertow has none). Arming: this flag and a forward catalogue file (tools/gen-talents.mjs OUT_NAME), after the hr-accrue */
   live: false,
   /* 1 point every Level, from Level 2 (17 section 2): points(L) = max(0, L - pointFrom + 1) */
   pointFrom: 2,

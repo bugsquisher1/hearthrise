@@ -6,8 +6,8 @@
 -- STATUS: supabase/migration-notes/1135-talents-armed.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1130-lever-sweep.sql (hr_hunt_open_refusal), 1094-bag-full-ends-hunt.sql
 --   (hr_hunt_member_state's last body), 1073-talents-plan-server.sql (hr_talents_view's and hr_talent_plan_walk's), 1064-roads-sample.sql
---   (hr_talent_build_save's) and 1051-company-start.sql (hr_hero_ground_of, read, never restated); BEFORE 1136-talents-live-catalogue.generated.sql,
---   which lights the switch. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+--   (hr_talent_build_save's) and 1051-company-start.sql (hr_hero_ground_of, read, never restated); BEFORE the forward catalogue file that
+--   lights the switch (tools/gen-talents.mjs with TALENT_RULES.live true: its §0 refuses a chain without this file). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
 -- (1) THE SETTLE NEVER READ THE BUILD. hunt-settle.js memberInput reads the member's `talents` (the nodes the engine grants at every
@@ -53,7 +53,7 @@
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
 -- Narrower: one more verb refuses an open hunt. The engine reads three more keys of the hero's own server rows; no client value reaches
 -- them past the verbs' own catalogue checks (a saved build is checked whole when saved: hr_talent_build_problem). Nothing crosses to another
--- player. Dark until 1136 lights the switch: hr_talents_engine_of answers null and the engine reads no build.
+-- player. Dark until the arming catalogue lights the switch: hr_talents_engine_of answers null and the engine reads no build.
 --
 -- ── COST (rows and bytes at 100x players) ────────────────────────────────────
 -- Dark: one primary-key read of hr_talent_rules per member a settle reads. Lit: plus three primary-key reads (player_state is already held,
@@ -61,7 +61,8 @@
 -- write or ledger row added to a settle. The member read grows by the build (~2 KB at Level 300) and one saved build.
 --
 -- EDGE: none of its own (dark, `talents` is null, which an older engine and the new one both read as no build). The hr-accrue that plays the
---   rule's walk (src/core/talents.js standingBuild, hunt-settle.js memberInput) must be live BEFORE 1136 lights the switch: 1136 is EDGE-ORDER after.
+--   rule's walk (src/core/talents.js standingBuild, hunt-settle.js memberInput) must be live BEFORE the arming catalogue lights the switch
+--   (that file is EDGE-ORDER after).
 -- REVERSIBLE: put the four anchors back (§2's find texts) and drop the three helpers.
 -- ════════════════════════════════════════════════════════════════════════
 

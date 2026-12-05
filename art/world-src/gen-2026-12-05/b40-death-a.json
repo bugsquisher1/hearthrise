@@ -1,0 +1,132 @@
+{
+ "calls": {
+  "knight-death-south": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/knight.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "knight-death-east": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/knight.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "knight-death-north": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/knight.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "knight-death-west": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/knight.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "berserker-death-south": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/berserker.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "berserker-death-east": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/berserker.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "berserker-death-north": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/berserker.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "berserker-death-west": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/berserker.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "brute-death-south": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/brute.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "brute-death-east": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/brute.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "brute-death-north": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/brute.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "brute-death-west": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/brute.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "dawnward-death-south": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/dawnward.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "dawnward-death-east": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/dawnward.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "dawnward-death-north": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/dawnward.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "dawnward-death-west": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/dawnward.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  }
+ }
+}

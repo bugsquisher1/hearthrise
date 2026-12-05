@@ -1,0 +1,19 @@
+{
+ "calls": {
+  "mudlark-hit": {
+   "object": "b0f9bca5-f91f-462d-a28a-f7dcc24f0114",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  }
+ }
+}

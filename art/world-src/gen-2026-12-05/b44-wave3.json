@@ -1,0 +1,34 @@
+{
+ "calls": {
+  "fordsunk-hit": {
+   "object": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  },
+  "wight_cairn_wight-hit": {
+   "object": "68b66de1-bf39-482d-83c5-60f9c95d225d",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  }
+ }
+}

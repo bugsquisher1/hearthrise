@@ -371,7 +371,12 @@ export const FACTION_ART = Object.freeze(['first_flame', 'last_ember',
 export const ITEM_ART_AHEAD = Object.freeze([
   'hall_key', 'farmhands_tag', 'lookouts_whistle', 'barrow_nail', 'priests_cord', 'gatekeepers_chain', 'coffin_nail', 'urn_shard', 'toll_token', 'shroud_pin',
   'pike_ferrule', 'rake_tine', 'warrant_seal', 'kennel_tag',
-  /* the in-band Signatures (src/data/signatures.js; the id is the piece's item id), drawn by tools/world-art/signature-icons.mjs
-     (Art Director 2026-11-28) before S1's ITEMS rows land */
-  'bannermans_pavise', 'lock_keepers_chain', 'greened_bracers', 'slake_waders', 'stokers_ring', 'the_cold_candle',
-  'riverstone_earrings', 'the_cellar_key']);
+  /* the 46 Signatures (src/data/signatures.js; the id is the piece's item id): PixelLab picks finished by
+     tools/world-art/import-signature-icons-2026-12-05.mjs (art/world-src/gen-2026-12-05/a1-batch) before S1's ITEMS rows land */
+  'cairn_belt', 'barrow_knights_blade', 'lurchers_collar', 'the_wood_book', 'brewers_apron', 'ossuary_helm', 'grave_guards_mail', 'charred_sabre',
+  'pikemans_gauntlets', 'floodwater_hatchets', 'coal_runners_bow', 'provosts_longbow', 'wyvern_barb_crossbow', 'hall_fire_wand', 'catacomb_shroud',
+  'lamplighters_robe', 'bargemans_pole', 'drovers_hat', 'ferry_pennies', 'bannermans_pavise', 'lock_keepers_chain', 'greened_bracers',
+  'slake_waders', 'stokers_ring', 'throwers_ring', 'the_cold_candle', 'fledgling_claw', 'riverstone_earrings', 'vault_leech_ring', 'the_cellar_key',
+  'teamsters_mitts', 'drowned_signet', 'night_carters_boots', 'bulls_tooth', 'ledger_ring', 'sergeants_sash', 'gatekeepers_plate',
+  'lychgate_leggings', 'hearth_masons_cloak', 'brood_bracers', 'pyre_priests_hood', 'convoy_bell', 'lead_rein', 'stable_trolls_maul',
+  'ledgehide_breeches', 'troll_pickers_hooks']);

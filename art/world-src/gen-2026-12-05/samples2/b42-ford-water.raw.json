@@ -1,0 +1,23 @@
+{
+ "seed": 1098914237,
+ "type": "done",
+ "status": "completed",
+ "progress": 0.30272172566254935,
+ "tileset_id": "d7f13216-bef3-4127-bc0e-dd746b557bc2",
+ "request_type": "tileset",
+ "tileset_name": "shallow clear river water over round stones ↗ wet gravel shore",
+ "billing_usage": {
+  "usd": 0,
+  "type": "generations",
+  "generations": 15
+ },
+ "generation_id": "d04abf59-b69f-4773-a847-419145a285da",
+ "usage_cost_usd": 0.115,
+ "billing_charged": true,
+ "transition_size": 0,
+ "saved_to_database": true,
+ "tileset_description": "shallow clear river water over round stones → wet gravel shore",
+ "generation_started_at": "2026-12-05T19:08:23.527877+00:00",
+ "original_image_n_colors": 48,
+ "quantized_image_n_colors": 9
+}

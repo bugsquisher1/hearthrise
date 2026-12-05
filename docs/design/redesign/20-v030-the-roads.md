@@ -37,7 +37,7 @@
 | **Crafted kit basics** | Yes: **the kit trades** | Company trades BUILT (R12 slice 1). Recipes on hours of work DESIGNED (09) | Decided in 1.4 |
 | **Inner Flame as luck** | Yes | Fuels and the burn BUILT (old). Luck DESIGNED (02 2b). Room curve NOT DESIGNED | |
 | **Temper** | Yes, rebuilt on steps | DESIGNED (19 L11). Today's `temper.js` is the old 1% rungs | Needs a Smithing Temper kit (Tyler 11-05) |
-| **Carry-over** | Yes | DESIGNED (02 package 2) | Artificing. Without it, a Trait dies with its base |
+| **Carry-over** | Yes | BUILT and staged (`1136-carry-over.sql`, S-69, lane/carry-over 2026-12-05; one request, the work-hour spent from the hero's town day) | Artificing. Without it, a Trait dies with its base |
 | **Imbuements** | Yes, rebuilt on steps | DESIGNED (09 3.2, 19). Old `imbuements.js` exists | Artificing makes them from the imbuement parts monsters already drop |
 | **The first-hour rewrite** | Yes | Recruits at 5 BUILT (1052, 1053). Kits STAGED (1036 to 1039). The Path BUILT. The rewrite is section 3 | |
 | **Engine pieces** (Poison, timed buffs, shields, auras, heals over time, triggers, bar metrics, near fall-back, borrowing) | Yes, the ones the IN list needs | NOT BUILT. Listed in 18 section 4 and 15 | Section 4, lanes E1 to E5 |

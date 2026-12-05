@@ -164,6 +164,9 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
+  /* CARRY-OVER (1136-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
+  hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
+  hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
   /* The factions (2027-04-22-faction-standing.sql, behind the `factions` switch 2027-04-23-faction-section.sql): a slot, a side or a piece
      id and a fresh key, never a number; the server reads the Krell count, standing, swap time and cooldown itself. Moves no value. */
   hr_faction_join: 'join a side once, after the server counted this hero\'s Krell kill (faction-intents.js joinFaction)',

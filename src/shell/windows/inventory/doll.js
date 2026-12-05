@@ -38,6 +38,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, foundWords, standingWord } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
+import { carryLineHtml, patchCarry } from './carry.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -123,7 +124,7 @@ export function slotLineHtml() {
     + '<p class="hw-why hw-slot-why" role="status" aria-live="polite"></p>'
     + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p>'
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price */
-    + '<ul class="hw-fits hw-piece-fits"></ul></div>';
+    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + '</div>';
 }
 
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
@@ -211,7 +212,8 @@ export function patchSlotLine(root, st, ctx) {
     },
   });
   const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy, skills, level: lv ? lv.level : null });
-  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces);
+  patchCarry(line, st, ctx, { locked, lockWhy, pieces });
+  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
 }
 
 /** The equip slot a piece's base goes in first (a ring's: the first ring), or null. */
@@ -245,7 +247,8 @@ export function patchPieceStrip(root, st, ctx) {
 
 /* THE PIECES THAT FIT THE OPEN SLOT (1072-piece-verbs.sql): every free Trait piece of the account whose base goes here, each with Equip (ONE
    hr_piece_wear) and Sell at the price the server sent (`sell`; ONE hr_piece_sell after a second press says the price: a Rare is never sold
-   unasked). Off while a press is out, a hunt runs, the hero's Level is short, the store buys none or the day's sales are spent. How many rows. */
+   unasked). Off while a press is out, a hunt runs, the hero's Level is short, the store buys none or the day's sales are spent. And Carry
+   over (carry.js): its panel under the line, for the piece. The rows shown. */
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
@@ -255,7 +258,8 @@ function patchPieceFits(line, st, ctx, o) {
     build: (p) => element(ctx.doc, '<li class="hw-fit" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span>'
       + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
       + '<button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
-      + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button></li>'),
+      + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+      + '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button></li>'),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p));
       text(li.querySelector('.hw-fit-delta'), traitWords(p));
@@ -273,9 +277,13 @@ function patchPieceFits(line, st, ctx, o) {
       cls(sellB, 'is-primary', asking && !why);
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);
+      const carryB = li.querySelector('[data-hs-act="carry-piece"]');
+      attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
+      prop(carryB, 'disabled', sc.pending || o.locked);
+      attr(carryB, 'data-off-why', o.locked ? o.lockWhy : null);
     },
   });
-  return list.length;
+  return list;
 }
 
 /** The compare tooltip for a worn slot or a fitting stack. */

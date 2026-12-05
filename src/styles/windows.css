@@ -368,6 +368,12 @@
 .hw-fit-delta .is-loss { color: var(--red); }
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
 .hw-fit-need:empty { display: none; }
+/* Carry over under the slot line's pieces (inventory/carry.js): the piece's Traits, what it destroys and the work, then one row a base */
+.hw-fit .hh-tool[data-hs-act="carry-piece"][aria-pressed="true"] { color: var(--gold-2); }
+.hw-carry { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.hw-carry[hidden] { display: none; }
+.hw-carry-head { margin: 0 2px 2px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
+.hw-carry-sub { margin: 0 2px 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── Storage (src/shell/windows/storage.js): the same pockets, TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4) ──
    The search and the kinds over both; the storage's head and well at the left, the bag's at the right, the wells starting on one line

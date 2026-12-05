@@ -933,6 +933,11 @@
         "bytes": 3810516,
         "on": "2026-12-05",
         "why": "cut locked in (446 bytes)"
+      },
+      {
+        "bytes": 3828805,
+        "on": "2026-12-05",
+        "why": "lane/cloud-signatures-flame merge: the Signature roll joins the company flame's cut bundle (src/core/signature-roll.js new, SIGNATURE_DROPS in src/data/signatures.js, its carry through hunt-settle.js, accrue-hunt.js, combat-sim.js and hunt-rewards.js), re-measured on the merged tree"
       }
     ]
   }

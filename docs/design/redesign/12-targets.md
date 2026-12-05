@@ -1538,3 +1538,54 @@ Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 
 4. **Hunt together names the first hero while he hunts** (qa16-flow's flip of sewer D5, kept). A recruit idle in town has one useful press, and the plan is remembered (1051's pending seat). The first hero does not lead from mid-hunt: whoever invites leads, and the leader's Risk is the party's.
 
 Guards: `tests/hunt-core/sewer.mjs` coach-hold (new mutant: a held card's Got it kept quiet), tutorial-once TO-8 and TO-9, town-criers TC-7.
+
+## 25. The first bought block and the farm's sale (2026-12-05, designer, lane/early-prices-farm)
+
+Two money findings a new account meets: the code wiki's "the wage barely rises with Level, so a Level 1 hero's first bought hunting block is 51,724 gold, 16 times the starting purse", and Security part B's B-3 (the farm as an NPC-gold faucet). Each was verified first.
+
+### 25.1 The first bought block: in band, no dial moves
+
+**How it plays:** your heroes hunt their free day first. By the time a hero has spent it, the company's purse holds the day's first hunting block for every hero, and that block still costs about twice what its two hours bring back. From then the block card (9.3, 24.1) offers the hours once.
+
+**Verified.** The number is true: block 1 at Level 1 is 4 hours of wage(1), 51,724 gold, against a 3,200 purse. The yardstick is wrong. The purse is 0.25 h of wage by design (an hour of store kit, `start-kit.js`), a hero is Level 1 for under a minute (`levelHoursOf` 0.01 h), and a block adds nothing until the free 10 h day is spent, by which time the hero stands at Level 10 to 12 and has hunted 10 hours.
+
+**MEASURED on the real settle** (this set; `held-four.mjs` through the worker and `combat-sim`, one hour a cell, the given bar, Steady, the Level held; 78 cells, 0 deaths). Net gold a hero-hour, the better of the Sewer and the Thicket, from the hold (the Cellar from Depth 1), against the wage:
+
+| Level | four | hammer | bow | mage | healer | tank | wage |
+|---|---|---|---|---|---|---|---|
+| 1 (Cellar) | 5,309 | 6,454 | 4,638 | 4,240 | 3,900 | 4,120 | 12,931 |
+| 5 | 9,882 | 12,379 | 9,878 | 7,885 | 7,901 | 8,695 | 13,139 |
+| 10 | 11,311 | 15,229 | 11,092 | 11,069 | 9,183 | 8,389 | 13,404 |
+| 15 | 9,886 | 14,599 | 10,994 | 9,960 | 11,698 | 7,679 | 13,674 |
+
+From Depth 1 the first hour on a new ground pays 0.35 to 0.80 of the wage (the lone tank on the Thicket at 15 the least, 4,767). Block 1 is 52,556 at Level 5, 53,616 at 10, 54,696 at 15, 55,800 at 20: 4.7 to 5.6 hours of a four's head and 6.4 to 7.3 hours of the weakest hero alone.
+
+**Ruled: in band, no dial moves.** The dial that owns this band is the hunting block's own price, `TIME_BLOCKS.hunt.priceHourPm` (lever `econ.hunt-block`, 2.0 hours of wage a block hour, 04 section 11's band 1.5 to 2.5). The wage's flat slope is not the cause and is not touched: the Sewer and the Thicket pay 0.6 to 1.1 of it, inside EL-PAY's reading of the scale.
+
+**The band (EL-FIRST, `tests/econ-levers.mjs`; `first-weeks.mjs firstBlockReading`):** a brand-new company of every shape, buying nothing from the starting purse, covers every hero's first hunting block within its free day (at most 10 hunted hours), and that block costs more than its own two hours earn at every Level 5 to 20 (Tyler 2026-11-22, "pretty pricey"). On the measured table it reads: the four 5.1 h (Level 11, x2.30), hammer 3.7 h (L10, x1.87), bow 4.7 h (L11, x2.35), mage 6.5 h (L12, x2.82), healer 5.1 h (L10, x2.41), tank 6.0 h (L10, x2.78). At 2.5 hours of wage the mage reads 8.3 h; at 3.0 it reads 10.2 h, off its first day (the mutant). At 1.0 the hammer's block earns back what it costs (the second mutant).
+
+**Every other price on the curve a Level 1 to 20 hero meets** (hours of the weakest lone shape's net at its Level / of a four's head): starting purse 3,200 (0.8 / 0.6); work block 1 at 10, 13,404 (1.6 / 1.2); first paid Talent reset at 10, 6,702 (0.8 / 0.6); Blessing free under 30; store kit 9 to 28% of a Cellar hour's gross and 4 to 13% of a Sewer hour's; bag rungs 3,000 to 6,900 (0.4 to 0.9); key ring 25,000 (3.0 / 2.2); plot tiers 510 to 25,000 by Farming; the crier, powder and round 1,000 to 5,000; the yard hour at skill 10, 1,300; companions 5,000 to 25,000; the Homestead 26,000 (3.1 / 2.3); rooms and chests 900 to 80,000 (the first House is one morning of a four, 23.1); the dummy's first skill 150,000 and the Farmstead 270,000 (a day of a four, two to four alone: 23.1's Day row); the Manor 440,000 (Week); a 12 h training item 250,000 (steep by its own ruling). Recruits are a free grant. None is out of its stage, so no other price moves.
+
+### 25.2 No plot mints NPC gold (Security part B, B-3)
+
+**How it plays:** your farm feeds your presses and your House. Press your crops into drinks for your heroes' bars, and keep Wheat, Pumpkins, Goldenroot and Moonbloom for the Garden. The trader still takes surplus Wheat, Potatoes, Goldenroot and Moonbloom, but no harvest ever sells for more than its seed cost.
+
+**Verified.** A Carrot's bid was its Pull job's work (1 gold, `jobCapped`), and a plot grows the same goods for a 15-gold seed and no work hour: 2 to 4 tries a harvest plus the companion's, 83 Carrots a try, a harvest every 3 h watered. 317 gold net a harvest, about 1,800 gold an hour on 17 watered plots, outside S-33's work-hour bound (Security's probe; the arithmetic on the shipped rows agrees). Every crop but the Turnip (already 0) sold its best seed for more than the seed: Tomato 1,880 gold for a 45 seed, Emberfruit 1,980 for 240, Moonbloom 510 for 420. Pressed drinks counted their crop at the Pull work too, so the farm to press to vendor road leaked the same way.
+
+**Ruled: the cap, not "no bid".** A crop sells for at most floor(the seed's shop price / the most goods one seed grows), where the most is its harvests (one, or 1 + the vine's regrow limit) x (the roll's top + the most the server's perk stack adds) x the Farming job's set of the crop (`src/core/farm.js plotSaleBounds`, `catalogue.js vendorPriceOf`). A press counts its crop at that price. Why the cap: it is the plot's twin of the job cap already in the sale (a good sells for no more than its inputs and its work; a plot's input is its seed and its work is none), it holds for every crop and perk a later batch adds, and it lands at 0 exactly where the faucet was (every pressed crop) while Wheat, Potato and Moonbloom stay sellable surplus. "No bid for raw crops" would have left Potato, which nothing else uses, a crop the trader refuses while the bag says Sell.
+
+**Why the farm stays worth doing.** A plot's tries are Pull work the company never spends: 17 watered Carrot plots grow about 23 tries an hour, 1.6 work-hours of Pull an hour, the input of the drinks a mage burns, which the store would sell per use. Wheat, Pumpkins, Goldenroot and Moonbloom are the Garden's rungs. Farming XP a try does not move (1123).
+
+**MEASURED, before / after:**
+
+| | Before | After |
+|---|---|---|
+| 17 watered Carrot plots at the trader | about 1,800 g an hour | 0 (Carrot bid 0) |
+| The best seed of any crop, sold raw or pressed | up to 42x its seed (Tomato: 1,880 for 45; Carrot 28x) | at most its seed (Potato and Moonbloom exactly, at the top roll with the companion) |
+| Crop bids | carrot 1, wheat 10, potato 13, tomato 2, pumpkin 3, goldenroot 4, emberfruit 6, moonbloom 170 | 0, 3, 6, 0, 0, 1, 0, 140 |
+| Pressed drinks | carrot juice 2, tomato juice 4, cider 6, tea 8, cordial 12 | 1, 2, 3, 5, 6 (the press's own work) |
+| A new hero's Cellar hour (the Giant Rat drops Wheat) | | 0.5 to 2.5% less gold (real settle, same seeds); the Sewer unchanged |
+
+**Built and staged:** `1136-plot-sale-hunt-sessions-catalogue.generated.sql` (1069 carried whole, 13 bids, its own self-check NO PLOT MINTS NPC GOLD on the server's catalogues) and the hr-accrue deploy right after it (Security list S-69). Guard: `tests/vendor-shop-arbitrage.mjs` THE PLOT LOOP, red on the base tree with 13 violations, `--selftest` M14 to M18.
+
+**Named, for other owners:** Potato has no consumer but the trader (no press, no House row). It was approved for cutting if it found none (Tyler, 2026-11-21, cut 9): the content lane's call.

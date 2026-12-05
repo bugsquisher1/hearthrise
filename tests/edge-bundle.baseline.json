@@ -923,6 +923,11 @@
         "bytes": 3810446,
         "on": "2026-12-05",
         "why": "settle-window-parity (heroAtLevel re-places the bar at each window boundary's Level) on top of qa16-server's edge-side changes (+149 B)"
+      },
+      {
+        "bytes": 3828108,
+        "on": "2026-12-05",
+        "why": "lane/early-prices-farm (Security B-3): catalogue.js vendorPriceOf caps a crop's sale by its seed (plotSaleBounds), so hr-accrue now vendors src/core/farm.js (REGROW_LIMITS, the plot bound) beside the cap itself (+17,662 B)"
       }
     ]
   }

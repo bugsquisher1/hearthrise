@@ -1,0 +1,11 @@
+plots 17, perk tries +1, watered the whole way (growth x2)
+crop        req  hours(watered)  tries  per try  goods/harvest  bid  seed  net/harvest  g/h a plot  g/h on 17   bid that breaks even (seed / goods)
+turnip        1           4 (2)    4.0      146            584    0     8           -8          -4        -68   0.014
+carrot       11           6 (3)    4.0       83            332    1    15          317         106       1796   0.045
+wheat        11           8 (4)    5.0        1              5   10    23           27           7        115   4.600
+potato       11          10 (5)    4.0        1              4   13    30           22           4         75   7.500
+tomato       21           8 (4)    3.5       47          164.5    2    45          284          71       1207   0.274
+pumpkin      31          14 (7)    2.5       36             90    3    75          195          28        474   0.833
+goldenroot   41          16 (8)    3.0       27             81    4   135          189          24        402   1.667
+emberfruit   51          18 (9)    2.5       22             55    6   240           90          10        170   4.364
+moonbloom    61         22 (11)    2.5        1            2.5  170   420            5           0          8   168.000

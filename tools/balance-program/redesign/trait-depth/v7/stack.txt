@@ -1,0 +1,10 @@
+open grounds and the top rank each rolls: hasks_ford I (carters_flight, goaded) · krells_hold II (bailey_stand, rams_head, tarred_through) · muster_barrows I (file_breaker, first_rank, last_file, long_rite, snuffed) · pyre_field II (pyre_tender, scorched_grip, worrier) · the_slake I (numbed, slack_water)
+offense: 8 Traits (rams_head II weapon/weakness, scorched_grip II gloves/desperate, worrier II weapon/bleed, captains_due I cape/boss, file_breaker I weapon/crowd, goaded I pants/rally, slack_water I pants/unhurt, snuffed I weapon/chill)
+  the largest kit at face size: 22 steps (rams_head 7 + scorched_grip 7 + captains_due 4 + goaded 4) against the cap 20: the cap holds it to 20
+  an ally's party-wide Trait reaches the hero outside its own cap (power-ledger.js): snuffed 4
+defense: 6 Traits (bailey_stand II shield/boss_guard, tarred_through II body/casting, carters_flight I boots/retreat, first_rank I body/fresh, last_file I shield/low_hp, numbed I belt/status_guard)
+  the largest kit at face size: 22 steps (bailey_stand 7 + tarred_through 7 + carters_flight 4 + numbed 4) against the cap 20: the cap holds it to 20
+  an ally's party-wide Trait reaches the hero outside its own cap (power-ledger.js): none in this pool
+heal: 2 Traits (pyre_tender II body/mass_heal, long_rite I belt/mass_heal)
+  the largest kit at face size: 7 steps (pyre_tender 7) against the cap 20: under the cap
+  an ally's party-wide Trait reaches the hero outside its own cap (power-ledger.js): none in this pool

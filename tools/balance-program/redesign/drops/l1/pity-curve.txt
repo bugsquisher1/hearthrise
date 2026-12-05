@@ -1,0 +1,7 @@
+grow    base    mean   p10/mean  p50/mean  p90/mean
+ 4000    438   1.000      0.20      0.89      1.94  as shipped
+    0   1000   1.000      0.11      0.69      2.30  no pity
+ 6000    380   1.000      0.22      0.90      1.91  the base that keeps the stated rate
+ 8000    341   1.000      0.23      0.91      1.89  the base that keeps the stated rate
+12000    292   1.000      0.25      0.91      1.86  the base that keeps the stated rate
+20000    237   1.000      0.27      0.92      1.83  the base that keeps the stated rate

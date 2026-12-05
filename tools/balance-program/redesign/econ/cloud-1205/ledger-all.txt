@@ -1,0 +1,71 @@
+THE GOLD LEDGER (lane/sn-sinks): sinks over minted, cumulative from day 1, four heroes an account, castle 0
+  MEASURED (tools/balance-program/redesign/tuning/final/c0-muster-ref.json): Steady pays 1.036 of the wage an hour, coin 80.5% of it, the store kit 23.9%; Bold pays 1.27, kit 22.7%, 0.063 deaths a hero a 10 h day
+  kit labor 0.779 work-hours a hunted hour (trades/measured.json + imbuements); 8 h work day a hero; imbuements from Level 45, Traits from 45
+
+reference: REFERENCE: the full 10 h day, Steady, crafts its kit, the block rule at 2 (04 section 1, 20 section 4)
+  day  30  sinks 79.8% of minted (coin only 103.8%)  Levels 86/85/85/85  hall rungs 0/15 works 0 glows 0/0/0/0  purse 5.2 days of minting
+           storeKit 5.9%  jobFee 2.8%  imbue 4.3%  temper 1.3%  carry 1.1%  bless 0.0%  reset 0.7%  block 63.6%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 76.8%  loot 18.6%  floor 0.0%  pieces 4.6%
+  day 180  sinks 83.1% of minted (coin only 107.9%)  Levels 261/261/261/261  hall rungs 0/15 works 0 glows 0/0/0/0  purse 24.4 days of minting
+           storeKit 6.1%  jobFee 2.8%  imbue 4.4%  temper 0.6%  carry 1.1%  bless 0.0%  reset 0.7%  block 67.5%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 77.0%  loot 18.6%  floor 0.0%  pieces 4.4%
+
+reference, rule at 1: the same company, the block rule at 1
+  day  30  sinks 43.3% of minted (coin only 56.1%)  Levels 79/79/79/79  hall rungs 0/15 works 0 glows 0/0/0/0  purse 14.9 days of minting
+           storeKit 3.2%  jobFee 3.3%  imbue 4.0%  temper 0.8%  carry 1.1%  bless 0.0%  reset 0.8%  block 30.1%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 77.1%  loot 18.6%  floor 0.0%  pieces 4.3%
+  day 180  sinks 44.4% of minted (coin only 57.8%)  Levels 235/235/235/235  hall rungs 0/15 works 0 glows 0/0/0/0  purse 76.9 days of minting
+           storeKit 3.3%  jobFee 3.3%  imbue 4.5%  temper 0.7%  carry 1.1%  bless 0.0%  reset 0.8%  block 30.8%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 76.9%  loot 18.6%  floor 0.0%  pieces 4.6%
+
+reference, no rule: the same company, no block rule (what blocks carry)
+  day  30  sinks 10.3% of minted (coin only 13.3%)  Levels 71/71/71/71  hall rungs 0/15 works 0 glows 0/0/0/0  purse 23.8 days of minting
+           storeKit 0.0%  jobFee 3.8%  imbue 3.6%  temper 1.0%  carry 0.9%  bless 0.0%  reset 0.9%  block 0.0%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 77.3%  loot 18.7%  floor 0.2%  pieces 3.8%
+  day 180  sinks 11.4% of minted (coin only 14.9%)  Levels 209/209/209/209  hall rungs 0/15 works 0 glows 0/0/0/0  purse 119.6 days of minting
+           storeKit 0.0%  jobFee 3.8%  imbue 4.7%  temper 0.9%  carry 1.2%  bless 0.0%  reset 0.9%  block 0.0%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 76.5%  loot 18.5%  floor 0.2%  pieces 4.8%
+
+reference, buys the hall: the reference, buying the next deed or rung whenever the purse holds it
+  day  30  sinks 98.5% of minted (coin only 128.0%)  Levels 84/81/80/80  hall rungs 15/15 works 3 glows 0/0/0/0  purse 0.4 days of minting
+           storeKit 4.3%  jobFee 3.1%  imbue 4.2%  temper 1.5%  carry 1.1%  bless 0.0%  reset 0.7%  block 48.0%  hall 25.3%  works 10.3%  glow 0.0%
+           minted: coin 76.9%  loot 18.6%  floor 0.0%  pieces 4.5%
+  day 180  sinks 96.3% of minted (coin only 125.2%)  Levels 258/255/255/254  hall rungs 15/15 works 9 glows 1/1/1/1  purse 5.1 days of minting
+           storeKit 5.7%  jobFee 2.9%  imbue 4.4%  temper 0.6%  carry 1.1%  bless 0.0%  reset 0.7%  block 62.9%  hall 2.6%  works 10.0%  glow 5.5%
+           minted: coin 77.0%  loot 18.6%  floor 0.0%  pieces 4.5%
+
+reference, works 0.8 of its day: the reference, working 0.8 of its work day (09 5.1)
+  day  30  sinks 82.6% of minted (coin only 107.5%)  Levels 86/85/85/85  hall rungs 0/15 works 0 glows 0/0/0/0  purse 4.5 days of minting
+           storeKit 9.3%  jobFee 2.3%  imbue 4.3%  temper 1.3%  carry 1.1%  bless 0.0%  reset 0.7%  block 63.6%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 76.8%  loot 18.6%  floor 0.0%  pieces 4.6%
+  day 180  sinks 85.9% of minted (coin only 111.5%)  Levels 261/261/261/261  hall rungs 0/15 works 0 glows 0/0/0/0  purse 20.3 days of minting
+           storeKit 9.4%  jobFee 2.2%  imbue 4.4%  temper 0.6%  carry 1.1%  bless 0.0%  reset 0.7%  block 67.5%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 77.0%  loot 18.6%  floor 0.0%  pieces 4.4%
+
+full day, store-fed: the full day, no kit trades: every use bought at the store
+  day  30  sinks 92.0% of minted (coin only 119.2%)  Levels 86/85/85/85  hall rungs 0/15 works 0 glows 0/0/0/0  purse 2.1 days of minting
+           storeKit 22.5%  jobFee 0.0%  imbue 4.2%  temper 1.3%  carry 1.1%  bless 0.0%  reset 0.7%  block 62.2%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 75.6%  loot 18.3%  floor 1.6%  pieces 4.5%
+  day 180  sinks 95.4% of minted (coin only 123.3%)  Levels 261/261/261/261  hall rungs 0/15 works 0 glows 0/0/0/0  purse 6.6 days of minting
+           storeKit 22.5%  jobFee 0.0%  imbue 4.3%  temper 0.6%  carry 1.1%  bless 0.0%  reset 0.7%  block 66.3%  hall 0.0%  works 0.0%  glow 0.0%
+           minted: coin 75.7%  loot 18.3%  floor 1.7%  pieces 4.3%
+
+mix 6 h: 09 5.1 mix: 6 h a hero (SPECULATIVE)
+  day  30  sinks 87.3% of minted (coin only 109.5%)  Levels 54/54/54/54  hall rungs 15/15 works 3 glows 0/0/0/0  purse 3.4 days of minting
+           storeKit 6.7%  jobFee 2.6%  imbue 1.3%  temper 0.7%  carry 0.5%  bless 0.0%  reset 0.7%  block 0.0%  hall 54.9%  works 19.9%  glow 0.0%
+           minted: coin 76.1%  loot 18.3%  floor 3.7%  pieces 1.9%
+  day 180  sinks 94.5% of minted (coin only 122.1%)  Levels 151/151/151/151  hall rungs 15/15 works 11 glows 2/2/2/2  purse 8.1 days of minting
+           storeKit 6.5%  jobFee 2.5%  imbue 3.3%  temper 0.7%  carry 1.2%  bless 0.1%  reset 0.7%  block 0.0%  hall 6.9%  works 34.4%  glow 38.0%
+           minted: coin 73.7%  loot 17.8%  floor 3.6%  pieces 4.9%
+
+mix 2 h: 09 5.1 mix: 2 h a hero (SPECULATIVE)
+  day  30  sinks 86.5% of minted (coin only 104.7%)  Levels 32/32/32/32  hall rungs 12/15 works 0 glows 0/0/0/0  purse 3.9 days of minting
+           storeKit 6.4%  jobFee 2.5%  imbue 0.0%  temper 0.0%  carry 0.0%  bless 0.0%  reset 1.1%  block 0.0%  hall 76.6%  works 0.0%  glow 0.0%
+           minted: coin 72.1%  loot 17.4%  floor 10.6%  pieces 0.0%
+  day 180  sinks 90.0% of minted (coin only 113.3%)  Levels 79/79/79/79  hall rungs 15/15 works 6 glows 1/1/1/0  purse 15.9 days of minting
+           storeKit 6.1%  jobFee 2.4%  imbue 2.5%  temper 0.7%  carry 1.0%  bless 0.0%  reset 1.0%  block 0.0%  hall 23.4%  works 25.5%  glow 27.2%
+           minted: coin 69.3%  loot 16.7%  floor 10.1%  pieces 3.9%
+
+THE SERVER on 09 5.1's mix (20% reference, 50% at 6 h, 30% at 2 h; SPECULATIVE):
+  day  30  sinks 83.9% of minted
+  day 180  sinks 88.6% of minted

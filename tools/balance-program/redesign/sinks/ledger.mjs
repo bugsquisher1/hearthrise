@@ -124,7 +124,11 @@ const temperRankGold = (rank, iL) => SLOTS.reduce((s, slot) => s + ((rankQuote(s
 const temperSeatGold = (ranks, iL) => SLOTS.reduce((s, slot) => s + seatPrice(slot, ranks, iL), 0);
 const IMBUE_FROM = Math.min(...Object.keys(IMBUE_RULES).map((id) => imbueBandOf(id)));
 /* the piece rarities v0.3.0 rolls (20 section 1.1: the Very Rare is the next patch, no Signature rolls yet: drop-hours.js); --all-rarities reads them all */
-const PIECE_RARITIES = argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : ['rare'];
+/* --rarities rare,signature (lane/cloud-balance-checks, 2026-12-05): the rarities sold, named (the Signature without the Very Rare, as the
+   patch that lights the Signature drop rolls them) */
+/* --signature-floor-pm N (a what-if): the Signature's store bid at N permille of V in place of PIECE_VALUE.floorSharePm */
+const SIG_FLOOR_X = arg('signature-floor-pm') ? Number(arg('signature-floor-pm')) / (await imp('src/data/piece-price.js')).PIECE_VALUE.floorSharePm : 1;
+const PIECE_RARITIES = arg('rarities') ? arg('rarities').split(',') : argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : ['rare'];
 const TRAITS_FROM = Math.min(...OPEN.filter((g) => Array.isArray(g.traits) && g.traits.length).map((g) => g.entryLevel || 999));
 /* the hall: deeds in order, then each room's rungs once its deed is held (trophy and shrine are held off sale) */
 const HALL = (() => {
@@ -210,7 +214,7 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
          reference holds depth 10, where ranks I and II roll), so this is the line's upper bound: a hero also wears some for good */
       if (h.L >= TRAITS_FROM) for (const rarity of PIECE_RARITIES) {
         const every = DROP_HOURS.rarity[rarity].everyHours;
-        credit('pieces', H / every * (1 - p.carry) * (pieceStoreBid({ rarity, il: iL, traits: rarity === 'signature' ? [] : [{ id: 'r', rank: 2 }] }) || 0));
+        credit('pieces', H / every * (1 - p.carry) * (rarity === 'signature' ? SIG_FLOOR_X : 1) * (pieceStoreBid({ rarity, il: iL, traits: rarity === 'signature' ? [] : [{ id: 'r', rank: 2 }] }) || 0));
       }
       /* resets */
       burn('reset', p.resets * resetPrice(h.L, 0));

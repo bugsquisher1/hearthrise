@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-05",
- "replay_ms": 3654,
+ "replay_ms": 2573,
  "counts": {
-  "tracked_names": 1259,
-  "entries": 1062
+  "tracked_names": 1262,
+  "entries": 1065
  },
  "functions": [
   {
@@ -9008,6 +9008,7 @@
    "sig": "hr_hero_ground_of(p_uid uuid, p_slot integer)",
    "name": "hr_hero_ground_of",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -10697,18 +10698,19 @@
    ],
    "touched_by": [
     "1094-bag-full-ends-hunt.sql",
+    "1141-talents-armed.sql",
     "2027-02-02-settle-cost.sql",
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
-    "md5": "9307788b84f43d0b419cff5981968a42",
-    "norm_len": 3280,
+    "md5": "c49a85581059e4cdc2d8004ad8fd8571",
+    "norm_len": 3607,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9307788b84f43d0b419cff5981968a42",
-    "norm_len": 3280,
+    "md5": "c49a85581059e4cdc2d8004ad8fd8571",
+    "norm_len": 3607,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -12615,7 +12617,8 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "aae8df5dbf34e3dd46c0faa470711f09",
@@ -12624,11 +12627,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "aae8df5dbf34e3dd46c0faa470711f09",
-    "norm_len": 322,
+    "md5": "01e3671b86b40cd33e4ee43fbbaa354a",
+    "norm_len": 418,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_imbue_life_ms(p_quality text)",
@@ -19438,20 +19442,45 @@
    "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
    "name": "hr_talent_build_save",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1064-roads-sample.sql"
+    "1064-roads-sample.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "d3f63b74a751db2a271d3457698b6db6",
-    "norm_len": 4071,
+    "md5": "24c7f340fff5f245f3ae91b7a5246018",
+    "norm_len": 4527,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d3f63b74a751db2a271d3457698b6db6",
-    "norm_len": 4071,
+    "md5": "24c7f340fff5f245f3ae91b7a5246018",
+    "norm_len": 4527,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
+   "name": "hr_talent_plan_ground",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
+    "norm_len": 1055,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
+    "norm_len": 1055,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19482,20 +19511,22 @@
    "sig": "hr_talent_plan_walk(p_user uuid, p_slot integer, p_vows boolean, OUT n_spent integer, OUT hunt text, OUT lv integer, OUT why text, OUT steps jsonb)",
    "name": "hr_talent_plan_walk",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1073-talents-plan-server.sql"
+    "1073-talents-plan-server.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "8ba023a5665b43845142bdf03b8fa8e6",
-    "norm_len": 1573,
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8ba023a5665b43845142bdf03b8fa8e6",
-    "norm_len": 1573,
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19758,6 +19789,52 @@
    "agree": true
   },
   {
+   "sig": "hr_talent_walk_draft(p_user uuid, p_slot integer)",
+   "name": "hr_talent_walk_draft",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talents_engine_of(p_user uuid, p_slot integer)",
+   "name": "hr_talents_engine_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "b175c294640b0cd3c9e8716aadb572f8",
+    "norm_len": 1183,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "b175c294640b0cd3c9e8716aadb572f8",
+    "norm_len": 1183,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
    "name": "hr_talents_view",
    "tracked_by": [
@@ -19768,17 +19845,18 @@
    "touched_by": [
     "1064-roads-sample.sql",
     "1069-talent-standing-rule.sql",
-    "1073-talents-plan-server.sql"
+    "1073-talents-plan-server.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "585927fc549ed04f60a793250a166e87",
-    "norm_len": 2110,
+    "md5": "16d3b671cb2ca61343904e11496ff0e1",
+    "norm_len": 2346,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "585927fc549ed04f60a793250a166e87",
-    "norm_len": 2110,
+    "md5": "16d3b671cb2ca61343904e11496ff0e1",
+    "norm_len": 2346,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -20194,7 +20272,8 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "d72452d981ef3058f860f3cdf4b238f8",
@@ -20203,11 +20282,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d72452d981ef3058f860f3cdf4b238f8",
-    "norm_len": 290,
+    "md5": "e4f03618494ff7662cf43e174a58ef86",
+    "norm_len": 386,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_temper_rank_mh(p_slot text, p_rank integer)",
@@ -25197,7 +25277,8 @@
     "restate"
    ],
    "touched_by": [
-    "1063-flame-temper.sql"
+    "1063-flame-temper.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "f7620e859f87979a2ceeea452125f984",
@@ -25206,11 +25287,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f7620e859f87979a2ceeea452125f984",
-    "norm_len": 398,
+    "md5": "3f96003f1246e0a0ba5c580b159af4ae",
+    "norm_len": 494,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_worn_signature_of(p_user uuid, p_slot integer)",

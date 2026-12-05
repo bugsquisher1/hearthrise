@@ -325,9 +325,10 @@ begin
   delete from public.maintenance_alerts a where a.ref like 'watch:capacity-selfcheck-%' or a.ref like 'watch-clear:capacity-selfcheck-%';
   delete from hr_ops.watch_state w where w.code like 'capacity-selfcheck-%';
 
-  select count(*) into v_n0 from hr_ops.capacity_samples;
+  -- by id, not by count: the sample's own retention deletes rows past capacity_config.keep in the same call (the apply, 2026-12-05)
+  select coalesce(max(id), 0) into v_n0 from hr_ops.capacity_samples;
   perform hr_ops.capacity_sample();
-  if (select count(*) from hr_ops.capacity_samples) <> v_n0 + 1 then raise exception 'settle-plans §4(d): a sample did not land'; end if;
+  if not exists (select 1 from hr_ops.capacity_samples where id > v_n0) then raise exception 'settle-plans §4(d): a sample did not land'; end if;
   for v_r in select x.role from (values ('anon'), ('authenticated'), ('service_role'), ('hr_engine'), ('hr_tick')) x(role)
              where exists (select 1 from pg_roles where rolname = x.role) loop
     if has_function_privilege(v_r.role, 'hr_ops.settle_read_alarm(numeric,text,interval)', 'execute')

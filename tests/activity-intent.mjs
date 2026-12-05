@@ -70,6 +70,9 @@ import { join } from 'node:path';
 import { bootChain, ROOT } from './pglite-chain.mjs';
 import { computeAccrualInputParity } from './accrual-engine.mjs';
 import { engineSource } from './_accrual-engine.mjs';
+/* The retired fuel runs as a fixture (lane/cloud-retire-flame-skill): the artisan path this guard drives is inert machinery
+   until its own retirement, so the rows are planted in the replayed catalogue and in the loaded edge's index. */
+import { plantFuelRuns, plantEdgeFuelRuns, FIXTURE_XP_PER_BONE } from './_fuel-runs.mjs';
 
 const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
 const FN = (f) => join(ROOT, 'supabase', 'functions', 'hr-accrue', f);
@@ -460,6 +463,7 @@ async function boot(mutate) {
     throw new Red(`migration chain refused: ${e.message}`);
   }
   await db.exec(FIXTURE);
+  await plantFuelRuns(db);
 
   const mods = await loadModules(patchedJs);
   return { db, ...mods };
@@ -476,6 +480,9 @@ async function loadModules(patched) {
     const it = await import(pathToFileURL(FN('intents.js')).href + bust);
     const ac = await import(pathToFileURL(FN('accrual.js')).href + bust);
     const cat = await import(pathToFileURL(FN('catalogue.js')).href + bust);
+    /* the siblings import catalogue.js by its plain URL: that instance is the one the doors read */
+    plantEdgeFuelRuns((await import(pathToFileURL(FN('catalogue.js')).href)).FUEL_RUNS);
+    plantEdgeFuelRuns(cat.FUEL_RUNS);
     return { sa, it, ac, cat, fnDir: FN(''), srcDir: join(ROOT, 'src') };
   }
   /* A mutated module has to be imported from disk, and it imports its siblings
@@ -499,6 +506,7 @@ async function loadModules(patched) {
   const it = await import(pathToFileURL(join(dir, 'intents.js')).href);
   const ac = await import(pathToFileURL(join(dir, 'accrual.js')).href);
   const cat = await import(pathToFileURL(join(dir, 'catalogue.js')).href);
+  plantEdgeFuelRuns(cat.FUEL_RUNS);
   /* SOURCE-READING ASSERTIONS MUST READ THE SOURCE THAT RAN. A14 originally read
      the repo path while a mutation ran from this temp copy, so its own mutation
      SLIPPED — an assertion pointed at a file nobody executed. */
@@ -877,9 +885,8 @@ async function run(mutate) {
     /* A bone pays FLAME_FUEL.xpPerBone (15.6: the authored 40 through the pacing dial, the core rebuild's
        Inner Flame curve). This replay's chain may predate the carried remainder, so the window floors each grant
        (6 x 15 = 90) or carries it (floor of 6 x 15.6 = 93): never less, never more. */
-    const { FLAME_FUEL } = await import('../src/data/core-model.js');
-    const lo = 6 * Math.floor(FLAME_FUEL.xpPerBone); const hi = Math.floor(6 * FLAME_FUEL.xpPerBone);
-    ok(gained >= lo && gained <= hi, `A3d: fuelling six bones paid ${gained} Inner Flame XP (expected ${lo}..${hi}: ${FLAME_FUEL.xpPerBone} a bone)`);
+    const lo = 6 * Math.floor(FIXTURE_XP_PER_BONE); const hi = Math.floor(6 * FIXTURE_XP_PER_BONE);
+    ok(gained >= lo && gained <= hi, `A3d: fuelling six bones paid ${gained} Inner Flame XP (expected ${lo}..${hi}: ${FIXTURE_XP_PER_BONE} a bone)`);
     const after = await state(db, UID);
     ok(after.active_kind === 'idle', `A3d: after the stop the pointer is ${after.active_kind}, not idle — hr_hunt_enter would refuse activity_running`);
   }

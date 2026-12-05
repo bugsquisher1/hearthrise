@@ -82,6 +82,9 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town path this guard prices is inert machinery
+   until its own retirement, driven here by the fixture rows, planted in the replayed catalogue and the loaded edge. */
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { xpForLevel } from '../src/core/xp.js';
 import { setGold } from './_gold.mjs';
 
@@ -183,6 +186,7 @@ async function loadModules(mutate) {
     await cp(join(ROOT, 'src'), join(base, 'src'), { recursive: true });
     await writeFile(join(dir, m.file.split(/[\\/]/).pop()), src.replace(m.find, m.repl), 'utf8');
   }
+  await plantEdgeDir(dir);
   const bust = `?t=${Date.now()}${Math.random()}`;
   const imp = async (f) => import(pathToFileURL(join(dir, f)).href + bust);
   const mods = {
@@ -221,6 +225,7 @@ async function run(mutate) {
     if (e.harness) throw e;
     return { fails: [`the migration chain would not apply: ${e.message}`], notes };
   }
+  await plantFuelRuns(db);
   const exec = makeExec(db);
   const q = async (t, p) => (await db.query(t, p)).rows;
   const clearGate = () => db.query('delete from public.hr_rate_counters');

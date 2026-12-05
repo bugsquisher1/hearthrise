@@ -11,6 +11,8 @@
 // still exercised, so its tests drive it with these rows, which are the last rows the game held (ef66f82c), passed in through
 // the engine's named `recipes` input. Nothing here is game data: no src/ or supabase/ file may import it.
 // ════════════════════════════════════════════════════════════════════════
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { indexFuelRuns, FUEL_SKILL } from '../src/core/artisan-sim.js';
 
 const row = (input, name, xp, req, ms) => Object.freeze({ id: 'fuel_' + input, name, input, output: null, xp, req, ms });
@@ -38,5 +40,43 @@ export const FIXTURE_ARTISAN = Object.freeze({
   ]),
 });
 
+/** What one bone paid through the pacing dial: the retired FLAME_FUEL.xpPerBone (src/data/core-model.js at ef66f82c), the
+    fixture's authored 40 at the old curve. History for the tests that still measure the inert run, never a game number. */
+export const FIXTURE_XP_PER_BONE = 15.6;
+
 /** The run index the engine would have held, built by the engine's own indexer. */
 export const FIXTURE_FUEL_RUNS = indexFuelRuns(FIXTURE_ARTISAN);
+
+/** The same rows planted in a REPLAYED test database (never production): the skill row, its 17 `hr_activities` rows and
+    the town's hearth host, as the last catalogue held them, so the inert SQL town path still has a pointer to settle.
+    Idempotent: a chain cut before 1142 already holds them. */
+export async function plantFuelRuns(db) {
+  const rows = FIXTURE_ARTISAN[FUEL_SKILL].map((r) => ({ id: r.id, req: r.req }));
+  await db.query("insert into public.hr_skills (skill_id, name, cat) values ($1, 'Inner Flame', 'combat') on conflict do nothing", [FUEL_SKILL]);
+  /* the four columns every chain's hr_activities has (a slice chain may predate max_hp, is_boss and level; their defaults
+     are a non-combat row's) */
+  await db.query(`insert into public.hr_activities (kind, activity_id, req_skill, req_lv)
+    select 'artisan', x.id, $2, x.req from jsonb_to_recordset($1::jsonb) as x(id text, req int) on conflict do nothing`,
+  [JSON.stringify(rows), FUEL_SKILL]);
+  await db.query(`do $p$ begin
+    if to_regclass('public.hr_town_station_hosts') is not null then
+      insert into public.hr_town_station_hosts (map_id, kind, skill, activity_id, station_id)
+      values ('town_common', 'artisan', '${FUEL_SKILL}', '*', 'hearth') on conflict do nothing;
+    end if; end $p$`);
+}
+
+/** The same rows planted in a LOADED edge module's `FUEL_RUNS` (the shipped object, empty since this lane), so the edge's
+    set-activity, accrue and tick doors can still be driven. Pass the `FUEL_RUNS` export of the very catalogue.js instance
+    the doors under test import (a `?w=` cache-busted copy is its own instance). */
+export function plantEdgeFuelRuns(fuelRuns) {
+  if (!fuelRuns || typeof fuelRuns !== 'object') throw new Error('plantEdgeFuelRuns: no FUEL_RUNS object');
+  Object.assign(fuelRuns, FIXTURE_FUEL_RUNS);
+  return fuelRuns;
+}
+
+/** The plant for an edge loaded from a directory (the shipped `supabase/functions/hr-accrue` or a mutant's copy of it): its
+    doors import `./catalogue.js` by the plain URL, so that is the instance planted. Returns its FUEL_RUNS. */
+export async function plantEdgeDir(fnDir) {
+  const cat = await import(pathToFileURL(join(fnDir, 'catalogue.js')).href);
+  return plantEdgeFuelRuns(cat.FUEL_RUNS);
+}

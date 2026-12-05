@@ -53,7 +53,8 @@ const cells = [];
 for (const [ground, L, short] of GROUNDS) for (const [four, styles] of FOURS) {
   const files = [0, 1, 2].map((k) => join(HERE, `${short}-${four}-census${k}.json`));
   const miss = files.filter((f) => !existsSync(f));
-  if (miss.length) { console.error('v7: no census report ' + miss.join(', ') + ' (bash run.sh census)'); process.exit(2); }
+  if (miss.length && argv.includes('--partial')) continue;
+  if (miss.length) { console.error('v7: no census report ' + miss.join(', ') + ' (bash run.sh census; --partial reads the cells played so far)'); process.exit(2); }
   const rates = styles.map(() => ({})), taken = styles.map(() => []);
   for (const f of files) {
     const r = JSON.parse(readFileSync(f, 'utf8'));
@@ -71,10 +72,22 @@ const N = cells.length * 4;
 
 /* ── one pool: every cell's best kit, what each Trait is worth there, the counts ── */
 function readPool(pool, perPiece) {
-  const inKit = {}, onTop = {}, rows = [], pairs = {};
+  const inKit = {}, onTop = {}, rows = [], pairs = {}, rivalWin = {}, rivalMet = {};
   for (const c of cells) {
     const kits = TK.theoryKits(c.seats, c.rooms, c.rates, c.taken, { pool, perPiece });
     const ex = TK.expectedSteps(c.seats, c.rates, c.taken);
+    /* IN ITS OWN SLOT: where a seat can wear two or more of the pool's Traits of one slot, which one is worth most (1 step or more) */
+    c.seats.forEach((_, i) => {
+      const bySlot = {};
+      for (const id of pool) if ((c.rooms[i][TRAITS[id].slot] || 0) > 0) (bySlot[TRAITS[id].slot] || (bySlot[TRAITS[id].slot] = [])).push({ id, steps: ex(i, id) });
+      for (const list of Object.values(bySlot)) {
+        if (list.length < 2) continue;
+        list.sort((a, b) => b.steps - a.steps);
+        if (list[0].steps < WORTH) continue;
+        for (const x of list) rivalMet[x.id] = (rivalMet[x.id] || 0) + 1;
+        rivalWin[list[0].id] = (rivalWin[list[0].id] || 0) + 1;
+      }
+    });
     kits.forEach((kit, i) => {
       const worth = kit.map((w) => ({ id: w.id, steps: ex(i, w.id) })).filter((w) => w.steps >= WORTH).sort((a, b) => b.steps - a.steps);
       for (const w of worth) inKit[w.id] = (inKit[w.id] || 0) + 1;
@@ -95,7 +108,33 @@ function readPool(pool, perPiece) {
       }
     });
   }
-  return { inKit, onTop, rows, pairs };
+  return { inKit, onTop, rows, pairs, rivalWin, rivalMet };
+}
+
+/* ALWAYS ON (12-targets 8.4's standard: a `when` that is the company's resting state is an always-on number and is narrowed; one that holds
+   on a fifth to a half of its events is a real condition): each Trait's hold share of its own channel's events, over every cell seat that
+   wore it in the census */
+function holds(ids) {
+  const out = {};
+  for (const id of ids) {
+    const v = cells.flatMap((c) => c.rates.map((r) => r[id]).filter((x) => Number.isFinite(x))).sort((a, b) => a - b);
+    if (v.length) out[id] = { n: v.length, median: v[Math.floor(v.length / 2)], max: v[v.length - 1], over: v.filter((x) => x > 0.5).length };
+  }
+  return out;
+}
+
+/* THE KIT'S MEASURED GAIN (run.sh `open`): the held step of the best v0.3.0 Rare kit at rank III against the plain four, the same dice */
+function gains() {
+  const out = [];
+  for (const [ground, , short] of GROUNDS) for (const [four] of FOURS) {
+    const f = (k) => join(HERE, `${short}-${four}-${k}.json`);
+    if (!existsSync(f('plain')) || !existsSync(f('open'))) continue;
+    const p = JSON.parse(readFileSync(f('plain'), 'utf8')).cells['base:steady'], o = JSON.parse(readFileSync(f('open'), 'utf8')).cells['base:steady'];
+    const d = o.held.perSeed.map((x, i) => x - p.held.perSeed[i]);
+    const m = d.reduce((a, x) => a + x, 0) / d.length, sd = Math.sqrt(d.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, d.length - 1));
+    out.push({ ground, four, plain: p.held.mean, open: o.held.mean, delta: Math.round(m * 10) / 10, se: Math.round((sd / Math.sqrt(d.length)) * 10) / 10, depth: [p.abs && p.abs.depth, o.abs && o.abs.depth], kits: o.traitsBySeat });
+  }
+  return out;
 }
 
 /* step 2: a Trait's average expected steps for its own seat over the five grounds, against its best case (its home, where measured) */
@@ -131,11 +170,14 @@ for (const [name, pool, per] of [['v030', OPEN.ids, 1], ['all40', Object.keys(TR
   const overTop = ids.filter((id) => (r.onTop[id] || 0) * 1000 > TOP_MAX_PM * N);
   const never = ids.filter((id) => !r.inKit[id]);
   const pairsOver = Object.entries(r.pairs).filter(([, n]) => n * 1000 > GEAR_STEPS.dominanceMaxPm * N).map(([p]) => p).sort();
-  report.pools[name] = { pool: pool.length, perPiece: per, inKit: r.inKit, onTop: r.onTop, overKit, overTop, never, rows: r.rows, ...(per === 2 ? { pairs: r.pairs, pairsOver } : {}) };
+  /* a slot with one Trait of the pool has no rival: its Trait is in every kit that wears the slot, which is the pool's question (8.4) */
+  const alone = ids.filter((id) => pool.filter((x) => TRAITS[x].slot === TRAITS[id].slot).length === 1);
+  report.pools[name] = { pool: pool.length, perPiece: per, inKit: r.inKit, onTop: r.onTop, overKit, overTop, never, alone, rivalWin: r.rivalWin, rivalMet: r.rivalMet, rows: r.rows, ...(per === 2 ? { pairs: r.pairs, pairsOver } : {}) };
   say();
   say(`── ${name}: ${pool.length} Traits, ${per} a piece ──`);
-  say('  Trait                  slot      seat       in kit       on top');
-  for (const id of ids) say('  ' + id.padEnd(22) + ' ' + TRAITS[id].slot.padEnd(9) + ' ' + TRAITS[id].best.seat.padEnd(10) + ' ' + String(r.inKit[id] || 0).padStart(2) + ' ' + pct(r.inKit[id] || 0).padStart(4) + '      ' + String(r.onTop[id] || 0).padStart(2) + ' ' + pct(r.onTop[id] || 0).padStart(4));
+  say('  Trait                  slot      seat       in kit       on top    beats its slot\'s rivals (cells it met one)');
+  for (const id of ids) say('  ' + id.padEnd(22) + ' ' + TRAITS[id].slot.padEnd(9) + ' ' + TRAITS[id].best.seat.padEnd(10) + ' ' + String(r.inKit[id] || 0).padStart(2) + ' ' + pct(r.inKit[id] || 0).padStart(4) + '      ' + String(r.onTop[id] || 0).padStart(2) + ' ' + pct(r.onTop[id] || 0).padStart(4)
+    + '    ' + (alone.includes(id) ? 'alone in its slot' : (r.rivalWin[id] || 0) + ' of ' + (r.rivalMet[id] || 0)));
   say(`  over ${GEAR_STEPS.dominanceMaxPm / 10}% in kit: ${overKit.join(', ') || 'none'} · over ${TOP_MAX_PM / 10}% on top: ${overTop.join(', ') || 'none'} · in no kit: ${never.join(', ') || 'none'}`);
   if (per === 2) {
     const top = Object.entries(r.pairs).sort((a, b) => b[1] - a[1]).slice(0, 8);
@@ -150,6 +192,18 @@ say('── step 2: average over the five grounds for the Trait\'s own seat, aga
 for (const [id, a] of Object.entries(av).sort((x, y) => (y[1].sharePm || 0) - (x[1].sharePm || 0))) {
   say('  ' + id.padEnd(22) + ' ' + a.seat.padEnd(10) + ' best ' + a.best.padEnd(15) + ' ' + a.bestSteps.toFixed(2).padStart(5) + '  avg ' + a.avg.toFixed(2).padStart(5) + '  share ' + (a.sharePm === null ? 'n/a' : (a.sharePm / 10).toFixed(0) + '%') + (a.sharePm !== null && a.sharePm > GEAR_STEPS.traitAverageSharePm ? '  OVER' : ''));
 }
+const hd = holds(OPEN.ids);
+report.holds = hd;
+say();
+say('── always on? each v0.3.0 Trait\'s hold share of its channel over every cell seat that wore it (8.4: over half is a resting state) ──');
+for (const [id, h] of Object.entries(hd).sort((x, y) => y[1].median - x[1].median)) {
+  say('  ' + id.padEnd(22) + ' median ' + (100 * h.median).toFixed(0).padStart(3) + '%  max ' + (100 * h.max).toFixed(0).padStart(3) + '%  over half on ' + h.over + ' of ' + h.n + (h.median > 0.5 ? '  ALWAYS ON' : ''));
+}
+const gn = gains();
+report.gains = gn;
+say();
+say('── the best v0.3.0 Rare kit at rank III, played (run.sh open): held step against the plain four, paired seeds ──');
+for (const g of gn) say('  ' + (g.ground + ' ' + g.four).padEnd(22) + ' plain ' + g.plain + '  kit ' + g.open + '  ' + (g.delta >= 0 ? '+' : '') + g.delta + ' (se ' + g.se + ')  depth ' + g.depth.join(' -> '));
 say();
 say('── the v0.3.0 kits by cell (Traits worth a step, expected steps) ──');
 for (const row of report.pools.v030.rows) say('  ' + (row.ground + ' ' + row.four).padEnd(22) + ' ' + row.style.padEnd(7) + ' ' + (row.kit.join(', ') || '-'));

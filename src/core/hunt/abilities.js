@@ -504,9 +504,9 @@ function effect(inst, u, row, t, sc, v) {
     if (hc.traits || cast.tr) cast.tr = hc.traits;
     return a;
   };
-  const hitPm = v && Number.isInteger(v.alonePm) ? Math.floor((pm * v.alonePm) / 1000) : pm;
   /** @type {{ id: string, mult?: number, weakPm?: number, area?: number }} */
-  const hitTag = hitPm === 1000 ? { id: row.id } : { id: row.id, mult: hitPm };
+  const hitTag = pm === 1000 ? { id: row.id } : { id: row.id, mult: pm };
+  if (v && Number.isInteger(v.alonePm) && v.alonePm !== 1000) hitTag.mult = Math.floor(((Number.isInteger(hitTag.mult) ? hitTag.mult : 1000) * v.alonePm) / 1000);
   /* A row that lands only part of a weakness's bonus (`weakPm`, the fist line's strikes) carries its share to hurt(). */
   if (Number.isInteger(row.weakPm)) hitTag.weakPm = row.weakPm;
   /* A Surge (fire, surged) shows on its numbers with the crit mark. */

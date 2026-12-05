@@ -140,6 +140,21 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unknown_supply: 'Only food, drinks, ammo and runes',
     bad_qty: 'Carry 1 to 100,000 at a time',
   }),
+  /* The company flame (1063-flame-temper.sql hr_flame_burn, 1130-lever-sweep.sql hr_flame_stoke_set; src/session/flame-intents.js). The
+     room is the server's: a burn past it takes nothing (21 section 1.5 "Flame is full · 0 burned"). */
+  flame_burn: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    flame_full: 'Flame is full · 0 burned',
+    none_held: 'None in bag',
+    bad_item: 'Not a Remains',
+    bad_count: 'Burn 1 to 100,000 at a time',
+  }),
+  /* the stoke rule is read by every hunt's settle, so it changes while no hero of the account hunts (Security C-2) */
+  flame_stoke: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    hunt_open: 'Not while a hero is hunting',
+    bad_rule: 'Keep full, Keep 2/3 or Off only',
+  }),
   /* A named fuel in the Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn): the Hearth is in Havora's square. */
   hearth_burn: Object.freeze({
     hunting: 'Great Hearth is in town',

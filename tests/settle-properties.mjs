@@ -10,14 +10,16 @@
 //   node tests/settle-properties.mjs --mutate                 every planted defect must be FOUND and SHRUNK small
 //   --only=engine | --only=db                                 one tier; --verbose prints what each tier exercised
 //
-// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js src/core/combat-sim.js src/core/action-rules.js supabase/migrations/2027-03-21-scaled-hunts.sql
+// mutant-anchors: supabase/functions/hr-accrue/accrue-hunt.js src/core/combat-sim.js src/core/action-rules.js src/core/hunt-spawn.js supabase/migrations/2027-03-21-scaled-hunts.sql
 //
 // WHY. TICK-1 (tests/hunt-sessions-settle.mjs) proves the one-engine rule (CLAUDE.md §6, AWAY-1) on hand-picked cuts, and
 // tests/conservation-fuzz.mjs fuzzes the economy with no shrinking: a red there is a 400-op trace to read by hand. Here
 // fast-check GENERATES the hunt (a real ground, a party of 1-4 of any role and Level, bags, purses, stamina, Leave,
-// stop rules, buffs, tiers) and the settle cadence (cuts anywhere, on round seconds or on swing boundaries, attended cuts
-// just before each end and death, lost commits, retries), and on a red SHRINKS it to the smallest party, span and cut
-// list that still fails, replayable by seed and path.
+// stop rules, buffs, tiers, a hero a few minutes short of its next Level, at a store-food step where its ground reaches
+// one) and the settle cadence (cuts anywhere, on round seconds or on swing boundaries, a window every 10 s to 10 min,
+// attended cuts just before each end and death, lost commits, retries), and on a red SHRINKS it to the smallest party,
+// span and cut list that still fails, replayable by seed and path. Each window's hero is read at the Level its carried
+// Level XP stands at, as the settle reads it (hunt-settle.js heroSetup `level`).
 //
 // THE ENGINE TIER: the world tick's settle itself (supabase/functions/hr-accrue/accrual.js accrueHunt over
 // src/core/combat-sim.js simulateHuntInstance), the state carried between windows the way the database carries it
@@ -63,8 +65,9 @@
 //  window plays only itself, a lost or retried proposal moves nothing, nothing goes negative, a replayed key moves
 //  nothing twice, the ledger conserves gold and items, and a run that exercised too little is red. A fixed seed here;
 //  the nightly (schedule) runs ten times the hunts on a seed per UTC day. KNOWN-F1 (a survivor's default settings
-//  switch at a settle-dependent instant when a partner's hunt ends) is reported and pinned until fixed. --mutate: 5
-//  engine + 3 database defects, each caught and shrunk to at most 2 heroes and 2 cuts, green on the clean tree.
+//  switch at a settle-dependent instant when a partner's hunt ends) is reported and pinned until fixed. --mutate: 7
+//  engine + 3 database defects, each caught and shrunk to at most 2 heroes and 2 cuts, green on the clean tree (one is
+//  a hero frozen at its window's start Level, lane/settle-window-parity's engine bug: hunt-spawn.js heroAtLevel).
 // ════════════════════════════════════════════════════════════════════════
 import fc from 'fast-check';
 import { join, dirname } from 'node:path';
@@ -119,6 +122,11 @@ export async function loadEngine(root) {
   const { gridOfMap } = await import(u('src/core/hunt-ground.js'));
   const { COMBAT_BALANCE } = await import(u('src/core/combat.js'));
   const { DANGER_GROUNDS, RISKS, DANGER } = await import(u('src/data/danger.js'));
+  const { storeFoodAt } = await import(u('src/core/store-food.js'));
+  /* THE STORE-FOOD STEPS: every Level whose untouched bar buys another store food than the Level below (src/core/store-food.js), read
+     from the catalogue so a moved step moves the climb with it */
+  const foodSteps = [];
+  for (let L = 2; L <= 99; L++) if (storeFoodAt(L) !== storeFoodAt(L - 1)) foodSteps.push(L);
   /* the measured hero's ladder kit (the balance runs' gear by Level), one source with tests/hunt-core */
   const { loadPlay } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
   const { kitFor } = await loadPlay(root);
@@ -132,7 +140,8 @@ export async function loadEngine(root) {
     return grids.get(id);
   };
   return { AC, SPAWN, XP, HUNTS, MONSTERS, ITEMS, wornRoleKey, kitFor, basics, grounds, whereOf, tickMs: COMBAT_BALANCE.tickMs,
-    dangerOn: (id) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, id), risks: Object.keys(RISKS), stepMax: DANGER.stepMax };
+    dangerOn: (id) => Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, id), risks: Object.keys(RISKS), stepMax: DANGER.stepMax,
+    foodSteps, storeFoodAt };
 }
 
 /* canonical JSON (sorted keys): the one equality every comparison here uses */
@@ -156,11 +165,14 @@ const isNat = (v) => Number.isSafeInteger(v) && v >= 0;
    committed once). An end condition (a short pool, a Leave, a stop rule) or a buff is `sometimes`: on a third of heroes,
    so most hunts run long enough to be cut (fc.option's default puts one on five heroes in six). */
 const sometimes = (arb) => fc.oneof({ arbitrary: fc.constant(null), weight: 2 }, { arbitrary: arb, weight: 1 });
+/* the same, and the shrinker may take it out (back to null): a climb or a cadence a counterexample does not need shrinks away */
+const droppable = (arb) => fc.oneof({ withCrossShrink: true }, { arbitrary: fc.constant(null), weight: 2 }, { arbitrary: arb, weight: 1 });
 const heroArb = fc.record({
   role: fc.constantFrom(...ROLES),
   lvl: fc.integer({ min: -6, max: 12 }),            // Levels over the ground's floor
   over: fc.integer({ min: 0, max: 999 }),           // permille into that Level (a death can take it back)
-  food: fc.integer({ min: 0, max: 40 }),            // own Cooked Shrimp packed
+  /* own Cooked Shrimp packed; half the bags empty, so the store feeds them and the bar's store food (its Level's) is what they eat */
+  food: fc.oneof(fc.constant(0), fc.integer({ min: 0, max: 40 })),
   arrows: fc.integer({ min: 0, max: 300 }),         // a Ranger's own Bronze Arrows packed
   gold: fc.oneof(fc.integer({ min: 0, max: 400 }), fc.integer({ min: 0, max: 30000 }), fc.constant(1000000)),
   floor: fc.constantFrom(0, 25, 300, 5000),
@@ -172,7 +184,18 @@ const heroArb = fc.record({
   leaveAt: sometimes(fc.integer({ min: 1, max: SPAN_MAX })),
   stop: sometimes(fc.record({ pct: fc.integer({ min: 5, max: 95 }), forMs: fc.integer({ min: 0, max: 60 }).map((n) => n * 100) })),
   buff: sometimes(fc.record({ mag: fc.integer({ min: 10, max: 200 }), from: fc.integer({ min: -60000, max: SPAN_MAX }), len: fc.integer({ min: 1, max: SPAN_MAX }) })),
+  /* THE CLIMB (lane/settle-props-level, 2026-12-04): a hero this many permille of its Level short of the next one, so the Level comes
+     early in the span (a lone hero banks 20 to 160 permille of its Level in ten minutes on the grounds here, measured); where the ground's
+     reach (CLIMB_UNDER under its floor to 12 over) holds a store-food step (src/core/store-food.js), its Level is the one below the step
+     nearest the floor, so an untouched bar's store food changes mid-hunt (hunt-spawn.js heroAtLevel: the settle builds a window's hero
+     at its START Level, and the engine must place the bar again at each boundary's) */
+  climb: droppable(fc.integer({ min: 1, max: 15 })),
 });
+/* A climber stands at the step nearest its ground's floor, and may stand well under it, as engine-parity's cross-15 does (Level 14 at
+   the Warrens): a hero over its ground is rarely hurt, so it never eats the food its new Level buys and a frozen bar cannot show
+   (measured on the CI seed's first 150 cases: at most 1 catch with the climber anywhere in reach and 40 permille short, 5 with it at
+   the step nearest the floor and 15 permille short). */
+const CLIMB_UNDER = 20;
 /* A cut is WHERE in the span (millionths of it, so every cut lands inside whatever span the case has, and shrinks toward
    the start) and HOW it falls: on any millisecond, a whole second, or a swing boundary. */
 const cutArb = fc.record({ u: fc.integer({ min: 1, max: 999999 }), snap: fc.constantFrom('ms', 's', 'swing'), mode: fc.constantFrom('land', 'lost', 'retry') });
@@ -191,24 +214,34 @@ const scenarioArb = (grounds) => fc.record({
      around the moments that matter. For the k-th end or death the one-window run saw, one more cut lands near[k % n] ms
      before it: inside the swing that set a certain end, where a stamping defect lives and a random cut almost never falls. */
   near: fc.array(fc.integer({ min: 1, max: 3000 }), { maxLength: 3 }),
+  /* THE CADENCE (lane/settle-props-level): a landed window every `every` ms on top of the cuts, the sizes the settle really meets (a
+     viewed hunt at 10 s and its 15 s floor, a minute, the tick's 90 s flush with the page closed, ten minutes), so a Level gained inside
+     one window is carried across the next boundary at every size. Largest first: it shrinks toward the fewest windows, then away. */
+  every: droppable(fc.constantFrom(600000, 90000, 60000, 15000, 10000)),
 });
 const SNAP = Object.freeze({ ms: 1, s: 1000, swing: 2000 });
 /** A case's cut offsets inside its span: [{ at (ms from the start), mode }], sorted, one per instant (the first mode wins).
-    A cut is the generated { u, snap, mode } or a pinned { at, mode } (what describe() prints, so a printed case pastes back). */
+    A cut is the generated { u, snap, mode } or a pinned { at, mode } (what describe() prints, so a printed case pastes back), then the
+    cadence's (`every`: absent on the database tier's cases and a printed one, whose cuts already hold it). */
 export function cutOffsets(sc) {
   const seen = new Map();
   for (const c of sc.cuts) {
     const at = Number.isInteger(c.at) ? c.at : Math.floor(Math.floor((sc.spanMs * c.u) / 1e6) / SNAP[c.snap]) * SNAP[c.snap];
     if (at > 0 && at < sc.spanMs && !seen.has(at)) seen.set(at, c.mode);
   }
+  if (Number.isInteger(sc.every) && sc.every > 0) for (let at = sc.every; at < sc.spanMs; at += sc.every) if (!seen.has(at)) seen.set(at, 'land');
   return [...seen].map(([at, mode]) => ({ at, mode })).sort((x, y) => x.at - y.at);
 }
 
 /** One hero's starting state, as the database would hold it at the hunt's first instant. */
 function heroState(E, sc, h, i) {
   const band = E.HUNTS[sc.hunt].band;
-  const L = Math.max(1, Math.min(99, band[0] + h.lvl));
+  /* a climbing hero (heroArb `climb`) stands one below a store-food step its ground's reach holds; anywhere else it keeps `lvl` */
+  const steps = h.climb ? E.foodSteps.filter((s) => s - 1 >= Math.max(1, band[0] - CLIMB_UNDER) && s - 1 <= band[0] + 12)
+    .sort((x, y) => Math.abs(x - 1 - band[0]) - Math.abs(y - 1 - band[0]) || x - y) : [];
+  const L = steps.length ? steps[0] - 1 : Math.max(1, Math.min(99, band[0] + h.lvl));
   const at = E.XP.charXpForLevel(L), next = E.XP.charXpForLevel(L + 1);
+  const span = next > at ? next - at : 0;
   const equipment = E.kitFor(L, h.role, false);
   const bag = {};
   if (h.food > 0) bag.cooked_shrimp = { loaded: h.food, left: h.food };
@@ -218,7 +251,8 @@ function heroState(E, sc, h, i) {
   return {
     i, key: user + ':' + i, user, slot: i, seat: i, role: h.role, L, equipment, buffs, gold0: h.gold, floor: h.floor,
     skills: Object.fromEntries(COMBAT.map((k) => [k, E.XP.skillXpForLevel(k, L)])),
-    levelXp: at + Math.floor(((next > at ? next - at : 0) * h.over) / 1000), xpFrac: {}, hp: null, unitId: null,
+    levelXp: h.climb && span ? next - Math.max(1, Math.floor((span * h.climb) / 1000)) : at + Math.floor((span * h.over) / 1000),
+    top: L, xpFrac: {}, hp: null, unitId: null,
     swingIndex: 0, nextSwingAtMs: T0, staminaMs: h.stamina === null ? 12 * 3600000 : h.stamina * E.tickMs, bag,
     options: { ...(h.role === 'healer' ? { role: 'healer' } : {}), ...(sc.density !== null ? { density: sc.density } : {}),
       ...(sc.risk && sc.risk !== 'none' && E.dangerOn(sc.hunt) && E.risks.includes(sc.risk) ? { risk: sc.risk, danger: Math.min(sc.step, E.stepMax) } : {}),
@@ -231,7 +265,10 @@ function heroState(E, sc, h, i) {
    the party the read saw. A setting the player left unset is the role's default for the party standing in the world at
    each boundary, which the engine reads itself (roles.js settingsOf). KNOWN-F1 (found here 2026-11-18, fixed the same
    day): the read once handed heroSetup the OPEN members' roles, so a survivor's defaults moved at whichever settle came
-   after its partner's end; ENGINE_MUTANTS keeps that defect planted for --mutate. */
+   after its partner's end; ENGINE_MUTANTS keeps that defect planted for --mutate. Its LEVEL is the one its carried Level XP stands at
+   when the window starts (hunt-settle.js `level: charLevelFromXp(m.levelXp)`): the bar's store food and a build's lends are placed at
+   it, and the engine places them again at each boundary's Level (hunt-spawn.js heroAtLevel). Until 2026-12-04 this read named no Level,
+   so every hero played Level 1's store food in every window and a window that kept its start Level's bar could not show here. */
 
 /** The read: every open member's engine input, built afresh from the carried state (hunt-settle.js memberInput's shape). */
 function readOf(E, sc, inst, open, purse, toMs) {
@@ -245,7 +282,7 @@ function readOf(E, sc, inst, open, purse, toMs) {
     equipment: { ...h.equipment }, inventory: {}, buffs: h.buffs ? h.buffs.map((b) => ({ ...b })) : null,
     deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
     hero: E.SPAWN.heroSetup({ weaponType: E.wornRoleKey(h.equipment, E.ITEMS), options: h.options, bar: [],
-      leaveTogether: h.together === true, lead: h.seat === 0 }),
+      leaveTogether: h.together === true, lead: h.seat === 0, level: E.XP.charLevelFromXp(h.levelXp) }),
   }));
   return { instance: { id: IID, nextSwingAtMs: inst.nextSwingAtMs, world: inst.world, worldSwing: inst.worldSwing },
     window: { fromMs: inst.settledTo, toMs }, secret: sc.secret, ground: where.ground, grid: where.grid, items: E.ITEMS, monsters: E.MONSTERS, members };
@@ -269,11 +306,18 @@ export function playTimeline(E, sc, cuts) {
   const events = [];
   const problems = [];
   const bad = (rule, msg) => problems.push(rule + ' ' + msg);
-  const seen = { landed: 0, lost: 0, retried: 0 };
+  /* raised / food: windows read at a Level its hero gained in an earlier window, and at one whose store food is another than the
+     hero's start Level's (the boundary heroAtLevel is about) */
+  const seen = { landed: 0, lost: 0, retried: 0, raised: 0, food: 0 };
   for (const c of cuts) {
     const open = heroes.filter((h) => !h.ended);
     if (!open.length) break;
     if (!(c.at > inst.settledTo)) continue;                 // the instance is already settled past this cut: nothing owed
+    for (const h of open) {
+      const lv = E.XP.charLevelFromXp(h.levelXp);
+      if (lv > h.L) seen.raised++;
+      if (E.storeFoodAt(lv) !== E.storeFoodAt(h.L)) seen.food++;
+    }
     const inp = readOf(E, sc, inst, open, purse, c.at);
     const before = readImage(inp);
     const out = E.AC.accrueHunt(inp);
@@ -348,6 +392,7 @@ function landWindow(E, sc, inst, heroes, purse, inp, out, agg, events, bad) {
     h.unitId = hu.unit_id; h.hp = d.hp;
     for (const [k, v] of Object.entries(d.xp || {})) h.skills[k] = (h.skills[k] || 0) + v;
     h.levelXp += d.level_xp || 0;
+    h.top = Math.max(h.top, E.XP.charLevelFromXp(h.levelXp));   // the highest Level it stood at (a tally, never compared)
     /* the stored remainder (player_skills.xp_frac): a remainder back at 0 is the same row as none (progression.js normaliseXpFrac) */
     if (d.xp_frac) { h.xpFrac = { ...h.xpFrac, ...d.xp_frac }; a.xpFrac = Object.fromEntries(Object.entries(h.xpFrac).filter(([, v]) => Number(v) > 0)); }
     for (const dx of hu.death_xp || []) for (const [k, v] of Object.entries(dx)) { if (k === 'level') h.levelXp -= v; else h.skills[k] -= v; }
@@ -406,6 +451,11 @@ export function engineCase(E, sc, tally) {
       if (a.kills) t('kills', a.kills);
     }
     if (whole.heroes.some((h) => h.ended) && whole.heroes.some((h) => !h.ended)) t('survivor');
+    /* THE LEVEL: a Level gained inside a window (the one window), carried across a boundary (a later window of the cut list read at
+       it), and the same across a store-food step, where a hero frozen at its window's start Level buys the old food */
+    if (whole.heroes.some((h) => h.top > h.L)) t('level');
+    if (split.seen.raised) t('level:cut');
+    if (split.seen.food) t('level:food');
   }
   /* SPLIT. When every hero has ended, the instance is closed: its world is null on both, and what it did after the last
      hero went home is no hero's. combat-sim.js steps a window whose FIRST boundary ends everyone once, so no window is empty
@@ -454,9 +504,12 @@ export async function runEngine(root, o) {
    quiet. Counted over the generated cases (a green run never shrinks); about half what the CI seed measured on 2026-11-18
    (engine per 100: party 76, split 51, lost 89, retried 93, survivor 13, death 14, store 60, own 62, kills 6,419, ends
    left 20 / stamina 21 / rule 18 / party_member_left 36 / heals_out 4 / gold_out 3; db per 100: party 67, split 67,
-   replay 60, stale 55). */
+   replay 60, stale 55). Re-measured 2026-12-04 (lane/settle-props-level: the read names the hero's Level, half the bags empty, the
+   climb and the cadence), engine per 100: death 9.2, own 31, store 86, heals_out 3.2, level 29, level:cut 25, level:food 18; the
+   floors already set stay, the Level's three are new at about half. */
 const ENGINE_FLOOR = Object.freeze({ party: 35, split: 25, lost: 40, retried: 40, survivor: 6, death: 6, store: 25, own: 25, kills: 3000,
-  'end:left': 10, 'end:stamina': 10, 'end:rule': 8, 'end:party_member_left': 15, 'end:heals_out': 2, 'end:gold_out': 1, 'end:died': 6 });
+  'end:left': 10, 'end:stamina': 10, 'end:rule': 8, 'end:party_member_left': 15, 'end:heals_out': 2, 'end:gold_out': 1, 'end:died': 6,
+  level: 14, 'level:cut': 12, 'level:food': 9 });
 const DB_FLOOR = Object.freeze({ party: 35, split: 30, replay: 25, stale: 20, death: 2, store: 5 });
 function coverage(tally, floor, scale) {
   return Object.entries(floor).filter(([k, n]) => (tally[k] || 0) < Math.ceil(n * scale)).map(([k, n]) => `${k} ${tally[k] || 0} < ${Math.ceil(n * scale)}`);
@@ -674,6 +727,11 @@ const ENGINE_MUTANTS = [
      next settle drops it), not the party standing in the world at the boundary */
   { name: 'KNOWN-F1: the party defaults read every member the read handed in, not the party standing', file: 'src/core/combat-sim.js',
     from: '    const roles = rolesOf(inWorld(members));', to: '    const roles = rolesOf(members);' },
+  /* lane/settle-window-parity's engine bug planted back (found by engine-parity's window-cut arm, 2026-12-04): the hero stays at the Level
+     its window's read built it at, so a Level gained mid-window keeps the old Level's store food until the next settle and a long window
+     (the page closed) plays another hunt than short ones. Caught here by the climb and the cadence (heroArb `climb`, scenarioArb `every`) */
+  { name: 'the hero is frozen at its window\'s start Level (hunt-spawn.js heroAtLevel places nothing)', file: 'src/core/hunt-spawn.js',
+    from: '  if (!src || !Number.isInteger(level) || level < 1 || level === hero.barLevel) return false;', to: '  return false;' },
 ];
 const AI_SIG = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)';
 const DB_MUTANTS = [
@@ -710,9 +768,12 @@ async function mutate(o) {
   };
   if (ONLY !== 'db') {
     const E = await loadEngine(ROOT);
+    /* THE FUSE, a runtime bound and no verdict (a mutant must still be caught within 200 hunts, shrunk small and green on the clean
+       tree). Measured 2026-12-04 on Tyler's PC after the climb and the cadence: KNOWN-F1 149 s (caught after 18, shrunk 131x), the
+       frozen Level 85 s; 240 s left a slower runner too little room before an interrupt read as a survivor. */
     for (const m of chosen(ENGINE_MUTANTS)) {
       const p = plant([[m.file, m.from, m.to]], PLAY_TREES);
-      try { await judge('engine', m, await runEngine(p.root, { seed: o.seed, runs: 200, timeLimitMs: 240000 }), (cex) => engineCase(E, cex)); } finally { p.done(); }
+      try { await judge('engine', m, await runEngine(p.root, { seed: o.seed, runs: 200, timeLimitMs: 420000 }), (cex) => engineCase(E, cex)); } finally { p.done(); }
     }
   }
   if (ONLY !== 'engine') {

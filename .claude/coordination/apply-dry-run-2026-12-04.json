@@ -1,0 +1,2452 @@
+{
+ "_what": "lane/apply-dry-run (reliability-engineer): the v0.2.144 release apply rehearsed on a local copy of production. Anonymised: counts, timings, file names and refusal texts with account ids redacted. No production row is in this file.",
+ "base": "65676ccc7f (next)",
+ "snapshot_utc": "2026-12-05T01:33:31.801426+00:00",
+ "copy": {
+  "engine": "PGlite (PostgreSQL 18) in process; production is PostgreSQL 17",
+  "how": "tools/restore-drill.local.mjs export (read-only, one REPEATABLE READ snapshot) loaded over the repo chain replayed up to 1008-trophy-room-held.generated.sql",
+  "tables": 289,
+  "rows_loaded": 616458,
+  "heroes": 22,
+  "accounts": 7,
+  "open_hunts_at_snapshot": 0,
+  "public_size": "374 MB",
+  "export_ms": 131550,
+  "steps_ms": [
+   [
+    "rebuild prefix (bootReplay upTo 1008-trophy-room-held.generated.sql)",
+    1697
+   ],
+   [
+    "load production rows",
+    12727
+   ],
+   [
+    "pre-tail proof v1",
+    2011
+   ],
+   [
+    "pre-tail proof v2",
+    37
+   ],
+   [
+    "pre-tail proof v3",
+    865
+   ],
+   [
+    "pre-tail proof v5",
+    152
+   ],
+   [
+    "pre-tail proof v6",
+    19
+   ],
+   [
+    "pre-tail proof v7",
+    116
+   ],
+   [
+    "pre-tail proof v8",
+    95
+   ]
+  ]
+ },
+ "fidelity_before_tail": {
+  "restore_drill_proofs": {
+   "v1": "green",
+   "v2": "green",
+   "v3": "green",
+   "v5": "green",
+   "v6": "green",
+   "v7": [
+    "function hr_clan_browser(p_limit integer): body differs from production"
+   ],
+   "v8": "green"
+  },
+  "every_function_no_graded_skip": "production 825, prefix 825: 816 byte-equal (live-hash normalisation), 9 differ in comments/whitespace only (the 8 graded in tests/live-hash-drift.baseline.json + hr_clan_browser(integer), measured comment-only, dropped by 1041); no tail file pins any of the 9"
+ },
+ "checks": {
+  "node tests/apply-order-honesty.mjs": 0,
+  "node tests/migration-names.mjs": 0,
+  "node tools/release-plan.mjs --strict": 0,
+  "planned": 166,
+  "edge_after": "1054-danger-scale-hunt-sessions-catalogue.generated.sql",
+  "excluded_not_applied": "2027-02-25-character-wipe.sql (sidecar excluded: true; not in the plan)"
+ },
+ "pass1_as_staged": {
+  "applied": 118,
+  "refused": 48,
+  "apply_ms": 25913,
+  "files": [
+   {
+    "n": 1,
+    "file": "1009-approved-rows-alpha-catalogue.generated.sql",
+    "ok": true,
+    "ms": 127
+   },
+   {
+    "n": 2,
+    "file": "1010-approved-rows-gold-ladders.generated.sql",
+    "ok": true,
+    "ms": 186
+   },
+   {
+    "n": 3,
+    "file": "1011-approved-rows-unlock-offers.generated.sql",
+    "ok": true,
+    "ms": 136
+   },
+   {
+    "n": 4,
+    "file": "1012-approved-rows-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 70,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 5,
+    "file": "1013-approved-rows-town-works-catalogue.generated.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 6,
+    "file": "1014-works-goal-sized.sql",
+    "ok": true,
+    "ms": 218
+   },
+   {
+    "n": 7,
+    "file": "1016-level-curve-new-player.generated.sql",
+    "ok": true,
+    "ms": 156
+   },
+   {
+    "n": 8,
+    "file": "1017-tend-the-field.sql",
+    "ok": true,
+    "ms": 272
+   },
+   {
+    "n": 9,
+    "file": "1021-tohit-ratio-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 63,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 10,
+    "file": "1022-tohit-ratio-hearthfind-catalogue.generated.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 11,
+    "file": "1024-carry-on.sql",
+    "ok": true,
+    "ms": 230
+   },
+   {
+    "n": 12,
+    "file": "1025-own-heroes-apart.sql",
+    "ok": true,
+    "ms": 139,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 13,
+    "file": "1026-job-counts.sql",
+    "ok": true,
+    "ms": 324,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 14,
+    "file": "1027-spell-rule-default-bar.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 15,
+    "file": "1028-spell-rule-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 66,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 16,
+    "file": "1029-spell-rule-rune-spells.generated.sql",
+    "ok": true,
+    "ms": 8
+   },
+   {
+    "n": 17,
+    "file": "1030-spell-rule-hearthfind-catalogue.generated.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 18,
+    "file": "1032-approved-cuts.sql",
+    "ok": true,
+    "ms": 1614,
+    "access_exclusive_hot": [
+     "player_state",
+     "player_ledger"
+    ]
+   },
+   {
+    "n": 19,
+    "file": "1033-approved-cuts-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 55
+   },
+   {
+    "n": 20,
+    "file": "1034-approved-cuts-tally.generated.sql",
+    "ok": true,
+    "ms": 14
+   },
+   {
+    "n": 21,
+    "file": "1035-approved-cuts-unlocks.generated.sql",
+    "ok": true,
+    "ms": 5
+   },
+   {
+    "n": 22,
+    "file": "1036-four-starter-slots.sql",
+    "ok": false,
+    "ms": 14,
+    "refusal": "four-starter-slots §1: an account's heroes or purse moved, or it does not own the four slots: {\"<account>\": {\"owned\": [0, 1, 2, 3, 4], \"before\": {\"owned\": [0, 1, 2, 3, 4], \"purse\": <redacted>, \"heroes\": <redacted>}}}"
+   },
+   {
+    "n": 23,
+    "file": "1037-first-hour-kit-lines.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 24,
+    "file": "1038-start-kits.sql",
+    "ok": false,
+    "ms": 5,
+    "refusal": "PRECONDITION: the four starter slots (1036) are not in place"
+   },
+   {
+    "n": 25,
+    "file": "1039-account-coach.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 26,
+    "file": "1040-rested-bank-cut.sql",
+    "ok": true,
+    "ms": 177,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 27,
+    "file": "1040-social-catalogue.generated.sql",
+    "ok": true,
+    "ms": 12
+   },
+   {
+    "n": 28,
+    "file": "1041-social-clans.sql",
+    "ok": true,
+    "ms": 308
+   },
+   {
+    "n": 29,
+    "file": "1042-hearthrise-live-events-catalogue.generated.sql",
+    "ok": true,
+    "ms": 19
+   },
+   {
+    "n": 30,
+    "file": "1043-hearthrise.sql",
+    "ok": true,
+    "ms": 51
+   },
+   {
+    "n": 31,
+    "file": "1044-friend-link.sql",
+    "ok": true,
+    "ms": 104
+   },
+   {
+    "n": 32,
+    "file": "1045-ground-presence.sql",
+    "ok": true,
+    "ms": 153
+   },
+   {
+    "n": 33,
+    "file": "1046-settle-plans.sql",
+    "ok": true,
+    "ms": 286
+   },
+   {
+    "n": 34,
+    "file": "1047-hourly-journal.sql",
+    "ok": true,
+    "ms": 168,
+    "access_exclusive_hot": [
+     "player_ledger"
+    ]
+   },
+   {
+    "n": 35,
+    "file": "1048-narrow-town-read.sql",
+    "ok": true,
+    "ms": 110
+   },
+   {
+    "n": 36,
+    "file": "1049-setups-free.sql",
+    "ok": true,
+    "ms": 132
+   },
+   {
+    "n": 37,
+    "file": "1050-setups-free-gold-sinks-catalogue.generated.sql",
+    "ok": true,
+    "ms": 5
+   },
+   {
+    "n": 38,
+    "file": "1051-company-start.sql",
+    "ok": true,
+    "ms": 572
+   },
+   {
+    "n": 39,
+    "file": "1052-recruits-catalogue.generated.sql",
+    "ok": true,
+    "ms": 1742
+   },
+   {
+    "n": 40,
+    "file": "1052-settle-flush.sql",
+    "ok": true,
+    "ms": 109
+   },
+   {
+    "n": 41,
+    "file": "1053-hunt-report.sql",
+    "ok": true,
+    "ms": 155
+   },
+   {
+    "n": 42,
+    "file": "1053-lever-gates.sql",
+    "ok": true,
+    "ms": 80
+   },
+   {
+    "n": 43,
+    "file": "1053-recruits.sql",
+    "ok": false,
+    "ms": 4,
+    "refusal": "PRECONDITION: a table or door this file reads is absent (account_kits is 1038-start-kits.sql's)"
+   },
+   {
+    "n": 44,
+    "file": "1054-danger-scale-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 69,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 45,
+    "file": "1055-danger-scale-danger-catalogue.generated.sql",
+    "ok": true,
+    "ms": 23
+   },
+   {
+    "n": 46,
+    "file": "1056-danger-scale.sql",
+    "ok": true,
+    "ms": 211,
+    "access_exclusive_hot": [
+     "hunt_instances",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 47,
+    "file": "1057-danger-falls.sql",
+    "ok": true,
+    "ms": 202
+   },
+   {
+    "n": 48,
+    "file": "1058-hunting-blocks-catalogue.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 49,
+    "file": "1058-hunting-blocks-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 76,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 50,
+    "file": "1058-hunting-blocks.sql",
+    "ok": true,
+    "ms": 162
+   },
+   {
+    "n": 51,
+    "file": "1059-company-trades-catalogue.generated.sql",
+    "ok": true,
+    "ms": 8
+   },
+   {
+    "n": 52,
+    "file": "1059-company-trades.sql",
+    "ok": false,
+    "ms": 38,
+    "refusal": "company-trades §8-harness: hero 1 refused: {\"ok\": false, \"slot\": 1, \"error\": \"slot_not_owned\"}"
+   },
+   {
+    "n": 53,
+    "file": "1059-no-party-finder.sql",
+    "ok": true,
+    "ms": 174,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 54,
+    "file": "1060-gold-estimate-catalogue.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 55,
+    "file": "1060-watched-stamp.sql",
+    "ok": false,
+    "ms": 160,
+    "refusal": "watched-stamp §4(e): hr_create_character(1) refused: {\"ok\": false, \"slot\": 1, \"error\": \"slot_not_owned\"}"
+   },
+   {
+    "n": 56,
+    "file": "1061-bar-metrics.sql",
+    "ok": true,
+    "ms": 4
+   },
+   {
+    "n": 57,
+    "file": "1061-danger-grounds-danger-catalogue.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 58,
+    "file": "1061-store-step-catalogue.generated.sql",
+    "ok": true,
+    "ms": 36
+   },
+   {
+    "n": 59,
+    "file": "1062-challenge-default-bar.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 60,
+    "file": "1062-store-step.sql",
+    "ok": true,
+    "ms": 34
+   },
+   {
+    "n": 61,
+    "file": "1063-flame-temper-catalogue.generated.sql",
+    "ok": true,
+    "ms": 83
+   },
+   {
+    "n": 62,
+    "file": "1063-flame-temper.sql",
+    "ok": true,
+    "ms": 364
+   },
+   {
+    "n": 63,
+    "file": "1063-level-costs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 35
+   },
+   {
+    "n": 64,
+    "file": "1063-level-costs.sql",
+    "ok": true,
+    "ms": 194
+   },
+   {
+    "n": 65,
+    "file": "1063-tower-formula-chest-catalogue.generated.sql",
+    "ok": true,
+    "ms": 24
+   },
+   {
+    "n": 66,
+    "file": "1063-tower-formula-tower-catalogue.generated.sql",
+    "ok": true,
+    "ms": 18
+   },
+   {
+    "n": 67,
+    "file": "1063-tower-formula.sql",
+    "ok": true,
+    "ms": 11
+   },
+   {
+    "n": 68,
+    "file": "1063-trade-formulas-catalogue.generated.sql",
+    "ok": true,
+    "ms": 258
+   },
+   {
+    "n": 69,
+    "file": "1064-roads-sample-catalogue.generated.sql",
+    "ok": true,
+    "ms": 68
+   },
+   {
+    "n": 70,
+    "file": "1064-roads-sample.sql",
+    "ok": true,
+    "ms": 367
+   },
+   {
+    "n": 71,
+    "file": "1065-named-pieces-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 63
+   },
+   {
+    "n": 72,
+    "file": "1066-named-pieces-tally.generated.sql",
+    "ok": true,
+    "ms": 21
+   },
+   {
+    "n": 73,
+    "file": "1067-faction-company-catalogue.generated.sql",
+    "ok": true,
+    "ms": 16
+   },
+   {
+    "n": 74,
+    "file": "1068-faction-company.sql",
+    "ok": false,
+    "ms": 99,
+    "refusal": "faction-company §7: hr_create_character(1) refused: {\"ok\": false, \"slot\": 1, \"error\": \"slot_not_owned\"}"
+   },
+   {
+    "n": 75,
+    "file": "1069-gear-phase-b-chest-catalogue.generated.sql",
+    "ok": true,
+    "ms": 18
+   },
+   {
+    "n": 76,
+    "file": "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "ok": true,
+    "ms": 70
+   },
+   {
+    "n": 77,
+    "file": "1069-gear-phase-b-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 95,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 78,
+    "file": "1069-skill-time-parity.generated.sql",
+    "ok": true,
+    "ms": 68
+   },
+   {
+    "n": 79,
+    "file": "1069-talent-standing-rule.sql",
+    "ok": false,
+    "ms": 6,
+    "refusal": "PRECONDITION: a helper this file calls is missing"
+   },
+   {
+    "n": 80,
+    "file": "1069-wave3-moves-rune-spells.generated.sql",
+    "ok": true,
+    "ms": 8
+   },
+   {
+    "n": 81,
+    "file": "1070-prices-wage-hours-farm-catalogues.generated.sql",
+    "ok": true,
+    "ms": 24
+   },
+   {
+    "n": 82,
+    "file": "1070-wave3-moves.sql",
+    "ok": true,
+    "ms": 8
+   },
+   {
+    "n": 83,
+    "file": "1071-tp-im-server.sql",
+    "ok": true,
+    "ms": 223
+   },
+   {
+    "n": 84,
+    "file": "1071-trait-pieces-catalogue.generated.sql",
+    "ok": true,
+    "ms": 56
+   },
+   {
+    "n": 85,
+    "file": "1071-trait-pieces.sql",
+    "ok": true,
+    "ms": 144
+   },
+   {
+    "n": 86,
+    "file": "1071-work-blocks.sql",
+    "ok": false,
+    "ms": 10,
+    "refusal": "PRECONDITION: the work day first (1059-company-trades.sql)"
+   },
+   {
+    "n": 87,
+    "file": "1072-piece-verbs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 14
+   },
+   {
+    "n": 88,
+    "file": "1072-piece-verbs.sql",
+    "ok": false,
+    "ms": 7,
+    "refusal": "PIN: hr_apply is neither 1059's image nor this file's own (md5 dd5c083803e9a54ebe8b7765ab5c2983): another file moved it; re-derive this edit"
+   },
+   {
+    "n": 89,
+    "file": "1072-retire-tier-chain.sql",
+    "ok": true,
+    "ms": 168,
+    "access_exclusive_hot": [
+     "hunt_instances",
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 90,
+    "file": "1072-work-blocks-catalogue.generated.sql",
+    "ok": false,
+    "ms": 15,
+    "refusal": "PRECONDITION: 1071-work-blocks.sql first (hr_time_quote has no work branch, so a work row would sell stamina)"
+   },
+   {
+    "n": 91,
+    "file": "1073-k1-job-slice.sql",
+    "ok": false,
+    "ms": 3,
+    "refusal": "PRECONDITION: the work day first (1059-company-trades.sql)"
+   },
+   {
+    "n": 92,
+    "file": "1073-talents-plan-server.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PRECONDITION: a helper this file calls is missing"
+   },
+   {
+    "n": 93,
+    "file": "1074-inner-flame-luck.sql",
+    "ok": true,
+    "ms": 115
+   },
+   {
+    "n": 94,
+    "file": "1074-setup-pieces.sql",
+    "ok": false,
+    "ms": 10,
+    "refusal": "PRECONDITION: 1072-piece-verbs.sql first (hr_apply's piece op)"
+   },
+   {
+    "n": 95,
+    "file": "1075-work-blocks-midnight.sql",
+    "ok": false,
+    "ms": 5,
+    "refusal": "function \"public.hr_work_extra_ms(uuid,integer)\" does not exist"
+   },
+   {
+    "n": 96,
+    "file": "1076-frame-delta.sql",
+    "ok": true,
+    "ms": 106
+   },
+   {
+    "n": 97,
+    "file": "1076-personal-loot.sql",
+    "ok": true,
+    "ms": 124,
+    "access_exclusive_hot": [
+     "hunt_instances"
+    ]
+   },
+   {
+    "n": 98,
+    "file": "1077-tick-dials.sql",
+    "ok": true,
+    "ms": 8384
+   },
+   {
+    "n": 99,
+    "file": "1077-worn-imbues.sql",
+    "ok": true,
+    "ms": 172
+   },
+   {
+    "n": 100,
+    "file": "1078-imbue-fee-timer.sql",
+    "ok": true,
+    "ms": 190
+   },
+   {
+    "n": 101,
+    "file": "1079-one-town-work-cut.sql",
+    "ok": false,
+    "ms": 10,
+    "refusal": "PRECONDITION: the job slice and its catalogue first (1073-k1-job-slice.sql, 1063-trade-formulas-catalogue.generated.sql)"
+   },
+   {
+    "n": 102,
+    "file": "1080-job-busy-truth.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "1080-job-busy-truth: needs 1073 (trade_jobs, hr_trade_job_busy), 1026 (hr_work_job_note) and 1079 (hr_bench_makes, hr_hearth_fuel_of)"
+   },
+   {
+    "n": 103,
+    "file": "1081-bench-cut-store-terms-catalogue.generated.sql",
+    "ok": true,
+    "ms": 20
+   },
+   {
+    "n": 104,
+    "file": "1082-bench-cut-item-buffs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 5
+   },
+   {
+    "n": 105,
+    "file": "1084-payable-without-gather.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "1084-payable-without-gather: a hero still points at gather: apply 1079-one-town-work-cut.sql first"
+   },
+   {
+    "n": 106,
+    "file": "1085-bench-cut-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 70
+   },
+   {
+    "n": 107,
+    "file": "1086-bench-cut-town-stations.generated.sql",
+    "ok": true,
+    "ms": 27
+   },
+   {
+    "n": 108,
+    "file": "1087-bench-cut-storage-chests-catalogue.generated.sql",
+    "ok": true,
+    "ms": 4
+   },
+   {
+    "n": 109,
+    "file": "1088-bench-cut-jewelry-catalogue.generated.sql",
+    "ok": true,
+    "ms": 6
+   },
+   {
+    "n": 110,
+    "file": "1089-shop-seed-gate.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "1089-shop-seed-gate PRECONDITION: hr_shop_view, the two planting readers (1073-k1-job-slice.sql, 2026-12-14-shared-farm.sql) or the crop catalogue is missing"
+   },
+   {
+    "n": 111,
+    "file": "1090-party-hunting-blocks.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PRECONDITION: bought time first (1071-work-blocks.sql, 1073-k1-job-slice.sql)"
+   },
+   {
+    "n": 112,
+    "file": "1091-social-nudge.sql",
+    "ok": true,
+    "ms": 115
+   },
+   {
+    "n": 113,
+    "file": "1092-market-reserved.sql",
+    "ok": true,
+    "ms": 443
+   },
+   {
+    "n": 114,
+    "file": "1093-party-rule.sql",
+    "ok": true,
+    "ms": 141
+   },
+   {
+    "n": 115,
+    "file": "1094-bag-full-ends-hunt.sql",
+    "ok": false,
+    "ms": 4,
+    "refusal": "PIN: public.hr_apply(uuid,integer,bigint,uuid,jsonb) is neither the image this file changes (15912166fac631181fa84c2de79e98a5) nor its own (45fa8d1ad37b678eb042484122bbf5de): md5 dd5c083803e9a54ebe8b7765ab5c2983 - another file moved it; re-pin"
+   },
+   {
+    "n": 116,
+    "file": "1095-offer-nudge.sql",
+    "ok": true,
+    "ms": 306
+   },
+   {
+    "n": 117,
+    "file": "1096-no-kills.sql",
+    "ok": false,
+    "ms": 3,
+    "refusal": "PIN: hr_hunt_settle_session is neither the image this file restates from (a71d4268) nor its own (a34cc44d): md5 a2991dfe16b083693b702f7a910ede1e - another file moved it; re-derive"
+   },
+   {
+    "n": 118,
+    "file": "1097-charge-sheaf.sql",
+    "ok": true,
+    "ms": 37
+   },
+   {
+    "n": 119,
+    "file": "1097-start-body.sql",
+    "ok": false,
+    "ms": 3,
+    "refusal": "PRECONDITION: hr_start_body (1037), hr_start_kit_lines, hr_create_character__as (1038) or hr_vitals_of is absent"
+   },
+   {
+    "n": 120,
+    "file": "1098-hall-works-catalogue.generated.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 121,
+    "file": "1099-hall-work-buy.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PRECONDITION: hr_faction_top_level (1068-faction-company.sql), the company's top hero Level, is absent"
+   },
+   {
+    "n": 122,
+    "file": "1100-weapon-glow-catalogue.generated.sql",
+    "ok": true,
+    "ms": 10
+   },
+   {
+    "n": 123,
+    "file": "1101-weapon-glow.sql",
+    "ok": false,
+    "ms": 268,
+    "refusal": "1101 §4(d): hr_create_character(1) refused: {\"ok\": false, \"slot\": 1, \"error\": \"slot_not_owned\"}"
+   },
+   {
+    "n": 124,
+    "file": "1102-hall-works-plan.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PRECONDITION: apply 1099-hall-work-buy.sql first (the works, the quote, the press)"
+   },
+   {
+    "n": 125,
+    "file": "1103-works-rule-switch.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: apply 1099-hall-work-buy.sql and 1102-hall-works-plan.sql first"
+   },
+   {
+    "n": 126,
+    "file": "1104-weapon-glow-seen.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: apply 1101-weapon-glow.sql first (hero_weapon_glow_pick)"
+   },
+   {
+    "n": 127,
+    "file": "1105-first-hunt-floor.sql",
+    "ok": true,
+    "ms": 131
+   },
+   {
+    "n": 128,
+    "file": "1106-party-pending-start.sql",
+    "ok": false,
+    "ms": 93,
+    "refusal": "party-pending-start §3-harness: hero 1 refused: {\"ok\": false, \"slot\": 1, \"error\": \"slot_not_owned\"}"
+   },
+   {
+    "n": 129,
+    "file": "1107-start-packs-the-bag.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: a door or helper this file calls is missing (apply 1051-company-start.sql and 1106-party-pending-start.sql first)"
+   },
+   {
+    "n": 130,
+    "file": "1108-carry-on-keeps-the-leader.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PIN: hr_carry_on prosrc md5 is b410f84c6d55ca04f988168ed46a8f6d, expected 1107-start-packs-the-bag.sql's 71be1f77 or this file's. Re-cut this file."
+   },
+   {
+    "n": 131,
+    "file": "1109-job-quote-time-left.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: the job slice first (1073-k1-job-slice.sql)"
+   },
+   {
+    "n": 132,
+    "file": "1110-meal-set-makes-a-kit.sql",
+    "ok": false,
+    "ms": 3,
+    "refusal": "PIN: hr_trade_job_close prosrc md5 is <NULL>, expected 1073-k1-job-slice.sql's or this file's. Re-cut this file."
+   },
+   {
+    "n": 133,
+    "file": "1111-party-home-together.sql",
+    "ok": true,
+    "ms": 193
+   },
+   {
+    "n": 134,
+    "file": "1112-party-notice-risk.sql",
+    "ok": true,
+    "ms": 543
+   },
+   {
+    "n": 135,
+    "file": "1113-tally-counts.generated.sql",
+    "ok": true,
+    "ms": 98
+   },
+   {
+    "n": 136,
+    "file": "1114-players-online-accounts.sql",
+    "ok": true,
+    "ms": 186
+   },
+   {
+    "n": 137,
+    "file": "1115-far-pick-taken-back.sql",
+    "ok": true,
+    "ms": 425
+   },
+   {
+    "n": 138,
+    "file": "1116-party-nudge-own.sql",
+    "ok": true,
+    "ms": 181
+   },
+   {
+    "n": 139,
+    "file": "1117-boss-room-risk.sql",
+    "ok": false,
+    "ms": 6,
+    "refusal": "PIN: public.hr_hunt_settle_session(uuid,integer,uuid,jsonb) is neither the image this file was written over (a34cc44d622b2fd59bc56893d84df36d) nor its own (7eaaba18533cd22d4d807a454a1ad37c): md5 a2991dfe16b083693b702f7a910ede1e - another file moved it; restate from the new image"
+   },
+   {
+    "n": 140,
+    "file": "1118-tally-hours.generated.sql",
+    "ok": true,
+    "ms": 104
+   },
+   {
+    "n": 141,
+    "file": "1119-ground-pay.generated.sql",
+    "ok": true,
+    "ms": 30
+   },
+   {
+    "n": 142,
+    "file": "1120-carry-on-company-home.sql",
+    "ok": false,
+    "ms": 102,
+    "refusal": "relation \"public.trade_jobs\" does not exist"
+   },
+   {
+    "n": 143,
+    "file": "1120-start-food.sql",
+    "ok": true,
+    "ms": 79
+   },
+   {
+    "n": 144,
+    "file": "1121-press-key-first.sql",
+    "ok": false,
+    "ms": 4,
+    "refusal": "PIN: public.hr_farm_harvest(integer,integer,uuid) is neither the image this file was written against (5d33f48f5b940a206467943ba7e1e587) nor its own (a11abe237a9f1899b39ef0a8f3077fe6): md5 6eecf24a7b44ed6b21b21c24678fce0a - another file moved it; re-pin"
+   },
+   {
+    "n": 145,
+    "file": "1122-whisper-key.sql",
+    "ok": true,
+    "ms": 93
+   },
+   {
+    "n": 146,
+    "file": "1123-farm-press-tries.sql",
+    "ok": false,
+    "ms": 5,
+    "refusal": "PIN: hr_farm_harvest is neither 1121-press-key-first.sql's image (a11abe23...) nor this file's own: md5 6eecf24a7b44ed6b21b21c24678fce0a - another file moved it; re-derive"
+   },
+   {
+    "n": 147,
+    "file": "1123-market-key-first.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: hr_press_decided is missing: apply 1121-press-key-first.sql first"
+   },
+   {
+    "n": 148,
+    "file": "1124-removed-by.sql",
+    "ok": true,
+    "ms": 56,
+    "access_exclusive_hot": [
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 149,
+    "file": "1125-drink-own-first.sql",
+    "ok": true,
+    "ms": 25
+   },
+   {
+    "n": 150,
+    "file": "1126-frame-at-commit.sql",
+    "ok": false,
+    "ms": 77,
+    "refusal": "function public.hr_time_hunt_block(uuid, integer) does not exist"
+   },
+   {
+    "n": 151,
+    "file": "1127-clan-nudge.sql",
+    "ok": true,
+    "ms": 119
+   },
+   {
+    "n": 152,
+    "file": "1127-party-start-leaves-away.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PIN: hr_hunt_party_start prosrc md5 is 587acbaecb08e2446a864bd24e182cce, expected 1106-party-pending-start.sql's 75fffc50 or this file's. Re-cut this file."
+   },
+   {
+    "n": 153,
+    "file": "1127-storage-first.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PIN: hr_carry_on_plan_of prosrc md5 is e26422a4e4cf97b98c067b8a23d21351, expected 1120-carry-on-company-home.sql's 283df2b4 or this file's. Re-cut this file."
+   },
+   {
+    "n": 154,
+    "file": "1128-job-amount.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: the job slice (1073), its time-left quote (1109) and the grant baseline must exist"
+   },
+   {
+    "n": 155,
+    "file": "1129-carry-horizon.sql",
+    "ok": true,
+    "ms": 137,
+    "access_exclusive_hot": [
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 156,
+    "file": "1129-clan-review-d.sql",
+    "ok": false,
+    "ms": 7,
+    "refusal": "PIN: public.hr_clan_found(integer,text,text,text,bigint,uuid) is neither the image this file was written against (0c983691fb79140a47d30336e116132f) nor this file's: md5 0c0365818df90b6d422b3daff815e719 - another file moved it; re-derive"
+   },
+   {
+    "n": 157,
+    "file": "1129-gm-wall-shared.sql",
+    "ok": true,
+    "ms": 257
+   },
+   {
+    "n": 158,
+    "file": "1129-press-keys-hold.sql",
+    "ok": false,
+    "ms": 6,
+    "refusal": "PIN: public.hr_bank_move(integer,text,bigint,text,uuid) is neither the image this file was written against (4fd85be13622b01d53ef9028c5361db1) nor its own (f8ae099836b49910911500d9b8d37fac): md5 ae80f79be800cd89b0b42f4087243997 - another file moved it; re-pin"
+   },
+   {
+    "n": 159,
+    "file": "1129-terms-at-start.sql",
+    "ok": false,
+    "ms": 2,
+    "refusal": "PRECONDITION: trade_jobs (1073), account_farm_plots, hr_trade_recipes.out (1110) or the Storage room (2027-01-12) is missing"
+   },
+   {
+    "n": 160,
+    "file": "1130-hall-every-seat-here.sql",
+    "ok": false,
+    "ms": 1,
+    "refusal": "PRECONDITION: hr_hunt_party_start answers no `left` (apply 1127-party-start-leaves-away.sql first) or a hall helper is missing"
+   },
+   {
+    "n": 161,
+    "file": "1130-lever-sweep.sql",
+    "ok": false,
+    "ms": 4,
+    "refusal": "PIN: public.hr_talent_spend_plan(integer,text,uuid) is missing"
+   },
+   {
+    "n": 162,
+    "file": "1130-unlock-shown-price.sql",
+    "ok": true,
+    "ms": 144
+   },
+   {
+    "n": 163,
+    "file": "1131-tally-terms-at-take.sql",
+    "ok": true,
+    "ms": 103
+   },
+   {
+    "n": 164,
+    "file": "1132-storage-share.sql",
+    "ok": false,
+    "ms": 6,
+    "refusal": "PRECONDITION: apply 1127-storage-first.sql first (its draw helpers)"
+   },
+   {
+    "n": 165,
+    "file": "1133-tally-outgrown.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 166,
+    "file": "1134-name-confusables.sql",
+    "ok": false,
+    "ms": 4,
+    "refusal": "PIN: hr_name_reserved is not 1129-clan-review-d.sql's (13ebec6f) or this file's. Re-cut this file."
+   }
+  ]
+ },
+ "pass2_what_if": {
+  "patch": "1036-four-starter-slots.sql §1 only: `hr_hero_slots_of(..) is distinct from '[0,1,2,3]'` read as `not (hr_hero_slots_of(..) @> '[0,1,2,3]')` (in memory; the tracked file is unchanged)",
+  "applied": 166,
+  "refused": 0,
+  "apply_ms": 37376,
+  "files": [
+   {
+    "n": 1,
+    "file": "1009-approved-rows-alpha-catalogue.generated.sql",
+    "ok": true,
+    "ms": 140
+   },
+   {
+    "n": 2,
+    "file": "1010-approved-rows-gold-ladders.generated.sql",
+    "ok": true,
+    "ms": 206
+   },
+   {
+    "n": 3,
+    "file": "1011-approved-rows-unlock-offers.generated.sql",
+    "ok": true,
+    "ms": 142
+   },
+   {
+    "n": 4,
+    "file": "1012-approved-rows-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 72,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 5,
+    "file": "1013-approved-rows-town-works-catalogue.generated.sql",
+    "ok": true,
+    "ms": 6
+   },
+   {
+    "n": 6,
+    "file": "1014-works-goal-sized.sql",
+    "ok": true,
+    "ms": 212
+   },
+   {
+    "n": 7,
+    "file": "1016-level-curve-new-player.generated.sql",
+    "ok": true,
+    "ms": 174
+   },
+   {
+    "n": 8,
+    "file": "1017-tend-the-field.sql",
+    "ok": true,
+    "ms": 281
+   },
+   {
+    "n": 9,
+    "file": "1021-tohit-ratio-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 66,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 10,
+    "file": "1022-tohit-ratio-hearthfind-catalogue.generated.sql",
+    "ok": true,
+    "ms": 8
+   },
+   {
+    "n": 11,
+    "file": "1024-carry-on.sql",
+    "ok": true,
+    "ms": 236
+   },
+   {
+    "n": 12,
+    "file": "1025-own-heroes-apart.sql",
+    "ok": true,
+    "ms": 113,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 13,
+    "file": "1026-job-counts.sql",
+    "ok": true,
+    "ms": 317,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 14,
+    "file": "1027-spell-rule-default-bar.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 15,
+    "file": "1028-spell-rule-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 63,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 16,
+    "file": "1029-spell-rule-rune-spells.generated.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 17,
+    "file": "1030-spell-rule-hearthfind-catalogue.generated.sql",
+    "ok": true,
+    "ms": 6
+   },
+   {
+    "n": 18,
+    "file": "1032-approved-cuts.sql",
+    "ok": true,
+    "ms": 1610,
+    "access_exclusive_hot": [
+     "player_state",
+     "player_ledger"
+    ]
+   },
+   {
+    "n": 19,
+    "file": "1033-approved-cuts-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 53
+   },
+   {
+    "n": 20,
+    "file": "1034-approved-cuts-tally.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 21,
+    "file": "1035-approved-cuts-unlocks.generated.sql",
+    "ok": true,
+    "ms": 4
+   },
+   {
+    "n": 22,
+    "file": "1036-four-starter-slots.sql",
+    "ok": true,
+    "ms": 103,
+    "what_if": true
+   },
+   {
+    "n": 23,
+    "file": "1037-first-hour-kit-lines.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 24,
+    "file": "1038-start-kits.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 25,
+    "file": "1039-account-coach.sql",
+    "ok": true,
+    "ms": 100
+   },
+   {
+    "n": 26,
+    "file": "1040-rested-bank-cut.sql",
+    "ok": true,
+    "ms": 167,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 27,
+    "file": "1040-social-catalogue.generated.sql",
+    "ok": true,
+    "ms": 13
+   },
+   {
+    "n": 28,
+    "file": "1041-social-clans.sql",
+    "ok": true,
+    "ms": 280
+   },
+   {
+    "n": 29,
+    "file": "1042-hearthrise-live-events-catalogue.generated.sql",
+    "ok": true,
+    "ms": 18
+   },
+   {
+    "n": 30,
+    "file": "1043-hearthrise.sql",
+    "ok": true,
+    "ms": 47
+   },
+   {
+    "n": 31,
+    "file": "1044-friend-link.sql",
+    "ok": true,
+    "ms": 97
+   },
+   {
+    "n": 32,
+    "file": "1045-ground-presence.sql",
+    "ok": true,
+    "ms": 143
+   },
+   {
+    "n": 33,
+    "file": "1046-settle-plans.sql",
+    "ok": true,
+    "ms": 292
+   },
+   {
+    "n": 34,
+    "file": "1047-hourly-journal.sql",
+    "ok": true,
+    "ms": 155,
+    "access_exclusive_hot": [
+     "player_ledger"
+    ]
+   },
+   {
+    "n": 35,
+    "file": "1048-narrow-town-read.sql",
+    "ok": true,
+    "ms": 102
+   },
+   {
+    "n": 36,
+    "file": "1049-setups-free.sql",
+    "ok": true,
+    "ms": 113
+   },
+   {
+    "n": 37,
+    "file": "1050-setups-free-gold-sinks-catalogue.generated.sql",
+    "ok": true,
+    "ms": 5
+   },
+   {
+    "n": 38,
+    "file": "1051-company-start.sql",
+    "ok": true,
+    "ms": 559
+   },
+   {
+    "n": 39,
+    "file": "1052-recruits-catalogue.generated.sql",
+    "ok": true,
+    "ms": 1716
+   },
+   {
+    "n": 40,
+    "file": "1052-settle-flush.sql",
+    "ok": true,
+    "ms": 93
+   },
+   {
+    "n": 41,
+    "file": "1053-hunt-report.sql",
+    "ok": true,
+    "ms": 149
+   },
+   {
+    "n": 42,
+    "file": "1053-lever-gates.sql",
+    "ok": true,
+    "ms": 77
+   },
+   {
+    "n": 43,
+    "file": "1053-recruits.sql",
+    "ok": true,
+    "ms": 298
+   },
+   {
+    "n": 44,
+    "file": "1054-danger-scale-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 73,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 45,
+    "file": "1055-danger-scale-danger-catalogue.generated.sql",
+    "ok": true,
+    "ms": 28
+   },
+   {
+    "n": 46,
+    "file": "1056-danger-scale.sql",
+    "ok": true,
+    "ms": 204,
+    "access_exclusive_hot": [
+     "hunt_instances",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 47,
+    "file": "1057-danger-falls.sql",
+    "ok": true,
+    "ms": 204
+   },
+   {
+    "n": 48,
+    "file": "1058-hunting-blocks-catalogue.generated.sql",
+    "ok": true,
+    "ms": 15
+   },
+   {
+    "n": 49,
+    "file": "1058-hunting-blocks-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 81,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 50,
+    "file": "1058-hunting-blocks.sql",
+    "ok": true,
+    "ms": 166
+   },
+   {
+    "n": 51,
+    "file": "1059-company-trades-catalogue.generated.sql",
+    "ok": true,
+    "ms": 24
+   },
+   {
+    "n": 52,
+    "file": "1059-company-trades.sql",
+    "ok": true,
+    "ms": 198,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 53,
+    "file": "1059-no-party-finder.sql",
+    "ok": true,
+    "ms": 188,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 54,
+    "file": "1060-gold-estimate-catalogue.generated.sql",
+    "ok": true,
+    "ms": 16
+   },
+   {
+    "n": 55,
+    "file": "1060-watched-stamp.sql",
+    "ok": true,
+    "ms": 233
+   },
+   {
+    "n": 56,
+    "file": "1061-bar-metrics.sql",
+    "ok": true,
+    "ms": 10
+   },
+   {
+    "n": 57,
+    "file": "1061-danger-grounds-danger-catalogue.generated.sql",
+    "ok": true,
+    "ms": 16
+   },
+   {
+    "n": 58,
+    "file": "1061-store-step-catalogue.generated.sql",
+    "ok": true,
+    "ms": 38
+   },
+   {
+    "n": 59,
+    "file": "1062-challenge-default-bar.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 60,
+    "file": "1062-store-step.sql",
+    "ok": true,
+    "ms": 37
+   },
+   {
+    "n": 61,
+    "file": "1063-flame-temper-catalogue.generated.sql",
+    "ok": true,
+    "ms": 86
+   },
+   {
+    "n": 62,
+    "file": "1063-flame-temper.sql",
+    "ok": true,
+    "ms": 384
+   },
+   {
+    "n": 63,
+    "file": "1063-level-costs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 38
+   },
+   {
+    "n": 64,
+    "file": "1063-level-costs.sql",
+    "ok": true,
+    "ms": 189
+   },
+   {
+    "n": 65,
+    "file": "1063-tower-formula-chest-catalogue.generated.sql",
+    "ok": true,
+    "ms": 26
+   },
+   {
+    "n": 66,
+    "file": "1063-tower-formula-tower-catalogue.generated.sql",
+    "ok": true,
+    "ms": 21
+   },
+   {
+    "n": 67,
+    "file": "1063-tower-formula.sql",
+    "ok": true,
+    "ms": 10
+   },
+   {
+    "n": 68,
+    "file": "1063-trade-formulas-catalogue.generated.sql",
+    "ok": true,
+    "ms": 278
+   },
+   {
+    "n": 69,
+    "file": "1064-roads-sample-catalogue.generated.sql",
+    "ok": true,
+    "ms": 82
+   },
+   {
+    "n": 70,
+    "file": "1064-roads-sample.sql",
+    "ok": true,
+    "ms": 440
+   },
+   {
+    "n": 71,
+    "file": "1065-named-pieces-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 57
+   },
+   {
+    "n": 72,
+    "file": "1066-named-pieces-tally.generated.sql",
+    "ok": true,
+    "ms": 23
+   },
+   {
+    "n": 73,
+    "file": "1067-faction-company-catalogue.generated.sql",
+    "ok": true,
+    "ms": 18
+   },
+   {
+    "n": 74,
+    "file": "1068-faction-company.sql",
+    "ok": true,
+    "ms": 191,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 75,
+    "file": "1069-gear-phase-b-chest-catalogue.generated.sql",
+    "ok": true,
+    "ms": 38
+   },
+   {
+    "n": 76,
+    "file": "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "ok": true,
+    "ms": 79
+   },
+   {
+    "n": 77,
+    "file": "1069-gear-phase-b-hunt-sessions-catalogue.generated.sql",
+    "ok": true,
+    "ms": 104,
+    "access_exclusive_hot": [
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 78,
+    "file": "1069-skill-time-parity.generated.sql",
+    "ok": true,
+    "ms": 72
+   },
+   {
+    "n": 79,
+    "file": "1069-talent-standing-rule.sql",
+    "ok": true,
+    "ms": 263,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 80,
+    "file": "1069-wave3-moves-rune-spells.generated.sql",
+    "ok": true,
+    "ms": 9
+   },
+   {
+    "n": 81,
+    "file": "1070-prices-wage-hours-farm-catalogues.generated.sql",
+    "ok": true,
+    "ms": 20
+   },
+   {
+    "n": 82,
+    "file": "1070-wave3-moves.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 83,
+    "file": "1071-tp-im-server.sql",
+    "ok": true,
+    "ms": 202
+   },
+   {
+    "n": 84,
+    "file": "1071-trait-pieces-catalogue.generated.sql",
+    "ok": true,
+    "ms": 59
+   },
+   {
+    "n": 85,
+    "file": "1071-trait-pieces.sql",
+    "ok": true,
+    "ms": 134
+   },
+   {
+    "n": 86,
+    "file": "1071-work-blocks.sql",
+    "ok": true,
+    "ms": 458
+   },
+   {
+    "n": 87,
+    "file": "1072-piece-verbs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 42
+   },
+   {
+    "n": 88,
+    "file": "1072-piece-verbs.sql",
+    "ok": true,
+    "ms": 387
+   },
+   {
+    "n": 89,
+    "file": "1072-retire-tier-chain.sql",
+    "ok": true,
+    "ms": 184,
+    "access_exclusive_hot": [
+     "hunt_instances",
+     "player_state",
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 90,
+    "file": "1072-work-blocks-catalogue.generated.sql",
+    "ok": true,
+    "ms": 28
+   },
+   {
+    "n": 91,
+    "file": "1073-k1-job-slice.sql",
+    "ok": true,
+    "ms": 760,
+    "access_exclusive_hot": [
+     "trade_jobs"
+    ]
+   },
+   {
+    "n": 92,
+    "file": "1073-talents-plan-server.sql",
+    "ok": true,
+    "ms": 348
+   },
+   {
+    "n": 93,
+    "file": "1074-inner-flame-luck.sql",
+    "ok": true,
+    "ms": 119
+   },
+   {
+    "n": 94,
+    "file": "1074-setup-pieces.sql",
+    "ok": true,
+    "ms": 230
+   },
+   {
+    "n": 95,
+    "file": "1075-work-blocks-midnight.sql",
+    "ok": true,
+    "ms": 157
+   },
+   {
+    "n": 96,
+    "file": "1076-frame-delta.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 97,
+    "file": "1076-personal-loot.sql",
+    "ok": true,
+    "ms": 126,
+    "access_exclusive_hot": [
+     "hunt_instances"
+    ]
+   },
+   {
+    "n": 98,
+    "file": "1077-tick-dials.sql",
+    "ok": true,
+    "ms": 7933
+   },
+   {
+    "n": 99,
+    "file": "1077-worn-imbues.sql",
+    "ok": true,
+    "ms": 206
+   },
+   {
+    "n": 100,
+    "file": "1078-imbue-fee-timer.sql",
+    "ok": true,
+    "ms": 203
+   },
+   {
+    "n": 101,
+    "file": "1079-one-town-work-cut.sql",
+    "ok": true,
+    "ms": 255
+   },
+   {
+    "n": 102,
+    "file": "1080-job-busy-truth.sql",
+    "ok": true,
+    "ms": 102
+   },
+   {
+    "n": 103,
+    "file": "1081-bench-cut-store-terms-catalogue.generated.sql",
+    "ok": true,
+    "ms": 27
+   },
+   {
+    "n": 104,
+    "file": "1082-bench-cut-item-buffs-catalogue.generated.sql",
+    "ok": true,
+    "ms": 7
+   },
+   {
+    "n": 105,
+    "file": "1084-payable-without-gather.sql",
+    "ok": true,
+    "ms": 6
+   },
+   {
+    "n": 106,
+    "file": "1085-bench-cut-items-catalogue.generated.sql",
+    "ok": true,
+    "ms": 67
+   },
+   {
+    "n": 107,
+    "file": "1086-bench-cut-town-stations.generated.sql",
+    "ok": true,
+    "ms": 34
+   },
+   {
+    "n": 108,
+    "file": "1087-bench-cut-storage-chests-catalogue.generated.sql",
+    "ok": true,
+    "ms": 6
+   },
+   {
+    "n": 109,
+    "file": "1088-bench-cut-jewelry-catalogue.generated.sql",
+    "ok": true,
+    "ms": 5
+   },
+   {
+    "n": 110,
+    "file": "1089-shop-seed-gate.sql",
+    "ok": true,
+    "ms": 85
+   },
+   {
+    "n": 111,
+    "file": "1090-party-hunting-blocks.sql",
+    "ok": true,
+    "ms": 470
+   },
+   {
+    "n": 112,
+    "file": "1091-social-nudge.sql",
+    "ok": true,
+    "ms": 126
+   },
+   {
+    "n": 113,
+    "file": "1092-market-reserved.sql",
+    "ok": true,
+    "ms": 439
+   },
+   {
+    "n": 114,
+    "file": "1093-party-rule.sql",
+    "ok": true,
+    "ms": 147
+   },
+   {
+    "n": 115,
+    "file": "1094-bag-full-ends-hunt.sql",
+    "ok": true,
+    "ms": 236
+   },
+   {
+    "n": 116,
+    "file": "1095-offer-nudge.sql",
+    "ok": true,
+    "ms": 338
+   },
+   {
+    "n": 117,
+    "file": "1096-no-kills.sql",
+    "ok": true,
+    "ms": 146
+   },
+   {
+    "n": 118,
+    "file": "1097-charge-sheaf.sql",
+    "ok": true,
+    "ms": 42
+   },
+   {
+    "n": 119,
+    "file": "1097-start-body.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 120,
+    "file": "1098-hall-works-catalogue.generated.sql",
+    "ok": true,
+    "ms": 12
+   },
+   {
+    "n": 121,
+    "file": "1099-hall-work-buy.sql",
+    "ok": true,
+    "ms": 355
+   },
+   {
+    "n": 122,
+    "file": "1100-weapon-glow-catalogue.generated.sql",
+    "ok": true,
+    "ms": 15
+   },
+   {
+    "n": 123,
+    "file": "1101-weapon-glow.sql",
+    "ok": true,
+    "ms": 307
+   },
+   {
+    "n": 124,
+    "file": "1102-hall-works-plan.sql",
+    "ok": true,
+    "ms": 268
+   },
+   {
+    "n": 125,
+    "file": "1103-works-rule-switch.sql",
+    "ok": true,
+    "ms": 180
+   },
+   {
+    "n": 126,
+    "file": "1104-weapon-glow-seen.sql",
+    "ok": true,
+    "ms": 19
+   },
+   {
+    "n": 127,
+    "file": "1105-first-hunt-floor.sql",
+    "ok": true,
+    "ms": 138
+   },
+   {
+    "n": 128,
+    "file": "1106-party-pending-start.sql",
+    "ok": true,
+    "ms": 213
+   },
+   {
+    "n": 129,
+    "file": "1107-start-packs-the-bag.sql",
+    "ok": true,
+    "ms": 337
+   },
+   {
+    "n": 130,
+    "file": "1108-carry-on-keeps-the-leader.sql",
+    "ok": true,
+    "ms": 108
+   },
+   {
+    "n": 131,
+    "file": "1109-job-quote-time-left.sql",
+    "ok": true,
+    "ms": 96
+   },
+   {
+    "n": 132,
+    "file": "1110-meal-set-makes-a-kit.sql",
+    "ok": true,
+    "ms": 90
+   },
+   {
+    "n": 133,
+    "file": "1111-party-home-together.sql",
+    "ok": true,
+    "ms": 203
+   },
+   {
+    "n": 134,
+    "file": "1112-party-notice-risk.sql",
+    "ok": true,
+    "ms": 570
+   },
+   {
+    "n": 135,
+    "file": "1113-tally-counts.generated.sql",
+    "ok": true,
+    "ms": 104
+   },
+   {
+    "n": 136,
+    "file": "1114-players-online-accounts.sql",
+    "ok": true,
+    "ms": 190
+   },
+   {
+    "n": 137,
+    "file": "1115-far-pick-taken-back.sql",
+    "ok": true,
+    "ms": 457
+   },
+   {
+    "n": 138,
+    "file": "1116-party-nudge-own.sql",
+    "ok": true,
+    "ms": 190
+   },
+   {
+    "n": 139,
+    "file": "1117-boss-room-risk.sql",
+    "ok": true,
+    "ms": 2195,
+    "access_exclusive_hot": [
+     "hunt_instances"
+    ]
+   },
+   {
+    "n": 140,
+    "file": "1118-tally-hours.generated.sql",
+    "ok": true,
+    "ms": 107
+   },
+   {
+    "n": 141,
+    "file": "1119-ground-pay.generated.sql",
+    "ok": true,
+    "ms": 38
+   },
+   {
+    "n": 142,
+    "file": "1120-carry-on-company-home.sql",
+    "ok": true,
+    "ms": 191
+   },
+   {
+    "n": 143,
+    "file": "1120-start-food.sql",
+    "ok": true,
+    "ms": 78
+   },
+   {
+    "n": 144,
+    "file": "1121-press-key-first.sql",
+    "ok": true,
+    "ms": 207
+   },
+   {
+    "n": 145,
+    "file": "1122-whisper-key.sql",
+    "ok": true,
+    "ms": 105
+   },
+   {
+    "n": 146,
+    "file": "1123-farm-press-tries.sql",
+    "ok": true,
+    "ms": 25
+   },
+   {
+    "n": 147,
+    "file": "1123-market-key-first.sql",
+    "ok": true,
+    "ms": 176
+   },
+   {
+    "n": 148,
+    "file": "1124-removed-by.sql",
+    "ok": true,
+    "ms": 65,
+    "access_exclusive_hot": [
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 149,
+    "file": "1125-drink-own-first.sql",
+    "ok": true,
+    "ms": 28
+   },
+   {
+    "n": 150,
+    "file": "1126-frame-at-commit.sql",
+    "ok": true,
+    "ms": 506
+   },
+   {
+    "n": 151,
+    "file": "1127-clan-nudge.sql",
+    "ok": true,
+    "ms": 137
+   },
+   {
+    "n": 152,
+    "file": "1127-party-start-leaves-away.sql",
+    "ok": true,
+    "ms": 155
+   },
+   {
+    "n": 153,
+    "file": "1127-storage-first.sql",
+    "ok": true,
+    "ms": 230
+   },
+   {
+    "n": 154,
+    "file": "1128-job-amount.sql",
+    "ok": true,
+    "ms": 210
+   },
+   {
+    "n": 155,
+    "file": "1129-carry-horizon.sql",
+    "ok": true,
+    "ms": 131,
+    "access_exclusive_hot": [
+     "hunt_sessions"
+    ]
+   },
+   {
+    "n": 156,
+    "file": "1129-clan-review-d.sql",
+    "ok": true,
+    "ms": 325
+   },
+   {
+    "n": 157,
+    "file": "1129-gm-wall-shared.sql",
+    "ok": true,
+    "ms": 279
+   },
+   {
+    "n": 158,
+    "file": "1129-press-keys-hold.sql",
+    "ok": true,
+    "ms": 191
+   },
+   {
+    "n": 159,
+    "file": "1129-terms-at-start.sql",
+    "ok": true,
+    "ms": 222,
+    "access_exclusive_hot": [
+     "trade_jobs"
+    ]
+   },
+   {
+    "n": 160,
+    "file": "1130-hall-every-seat-here.sql",
+    "ok": true,
+    "ms": 149
+   },
+   {
+    "n": 161,
+    "file": "1130-lever-sweep.sql",
+    "ok": true,
+    "ms": 130,
+    "access_exclusive_hot": [
+     "player_state"
+    ]
+   },
+   {
+    "n": 162,
+    "file": "1130-unlock-shown-price.sql",
+    "ok": true,
+    "ms": 128
+   },
+   {
+    "n": 163,
+    "file": "1131-tally-terms-at-take.sql",
+    "ok": true,
+    "ms": 113
+   },
+   {
+    "n": 164,
+    "file": "1132-storage-share.sql",
+    "ok": true,
+    "ms": 273
+   },
+   {
+    "n": 165,
+    "file": "1133-tally-outgrown.sql",
+    "ok": true,
+    "ms": 112
+   },
+   {
+    "n": 166,
+    "file": "1134-name-confusables.sql",
+    "ok": true,
+    "ms": 183
+   }
+  ]
+ },
+ "after_tail_pass2": {
+  "function_bodies": "copy 1062 = chain end 1062 (tests/live-hash-drift.baseline.json replay md5), 0 differ",
+  "live_hash_compare_on_copy": "exit 1 with 429 findings = 137 live + 292 live-unexpected: exactly the baseline entries recorded as staged/absent, which the Coordinator re-measure (--live --write) flips; no other kind",
+  "schema_fingerprint": "equal to tests/schema-drift.baseline.json digest 1fe6de4d0382",
+  "grant_hygiene": "ok; report {\"hr_ops_reachable\": [], \"gm_door_dead_names\": [], \"ungated_client_rpcs\": [], \"client_truncate_grants\": [], \"unapproved_client_rpcs\": [], \"engine_table_privileges\": [], \"public_execute_functions\": [], \"baseline_rows_no_longer_live\": [], \"platform_schema_defacls_open\": [], \"engine_execute_outside_allowlist\": [], \"owners_without_failclosed_defacl\": []}",
+  "envelopes": {
+   "ok": 22,
+   "not_ok": 0,
+   "raised": 0
+  },
+  "hr_load_as_own_uid": {
+   "heroes": 22,
+   "findings": 0
+  },
+  "restore_census_live_compare": "only the two operator-tunable rows moved (hr_flags, hr_feature_switches): the census live_value re-pin after the apply",
+  "engine_settle": {
+   "entered": 18,
+   "refused_by_game_rules": {
+    "training_only": 3,
+    "no_past_hunt": 1
+   },
+   "skip": {
+    "minutes": 30,
+    "fires": 15,
+    "lag_ms": 12139
+   },
+   "ledger_rows_written": 443,
+   "sessions": [
+    {
+     "hero": 1,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 2,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 3,
+     "hunt": "coppercap_warrens",
+     "version": "1->8",
+     "ended": "no_fight",
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 4,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 5,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 6,
+     "hunt": "meadowbrook_thicket",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 7,
+     "hunt": "meadowbrook_thicket",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 8,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 9,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 10,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 11,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 12,
+     "hunt": "meadowbrook_thicket",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 13,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 14,
+     "hunt": "coppercap_warrens",
+     "version": "1->8",
+     "ended": "no_fight",
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 15,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 16,
+     "hunt": "coppercap_warrens",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 17,
+     "hunt": "wickstead",
+     "version": "1->16",
+     "ended": null,
+     "refusals": "0",
+     "envelope_ok": true
+    },
+    {
+     "hero": 18,
+     "hunt": "mill_cellar",
+     "version": "1->5",
+     "ended": "outgrown",
+     "refusals": "0",
+     "envelope_ok": true
+    }
+   ]
+  }
+ }
+}

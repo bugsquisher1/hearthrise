@@ -158,10 +158,12 @@ async function pure(base) {
     if (lost.join(' | ') !== '270,536 Level XP + skill XP lost | 40 skill XP lost | No XP lost | ') fails.push('QW-UNIT the Deaths rows read ' + JSON.stringify(lost));
     const ON = await imp('src/social/players-online.js');
     if (ON.onlineWords(1) !== '1 player online' || ON.onlineWords(4) !== '4 players online' || ON.onlineWords(null) !== '— online') fails.push('QW-UNIT the counter reads ' + JSON.stringify([ON.onlineWords(1), ON.onlineWords(4), ON.onlineWords(null)]));
-    const SO = await imp('src/app/slot-offer.js'), { RECRUITS } = await imp('src/data/recruits.js');
-    if (SO.RECRUIT_LEVEL !== RECRUITS.atLevel) fails.push('QW-UNIT the Characters line names Level ' + SO.RECRUIT_LEVEL + ', the recruit press opens at ' + RECRUITS.atLevel);
-    const line = (...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level })));
-    if (line(3) !== 'Heroes: 1 of 4 · Recruit more at Level 5' || line(5) !== 'Heroes: 1 of 4 · Recruit more in All characters' || line(5, 5, 5, 5) !== 'Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify([line(3), line(5), line(5, 5, 5, 5)]));
+    /* the press's Level is the server's (the roster row's `recruits` offer, 1136-recruit-any-count.sql), never a copy in the client */
+    const SO = await imp('src/app/slot-offer.js');
+    const offer = (ready, n) => ({ ready, at: 5, level: 5, first: 0, slots: [1, 2, 3].slice(n - 1), sets: ['tank', 'healer', 'ranger'].slice(n - 1) });
+    const line = (ready, ...levels) => SO.playLineOf(4, 4, levels.map((level, slot) => ({ slot, exists: true, level, recruits: ready === null ? null : offer(ready, levels.length) })));
+    const lines = [line(false, 3), line(true, 5), line(true, 5, 5), line(null, 5, 5, 5, 5)];
+    if (lines.join(' | ') !== 'Heroes: 1 of 4 · Recruit more at Level 5 | Heroes: 1 of 4 · Recruit more in All characters | Heroes: 2 of 4 · Recruit more in All characters | Heroes at once: up to 4') fails.push('QW-UNIT the Characters line reads ' + JSON.stringify(lines));
     const { nextGoal } = await imp('src/data/hunt-tutorial.js');
     const goals = (huntId) => { const c = nextGoal({ charLevel: 12, role: 'melee_dps', skillLevel: 12, defenseXp: 999, land: null, inParty: true, gold: 0, roster: [], visited: new Set(), tally: { held: 0 }, huntId }); return c ? [c.text].concat(c.also || []).join(' | ') : ''; };
     if (!/Tamsin/.test(goals(null)) || /Tamsin/.test(goals('millrace_sewer'))) fails.push('QW-UNIT her tally is asked for ' + JSON.stringify([goals(null), goals('millrace_sewer')]));

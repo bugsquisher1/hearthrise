@@ -18,12 +18,16 @@
 //   RC-RETRY   the same key again answers the first receipt and makes nothing; a new key is refused recruits_taken; still four heroes
 //   RC-JOBS    the jobs follow the first hero's weapon (a shield hero gets a healer, a bow and a club), and a first hero far past the press's
 //              Level brings recruits at max_level, never at its own
-//   RC-TWO     an account of two heroes is never offered the press, and the press makes nothing for it
+//   RC-ANY     ANY COMPANY UNDER FOUR REACHES FOUR (lane/recruit-any-count, 1136-recruit-any-count.sql: 1053 offered the press only to
+//              EXACTLY one hero, so a company of two or three had no door): an account of 1, 2 and 3 heroes made by hand, the lead at
+//              Level 5, is offered on every hero's section the 3, 2 and 1 heroes it is short in its empty slots, one press makes them and
+//              the company is four with the section gone; an account of four is never offered; an account holding a fifth slot (a hero
+//              there before 1036) is filled to four, never past it
 //
 //   node tests/recruits.mjs            the guard
 //   node tests/recruits.mjs --mutate   every planted defect must turn its own arm red (the migration's self-check blinded)
 //
-// mutant-anchors: supabase/migrations/1053-recruits.sql supabase/migrations/1038-start-kits.sql
+// mutant-anchors: supabase/migrations/1136-recruit-any-count.sql supabase/migrations/1053-recruits.sql supabase/migrations/1038-start-kits.sql
 // ci-step: in-page-7 | The recruit press, one hero first then three recruits in one press at Level 5, once an account (1053-recruits.sql)
 // ci-run: node tests/recruits.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/recruits.mjs --mutate
@@ -37,7 +41,7 @@ import { ITEMS } from '../src/data/items.js';
 import { roleForWeapon, shootsItem, wornRoleKey } from '../src/data/hunt-roles.js';
 import { ROLE_SKILL } from '../src/data/hunt-tutorial.js';
 
-const FILE = '1053-recruits.sql';
+const FILE = '1136-recruit-any-count.sql';   // the press's bodies as they stand (1053's, restated for any company under four)
 const KITS = '1038-start-kits.sql';
 const COLORS = '{"head":1,"body":2,"legs":3,"feet":0}';
 
@@ -145,21 +149,53 @@ export async function rules(db) {
   arm('RC-JOBS', rb && rb.ok === true && late.length === 4 && late.slice(1).every((h) => h.level === Math.min(RECRUITS.maxLevel, 40 - RECRUITS.levelsUnder)),
     'the late press made ' + JSON.stringify(late));
 
-  /* RC-TWO */
-  const C = uidOf(3);
-  await account(db, C, 'recruits two');
-  await as(db, C, 'select public.hr_create_character(0)');
-  await as(db, C, 'select public.hr_create_character(1)');
-  await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1', [C, RECRUITS.atLevel]);
-  const rc = await as(db, C, 'select public.hr_recruit_company(null::text[], gen_random_uuid())');
-  arm('RC-TWO', (await one(db, 'select public.hr_recruit_offer($1)', [C])) === null && rc && rc.error === 'recruits_taken' && (await heroes(db, C)).length === 2,
-    'a two-hero account answered ' + JSON.stringify(rc));
+  /* RC-ANY: 1, 2 and 3 heroes made by hand (the lead at Level 5), each filled to four by one press */
+  const SETS = ['club', 'tank', 'healer', 'ranger'];
+  for (const n of [1, 2, 3]) {
+    const U = uidOf(10 + n);
+    await account(db, U, 'recruits any ' + n);
+    for (let slot = 0; slot < n; slot++) {
+      const h = await as(db, U, `select public.hr_create_hero($1, $2, '${COLORS}'::jsonb, gen_random_uuid(), $3)`, [slot, 'Anyguard ' + 'ABC'[n - 1] + 'abc'[slot], SETS[slot]]);
+      arm('RC-ANY', h && h.ok === true, n + ' heroes: hero ' + slot + ' answered ' + JSON.stringify(h));
+    }
+    await atLevel(db, U, RECRUITS.atLevel);
+    const want = Array.from({ length: 4 - n }, (_, i) => n + i);
+    for (let slot = 0; slot < n; slot++) {
+      const o = await section(db, U, slot);
+      arm('RC-ANY', o && o.ready === true && JSON.stringify(o.slots) === JSON.stringify(want) && Array.isArray(o.sets) && o.sets.length === 4 - n
+        && o.sets.every((x) => !SETS.slice(0, n).includes(x)), n + ' heroes: hero ' + slot + '\'s section reads ' + JSON.stringify(o));
+    }
+    const p = await press(db, U, null, '00000000-0000-4000-8000-0000000ca0' + n + '0');
+    const all = await heroes(db, U);
+    arm('RC-ANY', p && p.ok === true && Array.isArray(p.heroes) && p.heroes.length === 4 - n && all.length === 4
+      && all.slice(n).every((h) => h.level === Math.min(RECRUITS.maxLevel, RECRUITS.atLevel - RECRUITS.levelsUnder)),
+      n + ' heroes: the press answered ' + JSON.stringify(p && { ok: p.ok, error: p.error, heroes: p.heroes }) + ', the company is ' + JSON.stringify(all));
+    for (const h of all) arm('RC-ANY', (await section(db, U, h.slot)) === null, n + ' heroes: hero ' + h.slot + ' is still offered the press after it');
+  }
+  const F = uidOf(14);
+  await account(db, F, 'recruits four');
+  for (let slot = 0; slot < 4; slot++) await as(db, F, 'select public.hr_create_character($1)', [slot]);
+  await atLevel(db, F, RECRUITS.atLevel);
+  const rf = await press(db, F, null, '00000000-0000-4000-8000-0000000ca040');
+  arm('RC-ANY', (await one(db, 'select public.hr_recruit_offer($1)', [F])) === null && rf && rf.error === 'recruits_taken' && (await heroes(db, F)).length === 4, 'a four-hero account answered ' + JSON.stringify(rf));
+  /* a fifth slot: a hero in slot 4 (owned before 1036, kept by the grandfather clause) */
+  const V = uidOf(15);
+  await account(db, V, 'recruits five');
+  await db.query("insert into public.hr_hero_slots (slot_id, name, starter) values (4, 'recruits guard', true)");
+  await as(db, V, 'select public.hr_create_character(0)');
+  await as(db, V, 'select public.hr_create_character(4)');
+  await db.query('delete from public.hr_hero_slots where slot_id = 4');
+  await atLevel(db, V, RECRUITS.atLevel);
+  const ov = await one(db, 'select public.hr_recruit_offer($1)', [V]);   /* its heroes are unnamed (hr_create_character): the offer itself */
+  const rv = await press(db, V, null, '00000000-0000-4000-8000-0000000ca050');
+  arm('RC-ANY', ov && JSON.stringify(ov.slots) === '[1,2]' && rv && rv.ok === true && (await heroes(db, V)).map((h) => h.slot).join() === '0,1,2,4',
+    'a five-slot account of two was offered ' + JSON.stringify(ov) + ' and made ' + JSON.stringify((await heroes(db, V)).map((h) => h.slot)));
   return fails;
 }
 
 /* The migration's own self-check would refuse a planted defect first: each mutant blinds it, so this guard's arm is the one that names it. */
-const BLIND = ["    -- (a) ONE HERO, LEVEL 1: the offer is there and not ready; the press refuses and makes nothing.\n",
-  "    return;\n    -- (a) ONE HERO, LEVEL 1: the offer is there and not ready; the press refuses and makes nothing.\n"];
+const BLIND = ["    -- (a) ONE HERO: three recruits in slots 1-3, the jobs a Club hero lacks; the press fills the company to four.\n",
+  "    return;\n    -- (a) ONE HERO: three recruits in slots 1-3, the jobs a Club hero lacks; the press fills the company to four.\n"];
 const MUTANTS = [
   ['the recruits arrive at Level 1 (RC-PLAY)', [BLIND, ['      update public.player_state set level_xp = v_xp, version = version + 1 where user_id = v_uid and slot = v_slot;\n', '']], 'RC-PLAY'],
   ['a typed name is dropped for the town\'s (RC-PLAY)', [BLIND, ['      v_name := v_names[v_i + 1]; v_canon := v_canons[v_i + 1];\n', '      v_name := null; v_canon := null;\n']], 'RC-PLAY'],
@@ -167,6 +203,8 @@ const MUTANTS = [
   ['a retried key is not replayed (RC-RETRY)', [BLIND, ['  v_r := public.hr_intent_replay(v_uid, null, p_idem, c_verb);\n', '  v_r := null;\n']], 'RC-RETRY'],
   ['the jobs ignore the first hero\'s weapon (RC-JOBS)', [BLIND, ["order by coalesce(x.role = any (coalesce(v_roles, '{}'::text[])), false), j.rank)", 'order by j.rank)']], 'RC-JOBS'],
   ['a late press brings recruits at the first hero\'s Level (RC-JOBS)', [BLIND, ["    'level', greatest(1, least(r.max_level, v_lv - r.levels_under)),", "    'level', greatest(1, v_lv - r.levels_under),"]], 'RC-JOBS'],
+  ['only a one-hero account is offered the press, 1053\'s rule (RC-ANY)', [BLIND, ['  if v_n < 1 or v_rc is null or v_n > v_rc then return null; end if;', '  if v_n <> 1 or v_rc is null then return null; end if;']], 'RC-ANY'],
+  ['the press fills every empty owned slot, past four (RC-ANY)', [BLIND, ["    'slots', to_jsonb(v_free[1:v_need]),\n    'sets', to_jsonb(v_sets[1:v_need]));", "    'slots', to_jsonb(v_free),\n    'sets', to_jsonb(v_sets[1:cardinality(v_free)]));"]], 'RC-ANY'],
   /* THE SHOT (lane/recruits-ammo-talents): the creation's load taken out of 1038, its own (b2) blinded (the hero it makes skipped) */
   ['the bow recruit arrives with nothing loaded (RC-SHOT)', new Map([[KITS, [
     ['    -- (b2) THE SHOT, LOADED:', '    if false then\n    -- (b2) THE SHOT, LOADED:'],
@@ -174,7 +212,7 @@ const MUTANTS = [
     ["   where l.kit = 'practice' and l.set_id = v_set and l.worn and l.loads is not null;", '   where false;']]]]), 'RC-SHOT'],
 ];
 
-/* `patch`: 1053's own [find, replace] list, or a Map of file -> list (a mutant planted in another file the press reads) */
+/* `patch`: 1136's own [find, replace] list, or a Map of file -> list (a mutant planted in another file the press reads) */
 async function boot(patch) {
   const r = await bootReplay(patch ? { patches: patch instanceof Map ? patch : new Map([[FILE, patch]]), upTo: FILE } : {});
   return r.db || r;
@@ -198,7 +236,7 @@ async function main() {
   await closeReplays();
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? 'recruits: RED, ' + fails.length + ' finding(s)'
-    : 'recruits: one hero first; at Level ' + RECRUITS.atLevel + ' one press makes ' + RECRUITS.count + ' recruits at that Level in the jobs the company lacks, named, kitted, journalled, once; a retried key replays');
+    : 'recruits: one hero first; at Level ' + RECRUITS.atLevel + ' one press fills any company of 1 to ' + RECRUITS.count + ' heroes to four at that Level in the jobs the company lacks, named, kitted, journalled, once; a retried key replays');
   process.exit(fails.length ? 1 : 0);
 }
 if (isMain(import.meta.url)) {

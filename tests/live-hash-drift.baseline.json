@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-05",
- "replay_ms": 4307,
+ "replay_ms": 5201,
  "counts": {
   "tracked_names": 1259,
   "entries": 1062
@@ -17318,20 +17318,22 @@
    "sig": "hr_recruit_company(p_names text[], p_idem uuid)",
    "name": "hr_recruit_company",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -17340,20 +17342,22 @@
    "sig": "hr_recruit_offer(p_uid uuid)",
    "name": "hr_recruit_offer",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "source": "computed-from-replay"
    },
    "agree": true

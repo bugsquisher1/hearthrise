@@ -221,7 +221,27 @@ async function pureRules(M) {
        an hour in town says each of the hero's five tips once, then nothing; a new task of Tamsin's is a new situation, and she says it */
     for (let s = now; s <= now + 60 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
     const ids = m.lines().map((l) => l.id.split(':').slice(1, 3).join('/'));
-    if (ids.length !== 5 || new Set(ids).size !== 5) fail('TC-3 an hour in town says a tip more than once, or not every tip: ' + ids.join(' > '));
+    /* EVERY TIP WHOSE SITUATION HOLDS, ONCE (QA pass 16 A and B, 12-targets 24.3): the hero's own facts name the tips, so a fresh hero with an
+       empty bag hears no "Bag getting full?" (its bag_filling is false), and every other tip it has is said exactly once */
+    const holds = (f) => { const x = M.facts.crierFactsOf(cs) || {}; return !!x[f]; };
+    const want = TOWN_CRIERS.flatMap((c) => c.lines.filter((l) => holds(l.when)).map((l) => c.id + '/' + l.id)).sort();
+    if (want.length < 4) fail('TC-3 CONTROL: the fresh hero holds only ' + want.length + ' tips, so the hour proves nothing');
+    if (ids.length !== want.length || ids.slice().sort().join() !== want.join()) fail('TC-3 an hour in town says a tip more than once, or not every tip: ' + ids.join(' > ') + ' (its tips: ' + want.join(', ') + ')');
+    if (ids.includes('crier/storage')) fail('TC-3 an empty bag hears "Bag getting full?"');
+    /* ...and a bag at 85 of 100 with Storage empty hears it, once in the hour */
+    {
+      const full = hero(M);
+      const inv = Object.fromEntries(Array.from({ length: 85 }, (_, i) => ['stack_' + i, 1]));
+      const read0 = full.read;
+      full.read = (k) => (k === 'inventory' ? inv : k === 'state' ? Object.assign({}, read0('state'), { bank_cap: 100 }) : read0(k));
+      const a2 = account(M, [full]).acct;
+      a2.social.chat.start();
+      await tick();
+      const m2 = mounted(M, a2);
+      for (let s = 0; s <= 70 * MIN; s += CRIER_CLOCK.everyMs) m2.at(s);
+      const bag = m2.lines().filter((l) => l.id.startsWith('crier:crier:storage:'));
+      if (bag.length !== 1) fail('TC-3 a filling bag hears "Bag getting full?" ' + bag.length + ' times in an hour, want once');
+    }
     cs.set('tally', Object.assign({}, cs.read('tally'), { held: [{ place: 0, task: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', kills: 3, target: 25, done: false }] }));
     for (let s = now + 61 * MIN; s <= now + 80 * MIN; s += CRIER_CLOCK.everyMs) m.at(s);
     const owe = m.lines().filter((l) => l.id.startsWith('crier:tamsin:owe:'));

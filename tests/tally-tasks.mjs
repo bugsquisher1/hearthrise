@@ -41,6 +41,11 @@
 //   TT-14 TERMS      (Security part E, E-3; 1131-tally-terms-at-take.sql) a task pays the gold and the material it was TAKEN on: the
 //                    catalogue's gold and material qty x10 under the held task, her board line and the town visit's payment are the
 //                    take's (purse, bag, ledger); kept, the re-take holds the new catalogue's; a held task's gold cannot be rewritten.
+//   TT-15 OUTGROWN   (QA pass 16 item 2; 1133-tally-outgrown.sql: a Level 5 hero took the Cellar's 15 Giant Rats, then the crier kept
+//                    waiting on them) the door's rule is hers: a Level under the Cellar's end is offered its task and takes it; at the
+//                    end it is not offered, the take is refused outgrown and writes nothing; a kept finished task there is paid, not
+//                    taken again; a held one is let go by the settle that brings the hero home, both doors (journalled once, her
+//                    board's released says it), and a second visit lets nothing go.
 //   TT-8  OWN        no verb takes a target hero; a stranger's drop / set touches only its own
 //                    rows; no client may write a tally table.
 //   TT-9  REFUSE     the refusals in words: weight_needed, tally_full, tally_in_town (taking a
@@ -147,7 +152,18 @@ export const MUTANTS = {
   board_shows_catalogue: { arm: 'TT-14', why: 'E-3: her board line shows the catalogue\'s gold for a held task, so it says one price and she pays another',
     db: ['public.hr_tally_view(integer)', "'gold', coalesce((select x.gold from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = t.task_id), t.gold)", "'gold', t.gold"] },
   keep_ignored: { arm: 'TT-7', why: '"Keep this task" is never honoured',
-    db: ['public.hr_tally_claim(uuid,integer,uuid)', '    if v_r.keep then', '    if false then'] },
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', '    if v_r.keep and not public.hr_tally_outgrown(p_user, p_slot, v_r.hunt_id) then', '    if false then'] },
+  /* QA pass 16 item 2 (1133-tally-outgrown.sql): each rule back, one at a time */
+  board_offers_outgrown: { arm: 'TT-15', why: 'her board offers a task on a ground the hero has outgrown (QA 16)',
+    db: ['public.hr_tally_view(integer)', '                           or not public.hr_tally_outgrown(v_uid, p_slot, t.hunt_id)), ', '                           or true), '] },
+  accept_outgrown: { arm: 'TT-15', why: 'a task on a ground the hero has outgrown is taken (QA 16: Level 5, 15 Giant Rats)',
+    db: ['public.hr_tally_accept(integer,text,text,uuid)', '  if public.hr_tally_outgrown(v_uid, p_slot, v_t.hunt_id) then', '  if false then'] },
+  visit_keeps_outgrown: { arm: 'TT-15', why: 'the town visit keeps a task the hero can never finish (QA 16: the crier kept waiting)',
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', '    continue when not public.hr_tally_outgrown(p_user, p_slot, v_o.hunt_id);', '    continue when true;'] },
+  release_unsaid: { arm: 'TT-15', why: 'her board never says what she let go',
+    db: ['public.hr_tally_view(integer)', "and x.kind = 'hunt' and x.intent like 'tally\\_release:%'", 'and false'] },
+  keep_retakes_outgrown: { arm: 'TT-15', why: 'a kept task is taken again on a ground the hero has outgrown',
+    db: ['public.hr_tally_claim(uuid,integer,uuid)', '    if v_r.keep and not public.hr_tally_outgrown(p_user, p_slot, v_r.hunt_id) then', '    if v_r.keep then'] },
   drop_any_hero: { arm: 'TT-8', why: 'a drop finds and deletes that task on any hero in the slot',
     db: ['public.hr_tally_drop(integer,text,uuid)', [
       ['select * into v_t from public.hero_tally_tasks x where x.user_id = v_uid and x.slot = p_slot and x.task_id = p_task;',
@@ -574,6 +590,73 @@ const ARMS = {
     catch (e) { moved = /HRT22|take/.test(String(e.message)) ? null : String(e.message).slice(0, 120); }
     await db.query('rollback to savepoint tt14');
     if (moved) problems.push('a held task\'s gold could be rewritten (' + moved + ')');
+    return problems;
+  },
+
+  /* TT-15 OUTGROWN (QA pass 16 item 2; 1133-tally-outgrown.sql): a Level 5 hero (the Mill Cellar's Enter read "Outgrown") was offered and
+     took the Cellar's 15 Giant Rats, then the crier kept waiting on them. The door's rule (hr_hunt_admit's `outgrown`) is hers too. */
+  'TT-15': async (db, M, X) => {
+    const problems = [];
+    const H = X.H;
+    const U = H.UIDS[0];
+    const end = Number(await one(db, `select ends_at_level::text from public.hr_hunt_grounds where hunt_id = 'mill_cellar'`));
+    if (!(end > 1)) return ['CONTROL: the Mill Cellar has no end Level'];
+    const atLevel = (lv) => db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [U, M.XP.charXpForLevel(lv)]);
+    const board = async () => (await rpc(db, U, 'select public.hr_tally_view(0)')) || {};
+    const releases = (task) => q(db, `select meta from public.player_ledger where user_id = $1 and intent = $2`, [U, 'tally_release:' + task]);
+    /* (1) THE BOARD AND THE TAKE, in town: a Level under the end is offered the task and takes it; at the end, not offered, refused, nothing written */
+    await db.query('savepoint tt15');
+    await H.character(db, M, U, {});
+    await atLevel(end - 1);
+    const under = await board();
+    if (!(under.board || []).some((b) => b.task === CELLAR && !b.outgrown)) problems.push(`a Level ${end - 1} hero is not offered the Cellar's task: ` + JSON.stringify((under.board || []).map((b) => b.task)));
+    await atLevel(end);
+    const over = await board();
+    if ((over.board || []).some((b) => b.task === CELLAR)) problems.push(`a Level ${end} hero (the Cellar outgrown) is offered its task (QA 16)`);
+    if (!(over.board || []).some((b) => b.task === THICKET)) problems.push('CONTROL: the Thicket\'s task left the outgrown hero\'s board');
+    const refused = await take(db, U, CELLAR, 'light');
+    if (!refused || refused.ok !== false || refused.error !== 'outgrown' || refused.hunt !== 'mill_cellar' || Number(refused.level) !== end) {
+      problems.push(`a Level ${end} hero's take of the Cellar's task answered ` + JSON.stringify(refused) + ' (QA 16: it was accepted)');
+    }
+    if (await heldRow(db, U, CELLAR)) problems.push('a refused take left a held task');
+    /* (2) A KEPT, FINISHED TASK on a ground since outgrown: she pays it, and does not take it again */
+    await atLevel(end - 1);
+    const kt = await take(db, U, CELLAR, 'light');
+    if (!kt || kt.ok !== true) return problems.concat('CONTROL: the take under the end answered ' + JSON.stringify(kt));
+    await rpc(db, U, 'select public.hr_tally_set(0, $1, true, null, null, $2::uuid)', [CELLAR, idem()]);
+    await finish(db, U, CELLAR);
+    await atLevel(end);
+    const kept = await rpc(db, U, 'select public.hr_tally_collect(0, $1::uuid)', [idem()]);
+    if (!kept || !(kept.paid || []).some((p) => p.task === CELLAR)) problems.push('a finished task on a ground since outgrown was not paid: ' + JSON.stringify(kept));
+    if (await heldRow(db, U, CELLAR)) problems.push('a kept task was taken again on a ground the hero has outgrown');
+    await db.query('rollback to savepoint tt15');
+    /* (3) THE TOWN VISIT, both doors: the Cellar's task held at a Level under the end, the hero then at the end and out on the Thicket
+       (a real ground with no end Level); the settle that brings it home lets the task go once, journalled, and her board says it */
+    const h = await H.hunter(db, M, { realGround: true, hunt: 'meadowbrook_thicket', minutesAgo: 8, level: end - 1, inv: { cooked_shrimp: 30 },
+      bag: [{ item: 'cooked_shrimp', qty: 25 }], gold: 100000, beforeEnter: async () => {
+        const r = await take(db, U, CELLAR, 'light');
+        if (!r || r.ok !== true) throw new Error('take refused: ' + JSON.stringify(r));
+        await atLevel(end);
+      } });
+    const exec = H.makeExec(db);
+    await db.query('savepoint tt15b');
+    for (const door of ['closed', 'viewed']) {
+      const go = doorsOf(M, H, exec, U, h.sid)[door];
+      let r = await go(h.from + 2 * 60000);
+      if (!(await heldRow(db, U, CELLAR))) problems.push(`${door}: the task went while the hero was still out hunting`);
+      await leaveAt(db, H, U, h.sid, h.from + 3 * 60000);
+      for (let i = 0; i < 3 && r && r.outcome === 'paid' && !r.ended; i++) r = await go(h.from + 4 * 60000);
+      const ended = await one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [h.sid]);
+      if (!ended) { problems.push(`${door}: CONTROL: the hunt did not end (${r && r.outcome}/${r && r.reason})`); await db.query('rollback to savepoint tt15b'); continue; }
+      if (await heldRow(db, U, CELLAR)) problems.push(`${door}: home at Level ${end}, the Cellar's task is still held (QA 16: "I'm still waiting on 15 Giant Rats")`);
+      const rows = await releases(CELLAR);
+      if (rows.length !== 1 || rows[0].meta.why !== 'outgrown' || rows[0].meta.hunt !== 'mill_cellar') problems.push(`${door}: the let-go journal reads ` + JSON.stringify(rows));
+      const said = await board();
+      if (!(said.released || []).some((x) => x.task === CELLAR && x.hunt === 'mill_cellar')) problems.push(`${door}: her board does not say what she let go: ` + JSON.stringify(said.released));
+      const twice = await one(db, 'select public.hr_tally_claim($1, 0, null)', [U]);
+      if (twice && twice.released) problems.push(`${door}: a second town visit let go again: ` + JSON.stringify(twice));
+      await db.query('rollback to savepoint tt15b');
+    }
     return problems;
   },
 

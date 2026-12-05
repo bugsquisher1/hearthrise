@@ -55,7 +55,11 @@ export function tallyBoard(account, cs) {
     const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
     if (!(ans && ans.ok && b.ok === true)) return { ok: false, error: (typeof b.error === 'string' && b.error) || (ans && ans.error) || 'refused' };
     return { ok: true, board: Object.freeze((Array.isArray(b.board) ? b.board : []).map(boardRow).filter(Boolean)),
-      hunting: b.hunting === true, tally: parseTally(b.tally) };
+      hunting: b.hunting === true, tally: parseTally(b.tally),
+      /* what she let go in the last 24 hours, newest first: a task on a ground the hero outgrew (1133-tally-outgrown.sql) */
+      released: Object.freeze((Array.isArray(b.released) ? b.released : [])
+        .filter((x) => x && ID.test(String(x.task)) && ID.test(String(x.hunt)) && typeof x.at === 'string')
+        .map((x) => Object.freeze({ task: x.task, hunt: x.hunt, at: x.at })).slice(0, 3)) };
   });
 }
 

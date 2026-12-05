@@ -10,7 +10,7 @@
 //                                        the tab closes, the tick ends both hunts, the player signs back in and presses Play; the
 //                                        return card shows Carry on with the server's plan, ONE press sends both back, Storage first
 //
-// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql
+// mutant-anchors: supabase/migrations/1024-carry-on.sql supabase/migrations/1025-own-heroes-apart.sql supabase/migrations/1051-company-start.sql src/shell/carry-on.js src/session/carry-on-intents.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js supabase/migrations/1106-party-pending-start.sql src/session/party-intents.js supabase/migrations/1107-start-packs-the-bag.sql supabase/migrations/1120-carry-on-company-home.sql src/shell/away-recap.js supabase/migrations/1127-party-start-leaves-away.sql src/data/text/hunts.js supabase/migrations/1132-storage-share.sql
 // ci-step: db-replay | Carry on - one press for the account, both paths, the refusals, two presses one restart
 // ci-run: node tests/carry-on.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/carry-on.mjs --mutate
@@ -18,7 +18,7 @@
 //   CO-CLOSED  BOTH PATHS, THE BROWSER CLOSED: four heroes of one account on four different last plans (the Cellar alone; the Thicket with
 //              an hours limit; a party of the account's own two on the Cellar) hunt with nobody watching; the world tick's
 //              engine ends every hunt on stamina; time passes and NO hunt starts by itself. The account comes back: the plan names all four,
-//              each topped up from Storage to its last loaded count (Storage drawn in slot order); ONE press puts all four back, each on its
+//              each with its share of a Storage short of the four, split by what each bar wants (1132, never in slot order); ONE press puts all four back, each on its
 //              own ground, hours and party (one instance for the two), Storage less what they took, one journal row a line taken
 //   CO-VIEWED  BOTH PATHS, THE HUNT VIEWED: the real client (CharacterSession, carry-on-intents.js, the end card's press in src/shell/carry-on.js)
 //              over the replayed server: a leader of a party the account fills alone watches the hunt end; its card reads "Hunt again, both";
@@ -38,8 +38,9 @@
 //              leader's line unsaid (its panel reads on) or only its own line off; the leader's line off (The rest hunt on), it hunts on
 //   CO-APPLY   a second apply of the press's owners in their order, 1051-company-start.sql, then 1107-start-packs-the-bag.sql and
 //              1108-carry-on-keeps-the-leader.sql (each restates hr_carry_on after it), then 1111-party-home-together.sql (which splices
-//              1051's hr_company_line_set), 1120-carry-on-company-home.sql (which restates 1051's plan) and 1127-storage-first.sql (which
-//              restates 1120's plan with the bar's Storage draw), moves no body and no baseline row
+//              1051's hr_company_line_set), 1120-carry-on-company-home.sql (which restates 1051's plan), 1127-storage-first.sql (which
+//              restates 1120's plan with the bar's Storage draw) and 1132-storage-share.sql (which restates 1127's plan with one split for the
+//              press, and 1024's hr_carry_on_plan), moves no body and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -100,6 +101,7 @@ import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
+import { splitOracle } from './storage-first.mjs';
 
 const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
 const { one, q } = H;
@@ -109,6 +111,8 @@ const ROOT = H.ROOT;
 const FILES = ['1051-company-start.sql', '1107-start-packs-the-bag.sql', '1108-carry-on-keeps-the-leader.sql', '1111-party-home-together.sql', '1120-carry-on-company-home.sql',
   '1127-storage-first.sql'];
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket', FOOD = 'cooked_shrimp';
+/* CO-CLOSED's Storage: short of what the four heroes' bars want, so the press splits it (1132-storage-share.sql) */
+const STOCK = 20;
 const [A, B] = H.UIDS;
 const idem = () => crypto.randomUUID();
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -125,6 +129,31 @@ const openOf = async (db, uid) => (await q(db, `select slot, hunt_id, hours_limi
   where user_id = $1 and ended_at is null order by slot`, [uid]));
 const bankOf = async (db, uid) => Number(await one(db, 'select coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0)::text', [uid, FOOD]));
 const nowMs = async (db) => Number(await one(db, 'select floor(extract(epoch from now()) * 1000)::text'));
+/* A trade job running for `slot` through the real verb at the server's quote: the first recipe it quotes, its inputs in Storage. The
+   recipe, or null when none would start. */
+const tradeJobOf = async (db, uid, slot) => {
+  await db.query(`insert into public.account_bank (user_id, item_id, qty) select distinct $1::uuid, e.key, 5000 from public.hr_trade_recipes r, jsonb_object_keys(r.inputs) e(key)
+                  on conflict (user_id, item_id) do update set qty = 5000`, [uid]);
+  for (const { recipe } of await q(db, 'select recipe from public.hr_trade_recipes order by band, recipe')) {
+    const quote = await one(db, 'select public.hr_trade_job_quote($1, $2, $3, 1)', [uid, slot, recipe]);
+    if (!quote || quote.ok !== true) continue;
+    const r = await as(db, uid, 'select public.hr_trade_job_start($1, $2, 1, $3::bigint, $4::uuid)', [slot, recipe, quote.fee, idem()]);
+    if (r && r.ok === true) return recipe;
+  }
+  return null;
+};
+/* What each hero's bar wants from Storage for the hunt Carry on would start (1132's hr_hunt_draw_wants: its stamina, its last hunt's hours
+   limit, what its bag holds), keyed by slot: the split's input, read from the server. */
+const wantsAt = async (db, uid, slots) => {
+  const out = {};
+  for (const s of slots) {
+    out[s] = await one(db, `select public.hr_hunt_draw_wants($1, $2,
+      least(public.hr_stamina_of($1, $2, now()), coalesce((select h.hours_limit from public.hunt_sessions h where h.user_id = $1 and h.slot = $2
+                                                             order by h.entered_at desc, h.id limit 1), 100000)::bigint * 3600000),
+      coalesce((select jsonb_object_agg(item_id, least(qty, 100000)) from public.player_inventory where user_id = $1 and slot = $2 and qty > 0), '{}'))`, [uid, s]);
+  }
+  return out;
+};
 
 /* An account's heroes in slots 0..n-1, named, idle, each with `food` of the food; slot 0 owns the account's extra slots as a buyer does. */
 const NAMES = { [A]: ['Wren', 'Bryn', 'Tess', 'Dorn'], [B]: ['Marlow'] };
@@ -222,12 +251,18 @@ async function closedArm(db, M) {
     /* time passes with nobody here: the tick settles nothing, the after-hunt sweep starts no hunt */
     await db.query("select public.hr_hunt_after_sweep()").catch(() => null);
     if ((await openOf(db, A)).length) bad.push('CO-CLOSED a hunt started with no press: ' + JSON.stringify(await openOf(db, A)));
-    await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, 40, now()) on conflict (user_id, item_id) do update set qty = 40', [A, FOOD]);
+    /* 1132-storage-share.sql (QA pass 16: Carry on gave all 150 of Pellam's Cooked Shrimp to Brannoc): Storage SHORT of the four is split
+       among them by what each one's bar wants, never topped up to each last line in slot order */
+    await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, $3, now()) on conflict (user_id, item_id) do update set qty = excluded.qty', [A, FOOD, STOCK]);
+    const wants = await wantsAt(db, A, [0, 1, 2, 3]);
+    const share = splitOracle(wants, { [FOOD]: STOCK });
+    const shareOf = (s) => (share[s] || {})[FOOD] || 0;
     const p = await plan(db, A);
     const go = (p && p.heroes || []).filter((h) => h.state === 'go');
     const took = (s) => ((p.heroes.find((h) => h.slot === s) || {}).storage || []).reduce((n, l) => n + l.qty, 0);
     if (!p || p.ok !== true || go.length !== 4 || p.go !== 4) bad.push('CO-CLOSED the plan reads ' + JSON.stringify(p));
-    else if (took(0) !== 15 || took(1) !== 15 || took(2) !== 10 || took(3) !== 0) bad.push('CO-CLOSED Storage is not shared in slot order: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.storage, h.short])));
+    else if ([0, 1, 2, 3].reduce((a, s) => a + ((wants[s] || {})[FOOD] || 0), 0) <= STOCK || [0, 1, 2, 3].some((s) => !((wants[s] || {})[FOOD] > 0))) bad.push('CO-CLOSED CONTROL: the wants ' + JSON.stringify(wants) + ' leave Storage unshort');
+    else if ([0, 1, 2, 3].some((s) => took(s) !== shareOf(s))) bad.push('CO-CLOSED Storage is not split by what each bar wants: ' + JSON.stringify(p.heroes.map((h) => [h.slot, h.storage, h.short])) + ', want ' + JSON.stringify(share));
     /* QA PASS 14 (Brannoc held 22,829 Cooked Shrimp and read "Short: 780"): short is of what the last hunt SPENT (its 20 carried less what
        its close handed back, the hunt_return journal), never of the 20 it carried. Each spent under the 5 it holds: none is short (of the
        20 carried slot 3 read 15). With Storage empty and 1 held, slot 2 is short what it spent less that 1 (of the carried 20 it read 19) */
@@ -239,9 +274,9 @@ async function closedArm(db, M) {
     const lean = await plan(db, A);
     const s2 = shortOf(lean, 2);
     if (!(spent2 > 1) || s2.length !== 1 || s2[0].item !== FOOD || s2[0].qty !== spent2 - 1) bad.push('CO-CLOSED a hero 1 held short of a hunt that spent ' + spent2 + ' reads ' + JSON.stringify(shortOf(lean, 2)));
-    await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, 40, now())', [A, FOOD]);
+    await db.query('insert into public.account_bank (user_id, item_id, qty, updated_at) values ($1, $2, $3, now())', [A, FOOD, STOCK]);
     await db.query('update public.player_inventory set qty = 5 where user_id = $1 and slot = 2 and item_id = $2', [A, FOOD]);
-    if (await bankOf(db, A) !== 40) bad.push('CO-CLOSED the plan read moved Storage');
+    if (await bankOf(db, A) !== STOCK) bad.push('CO-CLOSED the plan read moved Storage');
     const v = await press(db, A, p ? p.gold : 0);
     const open = await openOf(db, A);
     if (!v || v.ok !== true || v.went !== 4 || open.length !== 4) return bad.concat('CO-CLOSED the press answered ' + JSON.stringify(v) + ', open ' + JSON.stringify(open));
@@ -251,10 +286,11 @@ async function closedArm(db, M) {
     if (at(2).instance_id !== party || at(3).instance_id !== party || at(2).hunt_id !== CELLAR) bad.push('CO-CLOSED the party did not go together: ' + JSON.stringify([at(2), at(3), party]));
     const loaded = await q(db, `select h.slot, b.qty_loaded::int as q from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id
                                  where h.user_id = $1 and h.ended_at is null and b.item_id = $2 order by h.slot`, [A, FOOD]);
-    if (JSON.stringify(loaded.map((x) => [x.slot, x.q])) !== JSON.stringify([[0, 20], [1, 20], [2, 15], [3, 5]])) bad.push('CO-CLOSED the bags went out as ' + JSON.stringify(loaded));
-    if (await bankOf(db, A) !== 0) bad.push('CO-CLOSED Storage kept ' + (await bankOf(db, A)) + ', want 0');
+    if (JSON.stringify(loaded.map((x) => [x.slot, x.q])) !== JSON.stringify([0, 1, 2, 3].map((s) => [s, 5 + shareOf(s)]))) bad.push('CO-CLOSED the bags went out as ' + JSON.stringify(loaded) + ', want each 5 held and its share ' + JSON.stringify(share));
+    if (await bankOf(db, A) !== STOCK - [0, 1, 2, 3].reduce((a, s) => a + shareOf(s), 0)) bad.push('CO-CLOSED Storage kept ' + (await bankOf(db, A)) + ', want ' + (STOCK - [0, 1, 2, 3].reduce((a, s) => a + shareOf(s), 0)));
     const rows = Number(await one(db, `select count(*)::text from public.player_ledger where user_id = $1 and kind = 'bank' and intent = 'bank_withdraw' and item_id = $2`, [A, FOOD]));
-    if (rows !== 3) bad.push('CO-CLOSED ' + rows + ' withdraw journal rows, want 3 (one a line taken)');
+    const lines = [0, 1, 2, 3].filter((s) => shareOf(s) > 0).length;
+    if (rows !== lines) bad.push('CO-CLOSED ' + rows + ' withdraw journal rows, want ' + lines + ' (one a line taken)');
     return bad;
   });
 }
@@ -607,7 +643,7 @@ async function applyArm(db) {
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
     /* ...and 1130-lever-sweep.sql after them: it restates hr_company_line_set and hr_party_leave_together_of (the line held to the seed
        horizon), so a retry of the staged tail lays it again over theirs, as the chain does */
-    try { for (const f of [...FILES, '1130-lever-sweep.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
   });
@@ -1027,6 +1063,26 @@ async function controlsArm(db, M) {
     if (!r.ok || (CS.companyPlanOf(list[0]) || {}).planHunt !== CELLAR || loads() !== l0) bad.push('CO-CONTROLS the plan ground: ' + JSON.stringify([r, CS.companyPlanOf(list[0]), loads() - l0]));
     const p = await plan(db, A, [0]);
     if ((p.heroes[0] || {}).hunt !== CELLAR || (p.heroes[0] || {}).state !== 'go') bad.push('CO-CONTROLS the Start would not go to the plan ground: ' + JSON.stringify(p.heroes));
+    /* SET WHILE A JOB RUNS (QA pass 16 item 4: "Set as next hunt" during a job never started when the job ended). The rule (Tyler 27-1,
+       one press, no hunt without one): a job's end starts nothing; the plan waits for Carry on, and the answer's line says so. */
+    const PT = await imp('src/render/player-text.js');
+    const said = PT.t('hunts.plan_saved', { ground: 'Mill Cellar' });
+    if (!/Carry on/.test(said)) bad.push('CO-CONTROLS the plan\'s answer does not say what starts it: ' + JSON.stringify(said) + ' (QA 16: the player waited for the job\'s end to start it)');
+    const job = await tradeJobOf(db, A, 1);
+    if (!job) bad.push('CO-CONTROLS HARNESS: no trade job would start for hero 1');
+    else {
+      r = await C.setHeroPlan(account, list[1], CELLAR);
+      if (!r.ok || (CS.companyPlanOf(list[1]) || {}).planHunt !== CELLAR) bad.push('CO-CONTROLS a plan set while a job runs answered ' + JSON.stringify(r));
+      await db.query(`update public.trade_jobs set started_at = now() - (ends_at - started_at) - interval '1 second', ends_at = now() - interval '1 second'
+                      where user_id = $1 and slot = 1 and settled_at is null`, [A]);
+      await db.query('select public.hr_trade_jobs_sweep(500, $1::uuid)', [A]);
+      const open = Number(await one(db, 'select count(*)::text from public.trade_jobs where user_id = $1 and slot = 1 and settled_at is null', [A]));
+      const hunting = Number(await one(db, 'select count(*)::text from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]));
+      const after = await plan(db, A, [1]);
+      if (open !== 0) bad.push('CO-CONTROLS HARNESS: the job never ended (' + open + ' open)');
+      if (hunting !== 0) bad.push('CO-CONTROLS a hunt started when the job ended, with no press');
+      if ((after.heroes[0] || {}).hunt !== CELLAR || (after.heroes[0] || {}).state !== 'go') bad.push('CO-CONTROLS after the job the next Carry on would not go to the plan: ' + JSON.stringify(after.heroes));
+    }
     /* THE GROUND'S SETUP: Go as starts on it; a Setup the hero never saved is refused and nothing moves */
     l0 = loads();
     r = await C.setGroundSetup(account, list[0], CELLAR, 1);
@@ -1552,8 +1608,9 @@ const ARMS = { closed: closedArm, viewed: viewedArm, refuse: refuseArm, idem: id
 const FN = { plan: 'public.hr_carry_on_plan_of(uuid,integer[])', press: 'public.hr_carry_on(integer[],bigint,uuid)', wear: 'public.hr_company_wear_apply(uuid,integer[],jsonb,uuid)',
   with: 'public.hr_carry_on_home_with(uuid,integer,uuid)' };
 const MUTANTS = [
-  { name: 'Storage is read whole for every hero (not shared in order)', arm: 'closed', want: /^CO-CLOSED (Storage is not shared|the bags went|Storage kept|the press)/, fn: FN.plan,
-    find: 'v_avail := greatest(0, v_b.stored - coalesce((v_drawn->>v_b.item_id)::bigint, 0));', replace: 'v_avail := greatest(0, v_b.stored);' },
+  /* 1132-storage-share.sql: the card promises every hero its whole want of a short Storage (the press then hands it out first come) */
+  { name: 'Storage is planned whole for every hero (not split by want)', arm: 'closed', want: /^CO-CLOSED (Storage is not split|the bags went|Storage kept|the press)/, fn: FN.plan,
+    find: "  v_split := public.hr_hunt_draw_split(p_uid, v_wants, '{}'::jsonb);", replace: '  v_split := v_wants;' },
   { name: 'no Storage first: the bag goes as it is', arm: 'closed', want: /^CO-CLOSED (the bags went|Storage kept|\d+ withdraw)/, fn: FN.press,
     find: "        if public.hr_bank_move_stack(v_uid, v_slot, v_x->>'item', (v_x->>'qty')::bigint, 'withdraw', v_cap) is null then", replace: '        if false then' },
   { name: 'the party goes where the hero last was, not where its party is', arm: 'closed', want: /^CO-CLOSED/, fn: FN.plan,
@@ -1684,6 +1741,9 @@ const MUTANTS = [
     find: '    v_take := public.hr_party_pending_take(v_uid, p_slot, v_s.hunt_id);', replace: "    v_take := '{}'::jsonb;" },
   { name: 'the Start re-reads no planned hero (its page never shows the hunt)', arm: 'pending', want: /^CO-PENDING viewed: a page/, src: ['src/session/party-intents.js',
     '  const planned = plannedBeside(account, peers);', '  const planned = [];'] },
+  /* QA pass 16 item 4: "Set as next hunt" during a job, and the player waited for the job's end to start it */
+  { name: 'the plan\'s answer does not say what starts it (QA 16)', arm: 'controls', want: /^CO-CONTROLS the plan's answer/, src: ['src/data/text/hunts.js',
+    "  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',", "  plan_saved: 'Next Start: {ground}',"] },
   /* EVERY START PACKS WHAT THE HERO'S OWN ENTER PACKS (1107-start-packs-the-bag.sql) */
   { name: 'the One Start packs the last hunt\'s lines (the QA bug: recruits carry nothing)', arm: 'carry', want: /^CO-CARRY (closed|viewed)\/carry: Bryn/, fn: FN.press,
     find: '      v_bag := public.hr_hunt_saved_bag(v_uid, v_slot);\n',

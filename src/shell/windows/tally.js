@@ -124,7 +124,7 @@ export function takeWhyOf(tally, hunting, suggest) {
  * story on a first visit, or her board. '' with no section. `firstMeet`: this opening began with no weight asked (her window
  * asks for one at once, so her story must outlive that answer); left out, no weight is a first visit. Pure.
  */
-export function keeperSay(tally, hunting, justPaid, firstMeet) {
+export function keeperSay(tally, hunting, justPaid, firstMeet, released) {
   if (!tally) return '';
   const capped = tally.paidToday >= tally.perDay;
   const done = tally.held.find((h) => h.done);
@@ -132,6 +132,10 @@ export function keeperSay(tally, hunting, justPaid, firstMeet) {
   if (done) return t(hunting ? 'tally.say_done_hunting' : done.wait === 'bag_full' ? 'tally.say_done_bag' : 'tally.say_done_town', { count: whole(done.target) });
   const open = tally.held.filter((h) => !h.done).sort((a, b) => b.kills / b.target - a.kills / a.target)[0];
   if (open && open.kills > 0) return t('tally.say_counting', { down: whole(open.kills), left: whole(open.target - open.kills) });
+  /* a task she let go because the hero outgrew its ground (her board's `released`, the server's last 24 hours; 1133-tally-outgrown.sql) */
+  const gone = !open && Array.isArray(released) ? released[0] : null;
+  const goneTask = gone && tallyTask(gone.task);
+  if (goneTask) return t('tally.say_released', { task: titleOf(gone.task, goneTask.count), ground: huntName(gone.hunt) });
   if (open) return t('tally.say_taken', { task: titleOf(open.task, open.target), ground: huntName(open.hunt) });
   /* nothing held: a pay she just made invites the next take (played 11-12: once a task is taken, that task speaks) */
   const paid = tally.recent[0];
@@ -302,7 +306,7 @@ renderTally.patch = function patchTally(body, ctx) {
   const paid = tally && tally.recent[0];
   const justPaid = sc.paidNow || !!(paid && paid.at && nowMs - Date.parse(paid.at) < PAID_FRESH_MS);
   if (tally && sc.firstMeet == null) sc.firstMeet = !tally.weight;
-  text(root.querySelector('.ht-voice'), keeperSay(tally, hunting, justPaid, !!sc.firstMeet));
+  text(root.querySelector('.ht-voice'), keeperSay(tally, hunting, justPaid, !!sc.firstMeet, sc.board && sc.board.released));
   /* YOUR TALLIES first; the section goes when nothing is held (her line says so). */
   const held = tally ? tally.held : [];
   cls(root.querySelector('.ht-mine-head'), 'is-on', held.length > 0);

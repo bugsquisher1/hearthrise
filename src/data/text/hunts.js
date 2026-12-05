@@ -117,8 +117,10 @@ export const HUNTS_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN ON A GROUND (src/shell/windows/company-pane.js, 1051-company-start.sql) */
   plan_here: 'Set as next hunt',
   plan_set: 'Undo next hunt',
-  plan_saved: 'Next Start: {ground}',
-  plan_undone: 'Next Start: last hunt',
+  /* nothing starts a hunt by itself, a job's end included (Tyler 27-1: one press, no hunt without one); QA pass 16 set it while a job ran
+     and waited for it to start */
+  plan_saved: 'Next hunt: {ground}. It starts when you press Carry on.',
+  plan_undone: 'Next hunt: same as last',
   setup_saved: 'Setup set to {ground}',
   head_before: 'Before entering',
   head_party: 'With a party',

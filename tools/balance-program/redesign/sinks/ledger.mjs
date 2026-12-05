@@ -126,6 +126,7 @@ const IMBUE_FROM = Math.min(...Object.keys(IMBUE_RULES).map((id) => imbueBandOf(
 /* the piece rarities v0.3.0 rolls (20 section 1.1: the Very Rare is the next patch, no Signature rolls yet: drop-hours.js); --all-rarities reads them all */
 /* --rarities rare,signature (lane/cloud-balance-checks, 2026-12-05): the rarities sold, named (the Signature without the Very Rare, as the
    patch that lights the Signature drop rolls them) */
+const COIN_PIECES = Number(arg('coin-pieces', 0)), COIN_STEPS = Number(arg('coin-steps', 20)), SIG_FROM = 45;
 /* --signature-floor-pm N (a what-if): the Signature's store bid at N permille of V in place of PIECE_VALUE.floorSharePm */
 const SIG_FLOOR_X = arg('signature-floor-pm') ? Number(arg('signature-floor-pm')) / (await imp('src/data/piece-price.js')).PIECE_VALUE.floorSharePm : 1;
 const PIECE_RARITIES = arg('rarities') ? arg('rarities').split(',') : argv.includes('--all-rarities') ? ['rare', 'very_rare', 'signature'] : ['rare'];
@@ -198,7 +199,10 @@ export function runAccount(p, days = DAYS, pricing = PRICING) {
         const hr = HOUR[stance], gross = H * share * hr.payX * w;
         credit('coin', gross * hr.coinShare);
         credit('loot', gross * (1 - hr.coinShare));
-        h.kit = (h.kit || 0) + gross * hr.storeShare; /* the day's kit at the store's ask, split below by labor */
+        /* --coin-pieces N [--coin-steps 20] (a what-if, lane/cloud-balance-checks): the first N heroes each wear a coin Signature at the coin
+           bar's size (15 "C. The coin bar": the bill it saves, in 0.43% steps of the hero's net coin, pay less the bill) from SIG_FROM */
+        const saved = i < COIN_PIECES && h.L >= SIG_FROM ? Math.min(gross * hr.storeShare, COIN_STEPS * 0.0043 * gross * (1 - hr.storeShare)) : 0;
+        h.kit = (h.kit || 0) + gross * hr.storeShare - saved; /* the day's kit at the store's ask, split below by labor */
         const deaths = H * share * hr.deathsPerHeroH;
         if (deaths && h.L >= BLESSING.freeUntilLevel) burn('bless', deaths * blessingPrice(h.L));
       }

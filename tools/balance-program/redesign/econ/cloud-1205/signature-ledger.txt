@@ -1,0 +1,11 @@
+Rares only (v0.3.0 today)                                  reference 85.5% | buys the hall 97.0% | store-fed 98.2% | the server mix 91.5%
+Signatures sold at the floor 250                           reference 84.4% | buys the hall 97.8% | store-fed 96.9% | the server mix 90.2%
+Signatures at a floor of 150                               reference 84.8% | buys the hall 98.8% | store-fed 97.4% | the server mix 90.7%
+Signatures at a floor of 100                               reference 85.1% | buys the hall 96.4% | store-fed 97.7% | the server mix 91.0%
+Signatures with no store bid                               reference 85.5% | buys the hall 97.0% | store-fed 98.2% | the server mix 91.5%
+floor 250, one coin piece a four (20 coin steps)           reference 83.8% | buys the hall 97.3% | store-fed 95.4% | the server mix 89.6%
+floor 250, a coin piece on every hero                      reference 82.0% | buys the hall 98.4% | store-fed 90.9% | the server mix 87.7%
+floor 100, one coin piece a four                           reference 84.5% | buys the hall 98.0% | store-fed 96.1% | the server mix 90.3%
+floor 100, a coin piece on every hero                      reference 82.6% | buys the hall 95.8% | store-fed 91.6% | the server mix 88.5%
+floor 100, every hero, the coin bar at 14 steps            reference 83.4% | buys the hall 96.8% | store-fed 93.4% | the server mix 89.3%
+Very Rare too, floor 250 (the next patch)                  reference 83.1% | buys the hall 96.3% | store-fed 95.4% | the server mix 88.6%

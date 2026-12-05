@@ -918,6 +918,11 @@
         "bytes": 3810297,
         "on": "2026-12-05",
         "why": "cut locked in (54 bytes)"
+      },
+      {
+        "bytes": 3810446,
+        "on": "2026-12-05",
+        "why": "settle-window-parity (heroAtLevel re-places the bar at each window boundary's Level) on top of qa16-server's edge-side changes (+149 B)"
       }
     ]
   }

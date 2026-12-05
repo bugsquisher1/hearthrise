@@ -290,10 +290,14 @@ function contract(R, cs, body, tl) {
   const kr = R.IS.keyRingOf(cs);
   need('key_ring', !!kr && kr.unlocked === false && !!kr.offer && kr.offer.offer === 'key_ring.0' && Number.isInteger(kr.offer.gold) && kr.offer.gold > 0
     && Array.isArray(kr.keys) && kr.keys.length === 0, 'keyRingOf yields ' + JSON.stringify(kr) + ' from ' + JSON.stringify(body.key_ring));
-  /* Temper on steps and imbuements (1063-flame-temper.sql; lane/tp-im-steps): both switches are off, so the server projects null and each
-     reader yields null (the smith stays silent, the Inventory shows no imbuement). The old `temper` rungs left the client with the rungs */
-  need('temper_steps', body.temper_steps === null && R.IS.temperStepsOf(cs) === null,
-    'temperStepsOf yields ' + JSON.stringify(R.IS.temperStepsOf(cs)) + ' from ' + JSON.stringify(body.temper_steps));
+  /* Temper on steps (1063-flame-temper.sql, lit by 1137-temper-armed.sql): every Temper slot as the server holds it, the reader's rows the
+     server's; a Level 25 hero has no rank bought and none open (rank 1 opens at Level 40: src/data/temper.js rankEvery). Imbuements stay off:
+     the server projects null and the reader yields null (the Inventory shows no imbuement) */
+  const tp = R.IS.temperStepsOf(cs), tps = body.temper_steps;
+  need('temper_steps', !!tp && !!tps && !!tp.weapon && Object.keys(tp).length === Object.keys(tps).length
+    && Object.entries(tps).every(([k, v]) => !!tp[k] && tp[k].rank === v.rank && tp[k].cap === v.cap && tp[k].seated === (v.seated === true) && tp[k].nextAt === v.next_at)
+    && tp.weapon.rank === 0 && tp.weapon.cap === 0 && tp.weapon.nextAt === 40,
+    'temperStepsOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(tps));
   need('imbues', body.imbues === null && R.IS.imbuesOf(cs) === null,
     'imbuesOf yields ' + JSON.stringify(R.IS.imbuesOf(cs)) + ' from ' + JSON.stringify(body.imbues));
   // the Hallmark step (2027-03-14-jewelry-hallmark.sql): the offers for the Fine pieces held (none here), the account's count and the day's limit
@@ -446,9 +450,14 @@ function sheetContract(R, cs, body) {
   const tt = R.CS.titlesOf(cs);
   need('titles', !!tt && tt.rows.length > 0 && tt.rows.every((r) => isNum(r.price) && isNum(r.kills) && isNum(r.have)),
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
-  /* talents (1064-roads-sample.sql): the Roads switch is off, so the server projects null and the reader yields null (the tab stays hidden) */
-  need('talents', body.talents === null && R.TL.talentsOf(cs, 'shield', 'party') === null,
-    'talentsOf yields ' + JSON.stringify(R.TL.talentsOf(cs, 'shield', 'party')) + ' from ' + JSON.stringify(body.talents));
+  /* talents (1064-roads-sample.sql, lit by 1136-talents-live-catalogue.generated.sql): the hero's Roads as the server holds them, a point a
+     Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so the standing rule placed every
+     point and the reader says none left and names the next fork on the road. The section carries the engine's `walk` (1135-talents-armed.sql) */
+  const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
+  need('talents', !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
+    && tlr.left === tlr.points - tlr.spent && tlr.left === 0 && tlr.auto === 'party' && Object.prototype.hasOwnProperty.call(tls, 'walk')
+    && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length,
+    'talentsOf yields ' + JSON.stringify(tlr) + ' from ' + JSON.stringify(tls));
   /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: the switch is off, so no piece reads worn */
   need('pieces', body.pieces === null && R.PC.piecesOf(cs) === null && R.PC.wornPieceOf(cs, 'body') === null,
     'piecesOf yields ' + JSON.stringify(R.PC.piecesOf(cs)) + ' from ' + JSON.stringify(body.pieces));

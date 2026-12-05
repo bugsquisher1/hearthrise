@@ -228,6 +228,15 @@
 //              engine inputs (hr_hunt_member_state): the engine input built from
 //              it is the one built from hr_state_of, and three windows proposed
 //              from it and from a twin read of whole envelopes are byte-identical.
+//   TALENTS-ARMED  (lane/arm-talents-temper; 1135-talents-armed.sql, 1136-talents-live-catalogue.generated.sql) the Roads switch is ON
+//              at the chain's end, and the settle reads the build: AN EXISTING HERO (its Level 25 written while the switch was off,
+//              nothing spent, "Spend as suggested" on by default) reads 24 points to spend and the next fork in its envelope, and plays
+//              its first window exactly as the same hero already on the suggested road (never weaker for the points it holds); with the
+//              rule off it plays its idle points, and with the switch off it plays no build (the proposals differ).
+//   BOTH-PATH-TALENTS  (Security 2026-12-04 C-2's lighting note) an existing hero (24 points banked) 300 XP short of its next Level,
+//              the rule on and a saved build for the ground it hunts: the tick's 90 s windows (browser closed) and a player's irregular
+//              instants (viewed) write the same rows and the same build; the commit's walk took the saved build's nodes first and placed
+//              every point. Both on the Danger scale (the real Meadowbrook Thicket), where a build's ledger rows play.
 //   TICK-ONE-READ  the browser closed: one fire over a party's selectors reads and
 //              commits the instance ONCE, the rest `instance_settled`, no
 //              envelope built; a backlog past the span cap is one slice a
@@ -1858,6 +1867,8 @@ const attendedCuts = (from, a) => {
   return [...new Set(cuts)].filter((t) => t > from && t <= from + SPAN_MS).sort((x, y) => x - y);
 };
 const STRONG = { minutesAgo: 25, level: 25, inv: { cooked_shrimp: 30 }, bag: [{ item: 'cooked_shrimp', qty: 25 }], gold: 100000 };
+/* THE ROADS' GROUND (TALENTS-ARMED, BOTH-PATH-TALENTS): a real ground on the Danger scale, where a build's power ledger rows play */
+const TALENT_GROUND = 'meadowbrook_thicket';
 const WEAK = { minutesAgo: 25, inv: {}, bag: [], gold: 0, hp: 20, options: { on_empty: 'end' },
   level: 10 };
 /* A Level-5 hero part-way into its Level and skills, on the ghoul ground: it dies, and the death has a price. */
@@ -4398,6 +4409,92 @@ const DB_ARMS = {
     }
     return problems;
   }),
+  /* TALENTS-ARMED (lane/arm-talents-temper; 1135-talents-armed.sql, 1136-talents-live-catalogue.generated.sql): THE SWITCH IS ON and the
+     settle reads the build. An EXISTING hero is one whose Level was written while the switch was off (nothing spent; "Spend as suggested"
+     on, the column's default): its envelope says 24 points to spend and names the next fork (the Talents tab, the coach card), the member
+     read hands the engine its empty build and the rule, and its first window plays exactly as the same hero already on the suggested road
+     (src/core/talents.js standingBuild): no hero is weaker for the points it holds. The rule off plays its idle points; the switch off plays
+     no build at all. */
+  'TALENTS-ARMED': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const imp = (p) => import(pathToFileURL(join(M.root, p)).href + sourceQuery(M.root));
+    const TL = await imp('src/core/talents.js'), TD = await imp('src/data/talents.js');
+    /* the client's reader, from the real tree (the mutant copies hold only the edge, src/core and src/data) */
+    const SEC = await import(pathToFileURL(join(ROOT, 'src', 'session', 'talent-sections.js')).href);
+    if (TD.TALENT_RULES.live !== true || await one(db, 'select live from public.hr_talent_rules where id') !== true) {
+      return ['the Roads switch is off at the chain\'s end (src/data/talents.js TALENT_RULES.live, hr_talent_rules.live): arm it (1136)'];
+    }
+    await db.query('update public.hr_talent_rules set live = false where id');
+    /* on the Danger scale (the real Meadowbrook Thicket): the build's steps and the idle points are power ledger rows, which the amount
+       pipeline reads there (src/core/hunt/danger.js); the fixture ground plays its own rows as written */
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, beforeEnter: () => db.query('update public.hr_talent_rules set live = true where id') });
+    const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+    if (n0 && Object.keys(n0).length) return [`CONTROL: the Level written in the dark spent ${JSON.stringify(n0)}`];
+    const env = await one(db, 'select public.hr_state_of($1::uuid, 0)', [UID]);
+    const roleKey = M.ROLES.wornRoleKey(env.equipment || {}, M.ITEMS), disc = M.ROLES.disciplineOf(roleKey);
+    const tl = SEC.talentsOf({ read: (k) => env[k] }, roleKey, 'party');
+    if (!tl || tl.points !== 24 || tl.spent !== 0 || tl.left !== 24 || tl.auto !== 'party' || !tl.fork || tl.fork.options.length !== 3) {
+      problems.push(`the existing hero's Talents read ${JSON.stringify(tl && { ...tl, nodes: undefined })}: want 24 points to spend, the rule on and the next fork`);
+    }
+    const lean = await one(db, 'select public.hr_hunt_member_state($1::uuid, 0)', [UID]);
+    if (canon(lean.talents) !== canon({ live: true, nodes: {}, auto: 'party', walk: null })) problems.push(`the member read hands the engine ${JSON.stringify(lean.talents)}`);
+    const at = h.from + 90000;
+    const propose = async () => {
+      const plan = await M.HS.readHuntSettle({ exec: makeExec(db), user: UID, slot: 0, grounds: groundsOf(M), atMs: at }, 'tick');
+      if (plan.answer) throw new Error('CONTROL: the window answered ' + JSON.stringify(plan.answer).slice(0, 200));
+      const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+      if (!p.out.accrued) throw new Error('CONTROL: the window accrued nothing (' + p.out.reason + ')');
+      return canon(p.commit);
+    };
+    const banked = await propose();
+    const road = TL.spendSuggested({}, disc, 'party', 25);
+    await db.query(`insert into public.hero_talents (user_id, slot, nodes, spent) values ($1, 0, $2::jsonb, $3)
+                    on conflict (user_id, slot) do update set nodes = excluded.nodes, spent = excluded.spent`, [UID, JSON.stringify(road), TL.pointsSpent(road)]);
+    const onRoad = await propose();
+    if (banked !== onRoad) problems.push(`the existing hero with the rule on played otherwise than the same hero on the road: weaker for its banked points ${firstDiff(onRoad, banked)}`);
+    await db.query('delete from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+    await db.query('update public.player_state set talent_auto = null where user_id = $1 and slot = 0', [UID]);
+    const off = await propose();
+    if (off === banked) problems.push('CONTROL: the rule off played as the rule on (24 idle points cost nothing)');
+    await db.query('update public.hr_talent_rules set live = false where id');
+    const dark = await propose();
+    if (dark === off) problems.push('the switch off played as the switch on: the settle never reads the build');
+    return problems;
+  }),
+  /* BOTH-PATH-TALENTS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): the standing rule writes a Level's walk at the commit,
+     the window's END, which the tick's 90 s windows (browser closed) and a player's irregular instants (viewed) place apart; the engine plays
+     the walk from the swing the Level arrives. An existing Level 25 hero (24 points banked) 300 XP short of 26, the rule on, with a saved
+     build for the ground it hunts: both timelines write the same rows and the same build, and the commit's walk took the saved build's
+     nodes first and placed every point. Played at the commit only, the banked points idled until each door's own commit. */
+  'BOTH-PATH-TALENTS': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const TL = await import(pathToFileURL(join(M.root, 'src/core/talents.js')).href + sourceQuery(M.root));
+    const PLAN = { 'mend.r1': true, 'mend.r2': true };
+    const step = M.XP.charXpForLevel(26) - M.XP.charXpForLevel(25);
+    /* an existing hero (its Level written while the switch was off: 24 points banked), lit, with a saved build for the ground it hunts */
+    await db.query('update public.hr_talent_rules set live = false where id');
+    const h = await hunter(db, M, { ...STRONG, realGround: true, hunt: TALENT_GROUND, levelXpOver: step - 300, beforeEnter: async () => {
+      await db.query('update public.hr_talent_rules set live = true where id');
+      await db.query(`insert into public.hero_talent_builds (user_id, slot, hunt_id, nodes) values ($1, 0, $2, $3::jsonb)
+                      on conflict (user_id, slot, hunt_id) do update set nodes = excluded.nodes`, [UID, TALENT_GROUND, JSON.stringify(PLAN)]);
+    } });
+    const n0 = await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]);
+    if (n0 && Object.keys(n0).length) return [`CONTROL: the hero starts on ${JSON.stringify(n0)}, want its 24 points banked`];
+    const go = async (cuts) => {
+      await run(db, M, h.from, cuts);
+      return { s: await snapshot(db, h.sid, UID), n: await one(db, 'select nodes from public.hero_talents where user_id = $1 and slot = 0', [UID]) };
+    };
+    const odd = (from) => [from + 7001, from + 33333, from + 61234, from + 200001, from + 333333, from + SPAN_MS];
+    await db.query('savepoint s1_talents');
+    const a = await go(ticksOf(90000, SPAN_MS));
+    await db.query('rollback to savepoint s1_talents');
+    const b = await go(odd);
+    const lv = M.XP.charLevelFromXp(Number(a.s.level_xp));
+    if (!(lv >= 26)) return [`CONTROL: the hero ended at Level ${lv}, want a Level inside the hunt`];
+    if (!a.n || !a.n['mend.r1'] || TL.pointsSpent(a.n) !== TL.pointsAt(lv)) problems.push(`the commit's walk left ${JSON.stringify(a.n)} at Level ${lv}: want the saved build's node first and every point placed`);
+    if (canon(a) !== canon(b)) problems.push(`a hunt with a Level under the standing rule, settled at a player's instants, wrote other rows than the tick's ${firstDiff(canon(a), canon(b))}`);
+    return problems;
+  }),
   /* TICK-ONE-READ (2027-02-02-settle-cost.sql), THE BROWSER CLOSED: one world-tick fire over a three-hero party's three
      selectors (the roster packs an instance whole) reads the instance ONCE and commits it ONCE; the other two answer
      `instance_settled`, every member's session is settled to the instance's clock, and the tick builds no envelope.
@@ -5844,6 +5941,14 @@ async function runArms(root, db, only) {
 /* JS mutants: planted in a temp copy of the edge + src/core + src/data. A name
    in [brackets] is the C2 mutant this one re-anchors (its catch is kept). */
 const MUTANTS = [
+  /* TALENTS (lane/arm-talents-temper, 1135-talents-armed.sql): the standing rule played at the commit only, and the settle's read of the Roads */
+  { arm: 'BOTH-PATH-TALENTS', name: "[talents] the engine plays the window's build, not the standing rule's walk (C-2 lighting note)", file: join('src', 'core', 'hunt', 'talent-rows.js'),
+    from: '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);',
+    to: '  const g = grantsOf(hero.talents, hero.discipline, level);' },
+  { arm: 'TALENTS-ARMED', name: '[talents] the settle never hands the engine the standing rule', file: join(FN, 'hunt-settle.js'),
+    from: "    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,", to: '    _talentAuto: null,' },
+  { arm: 'TALENTS-ARMED', name: '[talents] the settle never hands the engine the build', file: join(FN, 'hunt-settle.js'),
+    from: "    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,", to: '    _talents: null,' },
   { arm: 'DEPLOY', name: '[deploy v0.2.32] the edge proposes against a catalogue of another world shape', file: join(FN, 'hunt-settle.js'),
     from: '  if (worldShapePending(inst.world_shape)) {', to: '  if (false && worldShapePending(inst.world_shape)) {' },
   { arm: 'DEPLOY', name: '[deploy] a settle-before-mutate verb mutates ahead of the window a deploy gap owes', file: join(FN, 'set-activity.js'),
@@ -6231,6 +6336,9 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
+  /* TALENTS-ARMED (1135-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
+  { arm: 'TALENTS-ARMED', name: '[talents] the lean state drops the Roads', fn: 'public.hr_hunt_member_state(uuid,integer)',
+    find: "    'talents', public.hr_talents_engine_of(p_user, v_st.slot),\n", replace: '' },
   /* THE ANALYZER'S COINS (2027-05-15-analyzer-cover-coins.sql): each half of the cover read goes red on its own. */
   { arm: 'ANALYZER-COVER', name: '[analyzer coins] the coins leave out the loot sold to pay the store (the cards under-read the purse)', fn: 'public.hr_hunt_stats_of(uuid[],numeric,uuid,integer)',
     find: '  v_coins := v_coins + v_cover;\n', replace: '' },

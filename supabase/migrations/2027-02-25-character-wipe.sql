@@ -222,7 +222,9 @@ declare
     /* the Trait-piece catalogue (1071-trait-pieces-catalogue.generated.sql): the rules, the Traits, each ground's ranks, depths and bases */
     'hr_piece_rules', 'hr_piece_traits', 'hr_piece_fixed', 'hr_piece_grounds', 'hr_piece_depths', 'hr_piece_bases', 'hr_piece_signatures',
     /* the store's price for a Trait piece (1072-piece-verbs-catalogue.generated.sql) */
-    'hr_piece_value_rules', 'hr_piece_value_hours'];
+    'hr_piece_value_rules', 'hr_piece_value_hours',
+    /* the Signatures that drop, their homes and bases (1137-signature-drops-catalogue.generated.sql) */
+    'hr_signature_drops'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

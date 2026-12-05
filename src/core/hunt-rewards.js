@@ -180,7 +180,7 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
       by.forEach((id) => { const m = present[ids.indexOf(id)]; rollKillFor(ctx.traitDrops, m.key, id, by.length, ctx.traitDrops.rngOf(id), atMs, monId, m.worn); });
     }
   }
-  if (sig) rollSignatures(sig, kind, monId, atMs);
+  if (sig) rollSignatures(sig, monId, atMs);
   for (const m of present) countKill(m, kind, !pay || pay.bestiary);
   /* THE HEARTHFIND: LAST, after every other draw this kill makes, for the hero
      who landed it. The grant is hr_apply's, from its own catalogue. Never in a mode that counts no Bestiary. */

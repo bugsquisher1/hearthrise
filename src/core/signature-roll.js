@@ -126,22 +126,23 @@ export function signatureSeats(sg, ctx, present, ids, kind, world, trait) {
   const finds = trait && Array.isArray(trait.found) ? trait.found : null;
   const mark = finds ? finds.length : 0;
   if (sg.hall) {
-    if (ctx.prize !== kind) return null;
+    /* (the hall's one home is its boss, whose kill is the room's prize: combat-sim.js hands ctx.prize from the room) */
     const by = ids.filter((id, i) => present[i].prizeLeft === true);
-    return by.length ? { sg, by, n: 1, present, ids, finds, mark } : null;
+    return by.length ? { sg, kind, by, n: 1, present, ids, finds, mark } : null;
   }
   const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;
-  return { sg, by, n: by.length, present, ids, finds, mark };
+  return { sg, kind, by, n: by.length, present, ids, finds, mark };
 }
 
 /**
  * THE KILL'S ROLL (hunt-rewards.js payKill, AFTER the kill paid and the Trait roll ran): each seat in unit-id order, on its own stream, one
- * draw a Signature homed on `kind` (sorted by id), the first hit ends that hero's roll; a hero whose Trait roll found a piece on this kill
- * (the Trait finds past the seats' mark) draws nothing. Pushes each piece onto the swing's `found` and answers them.
+ * draw a Signature homed on the seats' monster (sorted by id), the first hit ends that hero's roll; a hero whose Trait roll found a piece on
+ * this kill (the Trait finds past the seats' mark) draws nothing. `kill` the monster's unit, `atMs` the instant. Pushes each piece onto the
+ * swing's `found` and answers them.
  */
-export function rollSignatures(seats, kind, kill, atMs) {
+export function rollSignatures(seats, kill, atMs) {
   if (!seats) return [];
-  const sg = seats.sg;
+  const sg = seats.sg, kind = seats.kind;
   const traitKeys = new Set(seats.finds ? seats.finds.slice(seats.mark).map((f) => f.key) : []);
   const p = sg.chance[kind] / seats.n;
   const out = [];

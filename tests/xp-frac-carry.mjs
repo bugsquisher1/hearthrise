@@ -74,6 +74,9 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { fixtureGround, FIXTURE_GRID, FIXTURE_INSTANCE, huntSessionFor, secretOf } from './hunt-fixture.mjs';
 import { seederFor } from '../supabase/functions/hr-accrue/hunt-seed.js';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); X3's Hearth run is inert machinery until its own
+   retirement, driven by the fixture rows planted in the loaded edge's index (tests/_fuel-runs.mjs). */
+import { plantEdgeFuelRuns } from './_fuel-runs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -207,6 +210,7 @@ async function load(base) {
   const buffs = await at('src/core/buffs.js');
   const tick = await at('supabase/functions/hr-accrue/tick.js');
   const cat = await at('supabase/functions/hr-accrue/catalogue.js');
+  plantEdgeFuelRuns(cat.FUEL_RUNS);
   /* THE HEARTH FIXTURE: a fuel run on Bones, its bag far past what an hour burns. */
   const hearthFixture = { activeId: 'fuel_bones', hp: 50, maxHp: 50, skills: { inner_flame: 5000000, defense: 200000 },
     inventory: { bones: 1000000 } };

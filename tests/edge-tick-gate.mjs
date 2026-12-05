@@ -115,6 +115,11 @@ import {
   MIN_SECRET_LEN, MAX_ROSTER, MAX_BODY_BYTES,
   CADENCE_MS_MIN, CADENCE_MS_MAX, FLUSH_MS_MIN, FLUSH_MS_MAX,
 } from '../supabase/functions/hr-accrue/tick.js';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill): the edge's index is empty and the artisan channel is
+   inert machinery until its own retirement. Its gate is still proven, so the shipped index the tick reads gets the fixture rows. */
+import { FUEL_RUNS as SHIPPED_FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
+import { plantEdgeFuelRuns } from './_fuel-runs.mjs';
+plantEdgeFuelRuns(SHIPPED_FUEL_RUNS);
 /* The collect path's statement — T-X1b requires the tick to issue these bytes. */
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));

@@ -199,11 +199,6 @@ function fileOfRow(row, files) {
 
 // ── THE PLAN (pure) ──────────────────────────────────────────────────────────
 /**
- * @param {{chain:string[], notes:Record<string,any>, fateRows:object[], from?:number, keep?:number[]}} input
- *   chain: every replayed file in replay order (applied or not); notes: file -> note; fateRows: fatesFrom(12-targets)
- * @returns {{plan:object[], edgeAfter:string|null, held:object[], blocked:object[], refusals:string[], owed:string[], files:object[], unfated:object}}
- */
-/**
  * The first sequence the next release plans: the first STAGED numbered file, or one past the chain's last numbered file when nothing is
  * STAGED (a release just shipped). Never a constant: a constant is the release before's start, and every file it shipped reads as owed.
  */
@@ -218,6 +213,12 @@ export function firstStagedSeq(chain, notes) {
   return first !== null ? first : last + 1;
 }
 
+/**
+ * @param {{chain:string[], notes:Record<string,any>, fateRows:object[], from?:number, keep?:number[]}} input
+ *   chain: every replayed file in replay order (applied or not); notes: file -> note; fateRows: fatesFrom(12-targets);
+ *   from: the first sequence planned (default firstStagedSeq)
+ * @returns {{from:number, plan:object[], edgeAfter:string|null, held:object[], blocked:object[], refusals:string[], owed:string[], files:object[], unfated:object}}
+ */
 export function planOf({ chain, notes, fateRows, from, keep = [] }, rules = RULES) {
   if (from === undefined || from === null) from = firstStagedSeq(chain, notes);
   const refusals = [];

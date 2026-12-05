@@ -84,8 +84,10 @@ const MUTANTS = {
     find: "raise exception using errcode = 'HR943', message = 'town_works lost the race'; end if;", repl: "return v_fault || jsonb_build_object('ok', false, 'project', p_project); end if;" },
   works_stale_total: { race: 'R9', why: 'the total isn\'t read again under the key: the second gift overwrites the first and the stage speaks twice', fn: GIVE,
     find: "    v_total := coalesce((select t.total from public.town_works_totals t where t.project_id = p_project), 0);\n    v_fault := public.hr_town_works_fault(v_p.min_gift, v_p.per_day, v_goal - v_total, v_given, p_amount);\n    if v_fault is not null then raise", repl: '    if v_fault is not null then raise' },
-  works_second_replay_gone: { race: 'R10', why: 'a second press of one key that waited on the hero\'s lock is never answered from the first', fn: GIVE,
-    find: "  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);\n  if v_r is not null then return public.hr_note_rejection('town_works', p_slot, v_r); end if;\n  select version into v_ver", repl: '  select version into v_ver' },
+  /* works_second_replay_gone RETIRED 2026-12-05: 1130-keys-under-lock's hr_intent_replay holds the key from the first read to the end of the
+     press, so a second press of one key is answered intent_in_flight before it reaches the hero's lock, and the replay read after that
+     lock can no longer be reached by a race (it survived in run 47497338414, R10 green). The property it guarded is now the key's hold,
+     raced by tests/key-under-lock.mjs KL-RACE with its own mutant (the helper without its claim); R10 still demands one charge. */
   chest_without_the_key: { race: 'R13', why: 'the chest writes the square without the Hearth\'s key, so two chests never meet there', fn: BURST,
     find: "  perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n", repl: '' },
   chest_eats_the_powder: { race: 'R11', why: 'the chest burns over a powder burning when it opens, which loses those seconds', fn: BURST,

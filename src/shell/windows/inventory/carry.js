@@ -3,10 +3,10 @@
 //   supabase/migrations/1136-carry-over.sql, docs/design/redesign/21-flame-temper-imbue-loot.md sections 2.3 and 2.6).
 //
 // A free Trait piece's row in the open slot's line (doll.js patchPieceFits) carries Carry over; its press opens this panel under the line:
-//     Carry over · File Breaker I                                      the piece's Traits, which all move
+//     Carry over · <the piece's Traits and ranks>                      every one of them moves
 //     Destroys: Steel Sword · Work: 1 h of 8 h 40 m left today          the server's work-hour and the hero's town day
 //     [icon] To: Rune Sword · Item Level 80                             one row a base in the bag or Storage that fits the slot
-//            Needs: 3 Muster Barrows parts (have 7) · 35,452 gp        [Carry over]
+//            Needs: 3 parts from The Muster Barrows (have 7) · 35,452 gp   [Carry over]
 // EVERY NUMBER IS THE SERVER'S (src/session/carry-over.js: hr_carry_quotes' answer for this hero and piece); nothing here prices, counts
 // or checks a rule. A row's Carry over is OFF until that answer says it may go: while the ask is out, after a refusal or a lost ask, for
 // the piece's own word (worn, listed, a Signature), the base's (a lower tier, already a Trait), the parts short, the hero's town day or the

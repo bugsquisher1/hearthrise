@@ -427,7 +427,12 @@ export const PENDING_SOURCE = Object.freeze({
      Rare row on its home monster, staged with its ground, src/data/catalogue-coherence.js UNREACHABLE.staged.) */
 });
 export const PENDING_CONSUMER = Object.freeze({
-  /* (prayer's row left with the skill, 2026-10-27: Inner Flame's regen rate is an ENGINE_SKILL_CONSUMERS row) */
+  /* (prayer's row left with the skill, 2026-10-27) */
+  /* THE OLD INNER FLAME SKILL (02-architecture.md 2b: the Inner Flame is the company's luck and gives no regeneration; 09-crafting.md 4.13
+     row 3: the fuel_* rows and the old skill's XP retire with F1). Its regen left with 1137-retire-old-flame-regen.sql; the skill row, its XP
+     and the fuel runs (the last artisan channel) leave in the follow-up named in HANDOFFS 2026-12-05 lane/cloud-company-flame, and this row
+     with them. */
+  inner_flame: 'retiring with the company flame (02 2b, 09 4.13 row 3): skill row and fuel runs, the follow-up lane, systems-engineer',
 });
 
 const EQUIP_TYPES = { weapon: 1, armor: 1, jewelry: 1, ammo: 1 };

@@ -337,10 +337,9 @@ export const REFUSAL_WORDS = Object.freeze({
   trade_too_large: MARKET_WORDS.trade_too_large,
   /* The connection and the session. */
   rate_limited: 'Too many changes, try again',
-  /* The Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn; intent-words.js adds the numbers it sent) */
+  /* The Great Hearth (hr_hearth_burn, 1137-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
-  flame_too_low: 'Inner Flame too low',
   hearth_limit: 'Daily fuel limit reached',
   hearth_busy: 'Great Hearth busy, try again soon',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */

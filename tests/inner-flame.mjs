@@ -17,13 +17,16 @@
 //                 takes the bones and pays exactly the bench's Inner Flame XP, journalled as one
 //                 `craft` ledger row naming the bones and the XP; a reload's tables say so.
 //   IF-2 REFUSE   a named fuel is refused, in words, while hunting (the Hearth is in town), with
-//                 none in the bag, for an item that is not a named fuel (Bones: a bench run), and
-//                 below its Inner Flame level; nothing moves on any of them.
-//   IF-3 NAMED    a Den Knot burns ONCE: the item leaves the bag, the catalogue's XP lands, one
-//                 craft row (intent hearth_burn:den_knot), one system line naming the hero, the body
-//                 at the Hearth; ANOTHER player's town read in the square carries the amber flame
-//                 (the shared surface); a retried key burns nothing twice; a second named fuel
-//                 queues behind the first.
+//                 none in the bag, and for an item that is not a named fuel (Bones: a bench run);
+//                 nothing moves on any of them.
+//   IF-3 NAMED    a Den Knot burns ONCE for a hero at Inner Flame 1 (1137-retire-old-flame-regen.sql:
+//                 no Level asked, no XP paid): the item leaves the bag, one craft row (intent
+//                 hearth_burn:den_knot) naming the burst, one system line naming the hero, the body
+//                 at the Hearth, the answer's envelope; ON THE CHAIN AS SHIPPED (1138-arm-inner-flame.sql
+//                 lights inner_flame) the company flame rises by its Level's burst, and a burn at the
+//                 room stands it over the room by the burst once, never further; ANOTHER player's town
+//                 read in the square carries the amber flame (the shared surface); a retried key burns
+//                 nothing twice; a second named fuel queues behind the first.
 //   IF-4 DISPLAY  the bag offers "Burn all N" / "Burn" from the server's counts and the
 //                 named fuel's "Burn"; the town read's flame is held on the local clock
 //                 and REPLACED by every answer; the World throws the hero's fuel only once it stands
@@ -76,10 +79,16 @@ export const MUTANTS = {
   burn_any_item: { arm: 'IF-2', why: 'any item the catalogue does not name burns as a named fuel',
     db: [BURN, '  select * into v_fuel from public.hr_hearth_named where item_id = p_item;\n  if not found then',
       '  select * into v_fuel from public.hr_hearth_named limit 1;\n  if not found then'] },
-  burn_level_ignored: { arm: 'IF-2', why: 'the fuel\'s Inner Flame level is never read',
-    db: [BURN, '  if v_lv < v_fuel.req_lv then', '  if false then'] },
-  burn_keeps_item: { arm: 'IF-3', why: 'the burn pays the XP and keeps the fuel',
-    db: [BURN, "           'items', jsonb_build_object(p_item, -1),\n", ''] },
+  /* (burn_level_ignored left with the gate it planted on, 1137: a named fuel asks no Inner Flame Level) */
+  burn_keeps_item: { arm: 'IF-3', why: 'the burn keeps the fuel',
+    db: [BURN, "             'items', jsonb_build_object(p_item, -1),\n", ''] },
+  /* (lane/cloud-company-flame, 1137) the old skill trains again; the burst is lost, or stacks past room + burst */
+  burn_trains_old_skill: { arm: 'IF-3', why: 'a named fuel pays the old Inner Flame skill its catalogue XP again',
+    db: [BURN, "             'items', jsonb_build_object(p_item, -1),\n", "             'items', jsonb_build_object(p_item, -1), 'xp', jsonb_build_object('inner_flame', v_fuel.xp),\n"] },
+  burst_lost: { arm: 'IF-3', why: 'the lit burn journals a burst and never raises the company flame',
+    db: [BURN, '      update public.company_flame set height_mpts = v_h1, updated_at = now() where user_id = v_uid;', '      null;'] },
+  burst_unbounded: { arm: 'IF-3', why: 'a burn over the room stacks another burst',
+    db: [BURN, 'least(v_fl.height_mpts + v_burst, public.hr_flame_room_mpts(v_fl.flame_level) + v_burst)', 'v_fl.height_mpts + v_burst'] },
   flame_not_shared: { arm: 'IF-3', why: 'the town read never carries the flame to the square',
     db: ['public.hr_town_view(integer,text,integer,integer,bigint,integer,integer)', "    'hearth', public.hr_hearth_flame_of(p_map),\n", "    'hearth', null,\n"] },
   queue_overlaps: { arm: 'IF-3', why: 'a second named fuel starts now, over the first colour',
@@ -194,12 +203,8 @@ const ARMS = {
                      values ($1, $2, 0, 'mill_cellar', now(), now(), now(), now(), $3)`, [idem(), U1, inst]);
     say(await burn(db, U1, 'den_knot'), 'hunting');
     await db.query('delete from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [U1]);
-    /* below its level (Den Knot: the catalogue's req_lv) */
-    const need = Number(await one(db, "select req_lv from public.hr_hearth_named where item_id = 'den_knot'"));
     await setXp(db, U1, 0);
-    const low = await burn(db, U1, 'den_knot');
-    say(low, 'flame_too_low');
-    if (low && (low.need !== need || low.have !== 1)) out.push('the level refusal says ' + JSON.stringify(low) + ', not need ' + need + ' have 1');
+    /* (the "below its level" refusal left with the old skill's gate, 1137: IF-3 burns at Inner Flame 1) */
     /* nothing moved */
     if ((await qty(db, U1, 'den_knot')) !== 1 || (await qty(db, U1, 'bones')) !== 3 || (await xp(db, U1)) !== 0
       || Number(await one(db, 'select count(*) from public.hearth_flames where user_id = $1', [U1])) !== 0) out.push('a refused burn moved something');
@@ -215,14 +220,23 @@ const ARMS = {
     if (!fuel) return ['CONTROL: the generated catalogue has no Den Knot'];
     await put(db, U1, 'den_knot', 2);
     await put(db, U1, 'rat_kings_knot', 1);
-    await setXp(db, U1, await levelXp(db, Math.max(fuel.req_lv, 5)));
+    /* Inner Flame 1, under the Den Knot's old req_lv (1137: no Level is asked) */
+    await setXp(db, U1, 0);
+    if (!(fuel.req_lv > 1)) out.push('CONTROL: the Den Knot\'s old req_lv is ' + fuel.req_lv + ', so Level 1 proves no gate');
+    /* THE CHAIN AS SHIPPED: 1138-arm-inner-flame.sql lights the company flame */
+    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1138-arm-inner-flame.sql lights it for v0.3.0');
+    const burst = Number(await one(db, 'select public.hr_flame_burst_mpts(1)'));
+    const room = Number(await one(db, 'select public.hr_flame_room_mpts(1)'));
     const x0 = await xp(db, U1);
     const key = idem();
     const r = await burn(db, U1, 'den_knot', key);
-    if (!r || r.ok !== true) return ['the Den Knot was refused: ' + JSON.stringify(r)];
+    if (!r || r.ok !== true) return ['the Den Knot was refused at Inner Flame 1: ' + JSON.stringify(r)];
     if ((await qty(db, U1, 'den_knot')) !== 1) out.push('the burn left ' + (await qty(db, U1, 'den_knot')) + ' Den Knots (want 1 of 2)');
-    if ((await xp(db, U1)) - x0 !== fuel.xp) out.push(`the burn paid ${(await xp(db, U1)) - x0} Inner Flame XP, the catalogue ${fuel.xp}`);
-    if (Number(await one(db, "select count(*) from public.player_ledger where user_id = $1 and kind = 'craft' and intent = 'hearth_burn:den_knot'", [U1])) !== 1) out.push('no single craft row for the burn');
+    if ((await xp(db, U1)) !== x0 || 'xp' in r) out.push(`the burn paid ${(await xp(db, U1)) - x0} old Inner Flame XP (answer ${JSON.stringify(r.xp)}): the skill retired (1137)`);
+    if (!r.envelope || typeof r.envelope !== 'object') out.push('the answer carries no envelope (rule 11)');
+    const fire = async () => Number(await one(db, 'select height_mpts from public.company_flame where user_id = $1', [U1]));
+    if (!(burst > 0) || Number(r.burst_mpts) !== burst || await fire() !== burst || Number(r.envelope && r.envelope.flame && r.envelope.flame.height) !== burst) out.push(`the lit burn rose the company flame to ${await fire()} (answer ${r.burst_mpts}), want the Level 1 burst ${burst}`);
+    if (Number(await one(db, "select count(*) from public.player_ledger where user_id = $1 and kind = 'craft' and intent = 'hearth_burn:den_knot' and (meta->>'burst_mpts')::bigint = $2", [U1, burst])) !== 1) out.push('no single craft row for the burn naming its burst');
     if (Number(await one(db, "select count(*) from public.chat_messages where from_id = $1 and channel = 'system' and body = 'fed the Great Hearth a [[item:den_knot]].'", [U1])) !== 1) out.push('no system line for the burn');
     if (!r.me || r.me.station !== 'hearth') out.push('the burner is not set at the Hearth: ' + JSON.stringify(r.me));
     /* THE SHARED SURFACE: another player in the square reads the colour */
@@ -236,6 +250,15 @@ const ARMS = {
     const k2 = await burn(db, U1, 'rat_kings_knot');
     if (!k2 || k2.ok !== true) out.push('the second named fuel was refused: ' + JSON.stringify(k2));
     else if (k2.flame.from_ms !== r.flame.until_ms) out.push(`the second colour starts at ${k2.flame.from_ms}, not where the first ends (${r.flame.until_ms})`);
+    /* AT THE ROOM: one burst over it, never a second (21 section 1.2: a named fuel over the room by at most its burst) */
+    await db.query('update public.company_flame set height_mpts = $2 where user_id = $1', [U1, room]);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [U1]);
+    const k3 = await burn(db, U1, 'den_knot');
+    if (!k3 || k3.ok !== true || await fire() !== room + burst) out.push(`a burn at the room stood the fire at ${await fire()}, want ${room + burst}: ` + JSON.stringify(k3 && { ok: k3.ok, error: k3.error }));
+    await put(db, U1, 'den_knot', 1);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [U1]);
+    const k4 = await burn(db, U1, 'den_knot');
+    if (!k4 || k4.ok !== true || await fire() !== room + burst || Number(k4.burst_mpts) !== 0) out.push(`a burn over the room stood the fire at ${await fire()}, want it held at ${room + burst}: ` + JSON.stringify(k4 && { ok: k4.ok, error: k4.error, burst: k4.burst_mpts }));
     return out;
   },
 
@@ -249,8 +272,9 @@ const ARMS = {
     const st = { cs: cs({ den_knot: 1 }, { inner_flame: { xp: 0, level: 1 } }), qty: new Map([['den_knot', 1]]), eq: {}, bar: null, shop: null, rules: null };
     const prim = ST.primaryOf(st, 'den_knot');
     if (!prim || prim[0] !== 'hearth' || prim[1] !== 'Burn') out.push('the Den Knot offers ' + JSON.stringify(prim));
+    /* (1137) a named fuel asks no Inner Flame Level: the Den Knot at Inner Flame 1 is offered, nothing blocks it */
     const why = BU.namedBlock(cs({ den_knot: 1 }, { inner_flame: { xp: 0, level: 1 } }), 'den_knot');
-    if (why !== 'Den Knot: requires Inner Flame ' + HD.NAMED_FUELS.den_knot.req + ', now 1') out.push('the Den Knot below its level says ' + JSON.stringify(why));
+    if (why !== '' || !(HD.NAMED_FUELS.den_knot.req > 1)) out.push('the Den Knot at Inner Flame 1 says ' + JSON.stringify(why));
     if (!IL.usesOf('lamp_jelly').some((l) => /Great Hearth/.test(l))) out.push('the Lamp Jelly tooltip names no Hearth');
     /* THE TOWN READ'S FLAME: on the local clock, replaced by every answer */
     const clock = 1000;

@@ -78,9 +78,7 @@ export function heroSetup(o) {
     borrowed,
     /* a handed borrow's price (talent-rows.js lentModsOf); absent with none */
     ...(Object.keys(lentPm).length ? { lentPm: Object.freeze(lentPm) } : {}),
-    /* THE LEVEL THE BAR WAS PLACED AT and what it was placed from (heroAtLevel below), only where a Level decides any of it (the start
-       bar's store food, a build's lent moves) and the caller named the Level: the settle names the window's start (hunt-settle.js), and
-       the engine places it again at the Level each boundary stands at, so a window's cut never moves what the hero buys or may cast */
+    /* THE LEVEL THE BAR WAS PLACED AT and its source (heroAtLevel), only where a Level decides it (a start bar, a build) and was named */
     ...(Number.isInteger(o.level) && (fresh || talents) ? { barLevel: o.level, barSource: { weaponType: o.weaponType || 'neutral',
       bar: Array.isArray(o.bar) ? o.bar : [], ...(Array.isArray(o.borrowed) && o.borrowed.length ? { borrowed: o.borrowed } : {}) } } : {}),
     /* the build and the weapon's discipline the settle grants it on at every boundary (combat-sim.js syncUnit); absent with no build */
@@ -116,9 +114,8 @@ export function heroSetup(o) {
   };
 }
 
-/* THE PART OF A HERO ITS LEVEL DECIDES (`o.level`): the moves the build lends at that Level (a borrow only opens, so the bar holds every one
-   it may cast), the moves handed whole, and the bar they and the discipline's allow, whose start bar buys that Level's store food
-   (conditions.js placeBar, `fresh`). heroSetup places it at the Level the settle read; heroAtLevel places it again from `barSource`. */
+/* THE PART OF A HERO ITS LEVEL DECIDES (`o.level`): the build's lent moves, the handed ones, and the bar they allow, whose start bar buys
+   that Level's store food (conditions.js placeBar `fresh`) */
 function placedAt(o, role, talents) {
   const native = disciplineAbilities(disciplineOf(o.weaponType || 'neutral'));
   const discipline = disciplineOf(o.weaponType || 'neutral');
@@ -138,13 +135,9 @@ function placedAt(o, role, talents) {
   return { slots: bar.rows, fresh: bar.fresh, borrowed, lentPm, discipline };
 }
 
-/**
- * THE HERO AT THE LEVEL A BOUNDARY STANDS AT (lane/settle-window-parity, CLAUDE.md section 6 one engine): the bar and the borrowed moves
- * placed again from `barSource` when `level` is not the one they were placed at (`barLevel`), IN PLACE on `hero` (the engine's own copy,
- * src/core/member.js). The settle builds each window's hero at the Level the window starts at (hunt-settle.js), so without this a hero that
- * gained a Level mid-window kept the old Level's store food and lends until the next settle: the hunt viewed (short windows) switched within
- * seconds and the hunt with the browser closed (90 s flushes, hours of catch-up) minutes or hours later. Answers whether it moved anything.
- */
+/** THE HERO AT A BOUNDARY'S LEVEL (lane/settle-window-parity): its bar and borrows placed again from `barSource`, in place on the engine's
+    copy (member.js), when `level` is not `barLevel`. The settle builds each window's hero at its start Level (hunt-settle.js), so a Level
+    gained mid-window kept the old store food until the next settle: seconds viewed, hours closed. Answers whether it moved anything. */
 export function heroAtLevel(hero, level) {
   const src = hero && hero.barSource;
   if (!src || !Number.isInteger(level) || level < 1 || level === hero.barLevel) return false;

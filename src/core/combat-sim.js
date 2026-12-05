@@ -155,8 +155,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
 const PIPELINE_SNAP = Object.freeze(['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']);
 function syncUnit(u, m, roles, atMs) {
   const snap = m.snapshot(m.state);
-  /* THE BAR AND THE BORROWS AT THE LEVEL NOW (hunt-spawn.js heroAtLevel): the start bar's store food and a build's lent moves are the
-     Level's, placed again here as the next window's settle would place them, so a hunt plays the same however its windows are cut */
+  /* THE BAR AND THE BORROWS AT THE LEVEL NOW (hunt-spawn.js heroAtLevel), as the next window's settle would place them */
   heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */

@@ -25,14 +25,14 @@ for (const g of WEAPON_GLOW.gold) {
 }
 
 const atlas = (set) => ({ m: JSON.parse(fs.readFileSync('assets/world/atlas-' + set + '.json', 'utf8')), img: decodePNG(fs.readFileSync('assets/world/atlas-' + set + '.png')) });
-const hero = { heroes: atlas('heroes'), factionwear: atlas('factionwear') };
+const hero = { heroes: atlas('heroes'), farheroes: atlas('farheroes'), factionwear: atlas('factionwear') };
 const keys = Object.fromEntries(Object.keys(WEAPON_SETS).map((s) => [s, atlas(s)]));
 const frame = (a, [x, y]) => {
   const px = new Uint8ClampedArray(64 * 64 * 4);
   for (let j = 0; j < 64; j++) px.set(a.img.data.subarray(((y + j) * a.img.width + x) * 4, ((y + j) * a.img.width + x + 64) * 4), j * 256);
   return px;
 };
-const baseOf = (sprite) => (hero.heroes.m.sprites[sprite] ? hero.heroes : hero.factionwear);
+const baseOf = (sprite) => Object.values(hero).find((h) => h.m.sprites[sprite]);
 const keyOf = (sprite) => { const set = weaponSetOf(sprite); return set ? { a: keys[set], k: keys[set].m.sprites[sprite + '_weapon'] } : null; };
 /** One frame's weapon pixels and its rings, as the glow makes them: { weapon, rings, px }. */
 function glowOf(sprite, anim, dir, i) {

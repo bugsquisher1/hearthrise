@@ -49,7 +49,7 @@ try {
   const a = await world.play({ account: 'marlow', viewport: { width: 1440, height: 900 }, shots });
   const page = a.page;
   const masks = [];
-  page.on('request', (r) => { if (/atlas-hunt-masks/.test(r.url())) masks.push(r.url()); });
+  page.on('request', (r) => { if (/atlas-[a-z-]*masks/.test(r.url())) masks.push(r.url()); });
 
   /* ── CW-1 ── (the driver's sign-in has already landed on the characters screen) */
   await page.waitForTimeout(800);

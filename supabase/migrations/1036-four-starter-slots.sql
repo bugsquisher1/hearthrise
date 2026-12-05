@@ -25,7 +25,8 @@
 -- 9 slots were bought for 385,000 gold by 4 accounts (COUNTED, production, 2026-11-21). No refund (Tyler 2026-11-07, 2026-11-09): no
 --   player row is written. A bought slot stays owned (now as a starter, and its character_slot flag row stays, read by clause 2 as
 --   before); a hero in any slot stays where it is. §1 proves, on the database it runs on, that every account's heroes (player_state,
---   byte for byte), purse and owned slots are untouched or larger. Release note: "All four hero slots are free. Gold paid for slots is
+--   byte for byte), purse and owned slots are untouched or larger, and that each owns at least slots 0-3: an account already holding
+--   heroes in more (production has one with heroes in slots 0-4, apply dry run 2026-12-04) keeps every one of them. Release note: "All four hero slots are free. Gold paid for slots is
 --   not returned."
 --
 -- ── CONCURRENCY ────────────────────────────────────────────────────────────
@@ -84,9 +85,10 @@ begin
            is distinct from b.value->>'heroes'
       or (select w.gold from public.account_wallet w where w.user_id = b.key::uuid) is distinct from (b.value->>'purse')::bigint
       or not (public.hr_hero_slots_of(b.key::uuid) @> (b.value->'owned'))
-      or public.hr_hero_slots_of(b.key::uuid) is distinct from '[0,1,2,3]'::jsonb;
+      -- AT LEAST the four starters: an account already holding more (a hero in slot 4 from an older catalogue, clause 1) passes untouched
+      or not (public.hr_hero_slots_of(b.key::uuid) @> '[0,1,2,3]'::jsonb);
   if v_bad is not null then
-    raise exception 'four-starter-slots §1: an account''s heroes or purse moved, or it does not own the four slots: %', left(v_bad::text, 600);
+    raise exception 'four-starter-slots §1: an account''s heroes or purse moved, or it does not own at least the four slots: %', left(v_bad::text, 600);
   end if;
 end $mig$;
 

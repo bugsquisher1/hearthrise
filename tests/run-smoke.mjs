@@ -1639,8 +1639,9 @@ const run = async () => {
        Every account owns all four hero slots from its first second and nothing is for sale (Tyler 2026-11-21,
        1036-four-starter-slots.sql): src/data/shops.js HERO_SLOTS bound to public.hr_hero_slots, a new account
        owning every slot and making a hero in each through hr_create_hero, slot 4 and 5 refused, the purchase
-       gone from the schema and the client surface, and a live-shaped account that bought a slot kept whole
-       (its heroes byte for byte, no refund). `--mutate` plants three defects; each must read RED by its arm. */
+       gone from the schema and the client surface, a live-shaped account that bought a slot kept whole
+       (its heroes byte for byte, no refund), and one holding five heroes (slots 0-4, as production has) applying
+       1036 untouched. `--mutate` plants its defects; each must read RED by its arm. */
     const heroSlotProblems = await heroSlotBuyGuard();
     if (heroSlotProblems.length) {
       console.log('\nHero slots — FAILED:');

@@ -15,6 +15,8 @@
 //   HS-MAKE  that account makes a hero in each slot through hr_create_hero; slot 4 and 5 are slot_not_owned, 6 bad_slot
 //   HS-GONE  the purchase is gone: no hr_buy_hero_slot in the schema or on the client surface, no character_slot unlock row
 //   HS-LIVE  the live-shaped account: its heroes byte for byte, its purse not refunded, all four slots owned
+//   HS-LARGER an account holding MORE than the four (heroes in slots 0-4, as production has one: apply dry run 2026-12-04) applies
+//            1036 untouched: all five heroes byte for byte, all five still there at the chain's end, slots 0-4 still owned
 //
 // mutant-anchors: supabase/migrations/1036-four-starter-slots.sql
 //
@@ -31,12 +33,16 @@ const MIG = '1036-four-starter-slots.sql';
 const FB5_LAST = '1039-account-coach.sql';
 const OLD = '00000000-0000-4000-8000-0000000f5001';
 const NEW = '00000000-0000-4000-8000-0000000f5002';
-const AFTER_FB5 = `create temp table zz_hsb_after as select md5(string_agg(to_jsonb(ps)::text, '|' order by ps.slot)) as heroes from public.player_state ps where ps.user_id = '${OLD}';`;
+const BIG = '00000000-0000-4000-8000-0000000f5003';
+const HEROES_OF = (uid) => `(select md5(string_agg(to_jsonb(ps)::text, '|' order by ps.slot)) from public.player_state ps where ps.user_id = '${uid}')`;
+const AFTER_FB5 = `create temp table zz_hsb_after as select ${HEROES_OF(OLD)} as heroes, ${HEROES_OF(BIG)} as big;`;
 /* Each mutant drops 1036's own §3 self-check, so it is this guard that must see the defect. */
 const NO_SELF_CHECK = ['  -- (a) the catalogue: three starter rows at no cost; with slot 0 an account holds exactly as many heroes as may play at once.\n', '  return;\n'];
 
 /* An account as production holds one: heroes in 0 and 1, slot 1 bought (the flag row), a purse. Planted before 1036 by its owner's
-   own creation calls, so every row is what the chain makes. */
+   own creation calls, so every row is what the chain makes. BIG is the other live shape: heroes in slots 0-4, slot 4 from the older
+   catalogue that sold it (2026-09-08-hero-slot-buy.sql, slots 1-4), so the plant lists slot 4 for its creation call and takes it out
+   again, and the hero there owns it by clause 1 (grandfather) as production's does. */
 const PLANT = `
 insert into auth.users (id) values ('${OLD}') on conflict do nothing;
 insert into public.profiles (id) values ('${OLD}') on conflict do nothing;
@@ -46,8 +52,23 @@ select public.hr_create_character(0);
 insert into public.player_progress (user_id, slot, kind, key, value, period_key) values ('${OLD}', 0, 'flag', 'character_slot:1', 1, '');
 select public.hr_create_character(1);
 update public.account_wallet set gold = 12345 where user_id = '${OLD}';
-create temp table zz_hsb_before as select md5(string_agg(to_jsonb(ps)::text, '|' order by ps.slot)) as heroes from public.player_state ps where ps.user_id = '${OLD}';
 select set_config('request.jwt.claim.sub', '', false);
+insert into auth.users (id) values ('${BIG}') on conflict do nothing;
+insert into public.profiles (id) values ('${BIG}') on conflict do nothing;
+insert into public.hr_access_allowlist (user_id, note) values ('${BIG}', 'hero-slot-buy five') on conflict do nothing;
+insert into public.hr_hero_slots (slot_id, name, cost_gold, starter) values (4, 'hero-slot-buy fifth', 0, true);
+select set_config('request.jwt.claim.sub', '${BIG}', false);
+select public.hr_create_character(0);
+insert into public.player_progress (user_id, slot, kind, key, value, period_key)
+  values ('${BIG}', 0, 'flag', 'character_slot:1', 1, ''), ('${BIG}', 0, 'flag', 'character_slot:2', 1, ''), ('${BIG}', 0, 'flag', 'character_slot:3', 1, '');
+select public.hr_create_character(1);
+select public.hr_create_character(2);
+select public.hr_create_character(3);
+select public.hr_create_character(4);
+select set_config('request.jwt.claim.sub', '', false);
+delete from public.hr_hero_slots where slot_id = 4;
+create temp table zz_hsb_before as select ${HEROES_OF(OLD)} as heroes, ${HEROES_OF(BIG)} as big,
+  (select jsonb_agg(ps.slot order by ps.slot) from public.player_state ps where ps.user_id = '${BIG}') as big_slots;
 `;
 
 const one = async (db, sql, params = []) => { const r = await db.query(sql, params); return r.rows[0] ? Object.values(r.rows[0])[0] : null; };
@@ -91,6 +112,12 @@ export async function rules(db, before) {
   arm('HS-LIVE', before.afterFb5 === before.heroes, 'the live account\'s heroes moved');
   arm('HS-LIVE', Number(await one(db, 'select gold from public.account_wallet where user_id = $1', [OLD])) === 12345, 'the live account\'s purse moved (no refund, no charge)');
   arm('HS-LIVE', JSON.stringify(await one(db, 'select public.hr_hero_slots_of($1)', [OLD])) === all, 'the live account does not own all four slots');
+  /* HS-LARGER: the plant made five heroes, FB-5 moved none of them, and at the chain's end all five stand and own their slots */
+  const five = JSON.stringify([0, 1, 2, 3, 4]);
+  arm('HS-LARGER', JSON.stringify(before.bigSlots) === five && typeof before.big === 'string', 'the plant made heroes in ' + JSON.stringify(before.bigSlots) + ', not slots 0-4');
+  arm('HS-LARGER', before.bigAfterFb5 === before.big, 'an account with five heroes had its heroes moved by FB-5');
+  arm('HS-LARGER', JSON.stringify(await one(db, 'select jsonb_agg(slot order by slot) from public.player_state where user_id = $1', [BIG])) === five, 'an account with five heroes lost one');
+  arm('HS-LARGER', JSON.stringify(await one(db, 'select public.hr_hero_slots_of($1)', [BIG])) === five, 'an account with five heroes owns ' + JSON.stringify(await one(db, 'select public.hr_hero_slots_of($1)', [BIG])));
   return fails;
 }
 
@@ -104,7 +131,9 @@ async function boot(patches) {
     patches ? { patches: new Map([[MIG, patches]]), fullChain: 'the later files of FB-5 (1037-1039) read hr_hero_slots and must still apply' } : {}));
   const db = r.db || r;
   if (!next) await db.exec(AFTER_FB5);   // FB-5's file is the chain's last
-  const before = { heroes: await one(db, 'select heroes from zz_hsb_before'), afterFb5: await one(db, 'select heroes from zz_hsb_after') };
+  const before = { heroes: await one(db, 'select heroes from zz_hsb_before'), afterFb5: await one(db, 'select heroes from zz_hsb_after'),
+    big: await one(db, 'select big from zz_hsb_before'), bigSlots: await one(db, 'select big_slots from zz_hsb_before'),
+    bigAfterFb5: await one(db, 'select big from zz_hsb_after') };
   return { db, before };
 }
 
@@ -122,6 +151,10 @@ const MUTANTS = [
      offer any more, and the server saying "nothing for sale" is this guard's subject, read strictly (=== null) */
   ['the account view renames its slot offer (HS-OWN)', [NO_SELF_CHECK, ['-- ── §2 THE PURCHASE LEAVES ─', "do $zz$ begin execute replace(replace(pg_get_functiondef('public.hr_account_view(uuid,integer)'::regprocedure), chr(13), ''), '''hero_slot_offer'', (', '''slot_offer'', ('); end $zz$;\n-- ── §2 THE PURCHASE LEAVES ─"]], 'HS-OWN'],
   ['the free slots refund the gold paid (HS-LIVE)', [NO_SELF_CHECK, ['-- ── §2 THE PURCHASE LEAVES ─', "update public.account_wallet set gold = gold + 300000 where user_id in (select user_id from public.player_progress where key like 'character_slot:%');\n-- ── §2 THE PURCHASE LEAVES ─"]], 'HS-LIVE'],
+  /* the apply dry run's refusal (2026-12-04): §1 demanding EXACTLY four slots refuses the five-hero account, so the file cannot apply */
+  ['§1 demands exactly the four slots (HS-LARGER)', [NO_SELF_CHECK, ["      or not (public.hr_hero_slots_of(b.key::uuid) @> '[0,1,2,3]'::jsonb);", "      or public.hr_hero_slots_of(b.key::uuid) is distinct from '[0,1,2,3]'::jsonb;"]], 'replay: ' + MIG + ': four-starter-slots §1'],
+  /* a §1 that "makes room" by evicting the fifth hero instead of passing it untouched */
+  ['§1 evicts a hero past the four (HS-LARGER)', [NO_SELF_CHECK, ['-- ── §2 THE PURCHASE LEAVES ─', "delete from public.player_state where slot > 3;\n-- ── §2 THE PURCHASE LEAVES ─"]], 'HS-LARGER'],
 ];
 
 async function main() {
@@ -130,7 +163,12 @@ async function main() {
     for (const [name, patch, expect] of MUTANTS) {
       let fails;
       try { const { db, before } = await boot(patch); fails = await rules(db, before); }
-      catch (e) { if (e && e.harness) throw e; fails = ['replay: ' + String(e && e.message).split('\n')[0]]; }
+      catch (e) {
+        if (e && e.harness) throw e;
+        /* a file that refuses names itself and its refusal (e.failures), so a mutant a migration's own assertion refuses is caught by name */
+        fails = e && Array.isArray(e.failures) && e.failures.length ? e.failures.map((f) => 'replay: ' + f.file + ': ' + f.error)
+          : ['replay: ' + String(e && e.message).split('\n')[0]];
+      }
       await closeReplays();
       const caught = fails.some((f) => f.startsWith(expect));
       console.log((caught ? '  ✓ ' : '  ✗ MISSED ') + name + (caught ? '' : ' (' + fails.join(' | ') + ')'));

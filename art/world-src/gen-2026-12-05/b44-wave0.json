@@ -1,0 +1,33 @@
+{
+ "calls": {
+  "captain_hask-hit": {
+   "object": "3de1b017-1ac7-4bb6-9976-553fc6a51e27",
+   "directions": [
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  },
+  "lord_krell-hit": {
+   "object": "ff5a6489-753d-4eac-90b4-adcbc0ee3541",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  }
+ }
+}

@@ -1,0 +1,193 @@
+{
+ "calls": {
+  "b42-ford-landmark": {
+   "path": "/map-objects",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "object_id",
+    "status"
+   ],
+   "jobs": [
+    "1f662b73-fcfa-4eb3-b4b9-5337fdefdfa4"
+   ],
+   "object_id": "eb033e0d-4c0d-43f4-8561-a9144fc64cf3",
+   "balance_before": 5133,
+   "balance_after_submit": 5133,
+   "status": "completed",
+   "usage": 1,
+   "saved": 1
+  },
+  "b41-wick-landmark": {
+   "path": "/map-objects",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "object_id",
+    "status"
+   ],
+   "jobs": [
+    "0356da25-fbf0-4f8d-a8a2-3d18911f3d4d"
+   ],
+   "object_id": "7ca83854-5629-4a73-8700-50cf376d3add",
+   "balance_before": 5165,
+   "balance_after_submit": 5165,
+   "status": "completed",
+   "usage": 1,
+   "saved": 1,
+   "lr_keys": [
+    "image",
+    "status",
+    "metadata",
+    "object_id",
+    "storage_url",
+    "billing_usage"
+   ]
+  },
+  "b45-slime-frame": {
+   "path": "/create-object-pro-flash",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "object_id",
+    "status",
+    "estimated_generations",
+    "first_direction_generated"
+   ],
+   "jobs": [
+    "bf672cad-0d90-480d-ae51-1967b6964fcf"
+   ],
+   "object_id": "e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531",
+   "balance_before": 5165,
+   "balance_after_submit": 5165,
+   "status": "completed",
+   "usage": 5,
+   "saved": 1
+  },
+  "b42-ford-water": {
+   "path": "/tilesets",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "tileset_id",
+    "status"
+   ],
+   "jobs": [
+    "89edb58f-e6c9-4e6d-a8d1-057dbf55c5c0"
+   ],
+   "tileset_id": "d7f13216-bef3-4127-bc0e-dd746b557bc2",
+   "balance_before": 5133,
+   "balance_after_submit": 5133,
+   "status": "completed",
+   "usage": 15,
+   "saved": 0,
+   "lr_keys": [
+    "seed",
+    "type",
+    "status",
+    "progress",
+    "tileset_id",
+    "request_type",
+    "tileset_name",
+    "billing_usage",
+    "generation_id",
+    "usage_cost_usd",
+    "billing_charged",
+    "transition_size",
+    "saved_to_database",
+    "tileset_description",
+    "generation_started_at",
+    "original_image_n_colors",
+    "quantized_image_n_colors"
+   ]
+  },
+  "b41-wick-floorA": {
+   "path": "/tilesets",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "tileset_id",
+    "status"
+   ],
+   "jobs": [
+    "121d1daf-9418-483e-8b06-e7c9cac53a76"
+   ],
+   "tileset_id": "8092e693-610e-404d-817d-4c83c1e1fa35",
+   "balance_before": 5133,
+   "balance_after_submit": 5133,
+   "status": "completed",
+   "usage": 15,
+   "saved": 0,
+   "lr_keys": [
+    "seed",
+    "type",
+    "status",
+    "progress",
+    "tileset_id",
+    "request_type",
+    "tileset_name",
+    "billing_usage",
+    "generation_id",
+    "usage_cost_usd",
+    "billing_charged",
+    "transition_size",
+    "saved_to_database",
+    "tileset_description",
+    "generation_started_at",
+    "original_image_n_colors",
+    "quantized_image_n_colors"
+   ]
+  },
+  "b43-keyart-r1": {
+   "path": "/generate-image-v2",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "status"
+   ],
+   "jobs": [
+    "a7c210eb-ae16-42e7-961a-c4dfff76fe19"
+   ],
+   "balance_before": 5165,
+   "balance_after_submit": 5165,
+   "status": "completed",
+   "usage": 25,
+   "saved": 1
+  },
+  "b44-hask-hit-s": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "res_keys": [
+    "usage",
+    "animation_group_id",
+    "mode",
+    "frame_count",
+    "display_name",
+    "description",
+    "object_id",
+    "submissions",
+    "enhanced_prompt",
+    "enhance_usage"
+   ],
+   "jobs": [
+    "a75f755e-7e3b-473f-be18-b5c6d4b8847a"
+   ],
+   "object_id": "3de1b017-1ac7-4bb6-9976-553fc6a51e27",
+   "balance_before": 5165,
+   "balance_after_submit": 5165,
+   "status": "completed",
+   "usage": 1,
+   "saved": 7
+  }
+ },
+ "balance_after_all": 5102,
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): first samples of briefs 41-45",
+ "read": {
+  "b41-wick-floorA": "FAIL: the furrows read as hard diagonal stripes, the stubble a flat bright sand (palette-locked, no style image: the API refuses palette + style image together)",
+  "b42-ford-water": "FAIL: the water is a repeating scale pattern, reads as a floor (brief 42 REJECT)",
+  "b41-wick-landmark": "FAIL: map-objects (1 gen) drew a flat olive monochrome barn",
+  "b42-ford-landmark": "FAIL: a toy cart, no ford, no reeds",
+  "b43-keyart-r1": "PASS for the art director to pick: the hearth, the walled square at dusk, three backs to us; check the outfits against the shipped three",
+  "b44-hask-hit-s": "PASS: the head and shoulders rock, the feet and the sword hold; batch run (b44/)",
+  "b45-slime-frame": "PASS: a dark jelly with a rat skull and bones inside, no face; on 48 like the rat. Rotations and clips not yet made (40 more)"
+ }
+}

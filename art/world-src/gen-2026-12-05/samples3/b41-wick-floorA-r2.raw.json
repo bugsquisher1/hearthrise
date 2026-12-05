@@ -1,0 +1,23 @@
+{
+ "seed": 1148398584,
+ "type": "done",
+ "status": "completed",
+ "progress": 0.4471959045728047,
+ "tileset_id": "26c714b0-6da5-41c6-a736-533f215dd533",
+ "request_type": "tileset",
+ "tileset_name": "dark tilled farm soil, loose clods and shallow ↗ patchy short dry stubble grass with bare earth",
+ "billing_usage": {
+  "usd": 0,
+  "type": "generations",
+  "generations": 15
+ },
+ "generation_id": "f49084f5-8a79-451c-8330-5d82ae62a0a8",
+ "usage_cost_usd": 0.115,
+ "billing_charged": true,
+ "transition_size": 0,
+ "saved_to_database": true,
+ "tileset_description": "dark tilled farm soil, loose clods and shallow uneven furrows that wander, no straight lines, no stripes → patchy short dry stubble grass with bare earth showing through",
+ "generation_started_at": "2026-12-05T19:10:50.092477+00:00",
+ "original_image_n_colors": 50,
+ "quantized_image_n_colors": 12
+}

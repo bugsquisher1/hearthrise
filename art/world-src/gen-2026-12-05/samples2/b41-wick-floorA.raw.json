@@ -1,0 +1,23 @@
+{
+ "seed": 388993105,
+ "type": "done",
+ "status": "completed",
+ "progress": 0.20924570480982463,
+ "tileset_id": "8092e693-610e-404d-817d-4c83c1e1fa35",
+ "request_type": "tileset",
+ "tileset_name": "plowed dark earth in straight furrows ↗ short dry stubble grass",
+ "billing_usage": {
+  "usd": 0,
+  "type": "generations",
+  "generations": 15
+ },
+ "generation_id": "cd579d6c-5878-488a-9269-ae83a3460992",
+ "usage_cost_usd": 0.115,
+ "billing_charged": true,
+ "transition_size": 0,
+ "saved_to_database": true,
+ "tileset_description": "plowed dark earth in straight furrows → short dry stubble grass",
+ "generation_started_at": "2026-12-05T19:08:23.629847+00:00",
+ "original_image_n_colors": 60,
+ "quantized_image_n_colors": 11
+}

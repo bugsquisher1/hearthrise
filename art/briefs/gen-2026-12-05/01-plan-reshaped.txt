@@ -1,0 +1,58 @@
+GEN 2026-12-05, RESHAPED BY THE ART DIRECTION PASS (replaces the order in art-plan/2026-12-05-pixellab-spend-plan.txt)
+The pool, the rules, the step-0 balance read (B) and the "generate first, import after" rule are unchanged. What changes is what
+the generations buy, in what order. Findings: art-direction/2026-12-05-ranked-art-fix-list.md. Specs: 2026-12-05-pixellab-briefs.txt.
+
+WHY THE ORDER CHANGES
+ 1  The old plan spends first on the Roads (A1-A7, 1,350-1,900). The Roads, Traits and Signatures are switched off on live, so
+    that art reaches no player until the switches flip.
+ 2  The old sink is first-hour creature re-art, up to 1,200. The bodies were read as a set: they are sound. Eight are off.
+ 3  Three things every player sees today are on no plan: the hero has no attack or death clip, six of the eleven open grounds are
+    two looks used three times, and the front door shows no pixel art.
+
+THE NEW ORDER (estimates; every budget scales to B)
+ FIRST: WHAT EVERY PLAYER SEES TODAY                                                                            gens
+ 40  The hero swings and falls: attack + death for 11 outfits, idle for ranger and druid                          300
+ 41  Thicket, Wickstead, Glade become three places (Wickstead is the sample)                                      330
+ 42  Ford, Barrows, Slake become three places (the Ford's water is the sample)                                    330
+ 43  Front door and store face: pixel key art, pixel crest, link preview, Steam capsules (was C3, last day)       300
+ 44  Flinches for 4 bosses and 8 March bodies                                                                     120
+ 45  Eight creatures and four heads (was C1 at up to 1,200)                                                       320
+ 46  25 ability tiles as one family (was A4)                                                                       80
+ 47  Art inside the windows: ground vignettes, townsfolk busts, house tiers, crops, title badges (takes in A7)    260
+ 48  Item icon outliers, after a free script pass                                                                 130
+                                                                                                    first total  2,170
+ SECOND: WHAT OPENS NEXT
+ 49  The Roads art: A1 Signatures 175, A3 stones 50, A5 Traits 120, A6 named pieces 200, A2 map SAMPLE country    645
+     100. The other 7 countries (about 600) wait for the sample to be read on the real Roads window.
+ 50  Wyvern Roost with its own floor and landmark before its bodies (was B1)                                      500
+ 51  Town figures and town life (was C2), Ox Road kit (B2), Catacomb and Tower leftovers (B3)                     450
+                                                                                                   second total  1,595
+ THE SINK (takes whatever B leaves, in this order, so the last day ends under 40)
+ S1  The Roads map, countries 2-8, only if the sample passed                                                  to  600
+ S2  A second hero attack for the outfits whose weapon can change (bow draw, cast) and attack/death facings 5-8
+     for the 14 March, Muster, Morrow and Ox Road bodies that have 4                                           to  300
+ S3  A landmark each for the Sewer, the Warrens, the Pyre Field and Krell's Hold (25 a piece, two picks)       to  200
+ S4  Second picks: a spare read of every family in 40-48, so a later reject costs nothing                     the rest
+                                                                 3,765 before the sink; B is estimated 5,500-6,500
+
+SCHEDULE (Central time; last call 12-13)
+ 12-05 Sat  Step 0 balance. SAMPLES ONLY, one of each kind: 40 rows 1-4, 41 rows 1-2, 42 rows 1-2, 43 row 1,     ~230
+            44 row 1, 45 row 1, 46 row 1, 47 rows 1 and 3, 48 row 1.
+ 12-06 Sun  Read every sample on its real screen. 40 in full. 44 in full. 46 in full.                             ~500
+ 12-07 Mon  41 in full. 43 finals and crest.                                                                      ~500
+ 12-08 Tue  42 in full. 45.                                                                                       ~600
+ 12-09 Wed  47, 48. 49: A1 sample then full, A3, A2 sample country.                                               ~650
+ 12-10 Thu  49: A5, A6. Read the A2 sample on the Roads window. 50 floor, landmark and first body.                ~600
+ 12-11 Fri  50 bodies 2-5 and heads. 51.                                                                          ~650
+ 12-12 Sat  Sink S1 if the map passed, else S2 and S3. Re-read B.                                                 ~700
+ 12-13 Sun  Burn-down: S4 in 10-gen icon calls until the balance is under 10. Final balance written here.     the rest
+Daily target = B left / days left. A day that falls behind moves its shortfall to the sink, never past 12-13.
+
+NOT GENERATION (script and CSS lanes, run beside the batch; list rows F1-F8)
+ Bag and Storage icons at x2 on desktop. Empty action slots dimmed, the second row hidden until used. The hunt analyzer compact
+ by default. variety.mjs on Krell's Hold floor. One accent each for the six March bodies by ramp pour. A body silhouette behind
+ the equipment wells. The live sign-in backdrop checked. The retired painted folders moved out of the working tree.
+
+WHAT THIS DROPS FROM THE OLD PLAN
+ C1 from up to 1,200 to 320 (brief 45). A2 from 700-900 up front to a 100 sample, the rest in the sink. C4 kept as S4.
+ Nothing else is cut: A1, A3-A7, B1-B3, C2 and C3 all still run.

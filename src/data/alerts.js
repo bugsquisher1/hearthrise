@@ -20,6 +20,8 @@
 //   decline  a second button's words (the invite's Decline), or none
 //   share    a Share button's words: the rare find's card (src/shell/share-card.js)
 //   button   the button's words
+//   merge    the words for this kind's lines of several heroes shown as ONE line ({count} heroes; src/shell/widgets/alerts.js shownAlerts),
+//            a text key: four heroes earning one title at once was four lines over the fight (QA pass 16)
 //   fadeMs   a line that only says what happened leaves by itself after this long (the panel 2026-10-31: Tamsin's
 //            payment was still over the hunt an hour later); one that asks for an answer has none. Faded,
 //            closed or lost to a reload, a line of any kind has been told and never comes back (src/shell/alerts.js)
@@ -62,7 +64,7 @@ export const ALERT_KINDS = Object.freeze([
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
   Object.freeze({ id: 'work', label: 'Town work done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */
-  Object.freeze({ id: 'title', label: 'Titles earned', glyph: 'navCharacter', action: 'titles', button: 'Open Titles', fadeMs: 120000 }),
+  Object.freeze({ id: 'title', label: 'Titles earned', glyph: 'navCharacter', action: 'titles', button: 'Open Titles', fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),
 ]);
 
 export const ALERT_INDEX = Object.freeze(Object.fromEntries(ALERT_KINDS.map((k) => [k.id, k])));

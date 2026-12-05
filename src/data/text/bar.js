@@ -190,6 +190,8 @@ export const BAR_TEXT = Object.freeze({
   mana_short: 'Needs {mana} mana, have {have}',
   none_in_hunt: 'None in this hunt, {waiting}',
   none_left: 'Out of {item}: next food or drink slot takes over',
+  /* in town with a later slot of its kind (action-facts.js none_town): no alarm, a new hero's own juice waits there */
+  none_town: 'No {item} in bag: next {kind} slot is used',
   store_off: 'When out: leaves the hunt',
   /* A store food under the Level's (core/store-food.js), while the hero hunts: the slot still fires.
      The prep page's shape (prep.food_weak); {heal} what one {food} heals, {hp} the hero's full HP. */

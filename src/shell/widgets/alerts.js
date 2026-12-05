@@ -28,7 +28,7 @@
 //                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
 //                                the same way; the server decides it afresh
 // ════════════════════════════════════════════════════════════════════════
-import { ALERTS_SHOWN } from '../../data/alerts.js';
+import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
 import { glyphSvg } from '../launcher.js';
 import { refusalWords, playCapOf } from '../intent-words.js';
@@ -63,6 +63,24 @@ const askOf = (ctx, a) => {
   return ask && { key: ask.key + a.key, words: ask.words };
 };
 
+/* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
+   (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
+   one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
+function shownAlerts(ctx) {
+  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`) */
+  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
+  const out = [], one = new Map();
+  for (const a of all) {
+    const merge = ALERT_INDEX[a.kind] && ALERT_INDEX[a.kind].merge, row = merge && one.get(a.kind);
+    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot] } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
+    row.keys.push(a.key);
+    if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
+    if (row.slots.length > 1) row.text = t(merge, { count: row.slots.length });
+    row.pending = row.pending || a.pending;
+  }
+  return out.slice(0, ALERTS_SHOWN);
+}
+
 /** The skeleton (built once). */
 export function renderAlerts() {
   return '<section class="hw-alerts is-empty" aria-label="Alerts"><p class="hw-alerts-more"></p><ol class="hw-alert-list" aria-live="polite"></ol></section>';
@@ -85,8 +103,7 @@ function alertRow(ctx) {
 }
 
 renderAlerts.patch = function patchAlerts(el, ctx) {
-  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`) */
-  const list = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log).slice(0, ALERTS_SHOWN) : [];
+  const list = shownAlerts(ctx);
   cls(el.querySelector('.hw-alerts'), 'is-empty', !list.length);
   const asks = asksOf(el);
   if (asks.asked && !list.some((a) => a.key === asks.msgAt)) dropAsk(asks);
@@ -139,9 +156,10 @@ async function settle(ctx, el, a, send) {
 renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (ev.type !== 'click' || !ctx.alerts) return;
   const key = btn.getAttribute('data-alert');
-  const a = ctx.alerts.list().find((x) => x.key === key);
+  const a = shownAlerts(ctx).find((x) => x.key === key);
   if (!a) return;
-  if (action === 'alert-x') { ctx.alerts.dismiss(key); return; }
+  const close = () => { for (const k of a.keys || [key]) ctx.alerts.dismiss(k); };
+  if (action === 'alert-x') { close(); return; }
   /* A rare find's card: made here, copied or saved; the line stays (the player may share it again). */
   if (action === 'alert-share') {
     const facts = cardFacts(a);
@@ -174,11 +192,11 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
   if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
   if (a.action !== 'restart') {
-    ctx.alerts.dismiss(key);
+    close();
     /* a private message opens on its own conversation */
     if (a.tab && ctx.account && ctx.account.social) ctx.account.social.want(a.tab);
     /* a title earned: the Character window on its Titles tab for the hero on screen, else that hero and its Character window */
-    if (a.action === 'titles' && ctx.wm && ctx.character && ctx.character.slot === a.slot) { ctx.wm.openTab('character', 'titles'); return; }
+    if (a.action === 'titles' && ctx.wm && ctx.character && (a.slots || [a.slot]).includes(ctx.character.slot)) { ctx.wm.openTab('character', 'titles'); return; }
     /* a trade offer: the Market on its Trade tab, on the hero on screen (an offer is the account's: every hero's tab lists it) */
     if (a.action === 'offers' && ctx.wm) { ctx.wm.openTab('market', 'offers'); return; }
     /* the party's line is said once, by whichever own hero heard it: it never takes a party mate off the screen (QA pass 10) */

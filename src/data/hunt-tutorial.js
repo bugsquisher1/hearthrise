@@ -1343,9 +1343,7 @@ function firstNamed(list) {
 /**
  * WHAT NEXT IS ONE GOAL (played 2026-11-04, Level 17, about 41k: eight sentences, the Farm first, the third hero not named at all; blind 20-hour panel: "What next is a five-sentence paragraph"):
  * every goal that holds, in order of what is worth doing first, the first of them the card's words and the rest behind its More. The order: what is wrong now (no armor), a hero already paid for, a
- * hero the purse can pay, stamina the purse can buy, the next step up, a deed the purse covers, Tamsin's next hour, the Tower never climbed, then what takes waiting: the saving, a party,
- * the gear, the ground, and last the chores: a harvest, the land, the skill. THE DAY'S GOAL LEADS (QA pass 16 B, 12-targets 24.2: "Harvest 5 Turnip plots" led every morning of a
- * week): a harvest is a press with nothing to decide, so it never stands over a goal that moves the account on.
+ * hero the purse can pay, stamina the purse can buy, the next step up, a deed the purse covers, Tamsin's next hour, the Tower never climbed, then what takes waiting: the saving, a party, the gear, the ground, and last the chores: a harvest, the land, the skill. THE DAY'S GOAL LEADS (QA pass 16 B, 12-targets 24.2: "Harvest 5 Turnip plots" led every morning of a week): a harvest is a press with nothing to decide, so it never stands over a goal that moves the account on.
  * Or null (nothing left to name). `facts`: { charLevel, role, skillLevel, defenseXp, land, inParty, gold, slotCost, slotsOwned, home, roster, visited, staminaMs, refill, tally, recruits } (recruits: the server's recruit press, { ready, count, level } or null; skillLevel: the
  * role's skill's level, or null when unknown; defenseXp: the server's Defense XP, or null when unknown; land: the account's field, { planted: plots holding a crop, ready: { crop: ready plots } },
  * or null when the server has not sent it; inParty: the hero sits in a party of 2+; roster: the account's heroes; visited: a Set of the grounds this hero has hunted; refill: the server's next

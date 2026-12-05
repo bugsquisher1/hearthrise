@@ -83,8 +83,9 @@ export function gridHtml() {
 export function toolsHtml(g) {
   return '<div class="hw-pick"><span class="hw-pick-ico"></span><span class="hw-pick-name"><b></b><small></small></span>'
     + '<button type="button" class="hw-primary" data-hs-act="primary"></button>'
-    + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="More for this item">' + glyphSvg(g, 'uiPlus') + '</button></div>'
-    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p><p class="hw-pick-ways"></p>'
+    + '<button type="button" class="hh-tool hw-more" data-hs-act="more" aria-label="More for this item">' + glyphSvg(g, 'uiPlus') + '</button>'
+    /* why its press is off stands IN the picked line, so it pins with it on a phone (QA pass 16, 844x390: Equip greyed mid-hunt, its reason under the fold) */
+    + '<p class="hw-why hw-pick-why" role="status" aria-live="polite"></p></div><p class="hw-pick-ways"></p>'
     + upgradeLineHtml()
     + '<div class="hw-burying" role="status"><span class="hw-burying-q"></span><button type="button" class="hh-tool" data-hs-act="bury-stop">' + t('controls.stop') + '</button></div>'
     /* the selection line ("3 selected · value 120 gp", selection.js) with its bulk tools (the glossary's words, controls.js); it shows while a selection stands */
@@ -93,13 +94,15 @@ export function toolsHtml(g) {
     + '<button type="button" class="hh-tool" data-hs-act="deposit-sel">' + t('controls.deposit') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="lock-sel">' + t('controls.lock') + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="clear-sel">' + t('controls.clear') + '</button></div>'
-    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
-    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
-    + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>'
-    + planCopyHtml()   /* the sale's confirm follows; plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
+    /* THE SALE'S CONFIRM STANDS UNDER THE PRESS THAT ASKED IT (QA pass 16: under the plan's copy buttons it opened below the fold at 1280x720): Sell selected
+       just above it, Sell all just below */
     + '<div class="hw-confirm" role="alertdialog" aria-label="Confirm the sale"><p class="hw-confirm-q"></p><p class="hw-confirm-note"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="confirm-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="confirm-no">' + t('controls.cancel') + '</button></div></div>'
+    /* Dispatch loot and the bag's worth stand in the window's foot (index.js); these two are the bag's other bulk presses */
+    + '<div class="hw-tools"><button type="button" class="hh-tool" data-hs-act="select-outgrown"></button>'
+    + '<button type="button" class="hh-tool" data-hs-act="sell-cat"></button></div>'
+    + planCopyHtml()   /* plan-copy.js keeps its own class names (why Dispatch is off: the window's foot, index.js) */
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>';
 }
 

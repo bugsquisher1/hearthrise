@@ -379,6 +379,13 @@ export function hasShot(set, bag, worn, skills) {
   return false;
 }
 
+/* A food or drink slot after `sl` on its bar, of its kind, that the server would fire. */
+function laterOfKind(sl, set) {
+  const slots = (set && set.slots) || [], kind = CONSUMABLES[sl.action.id] && CONSUMABLES[sl.action.id].kind;
+  return !!kind && slots.slice(slots.indexOf(sl) + 1).some((o) => o && !o.empty && o.action.type === 'consume' && o.usable !== false
+    && CONSUMABLES[o.action.id] && CONSUMABLES[o.action.id].kind === kind);
+}
+
 /**
  * WHY A SLOT CANNOT FIRE NOW, from the server's own facts and the catalogue
  * rules the server applies (hr_hunt_settings_view `usable`: the ability is
@@ -445,6 +452,9 @@ export function reasonOf(sl, set, bag, hero, worn, skills, pack) {
   if (a.type === 'consume' && sl.usable === false) {
     if (sl.why === 'none_left') {
       const packed = waitingItem(inPack(a.id), a.id);
+      /* IN TOWN, NONE WITH A SLOT AFTER IT IS NO ALARM (QA pass 16: a new hero's bar opened on "Out of Turnip Juice", the own juice its starter bar
+         eats before the store's): words in the hover, the slot drawn as ever, while a later slot of its kind can fire. Hunting, it is struck. */
+      if (!hero && !packed && laterOfKind(sl, set)) return { code: 'none_town', text: t('bar.none_town', { item: itemName(a.id), kind: CONSUMABLES[a.id].kind }), glyph: 'uiChest', strike: false, quiet: true, rest: true };
       return { code: 'none_left', text: packed ? t('bar.none_in_hunt', { waiting: packed }) : t('bar.none_left', { item: itemName(a.id) }), glyph: 'uiChest', strike: true };
     }
     if (sl.why === 'store_off') return { code: 'store_off', text: t('bar.store_off'), glyph: 'uiChest', strike: true };

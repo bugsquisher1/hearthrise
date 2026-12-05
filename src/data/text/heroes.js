@@ -15,6 +15,8 @@ export const HEROES_TEXT = Object.freeze({
   title_ready_free: 'New title for {name}: {title} · Claim in Character → Titles',
   title_ready_more: { one: 'New titles for {name}: {title} +1 more · Claim in Character → Titles',
     other: 'New titles for {name}: {title} +{count} more · Claim in Character → Titles' },
+  /* the lines of several heroes at once, one line (widgets/alerts.js shownAlerts; QA pass 16: four over the fight) */
+  title_ready_heroes: 'New titles for {count} heroes · Claim in Character → Titles',
   /* The phone's routes. */
   icons_head: 'What the icons open',
   character_list: 'Character list',

@@ -84,7 +84,7 @@ function patchFoot(root, st) {
    else the whole; where neither does (the phone's sheet) the body has its own rule. */
 function keepPickClear(root, st) {
   const line = root.querySelector('.hh-intent-msg');
-  const shown = root.querySelector('.hw-burying.is-on') || root.querySelector('.hw-pick.is-on ~ .hw-pick-why:not(:empty)') || root.querySelector('.hw-pick.is-on');
+  const shown = root.querySelector('.hw-burying.is-on') || root.querySelector('.hw-pick.is-on > .hw-pick-why:not(:empty)') || root.querySelector('.hw-pick.is-on');
   const sig = (shown ? shown.className : '') + '|' + st.sc.cursor + '|' + line.textContent;
   if (st.sc.clearSig === sig) return;
   st.sc.clearSig = sig;

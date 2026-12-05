@@ -86,51 +86,21 @@ Every ruling below is the designer's and final. None is a money call.
 - **T-03 "Party class XP" (`tests/party-class-xp-line.mjs`)** enforces the 10-31 rule that a party only beats solo with mixed classes. The redesign drops that rule: a four earns more because it holds deeper. **Retire it** with that reason, and V4 takes its place: "four of one style loses to a mixed four, and no lineup is best on every ground."
 - R6 does both, each with a mutation proof that the new check still bites.
 
-### 2.7 The 33 staged files missing from the apply order
+### 2.7 The fate table: the next release's staged files
 
-**How it plays:** players never see these. They all ship in this release. Old-design numbers are then replaced by new files as each redesign wave lands, not pulled out now.
+**How it plays:** players never see these. A STAGED file ships in the next release unless this table holds it out. Old-design numbers are replaced by new forward files as each redesign wave lands, not pulled out.
 
-**Re-fated 2026-11-22 (lane/r3c-fates), after `tools/release-plan.mjs`.** The first table (15 retire, 2 re-cut) could not ship. Today's `src/data` and `src/core` already hold the engine half of nearly every one of these files (`gen-hunt-sessions --check` matches 1012, 1021 and 1028), and the release's one hr-accrue deploy is packed from today's `src/`. Retiring a staged file would leave the database and the engine on two designs, or mean reverting `src` first. That is a lane of churn for numbers the redesign replaces within weeks anyway. A staged file also can't leave by `chain-retire` (it takes applied catalogues only). And the whole Danger scale (1054-1058) is built on these files: 1054 carries 1028 whole, 1055 reads 1016's curve, and 1048 and 1051 need 1032.
-
-**So the rule is now:** ship what `src` already plays, and let the redesign replace numbers through new forward files in its own wave. The "Replaced in" column below is that plan. The edge collision is cut out of the notes, not the SQL:
-- **1016 is re-cut to "either order"**, so it no longer needs the edge first. Between its apply and the one deploy, a Level 8-20 death can be refused once and then settles on the next tick, with nothing lost. Once 1054 is in, every settle waits for the world shape anyway.
-- **1020, 1023 and 1031 are withdrawn (lane/retire-tier-chain, 2026-11-26).** The tier rows and scaled hunts they carried are retired, and `1072-retire-tier-chain.sql` drops their tables.
-- **1028 goes "before" the edge**, by the Coordinator's ruling: 1054 carries it whole, the two apply back to back, and the single deploy follows 1054.
+**The table holds the next release's fates only.** A row names a STAGED file and its fate: Keep, Retire, Re-cut, or "Keep, re-derived after NNNN" (it waits on NNNN). A file it does not name is Keep. `node tools/release-plan.mjs` reads it, plans from the first STAGED file, and refuses a row on any file that is not STAGED. A row on an APPLIED file is spent: the release that shipped it used it, so the Coordinator's apply commit takes the shipped rows out with the sidecars it flips. `--strict` fails while a held or blocked file is owed.
 
 | File | Fate | Replaced in | Why it ships now |
 |---|---|---|---|
-| 1009 approved-rows alpha catalogue | Keep | Wave 2 (depth pay, bands) | The engine's rows already match it |
-| 1010 approved-rows gold ladders | Keep | Wave 5 (prices from `wage(L)`) | Same |
-| 1011 approved-rows unlock offers | Keep | Wave 5 | Same |
-| 1012 approved-rows hunt-sessions catalogue | Keep | Wave 2 | Carried by 1021 and 1032; `src/data` matches it |
-| 1013 approved-rows town-works catalogue | Keep | Wave 5 (company trades) | The engine's rows already match it |
-| 1014 works-goal-sized | Keep | Wave 5 | 1043 (the Great Hearth) needs it. Stays on the Security list |
-| 1016 level-curve new player | Keep, edge re-cut to either order | Wave 1 finish (the hours table) | 1055 reads this curve (Level 9: 625 in the engine) |
-| 1017 tend the field | Keep | Not replaced | Farming in one press is the first principle at work |
-| 1021 to-hit ratio hunt-sessions catalogue | Keep | Wave 3 | Carried by 1028, so by 1054 |
-| 1022 to-hit ratio hearthfind catalogue | Keep | Wave 3 | Carried by 1030 |
-| 1026 job counts | Keep, re-cut in R12 (2026-11-22) | Wave 5 (company trades: 1059-company-trades) | Its engine half is in `src`, and 1040 restates `hr_apply` with it. "A job takes a count" saves repeated decisions, so it stays. R12 withdrew the THEN of hunt, its sweep and cron job (D-11) and re-derived 1040 |
-| 1027 spell-rule default bar | Keep | Wave 3 (move list) | The engine's bar already plays it |
-| 1028 spell-rule hunt-sessions catalogue | Keep, edge before, with 1054 | Wave 3 | 1054 carries it whole |
-| 1029 spell-rule rune spells | Keep | Wave 3 | Same deploy as 1028 |
-| 1030 spell-rule hearthfind catalogue | Keep | Wave 3 | Same deploy as 1028 |
-| 1032 approved cuts | Keep | Not replaced | Cutting the old dungeons and the scrip holds under any design. 1048 and 1051 need it |
-| 1033 approved-cuts items catalogue | Keep | Not replaced | Same cut |
-| 1034 approved-cuts tally | Keep | Not replaced | Same cut |
-| 1035 approved-cuts unlocks | Keep | Not replaced | Same cut |
-| 1036 four starter slots | Keep | Not replaced | The Level 5 recruits need the slots. The first screen still shows one hero (RD-Q6 a) |
-| 1037 first-hour kit lines | Keep | Not replaced | The starting kit |
-| 1038 start kits | Keep | Not replaced | Security list (a grant) |
-| 1039 account coach | Keep | Not replaced | Lessons taught once an account |
-| 1040 rested bank cut | Keep, re-derived in R12 after 1026 | Not replaced | Removes a small bonus nobody feels |
-| 1040 social catalogue | Keep | Not replaced | FB-12 |
-| 1041 social clans | Keep | Not replaced | Security list (100,000 gold founding) |
-| 1042 live-events catalogue | Keep | Not replaced | The Coordinator sets the calendar anchor at apply |
-| 1043 the Great Hearth | Keep | Not replaced | FB-12 |
-| 1044 friend link | Keep | Not replaced | FB-12 |
-| 1045 ground presence | Keep | Not replaced | FB-12 |
 
-Totals: 33 keep (3 with an edge re-cut in their notes), 0 retire. `node tools/release-plan.mjs --strict` reads this table.
+**Shipped in v0.3.0 (applied 2026-12-05).** This table's 30 rows (1009 to 1045, re-fated 2026-11-22 by lane/r3c-fates) all shipped as Keep, so they left it: the rule was to ship what `src` already played and let the redesign replace numbers through forward files in its own wave. 1020, 1023 and 1031 were withdrawn on 2026-11-26 (`1072-retire-tier-chain.sql` dropped their tables). The waves that replace the shipped numbers:
+- **Wave 1 finish (the hours table):** 1016 level-curve new player.
+- **Wave 2 (depth pay, bands):** 1009 approved-rows alpha catalogue and 1012 hunt-sessions catalogue.
+- **Wave 3 (the move list):** 1021 and 1022 (to-hit ratio), 1027 to 1030 (spell rule).
+- **Wave 5 (company trades, prices from `wage(L)`):** 1010 gold ladders, 1011 unlock offers, 1013 town-works catalogue, 1014 works-goal-sized, 1026 job counts (through 1059-company-trades).
+- **Not replaced:** 1017 tend the field, 1032 to 1035 (the approved cuts), 1036 to 1039 (starter slots, first-hour kit, start kits, account coach), 1040 rested bank cut, and 1040 to 1045 (social catalogue, clans, live events, the Great Hearth, friend link, ground presence).
 
 ### 2.8 The naming pass
 

@@ -47,13 +47,17 @@ function heldCount(cs, id) {
 
 /**
  * The section as the server's sections say it, or null when it shows nothing (the `temper_steps` switch off: the section is null).
- * { rows: [{ slot, item, rank, kind, fee, kits, kit, held, level, nextAt, why }] }, one a worn piece: `kind` is 'rank' (the next rank is
+ * { rows: [{ slot, item, rank, kind, fee, kits, kit, held, level, nextAt, why }], opensAt }, one row a worn piece (none, and `opensAt` the
+ * Level, while the hero's Level opens no rank on any slot): `kind` is 'rank' (the next rank is
  * quoted), 'seat' (a re-seat is quoted), 'owed' (the band's salts are no good yet), 'locked' (the hero's Level opens no more) or 'full';
  * `fee` the quoted gold (null with no press), `why` the words that hold the press off ('' when it may go). Pure.
  */
 export function temperPaneOf(cs) {
   const steps = temperStepsOf(cs);
   if (!steps) return null;
+  /* under the Level the first rank opens at (the server's cap 0 on every slot): one line says when, no row of locks */
+  const all = Object.values(steps);
+  if (all.every((r) => r.cap === 0 && r.rank === 0)) return { rows: [], opensAt: Math.min(...all.map((r) => r.nextAt || Infinity)) };
   const worn = equipmentOf(cs) || {};
   const h = huntOf(cs);
   const hunting = !!h && !h.ended;
@@ -74,7 +78,7 @@ export function temperPaneOf(cs) {
     out.push({ slot, item, rank: r.rank, kind, fee, kits: kind === 'rank' || kind === 'owed' ? q.kits : null, kit, held,
       level: r.itemLevel + (r.seated ? r.rank : 0), base: r.itemLevel, nextAt: r.nextAt, why });
   }
-  return { rows: out };
+  return { rows: out, opensAt: null };
 }
 
 /* the question a press asks first, its key holding the slot, the step and the price: a moved price asks again */
@@ -116,7 +120,9 @@ export function patchTemperPane(root, ctx) {
   prop(box, 'hidden', !v);
   if (!v) return;
   const sc = scratchOf(cs);
-  cls(box.querySelector('.hw-temper-none'), 'is-on', !v.rows.length);
+  const none = box.querySelector('.hw-temper-none');
+  text(none, v.opensAt && Number.isFinite(v.opensAt) ? t('shop.temper_opens', { level: v.opensAt }) : t('shop.temper_none'));
+  cls(none, 'is-on', !v.rows.length);
   rows(box.querySelector('.hw-temper-list'), v.rows, {
     key: (r) => r.slot + ':' + r.item,
     build: (r) => element(ctx.doc, '<li class="hw-line hw-temper-row" data-slot="' + esc(r.slot) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, r.item) + '</span>'

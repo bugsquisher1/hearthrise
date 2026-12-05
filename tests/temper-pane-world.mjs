@@ -5,12 +5,12 @@
 //   node tests/temper-pane-world.mjs [--shots DIR] [--viewport 1440x900]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain. Only this process's in-memory database moves: the
-// `temper_steps` switch planted on (the arm is lane/arm-talents-temper's 1142), and the hero brought to where the smith's crier speaks to it
+// `temper_steps` switch planted off, then on (1142-temper-armed.sql lights it; the pane must hide before it is applied), and the hero brought to where the smith's crier speaks to it
 // (Level 40, Steel worn, a few Fine Tempering Salts, a purse). A manual walk (tests/guards-unregistered.json); the rules are mutation-proven
 // in CI by tests/temper-pane.mjs.
 //
-//   TW-1  dark (the switch as the chain leaves it): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
-//   TW-2  lit, a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
+//   TW-1  dark (the switch off, as before 1142): R opens the Shop on Services, and Stamina and Blessings show with no Temper section
+//   TW-2  lit: a new hero reads "Opens at Level 40" and no rows; a Level 40 hero on Steel: the section lists each worn piece with its Temper, the next rank's gold and salts (the server's
 //         quote, hr_temper_rank_quote) and Temper for that gold
 //   TW-3  the first press asks (Sure?, the ask's words on the section's line) and sends nothing; the next tempers the weapon to 1 from the
 //         answer; the slots now short of salts say how many more and link where they are made
@@ -62,14 +62,23 @@ try {
       stamina: !!document.querySelector('.hw-services .hw-stam-now'), blessings: document.querySelectorAll('.hw-services .hw-bless li').length };
   });
 
-  /* ── TW-1 ── the switch as the chain leaves it */
+  /* ── TW-1 ── the switch off, as a database before 1142 holds it */
+  await sql("update public.hr_flags set enabled = false where key = 'temper_steps'");
+  await a.reload(); await page.waitForSelector('.hs-launchers');
   await openServices();
   let r = await read();
   step('TW-1 dark: Services shows Stamina and Blessings and no Temper', !r.shown && r.stamina && r.blessings > 0 && r.rows.length === 0, JSON.stringify(r));
   if (shots) await a.shot('services-dark');
 
-  /* ── TW-2 ── lit, the hero where the smith's crier speaks to it */
+  /* ── TW-2 ── lit: a new hero under Level 40 reads when Temper opens, no row of locks */
   await sql("update public.hr_flags set enabled = true where key = 'temper_steps'");
+  await a.reload(); await page.waitForSelector('.hs-launchers'); await openServices();
+  await page.waitForFunction(() => { const b = document.querySelector('.hw-services .hw-temper'); return b && !b.hidden; }, null, { timeout: 15000 }).catch(() => {});
+  r = await read();
+  const opens = await page.evaluate(() => { const e = document.querySelector('.hw-temper-none'); return e && e.getClientRects().length ? e.textContent : null; });
+  step('TW-2 lit under Level 40: one line says when Temper opens', r.shown && r.rows.length === 0 && opens === t('shop.temper_opens', { level: 40 }), JSON.stringify(r) + ' | ' + opens);
+  if (shots) await a.shot('services-under-40');
+  /* the hero where the smith's crier speaks to it */
   await sql('update public.player_state set level_xp = public.hr_char_xp_for_level(40) where user_id = $1 and slot = 0', [uid]);
   for (const [slot, item] of Object.entries(GEAR)) {
     await sql('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id', [uid, slot, item]);

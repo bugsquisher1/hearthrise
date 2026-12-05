@@ -92,6 +92,7 @@ export const SHOP_TEXT = Object.freeze({
   temper_head: 'Temper',
   temper_note: 'Each rank: +1 item Level on the slot · Kept on a swap or sale',
   temper_none: 'Wear gear to temper it',
+  temper_opens: 'Opens at Level {level}',
   temper_status: '{slot} · Temper {rank} / {max} · Item Level {level}',
   temper_status_plus: '{slot} · Temper {rank} / {max} · Item Level {level} (+{rank})',
   temper_status_unseated: '{slot} · Temper {rank} / {max} · Not seated',

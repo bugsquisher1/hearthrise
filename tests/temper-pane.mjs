@@ -7,12 +7,13 @@
 //   node tests/temper-pane.mjs --mutate   the proof: each planted server or client defect turns its case red
 //   node tests/temper-pane.mjs --only <press|bothPaths>
 //
-// THE MEASURE: the replayed chain END (PGlite). The `temper_steps` switch is off there (the arming file is another lane's, 1142), so the
-// fixture reads the dark section first and then PLANTS the switch on, as the arm will. The REAL client: a CharacterSession per hero over a
+// THE MEASURE: the replayed chain END (PGlite). The fixture plants the `temper_steps` switch OFF first (as a database before
+// 1142-temper-armed.sql holds it: the pane must merge before the arm is applied) and reads the dark section, then plants it ON (as 1142
+// leaves it). The REAL client: a CharacterSession per hero over a
 // server double that runs each RPC as its player, the Services tab's own Temper section (src/shell/windows/temper-pane.js temperPaneOf,
 // patchTemperPane, actTemperPane) and its presses (src/session/temper-intents.js), and the shipped hunt doors through tools/settle-cost.mjs:
 // a Level 60 pair on Hask's Ford on Steady.
-//   TP-0 DARK: with the switch as the chain leaves it the hero's envelope carries no `temper_steps`, the section reads nothing and patches
+//   TP-0 DARK: with the switch off the hero's envelope carries no `temper_steps`, the section reads nothing and patches
 //        itself hidden, the smith's crier fact stays off, and a press forced past it answers not_open ("Tempering is not open yet").
 //   TP-1 THE PRESS IN TOWN (21 7.5 step 5): lit, the Level 60 hero's Steel sword row reads Temper 0, the next rank's server quote (the band's
 //        Fine Tempering Salts and the fee, hr_temper_rank_quote) and the salts held in the bag and Storage; its body row (Mithril, no Mithril
@@ -113,7 +114,8 @@ async function townPresses(C, { db, uids }, out, ev) {
   const [A, B] = uids;
   await hold(db, A, SALTS, 1, 5);
   await hold(db, B, SALTS, 6, 0);
-  /* ── TP-0: the switch as the chain leaves it ── */
+  /* ── TP-0: the switch off, as a database before 1142-temper-armed.sql holds it ── */
+  await db.query("update public.hr_flags set enabled = false where key = 'temper_steps'");
   const dark = heroClient(C, db, A, () => true);
   await dark.cs.load();
   dark.view.box.hidden = false;
@@ -128,7 +130,7 @@ async function townPresses(C, { db, uids }, out, ev) {
   }
   dark.cs.close();
   ev.push('TP-0 dark: no section, the pane hidden, the smith silent, a forced press answered not_open');
-  /* ── TP-1: the switch planted on, as the arming file (1142) will ── */
+  /* ── TP-1: the switch on, as 1142-temper-armed.sql leaves it ── */
   await db.query("update public.hr_flags set enabled = true where key = 'temper_steps'");
   const il = Number(await one(db, 'select item_level from public.hr_item_levels where item_id = $1', [GEAR.weapon]));
   const Q = await one(db, "select public.hr_temper_rank_quote('weapon', 1, $1)", [il]);

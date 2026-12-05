@@ -29,6 +29,7 @@ import { huntName } from '../../../session/party-sections.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { askCarry, carryOf, carryOver } from '../../../session/carry-over.js';
 import { pieceName, traitWords } from '../../piece-words.js';
+import { withNeed } from '../../gear-gate.js';
 
 /** The panel's skeleton (under the slot line's pieces). */
 export function carryLineHtml() {
@@ -93,7 +94,8 @@ export function patchCarry(line, st, ctx, o) {
       + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="carry-to" data-base="' + esc(x.base) + '"></button></span></li>'),
     patch: (li, x) => {
       const q = x.quote;
-      text(li.querySelector('b'), Number.isInteger(q.il) ? t('bag.carry_to', { name: itemName(x.base), level: whole(q.il) }) : itemName(x.base));
+      /* the base's own wear for this hero, while it is short (gear-gate.js): a carry onto a piece the hero grows into is allowed, and said */
+      text(li.querySelector('b'), withNeed(st.cs, x.base, Number.isInteger(q.il) ? t('bag.carry_to', { name: itemName(x.base), level: whole(q.il) }) : itemName(x.base)));
       text(li.querySelector('.hw-fit-delta'), q.parts.length && q.fee !== null ? t('bag.carry_needs', { parts: partsWords(q.parts), gold: gold(q.fee) }) : '');
       const off = carryOffWhy(st, c, q, o);
       text(li.querySelector('.hw-fit-need'), off);

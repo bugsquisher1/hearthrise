@@ -29,7 +29,6 @@
 // ============================================================================
 
 import { EQUIP_SLOTS, expandItemSlot } from '../../../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
 import { indexFuelRuns } from '../../../src/core/artisan-sim.js';
 import { SHOP_OFFERS, SUPPLY_PRICE_LIST } from '../../../src/data/shops.js';
 import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
@@ -57,7 +56,7 @@ import { jobSaleBounds } from '../../../src/core/trades.js';
  * `constructor`; with no prototype a lookup followed by `recipe.inputs` cannot
  * walk past a truthiness check.
  */
-export const FUEL_RUNS = indexFuelRuns(ARTISAN_RECIPES);
+export const FUEL_RUNS = indexFuelRuns({});
 
 /* ════════════════════════════════════════════════════════════════════════
    THE EQUIP CATALOGUE (b366) — the SAME two derivations

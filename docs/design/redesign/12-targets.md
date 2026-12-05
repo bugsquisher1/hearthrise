@@ -690,7 +690,7 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 
 **How it plays:** every hunt on Muster Barrows, Hask's Ford, the Slake, the Pyre Field and Krell's Hold can now find a Rare: a piece of the ground's tier with one Trait, at rank I (rank II on the Pyre Field and the Hold). Its card names the Trait and what it does. Two-Trait Very Rares come in a later patch.
 
-**Built (STAGED):** `1136-arm-traits.sql` lights `trait_drops` and `trait_pieces` (with a §4 self-check). `GEAR_STEPS.traitsLive` is true. `1137-trait-pieces-catalogue.generated.sql` re-seeds the piece catalogue with the banned pair below. EDGE FIRST: the live edge rolls `['very_rare', 'rare']`, this one `['rare']`.
+**Built, APPLIED 2026-12-05:** `1136-arm-traits.sql` lights `trait_drops` and `trait_pieces` (with a §4 self-check). `GEAR_STEPS.traitsLive` is true. `1137-trait-pieces-catalogue.generated.sql` re-seeds the piece catalogue with the banned pair below. EDGE FIRST: the live edge rolls `['very_rare', 'rare']`, this one `['rare']`.
 
 | # | Call | Ruling | Why |
 |---|---|---|---|

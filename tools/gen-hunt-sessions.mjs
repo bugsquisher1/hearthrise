@@ -172,7 +172,7 @@ import { PREMIUM_LOGIN_REWARD } from '../src/data/premium.js';
 import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/world-state.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
-import { FLAME_SKILL_CURVE, VITALS, ARMOUR_SLOTS, COMBAT_XP, FLAME_REGEN } from '../src/data/core-model.js';
+import { FLAME_SKILL_CURVE, VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -206,6 +206,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
    -> flame_regen_* (hr_hunt_limits; read by hr_regen_permille, restated in 2027-01-31-inner-flame.sql) and the Hearth's
    fuels in the loot's vendor values land in ONE forward file, the same full replace, applied after
    2027-01-31-items-catalogue.generated.sql (hr_items first) and before 2027-01-31-inner-flame.sql. */
+/* THE OLD INNER FLAME'S REGEN, RETIRING (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): the two rows keep the
+   values the data held (FLAME_REGEN, gone from src/data/core-model.js), so this tool still writes the APPLIED 1069 catalogue byte for byte
+   (--check). Their one reader, hr_regen_permille through hr_vitals_of, is retired by 1137-retire-old-flame-regen.sql, which also deletes
+   the two rows. The next forward catalogue this tool writes comes after 1137 in the apply order: drop this object then, and the rows
+   leave its full replace with it. */
+const RETIRING_LIMITS = Object.freeze({ flame_regen_max_permille: 1000, flame_regen_k: 50 });
 /* THE LEVEL CURVE'S OWN ROWS (lane/b-level-curve, 2026-10-27): the Level curve leaves hr_hunt_limits (level_quartic /
    level_cubic / level_linear) for its own table, hr_level_curve (tools/gen-level-curve.mjs). The next forward file sits ON
    TOP of Inner Flame's 2027-01-31 one (every table as it has them) but for those three rows, applied right AFTER
@@ -679,7 +685,7 @@ export function catalogueRows(src = {}) {
     hp_base: VITALS.hpBase, hp_per_level: VITALS.hpPerLevel, mana_base: VITALS.manaBase, mana_per_level: VITALS.manaPerLevel,
     heavy_hp_permille: VITALS.heavyHpPermille, light_mana_permille: VITALS.lightManaPermille, armour_slots: ARMOUR_SLOTS.length,
     in_fight_regen_permille_s: VITALS.inFightRegenPermillePerS,
-    flame_regen_max_permille: FLAME_REGEN.maxPermille, flame_regen_k: FLAME_REGEN.k,
+    ...RETIRING_LIMITS,
     hit_xp_permille: Math.round(COMBAT_XP.hitXpPerDamage * 1000),
     defense_xp_level_permille: COMBAT_XP.defenseXpPerLevelPermille, block_mult: S.blockMult,
     /* THE LEAST WINDUP OF A MONSTER'S SPELL (monster-spells.js SPELL_BOUNDS): what the Defense bound leans on (below). */

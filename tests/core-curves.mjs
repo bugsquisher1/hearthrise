@@ -4,12 +4,12 @@
 //
 // docs/design/CORE_MODEL.md: Level (kills only, endless), the combat skills'
 // uncapped curve, the capped 99 curve of every other skill, max HP / max mana
-// from Level and armour weight, Inner Flame's regen rate and the monsters' levels
+// from Level and armour weight, the regen rate and the monsters' levels
 // are computed in TWO places: src/core/xp.js + src/core/vitals.js (the edge
 // engine and the browser's display) and the SQL twins of
 // 2026-10-27-core-bodies.sql (hr_char_xp_for_level, hr_char_level,
 // hr_skill_xp_for_level, hr_skill_level, hr_max_hp, hr_max_mana,
-// hr_regen_permille, hr_monster_level). The server re-validates every hunt
+// hr_vitals_of's regen_pm, hr_monster_level). The server re-validates every hunt
 // settle with the SQL half, so one integer of drift refuses a legitimate
 // settle (or worse, admits a forged one). This guard replays the chain
 // (PGlite) and compares every boundary value, exactly.
@@ -42,7 +42,7 @@
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Core model — curves JS = SQL, Level rows, Hearth fuel rate"):
 //  THE CORE MODEL (docs/design/CORE_MODEL.md, 2026-10-19): the Level curve, the
-//  combat skills' uncapped curve, max HP / mana, Inner Flame's regen and monster levels
+//  combat skills' uncapped curve, max HP / mana, the regen rate (no skill's: the old Inner Flame regen is retired) and monster levels
 //  agree in JS and SQL on every boundary (core-curves, PGlite replay); the Level
 //  curve's server rows are generated from the data (gen-level-curve);
 //  a bone burnt in the Great Hearth pays exactly its Inner Flame XP through the real
@@ -78,11 +78,14 @@ const CAPPED = (() => { const own = Object.keys(SKILLS_DEF).filter((k) => SKILLS
 const UNSERVED = new Set(GROUND_PACKS.filter((p) => p.status !== 'open').flatMap((p) => [...Object.keys(p.monsters || {}), ...Object.keys((p.hall && p.hall.monsters) || {})]));
 const serverLevelOf = (id) => (MONSTERS[id].called === true || MONSTERS[id].dummy === true || UNSERVED.has(id) ? 0 : monsterLevelOf(MONSTERS[id]));
 
+/* the old Inner Flame skill's XP the regen probe plants: none, Level 2, about Level 15 (22,539), deep */
+const REGEN_XP = [0, 15, 22539, 10000000];
+
 /* The JS half, as one object, so --selftest can hand a drifted copy to the same comparison. */
 const JS = Object.freeze({
   charXp: XP.charXpForLevel, charLevel: XP.charLevelFromXp,
   skillXp: XP.skillXpForLevel, skillLevel: XP.skillLevelFromXp,
-  maxHp: VIT.maxHpFor, maxMana: VIT.maxManaFor, regen: VIT.regenPermille,
+  maxHp: VIT.maxHpFor, maxMana: VIT.maxManaFor, regen: (xp) => VIT.vitalsOf({ levelXp: 0, skills: { inner_flame: xp } }).regenPm,
   monster: serverLevelOf,
 });
 
@@ -107,7 +110,18 @@ async function readSql(db) {
   }
   out.vit = await one(`select l, a, public.hr_max_hp(l, a) as hp, public.hr_max_mana(l, a) as mana
                          from unnest($1::int[]) l, generate_series(0, 6) a`, [lv]);
-  out.regen = await one('select p, public.hr_regen_permille(p) as v from generate_series(0, 400) p');
+  /* THE REGEN RATE READS NO SKILL (the old Inner Flame's regen retired, lane/cloud-company-flame): the probe hero holds each XP in
+     REGEN_XP on the old skill's row and hr_vitals_of answers its regen_pm, which the JS vitalsOf must equal (1000, the base) */
+  await db.exec(`insert into auth.users (id) values ('${ENV_HERO}') on conflict do nothing;
+    insert into public.player_state (user_id, slot, version) values ('${ENV_HERO}', 0, 1) on conflict (user_id, slot) do nothing;`);
+  out.regen = [];
+  for (const x of REGEN_XP) {
+    await db.query(`insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 0, 'inner_flame', $2)
+                      on conflict (user_id, slot, skill_id) do update set xp = excluded.xp`, [ENV_HERO, x]);
+    const r = await one(`select (public.hr_vitals_of($1, 0)->>'regen_pm')::int as v`, [ENV_HERO]);
+    out.regen.push({ p: x, v: r[0].v });
+  }
+  await db.query(`delete from public.player_skills where user_id = $1`, [ENV_HERO]);
   const ids = Object.keys(MONSTERS);
   out.monster = await one('select m, public.hr_monster_level(m) as v from unnest($1::text[]) m', [ids]);
   out.env = await readEnvelopeLevels(db);
@@ -234,7 +248,7 @@ function compare(js, sql) {
     if (js.maxHp(r.l, r.a) !== r.hp) push(`max HP at Level ${r.l}, ${r.a} heavy: JS ${js.maxHp(r.l, r.a)}, SQL ${r.hp}`);
     if (js.maxMana(r.l, r.a) !== r.mana) push(`max mana at Level ${r.l}, ${r.a} light: JS ${js.maxMana(r.l, r.a)}, SQL ${r.mana}`);
   }
-  for (const r of sql.regen) if (js.regen(r.p) !== r.v) push(`regen at Inner Flame ${r.p}: JS ${js.regen(r.p)}, SQL ${r.v}`);
+  for (const r of sql.regen) if (js.regen(r.p) !== r.v || r.v !== 1000) push(`regen with ${r.p} old Inner Flame XP: JS ${js.regen(r.p)}, SQL ${r.v}, want the base 1000`);
   for (const r of sql.monster) {
     const j = js.monster(r.m);
     if ((j ?? null) !== (r.v ?? null)) push(`monster ${r.m}: JS level ${j}, SQL ${r.v}`);
@@ -270,7 +284,7 @@ const MUTANTS = [
   ['a capped skill walks the combat curve', { skillLevel: (s, x) => XP.skillLevelFromXp('melee', x) }],
   ['max HP adds 11 a Level', { maxHp: (l, a) => VIT.maxHpFor(l, a) + Math.max(0, l - 1) }],
   ['light armour adds nothing to mana', { maxMana: (l) => VIT.maxManaFor(l, 0) }],
-  ['Inner Flame\'s regen k is 51', { regen: (p) => { const P = Math.max(1, p); return 1000 + Math.floor((1000 * P) / (P + 51)); } }],
+  ['the old Inner Flame regen comes back', { regen: (x) => { const P = Math.max(1, XP.skillLevelFromXp('inner_flame', x)); return 1000 + Math.floor((1000 * P) / (P + 50)); } }],
   ['an unplaced monster reads its tier one higher', { monster: (m) => serverLevelOf(m) + (Number.isInteger(MONSTERS[m].level) ? 0 : 1) }],
   /* the called rows are compared exactly: one read at his engine level disagrees with the server's 0 (and an hr_activities row
      giving him one, the door SETTLE-1c forbids, disagrees the other way) */

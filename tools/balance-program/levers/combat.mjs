@@ -617,17 +617,10 @@ export const COMBAT = [
   /* ── 11. REGENERATION ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('regen.hp', 'regen', 'global', 'HP regeneration in and out of a fight', {
     at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60')],
-    def: '0.3% of max HP a second in a fight, 6% out of one, x the Inner Flame rate',
+    def: '0.3% of max HP a second in a fight, 6% out of one, at every hero\'s base rate (the old Inner Flame regen is retired)',
     range: 'permille a second, 0 or more',
     touches: 'downtime between pulls and food bought', out: [...SURVIVE, 'killsPerH'], f: ['C-REGEN'],
     perturb: K('regen'),
-    ev: 'CONFIRMED (read)' }),
-  L('regen.inner-flame', 'regen', 'global', 'Inner Flame regeneration rate', {
-    at: [at('src/data/core-model.js', 'export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 })')],
-    def: 'regen x (1 + P / (P + 50)), P the Inner Flame level: up to double',
-    range: 'k above 0. SQL twin hr_regen_permille',
-    touches: 'HP and mana regeneration of a hero with Inner Flame', out: SURVIVE, f: ['C-REGEN', 'P12'],
-    perturb: NP('harness-fixed', 'a cell\'s Inner Flame level is the harness\'s, not trained in the cell'),
     ev: 'CONFIRMED (read)' }),
   L('regen.fist-wraps', 'regen', 'exception-intentional', 'The fist wraps\' own heal', {
     at: [at('src/data/fists.js', 'selfHealPm: 8,')],

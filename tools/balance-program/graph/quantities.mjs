@@ -44,7 +44,7 @@ export const QUANTITIES = Object.freeze([
   q('hero.manaRegen', S, 'Mana a hero regenerates', ['regenMana', 'manaRegenPctPerMin', 'manaMilli', 'mana']),
   q('hero.manaCost', S, 'Mana a hero spends on casts', ['mana', 'manaBack']),
   q('hero.regen', S, 'HP a hero regenerates (in and out of a fight, self-heal included)', ['hpMilli', 'oocRegenPermillePerS', 'inFightRegenPermillePerS', 'selfHealPm', 'selfHealWorn', 'tickHeroes']),
-  q('flame.rate', S, 'The Inner Flame\'s rate on regeneration', ['regenPm', 'regenPermille', 'FLAME_REGEN']),
+  q('hero.regenRate', S, 'A hero\'s regen multiplier (the base rate since the old Inner Flame regen retired)', ['regenPm', 'REGEN_BASE_PM']),
   q('hero.leech', S, 'HP and mana a hit or a kill gives back', ['leechPm', 'leechBack', 'manaPerHit', 'manaPerKill', 'focusPm', 'focusBack']),
   q('hero.mitigation', S, 'The share of a landed blow a hero\'s armor removes', ['dodgePm', 'absorbPm', 'ward', 'keepPm', 'mitigate', 'mitigationOf', 'mitigationFor', 'ARMOUR_MITIGATION', 'capPm', 'NO_MITIGATION']),
   q('hero.resist', S, 'A hero\'s element and physical resistance', ['resistPm', 'resistProfile', 'heroElementPermille', 'resistOf']),

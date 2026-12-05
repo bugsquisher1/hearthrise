@@ -11,6 +11,7 @@ import { levelOf, outfitOf } from './character-sections.js';
 import { heroSprite } from './hero-look.js';
 import { assignmentOf } from './party-sections.js';
 import { fuelRunOver } from './hearth-sections.js';
+import { recruitsOf } from './recruit-sections.js';
 
 /* A read the server did not answer is asked again after these, the last over and over. Waits on this page, no rule of the game. */
 const AGAIN_MS = Object.freeze([1000, 2000, 4000, 8000]);
@@ -44,7 +45,7 @@ export class AskAgain {
     ("Hunting in Mill Cellar", "In town, fishing at the Shrimp Spot": party-sections.js assignmentOf, the
     words the character strip uses), or nulls. Pure. */
 export function heroOf(body) {
-  if (!body || body.ok !== true) return { name: null, level: null, gold: null, goldV: null, doing: null, look: null };
+  if (!body || body.ok !== true) return { name: null, level: null, gold: null, goldV: null, doing: null, look: null, recruits: undefined };
   const name = typeof body.name === 'string' && body.name.trim() ? body.name.trim().slice(0, 40) : null;
   const st = body.state && typeof body.state === 'object' ? body.state : {};
   const read = { read: (k) => body[k] };
@@ -55,7 +56,10 @@ export function heroOf(body) {
     /* The picker said only "Level 2 · Play" for a hero mid-hunt (core-loop play 2026-10-30; board 10-28 P3). */
     doing: doingOf(body),
     /* What the hero wears, the World's own sprite and colors (hero-look.js), for its portrait on the list (UI audit 2026-11-18). */
-    look: { sprite: heroSprite(read), base: (outfitOf(read) || {}).base || null } };
+    look: { sprite: heroSprite(read), base: (outfitOf(read) || {}).base || null },
+    /* The recruit press the server offers the account (recruit-sections.js recruitsOf: the same on every hero), null when it said none,
+       undefined when the answer carried no word on it: the characters screen points at the press or opens the empty slots (slot-offer.js). */
+    recruits: 'recruits' in body ? recruitsOf(read) : undefined };
 }
 
 /* What an hr_load answer says its hero is doing, in the strip's words; null when idle in town or unread. */

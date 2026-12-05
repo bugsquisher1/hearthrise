@@ -51,7 +51,7 @@ import { charLevelFromXp } from './xp.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
 import { stepSwing } from './hunt/world-step.js';
 import { makeEvent, trackStep } from './hunt/events.js';
-import { newHuntWorld, joinHero, leaveHero } from './hunt-spawn.js';
+import { newHuntWorld, joinHero, leaveHero, heroAtLevel } from './hunt-spawn.js';
 import { pullLeader } from './hunt/pull-cycle.js';
 import { settingsOf } from './hunt/roles.js';
 import { rewardSwing } from './hunt-rewards.js';
@@ -155,6 +155,9 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
 const PIPELINE_SNAP = Object.freeze(['armorGearPm', 'wardPm', 'blowBp', 'critPm', 'buffDmgPm']);
 function syncUnit(u, m, roles, atMs) {
   const snap = m.snapshot(m.state);
+  /* THE BAR AND THE BORROWS AT THE LEVEL NOW (hunt-spawn.js heroAtLevel): the start bar's store food and a build's lent moves are the
+     Level's, placed again here as the next window's settle would place them, so a hunt plays the same however its windows are cut */
+  heroAtLevel(m.hero, snap.level);
   u.acc = snap.acc; u.maxHit = snap.maxHit; u.def = snap.def;
   /* THE LEVEL, for the party's level share (xp-share.js) and nothing else: a level gained mid-window counts from the next kill, never persisted, like `mit`. */
   u.heroLv = snap.level;

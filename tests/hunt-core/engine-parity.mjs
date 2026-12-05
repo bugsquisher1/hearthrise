@@ -22,8 +22,12 @@
 // index-writers   Every line in src/core that writes a unit's `alive`, a `target` or a world's unit list is pinned below
 //                 with why the index stays true (it drops the index; a hero's target is in no kept list; it runs between
 //                 swings). A new writer fails here until it calls staleIndex(inst) or says why it needn't.
+// window-cut      THE SAME HUNT HOWEVER THE SETTLE CUTS IT (lane/settle-window-parity): three seeded spans each settled in 10 s, 60 s
+//                 and 10 min windows and in one window, with the server's carry; every cut plays the same events, ends on the same
+//                 world string and pays the same values. Its mutants drop one carried thing each (the boundary's Level, a unit's
+//                 cooldowns, the sheaf in hand).
 //
-// mutant-anchors: src/core/hunt/damage.js src/core/hunt/roles.js src/core/hunt/movement.js src/core/hunt/grid.js src/core/hunt/targeting.js src/core/hunt/pull-cycle.js src/core/hunt/unit-index.js
+// mutant-anchors: src/core/hunt/damage.js src/core/hunt/roles.js src/core/hunt/movement.js src/core/hunt/grid.js src/core/hunt/targeting.js src/core/hunt/pull-cycle.js src/core/hunt/unit-index.js src/core/hunt/abilities.js src/core/combat-sim.js supabase/functions/hr-accrue/accrue-hunt.js
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
@@ -435,6 +439,57 @@ const WRITERS = [
   if (process.argv.includes('--writers')) for (const x of found) console.log('  writer: ' + x);
 }
 
+/* WINDOW-CUT (lane/settle-window-parity, 2026-12-04; CLAUDE.md section 6: ONE combat engine, every hunt, viewed or not, the same 100 ms steps
+   inside the server settle). The settle plays a hunt in whatever windows reach it: a viewed hunt at the player's instants (a 15 s floor), a
+   hunt with the browser closed at the tick's 90 s flushes, a deploy's catch-up in windows of up to six hours. Each scenario below is settled
+   at four cuts (10 s, 60 s, 10 min, one window) with the server's carry (play-ground.mjs: the world string, the session and its sheaf, Level
+   XP, skills and xp_frac, HP, each window's hero built at the Level it starts at, an ended hero settled no more), and every cut must play
+   the SAME hunt: its events in order, the last world string, and every value (kills, Level and skill XP, coin, loot, the store bill and
+   buys, deaths, ends, each hero's end state; compared with sorted keys). The track is each window's playback and is not compared.
+     cross-15      a lone club at the Warrens 50 Level XP short of 15 on an untouched bar, which buys its Level's store food
+                   (src/core/store-food.js). Until this lane the settle placed the bar at the window's start Level only (hunt-settle.js
+                   heroSetup): 10 s windows bought 8 Salted Shrimp, then Salted Trout, and lived; one 30 min window bought 228 Shrimp and
+                   died at 16:48. The engine now places the bar again at each boundary's Level (hunt-spawn.js heroAtLevel).
+     sewer-2       a pair with spells, cooldowns and a heal: the world string's carry.
+     glade-1-kite  a lone ranger buying store arrows by the sheaf: the session's carry.
+   The mutants below drop one carried thing each and must break a cut (`cut: true`). */
+const XPM = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
+const CUTS = Object.freeze([10000, 60000, 600000, 0]);
+const CUT_SCENARIOS = Object.freeze({
+  'cross-15': { hunt: 'coppercap_warrens', L: 14, roles: ['melee_dps'], spanMs: 1800000, bar: () => [],
+    equipment: { weapon: 'iron_warhammer', body: 'iron_platebody', helmet: 'iron_helm' }, start: () => ({ levelXp: XPM.charXpForLevel(15) - 50 }) },
+  'sewer-2': { hunt: 'millrace_sewer', L: 20, roles: ['melee_dps', 'healer'], spanMs: 1200000 },
+  'glade-1-kite': { hunt: 'mosslight_glade', L: 26, roles: ['ranger'], fullSet: true, spanMs: 1200000 },
+});
+const canonical = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((y) => [y, x[y]])) : x));
+/** One scenario at one cut (0 = one window): what the cut played. */
+function cutRun(P, sc, windowMs) {
+  const events = [];
+  const r = P.run(sc.hunt, sc.L, sc.roles, { spanMs: sc.spanMs, windowMs: windowMs || sc.spanMs, secret: SEED, dropEnded: true, xpFrac: true,
+    ...(sc.fullSet ? { fullSet: true } : {}), ...(sc.bar ? { bar: sc.bar } : {}), ...(sc.equipment ? { equipment: sc.equipment } : {}), ...(sc.start ? { start: sc.start } : {}),
+    onWindow: (out) => { for (const e of out.events || []) events.push(e); } });
+  return { kills: r.totals.kills, events: h12(JSON.stringify(events)), world: h12(String(r.world)),
+    value: h12(canonical([r.totals, r.items, r.heroItems, r.heroXp, r.heroRares, r.rareRolls, r.killsBy, r.members, r.playedMs])),
+    said: 'kills ' + r.totals.kills + ', deaths ' + r.totals.falls + ', store ' + r.totals.store + ', buys ' + canonical(r.totals.buys) };
+}
+/** Null when every cut of every named scenario plays the one hunt, else the first that does not. */
+function cutsDiffer(P, names) {
+  for (const name of names) {
+    const sc = CUT_SCENARIOS[name];
+    const one = cutRun(P, sc, 0);
+    if (!(one.kills > 0)) return 'window-cut: ' + name + ' killed nothing in one window (a scenario that plays nothing proves nothing)';
+    for (const ms of CUTS.filter((c) => c > 0)) {
+      const got = cutRun(P, sc, ms);
+      for (const k of ['events', 'world', 'value']) {
+        if (got[k] !== one[k]) return 'window-cut: ' + name + ' in ' + ms / 1000 + ' s windows played other ' + k + ' than one window (' + got.said + '; one window ' + one.said + ')';
+      }
+    }
+  }
+  return null;
+}
+const cutWhy = cutsDiffer(P, Object.keys(CUT_SCENARIOS));
+R.ok(!cutWhy, cutWhy);
+
 /* THE MUTANTS. Each runs only the scenario that walks the code it breaks (a planted copy of the engine and the settle). */
 const mutants = [
   /* one roll, five points: at a monster with well over twice the blow's HP left (never an overkill the HP cap hides), past every floor */
@@ -472,6 +527,13 @@ const mutants = [
       ['src/core/hunt/world-step.js', '    inst.ix = null;\n', '']] },
   { name: 'the cast order is the list\'s, not the ids\' (abilities.js castOrder)', only: ['warrens-4', 'glade-4'],
     edits: [['src/core/hunt/abilities.js', '  return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;', '  return k ? [...heroes.filter((u) => u !== k), k] : heroes;']] },
+  /* WINDOW-CUT: each drops one thing a window carries to the next, so a cut plays another hunt than one window */
+  { name: 'a boundary keeps the bar of the window\'s start Level (combat-sim.js syncUnit heroAtLevel)', cut: true, only: ['cross-15'],
+    edits: [['src/core/combat-sim.js', '  heroAtLevel(m.hero, snap.level);\n', '']] },
+  { name: 'a unit\'s cooldowns are not carried in the world string (abilities.js PERSISTED cds)', cut: true, only: ['sewer-2'],
+    edits: [['src/core/hunt/abilities.js', "['lanes', 'json'], ['cds', 'json'],", "['lanes', 'json'],"]] },
+  { name: 'the sheaf in hand is not carried to the next window (accrue-hunt.js huntProposal carry)', cut: true, only: ['glade-1-kite'],
+    edits: [['supabase/functions/hr-accrue/accrue-hunt.js', '    ...(Object.keys(pos(hs.carry)).length ? { carry: pos(hs.carry) } : {}),\n', '']] },
 ];
 
 const PICK = process.argv.includes('--no-mutants') ? [] : mutants;
@@ -480,7 +542,7 @@ for (const mu of PICK) {
   try {
     let caught = null;
     /* the planted AUDIT throws by design: its throw is the index-audited rule's line, named so; any other throw is HARNESS (lane/c-hollow-proofs) */
-    try { if (mu.before) mu.before(); caught = against(await loadPlay(p.root), PIN, mu.only); } catch (e) { caught = (/^unit-index audit: /.test(e.message) ? 'index-audited: ' : 'threw ') + e.message; }
+    try { if (mu.before) mu.before(); caught = mu.cut ? cutsDiffer(await loadPlay(p.root), mu.only) : against(await loadPlay(p.root), PIN, mu.only); } catch (e) { caught = (/^unit-index audit: /.test(e.message) ? 'index-audited: ' : 'threw ') + e.message; }
     R.ok(caughtBy(caught), 'mutant "' + mu.name + '" was NOT caught' + missWhy(caught));
     if (caught && process.argv.includes('--verbose')) console.log('  caught: ' + mu.name + ' -> ' + caught);
   } finally { p.done(); }

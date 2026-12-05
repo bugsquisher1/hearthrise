@@ -24,7 +24,9 @@ const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
     bag ((role, seat, L) -> the hunt bag { item: { loaded } }; default: one free Bronze Arrow for a Ranger, else empty),
     session (fields over every hero's hunt session, e.g. { goldFloor, onEmpty }; or a function (role, seat, L) -> them, one per hero),
     options ((role, seat, L) -> the hero's stored bar options, player_action_sets.options: chase, stance, distance, target_mode),
-    windowMs (the settle's cut, default ten minutes: any cut walks the same swings, TICK-1; a short one lets onWindow read HP often),
+    windowMs (the settle's cut, default ten minutes: any cut walks the same swings, TICK-1, tests/hunt-core/engine-parity.mjs window-cut; a short one
+    lets onWindow read HP often. Two options are this fixture's own and move with the cut: holdLevel, whose every window starts the company
+    again at its first Level and skills, and a hero settled on after its hunt ended (dropEnded off). Compare cuts with neither),
     start ((role, seat, L) -> { levelXp?, skills? }: a hero's own Level XP and skill XP instead of "every combat skill at L",
     tools/balance-sim's career runs), leaveTogether (true: every hero's "Leave if anyone leaves the hunt or dies" box ticked,
     the server's default), dropEnded (true: a hero whose hunt ended is settled no more, as on the server), gold (the purse each hero starts
@@ -122,17 +124,12 @@ export async function loadPlay(root) {
     const skills = st.skills ? { ...st.skills } : Object.fromEntries(COMBAT.map((k) => [k, XP.skillXpForLevel(k, L)]));
     /* opts.equipment: a worn set given whole (the start kit, start-kit.js START_EQUIPMENT), for every hero. */
     const equipment = typeof worn === 'function' ? worn(role, i, L) : worn ? { ...worn } : fullSet ? fullKit(L, role) : kit(L, role);
-    return {
-      key: memberKey(role, i), user: role + i, slot: 0, seat: i, unitId: null, sessionId: 's-' + role + i, version: 1, huntId,
-      huntSession: { id: 's-' + role + i, instanceId: IID, huntFromMs: T0, nextSwingAtMs: T0, swingIndex: 0,
-        bag: typeof bag === 'function' ? bag(role, i, L) : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {},
-        staminaMs: 12 * 3600000, staminaMaxMs: 12 * 3600000, basics, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch', cover: {}, ...(typeof session === 'function' ? session(role, i, L) : session || {}) },
-      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
-      inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
-      hero: SPAWN.heroSetup({ weaponType: wornRoleKey(equipment, ITEMS), options: { ...(role === 'healer' ? { role: 'healer' } : {}), ...(options ? options(role, i, L) : {}) },
+    const level0 = XP.charLevelFromXp(Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L));
+    /* THE HERO AS THE SETTLE BUILDS IT at Level `lv` (hunt-settle.js heroSetup): run() builds it again at each window's start Level */
+    const heroAt = (lv) => SPAWN.heroSetup({ weaponType: wornRoleKey(equipment, ITEMS), options: { ...(role === 'healer' ? { role: 'healer' } : {}), ...(options ? options(role, i, L) : {}) },
         bar: typeof bar === 'function' ? bar(role, i, L) : refBar(huntId), partyRoles: roles, leaveTogether: leaveTogether === true,
         /* the Level at the window's start, as the settle hands it (hunt-settle.js): a bar that holds nothing buys its Level's store food (store-food.js) */
-        level: XP.charLevelFromXp(Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L)),
+        level: lv,
         /* opts.roads ((role, seat) -> { nodeId: value } | null): the hero's Roads build as hr_talents_view projects it and the settle hands
            it to heroSetup (hunt-settle.js memberInput `_talents`), at the hero's Level */
         ...(roads ? { talents: roads(role, i) } : {}),
@@ -145,7 +142,15 @@ export async function loadPlay(root) {
         ...(traits && traits(role, i) ? { wornTraits: traits(role, i) } : {}),
         /* opts.signature ((role, seat) -> Signature id | null): the Signature the hero plays, as the server would project it
            (src/core/hunt/signature-rules.js; DARK in the game: only the Lab and the tests hand one) */
-        ...(signature && signature(role, i) ? { wornSignature: signature(role, i) } : {}) }),
+        ...(signature && signature(role, i) ? { wornSignature: signature(role, i) } : {}) });
+    return {
+      key: memberKey(role, i), user: role + i, slot: 0, seat: i, unitId: null, sessionId: 's-' + role + i, version: 1, huntId,
+      huntSession: { id: 's-' + role + i, instanceId: IID, huntFromMs: T0, nextSwingAtMs: T0, swingIndex: 0,
+        bag: typeof bag === 'function' ? bag(role, i, L) : role === 'ranger' ? { bronze_arrows: { loaded: 1 } } : {},
+        staminaMs: 12 * 3600000, staminaMaxMs: 12 * 3600000, basics, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch', cover: {}, ...(typeof session === 'function' ? session(role, i, L) : session || {}) },
+      skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
+      inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
+      hero: heroAt(level0), heroAt, heroLevel: level0,
     };
   };
   const run = (huntId, L, roles, opts = {}) => {
@@ -163,14 +168,17 @@ export async function loadPlay(root) {
     if (opts.prizeFirst !== undefined) members.forEach((m, i) => { m.prizeFirst = typeof opts.prizeFirst === 'function' ? opts.prizeFirst(roles[i], i) === true : opts.prizeFirst === true; });
     /* opts.buffs: the server's timed buff rows for every hero, player_state.buffs as the settle reads them */
     if (typeof opts.buffs === 'function') for (const m of members) m.buffs = opts.buffs(m);
+    /* THE HERO'S OVERRIDES (m.heroOver), laid over every build of it (the window loop builds it again at each window's start Level) */
+    for (const m of members) m.heroOver = {};
     /* opts.density: the party's monster density pick (the settle clamps it to the ground) */
-    if (Number.isInteger(opts.density)) for (const m of members) m.hero = Object.assign({}, m.hero, { density: opts.density });
+    if (Number.isInteger(opts.density)) for (const m of members) Object.assign(m.heroOver, { density: opts.density });
     /* opts.plan: the Danger scale's plan on every hero ({ risk, danger }: the stance and the step it starts at, as the server freezes it) */
-    if (opts.plan) for (const m of members) m.hero = Object.assign({}, m.hero, opts.plan);
+    if (opts.plan) for (const m of members) Object.assign(m.heroOver, opts.plan);
     /* opts.temperSteps: every hero's seated Temper ranks by equip slot, the map hr_perks_of's `temperSteps` carries (src/core/temper-steps.js) */
     if (opts.temperSteps) for (const m of members) m.perks = { temperSteps: opts.temperSteps };
     /* opts.wornImbues ((role, seat) -> [{ id, band, msLeft }] or null): a hero's worn imbuements on its hero (src/core/imbue.js wornImbuesOf) */
-    if (typeof opts.wornImbues === 'function') members.forEach((m, i) => { const w = opts.wornImbues(roles[i], i); if (w) m.hero = Object.assign({}, m.hero, { wornImbues: w }); });
+    if (typeof opts.wornImbues === 'function') members.forEach((m, i) => { const w = opts.wornImbues(roles[i], i); if (w) Object.assign(m.heroOver, { wornImbues: w }); });
+    for (const m of members) m.hero = Object.assign({}, m.hero, m.heroOver);
     /* opts.talents ((role, seat) -> { force, footing, grit, reserve } permille, or null): a hero's Talents beside its rungs, on m.perks.talents
        (tools/balance-program/talents.mjs; read only where the engine has the seam: the matrix's scratch hook, patches/talents-hook.json) */
     if (typeof opts.talents === 'function') members.forEach((m, i) => { const t = opts.talents(roles[i], i); if (t) m.perks = { ...(m.perks || {}), talents: t }; });
@@ -197,6 +205,12 @@ export async function loadPlay(root) {
       /* opts.dropEnded: an ended hero's session is no longer settled, as on the server (tests/ground-boss.mjs: a party plays on
          after its leader falls). Off by default: the grader counts a hero's deaths over an hour, so its heroes come back. */
       const playing = opts.dropEnded === true ? members.filter((m) => !m.ended) : members;
+      /* EACH WINDOW'S HERO AT THE LEVEL THE WINDOW STARTS AT, as the settle builds it (hunt-settle.js heroSetup, `level`), so a window cut here
+         reads what the server's would (tests/hunt-core/engine-parity.mjs window-cut) */
+      for (const m of playing) {
+        const lv = XP.charLevelFromXp(m.levelXp);
+        if (lv !== m.heroLevel) { m.heroLevel = lv; m.hero = Object.assign({}, m.heroAt(lv), m.heroOver); }
+      }
       /* the settle's engine time, measured as hunt-settle.js proposeHuntSettle measures it (accrueHunt is synchronous) */
       const t0 = performance.now();
       const out = AC.accrueHunt({ instance: { id: IID, nextSwingAtMs: next, world }, window: { fromMs: t, toMs: Math.min(T0 + span, t + WIN) },
@@ -249,7 +263,10 @@ export async function loadPlay(root) {
         m.unitId = h.unit_id; m.hp = p.delta.hp; m.gold += p.delta.gold || 0;
         /* opts.holdLevel (lane/scale-early-grounds): the company stays at the Level and skills it started at, every window paid as the
            settle pays it but never carried (a Danger band's three companies are each AT a Level; a Level 1 to 15 company grows several
-           Levels in a measuring day, and a Mill Cellar hero is outgrown at 5 within the hour). Off by default */
+           Levels in a measuring day, and a Mill Cellar hero is outgrown at 5 within the hour). Off by default. NOT A PATH: inside a window
+           the engine still grows them (the next kill reads the Level it paid), so the hold moves with the cut. A lone Level 3 Mage at the
+           Cellar, 20 min on an untouched bar, killed 157 in 10 s windows and 152 in 10 min ones (qa16-server's "462 and 456" an hour);
+           carried, every cut kills 128 and is outgrown alike (lane/settle-window-parity) */
         if (opts.holdLevel !== true) {
           for (const [k, v] of Object.entries(p.delta.xp || {})) m.skills = { ...m.skills, [k]: (m.skills[k] || 0) + v };
           if (m.xpFrac && p.delta.xp_frac) m.xpFrac = { ...m.xpFrac, ...p.delta.xp_frac };

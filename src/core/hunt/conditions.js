@@ -376,6 +376,12 @@ export function placeDefaults(list, defaults) {
  * [{ rule, slot }] in priority order, `rule` the slot's STABLE id (above).
  */
 export function heroSlots(stored, role, allowed, level = 1) {
+  return placeBar(stored, role, allowed, level).rows;
+}
+
+/** heroSlots' rows and `fresh`: whether it placed the start bar (the stored bar holds nothing the hero can run), the part of a bar
+    its Level decides (its store food, startBarAt). hunt-spawn.js heroSetup reads it to place the bar again when the Level moves. */
+export function placeBar(stored, role, allowed, level = 1) {
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e');
   const has = (lane) => list.some((s) => keep(s) && LANE_OF[s.action.type] === lane);
@@ -387,7 +393,7 @@ export function heroSlots(stored, role, allowed, level = 1) {
      holds its lane (the player set that lane up: no defaults stand in for it) but never fires. */
   list.forEach((s, at) => { if (keep(s) && s.enabled !== false) out.push({ rule: s.id, slot: s, at }); });
   out.push(DEFAULT_ATTACK_ROW);
-  return out;
+  return { rows: out, fresh };
 }
 
 /** A hero's stop rules with their stable ids (the server's, else the content hash). */

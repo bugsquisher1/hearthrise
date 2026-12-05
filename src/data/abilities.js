@@ -47,11 +47,8 @@
 //     takes the hero's own target first, never a monster still holding that status (src/core/hunt/abilities.js
 //     targetFor). A `party` row heals or shields every living hero in its
 //     radius, never both; a party shield never lowers a bigger shell already standing.
-//   aloneHitPm: THE ALONE RULE (docs/design/redesign/23-spell-audit.md section 4, "cut Undertow into a shared alone rule";
-//     22-fists-support.md: "your strikes deal double damage while you hunt alone"): permille its hits land while no other
-//     living hero shares the caster's world, read at each cast as the kill XP reads the living heroes (src/core/hunt/
-//     abilities.js aloneIn); a death or a leave changes the next cast. The slot fires alone or in a party alike: being alone
-//     changes how hard a strike lands, never whether it fires (the retired `alone` gate made a slot no party ever cast).
+//   aloneHitPm: THE ALONE RULE (23-spell-audit.md section 4): permille its hits land while no other living hero shares
+//     the caster's world (src/core/hunt/abilities.js aloneIn, read each cast). It never gates the slot.
 //   party: true = cast only while another living hero shares the caster's world (the tank's rune spells, Tyler 2026-11-19:
 //     "Tank spells should be party only I think"); the bar and Configure action say "Party only".
 //     Or a LIST of hunt roles (hunt-roles.js HUNT_ROLES): party only for a caster playing one of them, any
@@ -307,11 +304,8 @@ export const ABILITIES = Object.freeze([
     versions: [120, 144, 173, 207, 249] }),
   /* GREEN SICKNESS (was Nature's Wrath; Tyler 2026-10-23: a POISON rune spell, its element poison): Restoration's
      lower-power area spell, and every monster it hits takes more from every blow for a while (statuses.js sickness,
-     Bible §17: a fixed, non-stacking vulnerability that no rune tier raises).
-     THE ALONE RULE (`aloneHitPm` 2000, 23-spell-audit.md section 4 and its ruling, Tyler 2026-11-22: "the rest of 23 proceeds"): its
-     hits land double while the Healer hunts alone. It is the Healer's own damage when no company stands beside it, in place of
-     UNDERTOW (CUT: the strike cast only alone, and every hero has a company from Level 5, so a party never saw it; its road was
-     cut from the Roads with it, 17 section 5). The Sickness itself is not doubled: it is a mark, fixed by Bible §17. */
+     Bible §17: a fixed, non-stacking vulnerability that no rune tier raises). Its hits land double alone (aloneHitPm), in place of
+     Undertow, cut (23 section 4). */
   ab({ id: 'green_sickness', n: 'Green Sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, rune: 'chalked_poison_rune',
     target: 'area', hitPm: 400, base: [3, 6], element: 'poison', status: 'sickness', aloneHitPm: 2000, magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   /* PROTECTIVE WARD (Bible §17: Restoration's friend shield; roadmap p22; the name is the Bible's, the designer's to
@@ -447,8 +441,7 @@ export const partyOnly = (row, role) => !!row && (row.party === true || (Array.i
 /** May a caster of role `role` cast `row` now, alone in the world (`solo`) or not: a party-only row never alone
     (a reaction's out-of-turn cast, src/core/hunt/abilities.js castNow; the bar's own test is firstUsable's filter). */
 export const castsNow = (row, role, solo) => !!row && !(solo && partyOnly(row, role));
-/** THE ALONE RULE's permille for one cast of `row` (`aloneHitPm`, the header): its own while the caster hunts alone (`solo`), else 1000.
-    The engine's (src/core/hunt/abilities.js fire) and the card's (src/shell/action-facts.js) one reading. */
+/** The alone rule's permille for a cast of `row` (aloneHitPm) while its caster hunts alone (`solo`), else 1000. */
 export const alonePmOf = (row, solo) => (solo === true && row && Number.isInteger(row.aloneHitPm) ? row.aloneHitPm : 1000);
 /** The ability ids discipline `d` may hold, in data order (its own rows and every universal row). */
 export const disciplineAbilities = (d) => Object.values(ABILITIES).filter((a) => a.disciplines.includes(d)).map((a) => a.id);
@@ -566,15 +559,13 @@ export function validate(rows = ABILITIES) {
        hit or a kill, each only on a row that lands blows (a status-only shape, a heal or a shield has none to return from). */
     if (r.leechPm !== undefined && !(Number.isInteger(r.leechPm) && r.leechPm > 0 && r.leechPm <= 1000 && DAMAGING.includes(r.target) && landsBlow(r))) bad('leechPm is a whole permille 1..1000 on a row that lands blows');
     for (const k of ['manaPerHit', 'manaPerKill']) if (r[k] !== undefined && !(Number.isInteger(r[k]) && r[k] > 0 && DAMAGING.includes(r.target) && landsBlow(r))) bad(k + ' is a whole number of mana >= 1 on a row that lands blows');
-    /* THE RETIRED ALONE GATE (`alone`, Undertow's): a slot no party ever cast. Being alone is the alone rule's now (aloneHitPm). */
     if (r.alone !== undefined) bad('alone is retired: a strike that does more alone carries aloneHitPm');
-    /* THE ALONE RULE (`aloneHitPm`, the header) is a strike's: its hits land harder alone, a whole permille over 1000 (a raise, at most
-       4x), on a non-universal row that lands blows, never on one that is party only (it could never be alone when it casts). */
+    /* (never on a party-only row: it is never alone when it casts) */
     if (r.aloneHitPm !== undefined && !(Number.isInteger(r.aloneHitPm) && r.aloneHitPm > 1000 && r.aloneHitPm <= 4000 && landsBlow(r) && !r.universal && r.party === undefined)) {
       bad('aloneHitPm is a whole permille 1001..4000 on a non-universal, non-party row that lands blows');
     }
-    /* Party-only (the tank's rune spells): never on a row everyone holds. A list names the hunt roles it binds, each once (hunt-roles.js
-       validate holds each to a role one of the row's disciplines plays). */
+    /* Party-only is never on a row everyone holds. A list names the hunt roles it binds, each once (hunt-roles.js validate holds each to
+       a role one of the row's disciplines plays). */
     const partyList = Array.isArray(r.party) && r.party.length >= 1 && r.party.every((x) => typeof x === 'string' && /^[a-z_]{1,32}$/.test(x)) && new Set(r.party).size === r.party.length;
     if (r.party !== undefined && ((r.party !== true && !partyList) || r.universal)) bad('party is true or a list of hunt roles on a non-universal row, or absent');
     /* AN AURA MOVE (lane/e2-e3-statuses, E3): names its auras.js row, lands nothing itself and costs nothing (it is never cast) */

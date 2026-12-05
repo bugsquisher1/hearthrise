@@ -420,9 +420,8 @@ export function firstUsable(inst, hero, sc, only) {
   const ABILITIES = rowsFor(hero);
   /* Evaluated only while its LANE is free: a slot whose lane is shut is not even tested.
      One whose conditions pass but that waits on its cooldown, mana, stock or a target
-     in reach is the lane's `rule_wait` (conditions.js noteWait). A PARTY row is not tested by a hero alone
-     in the world (aloneIn; the bar says "Party only"), and a row party only for some roles (Brand and Reave:
-     the tank) by a lone hero of those roles (partyOnly, the unit's own role). */
+     in reach is the lane's `rule_wait` (conditions.js noteWait). A PARTY row is not tested by a hero alone (aloneIn),
+     nor a row party only for some roles (Brand and Reave: the tank) by a lone hero of those roles (partyOnly). */
   const solo = aloneIn(inst.world, hero);
   /* (an AURA move is never cast: it holds while slotted, src/core/hunt/auras.js) */
   const rows = slotsFor(h, 'ability').filter((r) => (!only || only(ABILITIES[r.slot.action.id]))
@@ -482,8 +481,7 @@ function leechBack(u, row, took, sc) {
 
 /* Apply a fired ability's effect (AB-08). `v` = { version, pm, back? }: the version cast (a status's rune tier,
    r03) and its output in permille of the row's share of the caster's blow (a version raises numbers only: never area,
-   targets, duration or cooldown). At 1000 a hit lands exactly its share (no `mult` is passed). `alonePm`, the alone rule's
-   permille on its hits (fire). `back`, a row that gives
+   targets, duration or cooldown). At 1000 a hit lands exactly its share (no `mult` is passed); `alonePm` scales its hits. `back`, a row that gives
    mana back's: { hits, kills } counted here, the mana fire() returns (every other row passes none, so its hits count nothing). */
 function effect(inst, u, row, t, sc, v) {
   const el = row.element || null;
@@ -506,7 +504,6 @@ function effect(inst, u, row, t, sc, v) {
     if (hc.traits || cast.tr) cast.tr = hc.traits;
     return a;
   };
-  /* (a hit's own multiplier: the cast's pm, times the alone rule's when the caster hunts alone, fire's v.alonePm) */
   const hitPm = v && Number.isInteger(v.alonePm) ? Math.floor((pm * v.alonePm) / 1000) : pm;
   /** @type {{ id: string, mult?: number, weakPm?: number, area?: number }} */
   const hitTag = hitPm === 1000 ? { id: row.id } : { id: row.id, mult: hitPm };
@@ -699,9 +696,7 @@ export function fire(inst, u, pick, sc) {
   const rune = row.rune && pick.lines.length ? pick.lines[0].id : null;
   /** @type {{ version: any, pm: number, surge?: boolean, cast?: any, tally?: any, alonePm?: number }} */
   const v = surged(u, row, sc) ? { version, pm: Math.floor((pm * SURGE_MULT_PM) / 1000), surge: true } : { version, pm };
-  /* THE ALONE RULE (abilities.js aloneHitPm, alonePmOf: Green Sickness): a strike's hits land its permille harder while no other living hero
-     shares the world, read at this cast as the kill XP reads the living heroes (aloneIn). Its hits only: never its status, never the cast's
-     power the analyzer counts (`power` below). Draws nothing. */
+  /* THE ALONE RULE (abilities.js aloneHitPm): on its hits only, never its status or `power` */
   if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));
   /* THE PIECES' CONTEXT (heal-rules.js), for a row that carries any */
   const cast = row.fx ? { inst, fx: row.fx, spent, near: false } : null;

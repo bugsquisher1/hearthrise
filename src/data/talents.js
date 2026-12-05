@@ -43,7 +43,7 @@
 // offense and defense (19 row 2: "An unspent point is -1/3"), never ramped. Every other number here is a STARTING VALUE for the Lab
 // (in band is enough), shown at full size (Level 200).
 //
-// ALL BEHIND ONE SWITCH: TALENT_RULES.live (true since lane/undertow-road). The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
+// ALL BEHIND ONE SWITCH: TALENT_RULES.live. The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
 // hr_talents_view projects nothing (so no settle reads a node and no hero pays an idle point) and every Talents verb refuses
 // talents_closed. Arming is this flag and a regenerated catalogue, one row; the settle's read is 1141-talents-armed.sql.
 //
@@ -59,9 +59,7 @@ const isStatus = (id) => typeof id === 'string' && Object.prototype.hasOwnProper
 
 /* THE RULES (17 section 2). `opensAt` and `pointLevels` are the Path's (src/data/the-path.js FB11_TALENTS). */
 export const TALENT_RULES = Object.freeze({
-  /* THE SWITCH: ON (lane/undertow-road, 2026-12-05). C-2 is closed (1130, 1141), no node is held, and every live move has its road
-     (content-coherence CC-5: Undertow, the one move without one, is cut into the alone rule, 23-spell-audit.md section 4). Armed by this
-     flag and its forward catalogue file (tools/gen-talents.mjs OUT_NAME), after the hr-accrue that plays the standing rule */
+  /* THE SWITCH: on (C-2 closed by 1130 and 1141; every live move has its road, CC-5). Its catalogue: tools/gen-talents.mjs OUT_NAME */
   live: true,
   /* 1 point every Level, from Level 2 (17 section 2): points(L) = max(0, L - pointFrom + 1) */
   pointFrom: 2,

@@ -1,0 +1,23 @@
+lane/undertow-road, 2026-12-05 (23-spell-audit.md section 4: Undertow cut into the alone rule). Plan H1, run once on each tree, the same seeds.
+
+BEFORE: main 02fded367a (Undertow, no alone rule), node tools/balance-program/redesign/spells/spell-run.mjs --plan H1 --workers 6 (that tree's plan: H1, H1-undertow@0)
+SPELLS H1 on muster_barrows L60 steady, held start 590, 6 seeds x 8 h, held read from hour 1 (mean +- se over seeds)
+H1                             held 605.3 +- 2.4   deaths 0  xp/hd-h 129328.3 +- 1123   kills/h 57.7 +- 0.4    gold/hd-h 8935.9 +- 272.5 store/hd-h 5064.5 +- 58
+     healer  dps 11.7    heal/h 0        deaths 0  casts/h greater_mend 839.3, green_sickness 272.3, mend 58.1, protective_ward 284.2, spring_tide 56.8, undertow 176.6
+H1-undertow@0                  held 602.9 +- 3.2   deaths 0  xp/hd-h 117544 +- 1210.5   kills/h 53 +- 0.4      gold/hd-h 8140.9 +- 285.4 store/hd-h 4706.3 +- 64.2
+   vs H1 (paired): held -2.5 +- 3.2  xp -9.1 +- 1%  kills/h -4.7 +- 0.5  gold -795 +- 310.5  store -358.2 +- 64.4  drinks -26.1 +- 2.2  taken -23.5 +- 1778.2
+     healer  dps 10.7    heal/h 0        deaths 0  casts/h greater_mend 840.6, green_sickness 270.8, mend 56.7, protective_ward 284.9, spring_tide 56.7
+wall 22 s on 6 workers
+
+AFTER: lane/undertow-road (no Undertow, Green Sickness aloneHitPm 2000), the same command (this tree's plan: H1, H1-green_sickness@0)
+SPELLS H1 on muster_barrows L60 steady, held start 590, 6 seeds x 8 h, held read from hour 1 (mean +- se over seeds)
+H1                             held 603.2 +- 2.6   deaths 0  xp/hd-h 128439.3 +- 1039.4 kills/h 58.2 +- 0.5    gold/hd-h 8916.1 +- 221.3 store/hd-h 4724.5 +- 64.9
+     healer  dps 11.7    heal/h 0        deaths 0  casts/h greater_mend 827.1, green_sickness 282.5, mend 57.1, protective_ward 283.6, spring_tide 56.6
+H1-green_sickness@0            held 595.3 +- 4.4   deaths 0  xp/hd-h 101736.3 +- 1786.1 kills/h 48.3 +- 0.6    gold/hd-h 6841.9 +- 356.5 store/hd-h 3566 +- 95.2
+   vs H1 (paired): held -7.9 +- 3.8  xp -20.8 +- 1.3%  kills/h -9.8 +- 0.7  gold -2074.2 +- 379  store -1158.5 +- 86.3  drinks -78 +- 2.7  taken -930 +- 2386.5
+     healer  dps 9.5     heal/h 0        deaths 0  casts/h greater_mend 835.4, mend 50.6, protective_ward 285.3, spring_tide 56.8
+wall 20 s on 6 workers
+
+READ: the lone healer with the alone rule earns 128,439 against 129,328 with Undertow (-0.7%, under one standard error), its store bill 340 gold an
+hour lighter (no Water runes for Undertow); with neither it earned 117,544 (-9.1%). Green Sickness is now worth 20.8% to a lone healer. No party moves:
+Undertow never fired in one, and Green Sickness lands as before beside another hero.

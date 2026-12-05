@@ -18,6 +18,9 @@ export const ITEM_TEXT = Object.freeze({
   piece_found_for: '{standing} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
+  /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  sig_limit: 'Limit',
+  sig_one: 'One active per hero (first equipped)',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',

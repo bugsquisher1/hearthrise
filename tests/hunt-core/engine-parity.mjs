@@ -293,6 +293,11 @@ const SEED = '-4611686018427387904';
    loot (catalogue.js vendorPriceOf), and src/data/loot-sale.js dials only the open grounds now: Grave Dust and Gold Bars, which Muster drops,
    sold at the staged Catacomb wings' x1 (19 and 16) and now at the shipped grounds' 0.7 (13 and 11), the price hr_hunt_vendor_value already
    paid. Proof: the base's src/data/loot-sale.js laid back over this tree holds all five old pins (exit 0, 11 mutants caught). */
+/* RE-PINNED 2026-12-05 (lane/cloud-company-flame; 02-architecture.md 2b "It gives no regeneration"), ALL FIVE SCENARIOS from settle 1, the
+   kills held but warrens-4's (245 -> 240; 520 / 148 / 108 / 171 held). Cause: the old Inner Flame skill's regen retired
+   (src/core/vitals.js REGEN_BASE_PM, 1137-retire-old-flame-regen.sql): every hero recovers at the base 1000 permille, where the old skill's
+   Level 1 gave every hero 1019 (-1.9% regen). Proof: the base's src/core/vitals.js, src/core/member.js and src/data/core-model.js (FLAME_REGEN) laid back over
+   this tree hold all five old pins (exit 0, 14 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

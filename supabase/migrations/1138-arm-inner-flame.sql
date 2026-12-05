@@ -30,7 +30,7 @@
 --   no claim and lands as before. The UPDATE matches only a row not already on, so a second apply writes nothing: the second apply is
 --   byte-identical. §1 compares every OTHER flag row before and after and refuses if one moved.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-58, with S-57 for 1137) ──
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-70, with S-69 for 1137) ──
 -- Lit: the settle re-proves every Remains claim against the member's own delta, its span, one seq order and the kill bound (1074, FS-4);
 --   the burn and the stoke rule are server-catalogue verbs on the caller's own account, keyed, rate-gated and journalled (hr_flame_burn's
 --   ledger row names units, band, top and both heights). The luck is bounded by the room (hr_flame_luck_pm of at most room + burst) and is

@@ -36,7 +36,7 @@
 --   burn's block rolls back the fuel, the burst and the flame row together. Every statement here is create or replace, drop if exists or
 --   a delete of two named rows: a second apply writes the same end state.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-57) ─────
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-69) ─────
 -- Removed: an XP credit (inner_flame) on a tradeable item's burn. Added (lit): a named fuel, a tradeable rare drop, raises drop luck by
 --   a bounded burst (at most burstPm of the room above the room, never compounding past room + burst), server catalogue only, journalled;
 --   gold can buy a burst through the market, as 02 2b rules. Regen: a value the server never bounded; it now reads no skill at all.

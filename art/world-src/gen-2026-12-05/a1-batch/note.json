@@ -1,0 +1,209 @@
+{
+ "calls": {
+  "g1-melee": {
+   "job": "b9a0e847-81dd-49e0-9dae-0e8a45f77e53",
+   "object": "947335a7-5827-4a40-9a19-3e2915652d9a",
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff"
+   ],
+   "ids": [
+    "charred_sabre",
+    "barrow_knights_blade",
+    "floodwater_hatchets",
+    "stable_trolls_maul",
+    "troll_pickers_hooks",
+    "hall_fire_wand",
+    "bargemans_pole",
+    "the_wood_book"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "g2-ranged-body": {
+   "job": "0c4cef4b-696f-4015-9a98-45dd5bcfab10",
+   "object": "8d4099cd-5d9e-420c-964f-b87e3e8d9382",
+   "styles": [
+    "duskwood_bow",
+    "iron_platebody",
+    "bronze_rimmed_shield"
+   ],
+   "ids": [
+    "bannermans_pavise",
+    "coal_runners_bow",
+    "provosts_longbow",
+    "wyvern_barb_crossbow",
+    "grave_guards_mail",
+    "gatekeepers_plate",
+    "catacomb_shroud",
+    "lamplighters_robe"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "g3-armor": {
+   "job": "d07c09a3-c680-4384-8daa-24c1a1a2d55c",
+   "object": "5f372ed9-d249-4b0a-98dc-0888953123d3",
+   "styles": [
+    "iron_helm",
+    "iron_platelegs",
+    "archmage_cloak"
+   ],
+   "ids": [
+    "brewers_apron",
+    "lychgate_leggings",
+    "ledgehide_breeches",
+    "sergeants_sash",
+    "hearth_masons_cloak",
+    "ossuary_helm",
+    "drovers_hat",
+    "pyre_priests_hood"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "g4-hands-feet": {
+   "job": "2026ee3a-6307-4d7a-a030-2c44191d8bc5",
+   "object": "462a6ce1-97b0-40bb-b271-b1f97c4597f1",
+   "styles": [
+    "bronze_gauntlets",
+    "leather_boots",
+    "boarhide_belt"
+   ],
+   "ids": [
+    "pikemans_gauntlets",
+    "greened_bracers",
+    "teamsters_mitts",
+    "brood_bracers",
+    "slake_waders",
+    "night_carters_boots",
+    "cairn_belt",
+    "lead_rein"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "g5-rings-ears": {
+   "job": "542349f0-f7b6-4061-9b9e-f58165769be8",
+   "object": "ea7cdedb-53e8-430c-9d27-e8f62a4d7b79",
+   "styles": [
+    "cobalt_ring",
+    "cobalt_earrings",
+    "ember_ring"
+   ],
+   "ids": [
+    "stokers_ring",
+    "throwers_ring",
+    "vault_leech_ring",
+    "ledger_ring",
+    "drowned_signet",
+    "ferry_pennies",
+    "riverstone_earrings",
+    "bulls_tooth"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "g6-necks": {
+   "job": "c36b91e7-f5c8-4f98-88b8-315de402f347",
+   "object": "f793502c-0bb8-43f5-95b4-7f7053c46354",
+   "styles": [
+    "cobalt_necklace",
+    "hunter_necklace",
+    "dawnbound_amulet"
+   ],
+   "ids": [
+    "lurchers_collar",
+    "lock_keepers_chain",
+    "the_cold_candle",
+    "fledgling_claw",
+    "the_cellar_key",
+    "convoy_bell"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5805,
+   "balance_after_submit": 5805,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5745,
+ "picks": {
+  "charred_sabre": "g1-melee c48 (29px canvas, fill 100%, 228 px, corner px 9)",
+  "barrow_knights_blade": "g1-melee c01 (29px canvas, fill 100%, 250 px, corner px 15)",
+  "floodwater_hatchets": "g1-melee c02 (29px canvas, fill 100%, 385 px, corner px 2)",
+  "stable_trolls_maul": "g1-melee c03 (29px canvas, fill 100%, 296 px, corner px 5)",
+  "troll_pickers_hooks": "g1-melee c12 (29px canvas, fill 97%, 300 px)",
+  "hall_fire_wand": "g1-melee c05 (29px canvas, fill 90%, 185 px, corner px 5)",
+  "bargemans_pole": "g1-melee c54 (29px canvas, fill 100%, 253 px, corner px 12)",
+  "the_wood_book": "g1-melee c07 (29px canvas, fill 93%, 582 px)",
+  "bannermans_pavise": "g2-ranged-body c00 (by eye: keeps the pennon, the piece no plain shield has)",
+  "coal_runners_bow": "g2-ranged-body c57 (30px canvas, fill 93%, 141 px, corner px 1)",
+  "provosts_longbow": "g2-ranged-body c02 (30px canvas, fill 93%, 131 px)",
+  "wyvern_barb_crossbow": "g2-ranged-body c03 (by eye: the green barb reads; the auto pick was grey)",
+  "grave_guards_mail": "g2-ranged-body c12 (30px canvas, fill 93%, 510 px)",
+  "gatekeepers_plate": "g2-ranged-body c37 (30px canvas, fill 100%, 667 px)",
+  "catacomb_shroud": "g2-ranged-body c54 (30px canvas, fill 93%, 454 px)",
+  "lamplighters_robe": "g2-ranged-body c55 (30px canvas, fill 93%, 477 px)",
+  "brewers_apron": "g3-armor c00 (28px canvas, fill 93%, 411 px)",
+  "lychgate_leggings": "g3-armor c01 (28px canvas, fill 100%, 456 px, corner px 4)",
+  "ledgehide_breeches": "g3-armor c02 (28px canvas, fill 86%, 435 px)",
+  "sergeants_sash": "g3-armor c27 (28px canvas, fill 89%, 372 px)",
+  "hearth_masons_cloak": "g3-armor c60 (28px canvas, fill 93%, 472 px)",
+  "ossuary_helm": "g3-armor c29 (28px canvas, fill 93%, 383 px)",
+  "drovers_hat": "g3-armor c14 (28px canvas, fill 93%, 295 px)",
+  "pyre_priests_hood": "g3-armor c39 (28px canvas, fill 89%, 397 px)",
+  "pikemans_gauntlets": "g4-hands-feet c16 (28px canvas, fill 93%, 357 px)",
+  "greened_bracers": "g4-hands-feet c41 (28px canvas, fill 93%, 408 px)",
+  "teamsters_mitts": "g4-hands-feet c50 (28px canvas, fill 93%, 507 px)",
+  "brood_bracers": "g4-hands-feet c59 (28px canvas, fill 89%, 404 px)",
+  "slake_waders": "g4-hands-feet c28 (28px canvas, fill 93%, 439 px)",
+  "night_carters_boots": "g4-hands-feet c37 (28px canvas, fill 93%, 455 px)",
+  "cairn_belt": "g4-hands-feet c38 (28px canvas, fill 93%, 404 px)",
+  "lead_rein": "g4-hands-feet c39 (28px canvas, fill 86%, 344 px)",
+  "stokers_ring": "g5-rings-ears c08 (23px canvas, fill 96%, 323 px)",
+  "throwers_ring": "g5-rings-ears c57 (23px canvas, fill 96%, 333 px)",
+  "vault_leech_ring": "g5-rings-ears c58 (23px canvas, fill 96%, 269 px)",
+  "ledger_ring": "g5-rings-ears c51 (23px canvas, fill 91%, 283 px)",
+  "drowned_signet": "g5-rings-ears c12 (23px canvas, fill 96%, 291 px)",
+  "ferry_pennies": "g5-rings-ears c13 (23px canvas, fill 96%, 272 px)",
+  "riverstone_earrings": "g5-rings-ears c54 (23px canvas, fill 91%, 242 px)",
+  "bulls_tooth": "g5-rings-ears c15 (23px canvas, fill 100%, 150 px)",
+  "lurchers_collar": "g6-necks c06 (27px canvas, fill 93%, 322 px)",
+  "lock_keepers_chain": "g6-necks c13 (27px canvas, fill 89%, 232 px)",
+  "the_cold_candle": "g6-necks c14 (27px canvas, fill 93%, 260 px)",
+  "fledgling_claw": "g6-necks c27 (27px canvas, fill 93%, 183 px)",
+  "the_cellar_key": "g6-necks c04 (27px canvas, fill 81%, 209 px)",
+  "convoy_bell": "g6-necks c05 (27px canvas, fill 93%, 316 px)"
+ },
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): A1, all 46 Signature icons as one family, after the sample of 5 (a1-signatures/) read well at x2 beside the shipped icons",
+ "tool": "POST /v2/create-1-direction-object, view top-down, palette hr-world-56-v2 (56), style images = shipped icons cropped to their opaque box, 64 candidates a call, 10 gens a call, billed at completion (the balance read right after a submit has not moved yet)",
+ "weak_for_round_2": [
+  "troll_pickers_hooks: thin dark hooks, low read at x1",
+  "lead_rein: reads as a plain belt",
+  "hall_fire_wand: thin"
+ ],
+ "not_imported": "picks/ only; the import (lock.mjs + an importer, ITEM_ART_AHEAD rows) is a later pass"
+}

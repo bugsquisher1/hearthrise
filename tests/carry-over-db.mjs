@@ -27,6 +27,9 @@
 //        hunt: the read hands the wearer the carried Traits, the closed and the viewed hunt from one anchor store one world, and that
 //        world differs from the same four with the carried piece left free and a plain Mithril body worn (the Traits moved and play). A
 //        carry pressed while the hunt is open is refused hunt_open (the lever rule, 1130-lever-sweep.sql) and moves nothing.
+//   CO-6 A CARRY PART IS NO BASE (Security S-73 C-1, its probe PR-8): a catalogue row that makes a carry part a fitting base (made here
+//        in the replay: the Coffin Nail a body at item Level 80; none is today) is refused not_plain by the read and the press, and nothing
+//        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
 // mutant-anchors: supabase/migrations/1144-carry-over.sql
@@ -258,6 +261,14 @@ async function refusals(boot) {
       await db.query('update public.hr_carry_terms set day_max = 60 where id');
       return r;
     }, (r) => r.done === 1 && r.max === 1],
+    /* FAIL CLOSED (S-73 R-2): a fee of nothing (every Trait step dialled to 0) carries nothing */
+    ['bad_quote', async () => {
+      const steps = await one(db, 'select trait_steps from public.hr_carry_rules where id = 1');
+      await db.query('update public.hr_carry_rules set trait_steps = array[0, 0, 0] where id = 1');
+      const r = await carry(db, a, 0, p, MITHRIL, 0);
+      await db.query('update public.hr_carry_rules set trait_steps = $1 where id = 1', [steps]);
+      return r;
+    }],
     ['insufficient_gold', async () => {
       const g = await purseOf(db, a);
       await db.query('update public.account_wallet set gold = $2 where user_id = $1', [a, fee - 1]);
@@ -396,13 +407,37 @@ async function bothPaths(boot) {
   return problems;
 }
 
+/* CO-6 (Security S-73 C-1, probe PR-8): a carry part a catalogue row makes a fitting base */
+async function partBase(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const { a } = await heroes(db);
+  await flags(db, ON);
+  await db.query("insert into public.hr_item_slots (item_id, equip_slot) values ('coffin_nail', 'body') on conflict do nothing");
+  await db.query("insert into public.hr_item_levels (item_id, item_level) values ('coffin_nail', 80) on conflict (item_id) do update set item_level = excluded.item_level");
+  const p = await plant(db, a, { traits: [{ id: 'first_rank', rank: 2 }] });
+  await put(db, a, 'coffin_nail', 5);
+  const q = await quotes(db, a, 0, p);
+  const t = q && q.ok ? q.targets.find((x) => x.base === 'coffin_nail') : null;
+  if (!t || t.quote.error !== 'not_plain') problems.push('CO-6 the read quotes a carry part as a base: ' + JSON.stringify(t && t.quote));
+  /* the price the read would show were it a base: the core's twin (First Rank II is 7 steps) */
+  const fee = t && Number.isSafeInteger(t.quote.fee) ? t.quote.fee : carryFee(7, 80);
+  const before = await snapshot(db, a);
+  const r = await carry(db, a, 0, p, 'coffin_nail', fee);
+  if (!r || r.error !== 'not_plain') problems.push('CO-6 a carry part as a base answered ' + JSON.stringify(r).slice(0, 120) + ', ' + await bagOf(db, a, 'coffin_nail') + ' of 5 nails left');
+  if (await snapshot(db, a) !== before) problems.push('CO-6 a carry part as a base moved something');
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body */
 const OVER = 'public.hr_carry_over(integer,uuid,text,bigint,uuid)';
 const TARGET = 'public.hr_carry_target(uuid,integer,trait_pieces,text)';
 const PIECE = 'public.hr_carry_piece_refusal(trait_pieces)';
 const QUOTE = 'public.hr_carry_quote_of(uuid,integer,uuid)';
 const MUTANTS = [
-  { name: 'the fee is never compared', fn: OVER, find: 'if v_fee <> p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
+  { name: 'the fee is never compared', fn: OVER, find: 'if v_fee is distinct from p_fee then', repl: 'if false then', want: /^CO-3 want quote_changed/, test: refusals },
+  { name: 'a fee of nothing carries', fn: OVER, find: 'if v_fee is null or v_fee < 1 then', repl: 'if false then', want: /^CO-3 want bad_quote/, test: refusals },
+  { name: 'a carry part is a plain base', fn: TARGET, find: '\n     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then', repl: ' then', want: /^CO-6/, test: partBase },
   { name: 'a lower tier is let through', fn: TARGET, find: '< r.tier_min then', repl: '< -99 then', want: /^CO-[23] .*lower_tier/, test: refusals },
   { name: 'a worn piece is carried', fn: PIECE, find: 'if p_piece.worn_slot is not null then', repl: 'if false then', want: /^CO-3 want piece_worn/, test: refusals },
   { name: 'a listed piece is carried', fn: PIECE, find: 'if p_piece.escrow is not null then', repl: 'if false then', want: /^CO-3 want piece_escrowed/, test: refusals },
@@ -411,7 +446,7 @@ const MUTANTS = [
     repl: 'if false then', want: /^CO-3 want not_plain/, test: refusals },
   { name: 'a carry mid-hunt is let through', fn: OVER, find: 'v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);', repl: 'v_r := null;', want: /^CO-5 a carry mid-hunt/, test: bothPaths },
   { name: 'a busy hero carries', fn: OVER, find: "if v_st.active_kind <> 'idle' or exists", repl: 'if false and exists', want: /^CO-3 want busy/, test: refusals },
-  { name: 'the base is not taken', fn: OVER, find: "(v_q->'take') || jsonb_build_object(p_base, 1)", repl: "(v_q->'take')", want: /^CO-2 the base was not taken/, test: played },
+  { name: 'the base is not taken', fn: OVER, find: " || jsonb_build_object(p_base, coalesce((v_q->'take'->>p_base)::bigint, 0) + 1)", repl: '', want: /^CO-2 the base was not taken/, test: played },
   { name: 'the piece keeps its old item Level', fn: OVER, find: "set base = p_base, item_level = (v_q->>'il')::int", repl: 'set base = p_base', want: /^CO-2 the piece reads/, test: played },
   { name: 'the town day is not spent', fn: OVER, find: '(case when work_day = v_day then work_ms else 0 end) + v_need_ms', repl: '(case when work_day = v_day then work_ms else 0 end)', want: /^CO-2 the town day/, test: played },
   { name: 'the town day is not checked', fn: OVER, find: 'if v_need_ms is null or v_left_ms < v_need_ms then', repl: 'if false then', want: /^CO-3 want work_cap/, test: refusals },
@@ -450,11 +485,11 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  /* --case=<name>: one case (dark, played, refusals, key, bothPaths) */
+  /* --case=<name>: one case (dark, played, refusals, key, bothPaths, partBase) */
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const c of [dark, played, refusals, key, bothPaths]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, played, refusals, key, bothPaths, partBase]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'carry-over-db: ' + problems.length + ' FAILED' : 'carry-over-db: green (dark, the carry played, every refusal moves nothing, the key, both paths)');
+  console.log(problems.length ? 'carry-over-db: ' + problems.length + ' FAILED' : 'carry-over-db: green (dark, the carry played, every refusal moves nothing, the key, both paths, a carry part is no base)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

@@ -11,9 +11,10 @@
 --
 -- ── THE SWITCHES ─────────────────────────────────────────────────────────────
 -- Two, both read on every call: `trait_pieces` (1071, the piece table's readers; off, both verbs answer pieces_dark, as the wear and the
---   sale do) and `carry_over` (this file's; off, not_open). `carry_over` is ARMED at apply (insert ... true, on conflict do nothing: a
---   re-apply never flips a switch someone moved): the verb is complete end to end, and nothing can reach it while `trait_pieces` is off,
---   because no piece exists to carry. Lighting `trait_pieces` lights carry-over with it; the Coordinator turns `carry_over` off to hold it.
+--   sale do) and `carry_over` (this file's; off, not_open). CARRY-OVER IS LIVE AT APPLY: `carry_over` is inserted true (on conflict do
+--   nothing: a re-apply never flips a switch someone moved), and `trait_pieces` is lit on production since 1136-arm-traits.sql, so both
+--   verbs answer every account the moment this file commits. That is the Security GO of S-73 (2026-12-05, GO-WITH-CHANGES; its C-1 and R-2
+--   are in this file: .claude/coordination/security-review-2026-12-05-carry-over.md). To hold it, flip `carry_over` false in the same apply.
 --
 -- ── THE RULE (21 section 2.3; D-6; the core is src/core/carry-over.js carryQuote, its twins pinned by the catalogue) ─────────────────
 -- WHAT MOVES. Every Trait on the piece, with its rank, and the piece's rarity (one on a Rare, two on a Very Rare). The trait_pieces row
@@ -29,7 +30,7 @@
 --   work_pm / 1000) work-hours of the PRESSING hero's town-work day, spent at the press (THE WORK, below).
 -- REFUSED: a Signature piece (signature), a worn piece (piece_worn: take it off first; a carry of a worn piece would leave its old base in
 --   the slot as a plain copy no row stands behind, the b362 class), a piece the market holds (piece_escrowed), another account's
---   (unknown_piece), a base that is no item (unknown_item), fits another slot (wrong_slot), carries a Trait (not_plain), has no item Level
+--   (unknown_piece), a base that is no item (unknown_item), fits another slot (wrong_slot), carries a Trait or is a carry part (not_plain), has no item Level
 --   (no_item_level), sits a tier lower (lower_tier), none in bag or Storage (no_base), parts short (short_parts), a fee that is not the
 --   server's (quote_changed), past the day fuse (carry_day_cap), past the hero's town day (work_cap), the hero hunting (hunt_open, the lever
 --   rule: 1130-lever-sweep.sql) or busy in town (busy), the purse short (insufficient_gold, hr_apply's).
@@ -58,7 +59,7 @@
 --   quote_changed and moves nothing. Refusals in the order decided: not_signed_in · pieces_dark · not_open · bad_slot · bad_idem ·
 --   bad_piece · bad_base · bad_quote · intent_in_flight / intent_mismatch (the key's) · rate_limited · no_character · hunt_open · busy
 --   {doing} · unknown_piece · signature · piece_worn · piece_escrowed · unknown_item · wrong_slot · not_plain · no_item_level · lower_tier
---   · bad_trait · no_base · short_parts · quote_changed {fee} · carry_day_cap {done, max} · work_cap {left_ms, need_ms} · insufficient_item
+--   · bad_trait · no_base · short_parts · bad_quote (a fee the server cannot state, or of nothing: fail closed) · quote_changed {fee} · carry_day_cap {done, max} · work_cap {left_ms, need_ms} · insufficient_item
 --   (hr_materials_take's: a stack that moved under the plan) · insufficient_gold and hr_apply's own. A refusal that a fresh read would
 --   answer differently (no_base, short_parts, quote_changed, insufficient_gold) carries `quote`, the target's quote as the server holds it
 --   now (THE STALE QUOTE, 1073's rule). Ok: hr_apply's envelope (rule 11): the piece on its new base, the bag and Storage, the purse, the
@@ -127,9 +128,9 @@ begin
     raise exception 'PRECONDITION: a helper or table this file calls is missing'; end if;
 end $mig$;
 
--- ── §1 THE SWITCH (armed at apply; a re-apply never flips it) ─────────────────
+-- ── §1 THE SWITCH (LIVE AT APPLY: trait_pieces is lit; a re-apply never flips it) ──
 insert into public.hr_flags (key, enabled, note) values
-  ('carry_over', true, '1144-carry-over.sql: carry-over (hr_carry_quotes, hr_carry_over). Armed at apply; reachable only while trait_pieces is lit (no piece exists before it). Off holds the verbs at not_open.')
+  ('carry_over', true, '1144-carry-over.sql: carry-over (hr_carry_quotes, hr_carry_over). LIVE AT APPLY: trait_pieces is lit (1136-arm-traits.sql), so both verbs answer every account once this file commits (Security GO, S-73, 2026-12-05). Off holds the verbs at not_open.')
   on conflict (key) do nothing;
 
 -- ── §2 THE RULE (internal) ───────────────────────────────────────────────────
@@ -160,7 +161,10 @@ begin
   if not exists (select 1 from public.hr_item_slots s join public.hr_carry_slots c on c.equip_slot = s.equip_slot
                   where s.item_id = p_base and c.trait_slot = p_piece.slot) then
     return jsonb_build_object('ok', false, 'error', 'wrong_slot', 'item_id', p_base, 'slot', p_piece.slot); end if;
-  if exists (select 1 from public.hr_piece_signatures s where s.signature_id = p_base) or exists (select 1 from public.hr_piece_fixed f where f.item_id = p_base) then
+  -- not plain: a Signature, a named piece that always carries a Trait, or a carry PART (Security S-73 C-1: a part that is also a base would be
+  -- one stack paying both lines; none is today, and a catalogue row that makes one is refused here, never half-charged)
+  if exists (select 1 from public.hr_piece_signatures s where s.signature_id = p_base) or exists (select 1 from public.hr_piece_fixed f where f.item_id = p_base)
+     or exists (select 1 from public.hr_carry_parts c where c.item_id = p_base) then
     return jsonb_build_object('ok', false, 'error', 'not_plain', 'item_id', p_base); end if;
   select l.item_level into v_il from public.hr_item_levels l where l.item_id = p_base;
   if v_il is null then return jsonb_build_object('ok', false, 'error', 'no_item_level', 'item_id', p_base); end if;
@@ -318,7 +322,11 @@ begin
     return public.hr_note_rejection(c_verb, p_slot, case when v_q->>'error' in ('no_base', 'short_parts')
                                                          then jsonb_build_object('ok', false, 'error', v_q->>'error', 'quote', v_q) else v_q end); end if;
   v_fee := (v_q->>'fee')::bigint;
-  if v_fee <> p_fee then
+  -- FAIL CLOSED (Security S-73 R-2): a carry always burns a fee, and the day fuse counts carries by the gold they burned; a fee the server
+  -- cannot state (no rule row) or of nothing (a dial at 0) carries nothing
+  if v_fee is null or v_fee < 1 then
+    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_quote')); end if;
+  if v_fee is distinct from p_fee then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'quote_changed', 'fee', v_fee, 'quote', v_q - 'take')); end if;
   -- THE DAY FUSE: the account's carries since the UTC day began, from the append-only ledger, under the carry key
   select t.day_max into v_max from public.hr_carry_terms t where t.id;
@@ -334,7 +342,8 @@ begin
   /* THE CARRY, all or nothing: the parts and the base (the bag, then the account's Storage), the piece, the work day, then the purse
      through hr_apply, whose envelope then holds every one of them. A refusal after the take raises, and the block's rollback undoes it. */
   begin
-    v_take := public.hr_materials_take(v_uid, p_slot, (v_q->'take') || jsonb_build_object(p_base, 1), true);
+    -- the base is ADDED to the take, never written over a line of it (Security S-73 C-1: `||` alone kept one of the two)
+    v_take := public.hr_materials_take(v_uid, p_slot, (v_q->'take') || jsonb_build_object(p_base, coalesce((v_q->'take'->>p_base)::bigint, 0) + 1), true);
     if coalesce(v_take->>'ok', 'false') <> 'true' then raise exception using errcode = 'CHC01', message = 'carry_over: the parts or the base moved'; end if;
     update public.trait_pieces set base = p_base, item_level = (v_q->>'il')::int where id = v_p.id;
     update public.player_state set work_day = v_day, work_ms = (case when work_day = v_day then work_ms else 0 end) + v_need_ms
@@ -505,6 +514,11 @@ begin
        or public.hr_carry_over(0, v_e, v_hi, v_fee, gen_random_uuid())->>'error' is distinct from 'piece_escrowed'
        or public.hr_carry_over(0, v_x, v_hi, v_fee, gen_random_uuid())->>'error' is distinct from 'unknown_piece' then
       raise exception 'VERIFY(c): a refusal of the base or the piece answered otherwise'; end if;
+    -- a carry part made a weapon base (a catalogue overlap, S-73 C-1) is no plain base: refused, never one stack for both lines
+    insert into public.hr_item_slots (item_id, equip_slot) values ('urn_shard', 'weapon') on conflict do nothing;
+    insert into public.hr_item_levels (item_id, item_level) values ('urn_shard', 80) on conflict (item_id) do update set item_level = excluded.item_level;
+    if public.hr_carry_over(0, v_p, 'urn_shard', v_fee, gen_random_uuid())->>'error' is distinct from 'not_plain' then
+      raise exception 'VERIFY(c): a carry part offered as a base was not refused not_plain'; end if;
     update public.player_inventory set qty = 1 where user_id = v_u and slot = 0 and item_id = 'coffin_nail';
     update public.player_inventory set qty = 1 where user_id = v_u and slot = 0 and item_id = 'urn_shard';
     v := public.hr_carry_over(0, v_p, v_hi, v_fee, gen_random_uuid());

@@ -785,12 +785,12 @@ export const GEAR_ECONOMY = [
     perturb: NP('harness-fixed', 'a cell carries no companion'),
     flags: [flag('contradictory', 'Added after the +20% permanent cap, on its own curve', '44 P-X27, HYPOTHESIS')],
     ev: 'CONFIRMED (read)' }),
-  L('econ.hearth', 'economy', 'content', 'The Hearth: fuels and burns', {
-    at: [at('src/data/hearth.js', 'export const HEARTH_FUELS'), at('src/data/core-model.js', 'export const FLAME_FUEL = ')],
-    rows: rows('fuel values and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
-    def: 'burning bones and named fuels trains Inner Flame (15.6 XP a bone, recipe XP 40 x 0.39)',
+  L('econ.hearth', 'economy', 'content', 'The Hearth: named fuels and their burn', {
+    at: [at('src/data/hearth.js', 'export const NAMED_FUELS'), at('src/data/hearth.js', 'export const HEARTH_RULE = ')],
+    rows: rows('named fuel burns and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
+    def: 'a named fuel colours the Great Hearth for its seconds (60 to 90), at most 20 a day a hero, a 600 s queue; it bursts a lit company flame. No skill trains there since the old Inner Flame skill retired (2026-12-05)',
     range: 'whole',
-    touches: 'Inner Flame, so regeneration', out: [], f: ['P12'],
+    touches: 'the Hearth\'s fire colour and a company flame\'s burst', out: [], f: ['P12'],
     perturb: NP('outside-hunt'),
     ev: 'CONFIRMED (read)' }),
   L('econ.clans', 'economy', 'global', 'Founding a clan', {

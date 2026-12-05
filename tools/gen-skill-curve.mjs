@@ -39,6 +39,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { GEOMETRIC_CURVE, geometricWalk } from './lib/geometric-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut. A new curve after this file is applied is a new file
@@ -55,25 +56,13 @@ const PLAN_1046 = 'coalesce((select c.level from public.hr_skill_curve c where c
 
 const md5 = (s) => createHash('md5').update(s.replace(/\r/g, '')).digest('hex');
 
-/* THE OLD INNER FLAME CURVE, AS 1069 WROTE IT (history). The skill retired (lane/cloud-retire-flame-skill, 2026-12-05): src/data/core-model.js
-   and src/core/xp.js no longer hold its curve, and hr_skills no longer holds the skill, so hr_skill_level and hr_skill_xp_for_level answer
-   'inner_flame' on the Level curve (their first branch) and the flame branch is never reached. 1069 is APPLIED: --check renders it from
-   these levers and this walk, xp.js's own until the retirement: floor(base x s^2 x r^(s-1)), r = (1000 + g) / 1000, the power held as a
-   fraction, to 2^53. OWED (HANDOFFS 2026-12-05): a forward file that drops hr_flame_skill_curve and the dead branch. */
-export const FLAME_AT_1069 = Object.freeze({ skill: 'inner_flame', base: 15, growthPermille: 40 });
-function flameWalkOf(F) {
-  const total = [0];
-  let num = 1n, den = 1n;
-  while (total[total.length - 1] < Number.MAX_SAFE_INTEGER) {
-    const sl = BigInt(total.length);
-    total.push(total[total.length - 1] + Number((BigInt(F.base) * sl * sl * num) / den));
-    num *= BigInt(1000 + F.growthPermille);
-    den *= 1000n;
-  }
-  const xpFor = (lv) => total[Math.min(Math.max(1, Math.floor(Number(lv) || 1)), total.length) - 1];
-  const levelOf = (xp) => { const x = Math.max(0, Math.floor(Number(xp) || 0)); let n = 0; while (n + 1 < total.length && total[n + 1] <= x) n++; return n + 1; };
-  return { xpFor, levelOf };
-}
+/* THE OLD INNER FLAME CURVE, AS 1069 WROTE IT (history: tools/lib/geometric-curve.mjs). The skill retired (lane/cloud-retire-flame-skill,
+   2026-12-05): src/data/core-model.js and src/core/xp.js no longer hold its curve and hr_skills no longer holds the skill, so
+   hr_skill_level and hr_skill_xp_for_level answer 'inner_flame' on the Level curve (their first branch) and the flame branch is never
+   reached. 1069 is APPLIED: --check renders it from the old levers and walk. OWED (HANDOFFS 2026-12-05): a forward file that drops
+   hr_flame_skill_curve and the dead branch. */
+export const FLAME_AT_1069 = GEOMETRIC_CURVE;
+const flameWalkOf = (F) => geometricWalk(F);
 const whole = (v, min = 1) => Number.isSafeInteger(v) && v >= min;
 
 /** The curves as rows, read through src/core/xp.js (the one walk), with the levers they come from. Throws on a malformed source. */

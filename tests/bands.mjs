@@ -162,8 +162,8 @@ for (const skill of CLOCK) {
   for (let v = -3; v <= 320; v++) { const x = B.skillLevelPm(skill, v); ok(x >= last, 'BD-2 ' + skill + ' falls at ' + v); last = x; }
   ok(B.skillLevelPm(skill, 0) === 1000 && B.skillLevelPm(skill, -7) === 1000, 'BD-2 ' + skill + ' under 1 is not Level 1');
 }
-ok(B.skillLevelPm(CM.FLAME_SKILL_CURVE.skill, 50) === null && B.skillLevelPm('mining', 50) === null && B.skillLevelPm('melee', 'x') === null,
-  'BD-2 Inner Flame, a capped skill or a value that is not a number reads a Level');
+ok(B.skillLevelPm('inner_flame', 50) === null && B.skillLevelPm('mining', 50) === null && B.skillLevelPm('melee', 'x') === null,
+  'BD-2 a retired skill, a capped skill or a value that is not a number reads a Level');
 
 /* BD-3 */
 ok(B.ratingPm({ levelPm: 60000 }) === 60000, 'BD-3 every part at Level 60 does not rate 60');

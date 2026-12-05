@@ -59,7 +59,6 @@
 //
 // ── SOURCES ────────────────────────────────────────────────────────────
 //   src/data/shops.js       every purchasable unlock grant (93 grants today)
-//   src/data/recipes.js     ARTISAN_RECIPES `gated:` — the recipe SCROLL ids
 //   src/data/items.js       items with `recipe: true` — anything that can
 //                           enter a bag and auto-unlock, so a scroll that
 //                           gates nothing still has a catalogued home rather
@@ -76,7 +75,6 @@ import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { SHOP_OFFERS } from '../src/data/shops.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
 import { ITEMS } from '../src/data/items.js';
 import { ROOM_PERKS } from '../src/data/perks.js';
 import { generatedTarget } from './lib/generated-target.mjs';
@@ -199,26 +197,11 @@ for (const offer of SHOP_OFFERS) {
   }
 }
 
-/* The recipe gates. Two sources on purpose, unioned:
-     (a) every `gated:` value in ARTISAN_RECIPES — the ids that actually GATE
-         something, i.e. the ones `gateOk` reads;
-     (b) every ITEMS entry with `recipe: true` — anything that can enter a bag
-         and be auto-unlocked by the client's addItem wrapper.
-   (a) alone would leave a droppable-but-gates-nothing scroll uncatalogued, and
-   a server that rolled one would propose an unlock the guard refuses, turning a
-   lucky drop into `bad_delta` and costing the whole night. (b) alone would miss
-   a gate whose scroll is granted some other way. The union is the safe shape and
-   the drift guard below asserts (a) is a subset of what we emit. */
-const gateIds = new Set();
-for (const skill of Object.keys(ARTISAN_RECIPES)) {
-  for (const r of (ARTISAN_RECIPES[skill] || [])) if (r && r.gated) gateIds.add(String(r.gated));
-}
+/* The recipe gates: every ITEMS entry with `recipe: true` (anything that can enter a bag and be auto-unlocked). ARTISAN_RECIPES'
+   `gated:` values were the second source, unioned; the artisan rows are gone (the bench cut, 09-crafting 4.17, then the Great Hearth's
+   fuel runs with the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05), so no recipe row gates anything. */
 const scrollIds = new Set(Object.keys(ITEMS).filter((k) => ITEMS[k] && ITEMS[k].recipe));
-for (const id of [...gateIds, ...scrollIds].sort()) note(`recipe:${id}`, 1, 1);
-
-for (const id of gateIds) {
-  if (!found.has(`recipe:${id}`)) die(`the recipe gate "${id}" did not reach the catalogue`);
-}
+for (const id of [...scrollIds].sort()) note(`recipe:${id}`, 1, 1);
 
 /* ══════════════════════════════════════════════════════════════════════════
    3 · RESOLVE each id to its catalogue row

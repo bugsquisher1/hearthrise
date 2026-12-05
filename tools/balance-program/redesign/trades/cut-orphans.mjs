@@ -29,18 +29,14 @@ const ROOT = join(HERE, '..', '..', '..', '..');
 const OUT = join(HERE, 'cut-orphans.json');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 
-const [CC, R, T, GS] = await Promise.all([imp('src/data/catalogue-coherence.js'), imp('src/data/recipes.js'), imp('src/data/trades.js'),
+const [CC, T, GS] = await Promise.all([imp('src/data/catalogue-coherence.js'), imp('src/data/trades.js'),
   imp('src/data/gear-steps.js')]);
 const { ITEMS } = CC;
 const tierSteps = GS.GEAR_STEPS.tierSteps;
 
 /* the bench's outputs, each with the lowest trade Level that makes it */
 const benchReq = new Map();
-const benchOut = (id, req) => { if (id && (!benchReq.has(id) || req < benchReq.get(id))) benchReq.set(id, req); };
-for (const [skill, list] of Object.entries(R.ARTISAN_RECIPES)) {
-  if (skill === 'inner_flame') continue; /* the hearth's fuel runs stay until F1 (09 4.13 row 3) and make no item */
-  for (const r of list) if (r.output) benchOut(r.output, Number(r.req) || 1);
-}
+/* (no bench row is left to read: the bench cut, then the hearth's fuel runs with the old Inner Flame skill, 2026-12-05, made none) */
 const jobMade = new Set(T.jobFaces().map((j) => j.output).filter(Boolean));
 
 const sources = CC.itemSources();

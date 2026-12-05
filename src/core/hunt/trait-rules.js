@@ -3,9 +3,9 @@
 // lane/traits-in-engine, 2026-11-23; docs/design/redesign/12-targets.md section 8, 14-trait-candidates.md, 19-power-ledger.md row 5;
 // the 40 rows are src/data/traits.js, their sizes src/data/gear-steps.js).
 //
-// DARK (GEAR_STEPS.traitsLive false): the engine plays the Traits a hero WEARS (`wornTraits` on its hero, [{ id, rank }]: the server's
-// projection of the pieces it wears, wave 4, with their Security review), and no server or client file hands one while the switch is off
-// (tests/hunt-core/trait-rules.mjs dark). The Lab and the tests hand them. With none, a blow reads one empty check: every hunt plays as before.
+// LIVE IN v0.3.0 (lane/traits-live): the engine plays the Traits a hero WEARS (`wornTraits` on its hero, [{ id, rank }]: the server's
+// projection of the pieces it wears, hr_hunt_instance_read `worn_traits` while `trait_pieces` is on), and only that read hands one
+// (tests/hunt-core/trait-rules.mjs live). The Lab and the tests hand them too. With none, a blow reads one empty check.
 //
 // A TRAIT IS A LEDGER ROW ON A CONDITION (src/core/power-ledger.js): while its `when` holds on a blow or a heal, its rank's steps
 // (GEAR_STEPS.traitSteps) join the hero's rows of the GEAR slice in its channel, so the slice's cap (conditionalStepsMax) holds every

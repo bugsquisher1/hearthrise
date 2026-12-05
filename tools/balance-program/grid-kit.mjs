@@ -270,7 +270,8 @@ export async function loadKits(root, opts = {}) {
   /**
    * THE RARE AND VERY RARE KITS (tools/balance-program/trait-kits.mjs; the engine plays them, src/core/hunt/trait-rules.js): the Traits each
    * plan's pieces carry, for a party at once (a party-wide Trait is worn once). `kind` 'lucky' | 'theory' | 'census:<k>' | null (plain);
-   * o.rates / o.taken: a theory's census (trait-kits.mjs theoryKits). Each plan gains `traits` [{ id, rank }]; answers the kits by seat.
+   * o.rates / o.taken: a theory's census (trait-kits.mjs theoryKits), o.pool / o.perPiece the theory's pool and Traits a piece. Each plan
+   * gains `traits` [{ id, rank }] and `traitRoom` (the room its worn kit gives, Very Rare pieces); answers the kits by seat.
    */
   async function traitPlans(kind, plans, o = {}) {
     if (!kind) return plans.map(() => null);
@@ -279,10 +280,10 @@ export async function loadKits(root, opts = {}) {
     const seats = plans.map((p) => STYLES[p.style].role);
     let kits;
     if (kind === 'lucky') kits = seats.map((s, i) => TK.luckyKit(s, rooms[i]));
-    else if (kind === 'theory') kits = TK.theoryKits(seats, rooms, o.rates || {}, o.taken || []);
+    else if (kind === 'theory') kits = TK.theoryKits(seats, rooms, o.rates || {}, o.taken || [], { pool: o.pool, perPiece: o.perPiece });
     else if (/^census:\d+$/.test(kind)) kits = rooms.map((r) => TK.censusKit(Number(kind.slice(7)), r));
     else throw new Error('grid-kit: no Trait kit ' + kind + ' (lucky, theory, census:<k>)');
-    plans.forEach((p, i) => { p.traits = kits[i]; });
+    plans.forEach((p, i) => { p.traits = kits[i]; p.traitRoom = rooms[i]; });
     return kits;
   }
 

@@ -41,10 +41,10 @@
 // THE PIECE: one account-owned row (slot, base, tier, Traits and ranks, rarity, find line, escrow state) and its market rules, in
 // docs/design/redesign/12-targets.md section 8 and 13-market.md section 2.3. Temper stays with the hero's slot, never the piece.
 //
-// TRAITS ARE HIDDEN. The 40 rows are src/data/traits.js (lane/traits-20). The roller is built (src/core/trait-roll.js, lane/drop-formula) and
-// DARK: `traitsLive` is false, so nothing hands the settle a roll, no drop table names a Trait and no screen shows them (half-built features
-// stay hidden). The engine plays a worn Trait (src/core/hunt/trait-rules.js) only on a hero handed one, and nothing hands one while this is
-// false. tests/gear-steps.mjs holds the rows' shape and who may import either file.
+// TRAITS ROLL (v0.3.0, lane/traits-live). The 40 rows are src/data/traits.js (lane/traits-20); the 15 homed on an open ground roll, as Rares
+// (src/core/trait-roll.js, DROP_HOURS.rolls), on the server's switches, and `traitsLive` below is their twin in data. The engine plays a
+// worn Trait (src/core/hunt/trait-rules.js) only on a hero the server's read hands one. tests/gear-steps.mjs holds the rows' shape and who
+// may import either file.
 //
 // PURE ESM. Data only. Imports only src/data/traits.js (re-exported below) and src/data/power-ledger.js (the ramp's Level).
 // ════════════════════════════════════════════════════════════════════════
@@ -76,8 +76,10 @@ export const GEAR_STEPS = Object.freeze({
     cape: Object.freeze(['cape']), necklace: Object.freeze(['necklace']), ring: Object.freeze(['ring1', 'ring2']), earrings: Object.freeze(['earrings']),
   }),
   /* THE VERY RARE PAIR RULE (12-targets 8.1): the first Trait from the ground's pool for the slot, the second any other Trait of the
-     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'). Empty until the dominance check (V7) plays the 40 */
-  veryRareBanned: Object.freeze([]),
+     slot, never two of one key, never a pair listed here (ids sorted, joined by '+'). V7 (12-targets 8.12, lane/traits-live): File Breaker
+     with Ram's Head was the best Very Rare weapon in 42% of the 52 cells read, over dominanceMaxPm. The patch that rolls Very Rares reads
+     the pairs again on every ground a second Trait can come from */
+  veryRareBanned: Object.freeze(['file_breaker+rams_head']),
   /* THE ROLL (the designer, lane/band-floor 2026-11-22; 24-content-pipeline.md G8; the wave-4 roller follows it). A Rare is the piece
      that dropped, so its SLOT comes first (slotFirst: the drop table's own roll), then ONE Trait, uniformly, from the (ground, slot)
      CELL: the Traits whose home is the ground and whose slot is the piece's. A new Trait then dilutes only its own cell, never the
@@ -100,11 +102,12 @@ export const GEAR_STEPS = Object.freeze({
   /* 04 guard 5: each rarity's roll rises after each miss so the long-run rate is the stated one (the one pity, 12-targets 8.6: src/core/
      personal-loot.js pityChance and PERSONAL_LOOT its curve; src/data/drop-hours.js the hours it holds). One switch a rarity */
   pity: Object.freeze({ rare: true, very_rare: true }),
-  /* TRAITS ROLL ONLY WHEN THIS IS TRUE (wave 4, with the piece table and its Security review). The roller exists (src/core/trait-roll.js) and
-     the settle carries it, but nothing hands the settle a roll while this is false: tests/drop-formula.mjs DF-6 holds that no server or client
-     file does, and content-coherence CC-1 / CC-3 turn their warnings red the day it flips. The same for a WORN Trait: the engine plays one
-     (src/core/hunt/trait-rules.js) only on a hero handed `wornTraits`, and tests/hunt-core/trait-rules.mjs `dark` holds that nothing does */
-  traitsLive: false,
+  /* TRAITS ROLL IN v0.3.0 (lane/traits-live, 2026-12-05): the data's twin of the server's switches, which 1136-arm-traits.sql lights
+     (trait_drops: the settle's roll; trait_pieces: the piece table's readers, worn Traits included). The settle hands the engine a roll, and
+     a hero its worn Traits, only from the server's own read (tests/drop-formula.mjs DF-6, tests/hunt-core/trait-rules.mjs `live`, both red
+     if this goes back to false), and content-coherence CC-3 / CC-8 are reds now, not warnings. Rares only: Very Rare is the next patch
+     (src/data/drop-hours.js DROP_HOURS.rolls) */
+  traitsLive: true,
 });
 
 /* CARRY-OVER'S PRICE (systems, lane/flame-temper-build, 2026-11-22; docs/design/redesign/21-flame-temper-imbue-loot.md section 2.3). An

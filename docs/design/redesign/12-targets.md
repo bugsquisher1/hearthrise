@@ -428,7 +428,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 - **Hask's Bargain** paid its cost in damage taken, so on a back-row hero who is rarely struck it was free offense. Below 90% health the trade lives where the blows land: the front pays it and gains on the same blows, and a hero who is never hit gets nothing from it. Its numbers are unchanged (net 3 / 6 / 8 steps).
 - **First Rank and Early Start** read the hero's own health, which a strong four keeps over 90% most of the hunt. Reading the target's health makes them the opening of each kill, alike for every seat. Over 90% was too narrow in packed pulls (2 to 6%: the area casts wear a target down before it is picked), so the line is 70%.
 - **Nothing was shrunk.** Every rank keeps its steps (4 / 7 / 10, shown +1.5 / 2.5 / 3.5%).
-- **V7 still owes the full check** on every scale ground and seat. Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
+- **V7 still owes the full check** on every scale ground and seat (read on the five open Trait grounds, 2026-12-05: 8.12). Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
 - **Tests:** `tests/hunt-core/trait-rules.mjs` (a scene for the target's health; the real settle wears Hask's Bargain on the tank, where it holds), `tests/gear-steps.mjs` (tooltips).
 
 **Walk-through (a steel set on the Warrens, today's data only):**
@@ -685,6 +685,49 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 | 6. A Rare roll: the Trait roll, per roller, at its chance x depth x (1 + its company's fire) with its own pity | `trait-roll.js rollKillFor`, `personal-loot.js`, 1074's frozen luck | Dark: `trait_drops` off until wave 4 |
 | 7. Coin splits four ways, the remainder starting at the same seat as step 4 | `party-split.js splitEven` | Yes |
 | 8. The Big Bones burn on that hero's company fire by its stoke rule | `inner-flame.js` REMAINS holds `big_bones` | Yes, once 1074 lights |
+
+### 8.12 Traits on, Rares only, and V7 on the five open grounds, ruled (2026-12-05, designer and systems, lane/traits-live)
+
+**How it plays:** every hunt on Muster Barrows, Hask's Ford, the Slake, the Pyre Field and Krell's Hold can now find a Rare: a piece of the ground's tier with one Trait, at rank I (rank II on the Pyre Field and the Hold). Its card names the Trait and what it does. Two-Trait Very Rares come in a later patch.
+
+**Built (STAGED):** `1136-arm-traits.sql` lights `trait_drops` and `trait_pieces` (with a §4 self-check). `GEAR_STEPS.traitsLive` is true. `1137-trait-pieces-catalogue.generated.sql` re-seeds the piece catalogue with the banned pair below. EDGE FIRST: the live edge rolls `['very_rare', 'rare']`, this one `['rare']`.
+
+| # | Call | Ruling | Why |
+|---|---|---|---|
+| 1 | How v0.3.x ships Rares without Very Rares | **A data line: `DROP_HOURS.rolls` is `['rare']`.** A rarity not listed draws no die and moves no pity. Very Rare joins (`['very_rare', 'rare']`) in the patch that ships it. The Lab plays pairs through the what-if `drops.rolls`, which the server never hands (DF-6) | The roller already reads its rarities from this list, so the edge, the Lab and the tests read one line. Very Rares never arrive by a flip alone: their patch re-reads the pairs on every ground a second Trait can come from (the pair rule draws it from any ground, staged ones too) and moves the edge with the banned list anyway. A server switch would be a second gate the edge and SQL must agree on, and a state where one says on and the other off |
+| 2 | V7's pairs: File Breaker with Ram's Head is the best Very Rare weapon in 42% of cells (over `dominanceMaxPm` 40%) | **Banned** (`veryRareBanned`, and the server's `hr_piece_rules` through 1137) | The plan's own fix (8.1 step 4): a pair over the line goes on the list, never a smaller number. Nothing rolls it in v0.3.x either way. The Very Rare patch reads the pairs again with the staged grounds' Traits in the pool |
+| 3 | Gate 6 (20 section 5): File Breaker is the top Trait in 40% of cells, over 25%. It is in 52% of best kits, over 40% | **Keep File Breaker as it is (8.4 kept it). Traits ship. The gate's Trait half is owned by the pool's next batch**, not by a number | It is the only mage-sized Trait of the 15 that roll, and the one area Trait every back-row seat casts into formula pulls. MEASURED with `--what-if`: at half its hold share, Ram's Head (37%) and Slack Water (31%) take the top; with Ram's Head halved too, Slack Water takes 63%. No `when` change clears the gate on this pool, which is 8.4's case: "the fix there is the pool's next batch". The 11 staged-ground Traits and the 14 cape and jewelry Traits (the bench's made piece) are that batch. No Trait is always on and the best kit is under half a tier (below), so the cost is variety, not power |
+| 4 | Six Traits are never worth a step on a Steady reference cell: Last File, Tarred Through, Pyre Tender, Carter's Flight, Scorched Grip, Long Rite | **Keep. Read on Bold before the Very Rare patch** | Each reads a hurt state (low health, a hurt party, a fall back) or two casters, which Steady's fall back and these grounds' rosters rarely reach. They are the Bold hero's and the caster ground's Traits by design (8: "earns its place on Bold"). The Bold cells (`run.sh` RISK=bold) were cut from this lane for time |
+| 5 | Step 2: most live Traits average 57 to 89% of their best ground over the five | **Read, not fixed here.** The five open grounds ask much the same questions (formula pulls with packs, brutes and a few casters) | A Trait's `when` is a party state here more than a ground's question. The owner is the grounds' rosters (R10, monster roles), and the staged grounds, built on one weakness or a caster wing, are where step 2 bites |
+| 6 | Visual read: a Rare's card said "Rare" and never which Trait or what it does | **Fixed.** The card names each Trait at its rank with its rule (`source-names.js traitRule`, the row's `tip` at the rank's shown percent), a free piece's slot line shows the card on hover, and the Rares strip's words carry the rule | A player who can't read what a find does can't choose it ("Why does this matter?") |
+
+**MEASURED** (`tools/balance-program/redesign/trait-depth/v7/run.sh` and `v7.mjs`; evidence `v7.txt`, `v7.json`): the reference company (MID kits at each ground's `refLevel`, v1-climb's `base` cell, Steady) in the tank's four and the mixed four on all five grounds and the axes' four on Muster Barrows, Hask's Ford and the Slake: 52 cells, a seat of a four on a ground. The census: plain 6 seeds x 10 h, then the 40 at rank III in three wearable sets, 6 seeds x 6 h each from the plain hold less 20, each seat's hold share of every Trait (MEASURED); expected steps and the best kits by `trait-kits.mjs theoryKits` (COMPUTED). The v0.3.0 pool is the 15 that roll plus Captain's Due on the Barrow-King's Mantle, as Rares.
+
+| Reading | Line | v0.3.0 pool | The 40 as Rares (record) |
+|---|---|---|---|
+| On top of a cell's kit | at most 25% (gate 6) | File Breaker 40% (mage 13, bow 4, healer 4). Next: First Rank 13%, Snuffed 13%, Ram's Head 15% | Hask's Bargain 38% |
+| In the best kit | at most 40% (8.1 step 3) | Slack Water 96% (its slot's only live rival, Goaded, reads a hurt party), File Breaker 52% | Slate Hand 98%, Slack Water 94%, Lime Pit 67%, Hask's Bargain and Sour Vault 60%, File Breaker 48% |
+| Always on (8.4: over half the events) | none | none: the highest median hold is File Breaker's 33% (max 47%). Worrier holds 64% on the axes' own bleeding targets, the party pick it is made for (Sour Vault's case, 8.4) | |
+| Best on no cell | none | the six of ruling 4 | 16 of 40 |
+| Very Rare pairs | at most 40% | (none roll) | File Breaker + Ram's Head 42%: banned. Next: File Breaker + Soft Scale 25% |
+
+**The best v0.3.0 kit, played** (rank III, the same dice, `run.sh` open): +5.3, +1.8 and +6.3 steps on Muster (tank, mixed, axes), +0.5 (the tank's four pins the top), +6.0 and +5.5 on the Ford, +3.8 and +8.3 on the Slake, +3.2 and -0.3 on the Pyre Field, +3.5 and +5.2 on Krell's Hold, se 0.3 to 3.5. One tier moves a hold about 16 steps (3.1a), so the best kit of the release is under half a tier, at rank III. Players find rank I and II.
+
+**Walk-through (a Level 60 mage's first Rare on Muster Barrows, real data):**
+
+| Step | What the hero holds or can reach (the steps before, plus its kit) | Doable? |
+|---|---|---|
+| 1. A Level 60 four with a mage enters Muster Barrows on Steady | Muster's band is 55 to 75 (`hunts.js`), on the scale (`DANGER_GROUNDS`) | Yes |
+| 2. Each kill rolls the mage's own Rare chance, a miss adds to its pity | `trait-roll.js rollKillFor`, `DROP_HOURS.rolls` `['rare']`, the read's pity (`hr_trait_drops_of`), lit by 1136 | Yes, once 1136 is applied on the new edge |
+| 3. A weapon Rare lands: File Breaker I on a Maple Wand | Muster's weapon cell (File Breaker, Snuffed) and its bases of the finder's kind (`traitBasesOf`, 8.6.1) | Yes (TP-2: 27 Rares on both doors, no Very Rare) |
+| 4. The alert says "Rare for the hero: Maple Wand · File Breaker I", the bag's Rares strip shows it | `piece-words.js pieceNewsOf`, `doll.js` strip | Yes (visual read 2026-12-05) |
+| 5. Its card reads "File Breaker I: +1.5% area damage when hitting 3+ enemies" | `item-tip.js`, `source-names.js traitRule` | Yes (visual read, IS-2) |
+| 6. In town it puts the wand on (Equip), and File Breaker plays on its area casts | `hr_piece_wear` (1072), `hr_worn_traits_of`, `trait-rules.js` | Yes (1136 §4, TP-3) |
+| 7. It never finds a two-Trait piece | `DROP_HOURS.rolls`, DF-6 | Yes, until the Very Rare patch |
+
+**Exploit review.** No bound moves: the land re-proves every piece (S-24) and the sale its price and day count (S-26), now reachable (S-69 on the security list). The one new window is the deploy order: 1136 applied under the old edge would roll Very Rares until the edge is deployed, so the edge goes first. A Very Rare the server receives is still landed if well formed; the fence is the edge's data.
+
+**Tests:** `tests/drop-formula.mjs` DF-6 (live, Rares only: the server's own roll on every open Trait ground, Very Rare hours planted fast, finds no Very Rare and moves no Very Rare pity; 5 new mutants), `tests/hunt-core/trait-rules.mjs` `live`, `tests/trait-pieces-db.mjs` TP-2 as shipped (both doors; 3 new mutants), `tests/envelope-contract.mjs` (the lit `pieces` section), `tests/item-standing.mjs` IS-2 (the card's Trait lines; 3 new mutants), the 1136 and 1137 self-checks.
 
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 

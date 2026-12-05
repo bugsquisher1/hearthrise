@@ -3,13 +3,15 @@
 // (systems, lane/drop-formula, 2026-11-22; 04-math-strategy.md section 10, 12-targets.md 3.3 and 8.1, 21-flame-temper-imbue-loot.md
 // sections 1.2 D-4 and 4, 24-content-pipeline.md G8; the numbers are src/data/drop-hours.js and src/data/gear-steps.js).
 //
-// DARK (GEAR_STEPS.traitsLive false): the settle carries this roller, but it runs only when its caller hands the engine a `traitDrops`
-// (combat-sim.js simulateHuntInstance ctx.traitDrops), and no server or client file does while Traits are dark (tests/drop-formula.mjs
-// DF-6). The Lab and the tests hand it one. With none, nothing here is called and not one die is drawn: every hunt plays as before.
+// LIVE IN v0.3.0, RARES ONLY (lane/traits-live): it runs only when its caller hands the engine a `traitDrops` (combat-sim.js
+// simulateHuntInstance ctx.traitDrops), which the edge builds only from the server's read with its `trait_drops` switch on
+// (hunt-settle.js traitDropsOf, tests/drop-formula.mjs DF-6). The Lab and the tests hand it one too. With none, nothing here is called
+// and not one die is drawn.
 //
 // ONE KILL, ONE HERO (personal loot, 21 section 4): every hero at the kill (alive at it, the XP share's rule) rolls its own, on its OWN
 // server-only stream (seed domain `t:<unit>`, one a swing), so a hero's finds never depend on who else stood there, and a window cut
-// anywhere draws the same numbers. Rarest first (DROP_HOURS.rolls):
+// anywhere draws the same numbers. Rarest first, only the rarities DROP_HOURS.rolls lists (Rares alone in v0.3.0: a rarity not listed draws
+// no die and moves no pity; the Lab's what-if `drops.rolls` may list others, the server's never does, hunt-settle.js traitDropsOf):
 //   p(rarity) = chanceOf(its hours, the ground's reference kills a head an hour) / heroes at the kill
 //               x depthRarePm (x1 at depth 1 to x3 at depth 20, read against the reference's depth)
 //               x (1000 + luckPm) / 1000 (the hero's company flame, 21 section 1.2: after depth, before pity)
@@ -129,9 +131,9 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
   if (!tr || !(n >= 1)) return null;
   const luck = (tr.luckPm && Number.isFinite(tr.luckPm[key]) && tr.luckPm[key] > 0) ? tr.luckPm[key] : 0;
   const pity = tr.pity[key] || (tr.pity[key] = {});
-  for (const rarity of DROP_HOURS.rolls) {
+  for (const rarity of tr.rolls) {
     /* a rarity with no slot to land in is never rolled: no draw, no pity (its hours cannot be met on this ground) */
-    if (!tr.slots[rarity].length) continue;
+    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;
     const hours = tr.hours && tr.hours[rarity] > 0 ? tr.hours[rarity] : DROP_HOURS.rarity[rarity].everyHours;
     const p = ((chanceOf(hours, tr.kills) || 0) / n) * (tr.rarePm / 1000) * ((1000 + luck) / 1000);
     const owed = Number.isSafeInteger(pity[rarity]) && pity[rarity] > 0 ? pity[rarity] : 0;
@@ -150,7 +152,7 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
 
 /**
  * THE SWING'S ROLL (combat-sim.js, once a swing on the scale): the server's `traitDrops` ({ luckPm, pity, found }: the objects the caller
- * reads back; `hours`, `pityOn` and `baseFit` are the Lab's what-if dials, never the server's) with the swing's ground, step, depth and odds, and
+ * reads back; `hours`, `pityOn`, `baseFit` and `rolls` are the Lab's what-if dials, never the server's) with the swing's ground, step, depth and odds, and
  * `rngOf(unit)`: each hero's stream for the swing, made once and drawn on for every kill in it. Null off the scale (no reference kill
  * rate, no band, no pool).
  * A MADE PIECE (drop-hours.js made: capes and jewelry) rolls by the same rules at the bench, at its part's hours over the rung's; its roll
@@ -165,7 +167,7 @@ export function traitSwing(drops, ground, step, streamOf) {
   return {
     cells, slots, bases: basesOf(ground),
     ground, step, depth: depthOf(ground.id, step), rarePm: depthRarePm(ground.id, step), kills: killsHeadHour(ground),
-    hours: drops.hours || null, pityOn: drops.pityOn || GEAR_STEPS.pity, baseFit: drops.baseFit || GEAR_STEPS.traitRoll.baseFit, luckPm: drops.luckPm || {}, pity: drops.pity || (drops.pity = {}), found: drops.found || (drops.found = []),
+    hours: drops.hours || null, rolls: Array.isArray(drops.rolls) ? drops.rolls : DROP_HOURS.rolls, pityOn: drops.pityOn || GEAR_STEPS.pity, baseFit: drops.baseFit || GEAR_STEPS.traitRoll.baseFit, luckPm: drops.luckPm || {}, pity: drops.pity || (drops.pity = {}), found: drops.found || (drops.found = []),
     rngOf: (unit) => { if (!streams.has(unit)) streams.set(unit, streamOf(unit)); return streams.get(unit); },
   };
 }

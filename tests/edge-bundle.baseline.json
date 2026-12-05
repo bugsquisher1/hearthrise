@@ -923,6 +923,16 @@
         "bytes": 3810446,
         "on": "2026-12-05",
         "why": "settle-window-parity (heroAtLevel re-places the bar at each window boundary's Level) on top of qa16-server's edge-side changes (+149 B)"
+      },
+      {
+        "bytes": 3810962,
+        "on": "2026-12-05",
+        "why": "lane/traits-live +516 B: Traits live for v0.3.0, Rares only (drop-hours.js rolls ['rare'] and its ruling note, trait-roll.js reads the swing's rolls, gear-steps.js traitsLive true and its note; the dark notes in combat-sim, hunt-rewards, hunt-spawn, trait-rules, traits.js re-read as live)"
+      },
+      {
+        "bytes": 3811194,
+        "on": "2026-12-05",
+        "why": "lane/traits-live +232 B: V7's banned Very Rare pair (gear-steps.js veryRareBanned file_breaker+rams_head) and its note"
       }
     ]
   }

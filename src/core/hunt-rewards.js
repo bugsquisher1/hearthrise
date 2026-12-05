@@ -168,8 +168,8 @@ function payKill(present, ids, killer, kind, ctx, world, atMs, monId) {
   if (ctx.prize === kind) payPrize(present, ids, row, ctx, atMs);
   else {
     payDrops(present, ids, lead, row, ctx, world, atMs, monId);
-    /* THE TRAIT ROLL (src/core/trait-roll.js; DARK: only when the server hands the window one, which no caller does while
-       GEAR_STEPS.traitsLive is false). Each hero at the kill, in unit-id order, on its OWN `t:<unit>` stream: no draw above moves.
+    /* THE TRAIT ROLL (src/core/trait-roll.js; only when the server hands the window one, on its trait_drops switch). Each hero at the
+       kill, in unit-id order, on its OWN `t:<unit>` stream: no draw above moves.
        With personal loot, each hero that took part in the kill (took-part.js), one in (how many of them): the drops' own rule. */
     if (ctx.traitDrops && (!pay || pay.drops)) {
       const by = ctx.personal ? rollersOf(ids, unitIn(world)) : ids;

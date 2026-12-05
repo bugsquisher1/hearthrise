@@ -25,7 +25,7 @@
 //   node tests/party-pay.mjs                 the guard (16 grounds x 5 cells x 2 seeds x 1 h, about a minute on 8 workers)
 //   node tests/party-pay.mjs --keep-world    the guard, and its measured world written for the --mutate after it
 //   node tests/party-pay.mjs --mutate [--reuse-world]   planted readings, and the measured world re-paid by the old rule, must each turn red
-// ci-step: db-replay-8 | Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
+// ci-step: in-page-9 | Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
 // ci-run: node tests/party-pay.mjs --keep-world
 // ci-run: node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
 // mutant-anchors: none — every mutant is a planted reading or the measured world re-paid in memory, never a file

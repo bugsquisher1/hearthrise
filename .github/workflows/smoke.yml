@@ -640,6 +640,11 @@ jobs:
   # economy-selftests-3, db-replay-4). Once C7 went green its --selftest ran to the end and measured the cells twice more:
   # 22.3-29.6 min of the step, the job 51.8-62.3 of its 62, cancelled inside it on 46075588494 and 46097542921. What stays
   # measured 32.2 min on the slowest runner (46097542921), 25.5 on 46090873960; the timeout stays 62 (1.9x the slowest).
+  # 2026-12-05 (lane/full-sweep-budget): the full sweep forced by the gate's own change lost the runner twice at 53.0 min, 48 of them
+  # in "Danger scale" (47485177151, 47486391292): danger-db --mutate booted 37 replays and closed none, ~17 GB on a 16 GB runner. It
+  # closes each check's replays now (17/17 caught, 2.6 GB peak). The full sweep measured 36.0 min (47475933443, every proof, Danger
+  # scale 4.65); the four self-registered guards (Early pace, Party pay, Start food, Storage first: 5.0 min) moved to in-page-9 by
+  # their headers (a timeout edit is a frame change, every proof of every job in full): 31.0 min; x2 = 62.
   db-replay-8:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -776,33 +781,6 @@ jobs:
         run: |
           node tests/envelope-contract.mjs
           node tools/mutant-gate.mjs node tests/envelope-contract.mjs --mutate
-
-      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
-      # tests/early-pace.mjs
-      - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/early-pace.mjs
-          node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
-      # tests/party-pay.mjs
-      - name: Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/party-pay.mjs --keep-world
-          node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
-      # tests/start-food.mjs
-      - name: Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/start-food.mjs
-          node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
-      # tests/storage-first.mjs
-      - name: Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/storage-first.mjs
-          node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
-      # ── END SELF-REGISTERED GUARDS ──
 
   # ── economy-selftests ── THE MUTATION HARNESSES. Twenty guards that each plant
   # 8-45 real defects in real migration text and demand every one turns the
@@ -1190,6 +1168,8 @@ jobs:
   # 2026-11-28 (lane/ci-inpage-shard): 50.8 of 55 on run 46138211972, 42.3 of it character-window --mutate (47 mutants at ~52 s).
   # Its two shards run in in-page-55 and -56 (tests/page-mutant-shards.mjs books them); this keeps setup 0.7 + Roll of Honor
   # 2.5 + Monster facts 1.3 + Wiki 2.9 + the gate's plan 1.6 + Character plain 1.0 = about 10 min. The timeout stays (CI-SHAPE-12 order).
+  # 2026-12-05 (lane/full-sweep-budget): + Trade jobs 253 s and Worn imbuements ~229 s from db-replay-17 (its slowest runner, 47485177151
+  # and 47486391292), the first of them building the chain cold (~3 min): 10 + 3.0 + 4.2 + 3.8 = 21.0 min; x2 = 42, under 55.
   in-page-25:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -1252,6 +1232,18 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/character-window.mjs
+      # tests/trade-jobs.mjs
+      - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/trade-jobs.mjs
+          node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
+      # tests/worn-imbues-db.mjs
+      - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/worn-imbues-db.mjs
+          node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-10 / 11 / 12 ── THE ALPHA WINDOWS, SPLIT OUT 2026-10-22. in-page
@@ -2176,6 +2168,9 @@ jobs:
         run: node tools/mutant-gate.mjs node tests/client-write-sweep-2.mjs --selftest
 
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.8 min, x2.
+  # 2026-12-05 (lane/full-sweep-budget): + db-replay-8's four self-registered guards, at their full sweep there (47475933443): Early
+  # pace 0.75 + Party pay 3.35 + Start food 0.25 + Storage first 0.68 = 5.0 min, + the chain built cold ~3.0. The full sweep: 8.0
+  # (its slowest of 47475933443, 47485177151, 47486391292) + 8.0 = 16.0 min; x2 = 32, under 48.
   in-page-9:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2210,7 +2205,36 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/early-pace.mjs
+      - name: Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/early-pace.mjs
+          node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
+      # tests/party-pay.mjs
+      - name: Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-pay.mjs --keep-world
+          node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
+      # tests/start-food.mjs
+      - name: Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/start-food.mjs
+          node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
+      # tests/storage-first.mjs
+      - name: Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/storage-first.mjs
+          node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.7 min, x2.
+  # 2026-12-05 (lane/full-sweep-budget): + Work blocks from db-replay-17 (263 s there; here it builds the chain cold, ~3 min).
+  # The full sweep: 7.8 (its slowest of 47475933443, 47485177151, 47486391292) + 3.0 + 4.4 = 15.2 min; x2 = 31, under 48.
   in-page-8:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2244,6 +2268,15 @@ jobs:
             tests/**/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/work-blocks.mjs
+      - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-blocks.mjs
+          node tools/mutant-gate.mjs node tests/work-blocks.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
 
   # client-guards-5: the client half of client-guards-2, from Hunt floor warning to Guard hygiene (lane/ci-job-budgets, 2026-11-27;
   # see client-guards-2). Each at its slowest of 12 runs (set pushes 45885226247..45931376842, rehearsals, nightly 45822566260):
@@ -3522,6 +3555,8 @@ jobs:
   # pace (46097542921, 3 workers); measured 5.1 min on 46106317725 (2.7 run + 2.5 --selftest, a worker a core). The job's full
   # sweep now: each step at its slowest of the set's 46090873960 / 46097542921 and the nightlies 45822566260 / 45999999897,
   # 8.3 min; + 8.5 = 16.8, x2 = 34, under 43.
+  # + Bench cut from db-replay-17 (2026-12-05, lane/full-sweep-budget): 308 s on its slowest runner (47485177151, 47486391292); the
+  # full sweep 14.4 (its slowest of 47475933443, 47485177151, 47486391292, every job in full) + 5.1 = 19.5 min; x2 = 39, under 43.
   #
   # FROM THIS JOB'S STEPS (moved here 2026-12-03, lane/workflow-room: a step's note is one line, tests/ci-shape.mjs CI-SHAPE-16).
   #
@@ -3661,6 +3696,12 @@ jobs:
         run: |
           node tests/level-curve.mjs --shard=1/3 --keep-world
           node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=1/3 --reuse-world
+      # tests/one-town-work-cut.mjs
+      - name: Bench cut - the hearth's Storage take, nothing of a player's goods deleted, the old trades journalled, the switch lit last
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/one-town-work-cut.mjs
+          node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,
@@ -6534,6 +6575,14 @@ jobs:
   # each step at its slowest measured and scaled to the slowest runner seen (46123337940): offer card 15 + temper and
   # imbuements 20 + trade formulas 32 + trade jobs 66 + Trait pieces 152 + what's new 11 + work blocks 289 + worn
   # imbuements 106 + the inventory 4 = 695 s, + setup 0.4 + the first guard's cold chain build 3.0 = 15 min; x2 = 30.
+  # 2026-12-05 (lane/full-sweep-budget): nine guards were added since, and the full sweep forced by the gate's own change was
+  # cancelled at 30 on 47485177151 and 47486391292 (1815 s each, in Worn imbuements' 16th of 17 mutants): about 1836 s = 30.6 min.
+  # Four steps moved out by their headers (a timeout edit is a frame change: every proof of every job in full again): Bench
+  # cut 308 s to economy-selftests-2, Trade jobs 253 and Worn imbuements ~229 to in-page-25, Work blocks 263 to in-page-8.
+  # What stays, each step at the slower of those two runs: setup 21 + bench-cut-window 248 (the cold chain build and the gate's
+  # first plan in it) + charge sheaf 110 + farm 20 + hearth storage 58 + lost answers 28 + players online 9 + removed by 19 +
+  # offer card 14 + temper and imbuements 54 + trade formulas 31 + Trait pieces 146 + vendor price 9 + what's new 9 + the
+  # inventory ~6 = 782 s = 13.0 min; x2 = 26, under 30.
   db-replay-17:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -6583,12 +6632,6 @@ jobs:
         run: |
           node tests/lost-answers-db.mjs
           node tools/mutant-gate.mjs node tests/lost-answers-db.mjs --mutate
-      # tests/one-town-work-cut.mjs
-      - name: Bench cut - the hearth's Storage take, nothing of a player's goods deleted, the old trades journalled, the switch lit last
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/one-town-work-cut.mjs
-          node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate
       # tests/players-online-db.mjs
       - name: Players online - the accounts of the heroes counted, from the one row (1114, OP-1)
         if: ${{ !cancelled() }}
@@ -6621,12 +6664,6 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-trades.mjs --selftest
           node tests/trade-formulas.mjs
           node tools/mutant-gate.mjs node tests/trade-formulas.mjs --mutate
-      # tests/trade-jobs.mjs
-      - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/trade-jobs.mjs
-          node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate
       # tests/trait-pieces-db.mjs
       - name: Trait pieces - the worn projection and the settle's Trait roll, both paths, the bounds through the real commit (1071)
         if: ${{ !cancelled() }}
@@ -6647,18 +6684,6 @@ jobs:
         run: |
           node tests/whats-new.mjs
           node tools/mutant-gate.mjs node tests/whats-new.mjs --mutate
-      # tests/work-blocks.mjs
-      - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/work-blocks.mjs
-          node tools/mutant-gate.mjs node tests/work-blocks.mjs --mutate
-      # tests/worn-imbues-db.mjs
-      - name: Worn imbuements - the read's projection, both paths with a run-out mid-window, applied in town only (1077)
-        if: ${{ !cancelled() }}
-        run: |
-          node tests/worn-imbues-db.mjs
-          node tools/mutant-gate.mjs node tests/worn-imbues-db.mjs --mutate
       # tools/balance-program/inventory.mjs
       - name: The balance program's inventory still catches an unclaimed system
         if: ${{ !cancelled() }}

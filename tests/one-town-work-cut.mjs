@@ -8,7 +8,7 @@
 //
 // mutant-anchors: none — a mutant is planted in a live body (pg_get_functiondef) or in 1079's own block text, in memory
 //
-// ci-step: db-replay-17 | Bench cut - the hearth's Storage take, nothing of a player's goods deleted, the old trades journalled, the switch lit last
+// ci-step: economy-selftests-2 | Bench cut - the hearth's Storage take, nothing of a player's goods deleted, the old trades journalled, the switch lit last
 // ci-run: node tests/one-town-work-cut.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate
 //

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ci-step: db-replay-8 | Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
+// ci-step: in-page-9 | Early pace - a new player meets Level 5 inside early.hours and climbs to Level 10 with no wall, on the scale (LEVEL_PACE.early)
 // ci-run: node tests/early-pace.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════

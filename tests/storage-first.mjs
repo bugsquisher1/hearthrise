@@ -38,7 +38,7 @@
 //
 //   node tests/storage-first.mjs            the guard
 //   node tests/storage-first.mjs --mutate   planted SQL bodies and readings must each turn their own arm red
-// ci-step: db-replay-8 | Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
+// ci-step: in-page-9 | Storage first - every start takes the hunt's worth of the bar's own food and drink from Storage, both paths
 // ci-run: node tests/storage-first.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/storage-first.mjs --mutate
 // mutant-anchors: none — every mutant is a live SQL body on a booted replay or a planted reading, never a file

@@ -25,7 +25,7 @@
 //
 //   node tests/start-food.mjs            the guard (about 20 s past the replay's cache)
 //   node tests/start-food.mjs --mutate   planted rules, bars and SQL bodies must each turn their own arm red
-// ci-step: db-replay-8 | Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
+// ci-step: in-page-9 | Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
 // ci-run: node tests/start-food.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/start-food.mjs --mutate
 // mutant-anchors: none — every mutant is a planted function or a live SQL body on a booted replay, never a file

@@ -217,7 +217,10 @@ export async function loadPlay(root) {
         secret, ground, grid, items: ITEMS, monsters, members: playing, ...(opts.sessionMode ? { sessionMode: opts.sessionMode } : {}),
         ...(opts.tower ? { towerFloor: towerTop === null ? opts.tower.floor : towerTop + 1 } : {}),
         /* opts.personalLoot: the instance's frozen personal loot rule, as the server's read hands it (src/core/hunt-rewards.js payPersonal) */
-        ...(opts.personalLoot === true ? { personalLoot: true } : {}) });
+        ...(opts.personalLoot === true ? { personalLoot: true } : {}),
+        /* opts.signatureDrops: the Signature roll as the server's read hands it (hunt-settle.js signatureDropsOf: { found }, a test's `hours` dial
+           beside it); one object over every window, so `found` holds the whole run's pieces (src/core/signature-roll.js) */
+        ...(opts.signatureDrops ? { signatureDrops: opts.signatureDrops } : {}) });
       const engineMs = performance.now() - t0;
       if (!out.accrued) continue;
       /* opts.onWindow(out, members, engineMs): an observer of each settled window's events and members (party-defense.mjs),

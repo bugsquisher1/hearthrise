@@ -340,6 +340,8 @@ export const REFUSAL_WORDS = Object.freeze({
   /* The Great Hearth (hr_hearth_burn, 1137-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
+  /* The company flame (hr_flame_burn): the fire stands at its room, nothing burned (the Hearth panel's own line is REFUSAL_VERB_WORDS') */
+  flame_full: 'Flame is full',
   hearth_limit: 'Daily fuel limit reached',
   hearth_busy: 'Great Hearth busy, try again soon',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */

@@ -5,14 +5,9 @@
 //   maxHp   = floor((hpBase + hpPerLevel x (L-1)) x (1000 + heavyPm) / 1000)
 //   maxMana = floor((manaBase + manaPerLevel x (L-1)) x (1000 + lightPm) / 1000)
 //   heavyPm = floor(heavyHpPermille x heavy slots / ARMOUR_SLOTS)   (light alike)
-//   regen   = REGEN_BASE_PM, 1000: the base HP and mana regen rates, resting and in fight, as they
-//             stand (core-model.js VITALS.inFightRegenPermillePerS, hunt-tuning.js oocRegenPermillePerS,
-//             abilities.js manaRegenPctPerMin). THE OLD INNER FLAME SKILL'S REGEN IS RETIRED
-//             (02-architecture.md 2b: "It gives no regeneration. Health and mana return come from Level,
-//             gear and supplies. The flame has one job"; 21 section 1.8 step 5; lane/cloud-company-flame):
-//             its Level lifted this up to x2 and no hero's skill row is read for it any more. The field
-//             stays the one place a hero's own regen multiplier enters the fight (a Signature's aura rides
-//             it, abilities.js regenMana), so a gear or Level source is one line here, not a new path
+//   regen   = REGEN_BASE_PM (1000, the base rates as they stand). The old Inner Flame skill's
+//             regen is retired (02-architecture.md 2b, 1137-retire-old-flame-regen.sql); the field
+//             stays the one place a hero's regen multiplier enters the fight
 //
 // DERIVED, NEVER STORED: the server computes the same integers in hr_vitals_of
 // (parity: tests/core-curves.mjs). Integer arithmetic in one order, so the
@@ -74,7 +69,7 @@ export function maxManaFor(level, light) {
   return Math.floor(((VITALS.manaBase + VITALS.manaPerLevel * (L - 1)) * (1000 + pm)) / 1000);
 }
 
-/** A hero's regen rate, permille of the base rates: 1000 for every hero (the header; the server's hr_vitals_of answers the same). */
+/** A hero's regen rate, permille of the base rates (hr_vitals_of answers the same). */
 export const REGEN_BASE_PM = 1000;
 
 /**

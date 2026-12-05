@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "696d0cd5dd834c8c",
+ "authored": "928f17b5613486b9",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 246,
+  "levers": 245,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
@@ -75,7 +75,7 @@
    "resistances": 5,
    "crit": 3,
    "leech": 2,
-   "regen": 7,
+   "regen": 6,
    "monster-stats": 36,
    "spawn": 9,
    "monster-rewards": 20,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 138,
+   "global": 137,
    "archetype": 30,
    "content": 51,
    "exception-intentional": 18,
@@ -99,7 +99,7 @@
    "patch": 78,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 40,
-   "not-playable:harness-fixed": 6,
+   "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 50,
    "variant": 5,
    "not-playable:not-built": 24,
@@ -108,7 +108,7 @@
   "byTest": {
    "asserted": 140,
    "mentioned only": 86,
-   "none": 20
+   "none": 19
   },
   "flags": {
    "redundant": 37,
@@ -117,10 +117,10 @@
   }
  },
  "census": {
-  "bindings": 741,
+  "bindings": 740,
   "typed": 21634,
   "files": 258,
-  "lever": 305,
+  "lever": 304,
   "notLever": 436,
   "unclaimed": 0
  },
@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 351,
+     "line": 346,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -1052,7 +1052,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 282,
+     "line": 283,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1113,7 +1113,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 283,
+     "line": 284,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -3951,19 +3951,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 264,
+     "line": 265,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 265,
+     "line": 266,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 266,
+     "line": 267,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4027,13 +4027,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 264,
+     "line": 265,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 265,
+     "line": 266,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4097,7 +4097,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 267,
+     "line": 268,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4941,7 +4941,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 239,
+     "line": 240,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -4952,7 +4952,7 @@
      "binding": "HUNT_TUNING"
     }
    ],
-   "definition": "0.3% of max HP a second in a fight, 6% out of one, x the Inner Flame rate",
+   "definition": "0.3% of max HP a second in a fight, 6% out of one, at every hero's base rate (the old Inner Flame regen is retired)",
    "range": "permille a second, 0 or more",
    "touches": "downtime between pulls and food bought",
    "outcomes": [
@@ -4996,59 +4996,6 @@
    "perturb": {
     "kind": "knob",
     "knob": "regen",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "CONFIRMED (read)"
-  },
-  {
-   "id": "regen.inner-flame",
-   "category": "regen",
-   "name": "Inner Flame regeneration rate",
-   "sites": [
-    {
-     "file": "src/data/core-model.js",
-     "line": 291,
-     "text": "export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 });",
-     "binding": "FLAME_REGEN"
-    }
-   ],
-   "definition": "regen x (1 + P / (P + 50)), P the Inner Flame level: up to double",
-   "range": "k above 0. SQL twin hr_regen_permille",
-   "touches": "HP and mana regeneration of a hero with Inner Flame",
-   "outcomes": [
-    "takenPerH",
-    "healPerH",
-    "deathsPer1000h",
-    "lowHpTypical",
-    "lowHpP10",
-    "hpUnder30",
-    "hpUnder10",
-    "netLevelXpPerH",
-    "storePerH",
-    "suppliesPerH",
-    "huntedShare"
-   ],
-   "formulas": [
-    "C-REGEN",
-    "P12"
-   ],
-   "reach": {
-    "feeds": 2,
-    "closure": 78
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [],
-    "mentions": [],
-    "mentionCount": 0,
-    "verdict": "none"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "harness-fixed",
-    "note": "a cell's Inner Flame level is the harness's, not trained in the cell",
     "existingPatches": []
    },
    "flags": [],
@@ -6324,7 +6271,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 295,
+     "line": 290,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -12963,14 +12910,14 @@
     "mentions": [
      "tests/accrual-engine.mjs",
      "tests/activity-intent.mjs",
+     "tests/catalogue-coherence.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/flame-client.mjs",
      "tests/flame-rules.mjs",
      "tests/flame-settle-db.mjs",
-     "tests/hearth-fuel-rate.mjs",
-     "tests/hearth-moods.mjs",
-     "tests/honor-window.mjs"
+     "tests/hearth-fuel-rate.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 14,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13413,7 +13360,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 335,
+     "line": 330,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -17015,7 +16962,7 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 325,
+     "line": 320,
      "text": "export const FLAME_FUEL = Object.freeze({",
      "binding": "FLAME_FUEL"
     }
@@ -19496,14 +19443,6 @@
     "worldMaxBytes"
    ],
    "typed": 14,
-   "bindings": 1
-  },
-  "src/data/core-model.js#FLAME_REGEN": {
-   "pin": "count",
-   "keys": [
-    "k"
-   ],
-   "typed": 1,
    "bindings": 1
   },
   "src/data/fists.js#FIST_LINE": {

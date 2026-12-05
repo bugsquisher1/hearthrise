@@ -329,7 +329,7 @@ const MUTANTS = [
   { name: '[alone] a dead partner still counts as company', case: 'alone-rule',
     edits: [['src/core/hunt/abilities.js', "!world.units.some((o) => o !== hero && isAlly(hero, o) && o.alive === true);", "!world.units.some((o) => o !== hero && isAlly(hero, o));"]] },
   { name: '[alone] the alone gate comes back (Green Sickness never fires in a party)', case: 'alone-rule',
-    edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)));', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)) && (solo || r.slot.action.id !== \'green_sickness\'));']] },
+    edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n  );', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)) && (solo || r.slot.action.id !== \'green_sickness\')\n  );']] },
   { name: '[alone] the card loses the rule', case: 'alone-rule',
     edits: [['src/shell/action-facts.js', "    if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));\n", '']] },
   { name: '[party] a lone tank\'s party spell says nothing', case: 'alone-rule',

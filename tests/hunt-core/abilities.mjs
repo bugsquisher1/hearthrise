@@ -59,7 +59,12 @@ const cases = {
       [{ id: 'zz_self_interrupt', target: 'self', healHpPm: 100, interrupts: true }, 'interrupts is true on a row that reaches monsters'],
       [{ id: 'zz_odd_push', target: 'enemy', hitPm: 500, pushMs: 150 }, 'pushMs is whole sub-steps'],
       [{ id: 'zz_long_push', target: 'enemy', hitPm: 500, pushMs: 60000 }, 'pushMs is whole sub-steps'],
-      [{ id: 'zz_both_rules', target: 'enemy', hitPm: 500, alone: true, party: true }, 'alone or party only'],
+      /* THE ALONE RULE (23 section 4, lane/undertow-road): the retired alone gate is refused; aloneHitPm is a raise on a strike, never on a
+         party-only row (it could never be alone when it casts) or a row that lands no blow */
+      [{ id: 'zz_alone_gate', target: 'enemy', hitPm: 500, alone: true }, 'alone is retired'],
+      [{ id: 'zz_both_rules', target: 'enemy', hitPm: 500, aloneHitPm: 2000, party: true }, 'aloneHitPm is a whole permille'],
+      [{ id: 'zz_alone_no_blow', target: 'ring', maxHits: 8, status: 'chill', aloneHitPm: 2000 }, 'aloneHitPm is a whole permille'],
+      [{ id: 'zz_alone_cut', target: 'enemy', hitPm: 500, aloneHitPm: 800 }, 'aloneHitPm is a whole permille'],
       /* THE SPELL RULE: a fixed number is refused, and a floor sits only beside a share */
       [{ id: 'zz_fixed_hit', target: 'enemy', dmg: [7, 13] }, 'retired by the spell rule'],
       [{ id: 'zz_lone_floor', target: 'enemy', hitPm: 500, base: 9 }, 'base is a hit'],
@@ -69,7 +74,9 @@ const cases = {
     }
     for (const r of [{ id: 'zz_slam', target: 'ring', maxHits: 8, status: 'chill', party: true }, { id: 'zz_shell', target: 'party', radius: 8, shieldPm: 1000, base: 30, party: true },
       /* (one target that lands only its status, Parry; a strike that answers a wind-up, Stagger) */
-      { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 }]) {
+      { id: 'zz_parry', target: 'enemy', status: 'parried' }, { id: 'zz_stagger', target: 'enemy', hitPm: 500, interrupts: true, pushMs: 1000 },
+      /* (a strike that lands double alone, Green Sickness's rule) */
+      { id: 'zz_alone', target: 'area', hitPm: 500, aloneHitPm: 2000 }]) {
       if (plant(r).length) return 'a sound ' + r.id + ' was refused: ' + plant(r);
     }
     /* a row's own starting rule (`trigger`) is a slot the server's check (mirrored) takes, in the registry's words */
@@ -1029,7 +1036,9 @@ const cases = {
     const greyed = aloneReason(sl, true);
     if (!greyed || greyed.code !== 'party_only' || greyed.text !== 'Party only' || !greyed.strike) return 'a party spell alone reads ' + JSON.stringify(greyed);
     if (aloneReason(sl, false) || aloneReason(sl, null)) return 'a party spell in a party (or unknown) is greyed';
-    if (aloneReason({ action: { type: 'ability', id: 'undertow' }, conditions: [], join: 'and' }, true)) return 'an alone spell alone is greyed';
+    /* (a strike under the alone rule, Green Sickness, never greys for the company it keeps) */
+    const sick = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
+    if (aloneReason(sick, true) || aloneReason(sick, false)) return 'a move with no party rule is greyed';
     return aloneNote(sl.action, 1) === 'Party only (no effect solo)' && aloneNote(sl.action, 2) === '' ? null : 'Configure action says ' + JSON.stringify([aloneNote(sl.action, 1), aloneNote(sl.action, 2)]);
   },
   /* AN IGNORE LIST BINDS ONLY WHERE IT AIMS (spell content, Coordinator 2026-10-23): a food, drink, heal or shield slot never
@@ -1493,8 +1502,10 @@ const mutants = [
     edits: [['src/data/abilities.js', "if (r.target === 'party' && !heals(r) && !shells(r)) bad(", "if (false) bad("]] },
   { name: '[tank runes] a shape with nothing to land passes validate', case: 'rows-validate',
     edits: [['src/data/abilities.js', "&& r.hitPm === undefined && !r.status) {", "&& false) {"]] },
-  { name: '[tank runes] alone and party only together pass validate', case: 'rows-validate',
-    edits: [['src/data/abilities.js', "if (r.party !== undefined && r.alone === true) bad(", "if (false) bad("]] },
+  { name: '[alone rule] the alone rule on a party-only row passes validate', case: 'rows-validate',
+    edits: [['src/data/abilities.js', "&& landsBlow(r) && !r.universal && r.party === undefined)) {", "&& landsBlow(r) && !r.universal)) {"]] },
+  { name: '[alone rule] the retired alone gate passes validate', case: 'rows-validate',
+    edits: [['src/data/abilities.js', "    if (r.alone !== undefined) bad(", "    if (false) bad("]] },
   { name: '[tank runes] a party shield heals instead', case: 'party-shield-shells-the-party',
     edits: [['src/core/hunt/abilities.js', "        if (heals(row)) { healOne(u, a, amount().heal, sc, sg, row, piped, cast); continue; }\n", "        if (true) { healOne(u, a, amount().heal || 1, sc, sg); continue; }\n"]] },
   { name: '[tank runes] a party shield lowers a bigger shell', case: 'party-shield-shells-the-party',
@@ -1524,7 +1535,7 @@ const mutants = [
   { name: '[tank runes] the bar never greys a party spell alone', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "  return r && partyOnly(r, role) && alone === true ?", "  return false ?"]] },
   { name: '[tank runes] the card forgets Party only', case: 'tank-rune-words', also: ['src'],
-    edits: [['src/shell/action-facts.js', "alone: r.alone ? t('bar.alone') : partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };", "alone: r.alone ? t('bar.alone') : null };"]] },
+    edits: [['src/shell/action-facts.js', "alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };", "alone: null };"]] },
   { name: '[tank runes] the chill line reads version I whatever the rune', case: 'tank-rune-words', also: ['src'],
     edits: [['src/shell/action-facts.js', "[statusLine(STATUSES[r.status], k.version)]", "[statusLine(STATUSES[r.status], 1)]"]] },
   { name: '[tank runes] a party shield reads as a party heal', case: 'tank-rune-words', also: ['src'],

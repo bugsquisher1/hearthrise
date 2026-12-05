@@ -29,8 +29,8 @@
 //                     first pocket at Level 5 (its first real ground, Tyler 10-21) and the Sewer's at its floor (a party's first ground)
 //   starter-bar-fires       every worn set of the kit, on the real settle: no dead default slot, the first pull fires, a lone monster fires, every slot earns its place
 //   starter-bars-both-paths a new caster's bar, watched and with the browser closed: the same result
-//   undertow-both-paths     the Healer's alone spell (Tyler 2026-11-09): a lone Healer casts it watched and closed alike; a tank and a
-//                           Healer, both alive, never do on either path
+//   alone-rule-both-paths   the alone rule (Undertow cut into Green Sickness's aloneHitPm, 23-spell-audit section 4): a lone Healer and a tank
+//                           with a Healer cast Green Sickness watched and closed alike, nobody casts Undertow, and alone its hits land harder
 //   area-moves-default every weapon key and role: an unedited bar holds its discipline's area moves (playtest v0.2.127)
 //   default-rune-spells the bow's unedited set ends Raking Shot, Flame Volley on the Plain Fire Rune (the balance audit's fix 7); no tank or
 //                     sword-alone way casts a rune spell by default (Tyler 2026-11-19)
@@ -62,16 +62,16 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
 /* The metrics (Green Sickness's mark, the heal aimed at yourself; 2027-01-13-spell-content.sql, lane b-spell-content, Tyler
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
-   2026-11-23): the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1070-wave3-moves.sql';
+   2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05): the last full replace of the rows. */
+const METRICS_MIGRATION = 'supabase/migrations/1145-undertow-cut.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), then its literal spliced to
    drink the account's own Turnip Juice before the store's (QA pass 14, lane/qa14-server): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
 const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
-   strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3). */
-const BAR_MIGRATION = 'supabase/migrations/1062-challenge-default-bar.sql';
+   strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05). */
+const BAR_MIGRATION = 'supabase/migrations/1145-undertow-cut.sql';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -1085,32 +1085,37 @@ const cases = {
     }
     return null;
   },
-  /* UNDERTOW ON BOTH PATHS (Tyler 2026-11-09: "a new spell that can only be used when not in a party"; CLAUDE.md §4): the Healer's
-     default bar at the Thicket's floor, watched (10 s settles) and with the browser closed (10 min windows). A lone Healer casts
-     Undertow on both, the same casts; a tank and a Healer, both alive throughout, never cast it on either, and their paths agree. */
-  'undertow-both-paths': (M) => {
+  /* THE ALONE RULE ON BOTH PATHS (23-spell-audit.md section 4: Undertow, cast only alone, cut into Green Sickness's aloneHitPm; CLAUDE.md §4):
+     the Healer's default bar at the Thicket's floor, watched (10 s settles) and with the browser closed (10 min windows). A lone Healer and a
+     tank with a Healer each cast Green Sickness on both paths, the same casts and the same hunt; no hero casts Undertow; and the lone Healer's
+     Green Sickness hits land harder than the Healer's beside a living tank (the rule read at each cast, by the settle that runs both paths). */
+  'alone-rule-both-paths': (M) => {
     const L = M.HUNTS.meadowbrook_thicket.band[0];
     const play = (roles, windowMs) => {
-      const casts = [];
+      const casts = [], hits = [];
       const r = M.play.run('meadowbrook_thicket', L, roles, { spanMs: 10 * 60000, windowMs, secret: '42', bar: () => [],
-        onWindow: (w) => { for (const e of w.events || []) if (e.type === 'cast') casts.push([e.atMs, e.u, e.ability]); } });
+        onWindow: (w) => { for (const e of w.events || []) { if (e.type === 'cast') casts.push([e.atMs, e.u, e.ability]); if (e.type === 'dmg' && e.ability === 'green_sickness') hits.push(e.amount); } } });
       /* each hero's store bill as sorted pairs: the tally names a hero when it first buys, and a short window can see the Healer buy before the tank where a
          long one settles the tank first (the members enter in seat order since lane/d-audit-fixes-sim; the bills themselves are the same) */
       const bills = Object.entries(r.totals.buys).map(([k, b]) => [k, Object.entries(b).sort()]).sort((a, b) => (a[0] < b[0] ? -1 : 1));
-      return { casts, n: casts.filter((c) => c[2] === 'undertow').length, falls: r.totals.falls,
+      return { casts, n: casts.filter((c) => c[2] === 'green_sickness').length, cut: casts.filter((c) => c[2] === 'undertow').length, falls: r.totals.falls,
+        perHit: hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : 0,
         sum: JSON.stringify([bills, r.totals.coin, r.totals.levelXp, r.totals.xp, r.totals.kills, r.totals.falls, Object.entries(r.items).sort()]) };
       /* (a party's loot tallies its windows in another key order: the bag compared as sorted pairs) */
     };
+    const seen = {};
     for (const roles of [['healer'], ['tank', 'healer']]) {
       const tag = roles.join(' + ');
       const watched = play(roles, 10000), closed = play(roles, 600000);
       if (watched.falls || closed.falls) return 'CONTROL: ' + tag + ' fell (' + watched.falls + ' watched, ' + closed.falls + ' closed), so a hero was alone for a while';
       if (JSON.stringify(watched.casts) !== JSON.stringify(closed.casts)) return tag + ': the casts differ with the browser closed (' + watched.casts.length + ' watched, ' + closed.casts.length + ' closed)';
       if (watched.sum !== closed.sum) return tag + ': watched ' + watched.sum.slice(0, 160) + ' but closed ' + closed.sum.slice(0, 160);
-      if (roles.length === 1 && !(watched.n > 0)) return 'CONTROL: a lone Healer never cast Undertow in 10 minutes';
-      if (roles.length > 1 && (watched.n || closed.n)) return tag + ': Undertow cast ' + watched.n + ' times watched and ' + closed.n + ' closed with two heroes alive';
+      if (!(watched.n > 0)) return 'CONTROL: ' + tag + ': the Healer never cast Green Sickness in 10 minutes';
+      if (watched.cut || closed.cut) return tag + ': Undertow, cut, was cast ' + (watched.cut + closed.cut) + ' times';
+      seen[roles.length] = watched.perHit;
     }
-    return null;
+    /* the same Healer and ground: its hits alone at least half again its hits beside a living tank (the rule doubles them, before armor) */
+    return seen[1] >= 1.5 * seen[2] ? null : 'a lone Healer\'s Green Sickness lands ' + seen[1].toFixed(2) + ' a hit, beside a tank ' + seen[2].toFixed(2) + ': the alone rule is not read';
   },
   'density-settle': (M) => {
     const out = freshHealer(M, 'millrace_sewer', 1, 1, { density: 16 });
@@ -1325,10 +1330,13 @@ const mutants = [
   { name: 'the druid heals whoever is lowest', case: 'ally-subject', edits: [['src/core/hunt/conditions.js', '  if (subject && subject !== \'lowest\') return all.find((a) => a.role === subject) || null;\n', '']] },
   { name: 'an attack slot ignores its conditions', case: 'party-acceptance', edits: [['src/core/hunt/damage.js', '  const got = shotPasses(inst, u, h, rows, (own) => (slot, cx) => {', '  const got = shotPasses(inst, u, h, rows.map((r) => ({ rule: r.rule, slot: Object.assign({}, r.slot, { conditions: [] }) })), (own) => (slot, cx) => {']] },
   { name: 'the stop-rule hold is not persisted (a cut resets it)', case: 'stop-rule-span', edits: [['src/core/hunt/conditions.js', "  unit: Object.freeze([['ruleHold', 'json'], ['ruleWait', 'json']]),", "  unit: Object.freeze([['ruleWait', 'json']]),"]] },
-  { name: '[undertow] a party casts the alone spell', case: 'undertow-both-paths',
-    edits: [['src/core/hunt/abilities.js', '    && (solo || !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].alone)));', '    && (solo || true));']] },
+  { name: '[alone rule] the settle never reads it (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule-both-paths',
+    edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },
+  { name: '[alone rule] Undertow back on the Healer\'s set', case: 'alone-rule-both-paths',
+    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),", ", slot('green_sickness', SICKNESS_WHEN), slot('undertow'), slot('spring_tide')]),"],
+      ['src/data/abilities.js', "  /* THE FIST LINE'S TWO STRIKES", "  ab({ id: 'undertow', n: 'Undertow', disciplines: ['restoration'], lane: 'offense', cdMs: 20000, mana: 15, rune: 'chalked_water_rune',\n    target: 'enemy', hitPm: 890, base: [8, 13], magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),\n  /* THE FIST LINE'S TWO STRIKES"]] },
   { name: 'the healer\'s default rule set has no attack-when-safe rule', case: 'healer-default-rules',
-    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('undertow', UNDERTOW_WHEN), slot('spring_tide')]),", ", slot('undertow', UNDERTOW_WHEN), slot('spring_tide')]),"]] },
+    edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),", ", slot('spring_tide')]),"]] },
   { name: 'the healer\'s attack spends the mana a heal needs', case: 'healer-default-rules',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);", "subject: 'lowest' }]);"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
@@ -1351,10 +1359,8 @@ const mutants = [
     edits: [['src/data/rule-subjects.js', "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? b.id : null; };", "? BASIC_SUPPLIES.find((x) => x.partner === r.rune) : null; return b ? 'plain_fire_rune' : null; };"]] },
   { name: 'Frost Lance waits for two monsters (a new Mage fires nothing on a lone one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "slot('frost_lance', SPARE_MANA)", "slot('frost_lance', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
-  /* (Undertow fires on a lone monster too since 2026-11-09, so both of the Healer's strikes wait for two here.) */
   { name: 'Green Sickness waits for two monsters (a new Healer fires nothing on a lone one)', case: 'starter-bar-fires',
-    edits: [['src/data/rule-subjects.js', "slot('green_sickness', SICKNESS_WHEN)", "slot('green_sickness', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"],
-      ['src/data/rule-subjects.js', "slot('undertow', UNDERTOW_WHEN)", "slot('undertow', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
+    edits: [['src/data/rule-subjects.js', "slot('green_sickness', SICKNESS_WHEN)", "slot('green_sickness', [{ metric: 'enemies_in_aoe', op: 'gte', value: 2 }])"]] },
   /* (re-aimed, lane/d-harder-monsters 2026-11-19: with monsters a tenth harder a lone Healer at the Thicket's floor dips under 70% inside the half
      hour, so a wait at 70 casts a few times and the slot reads earned; the same slip at 50 never casts there) */
   { name: 'Green Sickness waits for someone hurt (the old Healer: nothing until it hurts)', case: 'starter-bar-fires',
@@ -1375,11 +1381,10 @@ const mutants = [
     edits: [['src/core/hunt/pull-cycle.js', ' || arrived || walled)) {', ' || arrived)) {']] },
   { name: 'the settle never clamps the stored pick', case: 'density-settle', edits: [['src/core/combat-sim.js', '      world.density = densityFor(ctx.ground,', '      world.density = Math.max(...members.map((m) => m.hero.density), 1) || densityFor(ctx.ground,']] },
   /* the P1 as it shipped: a first room that shrugs off her poison whole (the immunity Tyler removed 2026-11-06); packs are the row's own since 2026-11-08 */
-  /* (As it shipped the Healer's bar had no Undertow, its strike with no element since 2026-11-09: the bar goes back to that too.) */
+  /* (As it shipped the Healer's bar had no strike with no element: Undertow, which stood beside it from 2026-11-09, is cut, so the bar is that again.) */
   { name: 'the solo healer fights behind a poison wall (the P1 as it shipped)', case: 'solo-healer',
     edits: [['src/core/elements.js', '  if (!monster || !isElement(element)) return 1000;', "  if (element === 'poison' && monster && monster.elements && monster.elements.poison === 50) return 0;\n  if (!monster || !isElement(element)) return 1000;"],
-      ['src/core/hunt/damage.js', '  const el = elementOn(target, element);\n', '  const el = elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false };\n'],
-      ['src/data/rule-subjects.js', ", slot('undertow', UNDERTOW_WHEN), slot('spring_tide')]),", ", slot('spring_tide')]),"]] },
+      ['src/core/hunt/damage.js', '  const el = elementOn(target, element);\n', '  const el = elementOn(target, element);\n  if (el === 0) return { dmg: 0, absorbed: 0, killed: false };\n']] },
   { name: '[tank runes] Frost Slam on the tank\'s default bar (Tyler 2026-11-19: not on it)', case: 'area-moves-default',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), slot('frost_slam'), slot('power_strike')]),"]] },
   { name: 'the area moves fall off the default bars (the v0.2.127 P1)', case: 'area-moves-default',

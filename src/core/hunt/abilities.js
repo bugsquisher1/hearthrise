@@ -428,7 +428,8 @@ export function firstUsable(inst, hero, sc, only) {
   const rows = slotsFor(h, 'ability').filter((r) => (!only || only(ABILITIES[r.slot.action.id]))
     && !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].target === 'aura')
     && gateOf(hero, h, ABILITIES[r.slot.action.id], sc.atMs) !== 'lane'
-    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)));
+    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))
+  );
   const got = pickSlot(inst, hero, h, rows, (slot, cx) => tryCast(inst, hero, h, ABILITIES[slot.action.id], slot, cx, sc, null), sc, 'ability');
   return got ? Object.assign(got.pick, { rule: got.rule, mask: got.mask, label: got.label }) : null;
 }

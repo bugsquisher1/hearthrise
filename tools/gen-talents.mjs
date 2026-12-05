@@ -39,8 +39,9 @@ import { sourceQuery } from './lib/version-stamp.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* ARMING (lane/arm-talents-temper, 2026-12-05): with TALENT_RULES.live true the next OUT_NAME is a NEW forward file (node tools/new-migration.mjs
    <slug> --generated): 1064 is APPLIED history. A lit file carries a §0 that refuses a chain without 1141-talents-armed.sql (the settle's read)
-   and VERIFY(e), and applies after the hr-accrue that plays the standing rule (EDGE-ORDER: after). A dark file is 1064's bytes. */
-export const OUT_NAME = '1064-roads-sample-catalogue.generated.sql';
+   and VERIFY(e), and applies after the hr-accrue that plays the standing rule (EDGE-ORDER: after). A dark file is 1064's bytes.
+   LIT (lane/undertow-road, 2026-12-05): 1146-talents-live-catalogue, after 1141 and the Undertow cut (1143-1145: every live move has its road). */
+export const OUT_NAME = '1146-talents-live-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 

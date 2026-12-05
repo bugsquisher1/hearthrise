@@ -345,6 +345,14 @@ export const COMBAT = [
     perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
     flags: [flag('ineffective', 'A spell never misses and never crits and takes no weakness, so accuracy, crit and the weapon weakness are worth less the more a hero casts', '44 X-SPELLS-SKIP-WEAKNESS, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
+  L('spell.alone', 'spells', 'content', 'The alone rule: a strike lands harder alone', {
+    rows: rows('aloneHitPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'aloneHitPm')),
+    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
+    range: 'whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)',
+    touches: 'a lone hero\'s kill speed on the moves that carry it; no party moves', out: KILL, f: ['C-SPELL-HIT'],
+    tests: [['tests/hunt-core/silent-triggers.mjs', 'alone-rule'], ['tests/hunt-core/conditions.mjs', 'alone-rule-both-paths']], testReads: ['ABILITIES', 'alonePmOf'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'MEASURED (tools/balance-program/redesign/spells/spell-run.mjs plan H1, Muster Barrows L60 Steady, 6 paired seeds x 8 h, lane/undertow-road: a lone Healer 128,439 Level XP a hero-hour against 129,328 with Undertow and 117,544 with neither)' }),
   L('spell.floor', 'spells', 'exception-intentional', 'Beginner\'s floor on a cast', {
     rows: rows('base on ABILITIES rows (17 per-row floors)', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'base.*')),
     def: 'every cast lands max(its share of the blow, its old version-I number `base`). Past about Level 15 the share is always larger',
@@ -465,7 +473,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
     at: [at('src/data/rule-subjects.js', 'const SPARE_MANA = '), at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
-    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#UNDERTOW_WHEN', 'count'), home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
+    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
     def: 'the default bar\'s triggers: cast spare spells at 70% mana, Sickness when the lowest ally is at 70% and mana at 78% ...',
     range: 'percent 0..100',
     touches: 'mana sustainability and damage of every cell (the cells play the default bar)', out: [...KILL, 'suppliesPerH'], f: ['C-MANA'],

@@ -403,7 +403,7 @@ const MUTANTS = [
   ['the criers ignore Show tips', 'src/shell/town-criers.js', '|| !switchOn(account.characters(), TIPS)', '|| false'],
   ['the line loses its link', 'src/shell/town-criers.js', 'if (target) parts.push(', 'if (false) parts.push('],
   ['a hero who has hunted is told the gate', 'src/session/crier-facts.js', 'unhunted: lv.xp === 0,', 'unhunted: true,'],
-  ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    markCoachQuiet(cs, ctx.account);\n', ''],
+  ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    if (!live || live.id === card.id) markCoachQuiet(cs, ctx.account);\n', ''],
   ['the coach ignores its quiet card', 'src/shell/launcher-coach.js', 'if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }', ''],
   ['the coach ignores a hidden card','src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
   ['the bag line comes at any bag (QA pass 16 B: 19 of 100)', 'src/session/crier-facts.js', '&& bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,', '&& bag.length >= 0,'],

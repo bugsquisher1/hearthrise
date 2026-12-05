@@ -7,7 +7,7 @@
 //   node tests/player-offers.mjs --arm=PO-X      one arm
 //   node tests/player-offers.mjs --mutate        every planted defect must turn an arm red (--mutant=<part of a name>)
 //
-// ci-step: db-replay | Trade between players - an offer is a listing only the named player sees and takes, on the book's own rules
+// ci-step: in-page-7 | Trade between players - an offer is a listing only the named player sees and takes, on the book's own rules
 // ci-run: node tests/player-offers.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/player-offers.mjs --mutate
 //

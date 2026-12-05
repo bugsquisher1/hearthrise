@@ -17,7 +17,7 @@
 //         whole settle value_over and lands nothing; the untampered proposal then lands.
 //
 // mutant-anchors: supabase/migrations/1076-personal-loot.sql supabase/functions/hr-accrue/hunt-settle.js
-// ci-step: db-replay | Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
+// ci-step: in-page-7 | Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
 // ci-run: node tests/personal-loot-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/personal-loot-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

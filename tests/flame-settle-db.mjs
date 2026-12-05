@@ -25,7 +25,7 @@
 //        proposal then lands.
 //
 // mutant-anchors: supabase/migrations/1074-inner-flame-luck.sql supabase/functions/hr-accrue/hunt-settle.js src/core/hunt-rewards.js
-// ci-step: db-replay | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
+// ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

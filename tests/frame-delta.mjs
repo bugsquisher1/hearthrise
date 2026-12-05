@@ -16,7 +16,7 @@
 //   FD-4 A REBASE (hr_frame_rebase as the hero's owner) makes that hero's next frame whole; another hero's next one is still a delta.
 //
 // mutant-anchors: supabase/migrations/1076-frame-delta.sql src/session/envelope.js
-// ci-step: db-replay | Frame deltas - only what moved, the client's record whole, viewed, tick and closed (1076)
+// ci-step: in-page-7 | Frame deltas - only what moved, the client's record whole, viewed, tick and closed (1076)
 // ci-run: node tests/frame-delta.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
 import { readFileSync } from 'node:fs';

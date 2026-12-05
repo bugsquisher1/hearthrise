@@ -30,7 +30,7 @@
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
 // mutant-anchors: supabase/migrations/1072-piece-verbs.sql supabase/migrations/1074-setup-pieces.sql
-// ci-step: db-replay | Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
+// ci-step: in-page-6 | Trait piece verbs - the wear, the equip doors that never copy a piece, the store sale, both paths (1072)
 // ci-run: node tools/gen-piece-value.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-piece-value.mjs --selftest
 // ci-run: node tests/piece-verbs-db.mjs

@@ -235,7 +235,8 @@ export const VITALS = Object.freeze({
   heavyHpPermille: 280,
   lightManaPermille: 350,
   /* Q6: HP regenerates this permille of max a second DURING a fight (the
-     resting rate is hunt-tuning.js oocRegenPermillePerS); Inner Flame multiplies both. */
+     resting rate is hunt-tuning.js oocRegenPermillePerS). No skill multiplies either: the old Inner Flame
+     regen is retired (src/core/vitals.js REGEN_BASE_PM; 02-architecture.md 2b). */
   inFightRegenPermillePerS: 3,
 });
 
@@ -283,12 +284,6 @@ export const COMBAT_XP = Object.freeze({
   defenseXpPerLevelPermille: 200,
   blockMult: 2,
 });
-
-/* INNER FLAME (Q6; Tyler: no cap, regen RATES only, a diminishing curve; Tyler 2026-10-25:
-   Inner Flame replaces Prayer and keeps its job). The rate is
-   1 + maxPermille/1000 x P / (P + k), P = the Inner Flame level: never reaches
-   double, so food and drink stay necessary. */
-export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 });
 
 /* A MONSTER'S LEVEL when its row names none (Q5: an unplaced monster, by tier).
    A placed monster carries its own `level` (src/data/monsters.js). */

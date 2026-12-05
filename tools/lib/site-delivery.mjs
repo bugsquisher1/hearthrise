@@ -62,6 +62,7 @@ export const RUNTIME_MODULES = Object.freeze({
   'src/shell/windows/wiki-body.js': 'src/shell/windows/wiki.js imports the Book (the Chronicle and the wiki) by URL on the window\'s first open (lane/set-reds-1202)',
   'src/shell/windows/farm-body.js': 'src/shell/windows/farm.js imports the Farm by URL on the window\'s first open (lane/set-reds-1202c)',
   'src/shell/windows/honor.js': 'src/shell/windows/honor-door.js imports the Leaderboards by URL on the window\'s first open (lane/qa10-confirm)',
+  'src/shell/windows/hearth.js': 'src/shell/windows/hearth-door.js imports the Hearth panel (the company flame) by URL on the window\'s first open (lane/cloud-company-flame)',
   'src/shell/windows/market/index.js': 'src/shell/windows/market-door.js imports the Weighhouse by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/windows/tower.js': 'src/shell/windows/tower-door.js imports the Tower, the Hearth Chest and the Catacombs by URL on the window\'s first open (lane/boot-doors)',
   'src/shell/tower-end-card.js': 'src/shell/windows/climb-card-door.js imports a climb\'s end card by URL when the hunt summary first shows a climb (lane/boot-doors)',

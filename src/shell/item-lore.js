@@ -280,12 +280,10 @@ export function usesOf(id) {
      Brannoc 10-22). Every output-less bench row is a fuel (src/data/hearth.js). */
   const rite = riteOf(id);
   if (rite) out.push(rite.recipe.req > 1 ? t('item.burn_trains_level', { skill: skillName(rite.skill), level: rite.recipe.req }) : t('item.burn_trains', { skill: skillName(rite.skill) }));
-  /* A named fuel: a burst of Inner Flame, and the square's fire takes its colour for everyone */
+  /* A named fuel: a burst of the company's Inner Flame (1137: no old skill XP, no Level asked), and the square's fire takes its
+     colour for everyone */
   const named = namedFuelOf(id);
-  if (named) {
-    const fire = { skill: skillName('inner_flame'), flame: FLAMES[named.flame].words };
-    out.push(named.req > 1 ? t('item.burn_flame_level', { ...fire, level: named.req }) : t('item.burn_flame', fire));
-  }
+  if (named) out.push(t('item.burn_flame', { flame: FLAMES[named.flame].words }));
   /* Raw food that cooks (playtest 10-22: Raw Wolf Meat read as 1 gp loot): its Cooking job, the bag's Cook opens it. */
   const cook = cookOf(id);
   if (cook) out.push(t('item.cook_it', { skill: skillName(cook.trade), level: cook.R }));

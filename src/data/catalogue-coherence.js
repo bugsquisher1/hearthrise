@@ -495,8 +495,8 @@ export const ENGINE_SKILL_CONSUMERS = Object.freeze({
   defense:      Object.freeze({ label: 'damage taken (combat engine)', file: 'src/core/member.js', needle: 'levelsOf(state.skills).defense' }),
   ranged:       Object.freeze({ label: 'ranged accuracy and damage (combat engine)', file: 'src/core/combat.js', needle: 'ranged' }),
   magic:        Object.freeze({ label: 'magic accuracy and damage (combat engine)', file: 'src/core/combat.js', needle: 'magic' }),
-  /* Inner Flame (Tyler 2026-10-25, replacing Prayer and its PENDING_CONSUMER row): the HP and mana regeneration RATE */
-  inner_flame:  Object.freeze({ label: 'HP and mana regeneration rate (vitals)', file: 'src/core/vitals.js', needle: "levelOf(c && c.skills, 'inner_flame')" }),
+  /* (Inner Flame's regeneration rate left, 1137-retire-old-flame-regen.sql: tests/catalogue-coherence.mjs PENDING_CONSUMER holds the skill
+     until its row and fuel runs retire) */
 });
 
 /** skill -> [consumer labels]: who uses what the skill makes. */

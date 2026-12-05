@@ -4,14 +4,17 @@
 //
 //   node tests/flame-settle-db.mjs            the guard
 //   node tests/flame-settle-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
+//   node tests/flame-settle-db.mjs --only=hearthPlayed[,dark]   those cases alone (a local re-run; with --mutate, those cases' mutants)
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick (browser closed, the `fire` door) and the viewed hello (hunt viewed, the
 // `viewed` door) through tools/settle-cost.mjs, the real engine, a Level 60 four of steel on Muster Barrows on Steady (trait-pieces-db's),
 // each hero its own account, every fire at 12,000 milli-points when its hunt begins
 // (FS-2: at the top of a luck step).
-//   FS-1 DARK: with the switches as applied (off) the read says no `flame`, the edge proposes no claim, a hunt freezes no luck, burns no
-//        Remains and leaves the fire as it was; a commit that carries a claim anyway is refused flame_dark.
-//   FS-2 THE DEFAULT STOKE RULE, BOTH PATHS: with inner_flame and trait_drops lit, the closed and the viewed hunt from one anchor store the
+//   FS-1 DARK: with the switches turned off (as a later file could set them) the read says no `flame`, the edge proposes no claim, a hunt
+//        freezes no luck, burns no Remains and leaves the fire as it was; a commit that carries a claim anyway is refused flame_dark.
+//   FS-2 THE DEFAULT STOKE RULE AS SHIPPED, BOTH PATHS (lane/cloud-company-flame): the chain's OWN switches, untouched (1136-arm-traits.sql
+//        lights trait_drops, 1140-arm-inner-flame.sql inner_flame: red if either is off at the chain's end); the closed and the viewed hunt
+//        from one anchor store the
 //        SAME fires (height, Flame XP, carry, Level) and the same Remains burned for every hero; Keep full (the default) burns some and keeps
 //        every fire under its room; each hero's bag holds exactly what the same hunt on Off holds less what it burned (the gross is the net
 //        plus the burn, never more); each hero's hunt journal names its burn; the read hands each hero the luck its hunt froze as it began,
@@ -23,8 +26,15 @@
 //   FS-4 THE BOUNDS, THROUGH THE REAL COMMIT: a claim the edge proposes, tampered (more of an item than the delta carries, an instant past the
 //        hero's span, a seq out of order, a malformed entry), refuses the whole settle with its code and moves no fire; the untampered
 //        proposal then lands.
+//   FS-6 THE HEARTH, PLAYED (lane/cloud-company-flame; the Hearth panel, src/session/flame-intents.js, src/shell/hearth-model.js): on the
+//        chain as shipped a new hero's Bones go on the fire through the real Burn press against the real verbs, the panel's lines are the
+//        ones a reload draws, and the fire, the bag and one journal row agree; Off through the real stoke press lands and reloads; with a
+//        hero out hunting the stoke press is refused in the panel's words and the rule stays; a full fire refuses the burn and keeps the bag.
+//        FS-2 and FS-5 are the browser-closed and hunt-viewed doors of what the stoke rule and the luck do on a hunt.
 //
 // mutant-anchors: supabase/migrations/1074-inner-flame-luck.sql supabase/functions/hr-accrue/hunt-settle.js src/core/hunt-rewards.js
+// mutant-anchors: supabase/migrations/1130-lever-sweep.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
+// mutant-anchors: supabase/migrations/1140-arm-inner-flame.sql src/session/flame-intents.js src/shell/hearth-model.js
 // ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
@@ -58,6 +68,8 @@ const one = async (db, sql, params) => { const r = await db.query(sql, params); 
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
 /* the plan and held step (trait-pieces-db's), the switches, each account's fire and stoke rule, set before anyone enters */
+/* CHAIN: the chain's own switches, untouched (as production holds them once 1136 and 1140 are applied); false: both turned off */
+const CHAIN = null;
 const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [] }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
@@ -67,7 +79,7 @@ const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [] })
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
   if (!r || r.ok !== true) throw new Error('the stance was refused: ' + JSON.stringify(r).slice(0, 200));
-  await db.query("update public.hr_flags set enabled = $1 where key in ('inner_flame', 'trait_drops')", [lit]);
+  if (lit !== CHAIN) await db.query("update public.hr_flags set enabled = $1 where key in ('inner_flame', 'trait_drops')", [lit]);
   if (flags.length) await db.query('update public.hr_flags set enabled = true where key = any ($1::text[])', [flags]);
 };
 
@@ -124,9 +136,12 @@ async function bothPaths(boot, o = {}) {
   const problems = [];
   const edge = o.edits && o.edits.length ? plant(o.edits, ['supabase/functions/hr-accrue']) : null;
   try {
-    const closed = await door((await boot()).db, 'fire', { lit: true, start: STEP_MPTS, edgeRoot: edge && edge.root });
-    const viewed = await door((await boot()).db, 'viewed', { lit: true, start: STEP_MPTS, edgeRoot: edge && edge.root });
-    const off = await door((await boot()).db, 'fire', { lit: true, keep: 'off', start: STEP_MPTS, edgeRoot: edge && edge.root });
+    const closed = await door((await boot()).db, 'fire', { lit: CHAIN, start: STEP_MPTS, edgeRoot: edge && edge.root });
+    const viewed = await door((await boot()).db, 'viewed', { lit: CHAIN, start: STEP_MPTS, edgeRoot: edge && edge.root });
+    const off = await door((await boot()).db, 'fire', { lit: CHAIN, keep: 'off', start: STEP_MPTS, edgeRoot: edge && edge.root });
+    /* (lane/cloud-company-flame) THE SWITCHES AS SHIPPED: the chain lights the flame and the roll it feeds */
+    const sw = Object.fromEntries((await closed.db.query("select key, enabled from public.hr_flags where key in ('inner_flame', 'trait_drops')")).rows.map((x) => [x.key, x.enabled]));
+    if (sw.inner_flame !== true || sw.trait_drops !== true) problems.push('FS-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights inner_flame (1140-arm-inner-flame.sql) and trait_drops (1136-arm-traits.sql)');
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['Off', off]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await stored(closed.db), b = await stored(viewed.db), z = await stored(off.db);
     const burned = a.hunts.reduce((n, h) => n + Number(h.units), 0);
@@ -184,7 +199,7 @@ async function luckRolls(boot) {
   const run = async (which, fire) => {
     const { db } = await boot();
     await db.query('update public.hr_piece_grounds set pity_step_rare = $2, pity_step_very_rare = $3 where hunt_id = $1', [MUSTER, step.rare, step.very_rare]);
-    const r = await door(db, which, { lit: true, edgeRoot: edge.root, start: fire, flags: ['trait_pieces'] });
+    const r = await door(db, which, { lit: CHAIN, edgeRoot: edge.root, start: fire });
     const pieces = (await db.query("select s.seat, p.slot, p.base, p.traits, p.step, p.kill_unit, p.at_ms::text as at from public.trait_pieces p"
       + " join public.hunt_sessions s on s.user_id = p.user_id and s.slot = p.found_slot and s.hunt_id = $1 order by s.seat, p.at_ms, p.kill_unit", [MUSTER])).rows;
     const pity = (await db.query("select s.seat, h.rarity, h.misses::text as m from public.hero_pity h"
@@ -206,8 +221,8 @@ async function luckRolls(boot) {
 
 async function cut(boot) {
   const problems = [];
-  const long = await door((await boot()).db, 'fire', { lit: true });
-  const short = await door((await boot()).db, 'fire', { lit: true, windowMs: 45000, windows: 9 });
+  const long = await door((await boot()).db, 'fire', { lit: CHAIN });
+  const short = await door((await boot()).db, 'fire', { lit: CHAIN, windowMs: 45000, windows: 9 });
   for (const [name, r] of [['90 s', long], ['45 s', short]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-3 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
   const a = await stored(long.db), b = await stored(short.db);
   const strip = (s) => ({ fires: s.fires, hunts: s.hunts.map((h) => ({ ...h })), bags: s.bags });
@@ -219,7 +234,7 @@ async function cut(boot) {
 async function bounds(boot) {
   const problems = [];
   const { db } = await boot();
-  const run = await prepare({ heroes: 4, windows: 6, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture({ lit: true }) });
+  const run = await prepare({ heroes: 4, windows: 6, hunt: MUSTER, door: 'pieces', db, level: 60, anchorMs: ANCHOR, gear: GEAR, beforeEnter: fixture({ lit: CHAIN }) });
   const H = (await import('./hunt-sessions-settle.mjs')).HARNESS;
   const M = await H.loadEdge(H.ROOT);
   const ex = exec(db);
@@ -253,6 +268,83 @@ async function bounds(boot) {
   return problems;
 }
 
+/* FS-6 THE HEARTH, PLAYED: the real presses (src/session/flame-intents.js) over the real verbs, a hero read as a CharacterSession reads it
+   (each section from the envelope it last took), the panel's lines (src/shell/hearth-model.js) against a reload's */
+const U6 = '000000c0-0000-4000-a000-0000000f1a06';
+const CASTS = { p_item: 'text', p_count: 'integer', p_slot: 'integer', p_idem: 'uuid', p_rule: 'jsonb' };
+function overDb(db, uid) {
+  const claims = JSON.stringify({ sub: uid, role: 'authenticated' });
+  const rpc = async (fn, args) => {
+    if (!/^hr_[a-z_]+$/.test(fn)) throw new Error('HARNESS: rpc ' + fn);
+    const keys = Object.keys(args);
+    await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [uid, claims]);
+    try {
+      const sql = 'select public.' + fn + '(' + keys.map((k, i) => k + ' => $' + (i + 1) + '::' + CASTS[k]).join(', ') + ') as r';
+      const body = (await db.query(sql, keys.map((k) => (args[k] && typeof args[k] === 'object' ? JSON.stringify(args[k]) : args[k])))).rows[0].r;
+      return { ok: true, body };
+    } finally { await db.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)"); }
+  };
+  const read = () => one(db, 'select public.hr_state_of($1::uuid, 0)', [uid]);
+  let env = null;
+  const cs = { slot: 0, status: 'ready', read: (k) => (env ? env[k] : undefined),
+    load: async (e) => { env = e && typeof e === 'object' ? e : await read(); return true; }, resync: async () => { env = await read(); return true; } };
+  return { cs, account: { characters: () => [cs], server: { rpc } }, read };
+}
+async function hearthPlayed(boot) {
+  const problems = [];
+  const { db } = await boot();
+  const FI = await import('../src/session/flame-intents.js'), FL = await import('../src/session/flame-sections.js');
+  const HM = await import('../src/shell/hearth-model.js'), IS = await import('../src/session/item-sections.js'), IW = await import('../src/shell/intent-words.js');
+  await db.query('insert into auth.users (id) values ($1) on conflict (id) do nothing', [U6]);
+  await db.query("insert into public.hr_access_allowlist (user_id, note) values ($1, 'flame-settle-db FS-6') on conflict (user_id) do nothing", [U6]);
+  await db.query("select set_config('request.jwt.claim.sub', $1, false), set_config('request.jwt.claims', $2, false)", [U6, JSON.stringify({ sub: U6, role: 'authenticated' })]);
+  const made = await one(db, 'select public.hr_create_character(0)');
+  await db.query("select set_config('request.jwt.claim.sub', '', false), set_config('request.jwt.claims', '', false)");
+  if (!made || (made.ok !== true && made.created !== true)) return ['FS-6 HARNESS: the hero was refused ' + canon(made).slice(0, 160)];
+  await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 30) on conflict (user_id, slot, item_id) do update set qty = 30", [U6]);
+  const h = overDb(db, U6);
+  await h.cs.load(null);
+  const panel = (cs) => HM.hearthModel(FL.flameOf(cs), IS.bagOf(cs), false);
+  const reload = async () => { const r = overDb(db, U6); await r.cs.load(null); return r.cs; };
+  const m0 = panel(h.cs);
+  if (!m0) return ['FS-6 the chain as shipped sends no flame section (1140-arm-inner-flame.sql lights it): the Hearth panel shows nothing'];
+  const bones = m0.remains.find((r) => r.id === 'bones');
+  if (!bones || bones.qty !== 30 || !bones.canBurn) problems.push('FS-6 the panel offers ' + canon(m0.remains));
+  /* Burn: the real press, the server's counts, the panel from the answer equal to a reload's */
+  const top = Number(await one(db, 'select public.hr_flame_top_of($1::uuid)', [U6]));
+  const worth = Number(await one(db, "select public.hr_flame_worth_mpts(30, (select band from public.hr_flame_fuel where item_id = 'bones'), $1)", [top]));
+  const b = await FI.burnRemains(h.account, h.cs, 'bones', 30);
+  const fire = async () => Number(await one(db, 'select height_mpts from public.company_flame where user_id = $1', [U6]));
+  const held = async () => Number((await one(db, "select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'bones'", [U6])) || 0);
+  if (!b.ok || b.burned !== 30 || b.kept !== 0) problems.push('FS-6 Burn answered ' + canon(b).slice(0, 200));
+  if (await fire() !== worth || !(worth > 0) || await held() !== 0) problems.push('FS-6 the fire stands at ' + (await fire()) + ' (want ' + worth + ') and the bag holds ' + (await held()) + ' Bones');
+  const after = panel(h.cs), again = panel(await reload());
+  if (canon(after) !== canon(again) || FL.flameOf(h.cs).height !== worth || after.remains.some((r) => r.id === 'bones')) problems.push('FS-6 the panel after Burn reads ' + canon(after).slice(0, 240) + ', a reload ' + canon(again).slice(0, 240));
+  if (Number(await one(db, "select count(*) from public.player_ledger where user_id = $1 and intent = 'flame_burn:bones:30' and (meta->>'units')::int = 30 and (meta->>'height_after')::bigint = $2", [U6, worth])) !== 1) problems.push('FS-6 the burn is not one journal row naming 30 units and the height');
+  /* Off: the real stoke press lands and reloads */
+  const k = await FI.setStoke(h.account, h.cs, 'off');
+  const keepNow = async () => one(db, "select stoke->>'keep' from public.company_flame where user_id = $1", [U6]);
+  const kp = panel(h.cs), kr = panel(await reload());
+  if (!k.ok || await keepNow() !== 'off' || FL.flameOf(h.cs).keep !== 'off' || canon(kp.keeps) !== canon(kr.keeps) || !kp.keeps.some((x) => x.keep === 'off' && x.on)) problems.push('FS-6 Off answered ' + canon(k).slice(0, 160) + ', the rule ' + (await keepNow()) + ', the panel ' + canon(kp.keeps));
+  /* a hero out hunting: the stoke press is refused in the panel's words, the rule stays */
+  await db.query(`insert into public.hunt_sessions (user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at)
+                  values ($1, 0, $2, now() - interval '1 hour', now() - interval '1 hour', now() - interval '1 hour', now())`, [U6, MUSTER]);
+  const busy = await FI.setStoke(h.account, h.cs, 'full');
+  if (busy.ok !== false || busy.error !== 'hunt_open' || IW.refusalText(busy, h.cs) !== 'Not while a hero is hunting' || await keepNow() !== 'off') problems.push('FS-6 the stoke press while hunting answered ' + canon(busy).slice(0, 160) + ' (' + IW.refusalText(busy, h.cs) + '), the rule ' + (await keepNow()));
+  await db.query("update public.hunt_sessions set ended_at = now(), end_reason = 'left' where user_id = $1 and ended_at is null", [U6]);
+  /* a full fire refuses the burn and keeps the bag */
+  const room = Number(await one(db, 'select public.hr_flame_room_mpts(1)'));
+  await db.query('update public.company_flame set height_mpts = $2 where user_id = $1', [U6, room]);
+  await db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, 'bones', 5) on conflict (user_id, slot, item_id) do update set qty = 5", [U6]);
+  await h.cs.load(null);
+  const fullM = panel(h.cs);
+  const nope = await FI.burnRemains(h.account, h.cs, 'bones', 5);
+  if (!fullM || !fullM.full || fullM.remains.some((r) => r.canBurn)) problems.push('FS-6 a full fire\'s panel offers ' + canon(fullM && fullM.remains));
+  if (nope.ok !== false || nope.error !== 'flame_full' || await held() !== 5 || await fire() !== room) problems.push('FS-6 a burn on a full fire answered ' + canon(nope).slice(0, 160) + ', the bag ' + (await held()) + ', the fire ' + (await fire()));
+  EVIDENCE.push('FS-6 30 Bones burned to ' + worth + ' mpts at top Level ' + top + '; Off set and reloaded; the stoke refused hunt_open while hunting; a full fire refused the burn');
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body, or an edge defect planted on a copy of the edge */
 const MUTANTS = [
   { name: 'the settle never walks the fire', fn: 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
@@ -281,6 +373,14 @@ const MUTANTS = [
   /* the hour fold (1047) does not know the burn, so every hunt row that burned keeps its detail */
   { name: 'the hour fold does not know the flame', fn: 'public.hr_ledger_fold_model(text,text)',
     find: '      "flame": {"burned": {"*": "sum"}},\n', repl: '', want: /^FS-2/, test: bothPaths },
+  /* (lane/cloud-company-flame) the switches as shipped: a chain that leaves the flame dark */
+  { name: 'the chain leaves inner_flame off', sql: "update public.hr_flags set enabled = false where key = 'inner_flame'", want: /^FS-2/, test: bothPaths },
+  { name: 'the chain leaves the Hearth panel dark', sql: "update public.hr_flags set enabled = false where key = 'inner_flame'", want: /^FS-6/, test: hearthPlayed },
+  /* the Hearth's verbs: the stoke rule moves under a hunt; the burn ignores the room */
+  { name: 'the stoke rule changes while a hero hunts', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
+    find: "  if v_s is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s)); end if;", repl: '', want: /^FS-6/, test: hearthPlayed },
+  { name: 'the burn ignores the room', fn: 'public.hr_flame_burn_units(bigint,integer,bigint,integer,integer)',
+    find: 'v_space := greatest(0, public.hr_flame_room_mpts(p_fl) - v_h);', repl: 'v_space := 1000000000000;', want: /^FS-6/, test: hearthPlayed },
   /* the roller hands every hunt no luck: the lit hunt finds what the dark one finds */
   { name: 'the roller reads no luck', fn: 'public.hr_trait_drops_of(uuid,integer)', find: "'luck_pm', coalesce(v_l, 0));", repl: "'luck_pm', 0);", want: /^FS-5/, test: luckRolls },
 ];
@@ -288,7 +388,9 @@ const MUTANTS = [
 async function main() {
   if (process.argv.includes('--mutate')) {
     let escaped = 0;
-    for (const m of MUTANTS) {
+    const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+    const picked = MUTANTS.filter((m) => !only.length || only.includes(m.test.name));
+    for (const m of picked) {
       const boot = async () => {
         const b = await bootReplay();
         if (m.prelude) await b.db.exec(m.prelude);
@@ -297,6 +399,7 @@ async function main() {
           if (!def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
           await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
         }
+        if (m.sql) await b.db.exec(m.sql);
         return b;
       };
       let got = [];
@@ -307,17 +410,22 @@ async function main() {
       if (!hit) escaped++;
       console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + (got[0] || 'every check held').slice(0, 160));
     }
-    console.log(escaped ? 'flame-settle-db --mutate: ' + escaped + ' ESCAPED' : 'flame-settle-db --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
+    console.log(escaped ? 'flame-settle-db --mutate: ' + escaped + ' ESCAPED' : 'flame-settle-db --mutate: ' + picked.length + '/' + picked.length + ' caught');
     process.exitCode = escaped ? 1 : 0;
     return;
   }
   const boot = () => bootReplay();
   /* one case's replays at a time (an unclosed replay is ~300 MB) */
   const problems = [];
-  for (const c of [dark, bothPaths, luckRolls, cut, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
+  /* --only=<case>[,<case>]: those cases alone (a local re-run of one; the guard is every case) */
+  const only = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+  for (const c of [dark, bothPaths, luckRolls, cut, bounds, hearthPlayed]) {
+    if (only.length && !only.includes(c.name)) continue;
+    problems.push(...await c(boot)); await closeReplays();
+  }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'flame-settle-db: ' + problems.length + ' FAILED' : 'flame-settle-db: green (dark, the default stoke rule both paths, the drops at the frozen luck both paths, the cut, the claim bounds through the real commit)');
+  console.log(problems.length ? 'flame-settle-db: ' + problems.length + ' FAILED' : only.length ? 'flame-settle-db: green (' + only.join(', ') + ' only)' : 'flame-settle-db: green (dark, the default stoke rule as shipped both paths, the drops at the frozen luck both paths, the cut, the claim bounds through the real commit, the Hearth played)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

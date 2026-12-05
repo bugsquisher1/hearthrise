@@ -135,21 +135,19 @@ export function namedBlock(cs, id) {
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, 'Great Hearth is in town');
   if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';
-  const lv = levelIn(cs, FLAME);
-  if (lv === null) return 'Loading ' + skillName(FLAME) + ' level…';
-  /* "Den Knot: requires Inner Flame 3, now 1" (the board's words, with the hero's own number) */
-  if (lv < f.req) return itemName(id) + ': ' + skillShortWords(FLAME, f.req, lv).replace(/^R/, 'r');
+  /* (no Inner Flame Level is asked: the old skill's gate retired, 1137-retire-old-flame-regen.sql) */
   return '';
 }
 
 /**
  * Burn ONE named fuel (src/session/hearth-intents.js): the server's yes walks the hero to the fire and the square takes
- * its colour. `send(fn, busy, done)` is the window's runIntent; the line says what the server paid.
+ * its colour. `send(fn, busy, done)` is the window's runIntent; the line says what the server did (the company flame's rise
+ * while it is lit, its own words on the Hearth panel).
  */
 export function burnNamed(account, cs, id, send) {
   /* a refusal reads through intent-words.js refusalText (the verb's own words, the server's numbers) */
   return send(() => burnNamedFuel(account, cs, id), 'Fueling the Great Hearth…',
-    (r) => (r.xp === null ? t('bag.fuel_burned') : '+' + whole(r.xp || 0) + ' ' + skillName(FLAME) + ' XP'));
+    (r) => (r.burstMpts > 0 ? t('bag.fuel_burned_flame') : t('bag.fuel_burned')));
 }
 
 /**

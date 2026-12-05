@@ -33,7 +33,6 @@ import { glyphSvg } from '../launcher.js';
 import { TRADES } from '../../data/trades.js';
 import { jobRecipes, tradeXpTable } from '../../core/trades.js';
 import { tradeJobsOf } from '../../session/trade-sections.js';
-import { characterSheetOf } from '../../session/character-sections.js';
 import { t } from '../../render/player-text.js';
 
 /* Is this the skill's last level? The server says so: no XP across it (need 0, a capped skill at 99). */
@@ -85,7 +84,7 @@ function entryHtml(g, id) {
 }
 
 /** A skill's unlock line: { one, more, all } (one: the first thing its next level opens; more: "+N more"; all: every one, with its
-    kind, nextUnlock's words). `before` leads both (Inner Flame's recovery). Pure. */
+    kind, nextUnlock's words). `before`, when given, leads both. Pure. */
 export function unlockLine(id, level, before) {
   const n = nextUnlocks(id, level);
   const one = [before, n ? t('work.skill_next', { level: n.level, name: n.all[0].name }) : ''].filter(Boolean).join('. ');
@@ -104,9 +103,6 @@ function skillsWindow(groups) {
   };
   render.patch = function patchSkills(body, ctx) {
     const sk = skillLevelsOf(ctx.character);
-    /* Inner Flame's payoff, the SERVER's engine sheet (regen_pct, the Character sheet's Regeneration line), or nothing */
-    const sheet = characterSheetOf(ctx.character);
-    const regen = sheet && sheet.combat ? sheet.combat.regenPct : null;
     const root = body.querySelector('.hw-skills');
     cls(root.querySelector('.hw-skill-none'), 'is-on', !sk);
     for (const [cat] of groups) {
@@ -119,10 +115,8 @@ function skillsWindow(groups) {
           const r = sk[id];
           text(li.querySelector('.hw-skill-lv'), String(r.level));
           patchSkillProgress(li, r, 0);
-          /* Inner Flame's payoff on its own line (lane/b-first-hour): the recovery the server's sheet says it gives now,
-             before its next fuel; nothing until the server has said. */
-          const flame = id === 'inner_flame' && regen !== null && regen > 100 ? 'Recovery +' + Math.round((regen - 100) * 10) / 10 + '%' : '';
-          const u = unlockLine(id, r.level, flame);
+          /* (Inner Flame's recovery line left with its regen, 1137-retire-old-flame-regen.sql: the regen reads no skill) */
+          const u = unlockLine(id, r.level, '');
           const nx = li.querySelector('.hw-skill-next');
           text(nx.querySelector('.hw-skill-one'), u.one);
           text(nx.querySelector('.hw-skill-more'), u.more);

@@ -120,7 +120,7 @@ export const FARM_PLOTS = [[20, 82, 4], [25, 82, 3], [29, 81, 5], [35, 82, 3], [
 
 const ROWS = [
   /* HEARTH SQUARE (x106-129 y36-59): the fire, the field and flanks, the benches */
-  { id: 'hearth', district: 'hearth_square', kind: 'artisan', skill: 'inner_flame', opens: win('inventory'), props: HEARTH_PROPS,
+  { id: 'hearth', district: 'hearth_square', kind: 'artisan', skill: 'inner_flame', opens: win('hearth'), props: HEARTH_PROPS,
     stands: [...F(112, 49, 11, 1), ...F(111, 50, 13, 1)], overflow: [], fallback: 'square_benches' },
   /* THE FIRST FRAME (designer 2026-11-03; blind panel: "all I saw was grey paving" at the 2x Tyler ruled, 10-26): a new hero appears on this station's first free
      stand, so the west flank beside the fire comes first, nearest the Hearth's corner: the fire on the right, Tamsin's board on the left, even at 1366x768

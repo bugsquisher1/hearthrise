@@ -72,11 +72,25 @@ export function patchCarry(line, st, ctx, o) {
   const why = said ? sc.msg : c.loading ? t('bag.carry_asking') : c.off ? refusalWords(c.why) : c.pieceWhy ? refusalWords(c.pieceWhy)
     : !c.targets.length ? t('bag.carry_none') : '';
   text(box.querySelector('.hw-carry-why'), why);
+  /* THE PANEL COMES INTO VIEW when it opens and when the server's answer fills it (why-line.js's rule for a press's answer): once each,
+     the player's own scrolling is never fought */
+  const shown = p.id + ':' + c.targets.length;
+  if (box.getAttribute('data-shown') !== shown) {
+    attr(box, 'data-shown', shown);
+    /* after the window's own layout this frame (index.js fits the bag and the doll after the line is patched); a panel taller than its
+       column shows its head and first rows (nearest would leave a tall one where it stands) */
+    const view = box.ownerDocument && box.ownerDocument.defaultView;
+    const show = () => {
+      const col = box.closest('.hw-inv-side');
+      if (box.isConnected && !box.hidden && typeof box.scrollIntoView === 'function') box.scrollIntoView({ block: col && box.offsetHeight > col.clientHeight ? 'start' : 'nearest' });
+    };
+    if (view && typeof view.requestAnimationFrame === 'function') view.requestAnimationFrame(show); else show();
+  }
   rows(box.querySelector('.hw-carry-to'), c.targets, {
     key: (x) => x.base,
     build: (x) => element(ctx.doc, '<li class="hw-fit" data-base="' + esc(x.base) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, x.base) + '</span>'
       + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="carry-to" data-base="' + esc(x.base) + '"></button></li>'),
+      + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="carry-to" data-base="' + esc(x.base) + '"></button></span></li>'),
     patch: (li, x) => {
       const q = x.quote;
       text(li.querySelector('b'), Number.isInteger(q.il) ? t('bag.carry_to', { name: itemName(x.base), level: whole(q.il) }) : itemName(x.base));

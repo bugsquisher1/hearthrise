@@ -369,6 +369,11 @@
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
 .hw-fit-need:empty { display: none; }
 /* Carry over under the slot line's pieces (inventory/carry.js): the piece's Traits, what it destroys and the work, then one row a base */
+/* a piece's row and a base's row keep the name readable: the presses stand together, at the right, and drop under the name when the
+   column is narrow (three presses beside a 36 px icon left the name a word a line) */
+.hw-piece-fits .hw-fit, .hw-carry-to .hw-fit { flex-wrap: wrap; row-gap: 4px; padding: 4px 0; }
+.hw-piece-fits .hw-fit-name, .hw-carry-to .hw-fit-name { flex: 1 1 170px; }
+.hw-fit-acts { display: flex; gap: 6px; margin-left: auto; }
 .hw-fit .hh-tool[data-hs-act="carry-piece"][aria-pressed="true"] { color: var(--gold-2); }
 .hw-carry { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
 .hw-carry[hidden] { display: none; }

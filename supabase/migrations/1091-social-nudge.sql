@@ -196,7 +196,7 @@ begin
     select count(*) into v_n from realtime.messages where topic = public.hr_chat_inbox_topic(c_b);
     if v_n <> 1 then raise exception 'n1a: an ask reached the asked account''s inbox % time(s), expected once', v_n; end if;
     select event, payload, private into v_m from realtime.messages where topic = public.hr_chat_inbox_topic(c_b);
-    if v_m.event is distinct from 'social' or v_m.payload is distinct from '{"t":"social"}'::jsonb or v_m.private is distinct from true then
+    if v_m.event is distinct from 'social' or (v_m.payload - 'id') is distinct from '{"t":"social"}'::jsonb or v_m.private is distinct from true then
       raise exception 'n1b: the nudge is not { t:social } under event social, privately: % % %', v_m.event, v_m.payload, v_m.private; end if;
     if exists (select 1 from realtime.messages where topic = public.hr_chat_inbox_topic(c_a)) then
       raise exception 'n1c: the asker was nudged for its own ask'; end if;

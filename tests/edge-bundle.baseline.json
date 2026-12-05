@@ -928,6 +928,11 @@
         "bytes": 3810962,
         "on": "2026-12-05",
         "why": "lane/traits-live +516 B: Traits live for v0.3.0, Rares only (drop-hours.js rolls ['rare'] and its ruling note, trait-roll.js reads the swing's rolls, gear-steps.js traitsLive true and its note; the dark notes in combat-sim, hunt-rewards, hunt-spawn, trait-rules, traits.js re-read as live)"
+      },
+      {
+        "bytes": 3829324,
+        "on": "2026-12-05",
+        "why": "lane/cloud-signatures-drop: the Signature roll the engine runs on a home (src/core/signature-roll.js 11103 B new, SIGNATURE_DROPS +4132 B in src/data/signatures.js) and its carry through hunt-settle.js, accrue-hunt.js, combat-sim.js and hunt-rewards.js (+3127 B)"
       }
     ]
   }

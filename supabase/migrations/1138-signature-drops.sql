@@ -5,13 +5,14 @@
 --
 -- STATUS: supabase/migration-notes/1138-signature-drops.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1137-signature-drops-catalogue.generated.sql (hr_signature_drops, the
---   rules it reads), 1071-trait-pieces.sql (the land it restates, the table it writes), 1117-boss-room-risk.sql (the read it splices) and
+--   rules it reads), 1071-trait-pieces.sql (the land it restates, the table it writes), 1117-boss-room-risk.sql (the read it restates) and
 --   1136-arm-traits.sql; before 1139-arm-signatures.sql (the switch). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §4 self-check.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
--- hr_hunt_instance_read (ONE anchored splice after `trait_drops`, 1117's image): the instance carries `signature_drops`, the switch
---   `signatures` (hr_flag_on), so the edge hands the engine a Signature roll only while it is on (hunt-settle.js signatureDropsOf).
+-- hr_hunt_instance_read (RESTATED WHOLE: the image §0 pins, 1077's body with 1117's splice folded in, this file's lines SIGNATURE-DROPS;
+--   tests/patch-chain-guard.mjs: its chain was two splices deep): the instance carries `signature_drops`, the switch `signatures`
+--   (hr_flag_on), so the edge hands the engine a Signature roll only while it is on (hunt-settle.js signatureDropsOf).
 -- hr_trait_pieces_land (RESTATED WHOLE: 1071's body, this file's lines SIGNATURE-DROPS): a member's `traits.found` may carry a piece of
 --   rarity 'signature' { rarity, signature, slot, base, ground, mon, step, depth, il, at_ms, kill } (hunt-settle.js traitsFor). Each is proved
 --   under every lock the settle holds, after the member's own half landed, and refused whole on any breach (HR000, counted on that seat):
@@ -51,7 +52,7 @@
 -- EDGE: hr-accrue (hunt-settle.js signatureDropsOf, traitsFor; src/core/signature-roll.js). An older edge reads no signature_drops and
 --   proposes no Signature; this edge on an older read rolls none. Either order is safe while the switch is off; the edge carrying this
 --   lane must be live BEFORE 1139-arm-signatures.sql lights it.
--- REVERSIBLE: restate hr_trait_pieces_land from 1071's body and hr_hunt_instance_read from 1117's image (§0's pins).
+-- REVERSIBLE: restate hr_trait_pieces_land from 1071's body and hr_hunt_instance_read from the image §0 pins, less this file's lines.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS: each body the image this file was written over, or this file's own (a second apply) ──
@@ -73,23 +74,123 @@ begin
   end loop;
 end $mig$;
 
--- ── §1 THE READ: the instance says whether Signatures roll (one anchored splice; a second apply finds the marker) ──
-do $mig$
-declare v_def text; v_old text; v_new text; v_n int;
+-- ── §1 THE READ, RESTATED WHOLE (the image §0 pins; this file's lines: SIGNATURE-DROPS): the instance says whether Signatures roll ──
+CREATE OR REPLACE FUNCTION public.hr_hunt_instance_read(p_user uuid, p_slot integer)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public', 'pg_catalog'
+AS $function$
+declare
+  v_role text;
+  v_s    public.hunt_sessions%rowtype;
+  v_i    public.hunt_instances%rowtype;
 begin
-  v_def := replace(pg_get_functiondef('public.hr_hunt_instance_read(uuid,integer)'::regprocedure), chr(13), '');
-  if strpos(v_def, 'SIGNATURE-DROPS (1138-signature-drops.sql)') = 0 then
-    v_old := $a$      'trait_drops', public.hr_flag_on('trait_drops'),
-$a$;
-    v_new := v_old || $a$      -- SIGNATURE-DROPS (1138-signature-drops.sql): whether this window's kills roll Signatures (the switch signatures; hunt-settle.js
+  -- PARTY-LEADER (2026-11-01-party-leader-density.sql): each member says whether it leads the instance's party.
+  -- DENSITY-BOUNDS (2026-11-16-hunt-density-bounds.sql): every member plays the density frozen on the instance
+  -- (its options.density overlaid), the one the settle bounds count; NULL (opened before the freeze) = as stored.
+  -- SETTLE-COST (2027-02-02-settle-cost.sql): each member's `state` is its ENGINE INPUTS (hr_hunt_member_state),
+  -- never its whole envelope: the engine reads eleven fields of it, and nine envelopes a settle were its cost.
+  -- RETIRE-TIER-CHAIN (1072-retire-tier-chain.sql): no tier and no scale; off the Danger scale a member plays the ground's rows as written.
+  -- TARGET-KIND (2027-04-22-target-kind.sql): RESTATED WHOLE (the two splices below folded in). Each member's options carry its own
+  -- First target on this ground (options.target_kind, hunt-spawn.js heroSetup), read afresh every settle, never frozen.
+  -- SESSION-MODES (2027-04-23-session-modes.sql): the instance carries the session mode the server froze at its start (session_mode),
+  -- the engine's only source of it (hunt-settle.js; none, or one it has no row for, and it proposes nothing).
+  -- TOWER-CLIMB (2027-04-24-tower-climb.sql): the instance carries the Burning Tower's floor whose room stands or stands next (tower_floor:
+  -- hr_tower_floor_of, the server's own record), the engine's only source of it; null on every other ground.
+  -- LEVER-HORIZON (1005-lever-horizon.sql): RESTATED WHOLE. The First target is the member read's (the window's setup, held past a
+  -- lever inside the seed horizon), still only a kind the ground fields; its key is dropped from the session, which is byte-identical.
+  -- TRAIT-PIECES (1071-trait-pieces.sql): RESTATED WHOLE (1053-lever-gates.sql's body and 1056-danger-scale.sql's splice folded in). Each
+  -- member carries the pieces it wears (worn_traits, worn_signature) and what its Trait roll reads (drops); the instance whether the roll
+  -- is on (trait_drops). Each is null or false while its switch is off, so the engine plays and rolls exactly what it always did.
+  -- PERSONAL-LOOT (1076-personal-loot.sql): RESTATED WHOLE (1071's body with 1074-inner-flame-luck.sql's splice folded in). The instance
+  -- carries its own loot rule (personal_loot: hunt_instances.personal_loot, frozen from the switch when its hunt began on its ground by the
+  -- trigger hr_hunt_loot_freeze), the engine's only source of it (hunt-settle.js); false while the switch is off: every kill rolls as before.
+  -- WORN-IMBUES (1077-worn-imbues.sql): RESTATED WHOLE (1076's body). Each member carries the imbuements it wears (worn_imbues:
+  -- hr_worn_imbues_of, the server's own hero_worn_imbue rows on a worn piece, msLeft at its session's settled_to); the engine plays each
+  -- to settled_to + msLeft, one instant on both doors. Null while the switch imbuements is off: the engine plays none, as before.
+  -- SIGNATURE-DROPS (1138-signature-drops.sql): RESTATED WHOLE (1077's body with 1117-boss-room-risk.sql's splice folded in). The instance
+  -- carries whether its kills roll Signatures (signature_drops: the switch signatures); false while it is off, so the engine rolls none.
+  v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
+  if v_role in ('anon', 'authenticated', 'service_role') then
+    raise exception 'hr_hunt_instance_read: not callable by %', v_role using errcode = '42501';
+  end if;
+  if p_user is null or p_slot is null then return null; end if;
+  select * into v_s from public.hunt_sessions h where h.user_id = p_user and h.slot = p_slot and h.ended_at is null;
+  if not found then return jsonb_build_object('open', false); end if;
+  select * into v_i from public.hunt_instances i where i.id = v_s.instance_id;
+  if not found then return jsonb_build_object('open', false); end if;
+  return jsonb_build_object(
+    'open', true,
+    'instance', jsonb_build_object(
+      'id', v_i.id, 'hunt', v_i.hunt_id, 'kind', v_i.kind, 'world', v_i.world, 'world_swing', v_i.world_swing,
+      'density', v_i.density,
+      'session_mode', v_i.session_mode,
+      'tower_floor', public.hr_tower_floor_of(v_i.id),
+      -- PARTY-HOLD (2026-12-08-party-hold.sql): the seat whose tank holds every lap (hunt_parties.hold_seat), null = take turns.
+      'hold_seat', (select public.hr_party_hold_played(p, v_i.settled_to) from public.hunt_parties p where p.id = v_i.id and p.closed_at is null),
+      -- DEPLOY-NO-FORFEIT (2026-12-11-hunt-deploy-no-forfeit.sql): the catalogue's world shape; an engine of another proposes nothing.
+      'world_shape', (select jsonb_build_object('v', w.version, 's', w.shape) from public.hr_hunt_world_shape w where w.id),
+      'settled_to_ms', ceil(extract(epoch from v_i.settled_to) * 1000)::bigint,
+      'next_swing_at_ms', ceil(extract(epoch from v_i.next_swing_at) * 1000)::bigint,
+      'enabled', coalesce((select c.enabled from public.hr_hunt_config c where c.id), false),
+      -- TRAIT-PIECES (1071-trait-pieces.sql): whether this window's kills roll Traits (the switch trait_drops; hunt-settle.js traitDropsOf).
+      'trait_drops', public.hr_flag_on('trait_drops'),
+      -- SIGNATURE-DROPS (1138-signature-drops.sql): whether this window's kills roll Signatures (the switch signatures; hunt-settle.js
       -- signatureDropsOf).
       'signature_drops', public.hr_flag_on('signatures'),
-$a$;
-    v_n := (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old);
-    if v_n <> 1 then raise exception 'hr_hunt_instance_read: SIGNATURE-DROPS anchor matched % times (need 1): the body moved', v_n; end if;
-    execute replace(v_def, v_old, v_new);
-  end if;
-end $mig$;
+      -- INNER-FLAME (1074-inner-flame-luck.sql): the Remains items the company fires burn (hr_flame_fuel), null while the switch inner_flame
+      -- is off (hunt-settle.js flameDropsOf): the edge names each one a hero picks up only then, and only these.
+      'flame', case when public.hr_flag_on('inner_flame') then (select coalesce(jsonb_agg(f.item_id order by f.item_id), '[]'::jsonb) from public.hr_flame_fuel f) end,
+      -- PERSONAL-LOOT (1076-personal-loot.sql): whether this instance's kills roll personal loot (its frozen rule; hunt-settle.js personalLoot).
+      'personal_loot', v_i.personal_loot,
+      -- THE INSTANCE'S KEYED SEED SECRET (hunt-seed.js): reachable by the engine only.
+      'secret', public.hr_seed(null, 0, 'hunt:' || v_i.id::text)::text),
+    'members', coalesce((select jsonb_agg(jsonb_build_object(
+                 'user', h.user_id, 'slot', h.slot, 'seat', h.seat, 'unit_id', h.unit_id,
+                 -- LEAVE-TOGETHER (2026-12-18-party-leave-together.sql): the member's own box (combat-sim.js cascadeFrom).
+                 'leave_together', public.hr_party_leave_together_of(h.user_id, h.slot, v_i.id),
+                 -- KICKED: still hunting in its party's instance but no longer seated in that party: only the leader's
+                 -- hr_hunt_party_kick does that (Leave party and Disband refuse while hunting, the sweep skips
+                 -- hunters). Its end sends nobody home (Coordinator ruling 2026-10-23).
+                 'kicked', exists (select 1 from public.hunt_parties p where p.id = v_i.id)
+                           and not exists (select 1 from public.hunt_party_members pm
+                                            where pm.party_id = v_i.id and pm.user_id = h.user_id and pm.slot = h.slot),
+                 -- THE PARTY LEADER (hunt_parties.leader_*; a party instance's id is its party's): its density sets the pull.
+                 'leads', exists (select 1 from public.hunt_parties p where p.id = v_i.id and p.closed_at is null
+                                    and p.leader_user = h.user_id and p.leader_slot = h.slot),
+                 'session', case when v_i.density is null then mr.r
+                                 else jsonb_set(mr.r, '{options}', coalesce(mr.r->'options', '{}'::jsonb) || jsonb_build_object('density', v_i.density)
+                                   -- DANGER-SCALE (1056-danger-scale.sql): the stance and start step the instance froze, null on a tier hunt (overlaid last)
+                                   -- BOSS-ROOM-RISK (1117-boss-room-risk.sql): a boss room's frozen Risk, its step null
+                                   || jsonb_build_object('risk', coalesce(v_i.risk, v_i.room_risk), 'danger', v_i.danger)) end,
+                 -- LIVE-EVENTS (2027-03-22-live-events.sql): the member's own Level XP windows from the instance's clock to an hour past now
+                 -- (hr_live_xp_windows: its switches, its ground, summed and capped); [] when none, so the engine sets no hook.
+                 'live_xp', public.hr_live_xp_windows(h.user_id, v_i.hunt_id, v_i.settled_to, now() + interval '1 hour'),
+                 -- BOSS-DAILY (2027-04-25-boss-daily.sql): in a keyed hall, whether this hero's daily prize is still to take today
+                 -- (hr_boss_prize_left: no player_boss_loot_day row of today's); null on every other hunt. The engine rolls only on true.
+                 'prize_left', public.hr_boss_prize_left(h.user_id, h.slot, v_i.hunt_id),
+                 -- ...and whether that roll is this hero's FIRST on the boss, ever (hr_boss_prize_first): the engine makes it a sure one.
+                 'prize_first', public.hr_boss_prize_first(h.user_id, h.slot, v_i.hunt_id),
+                 -- TRAIT-PIECES (1071-trait-pieces.sql): the Traits of the pieces this hero wears ([{ id, rank }]) and the Signature of the first
+                 -- one it put on, the server's own rows only; and what its Trait roll reads at this window's start (pity, luck). Null while dark.
+                 'worn_traits', public.hr_worn_traits_of(h.user_id, h.slot),
+                 'worn_signature', public.hr_worn_signature_of(h.user_id, h.slot),
+                 -- WORN-IMBUES (1077-worn-imbues.sql): the imbuements this hero wears ([{ id, band, msLeft }], hr_worn_imbues_of). Null while dark.
+                 'worn_imbues', public.hr_worn_imbues_of(h.user_id, h.slot),
+                 'drops', public.hr_trait_drops_of(h.user_id, h.slot),
+                 'state', public.hr_hunt_member_state(h.user_id, h.slot))
+                 order by h.user_id, h.slot)
+               from public.hunt_sessions h cross join lateral (select public.hr_hunt_member_read(h) as r0 offset 0) m0
+               -- TARGET-KIND: the member's OWN First target on this ground (LEVER-HORIZON: the window's, from the member read), only a kind
+               -- the catalogue holds there; none, no key. Any options.target_kind is dropped first (hr_action_set_options refuses the key;
+               -- this read does not lean on that alone), and so is the member read's own target_kind key.
+               cross join lateral (select jsonb_set(m0.r0 - 'target_kind', '{options}', (coalesce(m0.r0->'options', '{}'::jsonb) - 'target_kind') || coalesce(
+                   (select jsonb_build_object('target_kind', g.monster_id) from public.hr_hunt_ground_spawns g
+                     where g.hunt_id = v_i.hunt_id and g.monster_id = m0.r0->>'target_kind'), '{}'::jsonb)) as r offset 0) mr
+              where h.instance_id = v_i.id and h.ended_at is null), '[]'::jsonb),
+    'now_ms', floor(extract(epoch from now()) * 1000)::bigint);
+end $function$;
 
 -- ── §2 THE LAND, RESTATED WHOLE (1071's body; this file's lines: SIGNATURE-DROPS) ──
 create or replace function public.hr_trait_pieces_land(p_hunt text, p_user uuid, p_slot int, p_session uuid, p_instance uuid,

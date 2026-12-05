@@ -279,8 +279,8 @@ function patchPieceFits(line, st, ctx, o) {
       attr(sellB, 'data-off-why', why);
       const carryB = li.querySelector('[data-hs-act="carry-piece"]');
       attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
-      prop(carryB, 'disabled', sc.pending || o.locked);
-      attr(carryB, 'data-off-why', o.locked ? o.lockWhy : null);
+      /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
+      prop(carryB, 'disabled', sc.pending);
     },
   });
   return list;

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 2758,
+  "replay_ms": 2921,
   "counts": {
     "tracked_names": 1259,
     "entries": 1062
@@ -12273,6 +12273,7 @@
         "restate"
       ],
       "touched_by": [
+        "1130-keys-under-lock.sql",
         "2026-09-03-intent-mismatch-class.sql"
       ],
       "live": {
@@ -12282,11 +12283,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "97f6c74e00fa9e8419b9c6437efc0685",
-        "norm_len": 1645,
+        "md5": "f5b82dd925dd9477903c6f4f6272d96a",
+        "norm_len": 2265,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1130-keys-under-lock.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1130-keys-under-lock.sql."
     },
     {
       "sig": "hr_intents_prune(p_older interval)",

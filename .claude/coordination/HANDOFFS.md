@@ -1,5 +1,10 @@
 # Handoffs
 
+### 2026-12-05 · SYSTEMS (lane/temper-pane) → COORDINATOR, GAME DESIGNER · the client Temper pane, the one 1142 was held for
+Base 02fded367a merged with `origin/main` db77388ffc (1141, 1142 staged). Client and tests only: no migration, no edge file.
+1. **For the COORDINATOR:** Temper now sits under Services at the Shop, where the smith's crier points (its link rings the section). It reads the `temper_steps` section and is hidden while it is null, so it merges and ships before or after `1142-temper-armed.sql`; the 1142 sidecar's "held for the client pane" is answered by this lane. New guard `tests/temper-pane.mjs` (in-page-25, plain about 6 min, `--mutate` 12 mutants about 45 min: in-page-25's budget wants a re-measure); a manual walk `tests/temper-pane-world.mjs` (the visual gate's shots).
+2. **For the GAME DESIGNER (21 section 12):** the plan's `Re-seat Temper` rule and the gear slot tooltip's Temper line (2.6) are still owed. Under Level 40 the section says `Opens at Level 40` rather than a row of locks; each press asks once with the purse left (12-targets 18).
+
 ### 2026-12-05 · GAME DESIGNER + SYSTEMS (lane/traits-live) → COORDINATOR, CONTENT · Traits on, Rares only: edge first, then 1136 and 1137
 Base `62c2e7357e` merged with `origin/main` (1135 applied). Rulings and readings: 12-targets 8.12.
 1. **Order, for the COORDINATOR:** deploy the edge FIRST, then apply `1136-arm-traits.sql`, then `1137-trait-pieces-catalogue.generated.sql`, then push the client. The live edge rolls `['very_rare', 'rare']`; this lane's rolls `['rare']` (`DROP_HOURS.rolls`) and rolls nothing while `trait_drops` is off, so edge-first is safe and closes the window where the old edge rolls a Very Rare on the lit switch. Edge bundle +516 B (raised with its why). live-hash-drift is yours after the applies (1137 restates `hr_piece_depth_of` and `hr_piece_top_rank`: their comment names the new file).

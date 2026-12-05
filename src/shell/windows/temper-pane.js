@@ -4,7 +4,7 @@
 //
 // Where the smith's crier sends a hero (src/data/town-criers.js: the Shop, its Services tab). One section under Stamina and Blessings,
 // drawn only while the server sends the `temper_steps` section (null while its switch is off: the whole section is hidden). Each worn
-// piece, in the gear part's slot order (GEAR_STEPS.slotPm), says:
+// piece, in the game's slot order (src/data/gathering.js EQUIP_SLOTS, head to foot), says:
 //   its slot's Temper     the ranks bought of five and the item Level they give, or that they wait for a re-seat on a higher tier
 //   the next step         a rank: "+1 item Level", the band's Tempering Salts (how many held, bag plus Storage: the verb takes from both)
 //                         and the gold, both the server's quote; a re-seat: its gold; else the Level the next rank opens at, or full
@@ -15,9 +15,8 @@
 // (kits_owed) and salts short of the quote (with where they are made: a link to the Smithing job); a purse short of the gold reads
 // "Need N gp" on the button itself. Every number is the server's; nothing here prices, counts or gates on its own.
 // ════════════════════════════════════════════════════════════════════════
-import { GEAR_STEPS } from '../../data/gear-steps.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
-import { EQUIP_SLOT_META } from '../../data/gathering.js';
+import { EQUIP_SLOTS, EQUIP_SLOT_META } from '../../data/gathering.js';
 import { REFUSAL_VERB_WORDS } from '../../data/refusal-words.js';
 import { temperStepsOf, equipmentOf, bagOf, bankOf, goldOf } from '../../session/item-sections.js';
 import { huntOf } from '../../session/hunt-sections.js';
@@ -32,7 +31,7 @@ import { placesParts, patchParts } from '../goto.js';
 import { runIntent, purseShort, needGoldWords, sayOff } from '../intent-words.js';
 import { holdAsks, asksFirst, askStands } from '../armed-ask.js';
 
-const ORDER = Object.keys(GEAR_STEPS.slotPm);
+const ORDER = EQUIP_SLOTS;
 const SCRATCH = new WeakMap();
 /* The section's scratch per hero: its own press and its own line (the Services tab's line is Stamina's and Blessings'), held under the Shop
    so leaving the Shop or its tab ends a question (armed-ask.js). */

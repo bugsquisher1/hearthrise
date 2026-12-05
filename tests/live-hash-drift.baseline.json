@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-05",
- "replay_ms": 2573,
+ "replay_ms": 3253,
  "counts": {
-  "tracked_names": 1262,
-  "entries": 1065
+  "tracked_names": 1270,
+  "entries": 1073
  },
  "functions": [
   {
@@ -2832,6 +2832,28 @@
    "agree": true
   },
   {
+   "sig": "hr_carry_day_done(p_user uuid)",
+   "name": "hr_carry_day_done",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "d1154e9ef264cd60d82c015c105e77b7",
+    "norm_len": 617,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "d1154e9ef264cd60d82c015c105e77b7",
+    "norm_len": 617,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_carry_fee(p_steps integer, p_item_level integer)",
    "name": "hr_carry_fee",
    "tracked_by": [
@@ -2852,6 +2874,28 @@
    "replay": {
     "md5": "9e85f912f00416cec98c768ea5816795",
     "norm_len": 441,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_need(p_traits jsonb)",
+   "name": "hr_carry_need",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1143-carry-over-catalogue.generated.sql"
+   ],
+   "live": {
+    "md5": "7616408cb85ab4811ef6f9f2caac37bd",
+    "norm_len": 1261,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "7616408cb85ab4811ef6f9f2caac37bd",
+    "norm_len": 1261,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -2999,6 +3043,138 @@
    "replay": {
     "md5": "9c3126fd49e30cafe2938aa31ce245fc",
     "norm_len": 818,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_over(p_slot integer, p_piece uuid, p_base text, p_fee bigint, p_idem uuid)",
+   "name": "hr_carry_over",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "8f31cba93449e55e90c5dbd1f3eb4625",
+    "norm_len": 8988,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "8f31cba93449e55e90c5dbd1f3eb4625",
+    "norm_len": 8988,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_piece_refusal(p_piece trait_pieces)",
+   "name": "hr_carry_piece_refusal",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "105da965a0d07aa512a5d15a893d4dff",
+    "norm_len": 1059,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "105da965a0d07aa512a5d15a893d4dff",
+    "norm_len": 1059,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_quote_of(p_user uuid, p_slot integer, p_piece uuid)",
+   "name": "hr_carry_quote_of",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "d22a76ca20eb1144f08b1f2972a24a85",
+    "norm_len": 2080,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "d22a76ca20eb1144f08b1f2972a24a85",
+    "norm_len": 2080,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_quotes(p_slot integer, p_piece uuid)",
+   "name": "hr_carry_quotes",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "386d576749dd68c6fcbea4e532961073",
+    "norm_len": 1657,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "386d576749dd68c6fcbea4e532961073",
+    "norm_len": 1657,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_steps(p_traits jsonb)",
+   "name": "hr_carry_steps",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1143-carry-over-catalogue.generated.sql"
+   ],
+   "live": {
+    "md5": "947b7c1613211a785c2952a7503e9699",
+    "norm_len": 754,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "947b7c1613211a785c2952a7503e9699",
+    "norm_len": 754,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_carry_target(p_user uuid, p_slot integer, p_piece trait_pieces, p_base text)",
+   "name": "hr_carry_target",
+   "tracked_by": [
+    "restate"
+   ],
+   "touched_by": [
+    "1144-carry-over.sql"
+   ],
+   "live": {
+    "md5": "af10508a535839da51ecb7a3fed4bb40",
+    "norm_len": 4659,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "af10508a535839da51ecb7a3fed4bb40",
+    "norm_len": 4659,
     "source": "computed-from-replay"
    },
    "agree": true

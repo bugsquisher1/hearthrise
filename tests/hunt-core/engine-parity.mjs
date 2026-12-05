@@ -529,7 +529,7 @@ const mutants = [
     edits: [['src/core/hunt/abilities.js', '  return k ? [k, ...heroes.filter((u) => u !== k)] : heroes;', '  return k ? [...heroes.filter((u) => u !== k), k] : heroes;']] },
   /* WINDOW-CUT: each drops one thing a window carries to the next, so a cut plays another hunt than one window */
   { name: 'a boundary keeps the bar of the window\'s start Level (combat-sim.js syncUnit heroAtLevel)', cut: true, only: ['cross-15'],
-    edits: [['src/core/combat-sim.js', '  heroAtLevel(m.hero, snap.level);\n', '']] },
+    edits: [['src/core/combat-sim.js', ' heroAtLevel(m.hero, snap.level);\n', '\n']] },
   { name: 'a unit\'s cooldowns are not carried in the world string (abilities.js PERSISTED cds)', cut: true, only: ['sewer-2'],
     edits: [['src/core/hunt/abilities.js', "['lanes', 'json'], ['cds', 'json'],", "['lanes', 'json'],"]] },
   { name: 'the sheaf in hand is not carried to the next window (accrue-hunt.js huntProposal carry)', cut: true, only: ['glade-1-kite'],

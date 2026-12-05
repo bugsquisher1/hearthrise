@@ -913,6 +913,11 @@
         "bytes": 3810351,
         "on": "2026-12-05",
         "why": "lane/settle-window-parity: hunt-spawn.js heroAtLevel and placedAt, member.js barLevel/barSource, combat-sim.js syncUnit: the engine places an untouched bar's store food and a build's lends again at each boundary's Level, so a hunt plays the same however the settle cuts its windows (one window bought 228 Salted Shrimp and died where 10 s windows bought Trout and lived)"
+      },
+      {
+        "bytes": 3810297,
+        "on": "2026-12-05",
+        "why": "cut locked in (54 bytes)"
       }
     ]
   }

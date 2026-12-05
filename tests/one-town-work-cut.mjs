@@ -43,6 +43,7 @@ import { join } from 'node:path';
 import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
+import { markSql, windowFrom } from './_tick-mark.mjs';
 
 const FILE = '1079-one-town-work-cut.sql';
 const TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').replace(/\r/g, '');
@@ -184,12 +185,12 @@ const ARMS = {
         await db.query('select public.hr_tick_enrol(200)');
         const holder = await t.one("select left('cron:' || coalesce(current_database(), 'db'), 64)");
         await db.query("select count(*) from public.hr_tick_roster((select channels from public.hr_tick_config where id), 0, 200, $1, 30000, null, null, null)", [holder]);
-        const st = (await db.query("select version::text as v, accrued_to as a from public.player_state where user_id = $1 and slot = 0", [U])).rows[0];
+        const st = (await db.query(`select version::text as v, ${markSql('accrued_to')} as a from public.player_state where user_id = $1 and slot = 0`, [U])).rows[0];
         const to = await t.one("select (now() - interval '10 seconds')::timestamptz::text");
         const delta = { accrued_to: to, items: { pithwood: -1 }, journal: { kind: 'craft', intent: 'accrue', meta: { src: 'tick' } }, ...(gold ? { gold } : {}) };
         await db.exec('set role hr_engine');
         try { return await t.one("select public.hr_tick_settle($1, $2::uuid, 0, 'artisan', $3::bigint, $4::timestamptz, $5::timestamptz, $6::uuid, $7::jsonb)",
-          [holder, U, st.v, st.a.toISOString(), to, nextKey(), JSON.stringify(delta)]); }
+          [holder, U, st.v, windowFrom(st.a), to, nextKey(), JSON.stringify(delta)]); }
         finally { await db.exec('reset role'); }
       };
       const bad = await settle(7);

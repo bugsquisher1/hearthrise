@@ -69,6 +69,7 @@
 import { readFile } from 'node:fs/promises';
 import { bootReplay, LAST_PATCHED } from './schema-replay.mjs';
 import { applyShadowState, SHADOW_STATE_V } from '../supabase/functions/hr-accrue/tick-contract.js';
+import { markSql, windowFrom } from './_tick-mark.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
 /* ── THE MUTATION PROOF (Security S-2, 2026-09-23) ──────────────────────────
@@ -303,15 +304,17 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
       'select shadow_accrued_to, shadow_state from public.hr_tick_ownership'
       + " where user_id = $1 and slot = 0 and channel = 'artisan'", [U4])).rows[0];
 
+    /* The mark as the fence spells it (microseconds kept); the window that starts at it is bound as the edge binds it
+       (tests/_tick-mark.mjs): cut to the millisecond, it starts before the mark and is refused window_already_settled. */
     const mark0 = (await db.query(
-      'select accrued_to from public.player_state where user_id = $1 and slot = 0', [U4]))
-      .rows[0].accrued_to;
+      `select ${markSql('accrued_to')} as m from public.player_state where user_id = $1 and slot = 0`, [U4]))
+      .rows[0].m;
     const plus = (t, s) => new Date(new Date(t).getTime() + s * 1000).toISOString();
     const t1 = plus(mark0, 90);
     const t2 = plus(mark0, 180);
 
     // ── SC-4: a shadow settle STORES the carrier and MOVES the mark, together.
-    const w1 = await settle(new Date(mark0).toISOString(), t1, KEY(41), ST1);
+    const w1 = await settle(windowFrom(mark0), t1, KEY(41), ST1);
     const own1 = await ownRow();
     judge('SC-4', w1.ok === true && own1.shadow_state != null
           && same(own1.shadow_state, ST1)
@@ -347,7 +350,7 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
     //        moves — and crucially the replay's OWN state does not overwrite the
     //        stored one.
     const before = await shadowRows(db, U4);
-    const rep = await settle(new Date(mark0).toISOString(), t1, KEY(41), ST2);
+    const rep = await settle(windowFrom(mark0), t1, KEY(41), ST2);
     const own2 = await ownRow();
     judge('SC-7', rep.ok !== true && (await shadowRows(db, U4)) === before
           && same(own2.shadow_state, ST1),

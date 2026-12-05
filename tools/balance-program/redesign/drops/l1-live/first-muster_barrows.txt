@@ -1,0 +1,21 @@
+muster_barrows depth 1   (step 520, depth  1) party 1 luck + 0% pity on   p10   17.0 h  p50   70.5 h  p90  145.0 h  mean   77.1 h  p90/mean 1.88  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 1 luck +20% pity on   p10   15.2 h  p50   58.6 h  p90  125.5 h  mean   65.6 h  p90/mean 1.91  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 1 luck +36% pity on   p10   13.1 h  p50   51.9 h  p90  113.7 h  mean   58.8 h  p90/mean 1.94  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 4 luck + 0% pity on   p10   19.1 h  p50   72.3 h  p90  148.6 h  mean   79.1 h  p90/mean 1.88  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 4 luck + 0% pity off  p10    8.8 h  p50   53.5 h  p90  183.1 h  mean   79.6 h  p90/mean 2.30  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 4 luck +20% pity on   p10   14.8 h  p50   59.6 h  p90  118.2 h  mean   63.8 h  p90/mean 1.85  VR 0/2000
+muster_barrows depth 1   (step 520, depth  1) party 4 luck +36% pity on   p10   14.4 h  p50   52.6 h  p90  111.3 h  mean   58.4 h  p90/mean 1.91  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 1 luck + 0% pity on   p10    9.7 h  p50   36.6 h  p90   74.9 h  mean   39.8 h  p90/mean 1.88  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 1 luck +20% pity on   p10    7.9 h  p50   30.4 h  p90   64.1 h  mean   33.8 h  p90/mean 1.90  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 1 luck +36% pity on   p10    6.6 h  p50   26.1 h  p90   54.3 h  mean   28.6 h  p90/mean 1.90  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 4 luck + 0% pity on   p10    9.0 h  p50   38.1 h  p90   75.8 h  mean   41.1 h  p90/mean 1.84  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 4 luck + 0% pity off  p10    3.9 h  p50   27.0 h  p90   87.4 h  mean   38.9 h  p90/mean 2.25  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 4 luck +20% pity on   p10    6.8 h  p50   28.7 h  p90   60.7 h  mean   32.4 h  p90/mean 1.87  VR 0/2000
+muster_barrows reference (step 610, depth 10) party 4 luck +36% pity on   p10    7.0 h  p50   26.9 h  p90   54.8 h  mean   29.2 h  p90/mean 1.88  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 1 luck + 0% pity on   p10    6.9 h  p50   24.4 h  p90   49.7 h  mean   26.7 h  p90/mean 1.86  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 1 luck +20% pity on   p10    5.1 h  p50   19.7 h  p90   40.9 h  mean   21.6 h  p90/mean 1.89  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 1 luck +36% pity on   p10    4.2 h  p50   17.5 h  p90   34.8 h  mean   18.8 h  p90/mean 1.85  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 4 luck + 0% pity on   p10    6.4 h  p50   24.1 h  p90   49.5 h  mean   26.2 h  p90/mean 1.89  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 4 luck + 0% pity off  p10    2.7 h  p50   17.7 h  p90   59.8 h  mean   25.5 h  p90/mean 2.35  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 4 luck +20% pity on   p10    5.2 h  p50   19.3 h  p90   40.3 h  mean   21.4 h  p90/mean 1.89  VR 0/2000
+muster_barrows depth 20  (step 710, depth 20) party 4 luck +36% pity on   p10    4.2 h  p50   17.1 h  p90   36.6 h  mean   19.1 h  p90/mean 1.92  VR 0/2000

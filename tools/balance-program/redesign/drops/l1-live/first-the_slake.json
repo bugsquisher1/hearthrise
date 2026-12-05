@@ -1,0 +1,363 @@
+{
+ "samples": 2000,
+ "seed": 1,
+ "cells": [
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 19.616666666666667,
+   "p50": 67.71666666666667,
+   "p90": 146.26666666666668,
+   "mean": 76.199625,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 14.45,
+   "p50": 58.84166666666667,
+   "p90": 124.175,
+   "mean": 64.82494166666676,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 14.266666666666667,
+   "p50": 52.708333333333336,
+   "p90": 107.53333333333333,
+   "mean": 57.97401250000003,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 17.6625,
+   "p50": 68.5,
+   "p90": 145.46458333333334,
+   "mean": 77.48647708333328,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 8.420833333333333,
+   "p50": 57.13333333333333,
+   "p90": 184.81041666666667,
+   "mean": 80.34352812499996,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 14.770833333333334,
+   "p50": 60.479166666666664,
+   "p90": 123.53541666666666,
+   "mean": 66.03764270833337,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 1",
+   "step": 45,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 13.514583333333333,
+   "p50": 52.360416666666666,
+   "p90": 108.33125,
+   "mean": 57.876885416666696,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 8.916666666666666,
+   "p50": 37.35,
+   "p90": 77.125,
+   "mean": 40.83693333333341,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.483333333333333,
+   "p50": 29.466666666666665,
+   "p90": 62.833333333333336,
+   "mean": 32.83657500000007,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.875,
+   "p50": 26.716666666666665,
+   "p90": 54.90833333333333,
+   "mean": 29.38950416666664,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 9.014583333333333,
+   "p50": 36.14375,
+   "p90": 76.21041666666666,
+   "mean": 40.24296041666671,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 4.008333333333334,
+   "p50": 28.608333333333334,
+   "p90": 91.16875,
+   "mean": 40.717547916666625,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.760416666666667,
+   "p50": 30.045833333333334,
+   "p90": 63.11875,
+   "mean": 33.20000312499999,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "reference",
+   "step": 100,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.78125,
+   "p50": 27.65625,
+   "p90": 57.18541666666667,
+   "mean": 30.22352187500001,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 5.766666666666667,
+   "p50": 23.433333333333334,
+   "p90": 50.25833333333333,
+   "mean": 26.177383333333363,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 4.891666666666667,
+   "p50": 19.675,
+   "p90": 40.416666666666664,
+   "mean": 21.548754166666654,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.3,
+   "p50": 17.5,
+   "p90": 35.13333333333333,
+   "mean": 18.738049999999976,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.15,
+   "p50": 23.0625,
+   "p90": 48.229166666666664,
+   "mean": 25.560458333333344,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 2.808333333333333,
+   "p50": 17.777083333333334,
+   "p90": 59.25625,
+   "mean": 25.788471875000035,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 5.06875,
+   "p50": 19.6,
+   "p90": 40.389583333333334,
+   "mean": 21.46004583333334,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "the_slake",
+   "where": "depth 20",
+   "step": 145,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.5625,
+   "p50": 17.583333333333332,
+   "p90": 36.39375,
+   "mean": 19.377545833333308,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  }
+ ]
+}

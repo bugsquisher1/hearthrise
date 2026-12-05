@@ -8,15 +8,20 @@
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick (browser closed, the `fire` door) and the viewed hello (hunt viewed,
 // the `viewed` door) through tools/settle-cost.mjs, the real engine: a Level 60 four of steel from four accounts on Muster Barrows on Steady.
-//   PLD-1 DARK AND FROZEN: with the switch as applied (off) the instance freezes personal_loot false and the read hands false; lighting the
-//         switch mid-hunt, or an UPDATE that names the column, moves no running instance's rule (the read still hands false).
+//   PLD-0 LIVE AS APPLIED (lane/personal-loot-live, 2026-12-05; 1140-arm-personal-loot.sql): the chain end holds the switch ON, and with it
+//         untouched a four AND a lone hero, each on both doors (browser closed and hunt viewed, from one anchor), freeze personal_loot true,
+//         land every window, store the same bag and journal a seat on both doors, and store other bags than the same heroes dark (each hero
+//         rolled its own); the four's finds reach at least two seats. RED if the switch is ever set back off.
+//   PLD-1 DARK AND FROZEN (a hunt running when 1140 lit the switch): with the switch dark as the hunt begins the instance freezes
+//         personal_loot false and the read hands false; lighting the switch mid-hunt, or an UPDATE that names the column, moves no running
+//         instance's rule (the read still hands false).
 //   PLD-2 BOTH PATHS: with the switch lit before the four enters, the closed and the viewed hunt from one anchor store the SAME bag for every
 //         seat (player_inventory) and journal the same items on each seat's own ledger rows; at least two seats found loot; the read hands
 //         true; and the bags differ from the same four dark (the rule moved the loot: each hero rolled its own).
 //   PLD-3 PER SEAT, THROUGH THE REAL COMMIT: on a lit hunt, a proposal with one seat's find inflated past that seat's own bound refuses the
 //         whole settle value_over and lands nothing; the untampered proposal then lands.
 //
-// mutant-anchors: supabase/migrations/1076-personal-loot.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1076-personal-loot.sql supabase/migrations/1140-arm-personal-loot.sql supabase/functions/hr-accrue/hunt-settle.js
 // ci-step: in-page-7 | Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
 // ci-run: node tests/personal-loot-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/personal-loot-db.mjs --mutate
@@ -34,7 +39,8 @@ const START = Object.freeze({ cooked_shrimp: true });
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
-/* the held step and the stance (danger-db's planWith), and the switch as the four enters */
+/* the held step and the stance (danger-db's planWith), and the switch as the party enters: `lit` true or false sets it, absent leaves the
+   chain's own (PLD-0: as 1140 applied it) */
 const fixture = ({ lit }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
@@ -42,12 +48,12 @@ const fixture = ({ lit }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
   if (!r || r.ok !== true) throw new Error('the stance was refused: ' + JSON.stringify(r).slice(0, 200));
-  await db.query("update public.hr_flags set enabled = $1 where key = 'personal_loot'", [lit === true]);
+  if (typeof lit === 'boolean') await db.query("update public.hr_flags set enabled = $1 where key = 'personal_loot'", [lit]);
 };
 
 const EVIDENCE = [];
 async function door(db, which, o = {}) {
-  const run = await prepare({ heroes: 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
+  const run = await prepare({ heroes: o.heroes || 4, windows: WINDOWS, hunt: MUSTER, door: which, db, level: 60, anchorMs: ANCHOR, gear: GEAR,
     edgeRoot: o.edgeRoot, beforeEnter: fixture(o) });
   await run.warm();
   for (let w = 2; w <= WINDOWS + 1; w++) await run.step(w);
@@ -63,12 +69,51 @@ const bagsOf = async (db) => {
   for (const r of rows) { if (START[r.item_id]) continue; if (!out.has(r.seat)) out.set(r.seat, []); out.get(r.seat).push([r.item_id, Number(r.qty)]); }
   return JSON.stringify([...out.entries()]);
 };
-/* each seat's journalled hunt items, summed over its own ledger rows */
+/* each seat's journalled hunt items, summed over its own ledger rows (a party seat's row carries `items`; a lone hero's settle row the
+   compact delta, `delta.i`) */
 const journalOf = async (db) => JSON.stringify((await db.query(`select s.seat, x.key as item, sum((x.value #>> '{}')::numeric)::text as qty
     from public.player_ledger l join public.hunt_sessions s on s.id = l.session_id and s.hunt_id = $1
-    cross join lateral jsonb_each(case when jsonb_typeof(l.meta->'items') = 'object' then l.meta->'items' else '{}'::jsonb end) x
+    cross join lateral jsonb_each(case when jsonb_typeof(l.meta->'items') = 'object' then l.meta->'items'
+                                       when jsonb_typeof(l.meta->'delta'->'i') = 'object' then l.meta->'delta'->'i' else '{}'::jsonb end) x
    where jsonb_typeof(x.value) = 'number'
    group by s.seat, x.key order by s.seat, x.key`, [MUSTER])).rows.map((r) => [r.seat, r.item, r.qty]));
+
+/* PLD-0: the switch as the chain leaves it (1140 lit it), a four and a lone hero, both doors each, nobody touching the switch */
+async function live(boot) {
+  const problems = [];
+  const { db: first } = await boot();
+  const on = await one(first, "select enabled from public.hr_flags where key = 'personal_loot'");
+  if (on !== true) problems.push('PLD-0 the chain end holds personal_loot ' + JSON.stringify(on) + ': 1140-arm-personal-loot.sql lights it');
+  for (const [who, heroes] of [['four', 4], ['lone hero', 1]]) {
+    const closed = await door(who === 'four' ? first : (await boot()).db, 'fire', { heroes });
+    const viewed = await door((await boot()).db, 'viewed', { heroes });
+    for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) {
+      if (Number(r.inst.refusals) !== 0) problems.push('PLD-0 ' + who + ', ' + name + ': ' + r.inst.refusals + ' window(s) refused');
+      if (r.inst.personal_loot !== true) problems.push('PLD-0 ' + who + ', ' + name + ': a hunt begun on the chain as applied froze ' + r.inst.personal_loot);
+    }
+    const read = await one(closed.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [closed.users[0]]);
+    if (!read || !read.instance || read.instance.personal_loot !== true) problems.push('PLD-0 ' + who + ': the read hands ' + JSON.stringify(read && read.instance && read.instance.personal_loot));
+    const a = await bagsOf(closed.db), b = await bagsOf(viewed.db);
+    const ja = await journalOf(closed.db), jb = await journalOf(viewed.db);
+    if (a !== b) problems.push('PLD-0 ' + who + ': the doors stored different bags:\n      closed ' + a.slice(0, 300) + '\n      viewed ' + b.slice(0, 300));
+    if (ja !== jb) problems.push('PLD-0 ' + who + ': the doors journalled different items a seat:\n      closed ' + ja.slice(0, 300) + '\n      viewed ' + jb.slice(0, 300));
+    if (ja === '[]') problems.push('PLD-0 ' + who + ' CONTROL: no seat journalled an item');
+    if (closed.inst.world !== viewed.inst.world) problems.push('PLD-0 ' + who + ': the doors stored different worlds');
+    const seats = JSON.parse(a).filter(([, items]) => items.length).length;
+    if (heroes > 1 && seats < 2) problems.push('PLD-0 four: only ' + seats + ' seat(s) found anything');
+    if (heroes === 1) {
+      /* a lone hero's personal roll is the whole row on its own stream (l:<unit>), the party roll's on the swing's: the same rate, other dice */
+      const dark = await door((await boot()).db, 'fire', { heroes, lit: false });
+      const d = await bagsOf(dark.db);
+      if (dark.inst.personal_loot !== false) problems.push('PLD-0 lone hero CONTROL: the dark run froze ' + dark.inst.personal_loot);
+      if (a === d) problems.push('PLD-0 lone hero: the lit hunt stored the dark hunt\'s bag: nothing rolled personally');
+      EVIDENCE.push('PLD-0 lone hero dark bag ' + d.slice(0, 200));
+    }
+    EVIDENCE.push('PLD-0 ' + who + ' as applied: frozen ' + closed.inst.personal_loot + ' / ' + viewed.inst.personal_loot + ', bags by seat ' + a.slice(0, 220) + (a === b ? ' (both doors identical)' : ' (doors DIFFER)'));
+    await closeReplays();
+  }
+  return problems;
+}
 
 async function frozen(boot) {
   const problems = [];
@@ -149,8 +194,11 @@ async function bounds(boot) {
   return problems;
 }
 
-/* --mutate: a SQL defect planted in a replayed function body, or an edge defect planted on a copy of the edge */
+/* --mutate: a SQL defect planted in a replayed function body or the chain end's rows (`sql`, run after the boot), or an edge defect planted
+   on a copy of the edge */
 const MUTANTS = [
+  { name: 'personal loot switched back off (a later file sets the row false)', sql: "update public.hr_flags set enabled = false where key = 'personal_loot'",
+    want: /^PLD-0/, test: live },
   { name: 'the read hands the switch, not the frozen rule', fn: 'public.hr_hunt_instance_read(uuid,integer)',
     find: "'personal_loot', v_i.personal_loot,", repl: "'personal_loot', public.hr_flag_on('personal_loot'),", want: /^PLD-1/, test: frozen },
   { name: 'an UPDATE sets the frozen rule', fn: 'public.hr_hunt_loot_freeze()',
@@ -173,6 +221,7 @@ async function main() {
           if (!def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
           await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
         }
+        if (m.sql) await b.db.exec(m.sql);
         return b;
       };
       let got = [];
@@ -190,10 +239,10 @@ async function main() {
   const boot = () => bootReplay();
   /* one case's replays at a time (an unclosed replay is ~300 MB) */
   const problems = [];
-  for (const c of [frozen, bothPaths, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [live, frozen, bothPaths, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'personal-loot-db: ' + problems.length + ' FAILED' : 'personal-loot-db: green (dark and frozen, each seat\'s own bag both paths, the per-seat bound through the real commit)');
+  console.log(problems.length ? 'personal-loot-db: ' + problems.length + ' FAILED' : 'personal-loot-db: green (live as applied: a four and a lone hero both paths; dark and frozen, each seat\'s own bag both paths, the per-seat bound through the real commit)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

@@ -12,10 +12,14 @@
 // failed load never blanks a scene. A new set is one row here; nothing else changes.
 // ════════════════════════════════════════════════════════════════════════
 
-export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow']);
+export const ATLAS_SETS = Object.freeze(['hunt', 'vfx', 'sewer', 'mill', 'common', 'cottage', 'forest', 'warren', 'glade', 'havora', 'stead', 'heroes', 'farheroes', 'yard', 'march', 'ford', 'muster', 'slake', 'pyre', 'pyrefolk', 'hold', 'holdguard', 'holdkeep', 'tower', 'vaultdead', 'vaultliving', 'vault', 'forest-floor', 'glade-floor', 'slake-floor', 'muster-floor', 'stead-floor', 'havora-floor', 'oxroad-floor', 'townlife', 'townsfolk', 'hearth', 'factionwear', 'morrowfolk', 'oxroadfolk', 'morrow']);
 /* `factionwear` (lane/b-farm-house-faction-art 2026-11-18): the faction outfits worn (outfit_flamebearer, outfit_emberkeeper), a hero set of
    their own because `heroes` is full (nine outfits fill 2048x1756 of ATLAS_MAX 2048x2048). A worn set (WORN_SETS): fetched only when a
    hero in view wears one of its looks. */
+
+/* `farheroes` (2026-12-05, brief 40): the four outfits that fight from range (outfit_ranger, outfit_sorcerer, outfit_witch, outfit_druid), a
+   hero set of their own since every outfit took a drawn swing and fall and nine no longer fit ATLAS_MAX. Not a worn set: a starting hero
+   may wear any of them, so every first open reads its manifest as it reads `heroes`. */
 
 /* `morrow` (lane/b-morrow-kit 2026-11-19): the Morrow Hills' kit (the inn's props) and Carter's Rest's painted ground, staged with it. */
 /* `morrowfolk` (lane/b-morrow-art 2026-11-19): the Morrow Hills' creatures (Carter's Rest's five trolls), for grounds still staged: nothing
@@ -52,13 +56,13 @@ export const LOADED_SETS = Object.freeze(ATLAS_SETS.concat(...Object.values(GRID
    pane's first open: the dye code loads one on first need (src/world/atlas.js loadAtlasSet). Its sprite
    `<id>_mask` is sprite <id>'s frames keyed by region (src/data/outfits.js MASK_COLOURS), built unpalette-locked by
    tools/world-art/build.mjs, written by tools/world-art/outfit-masks.mjs and held to <id> by tests/outfit-masks.mjs. */
-export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'factionwear-masks': 'factionwear' });
+export const MASK_SETS = Object.freeze({ 'hunt-masks': 'heroes', 'farheroes-masks': 'farheroes', 'factionwear-masks': 'factionwear' });
 
 /* THE WEAPON-KEY SETS (lane/glow-weapon-masks 2026-11-30): set -> the hero set whose weapons it keys. Its sprite `<id>_weapon` is sprite <id>'s frames
    with the weapon the hero holds painted src/data/outfits.js WEAPON_KEY, written by tools/world-art/outfit-masks.mjs (authored in weapon-masks.mjs)
    and read by the weapon glow (src/world/weapon-glow.js). A set of its own because `hunt-masks` is full (ATLAS_MAX). Loaded like a mask set, on
-   first need, never at first open. Only `heroes` has one: the faction looks carry no weapon. */
-export const WEAPON_SETS = Object.freeze({ 'hunt-weapons': 'heroes' });
+   first need, never at first open. `heroes` and `farheroes` have one each: the faction looks carry no weapon. */
+export const WEAPON_SETS = Object.freeze({ 'hunt-weapons': 'heroes', 'farheroes-weapons': 'farheroes' });
 /** Every region-keyed set (the dye masks and the weapon keys): built unpalette-locked, never drawn, held to its keys. */
 export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
 
@@ -67,7 +71,9 @@ export const KEY_SETS = Object.freeze({ ...MASK_SETS, ...WEAPON_SETS });
    faction looks are in `factionwear` (lane/c-faction-outfit-path 2026-11-18), a worn set: loaded only for a sprite drawn from it
    (heroSetsFor). Each has its mask set above (the dyes); the World finds a hero's set from its sprite id (src/world/scene-sets.js).
    tests/world-assets.mjs holds every OUTFITS sprite to one of these. */
-export const HERO_SETS = Object.freeze(['heroes', 'factionwear']);
+export const HERO_SETS = Object.freeze(['heroes', 'farheroes', 'factionwear']);
+/* The sprites of a hero set that is neither `heroes` nor worn, held to its built manifest by tests/world-assets.mjs (hero-set). */
+export const FAR_HEROES = Object.freeze(['outfit_ranger', 'outfit_sorcerer', 'outfit_witch', 'outfit_druid']);
 
 const MASK_OF = Object.freeze(Object.fromEntries(Object.entries(MASK_SETS).map(([mask, base]) => [base, mask])));
 /** The hero sets drawing `sprites` takes, in HERO_SETS order: every hero set that is not worn, and the worn sets of those sprites. */
@@ -79,4 +85,4 @@ export function heroSetsFor(sprites) {
 export const maskSetsFor = (sprites) => heroSetsFor(sprites).map((s) => MASK_OF[s]).filter(Boolean);
 const WEAPON_OF = Object.freeze(Object.fromEntries(Object.entries(WEAPON_SETS).map(([set, base]) => [base, set])));
 /** The weapon-key set carrying sprite `id`'s weapon (its hero set's), or null: a sprite of a hero set with none (the faction looks). */
-export const weaponSetOf = (id) => WEAPON_OF[wornSetOf(id) || 'heroes'] || null;
+export const weaponSetOf = (id) => WEAPON_OF[wornSetOf(id) || (FAR_HEROES.includes(id) ? 'farheroes' : 'heroes')] || null;

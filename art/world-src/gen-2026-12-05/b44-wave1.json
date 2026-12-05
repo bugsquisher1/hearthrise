@@ -1,0 +1,34 @@
+{
+ "calls": {
+  "gatekeeper-hit": {
+   "object": "4c759eff-7552-4819-b879-eba410501c20",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  },
+  "provost_barrow_knight-hit": {
+   "object": "95e3ea23-fbf4-4bbd-b467-fa6beec1a011",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  }
+ }
+}

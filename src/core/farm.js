@@ -120,13 +120,47 @@ export function plotUpgradeCheck(st) {
    source of truth for the limit, read by the client overlay (main.js
    applyPerennialLimits → CROPS[id].regrowLimit) AND generated into the
    hr_crops.regrow_limit catalogue column by tools/gen-farm-catalogues.mjs so
-   the server-authoritative harvest RPC enforces the identical wither. Lives in
-   farm.js (a farm constant, NOT vendored into hr-accrue) rather than
-   gathering.js so folding it in does not force an edge redeploy. A non-regrow
+   the server-authoritative harvest RPC enforces the identical wither. Since
+   lane/early-prices-farm (2026-12-05) hr-accrue vendors this file too: a vine's
+   harvests bound what its crop may sell for (plotSaleBounds below), so a limit
+   moved here is an edge redeploy and a regenerated hr_hunt_vendor_value. A non-regrow
    crop is absent from this map; the server treats absence as the legacy
    infinite sentinel (0), which the generator's self-check forbids on any
    regrowing crop. */
 export const REGROW_LIMITS = Object.freeze({ tomato: 4, emberfruit: 4 });
+
+/* ── WHAT A PLOT'S CROP MAY SELL FOR (the pre-EA Security review, part B, B-3; lane/early-prices-farm, the designer, 2026-12-05;
+   docs/design/redesign/12-targets.md 25.2) ─────────────────────────────────────────────────────────────────────────────────────────
+   A plot grows its crop from a seed and no work hour (gathering.js: "the plots cost seeds and no work hours"), so the NPC vendor never
+   pays more for everything one seed can grow than the seed cost: the farm feeds the presses and the House, and is never a gold mint.
+   The most one seed grows is
+     harvests (one; 1 + REGROW_LIMITS for a vine) x (the roll's top + the most the server's perk stack adds a harvest) x the goods a try is
+   where the perk stack is hr_farm_yield_perk's (tools/gen-farm-catalogues.mjs: the best Garden rung plus the best companion, one worn at a
+   time) and a try is the Farming job's set of the crop (1123-farm-press-tries.sql; one crop where no job presses it).
+   supabase/functions/hr-accrue/catalogue.js vendorPriceOf caps the crop's sale at floor(the seed's shop price / that), the plot's twin of
+   its job cap, so the best roll on the best-perked plot sells for at most its seed, raw or pressed (tests/vendor-shop-arbitrage.mjs THE
+   PLOT LOOP). PARAMETERS, like the rest of this file: the catalogue and the perk rows are passed in. */
+/** The most farmYield tries the server's perk stack adds to one harvest: the best Garden rung's plus the best companion's. */
+function mostYieldPerk(gardenRungs, companions) {
+  const n = (v) => (Number.isInteger(v) && v > 0 ? v : 0);
+  const garden = (gardenRungs || []).reduce((m, r) => Math.max(m, n(r && r.farmYield)), 0);
+  const worn = Object.values(companions || {}).reduce((m, c) => Math.max(m, n(c && c.bonus && c.bonus.farmYield)), 0);
+  return garden + worn;
+}
+/** `{ produce: { crop, seed, goods } }`, null-prototype and frozen: the most goods one seed of each crop grows (`perTryOf(produce)`: the
+    goods one try is, 1 where no job presses the crop). A crop with no seed or no yield is left out (nothing caps it, nothing grows it). */
+export function plotSaleBounds({ crops, perTryOf, gardenRungs, companions }) {
+  const perk = mostYieldPerk(gardenRungs, companions);
+  const out = Object.create(null);
+  for (const [id, c] of Object.entries(crops || {})) {
+    const top = c && Array.isArray(c.yield) ? Math.floor(Number(c.yield[1])) : 0;
+    if (!c || !c.seed || !c.prod || !(top >= 1)) continue;
+    const harvests = 1 + (c.regrows === true ? Math.max(0, Math.floor(Number(REGROW_LIMITS[id]) || 0)) : 0);
+    const perTry = Math.max(1, Math.floor(Number(perTryOf ? perTryOf(c.prod) : 1) || 1));
+    out[c.prod] = Object.freeze({ crop: id, seed: c.seed, goods: harvests * (top + perk) * perTry });
+  }
+  return Object.freeze(out);
+}
 
 export const WATER_WINDOW_H = 2;         // hours a single watering stays active
 export const WATER_RATE = 2.0;           // growth-hours per real hour while watered

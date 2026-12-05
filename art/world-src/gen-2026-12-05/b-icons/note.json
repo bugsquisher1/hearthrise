@@ -1,0 +1,573 @@
+{
+ "calls": {
+  "b46-a": {
+   "slots_n": 64,
+   "job": "9a3f8cf1-bd39-4c3b-84a3-004d905195ae",
+   "object": "3e9e5432-7e6a-494f-beea-4b4a599aab7a",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "arcane_barrier",
+    "challenge",
+    "circle_of_renewal",
+    "fireball",
+    "flame_strike",
+    "flame_volley",
+    "frost_slam"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b46-b": {
+   "slots_n": 64,
+   "job": "860f66cd-013f-4a70-a597-9feba55f777b",
+   "object": "748cad1f-696c-4101-9eb1-99c3aea3f382",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "gash",
+    "greater_mend",
+    "green_sickness",
+    "hoarfrost",
+    "hunters_mark",
+    "power_strike",
+    "precision_shot"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b46-c": {
+   "slots_n": 64,
+   "job": "4944fc7a-5290-430f-81b4-9ff90162322a",
+   "object": "1ebbe450-7db3-4202-a1b9-45e87d64ebdf",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "protective_ward",
+    "raking_shot",
+    "rend",
+    "spring_tide",
+    "turning_cut",
+    "undertow"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-wands": {
+   "slots_n": 64,
+   "job": "743913fe-82c2-428a-b793-870929608ac7",
+   "object": "e4e11dbc-f178-4a3c-ae13-15c212bab279",
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff",
+    "duskwood_bow",
+    "apprentice_staff",
+    "maple_crossbow",
+    "bronze_sword",
+    "cobalt_warhammer"
+   ],
+   "ids": [
+    "duskwood_wand",
+    "runewood_wand",
+    "chandlers_wand",
+    "kindling_wand",
+    "lamplighters_wand",
+    "sextons_wand"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-bows": {
+   "slots_n": 64,
+   "job": "2839e749-36b4-4deb-9fbe-50895b730b1e",
+   "object": "2d5accb2-bc95-405d-b6ae-ae56edccb9a2",
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff",
+    "duskwood_bow",
+    "apprentice_staff",
+    "maple_crossbow",
+    "bronze_sword",
+    "cobalt_warhammer"
+   ],
+   "ids": [
+    "yew_bow",
+    "rowan_bow",
+    "maple_bow",
+    "juniper_bow",
+    "practice_bow",
+    "fowling_bow",
+    "willow_longbow",
+    "runewood_bow"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-rings": {
+   "slots_n": 64,
+   "job": "d2013ab7-bc81-4520-aaaf-5e796ac8f9c1",
+   "object": "ad196e14-75a4-415d-a102-11791c1401b1",
+   "styles": [
+    "cobalt_ring",
+    "ember_ring",
+    "dawn_ring"
+   ],
+   "ids": [
+    "copper_ring",
+    "cobalt_ring",
+    "wolfram_ring",
+    "ember_ring",
+    "dawn_ring",
+    "spellstone_ring"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-earrings": {
+   "slots_n": 64,
+   "job": "f6ce3967-c791-4c11-b0f8-27d81a057af6",
+   "object": "9da333ad-08f9-4ef0-a9e3-738e582a27cc",
+   "styles": [
+    "cobalt_earrings",
+    "ember_earrings",
+    "dawn_earrings"
+   ],
+   "ids": [
+    "cobalt_earrings",
+    "wolfram_earrings",
+    "ember_earrings",
+    "dawn_earrings",
+    "dragon_gem_earrings"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-samite": {
+   "slots_n": 64,
+   "job": "b46470de-5d89-48b0-b0e4-00112fc3614d",
+   "object": "603ceec2-80b3-4541-8494-de9f2c408870",
+   "styles": [
+    "samite_body",
+    "samite_helmet",
+    "samite_boots"
+   ],
+   "ids": [
+    "samite_belt",
+    "samite_body",
+    "samite_boots",
+    "samite_cloak",
+    "samite_gloves",
+    "samite_helmet",
+    "samite_pants"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-cerecloth": {
+   "slots_n": 64,
+   "job": "f341c83d-3f8c-4e62-96ce-5323d20c8e5b",
+   "object": "ff96f24f-545c-4d97-aa59-f7b660a7d753",
+   "styles": [
+    "cerecloth_body",
+    "cerecloth_helmet",
+    "cerecloth_boots"
+   ],
+   "ids": [
+    "cerecloth_belt",
+    "cerecloth_body",
+    "cerecloth_boots",
+    "cerecloth_cloak",
+    "cerecloth_gloves",
+    "cerecloth_helmet",
+    "cerecloth_pants"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-eelskin": {
+   "slots_n": 64,
+   "job": "1904a87c-02b7-4033-b88d-2e20b0fd3091",
+   "object": "b4cf4c3a-24a1-4914-9c21-23ada4294ced",
+   "styles": [
+    "eelskin_body",
+    "eelskin_helmet",
+    "eelskin_boots"
+   ],
+   "ids": [
+    "eelskin_belt",
+    "eelskin_body",
+    "eelskin_boots",
+    "eelskin_gloves",
+    "eelskin_helmet",
+    "eelskin_pants"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-busts-a": {
+   "slots_n": 16,
+   "job": "d1217a8a-9db9-4849-a16e-ac73cde8ed6d",
+   "object": "7b7773a9-da61-41d5-81a1-87a5415f0545",
+   "styles": [
+    "styles/head48-farmhand.png",
+    "styles/head48-gatekeeper.png",
+    "styles/head48-drover.png",
+    "styles/head48-hasks_lookout.png"
+   ],
+   "ids": [
+    "shopkeeper",
+    "arms_master",
+    "gate_sergeant",
+    "town_crier"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-busts-b": {
+   "slots_n": 16,
+   "job": "0109ee0b-fd48-4bc9-912c-e58a220fee15",
+   "object": "c49a8608-4400-42fc-837e-e0cf1a2b97c8",
+   "styles": [
+    "styles/head48-farmhand.png",
+    "styles/head48-gatekeeper.png",
+    "styles/head48-drover.png",
+    "styles/head48-hasks_lookout.png"
+   ],
+   "ids": [
+    "smith",
+    "recruit_sword",
+    "recruit_club",
+    "recruit_axes"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-busts-c": {
+   "slots_n": 16,
+   "job": "3ed11a15-173b-45d3-930f-e646e0656500",
+   "object": "4d3864b6-5cf2-4660-9165-71ec28ea886b",
+   "styles": [
+    "styles/head48-farmhand.png",
+    "styles/head48-gatekeeper.png",
+    "styles/head48-drover.png",
+    "styles/head48-hasks_lookout.png"
+   ],
+   "ids": [
+    "recruit_ranged",
+    "recruit_destruction",
+    "recruit_shield",
+    "recruit_restoration"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 16, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-crops-sprout": {
+   "slots_n": 64,
+   "job": "92514650-17ea-4768-b148-4a765d0ddfd5",
+   "object": "48750ed0-18a3-4692-b39c-b35f7644a2d9",
+   "styles": [
+    "turnip",
+    "carrot",
+    "wheat",
+    "pumpkin"
+   ],
+   "ids": [
+    "turnip_sprout",
+    "carrot_sprout",
+    "wheat_sprout",
+    "potato_sprout",
+    "tomato_sprout",
+    "pumpkin_sprout",
+    "goldenroot_sprout",
+    "moonbloom_sprout",
+    "emberfruit_sprout"
+   ],
+   "slots": "slot i = ids[i % 9] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-crops-half": {
+   "slots_n": 64,
+   "job": "b3ce970f-a21e-48f0-99b6-36beec3c4692",
+   "object": "939e0a04-4099-4f6f-8c18-cde1f9b2e65b",
+   "styles": [
+    "turnip",
+    "carrot",
+    "wheat",
+    "pumpkin"
+   ],
+   "ids": [
+    "turnip_half",
+    "carrot_half",
+    "wheat_half",
+    "potato_half",
+    "tomato_half",
+    "pumpkin_half",
+    "goldenroot_half",
+    "moonbloom_half",
+    "emberfruit_half"
+   ],
+   "slots": "slot i = ids[i % 9] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-crops-ripe": {
+   "slots_n": 64,
+   "job": "21221895-06ab-4c69-b4d8-32953cad3a33",
+   "object": "09154056-2e46-4c8a-b9c3-72a5e7d8019c",
+   "styles": [
+    "turnip",
+    "carrot",
+    "wheat",
+    "pumpkin"
+   ],
+   "ids": [
+    "turnip_ripe",
+    "carrot_ripe",
+    "wheat_ripe",
+    "potato_ripe",
+    "tomato_ripe",
+    "pumpkin_ripe",
+    "goldenroot_ripe",
+    "moonbloom_ripe",
+    "emberfruit_ripe"
+   ],
+   "slots": "slot i = ids[i % 9] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-badges": {
+   "slots_n": 64,
+   "job": "f58abb7a-856e-4fc3-b726-963bd21e8c0a",
+   "object": "13f7548a-0307-46b8-b793-506a3d16b4ef",
+   "styles": [
+    "copper_ring",
+    "hunter_necklace",
+    "bronze_gauntlets"
+   ],
+   "ids": [
+    "badge_rat_tail",
+    "badge_wolf_fang",
+    "badge_wardens_horn",
+    "badge_broken_crown",
+    "badge_pot_lid",
+    "badge_sewer_key",
+    "badge_slag_hammer"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 5465,
+   "balance_after_submit": 5465,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 5295,
+ "picks": {
+  "arcane_barrier": "b46-a c07 (cluster of 12, 9 asked for it; 22px, fill 100%)",
+  "challenge": "b46-a c08 (by eye)",
+  "circle_of_renewal": "b46-a c37 (cluster of 9, 6 asked for it; 22px, fill 91%)",
+  "fireball": "b46-a c38 (cluster of 6, 6 asked for it; 22px, fill 91%)",
+  "flame_strike": "b46-a c04 (by eye)",
+  "flame_volley": "b46-a c05 (cluster of 0, fallback: the typical of its 9 asked slots, asked for it; 22px, fill 91%)",
+  "frost_slam": "b46-a c55 (cluster of 9, 9 asked for it; 22px, fill 91%)",
+  "gash": "b46-b c28 (cluster of 0, fallback: the typical of its 9 asked slots, asked for it; 22px, fill 100%, corner px 7)",
+  "greater_mend": "b46-b c57 (cluster of 9, 9 asked for it; 22px, fill 100%, corner px 18)",
+  "green_sickness": "b46-b c02 (by eye)",
+  "hoarfrost": "b46-b c52 (cluster of 9, 9 asked for it; 22px, fill 91%)",
+  "hunters_mark": "b46-b c60 (cluster of 17, 9 asked for it; 22px, fill 91%, corner px 3)",
+  "power_strike": "b46-b c26 (cluster of 6, 6 asked for it; 22px, fill 95%, corner px 17)",
+  "precision_shot": "b46-b c20 (cluster of 9, 8 asked for it; 22px, fill 91%, corner px 1)",
+  "protective_ward": "b46-c c00 (by eye)",
+  "raking_shot": "b46-c c01 (by eye)",
+  "rend": "b46-c c02 (by eye)",
+  "spring_tide": "b46-c c43 (cluster of 7, 3 asked for it; 22px, fill 100%, corner px 3)",
+  "turning_cut": "b46-c c22 (cluster of 8, 2 asked for it; 22px, fill 95%, corner px 5)",
+  "undertow": "b46-c c59 (cluster of 0, fallback: the typical of its 10 asked slots, asked for it; 22px, fill 100%)",
+  "duskwood_wand": "b48-wands c36 (cluster of 10, 10 asked for it; 31px, fill 94%, corner px 2)",
+  "runewood_wand": "b48-wands c08 (cluster of 20, 10 asked for it; 31px, fill 97%, corner px 2)",
+  "chandlers_wand": "b48-wands c26 (cluster of 0, fallback: the typical of its 10 asked slots, asked for it; 31px, fill 97%, corner px 2)",
+  "kindling_wand": "b48-wands c09 (cluster of 12, 10 asked for it; 31px, fill 94%, corner px 2)",
+  "lamplighters_wand": "b48-wands c28 (cluster of 20, 10 asked for it; 31px, fill 94%, corner px 2)",
+  "sextons_wand": "b48-wands c05 (cluster of 0, fallback: the typical of its 10 asked slots, asked for it; 31px, fill 94%, corner px 3)",
+  "yew_bow": "b48-bows c30 (cluster of 5, 4 asked for it; 31px, fill 97%, corner px 5)",
+  "rowan_bow": "b48-bows c57 (cluster of 12, 8 asked for it; 31px, fill 97%, corner px 6)",
+  "maple_bow": "b48-bows c46 (cluster of 9, 8 asked for it; 31px, fill 97%, corner px 2)",
+  "juniper_bow": "b48-bows c54 (cluster of 7, 5 asked for it; 31px, fill 100%, corner px 2)",
+  "practice_bow": "b48-bows c38 (cluster of 10, 8 asked for it; 31px, fill 97%, corner px 5)",
+  "fowling_bow": "b48-bows c45 (cluster of 8, 8 asked for it; 31px, fill 97%, corner px 2)",
+  "willow_longbow": "b48-bows c06 (cluster of 6, 3 asked for it; 31px, fill 100%)",
+  "runewood_bow": "b48-bows c47 (cluster of 7, 7 asked for it; 31px, fill 97%, corner px 10)",
+  "copper_ring": "b48-rings c00 (cluster of 11, 10 asked for it; 22px, fill 100%)",
+  "cobalt_ring": "b48-rings c01 (cluster of 11, 10 asked for it; 22px, fill 100%)",
+  "wolfram_ring": "b48-rings c02 (cluster of 11, 10 asked for it; 22px, fill 100%)",
+  "ember_ring": "b48-rings c03 (cluster of 11, 10 asked for it; 22px, fill 100%)",
+  "dawn_ring": "b48-rings c04 (cluster of 10, 10 asked for it; 22px, fill 100%)",
+  "spellstone_ring": "b48-rings c05 (cluster of 10, 10 asked for it; 22px, fill 100%)",
+  "cobalt_earrings": "b48-earrings c00 (cluster of 14, 12 asked for it; 23px, fill 100%)",
+  "wolfram_earrings": "b48-earrings c01 (cluster of 13, 12 asked for it; 23px, fill 100%)",
+  "ember_earrings": "b48-earrings c02 (cluster of 13, 12 asked for it; 23px, fill 100%)",
+  "dawn_earrings": "b48-earrings c03 (cluster of 13, 12 asked for it; 23px, fill 100%)",
+  "dragon_gem_earrings": "b48-earrings c04 (cluster of 11, 11 asked for it; 23px, fill 100%)",
+  "samite_belt": "b48-samite c00 (cluster of 10, 8 asked for it; 28px, fill 93%)",
+  "samite_body": "b48-samite c57 (cluster of 10, 8 asked for it; 28px, fill 96%)",
+  "samite_boots": "b48-samite c30 (cluster of 8, 7 asked for it; 28px, fill 93%)",
+  "samite_cloak": "b48-samite c03 (cluster of 8, 8 asked for it; 28px, fill 93%)",
+  "samite_gloves": "b48-samite c32 (cluster of 10, 9 asked for it; 28px, fill 93%)",
+  "samite_helmet": "b48-samite c61 (cluster of 9, 8 asked for it; 28px, fill 93%)",
+  "samite_pants": "b48-samite c34 (cluster of 9, 8 asked for it; 28px, fill 89%)",
+  "cerecloth_belt": "b48-cerecloth c35 (cluster of 9, 6 asked for it; 28px, fill 93%)",
+  "cerecloth_body": "b48-cerecloth c50 (cluster of 8, 7 asked for it; 28px, fill 96%)",
+  "cerecloth_boots": "b48-cerecloth c23 (cluster of 9, 9 asked for it; 28px, fill 93%)",
+  "cerecloth_cloak": "b48-cerecloth c59 (cluster of 0, fallback: the typical of its 9 asked slots, asked for it; 28px, fill 93%)",
+  "cerecloth_gloves": "b48-cerecloth c46 (cluster of 9, 9 asked for it; 28px, fill 93%)",
+  "cerecloth_helmet": "b48-cerecloth c29 (cluster of 9, 7 asked for it; 28px, fill 100%)",
+  "cerecloth_pants": "b48-cerecloth c38 (cluster of 17, 9 asked for it; 28px, fill 96%)",
+  "eelskin_belt": "b48-eelskin c60 (cluster of 12, 9 asked for it; 28px, fill 100%)",
+  "eelskin_body": "b48-eelskin c07 (cluster of 14, 10 asked for it; 28px, fill 96%)",
+  "eelskin_boots": "b48-eelskin c32 (cluster of 11, 10 asked for it; 28px, fill 93%)",
+  "eelskin_gloves": "b48-eelskin c15 (cluster of 12, 10 asked for it; 28px, fill 93%)",
+  "eelskin_helmet": "b48-eelskin c28 (cluster of 5, 5 asked for it; 28px, fill 82%)",
+  "eelskin_pants": "b48-eelskin c23 (cluster of 10, 10 asked for it; 28px, fill 93%)",
+  "shopkeeper": "b47-busts-a c00 (cluster of 4, 4 asked for it; 48px, fill 67%)",
+  "arms_master": "b47-busts-a c05 (cluster of 4, 4 asked for it; 48px, fill 67%)",
+  "gate_sergeant": "b47-busts-a c02 (cluster of 4, 4 asked for it; 48px, fill 71%)",
+  "town_crier": "b47-busts-a c11 (cluster of 4, 4 asked for it; 48px, fill 75%)",
+  "smith": "b47-busts-b c08 (cluster of 5, 4 asked for it; 48px, fill 67%)",
+  "recruit_sword": "b47-busts-b c05 (cluster of 0, fallback: the typical of its 4 asked slots, asked for it; 48px, fill 67%)",
+  "recruit_club": "b47-busts-b c02 (cluster of 7, 4 asked for it; 48px, fill 67%)",
+  "recruit_axes": "b47-busts-b c07 (cluster of 3, 3 asked for it; 48px, fill 69%)",
+  "recruit_ranged": "b47-busts-c c08 (cluster of 6, 4 asked for it; 48px, fill 67%)",
+  "recruit_destruction": "b47-busts-c c01 (by eye)",
+  "recruit_shield": "b47-busts-c c02 (cluster of 0, fallback: the typical of its 4 asked slots, asked for it; 48px, fill 67%)",
+  "recruit_restoration": "b47-busts-c c03 (cluster of 2, 2 asked for it; 48px, fill 67%)",
+  "turnip_sprout": "b47-crops-sprout c45 (cluster of 8, 7 asked for it; 32px, fill 88%)",
+  "carrot_sprout": "b47-crops-sprout c01 (cluster of 7, 6 asked for it; 32px, fill 94%)",
+  "wheat_sprout": "b47-crops-sprout c38 (cluster of 7, 6 asked for it; 32px, fill 88%)",
+  "potato_sprout": "b47-crops-sprout c30 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 88%)",
+  "tomato_sprout": "b47-crops-sprout c63 (cluster of 7, 6 asked for it; 32px, fill 88%)",
+  "pumpkin_sprout": "b47-crops-sprout c05 (cluster of 6, 5 asked for it; 32px, fill 91%)",
+  "goldenroot_sprout": "b47-crops-sprout c60 (cluster of 7, 6 asked for it; 32px, fill 88%)",
+  "moonbloom_sprout": "b47-crops-sprout c07 (cluster of 8, 7 asked for it; 32px, fill 91%)",
+  "emberfruit_sprout": "b47-crops-sprout c21 (cluster of 13, 7 asked for it; 32px, fill 88%)",
+  "turnip_half": "b47-crops-half c09 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 94%)",
+  "carrot_half": "b47-crops-half c58 (cluster of 20, 7 asked for it; 32px, fill 97%)",
+  "wheat_half": "b47-crops-half c47 (cluster of 11, 5 asked for it; 32px, fill 94%)",
+  "potato_half": "b47-crops-half c63 (cluster of 19, 7 asked for it; 32px, fill 97%)",
+  "tomato_half": "b47-crops-half c31 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 94%)",
+  "pumpkin_half": "b47-crops-half c59 (cluster of 5, 5 asked for it; 32px, fill 97%)",
+  "goldenroot_half": "b47-crops-half c06 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 91%)",
+  "moonbloom_half": "b47-crops-half c43 (cluster of 3, 3 asked for it; 32px, fill 94%)",
+  "emberfruit_half": "b47-crops-half c08 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 88%)",
+  "turnip_ripe": "b47-crops-ripe c27 (cluster of 7, 7 asked for it; 32px, fill 97%)",
+  "carrot_ripe": "b47-crops-ripe c63 (cluster of 10, 7 asked for it; 32px, fill 100%)",
+  "wheat_ripe": "b47-crops-ripe c38 (cluster of 2, 2 asked for it; 32px, fill 88%)",
+  "potato_ripe": "b47-crops-ripe c30 (cluster of 17, 7 asked for it; 32px, fill 94%)",
+  "tomato_ripe": "b47-crops-ripe c13 (cluster of 4, 4 asked for it; 32px, fill 97%)",
+  "pumpkin_ripe": "b47-crops-ripe c06 (cluster of 7, 6 asked for it; 32px, fill 100%)",
+  "goldenroot_ripe": "b47-crops-ripe c20 (cluster of 9, 6 asked for it; 32px, fill 97%)",
+  "moonbloom_ripe": "b47-crops-ripe c43 (cluster of 7, 7 asked for it; 32px, fill 94%)",
+  "emberfruit_ripe": "b47-crops-ripe c44 (cluster of 0, fallback: the typical of its 7 asked slots, asked for it; 32px, fill 91%)",
+  "badge_rat_tail": "b47-badges c00 (cluster of 9, 9 asked for it; 28px, fill 86%)",
+  "badge_wolf_fang": "b47-badges c57 (cluster of 10, 9 asked for it; 28px, fill 86%)",
+  "badge_wardens_horn": "b47-badges c37 (cluster of 9, 8 asked for it; 28px, fill 93%)",
+  "badge_broken_crown": "b47-badges c17 (cluster of 10, 8 asked for it; 28px, fill 71%)",
+  "badge_pot_lid": "b47-badges c11 (cluster of 8, 7 asked for it; 28px, fill 86%)",
+  "badge_sewer_key": "b47-badges c33 (cluster of 0, fallback: the typical of its 9 asked slots, asked for it; 28px, fill 86%)",
+  "badge_slag_hammer": "b47-badges c06 (cluster of 17, 9 asked for it; 28px, fill 86%)"
+ },
+ "override": {
+  "challenge": "b46-a c08",
+  "flame_strike": "b46-a c04",
+  "green_sickness": "b46-b c02",
+  "protective_ward": "b46-c c00",
+  "raking_shot": "b46-c c01",
+  "rend": "b46-c c02",
+  "recruit_destruction": "b47-busts-c c01"
+ },
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): briefs 46 (ability emblems), 47 rows 4, 6, 7 (busts, crops, title badges), 48 rows 2-4 (wands, bows, rings, earrings, cloth sets), after their samples (../samples) read well at x2",
+ "tool": "POST /v2/create-1-direction-object, palette hr-world-56-v2, style images per group (emblems: 4 shipped emblems cropped 22x22 from their frames; busts: 4 shipped heads padded to 48), 10 gens a call, billed at completion",
+ "reads": {
+  "b46": "one family with the shipped emblems; the frame stays script-drawn (ability-tiles.mjs). Style-image twins: group c drew shields and swirls into every column (protective_ward, spring_tide styles), so its picks are by eye",
+  "b47_busts": "14 busts incl. the sample two; read well, one look across the set",
+  "b47_crops": "27 stages on tilled soil: sprout/half/ripe read apart for most; potato and emberfruit half/ripe weak",
+  "b47_badges": "7, all read",
+  "b48": "wands short and corner to corner (told from staves); bows thick-limbed; rings and earrings larger with a visible stone; cloth sets with folds and a trim"
+ },
+ "not_imported": "picks/ only; import via lock.mjs and the importers is a later pass"
+}

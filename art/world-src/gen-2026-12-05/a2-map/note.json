@@ -1,0 +1,61 @@
+{
+ "calls": {
+  "restoration-r1a": {
+   "job": "e5c99ea5-3407-48b9-bd0a-087257d8aa24",
+   "description": "top-down pixel art regional map of a gentle green river valley country seen from high above, healer's land: a slow winding river with fords, herb meadows and orchards, a walled hospice abbey hamlet, stone wells, a few small villages of thatched roofs, low hills at the edges fading into darker forest; muted earthy colours, flat even lighting, no text, no labels, no frame, no roads drawn, a calm readable ground for map markers placed on top",
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": null,
+   "balance_before": 5745,
+   "balance_after_submit": 5745,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "restoration-r1b": {
+   "job": "801f0f42-01e3-4233-8e1e-4fb5f0d5423e",
+   "description": "pixel art overworld map region, orthographic view from straight above, a pastoral valley of meadows and herb gardens split by a winding blue river with stepping-stone fords, scattered tiny cottages, a small abbey with a cloister, copses of trees as round dark green clusters, softly rolling farmland in patchwork fields, desaturated and calm so icons on top stay readable, no text, no border, no compass",
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": null,
+   "balance_before": 5745,
+   "balance_after_submit": 5745,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "restoration-r2": {
+   "job": "c545f3ff-3ac0-4ccc-ab26-ddefdeb3af58",
+   "description": "top-down pixel art regional map seen from high above, same scale and style as the reference: a healer's river valley country, a slow winding river with sandy fords, wide open herb meadows and orchard rows, scattered copses, low wooded hills at the edges; NO towns, NO houses, NO walls, NO roads or paths (those are drawn on top later), wide calm open grass areas so map markers read on top, muted colours, no text, no frame",
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r1a-0.png",
+   "balance_before": 5695,
+   "balance_after_submit": 5695,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  }
+ },
+ "balance_after_all": 5670,
+ "refused_free": {
+  "error": "{\"detail\":[{\"type\":\"missing\",\"loc\":[\"body\",\"style_image\",\"image\"],\"msg\":\"Field required\",\"input\":{\"type\":\"base64\",\"base64\":\"iVBORw0KGgoAAAANSUhEUgAAAgAAAAGACAYAAADbINq/AAH1xElEQVR4nOz9DbBtV3XfiW5dXT4kJHGNicSXL1cgI74aC4MpRx0iFXltp3jETzF+lB+xKRy7UnHTRZJ6ruQRU+9Vuuzw7HJVHDp+neoybQoI5XKbRInTVEy3XVLjKCksG5kYsBQJXa4xIAUbIQEXA5Je/efev7X/+3/GnGvtc44+nM6o2mfvs/dac80115xzfP3HGBdcftWzHl6tVquvfPZ+va2e/qLLVz36wifvXT3lWZeVv+l8P/f8l742tentqo28ho6lDdrn80VPfXJ5nLdBvzj20isuXt1909n2OdvQsXzv7ajtPE6/Vd9X7fpveX/6/qpvu2J13yUPT+PC+fxfncNY6Lhq3HrPQ+1dd8Pp1bn7Tux8f/rUQzv/X3nmstXNt335wPl+rI65++z2OYpuvvHcNDZLr8t3F951fnXZhV9f7Uu/e/aL0/3r+XrbH7/9azvf6dmrHyKuy3zge92DqJqz+o5n6cQ9X/6Cp7X/H7jnq+24K68/M/VD9JKrnzx97s0Pnh1zwdvU+ZD6qfahe+/4k515MyJdx9tKYgwYE77TeYynP7sR6TjNlSTNHY0F/VBb111zyYFjqnNHpHPUVl6Xucq85Tm87nvXzznn8hLSdTR/",
+  "before": 5695,
+  "after": 5695
+ },
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): A2 / brief 49 Roads map, Restoration as the one sample country",
+ "tool": "POST /v2/generate-image-v2 (Pro), 512x384, palette hr-world-56-v2, 25 gens a call (1 image above 170 px)",
+ "read": {
+  "restoration-r1a": "busy: a walled abbey town and villages under where markers go; right scale",
+  "restoration-r1b": "too close a scale, its own paths fight the drawn roads",
+  "restoration-r2": "PICK: r1a as style, no towns or paths, open meadow for the markers; reads calm at x1",
+  "restoration-r2 refused once": "422 (style_image shape), nothing billed"
+ },
+ "countries_note": "a2-map/countries: the other 7 countries (175 gens), generated BEFORE the reshaped plan capped the map at one sample. Counted against brief 49. Not read on the Roads window. Read at x1: destruction (fire/frost) and shield distinct; dual_axe came back a meadow valley, not a forest; club drew a white chalk river; hearth OK; ranged and sword plain. Do not generate more countries until the sample is read on the real Roads window."
+}

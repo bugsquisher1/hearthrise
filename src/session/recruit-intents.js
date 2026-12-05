@@ -1,15 +1,15 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/recruit-intents.js — THE RECRUIT PRESS: ONE INTENT MAKES THREE HEROES (Tyler RD-Q6 a, 2026-11-22).
+// src/session/recruit-intents.js — THE RECRUIT PRESS: ONE INTENT FILLS THE COMPANY TO FOUR (Tyler RD-Q6 a, 2026-11-22).
 //
-// A new account makes one hero. When it reaches the server's Level (src/data/recruits.js RECRUITS.atLevel), ONE press makes three more
-// heroes at that Level, each in a job the company lacks (supabase/migrations/1053-recruits.sql hr_recruit_company). It is a grant: the
+// A new account makes one hero. When it reaches the server's Level (src/data/recruits.js RECRUITS.atLevel), ONE press makes the heroes the
+// company is short of four (three for one hero, fewer for a company of two or three: 1136-recruit-any-count.sql) at that Level, each in a job the company lacks (supabase/migrations/1053-recruits.sql hr_recruit_company). It is a grant: the
 // server decides the Level, the jobs, the slots, the kit and the colours (what it will make is the `recruits` section,
 // ./recruit-sections.js recruitsOf). The client sends a key and, for each recruit, a name the player typed or nothing (the server names it).
 //
 //   recruitCompany(account, cs, names, key)  THE PRESS. `names`: one a recruit in slot order, '' or null where the server names it; `key`:
 //                                            the press's idempotency key, kept by the caller until the server answers (a retry with it
-//                                            answers the first receipt and makes nothing). On ok the hero takes the envelope the answer
-//                                            carries (rule 11: its offer is gone), the roster is read again and the recruits open beside it,
+//                                            answers the first receipt and makes nothing). On ok the lead (the offer's `first`) takes the
+//                                            envelope the answer carries (rule 11: its offer is gone), every other open hero re-reads, the roster is read again and the recruits open beside it,
 //                                            up to the server's at-once limit. { ok, level, heroes: [{ slot, name, set }] } or
 //                                            { ok:false, error, answered, index, reason, at, level } (`index`: the name a refusal is
 //                                            about, `reason` the name rule it broke).
@@ -57,8 +57,13 @@ export function recruitCompany(account, cs, names, key) {
     }
     const heroes = (Array.isArray(b.heroes) ? b.heroes.slice(0, MAX_SLOT) : []).filter((h) => isObj(h) && slotOk(h.slot))
       .map((h) => ({ slot: h.slot, name: typeof h.name === 'string' ? h.name.slice(0, 40) : '', set: typeof h.set === 'string' && SET.test(h.set) ? h.set : null }));
-    /* the hero the press was made from takes the envelope the answer carries (its offer is gone); a receipt replayed by its key carries none */
-    if (typeof cs.load === 'function' && cs.status !== 'closed') await cs.load(isObj(b.envelope) ? b.envelope : null);
+    /* THE OFFER IS GONE ON EVERY HERO. The answer's envelope is the LEAD's (offer.first): only that hero takes it, never another hero's
+       session (a company of two or three presses from whichever hero is on screen, 1136-recruit-any-count.sql); every other open hero
+       reads itself again, so none still shows the press. A receipt replayed by its key carries none. */
+    const env = isObj(b.envelope) && isObj(b.envelope.state) && b.envelope.state.slot === (offer ? offer.first : cs.slot) ? b.envelope : null;
+    const open = typeof account.characters === 'function' ? account.characters() : [cs];
+    await Promise.all((open.includes(cs) ? open : open.concat(cs)).filter((h) => h && typeof h.load === 'function' && h.status !== 'closed')
+      .map((h) => h.load(env && h.slot === env.state.slot ? env : null)));
     /* the recruits are the roster's: read it again, then open them beside the hero on screen (the server's at-once limit holds) */
     if (typeof account.roster === 'function') await account.roster();
     if (typeof account.openOthers === 'function') await account.openOthers(heroes.map((h) => h.slot));

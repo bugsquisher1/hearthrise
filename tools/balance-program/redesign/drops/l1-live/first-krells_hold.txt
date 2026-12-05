@@ -1,0 +1,21 @@
+krells_hold depth 1   (step 0, depth  1) party 1 luck + 0% pity on   p10   16.8 h  p50   69.2 h  p90  148.4 h  mean   77.2 h  p90/mean 1.92  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 1 luck +20% pity on   p10   14.3 h  p50   58.7 h  p90  122.5 h  mean   64.8 h  p90/mean 1.89  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 1 luck +36% pity on   p10   13.0 h  p50   52.5 h  p90  109.1 h  mean   56.8 h  p90/mean 1.92  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 4 luck + 0% pity on   p10   19.7 h  p50   72.1 h  p90  145.3 h  mean   78.2 h  p90/mean 1.86  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 4 luck + 0% pity off  p10    7.5 h  p50   55.3 h  p90  179.6 h  mean   77.4 h  p90/mean 2.32  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 4 luck +20% pity on   p10   14.1 h  p50   58.3 h  p90  121.6 h  mean   63.7 h  p90/mean 1.91  VR 0/2000
+krells_hold depth 1   (step 0, depth  1) party 4 luck +36% pity on   p10   14.1 h  p50   52.1 h  p90  108.8 h  mean   57.4 h  p90/mean 1.89  VR 0/2000
+krells_hold reference (step 40, depth 10) party 1 luck + 0% pity on   p10    8.9 h  p50   36.3 h  p90   75.3 h  mean   39.8 h  p90/mean 1.89  VR 0/2000
+krells_hold reference (step 40, depth 10) party 1 luck +20% pity on   p10    8.0 h  p50   30.6 h  p90   61.9 h  mean   33.3 h  p90/mean 1.86  VR 0/2000
+krells_hold reference (step 40, depth 10) party 1 luck +36% pity on   p10    5.9 h  p50   26.2 h  p90   53.8 h  mean   28.7 h  p90/mean 1.87  VR 0/2000
+krells_hold reference (step 40, depth 10) party 4 luck + 0% pity on   p10    8.8 h  p50   37.3 h  p90   76.5 h  mean   40.4 h  p90/mean 1.89  VR 0/2000
+krells_hold reference (step 40, depth 10) party 4 luck + 0% pity off  p10    4.2 h  p50   26.5 h  p90   93.5 h  mean   39.8 h  p90/mean 2.35  VR 0/2000
+krells_hold reference (step 40, depth 10) party 4 luck +20% pity on   p10    8.2 h  p50   30.7 h  p90   62.8 h  mean   33.8 h  p90/mean 1.86  VR 0/2000
+krells_hold reference (step 40, depth 10) party 4 luck +36% pity on   p10    6.7 h  p50   27.3 h  p90   55.3 h  mean   29.5 h  p90/mean 1.88  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 1 luck + 0% pity on   p10    6.5 h  p50   23.3 h  p90   49.1 h  mean   26.1 h  p90/mean 1.88  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 1 luck +20% pity on   p10    5.2 h  p50   19.4 h  p90   40.6 h  mean   21.4 h  p90/mean 1.90  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 1 luck +36% pity on   p10    4.4 h  p50   16.7 h  p90   35.5 h  mean   18.8 h  p90/mean 1.89  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 4 luck + 0% pity on   p10    6.0 h  p50   24.1 h  p90   50.0 h  mean   26.4 h  p90/mean 1.89  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 4 luck + 0% pity off  p10    2.6 h  p50   16.9 h  p90   60.3 h  mean   25.7 h  p90/mean 2.35  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 4 luck +20% pity on   p10    5.6 h  p50   19.6 h  p90   40.9 h  mean   21.5 h  p90/mean 1.91  VR 0/2000
+krells_hold depth 20  (step 130, depth 20) party 4 luck +36% pity on   p10    4.8 h  p50   17.7 h  p90   36.3 h  mean   19.4 h  p90/mean 1.87  VR 0/2000

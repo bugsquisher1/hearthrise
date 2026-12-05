@@ -16,10 +16,13 @@ import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeW
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { standingOf } from '../item-standing.js';
+import { traitRules } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords } from '../../data/armour-weights.js';
 import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
+import { imbueOfItem, imbueEffect } from '../imbue-words.js';
+import { imbueBandOf } from '../../data/imbue-rules.js';
 
 const GAP = 10;
 
@@ -41,6 +44,13 @@ export function tipHtml(id, o) {
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
   const rule = signatureRuleOf(id, opt.piece);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
+  /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
+     which Trait, so a player could not tell what the piece was for) */
+  for (const tr of traitRules(opt.piece)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
+  /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
+  const imb = imbueOfItem(id);
+  const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
+  if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
   const stats = statLines(id);

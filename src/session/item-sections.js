@@ -355,15 +355,29 @@ const IMBUE_SLOT_SET = new Set(Object.values(IMBUE_SLOTS));
  * timer that is no count are dropped. Null with none: the Inventory then shows nothing for it. The timer is the server's.
  */
 export function imbuesOf(cs) {
+  const s = imbueSectionOf(cs);
+  return s && Object.keys(s.worn).length ? s.worn : null;
+}
+
+const knownImbue = (id) => Object.prototype.hasOwnProperty.call(IMBUE_RULES, id);
+/**
+ * The whole `imbues` section (hr_imbues_view, restated by 1078-imbue-fee-timer.sql; null while the `imbuements` switch is off): { worn, fees,
+ * wearable }. `worn` is imbuesOf's ({} with none). `fees` { imbue: gold } is the price hr_imbue_apply re-quotes and burns, listed only where
+ * the imbuement's slot wears a piece (the verb answers no_piece elsewhere). `wearable` { imbue: bool } is the band lock at this hero's Level
+ * on the server (hr_imbue_wearable). An unknown imbuement or a value that is no count or flag is dropped: an Imbue press with no fee or no
+ * `true` here stays off (CLAUDE.md §6: the gate reads the server's value, failing safe).
+ */
+export function imbueSectionOf(cs) {
   const s = read(cs, 'imbues');
-  const w = isObj(s) && isObj(s.worn) ? s.worn : null;
-  if (!w) return null;
-  const out = {};
-  for (const [slot, v] of Object.entries(w)) {
-    if (!IMBUE_SLOT_SET.has(slot) || !isObj(v) || !Object.prototype.hasOwnProperty.call(IMBUE_RULES, v.imbue) || count(v.ms_left) === null || count(v.band) === null) continue;
-    out[slot] = { id: v.imbue, name: IMBUE_RULES[v.imbue].name, band: v.band, quality: str(v.quality, 16) ? v.quality : 'plain', msLeft: v.ms_left };
+  if (!isObj(s)) return null;
+  const worn = {}, fees = {}, wearable = {};
+  for (const [slot, v] of Object.entries(isObj(s.worn) ? s.worn : {})) {
+    if (!IMBUE_SLOT_SET.has(slot) || !isObj(v) || !knownImbue(v.imbue) || count(v.ms_left) === null || count(v.band) === null) continue;
+    worn[slot] = { id: v.imbue, name: IMBUE_RULES[v.imbue].name, band: v.band, quality: str(v.quality, 16) ? v.quality : 'plain', msLeft: v.ms_left };
   }
-  return Object.keys(out).length ? out : null;
+  for (const [id, g] of Object.entries(isObj(s.fees) ? s.fees : {})) if (knownImbue(id) && count(g) !== null) fees[id] = g;
+  for (const [id, b] of Object.entries(isObj(s.wearable) ? s.wearable : {})) if (knownImbue(id) && typeof b === 'boolean') wearable[id] = b;
+  return { worn, fees, wearable };
 }
 
 const WHY = Object.freeze(['stamina_full', 'block_limit']);

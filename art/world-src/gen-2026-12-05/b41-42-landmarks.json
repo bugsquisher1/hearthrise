@@ -1,0 +1,82 @@
+{
+ "calls": {
+  "glade-stones": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a ring of five leaning standing stones grown over with moss, small pale mushrooms glowing faintly at their feet, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "thicket-den": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a wolf den dug under the roots of a fallen oak, a dark hole, gnawed bones at its mouth, trampled earth, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "barrows-mound-a": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a low grass burial mound with a stone-framed door in its side, the door slab cracked open, dark inside, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "barrows-mound-b": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a long low grass barrow mound with a fallen stone lintel at its door, the door sealed, a ring of kerbstones, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "barrows-mound-c": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a small round grass burial mound with a narrow stone doorway, a broken spear stuck in the turf beside it, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "slake-hull": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "style_size": {
+    "width": 312,
+    "height": 95
+   },
+   "description": "pixel art game map landmark, a broken-backed wooden barge hull stranded in tidal mud, its back snapped in the middle, ribs showing, weed hanging off it, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  }
+ }
+}

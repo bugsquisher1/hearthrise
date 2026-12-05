@@ -28,20 +28,20 @@ export const PARTY = Object.freeze({
    read its own company's flame (src/core/inner-flame.js luckPm) and its own pity. Coin stays the even split above. It REPLACES lootSplit's
    item half and the rare roll on an instance whose hunt began with the hr_flags switch `personal_loot` on (hunt_instances.personal_loot,
    frozen by 1076-personal-loot.sql; lane/p1-personal-loot): every hero that took part in a kill (src/core/hunt/took-part.js) rolls the
-   kill's table at ch / n on its own stream (src/core/hunt-rewards.js payPersonal). The switch is off: until it lights, every hunt rolls
-   the party split above.
+   kill's table at ch / n on its own stream (src/core/hunt-rewards.js payPersonal). Lit by 1140-arm-personal-loot.sql: a hunt begun
+   after it rolls so.
    THE PITY (04 guard 5; src/core/personal-loot.js): a hero's chance after missed rolls is p0 x (1 + growPm / 1000 x x), x the sum of p0 over
    its misses since its last find, p0 = p x basePm / 1000. In x the hours to a find do not depend on the row's rate, so one pair of levers
-   serves every row: at growPm 4000 the 90th percentile of rolls to a find is 1.94x the mean (21 section 4.2 asks under 2x; growth alone
-   can never go under about 1.71x), and basePm 438 is the share of the row's chance that keeps the long-run rate the stated one
-   (the mean of the survival exp(-x - grow x^2 / 2), computed; tests/personal-loot.mjs re-derives both). Lab run L2 moves them.
+   serves every row: at growPm 8000 the 90th percentile of rolls to a find is 1.89x the mean (21 section 4.2 asks under 2x; growth alone
+   can never go under about 1.71x), and basePm 341 is the share of the row's chance that keeps the long-run rate the stated one
+   (the mean of the survival exp(-x - grow x^2 / 2), computed; tests/personal-loot.mjs re-derives both). L2 set them (21 9.4).
    THE ONE PITY (designer, lane/designer-pity, 2026-11-26; 12-targets 8.6): the Trait roller (src/core/trait-roll.js) reads this pity and no
    other. It counts the finds a hero was owed, never the kills it missed, so a miss in a party of four, at depth 1 or on a slow ground
    weighs what it was worth and none can be banked where a kill's chance is small and spent where it is big. x is held in PITY_UNIT parts
    (hero_pity.misses, below). */
 export const PERSONAL_LOOT = Object.freeze({
-  pityGrowPm: 4000,
-  pityBasePm: 438,
+  pityGrowPm: 8000,
+  pityBasePm: 341,
   rarities: Object.freeze(['rare', 'very_rare']),
 });
 /* THE PITY'S UNIT (a unit, not a lever): hero_pity holds x in billionths of a find, so a Very Rare miss in a party of four at depth 1 (p0

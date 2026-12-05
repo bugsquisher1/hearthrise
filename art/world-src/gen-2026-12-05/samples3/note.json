@@ -1,0 +1,119 @@
+{
+ "calls": {
+  "b41-wick-landmark-r2": {
+   "path": "/generate-image-v2",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "status"
+   ],
+   "jobs": [
+    "6188a215-b63e-433f-a8ca-7c068e87f040"
+   ],
+   "balance_before": 5102,
+   "balance_after_submit": 5102,
+   "status": "completed",
+   "usage": 10,
+   "saved": 4
+  },
+  "b42-ford-landmark-r2": {
+   "path": "/generate-image-v2",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "status"
+   ],
+   "jobs": [
+    "3ea0890c-380a-4c25-bfa1-67f6fc7a0757"
+   ],
+   "balance_before": 5102,
+   "balance_after_submit": 5102,
+   "status": "completed",
+   "usage": 10,
+   "saved": 4
+  },
+  "b42-ford-water-r2": {
+   "path": "/tilesets",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "tileset_id",
+    "status"
+   ],
+   "jobs": [
+    "a0e6db59-39c0-4ab9-8f46-357b006fa4f6"
+   ],
+   "tileset_id": "ab7260c1-e70f-49cc-9265-cf4e4f257878",
+   "balance_before": 5102,
+   "balance_after_submit": 5102,
+   "status": "completed",
+   "usage": 15,
+   "saved": 0,
+   "lr_keys": [
+    "seed",
+    "type",
+    "action",
+    "status",
+    "progress",
+    "tileset_id",
+    "request_type",
+    "tileset_name",
+    "billing_usage",
+    "generation_id",
+    "usage_cost_usd",
+    "billing_charged",
+    "transition_size",
+    "saved_to_database",
+    "tileset_description",
+    "generation_started_at",
+    "original_image_n_colors",
+    "quantized_image_n_colors"
+   ]
+  },
+  "b41-wick-floorA-r2": {
+   "path": "/tilesets",
+   "res_keys": [
+    "usage",
+    "background_job_id",
+    "tileset_id",
+    "status"
+   ],
+   "jobs": [
+    "16dd307e-473d-4801-9452-b99ad5a71730"
+   ],
+   "tileset_id": "26c714b0-6da5-41c6-a736-533f215dd533",
+   "balance_before": 5102,
+   "balance_after_submit": 5102,
+   "status": "completed",
+   "usage": 15,
+   "saved": 0,
+   "lr_keys": [
+    "seed",
+    "type",
+    "status",
+    "progress",
+    "tileset_id",
+    "request_type",
+    "tileset_name",
+    "billing_usage",
+    "generation_id",
+    "usage_cost_usd",
+    "billing_charged",
+    "transition_size",
+    "saved_to_database",
+    "tileset_description",
+    "generation_started_at",
+    "original_image_n_colors",
+    "quantized_image_n_colors"
+   ]
+  }
+ },
+ "balance_after_all": 5037,
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): the corrected round of the 41/42 samples that failed",
+ "read": {
+  "b41-wick-floorA-r2": "FAIL again: the earth still runs in diagonal stripes and the stubble is a saturated bright green. Wickstead floors are NOT batched; next try wants a crop of a real plowed field as the lower reference image, or the floor by script",
+  "b42-ford-water-r2": "PASS with a note: calm water with stones under it; the gravel shore reads too dark beside it. Read on the Ford with variety.mjs before the batch",
+  "b41-wick-landmark-r2": "PASS: generate-image-v2 128 with the grounded barge as style, 4 for 10 gens. Pick 1 (the broken cart at the wall)",
+  "b42-ford-landmark-r2": "PASS: pick 1 (wagon sunk in water, reeds, spilled ore)"
+ }
+}

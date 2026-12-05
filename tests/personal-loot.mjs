@@ -77,7 +77,10 @@ const MUTANTS = [
   ['pity never grows', 'src/core/personal-loot.js', 'return Math.min(1, p0 * (1 + (P.pityGrowPm / 1000) * x));', 'return Math.min(1, p0);'],
   ['pity at the stated chance (a rate above the stated one)', 'src/core/personal-loot.js', 'const p0 = (pr * P.pityBasePm) / 1000, x', 'const p0 = pr, x'],
   ['a find keeps the pity', 'src/core/personal-loot.js', '  if (hit) return 0;\n', ''],
-  ['the base share off the integral', 'src/data/party.js', '  pityBasePm: 438,', '  pityBasePm: 500,'],
+  ['the base share off the integral', 'src/data/party.js', '  pityBasePm: 341,', '  pityBasePm: 438,'],
+  /* lane/personal-loot-live (2026-12-05, 21 section 9.4): the growth moved to 8000 for margin under L2's 2x; the old growth with the new base
+     leaves the long-run rate under the stated one */
+  ['the growth moved without its base', 'src/data/party.js', '  pityGrowPm: 8000,', '  pityGrowPm: 4000,'],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/personal-loot.mjs', pure, mutants: MUTANTS,

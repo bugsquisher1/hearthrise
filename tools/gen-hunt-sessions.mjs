@@ -416,7 +416,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* ...AND lane/qa11-br1 FOLDED INTO it (BR-1, 12-targets 15.2, 2026-12-03; still STAGED): END_ORDER's fell_back (right after died: a boss room on
    Careful or Steady turned the party back) in hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; the called rows' kill bounds move with
    their rows. 1117-boss-room-risk.sql, after this file, proves the end. The world's shape does not move. */
-export const OUT_NAME = '1069-gear-phase-b-hunt-sessions-catalogue.generated.sql';
+/* 1138-plot-sale-hunt-sessions-catalogue (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets
+   25.2): 1069 is APPLIED history and this forward file carries it whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached
+   0): a crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds through catalogue.js
+   vendorPriceOf), so no plot mints NPC gold, and a pressed drink no longer counts its crop at the Pull job's work. No ground, spawn, kill bound,
+   limit, end reason or world shape moves. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price). */
+export const OUT_NAME = '1138-plot-sale-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1203,6 +1208,12 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
+-- NEW IN THIS FILE (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets 25.2). It carries
+--   1069-gear-phase-b-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached 0): a
+--   crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds: a vine's every harvest x
+--   the roll's top plus the perk stack's most x a try's set), so the best roll on the best-perked plot sells for at most its seed and no plot mints
+--   NPC gold; a pressed drink counts its crop at that price, not at the Pull job's work. No ground, spawn, kill bound, limit, end reason or world
+--   shape moves. ORDER: the sequence in its name. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price).
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
 --   and hunt_sessions.end_reason's CHECK. 1117-boss-room-risk.sql, after this file, proves the end.
 -- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
@@ -2234,6 +2245,18 @@ ${[...new Set(r.drops.map((d) => d.item))].filter((id) => S_BID(id) > 0).map((id
   ) d (item_id)
    where not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = d.item_id and v.unit >= 1) order by 1 limit 1;
   if v_t is not null then raise exception 'a ground drops % and the shop lost its bid', v_t; end if;` : ''}
+  -- NO PLOT MINTS NPC GOLD (1138-plot-sale; the pre-EA Security review part B, B-3): for every crop the server grows, the vendor's bid for its
+  -- produce x the most goods one seed grows (its harvests, 1 + regrow_limit for a vine, x (yield_max + the best Garden rung's and the best
+  -- companion's farmYield, hr_farm_yield_perk) x the Farming job's set, hr_trade_recipes.out, one where no job presses it) is at most what the
+  -- seed costs at the Shop (hr_shop_supply_offers). Read from the server's own catalogues, never the generator's numbers.
+  select c.crop_id into v_t from public.hr_crops c join public.hr_hunt_vendor_value v on v.item_id = c.prod_item
+   where v.unit::numeric * (1 + case when c.regrows then greatest(0, coalesce(c.regrow_limit, 0)) else 0 end)
+         * (c.yield_max + coalesce((select max(p.farm_yield) from public.hr_farm_yield_perk p where p.perk_key like 'garden:%'), 0)
+                        + coalesce((select max(p.farm_yield) from public.hr_farm_yield_perk p where p.perk_key like 'companion:%'), 0))
+         * coalesce((select max(t.out) from public.hr_trade_recipes t where t.trade = 'farming' and t.face = c.prod_item), 1)
+       > coalesce((select o.price from public.hr_shop_supply_offers o where o.item_id = c.seed_item), 0)
+   order by 1 limit 1;
+  if v_t is not null then raise exception 'a % plot sells to the vendor for more than its seed costs (Security B-3)', v_t; end if;
   -- The Magic-XP bound covers the biggest store drink at one drink a consumable lane (else a settle that
   -- drank the basics it bought is refused as over-bound).
   if public.hr_hunt_limit('drink_mana_per_min_max')

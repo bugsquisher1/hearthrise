@@ -62,8 +62,8 @@ export function heroSetup(o) {
   /* THE STANDING RULE the server writes at each Level (src/core/talents.js standingOf): none with no build or the setting off */
   const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;
   const { slots, fresh, borrowed, lentPm, discipline } = placedAt(o, role, talents, standing);
-  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }]. DARK: nothing
-     hands one while GEAR_STEPS.traitsLive is false (tests/hunt-core/trait-rules.mjs dark); the Lab and the tests do */
+  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
+     the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
   /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection. DARK: nothing hands one while
      SIGNATURE_RULES.live is false (tests/hunt-core/signature-rules.mjs dark) */

@@ -1,0 +1,9 @@
+L1 no flood: krells_hold, Level 97, steady, 3 seeds x 6 h (the real settle, full sets)
+  arm              kills  kills/head-h  units/head-h  value/head-h  units/kill  value/kill  mean step  drop dial  rolled units  yield  falls
+  fourPersonal      4498          62.5         104.1          1763       1.666        28.2       97.5      1.549          7271  1.014      0
+  fourParty         4498          62.5         103.1          1668       1.651        26.7       97.5      1.549          7204  1.005      0
+  alone             3827          53.2         102.0          1811       1.919        34.1      119.6      1.840          6967  0.981      0
+  the switch (same fights): personal against the party roll, units a head an hour 0.9%, value 5.7%
+  four against apart, at one depth (the roll's yield): 3.4% (counting noise about +-1.7%, one sigma); the party roll against apart 2.4%
+  four against apart, as played (a head an hour, each at the step it held): units 2.0%, value -2.7%, kills 17.5%
+  seats, units a seat (personal): 617/625/634/638  665/624/573/649  600/630/633/605   (party roll): 670/616/583/628  622/607/616/607  656/571/605/645

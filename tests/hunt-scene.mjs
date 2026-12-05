@@ -321,7 +321,14 @@ async function rules(M) {
     const tank = list.sprites.find((d) => d.id === 'outfit_knight');
     const se = M.manifests.heroes.sprites.outfit_knight.anims.walk.dirs.se;
     ok('SC-6', tank && tank.set === 'heroes' && se.some(([x, y]) => x === tank.sx && y === tank.sy), 'the tank must draw its south-east walk frame from the heroes atlas, got ' + JSON.stringify(tank && [tank.set, tank.sx, tank.sy]));
-    ok('SC-6', list.sprites.some((d) => d.id === 'outfit_ranger' && d.set === 'heroes'), 'the ranger must draw from the heroes atlas');
+    ok('SC-6', list.sprites.some((d) => d.id === 'outfit_ranger' && d.set === 'farheroes'), 'the ranger must draw from the farheroes atlas');
+    /* brief 40 (2026-12-05): every starting outfit has a drawn swing and a drawn fall in its hero set, so a hero's blow is more than a lunge */
+    for (const o of ['knight', 'brute', 'berserker', 'dawnward', 'ranger', 'sorcerer', 'witch', 'druid']) {
+      const sp = Object.values(M.manifests).map((m) => m.sprites && m.sprites['outfit_' + o]).find(Boolean);
+      const dirs = (a) => (sp && sp.anims[a] ? Object.keys(sp.anims[a].dirs) : []);
+      ok('SC-6', dirs('attack').length >= 2 && ['s', 'e', 'n', 'w'].every((d) => dirs('death').includes(d) && dirs('corpse').includes(d)),
+        'outfit_' + o + ' must have a drawn swing on two facings or more and a fall with its corpse on s, e, n and w, got attack ' + dirs('attack') + ', death ' + dirs('death'));
+    }
     ok('SC-6', list.fx.some((e) => e.set === 'vfx' && e.id === 'fx_power_strike'), 'the strike must draw from the vfx atlas, got ' + JSON.stringify(list.fx.map((e) => [e.id, e.set])));
     ok('SC-6', !list.sprites.some((d) => d.kind === 'unit' && !d.set), 'no unit may draw as a stub: ' + list.sprites.filter((d) => d.kind === 'unit' && !d.set).map((d) => d.id));
     const late = v.at(at(S0 + 300 + 600));          // 600 ms after the rat's death

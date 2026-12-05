@@ -19,6 +19,7 @@
 //   S9 HEAL_ORDER is every heal, cheapest first
 //   M1 every drink is a mana item a Cooking job makes from one crop (the bench cut: src/data/trades.js jobFaces),
 //      a flavour line, and one drink never sells to the NPC for more than 5x its crop (both at vendorPriceOf: one crop is one drink)
+//      plus the floor's pay for the press work one drink carries (a crop the vendor does not buy still leaves the press's work)
 //   K1 heal, mana and ammo each have a shop supply paid per use
 //   B1 every shop supply is not an item, names a crafted partner of its kind,
 //      gives 3/4 of the partner's heal or mana (an arrow: 3/4 of its ammo bonus,
@@ -76,7 +77,8 @@ import { HERO_KIT } from '../src/data/start-kit.js';
 import { isRune, runeTierOf } from '../src/data/runes.js';
 import { FOOD_HEAL_SCALE } from '../src/data/core-model.js';
 import { DRINK_ITEMS, DRINK_DESC } from '../src/data/drinks.js';
-import { jobFaces } from '../src/data/trades.js';
+import { jobFaces, TRADE_LEVERS } from '../src/data/trades.js';
+import { tradeCatalogue, jobRecipes, valueAt, bandStep } from '../src/core/trades.js';
 import { TARGET_MODES, HUNT_STANCES, ROLE_DEFAULTS, ACTION_SET_LIMITS } from '../src/data/rule-subjects.js';
 import { CONSUMABLE_RULES } from '../src/data/consumables.js';
 import { ABILITY_LANES, ABILITIES } from '../src/data/abilities.js';
@@ -119,6 +121,15 @@ const PER_USE_KINDS = ['heal', 'mana', 'ammo'];   // buff is parked
    automatic end ("fishing at Shrimp Spot", Tyler 2026-10-14). */
 const PLACEHOLDERS = new Set(['hunt', 'item', 'skill', 'level', 'n', 'have', 'need', 'monster', 'reason', 'activity', 'name', 'ground', 'member']);
 const BATCH_FAUCET_CAP = 5;                       // tests/recipe-yield-guard.mjs
+/* THE PRESS'S OWN WORK, one drink's share (lane/early-prices-farm, 2026-12-05; 12-targets 25.2): the floor's pay for the work a press adds,
+   floorShare x V of its kind's own work at its band's step over the set's goods, computed HERE from the lever (never the cap under test). A
+   crop the vendor does not buy (the Turnip, and every pressed crop since 1138's plot cap: a plot grows it for a seed and no work hour) still
+   leaves the press's work, which S-33 bounds by the work-hour; 5x a 0 g crop would refuse that floor pay, not a faucet. */
+const PRESS = (() => {
+  const cat = tradeCatalogue(), floorPm = Math.round(TRADE_LEVERS.store.floorShare * 1000);
+  return Object.fromEntries(jobRecipes(cat).filter((r) => r.trade === 'cooking').map((r) => [r.id,
+    Math.floor(Math.floor((floorPm * valueAt(cat.kinds[r.kind].ownUh, bandStep(r.band))) / 1000) / Math.max(1, r.out || 1))]));
+})();
 const STYLES = ['melee', 'ranged', 'magic'];
 
 const AMMO_FAMILY = { ranged: 'ranged', magic: 'magic' };
@@ -217,8 +228,8 @@ function checkDrinks(d, f) {
     if (ins.length !== 1 || !crops.has(ins[0])) f('M1', `'${id}' is not made from one Farming crop`);
     /* what the NPC PAYS, both sides (lane/job-input-ratio): a drink's book is never its sale, the edge caps a job good at its set's share
        (vendorPriceOf), and one crop presses into one drink, so the faucet is the drink's sale against its crop's */
-    const cropVendor = d.vend(ITEMS, ins[0]), drinkVendor = d.vend({ ...ITEMS, ...d.drinks }, id);
-    if (drinkVendor > BATCH_FAUCET_CAP * cropVendor) f('M1', `'${id}' sells for ${drinkVendor} g a drink from a ${cropVendor} g crop (over ${BATCH_FAUCET_CAP}x)`);
+    const cropVendor = d.vend(ITEMS, ins[0]), drinkVendor = d.vend({ ...ITEMS, ...d.drinks }, id), work = PRESS[r.id] || 0;
+    if (drinkVendor > BATCH_FAUCET_CAP * cropVendor + work) f('M1', `'${id}' sells for ${drinkVendor} g a drink from a ${cropVendor} g crop (over ${BATCH_FAUCET_CAP}x it plus the press's ${work} g of work)`);
   }
 }
 
@@ -464,6 +475,8 @@ function selftest() {
     ['B3', 'a big shop heal cheaper per point than a small one (Lobster 3.3 g vs Trout 4.0 g)', (d) => { withBasic(d, 'salted_lobster', { price: 60 }); }],
     ['M1', 'a drink that sells for over 5x its crop (the job cap stops holding it)', (d) => { const real = d.vend; d.vend = (items, id) => (id === 'turnip_juice' ? 100 : real(items, id)); }],
     ['M1', 'a drink no Cooking job makes', (d) => { d.drinkJobs = d.drinkJobs.filter((r) => r.output !== 'pumpkin_cider'); }],
+    ['M1', 'a drink from a crop the vendor does not buy paid three times its press\'s work (the work share swallows the faucet)', (d) => {
+      const real = d.vend; d.vend = (items, id) => (id === 'carrot_juice' ? 3 * Math.max(1, PRESS.drink_b1 || 0) : real(items, id)); }],
     ['L1', 'the food cooldown back at 1 s', (d) => { d.consumable = Object.freeze({ ...CONSUMABLE_RULES, laneMs: 1000 }); }],
     ...['earth', 'water', 'fire', 'ice', 'poison', 'rupture'].map((family, i) => ['B1', `a free ${family} rune behind its store row`, (d) => {
       const id = ['chalked', 'scored', 'etched', 'carved', 'graven'][i % 5] + '_' + family + '_rune';

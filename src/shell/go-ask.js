@@ -104,8 +104,9 @@ export function goAskOf(cs, hunt, how = {}) {
   const ask = r ? enterAskOf({ r, party: how.party || null, level, risk, free: [], rejoining: !!how.rejoining }) : null;
   if (!ask || ask.tell) return ask;
   const blessed = blessingsOf(cs), lv = levelOf(cs);
-  const facts = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null).split('\n');
-  return Object.assign(ask, { words: facts.concat(ask.words).join(' · ') });
+  /* a hero in range has no range line (rangeWords null): the ask is then only who it leaves in town (QA pass 16: Hunt again threw 4 times a second) */
+  const range = rangeWords(r, level, blessed ? blessed.permille : 0, risk, lv && Number.isInteger(lv.xp) ? lv.xp : null);
+  return Object.assign(ask, { words: (range ? range.split('\n') : []).concat(ask.words).join(' · ') });
 }
 
 /** The ask of Set as next hunt, the plan a Carry on follows: the same rule, its press named. */

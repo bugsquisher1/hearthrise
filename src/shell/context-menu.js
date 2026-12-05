@@ -22,6 +22,7 @@ import { refusalWords } from './intent-words.js';
 import { openFloatMenu, closeFloatMenu } from './windows/float-menu.js';
 import { escapeHtml as esc } from '../utils/dom.js';
 import { attr } from '../render/paint.js';
+import { t } from '../render/player-text.js';
 
 const LONG_PRESS_MS = 500;
 /* How long a finished action's line stays up, its menu gone. */
@@ -63,7 +64,8 @@ export function entriesFor(target, providers) {
     /* A provider may name a reason the entry is shown but off ("Party full"): its label, the button disabled. */
     let off = null;
     try { off = typeof e.off === 'function' ? e.off(target) : null; } catch (err) { off = null; }
-    out.push({ id: row.id, label: typeof off === 'string' && off ? off : typeof row.label === 'function' ? row.label(target) : row.label, run: e.run, off: typeof off === 'string' && !!off });
+    out.push({ id: row.id, label: typeof off === 'string' && off ? off : typeof row.label === 'function' ? row.label(target) : row.label, run: e.run, off: typeof off === 'string' && !!off,
+      ask: typeof row.ask === 'string' ? row.ask.replace('{name}', target.name || '') : '' });
   }
   return out;
 }
@@ -109,12 +111,20 @@ export function mountContextMenu(ctx, roots, providers) {
       el.textContent = text;
       el.hidden = false;
     };
+    let asked = '';   // the entry asked in this opening: its next press runs it (a closed menu forgets it)
     const owner = {
       label: 'Actions for ' + title,
       onAct: (action, ev, btn) => {
         const e = list.find((x) => x.id === action);
         if (!e) return;
         ev.stopPropagation();
+        /* AN ACTION AGAINST ANOTHER PLAYER ASKS ONCE (QA pass 16): its question on the menu's line, Sure? on its button; a double-click answers nothing */
+        if (e.ask && asked !== e.id) {
+          if (asked) { const was = list.find((x) => x.id === asked), b = doc.querySelector('.hw-menu [data-hs-act="' + asked + '"]'); if (was && b) b.textContent = was.label; }
+          if (ev.detail > 1) return;
+          asked = e.id; btn.textContent = t('controls.sure'); say(e.ask); return;
+        }
+        if (e.ask && ev.detail > 1) return;
         btn.disabled = true;
         /* The press answers at once (panel 2026-11-01: an invite on a slow signal read as nothing having happened). */
         say('Sending…');

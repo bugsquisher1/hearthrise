@@ -53,6 +53,10 @@ export const CLAN_TEXT = Object.freeze({
   hand_ask: 'Make {name} the clan leader? You become an officer',
   hand_done: '{name} leads the clan now',
   remove: 'Remove',
+  /* an action on another player asks once (QA pass 16: Remove took a member out on one press) */
+  kick_ask: 'Remove {name} from the clan?',
+  officer_ask: 'Make {name} an officer?',
+  member_ask: 'Make {name} a member?',
   invite_head: 'Invite',
   invite_hint: 'A hero\'s name',
   invite_go: 'Invite',

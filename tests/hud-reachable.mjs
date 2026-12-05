@@ -352,6 +352,25 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         else { await blur(page); under('1024x768 in a hunt', await drawn(page)); }
       }
       await ctx.close();
+      /* QA pass 16 (1366x768, a hunt with four seats: Chat opened in it, slid just past the panel, stood over the heroes and monsters): with no room
+         at its home it opens at the far end of the bar's row, the World's right edge, never in the middle; the hero is drawn clear of it; the page throws nothing */
+      const four = await open(partyOf4, { width: 1366, height: 768 });
+      if (!four.up || !(await wait(four.page, () => document.querySelectorAll('.hp-m').length === 4 && window.__world && window.__world.heroAt()))) fails.push('HR-19 CONTROL 1366x768 four seats: no hunt with a party of 4');
+      else {
+        await blur(four.page);
+        await four.page.keyboard.press('Enter');
+        if (!(await wait(four.page, () => document.querySelector('[data-hs-win="chat"].is-home:not(.is-leaving)')))) fails.push('HR-19 CONTROL 1366x768 four seats: Enter opened no Chat');
+        else {
+          await blur(four.page);
+          const r = await drawn(four.page);
+          const col = await four.page.evaluate(() => { const c = document.querySelector('[data-hs-win="chat"]').getBoundingClientRect(), w = document.querySelector('.hs-shell').getBoundingClientRect();
+            return { left: Math.round(c.left), right: Math.round(c.right), edge: Math.round(w.right) }; });
+          if (col.edge - col.right > 40) fails.push('HR-19 1366x768 four seats: Chat opened in the hunt stands at x ' + col.left + '..' + col.right + ', in the middle of the World, not at its far end (' + col.edge + ')');
+          if (col.left < r.x + 24 && col.right > r.x - 24) fails.push('HR-19 1366x768 four seats: Chat at x ' + col.left + '..' + col.right + ' lies on the hero drawn at ' + r.x);
+        }
+        if (four.errors.length) fails.push('HR-19 1366x768 four seats: page errors: ' + four.errors.slice(0, 2).join(' | '));
+      }
+      await four.ctx.close();
     }
 
     if (run('HR-20')) { // HR-20 a phone's sheet never hides the hero
@@ -983,6 +1002,7 @@ const MUTANTS = [
   ['the away card\'s OK scrolls off a phone (HR-12)', 'src/styles/summary.css', '  .haway-foot { position: sticky; z-index: 1; bottom: -10px;', '  .haway-foot { position: static; z-index: 1; bottom: -10px;'],
   ['the desktop\'s room reaches the phone (HR-8)', 'src/shell/hud-room.js', 'if (phone) { if (!room.has(e)) room.set(e, null); continue; }', ''],
   ['the launcher row stays at the top of the page, over the banner (HR-10)', 'src/styles/app.css', '.client-page.has-new-version .app { position: relative; flex: 1;', '.client-page.has-new-version .app { flex: 1;'],
+  ['Chat opened in a hunt slides out over the fight (HR-19, QA pass 16)', 'src/shell/shell.js', 'RESIZE_MIN.h, !hunting);', 'RESIZE_MIN.h, true);'],
 ];
 
 async function main() {

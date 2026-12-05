@@ -346,9 +346,12 @@ export function homeAboveBar(pane, bars, gap, bottom, boxHeight) {
  * to use) it slides right past the widgets in its way, as far as it must. If no left clears them inside
  * `boxWidth`, it keeps its home column and the room, however small: the widget stays readable and clickable.
  * `pane` {left, width} is the window's HOME column; rects {left, top, width, height} in the box's px.
+ * `slide` false (a hunt): it never stops in the middle of the World, where the camera holds the fight (QA pass 16, 1366x768 with four
+ * seats: slid just past the party panel, Chat opened in the hunt stood over the heroes and the monsters). Cramped at home, it goes to the
+ * far end of the bar's row (the World's right edge), the corner furthest from the fight, under the widgets there as far as they leave room.
  * Returns {left, bottom, max} (`max` null when nothing caps it). Pure.
  */
-export function homeAt(pane, bars, tops, gap, bottom, box, minH) {
+export function homeAt(pane, bars, tops, gap, bottom, box, minH, slide = true) {
   const fit = (left) => {
     const col = { left, width: pane.width };
     const at = homeAboveBar(col, bars, gap, bottom, box.height);
@@ -361,6 +364,8 @@ export function homeAt(pane, bars, tops, gap, bottom, box, minH) {
     return { left, low: over.filter((q) => room(q) < minH), bottom: at.bottom, max };
   };
   const home = fit(pane.left);
+  /* a hunt's far end, which it keeps with no room either: over the right column's foot (the analyzer's), never the party's seats, never the fight */
+  if (!slide && home.low.length) { const far = fit(Math.max(pane.left, Math.round(box.width - gap - pane.width))); return { left: far.left, bottom: far.bottom, max: far.max }; }
   let at = home;
   for (let n = 0; n <= tops.length && at.low.length; n++) {
     const left = Math.max(...at.low.map((q) => q.left + q.width)) + gap;

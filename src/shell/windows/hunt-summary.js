@@ -186,6 +186,8 @@ export function renderHuntSummary() {
        the first card); the gold press is the first open Back in town step, else "Hunt again" */
     + '<button type="button" class="hh-tool is-link" data-hs-act="coach-next" hidden></button>'
     + '<button type="button" class="hh-tool is-primary" data-hs-act="again">' + t('controls.hunt_again') + '</button>'
+    /* Wait: the leader's other answer to "Corwenna is away", as Hunts' Enter's (go-ask.js), only while that ask stands (QA pass 16) */
+    + '<button type="button" class="hh-tool" data-hs-act="ask-wait" hidden>' + t('hunts.wait') + '</button>'
     /* after a ground outgrown, the next ground in Hunt again's place: a link (../goto.js), so it is in view as the window opens (audit 2026-11-19 L2);
        shown only as the window's gold press (is-primary below), so it is never drawn as a text link */
     + '<button type="button" class="hh-tool" data-hs-act="next-ground" hidden></button>'
@@ -318,7 +320,9 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
-    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(ask && askStands(sc, ask.key) ? ask : null) : own ? againAllWords(own.length) : t(againWord(partyMembershipOf(cs), route)));
+    const armed = ask && askStands(sc, ask.key) ? ask : null;
+    text(go, trainAgain ? t('training.card_again') : askUp(sc) && !blessAsked(sc) ? askedPressWords(armed) : own ? againAllWords(own.length) : t(againWord(partyMembershipOf(cs), route)));
+    prop(root.querySelector('[data-hs-act="ask-wait"]'), 'hidden', trainAgain || !(armed && armed.without));
     /* a hero at a job goes nowhere (job-words.js): its own, or an own hero's in the party this press would start; a member's press back into its
        party's hunt walks it in alone, so only its own (pressJobBlock, QA pass 9) */
     const job = huntOpen || trainAgain ? '' : pressJobBlock(cs, ctx.peers(), !route || route.how === 'party');
@@ -505,6 +509,8 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
     return true;
   }
   if (action === 'expand') { ctx.show('storage'); return true; }
+  /* Wait: the leader keeps the party in town for the seat that is away; nothing is sent, the ask goes */
+  if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }
   if (action === 'again') {
     const list = summariesOf(cs);
     const cur = list.find((s) => s.id === sc.pick) || list[0];

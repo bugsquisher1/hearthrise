@@ -823,6 +823,10 @@ async function runTests(mods) {
       { left: 12, bottom: 146, max: 211 }, 'at 1440x900 the chat shrinks to end 12 px under the panel');
     eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, hbar], 12, 44, { width: 1348, height: 697 }, 160),
       { left: 274, bottom: 146, max: 485 }, 'at 1366x768 the room under the panel is too short: it slides right past the panel, not the far bar');
+    eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, hbar], 12, 44, { width: 1348, height: 697 }, 160, false),
+      { left: 936, bottom: 146, max: 485 }, 'in a hunt (QA pass 16) it never stops beside the panel over the fight: the far end of the bar\'s row');
+    eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4, { left: 900, top: 12, width: 436, height: 500 }], 12, 44, { width: 1348, height: 697 }, 160, false),
+      { left: 936, bottom: 146, max: 27 }, 'in a hunt with the far end taken too: still the far end (over its foot, never the seats or the middle)');
     eq(HUD.homeAt({ left: 12, width: 400 }, [{ left: 70, top: 563, width: 964, height: 126 }], [party4], 12, 44, { width: 600, height: 697 }, 160),
       { left: 12, bottom: 146, max: 79 }, 'no room to slide: it stays home, under the panel, however short');
     eq(HUD.homeAt({ left: 12, width: 400 }, [], [], 12, 44, { width: 1422, height: 829 }, 160), { left: 12, bottom: 44, max: null }, 'nothing near: home, uncapped');
@@ -2018,6 +2022,8 @@ const MUTANTS = [
   { test: 'H12', file: HUD_FILE, from: "  return { bottom: Math.max(bottom, Math.round(boxHeight - top + gap)), max: Math.max(0, Math.round(top - 2 * gap)) };", to: '  return { bottom, max: null };' },
   { test: 'H12', file: HUD_FILE, from: '    if (left + pane.width > box.width - gap) break;\n    at = fit(left);', to: '    break;' },
   { test: 'H12', file: HUD_FILE, from: '    return { left, low: over.filter((q) => room(q) < minH), bottom: at.bottom, max };', to: '    return { left, low: over, bottom: at.bottom, max };' },
+  /* QA pass 16: in a hunt, cramped at home, Chat goes to the far end, never beside the panel over the fight */
+  { test: 'H12', file: HUD_FILE, from: '  if (!slide && home.low.length) { const far = fit(', to: '  if (false) { const far = fit(' },
   { test: 'R4', file: 'src/session/residue.js', from: '  winSize: sanitizeWinSize,', to: '  winSize: (v) => v,' },
   /* H13: the v0.2.38 loop itself (rounded, moved without rising, no cap): it spins on a fractional bottom */
   { test: 'H13', file: HUD_FILE,

@@ -10,7 +10,7 @@
 //
 //   BE-1  the Storage bag's head reads "N of 100 stacks" and Expand shows the SERVER's price (hr_bag_expand_view = hr_unlock_offers bank.0)
 //   BE-2  with no gold, Expand is off and says why in words
-//   BE-3  with the gold, one press sends unlock_buy; the head reads "of 120 stacks" and the button the server's bank.1 price
+//   BE-3  with the gold, the first press asks its price (QA pass 16: gold for a thing kept asks once) and sends nothing, the next sends unlock_buy; the head reads "of 120 stacks" and the button the server's bank.1 price
 //   BE-4  a reload keeps the 120 (the server's cap, player_state.bank_cap), the purse moved by exactly the price
 //   BE-5  no console errors, nothing left the machine
 // mutant-anchors: none — a manual walk of the real game
@@ -71,6 +71,11 @@ try {
   await a.reload(); await page.waitForSelector('.hs-launchers'); await openStore();
   await page.waitForFunction(() => !document.querySelector('.hw-store [data-hs-act="expand"]').disabled);
   if (shots) await a.shot('storage-ready');
+  await page.click('.hw-store [data-hs-act="expand"]');
+  await page.waitForTimeout(800);
+  const asked = await read(), askedLine = await page.evaluate(() => document.querySelector('.hw-store-msg, [data-hs-win="storage"] .hh-intent-msg')?.textContent || '');
+  step('BE-3 the first press asks its price', asked.btn === t('controls.sure') && / of 100 stacks$/.test(asked.head) && askedLine === t('controls.pay_ask', { price: fmt(p0), left: '7' }), JSON.stringify(asked) + ' | ' + askedLine);
+  await page.waitForTimeout(700);
   await page.click('.hw-store [data-hs-act="expand"]');
   await page.waitForFunction(() => / of 120 stacks$/.test(document.querySelector('.hw-store [data-n="bag"]').textContent), null, { timeout: 20000 }).catch(() => {});
   r = await read();

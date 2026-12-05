@@ -10,7 +10,7 @@
 // ci-run: node tests/confirm-press.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/confirm-press.mjs --mutate
 //
-// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js
+// mutant-anchors: src/shell/room-death.js src/shell/windows/inventory/grid.js src/shell/windows/boss-call-pane.js src/shell/windows/boss-hall-pane.js src/shell/armed-ask.js src/shell/go-ask.js src/shell/press-ack.js src/shell/carry-on.js src/shell/shell.js src/shell/windows/hunt-summary.js src/shell/windows/company-pane.js src/shell/windows/away.js src/shell/widgets/alerts.js src/shell/windows/services.js src/shell/windows/shop.js src/shell/windows/inventory/state.js src/shell/windows/house.js src/session/hunt-sections.js src/shell/hero-face.js src/shell/bag-model.js src/shell/intent-words.js src/shell/windows/clan.js src/shell/windows/inventory/key-ring.js src/shell/windows/chat-crier.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real buttons are pressed.
 //   CP-GO     F3 (P1: a hero died on one press): over a ground above the hero, the end card's Hunt again, Hunts' Enter and Set as next hunt each ask first
@@ -76,6 +76,7 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/party-roster.js': 'src/shell/windows/party.js',
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
+  'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
 });
 const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
 export function sweep(read, files) {
@@ -233,6 +234,85 @@ async function checks(overrides, shots, opts = {}) {
       await near.ctx.close();
     }
 
+    /* ── CP-SEAT (QA pass 16, P1: the leader's Hunt again did nothing with a seat away, and the card threw 4 times a second): in range, the end card asks
+       what Enter asks, "Mira is away", Go without Mira and Wait; Wait sends nothing; the answer is ONE hr_hunt_party_start; the page throws nothing ── */
+    if (runs('CP-SEAT')) {
+      const lead = await open({ mutateEnv: (e) => {
+        homeFrom(IN)(e); e.state.level_xp = charXpForLevel(20);
+        e.party = { id: 'eeeeeeee-0000-4000-8000-00000000aa16', self_seat: 0, leader_seat: 0, max: 4, hunt: null,
+          members: [{ seat: 0, name: e.name || 'Tyler', level: 20, weapon: 'sword', hunting: false }, { seat: 1, name: 'Mira', level: 20, weapon: 'staff', hunting: false, away: true, seat_ms: 420000 }] };
+      } });
+      if (!lead.up) fails.push('CP-SEAT CONTROL: the page did not mount');
+      else {
+        const p = lead.page, W = '[data-hs-act="ask-wait"]';
+        if (!(await wait(p, () => document.querySelector('[data-hs-win="hunt-summary"] [data-hs-act="again"]'), null, 4000))) await openWin(p, 'l', 'hunt-summary');
+        await p.waitForTimeout(600);
+        const card = () => p.evaluate(([q, w]) => { const b = document.querySelector(q + '[data-hs-act="again"]'), x = document.querySelector(q + w);
+          return [b && b.textContent, (document.querySelector(q + '.hh-intent-msg') || {}).textContent, x && !x.hidden ? x.textContent : '-'].join(' | '); }, [S, W]);
+        const starts = () => sent(lead.s, 'hr_hunt_party_start').length;
+        if (await card() !== 'Hunt again |  | -') fails.push('CP-SEAT CONTROL: the leader\'s card reads ' + JSON.stringify(await card()));
+        await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 600 });
+        if (await card() !== 'Go without Mira | Mira is away | Wait' || starts()) fails.push('CP-SEAT the first Hunt again with Mira away reads ' + JSON.stringify(await card()) + ' and started ' + starts());
+        await press(p, S + W, 'CP-SEAT', { ms: 400 });
+        if (await card() !== 'Hunt again |  | -' || starts()) fails.push('CP-SEAT Wait reads ' + JSON.stringify(await card()) + ' and started ' + starts());
+        await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 400 });
+        await apart(p);
+        await press(p, S + '[data-hs-act="again"]', 'CP-SEAT', { ms: 800 });
+        if (starts() !== 1 || lead.s.calls.find((c) => c.name === 'hr_hunt_party_start').body.p_hunt !== IN) fails.push('CP-SEAT Go without Mira started ' + starts());
+        if (lead.errors.length) fails.push('CP-SEAT console errors: ' + lead.errors.join(' | ').slice(0, 300));
+      }
+      await lead.ctx.close();
+    }
+
+    /* ── CP-SHORT (QA pass 16: 3,200 gp was asked "Pay 100,000 gp? · Gold left: 0", then refused; a Level 1 saw "Cry it: 1,000 gp" over "Requires Level 10"):
+       a paid press the server's purse can't pay reads "Need <price>", off, and sends nothing (the clan's founding, the Key Ring); under the Crier's Level the
+       bar offers no price, the requirement is its line ── */
+    if (runs('CP-SHORT')) {
+      const poor = await open({ mutateEnv: (e) => {
+        homeFrom(NEAR)(e);
+        e.state = Object.assign({}, e.state, { gold: 3200, level_xp: charXpForLevel(5) });
+        e.key_ring = { unlocked: false, keys: [], offer: { offer: 'key_ring.0', gold: 25000 } };
+      } });
+      if (!poor.up) fails.push('CP-SHORT CONTROL: the page did not mount');
+      else {
+        const p = poor.page, K = '[data-hs-win="clan"] ', T = '[data-hs-win="chat"] ', I = '[data-hs-win="inventory"] ';
+        await p.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
+          const name = r.request().url().split('?')[0].split('/').pop(), ok = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+          if (/^hr_clan_(found|name_check)$|^hr_crier_send$/.test(name)) { poor.s.calls.push({ name, body: JSON.parse(r.request().postData() || '{}') }); return ok({ ok: true }); }
+          if (name === 'hr_clan_roster') return ok({ ok: true, clan: null, price: 100000, invites: [] });
+          if (name === 'hr_clan_browser') return ok({ ok: true, clans: [] });
+          if (name === 'hr_town_sinks_view') return ok({ ok: true, powder: { n: 0, per_day: 5, price: 2000 }, round: { n: 0, per_day: 2, price: 5000 },
+            crier: { n: 0, per_day: 3, price: 1000, min_level: 10, max_letters: 120, last_line: 'Selling hides', muted_until: null } });
+          return r.fallback();
+        });
+        const spent = () => poor.s.calls.filter((c) => /^hr_clan_(found|name_check)$|^hr_crier_send$/.test(c.name) || (c.name === 'hr-accrue' && c.body.verb === 'unlock_buy')).length;
+        const off = (q) => p.evaluate((s) => { const b = document.querySelector(s); return b ? (b.disabled ? 'off: ' : 'on: ') + b.textContent : 'none'; }, q);
+        await press(p, '[data-hs-group="social"]', 'CP-SHORT');
+        await press(p, '[data-hs-open="clan"]', 'CP-SHORT');
+        if (!(await wait(p, (q) => /Need|Found/.test((document.querySelector(q) || {}).textContent || ''), K + '[data-hs-act="found"]'))) fails.push('CP-SHORT CONTROL: the clan quotes no price');
+        else {
+          await p.fill(K + '.hcl-fname', 'The Wardens'); await p.fill(K + '.hcl-ftag', 'WRD');
+          await p.click(K + '[data-hs-act="found"]', { force: true, timeout: 1500 }).catch(() => null);
+          await p.waitForTimeout(500);
+          const f = await off(K + '[data-hs-act="found"]');
+          if (f !== 'off: Need 100,000 gp' || spent()) fails.push('CP-SHORT founding a clan with 3,200 gp reads ' + JSON.stringify(f) + ', line ' + JSON.stringify(await says(p, K + '.hcl-msg', K + '.hcl-msg')) + ', and sent ' + spent());
+        }
+        if (await openWin(p, 'b', 'inventory')) {
+          await press(p, I + '.hw-tab[data-tab="ring"]', 'CP-SHORT');
+          await p.click(I + '[data-hs-act="ring-unlock"]', { force: true, timeout: 1500 }).catch(() => null);
+          await p.waitForTimeout(500);
+          const k = await off(I + '[data-hs-act="ring-unlock"]');
+          if (k !== 'off: Need 25,000 gp' || spent()) fails.push('CP-SHORT the Key Ring with 3,200 gp reads ' + JSON.stringify(k) + ' and sent ' + spent());
+        } else fails.push('CP-SHORT B did not open the bag');
+        await p.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
+        if (!(await wait(p, (q) => /Requires Level 10/.test((document.querySelector(q + '.hc-crier-msg') || {}).textContent || ''), T))) fails.push('CP-SHORT CONTROL: the Crier never says its Level');
+        const bar = await p.evaluate((q) => { const d = document.querySelector(q + '.hc-crier-do'); return { shown: !!d && !d.hidden && d.getClientRects().length > 0, line: document.querySelector(q + '.hc-crier-msg').textContent }; }, T);
+        if (bar.shown || !/^Requires Level 10 \(.+: Level 5\)$/.test(bar.line)) fails.push('CP-SHORT a Level 5 hero\'s Crier bar offers its price (' + bar.shown + ') over ' + JSON.stringify(bar.line));
+        if (poor.errors.length) fails.push('CP-SHORT console errors: ' + poor.errors.join(' | ').slice(0, 300));
+      }
+      await poor.ctx.close();
+    }
+
     /* ── the Shop and the bag ── */
     if (runs('CP-LEAVE', 'CP-MOVED', 'CP-TWICE', 'CP-WORDS', 'CP-AGE')) {
       const { ctx, page, s, up } = await open({ mutateEnv: homeFrom(NEAR) });
@@ -324,6 +404,7 @@ async function checks(overrides, shots, opts = {}) {
         homeFrom(NEAR)(e);
         e.state = Object.assign({}, e.state, { gold: 127449 });
         e.titles = { worn: null, rows: [{ id: 'ratbane', words: 'Ratbane', have: 2500, kills: 2500, price: 1500, held: false, worn: false }] };
+        e.key_ring = { unlocked: false, keys: [], offer: { offer: 'key_ring.0', gold: 25000 } };
       } });
       if (!up) fails.push('CP-GOLD CONTROL: the page did not mount');
       else {
@@ -357,7 +438,7 @@ async function checks(overrides, shots, opts = {}) {
             gold: 0, place: null, last_gift: null, finished: false, plaque: [] });
           return r.fallback();
         });
-        const paid = () => s.calls.filter((c) => /hr_(clan_found|title_buy|town_show|town_works_give|crier_send)$/.test(c.name)).length;
+        const paid = () => s.calls.filter((c) => /hr_(clan_found|title_buy|town_show|town_works_give|crier_send)$/.test(c.name) || (c.name === 'hr-accrue' && c.body.verb === 'unlock_buy')).length;
         const says2 = (b, l) => says(page, b, l);
         /* each: the window is up, its press, its line; a double-click asks and pays nothing, the next press is the answer and sends ONE */
         const asks = async (what, btn, line, gp, word) => {
@@ -415,6 +496,17 @@ async function checks(overrides, shots, opts = {}) {
             await press(page, HAND, 'CP-GOLD', { ms: 600 });
             const sent = s.calls.filter((c) => c.name === 'hr_clan_rank');
             if (sent.length !== 1 || sent[0].body.p_rank !== 'leader' || sent[0].body.p_target !== UID_KELL) fails.push('CP-GOLD the answer sent ' + JSON.stringify(sent));
+            /* QA pass 16: Remove and a rank are actions on another player: each asks once, naming them; the answer sends ONE */
+            for (const [act, rpc, ask] of [['kick', 'clan_kick', 'Remove Kell from the clan?'], ['rank', 'hr_clan_rank', 'Make Kell an officer?']]) {
+              const B = K + '[data-hs-act="' + act + '"][data-id="' + UID_KELL + '"]', n0 = s.calls.filter((c) => c.name === rpc).length;
+              await apart(page);
+              await press(page, B, 'CP-GOLD', { dbl: true, ms: 700 });
+              const q = await says2(B, K + '.hcl-msg');
+              if (s.calls.filter((c) => c.name === rpc).length !== n0 || q !== 'Sure? | ' + ask) fails.push('CP-GOLD the clan\'s ' + act + ' on Kell sent ' + (s.calls.filter((c) => c.name === rpc).length - n0) + ' on a double-click and reads ' + JSON.stringify(q) + ' (QA 16: Remove went on one press)');
+              await apart(page);
+              await press(page, B, 'CP-GOLD', { ms: 600 });
+              if (s.calls.filter((c) => c.name === rpc).length !== n0 + 1) fails.push('CP-GOLD the answer to the clan\'s ' + act + ' sent ' + (s.calls.filter((c) => c.name === rpc).length - n0));
+            }
           }
         }
         if (await openWin(page, 'x', 'havora')) {
@@ -434,6 +526,11 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, C + '[data-tab="titles"]', 'CP-GOLD');
           await asks('a title', C + '[data-hs-act="title-go"][data-title="ratbane"]', C + '.hw-cs-titles .hh-intent-msg', 1500, 'Claim');
         } else fails.push('CP-GOLD C did not open Character');
+        /* QA pass 16: the Key Ring took 25,000 gp on one press */
+        if (await openWin(page, 'b', 'inventory')) {
+          await press(page, '[data-hs-win="inventory"] .hw-tab[data-tab="ring"]', 'CP-GOLD');
+          await asks('the Key Ring', '[data-hs-win="inventory"] [data-hs-act="ring-unlock"]', '[data-hs-win="inventory"] .hh-intent-msg', 25000, 'Unlock');
+        } else fails.push('CP-GOLD B did not open the bag');
         await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         await page.waitForTimeout(700);
         await page.fill(T + '.hc-field', 'Selling hides').catch(() => null);
@@ -786,6 +883,17 @@ const MUTANTS = [
   ['CP-CLAN-NO Decline names no clan', 'src/session/clan-intents.js', "server.rpc('hr_clan_invite_decline', { p_clan: id })", "server.rpc('hr_clan_invite_decline', {})"],
   ['CP-CLAN-NO the window\'s invite has no Decline', 'src/shell/windows/clan.js', "      + '<button type=\"button\" class=\"hh-tool\" data-hs-act=\"decline\" data-id=\"' + esc(c.id) + '\">' + esc(t('clan.decline')) + '</button></span></li>'),", "      + '</span></li>'),"],
   ['CP-CLAN-NO the window\'s Decline joins', 'src/shell/windows/clan.js', 'settle(ctx, body, st, decline(ctx.account, id),', 'settle(ctx, body, st, join(ctx.account, id),'],
+  /* QA pass 16: Hunt again with a seat away asks what Enter asks, and throws nothing */
+  ['CP-SEAT Hunt again with a seat away throws', 'src/shell/go-ask.js', "(range ? range.split('\\n') : [])", "range.split('\\n')"],
+  ['CP-SEAT the end card offers no Wait', 'src/shell/windows/hunt-summary.js', "'hidden', trainAgain || !(armed && armed.without));", "'hidden', true);"],
+  ['CP-SEAT Wait starts the party', 'src/shell/windows/hunt-summary.js', "  if (action === 'ask-wait') { dropAsk(sc); repaint(); return true; }\n", ''],
+  /* QA pass 16: a price the purse can't pay is off, said as its need, and asks nothing */
+  ['CP-SHORT a short purse is asked the price', 'src/shell/intent-words.js', '  return Number.isSafeInteger(purse) && Number.isSafeInteger(price) && price > purse;', '  return false;'],
+  ['CP-SHORT the clan\'s founding is on for a short purse', 'src/shell/windows/clan.js', " || !quoted || purseShort(ctx.character, r.price));", ' || !quoted);'],
+  ['CP-SHORT the Key Ring is on for a short purse', 'src/shell/windows/inventory/key-ring.js', " || (!!ring.offer && purseShort(st.cs, ring.offer.gold)));", ');'],
+  ['CP-SHORT the Crier offers its price under its Level', 'src/shell/windows/chat-crier.js', "  prop(body.querySelector('.hc-crier-do'), 'hidden', !!need);\n", ''],
+  ['CP-GOLD the Key Ring is unlocked on one press', 'src/shell/windows/inventory/key-ring.js', "  if (paysFirst(st.sc, st.cs, 'ring', shown)) { repaint(); return; }\n", ''],
+  ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
   ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],

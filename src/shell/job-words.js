@@ -155,7 +155,7 @@ export function feeShort(cs, fee) {
   return purse !== null && fee > purse ? t('work.job_fee_short', { fee: gold(fee), short: gold(fee - purse) }) : t('work.job_fee', { fee: gold(fee) });
 }
 
-const DOING = Object.freeze({ hunt: 'work.block_hunt', artisan: 'work.block_fuel', trade_job: 'work.block_job_on' });
+const DOING = Object.freeze({ hunt: 'work.block_hunt', trade_job: 'work.block_job_on' });
 
 /** A refused job press, or any press a job refused, as a label; null when the shared table says it. */
 export function jobRefusal(r, cs) {

@@ -35,12 +35,10 @@
 //         a kind chip and the search narrow both Storage grids, Count orders by the
 //         stack, Newest puts the stack just stored first, and the chip and sort are
 //         remembered (ONE residue put naming storeView) and come back after a reload
-//   AW-19 FUEL THE HEARTH (Tyler live 10-18, "can't bury bones"; 10-25: Inner Flame replaces
-//         Prayer): bones offer Burn all N; it is ONE set_activity { kind:'artisan', id:'fuel_bones' }
-//         and nothing else, the Fueling line reads the server's pointer, Stop is ONE set_activity
-//         idle and says what the server burned, and the bag and the Inner Flame XP change only from
-//         the envelope (and stay after a reload); a fuel above the server's Inner Flame says so in
-//         words and sends nothing
+//   AW-19 NO FUEL RUN (the old Inner Flame skill and the Great Hearth's fuel runs retired together,
+//         lane/cloud-retire-flame-skill 2026-12-05; before, Tyler live 10-18 "can't bury bones"): Bones
+//         and Big Bones offer no Burn all (their first press is Sell), nothing sends a set_activity,
+//         and the stacks stay the server's, after a reload too
 //   AW-20 COOK IS A JOB (playtest 10-22: Raw Wolf Meat sold for 1 gp, nothing said it cooks; 09-crafting
 //         4.17: no bench): a raw fish a Cooking job takes offers Cook, which opens the Work window on
 //         that job's row and sends nothing; the bag moves only from the server
@@ -258,14 +256,6 @@ async function checks(overrides, shots, opts) {
       const shift = (from, to, id, n) => { from[id] -= n; if (!from[id]) delete from[id]; to[id] = (to[id] || 0) + n; };
       s.onCall = (name, b) => {
         if (name === 'hr_bank_move' && s.reply.ok !== false) { if (b.p_dir === 'deposit') shift(s.env.inventory, s.env.bank, b.p_item, b.p_qty); else shift(s.env.bank, s.env.inventory, b.p_item, b.p_qty); }
-        if (name === 'hr-accrue' && b.verb === 'set_activity') {
-          if (b.activity.kind === 'artisan') Object.assign(s.env.state, { active_kind: 'artisan', active_id: b.activity.id });
-          else {
-            const inv = s.env.inventory;
-            if (s.env.state.active_id === 'fuel_bones') { s.env.skills.inner_flame.xp += 6 * (inv.bones || 0); delete inv.bones; }
-            Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
-          }
-        }
       };
       const sc = (side, id) => page.evaluate(([sd, i]) => { const li = document.querySelector('[data-hs-win="storage"] .hw-pockets[data-side="' + sd + '"] .hw-pocket[data-item="' + i + '"]'); return li ? (li.querySelector('.hw-count').textContent || '1') : null; }, [side, id]);
       if (!up) fails.push('AW-18 the town did not mount');
@@ -361,40 +351,27 @@ async function checks(overrides, shots, opts) {
           }
           if (shots) await shot(page, 'alpha-1440x900-storage');
         }
-        /* AW-19 the Hearth: the bones' primary is Burn all 8; ONE set_activity; Stop collects; the server's numbers only */
+        /* AW-19 no fuel run: the bones and the big bones offer no Burn all, nothing is sent, the stacks stay the server's */
         await openWin(page, 'b', 'inventory');
-        await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="bones"]');
-        const prim = await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]').textContent);
-        if (prim !== 'Burn all 8') fails.push('AW-19 the bones offer "' + prim + '", not Burn all 8');
+        const firstPress = async (id) => {
+          await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="' + id + '"]');
+          await page.waitForTimeout(200);
+          return page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]'); return b && !b.hidden ? b.textContent : null; });
+        };
+        const bonesSays = await firstPress('bones'), bigSays = await firstPress('big_bones');
+        if (/burn/i.test(String(bonesSays)) || bonesSays === null) fails.push('AW-19 the bones offer ' + JSON.stringify(bonesSays) + ', not Sell (no fuel run is left)');
+        if (/burn/i.test(String(bigSays)) || bigSays === null) fails.push('AW-19 the big bones offer ' + JSON.stringify(bigSays) + ', not Sell (no fuel run is left)');
+        const menuBurn = await page.evaluate(() => !!document.querySelector('.hw-menu [data-hs-act="m-bury"]'));
+        if (menuBurn) fails.push('AW-19 an item menu still carries a Burn all');
+        if (sent(s, 'hr-accrue', 'set_activity').length) fails.push('AW-19 a press sent a town intent: ' + JSON.stringify(sent(s, 'hr-accrue', 'set_activity').map((c) => c.body)));
+        if ((await count(page, 'bones')) !== '8' || (await count(page, 'big_bones')) !== '2') fails.push('AW-19 the bag moved: bones x' + (await count(page, 'bones')) + ', big bones x' + (await count(page, 'big_bones')));
+        if (shots) await shot(page, 'alpha-1440x900-bones');
+        if (!(await reloadAndPlay(page))) fails.push('AW-19 the reload did not come back');
         else {
-          await page.click('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]');
-          await page.waitForTimeout(800);
-          const go = sent(s, 'hr-accrue', 'set_activity');
-          if (go.length !== 1 || JSON.stringify(go[0].body.activity) !== '{"kind":"artisan","id":"fuel_bones"}' || Object.keys(go[0].body).sort().join() !== 'activity,intentId,slot,verb')
-            fails.push('AW-19 Burn all sent ' + JSON.stringify(go.map((c) => c.body)));
-          const line = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hw-burying'); return b && b.classList.contains('is-on') ? b.textContent : ''; });
-          if (!/^Fueling the Great Hearth with Bones · 8 left/.test(line)) fails.push('AW-19 no Fueling line from the server pointer: ' + JSON.stringify(line));
-          if ((await count(page, 'bones')) !== '8') fails.push('AW-19 the bag painted the bury before the server paid it: bones x' + (await count(page, 'bones')));
-          if (shots) await shot(page, 'alpha-1440x900-burying');
-          await page.click('[data-hs-win="inventory"] [data-hs-act="bury-stop"]');
-          await page.waitForTimeout(800);
-          const stop = sent(s, 'hr-accrue', 'set_activity').slice(1);
-          if (stop.length !== 1 || JSON.stringify(stop[0].body.activity) !== '{"kind":"idle"}') fails.push('AW-19 Stop sent ' + JSON.stringify(stop.map((c) => c.body)));
-          const after = await page.evaluate(() => ({ bones: !!document.querySelector('[data-hs-win="inventory"] .hw-pocket[data-item="bones"]'), msg: document.querySelector('[data-hs-win="inventory"] .hh-intent-msg').textContent }));
-          if (after.bones || !/: 8 Bones burned in the Great Hearth · Inner Flame \d+$/.test(after.msg)) fails.push('AW-19 after the server burnt them: ' + JSON.stringify(after));
-          if (!(await reloadAndPlay(page))) fails.push('AW-19 the reload did not come back');
-          else {
-            await openWin(page, 'b', 'inventory');
-            await page.waitForTimeout(300);
-            if (await page.$('[data-hs-win="inventory"] .hw-pocket[data-item="bones"]')) fails.push('AW-19 the bones came back after a reload');
-            /* AW-19 a fuel above the server's Inner Flame (Big Bones need 15; the hero has 2) says so in words and sends nothing */
-            await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="big_bones"]');
-            const big = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]'); return b && !b.hidden ? b.textContent : null; });
-            if (big !== 'Burn all 2') fails.push('AW-19 the big bones offer ' + JSON.stringify(big) + ', not Burn all 2');
-            else if (!(await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hw-pick [data-hs-act="primary"]').disabled))) fails.push('AW-19 Burn all above the level is on');
-            await page.waitForTimeout(300);
-            const low = await page.evaluate(() => document.querySelector('[data-hs-win="inventory"] .hw-pick-why').textContent);
-            if (big === 'Burn all 2' && (low !== 'Big Bones: requires Inner Flame 15, now 2' || sent(s, 'hr-accrue', 'set_activity').length !== 2)) fails.push('AW-19 Burn all above the level said ' + JSON.stringify(low));
+          await openWin(page, 'b', 'inventory');
+          await page.waitForTimeout(300);
+          if ((await count(page, 'bones')) !== '8') fails.push('AW-19 after a reload the bones read x' + (await count(page, 'bones')));
+          {
             /* AW-20 Cook: the raw fish's item menu offers its Cooking job by name (its primary is Eat: it heals), a link to the job in the Work
                window; it sends nothing and the bag stays the server's */
             await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="shrimp"]', { button: 'right' });
@@ -407,7 +384,7 @@ async function checks(overrides, shots, opts) {
               const at = await page.evaluate(() => ({ win: !!document.querySelector('[data-hs-win="skills-trade"] [data-hs-built]'),
                 row: !!document.querySelector('[data-hs-win="skills-trade"] .hw-job[data-id="meal_b0"]') }));
               if (!at.win || !at.row) fails.push('AW-20 Cook did not open the Work window on its job: ' + JSON.stringify(at));
-              if (sent(s, 'hr-accrue', 'set_activity').length !== 2) fails.push('AW-20 Cook sent a town intent: ' + JSON.stringify(sent(s, 'hr-accrue', 'set_activity').slice(2).map((c) => c.body)));
+              if (sent(s, 'hr-accrue', 'set_activity').length) fails.push('AW-20 Cook sent a town intent: ' + JSON.stringify(sent(s, 'hr-accrue', 'set_activity').map((c) => c.body)));
               if (shots) await shot(page, 'alpha-1440x900-cook-job');
               await openWin(page, 'b', 'inventory');
               if ((await count(page, 'shrimp')) !== '4') fails.push('AW-20 the bag moved on Cook: shrimp x' + (await count(page, 'shrimp')));
@@ -509,10 +486,9 @@ const MUTANTS = [
   ['AW-18m Deposit all materials sends nothing (audit A8)', 'src/shell/windows/storage.js', "ids.length && ctx.account) then(moveMany(ctx.account, cs, sc, repaint, ids, 'deposit'));", 'ids.length && ctx.account) void ids;'],
   ['AW-18m Deposit all materials takes a locked stack (audit A8)', 'src/shell/storage-model.js', "if (kindOf(r.id) !== 'material' || (locked && locked.has(r.id))) continue;", "if (kindOf(r.id) !== 'material') continue;"],
   ['the Storage chip and sort are not applied', 'src/shell/windows/storage.js', '  const o = { cat: prefs.cat, query: sc.query, sort: prefs.sort,', "  const o = { cat: 'all', query: sc.query, sort: 'name',"],
-  ['bones offer no Bury', 'src/shell/windows/inventory/state.js', "  if (br) return ['bury', buryLabel(br, buryQty(st.cs, id), st.cs)];\n", ''],
-  ['Stop does not collect', 'src/shell/windows/inventory/bury.js', "cs.edgeIntent('set_activity', { activity: { kind: 'idle' } })", "Promise.resolve({ ok: true })"],
+  /* (the fuel run's three, Bury on the bones, Stop collecting and the Hearth's level gate, retired with the fuel runs and the old Inner
+     Flame skill, lane/cloud-retire-flame-skill 2026-12-05: AW-19 now holds that no Burn all is offered) */
   ['raw food offers no Cook', 'src/shell/bag-model.js', "      if (j.trade !== 'cooking' || kindOf(j.face) !== 'food') continue;", '      continue;'],
-  ['the Hearth ignores the server level', 'src/shell/windows/inventory/bury.js', "  if (lv < (e.recipe.req || 1)) return", "  if (false) return"],
 ];
 
 const COMPANION = {};
@@ -523,7 +499,7 @@ const JUDGES = {
 };
 
 async function main() {
-  const g = { guard: GUARD, green: 'a Storage press answers in view; store any amount; storage sorts and filters; presses queue; deposit all materials; bury and cook pay from the server', pure: null, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
+  const g = { guard: GUARD, green: 'a Storage press answers in view; store any amount; storage sorts and filters; presses queue; deposit all materials; no fuel run on the bones; cook is a job', pure: null, checks: checks, mutants: MUTANTS, companion: COMPANION, judges: JUDGES };
   if (process.argv.includes('--shard-plan')) return shardPlan(g);
   if (process.argv.includes('--mutate')) return mutate(g);
   return plain(g);

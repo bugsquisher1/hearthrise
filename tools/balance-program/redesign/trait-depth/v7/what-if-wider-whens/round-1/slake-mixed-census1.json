@@ -1,0 +1,729 @@
+{
+ "ground": "the_slake",
+ "levels": [
+  57,
+  60,
+  70
+ ],
+ "seeds": 6,
+ "hours": 6,
+ "settleFromH": 4,
+ "levers": {
+  "DANGER": {
+   "powerStep": 0.0035,
+   "pullStep": 0.00175,
+   "pullMax": 8,
+   "respawnMs": 15000,
+   "stepMax": 4000,
+   "readyPm": 800,
+   "startMargin": 20,
+   "woundsMs": 60000
+  },
+  "CLIMB": {
+   "cleanRun": 2,
+   "climbMax": 8,
+   "fallSteps": 18,
+   "deathSteps": 120,
+   "coolPulls": 10
+  },
+  "RISKS": {
+   "careful": {
+    "fallPm": 450,
+    "cleanPm": 650,
+    "afterDeath": "careful"
+   },
+   "steady": {
+    "fallPm": 250,
+    "cleanPm": 450,
+    "afterDeath": "careful"
+   },
+   "bold": {
+    "fallPm": 80,
+    "cleanPm": 300,
+    "afterDeath": "steady",
+    "breakOff": false
+   }
+  }
+ },
+ "cells": {
+  "base:steady": {
+   "id": "base:steady",
+   "variant": "base",
+   "risk": "steady",
+   "L": 57,
+   "start": 79,
+   "traitsBySeat": [
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "pyre_tender",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "paupers_share",
+      "rank": 3
+     },
+     {
+      "id": "floodmark",
+      "rank": 3
+     },
+     {
+      "id": "ledge_footing",
+      "rank": 3
+     },
+     {
+      "id": "behind_the_bar",
+      "rank": 3
+     },
+     {
+      "id": "banked_coals",
+      "rank": 3
+     },
+     {
+      "id": "raised_colors",
+      "rank": 3
+     },
+     {
+      "id": "early_start",
+      "rank": 3
+     },
+     {
+      "id": "stair_bearer",
+      "rank": 3
+     },
+     {
+      "id": "sour_vault",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "pyre_tender",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "paupers_share",
+      "rank": 3
+     },
+     {
+      "id": "floodmark",
+      "rank": 3
+     },
+     {
+      "id": "ledge_footing",
+      "rank": 3
+     },
+     {
+      "id": "behind_the_bar",
+      "rank": 3
+     },
+     {
+      "id": "banked_coals",
+      "rank": 3
+     },
+     {
+      "id": "raised_colors",
+      "rank": 3
+     },
+     {
+      "id": "early_start",
+      "rank": 3
+     },
+     {
+      "id": "stair_bearer",
+      "rank": 3
+     },
+     {
+      "id": "sour_vault",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "pyre_tender",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "paupers_share",
+      "rank": 3
+     },
+     {
+      "id": "floodmark",
+      "rank": 3
+     },
+     {
+      "id": "ledge_footing",
+      "rank": 3
+     },
+     {
+      "id": "behind_the_bar",
+      "rank": 3
+     },
+     {
+      "id": "banked_coals",
+      "rank": 3
+     },
+     {
+      "id": "raised_colors",
+      "rank": 3
+     },
+     {
+      "id": "early_start",
+      "rank": 3
+     },
+     {
+      "id": "stair_bearer",
+      "rank": 3
+     },
+     {
+      "id": "sour_vault",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "pyre_tender",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "paupers_share",
+      "rank": 3
+     },
+     {
+      "id": "floodmark",
+      "rank": 3
+     },
+     {
+      "id": "ledge_footing",
+      "rank": 3
+     },
+     {
+      "id": "behind_the_bar",
+      "rank": 3
+     },
+     {
+      "id": "banked_coals",
+      "rank": 3
+     },
+     {
+      "id": "raised_colors",
+      "rank": 3
+     },
+     {
+      "id": "early_start",
+      "rank": 3
+     },
+     {
+      "id": "stair_bearer",
+      "rank": 3
+     },
+     {
+      "id": "sour_vault",
+      "rank": 3
+     }
+    ]
+   ],
+   "seedsRead": 6,
+   "payX": {
+    "mean": 1.062,
+    "sd": 0.0482,
+    "n": 6,
+    "perSeed": [
+     1.1218,
+     1.0547,
+     1.0694,
+     1.0521,
+     0.9795,
+     1.0943
+    ],
+    "exact": [
+     1.12175,
+     1.05471,
+     1.06942,
+     1.05214,
+     0.97952,
+     1.09427
+    ],
+    "fromH": 4,
+    "windowH": 2
+   },
+   "held": {
+    "mean": 109.3,
+    "sd": 10.8,
+    "se": 4.4,
+    "perSeed": [
+     122,
+     110,
+     111,
+     108,
+     90,
+     116
+    ]
+   },
+   "drift": 1.4,
+   "within10": 97.3,
+   "within20": 100,
+   "changesPerH": 6.9,
+   "fallsPerH": 0.3,
+   "reachH": 0.6,
+   "pullsPerH": 60.8,
+   "killsPerH": 484,
+   "xpPerHeroH": 268437,
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 16261,
+     "sd": 751,
+     "n": 6
+    },
+    "incomePerHeroH": {
+     "mean": 17244,
+     "sd": 784,
+     "n": 6
+    },
+    "storePerHeroH": {
+     "mean": 3141,
+     "sd": 63,
+     "n": 6
+    },
+    "commonPerHeroH": {
+     "mean": 218,
+     "sd": 13,
+     "n": 6
+    },
+    "uncommonPerHeroH": {
+     "mean": 145,
+     "sd": 5,
+     "n": 6
+    },
+    "scarcePerHeroH": {
+     "mean": 621,
+     "sd": 48,
+     "n": 6
+    },
+    "otherPerHeroH": {
+     "mean": 0,
+     "sd": 0,
+     "n": 6
+    }
+   },
+   "kit": {
+    "meal": 258,
+    "drink": 1472,
+    "charge": 576,
+    "shot": 835
+   },
+   "kitIds": {
+    "salted_lobster": 17.2,
+    "plain_mithril_arrows": 417.4,
+    "plain_fire_rune": 31.8,
+    "thin_carrot_juice": 147.2,
+    "plain_scored_fire_rune": 31,
+    "plain_scored_ice_rune": 81.9,
+    "plain_earth_rune": 11.6,
+    "plain_scored_poison_rune": 30.6,
+    "plain_scored_earth_rune": 35.5,
+    "plain_water_rune": 174.6
+   },
+   "deaths": 0,
+   "wipes": 0,
+   "seedsWithADeath": 0,
+   "huntedH": 6,
+   "fourH": 2,
+   "firstDeathH": [],
+   "nearWipes": 0,
+   "nearWithDeath": 0,
+   "nearWarned": 0,
+   "nearFellAfter": 0,
+   "whys": {
+    "hold": 1877,
+    "climb": 298,
+    "fall": 9
+   },
+   "takenShare": [
+    {
+     "style": "hammer",
+     "mean": 0.64
+    },
+    {
+     "style": "bow",
+     "mean": 0.209
+    },
+    {
+     "style": "mage",
+     "mean": 0.061
+    },
+    {
+     "style": "healer",
+     "mean": 0.089
+    }
+   ],
+   "causes": {
+    "fall:bargeman@1": 5,
+    "fall:bargeman@0": 1,
+    "fall:greened_pikeman@0": 2,
+    "fall:color_sergeant@0": 1
+   },
+   "seats": [
+    {
+     "style": "hammer",
+     "dps": 17.82,
+     "landedPct": 66.68,
+     "dmgPerSwing": 35.47,
+     "swingsPerH": 5255.67,
+     "takenPerH": 186429.67,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "turning_cut": 366.1,
+      "power_strike": 427.1,
+      "mend": 83
+     },
+     "dealtByRole": {
+      "swarm": 478,
+      "brute": 433,
+      "stalker": 89
+     },
+     "takenByElement": {
+      "none": 860,
+      "frost": 140
+     }
+    },
+    {
+     "style": "bow",
+     "dps": 20.84,
+     "landedPct": 82.63,
+     "dmgPerSwing": 28.74,
+     "swingsPerH": 2121.83,
+     "takenPerH": 60983.17,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 254.2,
+      "hunters_mark": 282.1,
+      "raking_shot": 280.9,
+      "precision_shot": 425.4
+     },
+     "dealtByRole": {
+      "stalker": 452,
+      "swarm": 308,
+      "brute": 240
+     },
+     "takenByElement": {
+      "none": 570,
+      "frost": 430
+     }
+    },
+    {
+     "style": "mage",
+     "dps": 22.2,
+     "landedPct": 100,
+     "dmgPerSwing": 69.4,
+     "swingsPerH": 257,
+     "takenPerH": 17846.83,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 247.9,
+      "hoarfrost": 188.1,
+      "frost_lance": 467,
+      "arcane_barrier": 93.1
+     },
+     "dealtByRole": {
+      "swarm": 373,
+      "brute": 321,
+      "stalker": 306
+     },
+     "takenByElement": {
+      "frost": 1000,
+      "none": 0
+     }
+    },
+    {
+     "style": "healer",
+     "dps": 10.73,
+     "landedPct": 100,
+     "dmgPerSwing": 100.72,
+     "swingsPerH": 257.17,
+     "takenPerH": 25924.33,
+     "healOutPerH": 214000.17,
+     "castsPerH": {
+      "green_sickness": 244.6,
+      "protective_ward": 284.1,
+      "greater_mend": 1099.3,
+      "spring_tide": 56.8,
+      "circle_of_renewal": 240.7,
+      "mend": 0.6
+     },
+     "dealtByRole": {
+      "brute": 442,
+      "swarm": 358,
+      "stalker": 201
+     },
+     "takenByElement": {
+      "frost": 998,
+      "none": 2
+     }
+    }
+   ],
+   "kinds": {
+    "greened_pikeman": {
+     "role": "swarm",
+     "killsPerH": 222,
+     "ttkS": 24.5,
+     "takenPerKill": 400
+    },
+    "bargeman": {
+     "role": "brute",
+     "killsPerH": 120.9,
+     "ttkS": 34,
+     "takenPerKill": 1192
+    },
+    "mudlark": {
+     "role": "stalker",
+     "killsPerH": 110.8,
+     "ttkS": 46.2,
+     "takenPerKill": 314
+    },
+    "color_sergeant": {
+     "role": "brute",
+     "killsPerH": 30.1,
+     "ttkS": 44.4,
+     "takenPerKill": 780
+    }
+   },
+   "traits": [
+    {
+     "style": "hammer",
+     "worn": [
+      "rams_head 3",
+      "worrier 3",
+      "pyre_tender 3",
+      "goaded 3",
+      "paupers_share 3",
+      "floodmark 3",
+      "ledge_footing 3",
+      "behind_the_bar 3",
+      "banked_coals 3",
+      "raised_colors 3",
+      "early_start 3",
+      "stair_bearer 3",
+      "sour_vault 3"
+     ],
+     "events": {
+      "offense": 114593,
+      "defense": 126138,
+      "heal": 2988
+     },
+     "share": {
+      "rams_head": 0,
+      "worrier": 0,
+      "pyre_tender": 0.421,
+      "goaded": 0.397,
+      "paupers_share": 0.047,
+      "floodmark": 0.195,
+      "ledge_footing": 0.129,
+      "behind_the_bar": 1,
+      "banked_coals": 0,
+      "raised_colors": 0,
+      "early_start": 0.209,
+      "stair_bearer": 0,
+      "sour_vault": 0.278
+     }
+    },
+    {
+     "style": "bow",
+     "worn": [
+      "rams_head 3",
+      "worrier 3",
+      "pyre_tender 3",
+      "goaded 3",
+      "paupers_share 3",
+      "floodmark 3",
+      "ledge_footing 3",
+      "behind_the_bar 3",
+      "banked_coals 3",
+      "raised_colors 3",
+      "early_start 3",
+      "stair_bearer 3",
+      "sour_vault 3"
+     ],
+     "events": {
+      "offense": 127357,
+      "defense": 63116,
+      "heal": 0
+     },
+     "share": {
+      "rams_head": 0,
+      "worrier": 0,
+      "pyre_tender": 0,
+      "goaded": 0.327,
+      "paupers_share": 0.039,
+      "floodmark": 0.156,
+      "ledge_footing": 0.169,
+      "behind_the_bar": 0,
+      "banked_coals": 0.003,
+      "raised_colors": 0,
+      "early_start": 0.171,
+      "stair_bearer": 0,
+      "sour_vault": 0.253
+     }
+    },
+    {
+     "style": "mage",
+     "worn": [
+      "rams_head 3",
+      "worrier 3",
+      "pyre_tender 3",
+      "goaded 3",
+      "paupers_share 3",
+      "floodmark 3",
+      "ledge_footing 3",
+      "behind_the_bar 3",
+      "banked_coals 3",
+      "raised_colors 3",
+      "early_start 3",
+      "stair_bearer 3",
+      "sour_vault 3"
+     ],
+     "events": {
+      "offense": 127899,
+      "defense": 9258,
+      "heal": 0
+     },
+     "share": {
+      "rams_head": 0.323,
+      "worrier": 0,
+      "pyre_tender": 0,
+      "goaded": 0.306,
+      "paupers_share": 0.041,
+      "floodmark": 0.099,
+      "ledge_footing": 0.177,
+      "behind_the_bar": 0,
+      "banked_coals": 0.061,
+      "raised_colors": 0,
+      "early_start": 0.196,
+      "stair_bearer": 0,
+      "sour_vault": 0.249
+     }
+    },
+    {
+     "style": "healer",
+     "worn": [
+      "rams_head 3",
+      "worrier 3",
+      "pyre_tender 3",
+      "goaded 3",
+      "paupers_share 3",
+      "floodmark 3",
+      "ledge_footing 3",
+      "behind_the_bar 3",
+      "banked_coals 3",
+      "raised_colors 3",
+      "early_start 3",
+      "stair_bearer 3",
+      "sour_vault 3"
+     ],
+     "events": {
+      "offense": 84111,
+      "defense": 9266,
+      "heal": 77919
+     },
+     "share": {
+      "rams_head": 0.376,
+      "worrier": 0,
+      "pyre_tender": 0.151,
+      "goaded": 0.333,
+      "paupers_share": 0.041,
+      "floodmark": 0.1,
+      "ledge_footing": 0.175,
+      "behind_the_bar": 0,
+      "banked_coals": 0.098,
+      "raised_colors": 0,
+      "early_start": 0.175,
+      "stair_bearer": 0,
+      "sour_vault": 0.25
+     }
+    }
+   ],
+   "abs": {
+    "level": 47.7,
+    "depth": 12
+   },
+   "sustain": {
+    "freePm": 120,
+    "spellPm": 833,
+    "foodPm": 47,
+    "takenPmS": 26.62
+   }
+  }
+ },
+ "wallS": 80,
+ "candidate": "C0",
+ "moves": {
+  "levels:careful": null,
+  "weapon:careful": null,
+  "armor:careful": null,
+  "back:careful": null,
+  "up:careful": null,
+  "high:careful": null,
+  "skill:careful": null,
+  "levels:steady": null,
+  "weapon:steady": null,
+  "armor:steady": null,
+  "back:steady": null,
+  "up:steady": null,
+  "high:steady": null,
+  "skill:steady": null,
+  "levels:bold": null,
+  "weapon:bold": null,
+  "armor:bold": null,
+  "back:bold": null,
+  "up:bold": null,
+  "high:bold": null,
+  "skill:bold": null
+ }
+}

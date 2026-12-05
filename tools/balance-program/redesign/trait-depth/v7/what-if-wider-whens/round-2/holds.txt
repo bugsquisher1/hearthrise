@@ -1,0 +1,89 @@
+hold share % of the Trait's channel events, by seat (before -> wider)
+last_file
+  muster tank  tank   1 -> 37   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  muster mixed hammer   - ->  -   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  ford tank    tank   0 -> 32   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  ford mixed   hammer   - ->  -   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  slake tank   tank   0 -> 36   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  slake mixed  hammer   - ->  -   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  pyre tank    tank   1 -> 35   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  pyre mixed   hammer   - ->  -   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  krell tank   tank   1 -> 52   bow   - ->  -   mage   - ->  -   healer   - ->  -
+  krell mixed  hammer   - ->  -   bow   - ->  -   mage   - ->  -   healer   - ->  -
+tarred_through
+  muster tank  tank   1 -> 14   bow   1 -> 16   mage   0 -> 14   healer   1 -> 18
+  muster mixed hammer   1 -> 14   bow   1 -> 14   mage   1 -> 16   healer   3 -> 24
+  ford tank    tank   3 -> 28   bow   2 -> 22   mage   2 -> 23   healer   2 -> 22
+  ford mixed   hammer   4 -> 30   bow   2 -> 20   mage   2 -> 24   healer   1 -> 18
+  slake tank   tank   2 -> 19   bow   2 -> 20   mage   1 -> 18   healer   1 -> 17
+  slake mixed  hammer   2 -> 19   bow   1 -> 18   mage   1 -> 15   healer   1 -> 14
+  pyre tank    tank   3 -> 25   bow   2 -> 21   mage   1 -> 20   healer   1 -> 19
+  pyre mixed   hammer   4 -> 29   bow   2 -> 20   mage   1 -> 19   healer   2 -> 20
+  krell tank   tank   3 -> 22   bow   4 -> 31   mage   4 -> 31   healer   4 -> 33
+  krell mixed  hammer   3 -> 21   bow   5 -> 32   mage   4 -> 21   healer   2 -> 12
+carters_flight
+  muster tank  tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  muster mixed hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  ford tank    tank   0 ->  6   bow   0 ->  8   mage   0 -> 13   healer   0 -> 16
+  ford mixed   hammer   0 ->  2   bow   0 ->  2   mage   0 ->  6   healer   0 ->  5
+  slake tank   tank   0 -> 11   bow   0 ->  9   mage   0 -> 19   healer   1 -> 22
+  slake mixed  hammer   0 ->  5   bow   0 ->  4   mage   0 ->  8   healer   0 -> 11
+  pyre tank    tank   0 -> 17   bow   0 -> 12   mage   1 -> 22   healer   1 -> 28
+  pyre mixed   hammer   0 -> 14   bow   0 -> 11   mage   0 -> 19   healer   0 -> 23
+  krell tank   tank   0 ->  0   bow   0 ->  0   mage   0 ->  2   healer   0 ->  3
+  krell mixed  hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+scorched_grip
+  muster tank  tank   3 -> 31   bow   0 ->  2   mage   0 ->  0   healer   0 ->  0
+  muster mixed hammer   4 -> 21   bow   0 ->  3   mage   1 ->  3   healer   0 ->  0
+  ford tank    tank   2 -> 28   bow   0 ->  5   mage   1 -> 10   healer   0 ->  5
+  ford mixed   hammer   3 -> 29   bow   0 ->  1   mage   2 -> 11   healer   0 ->  2
+  slake tank   tank   3 -> 32   bow   0 -> 11   mage   1 -> 10   healer   0 ->  8
+  slake mixed  hammer   5 -> 30   bow   1 -> 13   mage   0 ->  2   healer   0 ->  2
+  pyre tank    tank   3 -> 30   bow   1 -> 14   mage   2 -> 17   healer   0 -> 12
+  pyre mixed   hammer   4 -> 33   bow   1 -> 16   mage   1 -> 11   healer   0 ->  8
+  krell tank   tank   7 -> 41   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  krell mixed  hammer   5 -> 33   bow   0 ->  0   mage   2 ->  7   healer   0 ->  1
+long_rite
+  muster tank  tank   0 -> 15   bow   0 ->  0   mage   0 ->  0   healer   0 ->  2
+  muster mixed hammer   0 -> 27   bow   0 ->  0   mage   0 ->  0   healer   0 ->  4
+  ford tank    tank   1 -> 67   bow   0 ->  0   mage   0 ->  0   healer   0 -> 32
+  ford mixed   hammer   0 -> 51   bow   0 ->  0   mage   0 ->  0   healer   0 -> 24
+  slake tank   tank   2 -> 87   bow   0 ->  0   mage   0 ->  0   healer   0 -> 43
+  slake mixed  hammer   1 -> 84   bow   0 ->  0   mage   0 ->  0   healer   0 -> 32
+  pyre tank    tank   4 -> 92   bow   0 ->  0   mage   0 ->  0   healer   1 -> 48
+  pyre mixed   hammer   1 -> 94   bow   0 ->  0   mage   0 ->  0   healer   0 -> 46
+  krell tank   tank   0 -> 11   bow   0 ->  0   mage   0 ->  0   healer   0 ->  6
+  krell mixed  hammer   0 ->  6   bow   0 ->  0   mage   0 ->  0   healer   0 ->  5
+pyre_tender
+  muster tank  tank   0 ->  4   bow   0 ->  0   mage   0 ->  0   healer   0 ->  2
+  muster mixed hammer   1 -> 12   bow   0 ->  0   mage   0 ->  0   healer   0 ->  2
+  ford tank    tank   4 -> 23   bow   0 ->  0   mage   0 ->  0   healer   0 -> 11
+  ford mixed   hammer   2 -> 10   bow   0 ->  0   mage   0 ->  0   healer   0 ->  8
+  slake tank   tank   6 -> 48   bow   0 ->  0   mage   0 ->  0   healer   1 -> 21
+  slake mixed  hammer   5 -> 38   bow   0 ->  0   mage   0 ->  0   healer   0 -> 14
+  pyre tank    tank  10 -> 62   bow   0 ->  0   mage   0 ->  0   healer   1 -> 28
+  pyre mixed   hammer  10 -> 60   bow   0 ->  0   mage   0 ->  0   healer   1 -> 24
+  krell tank   tank   0 ->  1   bow   0 ->  0   mage   0 ->  0   healer   0 ->  1
+  krell mixed  hammer   0 ->  1   bow   0 ->  0   mage   0 ->  0   healer   0 ->  2
+goaded
+  muster tank  tank   1 ->  3   bow   1 ->  5   mage   1 ->  6   healer   1 ->  4
+  muster mixed hammer   3 ->  4   bow   2 ->  3   mage   3 ->  4   healer   2 ->  2
+  ford tank    tank   8 ->  3   bow   8 ->  3   mage   9 ->  4   healer   8 ->  3
+  ford mixed   hammer   5 ->  4   bow   4 ->  4   mage   5 ->  4   healer   4 ->  4
+  slake tank   tank  16 ->  4   bow  16 ->  6   mage  15 ->  5   healer  16 ->  5
+  slake mixed  hammer  13 ->  5   bow  11 ->  4   mage  10 ->  3   healer  11 ->  3
+  pyre tank    tank  20 ->  5   bow  20 ->  7   mage  19 ->  7   healer  20 ->  6
+  pyre mixed   hammer  20 ->  5   bow  18 ->  5   mage  17 ->  5   healer  18 ->  4
+  krell tank   tank   0 ->  7   bow   0 ->  9   mage   0 -> 11   healer   0 ->  9
+  krell mixed  hammer   1 ->  8   bow   1 ->  7   mage   1 ->  7   healer   1 ->  6
+worrier
+  muster tank  tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  muster mixed hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  ford tank    tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  ford mixed   hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  slake tank   tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  slake mixed  hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  pyre tank    tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  pyre mixed   hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  krell tank   tank   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0
+  krell mixed  hammer   0 ->  0   bow   0 ->  0   mage   0 ->  0   healer   0 ->  0

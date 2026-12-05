@@ -33,8 +33,8 @@ export const REPLAY_US = 437;
 /** The wasm import PGlite's wall clock is read through (emscripten). A PGlite that renames it trips --verify's clock arm. */
 export const CLOCK_IMPORT = 'emscripten_date_now';
 
-let us = REPLAY_US;
-let wrapped = 0;
+/* One state a process: two copies of this module (a worktree's and the main checkout's) share the wrapper and its offset. */
+const STATE = (globalThis[Symbol.for('hearthrise.pglite-clock')] ||= { us: REPLAY_US, wrapped: 0, installed: false });
 
 /* HR_PGLITE_CLOCK_MUTANT, the planted defects for --verify's clock arm, read at each instantiate (never set otherwise):
    'ms' truncates every reading to its whole millisecond; 'unbound' leaves the import as PGlite made it. */
@@ -43,18 +43,18 @@ const mutant = () => process.env.HR_PGLITE_CLOCK_MUTANT || '';
 /** The tag a snapshot key carries: two clocks never share a snapshot. */
 export function clockTag() {
   const m = mutant();
-  return m ? `clock-mutant-${m}` : `clock-us${us}`;
+  return m ? `clock-mutant-${m}` : `clock-us${STATE.us}`;
 }
 
 /** How many PGlite instances this process has given the microsecond clock (a harness can prove the wrapper engaged). */
-export function wrappedCount() { return wrapped; }
+export function wrappedCount() { return STATE.wrapped; }
 
 /** Run fn with every database reading `n` µs into its millisecond (0: PGlite's own whole-ms clock), then restore. */
 export async function withReplayMicros(n, fn) {
   if (!Number.isInteger(n) || n < 0 || n > 999) throw new Error(`withReplayMicros: ${n} is not a microsecond of a millisecond`);
-  const was = us;
-  us = n;
-  try { return await fn(); } finally { us = was; }
+  const was = STATE.us;
+  STATE.us = n;
+  try { return await fn(); } finally { STATE.us = was; }
 }
 
 function withClock(imports) {
@@ -64,20 +64,18 @@ function withClock(imports) {
   const truncate = mutant() === 'ms';
   const clock = () => {
     const t = read();
-    return truncate ? Math.floor(t) : t + (us + 0.5) / 1000;
+    return truncate ? Math.floor(t) : t + (STATE.us + 0.5) / 1000;
   };
   const proxy = new Proxy(env, { get: (o, k) => (k === CLOCK_IMPORT ? clock : Reflect.get(o, k, o)) });
-  wrapped++;
+  STATE.wrapped++;
   return { ...imports, env: proxy };
 }
 
-/* Installed once per process: two copies of this module (a worktree and the main checkout) must not add the offset twice. */
-const MARK = Symbol.for('hearthrise.pglite-clock');
-if (!WebAssembly.instantiate[MARK]) {
+/* Installed once a process, so a second copy never adds the offset twice. */
+if (!STATE.installed) {
+  STATE.installed = true;
   const native = WebAssembly.instantiate;
-  const instantiate = function instantiate(source, imports, ...rest) { return native.call(this, source, withClock(imports), ...rest); };
-  instantiate[MARK] = true;
-  WebAssembly.instantiate = instantiate;
+  WebAssembly.instantiate = function instantiate(source, imports, ...rest) { return native.call(this, source, withClock(imports), ...rest); };
 }
 
 /* THE READING. Each of the session's clocks, as how far into its millisecond it sits, in `reads` separate statements (outside a

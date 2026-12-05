@@ -55,7 +55,7 @@
 //   FW-12 THE DOOR (src/shell/windows/farm.js, src/shell/body-loader.js, lane/set-reds-1202c): the Farm's code is fetched on the first
 //         opening, never before; a fetch that fails reads "Not loaded, trying again", and the next ask builds the field with no reload
 //   FW-13 A LOST CHILD (src/utils/late-import.js, QA pass 10): core/farm.js, which the Farm imports, fails once; the window builds the
-//         field with no reload, and no module the page already held is asked for again
+//         field with no reload, and no module the page already held (its modulepreload set) is fetched again, from the page's first request
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -466,14 +466,24 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await ctx.close();
     }
     { // FW-13
-      const child = [], town = [];
+      /* "Held" is the page's own modulepreload set, and every fetch() of one counts from the page's first request, not from core/farm.js's
+         first ask: late-import.js's graph walk is parallel, and any late import on the page (the live engine's, at boot or beside the Farm)
+         shares one `have` with the Farm's, so a held file such as data/items.js can be re-fetched before core/farm.js is asked for or by
+         another late import that finished first, after which the Farm's walk skips it (GitHub run 47475933443 escaped the old window,
+         lane/farm-flake 2026-12-04). Whichever late import is first walks with `have` holding only the preloads, so a broken `have`
+         fetches a held file before the Farm is built, every run. */
+      const child = [], fetched = [];
       const { ctx, page } = await open(clone(FARM), {}, null, async (p) => {
         await p.route('**/src/core/farm.js*', (r) => { child.push(r.request().url()); return child.length === 1 ? r.abort() : r.continue(); });
-        p.on('request', (r) => { if (child.length && /\/src\/(session\/account|shell\/shell|data\/items)\.js/.test(r.url())) town.push(r.url()); });
+        p.on('request', (r) => { if (r.resourceType() === 'fetch' && /\.js(\?|$)/.test(r.url())) fetched.push(r.url()); });
       }, () => child.length);
       if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="farm"] .hw-plot').length === 3, null, 12000))) fails.push('FW-13 the Farm never came after core/farm.js was lost once (' + child.length + ' asks): ' + JSON.stringify(await txt(page, W + '[data-farm-door]')));
       if (!child.length) fails.push('FW-13 core/farm.js was not asked for with the Farm (the rule reads nothing)');
-      if (town.length) fails.push('FW-13 modules the page held were asked for again: ' + town.join(' '));
+      const held = new Set(await page.evaluate(() => [...document.querySelectorAll('link[rel="modulepreload"]')].map((l) => /** @type {HTMLLinkElement} */ (l).href)));
+      if (!held.size) fails.push('FW-13 the page holds no modulepreload links (the rule reads nothing)');
+      if (!fetched.some((u) => /\/src\/core\/farm\.js/.test(u))) fails.push('FW-13 core/farm.js was never fetched by the late import (the rule reads nothing): ' + fetched.length + ' fetches');
+      const again = fetched.filter((u) => held.has(u));
+      if (again.length) fails.push('FW-13 modules the page held were asked for again: ' + again.slice(0, 6).join(' ') + (again.length > 6 ? ' (+' + (again.length - 6) + ')' : ''));
       await ctx.close();
     }
     { // FW-6

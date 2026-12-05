@@ -923,6 +923,11 @@
         "bytes": 3810446,
         "on": "2026-12-05",
         "why": "settle-window-parity (heroAtLevel re-places the bar at each window boundary's Level) on top of qa16-server's edge-side changes (+149 B)"
+      },
+      {
+        "bytes": 3818184,
+        "on": "2026-12-05",
+        "why": "lane/arm-talents-temper: the standing rule's twin in the engine (src/core/talents.js planSteps, standingBuild, standingOf; hunt-spawn.js, talent-rows.js, member.js, hunt-settle.js memberInput), so a Level's Talent point plays from the swing it arrives on both doors (Security 2026-12-04 C-2 lighting note)"
       }
     ]
   }

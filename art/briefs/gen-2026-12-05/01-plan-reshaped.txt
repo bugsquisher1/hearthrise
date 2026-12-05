@@ -56,3 +56,18 @@ NOT GENERATION (script and CSS lanes, run beside the batch; list rows F1-F8)
 WHAT THIS DROPS FROM THE OLD PLAN
  C1 from up to 1,200 to 320 (brief 45). A2 from 700-900 up front to a 100 sample, the rest in the sink. C4 kept as S4.
  Nothing else is cut: A1, A3-A7, B1-B3, C2 and C3 all still run.
+
+DAY 1 READS (2026-12-05, lane/art-gen-2026-12-05; B = 5,815, balance at the end of day 1 = 4,902, paid credits $0.00 throughout).
+One line a kind: sample read at x2 against shipped art of the same kind, then what happened. Notes and picks: art/world-src/gen-2026-12-05/.
+ 40  hero attack/death   PASS after one corrected sample (knight turned and dropped the shield; "keeps facing ... the shield stays strapped" held). Batch: 8 armed bodies x 4 facings, attack + death (death = edited dead pose as end_frame) + ranger/druid idle. Unarmed 3: objects 404, owed.
+ 41  Wickstead floor      FAIL twice (diagonal stripes; bright stubble). Not batched. Next: a real plowed-field crop as lower_reference_image, or by script.
+ 41  landmarks            FAIL (map-objects, flat olive) then PASS corrected (generate-image-v2 128, grounded barge as style). Batch: barn, stones, den.
+ 42  Ford water           FAIL (scale pattern) then PASS corrected (calm water, stones under it; shore a little dark). Batch held for the read on the Ford.
+ 42  landmarks            PASS corrected. Batch: wagon, 3 mounds, broken hull. Props rows 6 and 8 not made: their props already ship (muster, slake).
+ 43  key art round 1      PASS for the art director's pick (one 688x384 study). Finals not run.
+ 44  boss flinch          PASS (Hask south). Batch: 9 objects x 8 facings (12 bodies); 3 east facings to re-roll.
+ 45  slime first frame    PASS (skull and bones in a faceless jelly). Rotations and clips not run.
+ 46  ability emblems      PASS. Batch: all 25 (frame stays script-drawn).
+ 47  busts                PASS. Batch: 14 busts, 27 crop stages, 7 title badges. Vignettes (row 1) not run.
+ 48  wands                PASS. Batch: wands, thin bows, rings, earrings, three cloth sets (45).
+ 49  Signatures + map     run before the reshape: all 46 Signatures; Restoration sample (pick r2) + the other 7 countries (counted against 49; no more countries until the sample is read on the Roads window).

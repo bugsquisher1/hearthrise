@@ -5,7 +5,7 @@ THE POOL. PixelLab, Tier 3 subscription: 10,000 generations a month, reset on th
 docs/PIXELLAB_WORKFLOW.md section 7). Unused generations do not carry over. Paid credits are $0.00 and stay $0.00: never buy,
 and stop a batch if a call would bill credits (CLAUDE.md section 2). The key is the PC's PIXELLAB_API_KEY (.mcp.json), so only
 a session on Tyler's PC can read the balance or generate.
-THE BALANCE IS NOT READ YET. Last on record: 7,404 on 2026-11-16 (art/world-src/gen-2026-11-16). After that: the catacomb,
+B = 5,815 generations (GET /v2/balance 2026-12-05 18:08 UTC: subscription Tier 3 "Pixel Architect", active, 5,815 of 10,000; paid credits $0.00; the response shows no reset date, the 14th per section 7). WAS: THE BALANCE IS NOT READ YET. Last on record: 7,404 on 2026-11-16 (art/world-src/gen-2026-11-16). After that: the catacomb,
 faction, drop and farm icons, the faction outfits, the Hearth wings and the Morrow kit with ten bodies. Estimate 5,500-6,500
 left. Step 0 of day 1 is GET /v2/balance, written here as B. Every budget below scales to B.
 

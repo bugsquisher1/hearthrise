@@ -588,12 +588,6 @@
     }
    }
   },
-  "bannerman-hit": {
-   "error": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}",
-   "status": 429,
-   "before": 5021,
-   "after": 5021
-  },
   "fordsunk-hit": {
    "object": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
    "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
@@ -849,7 +843,7 @@
    ],
    "res": {
     "usage": null,
-    "animation_group_id": "5cf807d2-7986-43a9-84f8-76ad305357bf",
+    "animation_group_id": "bb0927a4-a6dd-4d7b-be38-59120aeec670",
     "mode": "v3",
     "frame_count": 6,
     "display_name": "mudlark-hit",
@@ -859,50 +853,50 @@
      {
       "direction": "south",
       "status": "queued",
-      "background_job_id": "9a826626-8f9e-47af-bc65-2ef2551d6c34",
-      "animation_id": "cf6a2092-3009-43ba-af8e-5561fc64fa97"
+      "background_job_id": "21e223a7-e257-41cd-91ea-975b5b6223dd",
+      "animation_id": "b1127ccc-dd04-4637-bd49-47f7d8c24862"
      },
      {
       "direction": "south-west",
       "status": "queued",
-      "background_job_id": "b523050b-a44f-4c9e-afd7-9f929d9ff0e9",
-      "animation_id": "14a90d24-a65e-4cd4-b196-486f6cd87c98"
+      "background_job_id": "3f54f6e7-de2a-440a-ac01-7dbf6028f7f6",
+      "animation_id": "b020d531-5a01-4640-af8d-bb2372de3401"
      },
      {
       "direction": "west",
       "status": "queued",
-      "background_job_id": "c75907fb-d76d-4a90-9ba6-0d8b606498b9",
-      "animation_id": "68c7884d-efe1-47ea-894d-7ac4b915356a"
+      "background_job_id": "fb639cde-53f7-4fe8-a775-d03125140568",
+      "animation_id": "7c84ed85-2c35-4626-89fd-4b3ec3a9f4c2"
      },
      {
       "direction": "north-west",
       "status": "queued",
-      "background_job_id": "82cdaf06-32c0-4715-acf0-a6b73082840f",
-      "animation_id": "c67f5937-a6df-4edc-8b1d-a36c63f5b4c3"
+      "background_job_id": "ed6eff50-7166-4cff-b9fd-9bf1efd4ac0a",
+      "animation_id": "556754a1-791e-4a03-a8ab-bb554212bdf7"
      },
      {
       "direction": "north",
       "status": "queued",
-      "background_job_id": "0e62bb39-cc67-4a14-b5bf-ef87c6573036",
-      "animation_id": "6876167a-fc1d-44bf-a1f1-c95c4043577d"
+      "background_job_id": "cb3719a8-cedc-48f1-977b-d40b5e22f909",
+      "animation_id": "3ed91291-65be-484a-a221-d8e8eceedc9a"
      },
      {
       "direction": "north-east",
       "status": "queued",
-      "background_job_id": "77ff6bb3-a35c-456e-986a-a9b88dcdf3a5",
-      "animation_id": "0b68f253-4b13-4084-b847-f9678152e166"
+      "background_job_id": "0340cda7-bbc7-4249-a080-cde37a0a6526",
+      "animation_id": "b1b57eec-33f5-42dc-8838-bd8cb0cbe0b3"
      },
      {
       "direction": "east",
       "status": "queued",
-      "background_job_id": "cbc0eecb-ed96-4d20-a80c-1f124585cd80",
-      "animation_id": "5074d8bf-4ac8-47cf-ad54-95b262e9fa02"
+      "background_job_id": "040bf9c9-b1dd-455a-af19-f664915dced3",
+      "animation_id": "47714015-2e51-4bca-86c1-41faa86e95bd"
      },
      {
       "direction": "south-east",
       "status": "queued",
-      "background_job_id": "5ad404cf-5098-4ee6-b58a-eb83ba31fb2a",
-      "animation_id": "59b6afd7-d4be-4d6f-a4cd-b18bd13190ba"
+      "background_job_id": "867a5cf0-6612-4157-b4d1-4a662cd36a4d",
+      "animation_id": "edea40f5-e19d-42b6-8896-c05ed5f29e51"
      }
     ],
     "enhanced_prompt": null,
@@ -913,47 +907,183 @@
    "usage": 8,
    "dirs": {
     "south": {
-     "job": "9a826626-8f9e-47af-bc65-2ef2551d6c34",
+     "job": "21e223a7-e257-41cd-91ea-975b5b6223dd",
      "status": "completed",
      "frames": 7
     },
     "south-west": {
-     "job": "b523050b-a44f-4c9e-afd7-9f929d9ff0e9",
+     "job": "3f54f6e7-de2a-440a-ac01-7dbf6028f7f6",
      "status": "completed",
      "frames": 7
     },
     "west": {
-     "job": "c75907fb-d76d-4a90-9ba6-0d8b606498b9",
+     "job": "fb639cde-53f7-4fe8-a775-d03125140568",
      "status": "completed",
      "frames": 7
     },
     "north-west": {
-     "job": "82cdaf06-32c0-4715-acf0-a6b73082840f",
+     "job": "ed6eff50-7166-4cff-b9fd-9bf1efd4ac0a",
      "status": "completed",
      "frames": 7
     },
     "north": {
-     "job": "0e62bb39-cc67-4a14-b5bf-ef87c6573036",
+     "job": "cb3719a8-cedc-48f1-977b-d40b5e22f909",
      "status": "completed",
      "frames": 7
     },
     "north-east": {
-     "job": "77ff6bb3-a35c-456e-986a-a9b88dcdf3a5",
+     "job": "0340cda7-bbc7-4249-a080-cde37a0a6526",
      "status": "completed",
      "frames": 7
     },
     "east": {
-     "job": "cbc0eecb-ed96-4d20-a80c-1f124585cd80",
+     "job": "040bf9c9-b1dd-455a-af19-f664915dced3",
      "status": "completed",
      "frames": 7
     },
     "south-east": {
-     "job": "5ad404cf-5098-4ee6-b58a-eb83ba31fb2a",
+     "job": "867a5cf0-6612-4157-b4d1-4a662cd36a4d",
+     "status": "completed",
+     "frames": 7
+    }
+   }
+  },
+  "bannerman-hit": {
+   "object": "371d7c5c-7a9f-4cea-a4e1-6bb261a677ec",
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "eb5dc45b-9359-4e05-baf1-f786f7b68bf7",
+    "mode": "v3",
+    "frame_count": 6,
+    "display_name": "bannerman-hit",
+    "description": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "object_id": "371d7c5c-7a9f-4cea-a4e1-6bb261a677ec",
+    "submissions": [
+     {
+      "direction": "south",
+      "status": "queued",
+      "background_job_id": "e124a224-03db-4b73-832b-0e807ffce194",
+      "animation_id": "de71a9b6-e3e5-47a4-9a94-5c18d12cee59"
+     },
+     {
+      "direction": "south-west",
+      "status": "queued",
+      "background_job_id": "03cb2a82-e7bc-4d21-832e-47d0049bfde9",
+      "animation_id": "5420fb62-7119-4dce-b1fd-1dd26ed6763b"
+     },
+     {
+      "direction": "west",
+      "status": "queued",
+      "background_job_id": "df6ad040-4bef-443c-bf80-3c125a689057",
+      "animation_id": "a872f35a-a086-4937-811a-44ba664b2992"
+     },
+     {
+      "direction": "north-west",
+      "status": "queued",
+      "background_job_id": "1ffc090e-1c4c-4a91-9be4-245667f7db36",
+      "animation_id": "6f49587e-b801-40c3-9028-7e25514d0f18"
+     },
+     {
+      "direction": "north",
+      "status": "queued",
+      "background_job_id": "9fcaf68a-9afd-4b61-b985-6cf66d64c0bc",
+      "animation_id": "dd95e85f-1654-448a-95d8-f5978aaed638"
+     },
+     {
+      "direction": "north-east",
+      "status": "queued",
+      "background_job_id": "4e12d0e3-9e5f-44e3-8948-61b459de3d17",
+      "animation_id": "f159654b-4da0-4844-b65e-b54b7196a8cf"
+     },
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "549d3906-9a90-494c-96aa-6d487235fb1b",
+      "animation_id": "baaab178-50b2-4052-9d18-281a38446db9"
+     },
+     {
+      "direction": "south-east",
+      "status": "queued",
+      "background_job_id": "c030458c-3d8d-482b-bf7c-97ddfff825d8",
+      "animation_id": "1d2d9888-f8a5-4d5d-acaa-82c7311e3455"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 4910,
+   "balance_after_submit": 4910,
+   "usage": 8,
+   "dirs": {
+    "south": {
+     "job": "e124a224-03db-4b73-832b-0e807ffce194",
+     "status": "completed",
+     "frames": 7
+    },
+    "south-west": {
+     "job": "03cb2a82-e7bc-4d21-832e-47d0049bfde9",
+     "status": "completed",
+     "frames": 7
+    },
+    "west": {
+     "job": "df6ad040-4bef-443c-bf80-3c125a689057",
+     "status": "completed",
+     "frames": 7
+    },
+    "north-west": {
+     "job": "1ffc090e-1c4c-4a91-9be4-245667f7db36",
+     "status": "completed",
+     "frames": 7
+    },
+    "north": {
+     "job": "9fcaf68a-9afd-4b61-b985-6cf66d64c0bc",
+     "status": "completed",
+     "frames": 7
+    },
+    "north-east": {
+     "job": "4e12d0e3-9e5f-44e3-8948-61b459de3d17",
+     "status": "completed",
+     "frames": 7
+    },
+    "east": {
+     "job": "549d3906-9a90-494c-96aa-6d487235fb1b",
+     "status": "completed",
+     "frames": 7
+    },
+    "south-east": {
+     "job": "c030458c-3d8d-482b-bf7c-97ddfff825d8",
      "status": "completed",
      "frames": 7
     }
    }
   }
  },
- "balance_after_all": 4911
+ "balance_after_all": 4902,
+ "refused_free": [
+  {
+   "bannerman": "{\"detail\":\"All directions rate-limited. Wait for current jobs to finish and retry.\"}"
+  }
+ ],
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): brief 44 boss and March flinches, after the Hask south sample (samples2) passed",
+ "objects": "9 PixelLab objects carry the 12 bodies: provost = barrow_knight, banded_pikeman = barrow_pikeman, wight = cairn_wight share an object (their shipped sheets are ramp ports of one body), so one flinch serves both",
+ "read": {
+  "pass": "Hask, Krell, Provost/Barrow Knight, Fordsunk, Wight, Mudlark: head and shoulders rock, feet and weapon hand hold",
+  "reroll_east": [
+   "banded/barrow pikeman: the pike swings down to level (weapon hand moves)",
+   "bannerman: the banner turns into a blade",
+   "gatekeeper: a bag appears in the off hand"
+  ],
+  "other_facings": "read east only so far; read all 8 at x2 before import"
+ }
 }

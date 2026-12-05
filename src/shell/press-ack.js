@@ -84,10 +84,8 @@ function askInView(el, setTimer) {
   setTimer(look, ASK_LATE_MS);
 }
 
-/* A QUESTION IN VIEW MOVES NO ROW UNDER THE HAND (tests/question-rows.mjs QR-ASK; boss-call-window BW-10):
-   - one drawn OVER the rows (position absolute: the stamina and work block questions, windows.css) is lifted inside its box, never scrolled: the
-     rows under it keep their place, and only what still does not fit scrolls;
-   - one in the flow scrolls into view whole, and its answer row at least when it is taller than the room (the call-out's warning). */
+/* A question in view moves no row under the hand (question-rows QR-ASK, boss-call-window BW-10): one drawn over the rows is lifted in its box,
+   one in the flow scrolls in, its answer at least. */
 function askToView(c) {
   if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {
     c.style.removeProperty('translate');
@@ -103,8 +101,7 @@ function askToView(c) {
   if (go) revealInWindow(go);
 }
 
-/* The room `el` shows in: the nearest scroll box between it and its [data-hs-win] (`box`), its top, and its floor (its foot, or the
-   top of a line stuck over that foot), or null when nothing between scrolls. */
+/* The nearest scroll box under the window, its top and its floor, or null. */
 function roomOf(el) {
   for (let p = el && el.parentElement; p && !p.hasAttribute('data-hs-win'); p = p.parentElement) {
     if (p.scrollHeight <= p.clientHeight + 1) continue;

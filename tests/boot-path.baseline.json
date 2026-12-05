@@ -372,6 +372,14 @@
         "rounds": 2,
         "on": "2026-12-05",
         "why": "qa16-flow (regear brings the party mates, What next quiet, the Shop's held second Buy, Work Start at pointerdown) + qa16-design3's coach rule (+0.7 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134333,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-05",
+        "why": "set-reds-1206b: press-ack's one in-view rule for a question (lift over rows, scroll in the flow, roomOf shared with revealInWindow); the set's town stage already stood over its ceiling on lane/bench-cut-assembled"
       }
     ],
     "town": [
@@ -1310,6 +1318,14 @@
         "rounds": 3,
         "on": "2026-12-05",
         "why": "qa16-flow (regear brings the party mates, What next quiet, the Shop's held second Buy, Work Start at pointerdown) + qa16-design3's coach rule (+0.7 KB town, <0.1 KB sign-in)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 829736,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-05",
+        "why": "set-reds-1206b: press-ack's one in-view rule for a question (lift over rows, scroll in the flow, roomOf shared with revealInWindow); the set's town stage already stood over its ceiling on lane/bench-cut-assembled"
       }
     ]
   }

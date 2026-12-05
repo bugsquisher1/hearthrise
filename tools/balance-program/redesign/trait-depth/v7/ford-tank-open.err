@@ -1,0 +1,7 @@
+V1: 6 seed jobs (1 cells x 6 seeds x 10 h) on 4 workers; hasks_ford, Levels 52 / 55 / 70
+[1/6] base:steady#3 50 s, 50 s elapsed
+[2/6] base:steady#1 52 s, 52 s elapsed
+[3/6] base:steady#2 52 s, 52 s elapsed
+[4/6] base:steady#0 52 s, 52 s elapsed
+[5/6] base:steady#4 45 s, 95 s elapsed
+[6/6] base:steady#5 45 s, 97 s elapsed

@@ -1,0 +1,7 @@
+V1: 6 seed jobs (1 cells x 6 seeds x 6 h) on 4 workers; muster_barrows, Levels 60 / 63 / 70
+[1/6] base:steady#0 45 s, 45 s elapsed
+[2/6] base:steady#1 45 s, 45 s elapsed
+[3/6] base:steady#2 46 s, 46 s elapsed
+[4/6] base:steady#3 47 s, 47 s elapsed
+[5/6] base:steady#5 37 s, 81 s elapsed
+[6/6] base:steady#4 37 s, 82 s elapsed

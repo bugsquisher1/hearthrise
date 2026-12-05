@@ -1,0 +1,7 @@
+V1: 6 seed jobs (1 cells x 6 seeds x 6 h) on 4 workers; pyre_field, Levels 80 / 83 / 70
+[1/6] base:steady#0 41 s, 41 s elapsed
+[2/6] base:steady#3 41 s, 41 s elapsed
+[3/6] base:steady#1 41 s, 41 s elapsed
+[4/6] base:steady#2 41 s, 41 s elapsed
+[5/6] base:steady#4 36 s, 77 s elapsed
+[6/6] base:steady#5 36 s, 78 s elapsed

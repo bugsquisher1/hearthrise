@@ -1,0 +1,7 @@
+V1: 6 seed jobs (1 cells x 6 seeds x 6 h) on 4 workers; krells_hold, Levels 97 / 100 / 70
+[1/6] base:steady#1 32 s, 33 s elapsed
+[2/6] base:steady#0 33 s, 33 s elapsed
+[3/6] base:steady#3 33 s, 34 s elapsed
+[4/6] base:steady#2 34 s, 34 s elapsed
+[5/6] base:steady#4 29 s, 62 s elapsed
+[6/6] base:steady#5 29 s, 62 s elapsed

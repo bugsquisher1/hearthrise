@@ -1,0 +1,7 @@
+V1: 6 seed jobs (1 cells x 6 seeds x 10 h) on 4 workers; the_slake, Levels 57 / 60 / 70
+[1/6] base:steady#1 65 s, 65 s elapsed
+[2/6] base:steady#0 66 s, 66 s elapsed
+[3/6] base:steady#2 66 s, 67 s elapsed
+[4/6] base:steady#3 67 s, 67 s elapsed
+[5/6] base:steady#4 59 s, 124 s elapsed
+[6/6] base:steady#5 61 s, 127 s elapsed

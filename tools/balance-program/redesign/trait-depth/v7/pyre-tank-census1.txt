@@ -1,0 +1,37 @@
+
+V1 on pyre_field (6 seeds x 6 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady       103.2 +- 4.6      0.5  78.1  98.1    7.1    0.6     0.5       57      0     0  0 (0/0/0)                       2  {"hold":1567,"climb":462,"fall":19}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.1504x  sd 0.0247  n 6  window 2 h  seeds 1.1736 1.1539 1.1707 1.1294 1.1119 1.1629
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L80  coin 17322 +- 110  income 20528 +- 146  store 3474  kit share 0.17 (meal 394, drink 1583, charge 669, shot 827)  loot by band: common 1536, uncommon 224, scarce 1446, other 0  n 6
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles tank, bow, mage, healer
+  base:steady       tank 0.636  bow 0.137  mage 0.1  healer 0.127
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       tank dps 14.34 land 57.5% hit 38.12 (7040.5/h) | bow dps 24.2 land 93.65% hit 86.15 (672.5/h) | mage dps 32.59 land 93.95% hit 75.65 (555.5/h) | healer dps 15.42 land 97.58% hit 110.39 (485.5/h)
+                    charred_pikeman(swarm) 216.5/h 33.8 s 666 | lurcher(stalker) 75.2/h 34.8 s 282 | pyre_wraith(caster) 56.6/h 36.4 s 2015 | stoker(brute) 75.2/h 32.3 s 1638 | provost(brute) 28/h 35.9 s 689
+                    broke off by: fall:charred_pikeman@0 7, fall:stoker@0 5, fall:pyre_wraith@2 3, fall:stoker@2 2, fall:stoker@3 1, fall:pyre_wraith@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       tank dealt {"swarm":420,"brute":333,"stalker":153,"caster":95} taken {"none":913,"ember":87} | bow dealt {"swarm":385,"stalker":250,"brute":218,"caster":147} taken {"none":605,"ember":395} | mage dealt {"swarm":373,"brute":215,"caster":207,"stalker":204} taken {"none":572,"ember":428} | healer dealt {"swarm":429,"brute":301,"stalker":171,"caster":99} taken {"none":573,"ember":427}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 97.7 (depth 19)  free 120  spell 831  food 49  taken 29.13 pm/s
+
+the worn Traits (--traits census:1, lane/traits-in-engine): by seat, each Trait's hold share of its own channel's events (rank 3; party-wide ones on every hero they reach)
+  base:steady       tank    blows 80923, struck 145700, heals 4143 | behind_the_bar 1, stair_bearer 1, sour_vault 0.285, floodmark 0.253, barred_door 0.21, early_start 0.208, goaded 0.202, rams_head 0.166, ledge_footing 0.125, pyre_tender 0.103, paupers_share 0.048, worrier 0, banked_coals 0, raised_colors 0
+  base:steady       bow     blows 125909, struck 22682, heals 0 | sour_vault 0.285, early_start 0.234, rams_head 0.217, goaded 0.195, floodmark 0.185, ledge_footing 0.161, paupers_share 0.046, worrier 0, pyre_tender 0, behind_the_bar 0, banked_coals 0, raised_colors 0, stair_bearer 0
+  base:steady       mage    blows 133825, struck 18791, heals 0 | early_start 0.243, rams_head 0.241, sour_vault 0.221, goaded 0.189, floodmark 0.174, ledge_footing 0.157, banked_coals 0.08, paupers_share 0.039, worrier 0, pyre_tender 0, behind_the_bar 0, raised_colors 0, stair_bearer 0
+  base:steady       healer  blows 85704, struck 17059, heals 84104 | rams_head 0.301, sour_vault 0.253, goaded 0.2, early_start 0.2, floodmark 0.163, ledge_footing 0.147, banked_coals 0.122, stair_bearer 0.045, paupers_share 0.041, pyre_tender 0.011, behind_the_bar 0.009, worrier 0, raised_colors 0
+
+wall 74 s

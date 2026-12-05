@@ -1,0 +1,464 @@
+{
+ "ground": "hasks_ford",
+ "levels": [
+  52,
+  55,
+  70
+ ],
+ "seeds": 6,
+ "hours": 6,
+ "settleFromH": 4,
+ "levers": {
+  "DANGER": {
+   "powerStep": 0.0035,
+   "pullStep": 0.00175,
+   "pullMax": 8,
+   "respawnMs": 15000,
+   "stepMax": 4000,
+   "readyPm": 800,
+   "startMargin": 20,
+   "woundsMs": 60000
+  },
+  "CLIMB": {
+   "cleanRun": 2,
+   "climbMax": 8,
+   "fallSteps": 18,
+   "deathSteps": 120,
+   "coolPulls": 10
+  },
+  "RISKS": {
+   "careful": {
+    "fallPm": 450,
+    "cleanPm": 650,
+    "afterDeath": "careful"
+   },
+   "steady": {
+    "fallPm": 250,
+    "cleanPm": 450,
+    "afterDeath": "careful"
+   },
+   "bold": {
+    "fallPm": 80,
+    "cleanPm": 300,
+    "afterDeath": "steady",
+    "breakOff": false
+   }
+  }
+ },
+ "cells": {
+  "base:steady": {
+   "id": "base:steady",
+   "variant": "base",
+   "risk": "steady",
+   "L": 52,
+   "start": 629,
+   "traitsBySeat": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "full_cellar",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "full_cellar",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "full_cellar",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "full_cellar",
+      "rank": 3
+     }
+    ]
+   ],
+   "seedsRead": 6,
+   "payX": {
+    "mean": 1.0304,
+    "sd": 0.0089,
+    "n": 6,
+    "perSeed": [
+     1.0327,
+     1.0158,
+     1.0257,
+     1.0403,
+     1.0377,
+     1.0303
+    ],
+    "exact": [
+     1.03273,
+     1.01576,
+     1.02569,
+     1.04028,
+     1.03772,
+     1.03026
+    ],
+    "fromH": 4,
+    "windowH": 2
+   },
+   "held": {
+    "mean": 649.9,
+    "sd": 0.2,
+    "se": 0.1,
+    "perSeed": [
+     650,
+     650,
+     650,
+     650,
+     650,
+     650
+    ]
+   },
+   "drift": 0.1,
+   "within10": 100,
+   "within20": 100,
+   "changesPerH": 0.3,
+   "fallsPerH": 0,
+   "reachH": 0,
+   "pullsPerH": 46.4,
+   "killsPerH": 371,
+   "xpPerHeroH": 215539,
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 13468,
+     "sd": 152,
+     "n": 6
+    },
+    "incomePerHeroH": {
+     "mean": 15738,
+     "sd": 179,
+     "n": 6
+    },
+    "storePerHeroH": {
+     "mean": 3172,
+     "sd": 21,
+     "n": 6
+    },
+    "commonPerHeroH": {
+     "mean": 504,
+     "sd": 11,
+     "n": 6
+    },
+    "uncommonPerHeroH": {
+     "mean": 244,
+     "sd": 9,
+     "n": 6
+    },
+    "scarcePerHeroH": {
+     "mean": 1522,
+     "sd": 75,
+     "n": 6
+    },
+    "otherPerHeroH": {
+     "mean": 0,
+     "sd": 0,
+     "n": 6
+    }
+   },
+   "kit": {
+    "meal": 256,
+    "drink": 1511,
+    "charge": 628,
+    "shot": 777
+   },
+   "kitIds": {
+    "plain_fire_rune": 80.8,
+    "salted_lobster": 17.1,
+    "plain_mithril_arrows": 388.4,
+    "thin_carrot_juice": 151.1,
+    "plain_scored_fire_rune": 31.5,
+    "plain_scored_ice_rune": 81,
+    "plain_earth_rune": 12.6,
+    "plain_scored_poison_rune": 28.6,
+    "plain_scored_earth_rune": 35.1,
+    "plain_water_rune": 182.3
+   },
+   "deaths": 0,
+   "wipes": 0,
+   "seedsWithADeath": 0,
+   "huntedH": 6,
+   "fourH": 2,
+   "firstDeathH": [],
+   "nearWipes": 0,
+   "nearWithDeath": 0,
+   "nearWarned": 0,
+   "nearFellAfter": 0,
+   "whys": {
+    "hold": 1179,
+    "climb": 483,
+    "fall": 4
+   },
+   "takenShare": [
+    {
+     "style": "tank",
+     "mean": 0.733
+    },
+    {
+     "style": "bow",
+     "mean": 0.097
+    },
+    {
+     "style": "mage",
+     "mean": 0.071
+    },
+    {
+     "style": "healer",
+     "mean": 0.099
+    }
+   ],
+   "causes": {
+    "fall:banded_pikeman@0": 2,
+    "fall:ledger_wight@2": 2
+   },
+   "seats": [
+    {
+     "style": "tank",
+     "dps": 10.57,
+     "landedPct": 59.73,
+     "dmgPerSwing": 28.36,
+     "swingsPerH": 7128.83,
+     "takenPerH": 202211.83,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "challenge": 323.3,
+      "flame_strike": 413.7,
+      "power_strike": 400.4,
+      "mend": 116.8
+     },
+     "dealtByRole": {
+      "swarm": 421,
+      "brute": 369,
+      "caster": 131,
+      "warder": 79
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "bow",
+     "dps": 16.94,
+     "landedPct": 99.97,
+     "dmgPerSwing": 87.46,
+     "swingsPerH": 306.83,
+     "takenPerH": 26843.33,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 232.6,
+      "hunters_mark": 279.3,
+      "raking_shot": 189.5,
+      "precision_shot": 435.1
+     },
+     "dealtByRole": {
+      "swarm": 452,
+      "caster": 248,
+      "brute": 231,
+      "warder": 68
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "mage",
+     "dps": 20.82,
+     "landedPct": 99.7,
+     "dmgPerSwing": 63.03,
+     "swingsPerH": 311,
+     "takenPerH": 19614.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 251.7,
+      "hoarfrost": 187,
+      "frost_lance": 460.5,
+      "arcane_barrier": 100.9
+     },
+     "dealtByRole": {
+      "swarm": 505,
+      "caster": 229,
+      "brute": 203,
+      "warder": 63
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    },
+    {
+     "style": "healer",
+     "dps": 10.03,
+     "landedPct": 98.58,
+     "dmgPerSwing": 82.14,
+     "swingsPerH": 332.5,
+     "takenPerH": 27302.83,
+     "healOutPerH": 199885.17,
+     "castsPerH": {
+      "green_sickness": 228.7,
+      "protective_ward": 280.9,
+      "greater_mend": 1198.5,
+      "spring_tide": 49.5,
+      "circle_of_renewal": 210.3,
+      "mend": 3.2
+     },
+     "dealtByRole": {
+      "swarm": 435,
+      "brute": 348,
+      "caster": 138,
+      "warder": 79
+     },
+     "takenByElement": {
+      "none": 1000
+     }
+    }
+   ],
+   "kinds": {
+    "banded_pikeman": {
+     "role": "swarm",
+     "killsPerH": 200.6,
+     "ttkS": 35.4,
+     "takenPerKill": 512
+    },
+    "fordsunk": {
+     "role": "brute",
+     "killsPerH": 84.9,
+     "ttkS": 45.6,
+     "takenPerKill": 660
+    },
+    "ledger_wight": {
+     "role": "caster",
+     "killsPerH": 61.6,
+     "ttkS": 42.6,
+     "takenPerKill": 1762
+    },
+    "bannerman": {
+     "role": "warder",
+     "killsPerH": 23.1,
+     "ttkS": 61.4,
+     "takenPerKill": 374
+    }
+   },
+   "traits": [
+    {
+     "style": "tank",
+     "worn": [
+      "snuffed 3",
+      "full_cellar 3"
+     ],
+     "events": {
+      "offense": 78703,
+      "defense": 153309,
+      "heal": 4204
+     },
+     "share": {
+      "snuffed": 0.074,
+      "full_cellar": 1
+     }
+    },
+    {
+     "style": "bow",
+     "worn": [
+      "snuffed 3",
+      "full_cellar 3"
+     ],
+     "events": {
+      "offense": 115012,
+      "defense": 11048,
+      "heal": 0
+     },
+     "share": {
+      "snuffed": 0.06,
+      "full_cellar": 0
+     }
+    },
+    {
+     "style": "mage",
+     "worn": [
+      "snuffed 3",
+      "full_cellar 3"
+     ],
+     "events": {
+      "offense": 123515,
+      "defense": 11172,
+      "heal": 0
+     },
+     "share": {
+      "snuffed": 0.087,
+      "full_cellar": 0
+     }
+    },
+    {
+     "style": "healer",
+     "worn": [
+      "snuffed 3",
+      "full_cellar 3"
+     ],
+     "events": {
+      "offense": 81732,
+      "defense": 11798,
+      "heal": 76492
+     },
+     "share": {
+      "snuffed": 0.062,
+      "full_cellar": 0
+     }
+    }
+   ],
+   "abs": {
+    "level": 60,
+    "depth": 20
+   },
+   "sustain": {
+    "freePm": 105,
+    "spellPm": 844,
+    "foodPm": 51,
+    "takenPmS": 27.15
+   }
+  }
+ },
+ "wallS": 78,
+ "candidate": "C0",
+ "moves": {
+  "levels:careful": null,
+  "weapon:careful": null,
+  "armor:careful": null,
+  "back:careful": null,
+  "up:careful": null,
+  "high:careful": null,
+  "skill:careful": null,
+  "levels:steady": null,
+  "weapon:steady": null,
+  "armor:steady": null,
+  "back:steady": null,
+  "up:steady": null,
+  "high:steady": null,
+  "skill:steady": null,
+  "levels:bold": null,
+  "weapon:bold": null,
+  "armor:bold": null,
+  "back:bold": null,
+  "up:bold": null,
+  "high:bold": null,
+  "skill:bold": null
+ }
+}

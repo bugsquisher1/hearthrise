@@ -1238,6 +1238,12 @@ jobs:
         run: |
           node tests/imbue-apply.mjs
           node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate
+      # tests/temper-pane.mjs
+      - name: Temper pane - the Shop's Services Temper section plays a rank and a re-seat, hides while dark, the hunt viewed and closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/temper-pane.mjs
+          node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate
       # tests/trade-jobs.mjs
       - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
         if: ${{ !cancelled() }}

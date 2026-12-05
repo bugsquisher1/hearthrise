@@ -212,6 +212,8 @@
     "node tests/character-window.mjs": "in-page-25",
     "node tests/imbue-apply.mjs": "in-page-25",
     "node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate": "in-page-25",
+    "node tests/temper-pane.mjs": "in-page-25",
+    "node tools/mutant-gate.mjs node tests/temper-pane.mjs --mutate": "in-page-25",
     "node tests/trade-jobs.mjs": "in-page-25",
     "node tools/mutant-gate.mjs node tests/trade-jobs.mjs --mutate": "in-page-25",
     "node tests/worn-imbues-db.mjs": "in-page-25",

@@ -341,6 +341,12 @@ export const REASONS = Object.freeze({
     { cond: 'r.held || !next', words: "', need ' + gold(short) + ' more'", where: 'each blessing row: Owned, Needs I, or how much more gold' },
     { cond: '!shown || sc.pending || allShort', words: "!missing ? t('shop.bless_all_on', { count: b.tiers.length }) : !shown ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short')", where: 'Bless all: the line under it says all are on, a purchase is under way, or the gold is short for the next one; with one missing it is hidden and that row\'s own button says why' },
   ],
+  /* lane/temper-pane: a slot's Temper or Re-seat (hr_temper_rank, hr_temper_seat): off mid-hunt, on a kit nobody makes yet, short of the band's
+     salts (the why line under the row) or short of the quoted gold (the button reads "Need N gp") */
+  'src/shell/windows/temper-pane.js': [
+    { cond: 'sc.pending || !!r.why || short', words: "text(li.querySelector('.hw-temper-why'), r.why);", where: 'a Temper row\'s why line ("Leave the hunt to temper", "No Tempering Salts for this metal yet", "Need 1 more Fine Tempering Salts"), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!r.why || short', words: 'short ? needGoldWords(r.fee)', where: 'a Temper row\'s button short of the quoted gold reads "Need 3,929 gp"' },
+  ],
   'src/shell/windows/time-rule-pane.js': [
     /* a bought block of town work (1071-work-blocks.sql): the quote line's words live in the text home (work.block_day_ending, block_used, block_quote_short) */
     { cond: '!can || !!sc.wblockConfirm', words: "q.why === 'day_ending' ? t('work.block_day_ending', { hours: hoursWords(q.blockMs) }) : t('work.block_used', { max: whole(q.perDay) })", where: 'the work block quote line: not enough of today left, all of today\'s blocks bought, or how much more gold (work.block_quote_short); off while its own confirmation is open' },

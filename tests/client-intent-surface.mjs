@@ -167,6 +167,9 @@ export const CLIENT_RPCS = Object.freeze({
   /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
      the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
   hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
+  /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */
+  hr_temper_rank: 'the next Temper rank on this hero\'s worn slot in town at the fee the temper_steps section quoted (the band\'s salts from the bag then Storage); refuses quote_changed, hunt_open, kits_owed (temper-intents.js rankTemper)',
+  hr_temper_seat: 'a slot\'s Temper ranks re-seated on the worn tier in town at the seat price the temper_steps section quoted; refuses quote_changed, hunt_open (temper-intents.js seatTemper)',
   /* The factions (2027-04-22-faction-standing.sql, behind the `factions` switch 2027-04-23-faction-section.sql): a slot, a side or a piece
      id and a fresh key, never a number; the server reads the Krell count, standing, swap time and cooldown itself. Moves no value. */
   hr_faction_join: 'join a side once, after the server counted this hero\'s Krell kill (faction-intents.js joinFaction)',

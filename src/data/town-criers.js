@@ -18,7 +18,7 @@
 //             the link under a line opens that station's screen unless the
 //             line says otherwise
 //   everyMs   the least time between two of THIS crier's lines
-//   lines     [{ id, when, at?, tab?, tabOf? }]
+//   lines     [{ id, when, at?, tab?, tabOf?, find? }]
 //     id      the text row: t('criers.say_<id>') is the line, t('criers.go_<id>')
 //             the link's words (src/data/text/criers.js)
 //     when    the fact that makes it a tip (CRIER_FACTS): the line is said only
@@ -26,6 +26,7 @@
 //     at      a station id the link opens instead of the crier's stand
 //     tab     the tab of that window the link opens on
 //     tabOf   the fact's field whose value is the tab (Tamsin's open task: its ground)
+//     find    the row of that window the link brings into view and rings (src/shell/goto.js seekRow: its data-hs-find)
 //
 // CRIER_CLOCK: firstMs after a hero is first seen standing in town, everyMs
 // between any two lines, tickMs how often the clock looks. CRIER_FACTS names
@@ -60,7 +61,7 @@ export const TOWN_CRIERS = Object.freeze([
   ]),
   /* the smith works the forges and tempers your gear slots (Temper on steps, src/data/temper.js): silent while the temper_steps switch is off */
   crier('smith', 'Garrick the Smith', 'smithy_forges', 6 * MIN, [
-    line('temper', 'untempered', { at: 'shop', tab: 'services' }),
+    line('temper', 'untempered', { at: 'shop', tab: 'services', find: 'temper' }),
   ]),
   crier('tamsin', 'Tamsin Reeve', 'tally', 5 * MIN, [
     line('board', 'no_task'),

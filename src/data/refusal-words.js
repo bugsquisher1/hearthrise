@@ -65,6 +65,30 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     insufficient_item: 'None held',
     insufficient_gold: 'Not enough gold',
   }),
+  /* A Temper rank and a re-seat on a gear slot (hr_temper_rank, hr_temper_seat: 1071-tp-im-server.sql, 1130-lever-sweep.sql;
+     src/session/temper-intents.js): the server's reasons. A bag and Storage short of the band's salts reads as the server's counts
+     (intent-words.js insufficient_item). */
+  temper_rank: Object.freeze({
+    not_open: 'Tempering is not open yet',
+    hunt_open: 'Leave the hunt to temper',
+    no_piece: 'Wear a piece here first',
+    not_seated: 'Re-seat this slot first',
+    rank_max: 'Fully tempered',
+    rank_locked: 'Requires a higher Level',
+    kits_owed: 'No Tempering Salts for this metal yet',
+    quote_changed: 'Price changed, check it again',
+    insufficient_item: 'Not enough Tempering Salts',
+    insufficient_gold: 'Not enough gold',
+  }),
+  temper_seat: Object.freeze({
+    not_open: 'Tempering is not open yet',
+    hunt_open: 'Leave the hunt to re-seat',
+    no_piece: 'Wear a piece here first',
+    nothing_to_seat: 'Nothing to re-seat',
+    already_seated: 'Already seated',
+    quote_changed: 'Price changed, check it again',
+    insufficient_gold: 'Not enough gold',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Finish every deed and room first',

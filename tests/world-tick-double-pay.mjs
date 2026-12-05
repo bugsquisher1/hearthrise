@@ -46,6 +46,7 @@
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';
+import { markSql } from './_tick-mark.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 
@@ -368,13 +369,15 @@ async function d5(db) {
     const args = cursorAt
       ? `array['artisan'], 0, 2, 'cursor-proof', 0, '${cursorAt}'::timestamptz, '${cursorUser}'::uuid, ${cursorSlot}`
       : "array['artisan'], 0, 2, 'cursor-proof', 0, null, null, null";
-    const r = await db.query(`select user_id, slot, accrued_to
+    /* The cursor keeps the mark's microseconds, as hr_tick_cron_run's does (it never leaves SQL): cut to the millisecond, a
+       µs mark sits AFTER its own cursor and the row is served again (tests/_tick-mark.mjs). */
+    const r = await db.query(`select user_id, slot, ${markSql('accrued_to')} as mark
                                 from public.hr_tick_roster(${args})
                                order by accrued_to, user_id, slot`);
     if (!r.rows.length) break;
     for (const row of r.rows) seen.push(String(row.user_id));
     const last = r.rows[r.rows.length - 1];
-    cursorAt = last.accrued_to.toISOString(); cursorUser = String(last.user_id);
+    cursorAt = last.mark; cursorUser = String(last.user_id);
     cursorSlot = Number(last.slot);
     // The lease is released between passes so the ONLY thing preventing a
     // re-serve is the cursor. Without it this loop returns the same two rows

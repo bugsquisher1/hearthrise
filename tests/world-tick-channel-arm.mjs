@@ -63,6 +63,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, inventory, ROOT } from './schema-replay.mjs';
 import { PRE_WALLET } from './wallet-fixture.mjs';
+import { markSql, windowFrom } from './_tick-mark.mjs';
 
 const SELFTEST = process.argv.includes('--selftest');
 const MIG = '2026-10-06-world-tick-channel-arm.sql';
@@ -106,8 +107,11 @@ async function arms(db, { log = true } = {}) {
       insert into public.hr_tick_ownership (user_id, slot, channel, owned, lease_holder, lease_until)
       values ('${u}', 0, '${kind}', true, '${HOLDER}', now() + interval '10 minutes');`);
   };
-  const mark0 = async (u) => new Date((await one(
-    'select accrued_to from public.player_state where user_id = $1 and slot = 0', [u])).accrued_to);
+  /* The mark as the fence spells it (microseconds kept): a window starting at it is bound as the edge binds it (tests/_tick-mark.mjs). */
+  const mark0 = async (u) => {
+    const text = (await one(`select ${markSql('accrued_to')} as t from public.player_state where user_id = $1 and slot = 0`, [u])).t;
+    return Object.assign(new Date(Date.parse(text)), { from: windowFrom(text) });
+  };
   const iso = (d, s) => new Date(d.getTime() + s * 1000).toISOString();
   const version = async (u) => Number((await one(
     'select version from public.player_state where user_id = $1 and slot = 0', [u])).version);
@@ -144,11 +148,11 @@ async function arms(db, { log = true } = {}) {
   {
     const m = await mark0(UG);
     const l0 = await windowRows(UG, 'gather');
-    const g1 = await settle(UG, 'gather', m.toISOString(), iso(m, 90), KEY(1));
+    const g1 = await settle(UG, 'gather', m.from, iso(m, 90), KEY(1));
     const g2 = await settle(UG, 'gather', iso(m, 90), iso(m, 180), KEY(2));
     const gl = (await windowRows(UG, 'gather')) - l0;
     const mc = await mark0(UC);
-    const c1 = await settle(UC, 'combat', mc.toISOString(), iso(mc, 90), KEY(3));
+    const c1 = await settle(UC, 'combat', mc.from, iso(mc, 90), KEY(3));
     const cl = await ledger(UC);
     const cs = await shadowRows(UC);
     ok('A1', g1.mode === 'armed' && g1.paid === true && g2.paid === true && gl === 2
@@ -168,9 +172,9 @@ async function arms(db, { log = true } = {}) {
     const l0 = await ledger(UG);
     const s0 = await shadowRows(UG);
     const m = await mark0(UG);
-    const g = await settle(UG, 'gather', m.toISOString(), iso(m, 90), KEY(11));
+    const g = await settle(UG, 'gather', m.from, iso(m, 90), KEY(11));
     const mc = await mark0(UC);
-    const c = await settle(UC, 'combat', mc.toISOString(), iso(mc, 90), KEY(12));
+    const c = await settle(UC, 'combat', mc.from, iso(mc, 90), KEY(12));
     ok('A2', g.mode === 'shadow' && g.channel === 'gather' && (await ledger(UG)) === l0
         && (await shadowRows(UG)) === s0 + 1 && c.mode === 'armed' && c.channel === 'combat',
       'combat armed alone: the gather window journalled in shadow and wrote 0 ledger rows; the combat '
@@ -185,7 +189,7 @@ async function arms(db, { log = true } = {}) {
   {
     const l0 = await ledger(UG);
     const m = await mark0(UG);
-    const g = await settle(UG, 'gather', m.toISOString(), iso(m, 90), KEY(21));
+    const g = await settle(UG, 'gather', m.from, iso(m, 90), KEY(21));
     const armed = (await one('select armed_channels from public.hr_tick_config where id')).armed_channels;
     ok('A3', g.mode === 'shadow' && (await ledger(UG)) === l0 && armed.length === 0,
       'one statement (`set armed_channels = \'{}\'`) de-armed both channels: the next gather window '
@@ -311,13 +315,13 @@ async function arms(db, { log = true } = {}) {
     const m = await mark0(UG);
     const l0 = await ledger(UG);
     const v0 = await version(UG);
-    const f = await settle(UG, 'gather', m.toISOString(), iso(m, 90), KEY(81));
+    const f = await settle(UG, 'gather', m.from, iso(m, 90), KEY(81));
     const fl = (await ledger(UG)) - l0;
     const fv = await version(UG);
     await makeChar(UG, 'gather', gact, "date_trunc('second', now()) - interval '11 hours'");
     const m2 = await mark0(UG);
     const w0 = await windowRows(UG, 'gather');
-    const p = await settle(UG, 'gather', m2.toISOString(), iso(m2, 90), KEY(82));
+    const p = await settle(UG, 'gather', m2.from, iso(m2, 90), KEY(82));
     const pw = (await windowRows(UG, 'gather')) - w0;
     ok('A8', r25 === 1 && f.error === 'fenced_24h' && f.channel === 'gather' && fl === 0 && fv === v0
         && p.mode === 'armed' && p.paid === true && pw === 1,

@@ -669,7 +669,12 @@ const ARMS = {
        never at once — a death the viewer saw in its seeds cannot be kicked around (Tyler 2026-10-20, live-horizon). */
     const s1 = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]);
     await kick(db, A, await seatOf(A, 1));
-    const w = (await db.query('select ended_at, leave_at, leave_at = public.hr_hunt_live_horizon_at(settled_to) as at_horizon from public.hunt_sessions where id = $1', [s1])).rows[0];
+    /* ON THE HUNT CLOCK (lane/us-clock-class): hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts leave_at as it is
+       written) and the horizon is now() + 34 s once the save is behind, microseconds and all on PostgreSQL 17, so the stored leave
+       is the horizon cut to its millisecond (no engine swing, whole ms and before the horizon, lies after it). */
+    const w = (await db.query(`select ended_at, leave_at, leave_at = date_trunc('milliseconds', public.hr_hunt_live_horizon_at(settled_to)) as at_horizon,
+                                      settled_to::text as settled_to, now()::text as now, public.hr_hunt_live_horizon_at(settled_to)::text as horizon
+                                 from public.hunt_sessions where id = $1`, [s1])).rows[0];
     if (w.ended_at !== null || w.at_horizon !== true) p.push('a kicked walking hunter did not pend at its live horizon: ' + JSON.stringify(w));
     if (await partyOf(db, A, 1)) p.push('a kicked walking hunter keeps its seat');
     if (await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null and leave_at is null', [pid]) !== 1) {

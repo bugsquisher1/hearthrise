@@ -32,8 +32,9 @@
 // carries none of it, so every cron-grain read stayed green.
 //
 // ── WHY NO GUARD SAW IT ─────────────────────────────────────────────────────
-// PGlite's clock ticks in whole MILLISECONDS (R0a measures it), so on every
-// replay the switch stamp has no sub-millisecond digits and truncation is the
+// PGlite's clock ticked in whole MILLISECONDS (R0a measures it; every replay carries
+// microseconds since lane/us-clock-replay, and the re-point arms run at 0 µs,
+// withReplayMicros), so the switch stamp had no sub-millisecond digits and truncation was the
 // identity. This file restores the production clock for the one stamp that
 // matters: after the REAL `runSetActivity` switch, R0b asserts that hr_apply
 // stamped `accrued_to = active_since` (one now()), and the shim adds the 357 µs
@@ -78,6 +79,7 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bootReplay } from './schema-replay.mjs';
+import { withReplayMicros } from './_pglite-clock.mjs';
 import { runSetActivity } from '../supabase/functions/hr-accrue/set-activity.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -289,8 +291,14 @@ async function arm(id, u, kind, target, { microClock }) {
 }
 
 const U = (n) => `00000000-0000-4000-8000-00000000d${String(n).padStart(3, '0')}`;
-await arm('R-G0', U(1), 'artisan', 'fuel_lamp_jelly', { microClock: false });
-await arm('R-G', U(2), 'artisan', 'fuel_lamp_jelly', { microClock: true });
+/* THE ARMS RUN ON A MILLISECOND CLOCK, the microseconds placed by hand (lane/us-clock-class). Every replay's now() carries
+   microseconds since lane/us-clock-replay (tests/_pglite-clock.mjs, R0a), so R-G0 would no longer be the ms control it names,
+   and the reverted binding would stall every arm's first window (run 47475933443: R-G0-pre, R-G-pre and R-A red, wanted R-G-a and
+   R-A). At 0 µs the shim below is again the only source of sub-millisecond digits, which is what names them as the cause. */
+await withReplayMicros(0, async () => {
+  await arm('R-G0', U(1), 'artisan', 'fuel_lamp_jelly', { microClock: false });
+  await arm('R-G', U(2), 'artisan', 'fuel_lamp_jelly', { microClock: true });
+});
 /* R-C0 / R-C (the same re-point onto a combat target) retired in lane C2: a
    `combat` declaration is `hunt_required` and the solo combat channel is
    undriven, so there is no combat re-point and no combat tick window to stall.

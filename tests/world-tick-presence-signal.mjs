@@ -54,6 +54,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, inventory, ROOT } from './schema-replay.mjs';
+import { markSql, windowFrom } from './_tick-mark.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const MIG = '2026-10-14-world-tick-presence-signal.sql';
@@ -100,7 +101,9 @@ async function arms(db, { log = true } = {}) {
     }
     return u;
   };
-  const st = (u) => one('select accrued_to, version, last_seen_at from public.player_state where user_id = $1 and slot = 0', [u]);
+  /* `mark`: accrued_to as the fence spells it; a window starting at it is bound as the edge binds it (tests/_tick-mark.mjs). */
+  const st = (u) => one(`select accrued_to, ${markSql('accrued_to')} as mark, version, last_seen_at from public.player_state
+                          where user_id = $1 and slot = 0`, [u]);
   const anchor = async (u) => ms((await one('select real_return_at from public.hr_return_anchor where user_id = $1 and slot = 0', [u]))?.real_return_at ?? null);
   const capOf = async (u) => Number((await one('select public.hr_offline_cap_ms($1::uuid, 0) as c', [u])).c);
   /** A fixture write in a transaction marked as the world tick: never presence. */
@@ -117,11 +120,12 @@ async function arms(db, { log = true } = {}) {
   };
   const settle = async (u, fromMs, toMs) => {
     const s = await st(u);
+    const from = windowFrom(s.mark, fromMs - Date.parse(s.mark));   // at the mark: the mark's own spelling, as tick.js binds it
     await db.exec('begin; set local role hr_engine;');
     try {
       return (await one(`select public.hr_tick_settle($1, $2::uuid, 0, 'gather', $3::bigint, $4::timestamptz, $5::timestamptz,
                            gen_random_uuid(), $6::text::jsonb) as r`,
-        [HOLDER, u, s.version, iso(fromMs), iso(toMs),
+        [HOLDER, u, s.version, from, iso(toMs),
           JSON.stringify({ accrued_to: iso(toMs), journal: { kind: 'gather', intent: 'accrue', meta: { src: 'tick', ticks: 1 } } })])).r;
     } catch (e) { return { threw: e.message }; } finally { try { await db.exec('commit;'); } catch { await db.exec('rollback;'); } }
   };

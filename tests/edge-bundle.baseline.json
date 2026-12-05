@@ -933,6 +933,11 @@
         "bytes": 3829324,
         "on": "2026-12-05",
         "why": "lane/cloud-signatures-drop: the Signature roll the engine runs on a home (src/core/signature-roll.js 11103 B new, SIGNATURE_DROPS +4132 B in src/data/signatures.js) and its carry through hunt-settle.js, accrue-hunt.js, combat-sim.js and hunt-rewards.js (+3127 B)"
+      },
+      {
+        "bytes": 3829251,
+        "on": "2026-12-05",
+        "why": "cut locked in (73 bytes)"
       }
     ]
   }

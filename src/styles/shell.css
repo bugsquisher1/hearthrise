@@ -144,7 +144,8 @@
 /* (narrow, beside Chat at 1093 px: the title with its corner's presses, then the words beside theirs, or a third line stood over the hero's name) */
 .hs-widget.is-hunt-topbar.is-coach-narrow > .hs-pointer:not(.is-min) { row-gap: 6px; padding-right: 12px; }
 .hs-widget.is-hunt-topbar.is-coach-narrow > .hs-pointer:not(.is-min) > b { flex: 1 0 100%; box-sizing: border-box; padding-right: 56px; }
-.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }
+/* (out: a window holds the row and the card waits. As specific as the strip's own display, which stands above, so a waiting card is never a sliver) */
+.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-text { flex: 1 1 200px; min-width: 0; max-height: 3lh; overflow-y: auto; pointer-events: auto; }
 .hs-widget.is-hunt-topbar.is-coach-tight > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; gap: 12px; margin: 0 0 0 auto; }
 /* IN TOWN IT HANGS TO THE ROW'S LEFT (the bar's groups, 2026-11-16: an 8-icon row put a card hung at its left edge over Town and Home

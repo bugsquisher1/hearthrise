@@ -14,7 +14,7 @@
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs): the real buttons are pressed, the real boxes measured, at 1440x900 and 844x390.
 //   QR-SELL   the Shop's sale pushed every row 91 to 147 px, so another stack's Sell stood under the cursor: asked on the first row and on one scrolled to, no
 //             row moves, and the question stands whole in the window, under its tabs, with its Sell in reach
-//   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it)
+//   QR-ASK    the same for the stamina block's question (the Blessings under it) and the town work block's (the jobs under it) and stands in view, its answer whole and pressable
 //   QR-START  a job's Start and its Stop moved the list 35 to 68 px (the running line, the why and the quotes came and went): no row moves
 //             (QA pass 14 / lane inpage-timeouts: the bought hours over the jobs moved them 94 px at 844x390; they stand at the list's foot)
 //   QR-ENTER  Tamsin's board, opened by its own key, is off the screen once Enter's hunt runs (the coach's first hunt: it lay over the hero)
@@ -53,6 +53,18 @@ async function checks(overrides, shots, opts = {}) {
       const m = moved(a, await tops(page, q));
       if (m.length) fails.push(rule + ' ' + what + ' moved ' + m.length + ' row(s): ' + m.slice(0, 3).join(', '));
     };
+    /* ...and the question stands in view: its answer whole in the box that scrolls it (the job list on a phone, else the window's body) and the
+       press its centre finds (press-ack.js askToView lifts a question drawn over the rows rather than scroll them; QA pass 16: a question under
+       the fold read as a dead press) */
+    const answered = async (page, rule, what, q) => {
+      const r = await page.evaluate((sel) => { const y = document.querySelector(sel), win = y && y.closest('[data-hs-win]');
+        if (!y || !win || !y.getClientRects().length) return 'is not drawn';
+        let box = y.parentElement;
+        while (box !== win && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+        const a = y.getBoundingClientRect(), b = box.getBoundingClientRect(), hit = document.elementFromPoint(a.left + a.width / 2, a.top + a.height / 2);
+        return a.top < b.top - 1 || a.bottom > b.bottom + 1 ? 'has its answer ' + Math.round(Math.max(b.top - a.top, a.bottom - b.bottom)) + ' px out of its box' : !hit || !hit.closest(sel) ? 'has its answer covered' : ''; }, q);
+      if (r) fails.push(rule + ' ' + what + ' ' + r);
+    };
     for (const [tag, viewport] of SIZES) {
       const { ctx, page, s, errors, up } = await open({ viewport, mutateEnv: town });
       if (!up) { fails.push('QR-SELL [' + tag + '] CONTROL: the page did not mount'); await ctx.close(); continue; }
@@ -82,6 +94,7 @@ async function checks(overrides, shots, opts = {}) {
         await page.click(W + '.hw-tab[data-tab="services"]');
         await page.waitForTimeout(400);
         await holds(page, 'QR-ASK', '[' + tag + '] the stamina block\'s question', under, () => tap(page, W + '[data-hs-act="stam-ask"]'));
+        await answered(page, 'QR-ASK', '[' + tag + '] the stamina block\'s question', W + '[data-hs-act="stam-yes"]');
         await openWin(page, 'g', 'skills-trade');
         await wait(page, (w) => document.querySelectorAll(w + '.hw-job').length > 0, WIN('skills-trade'));
         await page.waitForTimeout(500);
@@ -114,6 +127,7 @@ async function checks(overrides, shots, opts = {}) {
         else {
           await page.waitForTimeout(300);
           await holds(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', W + '.hw-job', () => tap(page, W + '[data-hs-act="wblock-ask"]'));
+          await answered(page, 'QR-ASK', '[' + tag + '] the town work block\'s question', W + '[data-hs-act="wblock-yes"]');
           await tap(page, W + '[data-hs-act="wblock-no"]');
           await page.waitForTimeout(300);
         }
@@ -147,6 +161,8 @@ const MUTANTS = [
   ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 40px; }\n', '  .hw-sell-ask { top: 20px; }\n'],
   ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
   ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
+  ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],
+  ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
   ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', '  if (!v.job) patchParts(quote, short ?', '  patchParts(quote, short ?'],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],

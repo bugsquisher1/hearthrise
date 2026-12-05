@@ -343,14 +343,15 @@ export const REASONS = Object.freeze({
   ],
   'src/shell/windows/work-jobs.js': [
     /* a kit-trade job (1073-k1-job-slice.sql): the row's quote line is the server's refusal in words; the job line above names a running job */
-    /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another */
-    { cond: '!startable(r, v) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
-    { cond: '!startable(r, v) || sc.pending', words: 'const short = v.job ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
-    { cond: '!startable(r, v) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
-    { cond: '!startable(r, v) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
-    { cond: '!startable(r, v) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
-    { cond: '!startable(r, v) || sc.pending', words: "t('work.job_now', { name: job.name", where: 'a job runs: the line above the rows names it, with its Stop' },
-    { cond: '!startable(r, v) || sc.pending', words: "(job ? t('work.jobs_one') :", where: 'a job runs: the line over the rows says one job at a time (QA pass 10: the rows went grey with no word why)' },
+    /* a job row's Start (startable): one reason a line, each with the words that say it, so none can be dropped behind another.
+       `off` is !startable(s, v); `!quoting` only turns a Start ON (a typed count being quoted keeps its press, QA pass 16 B), never off */
+    { cond: '(off && !quoting) || sc.pending', words: '!q.ok ? shutWords(cs, r)', where: 'the quote is a refusal: the row\'s quote line says the trade Level, the ground to hunt, the day used, the fee' },
+    { cond: '(off && !quoting) || sc.pending', words: 'const short = v.job ? null : shortOf(r, v.held)', where: 'the materials: the row names the one it lacks, how many are held and where it comes from (while a job runs the line above the rows says why)' },
+    { cond: '(off && !quoting) || sc.pending', words: 'poorOf(q, v.purse) ? feeShort(cs, q.fee)', where: 'the purse is under the fee on screen: the row says the fee and how much more it takes' },
+    { cond: '(off && !quoting) || sc.pending', words: "text(pane.querySelector('.hw-jobs-why'), v.why ||", where: 'the hero hunts, trains or fuels the Hearth: the line over the rows says which to stop' },
+    { cond: '(off && !quoting) || sc.pending', words: 'offWords(list.why)', where: 'the list\'s last read was refused or lost: the line over the rows says so and that it is asked again' },
+    { cond: '(off && !quoting) || sc.pending', words: "t('work.job_now', { name: job.name", where: 'a job runs: the line above the rows names it, with its Stop' },
+    { cond: '(off && !quoting) || sc.pending', words: "(job ? t('work.jobs_one') :", where: 'a job runs: the line over the rows says one job at a time (QA pass 10: the rows went grey with no word why)' },
     { cond: '!done || sc.pending', words: "t('work.job_now'", where: 'the job line\'s Collect: off until the server\'s end, and the line says the time left' },
     { cond: '!job || done || sc.pending', words: "t('work.job_due'", where: 'the job line\'s Stop: off once the job is done, and the line says done (Collect lands it)' },
   ],

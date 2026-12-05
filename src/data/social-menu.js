@@ -13,6 +13,9 @@
 //             the entry's button reads Sure? until the next press runs it, and a closed menu forgets it
 // ════════════════════════════════════════════════════════════════════════
 
+/** @typedef {Readonly<{ id: string, label: string | ((target: object) => string), provider: string, targets: readonly string[], ask?: string, hidden?: boolean, order: number }>} MenuEntry */
+
+/** @type {ReadonlyArray<MenuEntry>} */
 export const MENU_ENTRIES = Object.freeze([
   Object.freeze({ id: 'inspect', label: 'Inspect gear', provider: 'inspect', targets: Object.freeze(['player']) }),
   Object.freeze({ id: 'message', label: 'Message', provider: 'whispers', targets: Object.freeze(['player']) }),

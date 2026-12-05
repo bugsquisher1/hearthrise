@@ -71,7 +71,8 @@ function shownAlerts(ctx) {
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
   for (const a of all) {
-    const merge = ALERT_INDEX[a.kind] && ALERT_INDEX[a.kind].merge, row = merge && one.get(a.kind);
+    const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
+    const merge = kind && kind.merge, row = merge && one.get(a.kind);
     if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot] } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
     row.keys.push(a.key);
     if (!row.slots.includes(a.slot)) row.slots.push(a.slot);

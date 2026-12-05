@@ -145,18 +145,18 @@ export function mountContextMenu(ctx, roots, providers) {
   }
 
   function onContext(e, resolve) {
-    const t = resolve(e);
-    if (!t) return;
-    if (open(t, { x: e.clientX, y: e.clientY })) { e.preventDefault(); e.stopPropagation(); }
+    const target = resolve(e);
+    if (!target) return;
+    if (open(target, { x: e.clientX, y: e.clientY })) { e.preventDefault(); e.stopPropagation(); }
   }
   function onDown(e, resolve) {
     if (!e.pointerType || e.pointerType === 'mouse') return;
-    const t = resolve(e);
-    if (!t) return;
+    const target = resolve(e);
+    if (!target) return;
     const x = e.clientX, y = e.clientY;
     start = { x, y };
     view.clearTimeout(press);
-    press = view.setTimeout(() => { if (open(t, { x, y })) swallowUntil = Date.now() + 800; }, LONG_PRESS_MS);
+    press = view.setTimeout(() => { if (open(target, { x, y })) swallowUntil = Date.now() + 800; }, LONG_PRESS_MS);
   }
   function onUp() { view.clearTimeout(press); }
   /* A finger that moves is scrolling or dragging, not pressing. */

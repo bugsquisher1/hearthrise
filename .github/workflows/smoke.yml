@@ -1232,6 +1232,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/character-window.mjs
+      # tests/imbue-apply.mjs
+      - name: Imbue live - the Inventory's Imbue press plays apply from the bag and Storage, the hunt viewed and closed, the switch on (1136)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/imbue-apply.mjs
+          node tools/mutant-gate.mjs node tests/imbue-apply.mjs --mutate
       # tests/trade-jobs.mjs
       - name: Trade jobs - a kit-trade job on the server's quote, its refusals in order, the same goods viewed and closed, a stop returns the rest
         if: ${{ !cancelled() }}

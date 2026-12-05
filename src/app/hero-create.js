@@ -10,7 +10,8 @@
 // sets how it fights.
 // ONE HERO FIRST (Tyler RD-Q6 a, 2026-11-22): this step makes the account's first
 // hero. Heroes two to four are recruited in one press at Level 5, in the game
-// (src/shell/windows/recruits-pane.js, 1053-recruits.sql), never made here.
+// (src/shell/windows/recruits-pane.js, 1053-recruits.sql, 1136-recruit-any-count.sql); this
+// step makes them only where the server says no press fills the slot (slot-offer.js rowsShown).
 //
 // The step is a form over the characters card. Nothing it holds is authority:
 // Confirm sends ONE intent a hero (AccountSession.create → hr_create_hero) with

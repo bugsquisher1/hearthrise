@@ -52,6 +52,19 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
   offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),
+  /* An imbuement onto a worn slot (hr_imbue_apply, 1078-imbue-fee-timer.sql; src/session/imbue-intents.js): the server's reasons, in its order.
+     A bag and Storage short of the made imbuement reads as the server's counts (intent-words.js insufficient_item). */
+  imbue_apply: Object.freeze({
+    not_open: 'Imbuements are not open yet',
+    bad_imbue: 'Not an imbuement',
+    wrong_slot: 'Goes on another slot',
+    hunt_open: 'Leave the hunt to imbue',
+    no_piece: 'Wear a piece here first',
+    band_locked: 'Requires a higher Level',
+    quote_changed: 'Price changed, check it again',
+    insufficient_item: 'None held',
+    insufficient_gold: 'Not enough gold',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Finish every deed and room first',
@@ -444,6 +457,8 @@ export const REFUSAL_WORDS = Object.freeze({
   unknown_equip_slot: 'Wrong slot',
   not_equippable: 'Can\'t be worn',
   wrong_slot: 'Wrong slot',
+  /* an imbuement whose good is no item yet (hr_imbue_apply; the verb's own lines are REFUSAL_VERB_WORDS.imbue_apply) */
+  imbue_owed: 'Not made yet',
   two_handed: 'Two-handed weapon: unequip the off-hand first',
   would_confiscate: 'Hero busy, stop it first',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */

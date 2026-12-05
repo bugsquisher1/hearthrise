@@ -1,0 +1,436 @@
+{
+ "calls": {
+  "berserker-attack": {
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "action": "chops down with both axes one after the other, then returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5279,
+   "balance_after_submit": 5279,
+   "group": "8151c0bd-ef05-469b-8934-bef1f3b05f48",
+   "dirs": {
+    "west": {
+     "job": "df369713-3b33-4ce3-bf24-51ee44936723",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "east": {
+     "job": "07ff1dc6-6f29-4b19-afe0-9f6ed35b66fc",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "daffceda-6d1b-4f32-b178-d7e7427ee8b8",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "south": {
+     "job": "71e795f4-15f7-461b-8a19-9817793298fc",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "knight-attack": {
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "action": "a short downward chop with the sword in the right hand, the shield stays strapped on the left arm in every frame, then it returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5279,
+   "balance_after_submit": 5279,
+   "group": "7c21960a-d79d-40df-9e09-2ac8dddb4e47",
+   "dirs": {
+    "south": {
+     "job": "6dcdb95d-59e3-40e9-94ea-80f3edc5a95b",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "west": {
+     "job": "16aa69c1-60bd-414c-8f11-bba8e7334f6f",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "9f3e49a1-020b-4993-ac9d-4ea39010f52a",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "east": {
+     "job": "57060a9e-6dde-4feb-9eaa-7fcbb138fa0c",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "knight-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the sword dropped on the ground beside it, the shield flat on the ground, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "dbbe06d5-4678-4b11-b7b8-f1edcb719c47",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5279,
+   "done": true
+  },
+  "berserker-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, both axes dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "c60dc817-db4b-485d-9643-40671ce88969",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5279,
+   "done": true
+  },
+  "brute-attack": {
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "action": "raises the maul overhead and smashes it down in front, then lifts it back to rest, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5269,
+   "balance_after_submit": 5269,
+   "group": "1a87e93e-341a-4c01-af28-719761fb3d07",
+   "dirs": {
+    "east": {
+     "job": "660f1dc0-2395-4f66-8a32-c8bb105258c3",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "south": {
+     "job": "75bf7d81-df9c-4f2f-8e91-89d5442b2c6d",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "west": {
+     "job": "d0a4fff1-5861-47e3-93a1-24570e9fb43d",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "ec206cd2-aaa4-4182-8a85-d4c9199a9b86",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "brute-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the maul dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "2b298469-14f4-4681-a45d-5ae1452e6f64",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5269,
+   "done": true
+  },
+  "dawnward-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the mace dropped on the ground beside it, the shield flat on the ground, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "aea74e47-513f-4b51-974d-541d050ac872",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5264,
+   "done": true
+  },
+  "dawnward-attack": {
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "action": "a short overhand blow with the mace, the shield stays on the other arm in every frame, then it returns to its stance, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5256,
+   "balance_after_submit": 5256,
+   "group": "4e57c1a3-f8c2-44d7-a12b-94bf0aa3fd0b",
+   "dirs": {
+    "east": {
+     "job": "f38e39e3-fa1a-4ea5-a492-ff02bcc69382",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "1544065c-3d6f-4aaf-a109-710bd8bbaf0f",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "west": {
+     "job": "fbd74257-4aff-465d-9a0a-737440cf35b4",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "south": {
+     "job": "1de6c640-323a-4e73-ad2b-d1e97608e52f",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "ranger-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the bow dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "cd3bc70f-6517-4b60-b2ce-e4d968e1f36c",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5254,
+   "done": true
+  },
+  "ranger-attack": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "raises the bow, draws the string back to the cheek, releases, lowers the bow back to rest, no arrow is drawn in flight, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5245,
+   "balance_after_submit": 5245,
+   "group": "dc014239-6ec0-42c7-aa99-64ef0a8f816d",
+   "dirs": {
+    "west": {
+     "job": "43f3ae56-6997-46f8-a200-fe09bcbc7630",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "south": {
+     "job": "8e953c7f-d03d-4142-aa33-8f52b28125c1",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "f81e9028-4477-4273-9d92-95529a0840d0",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "east": {
+     "job": "3e4c08fa-87f0-4b32-abf9-039060e7a39a",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "druid-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the staff dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "56a03c80-aec0-4670-8cca-af22b63ae054",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5245,
+   "done": true
+  },
+  "druid-attack": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "thrusts the staff forward at chest height, the staff head glows green for one frame, draws the staff back upright, the robe sways, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5238,
+   "balance_after_submit": 5237,
+   "group": "602ffe97-2bde-4934-b8e1-d2deb22ade09",
+   "dirs": {
+    "west": {
+     "job": "4a3280b1-611c-4f1d-af8a-ef09dc5e1149",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9,
+     "recovered": true
+    },
+    "south": {
+     "job": "f8785321-82ab-48ab-b6ae-3cff196ea9b5",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9,
+     "recovered": true
+    },
+    "east": {
+     "frames": 9,
+     "recovered": true
+    },
+    "north": {
+     "frames": 9,
+     "recovered": true
+    }
+   },
+   "done": true
+  },
+  "sorcerer-attack": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "action": "thrusts the staff forward at chest height, the crystal flares for one frame, draws the staff back upright, the robe sways, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5234,
+   "balance_after_submit": 5233,
+   "group": "1d2ab544-882d-40e5-952e-ef0ca446799f",
+   "dirs": {
+    "east": {
+     "frames": 9,
+     "recovered": true
+    },
+    "north": {
+     "frames": 9,
+     "recovered": true
+    },
+    "south": {
+     "frames": 9,
+     "recovered": true
+    },
+    "west": {
+     "frames": 9,
+     "recovered": true
+    }
+   },
+   "done": true
+  },
+  "sorcerer-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the staff dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "90c96bf4-b7bc-4fbf-ac4e-5b1e1b8cd09f",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5234,
+   "done": true
+  },
+  "witch-dead-pose": {
+   "tool": "edit-image-pro-flash",
+   "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, its body rotated sideways so the head is on the left and the feet on the right, lying on its back, limp, the wand dropped on the ground beside it, the same clothes, colours and scale, nothing else appears in the frame",
+   "job": "dffe8b83-bca4-4f0f-bf4f-a3b68a53a1c0",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 5227,
+   "done": true
+  },
+  "witch-attack": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "action": "points the wand forward with a quick flick of the wrist, a small spark at its tip for one frame, then lowers it, it keeps facing the same way the whole time and never turns, both feet stay planted, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5220,
+   "balance_after_submit": 5220,
+   "group": "ddbad5ad-81cc-4be7-9044-58c6132f3524",
+   "dirs": {
+    "east": {
+     "frames": 9,
+     "recovered": true
+    },
+    "north": {
+     "frames": 9,
+     "recovered": true
+    },
+    "south": {
+     "frames": 9,
+     "recovered": true
+    },
+    "west": {
+     "frames": 9,
+     "recovered": true
+    }
+   },
+   "done": true
+  },
+  "2abf0617-bb4c-4dcc-83e3-2a8f9cc9f207:gone": {
+   "error": "GET /objects 404: sweeps_coat object not on the account; its clips need the 5c route (animate an uploaded still)"
+  },
+  "flamebearer-dead-pose": {
+   "error": "object gone on PixelLab: GET /objects/b79926f4-4732-4c9d-adde-6077afbb7a55 404: {\"detail\":\"Object not fou"
+  },
+  "sweeps_coat-dead-pose": {
+   "error": "object gone on PixelLab: GET /objects/2abf0617-bb4c-4dcc-83e3-2a8f9cc9f207 404: {\"detail\":\"Object not fou"
+  },
+  "emberkeeper-dead-pose": {
+   "error": "object gone on PixelLab: GET /objects/3c9e676d-4fb7-4bdd-afdd-572b2ca27f73 404: {\"detail\":\"Object not fou"
+  },
+  "flamebearer-attack": {
+   "error": "{\"detail\":\"Object not found\"}",
+   "status": 404
+  },
+  "emberkeeper-attack": {
+   "error": "{\"detail\":\"Object not found\"}",
+   "status": 404
+  },
+  "ranger-idle": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "action": "frozen in place and alert, both feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5207,
+   "balance_after_submit": 5207,
+   "group": "60bdb221-93d0-4c2d-aa0b-80b6d71c49d8",
+   "dirs": {
+    "east": {
+     "job": "e2613142-fed9-4306-a6e8-d372505910f4",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "south": {
+     "job": "27a1c519-d764-4947-92e1-eec604361ccd",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "west": {
+     "job": "13adf354-b471-4b3d-a932-dc8c03cc8bd3",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "f18113e2-3143-4afb-8742-f12383ff6717",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  },
+  "druid-idle": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "action": "frozen in place and alert, both feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 5207,
+   "balance_after_submit": 5207,
+   "group": "a4bd67a6-dedc-4fe4-9abc-1259e7de3de8",
+   "dirs": {
+    "south": {
+     "job": "42d2a058-eba6-4a38-bc41-ad68f1ce4e5a",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "north": {
+     "job": "e18487f8-3d0e-44c4-9dc1-3829134dd616",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "west": {
+     "job": "0d563007-14ca-4d79-abdf-00445d906202",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    },
+    "east": {
+     "job": "f05383c8-802a-476b-bb6b-b60097f791b9",
+     "status": "completed",
+     "usage": 1,
+     "frames": 9
+    }
+   },
+   "done": true
+  }
+ },
+ "balance_after_step1": 5200,
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): brief 40, the hero swings and falls. Samples in ../b40 (knight and ranger re-rolled once with \"keeps facing the viewer the whole time, the shield stays strapped\"; the death needs a dead pose made by edit-image-pro-flash, 5, as end_frame)",
+ "scope": "8 armed bodies x 4 facings (south east north west): attack 8 frames, death interpolated to the body's own dead pose; idle 8 frames for ranger and druid. Facings 5-8 left to sink S2",
+ "not_done": {
+  "sweeps_coat": "object 2abf0617 is not on the account (404)",
+  "flamebearer": "object b79926f4 404",
+  "emberkeeper": "object 3c9e676d 404",
+  "why": "these three need the WORKFLOW 5c route: animate an uploaded still (animate_image / upload:<id>); the REST equivalent is not wired in this lane yet"
+ },
+ "read": {
+  "good": "every death ends lying flat; knight, brute, dawnward, ranger, sorcerer, witch attacks read",
+  "reroll": [
+   "berserker south attack: the axes barely move",
+   "druid south attack: the whole body flashes green on frames 2-4 (a baked flash, REJECT rule)"
+  ],
+  "owed_before_import": "clip-hook.js hitFrame wants the blow on frame 3; the weapon key (weapon-masks.mjs) is authored by hand per frame, so each swing frame needs its SEG keys written: an import task, not a generation one"
+ },
+ "deaths": "deaths/ (32 clips, 1 gen each; 2 strays billed by a run that died, noted there)"
+}

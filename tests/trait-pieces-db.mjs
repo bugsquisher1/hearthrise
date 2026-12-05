@@ -7,10 +7,14 @@
 //
 // THE MEASURE: the replayed chain (PGlite), the shipped world tick (browser closed, the `fire` door) and the viewed hello (hunt viewed,
 // the `viewed` door) through tools/settle-cost.mjs, the real engine, a Level 60 four of steel on Muster Barrows on Steady (danger-db's).
-//   TP-1 DARK: with the switches as applied (off) the read hands no worn piece, no pity and no roll, the edge proposes no `traits`, and a
-//        settled hunt writes no piece, no pity and no Trait journal row; a commit that carries `traits` anyway is refused traits_dark.
-//   TP-2 THE ROLL, BOTH PATHS: with trait_drops lit, on an edge whose Rare hours are planted short (the server cannot re-prove an hour, so
-//        the guard plants the rate and proves the bounds), the closed and the viewed hunt from one anchor store the SAME pieces for the
+//   TP-1 DARK: with the switches turned off (as a later file could set them) the read hands no worn piece, no pity and no roll, the edge
+//        proposes no `traits`, and a settled hunt writes no piece, no pity and no Trait journal row; a commit that carries `traits` anyway is
+//        refused traits_dark.
+//   TP-2 THE ROLL AS SHIPPED, BOTH PATHS (lane/traits-live): the chain's OWN switches, untouched (1136-arm-traits.sql lights trait_drops and
+//        trait_pieces, signatures stays off: red if either Trait switch is off at the chain's end), on an edge whose Rare hours are planted
+//        short and its Very Rare hours shorter still (the server cannot re-prove an hour, so the guard plants the rate and proves the
+//        bounds): every piece is a Rare and no hero's Very Rare pity moves (v0.3.0 rolls Rares only, DROP_HOURS.rolls; a Very Rare would
+//        land more often than a Rare if it rolled); the closed and the viewed hunt from one anchor store the SAME pieces for the
 //        same seats (base, Traits, step, depth, the kill, its instant) and the same pity; every piece is a Muster cell's at rank I (its
 //        entry Level opens rank I only), its base a Muster piece of its slot at item Level 60, its depth the server's reading of its step,
 //        its session the hero's, its base the kind its finder wears in that slot where Muster drops one (the designer's base rule,
@@ -57,9 +61,10 @@ const idem = () => crypto.randomUUID();
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
-/* THE PLANTED RATE: a Rare every 0.005 hunted hours, a Very Rare every 0.05 (src/data/drop-hours.js says 40 and 400), so four short windows
-   find pieces. `more`: a mutant's own edge edits on the same plant. */
-const PLANTED = Object.freeze({ rare: 0.005, very_rare: 0.05 });
+/* THE PLANTED RATE: a Rare every 0.005 hunted hours, a Very Rare every 0.002 (src/data/drop-hours.js says 40 and 400), so four short windows
+   find pieces, and a Very Rare, were it rolled, would outnumber the Rares (lane/traits-live: none is). `more`: a mutant's own edge edits on
+   the same plant. */
+const PLANTED = Object.freeze({ rare: 0.005, very_rare: 0.002 });
 /* ...and the server's pity step at the same planted hours (the one pity counts the finds owed, so its bound follows the rate: the guard
    plants it on both sides, as it plants the rate; tools/gen-trait-pieces.mjs pityStep, the catalogue's own formula) */
 const plantedDh = { ...DH, DROP_HOURS: { ...DH.DROP_HOURS, rarity: { ...DH.DROP_HOURS.rarity,
@@ -68,11 +73,13 @@ const PLANTED_STEP = Object.freeze(Object.fromEntries(['rare', 'very_rare'].map(
 function fastEdge(more = []) {
   return plant([
     ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, band'],
-    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.05, band'],
+    ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.002, band'],
     ...more], ['supabase/functions/hr-accrue']);
 }
 
-/* the plan and held steps (danger-db's planWith), the switches, and `wear`: a piece the leader wears */
+/* the plan and held steps (danger-db's planWith), the switches (CHAIN: the chain's own, untouched, as production holds them once 1136 is
+   applied), and `wear`: a piece the leader wears */
+const CHAIN = null;
 const fixture = ({ flags = [], wear = null }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {
     await db.query('insert into public.hunt_density (user_id, slot, hunt_id, density, danger_held) values ($1, 0, $2, 0, $3) on conflict (user_id, slot, hunt_id) do update set danger_held = excluded.danger_held', [uid, MUSTER, HELD]);
@@ -80,8 +87,8 @@ const fixture = ({ flags = [], wear = null }) => async ({ db, uids, asUser, one:
   await asUser(uids[0]);
   const r = await q(db, 'select public.hr_hunt_risk_set(0, $1, $2::uuid)', ['steady', id()]);
   if (!r || r.ok !== true) throw new Error('the stance was refused: ' + JSON.stringify(r).slice(0, 200));
-  await db.query('update public.hr_flags set enabled = (key = any ($1::text[])) where key = any ($2::text[])', [flags, FLAGS]);
-  if (flags.includes('trait_drops')) {
+  if (flags !== CHAIN) await db.query('update public.hr_flags set enabled = (key = any ($1::text[])) where key = any ($2::text[])', [flags, FLAGS]);
+  if (flags === CHAIN || flags.includes('trait_drops')) {
     await db.query('update public.hr_piece_grounds set pity_step_rare = $2, pity_step_very_rare = $3 where hunt_id = $1', [MUSTER, PLANTED_STEP.rare, PLANTED_STEP.very_rare]);
   }
   if (wear) {
@@ -155,11 +162,23 @@ async function roll(boot, o = {}) {
   const problems = [];
   const edge = fastEdge(o.edits || []);
   try {
-    const closed = await door((await boot()).db, 'fire', { flags: ['trait_drops', 'trait_pieces'], edgeRoot: edge.root });
-    const viewed = await door((await boot()).db, 'viewed', { flags: ['trait_drops', 'trait_pieces'], edgeRoot: edge.root });
+    const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root });
+    const viewed = await door((await boot()).db, 'viewed', { flags: CHAIN, edgeRoot: edge.root });
+    /* (lane/traits-live) THE SWITCHES AS SHIPPED: the chain lights both Trait switches and leaves the Signatures dark */
+    const sw = Object.fromEntries((await closed.db.query("select key, enabled from public.hr_flags where key = any ($1::text[])", [FLAGS])).rows.map((x) => [x.key, x.enabled]));
+    if (sw.trait_drops !== true || sw.trait_pieces !== true || sw.signatures !== false) problems.push('TP-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights trait_drops and trait_pieces (1136-arm-traits.sql), not signatures');
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.inst.refusals) !== 0) problems.push('TP-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await piecesOf(closed.db), b = await piecesOf(viewed.db);
     if (a.length < 3) problems.push('TP-2 CONTROL: the closed hunt found ' + a.length + ' pieces on the planted hours');
+    /* (designer, lane/traits-live) RARES ONLY: a Very Rare planted at more than twice a Rare's odds would be most of the finds if it rolled */
+    for (const [name, rows] of [['browser closed', a], ['hunt viewed', b]]) {
+      const vr = rows.filter((p) => p.rarity !== 'rare');
+      if (vr.length) problems.push('TP-2 ' + name + ': ' + vr.length + ' of ' + rows.length + ' pieces are ' + vr[0].rarity + ': v0.3.0 rolls Rares only');
+    }
+    for (const [name, d] of [['browser closed', closed.db], ['hunt viewed', viewed.db]]) {
+      const moved = (await d.query("select count(*)::int as n from public.hero_pity where rarity = 'very_rare' and misses <> 0")).rows[0].n;
+      if (moved) problems.push('TP-2 ' + name + ': ' + moved + ' hero(es) banked Very Rare pity: a rarity that does not roll moved its pity');
+    }
     EVIDENCE.push('TP-2 ' + a.length + ' pieces (' + a.filter((p) => p.rarity === 'very_rare').length + ' Very Rare) on seats ' + [...new Set(a.map((p) => p.seat))].join('/') + ', ' + new Set(a.map((p) => p.base)).size + ' bases, both doors ' + (canon(a) === canon(b) ? 'identical' : 'DIFFER'));
     if (new Set(a.map((p) => p.seat)).size < 2) problems.push('TP-2 personal loot: only seat(s) ' + [...new Set(a.map((p) => p.seat))].join(',') + ' found anything');
     if (canon(a) !== canon(b)) problems.push('TP-2 the doors stored different pieces:\n      closed ' + canon(a).slice(0, 300) + '\n      viewed ' + canon(b).slice(0, 300));
@@ -323,6 +342,10 @@ const MUTANTS = [
     find: 'and e.equip_slot = p.worn_equip_slot and e.item_id = p.base\n', repl: 'and e.equip_slot = p.worn_equip_slot\n', want: /^TP-3/, test: worn },
   { name: 'the dark switch is ignored', fn: 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)',
     find: "if not public.hr_flag_on('trait_drops') then perform public.hr_reject('traits_dark'); end if;", repl: '', want: /^TP-1/, test: dark },
+  /* (lane/traits-live) the switches as shipped, and Rares only: a chain that leaves the roll off, an edge that rolls Very Rares */
+  { name: 'the chain leaves trait_drops off', sql: "update public.hr_flags set enabled = false where key = 'trait_drops'", want: /^TP-2/, test: roll },
+  { name: 'the chain leaves trait_pieces off', sql: "update public.hr_flags set enabled = false where key = 'trait_pieces'", want: /^TP-2/, test: roll },
+  { name: 'the edge rolls Very Rares', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['rare']),", "  rolls: Object.freeze(['very_rare', 'rare']),"]], want: /^TP-2/, test: roll },
   /* an edge defect: the edge never carries pity back, so the server holds none and the read hands none */
   { name: 'the edge drops the pity', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return found.length || moved ? { found, pity: after } : null;', '  return found.length ? { found, pity: {} } : null;']], want: /^TP-2/, test: roll },
 ];
@@ -338,6 +361,7 @@ async function main() {
           if (!def.replace(/\r/g, '').includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
           await b.db.exec(def.replace(/\r/g, '').replace(m.find, () => m.repl));
         }
+        if (m.sql) await b.db.exec(m.sql);
         return b;
       };
       let got = [];
@@ -359,7 +383,7 @@ async function main() {
   for (const c of [dark, roll, worn, bounds]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'trait-pieces-db: ' + problems.length + ' FAILED' : 'trait-pieces-db: green (dark, the roll both paths, the worn piece both paths, the bounds through the real commit)');
+  console.log(problems.length ? 'trait-pieces-db: ' + problems.length + ' FAILED' : 'trait-pieces-db: green (dark, the roll as shipped both paths, Rares only, the worn piece both paths, the bounds through the real commit)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

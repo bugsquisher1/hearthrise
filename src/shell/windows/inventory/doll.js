@@ -36,9 +36,10 @@ import { showTip } from '../item-tip.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
-import { pieceName, traitWords, foundWords, standingWord } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, foundWords, standingWord } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
 import { carryLineHtml, patchCarry } from './carry.js';
+import { imbueLineHtml, patchImbueLine } from './imbue-line.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -122,6 +123,9 @@ export function slotLineHtml() {
   return '<div class="hw-slotline"><h3 class="hw-slothead"></h3>'
     + '<div class="hw-worn"><span class="hw-ico"></span><span class="hw-worn-name"></span><button type="button" class="hh-tool" data-hs-act="unequip">' + t('controls.unequip') + '</button></div>'
     + '<p class="hw-why hw-slot-why" role="status" aria-live="polite"></p>'
+    /* the imbuement the slot wears and the ones the account holds for it, each with Imbue (imbue-line.js; dark until the server sends
+       `imbues`), under the line its answers and its replace question are said on, so the question stands right over the press */
+    + imbueLineHtml()
     + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p>'
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price */
     + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + '</div>';
@@ -214,6 +218,7 @@ export function patchSlotLine(root, st, ctx) {
   const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy, skills, level: lv ? lv.level : null });
   patchCarry(line, st, ctx, { locked, lockWhy, pieces });
   cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
+  patchImbueLine(line, st, ctx);
 }
 
 /** The equip slot a piece's base goes in first (a ring's: the first ring), or null. */
@@ -237,7 +242,8 @@ export function patchPieceStrip(root, st, ctx) {
     build: (p) => element(ctx.doc, '<button type="button" class="hw-slot" data-hs-act="piece-open" data-piece="' + esc(p.id) + '"><span class="hw-ico">'
       + itemIconHtml(ctx.glyphs, p) + '</span></button>'),
     patch: (el, p) => {
-      const words = standingWord(p) + ' ' + pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '');
+      /* the name, then each Trait with what it does (traitRules): the strip is icons only, so its words carry the rule */
+      const words = [standingWord(p) + ' ' + pieceName(p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
       attr(el, 'title', words);
       attr(el, 'aria-label', words);
       cls(el, 'is-open', !!st.sc.slot && st.sc.slot === pieceSlotOf(p));
@@ -255,7 +261,8 @@ function patchPieceFits(line, st, ctx, o) {
   const list = sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : [];
   rows(line.querySelector('.hw-piece-fits'), list, {
     key: (p) => p.id,
-    build: (p) => element(ctx.doc, '<li class="hw-fit" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span>'
+    /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
+    build: (p) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span>'
       + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
       + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
       + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
@@ -294,7 +301,8 @@ export function dollTip(ctx, st, el, action) {
   const shop = shopOf(st.cs);
   const lv = levelOf(st.cs);
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */
-  const piece = action === 'slot' && el.getAttribute('data-piece') ? wornPieceOf(st.cs, slot) : null;
+  const pid = el.getAttribute('data-piece');
+  const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
     bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece });
 }

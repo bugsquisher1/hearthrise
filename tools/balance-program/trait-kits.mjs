@@ -19,14 +19,39 @@
 //   luckyKit(seat, room)                       [{ id, rank }]
 //   censusSets(room?)                          [[id]] covering all 40, each wearable on a full kit (room null: every slot worn)
 //   censusKit(k, room)                         census pass k's [{ id, rank }] as far as a hero's worn slots carry it
-//   theoryKits(seats, rooms, rates, taken)     [[{ id, rank }] per seat]; rates { seat index: { traitId: share } }, taken [share per seat]
+//   theoryKits(seats, rooms, rates, taken, o)  [[{ id, rank }] per seat]; rates { seat index: { traitId: share } }, taken [share per seat];
+//                                              o.pool: the ids it may place (default all 40: lane/traits-live's V7 reads the Traits a release
+//                                              rolls); o.perPiece: Traits a piece (default a Very Rare's two; 1 is a kit of Rares)
+//   expectedSteps(seats, rates, taken)         (i, id) -> the expected steps Trait `id` gives seat i alone, uncapped (the theory's value of a
+//                                              first placement: V7's dominance reader ranks a cell's Traits by it)
 //
-// PURE: data in, kits out (reads src/data/gear-steps.js only).
+//   openPool(root)                             { ids, byGround, fixed }: the Traits a hero can WEAR in this tree: each that rolls, with its
+//                                              home's rank ceiling (a rollable cell, src/core/trait-roll.js rollableCells, of an open ground,
+//                                              src/data/hunts.js OPEN_HUNTS, that rolls a rank, DANGER_GROUNDS maxRank), and each a named piece
+//                                              always carries (traits.js fixedOn: the server plays it on whoever wears the piece,
+//                                              hr_worn_traits_of). A staged ground's Traits are not in it
+//
+// PURE: data in, kits out (the kits read src/data/gear-steps.js only; openPool reads the roller's own cells).
 // ════════════════════════════════════════════════════════════════════════
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const RANK_III = 3;
+
+export async function openPool(root) {
+  const imp = (p) => import(pathToFileURL(join(root, p)).href);
+  const [{ rollableCells }, { OPEN_HUNTS }, { DANGER_GROUNDS }, { HUNT_GROUNDS }, { TRAITS }] = await Promise.all([imp('src/core/trait-roll.js'),
+    imp('src/data/hunts.js'), imp('src/data/danger.js'), imp('src/data/hunt-grounds.js'), imp('src/data/gear-steps.js')]);
+  const byGround = {};
+  for (const h of OPEN_HUNTS) {
+    const row = DANGER_GROUNDS[h.id], g = HUNT_GROUNDS[h.id];
+    if (!row || !g || !(row.maxRank >= 1)) continue;
+    const ids = Object.values(rollableCells(g)).flat().sort();
+    if (ids.length) byGround[h.id] = { ids, maxRank: row.maxRank };
+  }
+  const fixed = Object.fromEntries(Object.entries(TRAITS).filter(([, t]) => t.fixedOn && Object.keys(t.fixedOn).length).map(([id, t]) => [id, t.fixedOn]));
+  return { ids: [...new Set([...Object.values(byGround).flatMap((x) => x.ids), ...Object.keys(fixed)])].sort(), byGround, fixed };
+}
 
 export async function loadTraitKits(root) {
   const { GEAR_STEPS, TRAITS } = await import(pathToFileURL(join(root, 'src/data/gear-steps.js')).href);
@@ -83,11 +108,26 @@ export async function loadTraitKits(root) {
     return sets.map((s) => s.ids);
   }
 
-  function theoryKits(seats, rooms, rates, taken) {
+  /* what a channel is worth to seat i (the theory's weights, above) and seat i's hold share of a Trait */
+  const weightOf = (seats, taken) => (i, ch) => (ch === 'offense' ? 1 : ch === 'defense' ? 4 * (Number(taken && taken[i]) || 0) : seats[i] === 'healer' ? 1 : 0);
+  const rateOf = (rates) => (i, id) => Number((rates[i] || {})[id]) || 0;
+
+  function expectedSteps(seats, rates, taken) {
+    const weight = weightOf(seats, taken), rate = rateOf(rates);
+    return (i, id) => {
+      const ch = channelOf(id), to = isParty(id) ? seats.map((_, j) => j) : [i];
+      return to.reduce((a, j) => a + weight(j, ch) * rate(j, id) * stepsOf(id) - weight(j, 'defense') * rate(j, id) * costOf(id), 0);
+    };
+  }
+
+  function theoryKits(seats, rooms, rates, taken, o = {}) {
     const n = seats.length;
-    const weight = (i, ch) => (ch === 'offense' ? 1 : ch === 'defense' ? 4 * (Number(taken && taken[i]) || 0) : seats[i] === 'healer' ? 1 : 0);
-    const rate = (i, id) => Number((rates[i] || {})[id]) || 0;
+    const weight = weightOf(seats, taken), rate = rateOf(rates);
     const CAP = GEAR_STEPS.conditionalStepsMax;
+    const pool = Array.isArray(o.pool) ? ids.filter((id) => o.pool.includes(id)) : ids;
+    /* a kit of Rares (perPiece 1) holds one Trait a piece: the room a worn kit gives, over a Very Rare's two */
+    const per = Number.isInteger(o.perPiece) && o.perPiece >= 1 && o.perPiece <= PER_PIECE ? o.perPiece : PER_PIECE;
+    rooms = rooms.map((r) => Object.fromEntries(Object.entries(r || {}).map(([s, v]) => [s, (v / PER_PIECE) * per])));
     /* expected steps already placed: [seat][channel] */
     const filled = Array.from({ length: n }, () => ({ offense: 0, defense: 0, heal: 0 }));
     const used = Array.from({ length: n }, () => ({})), keys = Array.from({ length: n }, () => new Set()), partyKeys = new Set();
@@ -100,7 +140,7 @@ export async function loadTraitKits(root) {
     };
     for (;;) {
       let best = null;
-      for (let i = 0; i < n; i++) for (const id of ids) {
+      for (let i = 0; i < n; i++) for (const id of pool) {
         const t = TRAITS[id];
         if (keys[i].has(t.key) || (isParty(id) && partyKeys.has(t.key)) || (used[i][t.slot] || 0) >= (rooms[i][t.slot] || 0)) continue;
         const v = value(i, id);
@@ -118,5 +158,5 @@ export async function loadTraitKits(root) {
 
   /* census pass k's kit for a hero with `room`: set k as far as its worn slots carry it */
   const censusKit = (k, room) => place(censusSets()[k] || [], room || FULL);
-  return { TRAITS, GEAR_STEPS, traitRoomOf, luckyKit, censusSets, censusKit, theoryKits, channelOf };
+  return { TRAITS, GEAR_STEPS, traitRoomOf, luckyKit, censusSets, censusKit, theoryKits, expectedSteps, channelOf };
 }

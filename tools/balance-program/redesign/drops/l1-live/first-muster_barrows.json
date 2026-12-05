@@ -1,0 +1,363 @@
+{
+ "samples": 2000,
+ "seed": 1,
+ "cells": [
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 16.975,
+   "p50": 70.49166666666666,
+   "p90": 145.03333333333333,
+   "mean": 77.10685000000014,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 15.208333333333334,
+   "p50": 58.55833333333333,
+   "p90": 125.55,
+   "mean": 65.60330833333336,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 13.075,
+   "p50": 51.916666666666664,
+   "p90": 113.69166666666666,
+   "mean": 58.750754166666646,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 19.075,
+   "p50": 72.31458333333333,
+   "p90": 148.55416666666667,
+   "mean": 79.10290208333343,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 8.80625,
+   "p50": 53.52708333333333,
+   "p90": 183.08958333333334,
+   "mean": 79.57686041666666,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 14.84375,
+   "p50": 59.56458333333333,
+   "p90": 118.23958333333333,
+   "mean": 63.78334479166673,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 1",
+   "step": 520,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 14.408333333333333,
+   "p50": 52.5625,
+   "p90": 111.29791666666667,
+   "mean": 58.35047395833337,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 9.725,
+   "p50": 36.608333333333334,
+   "p90": 74.88333333333334,
+   "mean": 39.787500000000016,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.933333333333334,
+   "p50": 30.433333333333334,
+   "p90": 64.1,
+   "mean": 33.76610833333331,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.583333333333333,
+   "p50": 26.108333333333334,
+   "p90": 54.25833333333333,
+   "mean": 28.610529166666655,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 8.997916666666667,
+   "p50": 38.06666666666667,
+   "p90": 75.77083333333333,
+   "mean": 41.09395833333338,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 3.8625,
+   "p50": 26.954166666666666,
+   "p90": 87.3875,
+   "mean": 38.89397708333337,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 6.760416666666667,
+   "p50": 28.741666666666667,
+   "p90": 60.70625,
+   "mean": 32.39629583333335,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "reference",
+   "step": 610,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.997916666666667,
+   "p50": 26.93125,
+   "p90": 54.770833333333336,
+   "mean": 29.17323437500003,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.9,
+   "p50": 24.375,
+   "p90": 49.725,
+   "mean": 26.71222916666671,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 5.133333333333334,
+   "p50": 19.716666666666665,
+   "p90": 40.858333333333334,
+   "mean": 21.586829166666696,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.233333333333333,
+   "p50": 17.466666666666665,
+   "p90": 34.825,
+   "mean": 18.794691666666665,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.360416666666667,
+   "p50": 24.145833333333332,
+   "p90": 49.4625,
+   "mean": 26.195429166666663,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 2.6791666666666667,
+   "p50": 17.679166666666667,
+   "p90": 59.79375,
+   "mean": 25.47173645833337,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 5.204166666666667,
+   "p50": 19.316666666666666,
+   "p90": 40.34375,
+   "mean": 21.38613124999999,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "muster_barrows",
+   "where": "depth 20",
+   "step": 710,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.235416666666667,
+   "p50": 17.15,
+   "p90": 36.645833333333336,
+   "mean": 19.05143958333335,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  }
+ ]
+}

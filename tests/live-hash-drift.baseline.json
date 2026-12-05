@@ -25,10 +25,10 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-05",
- "replay_ms": 38210,
+ "replay_ms": 2573,
  "counts": {
-  "tracked_names": 1259,
-  "entries": 1062
+  "tracked_names": 1262,
+  "entries": 1065
  },
  "functions": [
   {
@@ -2835,11 +2835,13 @@
    "sig": "hr_carry_fee(p_steps integer, p_item_level integer)",
    "name": "hr_carry_fee",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "9e85f912f00416cec98c768ea5816795",
@@ -6552,11 +6554,13 @@
    "sig": "hr_flame_burn_units(p_height bigint, p_fl integer, p_count bigint, p_band integer, p_top integer)",
    "name": "hr_flame_burn_units",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -6575,11 +6579,13 @@
    "sig": "hr_flame_burst_mpts(p_fl integer)",
    "name": "hr_flame_burst_mpts",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "7b7cc84f1e968577e782020ad3d0449c",
@@ -6598,11 +6604,13 @@
    "sig": "hr_flame_decay(p_height bigint, p_points bigint, p_carry_ms bigint, p_hero_ms bigint)",
    "name": "hr_flame_decay",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -6621,11 +6629,13 @@
    "sig": "hr_flame_decay_ppm(p_fl integer)",
    "name": "hr_flame_decay_ppm",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "5ce3053307ff235eb98bdc277e50f86e",
@@ -6666,11 +6676,13 @@
    "sig": "hr_flame_level_of(p_points bigint)",
    "name": "hr_flame_level_of",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a010e70c47173f62819ec1ad403e29d8",
@@ -6689,12 +6701,14 @@
    "sig": "hr_flame_luck_pm(p_height bigint)",
    "name": "hr_flame_luck_pm",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "982bd6c50137da2c11b7d469ff194557",
@@ -6735,11 +6749,13 @@
    "sig": "hr_flame_room_mpts(p_fl integer)",
    "name": "hr_flame_room_mpts",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "af06fb09362b32370906127468fde548",
@@ -6802,11 +6818,13 @@
    "sig": "hr_flame_stoke_clamp(p_rule jsonb)",
    "name": "hr_flame_stoke_clamp",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -6897,11 +6915,13 @@
    "sig": "hr_flame_top_rank_pm(p_luck integer)",
    "name": "hr_flame_top_rank_pm",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "3b0dc084a1b9dcaa058656c302402b52",
@@ -6946,7 +6966,8 @@
     "restate"
    ],
    "touched_by": [
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -6965,11 +6986,13 @@
    "sig": "hr_flame_worth_mpts(p_count bigint, p_band integer, p_top integer)",
    "name": "hr_flame_worth_mpts",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -8868,11 +8891,13 @@
    "sig": "hr_hero_chance(p_ch double precision, p_n integer, p_luck integer)",
    "name": "hr_hero_chance",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -8983,6 +9008,7 @@
    "sig": "hr_hero_ground_of(p_uid uuid, p_slot integer)",
    "name": "hr_hero_ground_of",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -10583,6 +10609,7 @@
    "sig": "hr_hunt_loot_freeze()",
    "name": "hr_hunt_loot_freeze",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -10671,18 +10698,19 @@
    ],
    "touched_by": [
     "1094-bag-full-ends-hunt.sql",
+    "1141-talents-armed.sql",
     "2027-02-02-settle-cost.sql",
     "2027-03-13-gm-tools.sql"
    ],
    "live": {
-    "md5": "9307788b84f43d0b419cff5981968a42",
-    "norm_len": 3280,
+    "md5": "c49a85581059e4cdc2d8004ad8fd8571",
+    "norm_len": 3607,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9307788b84f43d0b419cff5981968a42",
-    "norm_len": 3280,
+    "md5": "c49a85581059e4cdc2d8004ad8fd8571",
+    "norm_len": 3607,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -12582,12 +12610,15 @@
    "sig": "hr_imbue_fee(p_band integer)",
    "name": "hr_imbue_fee",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "aae8df5dbf34e3dd46c0faa470711f09",
@@ -12596,21 +12627,24 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "aae8df5dbf34e3dd46c0faa470711f09",
-    "norm_len": 322,
+    "md5": "01e3671b86b40cd33e4ee43fbbaa354a",
+    "norm_len": 418,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_imbue_life_ms(p_quality text)",
    "name": "hr_imbue_life_ms",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "3405f3ff59433bed8625b45f8257f645",
@@ -12632,7 +12666,8 @@
     "restate"
    ],
    "touched_by": [
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -16332,20 +16367,23 @@
    "sig": "hr_piece_depth_of(p_hunt text, p_step integer)",
    "name": "hr_piece_depth_of",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
-    "1071-trait-pieces-catalogue.generated.sql"
+    "1071-trait-pieces-catalogue.generated.sql",
+    "1137-trait-pieces-catalogue.generated.sql",
+    "1139-pity-margin-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "6604c983fe85d7af7f91a7c35e213e73",
-    "norm_len": 483,
+    "md5": "45f2345f54351d1939ce0da8fba13d05",
+    "norm_len": 495,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6604c983fe85d7af7f91a7c35e213e73",
-    "norm_len": 483,
+    "md5": "45f2345f54351d1939ce0da8fba13d05",
+    "norm_len": 495,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -16354,6 +16392,7 @@
    "sig": "hr_piece_sell(p_slot integer, p_piece uuid, p_gold bigint, p_idem uuid)",
    "name": "hr_piece_sell",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -16398,20 +16437,23 @@
    "sig": "hr_piece_top_rank(p_hunt text, p_depth integer)",
    "name": "hr_piece_top_rank",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
-    "1071-trait-pieces-catalogue.generated.sql"
+    "1071-trait-pieces-catalogue.generated.sql",
+    "1137-trait-pieces-catalogue.generated.sql",
+    "1139-pity-margin-trait-pieces-catalogue.generated.sql"
    ],
    "live": {
-    "md5": "c8c19406d63223991f9ea6b9c446dd87",
-    "norm_len": 679,
+    "md5": "c611c9f390d3cf83f35bec9fadc21726",
+    "norm_len": 691,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c8c19406d63223991f9ea6b9c446dd87",
-    "norm_len": 679,
+    "md5": "c611c9f390d3cf83f35bec9fadc21726",
+    "norm_len": 691,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -16420,6 +16462,7 @@
    "sig": "hr_piece_wear(p_slot integer, p_piece uuid, p_equip_slot text, p_idem uuid)",
    "name": "hr_piece_wear",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -16442,11 +16485,13 @@
    "sig": "hr_pity_after(p_missed bigint, p_p double precision, p_hit boolean)",
    "name": "hr_pity_after",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "42b56d87d59e23c7d67814f036f42779",
@@ -16465,11 +16510,13 @@
    "sig": "hr_pity_chance(p_p double precision, p_missed bigint)",
    "name": "hr_pity_chance",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -17314,20 +17361,22 @@
    "sig": "hr_recruit_company(p_names text[], p_idem uuid)",
    "name": "hr_recruit_company",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "705f9dc65811f3cf6c31039ae6da8c46",
-    "norm_len": 8170,
+    "md5": "8b9a0fe078bc5b3e73deabe12b89c5f1",
+    "norm_len": 8731,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -17336,20 +17385,22 @@
    "sig": "hr_recruit_offer(p_uid uuid)",
    "name": "hr_recruit_offer",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1053-recruits.sql"
+    "1053-recruits.sql",
+    "1136-recruit-any-count.sql"
    ],
    "live": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c17e8854e726cb10f651a27b681c3c83",
-    "norm_len": 2555,
+    "md5": "b052603ce33b3f7428e514bbbddb965e",
+    "norm_len": 3271,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19391,20 +19442,45 @@
    "sig": "hr_talent_build_save(p_slot integer, p_hunt text, p_nodes jsonb, p_idem uuid)",
    "name": "hr_talent_build_save",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1064-roads-sample.sql"
+    "1064-roads-sample.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "d3f63b74a751db2a271d3457698b6db6",
-    "norm_len": 4071,
+    "md5": "24c7f340fff5f245f3ae91b7a5246018",
+    "norm_len": 4527,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d3f63b74a751db2a271d3457698b6db6",
-    "norm_len": 4071,
+    "md5": "24c7f340fff5f245f3ae91b7a5246018",
+    "norm_len": 4527,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talent_plan_ground(p_user uuid, p_slot integer)",
+   "name": "hr_talent_plan_ground",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
+    "norm_len": 1055,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "997e3b275c1e8b9cca60c7bd8b18264c",
+    "norm_len": 1055,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19435,20 +19511,22 @@
    "sig": "hr_talent_plan_walk(p_user uuid, p_slot integer, p_vows boolean, OUT n_spent integer, OUT hunt text, OUT lv integer, OUT why text, OUT steps jsonb)",
    "name": "hr_talent_plan_walk",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1073-talents-plan-server.sql"
+    "1073-talents-plan-server.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "8ba023a5665b43845142bdf03b8fa8e6",
-    "norm_len": 1573,
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "8ba023a5665b43845142bdf03b8fa8e6",
-    "norm_len": 1573,
+    "md5": "15d34cfe5216b9fc0f45c76c9f3a3796",
+    "norm_len": 1716,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19711,6 +19789,52 @@
    "agree": true
   },
   {
+   "sig": "hr_talent_walk_draft(p_user uuid, p_slot integer)",
+   "name": "hr_talent_walk_draft",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "bc0fd53946608e40ae74efcf77f68346",
+    "norm_len": 584,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_talents_engine_of(p_user uuid, p_slot integer)",
+   "name": "hr_talents_engine_of",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1141-talents-armed.sql"
+   ],
+   "live": {
+    "md5": "b175c294640b0cd3c9e8716aadb572f8",
+    "norm_len": 1183,
+    "measured": "2026-12-05",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "b175c294640b0cd3c9e8716aadb572f8",
+    "norm_len": 1183,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
    "sig": "hr_talents_view(p_user uuid, p_slot integer)",
    "name": "hr_talents_view",
    "tracked_by": [
@@ -19721,17 +19845,18 @@
    "touched_by": [
     "1064-roads-sample.sql",
     "1069-talent-standing-rule.sql",
-    "1073-talents-plan-server.sql"
+    "1073-talents-plan-server.sql",
+    "1141-talents-armed.sql"
    ],
    "live": {
-    "md5": "585927fc549ed04f60a793250a166e87",
-    "norm_len": 2110,
+    "md5": "16d3b671cb2ca61343904e11496ff0e1",
+    "norm_len": 2346,
     "measured": "2026-12-05",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "585927fc549ed04f60a793250a166e87",
-    "norm_len": 2110,
+    "md5": "16d3b671cb2ca61343904e11496ff0e1",
+    "norm_len": 2346,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -20096,7 +20221,8 @@
     "restate"
    ],
    "touched_by": [
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -20140,11 +20266,14 @@
    "sig": "hr_temper_rank_cap(p_level integer)",
    "name": "hr_temper_rank_cap",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "d72452d981ef3058f860f3cdf4b238f8",
@@ -20153,21 +20282,24 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "d72452d981ef3058f860f3cdf4b238f8",
-    "norm_len": 290,
+    "md5": "e4f03618494ff7662cf43e174a58ef86",
+    "norm_len": 386,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_temper_rank_mh(p_slot text, p_rank integer)",
    "name": "hr_temper_rank_mh",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "d75be12afe7d5f9642284b75f420762c",
@@ -20186,11 +20318,13 @@
    "sig": "hr_temper_rank_quote(p_slot text, p_rank integer, p_item_level integer)",
    "name": "hr_temper_rank_quote",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -20233,11 +20367,13 @@
    "sig": "hr_temper_seat_price(p_slot text, p_ranks integer, p_item_level integer)",
    "name": "hr_temper_seat_price",
    "tracked_by": [
+    "chain",
     "restate"
    ],
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
-    "1069-gear-phase-b-flame-temper-catalogue.generated.sql"
+    "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
+    "1138-pity-margin-flame-temper-catalogue.generated.sql"
    ],
    "live": {
     "md5": "ab7253bea0d9553236c11bea3340edba",
@@ -25141,7 +25277,8 @@
     "restate"
    ],
    "touched_by": [
-    "1063-flame-temper.sql"
+    "1063-flame-temper.sql",
+    "1142-temper-armed.sql"
    ],
    "live": {
     "md5": "f7620e859f87979a2ceeea452125f984",
@@ -25150,11 +25287,12 @@
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f7620e859f87979a2ceeea452125f984",
-    "norm_len": 398,
+    "md5": "3f96003f1246e0a0ba5c580b159af4ae",
+    "norm_len": 494,
     "source": "computed-from-replay"
    },
-   "agree": true
+   "agree": false,
+   "why": "REVIEW 2026-12-05: live and replay disagree and nobody has said why. Strip comments from both bodies and diff them; write what actually differs here. The guard is RED until this sentence is real."
   },
   {
    "sig": "hr_worn_signature_of(p_user uuid, p_slot integer)",

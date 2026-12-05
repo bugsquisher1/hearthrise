@@ -30,6 +30,9 @@
 //   TP-BOTH     BOTH PATHS (CLAUDE.md §4): a Level 40 hunter tempers its weapon from Storage in town; every settle's perk read carries
 //               temperSteps { weapon: 1 } on the tick door (browser closed) and on the player door (hunt viewed) alike; a rank asked
 //               mid-hunt answers hunt_open and moves nothing (1130-lever-sweep.sql, Security 2026-12-04 C-2: a settle reads the ranks)
+//   TP-ARMED    THE SWITCH IS ON (lane/arm-talents-temper, 1142-temper-armed.sql): at the chain's end, lit by no arm, hr_flag_on is
+//               true, a hero's section is there and a town rank answers its own checks (rank_locked at Level 30), never not_open; TP-BOTH
+//               plays both doors on that switch
 //   IM-LOCK     THE BAND LOCK (item 3a): Brute Edge (band 70) on a Level 59 hero is band_locked and moves nothing, and the section says it
 //               is not wearable; at Level 60 it applies from Storage alone at applyFee's price (the band's, 1078), 20 hunted hours, and
 //               the section agrees
@@ -269,9 +272,9 @@ const ARMS = {
       /* LEVER-SWEEP (1130-lever-sweep.sql; Security 2026-12-04 C-2): every settle reads the ranks (hr_perks_of), so a rank is bought in town:
          the hero tempers its weapon from Storage before Enter, and a rank asked mid-hunt answers hunt_open and moves nothing */
       let il = 0, Q = null, kit = null, r = null;
+      /* THE CHAIN'S OWN SWITCH (1142-temper-armed.sql): nothing here lights it, so both doors play Temper as it is armed */
       const h = await H.hunter(db, M, { ...H.STRONG, level: 40, minutesAgo: 50, gold: 10000000, beforeEnter: async () => {
         await wear(db, 'weapon', 'steel_sword');
-        await lit(db);
         il = await ilOf(db, 'steel_sword'); Q = rankQuote('weapon', 1, il); kit = temperKitAt(il);
         await hold(db, kit, 0, Q.kits);
         r = await temper(db, 'weapon', Q.fee);
@@ -299,6 +302,20 @@ const ARMS = {
       await db.query('rollback to savepoint tp_door');
     }
     if (got.fire !== got.viewed) p.push('the two doors read differently: closed ' + got.fire + ', viewed ' + got.viewed);
+    return p;
+  },
+
+  /* TP-ARMED (lane/arm-talents-temper, 1142-temper-armed.sql; 12-targets 23.8: "armed at release"): THE SWITCH IS ON at the chain's end,
+     for everyone, and no arm lights it: hr_flag_on answers true, a hero's section is there, and a town rank answers its own checks (a
+     Level 30 hero's first rank opens at 40: rank_locked), never not_open. The other switches are 1142's §1 to compare */
+  'TP-ARMED': async (db, M) => {
+    const p = [];
+    if (await one(db, "select public.hr_flag_on('temper_steps')") !== true) return ['the temper_steps switch is off at the end of the chain: Temper is not armed (1142-temper-armed.sql)'];
+    await H.character(db, M, UID, { level: 30, gold: 10000000 });
+    const sec = await one(db, 'select public.hr_temper_steps_view($1, 0)', [UID]);
+    if (!sec || !sec.weapon || sec.weapon.rank !== 0 || sec.weapon.next_at !== 40) p.push('the armed section reads ' + JSON.stringify(sec && sec.weapon) + ', want rank 0, next at Level 40');
+    const r = await temper(db, 'weapon', 1);
+    if (!r || r.error !== 'rank_locked') p.push('a town rank at Level 30 answered ' + JSON.stringify(r && { ...r, envelope: undefined }).slice(0, 200) + ', want rank_locked (never not_open)');
     return p;
   },
 
@@ -380,6 +397,8 @@ const MUTANTS = [
     find: 'jsonb_build_object(i.item_id, 1), true);', repl: 'jsonb_build_object(i.item_id, 1), false);' },
   { arm: 'IM-LOCK', name: 'the section calls every imbuement wearable', fn: 'public.hr_imbues_view(uuid,integer)',
     find: 'public.hr_imbue_wearable(i.band, v_lv)', repl: 'true' },
+  { arm: 'TP-ARMED', name: 'the switch read as off (Temper dark again)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
+    find: "if not public.hr_flag_on('temper_steps') then", repl: "if true then" },
   { arm: 'TP-BOTH', name: 'the perk read loses temperSteps', fn: 'public.hr_perks_of(uuid,integer)',
     find: "'temperSteps', public.hr_temper_steps_of(p_user, p_slot),", repl: "'temperSteps', '{}'::jsonb," },
   { arm: 'TP-RETIRED', name: 'the heroes\' rungs kept', file: true,

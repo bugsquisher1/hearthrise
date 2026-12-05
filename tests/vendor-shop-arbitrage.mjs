@@ -42,6 +42,19 @@
 // the good's book planted at 10,000,000 gold and not raw, so no bench-era book
 // (a Dawnsteel Bar books 1,050 over a 95 ore) can carry a job good past it.
 //
+// THE PLOT LOOP (lane/early-prices-farm, the game designer, 2026-12-05; the
+// pre-EA Security review part B, B-3: 17 watered Carrot plots sold about 1,800
+// gold an hour to the vendor, outside S-33's work-hour bound; 12-targets 25.2).
+// A plot grows goods from a seed and no work hour, so buy a seed -> grow the most
+// it can -> sell must not beat the seed, raw or pressed. The most one seed grows
+// is computed HERE from the farm's own data, never read from the cap under test:
+// its harvests (1 + REGROW_LIMITS for a vine) x (the roll's top + the best Garden
+// rung's farmYield + the best companion's: the server's perk stack) x the goods
+// a try is (the Farming job's set of the crop; one where no job presses it).
+// RAW: that many goods at the vendor's bid. PRESSED: every job that spends the
+// crop, the sets one seed's crop fills x (its goods' sale less its other inputs
+// and the floor's pay for its work: the press's own work is the JOB LOOP's).
+//
 // Only vendor > SHOP_BUYBACK_RATE × shop is red; exactly half is the ruling.
 // Exit 0 clean, 1 on any violation (each named with both prices), 2 harness.
 //
@@ -64,6 +77,10 @@ import { SHOP_LISTED_OFFER_IDS } from '../src/data/supply-basics.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { tradeCatalogue, jobRecipes, valueAt, bandStep } from '../src/core/trades.js';
 import { TRADE_LEVERS } from '../src/data/trades.js';
+import { CROPS } from '../src/data/gathering.js';
+import { REGROW_LIMITS } from '../src/core/farm.js';
+import { ROOM_PERKS } from '../src/data/perks.js';
+import { COMPANIONS } from '../src/data/companions.js';
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const MIG = join(ROOT, 'supabase', 'migrations');
@@ -231,6 +248,45 @@ export function findJobArbitrage({ items = ITEMS, offers = GOLD_OFFERS, vendorPr
   return { bad, goods: goods.size, recipes: recipes.length };
 }
 
+/* THE PLOT LOOP's most goods a seed grows, from the farm's own data (never plotSaleBounds, the cap under test) */
+const MIN_CROPS = 6;
+const mostPerk = () => Math.max(0, ...ROOM_PERKS.garden.map((r) => Number(r && r.farmYield) || 0))
+  + Math.max(0, ...Object.values(COMPANIONS).map((c) => Number(c && c.bonus && c.bonus.farmYield) || 0));
+
+/** Pure: every crop whose seed, grown to the most it can and sold raw or pressed, pays the vendor more than the seed cost at the shop. */
+export function findPlotArbitrage({ items = ITEMS, offers = GOLD_OFFERS, vendorPriceOf = CAT.vendorPriceOf, cat = tradeCatalogue(), crops = CROPS } = {}) {
+  const unit = unitPrices(offers);
+  const recipes = jobRecipes(cat);
+  const perk = mostPerk();
+  const bad = [];
+  let judged = 0;
+  for (const [id, c] of Object.entries(crops)) {
+    const seed = c.seed in unit ? unit[c.seed] : 0;
+    const sets = recipes.filter((r) => r.trade === 'farming' && r.face === c.prod).reduce((m, r) => Math.max(m, r.out || 1), 1);
+    const goods = (1 + (c.regrows === true ? (REGROW_LIMITS[id] || 0) : 0)) * (c.yield[1] + perk) * sets;
+    judged++;
+    const raw = goods * vendorPriceOf(items, c.prod);
+    if (raw > seed) bad.push({ crop: id, how: 'sold raw', sale: raw, seed, goods });
+    for (const r of recipes) {
+      const n = r.inputs[c.prod];
+      if (!(n > 0)) continue;
+      const work = Math.floor((FLOOR_PM * valueAt(cat.kinds[r.kind].ownUh, bandStep(r.band))) / 1000);
+      const others = Object.entries(r.inputs).filter(([i]) => i !== c.prod)
+        .reduce((t, [i, k]) => t + k * Math.min(vendorPriceOf(items, i), i in unit ? unit[i] : Infinity), 0);
+      const sale = (goods / n) * (Math.max(1, r.out || 1) * vendorPriceOf(items, r.face) - others - work);
+      if (sale > seed) bad.push({ crop: id, how: 'pressed by ' + r.id + ' into ' + r.face, sale: Math.round(sale), seed, goods });
+    }
+  }
+  return { bad, judged };
+}
+
+function reportPlot({ bad, judged }) {
+  if (judged < MIN_CROPS) throw new HarnessError(`vacuous: ${judged} crops judged (at least ${MIN_CROPS})`);
+  for (const b of bad) console.log(`  ✗ plot loop ${b.crop} (${b.how}): the most one seed grows (${b.goods} goods) sells for ${b.sale}g > its seed's ${b.seed}g`);
+  console.log(`vendor-shop-arbitrage: ${judged} crop(s), ${bad.length} plot-loop violation(s)`);
+  return bad.length ? 1 : 0;
+}
+
 function reportJob({ bad, goods, recipes }) {
   if (goods < MIN_JOB_GOODS) throw new HarnessError(`vacuous: ${goods} job goods from ${recipes} job recipes (at least ${MIN_JOB_GOODS})`);
   for (const b of bad) console.log(`  ✗ job loop ${b.recipe} -> ${b.face} (${b.how}): vendor ${b.sale}g > inputs ${b.inputs}g + the floor's pay for its work ${b.work}g`);
@@ -255,16 +311,17 @@ function patchOnce(text, find, repl) {
 
 /** Import catalogue.js with ONE textual patch, from a sibling temp file so its
     relative imports resolve. The anchor must match exactly once. With `core`
-    ([find, repl]), src/core/trades.js is patched too, as a sibling temp file
-    the catalogue's patch names by `__CORE__`. */
-async function mutantCatalogue(find, repl, { core = null } = {}) {
+    ([find, repl]), a src/core module (`coreFile`, trades.js unless named) is
+    patched too, as a sibling temp file the catalogue's patch names by `__CORE__`. */
+async function mutantCatalogue(find, repl, { core = null, coreFile = 'trades.js' } = {}) {
   const src = join(ROOT, 'supabase', 'functions', 'hr-accrue', 'catalogue.js');
   const stamp = `${process.pid}-${Date.now()}`;
-  const coreTmp = core ? join(ROOT, 'src', 'core', `.trades.mutant-${stamp}.js`) : null;
+  const coreName = `.${coreFile.replace(/\.js$/, '')}.mutant-${stamp}.js`;
+  const coreTmp = core ? join(ROOT, 'src', 'core', coreName) : null;
   const tmp = join(ROOT, 'supabase', 'functions', 'hr-accrue', `.catalogue.mutant-${stamp}.js`);
-  if (coreTmp) writeFileSync(coreTmp, patchOnce(readFileSync(join(ROOT, 'src', 'core', 'trades.js'), 'utf8'), core[0], core[1]));
+  if (coreTmp) writeFileSync(coreTmp, patchOnce(readFileSync(join(ROOT, 'src', 'core', coreFile), 'utf8'), core[0], core[1]));
   try {
-    writeFileSync(tmp, patchOnce(readFileSync(src, 'utf8'), find, coreTmp ? repl.replace('__CORE__', `.trades.mutant-${stamp}.js`) : repl));
+    writeFileSync(tmp, patchOnce(readFileSync(src, 'utf8'), find, coreTmp ? repl.replace('__CORE__', coreName) : repl));
     try { return await import(pathToFileURL(tmp).href); } finally { unlinkSync(tmp); }
   } finally { if (coreTmp) unlinkSync(coreTmp); }
 }
@@ -345,9 +402,9 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
   if (cleanJob.bad.length) fails.push(`job control: tree is not clean (${cleanJob.bad.map((b) => b.recipe + ' ' + b.how).join(', ')})`);
   const jobCaught = (vp) => findJobArbitrage({ vendorPriceOf: vp }).bad.some((b) => b.recipe === 'bar_b3' && /planted/.test(b.how));
   const JOB_MUTANTS = [
-    ['M9 the job cap removed (a job good sells at its book again)', '  return jobCapped(items, id, bookSaleOf(items, id), null);', '  return bookSaleOf(items, id);'],
+    ['M9 the job cap removed (a job good sells at its book again)', '  return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));', '  return plotCapped(id, bookSaleOf(items, id));'],
     ['M10 a job\'s inputs priced at their book, not their sale',
-      '    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : jobCapped(items, input, bookSaleOf(items, input), below));',
+      '    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : saleOf(items, input, below));',
       '    for (const [input, n] of r.inputs) bound += n * (Number((items[input] || {}).v) || 0);'],
     ['M11 the work paid twice the floor', '    let bound = r.workBid;', '    let bound = r.workBid * 2;'],
   ];
@@ -358,19 +415,43 @@ update public.hr_items set value = 99999 where item_id in ('${item}') and value 
   if (!findJobArbitrage({ vendorPriceOf: m13.vendorPriceOf }).bad.some((b) => b.recipe === 'meal_b0' && b.how === 'as shipped')) fails.push('M13 a set\'s goods each keep the whole set\'s cap: not caught');
   // M12 — src/core/trades.js workBid prices the good's WHOLE work (its store bid) instead of the work its job adds: the cap then lets a
   //      bar carry its ore's work twice. Planted in a sibling copy of the core module that a patched catalogue imports.
-  const m12 = await mutantCatalogue("import { jobSaleBounds } from '../../../src/core/trades.js';", "import { jobSaleBounds } from '../../../src/core/__CORE__';",
+  const m12 = await mutantCatalogue("import { jobSaleBounds, jobRecipes } from '../../../src/core/trades.js';", "import { jobSaleBounds, jobRecipes } from '../../../src/core/__CORE__';",
     { core: ['valueAt(kind.ownUh, bandStep(band))', 'valueAt(kind.workUh, bandStep(band))'] });
   if (!jobCaught(m12.vendorPriceOf)) fails.push('M12 workBid on the whole good\'s work (src/core/trades.js): not caught');
 
+  // M14 to M17 — THE PLOT LOOP (Security part B, B-3). The clean tree is the control; each plants a wrong plot cap and the arm must name the crop
+  //      (and the way it sells) it lets mint gold. M16 and M17 patch src/core/farm.js plotSaleBounds through a sibling copy the catalogue imports.
+  const cleanPlot = findPlotArbitrage();
+  if (cleanPlot.bad.length) fails.push(`plot control: tree is not clean (${cleanPlot.bad.map((b) => b.crop + ' ' + b.how).join(', ')})`);
+  const plotCaught = (vp, crop, how) => findPlotArbitrage({ vendorPriceOf: vp }).bad.some((b) => b.crop === crop && how.test(b.how));
+  const FARM_IMPORT = "import { plotSaleBounds } from '../../../src/core/farm.js';";
+  const FARM_MUTANT = "import { plotSaleBounds } from '../../../src/core/__CORE__';";
+  const PLOT_MUTANTS = [
+    ['M14 the plot cap removed (a Carrot sells at its Pull job\'s work: B-3 as found)', 'carrot', /^sold raw$/,
+      ['  return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));', '  return jobCapped(items, id, bookSaleOf(items, id), path);']],
+    ['M15 a press counts its crop at the Pull job\'s work, not the seed\'s cap', 'carrot', /^pressed by .* into carrot_juice$/,
+      ['    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : saleOf(items, input, below));',
+        '    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : jobCapped(items, input, bookSaleOf(items, input), below));']],
+    ['M16 a vine grows one harvest a seed (its regrows forgotten)', 'emberfruit', /^sold raw$/, [FARM_IMPORT, FARM_MUTANT],
+      { coreFile: 'farm.js', core: ['    const harvests = 1 + (c.regrows === true ? Math.max(0, Math.floor(Number(REGROW_LIMITS[id]) || 0)) : 0);', '    const harvests = 1;'] }],
+    ['M17 the companion\'s try left out of the most a seed grows', 'wheat', /^sold raw$/, [FARM_IMPORT, FARM_MUTANT],
+      { coreFile: 'farm.js', core: ['  return garden + worn;', '  return garden;'] }],
+  ];
+  for (const [why, crop, how, [find, repl], opts] of PLOT_MUTANTS) {
+    if (!plotCaught((await mutantCatalogue(find, repl, opts || {})).vendorPriceOf, crop, how)) fails.push(why + ': not caught');
+  }
+  // M18 — a plot loop over too few crops is a harness error, never a pass.
+  try { reportPlot({ bad: [], judged: MIN_CROPS - 1 }); fails.push(`M18 ${MIN_CROPS - 1} crops: passed on nothing`); } catch (e) { if (!(e instanceof HarnessError)) throw e; }
+
   for (const f of fails) console.log(`  ✗ ${f}`);
-  console.log(`vendor-shop-arbitrage --selftest: control + 13 mutants on ${target.id} (${item}) and bar_b3, ${fails.length} failure(s)`);
+  console.log(`vendor-shop-arbitrage --selftest: control + 18 mutants on ${target.id} (${item}), bar_b3 and the crops, ${fails.length} failure(s)`);
   return fails.length ? 1 : 0;
 }
 
 try {
   process.exitCode = process.argv.includes('--selftest')
     ? await selftest()
-    : report(findArbitrage({ sqlVal: sqlItemValues() })) | reportJob(findJobArbitrage());
+    : report(findArbitrage({ sqlVal: sqlItemValues() })) | reportJob(findJobArbitrage()) | reportPlot(findPlotArbitrage());
 } catch (e) {
   console.error(`vendor-shop-arbitrage: HARNESS ${e instanceof HarnessError ? '' : 'CRASH '}${e.message}`);
   process.exitCode = 2;

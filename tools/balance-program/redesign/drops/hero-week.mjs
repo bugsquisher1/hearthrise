@@ -137,7 +137,7 @@ export function kitSteps(groundId, seat, hours, luckPm, o) {
     fire (luck `full`), finds against the finds the luck states (the stated rate x (1 + luck) per block), and the same in the reverse order. */
 export function flameBank(groundId, o, full, cycles = 20) {
   const step = refHeldOf(groundId);
-  const perHour = (luck) => (depthRarePm(groundId, step) / 1000) * (1 + luck / 1000) * (1 / DROP_HOURS.rarity.rare.everyHours + 1 / DROP_HOURS.rarity.very_rare.everyHours);
+  const perHour = (luck) => (depthRarePm(groundId, step) / 1000) * (1 + luck / 1000) * DROP_HOURS.rolls.reduce((s, r) => s + 1 / DROP_HOURS.rarity[r].everyHours, 0);
   const out = {};
   for (const [name, a, b] of [['unfed -> full', [10, 1, step, 0], [10, 1, step, full]], ['full -> unfed', [10, 1, step, full], [10, 1, step, 0]], ['full only', [10, 1, step, full], [10, 1, step, full]]]) {
     const plan = [];
@@ -153,7 +153,8 @@ export function flameBank(groundId, o, full, cycles = 20) {
 /** Finds against the stated finds over `cycles` of [10 h, party of 4, depth 1] then [10 h, alone, depth 20] (and the reverse order). */
 export function bank(groundId, o, cycles = 20) {
   const row = DANGER_GROUNDS[groundId], d1 = stepAtDepth(groundId, 1), d20 = row.topStep;
-  const perHour = (step) => (depthRarePm(groundId, step) / 1000) * (1 / DROP_HOURS.rarity.rare.everyHours + 1 / DROP_HOURS.rarity.very_rare.everyHours);
+  /* the rarities the roller rolls (DROP_HOURS.rolls: Rares only in v0.3.0), so a rarity nobody rolls is not counted as owed */
+  const perHour = (step) => (depthRarePm(groundId, step) / 1000) * DROP_HOURS.rolls.reduce((s, r) => s + 1 / DROP_HOURS.rarity[r].everyHours, 0);
   const out = {};
   for (const [name, a, b] of [['party d1 -> solo d20', [10, 4, d1], [10, 1, d20]], ['solo d20 -> party d1', [10, 1, d20], [10, 4, d1]], ['solo d20 only', [10, 1, d20], [10, 1, d20]]]) {
     const plan = [];

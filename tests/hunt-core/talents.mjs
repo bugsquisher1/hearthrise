@@ -15,6 +15,10 @@
 //                    target rule and its conditions' lowest ally), no native unlock; a borrow handed whole (with its price) and a build's alike
 //   borrow-both-paths  a borrowed Greater Mend on the real settle (heroSetup -> member -> syncUnit), 10-minute and 100-second windows agree,
 //                    and a handed price reaches the boundary
+//   standing-walk    the standing rule's walk (src/core/talents.js standingBuild, hr_talent_standing's twin): off it is the build, on the
+//                    plan first then the road, never a vow, no road with no discipline, and walking at a then b is walking at b
+//   standing-both-paths  the rule on the real settle: a tank levels mid-span, 10-minute and 100-second windows play one hunt; a banked
+//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note)
 //   no-build-no-change a hero with no build writes no field and reads the shared rows (the switch off plays as before)
 //
 // mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt/cast-targets.js src/core/hunt/conditions.js src/core/hunt-spawn.js
@@ -442,6 +446,63 @@ const cases = {
     if (sig(go([{ move: 'greater_mend', penaltyPm: 500 }], 600000)) === sig(closed)) return 'a borrow at -50% played as one at full power';
     return null;
   },
+  /* THE STANDING RULE AS THE ENGINE PLAYS IT (lane/arm-talents-temper; src/core/talents.js standingBuild, the twin of 1069/1073
+     hr_talent_standing): off it is the build; on, the saved plan's nodes first in map order (never a vow), then the suggested road and the
+     open road, every point placed; walking at one Level then another is walking at the second (so a commit's cut never moves the build) */
+  'standing-walk': (M) => {
+    const T = M.T;
+    const key = (b) => Object.keys(b).sort().map((k) => k + '=' + b[k]).join(',');
+    const st = (plan, walk) => T.standingOf(plan, walk || null);
+    if (T.standingOf(null) !== null || T.standingOf('both') !== null || !T.standingOf('solo')) return 'a standing rule from a word that is no plan';
+    const b0 = { 'challenge.r1': true };
+    if (key(T.standingBuild(b0, 'shield', null, 30)) !== key(b0)) return 'the rule off moved the build';
+    /* AN EXISTING HERO, every point banked: the rule places every one along the road, as Spend as suggested would */
+    const road = T.spendSuggested({}, 'shield', 'party', 30);
+    if (key(T.standingBuild({}, 'shield', st('party'), 30)) !== key(road) || T.pointsSpent(road) !== T.pointsAt(30)) return 'a banked hero\'s points are not the road\'s';
+    /* one hero's rule asked at each boundary (the memo): every Level its own walk */
+    const banked = {}, rule = st('party');
+    for (const L of [30, 31, 45, 31]) if (T.pointsSpent(T.standingBuild(banked, 'shield', rule, L)) !== T.pointsAt(L)) return 'the rule asked again at Level ' + L + ' answered another Level\'s walk';
+    /* THE PLAN FIRST (1073 hr_talent_plan_steps): its nodes in map order, then the road with what is left; a planned vow is walked past */
+    const walk = { 'mend.r1': true, 'mend.r2': true, 'mend.r3': true, 'vow.last_stand': true };
+    const p = T.standingBuild({}, 'shield', st('party', walk), 5);
+    if (!(p['mend.r1'] && p['mend.r2'] && p['mend.r3']) || p['vow.last_stand'] || T.pointsSpent(p) !== 4 || !p['challenge.r1']) return 'the plan then the road at Level 5 is ' + key(p);
+    const ps = T.planSteps({}, walk, 3, false);
+    if (ps.spent !== 2 || ps.why !== 'no_points' || ps.steps.map((s) => s[0]).join() !== 'mend.r1,mend.r2') return 'the plan\'s steps at Level 3: ' + JSON.stringify(ps);
+    if (T.planSteps({}, walk, 60, true).built['vow.last_stand'] !== undefined) return 'a vow taken before its Level';
+    /* NO DISCIPLINE: the plan alone (hr_talent_walk spends nothing without one) */
+    if (T.pointsSpent(T.standingBuild({}, null, st('party', walk), 20)) !== 3) return 'a hero with no discipline walked a road';
+    /* COMPOSABLE: a commit at Level a then one at Level b leaves the build one commit at b leaves, from a banked, a hand-made and a planned start */
+    for (const [b, w] of [[{}, null], [{ 'challenge.r1': true, 'challenge.r2': true, 'mend.r1': true }, null], [{}, walk], [{ 'mend.r1': true }, { 'shelter.r1': true, 'shelter.r2': true }]]) {
+      for (const [a, z] of [[3, 4], [12, 19], [31, 60], [2, 120]]) {
+        const s = st('party', w);
+        if (key(T.standingBuild(T.standingBuild(b, 'shield', s, a), 'shield', s, z)) !== key(T.standingBuild(b, 'shield', s, z))) {
+          return 'walking at ' + a + ' then ' + z + ' is not walking at ' + z + ' (from ' + key(b) + ')';
+        }
+      }
+    }
+    return null;
+  },
+  /* THE STANDING RULE, BOTH PATHS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): the commit that credits a Level writes the
+     rule's walk at the WINDOW'S END, which the tick's long windows and the viewed door's short ones place apart. A tank two thousand XP
+     short of Level 61 with the rule on levels inside the span: 10-minute and 100-second windows play one hunt. A banked tank with the rule on
+     plays as one already on the road (an existing hero is never weaker for the points it holds), and the rule off plays its idle points */
+  'standing-both-paths': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const XP = await import(pathToFileURL(join(M.root, 'src/core/xp.js')).href + V);
+    const P = await loadPlay(M.root);
+    const four = ['tank', 'ranger', 'mage', 'healer'];
+    const near = XP.charXpForLevel(61) - 2000;
+    const go = (rule, windowMs, build) => P.run('muster_barrows', 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 570 }), start: (r, i) => (i === 0 ? { levelXp: near } : {}),
+      roads: (r, i) => (i === 0 ? (build || {}) : null), ...(rule ? { standing: (r, i) => (i === 0 ? rule : null) } : {}) });
+    const sig = (r) => JSON.stringify({ t: r.totals, x: r.heroXp, m: r.members.map((m) => m.levelXp) });
+    const closed = go({ auto: 'party' }, 600000), viewed = go({ auto: 'party' }, 100000);
+    if (!(XP.charLevelFromXp(closed.members[0].levelXp) >= 61)) return 'CONTROL: the tank never reached Level 61 inside the span';
+    if (sig(closed) !== sig(viewed)) return 'a Level\'s point under the standing rule played from two instants: 10-minute and 100-second windows played two hunts';
+    if (sig(go({ auto: 'party' }, 600000, M.T.spendSuggested({}, 'shield', 'party', 60))) !== sig(closed)) return 'a banked tank with the rule on played otherwise than one already on the road';
+    if (sig(go(null, 600000)) === sig(closed)) return 'CONTROL: the rule off played as the rule on (its idle points cost nothing)';
+    return null;
+  },
   'no-build-no-change': (M) => {
     const k = H(M, 1, 11, 3, 'tank');
     M.TR.syncTalents(k, { talents: { 'challenge.r1': true }, discipline: 'shield' }, 60);
@@ -504,6 +565,17 @@ const mutants = [
   { name: 'heroSetup drops a handed price', case: 'borrow-rules', edits: [['src/core/hunt-spawn.js', '&& Number.isInteger(b.penaltyPm) && b.penaltyPm > 0 && b.penaltyPm < 1000) lentPm[b.move] = b.penaltyPm;', '&& false) lentPm[b.move] = b.penaltyPm;']] },
   { name: 'the member drops a handed price', case: 'borrow-both-paths', edits: [['src/core/member.js', "        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),\n", '']] },
   { name: 'the member drops the borrow list', case: 'borrow-both-paths', edits: [['src/core/member.js', '        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),\n', '']] },
+  /* lane/arm-talents-temper: the standing rule as the engine plays it (the twin of hr_talent_standing), and its both paths */
+  { name: 'the engine plays the window\'s build, not the rule\'s walk (C-2 lighting note)', case: 'standing-both-paths',
+    edits: [[TR, '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);', '  const g = grantsOf(hero.talents, hero.discipline, level);']] },
+  { name: 'heroSetup drops the standing rule', case: 'standing-both-paths', edits: [['src/core/hunt-spawn.js', '  const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;', '  const standing = null;']] },
+  { name: 'the member drops the standing rule', case: 'standing-both-paths',
+    edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),\n", '']] },
+  { name: 'the rule walks the road before the plan', case: 'standing-walk', edits: [[T, "  let b = planSteps(nodesIn, standing.walk || null, L, false).built;\n  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);",
+    "  let b = discipline ? spendSuggested(nodesIn, discipline, standing.plan, L) : normalize(nodesIn);\n  b = planSteps(b, standing.walk || null, L, false).built;"]] },
+  { name: 'the plan takes a vow', case: 'standing-walk', edits: [[T, "    if (n.kind === 'vow' && !vows) { i++; continue; }\n", '']] },
+  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, '  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);', '  b = spendSuggested(b, discipline, standing.plan, L);']] },
+  { name: 'the memo forgets the Level', case: 'standing-walk', edits: [[T, '  const hit = memo.at.get(L);', '  const hit = memo.at.values().next().value;']] },
 ];
 
 /* the suite: cases on the repo, each mutant on a planted copy must be caught (h1/h2's rule) */

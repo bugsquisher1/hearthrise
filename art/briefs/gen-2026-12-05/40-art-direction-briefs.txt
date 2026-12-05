@@ -1,0 +1,215 @@
+ART DIRECTION PASS 2026-12-05: PIXELLAB BRIEFS 40-51 (v0.3.0, read from release/v0.3.0 and a local run of it)
+The findings and the evidence are in 2026-12-05-ranked-art-fix-list.md (same row numbers). These briefs are specs. Generation runs
+only on the PC (PIXELLAB_API_KEY). Costs are from docs/PIXELLAB_WORKFLOW.md sections 1, 5b, 5c and 7 and from brief 21's actuals.
+Nothing here is measured yet: every brief opens with a sample row and a STOP.
+
+RULES FOR ALL (unchanged from the workflow doc). get_balance before and after every call, written to the brief's note.json. Stop
+a batch if a call would bill paid credits. One sample a kind, read at x2 in the real screen, before its batch. Every pick goes
+through lock.mjs and its importer; nothing reaches assets/ unlocked. palette = hr-world-56-v2 wherever the tool takes one.
+view "high top-down", outline "single color black outline", light from the upper left, no painted shadow. 20 jobs at once.
+Work on a lane branch from the current set. All words end "nothing else appears in the frame".
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 40: THE HERO SWINGS AND FALLS (~300 gens)                                                          list row 1
+WHY   No hero body has an attack or a death clip (atlas-heroes: idle, walk, hit only). outfit_ranger and outfit_druid idle on
+      1 frame. The player's own character is the stillest thing in a hunt.
+BODIES (11) art/world/heroes: outfit_knight, outfit_berserker, outfit_brute, outfit_dawnward, outfit_ranger, outfit_druid,
+      outfit_sorcerer, outfit_witch, outfit_sweeps_coat. art/world/factionwear: outfit_flamebearer, outfit_emberkeeper.
+TOOL  The route the hit clips took (sidecar pixellab.clips.hit, art/world-src/gen-2026-11-08b/outfit_knight-hit): a v3 clip from
+      the shipped still of each facing (animate_object v3, or animate_image with first_frame_url "upload:<id>" for a sprite with
+      no object, WORKFLOW 5c). 1 gen a facing. frame_count 8, keep 6 for attack and death, keep_first_frame true.
+ #   Row                                Gens  Words
+ 1   outfit_knight attack, south SAMPLE    1  "swings the sword in a wide cut from the right shoulder down to the left hip, then
+                                              draws back to guard, the shield stays on the left arm, both feet stay planted"
+ 2   outfit_ranger attack, east SAMPLE     1  "draws the bow to the cheek, looses, lowers the bow, both feet stay planted, no arrow
+                                              is drawn in flight"
+ 3   outfit_sorcerer attack, south SAMPLE  1  "thrusts the staff forward at chest height, the crystal flares for one frame, draws
+                                              the staff back upright, the robe sways"
+ 4   outfit_knight death, south SAMPLE     1  "staggers, drops to one knee, falls onto his back and lies flat and still, the sword
+                                              beside his hand" (pass the dead pose as the end frame; a v3 death alone ends standing)
+ -- STOP. Read rows 1-4 at x2 in the Mill Cellar beside a rat. The blow must sit on frame 3 (clip-hook.js hitFrame). The weapon
+    layer (tools/world-art/weapon-masks.mjs) and the dye mask (outfit-masks.mjs) must still cut cleanly from every frame. If the
+    weapon mask cannot follow a swing, STOP the brief and say so: the split is then an engine question, not an art one. --
+ 5   attack, 11 bodies x 8 facings        88  melee words as row 1 (berserker "both axes", brute "the maul overhead", dawnward "the
+                                              mace", sweeps_coat "the brush pole"); bow as row 2; staff and wand as row 3 (druid
+                                              "the staff", witch "the wand, a flick of the wrist")
+ 6   death, 11 bodies x 8 facings         88  as row 4, each body's own weapon beside it. Ends lying flat. Never ends standing.
+ 7   idle, ranger and druid, 8 facings    16  "frozen in place and alert, both feet planted and never lifting, only breathing"
+                                              (generate 8, keep 2 as a ping-pong, idle-clip.mjs)
+     Subtotal 196, plus about 50% re-rolls (gear that vanishes, a turn of the body, a walk-off) = ~300.
+REJECT a frame where the shield, the second weapon or the hat appears or vanishes; a body that turns more than 45 degrees; feet
+      that leave the anchor row; a death that ends upright; identity drift from the idle still.
+WIRING import-clips.mjs / hunt-clips.mjs; art-budget.js character rows gain attack and death; clip-hook.js already plays a
+      hero's swing on its blow event once the clip exists (CLIP_RULES.reach). Ships with a hunt-view test, viewed and closed.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 41: THREE MEADOWS BECOME THREE PLACES (~330 gens)                                                 list row 2
+WHY   Thicket, Wickstead and Mosslight Glade share one floor, one path and one tree set (region-kits.js family "meadow").
+ORDER Wickstead first as the sample ground: it is the furthest from its name.
+ #   Row                                   Gens  Tool and words
+ 1   Wickstead floor pair A SAMPLE           15  create_topdown_tileset pro, 32, transition 0, palette, max_colors 12:
+                                                 lower "plowed dark earth in straight furrows", upper "short dry stubble grass"
+ 2   Wickstead landmark SAMPLE               25  create_map_object, inpainted on a crop of the locked ground: "the gable end of a
+                                                 timber barn with a hay loft door and a broken cart shaft against the wall",
+                                                 128 px wide
+ -- STOP. Lay rows 1-2 into wickstead.js on a copy and read at x2 with the Granary Rat and the Turncoat standing on it
+    (ring 3:1). The furrows must not read as stripes: run variety.mjs before judging. --
+ 3   Wickstead floor pair B                  15  "standing ripe wheat seen from above" over "plowed dark earth"
+ 4   Wickstead props, 2 sheets               40  create_1_direction_object, style_images = 8 shipped stead props, size 42:
+                                                 split-rail fence run and corner, scarecrow, hay rick, plow, feed trough, hen
+                                                 coop, well head, grain flail, turnip heap, wheelbarrow
+ 5   Glade floor pair                        15  lower "deep wet moss with small pale stones", upper "black leaf mould"
+ 6   Glade landmark                          25  "a ring of five leaning standing stones grown over with moss, pale mushrooms
+                                                 glowing at their feet", 128 px
+ 7   Glade props, 2 sheets                   40  glowing mushroom clusters (the one bright accent, under 10% of the screen), a
+                                                 moss-eaten fallen trunk, a brook bend with stepping stones, hanging moss, a
+                                                 poacher's snare and lean-to, antlers
+ 8   Thicket floor pair                      15  lower "trodden dirt with roots", upper "bramble and briar, dense, thorned"
+                                                 (the briar is a wall material: fights happen in clearings cut into it)
+ 9   Thicket landmark                        25  "a wolf den dug under the roots of a fallen oak, bones at the mouth", 96 px
+ 10  Thicket props, 1 sheet                  20  briar clumps in three sizes, a deer carcass, claw-marked trunk, a snapped snare
+     Subtotal 235, plus about 40% for rejects and second picks = ~330.
+REJECT a floor in the 0.07-0.09 value dead zone (ART_DIRECTION 4); a landmark brighter than the dimmest body on its ground;
+      any prop that reads as the Mill Cellar's.
+WIRING port-pixellab.mjs tileset; region-kits.js gives each ground its own family and signature ids; the Glade loses its cw_
+      props; node tools/pack.mjs art <ground> reads clean. Map edits are a lane of their own with the play gate.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 42: THREE MARCH FIELDS BECOME THREE PLACES (~330 gens)                                            list row 3
+WHY   Hask's Ford, the Muster Barrows and the Slake are one dark turf with one dirt band. Keep the mood. Add the place.
+ #   Row                                   Gens  Tool and words
+ 1   Ford water pair SAMPLE                  15  tileset pro: lower "shallow clear river water over round stones", upper "wet
+                                                 gravel shore" (region-kits.js lists a river/shallows pair: chain from it if its
+                                                 base tile ids are on record, standard mode, 4 gens)
+ 2   Ford landmark SAMPLE                    25  create_map_object: "an ore wagon sunk to its axles in a river ford, one wheel
+                                                 broken, reeds grown through it", 96 px
+ -- STOP. Read on the Ford at x2. The water must sit on walked tiles without hiding a body's feet (a painted shore, never a
+    tint). Bodies stay 3:1 on the gravel. --
+ 3   Ford props, 1 sheet                     20  toll rope and posts, a drowned shield, a ferry skiff hull, pike heads in mud
+ 4   Barrows landmark                        25  "a low grass burial mound with a stone-framed door, the door slab cracked
+                                                 open, dark inside", 128 px. Two more mounds by create_map_object edits (25).
+ 5   Barrows floor pair                      15  lower "cropped pale barrow grass", upper "bare chalk and flint"
+ 6   Barrows props, 1 sheet                  20  cairns in three sizes, a leaning standard, grave goods spilled, a muster drum
+ 7   Slake floor pair                        15  lower "wet tidal mud with a sheen and worm casts", upper "standing reed bed"
+ 8   Slake props, 1 sheet                    20  eel traps, a mooring post with rope, barge ribs, a rotted jetty end, a net rack
+ 9   Slake set piece edit                    25  the grounded barge exists (sl_grounded_barge): one create_map_object pass for
+                                                 a second, broken-backed hull so the camera rests on one from every pocket
+     Subtotal 230, plus about 40% = ~330.
+REJECT water that reads as a floor pattern; a mound that reads as a hill (it needs the door); anything brighter than the bodies.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 43: THE FRONT DOOR AND THE STORE FACE (~300 gens)                                                 list row 4
+WHY   Nothing a visitor sees before signing in is pixel art. assets/brand is a smooth vector crest, a painted landscape and a
+      screenshot of an old login form. No Steam capsule art exists.
+ #   Row                                   Gens  Tool and words
+ 1   Key art study SAMPLE, 3 rounds          75  create_image_pro at its largest canvas, palette, style_image_url = a crop of
+                                                 the Great Hearth from atlas-hearth: "the great stone hearth of a walled market
+                                                 town at dusk seen from high above, its fire the only warm light, three
+                                                 adventurers standing before it with their backs to us, a knight, an archer and
+                                                 a robed caster, long shadows, stalls and timber houses around the square,
+                                                 dark forest beyond the wall"
+ -- STOP. The art director picks one composition. It must be recognisable as this game beside evidence/screen-town.png: same
+    stone, same fire, same bodies. If no round passes, the fallback is free: a posed capture of the real town at x3 from
+    tools/world-art/signin-backdrop.mjs, with the three shipped outfits placed by hand. --
+ 2   Key art finals, 4 rounds               100  the picked composition in wide (capsule and link preview) and tall (library)
+                                                 crops, each regenerated at its own shape, never stretched
+ 3   Pixel crest                             25  create_image_pro 64x64, style = assets/ui/emblem-hearth.png: "a heraldic shield,
+                                                 a rising sun over plowed fields, a hearth flame at its foot, gold on charcoal,
+                                                 hard pixels, no gradient". Replaces hearthrise-crest.png and hearthrise-mark.png
+                                                 at whole multiples only (64, 128, 256).
+ 4   Word mark plate                         25  the name set in the crest's gold on a steel plate, for capsules where Cinzel at
+                                                 small sizes breaks
+ 5   Capsule set and og-image                 0  cut from row 2 by script at the sizes Steamworks lists today (read the current
+                                                 graphical assets page on the day; sizes change). og-image.png 1200x630.
+     Subtotal 225, plus re-rolls = ~300.
+REJECT smooth gradients, bloom, lens light, any painted (non-pixel) passage, any figure not wearing a shipped outfit.
+NOTE  This replaces plan row C3 and moves it from the last day to the first week. It is the only brief whose output a person
+      sees without an account.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 44: BOSS AND MARCH FLINCHES (~120 gens)                                                           list row 5
+BODIES bosses first: captain_hask (muster), lord_krell, gatekeeper (holdkeep), provost (pyrefolk). Then banded_pikeman,
+      bannerman, fordsunk, wight (march), barrow_knight, barrow_pikeman, cairn_wight (muster), mudlark (slake).
+TOOL  animate_object v3 on the kept object, 8 facings a call, hit 5 frames, the blow on frame 3 (brief 11 M3's words).
+ 1   captain_hask hit, south SAMPLE           1
+ -- STOP. Read at x2. A boss flinch is small: the head and shoulders rock, the feet and the weapon hand hold. --
+ 2   hit, 12 bodies x 8 facings              96
+     Subtotal 97, plus 25% = ~120.
+WIRING port-pixellab.mjs unit --hit 3 per body; world-assets [live] stays green.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 45: EIGHT CREATURES, NOT THIRTY (~320 gens)                                                       list row 6
+WHY   The plan's C1 redraws up to 30 first-hour bodies. The contact sheets say the set is sound and 8 are off. Free first for
+      two of them (WORKFLOW 4b).
+ #   Body                         Gens  What changes
+ 1   slime (hunt) SAMPLE            40  New body and clips. "a low dark green jelly with no face, a rat skull and small bones
+                                        suspended inside it, a wet pale highlight on its upper left". Same 48 frame, body 26-28.
+ -- STOP. Read in the Mill Cellar at x2 beside the Giant Rat. It must pass ring 3:1 and must not smile. --
+ 2   sump_slime (sewer)             40  as row 1 in the sewer's grey-brown, "a rusted grate bar and a boot inside it"
+ 3   grayjaw (forest)               40  the named wolf: "a huge old gray wolf, a pale scarred lower jaw, one torn ear, a heavy
+                                        dark ruff, ribs showing". Must not be dire_gray at a larger size.
+ 4   dire_gray (forest)             20  rotations and clips kept; edit_image on all frames: "a darker saddle of fur along the
+                                        spine, yellow eyes", so wolf, dire and whelp are three animals
+ 5   briarcoat_wolf (forest)         0  free: --lift 1 and a rim; then edit_image "burrs and thorn twigs caught in the coat"
+                                    20  only if the free pass misses 3:1
+ 6   hobgoblin_foreman (warren)     20  edit_image all frames: "a dented iron cap, a pale hide apron, a brass whistle on a cord"
+ 7   wagonmaster (oxroadfolk)       40  New body: the only soft, outline-less body in the set. Not live yet, so it runs last.
+ 8   Heads: granary_rat, slime,     10  one create_1_direction_object call, style_images = 8 shipped heads. The granary rat is
+     sump_slime, wagonmaster            "a fat grain-fed rat, yellow incisors, a torn ear, mean small eyes", not a hamster.
+     Subtotal 230, plus about 40% = ~320. The 880 this frees from C1 pays for briefs 40 to 43.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 46: 25 ABILITY TILES, ONE FAMILY (~80 gens)                                                       list row 7 (plan A4)
+STATE about 17 tiles carry the gold frame with white studs; about 8 do not (frost_lance, frost_slam, gash, hoarfrost, mend,
+      parry, shelter, stagger); fireball, hunters_mark and precision_shot carry a heavier glowing frame.
+RULE  The frame is never generated. tools/world-art/ability-tiles.mjs draws the one frame and the slate field. PixelLab draws
+      only the 22x22 emblem.
+ 1   5 emblems SAMPLE                        10  create_1_direction_object, style_images = power_strike, rend, protective_ward,
+                                                 spring_tide (emblems cropped from their frames): frost_lance, parry, mend,
+                                                 shelter, stagger
+ -- STOP. Read all 25 as a row on the real action bar at x2. --
+ 2   The other 20 emblems, 3 calls           30  8 ids a call
+     Subtotal 40, two rounds = ~80.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 47: ART INSIDE THE WINDOWS (~260 gens)                                                            list row 8 (takes in plan A7)
+ #   Row                                   Gens  Tool and words
+ 1   Ground vignettes SAMPLE (3)             25  create_image_pro 64x32, palette, style = a crop of that ground's own floor: Mill
+                                                 Cellar, Sewer, Pyre Field. A place, no figures, its landmark centred.
+ -- STOP. Read on the Hunts list rows at x2. If a crop of the real ground at x1 reads as well, the other 8 are free: use it. --
+ 2   Ground vignettes, the other 14          50  the 8 open grounds and the 6 to come
+ 3   Townsfolk busts SAMPLE (2)              10  create_1_direction_object 48 px, style_images = heads farmhand, gatekeeper,
+                                                 drover, hasks_lookout: Tamsin Reeve (rat-catcher, grey braid, leather jerkin),
+                                                 Aldous Pell (weighmaster, spectacles, brass scale chain)
+ 4   Townsfolk busts, the rest               20  shopkeeper, arms master, gate sergeant, crier, smith, 7 recruit disciplines
+ 5   House tiers, 6 buildings                60  create_image_pro 96 px, style = common/smithy and square_general_store: tent,
+                                                 homestead, farmstead, manor, keep, castle as one growing house
+ 6   Farm crops, 3 stages x 9 crops          30  create_1_direction_object 32 px: turnip, carrot, wheat, potato, tomato, pumpkin,
+                                                 goldenroot, moonbloom, emberfruit as sprout, half-grown, ripe, on farm-plot soil
+ 7   Title badges, 7                         10  one 32 px sheet: a rat tail knot, a wolf fang, a warden's horn, a broken crown,
+                                                 a copper pot lid, a sewer key, a slag hammer
+     Subtotal 205, plus about 30% = ~260.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEF 48: ITEM ICON OUTLIERS (~130 gens, after a free pass)                                             list row 9
+FREE FIRST (0 gens, script lane): lift one ramp step on the 31 dark icons (the warlock set, boarhide_body, chitin_body,
+      dragonhide_body, snakeskin_body, studded_body, wyvernhide_body, the yew, rowan and maple bows and staves, sewermans_boots,
+      rat_kings_crown, pike_band); lift the 35 supplies/plain_* runes two steps and give each kind its sigil in bone; redraw the
+      6 supplies/thin_* drinks at full resolution from their drinks' own icons (drink-icons.mjs).
+ 1   Wands SAMPLE, 1 call                    10  create_1_direction_object 32, style_images = 8 shipped weapon icons, drawn corner
+                                                 to corner with a carved head and a wrapped grip: practice, apprentice, oak,
+                                                 willow, maple, yew, rowan, juniper
+ -- STOP. Read in the bag at x2. A wand must be told from a staff and from an arrow. --
+ 2   Wands (the rest), bows, 3 calls         30  duskwood, runewood, chandlers, kindling, lamplighters, sextons; the thin bows
+ 3   Rings and earrings, 2 calls             20  drawn larger with a visible stone and a cast shadow line: 6 metal tiers each
+ 4   Cloth sets, 3 calls                     30  samite, cerecloth, eelskin (7 pieces each): folds, a trim line, a second value
+     Subtotal 90, plus 40% = ~130.
+
+--------------------------------------------------------------------------------------------------------------------------
+BRIEFS 49-51 keep the plan's own rows, with these changes.
+ 49  THE ROADS ART (plan A1, A3, A5, A6 as written: 440-650). A2, THE MAP, IS CAPPED: one country as the sample (100), then the
+     art director reads it on the real Roads window before any more is bought. The other 7 countries run from the sink, not ahead
+     of briefs 40-48. Reason: the Roads are switched off on live. 645 now; up to 600 more from the sink if the sample passes.
+ 50  WYVERN ROOST (plan B1, 350-450) gains one tileset pair (15) and a ledge landmark (25) BEFORE its bodies: today the ground
+     wears Wickstead's farm floor and the Mill Cellar's props (pack.mjs art wyvern_roost: "no region kit"). ~500.
+ 51  TOWN FIGURES (plan C2, 100-200): add 8 facings of idle for npc_arms_master and npc_gate_sergeant (16). ~150.

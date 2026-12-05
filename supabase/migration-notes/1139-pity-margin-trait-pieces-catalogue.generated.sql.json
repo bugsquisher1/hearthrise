@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-05 by the Coordinator (applied 2026-12-05 via tools/apply-migration.mjs, §4 passed; hr-accrue 5d78091d3eb4 deployed first). Was: STAGED, NOT APPLIED (lane/personal-loot-live, 2026-12-05). The Trait piece catalogue re-issued as a forward file (1137 is applied history): hr_piece_grounds pity steps re-derived at pityBasePm 341 (the most one honest miss adds, now smaller). ORDER: after 1138. EDGE FIRST: the live edge (pityBasePm 438) adds misses up to 438/341 of the new step, so apply this only after the new edge is deployed, or an honest window is refused pity_over."
+}

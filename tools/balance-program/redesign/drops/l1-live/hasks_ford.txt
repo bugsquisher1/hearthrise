@@ -1,0 +1,9 @@
+L1 no flood: hasks_ford, Level 52, steady, 3 seeds x 6 h (the real settle, full sets)
+  arm              kills  kills/head-h  units/head-h  value/head-h  units/kill  value/kill  mean step  drop dial  rolled units  yield  falls
+  fourPersonal      4684          65.1         139.6          1623       2.146        24.9      646.1      2.660          9760  0.873      0
+  fourParty         4684          65.1         140.2          1661       2.155        25.5      646.1      2.660          9802  0.876      0
+  alone             4862          67.5         144.9          1309       2.146        19.4      646.3      2.663         10030  0.872      0
+  the switch (same fights): personal against the party roll, units a head an hour -0.4%, value -2.3%
+  four against apart, at one depth (the roll's yield): 0.1% (counting noise about +-1.4%, one sigma); the party roll against apart 0.5%
+  four against apart, as played (a head an hour, each at the step it held): units -3.7%, value 24.0%, kills -3.7%
+  seats, units a seat (personal): 836/804/843/830  864/852/850/860  843/838/831/802   (party roll): 836/862/842/815  857/880/823/817  817/843/851/852

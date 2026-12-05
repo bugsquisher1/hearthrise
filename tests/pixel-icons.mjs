@@ -31,7 +31,7 @@
 //             the missing, orphan, size, palette, alpha and empty rules (32x32 busts, one file per listed id)
 //   drawn     the same for the icons tools/world-art/twin-icons.mjs, march-shield-icons.mjs, ladder-icons.mjs, ability-tiles.mjs and
 //             krell-icons.mjs (Lord Krell's two unique pieces) and step-tier-icons.mjs (the step tiers' re-dyed placeholders), job-face-icons.mjs and named-piece-icons.mjs (re-dyed placeholders),
-//             arrowhead-icons.mjs (the six arrowheads) and signature-icons.mjs (the Signatures, ahead of their rows)
+//             arrowhead-icons.mjs (the six arrowheads) and import-signature-icons-2026-12-05.mjs (the 46 Signatures' picks, ahead of their rows)
 //             draw, and for the factions' icons tools/world-art/faction-icons.mjs finishes
 //   factions  src/data/item-art.js FACTION_ART is not exactly the sides (src/data/grounds/shape.js STANDING_SIDES) and the pieces
 //             standing buys (src/data/factions.js FACTION_OUTFITS); the factions folder also runs the missing, orphan, size, palette,
@@ -73,7 +73,9 @@ import { DRAW as JOB_FACE_ICONS } from '../tools/world-art/job-face-icons.mjs';
 /* the six named pieces past Dawnsteel (lane/retire-dawnsteel-lines, 28-named-pieces.md 2.7): re-dyed placeholders the Art Director may replace */
 import { DRAW as NAMED_PIECE_ICONS } from '../tools/world-art/named-piece-icons.mjs';
 import { DRAW as ARROWHEAD_ICONS, toImage as arrowheadImage } from '../tools/world-art/arrowhead-icons.mjs';
-import { DRAW as SIGNATURE_ICONS, toImage as signatureImage } from '../tools/world-art/signature-icons.mjs';
+import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/world-art/import-signature-icons-2026-12-05.mjs';
+/* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
+const SIGNATURE_ICONS = Object.freeze(Object.fromEntries(SIGNATURE_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
 import { FACTION_ART } from '../src/data/item-art.js';
 import { STANDING_SIDES } from '../src/data/grounds/shape.js';

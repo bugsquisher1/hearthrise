@@ -1,0 +1,363 @@
+{
+ "samples": 2000,
+ "seed": 1,
+ "cells": [
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 16.833333333333332,
+   "p50": 69.19166666666666,
+   "p90": 148.39166666666668,
+   "mean": 77.18699583333333,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 14.291666666666666,
+   "p50": 58.708333333333336,
+   "p90": 122.50833333333334,
+   "mean": 64.75747499999997,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 12.966666666666667,
+   "p50": 52.541666666666664,
+   "p90": 109.13333333333334,
+   "mean": 56.82797916666662,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 19.683333333333334,
+   "p50": 72.07708333333333,
+   "p90": 145.30208333333334,
+   "mean": 78.21825416666655,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 7.514583333333333,
+   "p50": 55.295833333333334,
+   "p90": 179.55625,
+   "mean": 77.3886583333334,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 14.114583333333334,
+   "p50": 58.302083333333336,
+   "p90": 121.63541666666667,
+   "mean": 63.66579583333329,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 1",
+   "step": 0,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 14.147916666666667,
+   "p50": 52.12916666666667,
+   "p90": 108.80416666666666,
+   "mean": 57.43462916666657,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 8.941666666666666,
+   "p50": 36.266666666666666,
+   "p90": 75.33333333333333,
+   "mean": 39.84902916666669,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.95,
+   "p50": 30.55,
+   "p90": 61.94166666666667,
+   "mean": 33.32529166666667,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 5.891666666666667,
+   "p50": 26.241666666666667,
+   "p90": 53.80833333333333,
+   "mean": 28.73219166666669,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 8.75,
+   "p50": 37.291666666666664,
+   "p90": 76.47708333333334,
+   "mean": 40.39823124999994,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 4.177083333333333,
+   "p50": 26.4625,
+   "p90": 93.52708333333334,
+   "mean": 39.76645000000001,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 8.2125,
+   "p50": 30.695833333333333,
+   "p90": 62.83541666666667,
+   "mean": 33.800101041666636,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "reference",
+   "step": 40,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.74375,
+   "p50": 27.341666666666665,
+   "p90": 55.322916666666664,
+   "mean": 29.504443750000007,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.541666666666667,
+   "p50": 23.341666666666665,
+   "p90": 49.083333333333336,
+   "mean": 26.097154166666638,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 5.233333333333333,
+   "p50": 19.4,
+   "p90": 40.61666666666667,
+   "mean": 21.37011666666668,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.416666666666667,
+   "p50": 16.741666666666667,
+   "p90": 35.5,
+   "mean": 18.814304166666677,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.039583333333334,
+   "p50": 24.058333333333334,
+   "p90": 49.97291666666667,
+   "mean": 26.41748125,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 2.6020833333333333,
+   "p50": 16.920833333333334,
+   "p90": 60.33958333333333,
+   "mean": 25.684160416666643,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 5.566666666666666,
+   "p50": 19.64375,
+   "p90": 40.90833333333333,
+   "mean": 21.464525000000027,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "krells_hold",
+   "where": "depth 20",
+   "step": 130,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.777083333333334,
+   "p50": 17.729166666666668,
+   "p90": 36.260416666666664,
+   "mean": 19.39342708333335,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  }
+ ]
+}

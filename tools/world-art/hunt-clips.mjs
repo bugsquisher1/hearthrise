@@ -20,7 +20,8 @@ const B10 = 'art/world-src/gen-2026-11-08b';    // brief 10: the live 30's flinc
 const S11 = 'art/world-src/gen-2026-11-09';     // brief 11 samples: M1 first fights, M2 falls, M3 and H1d flinches
 const B13 = 'art/world-src/gen-2026-11-09b';    // brief 13: Q1 sample, B3 first fights, Q4 sample, B6 falls
 const SWEEP = 'art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617';     // lane/a-tower-art-gen round 6: the Sweep's Coat's own flinch (the hooded keeper)
-const FACTION = 'art/world-src/gen-2026-11-18/faction-outfits';             // lane/b-farm-house-faction-art: the Flamebearer's and Emberkeeper's flinches
+const FACTION = 'art/world-src/gen-2026-11-18/faction-outfits';
+const B40 = 'art/world-src/gen-2026-12-05/b40-batch';   // brief 40 (2026-12-05): the heroes' swing and fall, 9 raw frames a facing, s e n w             // lane/b-farm-house-faction-art: the Flamebearer's and Emberkeeper's flinches
 
 export const NAME = Object.freeze({ s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' });
 const ALL = [0, 1, 2, 3, 4, 5];
@@ -46,6 +47,20 @@ const CARD = ['s', 'e', 'n', 'w'], DIAGS = ['se', 'sw', 'ne', 'nw'];
 const hits = (id, facings = CARD, extra = {}) => ({ hit: { fps: 12, dirs: Object.assign(flinch(id, facings), extra) } });
 /* a drawn body's four diagonal falls join its shipped s, e, n, w (fps 10, the shipped deaths') */
 const falls = (dirs) => ({ death: { fps: 10, dirs } });
+
+/* brief 40: each hero swing's lay, measured on the raw frames (the blow is the frame furthest from frame 0) */
+const HERO_SWING = Object.freeze({
+  knight: { s: [0, 2, 3, 5, 6, 8], e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8], w: [0, 1, 3, 4, 6, 8] },
+  ranger: { e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8] },
+  sorcerer: { s: [0, 1, 2, 3, 6, 8], e: [0, 1, 3, 4, 6, 8], n: [0, 2, 3, 5, 6, 8] },
+  witch: { s: [0, 1, 3, 4, 6, 8], e: [0, 2, 4, 6, 7, 8], n: [0, 2, 5, 7, 8, 8] },
+  brute: { s: [0, 1, 3, 4, 6, 8], e: [0, 2, 4, 6, 7, 8], n: [0, 2, 4, 6, 7, 8] },
+  berserker: { e: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 6, 7, 8] },
+  dawnward: { s: [0, 1, 3, 4, 6, 8], n: [0, 1, 3, 4, 6, 8] },
+  druid: { e: [0, 2, 3, 5, 6, 8], n: [0, 1, 3, 4, 6, 8], w: [0, 2, 4, 6, 7, 8] },
+});
+const HERO_FALL = [0, 2, 4, 6, 7, 8];
+const FAR = ['ranger', 'sorcerer', 'witch', 'druid'];   // their sheets are in `farheroes` (src/data/world/atlas-sets.js)
 
 export const HUNT_CLIPS = Object.freeze([
   /* ── THE FIRST FIGHTS (Mill Cellar, the Sewer's kobolds and the Hive): drawn swings and falls replace the derived ones ── */
@@ -177,11 +192,16 @@ export const HUNT_CLIPS = Object.freeze([
   { set: 'warren', id: 'hobgoblin_foreman', clips: { ...hits('hobgoblin_foreman'), ...falls(b6('hobgoblin_foreman', DIAGS)) } },
 
   /* ── THE HEROES: H1's flinch in s, e, n, w (the druid has none east or north), H1d's three sampled diagonals ── */
-  ...['knight', 'ranger', 'sorcerer', 'witch', 'brute', 'berserker', 'dawnward', 'druid'].map((o) => ({ set: 'heroes', id: 'outfit_' + o, clips: {
+  ...['knight', 'ranger', 'sorcerer', 'witch', 'brute', 'berserker', 'dawnward', 'druid'].map((o) => ({ set: FAR.includes(o) ? 'farheroes' : 'heroes', id: 'outfit_' + o, clips: {
     hit: { fps: 12, dirs: Object.assign(flinch('outfit_' + o, o === 'druid' ? ['s', 'w'] : CARD),
       o === 'knight' ? flinchDiag('h1d-hero-flinch-diagonals-sample', 'outfit_knight', 'se', 'h1d') : {},
       o === 'ranger' ? flinchDiag('h1d-hero-flinch-diagonals-sample', 'outfit_ranger', 'sw', 'h1d') : {},
       o === 'sorcerer' ? flinchDiag('h1d-hero-flinch-diagonals-sample', 'outfit_sorcerer', 'nw', 'h1d') : {}) },
+    /* brief 40: six of the nine raw frames a facing, the blow on index 3 (HERO_SWING: the frame furthest from the stance); a facing the read
+       refused is absent and keeps the engine's lunge: the berserker's and the druid's south (no swing, a green flash), and the eight where the
+       body turned to the viewer mid-swing (ranger s w, sorcerer w, witch w, brute w, berserker w, dawnward e w). The fall plays every other frame to the dead pose, which is its corpse. */
+    attack: { fps: 10, hit: 3, dirs: Object.fromEntries(Object.entries(HERO_SWING[o]).map(([f, lay]) => [f, { dir: `${B40}/${o}-attack/${NAME[f]}`, lay }])) },
+    death: { fps: 10, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${B40}/deaths/${o}-death-${NAME[f]}/${NAME[f]}`, lay: HERO_FALL }])) },
   } })),
   /* the Sweep's Coat (the Hearth Chest's super-rare, lane/a-tower-art-gen 2026-11-16; round 6 redrew it as Tyler's hooded keeper): H1's recipe
      on its v3 character 2abf0617, one 6-frame roll a facing (south pushed from the front; east, north and west from the side faced), frames 0-4,

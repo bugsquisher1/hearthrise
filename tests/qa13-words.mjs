@@ -42,6 +42,7 @@ const NO_ROW = Object.freeze({
   'src/shell/windows/tally.js': 'Tamsin\'s reward',
   'src/shell/windows/wiki-body.js': 'the Book: no hero\'s',
   'src/shell/windows/inventory/doll.js': 'the fits line (needOf), its Equip off with it',
+  'src/shell/windows/inventory/imbue-line.js': 'an imbuement row: its band lock is the server\'s `wearable`, said on the row as "Requires Level N" (imbue-words.js imbueWornFrom), its Imbue off with it',
 });
 
 async function pure(base) {

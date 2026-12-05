@@ -1,0 +1,34 @@
+{
+ "calls": {
+  "banded_barrow_pikeman-hit": {
+   "object": "fd5d913f-f372-41a2-b45b-098b375b3570",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  },
+  "bannerman-hit": {
+   "object": "371d7c5c-7a9f-4cea-a4e1-6bb261a677ec",
+   "directions": [
+    "south",
+    "south-west",
+    "west",
+    "north-west",
+    "north",
+    "north-east",
+    "east",
+    "south-east"
+   ],
+   "action": "a small flinch as if struck from the side it faces: the head and shoulders rock back by a pixel and return, the feet and the weapon hand hold still, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "frames": 6
+  }
+ }
+}

@@ -1,0 +1,21 @@
+the_slake depth 1   (step 45, depth  1) party 1 luck + 0% pity on   p10   19.6 h  p50   67.7 h  p90  146.3 h  mean   76.2 h  p90/mean 1.92  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 1 luck +20% pity on   p10   14.4 h  p50   58.8 h  p90  124.2 h  mean   64.8 h  p90/mean 1.92  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 1 luck +36% pity on   p10   14.3 h  p50   52.7 h  p90  107.5 h  mean   58.0 h  p90/mean 1.85  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 4 luck + 0% pity on   p10   17.7 h  p50   68.5 h  p90  145.5 h  mean   77.5 h  p90/mean 1.88  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 4 luck + 0% pity off  p10    8.4 h  p50   57.1 h  p90  184.8 h  mean   80.3 h  p90/mean 2.30  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 4 luck +20% pity on   p10   14.8 h  p50   60.5 h  p90  123.5 h  mean   66.0 h  p90/mean 1.87  VR 0/2000
+the_slake depth 1   (step 45, depth  1) party 4 luck +36% pity on   p10   13.5 h  p50   52.4 h  p90  108.3 h  mean   57.9 h  p90/mean 1.87  VR 0/2000
+the_slake reference (step 100, depth 10) party 1 luck + 0% pity on   p10    8.9 h  p50   37.4 h  p90   77.1 h  mean   40.8 h  p90/mean 1.89  VR 0/2000
+the_slake reference (step 100, depth 10) party 1 luck +20% pity on   p10    7.5 h  p50   29.5 h  p90   62.8 h  mean   32.8 h  p90/mean 1.91  VR 0/2000
+the_slake reference (step 100, depth 10) party 1 luck +36% pity on   p10    6.9 h  p50   26.7 h  p90   54.9 h  mean   29.4 h  p90/mean 1.87  VR 0/2000
+the_slake reference (step 100, depth 10) party 4 luck + 0% pity on   p10    9.0 h  p50   36.1 h  p90   76.2 h  mean   40.2 h  p90/mean 1.89  VR 0/2000
+the_slake reference (step 100, depth 10) party 4 luck + 0% pity off  p10    4.0 h  p50   28.6 h  p90   91.2 h  mean   40.7 h  p90/mean 2.24  VR 0/2000
+the_slake reference (step 100, depth 10) party 4 luck +20% pity on   p10    7.8 h  p50   30.0 h  p90   63.1 h  mean   33.2 h  p90/mean 1.90  VR 0/2000
+the_slake reference (step 100, depth 10) party 4 luck +36% pity on   p10    6.8 h  p50   27.7 h  p90   57.2 h  mean   30.2 h  p90/mean 1.89  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 1 luck + 0% pity on   p10    5.8 h  p50   23.4 h  p90   50.3 h  mean   26.2 h  p90/mean 1.92  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 1 luck +20% pity on   p10    4.9 h  p50   19.7 h  p90   40.4 h  mean   21.5 h  p90/mean 1.88  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 1 luck +36% pity on   p10    4.3 h  p50   17.5 h  p90   35.1 h  mean   18.7 h  p90/mean 1.87  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 4 luck + 0% pity on   p10    6.2 h  p50   23.1 h  p90   48.2 h  mean   25.6 h  p90/mean 1.89  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 4 luck + 0% pity off  p10    2.8 h  p50   17.8 h  p90   59.3 h  mean   25.8 h  p90/mean 2.30  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 4 luck +20% pity on   p10    5.1 h  p50   19.6 h  p90   40.4 h  mean   21.5 h  p90/mean 1.88  VR 0/2000
+the_slake depth 20  (step 145, depth 20) party 4 luck +36% pity on   p10    4.6 h  p50   17.6 h  p90   36.4 h  mean   19.4 h  p90/mean 1.88  VR 0/2000

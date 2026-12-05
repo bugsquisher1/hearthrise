@@ -77,6 +77,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
+  /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */
+  'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/state.js',
   /* Carry over's ask (1136-carry-over.sql) is armed on the Inventory's own scratch (st.sc) */
   'src/shell/windows/inventory/carry.js': 'src/shell/windows/inventory/state.js',
 });

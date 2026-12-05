@@ -57,4 +57,50 @@ for (const [label, a, b] of PAIRS) {
   console.log('| ' + [label, p.held.mean.toFixed(1), show(heldOf(p, s)), show(paceOf(p, s)), dps,
     spell(p) + '% -> ' + spell(s) + '%', pct(s.xpPerHeroH, p.xpPerHeroH), p.deaths + ' / ' + s.deaths].join(' | ') + ' |');
 }
-process.exit(missing === PAIRS.length ? 2 : 0);
+
+/* I1, EACH IMBUEMENT ALONE ON ITS BEST GROUND (lane/imbue-live; 21 section 3.8 I1, 11.6.4 "What is left"): run.sh's i1 steps, 36 seeds each
+   against its own fresh plain four on the same dice. The bar is 21 3.8's: the held step +2 +- 1 on its best cell (an imbuement is rated
+   2 steps). Read in PACE STEPS too (the pace one held step buys on its ground, I3's unit: its 6 +- 2 for three is the same bar three
+   times), each judged IN (1 to 3), "out, inside 2 se" (the read cannot place it outside) or OUT.
+   The Mana Leech's bar is coin (21 D-18): the mage's drink bill falls by at least twice the imbuement's price an hour, the price being
+   what one costs over its 20 hunted hours: the goods (the made item's book value, its five parts and four Remains: src/data/items.js) and
+   the fee at its band (src/core/imbue.js applyFee, D-19), 21 3.2's "0.53 h of wage". The four's drink line is a hunted hero-hour's
+   (v1-climb kit.drink, the four's buys over the four's hours), so the mage's own fall an hour is four times its fall. */
+const { IMBUE, imbueBandOf, imbueItemOf } = await import('../../../../src/data/imbue-rules.js');
+const { applyFee } = await import('../../../../src/core/imbue.js');
+const { ITEMS } = await import('../../../../src/data/items.js');
+const I1 = [
+  ['Brute Edge alone, Muster Barrows L60 (im-i1-brute-edge)', 'i1-m-plain', 'i1-brute-edge'],
+  ['Fire Edge alone, Muster Barrows L60 (im-i1-fire-edge)', 'i1-m-plain', 'i1-fire-edge'],
+  ["Fire Ward alone, Krell's Hold L97 (im-i1-fire-ward)", 'i1-k-plain', 'i1-fire-ward'],
+  ["Life Leech alone, Krell's Hold L97 (im-i1-life-leech)", 'i1-k-plain', 'i1-life-leech'],
+  ['Mana Leech on the mage alone, Pyre Field L80 (im-i1-mana-leech)', 'i1-p-plain', 'i1-mana-leech'],
+];
+let i1missing = 0;
+console.log('\n| I1 | Plain held | Held delta (se, seeds) | 2 +- 1 held | Pace steps (se, seeds) | 2 +- 1 pace steps | DPS by seat, plain -> one | Level XP/h | Deaths |');
+console.log('|---|---|---|---|---|---|---|---|---|');
+const judge = (d) => (!d ? 'no hold' : d.m >= 1 && d.m <= 3 ? 'IN' : (d.m + 2 * d.se >= 1 && d.m - 2 * d.se <= 3 ? 'out, inside 2 se' : 'OUT'));
+for (const [label, a, b] of I1) {
+  const p = cellOf(a), s = cellOf(b);
+  if (!p || !s) { i1missing++; console.log('| ' + label + ' | owed ||||||||'); continue; }
+  const pace = paceOf(p, s), held = heldOf(p, s);
+  const dps = p.seats.map((x, i) => x.style + ' ' + x.dps + ' -> ' + (s.seats[i] && s.seats[i].dps)).join(', ');
+  console.log('| ' + [label, p.held.mean.toFixed(1), show(held), judge(held), show(pace), judge(pace), dps, pct(s.xpPerHeroH, p.xpPerHeroH), p.deaths + ' / ' + s.deaths].join(' | ') + ' |');
+}
+const { BASIC_INDEX } = await import('../../../../src/data/supply-basics.js');
+/* the store's drink rows (supply-basics.js kind 'mana'): what a drink line counts in v1-climb */
+const drinks = (c) => Object.entries(c.kitIds || {}).filter(([id]) => BASIC_INDEX[id] && BASIC_INDEX[id].kind === 'mana').map(([id, n]) => id + ' ' + n).join(', ');
+const mp = cellOf('i1-p-plain');
+const COIN = [['as built (10 permille)', 'i1-mana-leech'], ['at its band top (30 permille, im-i1-mana-leech-pm30)', 'i1-mana-leech-pm30']];
+for (const [what, name] of COIN) {
+  const ms = cellOf(name);
+  if (!mp || !ms) { i1missing++; console.log('\nMana Leech coin bar ' + what + ': owed'); continue; }
+  const band = imbueBandOf('mana_leech');
+  const goods = ITEMS[imbueItemOf('mana_leech')].v, fee = applyFee(band), priceH = (goods + fee) / IMBUE.hours;
+  const fall = 4 * ((mp.kit.drink || 0) - (ms.kit.drink || 0));
+  console.log('\nMana Leech coin bar (21 D-18) ' + what + ", Pyre Field L80, 36 seeds: the four's drink bill " + mp.kit.drink + ' -> ' + ms.kit.drink + " gp a hunted hero-hour, so the mage's falls "
+    + fall.toFixed(0) + ' gp an hour; the imbuement costs ' + priceH.toFixed(0) + ' gp an hour (goods ' + goods + ' + fee ' + fee + ' at band ' + band + ', over ' + IMBUE.hours + ' h); bar 2x = '
+    + (2 * priceH).toFixed(0) + ': ' + (fall >= 2 * priceH ? 'PASSES' : 'FAILS') + ' (' + (fall / priceH).toFixed(2) + 'x the price). Drinks a hero-hour: ' + drinks(mp) + ' -> ' + drinks(ms) + '. Mage DPS '
+    + (mp.seats[2] && mp.seats[2].dps) + ' -> ' + (ms.seats[2] && ms.seats[2].dps) + '; held ' + mp.held.mean + ' -> ' + ms.held.mean);
+}
+process.exit(missing === PAIRS.length && i1missing ? 2 : 0);

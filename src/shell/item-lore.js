@@ -48,7 +48,10 @@ import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
 import { castsOf, spellRow, mends } from '../data/monster-spells.js';
 import { huntName } from '../session/party-sections.js';
 import { OUTFIT_ROWS } from '../data/outfits.js';
+import { imbueOfItem, imbueSlotOf, imbueHours } from './imbue-words.js';
 
+/* an equip slot's label, lower case ("weapon", "body", "helmet") */
+const slotLabel = (slot) => ((EQUIP_SLOT_META[slot] && EQUIP_SLOT_META[slot].label) || slot || '').toLowerCase();
 /* a skill's or a trade's name (a job's Levels are its trade's, src/data/trades.js) */
 const skillName = (id) => (SKILLS_DEF[id] && SKILLS_DEF[id].name) || (TRADES[id] && TRADES[id].name) || id;
 /* A type's word (item.type_<type>, else `or`); own-property reads only. */
@@ -105,6 +108,9 @@ export function kindWords(id, piece) {
     .concat(it.tier ? [t('item.tier', { tier: it.tier })] : []).join(', ');
   if (k === 'food') return t('item.kind_food', { heals: it.heals });
   if (k === 'junk') return t('item.kind_junk');
+  /* a made imbuement: the slot it goes on (shell/imbue-words.js), never a plain Material */
+  const imb = imbueOfItem(id);
+  if (imb) return t('item.kind_imbue', { slot: slotLabel(imbueSlotOf(imb)) });
   if (k === 'material') return t('item.kind_material');
   /* a Rare drop kept for itself (bag-model.js kindOf: never Junk), named as the bag's chip names it */
   if (k === 'rare' && !it.type) return t('item.kind_rare');
@@ -296,6 +302,9 @@ export function usesOf(id) {
   if (it.type === 'outfit_bundle' && typeof it.outfit === 'string' && Object.hasOwn(OUTFIT_ROWS, it.outfit)) out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));
   if (houseSpends(id)) out.push(t('item.house_asks'));
   if (temperSpends(id)) out.push(t('item.temper_asks'));
+  /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
+  const imb = imbueOfItem(id);
+  if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));
   /* The last word only where it is true: the shop bids on what has a book value (catalogue.js vendorPriceOf). */
   if (!out.length) out.push(Number(it.v) > 0 ? t('item.sell_it') : t('item.keep_only'));
   return out;

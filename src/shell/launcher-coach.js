@@ -8,7 +8,7 @@
 // a lesson taught on one hero is taught for all four. Display only: gates, spends and stores no game state (CLAUDE.md §6).
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
-import { pointerCardOf } from '../session/tutorial-sections.js';
+import { pointerCardOf, goalHideOf } from '../session/tutorial-sections.js';
 import { HUNT_TUTORIAL, AUTO_KINDS, coachIcon, coachWindow, nextActionOf } from '../data/hunt-tutorial.js';
 import { tallyOf } from '../session/tally-sections.js';
 import { bagOf, rulesOf, shopOf, equipmentOf, nameOf } from '../session/item-sections.js';
@@ -29,6 +29,7 @@ import { trackOnce } from '../net/observability.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { advisedHunt } from './hunt-list.js';
 import { partyMembershipOf } from '../session/party-sections.js';
+import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
@@ -145,7 +146,8 @@ export function coachFactsOf(cs, account) {
     for (const c of open) {
       const lv = levelOf(c);
       by.set(c.slot, { slot: c.slot, level: lv ? lv.level : (by.get(c.slot) || {}).level ?? null, name: nameOf(c) || (by.get(c.slot) || {}).name || null,
-        open: true, hunting: huntOpenOf(c) });
+        /* `joins`: the own hero it is planned to join once both are free (the server's `company` section), a seat already promised */
+        open: true, hunting: huntOpenOf(c), joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });
     }
     roster = Array.from(by.values()).sort((a, b) => a.slot - b.slot);
   }
@@ -196,10 +198,10 @@ export function coachHidOf(cs) {
 }
 /** Record `card` as hidden for this character on this visit (residue `coach.hid` and `coach.hidIn`, display state). True when written. */
 export function markCoachHid(cs, card) {
-  const hid = coachHidOf(cs);
-  if (!hid || !card || hid.has(card.id)) return false;
+  const hid = coachHidOf(cs), key = card ? goalHideOf(card) : null;
+  if (!hid || !card || hid.has(key)) return false;
   const r = (cs.record.residue && cs.record.residue.coach) || {};
-  return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(card.id).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
+  return cs.setResidue('coach', Object.assign({}, r, { hid: Array.from(hid).concat(key).slice(-COACH_HID_MAX), hidIn: visitOf(cs) }));
 }
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is

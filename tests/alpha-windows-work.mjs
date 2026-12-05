@@ -733,6 +733,35 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
           s.env.trade_jobs.job = null;   // the sweep: no frame tells the page
           if (!(await wait(page, (w) => !document.querySelector(w + ' .hw-jobs-now').classList.contains('is-on'), W, 12000))) fails.push('AW-22 a job the sweep collected still reads ' + JSON.stringify(await jobLine()));
+          /* A COUNT TYPED, THEN ONE START (QA pass 16 B: the first Start only committed the number): the field's change lands as the press goes
+             down and asks that count's quote; the Start stays on, waits for the quote and sends it, ONE hr_trade_job_start at the picked count */
+          s.countMs = 700;
+          const starts0 = sent(s, 'hr_trade_job_start').length;
+          /* the count put in (Tab), its quote still out when Start is pressed: Start stays on and its press waits for that quote */
+          await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '4');
+          await page.keyboard.press('Tab');
+          /* (force: a press lands as the player's does, at once, never waiting for the button to come on) */
+          await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]', { force: true });
+          await page.waitForTimeout(2200);
+          const typed = sent(s, 'hr_trade_job_start').slice(starts0);
+          if (typed.length !== 1 || typed[0].body.p_count !== 4 || !sent(s, 'hr_trade_job_count_quote').some((c) => c.body.p_count === 4)) fails.push('AW-22 a count put in, then one Start while its quote was out, sent ' + JSON.stringify(typed.map((c) => c.body)));
+          /* ...and the row redrawn under the press (played on the local world: the quote's Loading… moved Start, and the click landed on the row):
+             the press went down on Start and comes up beside it, and still ONE hr_trade_job_start at the typed count */
+          const starts1 = sent(s, 'hr_trade_job_start').length;
+          s.env.trade_jobs.job = null;
+          await pushEnvelope(page, s);
+          await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 8000);
+          await page.fill(W + ' .hw-job[data-id="meal_b0"] .hw-job-count', '3');
+          const go = await page.$(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]'), gb = await go.boundingBox();
+          const nb = await (await page.$(W + ' .hw-job[data-id="meal_b0"] .hw-job-name')).boundingBox();
+          await page.mouse.move(gb.x + gb.width / 2, gb.y + gb.height / 2);
+          await page.mouse.down();
+          await page.mouse.move(nb.x + 2, nb.y + nb.height / 2);
+          await page.mouse.up();
+          await page.waitForTimeout(2200);
+          const moved = sent(s, 'hr_trade_job_start').slice(starts1);
+          if (moved.length !== 1 || moved[0].body.p_count !== 3) fails.push('AW-22 a count typed, Start pressed and the row moved under it, sent ' + JSON.stringify(moved.map((c) => c.body)));
+          s.countMs = 0;
           /* THE HEARTH: a fuel run the server's pointer holds shows its line and its Stop here too, and Stop is ONE set_activity idle */
           s.env.state = Object.assign({}, s.env.state, { active_kind: 'artisan', active_id: 'fuel_bones', active_since: s.env.now, accrued_to: s.env.now });
           await pushEnvelope(page, s);
@@ -844,7 +873,11 @@ const MUTANTS = [
   ['AW-22 a second Start while a job runs', 'src/shell/windows/work-jobs.js', '&& !v.job && !v.off && !v.why;', '&& !v.off && !v.why;'],
   ['AW-22 a Start the purse can\'t pay is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse) && ', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && '],
   ['AW-22 a shut row\'s Start is on', 'src/shell/windows/work-jobs.js', 'const startable = (r, v) => !!(r.quote && r.quote.ok) && ', 'const startable = (r, v) => !!r.quote && '],
-  ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', "    if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }", '    if (!r || !r.quote) return true;'],
+  /* QA pass 16 B: a count typed, then Start: the press was eaten by the quote's Loading…, or held and never sent */
+  ['AW-22 a Start goes off while its count is quoted', 'src/shell/windows/work-jobs.js', "  prop(go, 'disabled', (off && !quoting) || sc.pending);", "  prop(go, 'disabled', off || sc.pending);"],
+  ['AW-22 a Start pressed over a typed count is not taken at its press', 'src/shell/windows/work.js', "    else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);\n", ''],
+  ['AW-22 a held Start is never sent', 'src/shell/windows/work-jobs.js', 'if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint();', 'repaint();'],
+  ['AW-22 the button is off and the press still goes', 'src/shell/windows/work-jobs.js', '  if (!r || !startable(r, v)) {', '  if (!r || !r.quote) {'],
   ['AW-22 a row over the purse says the quote', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) : ', ' : '],
   ['AW-22 a short row names no material', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['AW-22 a hunting hero starts a job', 'src/shell/windows/work-jobs.js', 'const v = { purse, job, off: list.off, why: startJobBlock(cs),', "const v = { purse, job, off: list.off, why: '',"],

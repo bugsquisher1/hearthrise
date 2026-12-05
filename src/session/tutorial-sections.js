@@ -48,6 +48,10 @@ import { huntReportOf } from './report-sections.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
+/* The "What next" line's hide (residue `coach.hid`): one key for the line, never its goal id (src/data/hunt-tutorial.js nextGoal: 'goal_' and its parts). */
+const GOAL_HIDE = 'goal';
+/** The key a Got it hides `card` under: the What next line's own for any goal it names, else the card's id. */
+export const goalHideOf = (card) => (card && !card.done && /^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const qtyMap = (rows) => (Array.isArray(rows) ? Object.fromEntries(rows.map((r) => [r.id, r.qty])) : null);
 /* THE COMPANY'S TRADES (09-crafting 4.17: a hero's trade Levels are its company's), as the server's `trade_jobs.trades` states them: the XP by
@@ -74,7 +78,7 @@ function shellFacts(sh) {
   const hid = hid0 || taught ? new Set([...(hid0 || []), ...(taught || [])]) : null;
   const roster = Array.isArray(o.roster) ? o.roster.slice(0, 8).filter((h) => isObj(h) && Number.isInteger(h.slot))
     .map((h) => ({ slot: h.slot, level: Number.isInteger(h.level) ? h.level : null, name: typeof h.name === 'string' ? h.name.slice(0, 40) : null,
-      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null })) : null;
+      open: h.open === true, hunting: typeof h.hunting === 'boolean' ? h.hunting : null, joins: Number.isInteger(h.joins) ? h.joins : null })) : null;
   return {
     read: read ? new Set(Array.from(read).filter((id) => typeof id === 'string' && ID.test(id))) : null,
     hid: hid ? new Set(Array.from(hid).filter((id) => typeof id === 'string' && ID.test(id))) : null,
@@ -257,6 +261,9 @@ export function pointerCardOf(cs, sh) {
   if (!f) return null;
   const card = currentCard(f);
   if (card) return cardFor(card, f);
+  /* GOT IT ON WHAT NEXT HOLDS FOR THE VISIT (QA pass 16 B: pressed three times, it came back open): its id names every goal, so it moves with a
+     Level or a skill; the hide is the line's own (goalHideOf), whatever goal it names */
+  if (f.hid && f.hid.has(GOAL_HIDE)) return null;
   const role = (settingsOf(cs) || {}).role || null;
   const sk = skillsOf(cs);
   const skill = ROLE_SKILL[role];

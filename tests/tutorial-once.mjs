@@ -14,6 +14,9 @@
 //         (QA pass 9 F8)
 //   TO-5  the hunt summary's Next press names an action, a verb first, for every card it can name (QA pass 9: "Next: Better gear found")
 //   TO-7  the food card comes when the food will run out within the hour at the hunt's rate, never at the first meal (QA pass 14)
+//   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
+//   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
+//         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -25,7 +28,8 @@ import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { withServerLevel } from './_server-level.mjs';
+import { withServerLevel, levelBlock } from './_server-level.mjs';
+import { charXpForLevel } from '../src/core/xp.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* The verbs a Next press opens on (TO-5). A new card whose title is not an action gets its words in src/data/hunt-tutorial.js NEXT_ACTION;
@@ -121,6 +125,50 @@ export async function rules(base) {
     const card = T.currentCard(ate(eaten, left, min), eatRow), said = card ? T.cardFor(card, ate(eaten, left, min)) : null;
     if (!!card !== shows || (said && !/^Cook more Cooked Shrimp/.test(said.text))) fails.push('TO-7 ' + eaten + ' eaten in ' + min + ' min, ' + left + ' left: the food card ' + (card ? 'reads ' + JSON.stringify(said && said.text) : 'is not shown') + (shows ? ', want it' : ', want none'));
   }
+  /* TO-8 (QA pass 16 B, shot d1-11: Got it on What next pressed three times, the card came back open): the press hides the line for this
+     visit, whatever goal it names as the Level moves; the next visit (home from a hunt) shows it again. Through the press itself (actCoach). */
+  {
+    const atLevel = (env, lv) => Object.assign(env, { level: levelBlock(charXpForLevel(lv)), inventory: { cooked_shrimp: 5 } });
+    const cs = { slot: 3, record: { data: atLevel(fresh(), 30), residue: residueOf({}) }, read: (k) => cs.record.data[k],
+      setResidue(k, v) { cs.record = { data: cs.record.data, residue: Object.assign({}, cs.record.residue, { [k]: v }) }; return true; } };
+    cs.accountCoach = new AccountCoach(null);
+    const c8 = ctx(cs, 0), goal0 = L.heldCard(c8);
+    if (!goal0 || goal0.title !== 'What next') fails.push('TO-8 CONTROL: a Level 30 hero in town is shown ' + JSON.stringify(goal0 && goal0.id) + ', not What next');
+    else {
+      L.actCoach(c8, {}, 'coach-got', { type: 'click', target: null });
+      const hid = L.heldCard(ctx(cs, 1000));
+      cs.record = { data: atLevel(cs.record.data, 33), residue: cs.record.residue };
+      const moved = L.heldCard(ctx(cs, 2000));
+      if (hid || moved) fails.push('TO-8 Got it on What next: the line ' + (hid ? 'stays (' + hid.id + ')' : 'comes back when its goal moves (' + moved.id + ')'));
+      cs.record = { data: Object.assign(cs.record.data, { hunt: { session_id: 'to8-visit-2', hunt_id: 'mill_cellar', ended: true } }), residue: cs.record.residue };
+      const next = L.heldCard(ctx(cs, 3000));
+      if (!next || next.title !== 'What next') fails.push('TO-8 the next visit is shown ' + JSON.stringify(next && next.id) + ', not What next again');
+    }
+  }
+  /* TO-9 (QA pass 16 B: "Hunt together" on a recruit's tab gathered the three recruits and left the first hero, out hunting, alone): the card
+     names the hunting first hero too, by the roster the shell builds (its `joins`, the server's planned seat); once he is planned in and the
+     recruits are seated, it is done */
+  {
+    const party = T.HUNT_TUTORIAL.filter((r) => r.id === 'party_own');
+    const roster = (joins) => [{ slot: 0, name: 'Brannoc', open: true, hunting: true, joins }, { slot: 1, name: 'Tilda', open: true, hunting: false, joins: null },
+      { slot: 2, name: 'Wrenna', open: true, hunting: false, joins: null }, { slot: 3, name: 'Corvin', open: true, hunting: false, joins: null }];
+    const at = (joins, names) => ({ charLevel: 7, self: 1, huntId: null, read: new Set(), roster: roster(joins), partyNames: names, inParty: names.length >= 2 });
+    const card = T.currentCard(at(null, []), party), said = card ? T.cardFor(card, at(null, [])) : null;
+    if (!said || !/Brannoc/.test(said.text) || !(said.hooks || []).includes('.char-tab[data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
+    const later = T.currentCard(at(1, ['Tilda', 'Wrenna']), party), laterSaid = later ? T.cardFor(later, at(1, ['Tilda', 'Wrenna'])) : null;
+    if (!laterSaid || !/Corvin/.test(laterSaid.text)) fails.push('TO-9 with the first hero planned in, the card reads ' + JSON.stringify(laterSaid) + ', want Corvin');
+    if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Corvin']), party)) fails.push('TO-9 every hero gathered, the card still asks');
+    /* ...and the shell's roster carries each open hero's planned seat (the `company` section's joins) */
+    const company = (joins) => ({ wear_upgrades: true, if_one_falls: 'all_home', joins, heroes: 4 });
+    const open = [0, 1].map((slot) => ({ slot, read: (k) => (k === 'company' ? company(slot === 0 ? { slot: 1, name: 'Tilda' } : null) : null), record: { residue: {} } }));
+    const sh = L.coachFactsOf(open[1], { characters: () => open, lastRoster: () => null });
+    const b = (sh.roster || []).find((h) => h.slot === 0);
+    if (!b || b.joins !== 1) fails.push('TO-9 the shell\'s roster drops the planned seat: ' + JSON.stringify(sh.roster));
+    /* ...and the coach's facts keep it (tutorial-sections.js reads the shell's facts through its own bounds) */
+    const S = await imp('src/session/tutorial-sections.js');
+    const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
+    if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
+  }
   return fails;
 }
 
@@ -137,6 +185,13 @@ const MUTANTS = [
   ['the card by the icon row never asks (TO-6)', 'src/shell/launcher-coach.js', 'restsNow(ctx, card), keylessOn(ctx))', 'restsNow(ctx, card))', 'TO-6'],
   ['the food card comes at the first meal (TO-7)', 'src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }", 'TO-7'],
   ['the food card reads no rate, only what is left (TO-7)', 'src/data/hunt-tutorial.js', 'r.some((x) => x.count >= p.n && ', 'r.some((x) => ', 'TO-7'],
+  /* QA pass 16 B: Got it on What next never held, or held only until its goal moved */
+  ['Got it on What next is never read (TO-8)', 'src/session/tutorial-sections.js', '  if (f.hid && f.hid.has(GOAL_HIDE)) return null;\n', '', 'TO-8'],
+  ['Got it on What next hides only the goal it named (TO-8)', 'src/session/tutorial-sections.js', "/^goal(_|$)/.test(String(card.id)) ? GOAL_HIDE : card.id", 'false ? GOAL_HIDE : card.id', 'TO-8'],
+  /* QA pass 16 B: Hunt together left the first hero, out hunting, outside the recruits' party */
+  ['a hero out hunting is never asked into the party (TO-9)', 'src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ', 'TO-9'],
+  ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],
+  ['the coach reads no planned seat (TO-9)', 'src/session/tutorial-sections.js', 'joins: Number.isInteger(h.joins) ? h.joins : null }))', 'joins: null }))', 'TO-9'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
 ];
 

@@ -31,7 +31,7 @@ import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMad
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
-import { runIntent, refusalWords } from '../intent-words.js';
+import { runIntent, refusalWords, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeUnlockLine } from './skills.js';
 
@@ -203,6 +203,8 @@ export function quoteWords(q, hours, per = 1, face = null) {
 
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
 const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
+/* the list's own why while its last read was refused or lost (every Start off), else '' */
+const listWhyOf = (list) => (list.off && !list.loading ? offWords(list.why) : '');
 const poorOf = (q, purse) => !!q && q.ok && q.fee > 0 && purse !== null && q.fee > purse;
 /* May this row's Start be pressed? Its quote is open and paid for, the list is the server's last word, no job runs and the hero is free. The
    button's `disabled` and the press itself (actJobsPane) both ask this. */
@@ -230,6 +232,13 @@ export function quoteLine(cs, r, v) {
   return !q ? t('share.state_unread') : !q.ok ? shutWords(cs, r) : poorOf(q, v.purse) ? feeShort(cs, q.fee) : quoteWords(q, hours, perHour, r.face);
 }
 
+/* The row's own line: the picked count's server quote ("Loading…" while it is asked, the server's why if refused), else the list's. */
+const saidOf = (cs, s, v) => (s.picked && !s.picked.asking && !s.quote ? offWords(s.picked.why || 'lost') : quoteLine(cs, s, v)) || '';
+/* AN OFF START SAYS ITS OWN WHY (QA pass 14: a press on it read the row's quote, "Makes about 20,878", and left "Job started" standing): the hero's
+   block, the running job, the list's refusal, else the row's own line; the press puts it on the window's line too (work.js), and so does a
+   held press its count's quote turned off (startRow) */
+const offWhyOf = (v, said) => v.why || (v.job ? t('work.jobs_one') : v.offWhy) || said || null;
+
 function patchRow(cs, li, r, sc, v) {
   text(li.querySelector('.hw-job-name'), r.name);
   text(li.querySelector('.hw-job-inputs'), withNeed(cs, r.face, inputWords(r)));
@@ -239,7 +248,7 @@ function patchRow(cs, li, r, sc, v) {
   const short = v.job ? null : shortOf(r, v.held);
   /* THE AMOUNT: the row's words and its Start are the picked count's server quote ("Loading…" while it is asked, the server's why if refused) */
   const s = startRowOf(cs, r);
-  const said = (s.picked && !s.picked.asking && !s.quote ? offWords(s.picked.why || 'lost') : quoteLine(cs, s, v)) || '';
+  const said = saidOf(cs, s, v);
   /* an open row only; while a job runs it is unsaid and its room kept, as the quote's (no row moves under the press). Never off: a pick
      only asks a quote, and Start is what the server judges */
   const amt = li.querySelector('.hw-job-count'), box = li.querySelector('.hw-job-amt');
@@ -255,10 +264,12 @@ function patchRow(cs, li, r, sc, v) {
   style(quote, 'visibility', v.job ? 'hidden' : '');
   if (!v.job) patchParts(quote, short ? [short.head + (short.places.length ? ' · ' : '')].concat(short.places.length ? placesParts(short.places).slice(0, -1) : []) : [said]);
   const go = li.querySelector('[data-hs-act="work-go"]'), off = !startable(s, v);
-  prop(go, 'disabled', off || sc.pending);
-  /* AN OFF START SAYS ITS OWN WHY (QA pass 14: a press on it read the row's quote, "Makes about 20,878", and left "Job started" standing): the hero's
-     block, the running job, the list's refusal, else the row's own line; the press puts it on the window's line too (work.js) */
-  attr(go, 'data-off-why', off ? v.why || (v.job ? t('work.jobs_one') : v.offWhy) || said || null : null);
+  /* A COUNT BEING QUOTED KEEPS ITS START (QA pass 16 B: typing a count, then Start, only committed the number): the field's change lands as
+     the press goes down and asks the count's quote, so an off Start here would eat the press. It stays on, and its press waits for that
+     quote (actJobsPane heldStart) */
+  const quoting = !v.job && !v.off && !v.why && !!(s.picked && s.picked.asking);
+  prop(go, 'disabled', (off && !quoting) || sc.pending);
+  attr(go, 'data-off-why', off ? offWhyOf(v, said) : null);
   cls(li, 'is-off', !(q && q.ok) || poor);
   cls(li, 'is-locked', !(q && q.ok) || poor);
   /* the running job's own row reads as on (the line above has its Stop) */
@@ -308,7 +319,7 @@ export function patchJobsPane(root, ctx, sc) {
   const purse = goldOf(cs);
   const open = (r) => (r.quote && r.quote.ok && !poorOf(r.quote, purse) ? 1 : 0);
   cls(pane.querySelector('.hw-jobs-loading'), 'is-on', list.loading);
-  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: list.off && !list.loading ? offWords(list.why) : '' };
+  const v = { purse, job, off: list.off, why: startJobBlock(cs), held: heldOf(cs) || {}, offWhy: listWhyOf(list) };
   text(pane.querySelector('.hw-jobs-why'), v.why || (job ? t('work.jobs_one') : v.offWhy) || '\u00a0');   // a no-break space holds its line
   const reach = reachLevel(ctx);
   const fold = foldRows(list.rows, (r) => !!(r.quote && r.quote.ok), (r) => farRow(r, reach));
@@ -323,23 +334,45 @@ export function patchJobsPane(root, ctx, sc) {
   });
 }
 
+/* ONE ROW'S START, at exactly what the row says (the picked count's server quote, else the list's whole one: startRowOf); a Start that
+   cannot go says why on the window's line (a press is never silent), and sends nothing. `sc.held`: a press its count's quote held, now spent. */
+function startRow(ctx, id, sc, repaint) {
+  const cs = ctx.character, s = tradeJobsOf(cs);
+  sc.held = null;
+  const list = jobListOf(cs), w = s ? list.rows.find((x) => x.id === id) : null;
+  const r = w ? startRowOf(cs, w) : null;
+  const v = { purse: goldOf(cs), job: s && s.job, off: list.off, why: startJobBlock(cs), offWhy: listWhyOf(list) };
+  if (!r || !startable(r, v)) { if (sc.msg === t('work.job_starting')) sc.msg = ''; if (!(r && sayOff(sc, repaint, offWhyOf(v, saidOf(cs, r, v))))) repaint(); return; }
+  runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
+}
+
+/** A START PRESSED OVER A COUNT NOT YET IN (QA pass 16 B, played: the first Start after typing a count only committed the number). The press
+    goes down first; the field's change then asks that count's quote and the row is drawn again under the pointer, so the button moves and
+    the click lands on the row. The press is taken here, at its pointerdown, and goes when that quote is in (actJobsPane tjob-count). */
+export function holdTyped(ctx, el, sc) {
+  const li = el.closest('.hw-job'), field = li && li.querySelector('.hw-job-count');
+  if (!field || field.ownerDocument.activeElement !== field || sc.pending) return;
+  const id = el.getAttribute('data-id'), w = jobListOf(ctx.character).rows.find((x) => x.id === id);
+  const n = Number.parseInt(field.value, 10);
+  if (w && Number.isFinite(n) && n !== rowQuoteOf(ctx.character, w).count) { sc.held = id; sc.msg = t('work.job_starting'); }
+}
+
 /** A press in the pane (the window routes its `tjob-*` clicks here); true when handled. */
 export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
   const s = tradeJobsOf(cs);
   if (!s) return true;
   if (action === 'work-go') {
-    const list = jobListOf(cs), w = list.rows.find((x) => x.id === el.getAttribute('data-id'));
-    /* the picked count's server quote, else the list's whole one (startRowOf): exactly what the row says */
-    const r = w ? startRowOf(cs, w) : null;
-    if (!r || !startable(r, { purse: goldOf(cs), job: s.job, off: list.off, why: startJobBlock(cs) })) { repaint(); return true; }
-    runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
+    const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id);
+    /* its count's quote still out: the press waits for it, and says so */
+    if (w && rowQuoteOf(cs, w).asking) { sc.held = id; sc.msg = t('work.job_starting'); repaint(); return true; }
+    startRow(ctx, id, sc, repaint);
     return true;
   }
   if (action === 'tjob-count') {
-    /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that */
-    const n = Number.parseInt(el.value, 10);
-    if (!sc.pending) pickCount(ctx.account, cs, el.getAttribute('data-id'), Number.isFinite(n) ? n : 1, repaint);
+    /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that (a Start pressed meanwhile, too) */
+    const n = Number.parseInt(el.value, 10), id = el.getAttribute('data-id');
+    if (!sc.pending) pickCount(ctx.account, cs, id, Number.isFinite(n) ? n : 1, () => { if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint(); });
     repaint();
     return true;
   }

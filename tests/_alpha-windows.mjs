@@ -110,6 +110,11 @@ async function stub(page, s) {
     /* the Jobs list's read: held back while `s.quotesGate` is pending, then as `s.quotesNo` refuses or the section's fixture answers */
     if (name === 'hr_trade_job_quotes' && s.quotesGate) await s.quotesGate;
     if (name === 'hr_trade_job_quotes' && s.env.trade_jobs) return json(s.quotesNo || quotesAnswer(s.env.trade_jobs, s.env.now, s.version));
+    /* THE AMOUNT's read (hr_trade_job_count_quote): the count asked at no fee, answered `s.countMs` later (a press can land while it is out) */
+    if (name === 'hr_trade_job_count_quote' && s.env.trade_jobs) {
+      await new Promise((ok) => setTimeout(ok, s.countMs || 0));
+      return json({ ok: true, at: s.env.now, quote: { ok: true, count: body.p_count, fee: 0, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
+    }
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): what was read and taught, a union of card ids, as the server keeps it */
     if (name === 'hr_account_coach') {

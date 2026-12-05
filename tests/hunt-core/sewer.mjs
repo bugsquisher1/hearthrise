@@ -2294,8 +2294,13 @@ const cases = {
     const d5 = card(a0, acct([a0, a1], rows2, 4));
     if (!d5 || d5.id !== 'party_own' || !d5.text.includes('Wren\'s tab')) return 'two heroes in town show ' + JSON.stringify(d5 && [d5.id, d5.text]) + ', want "Hunt together" naming Wren';
     if (L.ringPlan(d5, at(null))[0] !== '.char-tab[data-slot="1"]') return 'Hunt together rings ' + L.ringPlan(d5, at(null))[0];
-    const a1h = hero(thicket(60000), {}, 1);
-    if ((card(a0, acct([a0, a1h], rows2, 4)) || {}).id === 'party_own') return 'Hunt together is up while the other hero is out hunting';
+    /* ...and the other hero OUT HUNTING is named too (QA pass 16 B: the recruits gathered and left the first hero, out hunting, alone): it
+       joins at the next Start (1051's planned seat); once its plan joins this hero (the `company` section's joins), the card is done */
+    const a1h = hero(Object.assign(thicket(60000), { name: 'Wren' }), {}, 1);
+    const d5h = card(a0, acct([a0, a1h], rows2, 4));
+    if (!d5h || d5h.id !== 'party_own' || !d5h.text.includes('Wren\'s tab')) return 'with the other hero out hunting Hunt together reads ' + JSON.stringify(d5h && [d5h.id, d5h.text]) + ', want it naming Wren';
+    const a1p = hero(Object.assign(thicket(60000), { name: 'Wren', company: { wear_upgrades: true, if_one_falls: 'all_home', joins: { slot: 0, name: 'Tyler' }, heroes: 2 } }), {}, 1);
+    if ((card(a0, acct([a0, a1p], rows2, 4)) || {}).id === 'party_own') return 'Hunt together is up for a hero already planned into this one\'s party';
 
     /* THE SERVICES TAB (Tyler 2026-10-25): a Blessing card rings the Shop's icon, then its Services tab, then the next Bless */
     const bl = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'bless'), { blessings: { held: 0, of: 3, freeUntil: 30, best: 750, prices: [0, 0, 0] } });
@@ -2709,8 +2714,11 @@ const mutants = [
     edits: [['src/shell/launcher-coach.js', '  if (now - s.since < readMs(card)) return false;\n', '']] },
   { name: 'the slots owned are the heroes, not the slots', case: 'tutorial-shell-facts',
     edits: [['src/shell/launcher-coach.js', 'slotsOwned: rows && !rows.some((r) => r.unknown) ? rows.length : null,', 'slotsOwned: rows ? rows.filter((r) => r.exists).length : null,']] },
-  { name: 'a hero out hunting counts as in town for a party', case: 'tutorial-shell-facts',
-    edits: [['src/shell/launcher-coach.js', 'open: true, hunting: huntOpenOf(c) });', 'open: true, hunting: false });']] },
+  /* QA pass 16 B: a hero planned into the party (its company section's joins) is asked for again */
+  { name: 'a hero planned into the party is still outside it', case: 'tutorial-shell-facts',
+    edits: [['src/shell/launcher-coach.js', 'joins: ((companyPlanOf(c) || {}).joins || {}).slot ?? null });', 'joins: null });']] },
+  { name: 'a hero out hunting is never asked into the party', case: 'tutorial-shell-facts',
+    edits: [['src/data/hunt-tutorial.js', "h.open === true && typeof h.hunting === 'boolean' && ", 'h.open === true && h.hunting === false && ']] },
   { name: 'one press of − sends the player to Save before the card\'s goal HP', case: 'coach-ring',
     edits: [['src/shell/launcher-coach.js', 'if (at.edited && !(Number.isFinite(card.goal) && Number.isFinite(at.cond0) && at.cond0 > card.goal)) return [save];', 'if (at.edited) return [save];']] },
   { name: 'the hooks ring in the order written (the tab over its own control)', case: 'tutorial-shell-facts',

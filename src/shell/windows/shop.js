@@ -235,6 +235,26 @@ renderShop.patch = function patchShop(body, ctx) {
 /* pointerdown: a browser sends no click from a disabled button, but its pointerdown still reaches it (Chromium, probed 2026-11-29) */
 renderShop.events = Object.freeze(['mouseover', 'mouseout', 'pointerdown']);
 
+/* ONE BUY, at the price the Shop shows now; a Buy another row's press held while it was out (`sc.nextBuy`) goes once it is answered, or says why
+   it cannot (the row's own why, read again then). Nothing is ever bought twice by one press: one held press, a newer one in its place. */
+function buyOffer(cs, sc, repaint, offer) {
+  const shop = shopOf(cs), o = shop ? shop.offers.find((x) => x.offer === offer) : null;
+  sc.wear = false;
+  sc.msgAt = null;
+  if (!o) return;
+  const n = sc.qty[offer] || 1, off = buyFacts(o, n, goldOf(cs));
+  if (off.off) { sayOff(sc, repaint, off.why); return; }
+  sc.buying = offer;
+  runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: n, shown: o.price }), 'Buying…',
+    (r) => { sc.wear = !!o && o.kind === 'gear'; return r && Number.isSafeInteger(r.paid) ? 'Paid ' + gold(Math.abs(r.paid)) + '.' : 'Bought.'; })
+    .then(() => {
+      sc.buying = null;
+      const next = sc.nextBuy;
+      sc.nextBuy = null;
+      if (next) buyOffer(cs, sc, repaint, next);
+    });
+}
+
 renderShop.act = function actShop(ctx, body, action, ev, el) {
   const cs = ctx.character;
   const sc = scratchOf(cs);
@@ -253,6 +273,10 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   if (ev.type === 'pointerdown') {
     const why = action === 'buy' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) { sc.msgAt = null; sayOff(sc, repaint, why); }
+    /* ANOTHER ROW'S BUY WHILE ONE IS OUT (QA pass 16 B: a second Buy a second after the first bought nothing and said nothing): it waits for
+       that answer, then goes at the Shop's price then (buyOffer). Its row is off only for the press out; the same row's second press is the
+       rest of a double-click (press-ack.js), never a second purchase. */
+    else if (action === 'buy' && el.disabled && sc.buying && !el.getAttribute('data-off-why') && el.getAttribute('data-offer') !== sc.buying) sc.nextBuy = el.getAttribute('data-offer');
     return false;
   }
   if (ev.type === 'change') {
@@ -263,16 +287,7 @@ renderShop.act = function actShop(ctx, body, action, ev, el) {
   if (sc.tab === 'services' && actServicesPane(ctx, body, action, ev, el)) return true;
   /* A tab opens at its top: the Buy list's scroll carried over and laid Sell all junk, ringed, behind the stuck tabs on a phone (door panel 2026-11-04). */
   if (action === 'tab') { sc.tab = el.getAttribute('data-tab'); leaveAsks('shop'); sc.msg = ''; sc.msgAt = null; sc.wear = false; body.scrollTop = 0; repaint(); return true; }
-  if (action === 'buy') {
-    const offer = el.getAttribute('data-offer');
-    const o = shop ? shop.offers.find((x) => x.offer === offer) : null;
-    sc.wear = false;
-    sc.msgAt = null;
-    if (!o) return true;
-    runIntent(sc, repaint, () => cs.edgeIntent('shop_buy', { offer, qty: sc.qty[offer] || 1, shown: o.price }), 'Buying…',
-      (r) => { sc.wear = !!o && o.kind === 'gear'; return r && Number.isSafeInteger(r.paid) ? 'Paid ' + gold(Math.abs(r.paid)) + '.' : 'Bought.'; });
-    return true;
-  }
+  if (action === 'buy') { buyOffer(cs, sc, repaint, el.getAttribute('data-offer')); return true; }
   if (action === 'equip-upgrades') { equipUpgrades(cs, sc, repaint, upgradeOf(cs)); return true; }
   if (action === 'sell' || action === 'sell-loot' || action === 'sell-spare') {
     const items = bagOf(cs) || [];

@@ -312,7 +312,8 @@ function server(M, mis, o) {
         for (const [id, n] of Object.entries(h.buys || {})) buys[id] = (buys[id] || 0) + n;
       }
       inst.world = r.world; inst.settled_to_ms = r.settledTo; inst.next_swing_at_ms = r.settledTo; inst.world_swing = r.worldSwingTo;
-      return { tl, ends: r.members.map((p) => p.hunt.ended).filter(Boolean), check: M.HS.huntCheckOf(inst, r, peers) };
+      /* `events`: the window's every event, unbounded (the timeline keeps the last MAX_EVENTS: a long commit's is cut from the front) */
+      return { tl, events: r.events, ends: r.members.map((p) => p.hunt.ended).filter(Boolean), check: M.HS.huntCheckOf(inst, r, peers) };
     },
   };
 }
@@ -1871,7 +1872,9 @@ function rules(M) {
     } });
     const off = v.verdicts.filter((x) => x.v !== 'match');
     const long = server(M, lone(), { hunt: HUNT }).commit(T0 + SPAN);
-    const longKills = long ? kills(long) : -1;
+    /* counted off the window's every event: the long commit's timeline is bounded (hunt-track.js MAX_EVENTS) and drops its first kills
+       once 12 min of fall backs pass the bound (lane/cloud-company-flame: the flat regen made 2194 events, the 54 s kill cut) */
+    const longKills = long ? long.events.filter((e) => e.type === 'kill').length : -1;
     console.log('  LV-WOUNDS: browser closed, ' + held + ' fall backs held their wounds and ' + killed + ' kills (one long commit: ' + longKills + '); viewed, '
       + v.verdicts.length + ' commits, ' + off.length + ' off');
     ok('LV-WOUNDS', held >= 3 && killed > 0, 'browser closed: a Careful tank at the Wyvern Roost, its entry Level, held the wounds of ' + held + ' fall backs and killed ' + killed + ' in ' + SPAN / 60000 + ' min, want 3+ held and a kill');

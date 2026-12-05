@@ -2454,6 +2454,14 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/carry-over-db.mjs
+      - name: Carry-over - the carry played, every refusal, the key, both paths (1144)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-carry-over.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-carry-over.mjs --selftest
+          node tests/carry-over-db.mjs
+          node tools/mutant-gate.mjs node tests/carry-over-db.mjs --mutate
       # tests/flame-settle-db.mjs
       - name: Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
         if: ${{ !cancelled() }}
@@ -5849,6 +5857,12 @@ jobs:
         run: |
           node tests/button-system.mjs
           node tools/mutant-gate.mjs node tests/button-system.mjs --selftest
+      # tests/carry-over-client.mjs
+      - name: Carry-over in the browser - the read, the press, every Carry over off until the server confirms
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/carry-over-client.mjs
+          node tools/mutant-gate.mjs node tests/carry-over-client.mjs --mutate
       # tests/client-boot-pure.mjs
       - name: Client boot rules that need no browser (the boot's pure half)
         if: ${{ !cancelled() }}

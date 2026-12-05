@@ -10,11 +10,12 @@
 //
 // supabase/migrations/2027-02-20-market-wipe.sql and -resume.sql are STAGED in
 // tests/schema-apply-order.json `excluded`: they run only on Tyler's word. So this guard replays the
-// chain CLOSED, as production is, opens the market with its real file, trades through the real verbs,
-// and applies each file itself inside one transaction that is rolled back.
+// chain, CLOSES the game as a declared wipe's step 0 does (the chain lands open since 1135-open-signups.sql,
+// as production is), opens the market with its real file, trades through the real verbs, and applies each
+// file itself inside one transaction that is rolled back.
 //
 //   W-ORDER    both files are in `excluded` with a STAGED note, not in `order`; the chain lands with the
-//              market off and the sweep scheduled.
+//              market off, the game open (1135) and the sweep scheduled; the harness then closes it (step 0).
 //   W-EARLY    the resume file refuses before any wipe ran.
 //   W-CONTROL  the threat is real: before the wipe a backdated listing IS returned to Storage by the sweep.
 //   W-REFUSE   the wipe refuses with the market ON, and refuses with closed_mode OFF; nothing moved.
@@ -97,8 +98,12 @@ async function scenario(db, src) {
     const job0 = await job(db);
     const on0 = await one(db, 'select enabled from public.hr_market_config');
     const closed0 = await one(db, "select enabled from public.hr_flags where key = 'closed_mode'");
-    arm('W-ORDER+', on0 === false && closed0 === true && !!job0, 'the replayed chain: market off, closed, sweep scheduled',
+    arm('W-ORDER+', on0 === false && closed0 === false && !!job0, 'the replayed chain: market off, open (1135-open-signups.sql), sweep scheduled',
       `the chain did not land as expected: ${js({ on0, closed0, job0 })}`);
+    /* THE DECLARED WIPE'S STEP 0 (2027-02-25-character-wipe.sql's note): closed_mode ON before any wipe file. Production runs open since
+       1135-open-signups.sql (by design), so the harness closes its own replay here, as the operator does first; the wipe's precondition is
+       the file's, untouched, and W-REFUSE opens the game again to prove it still refuses. */
+    await db.query("update public.hr_flags set enabled = true where key = 'closed_mode'");
 
     /* W-EARLY */
     const early = await applyFile(db, src.resume);

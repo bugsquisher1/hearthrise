@@ -9,8 +9,8 @@
 //
 // mutant-anchors: supabase/migrations/2027-02-25-character-wipe.sql
 //
-// The file is STAGED in `excluded`, so this replays the chain CLOSED, as production is, and runs each file of the procedure itself,
-// inside one transaction that rolls back. The page half (a real browser reloading after it, the real engine) is tests/char-wipe-world.mjs.
+// The file is STAGED in `excluded`, so this replays the chain, CLOSES the game as the procedure's step 0 does (the chain lands open since
+// 1135-open-signups.sql, as production is), and runs each file of the procedure itself, inside one transaction that rolls back. The page half (a real browser reloading after it, the real engine) is tests/char-wipe-world.mjs.
 //
 //   CW-ORDER    in `excluded` with a STAGED note, never in `order`; the note names the whole order
 //   CW-LISTS    every table in tests/restore-census.baseline.json is on the list its class says
@@ -105,6 +105,10 @@ async function scenario(db, wipeSql) {
     const dye = await one('select min(idx) from public.hr_outfit_dyes');
     COLORS = JSON.stringify({ head: dye, body: dye, legs: dye, feet: dye });
     const A = uid(1), B = uid(2), C = uid(3);
+    /* THE PROCEDURE'S STEP 0 (2027-02-25-character-wipe.sql's note): closed_mode ON. Production runs open since 1135-open-signups.sql (by
+       design), so the harness closes its own replay here, as the operator does first, before the account is played and the files run; the
+       wipe's precondition is the file's, untouched, and CW-REFUSE opens the game again to prove it still refuses. */
+    await db.query(`update public.hr_flags set enabled = true where key = 'closed_mode'`);
     await db.query('update public.hr_hunt_config set enabled = true where id');
     await must('market-on', SRC.on);
     await allow(A); await allow(B);

@@ -5,6 +5,26 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.0 — 2026-12-05 (The Roads)
+
+**The Roads are open.** This is the biggest update Hearthrise has had. Your heroes came with you, but hunts, gear and prices work differently now, so look over each hero before you hunt.
+
+**Talents.** Every weapon has its own country of talents. Your hero earns 1 point every Level from Level 2.
+
+**Depth.** Every hunting ground runs from Depth 1 to 20. Your party climbs as deep as it can hold, and deeper pays more.
+
+**Risk.** Pick Careful, Steady or Bold for each hunt. Careful and Steady fall back before a death. Only Bold can die.
+
+**Recruits.** Three more heroes join you at Level 5, so you can hunt as a party of four from your first hour.
+
+**The hunting day.** A day of hunting is 10 hours. You can buy extra blocks from the Shop.
+
+**Your company.** Your heroes gather, cook, smith and cut runes between hunts, and make the food, ammo and kits they burn on the hunt.
+
+**Share plans.** Send your whole hunt plan to another player as a code.
+
+**Fairer and safer.** The Shop and unlocks always charge the price you were shown. Pressing a button twice never buys or sends twice. Jobs and harvests stop and tell you when Storage or the bag is full, and take nothing. Clan names can't pretend to be staff.
+
 ## v0.2.143 — 2026-11-20 (Faster Loading and First-Hour Fixes)
 
 **Faster loading.** The game now loads as a few bundled files instead of hundreds, so your first visit is much quicker. Fonts come from our own site.

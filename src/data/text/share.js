@@ -52,7 +52,7 @@ export const SHARE_TEXT = Object.freeze({
   /* THE WHAT'S NEW CARD: the fresh line (a returning account only), the lead, then one label a feature */
   news_head: 'What\'s new in {version}',
   news_got_it: 'Got it',
-  news_030_fresh: 'Everyone starts fresh in this version. Your old heroes did not carry over, so make a new one and jump back in.',
+  news_030_fresh: 'Your heroes came with you into this version. Hunts, gear and prices work differently now, so look over each hero before you hunt.',
   news_030_lead: 'The Roads are open. Every weapon has its own country of talents now, and every hunting ground runs twenty steps deep. Your party climbs as deep as it can hold.',
   news_030_talents: 'Talents · 1 point every Level from Level 2',
   news_030_depth: 'Depth · Every ground runs from Depth 1 to 20',

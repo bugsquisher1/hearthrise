@@ -21,9 +21,11 @@ import { wholeViewOrRerun, foldedPacks } from './pack/whole.mjs';
 import { packIds, GROUNDS_DIR } from './pack/files.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-/* lane/gear-phase-b (2026-11-23) moved it here: the step tiers' 124 pieces join hr_item_levels. A forward file carrying 1063 (STAGED) whole: its rows
-   name items 1065 adds to hr_items, and 1063 replays before 1065. */
-export const OUT_NAME = '1069-gear-phase-b-flame-temper-catalogue.generated.sql';
+/* lane/gear-phase-b (2026-11-23) moved it to 1069: the step tiers' 124 pieces join hr_item_levels. A forward file carrying 1063 (STAGED) whole: its rows
+   name items 1065 adds to hr_items, and 1063 replays before 1065.
+   lane/personal-loot-live (2026-12-05) moved it to 1138: 1069 is applied history (never regenerated in place), and personal loot's pity dials
+   moved (src/data/party.js PERSONAL_LOOT 8000 / 341, 21 section 9.4), so hr_loot_rules and the pinned pity twins ride a new forward file. */
+export const OUT_NAME = '1138-pity-margin-flame-temper-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */
@@ -184,7 +186,7 @@ export function buildSql(r) {
 -- READERS: 1063-flame-temper.sql (the verbs, the settle's decay and timers, the sections), restated for the kit a band and the band lock by
 --   1071-tp-im-server.sql. The drop roller (lane/drop-formula) reads hr_flame_luck_pm, hr_flame_top_rank_pm and the loot twins at its
 --   window's start.
--- ORDER: 1063 in its name, before 1063-flame-temper.sql. Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
+-- ORDER: ${OUT_NAME.startsWith('1063-') ? '1063 in its name, before 1063-flame-temper.sql' : OUT_NAME.slice(0, 4) + ' in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place)'}. Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
 --   if missing, rows rewritten whole, functions restated: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables and internal functions, revoked from every client role. No value moves here.
 -- REVERSIBLE: drop the functions and the tables (after 1063-flame-temper.sql's readers are gone).

@@ -246,7 +246,6 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-built | `ledger.aura` Party auras: steps on every ally in reach while the move is slotted | Equipment stats and progression | no move names an aura yet (the Wraps stay hidden). The Lab slots a scratch move (tools/balance-program/redesign/e3/e3-lab.json) |
 | not-built | `ledger.ramp-slices` The power ledger: the ramp and the slice caps | Equipment stats and progression | no source writes a ledger row yet (Traits wave 4, talents L8, Temper L11, imbuements wave 4) |
 | not-built | `leech.rows` Spell leech and mana back | Life and mana leech | every leech row sits behind NECROTIC_STORM.live (false), and no default bar casts them |
-| not-built | `loot.pity` Personal loot pity: growth and the base share | Rare-drop probabilities | the roller is lane/drop-formula's. The switch personal_loot is off |
 | not-built | `regen.fist-wraps` The fist wraps' own heal | Regeneration | fists are a hidden two-row sample with no way in the engine's style list |
 | not-built | `resist.storm-necrotic` Storm mana burn and Necrotic heal cut | Resistances | dark behind src/data/necrotic-storm.js live: false. The knobs stormDrain and necroticCut move numbers no cell reads until a patch switches it on |
 | not-built | `roads.borrow-bands` The Roads: borrowing priced by value, and the Level a borrow opens at | Equipment stats and progression | dark behind TALENT_RULES.live |
@@ -291,6 +290,7 @@ These are coverage gaps for BL-1 and the sensitivity lane. Each gap's reason is 
 | not-in-runs | `level.hours` Hours a Level takes | Level scaling | a design target the pay is derived from: a move changes Levels an hour by construction, never what a company holds (tools/balance-program/redesign/hours/fit.mjs reads it back) |
 | not-in-runs | `level.mode-share` Session mode XP share (the Tower, the Catacombs) | Level scaling | no matrix run plays a run ground (tools/balance-sim/tower-climb.mjs fits it apart) |
 | not-in-runs | `level.xp-event` The Hearthrise XP weekend and its fire | Level scaling | no run schedules an event. The level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine |
+| not-in-runs | `loot.pity` Personal loot pity: growth and the base share | Rare-drop probabilities | lit by 1140-arm-personal-loot.sql. The matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it |
 | not-in-runs | `mf.blow-cap` A formula monster's largest steady blow | Monster HP, damage, armor, resistances and behavior | played by the V1 probe |
 | not-in-runs | `mf.encounter-per-hero` Monsters a pull brings a hero | Spawn pacing and encounter composition | played by the V1 probe (candidates mf-*) |
 | not-in-runs | `mf.encounter-size` A formula monster size by encounter type | Monster HP, damage, armor, resistances and behavior | played by the V1 probe (Captain Hask on Muster Barrows) |

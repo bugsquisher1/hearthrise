@@ -1,0 +1,12 @@
+muster_barrows (held step 605, depth 10) cells {"belt":["long_rite"],"body":["first_rank"],"shield":["last_file"],"weapon":["file_breaker","snuffed"]} pity on base the data
+  week hammer party 1: pieces p10 0 p50 1 p90 3 mean 1.48 | wearable p10 0 p50 1 mean 1.48
+  week hammer party 4: pieces p10 0 p50 1 p90 3 mean 1.48 | wearable p10 0 p50 1 mean 1.48
+  week bow    party 1: pieces p10 0 p50 1 p90 3 mean 1.48 | wearable p10 0 p50 1 mean 1.11
+  week bow    party 4: pieces p10 0 p50 1 p90 3 mean 1.49 | wearable p10 0 p50 1 mean 1.12
+  week mage   party 1: pieces p10 0 p50 1 p90 3 mean 1.50 | wearable p10 0 p50 1 mean 1.50
+  week mage   party 4: pieces p10 0 p50 1 p90 3 mean 1.49 | wearable p10 0 p50 1 mean 1.49
+  week healer party 1: pieces p10 0 p50 1 p90 3 mean 1.51 | wearable p10 0 p50 1 mean 1.15
+  week healer party 4: pieces p10 0 p50 1 p90 3 mean 1.46 | wearable p10 0 p50 1 mean 1.09
+  bank party d1 -> solo d20  : found 2014 against 2054 stated, ratio 0.980
+  bank solo d20 -> party d1  : found 2067 against 2054 stated, ratio 1.006
+  bank solo d20 only         : found 3049 against 3081 stated, ratio 0.990

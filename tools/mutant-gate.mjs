@@ -254,7 +254,9 @@ function releaseBase(env, io = REAL, get = io.reader(env), head = env.GITHUB_SHA
   fetchHistory(io, refspecs, 50);
   let sha = null;
   try { sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); } catch { /* further back than 50 */ }
-  if (!sha) { fetchHistory(io, refspecs, DEPTH); sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); }
+  if (!sha) { fetchHistory(io, refspecs, DEPTH); try { sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); } catch { /* further back than DEPTH */ } }
+  /* a long-lived release set runs thousands of commits past main (4,601 on 2026-12-05): the whole history, blobless, finds it */
+  if (!sha) { fetchHistory(io, refspecs, 2147483647); sha = gitOut(io, ['merge-base', `origin/${branch}`, 'HEAD']); }
   const tip = gitOut(io, ['rev-parse', 'HEAD']);
   const prev = sha === tip ? previousReleaseBase(env, io, get, tip, refspecs) : null;
   if (!prev) usableBase(sha, tip);

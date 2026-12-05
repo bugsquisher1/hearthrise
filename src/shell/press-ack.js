@@ -67,7 +67,7 @@ function clearOfAnswer(el) {
 }
 
 /* A confirm's box, never its parts (.hw-confirm-q, .hw-confirm-do) or a button named for one. */
-const isAsk = (el) => el.tagName !== 'BUTTON' && (el.getAttribute('role') === 'alertdialog' || /(^|\s)[\w-]*confirm(\s|$)/.test(el.className));
+const isAsk = (el) => el.tagName !== 'BUTTON' && (el.getAttribute('role') === 'alertdialog' || /(^|\s)[\w-]*confirm$|(^|\s)[\w-]*confirm\s/.test(el.className));
 const asksUp = (scope) => Array.from(scope.querySelectorAll(CONFIRM)).filter((c) => isAsk(c) && c.getClientRects().length);
 
 /* THE QUESTION OPENS WHERE THE HAND IS: a confirm that was not up before the press is brought into view inside the window or panel the press

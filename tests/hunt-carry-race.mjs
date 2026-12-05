@@ -408,6 +408,12 @@ const liveBody = async (db) => {
   const at = src.indexOf('create or replace function public.hr_hunt_restock(p_slot int');
   const stop = src.indexOf('end $$;', at) + 'end $$;'.length;
   await db.exec(src.slice(at, stop));
+  /* Since 1130-keys-under-lock the replay helper itself holds the key (a second press answers intent_in_flight), so the 2026-10-21 world
+     is the old body AND the helper without its hold: the body alone survived R3 in run 47501071205. The hold's own race is
+     tests/key-under-lock.mjs KL-RACE. */
+  await patchIn('public.hr_intent_replay(uuid,integer,uuid,text)',
+    "  if not pg_try_advisory_xact_lock(hashtextextended('hr:intent:' || p_uid::text || ':' || p_idem::text, 0)) then\n"
+    + "    return jsonb_build_object('ok', false, 'error', 'intent_in_flight');\n  end if;\n", '')(db);
 };
 /* a body other than the verb's (the landing, hr_hunt_carry_land): its name first, so the find and the replacement are the call's last two */
 const patchIn = (fn, find, to) => async (db) => {

@@ -72,10 +72,12 @@
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
 -- LOCK ORDER: the hero (hr_hunt_lock: its advisory key and player_state row) -> the account's carry key ('carry_over:<user>', so the day
---   count is exact across heroes and two heroes cannot both carry one piece) -> the piece row (for update) -> the account depot
---   ('hr:depot:<user>', taken before the plan reads Storage, so the plan and the take see one Storage) -> the bag and Storage rows
---   (hr_materials_take) -> the purse (hr_apply). The piece is locked after the hero and before the depot, as hr_piece_sell and hr_apply's
---   equip op take it (hero -> piece -> bag -> purse), so no order here meets another's backwards.
+--   count is exact across heroes and two heroes cannot both carry one piece) -> the account depot ('hr:depot:<user>', taken before the
+--   plan reads Storage, so the plan and the take see one Storage) -> the piece row (for update) -> the bag and Storage rows
+--   (hr_materials_take) -> the purse (hr_apply). The house's order (hr_materials_take's: hero -> depot -> rows -> purse). The depot comes
+--   BEFORE the piece because the company's wear (hr_company_wear_apply: heroes -> depot -> hr_apply's equip op, which takes the piece row
+--   of a worn piece it frees) holds the depot while it reaches for a piece: a carry holding the piece and waiting on the depot would close a
+--   cycle with it. hr_piece_wear and hr_piece_sell (hero -> piece -> bag -> purse) take no depot, so they meet no order here backwards.
 -- The key: hr_intent_replay before the gate and again under the hero's lock (1130 holds the key itself for the press: a second press of
 --   one key while the first is open answers intent_in_flight); hr_apply claims it on the verb name carry_over:<piece>:<base>, so a key
 --   replayed for another piece or base is intent_mismatch, a replayed success answers the envelope and moves nothing, and a key hr_apply
@@ -302,13 +304,13 @@ begin
   if v_st.active_kind <> 'idle' or exists (select 1 from public.trade_jobs t where t.user_id = v_uid and t.slot = p_slot and t.settled_at is null) then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'busy',
              'doing', case when v_st.active_kind <> 'idle' then v_st.active_kind else 'trade_job' end)); end if;
-  -- THE ACCOUNT'S CARRY KEY, then THE PIECE (hero -> carry key -> piece -> depot -> bag and Storage rows -> purse)
+  -- THE ACCOUNT'S CARRY KEY, THE DEPOT, then THE PIECE (hero -> carry key -> depot -> piece -> bag and Storage rows -> purse: the header)
   perform pg_advisory_xact_lock(hashtextextended('carry_over:' || v_uid::text, 0));
+  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
   select * into v_p from public.trait_pieces where id = p_piece and user_id = v_uid for update;
   if v_p.id is null then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'unknown_piece')); end if;
   v_r := public.hr_carry_piece_refusal(v_p);
   if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
-  perform pg_advisory_xact_lock(hashtextextended('hr:depot:' || v_uid::text, 0));
   -- THE PRICE AND THE PLAN ARE THE SERVER'S, HERE, under every lock the take needs: what the player saw is compared and never used
   v_q := public.hr_carry_target(v_uid, p_slot, v_p, p_base);
   if coalesce(v_q->>'ok', 'false') <> 'true' then

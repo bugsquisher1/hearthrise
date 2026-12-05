@@ -294,8 +294,15 @@ function contract(R, cs, body, tl) {
      reader yields null (the smith stays silent, the Inventory shows no imbuement). The old `temper` rungs left the client with the rungs */
   need('temper_steps', body.temper_steps === null && R.IS.temperStepsOf(cs) === null,
     'temperStepsOf yields ' + JSON.stringify(R.IS.temperStepsOf(cs)) + ' from ' + JSON.stringify(body.temper_steps));
-  need('imbues', body.imbues === null && R.IS.imbuesOf(cs) === null,
-    'imbuesOf yields ' + JSON.stringify(R.IS.imbuesOf(cs)) + ' from ' + JSON.stringify(body.imbues));
+  /* Imbuements are ON (1136-imbue-live.sql, lane/imbue-live): the server projects the section and its readers yield it: nothing worn yet
+     (imbuesOf null), a fee for each imbuement whose slot wears a piece, each its band's own (src/core/imbue.js applyFee: the price
+     hr_imbue_apply re-quotes and the Imbue press shows), and the band lock at this hero's Level for every imbuement. Switched off again,
+     the section is null and this is red: the switch stays on. */
+  const im = R.IS.imbueSectionOf(cs);
+  need('imbues', !!body.imbues && !!im && R.IS.imbuesOf(cs) === null && Object.keys(im.worn).length === 0
+    && Object.keys(R.IR.IMBUE_RULES).every((id) => typeof im.wearable[id] === 'boolean') && Object.keys(im.fees).length > 0
+    && Object.entries(im.fees).every(([id, g]) => g === R.IMB.applyFee(R.IR.imbueBandOf(id))),
+    'imbueSectionOf yields ' + JSON.stringify(im) + ' from ' + JSON.stringify(body.imbues));
   // the Hallmark step (2027-03-14-jewelry-hallmark.sql): the offers for the Fine pieces held (none here), the account's count and the day's limit
   const hm = R.JW.hallmarkOf(cs);
   need('hallmark', !!hm && Array.isArray(hm.offers) && hm.offers.length === 0 && hm.today === 0 && hm.perDay >= 1,
@@ -542,6 +549,7 @@ async function readers(root) {
     CFG: await import(u('src/session/config.js')), CSN: await import(u('src/session/character-session.js')),
     M: await import(u('src/data/monsters.js')), SHOP: await import(u('src/data/shops.js')),
     TC: await import(u('src/core/trades.js')),
+    IMB: await import(u('src/core/imbue.js')), IR: await import(u('src/data/imbue-rules.js')),
   };
 }
 
@@ -788,6 +796,9 @@ const DB_MUTANTS = [
   /* lane/watched-stamp: the away card judges a return from the mark's session and its Level XP */
   ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "  v_m := jsonb_build_object('s', v_s.id,", "  v_m := jsonb_build_object('session', v_s.id,"],
   ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "                            'xp', v_xp, 'lv', public.hr_char_level(v_xp))", "                            'level_xp', v_xp, 'lv', public.hr_char_level(v_xp))"],
+  /* lane/imbue-live: the Imbue press reads the band lock, and the section goes dark when the switch does */
+  ['imbues', 'public.hr_imbues_view(uuid,integer)', "    'wearable', (select", "    'wears', (select"],
+  ['imbues', 'public.hr_imbues_view(uuid,integer)', "if not public.hr_flag_on('imbuements') then return null; end if;", "if true then return null; end if;"],
 ];
 const EDGE_MUTANTS = [
   ['hunt_track', 'src/core/hunt-track.js', '    hunt_track: pb.steps.map(', '    track: pb.steps.map('],

@@ -129,4 +129,19 @@ export const BAG_TEXT = Object.freeze({
   piece_sold: 'Sold for {gold}',
   piece_store_none: 'The store does not buy this',
   piece_sales_spent: 'No more sales to the store today',
+  /* THE IMBUEMENTS on a worn slot's line (inventory/imbue-line.js; 21-flame-temper-imbue-loot.md 3.6): what the slot wears, each one held
+     with what it does for this hero, what it replaces, and Imbue at the server's fee. {effect} is the card's own line (shell/imbue-words.js) */
+  imbue_head: 'Imbuement',
+  imbue_none: 'None',
+  imbue_worn: '{name} · {effect} · {left} left',
+  imbue_have: '{hours} h · {count} held',
+  imbue_replaces: '{hours} h · Replaces {name} ({left} left)',
+  imbue_press: 'Imbue · {gold}',
+  imbue_plain: 'Imbue',
+  imbue_ask: 'Replace {name} for {gold}?',
+  imbue_busy: 'Imbuing…',
+  imbue_done: '{name} on, {hours} h',
+  imbue_needs_level: 'Requires Level {level}',
+  imbue_needs_piece: 'Wear a piece here first',
+  imbue_short_gold: 'Not enough gold',
 });

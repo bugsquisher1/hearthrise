@@ -12,12 +12,12 @@
 //   R4  a named fuel and a powder at once, both orders, on one account: both land, no deadlock; the powder keeps every second. FOUND BY THIS RACE: hr_hearth_burn held the Hearth's
 //       key over its hr_apply, so the burn waited on a row the powder held while the powder waited on the key (2027-02-27-town-shows.sql §7 moves the key after the charge)
 //   R5  two accounts race for the Crier's 30 s (gate: the Crier's key): one line; the other refused crier_busy and charged nothing
-//   R6  one key pressed twice at once: one charge, one row, one line
+//   R6  one key pressed twice at once: the second answers intent_in_flight (1130), its ask-again replays; one charge, one row, one line
 //   THE TOWN WORKS (2027-03-04-town-works.sql):
 //   R7  two heroes on one account press together for more than the day holds (gate: the purse): the account gives its day (the Weighhouse's perDay) and no more; the other is told what's left and charged nothing
 //   R8  two accounts race for what's left on the project (gate: the project's key): it fills exactly; the other is refused works_short and every trace of its charge rolls back
 //   R9  two accounts' gifts cross one stage at once (gate: the project's key): the town says it once, and the total is the sum of both
-//   R10 one gift's key pressed twice at once: one charge, one row, one gift
+//   R10 one gift's key pressed twice at once: the second answers intent_in_flight (1130), its ask-again replays; one charge, one row, one gift
 //   THE HEARTH'S MOODS (2027-05-05-hearth-moods.sql: the Hearth Chest's green window outranks a named flame, which outranks a powder):
 //   R11 a chest and a powder at once, both orders, on one account: both land, no deadlock, the chest wins the square, the powder shows its 30 s
 //   R12 a chest and a named fuel at once, both orders, on one account: both land, no deadlock, the named flame shows every second of its own
@@ -322,7 +322,9 @@ const RACES = {
     await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
-    if (r0.ok !== true || r1.ok !== true) out.push('one key twice answered ' + JSON.stringify([r0, r1]));
+    // 1130-keys-under-lock: the second press meets the held key and answers intent_in_flight at once, moving nothing; the client asks again with the same key and gets the first answer.
+    const r2 = r1.ok === true ? r1 : await press(w.B, u, 0, 'cinnabar', 2000, key);
+    if (r0.ok !== true || !(r1.ok === true || r1.error === 'intent_in_flight') || r2.ok !== true) out.push('one key twice answered ' + JSON.stringify([r0, r1, r2]));
     if ((await purse(w, u)) !== 998000) out.push('one key twice left the purse at ' + (await purse(w, u)));
     if ((await shopRows(w, u)).length !== 1) out.push('one key twice journalled ' + JSON.stringify(await shopRows(w, u)));
     if (Number((await w.db.query('select count(*) n from public.town_shows where user_id = $1', [u])).rows[0].n) !== 1) out.push('one key twice booked twice');
@@ -416,7 +418,9 @@ const RACES = {
     await blocked(w, w.B, p1);
     await open(w);
     const [r0, r1] = await Promise.all([p0, p1]);
-    if (r0.ok !== true || r1.ok !== true) out.push('one key twice answered ' + JSON.stringify([r0, r1]));
+    // 1130-keys-under-lock: as R6, the held key answers intent_in_flight and the ask-again replays the first gift's answer.
+    const r2 = r1.ok === true ? r1 : await gift(w.B, u, 0, 1000, key);
+    if (r0.ok !== true || !(r1.ok === true || r1.error === 'intent_in_flight') || r2.ok !== true) out.push('one key twice answered ' + JSON.stringify([r0, r1, r2]));
     if ((await purse(w, u)) !== 999000) out.push('one key twice left the purse at ' + (await purse(w, u)));
     if ((await shopRows(w, u)).length !== 1) out.push('one key twice journalled ' + JSON.stringify(await shopRows(w, u)));
     if (Number((await w.db.query('select gold from public.town_works_gifts where user_id = $1', [u])).rows[0].gold) !== 1000) out.push('one key twice gave twice');

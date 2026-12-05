@@ -364,6 +364,14 @@
         "rounds": 2,
         "on": "2026-12-05",
         "why": "qa16-polish: press-ack revealInWindow (a confirm a press opens scrolls into view), merged title toasts, the Equip reason line; qa16-design coach gates (+1.0 KB town, +0.4 KB sign-in)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134163,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-05",
+        "why": "qa16-flow (regear brings the party mates, What next quiet, the Shop's held second Buy, Work Start at pointerdown) + qa16-design3's coach rule (+0.7 KB town, <0.1 KB sign-in)"
       }
     ],
     "town": [
@@ -1294,6 +1302,14 @@
         "rounds": 3,
         "on": "2026-12-05",
         "why": "qa16-client: purse-short asks (Need N gp), the Crier's requirement-first line, the new asks, Chat's in-hunt home (+0.5 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 829602,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-05",
+        "why": "qa16-flow (regear brings the party mates, What next quiet, the Shop's held second Buy, Work Start at pointerdown) + qa16-design3's coach rule (+0.7 KB town, <0.1 KB sign-in)"
       }
     ]
   }

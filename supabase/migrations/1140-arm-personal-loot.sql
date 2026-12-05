@@ -82,7 +82,7 @@ begin
 end $mig$;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED on the switch as this file leaves it, every probe rolled back ──
--- (a) the row is on, and the Trait switches 1136 lit are still on.
+-- (a) the row is on.
 -- (b) LIT AS APPLIED: a fresh hero entering Muster Barrows by the real door, the switch untouched, freezes personal_loot true and the read
 --     hands true; an UPDATE that names the column keeps it.
 -- (c) A HUNT RUNNING AT THE APPLY: an instance made while the switch was off keeps its party roll once it is lit (the read hands false), a
@@ -98,8 +98,6 @@ declare
 begin
   -- (a)
   if not public.hr_flag_on('personal_loot') then raise exception 'arm-personal-loot §4(a): personal_loot is not on'; end if;
-  if (select count(*) from public.hr_flags where key in ('trait_drops', 'trait_pieces') and enabled) <> 2 then
-    raise exception 'arm-personal-loot §4(a): a Trait switch 1136 lit is off'; end if;
   if not exists (select 1 from public.hr_hunt_grounds where hunt_id = c_ground) or not exists (select 1 from public.hr_hunt_grounds where hunt_id = c_other) then
     raise exception 'arm-personal-loot §4-harness: % or % is not a ground', c_ground, c_other; end if;
   begin

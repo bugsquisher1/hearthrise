@@ -22,8 +22,7 @@ export const WHATS_NEW = Object.freeze([
   Object.freeze({
     version: '0.3.0', card: 'whats_new_0_3_0',
     fresh: 'share.news_030_fresh', lead: 'share.news_030_lead',
-    lines: Object.freeze(['share.news_030_talents', 'share.news_030_depth', 'share.news_030_risk', 'share.news_030_recruits',
-      'share.news_030_day', 'share.news_030_share']),
+    lines: Object.freeze(['share.news_030_risk', 'share.news_030_recruits', 'share.news_030_day']),
     since: '2026-12-05', forNew: false,
   }),
 ]);

@@ -17,7 +17,7 @@
     "the change was intended. Never edit a hash by hand to make a build green —",
     "a red hash is the check working."
   ],
-  "generated": "2026-12-04",
+  "generated": "2026-12-05",
   "project": "nezapsylztqbbwuwembx",
   "postgres": {
     "production": "17.x",
@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-11-20",
-  "replay_ms": 2490,
+  "replay_ms": 3790,
   "counts": {
-    "tracked_names": 1255,
-    "entries": 1058
+    "tracked_names": 1259,
+    "entries": 1062
   },
   "functions": [
     {
@@ -2903,19 +2903,21 @@
       "sig": "hr_carry_on_plan(p_slots integer[])",
       "name": "hr_carry_on_plan",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1024-carry-on.sql"
+        "1024-carry-on.sql",
+        "1132-storage-share.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "7e391be3a0b7e635badfdc4153eadbc2",
-        "norm_len": 694,
+        "md5": "0c48159b7542cb1fcbafc040c405d43d",
+        "norm_len": 1097,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql (Tyler 2026-11-21: one big release, production frozen on v0.2.143, staged server changes apply together at the release). Live is the v0.2.143 body, replay is the staged body; re-measured --write --no-live on set/v0.2.144 2026-11-21. The release apply re-measures with --live --write."
+      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql, 1132-storage-share.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1132-storage-share.sql."
     },
     {
       "sig": "hr_carry_on_plan_of(p_uid uuid, p_slots integer[])",
@@ -2929,16 +2931,17 @@
         "1024-carry-on.sql",
         "1051-company-start.sql",
         "1120-carry-on-company-home.sql",
-        "1127-storage-first.sql"
+        "1127-storage-first.sql",
+        "1132-storage-share.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "5add156b023ab960158e6670f87fab4c",
-        "norm_len": 13441,
+        "md5": "4ac50d8ad83b46165cb80f7716f9fb6e",
+        "norm_len": 15221,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql, 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
+      "why": "STAGED for the v0.2.144 release by 1024-carry-on.sql, 1051-company-start.sql, 1120-carry-on-company-home.sql, 1127-storage-first.sql, 1132-storage-share.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1132-storage-share.sql."
     },
     {
       "sig": "hr_carry_on_scope_ok(p_slots integer[])",
@@ -9592,6 +9595,7 @@
       "sig": "hr_hunt_draw_items(p_slots jsonb)",
       "name": "hr_hunt_draw_items",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -9607,9 +9611,29 @@
       "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
     },
     {
+      "sig": "hr_hunt_draw_split(p_uid uuid, p_wants jsonb, p_held_back jsonb)",
+      "name": "hr_hunt_draw_split",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1132-storage-share.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "f316d926733acfacf3b02c9f7d37a402",
+        "norm_len": 2413,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1132-storage-share.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1132-storage-share.sql."
+    },
+    {
       "sig": "hr_hunt_draw_target(p_uid uuid, p_slot integer, p_item text, p_hours_ms bigint)",
       "name": "hr_hunt_draw_target",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -9623,6 +9647,25 @@
       },
       "agree": false,
       "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
+    },
+    {
+      "sig": "hr_hunt_draw_wants(p_uid uuid, p_slot integer, p_ms bigint, p_held jsonb)",
+      "name": "hr_hunt_draw_wants",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1132-storage-share.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "29b38f36f0d557b96000b46cedb81e02",
+        "norm_len": 1268,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1132-storage-share.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1132-storage-share.sql."
     },
     {
       "sig": "hr_hunt_enter(p_slot integer, p_hunt text, p_bag jsonb, p_preset integer, p_hours integer, p_idem uuid)",
@@ -11797,19 +11840,21 @@
       "sig": "hr_hunt_storage_draw(p_uid uuid, p_slot integer, p_bag jsonb, p_hours integer)",
       "name": "hr_hunt_storage_draw",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1127-storage-first.sql"
+        "1127-storage-first.sql",
+        "1132-storage-share.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "aa02494d4b3d50327b57e690a419aaa0",
-        "norm_len": 2452,
+        "md5": "61baf4cb9cc68392a1641f8bfbd37e80",
+        "norm_len": 5937,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1127-storage-first.sql."
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql, 1132-storage-share.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1132-storage-share.sql."
     },
     {
       "sig": "hr_hunt_supply_of(p_user uuid, p_slot integer, p_preset integer)",
@@ -14412,16 +14457,17 @@
         "restate"
       ],
       "touched_by": [
-        "1129-clan-review-d.sql"
+        "1129-clan-review-d.sql",
+        "1134-name-confusables.sql"
       ],
       "live": null,
       "replay": {
-        "md5": "3b017f1d4c9321035650f68d34d610bc",
-        "norm_len": 2428,
+        "md5": "6b2dfda152df7092ab2fa8037a6e6fc3",
+        "norm_len": 3430,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1129-clan-review-d.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1129-clan-review-d.sql."
+      "why": "STAGED for the v0.2.144 release by 1129-clan-review-d.sql, 1134-name-confusables.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1134-name-confusables.sql."
     },
     {
       "sig": "hr_name_restamp()",
@@ -14446,6 +14492,24 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_name_skeleton(p_folded text)",
+      "name": "hr_name_skeleton",
+      "tracked_by": [
+        "restate"
+      ],
+      "touched_by": [
+        "1134-name-confusables.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "3c386b36b8ab18209becdfa91c459178",
+        "norm_len": 377,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1134-name-confusables.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1134-name-confusables.sql."
     },
     {
       "sig": "hr_note_rejection(p_verb text, p_slot integer, p_result jsonb)",
@@ -19025,6 +19089,7 @@
         "restate"
       ],
       "touched_by": [
+        "1133-tally-outgrown.sql",
         "2026-12-23-tally-tasks.sql"
       ],
       "live": {
@@ -19034,11 +19099,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5cb30fa4d1a9e81a3df1e6bba6932d9f",
-        "norm_len": 4061,
+        "md5": "9ab5d8854763a4b728dfbd1ba9dc4f1c",
+        "norm_len": 4480,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1133-tally-outgrown.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1133-tally-outgrown.sql."
     },
     {
       "sig": "hr_tally_claim(p_user uuid, p_slot integer, p_session uuid)",
@@ -19049,6 +19115,7 @@
       ],
       "touched_by": [
         "1131-tally-terms-at-take.sql",
+        "1133-tally-outgrown.sql",
         "2026-12-23-tally-tasks.sql"
       ],
       "live": {
@@ -19058,12 +19125,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6a3a691f1af5acc35d0b31bc7e86cce2",
-        "norm_len": 4217,
+        "md5": "234334f163746fc345b278ced1f0231d",
+        "norm_len": 5759,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1131-tally-terms-at-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1131-tally-terms-at-take.sql."
+      "why": "STAGED for the v0.2.144 release by 1131-tally-terms-at-take.sql, 1133-tally-outgrown.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1133-tally-outgrown.sql."
     },
     {
       "sig": "hr_tally_claims_immutable()",
@@ -19200,6 +19267,25 @@
       "agree": true
     },
     {
+      "sig": "hr_tally_outgrown(p_user uuid, p_slot integer, p_hunt text)",
+      "name": "hr_tally_outgrown",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1133-tally-outgrown.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "c98c11853a4125be3df881e550681bad",
+        "norm_len": 503,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1133-tally-outgrown.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1133-tally-outgrown.sql."
+    },
+    {
       "sig": "hr_tally_pick(p_user uuid, p_slot integer, p_task text)",
       "name": "hr_tally_pick",
       "tracked_by": [
@@ -19318,6 +19404,7 @@
       ],
       "touched_by": [
         "1131-tally-terms-at-take.sql",
+        "1133-tally-outgrown.sql",
         "2026-12-23-tally-tasks.sql"
       ],
       "live": {
@@ -19327,12 +19414,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "50bfce520d6b60a9ad05bbb0f7f8b651",
-        "norm_len": 1663,
+        "md5": "e25cddc2df979cb009f22daa7d4207c4",
+        "norm_len": 2685,
         "source": "computed-from-replay"
       },
       "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1131-tally-terms-at-take.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1131-tally-terms-at-take.sql."
+      "why": "STAGED for the v0.2.144 release by 1131-tally-terms-at-take.sql, 1133-tally-outgrown.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1133-tally-outgrown.sql."
     },
     {
       "sig": "hr_temper_kit_at(p_item_level integer)",

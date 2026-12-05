@@ -25,9 +25,9 @@
 //         keys (so a Very Rare can roll), every similar group the doc lists shares one key, no Very Rare pair shares a key, every
 //         ground's pool serves 2 or more seats; every scale ground's gearLevel is a whole tier and its traits are exactly its pool;
 //         THE ROLL (GEAR_STEPS.traitRoll, 24-content-pipeline.md G8): slot first, then the (ground, slot) cell, no cell over cellMax
-//   GS-6  HIDDEN: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the dark roller
-//         src/core/trait-roll.js, the dark worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
-//         src/render/source-names.js (an event's `tr`, which no event carries while dark), the only one that
+//   GS-6  ONE DOOR: the only files under src/ or supabase/functions/ that import gear-steps.js are src/data/danger.js, the roller
+//         src/core/trait-roll.js, the worn-Trait rules src/core/hunt/trait-rules.js and the hunt view's name resolver
+//         src/render/source-names.js (an event's `tr`, on a hero that wears a Trait piece), the only one that
 //         imports traits.js is gear-steps.js (the generated preload list src/app/game-modules.js may name both), and no other src
 //         file names a Trait's id or name (no drop table, item, text or screen)
 //
@@ -65,9 +65,9 @@ const MOVES = new Set(['area', 'spell', 'ranged']);
 const BANNED = /\b(shadow|void|ancient|eternal|dark|forgotten)\b|of doom|of the abyss/i;
 /* who may name each file: the scale's grounds read the gear table, the gear table re-exports the Traits, and the generated preload list */
 const IMPORTERS = Object.freeze({
-  /* the roller (lane/drop-formula) reads the Traits to roll them; it is dark: tests/drop-formula.mjs DF-6 holds that nobody hands it a roll.
-     The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's `tr`;
-     both dark the same way: tests/hunt-core/trait-rules.mjs `dark` holds that nobody hands a hero a worn Trait, so no event carries one */
+  /* the roller (lane/drop-formula) reads the Traits to roll them: tests/drop-formula.mjs DF-6 holds that only the server's switch hands it a
+     roll. The engine's worn-Trait rules (lane/traits-in-engine) read them to play them and the hunt view's name resolver to name an event's
+     `tr`: tests/hunt-core/trait-rules.mjs `live` holds that only the server's read hands a hero a worn Trait (live since lane/traits-live) */
   'gear-steps.js': new Set(['src/data/danger.js', 'src/core/trait-roll.js', 'src/core/hunt/trait-rules.js', 'src/render/source-names.js', 'src/app/game-modules.js']),
   'traits.js': new Set(['src/data/gear-steps.js', 'src/app/game-modules.js']),
 });
@@ -383,6 +383,6 @@ if (isMain(import.meta.url)) {
   }
   const p = problems(d);
   for (const x of p) console.log('✗ ' + x);
-  console.log(p.length ? p.length + ' problem(s)' : '✓ gear-steps: slots, tier, budget, the ' + Object.keys(TRAITS).length + ' Traits well-formed, pooled and hidden');
+  console.log(p.length ? p.length + ' problem(s)' : '✓ gear-steps: slots, tier, budget, the ' + Object.keys(TRAITS).length + ' Traits well-formed, pooled and named through one door');
   process.exit(p.length ? 1 : 0);
 }

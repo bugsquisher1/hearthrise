@@ -351,7 +351,8 @@ const MUTANTS = [
   { name: 'the chain leaves trait_pieces off', sql: "update public.hr_flags set enabled = false where key = 'trait_pieces'", want: /^TP-2/, test: roll },
   { name: 'the edge rolls Very Rares', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['rare']),", "  rolls: Object.freeze(['very_rare', 'rare']),"]], want: /^TP-2/, test: roll },
   /* an edge defect: the edge never carries pity back, so the server holds none and the read hands none */
-  { name: 'the edge drops the pity', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return found.length || moved ? { found, pity: after } : null;', '  return found.length ? { found, pity: {} } : null;']], want: /^TP-2/, test: roll },
+  { name: 'the edge drops the pity', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return found.length || moved || named.length ? { found: [...found, ...named], pity: after } : null;',
+    '  return found.length || named.length ? { found: [...found, ...named], pity: {} } : null;']], want: /^TP-2/, test: roll },
 ];
 
 async function main() {

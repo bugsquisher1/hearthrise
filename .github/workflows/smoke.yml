@@ -2171,6 +2171,9 @@ jobs:
   # 2026-12-05 (lane/full-sweep-budget): + db-replay-8's four self-registered guards, at their full sweep there (47475933443): Early
   # pace 0.75 + Party pay 3.35 + Start food 0.25 + Storage first 0.68 = 5.0 min, + the chain built cold ~3.0. The full sweep: 8.0
   # (its slowest of 47475933443, 47485177151, 47486391292) + 8.0 = 16.0 min; x2 = 32, under 48.
+  # 2026-12-05 (lane/cloud-signatures-drop): + the two Signatures drop guards, measured locally on 4 shared cores: the engine guard 35 s
+  # with its 22 inline mutants and its generator's check and selftest, the DB guard 17 s and its --mutate 79 s (the chain restored from
+  # the job's own build) = 2.2 min, x1.5 for the runner = 3.3. The full sweep: 16.0 + 3.3 = 19.3 min; x2 = 39, under 48.
   in-page-9:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2218,6 +2221,19 @@ jobs:
         run: |
           node tests/party-pay.mjs --keep-world
           node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world
+      # tests/signature-drop.mjs
+      - name: Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill (its planted mutants run inline)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/gen-signature-drops.mjs --check
+          node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
+          node tests/signature-drop.mjs
+      # tests/signature-drops-db.mjs
+      - name: Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1138)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/signature-drops-db.mjs
+          node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
       # tests/start-food.mjs
       - name: Start food - the bar a hero never touched buys its Level's store food, in the engine, the server's view and the words
         if: ${{ !cancelled() }}

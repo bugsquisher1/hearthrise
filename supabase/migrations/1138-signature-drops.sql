@@ -177,7 +177,7 @@ begin
         perform public.hr_reject('piece_base', jsonb_build_object('signature', s.signature_id, 'slot', v_pc->'slot', 'base', v_pc->'base', 'il', v_pc->'il')); end if;
       if v_at < v_from or v_at > v_to then perform public.hr_reject('piece_when', jsonb_build_object('at_ms', v_at, 'from', v_from, 'to', v_to)); end if;
       -- THE KILL: the member's journal names at least as many kills of that monster this window as the window's pieces from it (meta.km,
-      -- held under the kills by hr_hunt_apply_member)
+      -- its sum held under the kills by hr_tally_count, the kills under the window by hr_hunt_apply_member, both in this settle)
       v_mons := jsonb_set(v_mons, array[s.monster_id], to_jsonb(coalesce((v_mons->>s.monster_id)::int, 0) + 1));
       if jsonb_typeof(p_meta->'km'->s.monster_id) is distinct from 'number' or (p_meta->'km'->>s.monster_id) !~ '^[0-9]{1,9}$'
          or (p_meta->'km'->>s.monster_id)::bigint < (v_mons->>s.monster_id)::bigint then

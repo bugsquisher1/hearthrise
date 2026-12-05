@@ -30,7 +30,7 @@
 //         same with the Signature roll as without it (the Traits' rate and pity are untouched)
 //
 // mutant-anchors: src/core/signature-roll.js src/core/hunt-rewards.js src/core/combat-sim.js src/data/signatures.js supabase/functions/hr-accrue/hunt-settle.js src/core/action-rules.js
-// ci-step: economy-selftests | Signatures drop: the 23, their homes and bases, the rate, both doors, the hall, one piece a kill (its planted mutants run inline)
+// ci-step: in-page-9 | Signatures drop - the 23, their homes and bases, the rate, both doors, the hall, one piece a kill (its planted mutants run inline)
 // ci-run: node tools/gen-signature-drops.mjs --check
 // ci-run: node tools/mutant-gate.mjs node tools/gen-signature-drops.mjs --selftest
 // ci-run: node tests/signature-drop.mjs

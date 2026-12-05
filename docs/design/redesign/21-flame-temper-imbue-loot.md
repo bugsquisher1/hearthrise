@@ -411,7 +411,7 @@ Step 1 is above Muster's band (70 to 80 against 57 to 75), so a Muster company u
 
 | Lever | Start | Band |
 |---|---|---|
-| `pityStepPm` | Set so the 90th percentile hours to a first Rare is under 2x the mean | Read by the Lab (L2) |
+| `pityStepPm` | Set so the 90th percentile hours to a first Rare is under 2x the mean | Read by the Lab (L2): `PERSONAL_LOOT` grow 8000, base 341, p90 1.89x (9.4) |
 | `ch / n` | A rule, not a lever | |
 
 ### 4.3 Data shape
@@ -444,9 +444,9 @@ No new client verb. The settle credits each hero's bag with its own drops (`hr_h
 
 | # | Proves | Pass | Command | Today |
 |---|---|---|---|---|
-| L1 | No flood | Drops an hour a head within 5% between a party of 4 and the same heroes apart, at the same held depth | `node tools/balance-program/redesign/v1-climb.mjs --risks steady --seeds 8 --hours 12 --loot personal` and a lone-hero cell | OWED: `--loot personal` and a per-hero drop column |
-| L2 | Pity | p90 hours to a first Rare under 2x the mean, per hero | Same, 40 seeds, `--report first-rare` | OWED |
-| L3 | Viewed equals closed | The same drops to the same heroes over one span and N windows | `tests/hunt-core/` party loot parity (the existing rare-roll rotation test, re-aimed) | OWED: the test |
+| L1 | No flood | Drops an hour a head within 5% between a party of 4 and the same heroes apart, at the same held depth | `node tools/balance-program/redesign/drops/no-flood.mjs --ground <g> --level <L> --hours 6 --seeds 3` | PASS 2026-12-05: -1.6% to +3.4% on five grounds (9.4) |
+| L2 | Pity | p90 hours to a first Rare under 2x the mean, per hero | `pity-curve.mjs`; `first-trait.mjs --ground <g> --samples 2000` | PASS 2026-12-05 at grow 8000 / base 341: 1.89x computed, 1.82x to 1.94x over 90 played cells (9.4) |
+| L3 | Viewed equals closed | The same drops to the same heroes over one span and N windows | `tests/personal-loot-db.mjs` PLD-0 and PLD-2, `tests/personal-loot-play.mjs` | PASS: one bag and one journal a seat on both doors, a four and a lone hero (9.2, 9.4) |
 
 ### 4.8 Engine pieces
 
@@ -616,6 +616,30 @@ Off (the switch as applied), every hunt plays its party roll byte for byte: `tes
 ### 9.3 Readings
 
 MEASURED, one seed, `tests/personal-loot-play.mjs` PLP-4: a Level 60 four in steel on Muster Barrows on Steady, 10 minutes, 87 kills. Personal loot hands the seats 26 / 42 / 41 / 31 units (140), the party roll 42 / 34 / 35 / 39 (150). Every seat finds something, and the watched cut (twenty 30 s windows) and the closed one (one 10-minute window) store the same bags. The "no flood" verdict is Lab run L1 (section 4.7), still owed: this is one sample, not a rate. The calls the spec left open are CONFLICTS 2026-11-27 personal loot, the designer's to re-rule.
+
+### 9.4 Lit, with the pity set for margin (2026-12-05, backend architect, `lane/personal-loot-live`; STAGED `1138`, `1139`, `1140`)
+
+**How it plays:** from the release on, every hunt rolls personal loot. Each hero that fights a pull rolls its own drops and keeps what it finds. A hunt already running when the switch lights finishes on the party roll it started with; its next hunt rolls personal. A long dry spell for a Rare ends a little sooner than before, and the average wait is the same.
+
+| Piece | Where | Test |
+|---|---|---|
+| The pity dials, for margin under L2's 2x: grow 8000, base 341 (were 4000 / 438). The base is the integral that keeps the long-run rate the stated one at that grow | `src/data/party.js` PERSONAL_LOOT; server twin `hr_loot_rules` in `1138-pity-margin-flame-temper-catalogue.generated.sql` (1069 re-issued whole as a forward file, only the row and the pins move) | `tests/personal-loot.mjs` PL-2 to PL-4 (the old base and the old growth each planted back, caught) |
+| The server's pity bound follows the base: the most one honest miss adds on each open ground, Muster 224,919 to 175,109 Rare parts a kill | `hr_piece_grounds` in `1139-pity-margin-trait-pieces-catalogue.generated.sql` (1137 re-issued) | `tools/gen-trait-pieces.mjs --selftest` (the step is the top honest miss) |
+| The switch, lit with a §4 self-check: a fresh hunt freezes true and the read hands it; a hunt made dark keeps its party roll once lit, a restart keeps it, a move to another ground re-reads the switch | `1140-arm-personal-loot.sql` | `tests/personal-loot-db.mjs` PLD-0: the chain as applied, a four and a lone hero, browser closed and hunt viewed each, one bag and one journal a seat on both doors; red if the switch is set back off (mutant) |
+
+**Order:** the edge first (it carries the dials), then 1138, 1139, 1140. 1139 shrinks the pity bound, so under the old edge an honest lone miss at a ground's top depth on a full flame could pass it and be refused `pity_over`; under the new edge the old bound is only looser. No client change: the screens already read each seat's own bag and a Rare's finder from the settle.
+
+**Readings** (MEASURED on this lane's tree, evidence in `tools/balance-program/redesign/drops/l1-live/`):
+
+| Run | Pass | Reading |
+|---|---|---|
+| L1 no flood (`no-flood.mjs`, the real settle, full sets, Steady, 3 seeds x 6 h a ground, the four's roll yield against the same heroes apart at one depth) | within 5% | Muster -1.0%, Hask's Ford +0.1%, the Slake -1.5%, the Pyre Field -1.6%, Krell's Hold +3.4% (one sigma 1.4 to 2.1%). The same as `lane/cloud-balance-checks` read: L1 counts drop rows, which the pity never touches |
+| L2 pity, computed (`pity-curve.mjs`) | p90 under 2x the mean | 1.89x (was 1.94x), mean 1.001 of the stated wait, p10 0.23x (was 0.20x) |
+| L2 pity, played (`first-trait.mjs`, the real roller, 2000 heroes a cell, depth 1 / reference / depth 20, party 1 and 4, flame 0 / +20% / +36%: 90 cells) | p90 under 2x the mean, every cell | 1.82x to 1.94x, mean 1.89x. The same cells at 4000 / 438 read 1.87x to 2.02x (one cell over the line). Mean hours to a first Rare unchanged (Krell's Hold reference alone 40.0 to 39.8 h) |
+| Bank and spend (`hero-week.mjs` bank, Muster, 10 h a four at depth 1 then 10 h alone at depth 20, x20) | finds the stated | 0.98, 1.00, 0.99 of stated (4000 / 438: 0.98, 1.01, 0.99). The tool's stated count now reads `DROP_HOURS.rolls` (it still counted Very Rares, which no hero rolls since 1136, so both dials read 0.90) |
+| A fresh hero's first 70-hour week, Muster | | 1.44 to 1.48 Rares (4000 / 438: 1.46 to 1.51). A fresh pity starts at 34% of the stated chance, not 44%, so a first week holds about 1.5% fewer Rares; accepted as 12-targets 8.6.1 accepted the same effect |
+
+**Known, no action:** a hero already carrying pity when the edge deploys keeps its stored finds owed, read on the new curve, so its next find comes a little sooner once. Current heroes do not carry into v0.3.0 (Tyler 2026-11-28).
 
 
 ## 10. The worn imbuements in the settle (2026-11-27, backend architect, `lane/worn-imbues`; STAGED in `1077-worn-imbues.sql`, dark)

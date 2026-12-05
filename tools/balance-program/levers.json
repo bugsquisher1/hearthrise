@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "696d0cd5dd834c8c",
+ "authored": "337f7a9783015bd7",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -100,9 +100,9 @@
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 40,
    "not-playable:harness-fixed": 6,
-   "not-playable:not-in-runs": 50,
+   "not-playable:not-in-runs": 51,
    "variant": 5,
-   "not-playable:not-built": 24,
+   "not-playable:not-built": 23,
    "not-playable:sql-only": 6
   },
   "byTest": {
@@ -13224,13 +13224,13 @@
     {
      "file": "src/data/party.js",
      "line": 43,
-     "text": "pityGrowPm: 4000,",
+     "text": "pityGrowPm: 8000,",
      "binding": "PERSONAL_LOOT"
     },
     {
      "file": "src/data/party.js",
      "line": 44,
-     "text": "pityBasePm: 438,",
+     "text": "pityBasePm: 341,",
      "binding": "PERSONAL_LOOT"
     }
    ],
@@ -13266,12 +13266,12 @@
    },
    "perturb": {
     "kind": "not-playable",
-    "gap": "not-built",
-    "note": "the roller is lane/drop-formula's; the switch personal_loot is off",
+    "gap": "not-in-runs",
+    "note": "lit by 1140-arm-personal-loot.sql; the matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it",
     "existingPatches": []
    },
    "flags": [],
-   "evidence": "COMPUTED (the integral; L2 owed)"
+   "evidence": "MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)"
   },
   {
    "id": "imbue.parts",
@@ -16373,12 +16373,11 @@
     "mentions": [
      "tests/hunt-core/sewer.mjs",
      "tests/needs-you.mjs",
-     "tests/qa11-words.mjs",
      "tests/qa15-words.mjs",
      "tests/recruits-world.mjs",
      "tests/recruits.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {

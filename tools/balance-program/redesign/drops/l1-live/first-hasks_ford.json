@@ -1,0 +1,363 @@
+{
+ "samples": 2000,
+ "seed": 1,
+ "cells": [
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 18.8,
+   "p50": 69.72592592592592,
+   "p90": 150.37777777777777,
+   "mean": 78.12132592592583,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 15.037037037037036,
+   "p50": 59.06666666666667,
+   "p90": 124.34074074074074,
+   "mean": 65.05707777777778,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 12.733333333333333,
+   "p50": 52.56296296296296,
+   "p90": 111.41481481481482,
+   "mean": 57.71490370370372,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 18.044444444444444,
+   "p50": 69.33888888888889,
+   "p90": 150.26481481481483,
+   "mean": 78.15071388888875,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 8.281481481481482,
+   "p50": 54.96296296296296,
+   "p90": 173.76111111111112,
+   "mean": 77.58640648148142,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 15.383333333333333,
+   "p50": 58.907407407407405,
+   "p90": 125.19444444444444,
+   "mean": 65.22390925925923,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 1",
+   "step": 535,
+   "depth": 1,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 14.188888888888888,
+   "p50": 52.885185185185186,
+   "p90": 110.44814814814815,
+   "mean": 59.0024416666666,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 9.22962962962963,
+   "p50": 34.84444444444444,
+   "p90": 76.06666666666666,
+   "mean": 39.42361111111108,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.407407407407407,
+   "p50": 29.8,
+   "p90": 62.60740740740741,
+   "mean": 32.72742592592597,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.533333333333333,
+   "p50": 26.71851851851852,
+   "p90": 54.48148148148148,
+   "mean": 29.003314814814832,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 9.716666666666667,
+   "p50": 35.20185185185185,
+   "p90": 75.10555555555555,
+   "mean": 39.30777037037033,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 4.416666666666667,
+   "p50": 28.316666666666666,
+   "p90": 91.25555555555556,
+   "mean": 40.01007222222222,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 7.353703703703704,
+   "p50": 30.29074074074074,
+   "p90": 63.28333333333333,
+   "mean": 33.28283425925924,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "reference",
+   "step": 590,
+   "depth": 10,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 6.45,
+   "p50": 27.41111111111111,
+   "p90": 54.3962962962963,
+   "mean": 29.590719444444442,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 6.207407407407407,
+   "p50": 24.348148148148148,
+   "p90": 49.74814814814815,
+   "mean": 26.21098888888887,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 4.896296296296296,
+   "p50": 19.762962962962963,
+   "p90": 41.36296296296296,
+   "mean": 21.780748148148145,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 1,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.222222222222222,
+   "p50": 17.333333333333332,
+   "p90": 36.01481481481481,
+   "mean": 18.886459259259286,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": true,
+   "p10": 5.9037037037037035,
+   "p50": 23.572222222222223,
+   "p90": 49.20185185185185,
+   "mean": 25.915319444444442,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 0,
+   "pity": false,
+   "p10": 2.6296296296296298,
+   "p50": 17.72222222222222,
+   "p90": 61.412962962962965,
+   "mean": 25.905266666666662,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 200,
+   "pity": true,
+   "p10": 4.648148148148148,
+   "p50": 19.79259259259259,
+   "p90": 40.69814814814815,
+   "mean": 21.38585185185182,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  },
+  {
+   "groundId": "hasks_ford",
+   "where": "depth 20",
+   "step": 650,
+   "depth": 20,
+   "n": 4,
+   "luckPm": 360,
+   "pity": true,
+   "p10": 4.881481481481481,
+   "p50": 17.475925925925925,
+   "p90": 36.69814814814815,
+   "mean": 19.356006481481476,
+   "rarities": {
+    "rare": 2000,
+    "very_rare": 0
+   }
+  }
+ ]
+}

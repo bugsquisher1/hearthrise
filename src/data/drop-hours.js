@@ -42,7 +42,7 @@
 // PITY (04 guard 5, 21 section 4.2, gear-steps.js GEAR_STEPS.pity; THE ONE PITY, designer, lane/designer-pity, 2026-11-26, 12-targets 8.6):
 // a hero's chance rises with the finds it was owed and missed, reset on a hit, so the long-run rate is the stated one and the unlucky tail
 // is short. Personal loot's (src/core/personal-loot.js, src/data/party.js PERSONAL_LOOT): p0 = p x basePm / 1000, x the sum of p0 over
-// the misses since the last find, chance p0 x (1 + growPm / 1000 x x) (mean rolls to a hit 1 / p, p90 1.94 x the mean, p10 0.20 x).
+// the misses since the last find, chance p0 x (1 + growPm / 1000 x x) (mean rolls to a hit 1 / p, p90 1.89 x the mean, p10 0.23 x).
 // Counted in finds, not kills, so a miss in a party of four, at depth 1 or on a slow ground weighs what it was worth.
 //
 // STARTING VALUES, NOT RULINGS (the Lab tunes them; in band is enough). PURE ESM. Data only. Imports only loot-bands.js.

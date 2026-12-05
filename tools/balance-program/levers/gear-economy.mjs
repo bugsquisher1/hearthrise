@@ -263,13 +263,13 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
   L('loot.pity', 'rare-drops', 'global', 'Personal loot pity: growth and the base share', {
-    at: [at('src/data/party.js', '  pityGrowPm: 4000,'), at('src/data/party.js', '  pityBasePm: 438,')],
+    at: [at('src/data/party.js', '  pityGrowPm: 8000,'), at('src/data/party.js', '  pityBasePm: 341,')],
     def: 'a hero rolls at p0 x (1 + grow x x), x the sum of p0 over its misses since its last find, p0 = p x base; base is the mean of exp(-x - grow x^2 / 2), so the long-run rate is the stated one',
     range: 'grow so the 90th percentile of rolls to a find is under 2x the mean (L2); base follows grow',
     touches: 'how even the Rares a hero finds are', out: GOLD, f: [],
     tests: [['tests/personal-loot.mjs', 'PL-1 to PL-5: no flood, the stated rate, p90 under 2x, the integral, both paths']], testReads: ['PERSONAL_LOOT'],
-    perturb: NP('not-built', 'the roller is lane/drop-formula\'s; the switch personal_loot is off'),
-    ev: 'COMPUTED (the integral; L2 owed)' }),
+    perturb: NP('not-in-runs', 'lit by 1140-arm-personal-loot.sql; the matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it'),
+    ev: 'MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)' }),
 
   /* ── 16. IMBUEMENT EFFECTS ─────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {

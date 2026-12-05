@@ -1,0 +1,21 @@
+pyre_field depth 1   (step 0, depth  1) party 1 luck + 0% pity on   p10   19.5 h  p50   71.2 h  p90  145.7 h  mean   77.6 h  p90/mean 1.88  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 1 luck +20% pity on   p10   14.1 h  p50   59.1 h  p90  123.5 h  mean   64.7 h  p90/mean 1.91  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 1 luck +36% pity on   p10   13.9 h  p50   53.8 h  p90  110.4 h  mean   58.9 h  p90/mean 1.87  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 4 luck + 0% pity on   p10   17.4 h  p50   71.0 h  p90  145.8 h  mean   77.6 h  p90/mean 1.88  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 4 luck + 0% pity off  p10    8.1 h  p50   50.9 h  p90  179.2 h  mean   74.8 h  p90/mean 2.40  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 4 luck +20% pity on   p10   14.5 h  p50   58.5 h  p90  123.0 h  mean   64.7 h  p90/mean 1.90  VR 0/2000
+pyre_field depth 1   (step 0, depth  1) party 4 luck +36% pity on   p10   12.9 h  p50   51.2 h  p90  107.2 h  mean   56.5 h  p90/mean 1.90  VR 0/2000
+pyre_field reference (step 50, depth 10) party 1 luck + 0% pity on   p10    9.6 h  p50   36.8 h  p90   76.3 h  mean   40.3 h  p90/mean 1.89  VR 0/2000
+pyre_field reference (step 50, depth 10) party 1 luck +20% pity on   p10    7.8 h  p50   30.4 h  p90   63.3 h  mean   33.8 h  p90/mean 1.87  VR 0/2000
+pyre_field reference (step 50, depth 10) party 1 luck +36% pity on   p10    6.4 h  p50   25.9 h  p90   54.2 h  mean   28.6 h  p90/mean 1.89  VR 0/2000
+pyre_field reference (step 50, depth 10) party 4 luck + 0% pity on   p10   10.3 h  p50   36.0 h  p90   73.6 h  mean   40.2 h  p90/mean 1.83  VR 0/2000
+pyre_field reference (step 50, depth 10) party 4 luck + 0% pity off  p10    4.2 h  p50   27.1 h  p90   93.9 h  mean   40.1 h  p90/mean 2.34  VR 0/2000
+pyre_field reference (step 50, depth 10) party 4 luck +20% pity on   p10    7.7 h  p50   30.7 h  p90   65.0 h  mean   34.0 h  p90/mean 1.91  VR 0/2000
+pyre_field reference (step 50, depth 10) party 4 luck +36% pity on   p10    6.9 h  p50   27.9 h  p90   53.9 h  mean   29.6 h  p90/mean 1.82  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 1 luck + 0% pity on   p10    6.1 h  p50   24.0 h  p90   49.4 h  mean   26.1 h  p90/mean 1.89  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 1 luck +20% pity on   p10    5.3 h  p50   19.7 h  p90   41.2 h  mean   21.8 h  p90/mean 1.89  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 1 luck +36% pity on   p10    4.2 h  p50   17.5 h  p90   36.0 h  mean   18.9 h  p90/mean 1.90  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 4 luck + 0% pity on   p10    5.0 h  p50   23.4 h  p90   49.9 h  mean   26.0 h  p90/mean 1.92  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 4 luck + 0% pity off  p10    2.6 h  p50   17.0 h  p90   60.6 h  mean   25.6 h  p90/mean 2.37  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 4 luck +20% pity on   p10    5.3 h  p50   20.0 h  p90   40.4 h  mean   21.6 h  p90/mean 1.87  VR 0/2000
+pyre_field depth 20  (step 110, depth 20) party 4 luck +36% pity on   p10    4.2 h  p50   17.1 h  p90   36.3 h  mean   18.9 h  p90/mean 1.92  VR 0/2000

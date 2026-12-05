@@ -1,0 +1,21 @@
+hasks_ford depth 1   (step 535, depth  1) party 1 luck + 0% pity on   p10   18.8 h  p50   69.7 h  p90  150.4 h  mean   78.1 h  p90/mean 1.92  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 1 luck +20% pity on   p10   15.0 h  p50   59.1 h  p90  124.3 h  mean   65.1 h  p90/mean 1.91  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 1 luck +36% pity on   p10   12.7 h  p50   52.6 h  p90  111.4 h  mean   57.7 h  p90/mean 1.93  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 4 luck + 0% pity on   p10   18.0 h  p50   69.3 h  p90  150.3 h  mean   78.2 h  p90/mean 1.92  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 4 luck + 0% pity off  p10    8.3 h  p50   55.0 h  p90  173.8 h  mean   77.6 h  p90/mean 2.24  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 4 luck +20% pity on   p10   15.4 h  p50   58.9 h  p90  125.2 h  mean   65.2 h  p90/mean 1.92  VR 0/2000
+hasks_ford depth 1   (step 535, depth  1) party 4 luck +36% pity on   p10   14.2 h  p50   52.9 h  p90  110.4 h  mean   59.0 h  p90/mean 1.87  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 1 luck + 0% pity on   p10    9.2 h  p50   34.8 h  p90   76.1 h  mean   39.4 h  p90/mean 1.93  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 1 luck +20% pity on   p10    7.4 h  p50   29.8 h  p90   62.6 h  mean   32.7 h  p90/mean 1.91  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 1 luck +36% pity on   p10    6.5 h  p50   26.7 h  p90   54.5 h  mean   29.0 h  p90/mean 1.88  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 4 luck + 0% pity on   p10    9.7 h  p50   35.2 h  p90   75.1 h  mean   39.3 h  p90/mean 1.91  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 4 luck + 0% pity off  p10    4.4 h  p50   28.3 h  p90   91.3 h  mean   40.0 h  p90/mean 2.28  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 4 luck +20% pity on   p10    7.4 h  p50   30.3 h  p90   63.3 h  mean   33.3 h  p90/mean 1.90  VR 0/2000
+hasks_ford reference (step 590, depth 10) party 4 luck +36% pity on   p10    6.5 h  p50   27.4 h  p90   54.4 h  mean   29.6 h  p90/mean 1.84  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 1 luck + 0% pity on   p10    6.2 h  p50   24.3 h  p90   49.7 h  mean   26.2 h  p90/mean 1.90  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 1 luck +20% pity on   p10    4.9 h  p50   19.8 h  p90   41.4 h  mean   21.8 h  p90/mean 1.90  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 1 luck +36% pity on   p10    4.2 h  p50   17.3 h  p90   36.0 h  mean   18.9 h  p90/mean 1.91  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 4 luck + 0% pity on   p10    5.9 h  p50   23.6 h  p90   49.2 h  mean   25.9 h  p90/mean 1.90  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 4 luck + 0% pity off  p10    2.6 h  p50   17.7 h  p90   61.4 h  mean   25.9 h  p90/mean 2.37  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 4 luck +20% pity on   p10    4.6 h  p50   19.8 h  p90   40.7 h  mean   21.4 h  p90/mean 1.90  VR 0/2000
+hasks_ford depth 20  (step 650, depth 20) party 4 luck +36% pity on   p10    4.9 h  p50   17.5 h  p90   36.7 h  mean   19.4 h  p90/mean 1.90  VR 0/2000

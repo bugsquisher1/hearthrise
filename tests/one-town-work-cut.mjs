@@ -18,9 +18,10 @@
 //                 as hr_engine) and browser closed (hr_tick_settle): a credit or a debit on a hearth, gather, idle or sessionless combat
 //                 window, or the crew's, under any journal kind, moves nothing and frees its key; the hunt settle's coin, a claim and a
 //                 job's fee still move, and a craft row's gold files as town_work, never as the tax that is gone
-//   OTW-RETRY     every staged file before 1079 that restates, patches or reads what 1079 restated or dropped, applied ALONE at the chain
-//                 end: it refuses, or each of 1079's bodies (and the work-day bodies 1071 and 1075 restated after 1059) is left byte for
-//                 byte, nothing dropped is back and nothing names it
+//   OTW-RETRY     every forward file before 1079 whose sidecar is STAGED or APPLIED (a release retry or a re-run reaches either) that
+//                 restates, patches or reads what 1079 restated or dropped, applied ALONE at the chain end: it refuses, or each of 1079's
+//                 bodies (and the work-day bodies 1071 and 1075 restated after 1059) is left byte for byte, nothing dropped is back and
+//                 nothing names it. Its control: every file a mutant below plants in is among the files it retries
 //   OTW-DARK      THE SWITCH IS 1079'S TO LIGHT: on the replay of every file before it, a first apply with trade_jobs dark lands and lights it,
 //                 and with it lit (a file between 1073 and 1079, or a hand) is refused by name with nothing landed; after its own success a
 //                 retry passes with the switch on, and passes with it turned off by hand AND LEAVES IT OFF (a retry relights nothing)
@@ -44,6 +45,7 @@ import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs'
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 import { markSql, windowFrom } from './_tick-mark.mjs';
+import { claimOf } from './apply-order-honesty.mjs';
 
 const FILE = '1079-one-town-work-cut.sql';
 const TEXT = readFileSync(join(ROOT, 'supabase', 'migrations', FILE), 'utf8').replace(/\r/g, '');
@@ -220,16 +222,26 @@ const ARMS = {
     const js2 = (v) => JSON.stringify(v);
     const chain = await chainFiles();
     const order = chain.map(([name]) => name);
-    const staged = (name) => { try { return /"note":\s*"STAGED/.test(readFileSync(join(ROOT, 'supabase', 'migration-notes', name + '.json'), 'utf8')); } catch { return false; } };
+    /* a file production runs (STAGED) or ran (APPLIED), read by its sidecar's leading claim: tools/apply-migration.mjs refuses neither, so a
+       re-run reaches an applied file as surely as a release retry reaches a staged one (v0.3.0 applied 1017-1075 with 1079 on 2026-12-05) */
+    const runs = (name) => {
+      let n;
+      try { n = JSON.parse(readFileSync(join(ROOT, 'supabase', 'migration-notes', name + '.json'), 'utf8')).note; } catch { return false; }
+      const kind = claimOf(Array.isArray(n) ? n.join(' ') : String(n || '')).kind;
+      return kind === 'staged' || kind === 'applied';
+    };
     const RX = new RegExp('function public\\.(' + RESTATED.join('|') + ')\\(|pg_get_functiondef\\(\'public\\.(' + RESTATED.join('|') + ')|' + GONE.source, 'i');
     const list = [];
     for (const [name, path] of chain) {
-      if (order.indexOf(name) >= order.indexOf(FILE) || !/^1\d{3}-/.test(name) || !staged(name)) continue;
+      if (order.indexOf(name) >= order.indexOf(FILE) || !/^1\d{3}-/.test(name) || !runs(name)) continue;
       const src = (files && files[name]) || readFileSync(path, 'utf8').replace(/\r/g, '');
       if (RX.test(src.replace(/^\s*--.*$/gm, ''))) list.push([name, src]);
     }
-    for (const must of ['1017-tend-the-field.sql', '1040-rested-bank-cut.sql', '1059-company-trades.sql', '1075-work-blocks-midnight.sql']) {
-      if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries');
+    /* THE CONTROL: every file this arm's proof plants a defect in is a file it retries (else that mutant judges a file nobody runs) */
+    const proofFiles = [...new Set(MUTANTS.filter((m) => m.arm === 'OTW-RETRY').map((m) => m.file))];
+    if (!proofFiles.length) p.push('CONTROL: no OTW-RETRY mutant names a file');
+    for (const must of proofFiles) {
+      if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries (its sidecar is neither STAGED nor APPLIED, or it no longer touches what 1079 restated)');
     }
     const was = await picture();
     for (const [name, src] of list) {

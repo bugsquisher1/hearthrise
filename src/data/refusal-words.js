@@ -474,6 +474,10 @@ export const REFUSAL_WORDS = Object.freeze({
   wrong_slot: 'Wrong slot',
   /* an imbuement whose good is no item yet (hr_imbue_apply; the verb's own lines are REFUSAL_VERB_WORDS.imbue_apply) */
   imbue_owed: 'Not made yet',
+  /* Temper (hr_temper_rank, hr_temper_seat; the verbs' own lines are REFUSAL_VERB_WORDS.temper_*): these read anywhere */
+  rank_max: 'Fully tempered',
+  kits_owed: 'No Tempering Salts for this metal yet',
+  nothing_to_seat: 'Nothing to re-seat',
   two_handed: 'Two-handed weapon: unequip the off-hand first',
   would_confiscate: 'Hero busy, stop it first',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */

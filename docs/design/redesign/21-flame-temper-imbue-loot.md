@@ -823,3 +823,22 @@ All on this tree (main through 1135 plus this lane), v1-climb's `base` cell, the
 ### 11.7.4 Open: the Mana Leech (stopped and reported, no dial set)
 
 No dial inside its band reaches the Mana Leech's coin bar. The owning dial (`leech.pm`, 5 to 30) at its top pays back 0.77x what the imbuement costs against a bar of 2x, and the fee at its floor does not close the rest. It also costs the four 2.4 held steps, because a worn imbuement takes its rated room on every channel (D-11) while a Mana Leech writes no steps. As built it is a dead buy: its card reads `Mana Leech 0.9%` honestly, and a player who buys it loses gold and depth. The other four are in band. The designer's call, before 1136 is applied or right after: keep it as an honest weak choice, size it past its band (about 80 permille pays twice its price on these numbers), give mana its own room so it stops crowding the meal, or cut the row from v0.3.0 (its part, the Urn Shard, then files as Junk by itself: D-13).
+
+## 12. The Temper pane (2026-12-05, systems engineer, `lane/temper-pane`; client only, no server change)
+
+### 12.1 How it plays
+
+- The smith's crier sends a hero from Level 40 to Services at the Shop, and its link brings the Temper section into view. While the server's `temper_steps` switch is off the section is not drawn at all.
+- Each worn piece is a row: `Weapon · Temper 0 / 5 · Item Level 40`, then `Next: Temper 1 · +1 item Level` and `Needs 3 Fine Tempering Salts (3 held)`, and the press `Temper for 3,929 gp`, every number the server's quote. The first press asks `Temper Weapon to 1? · 3 Fine Tempering Salts · 3,929 gp · Gold left: 46,071 gp`, the second tempers it, and the row moves only with the server's answer.
+- A slot wearing a higher tier reads `Not seated` and offers `Re-seat for 2,979 gp`. A rank the hero's Level does not open yet reads `Next rank at Level 80`. Short of salts the row says `Need 2 more Fine Tempering Salts` and links `Made with Smithing 21`. While hunting the press is off and says `Leave the hunt to temper`.
+
+### 12.2 What is built
+
+| Piece | Where | Test |
+|---|---|---|
+| The section: rows from `temper_steps` (its `quote` read too), the press asked once then ONE `hr_temper_rank` or `hr_temper_seat` at the quoted price, the answer's envelope taken (rule 11); hidden while the section is null | `src/shell/windows/temper-pane.js` (in `services.js`), `src/session/temper-intents.js`, `src/session/item-sections.js temperStepsOf` | `tests/temper-pane.mjs` TP-0 to TP-3 (both doors, 12 mutants); `tests/session-core.mjs` REFUSE-ASKVIA; `tests/client-intent-surface.mjs` |
+| The refusal words | `src/data/refusal-words.js` `REFUSAL_VERB_WORDS.temper_rank`, `temper_seat` | `tests/refusal-words.mjs`, TP-0, TP-3 |
+| The smith's link at the section | `src/data/town-criers.js` (`find`), `src/shell/town-criers.js crierTarget` | `tests/town-criers.mjs` |
+| Played on the real page | `tests/temper-pane-world.mjs` (a manual walk: dark, lit, ask, buy, short of salts, reload) | |
+
+The switch itself is `lane/arm-talents-temper`'s (`1142-temper-armed.sql`). The plan's `Re-seat Temper` rule and the gear slot tooltip's Temper line (2.6) are still owed.

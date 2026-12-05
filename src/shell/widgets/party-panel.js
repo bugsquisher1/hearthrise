@@ -54,7 +54,7 @@ function memberHtml(glyphs) {
     + '<span class="hp-portrait" aria-hidden="true"></span>'
     + '<div class="hp-main">'
     + '<div class="hp-line"><b class="hp-name"></b>'
-    + '<span class="hp-lead" role="img" aria-label="Party leader" title="Party leader" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span><span class="hp-lv"></span></div>'
+    + '<span class="hp-lead" role="img" aria-label="' + t('party.leader_mark') + '" title="' + t('party.leader_mark') + '" hidden>' + glyphSvg(glyphs, 'uiCrown') + '</span><span class="hp-lv"></span></div>'
     + '<div class="hp-line is-sub"><span class="hp-role"></span><span class="hp-state"></span>'
     + '<button type="button" class="hh-tool hp-kick" data-hs-act="kick" hidden>' + t('controls.remove') + '</button></div>'
     + '<p class="hp-turn"></p>'

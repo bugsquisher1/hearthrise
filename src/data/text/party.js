@@ -12,6 +12,8 @@ export const PARTY_TEXT = Object.freeze({
   /* a party's edge on the scale is the depth it holds (12-targets C-6, measured: tests/party-pay.mjs) */
   depth_pay: 'Party bonus: more XP and gold each (holds deeper in {place})',
   /* THE LEADER (designer D-2 section 2.2): the words under a party of the account's own heroes, and its two presses */
+  /* the crown beside the leader's name on the party panel (src/shell/widgets/party-panel.js): its label and tooltip */
+  leader_mark: 'Party leader',
   lead_words: 'Leader: {name} (walks in front, picks the hunt)',
   kick_ask: 'Remove {name} from the party?',
   kicked: '{name} removed from the party',

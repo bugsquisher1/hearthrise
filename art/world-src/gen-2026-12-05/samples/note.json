@@ -1,0 +1,101 @@
+{
+ "calls": {
+  "b46-emblems": {
+   "job": "ab54c83a-8215-4a24-a38d-89127a155906",
+   "object": "76c6b2d5-6f54-4136-9999-c1d6ebc901cf",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "frost_lance",
+    "parry",
+    "mend",
+    "shelter",
+    "stagger"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 5495,
+   "balance_after_submit": 5495,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b48-wands": {
+   "job": "e1951a40-609f-419e-991a-eb00026ae3e1",
+   "object": "c49fb460-3d34-402a-9a10-be2d9e00ce04",
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff",
+    "duskwood_bow",
+    "apprentice_staff",
+    "maple_crossbow",
+    "bronze_sword",
+    "cobalt_warhammer"
+   ],
+   "ids": [
+    "practice_wand",
+    "apprentice_wand",
+    "oak_wand",
+    "willow_wand",
+    "maple_wand",
+    "yew_wand",
+    "rowan_wand",
+    "juniper_wand"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 5495,
+   "balance_after_submit": 5495,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b47-busts": {
+   "slots_n": 16,
+   "job": "2e051ca5-e117-4b4e-bb87-9cb30fe4091d",
+   "object": "b140577e-5811-4603-91e5-4681afebcf13",
+   "styles": [
+    "styles/head48-farmhand.png",
+    "styles/head48-gatekeeper.png",
+    "styles/head48-drover.png",
+    "styles/head48-hasks_lookout.png"
+   ],
+   "ids": [
+    "tamsin_reeve",
+    "aldous_pell"
+   ],
+   "slots": "slot i = ids[i % 2] for i < 16, rest from the description",
+   "balance_before": 5495,
+   "balance_after_submit": 5495,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "refused_free": [
+  {
+   "b47": "{\"detail\":\"item_descriptions has 64 entries but the effective size 48 produces only 16 objects.\"}"
+  }
+ ],
+ "balance_after_all": 5465,
+ "picks": {
+  "frost_lance": "b46-emblems c55 (cluster of 13, 12 asked for it; 22px, fill 95%, corner px 6)",
+  "parry": "b46-emblems c51 (cluster of 13, 12 asked for it; 22px, fill 91%, corner px 8)",
+  "mend": "b46-emblems c02 (cluster of 13, 12 asked for it; 22px, fill 95%)",
+  "shelter": "b46-emblems c03 (cluster of 13, 12 asked for it; 22px, fill 91%, corner px 4)",
+  "stagger": "b46-emblems c54 (cluster of 12, 12 asked for it; 22px, fill 91%)",
+  "practice_wand": "b48-wands c00 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 2)",
+  "apprentice_wand": "b48-wands c17 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 4)",
+  "oak_wand": "b48-wands c18 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 4)",
+  "willow_wand": "b48-wands c11 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 2)",
+  "maple_wand": "b48-wands c04 (cluster of 8, 8 asked for it; 31px, fill 97%, corner px 5)",
+  "yew_wand": "b48-wands c13 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 4)",
+  "rowan_wand": "b48-wands c46 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 4)",
+  "juniper_wand": "b48-wands c31 (cluster of 8, 8 asked for it; 31px, fill 94%, corner px 2)",
+  "tamsin_reeve": "b47-busts c10 (cluster of 8, 8 asked for it; 48px, fill 67%)",
+  "aldous_pell": "b47-busts c03 (cluster of 8, 8 asked for it; 48px, fill 67%)"
+ }
+}

@@ -1,0 +1,1 @@
+{ "calls": { "knight-death-s": { "object": "e6b1bc58-8481-40c0-b361-77f9eed15927", "directions": ["south"], "end_frame": "b40/knight-dead-s-r2.png", "action": "staggers, drops to one knee, falls over sideways onto his back and lies flat and still, the sword beside his hand, the shield on the ground, the same colours throughout, nothing else appears in the frame" } } }

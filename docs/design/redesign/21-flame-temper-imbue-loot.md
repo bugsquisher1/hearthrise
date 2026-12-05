@@ -787,3 +787,39 @@ What is left: each imbuement's own I1 read (2 ± 1 held on its best cell) wants 
 | 5 | Apply it to the helmet in town | Step 4 and 6,290 gold | `applyFee(50)` is 6,290 (D-19); `hr_imbue_apply`, `hunt_open` while hunting | Staged (dark) |
 | 6 | Hunt Krell's Hold at Level 97 | Step 5 | `imbueStepsAt(50, 97)` / 2 is 0.849, so it heals 17 permille (D-21) and the card reads 1.7% | Yes (lane/imbue-d21-d22) |
 | 7 | Reach Level 200 | Step 6 | c is 0.592, so 12 permille, 1.2%. A higher band Leech comes from the Catacombs' Leech Jaw when that ground opens | Yes for the 12 (lane/imbue-d21-d22); `unmarked_catacombs` is `status: 'staged'` |
+
+## 11.7 Imbuements on: the Imbue press, the I1 reads and the Mana Leech's coin bar (2026-12-05, systems engineer as the designer's stand-in, `lane/imbue-live`; STAGED in `1136-imbue-live.sql`)
+
+### 11.7.1 How it plays
+
+- Open the Inventory and press the weapon, body or helmet slot. Under the piece you wear, the slot says which imbuement it carries and how many hunted hours it has left, then lists each imbuement of that kind you hold, in the bag or in Storage.
+- Each row says what it does for this hero at its band (the card's own number: `+1.8% damage vs Brutes` at Level 60), its 20 hours and how many you hold, and `Imbue · 6,813 gp`. One press puts it on, in town. If the slot already carries one, the first press asks `Replace Brute Edge for 6,813 gp?` and the second does it.
+- While the hero hunts, Imbue is off and says `Leave the hunt to imbue`. A made imbuement's card says the slot it goes on and its effect for this hero.
+
+### 11.7.2 What is built
+
+| Piece | Where | Test |
+|---|---|---|
+| The press: the worn slot's imbuement, each one held (bag plus Storage) with its effect, what it replaces and the server's fee; held off mid-hunt, on a bare slot, under the band (the server's `wearable`) and short of gold, each with its words | `src/shell/windows/inventory/imbue-line.js` (in the slot line, `doll.js`), `src/session/imbue-intents.js` (ONE `hr_imbue_apply`, the answer's envelope taken: rule 11), `src/session/item-sections.js imbueSectionOf` | `tests/imbue-apply.mjs` IA-1 to IA-3 (both doors, 9 mutants); `tests/session-core.mjs` REFUSE-ASKVIA; `tests/client-intent-surface.mjs` |
+| The cards' `{pct}` (11.6.3): a firing row's `fire` x c steps as the blow it changes, a Leech `leechOf(...).pm / 10`, a conversion `sharePm / 10` x c; under its band, the Level it is worn from | `src/shell/imbue-words.js`; the slot line, the item card (`item-tip.js`), `item-lore.js` (its kind and use) | IA-1 (`+1.8% damage vs Brutes` at Level 60) |
+| The refusal words | `src/data/refusal-words.js` `REFUSAL_VERB_WORDS.imbue_apply`, `imbue_owed` | `tests/refusal-words.mjs`, IA-3 |
+| The switch, lit by the first apply only; a self-check that plays the lit section, an apply from the bag and from Storage, the worn set in the hunt, hunt_open and the timer | `supabase/migrations/1136-imbue-live.sql` | its §4 (mutation-checked by hand: an unlit switch is refused); `tests/envelope-contract.mjs` `imbues` (red if the switch goes back off, 2 mutants) |
+| The I1 reads | `tools/balance-program/redesign/imbue/run.sh` (the i1 steps), `sum.mjs`, candidates `im-i1-*` | |
+
+### 11.7.3 Readings
+
+All on this tree (main through 1135 plus this lane), v1-climb's `base` cell, the mixed four (hammer, bow, mage, healer), MID kits, Steady, 8 h, paced from hour 4, 36 seeds each against a fresh plain four on the same dice; each imbuement alone at its part's band on every seat (the Mana Leech on the mage alone). The bar is 3.8's: held +2 ± 1 on its best cell; pace steps beside it (I3's unit).
+
+| Reading | Held delta (se) | Pace steps (se) | Verdict | Kind |
+|---|---|---|---|---|
+| Brute Edge, Muster Barrows L60 | +0.9 (1.8) | +3.6 (1.7) | 0.1 under the bar, inside 2 se: not placed outside, so no dial moves (D-23: no size is refit to a noisy read) | MEASURED |
+| Fire Edge, Muster Barrows L60 | +1.8 (1.9) | +4.2 (1.9) | IN | MEASURED |
+| Fire Ward, Krell's Hold L97 | +2.2 (1.7) | +3.7 (2.3) | IN | MEASURED |
+| Life Leech, Krell's Hold L97 | +2.0 (1.5) | +3.6 (2.1) | IN | MEASURED |
+| Mana Leech on the mage, Pyre Field L80 (10 permille, 9 at the band's curve) | −2.4 (1.2) | −2.3 (1.5) | its rated room in the consumable slice crowds the mage's meal and it writes no steps (D-11), so the four holds lower | MEASURED |
+| Mana Leech's coin bar, as built | | | the mage's drink bill falls 100 gp an hour (Thin Carrot Juice 145.2 to 142.7 a hero-hour); it costs 351 gp an hour (goods 604 plus the fee 6,417 at band 55, over 20 h); the bar is 702: FAILS, 0.28x its price | MEASURED |
+| The same at the top of its band (30 permille, `im-i1-mana-leech-pm30`) | | | falls 272 gp an hour: FAILS, 0.77x its price. With the fee at its band floor as well (0.2 h, 3,209) the bar is 381: still FAILS | MEASURED (the fee floor COMPUTED) |
+
+### 11.7.4 Open: the Mana Leech (stopped and reported, no dial set)
+
+No dial inside its band reaches the Mana Leech's coin bar. The owning dial (`leech.pm`, 5 to 30) at its top pays back 0.77x what the imbuement costs against a bar of 2x, and the fee at its floor does not close the rest. It also costs the four 2.4 held steps, because a worn imbuement takes its rated room on every channel (D-11) while a Mana Leech writes no steps. As built it is a dead buy: its card reads `Mana Leech 0.9%` honestly, and a player who buys it loses gold and depth. The other four are in band. The designer's call, before 1136 is applied or right after: keep it as an honest weak choice, size it past its band (about 80 permille pays twice its price on these numbers), give mana its own room so it stops crowding the meal, or cut the row from v0.3.0 (its part, the Urn Shard, then files as Junk by itself: D-13).

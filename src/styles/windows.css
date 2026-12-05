@@ -368,6 +368,14 @@
 .hw-fit-delta .is-loss { color: var(--red); }
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
 .hw-fit-need:empty { display: none; }
+/* the slot's imbuement (inventory/imbue-line.js): what it wears on one line under the piece, then each one held in the fits' own shape */
+.hw-imb { display: none; margin: 2px 0 4px; }
+.hw-imb.is-on { display: block; }
+.hw-imb-now { display: flex; align-items: baseline; gap: 8px; margin: 2px 2px 4px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.hw-imb-now small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); }
+.hw-imb-note { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-imb-note:empty { display: none; }
+.hw-imb .hw-fit > button { flex: none; white-space: nowrap; }
 
 /* ── Storage (src/shell/windows/storage.js): the same pockets, TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4) ──
    The search and the kinds over both; the storage's head and well at the left, the bag's at the right, the wells starting on one line

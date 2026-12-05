@@ -1,0 +1,24 @@
+{
+ "seed": 1017439763,
+ "type": "done",
+ "action": "Correcting pixels",
+ "status": "completed",
+ "progress": 0.8,
+ "tileset_id": "ab7260c1-e70f-49cc-9265-cf4e4f257878",
+ "request_type": "tileset",
+ "tileset_name": "calm shallow clear river water, round stones ↗ wet gravel and pebble shore",
+ "billing_usage": {
+  "usd": 0,
+  "type": "generations",
+  "generations": 15
+ },
+ "generation_id": "64f8c896-9a9d-4399-8ef6-6ded6018a353",
+ "usage_cost_usd": 0.1155209665298462,
+ "billing_charged": true,
+ "transition_size": 0,
+ "saved_to_database": true,
+ "tileset_description": "calm shallow clear river water, round stones visible under the surface, a few soft ripples, no repeating wave pattern → wet gravel and pebble shore",
+ "generation_started_at": "2026-12-05T19:10:50.176192+00:00",
+ "original_image_n_colors": 50,
+ "quantized_image_n_colors": 12
+}

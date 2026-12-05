@@ -1,0 +1,63 @@
+{
+ "styles": [
+  "bronze_rimmed_shield",
+  "bierguard_sword",
+  "bronze_gauntlets",
+  "bonesetters_staff"
+ ],
+ "style_wh": [
+  [
+   28,
+   28
+  ],
+  [
+   28,
+   29
+  ],
+  [
+   16,
+   28
+  ],
+  [
+   28,
+   28
+  ]
+ ],
+ "ids": [
+  "bannermans_pavise",
+  "pikemans_gauntlets",
+  "barrow_knights_blade",
+  "bargemans_pole",
+  "cairn_belt"
+ ],
+ "item_descriptions": [
+  "a tall standing pavise shield, painted in vertical halves of deep red and bone white, a raised centre ridge, a small red pennon on a short staff over its top edge",
+  "one heavy iron gauntlet with flared cuff and riveted plates, the knuckles scorched and glowing ember orange, a frayed red cord at the wrist",
+  "an old straight longsword with a broad dark iron blade, a bronze crossguard shaped like a curled barrow-mound arch, a pale bone grip, a faint pale blue sheen down the fuller",
+  "a long wooden barge pole held diagonally, iron-shod hook at the top end, a coil of rope wound under the hook, a small green-glass lantern charm hanging from it",
+  "a thick leather belt coiled in a loop, its buckle a cluster of stacked grey cairn stones bound with bronze wire, one stone carved with a pale rune",
+  "a tall standing pavise shield, painted in vertical halves of deep red and bone white, a raised centre ridge, a small red pennon on a short staff over its top edge",
+  "one heavy iron gauntlet with flared cuff and riveted plates, the knuckles scorched and glowing ember orange, a frayed red cord at the wrist",
+  "an old straight longsword with a broad dark iron blade, a bronze crossguard shaped like a curled barrow-mound arch, a pale bone grip, a faint pale blue sheen down the fuller",
+  "a long wooden barge pole held diagonally, iron-shod hook at the top end, a coil of rope wound under the hook, a small green-glass lantern charm hanging from it",
+  "a thick leather belt coiled in a loop, its buckle a cluster of stacked grey cairn stones bound with bronze wire, one stone carved with a pale rune",
+  "a tall standing pavise shield, painted in vertical halves of deep red and bone white, a raised centre ridge, a small red pennon on a short staff over its top edge",
+  "one heavy iron gauntlet with flared cuff and riveted plates, the knuckles scorched and glowing ember orange, a frayed red cord at the wrist",
+  "an old straight longsword with a broad dark iron blade, a bronze crossguard shaped like a curled barrow-mound arch, a pale bone grip, a faint pale blue sheen down the fuller",
+  "a long wooden barge pole held diagonally, iron-shod hook at the top end, a coil of rope wound under the hook, a small green-glass lantern charm hanging from it",
+  "a thick leather belt coiled in a loop, its buckle a cluster of stacked grey cairn stones bound with bronze wire, one stone carved with a pale rune"
+ ],
+ "before": {
+  "gens": 5815,
+  "usd": 0,
+  "plan": "Tier 3: Pixel Architect",
+  "status": "active"
+ },
+ "res": {
+  "usage": null,
+  "background_job_id": "b8f59444-3514-4f5e-9327-c9bd37e09de5",
+  "object_id": "33ab9e8a-d987-41d7-bda6-ccb740b93094",
+  "status": "queued",
+  "n_frames": 64
+ }
+}

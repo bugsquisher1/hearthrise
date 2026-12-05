@@ -1,0 +1,132 @@
+{
+ "calls": {
+  "ranger-death-south": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/ranger.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "ranger-death-east": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/ranger.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "ranger-death-north": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/ranger.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "ranger-death-west": {
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/ranger.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "druid-death-south": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/druid.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "druid-death-east": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/druid.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "druid-death-north": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/druid.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "druid-death-west": {
+   "object": "e4e96180-b199-4d59-9f67-ef9aa033ce16",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/druid.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "sorcerer-death-south": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/sorcerer.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "sorcerer-death-east": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/sorcerer.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "sorcerer-death-north": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/sorcerer.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "sorcerer-death-west": {
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/sorcerer.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "witch-death-south": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "directions": [
+    "south"
+   ],
+   "end_frame": "b40-batch/dead/witch.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "witch-death-east": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "directions": [
+    "east"
+   ],
+   "end_frame": "b40-batch/dead/witch.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "witch-death-north": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "directions": [
+    "north"
+   ],
+   "end_frame": "b40-batch/dead/witch.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  },
+  "witch-death-west": {
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "directions": [
+    "west"
+   ],
+   "end_frame": "b40-batch/dead/witch.png",
+   "action": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, everything it held dropped beside it, the same colours throughout, nothing else appears in the frame"
+  }
+ }
+}

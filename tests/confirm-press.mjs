@@ -77,6 +77,8 @@ const HELD_BY = Object.freeze({
   'src/shell/windows/character/titles.js': 'src/shell/windows/character/state.js',
   'src/shell/windows/inventory/plan-copy.js': 'src/shell/windows/inventory/state.js', 'src/shell/windows/inventory/doll.js': 'src/shell/windows/inventory/state.js',
   'src/shell/windows/inventory/key-ring.js': 'src/shell/windows/inventory/state.js',
+  /* lane/imbue-live: the slot line's replace question is asked on the Inventory's scratch */
+  'src/shell/windows/inventory/imbue-line.js': 'src/shell/windows/inventory/state.js',
 });
 const ASKS = /\b(?:paysFirst|asksFirst)\(|\basking = [^;]*Words\(|class="[^"]*\bconfirm\b|class="[^"]*-confirm\b|hw-hallmark-ask|\barmAsk\(|\.(?:blessAsk|buyAsk|fxAsk|armingEquipped|disbandArmed|sellPiece|bundleArm)\b/;
 export function sweep(read, files) {

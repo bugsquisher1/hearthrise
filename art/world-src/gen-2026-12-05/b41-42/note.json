@@ -1,0 +1,99 @@
+{
+ "calls": {
+  "glade-stones": {
+   "job": "0426a2cb-3e17-45a5-8063-47d3e05ab4b9",
+   "description": "pixel art game map landmark, a ring of five leaning standing stones grown over with moss, small pale mushrooms glowing faintly at their feet, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5026,
+   "balance_after_submit": 5026,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "thicket-den": {
+   "job": "82d00dd1-6e6c-48d9-b235-f2e024df7376",
+   "description": "pixel art game map landmark, a wolf den dug under the roots of a fallen oak, a dark hole, gnawed bones at its mouth, trampled earth, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5026,
+   "balance_after_submit": 5026,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "barrows-mound-a": {
+   "job": "04fe5a84-4916-4de2-b286-f64e0c1bc34f",
+   "description": "pixel art game map landmark, a low grass burial mound with a stone-framed door in its side, the door slab cracked open, dark inside, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5026,
+   "balance_after_submit": 5026,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "barrows-mound-b": {
+   "job": "e10bf0e5-8618-4d54-b84f-a12ac432fdbe",
+   "description": "pixel art game map landmark, a long low grass barrow mound with a fallen stone lintel at its door, the door sealed, a ring of kerbstones, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5026,
+   "balance_after_submit": 5025,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "barrows-mound-c": {
+   "job": "4fa47ff7-2e69-49c1-902e-84aae07b794e",
+   "description": "pixel art game map landmark, a small round grass burial mound with a narrow stone doorway, a broken spear stuck in the turf beside it, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5025,
+   "balance_after_submit": 5025,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "slake-hull": {
+   "job": "7cb20cf9-b6d7-42b5-817d-0c7768b118fe",
+   "description": "pixel art game map landmark, a broken-backed wooden barge hull stranded in tidal mud, its back snapped in the middle, ribs showing, weed hanging off it, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/slake/sl_grounded_barge.png",
+   "balance_before": 5025,
+   "balance_after_submit": 5025,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 4916,
+ "lane": "lane/art-gen-2026-12-05 (2026-12-05): brief 41 rows 6 and 9, brief 42 rows 4 and 9: the landmarks, after the corrected landmark samples passed (samples3)",
+ "picks": {
+  "glade-stones": "0",
+  "thicket-den": "3 (the hole under the roots reads best)",
+  "barrows-mound-a": "1",
+  "barrows-mound-b": "3",
+  "barrows-mound-c": "2",
+  "slake-hull": "3 (the only one whose back is broken)"
+ },
+ "not_made": "brief 42 rows 6 and 8 (Barrows and Slake prop sheets): their listed props already ship (muster mu_cairn mu_standard_fallen mu_grave_goods mu_drum_split; slake mr_eel_trap mr_mooring_post): left for the art director to confirm what is missing"
+}

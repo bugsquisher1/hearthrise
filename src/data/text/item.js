@@ -36,6 +36,9 @@ export const ITEM_TEXT = Object.freeze({
   kind_food: 'Food that heals {heals} health',
   kind_junk: 'Junk',
   kind_material: 'Material',
+  /* a made imbuement (src/data/items.js tag 'imbue'; 21-flame-temper-imbue-loot.md 3.6): the slot it goes on, what it does for this hero */
+  kind_imbue: 'Imbuement, {slot}',
+  imbue_effect: 'Effect',
   kind_rare: 'Rare',
 
   /* A piece's resistance, one stat line a kind (src/shell/bag-model.js statLines): {element} is the monster page's own word for it
@@ -84,6 +87,7 @@ export const ITEM_TEXT = Object.freeze({
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
+  imbue_use: 'Imbues the {slot} slot in town · {hours} hunted hours',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',

@@ -1,0 +1,54 @@
+GEN 2026-12-05: SPEND THE WHOLE ALLOWANCE BEFORE THE RESET (Tyler 2026-12-05: "our Art generation credits reset in 9 days.
+there should be a backlog item showing an art plan to make use of all of those")
+
+THE POOL. PixelLab, Tier 3 subscription: 10,000 generations a month, reset on the 14th (last reset 2026-11-14,
+docs/PIXELLAB_WORKFLOW.md section 7). Unused generations do not carry over. Paid credits are $0.00 and stay $0.00: never buy,
+and stop a batch if a call would bill credits (CLAUDE.md section 2). The key is the PC's PIXELLAB_API_KEY (.mcp.json), so only
+a session on Tyler's PC can read the balance or generate.
+B = 5,815 generations (GET /v2/balance 2026-12-05 18:08 UTC: subscription Tier 3 "Pixel Architect", active, 5,815 of 10,000; paid credits $0.00; the response shows no reset date, the 14th per section 7). WAS: THE BALANCE IS NOT READ YET. Last on record: 7,404 on 2026-11-16 (art/world-src/gen-2026-11-16). After that: the catacomb,
+faction, drop and farm icons, the faction outfits, the Hearth wings and the Morrow kit with ten bodies. Estimate 5,500-6,500
+left. Step 0 of day 1 is GET /v2/balance, written here as B. Every budget below scales to B.
+
+RULES (unchanged). One sample a kind, read at x2 in the real screen, before its batch (section 10). Balance before and after
+every call in the brief's note.json. Every pick goes through lock.mjs and its importer; nothing reaches assets/ unlocked.
+20 jobs at once is the account's limit. Work on a lane branch from the current set; never main, next or a release branch.
+
+WHAT THE ROADS (v0.3.0) NEEDS FIRST. tools/pack.mjs art and tests/pixel-icons.mjs read green today only because the last
+icon lanes drew by script with no PixelLab reachable (lane/icons-arrowheads-signatures: "0 PixelLab generations").
+ A1  Signature icons. 46 rows in src/data/signatures.js; 8 are script-drawn (ITEM_ART_AHEAD), 38 have none.     150-200
+     Sample of 5 first (20-v030 lane A1), then all 46 as one family, 8 ids a call at 10 gens, two rounds.
+ A2  The Roads map (20-v030 lane A2): the Hearth and 8 countries, trunks, 9 borders, towns, vows as standing    700-900
+     stones. create_image_pro at 25 a round. One country as the sample (4 rounds), then the other 7.
+ A3  Road stones: 11 node kinds (talents.js NODE_KINDS), one 32 px stone each; the four states by script.          40-60
+ A4  Move tiles: all 25 ABILITY_ART as one PixelLab family (9 are script-drawn beside 16 ported).                  60-100
+ A5  Trait looks: 40 Traits (src/data/traits.js), one mark each for the item card and the piece's pip.            100-140
+ A6  Named and unique pieces (28-named-pieces, wave3-uniques, tower and catacomb gear) that wear a script icon     150-250
+     or a twin: day 1 audit prints the list (pixel-icons `drawn`), then 8 ids a call.
+ A7  Screens: Roads window chrome, recruit portraits for the 7 disciplines, report and return-card headers.       150-250
+     Art Director reads each on the screen. Charcoal and Gold only.
+                                                                                                    A total  1,350-1,900
+WHAT OPENS NEXT.
+ B1  Wyvern Roost: 5 bodies with clips (38-40 each), 5 heads, its own region kit (pack.mjs art: 11 owed).         350-450
+ B2  Ox Road: its kit row in region-kits.js, the pairs its layout lacks (tileset_pro 15-25 each).                   50-100
+ B3  Catacombs and Tower leftovers on the board: uc_bier, uc_niche_candles, uc_sconce, uc_hoist, the flue room    120-160
+     kit (HANDOFFS, about 70), boss cast poses for the Rat King and Chief Coppercap (16), Weighhouse stage 4 (12).
+                                                                                                    B total     520-710
+THE SINK (takes whatever B leaves, in 40-gen units, so the last day ends under 40).
+ C1  First-hour monster re-art (ART_ROADMAP L-1): the Cellar, Sewer, Wickstead and Thicket bodies first, the     to 1,200
+     same rat three times is the audit's top finding. 38-40 a creature, up to 30 creatures.
+ C2  Town life (ART_ROADMAP A-2): waterwheel, smoke, lamps, crier and smith idles, awning, banners.               100-200
+ C3  Steam page pixel key art and capsule studies for Early Access (marketing/), create_image_pro.                200-400
+ C4  Second picks: a spare read of every A1-A6 family so a later reject costs nothing.                           the rest
+
+SCHEDULE (Central time; the last call lands 12-13, a day of slack before the reset).
+ 12-05 Sat  Step 0 balance. Samples only: A1 five Signatures, A2 one country, B1 Wyvern Fledgling first frame.     ~150
+ 12-06 Sun  Read the samples on the real screens. A1 full, A3, A4. Start A2 countries 2-4.                         ~600
+ 12-07 Mon  A2 countries 5-8, borders, towns, vows. A5 Traits. A6 audit list and first half.                       ~700
+ 12-08 Tue  A6 second half, A7 screens. B1 bodies 1-3.                                                             ~600
+ 12-09 Wed  B1 bodies 4-5, heads, kit. B2. B3.                                                                     ~600
+ 12-10 Thu  C1 sample of 2 (Drain Rat, Granary Rat), read, then creatures 3-12.                                    ~450
+ 12-11 Fri  C1 creatures 13-24. C2.                                                                                ~600
+ 12-12 Sat  C1 to 30, C3. Re-read B: split what is left across C1 and C4.                                          ~600
+ 12-13 Sun  Burn-down: C4 in 10-gen icon calls until the balance is under 10. Final balance written here.        the rest
+Daily target = B left / days left. A day that falls behind moves its shortfall to the sink, never past 12-13.
+Imports and reads can run after the reset; generation cannot. Generate first, import after.

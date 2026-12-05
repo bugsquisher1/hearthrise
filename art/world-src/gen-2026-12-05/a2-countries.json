@@ -1,0 +1,60 @@
+{
+ "calls": {
+  "hearth": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: the heartland around a great hearth: warm golden farmland plain and patchwork fields in soft tones, a low central hill with a ring of old hearthstones at its top, a slow brook, scattered oaks"
+  },
+  "shield": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: rugged grey stone highlands, heather moor in purple-brown, rocky ridges like natural ramparts, a cold tarn, few trees, sheltered hollows of grass"
+  },
+  "sword": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: wide open grassland plains, long low ridges, old grassy burial barrows and a few lone standing trees, a thin stream, wind-combed grass"
+  },
+  "club": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: rough quarry hill country, broken boulder fields, pale limestone outcrops and scree, thorny scrub, a dry gully"
+  },
+  "dual_axe": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: dense old-growth forest country, dark pine and oak canopy, logging clearings full of stumps and felled trunks, a mossy creek"
+  },
+  "ranged": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: windswept moor and marsh, reed beds and tall pale grass, shallow lakes and pools, a few twisted birches, long open sightlines"
+  },
+  "destruction": {
+   "size": {
+    "width": 512,
+    "height": 384
+   },
+   "style": "a2-map/restoration-r2-0.png",
+   "description": "top-down pixel art regional map seen from high above, same scale, palette and style as the reference; NO towns, NO houses, NO walls, NO roads or paths (drawn on top later), wide calm open areas so map markers read on top, muted colours, no text, no frame: scorched heath split between fire and frost: ash flats with dark burnt rock and glowing ember cracks on one side, a frozen tarn and frost-white ground on the other, sparse dead trees"
+  }
+ }
+}

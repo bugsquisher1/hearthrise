@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/world-art/import-signature-icons-2026-12-05.mjs — THE 46 SIGNATURES' ICONS (src/data/signatures.js; the id is the piece's item id).
+//
+//   node tools/world-art/import-signature-icons-2026-12-05.mjs           write assets/icons-bundle/pixel/items/<id>.png for every id
+//   node tools/world-art/import-signature-icons-2026-12-05.mjs --check   exit 1 when a written icon differs from a fresh one; write nothing
+//
+// EACH ICON IS A PIXELLAB PICK (art/world-src/gen-2026-12-05/a1-batch/picks/<id>.png; the calls, the gens and every candidate in
+// a1-batch/note.json), finished exactly as the drop icons are (import-drop-icons-2026-11-17.mjs `finish`: centred on the 32 px cell, the
+// outline closed, on the palette, binary alpha). They replace the eight tools/world-art/signature-icons.mjs drew by rule on 2026-11-28,
+// when no generator was reachable. An id with no pick is an error: nothing here is drawn by hand.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { encodePNG } from './png.mjs';
+import { iconOf } from './import-drop-icons-2026-11-17.mjs';
+import { SIGNATURES } from '../../src/data/signatures.js';
+import { isMain } from '../../tests/_is-main.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
+export const PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'a1-batch', 'picks');
+
+/** Every Signature's piece, in the data's order. */
+export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id));
+
+/** One Signature's icon from its pick, finished and checked. */
+export const signaturePick = (id) => iconOf(id, PICKS);
+
+function main() {
+  const check = process.argv.includes('--check');
+  let stale = 0;
+  for (const id of SIGNATURE_PICK_IDS) {
+    const png = encodePNG(signaturePick(id)), file = join(OUT, id + '.png');
+    if (check) { const cur = existsSync(file) ? readFileSync(file) : null; if (!cur || !cur.equals(png)) { console.error('stale: ' + id + '.png'); stale++; } }
+    else writeFileSync(file, png);
+  }
+  const tail = ' (' + SIGNATURE_PICK_IDS.length + ' Signature icons)';
+  if (check) { console.log((stale ? 'import-signature-icons --check: ' + stale + ' stale' : 'import-signature-icons --check: fresh') + tail); process.exit(stale ? 1 : 0); }
+  console.log('import-signature-icons: wrote' + tail);
+}
+
+if (isMain(import.meta.url)) {
+  try { main(); } catch (e) { console.error('import-signature-icons: ' + (e && e.message || e)); process.exit(2); }
+}

@@ -244,8 +244,10 @@ function readOf(E, sc, inst, open, purse, toMs) {
     skills: { ...h.skills }, levelXp: h.levelXp, xpFrac: { ...h.xpFrac }, hp: h.hp === null ? 1e9 : h.hp, gold: purse[h.user],
     equipment: { ...h.equipment }, inventory: {}, buffs: h.buffs ? h.buffs.map((b) => ({ ...b })) : null,
     deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
+    /* `level`: the Level the window starts at, as the read names it (an untouched bar buys its Level's store food; lane/settle-window-parity:
+       without it every hero here bought Level 1's, so no cut ever crossed a store food and SPLIT never saw the engine keep the start's) */
     hero: E.SPAWN.heroSetup({ weaponType: E.wornRoleKey(h.equipment, E.ITEMS), options: h.options, bar: [],
-      leaveTogether: h.together === true, lead: h.seat === 0 }),
+      leaveTogether: h.together === true, lead: h.seat === 0, level: E.XP.charLevelFromXp(h.levelXp) }),
   }));
   return { instance: { id: IID, nextSwingAtMs: inst.nextSwingAtMs, world: inst.world, worldSwing: inst.worldSwing },
     window: { fromMs: inst.settledTo, toMs }, secret: sc.secret, ground: where.ground, grid: where.grid, items: E.ITEMS, monsters: E.MONSTERS, members };

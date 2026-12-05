@@ -2130,6 +2130,11 @@
    "replay": 67,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
+  "hr_signature_chest_drops": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "Generated catalogue (1141-chest-signatures-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS { chest, base } through src/core/chest-signatures.js): each Signature a Hearth Chest lock finds, its lock, slot, base, item Level and a key's chance in ppm. Empty, hr_chest_open rolls no Signature on any key (nothing found, nothing granted). Rebuilt from repo, never restored."
+  },
   "hr_signature_drops": {
    "class": "seeded",
    "replay": 20,

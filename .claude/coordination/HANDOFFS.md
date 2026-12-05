@@ -1,5 +1,8 @@
 # Handoffs
 
+### 2026-12-05 · SYSTEMS (lane/cloud-chest-signatures) → COORDINATOR, GAME DESIGNER, SECURITY · the Hearth Chest's three Signatures (#16, #19, #37), STAGED — IN FLIGHT
+Base lane/cloud-signatures-flame ef66f82c. Lane C plus client. IN FLIGHT: this entry is rewritten when the lane is done.
+
 ### 2026-12-05 · SYSTEMS (lane/cloud-company-flame) → COORDINATOR, GAME DESIGNER, RELIABILITY, SECURITY, ART · the company flame lit (1140), the old skill's power retired (1137), the fire spares the cover (1139), the Hearth panel; the skill row and the fuel runs are owed
 Base origin/lane/traits-live 0c4e41ac (1136 lights trait_drops and trait_pieces). Everything STAGED; nothing applied or deployed; tests/live-hash-drift.baseline.json untouched. This answers 2026-12-05 lane/arm-dark-features item 2: (a) met by 1136, (c) built here, (b) half built here.
 1. **For the COORDINATOR:** apply order 1136, `1137-retire-old-flame-regen.sql` (S-69), `1139-flame-spares-cover.sql` (S-71), `1140-arm-inner-flame.sql` (S-70) LAST; deploy the edge before 1140 (src/core/vitals.js REGEN_BASE_PM; either order for 1137 and 1139). Moved by their own tools: schema-drift (`hr_regen_permille` dropped), engine-parity (all five scenarios from settle 1, warrens-4 kills 245 to 240; cause and lay-back proof in its RE-PINNED note), edge-bundle, dead-exports, ci-shape, module-preload. live-hash-drift will want hr_vitals_of, hr_hearth_burn and hr_flame_settle re-measured (and hr_regen_permille gone) after the apply. **Do not apply 1140 in a release that keeps the fuel runs (09 4.13 row 3: "F1's lighting removes both"); item 2 names that lane.**

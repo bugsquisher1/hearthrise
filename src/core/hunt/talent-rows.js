@@ -56,7 +56,7 @@ import { TALENT_RULES, MOD_FX, BORROW_RULES } from '../../data/talents.js';
 import { holderTank } from './targeting.js';
 import { rowOf as standsIn } from './monster-roles.js';
 import { isHero, isAlly, isMonster } from './sides.js';
-import { grantsOf } from '../talents.js';
+import { grantsOf, standingBuild } from '../talents.js';
 
 const STEP = HUNT_TUNING.stepMs;
 /* near fall-back: within this many permille of HP over the stance's fall-back line (17 section 5: 15 points) */
@@ -257,7 +257,9 @@ const UNIT_RULES = ['noSwitch', 'guardPm', 'guardR', 'stillMs', 'stillRegenPm'];
 const TALENT_KEYS = ['ledger', 'talentWhen', 'moveMods', 'tauntHoldMs', 'tauntRadius', 'tauntFull', 'reacts', 'healIn', ...UNIT_RULES];
 
 /** WRITE HERO `m`'s GRANTS ON UNIT `u` at Level `level` (combat-sim.js syncUnit, every boundary): the header's fields from
-    src/core/talents.js grantsOf, or none of them for a hero with no build; the moves it borrows marked lent either way (lentModsOf). */
+    src/core/talents.js grantsOf, or none of them for a hero with no build; the moves it borrows marked lent either way (lentModsOf).
+    The build is the one the standing rule holds at `level` (src/core/talents.js standingBuild: the hero's `standing`, none with the
+    setting off), so a Level's point plays from the swing it arrives, as the commit that credits the Level writes it. */
 export function syncTalents(u, hero, level) {
   if (!hero || !hero.talents) {
     for (const k of TALENT_KEYS) if (k !== 'moveMods' && u[k] !== undefined) delete u[k];
@@ -266,7 +268,7 @@ export function syncTalents(u, hero, level) {
     if (lent) u.moveMods = lent; else if (u.moveMods) delete u.moveMods;
     return;
   }
-  const g = grantsOf(hero.talents, hero.discipline, level);
+  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);
   u.ledger = g.ledger;
   if (g.when.length) u.talentWhen = g.when; else if (u.talentWhen) delete u.talentWhen;
   const mods = lentModsOf(g.mods, hero.borrowed, hero.lentPm);

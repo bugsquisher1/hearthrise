@@ -703,7 +703,7 @@ export async function readHuntSettle(o, mode) {
   for (const m of members) {
     m.hero = heroSetup({ weaponType: m._weaponType, options: m._options, bar: m._bar, leaveTogether: m._leaveTogether,
       wornTraits: m._wornTraits, wornSignature: m._wornSignature, wornImbues: m._wornImbues, readAtMs: m._readAtMs,
-      talents: m._talents, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
+      talents: m._talents, talentAuto: m._talentAuto, talentWalk: m._talentWalk, level: charLevelFromXp(m.levelXp), lead: m._leads, hold: m._hold });
     if (!m.hero) return { answer: { outcome: 'refused', reason: 'no_role', ...refusal(409, 'no_role') } };
   }
   /* Below the floor a player door that asked for the live view gets the instance's start point
@@ -775,6 +775,8 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
     members: payload } };
 }
 
+/* the member read's `talents` while the switch is on, else null */
+const talentsOf = (env) => (env && env.talents && typeof env.talents === 'object' && env.talents.live === true ? env.talents : null);
 /* ONE MEMBER'S ENGINE INPUT, from the instance read. Field by field: the
    envelope spread is ./envelope.js's ONE field list. */
 function memberInput(m, inst, perks) {
@@ -786,6 +788,7 @@ function memberInput(m, inst, perks) {
      combat style stays equipmentStats' weaponType in the engine. */
   const weaponType = wornRoleKey(e.equipment, ITEMS);
   const options = (m.session.options && typeof m.session.options === 'object') ? m.session.options : {};
+  const tl = talentsOf(env);
   return {
     key: String(m.user) + ':' + String(m.slot),
     user: String(m.user), slot: Number(m.slot), seat: Number(m.seat) || 0,
@@ -807,10 +810,14 @@ function memberInput(m, inst, perks) {
     relicMults: env.account_bestiary && typeof env.account_bestiary === 'object' && env.account_bestiary.relic_mult
       && typeof env.account_bestiary.relic_mult === 'object' ? env.account_bestiary.relic_mult : null,
     _weaponType: weaponType, _options: options, _bar: m.session.bar,
-    /* THE ROADS (hr_state_of's `talents` section, hr_talents_view): the hero's owned nodes, null while the switch is off or none are
-       owned; the engine grants them at every boundary (src/core/talents.js grantsOf, combat-sim.js syncUnit) */
-    _talents: env.talents && typeof env.talents === 'object' && env.talents.live === true && env.talents.nodes && typeof env.talents.nodes === 'object'
-      ? env.talents.nodes : null,
+    /* THE ROADS (hr_hunt_member_state's `talents`, hr_talents_engine_of: 1141-talents-armed.sql; hr_state_of's section carries the same keys):
+       the hero's owned nodes, null while the switch is off; the engine grants them at every boundary (src/core/talents.js grantsOf,
+       combat-sim.js syncUnit) */
+    _talents: tl && tl.nodes && typeof tl.nodes === 'object' && !Array.isArray(tl.nodes) ? tl.nodes : null,
+    /* THE STANDING RULE (1069/1073 hr_talent_standing): its plan ('party' | 'solo', null = off) and the saved build it walks first, so the
+       engine plays the walk the commit that credits a Level writes, from the swing the Level arrives (src/core/talents.js standingBuild) */
+    _talentAuto: tl && (tl.auto === 'party' || tl.auto === 'solo') ? tl.auto : null,
+    _talentWalk: tl && tl.walk && typeof tl.walk === 'object' && !Array.isArray(tl.walk) ? tl.walk : null,
     /* THE PARTY LEADER (hr_hunt_instance_read `leads`, 2026-11-01-party-leader-density.sql): its density is the pull. */
     _leads: m.leads === true,
     /* WHO HOLDS THE PACK (Tyler 2026-10-22): the party's hold seat (hr_hunt_instance_read `hold_seat`, the server's

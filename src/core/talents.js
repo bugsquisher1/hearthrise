@@ -210,6 +210,83 @@ export function spendSuggested(nodes, discipline, plan, level) {
   return spendAlong(nodes, suggestedOrder(discipline, plan), suggestedOpen(discipline), level);
 }
 
+/* ── THE STANDING RULE, AS THE ENGINE PLAYS IT (lane/arm-talents-temper, 2026-12-05; Security 2026-12-04 part C, the C-2 lighting note) ──
+   The server's rule (1069-talent-standing-rule.sql, 1073-talents-plan-server.sql hr_talent_standing): when a hero's Level rises with
+   "Spend as suggested" on (player_state.talent_auto 'party' | 'solo'), every point it has left goes first to its saved plan for the ground
+   it walks (hr_talent_plan_steps, never a vow), then along the suggested road and into the open road (hr_talent_walk); the commit that
+   credits the Level writes it. That commit is the window's END, an instant the tick's 90 s cuts and the viewed door's cuts place apart, so
+   the engine plays the same walk itself: at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js
+   syncUnit, hunt-spawn.js heroAtLevel), and a Level's point plays from the swing it arrives however the windows are cut. A point the rule
+   will place never idles. Every input is held while the hero hunts (the nodes, the setting, the worn weapon, the plan's ground and its
+   saved build: 1141-talents-armed.sql), so the build the commit writes is the build the engine played. */
+
+/**
+ * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the
+ * catalogue's seq is TALENT_NODES' order) that the spend's own check takes; held = an open road at its planned count, any other node
+ * owned at any pick; `vows` false walks past a vow; a crossroads bought while a hybrid waits on `needs_crossroads` walks back to it.
+ * `draft` is the saved build as the server holds it (raw: a number on an open road, a pick id, true). Answers { built, spent, steps, why }.
+ */
+export function planSteps(nodesIn, draft, level, vows) {
+  let built = normalize(nodesIn);
+  const out = { built, spent: 0, steps: [], why: null };
+  if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return out;
+  const plan = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));
+  const pts = pointsAt(level);
+  let spent = pointsSpent(built), i = 0, back = null, whyAt = null;
+  while (i < plan.length) {
+    const n = plan[i], want = draft[n.id];
+    if (n.kind === 'open') {
+      if (typeof want !== 'number' || (Number.isInteger(built[n.id]) ? built[n.id] : 0) >= want) { i++; continue; }
+    } else if (own(built, n.id)) { i++; continue; }
+    if (n.kind === 'vow' && !vows) { i++; continue; }
+    if (spent >= pts) { out.why = 'no_points'; break; }
+    const pick = PICK_KINDS.includes(n.kind) && typeof want === 'string' ? want : null;
+    const why = spendProblem(built, n.id, pick, level);
+    if (why === null) {
+      built = spend(built, n.id, pick);
+      out.spent++; spent++;
+      out.steps.push([n.id, pick]);
+      if (n.kind === 'crossroads' && back !== null) {
+        if (whyAt !== null && whyAt >= back) { out.why = null; whyAt = null; }
+        i = back; back = null;
+      } else if (n.kind !== 'open') i++;
+    } else {
+      if (whyAt === null) { out.why = why; whyAt = i; }
+      if (why === 'needs_crossroads' && back === null) back = i;
+      i++;
+    }
+  }
+  out.built = built;
+  return out;
+}
+
+const STANDING_PLANS = Object.freeze(['party', 'solo']);
+const STANDING = new WeakMap();
+/**
+ * THE BUILD THE STANDING RULE HOLDS at Level `level`: `nodes` with `standing.walk` (the saved build for the ground the rule walks, or null)
+ * walked first, then the suggested road of `discipline` on `standing.plan`, exactly as hr_talent_standing writes it at the commit that
+ * credits the Level (no discipline: the plan alone, as hr_talent_walk spends nothing without one). No standing (the setting off): `nodes`
+ * itself. Memoized per standing object and Level (a settle asks every swing).
+ */
+export function standingBuild(nodesIn, discipline, standing, level) {
+  if (!standing || !STANDING_PLANS.includes(standing.plan)) return nodesIn;
+  const L = Math.max(1, Math.floor(Number(level) || 1));
+  let memo = STANDING.get(standing);
+  if (!memo || memo.nodes !== nodesIn || memo.discipline !== discipline) STANDING.set(standing, (memo = { nodes: nodesIn, discipline, at: new Map() }));
+  const hit = memo.at.get(L);
+  if (hit) return hit;
+  let b = planSteps(nodesIn, standing.walk || null, L, false).built;
+  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);
+  const out = Object.freeze(b);
+  if (memo.at.size < 512) memo.at.set(L, out);
+  return out;
+}
+/** The standing rule a settle hands the engine (hunt-settle.js memberInput: the `talents` section's `auto` and `walk`), or null when off. */
+export function standingOf(auto, walk) {
+  if (!STANDING_PLANS.includes(auto)) return null;
+  return Object.freeze({ plan: auto, walk: walk && typeof walk === 'object' && !Array.isArray(walk) ? walk : null });
+}
+
 /** THE NEXT FORK on the suggested road: the first crossroads (or hybrid) of the order the build does not own, with its cost in points from
     here (the nodes still to buy on the way, itself included), or null. The card reads it. */
 export function nextFork(nodes, discipline, plan) {

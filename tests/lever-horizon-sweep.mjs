@@ -13,7 +13,8 @@
 //
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
-//   column directly; a NEW client verb writes the leader's line unguarded); no tracked file is patched
+//   column directly; a NEW client verb writes the leader's line unguarded; hr_talent_build_save saves the walked ground's build mid-hunt,
+//   1141-talents-armed.sql); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -71,8 +72,6 @@ export const ACCEPTED = Object.freeze([
   { col: 'trait_pieces.*', verbs: ['hr_piece_sell'], why: 'a sale refuses a worn piece (piece_worn), and a settle reads only worn pieces (hr_worn_traits_of)' },
   { col: 'player_training_gear.*', verbs: ['hr_training_gear_open', 'hr_training_gear_switch'],
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
-  { col: 'hero_talent_builds.*', verbs: ['hr_talent_build_save'],
-    why: 'DARK (Talents off): a saved plan moves no point until a spend, and every spend answers hunt_open; the standing rule\'s commit-time walk of a plan is the lighting check Security part C named' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
@@ -223,6 +222,8 @@ export async function play(db) {
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
+      /* 1141-talents-armed.sql: the saved build the standing rule walks while the hero hunts (the hunted ground's) is saved in town only */
+      ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => [ground, key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -253,6 +254,7 @@ export async function play(db) {
     if (!e || e.ok !== true) return [...problems, `HARNESS: hr_hunt_enter answered ${JSON.stringify(e).slice(0, 200)}`];
     const image = () => one(`select md5(concat_ws('|', (select jsonb_agg(t order by t.equip_slot) from public.hero_temper t where t.user_id = $1),
         (select jsonb_agg(t) from public.hero_talents t where t.user_id = $1), (select talent_auto from public.player_state where user_id = $1 and slot = 0),
+        (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
     const before = await image();
@@ -268,9 +270,12 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 13;
+const PLAY_VERBS = 14;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
+  { name: 'hr_talent_build_save saves the walked ground\'s build mid-hunt again (1141: the standing rule\'s plan, held for the hunt)',
+    fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
+    find: "    v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);\n    if v_r is not null then return v_r; end if;\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',

@@ -23,6 +23,7 @@
 //   TC-5  THE SWITCH SILENCES THEM: "Show tips" off (the residue pick) holds every line; on again, they return; the
 //         Settings row ui.tips reads and writes that pick into every open hero
 //   TC-6  THE LINES SURVIVE A RE-READ: the chat's history read replaces the server's lines and keeps a crier's
+//   TC-8  THE BAG LINE WAITS FOR A FILLING BAG: an empty Storage and the bag at CRIER_BAG_FULL_PM of its stacks, never at 19 of 100 (QA pass 16 B)
 //   TC-7  NO TIP IS MANDATORY: every card offers Got it and Don't show tips; Got it on a card a server fact finishes
 //         hides it, now and after a reload (the residue the server holds), the card it would raise waits for the next
 //         visit (QA pass 16 A: a tip holds until its situation changes), and the next card then shows; Don't show
@@ -35,7 +36,7 @@
 //  are never mandatory; NPCs call out tips in Local chat): the rows, a fresh hero's
 //  first line, the clock and its turns, quiet in a viewed hunt, the Show tips switch
 //  and its Settings row, the re-read keeping a crier's line, Got it and Don't show
-//  tips now and after a reload. Pure node. --mutate plants 15.
+//  tips now and after a reload, the bag line's threshold. Pure node. --mutate plants 16.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, cpSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -349,6 +350,25 @@ async function pureRules(M) {
       if (!L.heldCard(ctxOf(r3, [r3, r4]))) fail('TC-7 the setting on did not survive a reload');
     }
   }
+
+  // TC-8 THE BAG LINE WAITS FOR A FILLING BAG (QA pass 16 B, 12-targets 24.3: "Bag getting full?" at 19 of 100 spaces). With an empty
+  // Storage, the line keys on the bag only from CRIER_BAG_FULL_PM of the server's bank_cap: never at 19 of 100, always at 80; a Storage in use
+  // or a bag the server has not sent says nothing.
+  {
+    const bagOf = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => ['stack_' + i, 1]));
+    const filling = (n, o = {}) => {
+      const cs = hero(M);
+      const sec = sections(M);
+      cs.read = (k) => (k === 'inventory' ? (o.noBag ? undefined : bagOf(n)) : k === 'state' ? Object.assign({}, sec.state, { bank_cap: 100 }) : k === 'bank' && o.bank ? o.bank : sec[k]);
+      return (M.facts.crierFactsOf(cs) || {}).bag_filling;
+    };
+    const at = M.data.CRIER_BAG_FULL_PM / 10;
+    if (filling(19) !== false) fail('TC-8 an empty Storage and 19 of 100 stacks says "Bag getting full?"');
+    if (filling(at - 1) !== false) fail('TC-8 ' + (at - 1) + ' of 100 stacks counts as filling');
+    if (filling(at) !== true) fail('TC-8 ' + at + ' of 100 stacks and an empty Storage is not a filling bag');
+    if (filling(95, { bank: { bread: 3 } }) !== false) fail('TC-8 a bag past the line with Storage in use still says it');
+    if (filling(95, { noBag: true }) !== false) fail('TC-8 no bag from the server reads as filling');
+  }
   return fails;
 }
 
@@ -366,6 +386,7 @@ const MUTANTS = [
   ['Got it raises the next tip at once', 'src/shell/launcher-coach.js', '    markCoachQuiet(cs, ctx.account);\n', ''],
   ['the coach ignores its quiet card', 'src/shell/launcher-coach.js', 'if (card && quietOn(cs, card)) { HELD.delete(cs); return null; }', ''],
   ['the coach ignores a hidden card','src/shell/launcher-coach.js', '    hid: coachHidOf(cs),\n', ''],
+  ['the bag line comes at any bag (QA pass 16 B: 19 of 100)', 'src/session/crier-facts.js', '&& bag.length * 1000 >= cap * CRIER_BAG_FULL_PM,', '&& bag.length >= 0,'],
   ['the coach ignores Show tips', 'src/shell/launcher-coach.js', 'if (cs && !tipsOn(ctx)) { HELD.delete(cs); return null; }', ''],
   ['Got it records nothing on a server-fact card', 'src/shell/launcher-coach.js', 'if (card.gotIt || readable(card)) markCoachRead(cs, card); else markCoachHid(cs, card);', 'if (card.gotIt || readable(card)) markCoachRead(cs, card);'],
   ['Don\'t show tips presses nothing', 'src/shell/launcher-coach.js', "if (action === 'coach-off') { setSwitch(heroesOf(ctx), TIPS, false, serverNowOf(cs)); return true; }", "if (action === 'coach-off') return true;"],

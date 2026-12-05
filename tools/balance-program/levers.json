@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b51db19b4d2049ba",
+ "authored": "a965d08b47a8abb9",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -107,8 +107,8 @@
   },
   "byTest": {
    "asserted": 140,
-   "mentioned only": 85,
-   "none": 21
+   "mentioned only": 86,
+   "none": 20
   },
   "flags": {
    "redundant": 37,
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 739,
+  "bindings": 741,
   "typed": 21633,
   "files": 258,
   "lever": 305,
-  "notLever": 434,
+  "notLever": 436,
   "unclaimed": 0
  },
  "problems": [],
@@ -983,7 +983,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 45,
       "distinct": 7,
       "low": 1,
@@ -1259,7 +1259,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2615,7 +2615,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 14,
+    "mentionCount": 15,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5341,9 +5341,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/kill-daily-credit.mjs",
+     "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5412,9 +5413,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/kill-daily-credit.mjs",
+     "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5478,9 +5480,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/kill-daily-credit.mjs",
+     "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5550,9 +5553,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs"
+     "tests/kill-daily-credit.mjs",
+     "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6270,7 +6274,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6799,7 +6803,6 @@
     ],
     "mentions": [
      "tests/balance-guard.mjs",
-     "tests/catacombs-window.mjs",
      "tests/catacombs.mjs",
      "tests/entry-gates.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -6807,7 +6810,7 @@
      "tests/tower-chest.mjs",
      "tests/tower-climb.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7012,7 +7015,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 55,
+    "mentionCount": 56,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7100,7 +7103,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 56,
+    "mentionCount": 57,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7922,7 +7925,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -7990,7 +7993,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8444,7 +8447,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9562,7 +9565,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9630,7 +9633,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -9697,7 +9700,7 @@
      "tests/cadence-recovery-floor.mjs",
      "tests/character-window.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10068,9 +10071,11 @@
    "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
    "tests": {
     "asserts": [],
-    "mentions": [],
-    "mentionCount": 0,
-    "verdict": "none"
+    "mentions": [
+     "tests/vendor-one-price.mjs"
+    ],
+    "mentionCount": 1,
+    "verdict": "mentioned only"
    },
    "perturb": {
     "kind": "patch",
@@ -11417,7 +11422,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11432,7 +11437,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 16,
       "distinct": 4,
       "low": 1,
@@ -11440,7 +11445,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -11515,7 +11520,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11533,7 +11538,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 431,
       "distinct": 35,
       "low": 1,
@@ -11541,7 +11546,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 229,
       "distinct": 63,
       "low": 1,
@@ -13195,7 +13200,7 @@
      "tests/client-state-retired-fields.mjs",
      "tests/core-purity.mjs"
     ],
-    "mentionCount": 21,
+    "mentionCount": 22,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13336,7 +13341,7 @@
     },
     {
      "file": "src/data/supply-basics.js",
-     "line": 252,
+     "line": 255,
      "text": "export const SUPPLY_SHOP_OFFERS = Object.freeze([",
      "binding": "BASIC_SUPPLIES"
     }
@@ -13697,12 +13702,13 @@
     "mentions": [
      "tests/boss-hall-advice.mjs",
      "tests/hunt-core/conditions.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/fixtures/play-ground.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunt-core/silent-triggers.mjs",
      "tests/start-food.mjs"
     ],
-    "mentionCount": 6,
+    "mentionCount": 7,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13829,7 +13835,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 125,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13847,7 +13853,7 @@
     "today": [
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 9,
       "distinct": 5,
       "low": 1,
@@ -13855,7 +13861,7 @@
      },
      {
       "table": "src/data/items.js ITEMS",
-      "rows": 714,
+      "rows": 713,
       "carrying": 9,
       "distinct": 5,
       "low": 120000,
@@ -14243,7 +14249,7 @@
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-core/party-defense.mjs"
     ],
-    "mentionCount": 16,
+    "mentionCount": 17,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14455,9 +14461,10 @@
      "tests/econ-levers.mjs",
      "tests/gold-intents.mjs",
      "tests/hunt-core/drop-tables.mjs",
+     "tests/vendor-one-price.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14767,7 +14774,7 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 84,
+     "line": 85,
      "text": "reserveHours: 20,",
      "binding": "STANDING"
     }
@@ -14822,13 +14829,13 @@
    "sites": [
     {
      "file": "src/data/time-blocks.js",
-     "line": 85,
-     "text": "offerDays: 3,",
+     "line": 86,
+     "text": "offerDays: 0.75,",
      "binding": "STANDING"
     }
    ],
    "definition": "the coach card offers the rule once, when the account purse first holds offerDays x the free hunting day x the sum of wage(Level) over the account's heroes (1071 hr_time_offer_of)",
-   "range": "12-targets 9.3: 3 days of the company's pay (the designer, 2026-11-26). Generated into hr_time_standing (1072)",
+   "range": "12-targets 24.1: three quarters of a day of the company's pay (the designer, 2026-12-04; 3 days in 9.3), so a company with nothing open to buy meets bought time before a day of its pay sits idle. Generated into hr_time_standing (1072)",
    "touches": "when a new player first meets bought time as a standing choice; never on by default",
    "outcomes": [],
    "formulas": [],
@@ -14842,7 +14849,7 @@
     "asserts": [
      {
       "file": "tests/work-blocks.mjs",
-      "what": "WB-OFFER: none under 3 days of pay, one over it, answered once",
+      "what": "WB-OFFER: none under offerDays of pay, one over it, answered once",
       "reads": [
        "STANDING"
       ]
@@ -16363,10 +16370,11 @@
      "tests/hunt-core/sewer.mjs",
      "tests/needs-you.mjs",
      "tests/qa11-words.mjs",
+     "tests/qa15-words.mjs",
      "tests/recruits-world.mjs",
      "tests/recruits.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -20905,7 +20913,6 @@
     "gatekeepers_chain",
     "iron_bar",
     "iron_ore",
-    "normal_log",
     "normal_plank",
     "oak_plank",
     "reqLv",
@@ -20917,7 +20924,7 @@
     "yew_plank",
     "·"
    ],
-   "typed": 30,
+   "typed": 28,
    "bindings": 1
   },
   "src/data/gold-ladders.js#BANK_BASE_HOURS_PM": {

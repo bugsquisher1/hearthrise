@@ -23,9 +23,15 @@
 //             asks a town good waits for the first night's work, GOODS_FROM_DAY: a company hunts its day before any hero works. The model
 //             bought the whole first House on day 1 while play could buy nothing (the deed asked for ore and logs and every row sat behind it)
 //
-// THE BAND (12-targets 23.1 and 23.5, guarded by tests/econ-levers.mjs EL-WEEK): a company that buys its House as it opens holds at most
+//   PLAYED    (lane/qa16-design, QA pass 16 player B: 1.51M on day 7, the 270k Farmstead held back by its goods) a row's goods wait for the
+//             nights their trades take (tradesFor, goodsNights: Willow Logs need Woodcutting 21, three nights of one hero), and a company
+//             that never buys the dummy is read too: the dummy was the model's whole gold-alone week, and QA never bought it
+//
+// THE BAND (12-targets 23.1, 23.5 and 24.1, guarded by tests/econ-levers.mjs EL-WEEK): a company that buys its House as it opens holds at most
 // PURSE_DAYS_MAX days of its own net pay IDLE (no House row open to it to save for) on any day of the first WEEK_DAYS, the four and a hero
-// alone of every role: there is always a named row to save for. A purse saving for an open row is not idle. READ-ONLY: prints, writes nothing.
+// alone of every role: there is always a named row to save for. A purse saving for an open row is not idle. The same company never buying
+// the dummy holds at most NO_DUMMY_DAYS_MAX: from the day the block card is offered (time-blocks.js STANDING.offerDays of pay) bought time is
+// its named goal. READ-ONLY: prints, writes nothing.
 // Exit 0 when it ran, 2 on a bad argument.
 // ═════════════════════════════════════════════════════════════════════════
 import { join, resolve, dirname } from 'node:path';
@@ -45,10 +51,43 @@ const { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS, STORAGE_CHESTS } = await im
 const { PROPERTY_HOURS_PM, SHOP_OFFERS } = await imp('src/data/shops.js');
 const { SINK_RULES } = await imp('src/data/gold-sinks.js');
 const { TRAINING_RULES } = await imp('src/data/training.js');
+const { jobRecipes, tradeLevel } = await imp('src/core/trades.js');
+const { TRADE_LEVERS } = await imp('src/data/trades.js');
+const { CROPS } = await imp('src/data/gathering.js');
+const { WORK_DAY } = await imp('src/data/work-day.js');
+const { STANDING } = await imp('src/data/time-blocks.js');
+
+/* WHEN A ROW'S GOODS CAN BE MADE (QA pass 16 player B, 12-targets 24.1: the model opened every goods row on day 2, so Willow Logs and Steel
+   Bars "came" the first night and the four always had a row to save for, while play waited days on them and the purse piled up). A good is
+   made by its job's trade at the rung its band opens (trades.js rungs: band b at trade Level 1 + b x span), and by its inputs' trades the same;
+   a crop by Farming at its own Level; a good no job or crop makes (pelts, gems, thread) drops in the hunt and waits for nothing. A trade climbs
+   by a hero's whole town day a night (work-day.js freeMin, the full XP window). A four works its trades side by side, so a row waits for its
+   slowest trade; a hero alone works them one after another, so it waits for all of them. */
+const RECIPES = jobRecipes();
+const NIGHT_XP = (WORK_DAY.freeMin / 60) * TRADE_LEVERS.table.xpPerHour;
+const nightsTo = (lv) => { let n = 0; while (tradeLevel(n * NIGHT_XP) < lv) n++; return n; };
+/** { trade: Level } a good needs, through its inputs (the band's rung, a crop's own Level); {} for a good the hunt drops. */
+export function tradesFor(item, out = {}) {
+  const r = RECIPES.filter((x) => x.face === item).sort((a, b) => a.band - b.band)[0];
+  const crop = Object.values(CROPS).find((c) => c && (c.prod || c.id) === item);
+  if (crop) out.farming = Math.max(out.farming || 1, crop.req || 1);
+  if (!r) return out;
+  out[r.trade] = Math.max(out[r.trade] || 1, 1 + r.band * TRADE_LEVERS.rungs.span);
+  for (const k of Object.keys(r.inputs || {})) tradesFor(k, out);
+  return out;
+}
+/** The nights of work before a row's goods can be made: `alone` one hero works its trades in turn, else side by side. */
+export function goodsNights(need, alone) {
+  const n = Object.values(need).map(nightsTo);
+  return n.length ? (alone ? n.reduce((s, x) => s + x, 0) : Math.max(...n)) : 0;
+}
 
 /* the band (12-targets 23.5: half a day, so a first day with nothing open to buy, which idles a whole day of pay, is red) */
 export const WEEK_DAYS = 7;
 export const PURSE_DAYS_MAX = 0.5;
+/* ...and a company that never buys the dummy (12-targets 24.1): at most a day of its net pay idle, because the block card (STANDING.offerDays of
+   pay) comes before a second day piles up. QA pass 16 B held 1.51M on day 7 with the card at 3 days and never saw it */
+export const NO_DUMMY_DAYS_MAX = 1.0;
 /* the purse a player keeps after a House buy, hours of wage a hero (its food money) */
 export const HOUSE_RESERVE_H = 2;
 /* THE FIRST NIGHT'S WORK (QA pass 15 player A, 12-targets 23.5): a company hunts its day first and its heroes work in town after it
@@ -67,15 +106,21 @@ const PAST_HOLD = 4000;
 export function houseRows(price = (r) => r.gold, deedGoods = (id) => (SHOP_OFFERS.find((o) => o.id === 'property.' + id) || { cost: [] }).cost.some((c) => c.kind === 'item')) {
   const out = [];
   const asks = (cost) => Object.keys(cost).some((k) => k !== 'gold');
+  /* the trades a row's goods need (tradesFor), merged; a deed planted with goods it does not ask (tests) asks the old ore and logs */
+  const needOf = (ids) => ids.reduce((o, id) => tradesFor(id, o), {});
+  const deedNeed = (id) => {
+    const items = (SHOP_OFFERS.find((o) => o.id === 'property.' + id) || { cost: [] }).cost.filter((c) => c.kind === 'item').map((c) => c.id);
+    return deedGoods(id) ? needOf(items.length ? items : ['copper_ore', 'normal_log']) : {};
+  };
   /* a row needs the deed of every tier it asks for (a rung its room's and its own gate's, a chest its tier's) and the row before it */
   const deed = (tier) => (tier > 0 && PROPERTY_HOURS_PM[PROPERTY_TIERS[tier].id] ? ['deed ' + PROPERTY_TIERS[tier].id] : []);
   PROPERTY_TIERS.forEach((t, i) => {
-    if (PROPERTY_HOURS_PM[t.id]) out.push({ what: 'deed ' + t.id, step: t.step, gold: wageListPrice(PROPERTY_HOURS_PM[t.id], t.step), goods: deedGoods(t.id), needs: deed(i - 1) });
-    for (const room of t.rooms) if (!HELD_HOME_ROOMS.includes(room)) (ROOM_RUNGS[room] || []).forEach((r, n) => out.push({ what: room + ' ' + (n + 1), step: r.step, gold: r.cost.gold, goods: asks(r.cost), needs: [...deed(i), ...deed(r.tier || 0), ...(n ? [room + ' ' + n] : [])] }));
+    if (PROPERTY_HOURS_PM[t.id]) out.push({ what: 'deed ' + t.id, step: t.step, gold: wageListPrice(PROPERTY_HOURS_PM[t.id], t.step), goods: deedGoods(t.id), need: deedNeed(t.id), needs: deed(i - 1) });
+    for (const room of t.rooms) if (!HELD_HOME_ROOMS.includes(room)) (ROOM_RUNGS[room] || []).forEach((r, n) => out.push({ what: room + ' ' + (n + 1), step: r.step, gold: r.cost.gold, goods: asks(r.cost), need: needOf(Object.keys(r.cost).filter((k) => k !== 'gold')), needs: [...deed(i), ...deed(r.tier || 0), ...(n ? [room + ' ' + n] : [])] }));
   });
-  STORAGE_CHESTS.forEach((c, n) => out.push({ what: 'chest ' + c.id, step: PROPERTY_TIERS[c.tier].step, gold: c.cost.gold, goods: asks(c.cost), needs: [...deed(c.tier), ...(n ? ['chest ' + STORAGE_CHESTS[n - 1].id] : [])] }));
+  STORAGE_CHESTS.forEach((c, n) => out.push({ what: 'chest ' + c.id, step: PROPERTY_TIERS[c.tier].step, gold: c.cost.gold, goods: asks(c.cost), need: needOf(Object.keys(c.cost).filter((k) => k !== 'gold')), needs: [...deed(c.tier), ...(n ? ['chest ' + STORAGE_CHESTS[n - 1].id] : [])] }));
   const home = deed(PROPERTY_TIERS.findIndex((t) => t.id === TRAINING_RULES.houseTier));
-  SINK_RULES.house_dummy.prices.forEach((g, n) => out.push({ what: 'dummy ' + (n + 1), step: TRAINING_RULES.minLevel, gold: g, goods: false, needs: [...home, ...(n ? ['dummy ' + n] : [])] }));
+  SINK_RULES.house_dummy.prices.forEach((g, n) => out.push({ what: 'dummy ' + (n + 1), step: TRAINING_RULES.minLevel, gold: g, goods: false, need: {}, needs: [...home, ...(n ? ['dummy ' + n] : [])] }));
   return out.map((r) => ({ ...r, gold: price(r) }));
 }
 
@@ -93,9 +138,11 @@ export function hourOf(shape, L) {
 }
 
 /** One account of `shape` over `days` days: a row a day. */
-export function runWeeks(shape, days = 14, price, deedGoods) {
+export function runWeeks(shape, days = 14, price, deedGoods, firstNight = false, { skip = null, offerDays = STANDING.offerDays } = {}) {
   const heroes = SHAPES[shape].size;
-  const rows = houseRows(price, deedGoods);
+  let offered = false;
+  /* the day each row's goods can first be in hand: the first night's work, and the nights its trades take (firstNight: every good on day 2, the old model) */
+  const rows = houseRows(price, deedGoods).filter((r) => !skip || !skip.test(r.what)).map((r) => ({ ...r, goodsDay: GOODS_FROM_DAY + (firstNight ? 0 : goodsNights(r.need, heroes === 1)) }));
   const bought = new Set();
   let L = 1, into = 0, purse = 0;
   const out = [];
@@ -115,8 +162,8 @@ export function runWeeks(shape, days = 14, price, deedGoods) {
     purse += net;
     let house = 0;
     const reserve = HOUSE_RESERVE_H * heroes * wage(levelStep(L));
-    /* a row is OPEN when its step is reached, what it needs is held, and its town goods (if any) have had a night's work to come */
-    const open = (r) => r.step <= L && r.needs.every((n) => bought.has(n)) && (!r.goods || day >= GOODS_FROM_DAY);
+    /* a row is OPEN when its step is reached, what it needs is held, and its town goods (if any) have had the nights of work they take */
+    const open = (r) => r.step <= L && r.needs.every((n) => bought.has(n)) && (!r.goods || day >= r.goodsDay);
     for (;;) {
       const next = rows.filter((r) => !bought.has(r.what) && open(r)).sort((a, b) => a.gold - b.gold)[0];
       if (!next || purse - next.gold < reserve) break;
@@ -124,18 +171,30 @@ export function runWeeks(shape, days = 14, price, deedGoods) {
     }
     const nextRow = rows.filter((r) => !bought.has(r.what) && open(r)).sort((a, b) => a.gold - b.gold)[0]
       || rows.filter((r) => !bought.has(r.what) && r.needs.every((n) => bought.has(n))).sort((a, b) => a.step - b.step || a.gold - b.gold)[0] || null;
-    /* IDLE GOLD: a purse with a House row open to it (its step reached, what it needs held, its goods made) is saving for that row; one with none is idle */
-    const saving = !!nextRow && open(nextRow);
+    /* THE BLOCK CARD (9.3, time-blocks.js STANDING.offerDays; hr_time_offer_of): offered once the purse holds offerDays x the free hunting day x
+       the wage at each hero's Level. From then bought hunting time is a named goal the purse can always go to */
+    offered = offered || purse >= offerDays * DAY_H * heroes * wage(levelStep(L));
+    /* IDLE GOLD: a purse with a House row open to it (its step reached, what it needs held, its goods made) is saving for that row, and one the
+       block card has been offered to has bought time to spend on; one with neither is idle */
+    const saving = (!!nextRow && open(nextRow)) || offered;
     out.push({ day, fromL: startL, L, gross, kit: gross - net, net, house, purse, purseDays: purse / net, idleDays: saving ? 0 : purse / net,
-      waitDays: saving ? nextRow.gold / net : null, bought: bought.size, of: rows.length, next: nextRow });
+      offered, waitDays: saving && nextRow ? nextRow.gold / net : null, bought: bought.size, of: rows.length, next: nextRow });
   }
   return out;
 }
 
-/** The band's reading: each shape's most IDLE purse (no House row open to save for) in days of its net over the first WEEK_DAYS. */
-export function weekReading(price, deedGoods) {
+/* THE PLAYER WHO NEVER BUYS THE DUMMY (QA pass 16 player B, 12-targets 24.1: 1.51M on day 7, the dummy's 1.4M ladder unbought and the
+   block card, at 3 days of pay, never offered in the week): the band holds for a company that skips it too, its purse's only gold-alone goal
+   then the bought time the card offers */
+export const SKIPS = Object.freeze({ '': null, ' no dummy': /^dummy /, });
+
+/** The band's reading: each shape's most IDLE purse (no House row open to save for, no block card offered) in days of its net over the first
+    WEEK_DAYS, buying every row and skipping the dummy. `opts` plants a defect (tests: { offerDays }). */
+export function weekReading(price, deedGoods, opts = {}) {
   const o = {};
-  for (const shape of Object.keys(SHAPES)) o[shape] = Math.max(...runWeeks(shape, WEEK_DAYS, price, deedGoods).map((r) => r.idleDays));
+  for (const shape of Object.keys(SHAPES)) for (const [tag, skip] of Object.entries(SKIPS)) {
+    o[shape + tag] = Math.max(...runWeeks(shape, WEEK_DAYS, price, deedGoods, false, { skip, ...opts }).map((r) => r.idleDays));
+  }
   return o;
 }
 
@@ -146,13 +205,17 @@ if (isMain(import.meta.url)) {
   if (!Number.isInteger(days) || days < 1) { console.error('first-weeks: --days is a whole number'); process.exit(2); }
   const k = (g) => Math.round(g / 1000).toLocaleString('en-US') + 'k';
   const rows = houseRows();
-  console.log(`THE FIRST WEEKS (lane/qa14-econ, qa15-econ): a company buying its House as it opens, ${DAY_H} h a hero a day, no blocks; the band: an idle purse (no House row open to save for) at most ${PURSE_DAYS_MAX} days of net pay over days 1 to ${WEEK_DAYS}`);
+  console.log(`THE FIRST WEEKS (lane/qa14-econ, qa15-econ, qa16-design): a company buying its House as its goods come, ${DAY_H} h a hero a day, no blocks bought; the band: an idle purse (no House row open to save for, no block card offered) at most ${PURSE_DAYS_MAX} days of net pay over days 1 to ${WEEK_DAYS}, ${NO_DUMMY_DAYS_MAX} never buying the dummy`);
   console.log('  the House on sale: ' + rows.map((r) => `${r.what} L${r.step} ${k(r.gold)}`).join(', ') + `  (all ${k(rows.reduce((s, r) => s + r.gold, 0))})`);
   for (const shape of Object.keys(SHAPES)) {
     console.log(`\n${shape}:`);
     for (const r of runWeeks(shape, days)) {
       console.log(`  day ${String(r.day).padStart(2)}  L${String(r.fromL).padStart(2)}-${String(r.L).padStart(2)}  gross ${k(r.gross).padStart(6)}  supplies ${k(r.kit).padStart(5)}  House ${k(r.house).padStart(6)}  purse ${k(r.purse).padStart(6)} = ${r.purseDays.toFixed(1)} days ${r.idleDays ? "idle  " : "saving"}  rows ${r.bought}/${r.of}  next ${r.next ? r.next.what + ' L' + r.next.step + ' ' + k(r.next.gold) : 'none'}`);
     }
+  }
+  console.log('\nfour, never buying the dummy:');
+  for (const r of runWeeks('four', days, undefined, undefined, false, { skip: SKIPS[' no dummy'] })) {
+    console.log(`  day ${String(r.day).padStart(2)}  L${String(r.fromL).padStart(2)}-${String(r.L).padStart(2)}  net ${k(r.net).padStart(6)}  House ${k(r.house).padStart(6)}  purse ${k(r.purse).padStart(6)} = ${r.purseDays.toFixed(1)} days ${r.idleDays ? 'idle  ' : r.offered ? 'blocks' : 'saving'}  next ${r.next ? r.next.what + ' ' + k(r.next.gold) : 'none'}`);
   }
   const w = weekReading();
   console.log('\nTHE BAND: most idle purse over days 1 to ' + WEEK_DAYS + ', days of net pay: ' + Object.entries(w).map(([s, v]) => `${s} ${v.toFixed(1)}`).join(', '));

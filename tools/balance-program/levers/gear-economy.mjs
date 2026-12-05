@@ -477,11 +477,11 @@ export const GEAR_ECONOMY = [
     perturb: NP('outside-hunt', 'a purse rule, never read by a cell; tools/balance-program/redesign/sinks/ledger.mjs models it'),
     ev: 'ASSUMED (the ledger\'s behaviour, 12-targets 9.2)' }),
   L('econ.block-rule-offer', 'economy', 'global', 'When the standing block rule is offered', {
-    at: [at('src/data/time-blocks.js', '  offerDays: 3,')],
+    at: [at('src/data/time-blocks.js', '  offerDays: 0.75,')],
     def: 'the coach card offers the rule once, when the account purse first holds offerDays x the free hunting day x the sum of wage(Level) over the account\'s heroes (1071 hr_time_offer_of)',
-    range: '12-targets 9.3: 3 days of the company\'s pay (the designer, 2026-11-26). Generated into hr_time_standing (1072)',
+    range: '12-targets 24.1: three quarters of a day of the company\'s pay (the designer, 2026-12-04; 3 days in 9.3), so a company with nothing open to buy meets bought time before a day of its pay sits idle. Generated into hr_time_standing (1072)',
     touches: 'when a new player first meets bought time as a standing choice; never on by default', out: [], f: [],
-    tests: [['tests/work-blocks.mjs', 'WB-OFFER: none under 3 days of pay, one over it, answered once']], testReads: ['STANDING'],
+    tests: [['tests/work-blocks.mjs', 'WB-OFFER: none under offerDays of pay, one over it, answered once']], testReads: ['STANDING'],
     perturb: NP('outside-hunt', 'a coach card\'s trigger, never read by a cell'),
     ev: 'ASSUMED (the designer\'s call, 12-targets 9.3)' }),
   L('econ.hall-works', 'economy', 'global', 'Hall Works price', {

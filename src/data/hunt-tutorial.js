@@ -73,6 +73,7 @@ import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
 import { END_ORDER, STAMINA_LOW_MIN } from './hunt-sessions.js';
 import { nextUnlock } from './skill-unlocks.js';
+import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
 import { CROPS } from './gathering.js';
 import { KIT_RECIPES, TRADES, faceOf } from './trades.js';
@@ -222,6 +223,8 @@ const IN_TOWN = { kind: 'in_town' }, HUNTING = { kind: 'hunting' };
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the Thicket is where a hero has time to read, and the second return is when a bag has something to decide about. */
 const THICKET_BEHIND = { kind: 'been', hunt: THICKET };
+/* The Thicket's floor reached: "Out to the brook" is done, and every card that sends the hero on waits for it (12-targets 24.2). */
+const THICKET_OPEN = { kind: 'unlock', hunt: THICKET };
 /* WHAT TO WANT, ONCE EACH (the same ruling): the Weighhouse when it opens (hr_market_config's default: the window says the live Level, and
    sewer.mjs pins this to its migration), the Roll of Honor from the first Level the gear runs thin (none from 18 to 30). It opens on either
    route the server takes (hr_market_eligible, 2027-03-03-market-bench-gate.sql): the Level, or a bench skill (skills.js `artisan`) at its own level. */
@@ -264,6 +267,7 @@ const NEXT_ACTION = Object.freeze({
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
   equip_upgrades: t('coach.next_equip_upgrades'),
+  burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
   no_defense: t('coach.next_no_defense'),
   back_down: t('coach.next_enter', { ground: HUNT_INDEX[CELLAR].name }),
@@ -373,10 +377,13 @@ export const HUNT_TUTORIAL = Object.freeze([
     'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
       hooks: ['.char-tab[data-slot="{other}"]'] }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
-     with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale. */
+     with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
+     BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5: seven days and the Risk was never found): the
+     player has just watched "Risk Steady · Depth N of 20" in the hunt's bar, so the card comes when the word means something. Not a `knowledge`
+     card: a four levels together, so "another hero past Level 5" passed it by on every hero; the account's taught list shows it once. */
   step('risk_pick', t('coach.risk_pick_title'), 'Hunts → Risk',
-    'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,
-      when: [IN_TOWN, { kind: 'level_at', at: RECRUITS.atLevel }, { kind: 'scale_ground' }],
+    'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,
+      when: [IN_TOWN, { kind: 'level_at', at: RECRUITS.atLevel }, { kind: 'scale_ground' }, THICKET_BEHIND],
       hooks: ['[data-hs-win="hunts"] [data-hs-act="stance"][data-risk="steady"]'] }),
   /* A FINISHED JOB HOLDS ITS HERO (audit 2026-11-29 R-02): in town, while the server says the job is done, ring the Work window's Collect. */
   step('job_due', t('coach.job_due_title'), t('coach.job_due'),
@@ -466,10 +473,13 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('earn_the_thicket', 'Out to the brook',
     /* The wait is the hook, so the card leads with it: you don't have to watch. Back from Tamsin's pay it is the invitation itself (SAY). */
     BROOK,
-    'hud_vitals', { kind: 'unlock', hunt: THICKET }, { hooks: ['[data-coach-hook="stamina"]'] }),
+    'hud_vitals', THICKET_OPEN, { hooks: ['[data-coach-hook="stamina"]'] }),
+  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2: at Level 2 the card said "Hunt here to Level 5", Got it hid it, and the next card
+     up said "Leave the hunt"; back in town at Level 3 "Into the Thicket" stood beside Hunts' "2 Levels under"). A card that sends the hero on
+     waits for the Level that opens the way: the leave, Tamsin's wolves and the Thicket all wait for the Thicket's floor. */
   step('leave_cellar', 'Cash in',
     t('coach.leave_cellar'),
-    'hunt_topbar', { kind: 'ended', reason: 'left' }, { holdOpen: true }),
+    'hunt_topbar', { kind: 'ended', reason: 'left' }, { holdOpen: true, when: [THICKET_OPEN] }),
   /* ── C. The first return: sell or keep, cook, styles, Blessings before danger, Tamsin ── */
   /* Blessings first on the way back: they are one press and the next ground is where a hero can die (the panel: "Before the
      wolves" came after the wolves). */
@@ -510,11 +520,11 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),
   step('tamsins_task', 'Tamsin\'s next task',
     TAMSIN_WAY,
-    'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN], ring: { task: WOLVES.id } }),
+    'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),
   step('into_the_thicket', 'Into the Thicket',
     'Hunts → ' + HUNT_INDEX[THICKET].name + ' → Enter',
     'hunt_picker', { kind: 'enter', hunt: THICKET },
-    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name }),
+    { inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name, when: [THICKET_OPEN] }),
   /* ── D / E. The second hunt and the second return ─────────────────── */
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
@@ -563,9 +573,10 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Press Leaderboards to see where you stand',
     'honor', READ, { reactive: true, knowledge: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: ROLL_LEVEL, below: WANT_BELOW }] }),
   /* THE BURNING TOWER (QA gate 2026-11-17: it opened only by clicking the Hearth): once, at TOWER_LEVEL, while the server offers it. Finished by
-     its Got it or by a floor on the hero's record (the server's best). */
+     its Got it or by a floor on the hero's record (the server's best). Once for the ACCOUNT (its taught list), never a `knowledge` card: a four
+     levels together, so "another hero past Level 5" passed it by on every hero at 10 (QA pass 16 B, 12-targets 24.2). */
   step('burning_tower', t('coach.tower_title'), t('coach.tower'),
-    'tower', orGotIt({ kind: 'tower_climbed' }), { reactive: true, knowledge: true, gotIt: true,
+    'tower', orGotIt({ kind: 'tower_climbed' }), { reactive: true, gotIt: true,
       when: [IN_TOWN, { kind: 'level_at', at: TOWER_LEVEL }, { kind: 'tower_open' }] }),
 ]);
 
@@ -1218,6 +1229,27 @@ export function wornByRole(id, role) {
   return !(Number(it[p.accuracyBonusField]) < 0) && !(Number(it[p.strengthBonusField]) < 0);
 }
 
+/** Would a hero holding `worn` (an item id, or null) wield `id` as its next weapon? For the coach's NAMING only, never a gate: a weapon of
+    the family in its hands (the item's weaponType: a club hears of hammers, never an Iron Sword; QA pass 16 B), anything else, or any weapon
+    while the server has not said what the hero holds. */
+export function wieldsLike(id, worn) {
+  const it = ITEMS[id], w = worn ? ITEMS[worn] : null;
+  return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;
+}
+
+/* WHERE A NAMED PIECE COMES FROM (QA pass 16 B: "Klappa's Klub" named with no word of where): the open ground, lowest floor first, whose
+   monsters or own rows drop it (catalogue-coherence.js reachableSources' door), or null for a piece the Shop or the kit gives. */
+let DOORS = null;
+function dropGroundOf(id) {
+  if (!DOORS) DOORS = reachableSources();
+  const m = /^drops (from|on) (\S+)$/.exec(DOORS.get(id) || '');
+  if (!m) return null;
+  const holds = (g) => (m[1] === 'on' ? g.id === m[2]
+    : (g.pockets || []).flatMap((p) => (p.pack || []).concat(p.spawns || [], p.adds || [])).concat((HUNT_INDEX[g.hunt] || {}).spawns || []).some((s) => s.monster === m[2]));
+  const hunt = groundHunts().find((h) => Object.values(OPEN_GROUNDS).some((g) => g.hunt === h && holds(g)));
+  return hunt ? HUNT_INDEX[hunt].name : null;
+}
+
 /** The playable hunts (a ground row, not `staged`: built but not open is never a goal), lowest band floor first. */
 const groundHunts = () => Array.from(new Set(Object.values(HUNT_GROUNDS).map((g) => g.hunt)))
   .filter((h) => HUNT_INDEX[h] && HUNT_INDEX[h].staged !== true).sort((a, b) => HUNT_INDEX[a].band[0] - HUNT_INDEX[b].band[0]);
@@ -1311,7 +1343,9 @@ function firstNamed(list) {
 /**
  * WHAT NEXT IS ONE GOAL (played 2026-11-04, Level 17, about 41k: eight sentences, the Farm first, the third hero not named at all; blind 20-hour panel: "What next is a five-sentence paragraph"):
  * every goal that holds, in order of what is worth doing first, the first of them the card's words and the rest behind its More. The order: what is wrong now (no armor), a hero already paid for, a
- * hero the purse can pay, stamina the purse can buy, the next step up, a harvest, Tamsin's next hour, then what takes waiting: a deed, the saving, a party, the gear, the ground, the land, the skill.
+ * hero the purse can pay, stamina the purse can buy, the next step up, a deed the purse covers, Tamsin's next hour, the Tower never climbed, then what takes waiting: the saving, a party,
+ * the gear, the ground, and last the chores: a harvest, the land, the skill. THE DAY'S GOAL LEADS (QA pass 16 B, 12-targets 24.2: "Harvest 5 Turnip plots" led every morning of a
+ * week): a harvest is a press with nothing to decide, so it never stands over a goal that moves the account on.
  * Or null (nothing left to name). `facts`: { charLevel, role, skillLevel, defenseXp, land, inParty, gold, slotCost, slotsOwned, home, roster, visited, staminaMs, refill, tally, recruits } (recruits: the server's recruit press, { ready, count, level } or null; skillLevel: the
  * role's skill's level, or null when unknown; defenseXp: the server's Defense XP, or null when unknown; land: the account's field, { planted: plots holding a crop, ready: { crop: ready plots } },
  * or null when the server has not sent it; inParty: the hero sits in a party of 2+; roster: the account's heroes; visited: a Set of the grounds this hero has hunted; refill: the server's next
@@ -1361,21 +1395,19 @@ export function nextGoal(facts) {
      for a seed (P1 2026-10-22: farming sat at zero; the kit holds 8 turnip seeds) until any hero plants; ready
      crops ask for the harvest (any hero may take it) until they are taken; a field that is only growing says nothing. */
   const land = facts.land;
-  if (land && land.ready) {
-    const ready = readyWords(land.ready);
-    if (ready.words.length) {
-      lines.push(t('coach.goal_harvest', { crops: listed(ready.words) }));
-      ids.push('harvest', ...ready.ids);
-    }
-  }
+  const deed = deedLine(facts, offer);
+  if (deed) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
   /* ...only in town: every Take is off mid-hunt (QA pass 11 F8) */
   if (facts.tally && facts.tally.held === 0 && !facts.huntId) {
     lines.push(t('coach.goal_tally'));
     ids.push('tally');
   }
-  const deed = deedLine(facts, offer);
-  if (deed) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
+  /* THE TOWER, UNTIL ITS FIRST FLOOR (the server's best, while it offers the Tower): a party past its Level has a climb waiting every week */
+  if (facts.towerBest === 0 && facts.charLevel >= TOWER_LEVEL) {
+    lines.push(t('coach.goal_tower'));
+    ids.push('tower');
+  }
   if (offer && offer.purse < offer.slot && offer.purse >= offer.slot * SAVING_FROM) {
     lines.push(t('coach.goal_saving', { nth: offer.nth, gold: gp(offer.slot) }));
     ids.push('saving', String(offer.slot));
@@ -1390,12 +1422,18 @@ export function nextGoal(facts) {
   /* THE NEXT GEAR, BY LEVEL (Tyler 2026-10-24): the lowest Level above the hero's that opens a piece a player can get
      (skill-unlocks.js: reachable only) and the role wears; with no role from the server yet, every such piece. */
   const role = ROLE_SKILL[facts.role] ? facts.role : null;
-  const gear = nextUnlock(LEVEL_REQ, facts.charLevel, role ? (id) => wornByRole(id, role) : null);
+  /* A PIECE THE HERO CAN GET AND WIELD (QA pass 16 B, 12-targets 24.6: "Iron Sword" told to a club, "Klappa's Klub" with no word of where): a weapon
+     of the family in the hero's hands, and the line names the ground that drops it */
+  const worn = role ? (id) => wornByRole(id, role) : null;
+  const keep = worn ? (id) => worn(id) && wieldsLike(id, facts.weapon) : null;
+  const gear = nextUnlock(LEVEL_REQ, facts.charLevel, keep);
   const gat = /^Next at level (\d+): /.exec(gear);
   if (gat) {
     /* (gear drops: no bench makes a piece since the cut, so the line never says "made in") */
     const named = firstNamed(gear.slice(gat[0].length));
-    lines.push(t('coach.goal_gear', { level: gat[1], gear: named.words }));
+    const id = Object.keys(ITEMS).find((x) => ITEMS[x].n === named.first && ITEMS[x].reqSkill === LEVEL_REQ && (!keep || keep(x)));
+    const where = id ? dropGroundOf(id) : null;
+    lines.push(where ? t('coach.goal_gear_at', { level: gat[1], gear: named.first, ground: where }) : t('coach.goal_gear', { level: gat[1], gear: named.words }));
     ids.push('gear', gat[1]);
   }
   /* The ground ahead, nearer than the better gear and not walked yet (QA pass 12: the list said the Glade, the coach Coppercap Warrens two floors past it). */
@@ -1406,6 +1444,13 @@ export function nextGoal(facts) {
     lines.push(t(party ? 'coach.goal_ground_party' : 'coach.goal_ground', { ground: HUNT_INDEX[next].name, level: HUNT_INDEX[next].band[0] }));
     if (party && solo && !fits) lines.push(partyHow(facts));
     ids.push(next, String(HUNT_INDEX[next].band[0]), ...(party && solo && !fits ? ['solo'] : []));
+  }
+  if (land && land.ready) {
+    const ready = readyWords(land.ready);
+    if (ready.words.length) {
+      lines.push(t('coach.goal_harvest', { crops: listed(ready.words) }));
+      ids.push('harvest', ...ready.ids);
+    }
   }
   if (land && land.planted === 0) {
     lines.push(t('coach.goal_plant'));

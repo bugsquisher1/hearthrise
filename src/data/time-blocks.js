@@ -77,12 +77,13 @@ export const STANDING_KINDS = Object.freeze(['hunt', 'work']);
      reserveHours  LEVER (econ.block-rule-reserve): it never takes the purse under this many hours of the hero's wage (the gold
                    ledger's reference company buys "while the purse keeps 20 hours of wage", 12-targets 9.2)
      offerDays     LEVER (econ.block-rule-offer): the coach card offers the rule once, when the company's purse first holds this many
-                   days of its pay (a day of pay: the free hunting day x the wage at each hero's Level, summed)
+                   days of its pay (a day of pay: the free hunting day x the wage at each hero's Level, summed). 0.75 since QA pass 16 B
+                   (12-targets 24.1): at 3 a four that never bought the dummy held 1.5M on day 7 and the card never came
      offerKind / offerChoices  the card: [Up to 1 a day] [Up to 2 a day] [Not now] for hunting blocks */
 export const STANDING = Object.freeze({
   leadMin: Object.freeze({ hunt: 120, work: 10 }),
   reserveHours: 20,
-  offerDays: 3,
+  offerDays: 0.75,
   offerKind: 'hunt',
   offerChoices: Object.freeze([1, 2]),
 });

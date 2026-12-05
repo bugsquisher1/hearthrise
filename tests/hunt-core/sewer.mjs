@@ -56,6 +56,7 @@ async function load(root) {
   M.sets = await imp('src/data/world/atlas-sets.js');
   M.classes = await imp('src/data/monster-classes.js');
   M.tut = await imp('src/data/hunt-tutorial.js');
+  M.hunts = await imp('src/data/hunts.js');
   M.danger = await imp('src/data/danger.js');
   M.recruits = await imp('src/data/recruits.js');
   M.hl = await imp('src/shell/hunt-list.js');
@@ -387,7 +388,7 @@ const cases = {
       ['out of stamina, gold in hand', 20, { gold: BLOCK.price + 3000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), staminaMs: 60000, refill: BLOCK }, TOP_UP],
       ['no task held, past the Sewer', 27, { gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), tally: { held: 0, paid: 0, weight: true } }, 'Take a task on Tamsin\'s tally (Q)'],
       /* THE GLADE'S RUNG: the longest stretch with nothing new to wear ends at Level 22, on a piece made from what the Glade drops */
-      ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak'],
+      ['nothing to buy: the gear', 21, { inParty: true, gold: 1000, slotCost: 200000, slotsOwned: 3, roster: roster(3), visited: new Set([GLADE, WARRENS]), land: null }, 'Next gear at Level 22: Houndskin Cloak · Mosslight Glade'],
     ];
     for (const [what, lv, more, want] of walk) {
       const g = at(lv, more);
@@ -403,9 +404,10 @@ const cases = {
     /* the empty land, which led the card for a hunter, waits behind every goal with a press */
     const hunter = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]) });
     if (/Plant a seed/.test(hunter.text) || !hunter.also.some((t) => /^Plant a seed on the Farm/.test(t))) return 'empty land reads ' + JSON.stringify(hunter);
-    /* ready crops come ahead of the waiting goals, once there are some */
+    /* ready crops are named after the day's goals (12-targets 24.2, QA pass 16 B: "Harvest 5 Turnip plots" led seven mornings; a harvest is a
+       press with nothing to decide, so it never stands over a goal) */
     const ripe = at(17, { gold: 41172, visited: new Set([GLADE, WARRENS]), land: { planted: 2, ready: { turnip: 2 } } });
-    if (!/^Harvest 2 Turnip plots on the Farm/.test(ripe.text)) return 'ready crops read ' + ripe.text;
+    if (/^Harvest/.test(ripe.text) || !ripe.also.some((x) => /^Harvest 2 Turnip plots on the Farm/.test(x))) return 'ready crops read ' + JSON.stringify([ripe.text, ...ripe.also]);
     /* a party hears the step for the party, and no pitch */
     const inParty = at(11, { inParty: true, visited: new Set([THICKET]), gold: 0 });
     /* (12-targets 22.6: one name an answer. The better gear is the Glade, the list's own tag, and no ground past it is named while it is new) */
@@ -1538,7 +1540,8 @@ const cases = {
       .sort((a, b) => a.band[0] - b.band[0])[0];
     if (!ground) return 'no open ground is on the scale';
     const L = ground.band[0];
-    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']),
+    /* back from the first hunt on the scale (12-targets 24.5: the card waits for the Risk to have meant something in the hunt's bar) */
+    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']), visited: new Set([...four.visited, ground.id]),
       danger: { risk: null, held: {}, playing: null }, ...(more || {}) });
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
@@ -1704,11 +1707,12 @@ const cases = {
     const IRON = MATERIAL_TIERS[1].level, under = IRON - 1;
     const tank = goal(under, 'tank');
     /* Wickstead (v0.2.63) makes the Bramble Blade reachable at iron's Level too, so it may stand between the two: the line names both */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Iron Sword and \\d+ more').test(tank)) return 'a Level-' + under + ' tank is not told the Iron Sword at Level ' + IRON + ': ' + tank;
+    /* (12-targets 24.6: a line whose first piece drops on an open ground names that piece and its ground: "Iron Sword · Mosslight Glade") */
+    if (!new RegExp('Next gear at Level ' + IRON + ': Iron Sword(?: and \\d+ more| · [A-Z][a-z]+)').test(tank)) return 'a Level-' + under + ' tank is not told the Iron Sword at Level ' + IRON + ': ' + tank;
     const mage = goal(under, 'mage');
     /* the third name moved with Wickstead (v0.2.63): its tier-2 gloves are reachable, and the Studded Vambraces carry no magic
        penalty (leather's is round(def x 0.15) = 0 at def 2), so a classless Mage may wear them; the wand and its book lead */
-    if (!new RegExp('Next gear at Level ' + IRON + ': Oak Wand(?: and \\d+ more|, made at Crafting \\d+)').test(mage)) return 'a Level-' + under + ' Mage is not told the Oak Wand at Level ' + IRON + ': ' + mage;
+    if (!new RegExp('Next gear at Level ' + IRON + ': Oak Wand(?: and \\d+ more|, made at Crafting \\d+| · [A-Z][a-z]+)').test(mage)) return 'a Level-' + under + ' Mage is not told the Oak Wand at Level ' + IRON + ': ' + mage;
     /* (the next rune tier past the Mage's Magic, read off the gates: runes.js versionLevel, the designer's ruling 29 section 7 item 10 put Scored at 8) */
     const RN = await imp('src/data/runes.js'), up = RN.RUNE_TIERS.find((t) => RN.versionLevel(t.tier) > under);
     if (!up || !new RegExp('Next at Magic ' + RN.versionLevel(up.tier) + ': ' + up.name + ' ').test(mage)) return 'the Mage\'s skill line lost its runes (supplies keep their skill): ' + mage;
@@ -1718,7 +1722,7 @@ const cases = {
         const g = M.tut.nextGoal({ charLevel: L, role, skillLevel: L, defenseXp: 10, land: null });
         const text = whatNext(g);
         for (const ln of g ? [g.text, ...(g.also || [])] : []) {
-          const m = /^Next (?:gear at Level|at [A-Za-z]+) (\d+): (.+?)(?: and \d+ more)?(?:, made (?:in|at) [A-Za-z]+(?: \d+)?)?$/.exec(ln);
+          const m = /^Next (?:gear at Level|at [A-Za-z]+) (\d+): (.+?)(?: and \d+ more)?(?:, made (?:in|at) [A-Za-z]+(?: \d+)?)?(?: · [^·]+)?$/.exec(ln);
           if (!m) continue;
           const [, lineLv, name] = m;
           {
@@ -2016,6 +2020,74 @@ const cases = {
      markCoachHid; a card that teaches is read instead, first-hour-never-walls). At each step of the walked chain, hiding the card up puts up
      exactly the card the chain shows without that card (never nothing, never one further on: no card the player has not seen is passed); the
      reported case, in town at Level 3 with 12 Bones, moves from the Hearth to the farm; and the shell hands the hidden set to the chain. */
+  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2; shots d1-06 and d1-10): at Level 2 in the Cellar, "Out to the brook" and Tamsin's
+     count hidden with Got it, the next card up said "Cash in: Leave the hunt"; back in town at Level 3 "Into the Thicket" stood beside Hunts'
+     "2 Levels under". No card that sends the hero on is up under the Thicket's floor, and at the floor they all are again. */
+  'tutorial-one-script': async (M) => {
+    const T = tutKit(M, 'tank');
+    const floor = M.hunts.HUNT_INDEX.meadowbrook_thicket.band[0];
+    const RATS = 'cellar_giant_rats';
+    const ON = new Set(['leave_cellar', 'tamsins_task', 'into_the_thicket']);
+    const id = (c) => (c ? c.id : null);
+    const cellar = tutAt(M, T, floor - 3, { huntId: 'mill_cellar', visited: new Set(['mill_cellar']), tally: tallyFact([[RATS, 4, false, 15]], []),
+      hid: new Set(['earn_the_thicket', 'rats_count']) });
+    /* every card the player could press Got it on, one after another: none of them sends the hero on */
+    for (let f = cellar, i = 0; i < 30; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      if (ON.has(c.id)) return 'at Level ' + (floor - 3) + ' in the Cellar, Out to the brook hidden, the coach is on ' + c.id;
+      f = { ...f, hid: new Set([...f.hid, c.id]) };
+    }
+    for (const L of [floor - 2, floor - 1]) {
+      const town = tutAt(M, T, L, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]), hid: new Set(['earn_the_thicket']) });
+      let f = town;
+      for (let i = 0; i < 30; i++) {
+        const c = M.tut.currentCard(f);
+        if (!c) break;
+        if (ON.has(c.id)) return 'in town at Level ' + L + ' (the Thicket opens at ' + floor + ') the coach is on ' + c.id;
+        f = { ...f, hid: new Set([...f.hid, c.id]) };
+      }
+    }
+    /* at the floor the way on is spoken again: walking the town's cards with Got it reaches Tamsin's wolves or the Thicket */
+    let f = tutAt(M, T, floor, { visited: new Set(['mill_cellar']), read: new Set(['styles']), tally: tallyFact([], [RATS]) });
+    const met = [];
+    for (let i = 0; i < 30; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      met.push(c.id);
+      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
+    }
+    if (!met.includes('tamsins_task') || !met.includes('into_the_thicket')) return 'at Level ' + floor + ' in town the cards walk ' + met.join(' > ') + ', want Tamsin\'s wolves and Into the Thicket';
+    return null;
+  },
+  /* QA PASS 16 B's OTHER COACH FINDINGS (12-targets 24.2, 24.5, 24.6): the morning's What next leads with the day's goal, never the harvest;
+     a four that levels together still meets "Pick a Risk" (not a knowledge card a second hero past Level 5 passes by); the gear line names a
+     weapon the hero's hands wield, and where it drops. */
+  'qa16-coach': async (M) => {
+    const T = tutKit(M, 'tank');
+    const roster = [0, 1, 2, 3].map((slot) => ({ slot, level: 8, name: 'H' + slot }));
+    const home = { owned: true, next: { name: 'Fieldworth Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
+    const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, gold: 600000,
+      tally: tallyFact([['sewer_rat_king', 0, false, 1]], []), inParty: true, roster, slotsOwned: 4 });
+    const g = M.tut.nextGoal(morning);
+    if (!g || /Harvest/.test(g.text) || !/Farmstead/.test(g.text)) return 'the morning\'s What next leads with ' + JSON.stringify(g && g.text) + ', want the Farmstead the purse covers, the harvest after it';
+    if (![g.text, ...g.also].some((x) => /Harvest/.test(x))) return 'the harvest left What next: ' + JSON.stringify(g);
+    /* Pick a Risk for the four, back in town from the Sewer at Level 8 with no Risk picked: every other card it meets pressed Got it */
+    let f = tutAt(M, T, 8, { visited: new Set(['mill_cellar', 'millrace_sewer']), danger: { risk: null, held: {}, playing: null }, inParty: true, roster, advised: 'millrace_sewer' });
+    const met = [];
+    for (let i = 0; i < 40; i++) {
+      const c = M.tut.currentCard(f);
+      if (!c) break;
+      met.push(c.id);
+      f = { ...f, hid: new Set([...(f.hid || []), c.id]) };
+    }
+    if (!met.includes('risk_pick')) return 'a four at Level 8 home from the Sewer never meets Pick a Risk: ' + met.join(' > ');
+    /* the gear line: a club hears of hammers and where they drop, never a sword */
+    const club = M.tut.nextGoal(tutAt(M, T, 9, { role: 'melee_dps', weapon: 'practice_club', visited: new Set(['mill_cellar', 'millrace_sewer']) }));
+    const gear = club && [club.text, ...club.also].find((x) => /^Next gear/.test(x));
+    if (!gear || /Sword/.test(gear) || !/ · /.test(gear)) return 'a club at Level 9 reads ' + JSON.stringify(gear) + ', want a hammer and the ground that drops it';
+    return null;
+  },
   'tutorial-got-it-moves-on': async (M) => {
     const imp = (p) => import(pathToFileURL(join(M.root, p)).href + V);
     const L = await imp('src/shell/launcher-coach.js');
@@ -2241,6 +2313,17 @@ const mutants = [
   { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
   /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5) */
+  /* ONE SCRIPT, GATED BY LEVEL (QA pass 16 B, 12-targets 24.2) */
+  { name: 'Cash in speaks under the Thicket\'s floor (QA pass 16 d1-06)', case: 'tutorial-one-script',
+    edits: [['src/data/hunt-tutorial.js', "{ holdOpen: true, when: [THICKET_OPEN] }", '{ holdOpen: true }']] },
+  { name: 'Into the Thicket speaks at Level 3 (QA pass 16 d1-10)', case: 'tutorial-one-script',
+    edits: [['src/data/hunt-tutorial.js', "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name, when: [THICKET_OPEN] }", "{ inWindow: 'Press Enter on ' + HUNT_INDEX[THICKET].name }"]] },
+  { name: 'the harvest leads What next again (QA pass 16: seven mornings of turnips)', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', '  const deed = deedLine(facts, offer);\n', "  if (land && land.ready && readyWords(land.ready).words.length) lines.push(t('coach.goal_harvest', { crops: listed(readyWords(land.ready).words) }));\n  const deed = deedLine(facts, offer);\n"]] },
+  { name: 'Pick a Risk is a knowledge card a four passes by', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, gotIt: true,", "'hunt_picker', orGotIt({ kind: 'risk_set' }), { reactive: true, knowledge: true, gotIt: true,"]] },
+  { name: 'the gear line tells a club of a sword', case: 'qa16-coach',
+    edits: [['src/data/hunt-tutorial.js', "return !it || it.slot !== 'weapon' || !w || !w.weaponType || it.weaponType === w.weaponType;", 'return true;']] },
   { name: 'a card hidden with Got it stays hidden on every later visit', case: 'tutorial-got-it-moves-on',
     edits: [['src/shell/launcher-coach.js', 'Array.isArray(r.hid) && r.hidIn === visitOf(cs) ? r.hid : []', 'Array.isArray(r.hid) ? r.hid : []']] },
   { name: 'Sell junk read once never comes back', case: 'tutorial-got-it-moves-on',

@@ -3457,13 +3457,19 @@ const DB_ARMS = {
       const score = await num('select public.hr_renown_of($1::uuid, 0)');
       if (!(score > mark0)) problems.push(`${path}: CONTROL: the hero scores ${score} against a mark of ${mark0}, so the old ratchet would not have moved either`);
       if (await mark() !== mark0) problems.push(`${path}: the renown mark moved ${mark0} -> ${await mark()}`);
-      // ── the switch ON: the counter comes back, and counts exactly what dropped ──
+      // ── the switch ON: the counter comes back, and counts exactly what dropped: what the hunt looted (the server's tally of what
+      //    landed, before the cover sold any) and, on the lit company flame (1140-arm-inner-flame.sql), the Remains the fire took as
+      //    they dropped (hunt_flame.burned: found, then burned). The bag's gain alone misses both. ──
       await flip('everyone');
+      const looted = async () => (await one(db, 'select coalesce(loot, \'{}\'::jsonb) from public.hunt_session_tally where session_id = $1', [h.sid])) || {};
+      const burned = async () => (await one(db, 'select coalesce(burned, \'{}\'::jsonb) from public.hunt_flame where session_id = $1', [h.sid])) || {};
+      const tally1 = await looted(), burn1 = await burned();
       for (let t = 300000; t <= 480000; t += 60000) await settle(t);
-      const want = gained(bag1, await bag());
+      const want = gained(tally1, await looted()), fire = gained(burn1, await burned());
+      for (const [id, n] of Object.entries(fire)) want[id] = (want[id] || 0) + n;
       const got = Object.fromEntries((await lootRows()).filter((r) => drops.includes(r.id)).map((r) => [r.id, Number(r.value)]));
       if (!Object.keys(want).length) problems.push(`${path}: CONTROL: nothing dropped in the four minutes with the switch on`);
-      if (canon(got) !== canon(want)) problems.push(`${path}: with collection_log on the counter holds ${JSON.stringify(got)}, the bag gained ${JSON.stringify(want)}`);
+      if (canon(got) !== canon(want)) problems.push(`${path}: with collection_log on the counter holds ${JSON.stringify(got)}, the hunt looted and burned ${JSON.stringify(want)}`);
       if (await renownRows() !== 0 || await mark() !== mark0) problems.push(`${path}: renown moved with the switch on (${await renownRows()} row(s), mark ${await mark()})`);
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit})`);
@@ -5107,6 +5113,13 @@ const DB_ARMS = {
     const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });
     const [A, B] = UIDS; const [sA, sB] = h.sids;
     await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [A]);
+    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1140) Keep full would burn the Bones B lives on in the
+       windows before it, so both companies stoke Off (a player's own choice), and the fire's share of a thin purse is the designer's
+       (HANDOFFS 2026-12-05 lane/cloud-company-flame item 3) */
+    for (const u of [A, B]) {
+      await db.query(`insert into public.company_flame (user_id, stoke) values ($1, public.hr_flame_stoke_clamp('{"keep": "off"}'::jsonb))
+                      on conflict (user_id) do update set stoke = excluded.stoke`, [u]);
+    }
     /* A bone is worth one store meal, read off the store's row (tests/settle-hooks.mjs H-COVER sets 50 g: one pickup covers a meal),
        so every meal past the purse sells a bone and a window that eats more meals than it loots bones sells from the bag: the
        race. At 50 g one bone covered three meals, and on the formula's rats (lane/b-ground-formula-2: fewer bites, coin

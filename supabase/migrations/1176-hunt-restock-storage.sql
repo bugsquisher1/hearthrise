@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1175-hunt-restock-storage.sql — A HUNT EATS STORAGE BEFORE THE STORE, ALL HUNT LONG: THE SETTLE TOPS UP EVERY LINE
+-- supabase/migrations/1176-hunt-restock-storage.sql — A HUNT EATS STORAGE BEFORE THE STORE, ALL HUNT LONG: THE SETTLE TOPS UP EVERY LINE
 --   A HUNT IS SPENDING FROM THE ACCOUNT'S STORAGE, AND A START CARRIES THE BAR'S RUNES, ARROWS AND WHETSTONES AS WELL AS ITS FOOD
 --   (lane/hunt-restock-storage, backend-architect, 2026-12-06; docs/design/redesign/02-architecture.md section 8b, lane 7).
 --
--- STATUS: supabase/migration-notes/1175-hunt-restock-storage.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1176-hunt-restock-storage.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_hunt_apply_instance
 --   (1071-trait-pieces.sql's image, PINNED in §0) and hr_hunt_enter_for (1127-storage-first.sql's post image, PINNED). Applied as ONE
 --   transaction by the apply tool; never begin/commit here. Ends with its CLAUDE.md §4 self-check (§7 below).
@@ -35,7 +35,9 @@
 --   (hr_hunt_lever_at: past every swing any answer can have shown), never sooner. The edge already cuts a window at the session's next
 --   carry (hr_hunt_member_read carry_at_ms), so the units join at their first swing on both doors. Low covers 5 minutes: the horizon (34 s)
 --   plus the next window (at most HUNT_SETTLE_SPAN_MS, 2 min) plus one skipped top-up (another 2 min). A line the hunt never set out with
---   is not restocked mid-hunt (the next start carries it, below).
+--   is not restocked mid-hunt (the next start carries it, below). A hunt told to leave or change is not restocked at all (SEC-S81, the
+--   Security review of S-81): it closes at its press's horizon, before any top-up decided after the press could land, so the top-up only
+--   carried the account's Storage into the hero's bag (measured on the replay: a Leave with 200 in Storage sent all 200 home to the bag).
 -- THE START'S TOP-UP (hr_hunt_depot_topup, in hr_hunt_enter_for right after 1127's draw): every own item the bar the hunt runs names
 --   (hr_hunt_restock_items: its enabled own food and drink slots, each rune spell's highest TICKED rune the hero can cast that the hunt or
 --   Storage holds, its attack slots' ammo and the worn ammo or whetstone) whose pack line is under its low mark is topped up to its fill
@@ -102,8 +104,8 @@ begin
      or to_regprocedure('public.hr_hunt_settings_view(uuid,integer)') is null or to_regprocedure('public.hr_hunt_rune_spells()') is null then
     raise exception 'PRECONDITION: apply 1127-storage-first.sql, 1129-carry-horizon.sql and 1132-storage-share.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'ff7f7ec3fc64177b066aca9f7ece9170', 'f6a4f14217a066fc123bb9c6f3f4e79d'),
-    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '284e35fd449021f2c2a5122250fa039f', '9da301ec50b3bf2332893b51389dc99d')) t(fn, pre, post) loop
+    ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'ff7f7ec3fc64177b066aca9f7ece9170', '9e5e781b0b90532f5f77570080a64dfe'),
+    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '284e35fd449021f2c2a5122250fa039f', 'b084e28923eea98d647504720e1b4341')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -119,7 +121,7 @@ language plpgsql
 stable
 set search_path = public, pg_catalog
 as $fn$
--- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): { low, fill } for own hunt supply p_item, or null (not a hunt supply; a catalogue row
+-- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): { low, fill } for own hunt supply p_item, or null (not a hunt supply; a catalogue row
 -- missing: no top-up, the store as before). food and drink: the consumable lane's most over 5 and 10 minutes. ammo (runes, arrows,
 -- whetstones): three times the pace over 5 and 10 minutes, at most the kind's ceiling (hr_hunt_apply_member's per-window bound) over them;
 -- the pace is p_session's own uses of the line over its hunted time, else the hero's newest hunt of 10 min or more that spent it (not
@@ -176,7 +178,7 @@ language plpgsql
 stable
 set search_path = public, pg_catalog
 as $fn$
--- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): every own hunt supply the bar this hero runs spends from carried stock, as the engine
+-- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): every own hunt supply the bar this hero runs spends from carried stock, as the engine
 -- spends it (the bar as hr_hunt_settings_view projects it: the stored slots, the role's default spells, a new hero's start bar; each rune
 -- spell's supply normalized by hr_hunt_rune_supply): its enabled food and drink slots' own items; for each enabled rune spell of the worn
 -- discipline, of its TICKED runes the hero can cast (hr_hunt_rune_spells' version level <= its level in the spell's skill), the highest
@@ -227,7 +229,7 @@ returns int
 language plpgsql
 set search_path = public, pg_catalog
 as $fn$
--- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): each line open session p_session HAS SPENT FROM whose in-hand (left + on its way) is
+-- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): each line open session p_session HAS SPENT FROM whose in-hand (left + on its way) is
 -- under its low mark (hr_hunt_restock_need) is topped up to its fill mark from the account's Storage, on a pending line landing at the
 -- seed horizon (hr_hunt_lever_at; hr_hunt_carry_land lands it, or brings it home at an end). The Storage key is TRIED and each Storage row
 -- taken SKIP LOCKED: a busy one skips this top-up. One matched pair a top-up (depot_restock). Answers the number of lines topped up.
@@ -244,6 +246,10 @@ declare
 begin
   select * into v_s from public.hunt_sessions s where s.id = p_session and s.ended_at is null;
   if not found then return 0; end if;
+  -- SEC-S81 (Security review 2026-12-06): a hunt told to leave or change closes at its press's horizon (hr_hunt_close_at), before a
+  -- top-up decided now could land (this settle's seed horizon), so a top-up there only carried Storage into the hero's bag at the close.
+  -- The carry press refuses the same hunt (hr_hunt_restock: hunt_leaving).
+  if v_s.leave_at is not null or v_s.change_at is not null then return 0; end if;
   -- a training yard spends no supplies (2027-04-16-combat-training.sql): nothing to keep in hand there
   if exists (select 1 from public.hr_training_grounds t where t.hunt_id = v_s.hunt_id) then return 0; end if;
   -- (1) THE COMMON SETTLE: no line this hunt has spent from has any of its item in the account's Storage (its at most bag_lines lines,
@@ -311,7 +317,7 @@ language plpgsql
 stable
 set search_path = public, pg_catalog
 as $fn$
--- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): this hero's entry in the transaction's split (hr.depot_share, 1132), or null: Carry
+-- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): this hero's entry in the transaction's split (hr.depot_share, 1132), or null: Carry
 -- on's plan writes an empty entry for each hero whose lines the press withdraws itself; a party start's first door writes each later
 -- seat's share. Read before the door's draw spends it.
 declare v_g jsonb;
@@ -330,7 +336,7 @@ returns jsonb
 language plpgsql
 set search_path = public, pg_catalog
 as $fn$
--- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): each own item the bar names (hr_hunt_restock_items) whose pack line (p_bag, after
+-- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): each own item the bar names (hr_hunt_restock_items) whose pack line (p_bag, after
 -- 1127's draw) is under its low mark is topped up to its fill mark: Storage -> bag (hr_bank_move_stack: locked, fused, bank_withdraw) and
 -- onto the line, which the door's pack then moves into the hunt. Never Storage another hero of this press still has to draw (hr.depot_share),
 -- never a new line past bag_lines, never a line past 100,000. A door whose Storage a press withdrew itself (p_pre an empty entry: Carry on)
@@ -415,7 +421,7 @@ begin
     (1, 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
      $a$    -- PARTY-ISOLATION (2027-01-22-party-settle-isolation.sql): every member's half landed, so each committed seat's
 $a$,
-     $b$    -- (4d) STORAGE-RESTOCK (1175-hunt-restock-storage.sql): THE SETTLE'S RESTOCK, every member in (user_id, slot) order once the window
+     $b$    -- (4d) STORAGE-RESTOCK (1176-hunt-restock-storage.sql): THE SETTLE'S RESTOCK, every member in (user_id, slot) order once the window
     --      has landed: an open hunt off a training yard tops up each line it is spending from its account's Storage before the store, on a
     --      pending line landing at the seed horizon (hr_hunt_depot_restock: the Storage key tried and Storage rows skipped when locked,
     --      never waited for, under the character locks and purses above). An ended session restocks nothing.
@@ -430,7 +436,7 @@ $b$),
 begin
 $a$,
      $b$  v_net  bytea;
-  v_pre  jsonb;  -- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): this door's share as a press decided it before the draw, or null
+  v_pre  jsonb;  -- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): this door's share as a press decided it before the draw, or null
 begin
 $b$),
     -- (3) the door: read that share, 1127's draw unchanged, then the top-up
@@ -449,7 +455,7 @@ $a$,
       p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->'bag';
     end if;
   end if;
-  -- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): THE START'S TOP-UP: each own item the bar names (food, drink, the ticked runes it can
+  -- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): THE START'S TOP-UP: each own item the bar names (food, drink, the ticked runes it can
   -- cast, its ammo, the worn whetstone) whose line is under its low mark is topped up to its fill mark from Storage, past what this press
   -- still holds back for its other heroes; never at a door whose Storage the press withdrew itself (Carry on).
   p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);
@@ -475,7 +481,7 @@ end $mig$;
 -- (d) ★ THE SETTLE'S RESTOCK: the line eaten down to 100 is topped up by Storage's last 104 on a pending line landing at the seed horizon,
 --     one matched depot_restock pair, the session's next carry set; a second call finds it in hand (the pending units count) and moves
 --     nothing; a line the hunt never spent from is not restocked, the same line spent once is; the landing folds both into the hunt bag;
---     every unit is counted once
+--     a hunt told to leave, or to change, tops up nothing however low its line (SEC-S81); every unit is counted once
 -- (e) THE DOORS: a door whose Storage a press withdrew itself (Carry on's empty entry) is left alone; a party seat's top-up never takes
 --     what the press still holds back for another hero
 do $chk$
@@ -486,9 +492,9 @@ declare
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure)
-       <> 'f6a4f14217a066fc123bb9c6f3f4e79d'
+       <> '9e5e781b0b90532f5f77570080a64dfe'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure)
-       <> '9da301ec50b3bf2332893b51389dc99d' then
+       <> 'b084e28923eea98d647504720e1b4341' then
     raise exception 'hunt-restock-storage §7(a): a spliced body is not this file''s (apply_instance %, enter_for %)',
       (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure),
       (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure); end if;
@@ -596,6 +602,21 @@ begin
        or (select carry_at from public.hunt_sessions where id = v_s) is not null then
       raise exception 'hunt-restock-storage §7(d): the landing left %',
         (select jsonb_object_agg(item_id, jsonb_build_array(qty_loaded, qty_left)) from public.hunt_bag where session_id = v_s); end if;
+    -- SEC-S81: the drink eaten down to 1 with Storage still holding it, on a hunt told to leave and then on one told to change: no top-up,
+    -- Storage untouched (each would only have come home to the bag at the close); the line put back as it stood
+    v_n := (select qty from public.account_bank where user_id = c_a and item_id = 'turnip_juice');
+    update public.hunt_bag set qty_left = 1 where session_id = v_s and item_id = 'turnip_juice';
+    update public.hunt_sessions set leave_at = settled_to + interval '34 seconds' where id = v_s;
+    if public.hr_hunt_depot_restock(v_s) <> 0 then raise exception 'hunt-restock-storage §7(d): a hunt told to leave was topped up'; end if;
+    update public.hunt_sessions set leave_at = null, change_at = settled_to + interval '34 seconds', change_to = hunt_id where id = v_s;
+    if public.hr_hunt_depot_restock(v_s) <> 0 then raise exception 'hunt-restock-storage §7(d): a hunt told to change was topped up'; end if;
+    if exists (select 1 from public.hunt_bag_pending p where p.session_id = v_s)
+       or (select qty from public.account_bank where user_id = c_a and item_id = 'turnip_juice') is distinct from v_n then
+      raise exception 'hunt-restock-storage §7(d): a leaving or changing hunt moved Storage (pending %, Storage %, was %)',
+        (select jsonb_agg(jsonb_build_array(p.item_id, p.qty)) from public.hunt_bag_pending p where p.session_id = v_s),
+        (select qty from public.account_bank where user_id = c_a and item_id = 'turnip_juice'), v_n; end if;
+    update public.hunt_sessions set change_at = null, change_to = null where id = v_s;
+    update public.hunt_bag set qty_left = v_fill where session_id = v_s and item_id = 'turnip_juice';
     -- every Cooked Shrimp counted once: 405 own, the line's fill less its 100 eaten, and the 500 put in Storage above
     if coalesce((select qty from public.account_bank where user_id = c_a and item_id = 'cooked_shrimp'), 0)
        + coalesce((select sum(qty) from public.player_inventory where user_id = c_a and slot = 0 and item_id = 'cooked_shrimp'), 0)

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/hunt-restock-storage.mjs — A HUNT EATS STORAGE BEFORE THE STORE, ALL HUNT LONG
-//   (lane/hunt-restock-storage, 2026-12-06; docs/design/redesign/02-architecture.md 8b lane 7; supabase/migrations/1175-hunt-restock-storage.sql).
+//   (lane/hunt-restock-storage, 2026-12-06; docs/design/redesign/02-architecture.md 8b lane 7; supabase/migrations/1176-hunt-restock-storage.sql).
 //
 // THE BUG (the 2026-12-06 blind play): Marlow's first job put 292 Cooked Shrimp in Storage; his next hunt set out with 117 (the bag's 113
 // and 4 from Storage, 1127's estimate off an easy last hunt), ate them and bought Salted Shrimp for the rest of an 8-hour hunt while 288 of
@@ -15,7 +15,10 @@
 //             that settle, never sooner); the hunt eats all 40 of its own before its first store food, and carries on at the store once
 //             Storage is out; one matched depot_restock pair; the two paths eat and buy the same. CONTROL: with the settle's restock
 //             gone, the first store food is bought with 20 of its own in Storage
-//   RS-TWO    two heroes of one account, two hunts, one Storage stack: each top-up takes only what Storage holds when it runs (the
+//   RS-LEAVE  (SEC-S81, the Security review of S-81) BOTH PATHS: a hunt of 20 own shrimp, its line spent and under the low mark; a job
+//             lands 200 in Storage and the player presses Leave (the real verb): the saves to its end top up nothing, Storage keeps all
+//             200 and the bag comes home with its own less what it ate. The unfixed body carried all 200 home to the leaving hero's bag
+//   RS-TWO   two heroes of one account, two hunts, one Storage stack: each top-up takes only what Storage holds when it runs (the
 //             first to its fill mark, the second the rest; a Withdraw between is honoured; a line whose top-up is on its way is in
 //             hand); every unit is counted once, every pair matched
 //   RS-RUNES  the bar's own choices, through the real door: a Mage's ticked Carved Fire Rune is carried (never the unticked Chalked one),
@@ -175,6 +178,55 @@ export function settleRed(x, tag = 'RS-SETTLE') {
   return out;
 }
 
+/* ── RS-LEAVE (SEC-S81, the Security review of S-81) ───────────────────────── */
+/* A hunt told to leave closes at its press's horizon, before any top-up decided after the press can land: on the unfixed body a Leave
+   with 200 Cooked Shrimp in Storage sent all 200 home to the leaving hero's bag (measured on the replay, 2026-12-06). The hunt sets out
+   with 20 of its own and an empty Storage; at the first save past minute 2 a job lands 200 in Storage and the player presses Leave (the
+   real verb); the saves run to the end. Both paths. */
+const LEAVE_AT = 2 * MIN;
+const LEAVE_STOCK = 200;
+export async function leaveReading(db, M) {
+  const play = (stepMs) => H.inTx(db, async () => {
+    const clock = pinNow(db);
+    await clock(T0);
+    const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });
+    let press = null, atPress = null;
+    for (const t of H.ticksOf(stepMs, 10 * MIN)(h.from)) {
+      const r = await H.settleTo(db, M, t, { clock });
+      if (r.skipped === 'no_hunt') break;
+      if (!press && t >= h.from + LEAVE_AT) {
+        await setStock(db, U, 0, {}, { cooked_shrimp: LEAVE_STOCK });
+        await clock(t);
+        await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [U]);
+        await db.query('delete from public.hr_rate_counters where user_id = $1', [U]);
+        press = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
+        atPress = { ...(await readOf(db, U, h.sid)), loaded: Number(await one(db, `select qty_loaded from public.hunt_bag where session_id = $1 and item_id = 'cooked_shrimp'`, [h.sid])) };
+      }
+    }
+    return { press: press && (press.ok === true ? 'ok' : press.error || JSON.stringify(press)), atPress, end: await readOf(db, U, h.sid),
+      bag: Number(await one(db, `select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and item_id = 'cooked_shrimp'`, [U])),
+      low: await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp')`, [U]), pairs: (await pairsOf(db, U)).length };
+  });
+  return { viewed: await play(16000), closed: await play(120000) };
+}
+export function leaveRed(x) {
+  const out = [];
+  for (const path of ['viewed', 'closed']) {
+    const p = x[path];
+    if (!p || p.press !== 'ok' || !p.atPress || !p.low) { out.push(`RS-LEAVE harness: ${path} pressed Leave ${p && p.press}, read ${JSON.stringify(p && p.atPress)}`); continue; }
+    /* the control: at the press the line was spent from and under its low mark, with Storage holding its item, so an open hunt is topped up */
+    if (!(p.atPress.loaded > p.atPress.left && p.atPress.left + p.atPress.pending < p.low.low && p.atPress.storage === LEAVE_STOCK)) {
+      out.push(`RS-LEAVE CONTROL ${path}: at the press the line read ${JSON.stringify(p.atPress)} with the low mark ${p.low.low}: nothing to top up, so nothing is tested`);
+      continue;
+    }
+    if (p.end.ended !== 'left') out.push(`RS-LEAVE ${path}: the hunt ended ${p.end.ended}, not left`);
+    if (p.pairs || p.end.storage !== LEAVE_STOCK || p.bag + p.end.own !== OWN0) {
+      out.push(`RS-LEAVE ${path}: a hunt told to leave was topped up from Storage: ${p.pairs} depot_restock row(s), Storage ${p.end.storage} of ${LEAVE_STOCK}, the bag came home with ${p.bag} after eating ${p.end.own} of its own ${OWN0}`);
+    }
+  }
+  return out;
+}
+
 /* ── RS-TWO ───────────────────────────────────────────────────────────────── */
 async function account(db, uid, n) {
   await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [uid]);
@@ -324,11 +376,12 @@ export function paceRed(x) {
 
 /* ── THE GUARD ─────────────────────────────────────────────────────────────── */
 async function readAll(db, M, { both = true } = {}) {
-  return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, two: await twoReading(db),
-    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db), key: await keyReading(db) };
+  return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, leave: both ? await leaveReading(db, M) : null,
+    two: await twoReading(db), runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db),
+    key: await keyReading(db) };
 }
-const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...twoRed(x.two), ...runesRed(x.runes),
-  ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door), ...keyRed(x.key)];
+const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...(x.leave ? leaveRed(x.leave) : []),
+  ...twoRed(x.two), ...runesRed(x.runes), ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door), ...keyRed(x.key)];
 
 async function boot() {
   const { db } = await bootReplay({});
@@ -345,7 +398,8 @@ async function guard() {
   if (!red.length) {
     const s = (p) => { const w = p.windows.find((v) => v.store > 0); return `first store food at minute ${(w.t / MIN).toFixed(1)} after ${w.own} own`; };
     console.log(`✓ hunt restock from Storage: RS-START (set out with ${x.start.viewed.loaded}, Storage kept ${x.start.viewed.start.storage}, no store food both paths), `
-      + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), RS-TWO (one stack, two hunts, a Withdraw), `
+      + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), `
+      + `RS-LEAVE (a Leave with ${LEAVE_STOCK} in Storage: Storage kept them, both paths), RS-TWO (one stack, two hunts, a Withdraw), `
       + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR, RS-KEY`);
   }
   return red.length ? 1 : 0;
@@ -384,6 +438,8 @@ async function mutate() {
       + '    v_low := v_low || jsonb_build_object(\'item\', v_r.item_id, \'loaded\', v_r.qty_loaded, \'have\', v_r.qty_left + v_r.pend,\n',
       '    continue when v_need is null or v_r.qty_left >= (v_need->>\'low\')::bigint;\n'
       + '    v_low := v_low || jsonb_build_object(\'item\', v_r.item_id, \'loaded\', v_r.qty_loaded, \'have\', v_r.qty_left,\n', 'RS-TWO', 'two'],
+    ['a hunt told to leave or change is topped up (SEC-S81: the account\'s Storage carried home to the leaving hero\'s bag)', REST,
+      '  if v_s.leave_at is not null or v_s.change_at is not null then return 0; end if;\n', '', 'RS-LEAVE', 'leave'],
     ['the settle takes the account\'s Storage key whether or not a line is low', REST,
       '  if jsonb_array_length(v_low) = 0 then return 0; end if;\n', '', 'RS-KEY', 'key'],
     ['the start never tops up', DOOR, '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '', 'RS-START', 'start'],
@@ -402,6 +458,7 @@ async function mutate() {
       let red;
       try {
         if (read === 'settle') red = settleRed(await settleReading(db, M));
+        else if (read === 'leave') red = leaveRed(await leaveReading(db, M));
         else if (read === 'start') red = startRed(await startReading(db, M));
         else if (read === 'two') red = twoRed(await twoReading(db));
         else if (read === 'runes') red = runesRed(await runesReading(db, M));

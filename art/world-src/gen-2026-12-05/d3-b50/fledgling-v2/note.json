@@ -172,8 +172,109 @@
     ]
    ],
    "balance_before": 3988,
-   "usage": 0
+   "usage": 1,
+   "done": true,
+   "balance_after": 3959
+  },
+  "death-south-west": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "69840f95-cf85-4be4-8f4b-f97e6883ef20",
+   "subs": [
+    [
+     "south-west",
+     "96381844-04ec-4a85-8e7b-819ed611ea5d"
+    ]
+   ],
+   "balance_before": 3959,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3957
+  },
+  "death-west": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "d442554a-fc0a-4976-b25b-5e3bf2673a09",
+   "subs": [
+    [
+     "west",
+     "1e475c41-d9ff-4711-914b-e049639e59f2"
+    ]
+   ],
+   "balance_before": 3957,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3955
+  },
+  "death-north-west": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "986485d1-50e7-49bc-9e03-a0b8028767a2",
+   "subs": [
+    [
+     "north-west",
+     "6317612d-8155-41b1-99c8-7e3d553856d1"
+    ]
+   ],
+   "balance_before": 3955,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3952
+  },
+  "death-north": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "70f439eb-7542-4797-9bd6-cdc900aa455a",
+   "subs": [
+    [
+     "north",
+     "90040fa6-0a5f-49d1-8ed1-c45f960ea44e"
+    ]
+   ],
+   "balance_before": 3952,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3951
+  },
+  "death-north-east": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "f272d8b3-12c4-4e0c-a352-694bb7562c3d",
+   "subs": [
+    [
+     "north-east",
+     "ec8f953f-e528-45c9-8641-5bf337231b82"
+    ]
+   ],
+   "balance_before": 3951,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3948
+  },
+  "death-east": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "fd5b2224-1f19-4f90-a747-fb58293599d3",
+   "subs": [
+    [
+     "east",
+     "b6a5cc7a-bfbb-4a5d-89d8-93b027ce7ea1"
+    ]
+   ],
+   "balance_before": 3948,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3945
+  },
+  "death-south-east": {
+   "action": "the young wyvern fledgling, small and scrawny, grey scales, oversized head, wings half folded staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e86cd3ac-cf33-4c85-938a-737a89967e11",
+   "subs": [
+    [
+     "south-east",
+     "5dffbe4f-b8a1-4a4b-b678-ff2c48d7ff83"
+    ]
+   ],
+   "balance_before": 3945,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3937
   }
  },
- "rot_kept": true
+ "rot_kept": true,
+ "balance_after_all": 3937
 }

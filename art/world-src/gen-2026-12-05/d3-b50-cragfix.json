@@ -1,0 +1,26 @@
+{
+ "conc": 1,
+ "jobs": {
+  "crag-attack-r2": {
+   "path": "/objects/58fa131b-47f2-4f32-8ab2-a64b0405abbb/animations",
+   "max": 16,
+   "out": "crag_wyvern-attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the crag wyvern lowers its head and bites at the target in front of it, its jaws open and close once, then it raises its head back to its stance, its body and feet stay where they are, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

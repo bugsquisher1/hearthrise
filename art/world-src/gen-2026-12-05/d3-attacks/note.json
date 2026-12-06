@@ -625,9 +625,137 @@
    "frames": 9,
    "done": true,
    "balance_after": 4247
+  },
+  "emberkeeper-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "3f7ca3a5-1fdf-457f-bd72-082b7c8469b2"
+    ]
+   ],
+   "balance_before": 3795,
+   "balance_after_submit": 3795,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3770
+  },
+  "emberkeeper-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "911f803e-b76f-4a84-88ee-0fa10fefe48f"
+    ]
+   ],
+   "balance_before": 3795,
+   "balance_after_submit": 3795,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3770
+  },
+  "flamebearer-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ed2a680e-ee47-413f-82aa-ecd8588173dc"
+    ]
+   ],
+   "balance_before": 3795,
+   "balance_after_submit": 3795,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3790
+  },
+  "sweeps_coat-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "64f0f1fe-8a45-445a-92dd-b66413d3a37c"
+    ]
+   ],
+   "balance_before": 3795,
+   "balance_after_submit": 3795,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3770
+  },
+  "flamebearer-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "3baf4bc8-b86c-405b-a859-421b012785ac"
+    ]
+   ],
+   "balance_before": 3795,
+   "balance_after_submit": 3795,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3770
+  },
+  "emberkeeper-north-t4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cc90e5bf-f0f6-497e-ab31-f4e477310721"
+    ]
+   ],
+   "balance_before": 3770,
+   "balance_after_submit": 3770,
+   "usage": 1,
+   "status": "completed",
+   "frames": 5,
+   "done": true,
+   "balance_after": 3767
+  },
+  "flamebearer-north-t4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "720f08b5-c1f7-4c76-bad1-b561b427414c"
+    ]
+   ],
+   "balance_before": 3770,
+   "balance_after_submit": 3770,
+   "usage": 1,
+   "status": "completed",
+   "frames": 5,
+   "done": true,
+   "balance_after": 3768
+  },
+  "sweeps_coat-north-t4": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1d09da4d-7243-4a7f-a2b8-001597f28809"
+    ]
+   ],
+   "balance_before": 3770,
+   "balance_after_submit": 3770,
+   "usage": 1,
+   "status": "completed",
+   "frames": 5,
+   "done": true,
+   "balance_after": 3768
   }
  },
- "balance_after_all": 4246,
+ "balance_after_all": 3767,
  "lane": "lane/art-gen-2026-12-05 batch 3 (2026-12-06): A1 hero attack re-rolls for the 3 unarmed outfits (animate-with-text-v3 from their own stills, up to 3 tries a facing) and A2 the 8 armed facings cut for turning to the viewer (object route)",
  "picks": {
   "sweeps_coat south": "t2 (clean shove, no sparks)",
@@ -656,5 +784,17 @@
   "emberkeeper north t1,t2,t3": "fire above the head",
   "emberkeeper east t1": "sparks"
  },
- "failed": "5 facings failed all 3 tries: sweeps_coat north, flamebearer south and north, emberkeeper south and north. Naming fire to forbid it seems to invite it on these faction bodies. Next: interpolate from the still to an edited punch pose (edit-image-pro-flash, 5) as last_frame, with words that never name fire"
+ "failed": "5 facings failed all 3 tries: sweeps_coat north, flamebearer south and north, emberkeeper south and north. Naming fire to forbid it seems to invite it on these faction bodies. Next: interpolate from the still to an edited punch pose (edit-image-pro-flash, 5) as last_frame, with words that never name fire",
+ "t4": {
+  "how": "the 5 failed facings: an edited strike pose (edit-image-pro-flash, 5 each) then animate-with-text-v3 from the still to that pose",
+  "poses": {
+   "sweeps_coat north": "USABLE: both arms out from behind",
+   "flamebearer north": "USABLE: right arm out",
+   "emberkeeper north": "USABLE: right arm out",
+   "flamebearer south": "REJECT: no arm extended",
+   "emberkeeper south": "REJECT: arms stay down"
+  },
+  "clips": "REJECT all 3: a white burst over the head on frames 1-3 again",
+  "recommend": "free: build the north strike by script as still, pose, pose, still (the pose frames are clean). South for flamebearer and emberkeeper stays owed"
+ }
 }

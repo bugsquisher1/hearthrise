@@ -1,0 +1,280 @@
+{
+ "object": "58fa131b-47f2-4f32-8ab2-a64b0405abbb",
+ "subject": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat",
+ "calls": {
+  "expand": {
+   "balance_after": 3936
+  },
+  "idle": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "357e9c31-60f6-4723-b761-6d8fae37fab2",
+   "subs": [
+    [
+     "south",
+     "708893fe-af3b-4cf5-9341-d9b900d6742f"
+    ],
+    [
+     "south-west",
+     "1b9f210d-a5aa-4ffc-8d1c-69d92080a07a"
+    ],
+    [
+     "west",
+     "651926f9-2c10-4eb9-9d00-b362f73c8a3c"
+    ],
+    [
+     "north-west",
+     "9efff93f-1b32-498b-8e7d-f38da0b83551"
+    ],
+    [
+     "north",
+     "a8eea08f-6524-4e98-8a8d-7b8d3dd82c3e"
+    ],
+    [
+     "north-east",
+     "bc499284-b75d-44e5-804b-a41009185388"
+    ],
+    [
+     "east",
+     "076b5b75-d325-4896-9835-fd4d4c4656af"
+    ],
+    [
+     "south-east",
+     "e8c3398a-1910-4e46-a42e-4fe0d9215efa"
+    ]
+   ],
+   "balance_before": 3936,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3920
+  },
+  "walk": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "b1fcd9d5-053d-4c15-b044-965c07797b09",
+   "subs": [
+    [
+     "south",
+     "eef50b3d-3809-4f4e-af98-4213f3e0127e"
+    ],
+    [
+     "south-west",
+     "9257048a-34dd-496c-b379-ce61b6e81328"
+    ],
+    [
+     "west",
+     "fecab7ad-6907-497c-bfaf-0ae70f9c1364"
+    ],
+    [
+     "north-west",
+     "48bb298d-21df-4147-b261-7c1caf6ab8e3"
+    ],
+    [
+     "north",
+     "16288ba6-01b9-41a2-9944-c1058609c12c"
+    ],
+    [
+     "north-east",
+     "e9919b75-b222-402a-b50a-41160fc78221"
+    ],
+    [
+     "east",
+     "c1873488-3af7-44e3-b984-deb6289203fc"
+    ],
+    [
+     "south-east",
+     "d8c3a15a-4150-4bf7-8a17-e9fbfa688fe0"
+    ]
+   ],
+   "balance_before": 3920,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3904
+  },
+  "attack": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat lunges forward and snaps its jaws at the target in front, then returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "group": "8ae89bf5-77b7-4398-8c5c-180d22f26596",
+   "subs": [
+    [
+     "south",
+     "153d8008-da11-4d2e-8c30-bff1b0f10c81"
+    ],
+    [
+     "south-west",
+     "34e236f1-f83d-47ea-83a9-c88bcd9602e0"
+    ],
+    [
+     "west",
+     "c89dfb97-42bc-4def-baee-0e0fdc6c6bfe"
+    ],
+    [
+     "north-west",
+     "163547ab-83f4-492b-8abc-f7848751627e"
+    ],
+    [
+     "north",
+     "46f0db2a-2287-49a4-8d80-174688ad3924"
+    ],
+    [
+     "north-east",
+     "7a6871a0-9e43-47bb-b7be-28639f310b13"
+    ],
+    [
+     "east",
+     "bc4cb5a4-36ca-4af2-8794-131d2587c112"
+    ],
+    [
+     "south-east",
+     "a985b6a6-3387-4ae5-87df-957800344e65"
+    ]
+   ],
+   "balance_before": 3904,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3893
+  },
+  "hit": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "95a8489e-bebe-43e3-934d-8a5b713a7e65",
+   "subs": [
+    [
+     "east",
+     "2d0ac927-b591-426e-912f-085c44e7bc96"
+    ],
+    [
+     "north",
+     "f03f1769-f255-435c-8cfb-0707c3bcf63f"
+    ],
+    [
+     "west",
+     "a39a3d6b-6b7a-40b5-a001-56921090d71e"
+    ],
+    [
+     "north-east",
+     "8b380b37-491c-4f9c-9a25-1e163ba5c577"
+    ]
+   ],
+   "balance_before": 3893,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3883
+  },
+  "dead_pose": {
+   "job": "50fb8b8e-8895-4a14-8fe6-7a10315c1654",
+   "balance_before": 3883,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "01069d54-b057-4b73-b7ad-f5505dd9ecb3",
+   "subs": [
+    [
+     "south",
+     "e5c54fea-56bb-414b-9faf-cb7c3da680c1"
+    ]
+   ],
+   "balance_before": 3877,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3875
+  },
+  "death-south-west": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "b9acec47-5b99-459d-a6dd-1b8765dcc7d2",
+   "subs": [
+    [
+     "south-west",
+     "a010da05-e06e-42e3-94e1-4d1b5b7ef295"
+    ]
+   ],
+   "balance_before": 3875,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3873
+  },
+  "death-west": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "df152dd8-eded-40c1-aa99-3691ef7a5334",
+   "subs": [
+    [
+     "west",
+     "72729d96-edd2-4b0d-beb2-710305c124c8"
+    ]
+   ],
+   "balance_before": 3873,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3871
+  },
+  "death-north-west": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "0002ee7c-99cb-4ddf-9d36-48656f558e97",
+   "subs": [
+    [
+     "north-west",
+     "1a410f99-e31f-4b6b-bc11-708f070498fe"
+    ]
+   ],
+   "balance_before": 3871,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3869
+  },
+  "death-north": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "5cc383c1-b49b-4223-afc6-e7faf291a22d",
+   "subs": [
+    [
+     "north",
+     "4f42df2a-eaed-4708-8b6f-ad60f8ff7374"
+    ]
+   ],
+   "balance_before": 3869,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3867
+  },
+  "death-north-east": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "4ac1bb28-99a0-45ef-9885-2dce6b0b2b74",
+   "subs": [
+    [
+     "north-east",
+     "433d7dba-5057-4a4d-981f-47a6ea3e3de5"
+    ]
+   ],
+   "balance_before": 3867,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3867
+  },
+  "death-east": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "0416843c-defc-4bbc-9f47-5bcbc673c315",
+   "subs": [
+    [
+     "east",
+     "5e7c3f55-767f-445d-8741-3b64fdd22fe8"
+    ]
+   ],
+   "balance_before": 3867,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3857
+  },
+  "death-south-east": {
+   "action": "the lean crag wyvern with dark slate-green scales and an ember glow in its throat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "748a096a-57b6-4357-97f7-fbbe1f7d009f",
+   "subs": [
+    [
+     "south-east",
+     "69272de8-f46a-47f1-ad4f-be52e5427a6c"
+    ]
+   ],
+   "balance_before": 3857,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3855
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3854
+}

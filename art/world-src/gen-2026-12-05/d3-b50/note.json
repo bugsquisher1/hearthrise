@@ -148,5 +148,13 @@
   "crag_wyvern": "PASS: slate with an ember belly; the glow is large, read it on the dark ground",
   "brood_wyvern": "PASS: black-winged, crested, the largest wingspan"
  },
- "ladder": "fledgling 48 < ledge 52 < crag 56 < brood 60 < bull 64 canvas"
+ "ladder": "fledgling 48 < ledge 52 < crag 56 < brood 60 < bull 64 canvas",
+ "clips": {
+  "wyvern_fledgling (fledgling-v2/)": "PASS: idle, walk, attack snaps, hit, deaths lie down",
+  "ledge_wyvern": "PASS all",
+  "bull_wyvern": "PASS except attack south (a baked white impact flash): rerolls/bull_wyvern-attack-south-r3 replaces it (r2 also flashed; r3 has a faint grey smudge under the feet on frames 1-4 to clear on import)",
+  "crag_wyvern": "attack REJECTED (a white breath puff baked in on S and E: Fire Breath is the engine effect fire_breath, not the body): rerolls/crag_wyvern-attack-r2 replaces it (bites; south keeps a small spark at the feet on frames 2-5, clear on import)",
+  "brood_wyvern": "PASS all"
+ },
+ "per_body": "each body folder: rot/ (8 facings), clips/<idle|walk|attack|hit|death>/<facing>/, dead.png, note.json"
 }

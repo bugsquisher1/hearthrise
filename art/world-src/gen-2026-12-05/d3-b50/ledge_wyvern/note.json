@@ -159,8 +159,122 @@
   },
   "dead_pose": {
    "job": "ff5dcf91-d89f-493f-a04a-00ef62fe4322",
-   "balance_before": 3965
+   "balance_before": 3965,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "4ea8213e-ed36-4d98-9e2e-851bcb6c6d62",
+   "subs": [
+    [
+     "south",
+     "c71e0528-38ff-4a12-a2d8-4dddacd29568"
+    ]
+   ],
+   "balance_before": 3960,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3958
+  },
+  "death-south-west": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "d018b259-c189-4265-8727-b946bccf3126",
+   "subs": [
+    [
+     "south-west",
+     "c30e4727-662e-4419-8a15-5bd9f498938c"
+    ]
+   ],
+   "balance_before": 3958,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3957
+  },
+  "death-west": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "37e93169-72ee-496c-bb8e-49d44d9b604c",
+   "subs": [
+    [
+     "west",
+     "605ba449-a5c3-4f79-adca-1ec40d9c6597"
+    ]
+   ],
+   "balance_before": 3957,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3954
+  },
+  "death-north-west": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "a8b93af6-3f5f-4ba5-8542-9744b7c2d142",
+   "subs": [
+    [
+     "north-west",
+     "31467125-6f50-4c2d-85bf-d12e22cc0ee0"
+    ]
+   ],
+   "balance_before": 3954,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3953
+  },
+  "death-north": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "a4da6a44-70c3-47de-9351-2999f1f27540",
+   "subs": [
+    [
+     "north",
+     "346f8f63-e381-4bdf-a387-be0f9da728a3"
+    ]
+   ],
+   "balance_before": 3953,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3952
+  },
+  "death-north-east": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "7c0af805-3f39-4288-8471-2fe7387170cc",
+   "subs": [
+    [
+     "north-east",
+     "30014d6f-4bd3-4c35-b02d-15f24529e638"
+    ]
+   ],
+   "balance_before": 3952,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3949
+  },
+  "death-east": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "cb3851c8-b5ac-4baa-9ebc-1b12c226e073",
+   "subs": [
+    [
+     "east",
+     "45230c7c-2ffb-46e5-a883-5ce92b494339"
+    ]
+   ],
+   "balance_before": 3949,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3947
+  },
+  "death-south-east": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e7ecc217-e400-443a-bb2b-8c14284ac47f",
+   "subs": [
+    [
+     "south-east",
+     "73f107b1-2cdb-4dbf-9bfb-d4b1d9da8035"
+    ]
+   ],
+   "balance_before": 3947,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3947
   }
  },
- "rot_kept": true
+ "rot_kept": true,
+ "balance_after_all": 3946
 }

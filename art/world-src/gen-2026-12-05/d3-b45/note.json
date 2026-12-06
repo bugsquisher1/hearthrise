@@ -101,5 +101,10 @@
    "balance_after": 4207
   }
  },
- "balance_after_all": 4206
+ "balance_after_all": 4206,
+ "lane": "batch 3: A4 slime east and west. A new east still by edit-image-pro-flash on the old east rotation (east-a; east-b refused: a front view), then idle, walk, attack, hit and death from it by animate-with-text-v3; west is the east still and clips mirrored (free)",
+ "read": {
+  "pass": "the skull and bones stay inside the jelly in every frame; idle, walk, attack, hit and death all read",
+  "minor": "idle east frame 0 has one dark pixel over the top: clear it on import"
+ }
 }

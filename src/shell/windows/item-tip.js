@@ -31,7 +31,8 @@ const GAP = 10;
  * @param {string} id
  * @param {{qty?:number, bid?:number|null, worn?:string|null, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:object|null, equipment?:object|null}} o
  *   ground: the hunt id of the hero's ground (widgets/first-target.js heroGroundOf), for the line on what the piece does there
- *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it
+ *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it. Its value
+ *     line is the piece's own `sell` (src/session/piece-sections.js), never `bid`, which prices a plain stack of its base
  */
 export function tipHtml(id, o) {
   const opt = o || {};
@@ -86,12 +87,16 @@ export function tipHtml(id, o) {
   if (src.length) h += '<p class="hw-tip-line"><small>Comes from</small>' + esc(src.join('. ')) + '</p>';
   h += '<p class="hw-tip-line"><small>Used for</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
-     item the bag doesn't hold (a Buy row) just has no value line. */
+     item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what
+     hr_piece_sell pays and the doll's Sell press sends, never the bid on a plain stack of its base (QA pass 18 P2-6: a Rare's card
+     said the shop pays 27 gp while its Sell said 15,109). A piece the store buys none of has no value line. */
+  const piece = opt.piece && typeof opt.piece === 'object' ? opt.piece : null;
+  const bid = piece ? piece.sell : opt.bid;
   const sale = saleWords(id);
-  if (opt.bid !== undefined && opt.bid !== null) {
-    h += '<p class="hw-tip-line"><small>Value</small>' + esc('The shop pays ' + gold(opt.bid) + ' each' + (opt.qty > 1 ? ', ' + gold(opt.bid * opt.qty) + ' for ' + whole(opt.qty) : '')) + '</p>';
+  if (bid !== undefined && bid !== null) {
+    h += '<p class="hw-tip-line"><small>Value</small>' + esc('The shop pays ' + gold(bid) + (piece ? '' : ' each' + (opt.qty > 1 ? ', ' + gold(bid * opt.qty) + ' for ' + whole(opt.qty) : ''))) + '</p>';
   }
-  if (sale) h += '<p class="hw-tip-line"><small>' + (opt.bid === undefined || opt.bid === null ? 'Value' : 'Market') + '</small>' + esc(sale) + '</p>';
+  if (sale) h += '<p class="hw-tip-line"><small>' + (bid === undefined || bid === null ? 'Value' : 'Market') + '</small>' + esc(sale) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line"><small>Locked</small>Bulk sales never take it.</p>';
   if (opt.rule) h += '<p class="hw-tip-line"><small>' + (opt.rule === 'ignore' ? 'On pickup' : 'Loot plan') + '</small>' + esc(planWords(opt.rule)) + '</p>';
   return h;

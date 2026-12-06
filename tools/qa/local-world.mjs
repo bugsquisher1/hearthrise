@@ -66,7 +66,10 @@
 // process.env; postgres.js resolves to the shim, so no socket can open; every non-local fetch in this process
 // and every non-local browser request is refused and listed. It never reads ~/.supabase-token.
 //
-// NOT COVERED: a minute skip or wait never crosses a UTC day key (use a day skip); the pg_cron jobs other than the tick, the
+// NOT COVERED: a minute skip or wait never crosses a UTC day key (use a day skip). A WORK-DAY READING: a wait that moves an open
+// job's start back past UTC midnight puts that much of its work on the day before, so the Work window's day then reads only today's
+// share (QA pass 18 P2-9: a 10 h job started at 00:07, then `wait 540`, read "8 h 55 m of 10 h" left); check a work day with a day
+// skip, which runs the job on the server's clock as production does. Also not covered: the pg_cron jobs other than the tick, the
 // Hearth's and the trade jobs' minute and Global chat's batch (world.cron runs one by name), in a skip or a day skip alike; pushes authorize nobody (any joined
 // topic hears its frames); bug reports are kept in memory; emails (a new account is confirmed at once); Sentry
 // and PostHog; PostgREST table reads (the client makes none); true concurrency (PGlite is one backend).

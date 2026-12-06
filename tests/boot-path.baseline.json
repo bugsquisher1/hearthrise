@@ -1590,6 +1590,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808350,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/engine-movement: the live engine's movement rules (roles.js stop to shoot and step off, movement.js one hero a tile and the follower wait, pull-cycle.js a pack on the way), +0.1 KB"
       }
     ]
   }

@@ -172,14 +172,13 @@ export const DECLARED_SHIFTS = Object.freeze([
   Object.freeze({ after: '2026-11-27', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'every band re-cut on the clock\'s REF_HERO (12-targets 8.5 item 2)',
     mult: Object.freeze({ killsPerH: 1, levelXpPerH: 1.0006, coinPerH: 1.0097, dealtPerH: 1.0006, takenPerH: 0.9353, healedPerH: 1, storePerH: 0.9894 }) }),
   /* (8) HOW HEROES MOVE IN A FIGHT (lane/engine-movement, 2026-12-06: the combat-movement QA and Tyler's walked-past bats; src/core/hunt roles.js,
-     movement.js, pull-cycle.js): a ranged hero stops to shoot, no hero stops on another's tile, the leader's way in goes round the monsters
-     standing now and a pack on the way is pulled. Krell's fours pull a little sooner. MEASURED by calibration-shift.mjs (2 h x 2 seeds,
-     origin/main 8ab3c7f5db against the lane, sim over sim, geometric mean of the two hunts): the harness hero kills x1.016, Level XP x1.015,
-     coin x1.020, taken x1.040 (x1.030 and x1.050), store x1.011; the played profile (BC-4) kills x1.015, coin x1.009, taken x0.963 (x0.945
-     and x0.981), store x1.000. Taken moves the two profiles apart, so it is declared between them, x1.01, as (5) and (6) set theirs; the
-     Warrens' lone hero read x0.992 to x1.008 on every metric (nothing declared). */
-  Object.freeze({ after: '2026-12-06', grounds: Object.freeze(['krells_hold']), why: 'how heroes move in a fight: stop to shoot, one hero a tile, the way in, a pack on the way (lane/engine-movement)',
-    mult: Object.freeze({ killsPerH: 1.015, levelXpPerH: 1.014, coinPerH: 1.015, dealtPerH: 1.015, takenPerH: 1.01, healedPerH: 1, storePerH: 1.005 }) }),
+     movement.js, pull-cycle.js): a ranged hero in range stops to shoot, so the back row walks less into a brute's reach. MEASURED by
+     calibration-shift.mjs (2 h x 2 seeds, origin/main 3cc2d51aa against the lane, sim over sim): Krell's fours kill, earn and deal x0.999 to
+     x1.002; taken x0.980 and x1.000 on the harness hero, x0.957 and x0.947 on the played profile (BC-4), so x0.97 here, between the two
+     as (5) and (6) set theirs; store x1.038 and x0.998 on the harness, x1.000 played, so x1.01. The Warrens' lone hero read x1.000 on every
+     metric (nothing declared). */
+  Object.freeze({ after: '2026-12-06', grounds: Object.freeze(['krells_hold']), why: 'how heroes move in a fight: a ranged hero in range stops to shoot (lane/engine-movement)',
+    mult: Object.freeze({ takenPerH: 0.97, storePerH: 1.01 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

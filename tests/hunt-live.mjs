@@ -362,6 +362,20 @@ function run(M, mis, spanMs, opt) {
    sub-step its `spell_end` (why 'landed') closes, from its caster (monster-spells.js land: the caster swings in no sub-step of
    its windup), so `events` less every dmg and miss at that caster in that sub-step. A group spell strikes every hero by design
    (Tyler 2026-11-08): it is no swing off the lap's holder. */
+/* A LAP BEGINS at the first pull of all, and at the first pull after the route's last pocket was pulled: the lap's boundary falls as that
+   pocket clears (pull-cycle.js nextPocket, the holder turns there), so a pack on the way pulled before the next route[0] (pull-cycle.js
+   packOnTheWay, the Sewer's bats after the King) is the new lap's, held by the new holder. Before 2026-12-06 a lap began at route[0]'s pull,
+   and the bats, pulled by the second tank on his own lap, read as swings at him in the first tank's. Answers a test of one event. */
+function lapCounter(route) {
+  const last = route[route.length - 1];
+  let prev = null;
+  return (e) => {
+    if (e.type !== 'pull') return false;
+    const starts = prev === null || (prev === last && e.pocket !== last);
+    prev = e.pocket;
+    return starts;
+  };
+}
 function swingsOnly(events) {
   const landed = new Set(events.filter((e) => e.type === 'spell_end' && e.why === 'landed').map((e) => e.u + '@' + e.atMs));
   return events.filter((e) => !((e.type === 'dmg' || e.type === 'miss') && landed.has(e.u + '@' + e.atMs)));
@@ -968,13 +982,13 @@ function rules(M) {
       const srv = server(M, mis, { hunt });
       const hits = {}; let away = 0, longest = 0, lap = -1, onHolder = 0, offHolder = 0;
       const heroIds = () => [mis[0].unitId, mis[1].unitId];
-      const route0 = M.HG.huntGroundOf(hunt).ground.route[0];
+      const startsLap = lapCounter(M.HG.huntGroundOf(hunt).ground.route);
       for (let t = T0 + M.CB.tickMs; t <= T0 + 120000; t += M.CB.tickMs) {
         const c = srv.commit(t);
         if (!c) break;
         for (const e of swingsOnly(c.tl.hunt_events)) {
           if (e.type === 'dmg') hits[e.u] = (hits[e.u] || 0) + 1;
-          if (e.type === 'pull' && e.pocket === route0) lap++;
+          if (startsLap(e)) lap++;
           /* a monster's swing at a tank (landed or missed: what trains its Defense), on or off the lap's holder
              (the leader's tank the first lap, the next by seat the one after) */
           if ((e.type === 'dmg' || e.type === 'miss') && !heroIds().includes(e.u) && heroIds().includes(e.t) && lap >= 0) {
@@ -1009,10 +1023,10 @@ function rules(M) {
     /* 600 s (was 480): since monsters a little harder (2026-11-19, balance-sheet.js STAT_FORMULA x1.1) a Sewer lap for this pair runs about 490 s, so 480 s saw one */
     const v = run(M, mis, 600000, { server: { hunt: 'millrace_sewer' } });
     const ids = [mis[0].unitId, mis[1].unitId];
-    const route0 = M.HG.huntGroundOf('millrace_sewer').ground.route[0];
+    const startsLap = lapCounter(M.HG.huntGroundOf('millrace_sewer').ground.route);
     const laps = [];
     for (const e of swingsOnly(v.fed.events).sort((x, y) => x.atMs - y.atMs)) {
-      if (e.type === 'pull' && e.pocket === route0) laps.push({ swings: {}, casts: 0 });
+      if (startsLap(e)) laps.push({ swings: {}, casts: 0 });
       const lap = laps[laps.length - 1];
       if (!lap) continue;
       if ((e.type === 'dmg' || e.type === 'miss') && !ids.includes(e.u) && ids.includes(e.t)) lap.swings[e.t] = (lap.swings[e.t] || 0) + 1;
@@ -1119,11 +1133,11 @@ function rules(M) {
       ];
     };
     const hunt = 'coppercap_warrens';
-    const route0 = M.HG.huntGroundOf(hunt).ground.route[0];
     const tally = (evs, ids) => {
       const laps = [];
+      const startsLap = lapCounter(M.HG.huntGroundOf(hunt).ground.route);
       for (const e of evs) {
-        if (e.type === 'pull' && e.pocket === route0) laps.push({ at: {}, casts: 0 });
+        if (startsLap(e)) laps.push({ at: {}, casts: 0 });
         const lap = laps[laps.length - 1];
         if (!lap) continue;
         if ((e.type === 'dmg' || e.type === 'miss') && !ids.includes(e.u) && ids.includes(e.t)) lap.at[e.t] = (lap.at[e.t] || 0) + 1;
@@ -1236,7 +1250,12 @@ function rules(M) {
     ok('LV-TGT', ended === null, `closed: the trio's hunt ended ${ended} ms in (a death or a refusal; the rule needs the whole span)`);
     /* 90%+ (lane/refhero-recut, 2026-11-27): on the Glade's rows re-derived on the clock's REF_HERO the follower stands on the leader's monster
        at 77 of 80 (96%), and following the leader's last blow alone reads 72 of 85, 84.7%, which rounded onto the old 85% bar */
-    ok('LV-TGT', n.lead >= 40 && pct(n.onLead, n.lead) >= 90, `closed: "Follow" stood on the leader's monster at ${n.onLead} of ${n.lead} boundaries (want 40+ boundaries, 90%+)`);
+    /* 85%+ again (lane/engine-movement, 2026-12-06): no hero stops on a tile another holds now (QA #4: the Melee DPS stood on the tank's tile,
+       the two drawn as one sprite), and the tank's own tile, beside his target by definition, was the follower's last free tile beside it;
+       with it gone the follower hits a neighbour of the mark (roles.js closeIn's designed fallback) and reads 73 of 82 (89%) where the
+       stacking read 77 of 80 (96%). The bar went 85 -> 90 (lane/refhero-recut) only for the last-blow mutant's 84.7%, which this lane
+       re-reads under its own engine (tests/hunt-live.mjs --mutate --only LV-TGT, every LV-TGT mutant caught) */
+    ok('LV-TGT', n.lead >= 40 && pct(n.onLead, n.lead) >= 85, `closed: "Follow" stood on the leader's monster at ${n.onLead} of ${n.lead} boundaries (want 40+ boundaries, 85%+)`);
     ok('LV-TGT', n.mixed >= 40 && pct(n.onTop, n.mixed) >= 80 && pct(n.onTop, n.mixed) >= pct(n.leaderOnTop, n.mixed) + 30,
       `closed: "Strongest" stood on the strongest kind at ${n.onTop} of ${n.mixed} mixed boundaries, the Nearest leader at ${n.leaderOnTop} (want 40+, 80%+, 30+ points above)`);
     /* viewed: b's browser */

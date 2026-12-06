@@ -240,10 +240,10 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
   Object.freeze({ why: 'every band re-cut on the clock\'s REF_HERO (12-targets 8.5 item 2)',
     mult: Object.freeze({ levelXp: 1, kills: 1, income: 1.003, store: 0.925 }) }),
   /* how heroes move in a fight (lane/engine-movement, 2026-12-06): MEASURED on the two recorded Deadly fours' replay (tests/balance-calibration.mjs
-     DECLARED_SHIFTS (8), calibration-shift.mjs, 2 h x 2 seeds, origin/main 8ab3c7f5db against the lane), the harness and the played profile
-     between: Level XP x1.014, kills x1.015, coin x1.015, store x1.005. Not re-measured on K1's own cell */
-  Object.freeze({ why: 'how heroes move in a fight: stop to shoot, one hero a tile, the way in, a pack on the way (lane/engine-movement)',
-    mult: Object.freeze({ levelXp: 1.014, kills: 1.015, income: 1.015, store: 1.005 }) }),
+     DECLARED_SHIFTS (8), calibration-shift.mjs, 2 h x 2 seeds, origin/main 3cc2d51aa against the lane): Level XP, kills and coin x1.000,
+     store x1.01. Not re-measured on K1's own cell */
+  Object.freeze({ why: 'how heroes move in a fight: a ranged hero in range stops to shoot (lane/engine-movement)',
+    mult: Object.freeze({ levelXp: 1, kills: 1, income: 1, store: 1.01 }) }),
 ]);
 
 /* WHERE THE HARNESS IS KNOWN TO DISAGREE WITH REAL PLAYERS (10-real-players.md section 1). A dive quotes these beside any number they touch. */

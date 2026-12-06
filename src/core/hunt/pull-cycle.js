@@ -295,15 +295,20 @@ function nextPocket(inst, k) {
  * A PACK ON THE WAY (Tyler 2026-12-06: "On depth 4 of 20 (Sewer) after killing the rat king, the party walked right past the swarm of
  * bats"). The route's walk from one pocket to the next crosses other pockets: the Sewer's from the King back to the drain rats runs
  * through the bats' room, Carter's Rest's past the stable trolls, Hask's Ford's past the bannermen, Muster Barrows' past the pikemen
- * (12 to 20 walk-pasts an hour, a party of four at the band's middle). A living pack of another route pocket, nobody's pull, with a
- * monster within HUNT_TUNING.passNotice tiles of the walking leader and in his sight, while he stands inside its area, sees him: he
- * pulls it where he stands, as the route's own pack. Cleared, the route is where it was (runPhase): the party walks on to the pocket it
- * was bound for. Answers that pocket, or -1. (Not in the Burning Tower, whose floors are one room each.)
+ * (12 to 20 walk-pasts an hour, a party of four at the band's middle). A living pack of a route pocket still ahead in this lap, nobody's
+ * pull, with a monster within HUNT_TUNING.passNotice tiles of the walking leader and in his sight, while he stands inside its area, sees
+ * him: he pulls it where he stands, as the route's own pack. Cleared, the route is where it was (runPhase): the party walks on to the
+ * pocket it was bound for. Answers that pocket, or -1. (Not in the Burning Tower, whose floors are one room each.)
  */
 function packOnTheWay(inst, k, p) {
   if (towerOf(inst.ground)) return -1;
   const w = inst.world;
-  for (const q of routeOf(inst)) {
+  const route = routeOf(inst);
+  /* only a pocket whose turn in this lap is still ahead: one the lap has already pulled stands up again behind the party (on the Danger
+     scale a pack is down only a moment), and pulling it every time the walk passes farmed it (Carter's Rest's troll pickers, passed on
+     the way to three later pockets: a Steady four held depth 100 for 64 and earned 1.63x the hours table) */
+  for (let i = (w.routeIdx % route.length) + 1; i < route.length; i++) {
+    const q = route[i];
     if (q === p || !w.packs[q] || !w.packs[q].alive || w.packs[q].aggro || !inArea(inst, q, k.x, k.y)) continue;
     if (packMonsters(inst, q).some((m) => cheb(m, k) <= HUNT_TUNING.passNotice && los(inst.grid, k, m))) return q;
   }
@@ -345,11 +350,7 @@ function travel(inst, sc, k) {
   occupancy(inst);
   const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
     || [mons[0].x, mons[0].y];
-  /* THE WAY IN GOES ROUND THE MONSTERS STANDING NOW (QA 2026-12-06 #9): planned through them, the leader walked into one on his line,
-     stood out the blocked wait and side-stepped round it (a third of the pulls at the Thicket and the Glade, the party copying it on
-     his trail). With no way round them (a closed ring) he walks the plain way and the walled pull above takes him. */
-  setGoal(inst, k, g[0], g[1], (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)));
-  if (!k.path.length) setGoal(inst, k, g[0], g[1]);
+  setGoal(inst, k, g[0], g[1]);
   k.aiMs = AI_REPATH_MS.travel;
 }
 

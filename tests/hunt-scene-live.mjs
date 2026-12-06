@@ -1245,8 +1245,10 @@ async function nodeRules(M) {
       return r;
     };
     /* a death: with its last blow, and the server's engine at that instant ends it at the same boundary */
+    /* (on the Sewer, whose four drain rats fell a frail Level 1 tank on every engine: in the Cellar two misses and the out-of-fight regen of
+       its walk could keep it standing, as lane/engine-movement's way round the cellar rats did) */
     {
-      const r = play([frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]);
+      const r = play([frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))], 'millrace_sewer');
       const ask = r.till(30000), end = r.link.engine.end();
       ok('LV-44', !!ask && !!end, 'CONTROL: the frail hero never fell in 30 s');
       if (ask && end) {
@@ -1259,7 +1261,7 @@ async function nodeRules(M) {
         /* answered short of it: again, as the end's, backing off as a start point's ask; a frame and a floor's start point change nothing */
         r.check(end.at - 4000);
         ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs, `answered short of the end it wants ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
-        const floor = LIVE_H.server(LM, [frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1))]).live('a');
+        const floor = LIVE_H.server(LM, [Object.assign(frail(LIVE_H.memberOf(LM, 'a', 0, 'tank', 1)), { huntId: 'millrace_sewer' })], { hunt: 'millrace_sewer' }).live('a');
         r.check(null, { hunt_live: floor });
         ok('LV-44', r.link.want && r.link.confirming() === 'end' && r.link.askDelayMs(NaN) === askMs * 2, `a floor's start point short of the end left it wanting ${r.link.want}, ${r.link.confirming()} in ${r.link.askDelayMs(NaN)} ms`);
         r.link.missed(); r.link.missed();
@@ -1342,7 +1344,7 @@ async function nodeRules(M) {
       if (!Number.isInteger(me) || !Number.isInteger(mate)) return;
       frames++;
       if (named === null) { named = s - T0; cs.timeline.subscribe((ev) => {
-        if (ev.type === 'dmg' && ev.t === me) note('hit', cs.now());
+        if (ev.type === 'dmg' && ev.t === me) note('blow', cs.now());
         if (ev.type === 'cast' && ev.u === mate) note('mateCast', cs.now());
         if (ev.type === 'eat' && ev.u === me) note('eat', cs.now());
         if (ev.type === 'cast' && ev.u === me) note('cast', cs.now());
@@ -1359,6 +1361,9 @@ async function nodeRules(M) {
       if ((food ? food.qty : 0) !== START - ((since && since.used.cooked_shrimp) || 0) || M.HUDP.stockNow(START, since && since.used, 'cooked_shrimp') !== (food ? food.qty : 0)) off.food++;
       if (f.hero && f.hero.bar !== undefined && f.hero.bar < 1 && !(f.hero.mana >= 0 && f.hero.mana <= 1)) off.bar++;
       for (const [k, n] of [['mana', v.mana], ['mateMana', other && other.mana]]) { if (full.has(k) && n < full.get(k) && first[k] === undefined) first[k] = cs.now(); full.set(k, Math.max(n ?? 0, full.get(k) ?? 0)); }
+      /* THE FIRST HIT THE SCREEN PLAYS is the first frame the canvas draws the hero hurt, after a blow: a blow its own instant heals away (the
+         bar's food under 90% eaten in the same sub-step, lane/engine-movement's Cellar opening) moves no bar, so it is no hit to time */
+      if (seen.blow !== undefined && seen.hit === undefined && bar && bar.hp < bar.maxHp) note('hit', cs.now());
       for (const [k, moved] of [['hp', bar && bar.hp < bar.maxHp && v.hp < bar.maxHp], ['food', food && food.qty < START]]) if (moved && first[k] === undefined) first[k] = cs.now();
       if (first.row === undefined && M.HUDP.heroNow(cs, { supplies: [], waste: 0, balance: 0 }).supplies.some((x) => x.item === 'cooked_shrimp' && x.count > 0)) first.row = cs.now();
       rows = since; cost = v.mana;

@@ -383,7 +383,9 @@ const cases = {
       const a = member(M, 'a', { unitId: 1, seat: 0, hp: 5000, maxHp: 5000 }), b = member(M, 'b', { unitId: 2, seat: 1, hp: 5000, maxHp: 5000 });
       const snap = a.snapshot;
       a.snapshot = (st) => Object.assign(snap(st), { resistPm: { frost: 500 } });
-      const fx = spanFixture(M, 11, { members: [a, b], spanMs: 90000, ground: EAST_ROOM_START() });
+      /* (set down in the east room, for three minutes: from the corridor the packs on the way are pulled first, packOnTheWay, and the
+         room's rats cast too few strikes in 90 s for the resisting hero's top to show) */
+      const fx = spanFixture(M, 11, { members: [a, b], spanMs: 180000, ground: EAST_ROOM_START() });
       const text = JSON.parse(runSpan(M, fx, []));
       const by = (u) => text.events.filter((e) => e.type === 'dmg' && e.ability === 't_group' && e.t === u).map((e) => e.amount);
       const A = by(1), B = by(2);

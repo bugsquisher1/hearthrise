@@ -268,7 +268,7 @@ const CASES = {
       const ground = groundRow(), grid = gridOf(M);
       const ms = [member(M, 'a', { seat: 0, maxHp: 60, hp: 60, maxHit: 12 }), member(M, 'b', { seat: 1, maxHp: 30, hp: 30, maxHit: 12 })].slice(0, seats.length);
       for (const m of ms) m.hero = { ...m.hero, ...(plan || {}) };
-      ms.forEach((m, i) => { const st = seats[i]; if (st.role) m.hero = { ...m.hero, role: st.role, range: 7 }; m.hero.settings = st.row ? { row: st.row } : null; });
+      ms.forEach((m, i) => { const st = seats[i]; if (st.role) m.hero = { ...m.hero, role: st.role, range: 7 }; m.hero.settings = st.row ? { row: st.row } : (st.settings || null); });
       const ctx = { tickMs: 2000, seed: (d, i) => M.rng.hashSeed('roles', 3, d, i), monsters: M.MONSTERS, ground, grid };
       const edges = [T0, ...cuts, T0 + SPAN];
       let w = null, next = T0;
@@ -295,8 +295,10 @@ const CASES = {
     if (run(null, 'brute', []).key !== run(null, undefined, []).key) return 'with no stance a role changed the hunt';
     /* THE CLOSE, BOTH PATHS (12-targets 8.9.1): a frontless pair (a Ranger pulls, a Mage behind it) against brutes. With no front row the
        brutes run to the hero nearest them, so the Mage takes blows (none with no role: every monster on the puller), and the pair, pinned
-       where it is caught, walks under four fifths of the tiles; the same hunt in one window and in 10 s windows */
-    const pair = [{ role: 'ranger' }, { role: 'mage' }];
+       where it is caught, walks under four fifths of the tiles; the same hunt in one window and in 10 s windows. The Mage closes in (Chase on,
+       distance 2): since lane/engine-movement a kiting Mage stands and shoots from behind its puller, out of every brute's way, so the
+       pack's nearest hero was always the Ranger it pinned, and only the old kite's back-and-forth ever brought the Mage within reach */
+    const pair = [{ role: 'ranger' }, { role: 'mage', settings: { chase: true, dist: 2 } }];
     const fl = run(plan, 'brute', [], pair), flPlain = run(plan, undefined, [], pair);
     if (flPlain.b !== 0 || !(flPlain.a > 0)) return 'CONTROL: with no role the frontless pair\'s Mage took ' + flPlain.b + ' blows, the puller ' + flPlain.a;
     if (!(fl.b > 0)) return 'with no front row the brutes never reached the Mage behind the puller (the pack took the puller alone)';

@@ -71,6 +71,7 @@ async function boot() {
   const { HARNESS } = await import('../../tests/hunt-sessions-settle.mjs');
   const P = await import('../../tests/per-player-cost.mjs');
   const { db } = await bootReplay();
+  await (await import('../../tests/_fuel-runs.mjs')).plantFuelRuns(db);   // town_hour_bench's retired fuel run, the inert bench
   await HARNESS.pinDice(db);
   await db.exec(`set track_functions = 'all'`);
   const M = await HARNESS.loadEdge(HARNESS.ROOT);

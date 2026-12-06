@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead.png",
   "size": [2048,1208],
-  "pixels": "ecb921696a9f54999187f166fff85b447f8d46a18386d3b3abc73e0ca1a5cdd5",
+  "pixels": "a0581919db5721c27d3284d1028c3287c02653099488fdfe68458e2e66dbaa89",
   "sprites": {
     "barn_spider": {
       "class": "vermin",
@@ -411,6 +411,33 @@
         }
       }
     },
+    "wk_fence_run": {
+      "class": "bulky",
+      "layer": "prop",
+      "frame": [38,22],
+      "anchor": [19,21],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 22,
+      "contact": [1,29],
+      "shadow": {
+        "kind": "ellipse",
+        "w": 26,
+        "h": 9,
+        "dx": 2,
+        "dy": 2
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[608,1156]]
+          }
+        }
+      }
+    },
     "wk_footbridge": {
       "class": "bridge",
       "layer": "decal",
@@ -422,6 +449,58 @@
       "height": 35,
       "contact": [2,153],
       "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[372,1156]]
+          }
+        }
+      }
+    },
+    "wk_hay_rick": {
+      "class": "bulky",
+      "layer": "prop",
+      "frame": [38,28],
+      "anchor": [19,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [11,26],
+      "shadow": {
+        "kind": "ellipse",
+        "w": 26,
+        "h": 9,
+        "dx": 2,
+        "dy": 2
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[569,1156]]
+          }
+        }
+      }
+    },
+    "wk_hen_coop": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 36,
+      "contact": [3,10],
+      "shadow": {
+        "kind": "cast",
+        "height": 36,
+        "base": [3,10]
+      },
       "anims": {
         "idle": {
           "fps": 0,
@@ -449,6 +528,56 @@
           "loop": false,
           "dirs": {
             "s": [[0,0]]
+          }
+        }
+      }
+    },
+    "wk_scarecrow": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 35,
+      "contact": [16,25],
+      "shadow": {
+        "kind": "cast",
+        "height": 35,
+        "base": [16,25]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[333,1156]]
+          }
+        }
+      }
+    },
+    "wk_well_head": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,34],
+      "anchor": [19,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [6,29],
+      "shadow": {
+        "kind": "cast",
+        "height": 33,
+        "base": [6,29]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[530,1156]]
           }
         }
       }

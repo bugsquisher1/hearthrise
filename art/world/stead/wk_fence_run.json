@@ -1,0 +1,35 @@
+{
+  "id": "wk_fence_run",
+  "class": "bulky",
+  "style": "s1",
+  "material": "native",
+  "source": "wk_fence_run.png",
+  "frame": [
+    38,
+    22
+  ],
+  "anchor_px": [
+    19,
+    21
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "42e38667-de9b-4bc0-bca8-3cc5ed2b56fa",
+    "name": "S1 Fence Run"
+  },
+  "notes": "Ported from PixelLab object 42e38667-de9b-4bc0-bca8-3cc5ed2b56fa (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

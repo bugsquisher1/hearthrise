@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "337f7a9783015bd7",
+ "authored": "312a32a216037cb3",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,13 +63,13 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 246,
+  "levers": 247,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 11,
    "level-scaling": 9,
    "weapon-power": 6,
-   "spells": 15,
+   "spells": 16,
    "healing-shielding": 2,
    "armor-mitigation": 6,
    "resistances": 5,
@@ -89,14 +89,14 @@
   "byClass": {
    "global": 138,
    "archetype": 30,
-   "content": 51,
+   "content": 52,
    "exception-intentional": 18,
    "exception-accidental": 9
   },
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 78,
+   "patch": 79,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 40,
    "not-playable:harness-fixed": 6,
@@ -106,7 +106,7 @@
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 140,
+   "asserted": 141,
    "mentioned only": 86,
    "none": 20
   },
@@ -118,10 +118,10 @@
  },
  "census": {
   "bindings": 741,
-  "typed": 21634,
+  "typed": 21625,
   "files": 258,
-  "lever": 305,
-  "notLever": 436,
+  "lever": 304,
+  "notLever": 437,
   "unclaimed": 0
  },
  "problems": [],
@@ -1278,8 +1278,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 25,
-     "carrying": 25,
+     "rows": 24,
+     "carrying": 24,
      "distinct": 3,
      "low": 0,
      "high": 1600
@@ -2695,9 +2695,9 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 25,
-     "carrying": 14,
-     "distinct": 13,
+     "rows": 24,
+     "carrying": 13,
+     "distinct": 12,
      "low": 390,
      "high": 1400
     }
@@ -2710,6 +2710,78 @@
     }
    ],
    "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "spell.alone",
+   "category": "spells",
+   "name": "The alone rule: a strike lands harder alone",
+   "sites": [],
+   "definition": "a row's hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast's power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)",
+   "range": "whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)",
+   "touches": "a lone hero's kill speed on the moves that carry it; no party moves",
+   "outcomes": [
+    "dps",
+    "dpsHero",
+    "ttkS",
+    "killsPerH",
+    "levelXpPerH",
+    "netPerH",
+    "hoursPerLevel",
+    "xContract"
+   ],
+   "formulas": [
+    "C-SPELL-HIT"
+   ],
+   "reach": {
+    "feeds": 2,
+    "closure": 78
+   },
+   "class": "content",
+   "change": "mixed: ",
+   "tests": {
+    "asserts": [
+     {
+      "file": "tests/hunt-core/silent-triggers.mjs",
+      "what": "alone-rule",
+      "reads": [
+       "ABILITIES",
+       "alonePmOf"
+      ]
+     },
+     {
+      "file": "tests/hunt-core/conditions.mjs",
+      "what": "alone-rule-both-paths",
+      "reads": [
+       "ABILITIES",
+       "alonePmOf"
+      ]
+     }
+    ],
+    "mentions": [],
+    "mentionCount": 0,
+    "verdict": "asserted"
+   },
+   "perturb": {
+    "kind": "patch",
+    "note": "a patch on one row's line (no knob: the spell rows are content)",
+    "existingPatches": []
+   },
+   "rows": {
+    "what": "aloneHitPm on ABILITIES rows",
+    "homes": [
+     "src/data/abilities.js#ABILITIES"
+    ],
+    "today": {
+     "table": "src/data/abilities.js ABILITIES",
+     "rows": 24,
+     "carrying": 1,
+     "distinct": 1,
+     "low": 2000,
+     "high": 2000
+    }
+   },
+   "flags": [],
+   "evidence": "MEASURED (tools/balance-program/redesign/spells/spell-run.mjs plan H1, Muster Barrows L60 Steady, 6 paired seeds x 8 h, lane/undertow-road: a lone Healer 128,439 Level XP a hero-hour against 129,328 with Undertow and 117,544 with neither)"
   },
   {
    "id": "spell.floor",
@@ -2757,8 +2829,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 25,
-     "carrying": 24,
+     "rows": 24,
+     "carrying": 22,
      "distinct": 12,
      "low": 2,
      "high": 18
@@ -2819,8 +2891,8 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 25,
-     "carrying": 25,
+     "rows": 24,
+     "carrying": 24,
      "distinct": 8,
      "low": 2000,
      "high": 60000
@@ -2882,16 +2954,16 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
-      "carrying": 25,
+      "rows": 24,
+      "carrying": 24,
       "distinct": 11,
       "low": 0,
       "high": 120
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
-      "carrying": 85,
+      "rows": 24,
+      "carrying": 80,
       "distinct": 37,
       "low": 6,
       "high": 249
@@ -2951,7 +3023,7 @@
     ],
     "today": {
      "table": "src/data/abilities.js ABILITIES",
-     "rows": 25,
+     "rows": 24,
      "carrying": 8,
      "distinct": 5,
      "low": 5,
@@ -3026,7 +3098,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 3,
       "distinct": 1,
       "low": 8,
@@ -3034,7 +3106,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 1,
       "distinct": 1,
       "low": 4,
@@ -3042,7 +3114,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 3,
       "distinct": 1,
       "low": 8,
@@ -3800,7 +3872,6 @@
    "rows": {
     "what": "the other default triggers",
     "homes": [
-     "src/data/rule-subjects.js#UNDERTOW_WHEN",
      "src/data/rule-subjects.js#RAKING_WHEN",
      "src/data/rule-subjects.js#HOARFROST_WHEN"
     ]
@@ -3857,7 +3928,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 3,
       "distinct": 3,
       "low": 1600,
@@ -3865,7 +3936,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 3,
       "distinct": 3,
       "low": 1910,
@@ -3889,7 +3960,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 387,
+     "line": 385,
      "text": "lane: 'heal', cdMs: 6000, mana: 15, target: 'self', healHpPm: 110, whenBelowPct: 50, magicXpMult: 250 }),",
      "binding": "ABILITIES"
     }
@@ -4845,7 +4916,7 @@
     "today": [
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -4853,7 +4924,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -4861,7 +4932,7 @@
      },
      {
       "table": "src/data/abilities.js ABILITIES",
-      "rows": 25,
+      "rows": 24,
       "carrying": 0,
       "distinct": 0,
       "low": null,
@@ -10818,7 +10889,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 71,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12522,13 +12593,13 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 73,
+     "line": 74,
      "text": "pointSharePm: 333,",
      "binding": "TALENT_RULES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 79,
+     "line": 80,
      "text": "healInCapPm: 300,",
      "binding": "TALENT_RULES"
     }
@@ -12576,10 +12647,12 @@
     ],
     "mentions": [
      "tests/content-coherence.mjs",
+     "tests/envelope-contract.mjs",
      "tests/hunt-core/talent-effects.mjs",
-     "tests/hunt-core/talents.mjs"
+     "tests/hunt-core/talents.mjs",
+     "tests/hunt-sessions-settle.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12598,25 +12671,25 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 90,
+     "line": 91,
      "text": "Object.freeze({ upTo: 20, borderPm: 500, havoraPm: null }),",
      "binding": "BORROW_BANDS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 91,
+     "line": 92,
      "text": "Object.freeze({ upTo: 50, borderPm: 800, havoraPm: null }),",
      "binding": "BORROW_BANDS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 95,
+     "line": 96,
      "text": "export const BORROW_OPEN = Object.freeze({ openFloor: 20, openLevel: POWER_LEDGER.rampLevel, openRound: 10 });",
      "binding": "BORROW_OPEN"
     },
     {
      "file": "src/data/talents.js",
-     "line": 119,
+     "line": 120,
      "text": "shelter: 1.4,",
      "binding": "BORROW_VALUES"
     }
@@ -12684,85 +12757,85 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 212,
+     "line": 213,
      "text": "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),",
      "binding": "HEARTH_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 274,
+     "line": 275,
      "text": "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),",
      "binding": "SHIELD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 333,
+     "line": 334,
      "text": "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),",
      "binding": "RESTORATION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 616,
+     "line": 617,
      "text": "effects: [react('challenge_self_heal', 'taunt', 'heal', { pm: 30, to: 'self' }), mod('*heal', { outPm: -30 })] }),",
      "binding": "BORDER_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 611,
+     "line": 612,
      "text": "options: [opt('healing_shelter', 'Healing Shelter', 'Shelter heals 50% of the shield', [mod('shelter', { healOfShieldPm: 500 })], true),",
      "binding": "BORDER_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 347,
+     "line": 348,
      "text": "[opt('heavy_strike', 'Heavy Strike', '+30% damage · +2 s cooldown', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 399,
+     "line": 400,
      "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 440,
+     "line": 441,
      "text": "[opt('deep_cuts', 'Deep Cuts', 'Bleed lasts 50% longer', [mod('rend', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 483,
+     "line": 484,
      "text": "[opt('aimed_shot', 'Aimed Shot', '+25% damage · +3 mana', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
      "binding": "RANGED_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 548,
+     "line": 549,
      "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · −20% damage',",
      "binding": "DESTRUCTION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 637,
+     "line": 638,
      "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Cut: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
      "binding": "MORE_BORDERS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 374,
+     "line": 375,
      "text": "[opt('riposte', 'Riposte', 'After Parry: +4% damage for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 413,
+     "line": 414,
      "text": "[opt('long_stagger', 'Long Stagger', 'Stagger: Chill 4 s', [react('stagger_chill', 'hit', 'status', { of: 'stagger', status: 'chill' })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 457,
+     "line": 458,
      "text": "[opt('deep_gash', 'Deep Gash', 'Bleed +3 s', [mod('gash', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     }
@@ -13140,13 +13213,15 @@
      }
     ],
     "mentions": [
+     "tests/envelope-contract.mjs",
      "tests/hunt-core/amount.mjs",
+     "tests/imbue-apply.mjs",
      "tests/imbue.mjs",
      "tests/tp-im-server.mjs",
      "tests/trade-formulas.mjs",
      "tests/worn-imbues-db.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14391,7 +14466,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 71,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14422,13 +14497,13 @@
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 276,
+     "line": 279,
      "text": "export const VENDOR_RAW_RATE = 0.20;",
      "binding": "VENDOR_RAW_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 293,
+     "line": 296,
      "text": "export const SHOP_BUYBACK_RATE = 0.5;",
      "binding": "SHOP_BUYBACK_RATE"
     }
@@ -14704,11 +14779,12 @@
      }
     ],
     "mentions": [
+     "tests/econ-levers.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunting-blocks.mjs",
      "tests/work-blocks.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14755,11 +14831,12 @@
      }
     ],
     "mentions": [
+     "tests/econ-levers.mjs",
      "tests/hunt-core/sewer.mjs",
      "tests/hunting-blocks.mjs",
      "tests/work-blocks.mjs"
     ],
-    "mentionCount": 3,
+    "mentionCount": 4,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14807,14 +14884,14 @@
     "mentions": [
      "tests/conservation-fuzz.mjs",
      "tests/death-popup.mjs",
+     "tests/hunt-core/fixtures/play-ground.mjs",
      "tests/hunt-core/roles.mjs",
+     "tests/hunt-core/talents.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
-     "tests/item-standing.mjs",
-     "tests/live-settlement.mjs",
-     "tests/lone-ranged.mjs"
+     "tests/item-standing.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14862,14 +14939,14 @@
     "mentions": [
      "tests/conservation-fuzz.mjs",
      "tests/death-popup.mjs",
+     "tests/hunt-core/fixtures/play-ground.mjs",
      "tests/hunt-core/roles.mjs",
+     "tests/hunt-core/talents.mjs",
      "tests/hunt-sessions-settle.mjs",
      "tests/hunt-summary.mjs",
-     "tests/item-standing.mjs",
-     "tests/live-settlement.mjs",
-     "tests/lone-ranged.mjs"
+     "tests/item-standing.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 20,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15561,10 +15638,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15641,10 +15719,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15701,10 +15780,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15753,10 +15833,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15813,10 +15894,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15867,10 +15949,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15926,10 +16009,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -15978,10 +16062,11 @@
      "tests/catalogue-coherence.mjs",
      "tests/envelope-contract.mjs",
      "tests/kit-recipes.mjs",
+     "tests/supplies-catalogue.mjs",
      "tests/trade-formulas.mjs",
      "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 6,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16511,7 +16596,7 @@
      "tests/room-identity-perks.mjs",
      "tests/room-purpose.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -16972,9 +17057,10 @@
     "asserts": [],
     "mentions": [
      "tests/companion-perk.mjs",
-     "tests/companion-xp.mjs"
+     "tests/companion-xp.mjs",
+     "tests/vendor-shop-arbitrage.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17761,6 +17847,10 @@
    "why": "a memo bound (256 borrow lists kept a grant): a cache size, no outcome reads it (lane/e5-borrowing)"
   },
   {
+   "at": "src/core/talents.js#standingBuild",
+   "why": "a memo bound (512 Levels of the standing rule's build kept a standing): a cache size, no outcome reads it (lane/arm-talents-temper)"
+  },
+  {
    "at": "src/data/talents.js#road",
    "why": "a road's rank stones numbered 1 to 5 (17 section 2's shape): ids, no value"
   },
@@ -17981,6 +18071,7 @@
   "src/data/abilities.js#ABILITIES": {
    "pin": "keys",
    "keys": [
+    "aloneHitPm",
     "ammo",
     "base",
     "bonusPct",
@@ -18107,14 +18198,6 @@
     "v",
     "warband_bulwark"
    ],
-   "bindings": 1
-  },
-  "src/data/rule-subjects.js#UNDERTOW_WHEN": {
-   "pin": "count",
-   "keys": [
-    "value"
-   ],
-   "typed": 1,
    "bindings": 1
   },
   "src/data/rule-subjects.js#RAKING_WHEN": {

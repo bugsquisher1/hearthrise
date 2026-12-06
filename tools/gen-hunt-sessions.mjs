@@ -421,7 +421,11 @@ export const WORLD_FIELDS_READ = Object.freeze({
    0): a crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds through catalogue.js
    vendorPriceOf), so no plot mints NPC gold, and a pressed drink no longer counts its crop at the Pull job's work. No ground, spawn, kill bound,
    limit, end reason or world shape moves. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price). */
-export const OUT_NAME = '1138-plot-sale-hunt-sessions-catalogue.generated.sql';
+/* 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; 23-spell-audit.md section 4: Undertow
+   cut into the alone rule): 1138 is APPLIED history and this forward file carries it whole. Only hr_hunt_abilities moves: undertow leaves (a slot
+   naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Green Sickness's alone rule
+   (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
+export const OUT_NAME = '1148-undertow-cut-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -1208,7 +1212,12 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
--- NEW IN THIS FILE (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets 25.2). It carries
+-- NEW IN THIS FILE (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
+--   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
+--   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
+--   reason or world shape moves. ORDER: the sequence in its name, before 1149-undertow-cut-rune-spells (its self-check compares hr_hunt_abilities'
+--   rune rows) and 1150-undertow-cut. EDGE: the hr-accrue carrying the same src/core and src/data right after 1150.
+-- CARRIED FROM 1138-plot-sale-hunt-sessions-catalogue (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets 25.2). It carries
 --   1069-gear-phase-b-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached 0): a
 --   crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds: a vine's every harvest x
 --   the roll's top plus the perk stack's most x a try's set), so the best roll on the best-perked plot sells for at most its seed and no plot mints

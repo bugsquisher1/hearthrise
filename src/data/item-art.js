@@ -338,11 +338,11 @@ export const ITEM_ART_SET = 'pixel';
 export const PIXEL_DIR = 'assets/icons-bundle/pixel/items/';
 
 /* THE ABILITY ICONS: 32x32 pixel tiles, one per ability, under assets/icons-bundle/pixel/abilities/<id>.png
-   (ported from the hunt sim's set, the same 32 px grid as the items; Mend, Rend, Protective Ward, Undertow, Frost Slam,
+   (ported from the hunt sim's set, the same 32 px grid as the items; Mend, Rend, Protective Ward, Frost Slam,
    Shelter, Stagger, Parry and Gash are drawn in that family by tools/world-art/ability-tiles.mjs). A new ability with no tile is a tests/pixel-icons.mjs finding. */
 export const ABILITY_DIR = 'assets/icons-bundle/pixel/abilities/';
 export const ABILITY_ART = Object.freeze(['challenge', 'flame_strike', 'power_strike', 'stagger', 'rend', 'hunters_mark', 'flame_volley', 'precision_shot',
-  'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'undertow', 'mend', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
+  'fireball', 'frost_lance', 'arcane_barrier', 'greater_mend', 'circle_of_renewal', 'green_sickness', 'protective_ward', 'mend', 'hoarfrost', 'raking_shot', 'turning_cut', 'spring_tide',
   'frost_slam', 'shelter', 'parry', 'gash']);
 
 /* THE SHOP'S BASIC SUPPLIES (salted food, thin drinks, plain ammo) are not items, so they are not under

@@ -293,6 +293,12 @@ const SEED = '-4611686018427387904';
    loot (catalogue.js vendorPriceOf), and src/data/loot-sale.js dials only the open grounds now: Grave Dust and Gold Bars, which Muster drops,
    sold at the staged Catacomb wings' x1 (19 and 16) and now at the shipped grounds' 0.7 (13 and 11), the price hr_hunt_vendor_value already
    paid. Proof: the base's src/data/loot-sale.js laid back over this tree holds all five old pins (exit 0, 11 mutants caught). */
+/* RE-PINNED 2026-12-05 (lane/undertow-road, 23-spell-audit.md section 4: Undertow cut into the alone rule; the Talents switch on), THE TALLY ONLY of the
+   four scenarios with a Healer (warrens-4, glade-4, sewer-2, muster-steps-4, from settle 1): every world and timeline hash and every kill count held
+   (245 / 520 / 148 / 108 / 171), glade-1-kite held whole. Cause: the Healer's default bar loses d_undertow (src/data/rule-subjects.js), so the report's
+   bar rows drop it and Spring Tide's slot moves 8 -> 7 (warrens-4's settle-1 members diffed against origin/main: that row and that index, nothing
+   else). Undertow never fired in a party and Green Sickness's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
+   none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -62,7 +62,7 @@ function openedOf(b) {
     /* a Catacomb key's armor piece, its slot and weight (2027-05-08-catacombs.sql), or none */
     armor: id(o.armor), slot: id(o.armor) ? id(o.slot) : null, weight: id(o.armor) ? id(o.weight) : null,
     outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,
-    /* the Signature this key found and its piece (1142-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
+    /* the Signature this key found and its piece (1161-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
     signature: id(o.signature), piece: id(o.signature) && typeof o.piece === 'string' && PIECE_ID.test(o.piece) ? o.piece : null }));
   const haul = {};
   if (isObj(b.haul)) for (const [id, q] of Object.entries(b.haul)) if (WORD.test(id) && Number.isSafeInteger(q) && q > 0) haul[id] = q;

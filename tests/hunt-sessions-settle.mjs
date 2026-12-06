@@ -3475,7 +3475,7 @@ const DB_ARMS = {
       if (!(score > mark0)) problems.push(`${path}: CONTROL: the hero scores ${score} against a mark of ${mark0}, so the old ratchet would not have moved either`);
       if (await mark() !== mark0) problems.push(`${path}: the renown mark moved ${mark0} -> ${await mark()}`);
       // ── the switch ON: the counter comes back, and counts exactly what dropped: what the hunt looted (the server's tally of what
-      //    landed, before the cover sold any) and, on the lit company flame (1140-arm-inner-flame.sql), the Remains the fire took as
+      //    landed, before the cover sold any) and, on the lit company flame (1158-arm-inner-flame.sql), the Remains the fire took as
       //    they dropped (hunt_flame.burned: found, then burned). The bag's gain alone misses both. ──
       await flip('everyone');
       const looted = async () => (await one(db, 'select coalesce(loot, \'{}\'::jsonb) from public.hunt_session_tally where session_id = $1', [h.sid])) || {};

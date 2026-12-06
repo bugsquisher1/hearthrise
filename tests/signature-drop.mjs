@@ -116,7 +116,7 @@ const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
 const cases = {
   'SD-1': async (M) => {
-    if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures drop in v0.3.0 (1139-arm-signatures.sql)';
+    if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures drop in v0.3.0 (1156-arm-signatures.sql)';
     const SD = M.SG.SIGNATURE_DROPS;
     const want = Object.values(THE_23).flat().sort((a, b) => a - b);
     const have = Object.keys(SD).map((id) => (M.SG.SIGNATURES[id] || {}).n).sort((a, b) => a - b);

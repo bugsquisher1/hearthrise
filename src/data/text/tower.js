@@ -108,7 +108,7 @@ export const TOWER_TEXT = Object.freeze({
   plus: '+{plus}',
   /* THE SUPER-RARE OUTFIT (the Key Warden, 2027-04-27-tower-chest.sql hr_chest_outfits): its chance on the key's tip, its label in the loot */
   outfit_chance: '{name}: {pct}',
-  /* THE CHEST'S SIGNATURES (1142-chest-signatures.sql): each one a key's lock finds, on its tip */
+  /* THE CHEST'S SIGNATURES (1161-chest-signatures.sql): each one a key's lock finds, on its tip */
   signature_chance: '{name} (Signature): {pct}',
   super_rare: 'Super Rare',
   not_ready: 'Not available yet',

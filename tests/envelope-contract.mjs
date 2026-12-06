@@ -429,7 +429,7 @@ function contract(R, cs, body, tl) {
   const pc = R.PC.piecesOf(cs);
   need('pieces', !!body.pieces && Array.isArray(body.pieces.pieces) && !!pc && pc.pieces.length === 0 && isNum(pc.sellLeft) && R.PC.freePiecesOf(cs).length === 0,
     'piecesOf yields ' + JSON.stringify(pc) + ' from ' + JSON.stringify(body.pieces));
-  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): LIT at the chain end (1140-arm-inner-flame.sql), so
+  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): LIT at the chain end (1158-arm-inner-flame.sql), so
      the reader yields the server's own numbers (Level, height, room, luck, burn rate, stoke rule, fuel bands) and the hero's hunts as the server
      lists them, and no hunt the server did not list (tests/flame-client.mjs reads a planted section, tests/flame-settle-db.mjs the server) */
   const fo = R.FL.flameOf(cs), fb = body.flame;

@@ -836,7 +836,7 @@ async function shellGuard() {
        (hr_trait_drops_of, server rows only), built by hunt-settle.js traitDropsOf only when the read's `instance.trait_drops` is true
        (the server's switch); never hr_state_of, never a client field. */
     'traitDrops',
-    /* THE SIGNATURE ROLL (1138-signature-drops.sql): the instance read's `instance.signature_drops` (the server's `signatures` switch),
+    /* THE SIGNATURE ROLL (1155-signature-drops.sql): the instance read's `instance.signature_drops` (the server's `signatures` switch),
        built by hunt-settle.js signatureDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
     'signatureDrops',
     /* THE INNER FLAME (1074-inner-flame-luck.sql): the fire's fuel items, the instance read's `flame` (the server's hr_flame_fuel rows,

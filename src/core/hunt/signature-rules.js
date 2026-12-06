@@ -3,7 +3,7 @@
 // 2026-11-26; docs/design/redesign/15-signature-candidates.md "How Signatures work" and "Decision: count and size"; the rows are
 // src/data/signatures.js).
 //
-// LIVE IN v0.3.0 (lane/cloud-signatures-drop; SIGNATURE_RULES.live, the server's `signatures` switch, 1139-arm-signatures.sql): the engine
+// LIVE IN v0.3.0 (lane/cloud-signatures-drop; SIGNATURE_RULES.live, the server's `signatures` switch, 1156-arm-signatures.sql): the engine
 // plays the Signature a hero WEARS (`wornSignature` on its hero: the id of the first Signature it equipped, the server's projection,
 // hr_worn_signature_of), and no other server or client file hands one (tests/hunt-core/signature-rules.mjs live). The Lab and the tests hand
 // it too. With none, the boundary writes nothing.

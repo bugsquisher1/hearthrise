@@ -112,7 +112,7 @@
 //                     Blunted, the Hat's reflected blows, the Tooth's second hit, the Ring's Stoked caster and the Key's heal show on its
 //                     events, and each settles the same in 10-minute and 100-second windows; batch 5's on Carter's Rest, whose monsters wind
 //                     up (the Brace, the Maul's shields, the Hooks' Whetted, the Candle's saved Lance, the Apron's second heal)
-//   live              (lane/cloud-signatures-drop, 2026-12-05) SIGNATURE_RULES.live is true (1139-arm-signatures.sql lights the server's
+//   live              (lane/cloud-signatures-drop, 2026-12-05) SIGNATURE_RULES.live is true (1156-arm-signatures.sql lights the server's
 //                     `signatures`: a red if a release turns it back off), and still no src or server file but the engine's three readers and
 //                     the settle's projection of the server's read names `wornSignature`; a hero with none writes no field
 //
@@ -1714,9 +1714,9 @@ const cases = {
     return null;
   },
   live: (M) => {
-    /* LIVE (lane/cloud-signatures-drop, 2026-12-05): the 23 drop and a worn one plays in v0.3.0, on the server's switch (1139-arm-signatures.sql
+    /* LIVE (lane/cloud-signatures-drop, 2026-12-05): the 23 drop and a worn one plays in v0.3.0, on the server's switch (1156-arm-signatures.sql
        lights `signatures`); the data's twin says so, and a release that turns them back off turns this red */
-    if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures play in v0.3.0 (1139-arm-signatures.sql)';
+    if (M.SG.SIGNATURE_RULES.live !== true) return 'SIGNATURE_RULES.live is ' + M.SG.SIGNATURE_RULES.live + ': Signatures play in v0.3.0 (1156-arm-signatures.sql)';
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_signature`, null while
        the server's `signatures` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/signature-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js']);

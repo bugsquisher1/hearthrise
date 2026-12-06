@@ -203,8 +203,8 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    forward file AFTER 1069, never 1065 re-rendered. ORDER: after 1069, 1079 and 1082 (hr_item_buffs without the cut foods). */
 /* THE OLD INNER FLAME SKILL RETIRES (lane/cloud-retire-flame-skill, 2026-12-05; 09-crafting.md 4.13 row 3, 4.17): 1085 is APPLIED
    history and this file carries it whole. hr_skills loses `inner_flame`, hr_activities the Great Hearth's `fuel_*` runs (the last artisan
-   rows). ORDER: after 1141-retire-flame-skill.sql, which deletes every player_skills row of the skill and idles every pointer on a run. */
-const OUT = join(ROOT, 'supabase', 'migrations', '1142-retire-flame-skill-items-catalogue.generated.sql');
+   rows). ORDER: after 1160-retire-flame-skill.sql, which deletes every player_skills row of the skill and idles every pointer on a run. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1162-retire-flame-skill-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already

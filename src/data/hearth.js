@@ -10,7 +10,7 @@
 //
 //   NAMED_FUELS   one super-rare fuel per ground or boss. It always burns ALONE, by ONE call, hr_hearth_burn: it colours the
 //                 Hearth's fire for everyone in Havora for `secs` (a second named fuel queues behind it) and, while the company
-//                 flame is lit, bursts that company's flame (21 section 1.2, 1137-retire-old-flame-regen.sql). Rows are mirrored
+//                 flame is lit, bursts that company's flame (21 section 1.2, 1153-retire-old-flame-regen.sql). Rows are mirrored
 //                 into the server catalogue hr_hearth_named by tools/gen-hearth-catalogue.mjs (--check is the twin guard).
 //   FAMILY_FUELS  a creature with NO skeleton drops its family's remains in its bones row instead (Tyler 10-25): Lamp Jelly
 //                 (slimes), Dry Husk (insects and spiders), Pithwood (walking plants). A drop-table rule (tests/hunt-core/

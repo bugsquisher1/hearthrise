@@ -13,7 +13,7 @@
 // ci-run: node tests/retired-flame-skill.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
 //
-// mutant-anchors: src/data/skills.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1141-retire-flame-skill.sql supabase/migrations/1142-retire-flame-skill-items-catalogue.generated.sql
+// mutant-anchors: src/data/skills.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1160-retire-flame-skill.sql supabase/migrations/1162-retire-flame-skill-items-catalogue.generated.sql
 // mutant-writes-tree: no — a JS defect is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted), a SQL defect into the replay's own text
 //
 //   RF-1 DATA     src/data/skills.js holds no `inner_flame` row, and the catalogue rows derived from src/data (tools/catalogue-rows.mjs) hold
@@ -39,8 +39,8 @@ import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 
 const GUARD = 'tests/retired-flame-skill.mjs';
-const F1141 = '1141-retire-flame-skill.sql';
-const F1142 = '1142-retire-flame-skill-items-catalogue.generated.sql';
+const F1141 = '1160-retire-flame-skill.sql';
+const F1142 = '1162-retire-flame-skill-items-catalogue.generated.sql';
 const SKILL = 'inner_flame';
 /* the temp copy holds the edge beside src: catalogue.js imports src/ by `../../../src` */
 const COPY = ['supabase/functions'];

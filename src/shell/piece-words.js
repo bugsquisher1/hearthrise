@@ -5,7 +5,7 @@
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
 //   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
-//   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1142-chest-signatures.sql: its
+//   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1161-chest-signatures.sql: its
 //                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,

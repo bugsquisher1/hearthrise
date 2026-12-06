@@ -44,7 +44,7 @@ export function namedBlock(cs, id) {
   const h = huntOf(cs);
   if (h && !h.ended) return busyWords(cs, 'Great Hearth is in town');
   if (!(heldOf(cs)[id] > 0)) return 'No ' + itemName(id) + ' in bag';
-  /* (no Inner Flame Level is asked: the old skill's gate retired, 1137-retire-old-flame-regen.sql) */
+  /* (no Inner Flame Level is asked: the old skill's gate retired, 1153-retire-old-flame-regen.sql) */
   return '';
 }
 

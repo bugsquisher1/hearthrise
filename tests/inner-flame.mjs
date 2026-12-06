@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/inner-flame.mjs — THE GREAT HEARTH'S NAMED FUELS COLOUR THE SQUARE AND RAISE THE COMPANY FLAME
-// (Tyler 2026-10-25: the Great Hearth; 2027-01-31-inner-flame.sql, 1137-retire-old-flame-regen.sql, 1140-arm-inner-flame.sql;
+// (Tyler 2026-10-25: the Great Hearth; 2027-01-31-inner-flame.sql, 1153-retire-old-flame-regen.sql, 1158-arm-inner-flame.sql;
 // src/data/hearth.js NAMED_FUELS).
 //
 //   node tests/inner-flame.mjs             the guard
@@ -16,7 +16,7 @@
 //   IF-3 NAMED    a Den Knot burns ONCE for any hero (no Level asked, no XP paid: the old Inner Flame
 //                 skill is retired): the item leaves the bag, one craft row (intent hearth_burn:den_knot)
 //                 naming the burst, one system line naming the hero, the body at the Hearth, the
-//                 answer's envelope; ON THE CHAIN AS SHIPPED (1140-arm-inner-flame.sql lights inner_flame)
+//                 answer's envelope; ON THE CHAIN AS SHIPPED (1158-arm-inner-flame.sql lights inner_flame)
 //                 the company flame rises by its Level's burst, and a burn at the room stands it over the
 //                 room by the burst once, never further; ANOTHER player's town read in the square carries
 //                 the amber flame (the shared surface); a retried key burns nothing twice; a second named
@@ -145,8 +145,8 @@ const ARMS = {
     await put(db, U1, 'rat_kings_knot', 1);
     /* no Level is asked (1137) and the catalogue keeps none to ask (1141 dropped req_lv and xp) */
     if ('req_lv' in fuel || 'xp' in fuel) out.push('the named fuel row still carries the retired skill\'s columns: ' + JSON.stringify(fuel));
-    /* THE CHAIN AS SHIPPED: 1140-arm-inner-flame.sql lights the company flame */
-    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1140-arm-inner-flame.sql lights it for v0.3.0');
+    /* THE CHAIN AS SHIPPED: 1158-arm-inner-flame.sql lights the company flame */
+    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1158-arm-inner-flame.sql lights it for v0.3.0');
     const burst = Number(await one(db, 'select public.hr_flame_burst_mpts(1)'));
     const room = Number(await one(db, 'select public.hr_flame_room_mpts(1)'));
     const key = idem();

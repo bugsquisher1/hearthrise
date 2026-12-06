@@ -1,13 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1137-retire-old-flame-regen.sql — THE OLD INNER FLAME SKILL'S POWER RETIRES: no regen from it, no named fuel trains it
+-- supabase/migrations/1153-retire-old-flame-regen.sql — THE OLD INNER FLAME SKILL'S POWER RETIRES: no regen from it, no named fuel trains it
 --   (lane/cloud-company-flame, systems engineer, 2026-12-05; 02-architecture.md 2b "It gives no regeneration. Health and mana return come
 --   from Level, gear and supplies. The flame has one job"; 21-flame-temper-imbue-loot.md section 1.2 "Named fuel", 1.4 "hr_hearth_burn
 --   (built, restated)", 1.8 step 5; 09-crafting.md 4.13 row 3).
 --
--- STATUS: supabase/migration-notes/1137-retire-old-flame-regen.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1153-retire-old-flame-regen.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base (the APPLIED 1069 hunt-sessions catalogue wrote
 --   hr_hunt_limits' two flame_regen_* rows; tools/gen-hunt-sessions.mjs RETIRING_LIMITS still emits them so --check matches that applied
---   file; this file deletes them once their one reader is gone) and before 1140-arm-inner-flame.sql (the switch).
+--   file; this file deletes them once their one reader is gone) and before 1158-arm-inner-flame.sql (the switch).
 -- EDGE: src/core/vitals.js REGEN_BASE_PM (the engine's twin of §1). Either order is safe for money and drops (no settle bound reads regen);
 --   deploy the edge first so the fight and hr_vitals_of agree from the first settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -245,10 +245,10 @@ begin
      or position('inner_flame' in replace((select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure),
                                           'hr_flag_on(''inner_flame'')', '')) > 0 then
     raise exception 'retire-old-flame-regen §4(a): a body still reads the old Inner Flame skill'; end if;
-  -- A RETRY AFTER 1141-retire-flame-skill.sql (the old skill's row, XP and hr_hearth_named.xp / req_lv gone whole): the probes below
+  -- A RETRY AFTER 1160-retire-flame-skill.sql (the old skill's row, XP and hr_hearth_named.xp / req_lv gone whole): the probes below
   -- stage the old skill's XP and its asked Level, which that state no longer holds, so the catalogue half above is the whole check.
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named' and column_name = 'req_lv') then
-    raise notice 'retire-old-flame-regen: a retry after 1141-retire-flame-skill.sql; the catalogue half holds, the old skill''s probes have nothing left to read';
+    raise notice 'retire-old-flame-regen: a retry after 1160-retire-flame-skill.sql; the catalogue half holds, the old skill''s probes have nothing left to read';
     return;
   end if;
   -- the named fuel with the highest old Inner Flame Level, so a Level 1 hero is under it

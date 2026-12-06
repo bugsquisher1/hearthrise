@@ -13,7 +13,7 @@
 //   FS-1 DARK: with the switches turned off (as a later file could set them) the read says no `flame`, the edge proposes no claim, a hunt
 //        freezes no luck, burns no Remains and leaves the fire as it was; a commit that carries a claim anyway is refused flame_dark.
 //   FS-2 THE DEFAULT STOKE RULE AS SHIPPED, BOTH PATHS (lane/cloud-company-flame): the chain's OWN switches, untouched (1136-arm-traits.sql
-//        lights trait_drops, 1140-arm-inner-flame.sql inner_flame: red if either is off at the chain's end); the closed and the viewed hunt
+//        lights trait_drops, 1158-arm-inner-flame.sql inner_flame: red if either is off at the chain's end); the closed and the viewed hunt
 //        from one anchor store the
 //        SAME fires (height, Flame XP, carry, Level) and the same Remains burned for every hero; Keep full (the default) burns some and keeps
 //        every fire under its room; each hero's bag holds exactly what the same hunt on Off holds less what it burned (the gross is the net
@@ -34,7 +34,7 @@
 //
 // mutant-anchors: supabase/migrations/1074-inner-flame-luck.sql supabase/functions/hr-accrue/hunt-settle.js src/core/hunt-rewards.js
 // mutant-anchors: supabase/migrations/1130-lever-sweep.sql supabase/migrations/1069-gear-phase-b-flame-temper-catalogue.generated.sql
-// mutant-anchors: supabase/migrations/1140-arm-inner-flame.sql src/session/flame-intents.js src/shell/hearth-model.js
+// mutant-anchors: supabase/migrations/1158-arm-inner-flame.sql src/session/flame-intents.js src/shell/hearth-model.js
 // ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
@@ -141,7 +141,7 @@ async function bothPaths(boot, o = {}) {
     const off = await door((await boot()).db, 'fire', { lit: CHAIN, keep: 'off', start: STEP_MPTS, edgeRoot: edge && edge.root });
     /* (lane/cloud-company-flame) THE SWITCHES AS SHIPPED: the chain lights the flame and the roll it feeds */
     const sw = Object.fromEntries((await closed.db.query("select key, enabled from public.hr_flags where key in ('inner_flame', 'trait_drops')")).rows.map((x) => [x.key, x.enabled]));
-    if (sw.inner_flame !== true || sw.trait_drops !== true) problems.push('FS-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights inner_flame (1140-arm-inner-flame.sql) and trait_drops (1136-arm-traits.sql)');
+    if (sw.inner_flame !== true || sw.trait_drops !== true) problems.push('FS-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights inner_flame (1158-arm-inner-flame.sql) and trait_drops (1136-arm-traits.sql)');
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed], ['Off', off]]) if (Number(r.inst.refusals) !== 0) problems.push('FS-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await stored(closed.db), b = await stored(viewed.db), z = await stored(off.db);
     const burned = a.hunts.reduce((n, h) => n + Number(h.units), 0);
@@ -307,7 +307,7 @@ async function hearthPlayed(boot) {
   const panel = (cs) => HM.hearthModel(FL.flameOf(cs), IS.bagOf(cs), false);
   const reload = async () => { const r = overDb(db, U6); await r.cs.load(null); return r.cs; };
   const m0 = panel(h.cs);
-  if (!m0) return ['FS-6 the chain as shipped sends no flame section (1140-arm-inner-flame.sql lights it): the Hearth panel shows nothing'];
+  if (!m0) return ['FS-6 the chain as shipped sends no flame section (1158-arm-inner-flame.sql lights it): the Hearth panel shows nothing'];
   const bones = m0.remains.find((r) => r.id === 'bones');
   if (!bones || bones.qty !== 30 || !bones.canBurn) problems.push('FS-6 the panel offers ' + canon(m0.remains));
   /* Burn: the real press, the server's counts, the panel from the answer equal to a reload's */

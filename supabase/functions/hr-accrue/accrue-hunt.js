@@ -170,7 +170,7 @@ export function accrueHunt(inp) {
       /* THE TRAIT ROLL (hunt-settle.js traitDropsOf, only when the server's read says it is on; 1071-trait-pieces.sql): its found list and
          pity are the objects the caller reads back */
       ...(inp.traitDrops ? { traitDrops: inp.traitDrops } : {}),
-      /* THE SIGNATURE ROLL (hunt-settle.js signatureDropsOf, only when the server's read says it is on; 1138-signature-drops.sql): its found
+      /* THE SIGNATURE ROLL (hunt-settle.js signatureDropsOf, only when the server's read says it is on; 1155-signature-drops.sql): its found
          list is the object the caller reads back */
       ...(inp.signatureDrops ? { signatureDrops: inp.signatureDrops } : {}),
       /* THE INNER FLAME (hunt-settle.js flameDropsOf, only when the server's read says the fire is lit; 1074-inner-flame-luck.sql): the

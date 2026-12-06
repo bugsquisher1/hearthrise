@@ -301,7 +301,7 @@ const SEED = '-4611686018427387904';
    none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
 /* RE-PINNED 2026-12-05 (lane/cloud-company-flame; 02-architecture.md 2b "It gives no regeneration"), ALL FIVE SCENARIOS from settle 1, the
    kills held but warrens-4's (245 -> 240; 520 / 148 / 108 / 171 held). Cause: the old Inner Flame skill's regen retired
-   (src/core/vitals.js REGEN_BASE_PM, 1137-retire-old-flame-regen.sql): every hero recovers at the base 1000 permille, where the old skill's
+   (src/core/vitals.js REGEN_BASE_PM, 1153-retire-old-flame-regen.sql): every hero recovers at the base 1000 permille, where the old skill's
    Level 1 gave every hero 1019 (-1.9% regen). Proof: the base's src/core/vitals.js, src/core/member.js and src/data/core-model.js (FLAME_REGEN) laid back over
    this tree hold all five old pins (exit 0, 14 mutants caught). */
 const SCENARIOS = Object.freeze({

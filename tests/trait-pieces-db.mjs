@@ -11,7 +11,7 @@
 //        proposes no `traits`, and a settled hunt writes no piece, no pity and no Trait journal row; a commit that carries `traits` anyway is
 //        refused traits_dark.
 //   TP-2 THE ROLL AS SHIPPED, BOTH PATHS (lane/traits-live): the chain's OWN switches, untouched (1136-arm-traits.sql lights trait_drops and
-//        trait_pieces, 1139-arm-signatures.sql lights signatures: red if any is off at the chain's end), on an edge whose Rare hours are planted
+//        trait_pieces, 1156-arm-signatures.sql lights signatures: red if any is off at the chain's end), on an edge whose Rare hours are planted
 //        short and its Very Rare hours shorter still (the server cannot re-prove an hour, so the guard plants the rate and proves the
 //        bounds): every piece is a Rare and no hero's Very Rare pity moves (v0.3.0 rolls Rares only, DROP_HOURS.rolls; a Very Rare would
 //        land more often than a Rare if it rolled); the closed and the viewed hunt from one anchor store the SAME pieces for the
@@ -74,7 +74,7 @@ function fastEdge(more = []) {
   return plant([
     ['src/data/drop-hours.js', 'rare: Object.freeze({ everyHours: 40, band', 'rare: Object.freeze({ everyHours: 0.005, band'],
     ['src/data/drop-hours.js', 'very_rare: Object.freeze({ everyHours: 400, band', 'very_rare: Object.freeze({ everyHours: 0.002, band'],
-    /* (lane/signatures-drop) the Signatures are lit at the chain's end (1139-arm-signatures.sql): this guard measures the Trait roll, so
+    /* (lane/signatures-drop) the Signatures are lit at the chain's end (1156-arm-signatures.sql): this guard measures the Trait roll, so
        its edge plants the Signature hours past any run (tests/signature-drops-db.mjs measures that roll) */
     ['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 1e12, band'],
     ...more], ['supabase/functions/hr-accrue']);
@@ -168,9 +168,9 @@ async function roll(boot, o = {}) {
     const closed = await door((await boot()).db, 'fire', { flags: CHAIN, edgeRoot: edge.root });
     const viewed = await door((await boot()).db, 'viewed', { flags: CHAIN, edgeRoot: edge.root });
     /* (lane/traits-live, lane/signatures-drop) THE SWITCHES AS SHIPPED: the chain lights both Trait switches (1136-arm-traits.sql) and
-       the Signatures (1139-arm-signatures.sql) */
+       the Signatures (1156-arm-signatures.sql) */
     const sw = Object.fromEntries((await closed.db.query("select key, enabled from public.hr_flags where key = any ($1::text[])", [FLAGS])).rows.map((x) => [x.key, x.enabled]));
-    if (sw.trait_drops !== true || sw.trait_pieces !== true || sw.signatures !== true) problems.push('TP-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights trait_drops and trait_pieces (1136-arm-traits.sql) and signatures (1139-arm-signatures.sql)');
+    if (sw.trait_drops !== true || sw.trait_pieces !== true || sw.signatures !== true) problems.push('TP-2 the chain ends with the switches ' + JSON.stringify(sw) + ': v0.3.0 lights trait_drops and trait_pieces (1136-arm-traits.sql) and signatures (1156-arm-signatures.sql)');
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.inst.refusals) !== 0) problems.push('TP-2 ' + name + ': ' + r.inst.refusals + ' window(s) refused');
     const a = await piecesOf(closed.db), b = await piecesOf(viewed.db);
     if (a.length < 3) problems.push('TP-2 CONTROL: the closed hunt found ' + a.length + ' pieces on the planted hours');

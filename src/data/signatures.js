@@ -134,7 +134,7 @@
 // fills; `weapon` the weapon kind a weapon Signature is (src/data/items.js weaponType: its piece is that weapon).
 //
 // LIVE IN v0.3.0, THE 23 OF SIGNATURE_DROPS (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): SIGNATURE_RULES.live is
-// the data's twin of the server's `signatures` switch (lit by the arming file after the land, 1139-arm-signatures.sql). A Signature drops
+// the data's twin of the server's `signatures` switch (lit by the arming file after the land, 1156-arm-signatures.sql). A Signature drops
 // only from its row in SIGNATURE_DROPS below (src/core/signature-roll.js, handed only on the server's switch); the hero plays the one the
 // server's projection hands it (hr_worn_signature_of), and no other src or server file names `wornSignature` (tests/hunt-core/
 // signature-rules.mjs live). The rows with no drop row stay in data, sized and played by the Lab, and drop nowhere.
@@ -354,7 +354,7 @@ export const SIGNATURES = Object.freeze({
 });
 
 /* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
-   switch (1139-arm-signatures.sql), on for v0.3.0 */
+   switch (1156-arm-signatures.sql), on for v0.3.0 */
 export const SIGNATURE_RULES = Object.freeze({
   perHero: 1,
   live: true,
@@ -364,7 +364,7 @@ export const SIGNATURE_RULES = Object.freeze({
    The Signatures v0.3.0 ships, by home. A row is { ground, base }: the ground (a hunt id: an open scale ground, or Krell's Hall) on which its
    home monster's kills roll it, and the piece it is (the item it wears as). A row { chest, base } rolls on a key of that Hearth Chest lock
    (src/core/chest-signatures.js, the server's hr_chest_open). A Signature with no row here drops nowhere (#30, #39, #40, every row homed
-   on a staged ground). The roll is src/core/signature-roll.js; the server's twin, 1137-signature-drops-catalogue.generated.sql.
+   on a staged ground). The roll is src/core/signature-roll.js; the server's twin, 1154-signature-drops-catalogue.generated.sql.
    THE RATE: one given Signature in DROP_HOURS.rarity.signature.everyHours hunted hours on its ground, for a hero at the reference (the
    ground's reference kills, its monster's share of them), split over the heroes at the kill. No depth, no luck, no pity (21 D-5). In
    Krell's Hall it rolls with the daily prize, at the key's hours over the Signature's (signature-roll.js hallChance).

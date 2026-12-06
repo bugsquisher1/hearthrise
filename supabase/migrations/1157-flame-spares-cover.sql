@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1139-flame-spares-cover.sql — THE FIRE SPARES WHAT THE HUNT SELLS FOR ITS FOOD (lane/cloud-company-flame, systems
+-- supabase/migrations/1157-flame-spares-cover.sql — THE FIRE SPARES WHAT THE HUNT SELLS FOR ITS FOOD (lane/cloud-company-flame, systems
 --   engineer, 2026-12-05; 21-flame-temper-imbue-loot.md 8.1, the stoke rule; the sell-to-cover of hr_hunt_apply_member (5b)).
 --
--- STATUS: supabase/migration-notes/1139-flame-spares-cover.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1137-retire-old-flame-regen.sql and before the arming file
+-- STATUS: supabase/migration-notes/1157-flame-spares-cover.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1153-retire-old-flame-regen.sql and before the arming file
 --   (arm-inner-flame), whose §0 refuses without this one. EDGE: none (the engine's claims and cover are unchanged).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -59,7 +59,7 @@ declare
   v_spare jsonb := '{}'::jsonb; v_c jsonb; v_q bigint; v_cap bigint;
 begin
   -- INNER-FLAME (1074-inner-flame-luck.sql): called by hr_hunt_apply_instance under its locks, only when a member carries `flame`.
-  -- FLAME-SPARES-COVER (1139-flame-spares-cover.sql): a window's sell-to-cover keeps its units of the window's loot out of the walk.
+  -- FLAME-SPARES-COVER (1157-flame-spares-cover.sql): a window's sell-to-cover keeps its units of the window's loot out of the walk.
   perform set_config('hr.flame_burned', '', true);
   if not public.hr_flag_on('inner_flame') then perform public.hr_reject('flame_dark'); end if;
   -- (1) every claim's shape, order and span; each member's claim is a subset of its own delta's loot

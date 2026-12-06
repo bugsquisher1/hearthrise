@@ -1,13 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1142-chest-signatures.sql — THE HEARTH CHEST FINDS ITS THREE SIGNATURES: a key of the Bronze lock may find #16
+-- supabase/migrations/1161-chest-signatures.sql — THE HEARTH CHEST FINDS ITS THREE SIGNATURES: a key of the Bronze lock may find #16
 --   Lamplighter's Robe, a key of the Gold lock #19 Lock-Keeper's Chain or #37 Lychgate Leggings, rolled on the server inside the open
 --   (lane/cloud-chest-signatures, systems as the designer, 2026-12-05; 20-v030-the-roads.md 1.3, 15-signature-candidates.md, the rule
 --   src/core/chest-signatures.js, 13-security-list.md S-73).
 --
--- STATUS: supabase/migration-notes/1142-chest-signatures.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1141-chest-signatures-catalogue.generated.sql (hr_signature_chest_drops,
+-- STATUS: supabase/migration-notes/1161-chest-signatures.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1159-chest-signatures-catalogue.generated.sql (hr_signature_chest_drops,
 --   the rows it rolls), 1071-trait-pieces.sql (the table it writes) and 2027-05-08-catacombs.sql (the image of both bodies it restates). It
---   runs after 1139-arm-signatures.sql by its name and is safe on either side of it: nothing rolls until the switch signatures is on.
+--   runs after 1156-arm-signatures.sql by its name and is safe on either side of it: nothing rolls until the switch signatures is on.
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §6 self-check.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
@@ -53,7 +53,7 @@ do $mig$
 declare r record; v_src text;
 begin
   if to_regclass('public.hr_signature_chest_drops') is null then
-    raise exception 'PRECONDITION: 1141-chest-signatures-catalogue.generated.sql first (hr_signature_chest_drops)'; end if;
+    raise exception 'PRECONDITION: 1159-chest-signatures-catalogue.generated.sql first (hr_signature_chest_drops)'; end if;
   if to_regclass('public.trait_pieces') is null or to_regclass('public.chest_opens') is null or to_regclass('public.hr_chest_key_families') is null
      or not exists (select 1 from public.hr_flags where key = 'signatures') then
     raise exception 'PRECONDITION: 1071-trait-pieces.sql and 2027-05-08-catacombs.sql first (trait_pieces, chest_opens, the key families, the signatures switch)'; end if;
@@ -62,7 +62,7 @@ begin
     ('public.hr_chest_section(uuid,integer)', '9d06565b4d604283c94d15332549483a')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and position('CHEST-SIGNATURES (1142-chest-signatures.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from r.pre and position('CHEST-SIGNATURES (1161-chest-signatures.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
 end $mig$;
@@ -76,9 +76,9 @@ begin
     alter table public.chest_opens add constraint chest_opens_signature check (signature is null or signature_roll is not null);
   end if;
 end $mig$;
-comment on column public.chest_opens.signature is '1142-chest-signatures.sql: the Signature this key found (hr_signature_chest_drops, its trait_pieces row the one whose instance_id is intent_id and kill_unit is n), or null.';
-comment on column public.chest_opens.signature_roll is '1142-chest-signatures.sql: the key''s Signature roll (hr_chest_signature_roll, 0..999999), null when the switch signatures was off or its lock finds none.';
-comment on table public.trait_pieces is '1071-trait-pieces.sql: one Trait or Signature piece a row, owned by an account (12-targets 8, 13-market 2.3). Written by the settle''s land (hr_trait_pieces_land) and, for the Hearth Chest''s Signatures, by hr_chest_open (1142-chest-signatures.sql), always unworn; no column takes a client value.';
+comment on column public.chest_opens.signature is '1161-chest-signatures.sql: the Signature this key found (hr_signature_chest_drops, its trait_pieces row the one whose instance_id is intent_id and kill_unit is n), or null.';
+comment on column public.chest_opens.signature_roll is '1161-chest-signatures.sql: the key''s Signature roll (hr_chest_signature_roll, 0..999999), null when the switch signatures was off or its lock finds none.';
+comment on table public.trait_pieces is '1071-trait-pieces.sql: one Trait or Signature piece a row, owned by an account (12-targets 8, 13-market 2.3). Written by the settle''s land (hr_trait_pieces_land) and, for the Hearth Chest''s Signatures, by hr_chest_open (1161-chest-signatures.sql), always unworn; no column takes a client value.';
 
 -- ── §2 THE ROLL (owner-only): the key's own Signature stream ──────────────────
 -- The key's Signature roll on its OWN stream (never the weapon's, the slot's or the outfit's), 0..999999. The open walks the lock's
@@ -86,7 +86,7 @@ comment on table public.trait_pieces is '1071-trait-pieces.sql: one Trait or Sig
 create or replace function public.hr_chest_signature_roll(p_user uuid, p_slot int, p_n bigint)
 returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- CHEST-SIGNATURES (1142-chest-signatures.sql)
+  -- CHEST-SIGNATURES (1161-chest-signatures.sql)
   return (((public.hr_seed(p_user, p_slot, 'chest:' || p_n || ':signature') % 1000000) + 1000000) % 1000000)::int;
 end $fn$;
 
@@ -96,10 +96,10 @@ returns jsonb language plpgsql stable set search_path = public, pg_catalog as $f
 declare
   v_l public.chest_luck%rowtype; v_lk public.hr_chest_luck%rowtype; v_own text; v_cin jsonb; v_wk timestamptz; v_keys jsonb := '[]'::jsonb;
   v_k record; v_def int; v_fams int; v_kf jsonb; v_on text[]; v_tdry int;
-  v_sig boolean;  -- CHEST-SIGNATURES (1142-chest-signatures.sql)
+  v_sig boolean;  -- CHEST-SIGNATURES (1161-chest-signatures.sql)
 begin
   -- TOWER-CHEST (2027-04-27-tower-chest.sql); CATACOMBS (2027-05-08-catacombs.sql): both families, each behind its switch, each its own warmth
-  -- CHEST-SIGNATURES (1142-chest-signatures.sql): RESTATED WHOLE (2027-05-08-catacombs.sql's image). Each key lists the Signatures its lock finds and a
+  -- CHEST-SIGNATURES (1161-chest-signatures.sql): RESTATED WHOLE (2027-05-08-catacombs.sql's image). Each key lists the Signatures its lock finds and a
   -- key's chance at each (hr_signature_chest_drops, parts per million); [] while the switch signatures is off.
   v_sig := public.hr_flag_on('signatures');
   select * into v_l from public.chest_luck where user_id = p_user and slot = p_slot;
@@ -165,10 +165,10 @@ declare
   v_take jsonb; v_a jsonb; v_out jsonb; i int; v_it record; v_ring bigint; v_rest bigint; v_need jsonb;
   v_oroll int; v_cum int; v_orow record; v_outfit text; v_bundle text; v_finds jsonb := '[]'::jsonb; v_find jsonb;
   v_armor text; v_aslot text; v_aweight text; v_weights text[]; v_aown text; v_kinds int;  -- CATACOMBS (2027-05-08-catacombs.sql)
-  v_sig_on boolean; v_sroll int; v_scum int; v_srow record; v_sig text; v_spiece uuid; v_at_ms bigint;  -- CHEST-SIGNATURES (1142-chest-signatures.sql)
+  v_sig_on boolean; v_sroll int; v_scum int; v_srow record; v_sig text; v_spiece uuid; v_at_ms bigint;  -- CHEST-SIGNATURES (1161-chest-signatures.sql)
 begin
   -- TOWER-CHEST (2027-04-27-tower-chest.sql); CATACOMBS (2027-05-08-catacombs.sql)
-  -- CHEST-SIGNATURES (1142-chest-signatures.sql): RESTATED WHOLE (2027-05-08-catacombs.sql's image). While the switch signatures is on and the key's lock
+  -- CHEST-SIGNATURES (1161-chest-signatures.sql): RESTATED WHOLE (2027-05-08-catacombs.sql's image). While the switch signatures is on and the key's lock
   -- finds a Signature (hr_signature_chest_drops), each key draws one more roll on its own stream (hr_chest_signature_roll), its lock's rows
   -- stacked in id order, each its chance_ppm of the million (at most one a key; no warmth, stoke, luck or pity: src/core/chest-signatures.js).
   -- A find is a trait_pieces Signature found at the chest, journalled once (kind trait, intent signature_piece), named in the key's answer
@@ -464,7 +464,7 @@ begin
      or not has_function_privilege('authenticated', 'public.hr_chest_open(integer,text,text,integer,integer,uuid)', 'execute') then
     raise exception 'chest-signatures §6(a): hr_chest_open is not authenticated-only'; end if;
   foreach v_sig in array array['public.hr_chest_open(integer,text,text,integer,integer,uuid)', 'public.hr_chest_section(uuid,integer)'] loop
-    if position('CHEST-SIGNATURES (1142-chest-signatures.sql)' in (select prosrc from pg_proc where oid = v_sig::regprocedure)) = 0
+    if position('CHEST-SIGNATURES (1161-chest-signatures.sql)' in (select prosrc from pg_proc where oid = v_sig::regprocedure)) = 0
        or position('hr_signature_chest_drops' in (select prosrc from pg_proc where oid = v_sig::regprocedure)) = 0 then
       raise exception 'chest-signatures §6(a): % lost its lines', v_sig; end if;
   end loop;

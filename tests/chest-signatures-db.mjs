@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/chest-signatures-db.mjs — THE HEARTH CHEST FINDS ITS THREE SIGNATURES ON THE SERVER'S DICE, ONCE A KEY, JOURNALLED, DARK WITH
-//   ITS SWITCH, AND NEVER #40 (1141-chest-signatures-catalogue.generated.sql, 1142-chest-signatures.sql; lane/cloud-chest-signatures,
+//   ITS SWITCH, AND NEVER #40 (1159-chest-signatures-catalogue.generated.sql, 1161-chest-signatures.sql; lane/cloud-chest-signatures,
 //   systems, 2026-12-05; 20-v030-the-roads.md 1.3, the rule src/core/chest-signatures.js, 13-security-list.md S-73). On the replayed chain.
 //
 //   node tests/chest-signatures-db.mjs            the guard
@@ -25,7 +25,7 @@
 //               is no_key; a Signature's name as a key is bad_key; a Catacomb key of the Gold metal at a Gold index finds nothing
 //   CS-NEVER    Platinum and Silver keys at indexes a Gold key would find on: nothing, no roll recorded, never #40
 //
-// mutant-anchors: supabase/migrations/1142-chest-signatures.sql supabase/migrations/1141-chest-signatures-catalogue.generated.sql
+// mutant-anchors: supabase/migrations/1161-chest-signatures.sql supabase/migrations/1159-chest-signatures-catalogue.generated.sql
 // ci-step: in-page-9 | Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1142)
 // ci-run: node tests/chest-signatures-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate

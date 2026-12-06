@@ -251,7 +251,6 @@ export const atlasPaths = (set) => Object.freeze({
 /** The sheet a set's page `page` (counted from 1) is drawn from: the set itself, or `<set>.<page>`. */
 export const sheetOf = (set, page) => (page > 1 ? set + '.' + page : set);
 /** Every sheet of a set's manifest, page 1 first. */
-export const sheetsOf = (manifest) => [manifest.set].concat((manifest.pages || []).map((_, i) => sheetOf(manifest.set, i + 2)));
 
 /* A SHEET'S IMAGE IS KEYED BY ITS OWN PIXELS (lane/portrait-facing 2026-12-06): an art import that lands without a version bump
    ships a new manifest and a new sheet under the same ?v=, and the service worker and browser cache keep whichever they saw

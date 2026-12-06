@@ -53,10 +53,12 @@
 --   +n on side `bag` (the session). The start's top-up writes 1127's shapes (bank_withdraw, then hunt_pack). Never a row a tick or a use.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
--- NOTHING HERE WAITS ON A LOCK. The settle holds the instance lock and the hero's lock (hr_hunt_lock) and then TRIES the account's Storage
---   key (hr:depot, every Storage writer's; pg_try_advisory_xact_lock) and takes each Storage row FOR UPDATE SKIP LOCKED: a busy key or row
---   skips this top-up (the low mark has a whole skipped top-up in it), so the settle adds no edge to any wait graph and never deadlocks
---   with a Withdraw, a deposit, a job, a market list or Carry on. Inside the key every Storage debit is `qty - n` on a row it locked; the
+-- NOTHING HERE WAITS ON A LOCK. The settle holds the instance, character and purse locks (hr_hunt_apply_instance), reads which spent lines
+--   are under their low mark WITHOUT a lock (none: it takes nothing, so the account's own Storage presses never queue behind a settle that
+--   moves nothing), and only then TRIES the account's Storage key (hr:depot, every Storage writer's; pg_try_advisory_xact_lock) and takes
+--   each Storage row FOR UPDATE SKIP LOCKED: a busy key or row skips this top-up (the low mark has a whole skipped top-up in it), so the
+--   settle adds no edge to any wait graph and never deadlocks with a Withdraw, a deposit, a job, a market list or Carry on. The amount is
+--   re-read under the row lock (never past what the row holds then). Inside the key every Storage debit is `qty - n` on a row it locked; the
 --   account's heroes in ONE instance top up one after another in the one settle transaction (each sees what the one before left), and
 --   heroes in different instances serialize on the row lock. So no unit is ever taken twice, across a party's heroes or concurrent hunts.
 -- A replayed settle (hr_apply's replay) moves no clock, and a second call finds every line at or over its low mark (its pending units count
@@ -237,6 +239,7 @@ declare
   v_stock bigint;
   v_n    bigint;
   v_at   timestamptz;
+  v_low  jsonb := '[]'::jsonb;                 -- the lines under their low mark: [{item, loaded, have, pend, fill}]
   v_done int := 0;
 begin
   select * into v_s from public.hunt_sessions s where s.id = p_session and s.ended_at is null;
@@ -249,20 +252,30 @@ begin
                    join public.account_bank a on a.user_id = v_s.user_id and a.item_id = b.item_id and a.qty > 0
                   where b.session_id = p_session and b.qty_loaded > b.qty_left) then
     return 0; end if;
-  -- (2) THE ACCOUNT'S STORAGE KEY, TRIED: a Withdraw, a deposit, a job, a market list or Carry on holding it skips this top-up.
-  if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || v_s.user_id::text, 0)) then return 0; end if;
-  -- (3) THE LANDING: the seed horizon, rounded UP to the hunt's whole millisecond (hr_hunt_restock's rule).
-  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);
-  v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
+  -- (2) WHICH LINES ARE UNDER THEIR LOW MARK (in hand: left + on its way), read before any lock: a hunt whose lines are all in hand takes
+  --     no key at all, so the account's own Storage presses never queue behind a settle that moves nothing.
   for v_r in select b.item_id, b.qty_loaded, b.qty_left,
                     coalesce((select sum(p.qty) from public.hunt_bag_pending p where p.session_id = p_session and p.item_id = b.item_id), 0)::bigint as pend
                from public.hunt_bag b
               where b.session_id = p_session and b.qty_loaded > b.qty_left
                 and exists (select 1 from public.account_bank a where a.user_id = v_s.user_id and a.item_id = b.item_id and a.qty > 0)
               order by b.item_id loop
-    v_have := v_r.qty_left + v_r.pend;
     v_need := public.hr_hunt_restock_need(v_s.user_id, v_s.slot, p_session, v_r.item_id);
-    continue when v_need is null or v_have >= (v_need->>'low')::bigint;
+    continue when v_need is null or v_r.qty_left + v_r.pend >= (v_need->>'low')::bigint;
+    v_low := v_low || jsonb_build_object('item', v_r.item_id, 'loaded', v_r.qty_loaded, 'have', v_r.qty_left + v_r.pend,
+                                         'pend', v_r.pend, 'fill', (v_need->>'fill')::bigint);
+  end loop;
+  if jsonb_array_length(v_low) = 0 then return 0; end if;
+  -- (3) THE ACCOUNT'S STORAGE KEY, TRIED: a Withdraw, a deposit, a job, a market list or Carry on holding it skips this top-up.
+  if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || v_s.user_id::text, 0)) then return 0; end if;
+  -- (4) THE LANDING: the seed horizon, rounded UP to the hunt's whole millisecond (hr_hunt_restock's rule).
+  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);
+  v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
+  for v_r in select x.e->>'item' as item_id, (x.e->>'loaded')::bigint as qty_loaded, (x.e->>'pend')::bigint as pend,
+                    (x.e->>'have')::bigint as have, (x.e->>'fill')::bigint as fill
+               from jsonb_array_elements(v_low) x(e) order by x.e->>'item' loop
+    v_have := v_r.have;
+    v_need := jsonb_build_object('fill', v_r.fill);
     v_stock := null;
     select a.qty into v_stock from public.account_bank a
      where a.user_id = v_s.user_id and a.item_id = v_r.item_id and a.qty > 0 for update skip locked;

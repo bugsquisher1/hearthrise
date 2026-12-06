@@ -24,6 +24,7 @@
 //             ceiling; no record at all is one use a swing
 //   RS-YARD   the same low line and full Storage: a hunt tops up, a training yard (which spends no supplies) does not
 //   RS-DOOR   a door whose Storage Carry on withdrew itself (its card's lines) is left alone
+//   RS-KEY    a settle whose spent lines are all in hand takes no Storage key; one with a line under its low mark takes it, never waiting
 //
 //   node tests/hunt-restock-storage.mjs            the guard
 //   node tests/hunt-restock-storage.mjs --mutate   planted SQL bodies must each turn their own arm red
@@ -324,10 +325,10 @@ export function paceRed(x) {
 /* ── THE GUARD ─────────────────────────────────────────────────────────────── */
 async function readAll(db, M, { both = true } = {}) {
   return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, two: await twoReading(db),
-    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db) };
+    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db), key: await keyReading(db) };
 }
 const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...twoRed(x.two), ...runesRed(x.runes),
-  ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door)];
+  ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door), ...keyRed(x.key)];
 
 async function boot() {
   const { db } = await bootReplay({});
@@ -345,7 +346,7 @@ async function guard() {
     const s = (p) => { const w = p.windows.find((v) => v.store > 0); return `first store food at minute ${(w.t / MIN).toFixed(1)} after ${w.own} own`; };
     console.log(`✓ hunt restock from Storage: RS-START (set out with ${x.start.viewed.loaded}, Storage kept ${x.start.viewed.start.storage}, no store food both paths), `
       + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), RS-TWO (one stack, two hunts, a Withdraw), `
-      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR`);
+      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR, RS-KEY`);
   }
   return red.length ? 1 : 0;
 }
@@ -378,7 +379,13 @@ async function mutate() {
     ['the restock debits no Storage (a dupe)', REST,
       '      update public.account_bank set qty = qty - v_n, updated_at = now() where user_id = v_s.user_id and item_id = v_r.item_id;\n', '      null;\n', 'RS-TWO', 'two'],
     ['the restock takes past what Storage holds', REST, 'v_n := least((v_need->>\'fill\')::bigint - v_have, v_stock, ', 'v_n := least((v_need->>\'fill\')::bigint - v_have, ', 'RS-TWO', 'two'],
-    ['on the way does not count as in hand (a second top-up each settle)', REST, '    v_have := v_r.qty_left + v_r.pend;\n', '    v_have := v_r.qty_left;\n', 'RS-TWO', 'two'],
+    ['on the way does not count as in hand (a second top-up each settle)', REST,
+      '    continue when v_need is null or v_r.qty_left + v_r.pend >= (v_need->>\'low\')::bigint;\n'
+      + '    v_low := v_low || jsonb_build_object(\'item\', v_r.item_id, \'loaded\', v_r.qty_loaded, \'have\', v_r.qty_left + v_r.pend,\n',
+      '    continue when v_need is null or v_r.qty_left >= (v_need->>\'low\')::bigint;\n'
+      + '    v_low := v_low || jsonb_build_object(\'item\', v_r.item_id, \'loaded\', v_r.qty_loaded, \'have\', v_r.qty_left,\n', 'RS-TWO', 'two'],
+    ['the settle takes the account\'s Storage key whether or not a line is low', REST,
+      '  if jsonb_array_length(v_low) = 0 then return 0; end if;\n', '', 'RS-KEY', 'key'],
     ['the start never tops up', DOOR, '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '', 'RS-START', 'start'],
     ['an unticked rune is carried', ITEMS, 'where jsonb_typeof(s.e->\'action\'->\'own\') = \'array\' and (s.e->\'action\'->\'own\') @> jsonb_build_array(k.key)',
       'where true', 'RS-RUNES', 'runes'],
@@ -400,6 +407,7 @@ async function mutate() {
         else if (read === 'runes') red = runesRed(await runesReading(db, M));
         else if (read === 'pace') red = paceRed(await paceReading(db));
         else if (read === 'yard') red = yardRed(await yardReading(db));
+        else if (read === 'key') red = keyRed(await keyReading(db));
         else red = doorRed(await doorReading(db));
       } catch (e) {
         /* a planted body the database itself refuses (a CHECK, a constraint) fails the arm it runs in: the settle would refuse too */
@@ -440,6 +448,29 @@ const yardRed = (x) => {
   return x.hunt === 1 && x.yard === 0 && !sameJson(x.door, five) && sameJson(x.yardDoor, five) ? []
     : [`RS-YARD a hunt topped up ${x.hunt} line(s) at its settle (want 1) and its door read ${JSON.stringify(x.door)} (want more than 5); a training yard ${x.yard} (want 0) and ${JSON.stringify(x.yardDoor)} (want the 5 untouched)`];
 };
+
+/* RS-KEY: a settle whose spent lines are all in hand takes no Storage key (the account's own Withdraw, deposit or job never queues behind
+   a settle that moves nothing); one with a line under its low mark takes it. Storage is filled after the door, so the door took none. */
+async function keyReading(db) {
+  return H.inTx(db, async () => {
+    await account(db, B, 1);
+    await setStock(db, B, 0, { cooked_shrimp: 300 }, {});
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, '[{"item": "cooked_shrimp", "qty": 300}]'::jsonb, 0, null, $2::uuid)`, [HUNT, idem()]);
+    if (!e || e.ok !== true) throw harness('RS-KEY enter: ' + JSON.stringify(e));
+    const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [B]);
+    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
+    const locks = async () => Number(await one(db, `select count(*) from pg_locks where locktype = 'advisory' and pid = pg_backend_pid()`));
+    await db.query(`update public.hunt_bag set qty_left = 299 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
+    const before = await locks();
+    const inHand = Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid]));
+    const afterInHand = await locks();
+    await db.query(`update public.hunt_bag set qty_left = 100 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
+    const low = Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid]));
+    return { inHand, low, took: afterInHand - before, after: (await locks()) - before };
+  });
+}
+const keyRed = (x) => (x.inHand === 0 && x.took === 0 && x.low === 1 && x.after === 1 ? []
+  : [`RS-KEY a settle with its lines in hand topped up ${x.inHand} and took ${x.took} key(s) (want 0 and 0); one with a line low topped up ${x.low} and took ${x.after} (want 1 and 1)`]);
 
 /* RS-DOOR: a door whose Storage Carry on withdrew itself is left alone */
 async function doorReading(db) {

@@ -56,6 +56,7 @@ import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
+import { FIGHT_RADIUS_TILES } from '../world/core/camera.js';
 import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
@@ -583,7 +584,9 @@ export function createHuntScene(o) {
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
     const fall = died !== undefined && hero && hero.under ? Math.max(0, died + fallMsOf(hero.id) - now) : null;
-    return { hero, units, floats: shown, fx: effects, fall, marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
+    /* THE FIGHT the camera frames (core/camera.js fightLook): every standing monster and party member near the viewed hero, drawn where it stands */
+    const fight = hero ? units.filter((d) => !d.under && Math.max(Math.abs(d.x - hero.x), Math.abs(d.y - hero.y)) <= FIGHT_RADIUS_TILES).flatMap((d) => (isHero(d.unit) ? [d, d] : [d]).map((q) => ({ x: q.x, y: q.y }))) : [];   // a party member counts twice: the camera keeps its own party in view first
+    return { hero, units, fight, floats: shown, fx: effects, fall, marks:marks.frame(now, { heroes, gone: (u) => dead.has(u) || serverDead(u), alpha: read.fx ? read.fx.marks : 1 }) };
   }
 
   return {

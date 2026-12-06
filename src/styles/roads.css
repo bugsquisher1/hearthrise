@@ -163,6 +163,10 @@
 .rdw-do .hs-note { margin: 0; }
 .rdw-step { margin-top: 6px; }
 .rdw-none { padding-top: 4px; }
+/* where the points went (card.js, lane/talents-ux): the server's roads under the points, then the next stone */
+.rdw-spent { margin: 6px 0 8px; }
+.rdw-spent .hs-sub { margin: 0 0 2px; }
+.rdw-spent ul { margin: 0; padding: 0; list-style: none; }
 /* the plan's rows under the points (plan.js), set off by one steel rule */
 .rdw-plan { margin-top: 10px; padding-top: 8px; box-shadow: inset 0 1px 0 var(--steel-sep); }
 .rdw-planned { color: var(--gold-3); }

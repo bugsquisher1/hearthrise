@@ -73,7 +73,7 @@ export function patchTalents(body, ctx, sc) {
   const spent = tl ? spentByRoad(tl.nodes) : [];
   const set = settingsOf(cs);
   const bar = set ? movesOnBar(set) : null;
-  text(root.querySelector('.hw-tl-spent-h'), t('talents.spent_label'));
+  text(root.querySelector('.hw-tl-spent-h'), t(on ? 'talents.spent_auto' : 'talents.spent_label'));
   text(root.querySelector('.hw-tl-spent-none'), spent.length ? '' : t('talents.spent_none'));
   rows(root.querySelector('.hw-tl-spent'), spent, {
     key: (r) => r.move || r.node,

@@ -60,7 +60,8 @@
 //         −80% power", Shelter "Full power"; on the phone the line lies whole on the town's sheet
 //   RW-19 ONE CONTROL (QA pass 18 P2-1/P2-2, lane/talents-ux): the Character window's Talents tab and the map's band show the SAME
 //         toggle, "Spend as suggested: On" or "Off" from the server's `auto`; the tab's press is ONE hr_talent_auto_set (the one-shot
-//         hr_talent_spend_suggested is gone); the tab's Spent list names the server's roads and their points; while the hero hunts both
+//         hr_talent_spend_suggested is gone); the tab's Spent list and the map card's (nothing picked) name the server's roads and their
+//         points, headed Spent as suggested while the rule is on; while the hero hunts both
 //         are off with Not during a hunt beside them and a press sends nothing
 //
 // Exit: 0 green · 1 red · 2 harness.
@@ -529,19 +530,24 @@ async function checks(overrides, opts = {}) {
         const tab = document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]'), bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
         return { tab: tab ? tab.textContent : null, tabPressed: tab ? tab.getAttribute('aria-pressed') : null, band: bandB ? bandB.textContent : null,
           oneShot: !!document.querySelector('[data-hs-win="character"] [data-hs-act="tl-suggested"]'),
-          spent: [...document.querySelectorAll('[data-hs-win="character"] .hw-tl-spent li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()) };
+          spent: [...document.querySelectorAll('[data-hs-win="character"] .hw-tl-spent li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()),
+          /* the map's card with nothing picked: its Spent heading and rows, as their words (textContent: the heading's small caps are CSS) */
+          card: (() => { const sp = document.querySelector(W + ' .rdw-none .rdw-spent'); return sp && !sp.hidden ? [sp.querySelector('h4').textContent]
+            .concat([...sp.querySelectorAll('li')].map((li) => li.querySelector('span').textContent + ' ' + li.querySelector('b').textContent)) : null; })() };
       }, { W });
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
       await page.waitForTimeout(250);
       let one = await both();
       if (one.oneShot || one.tab !== 'Spend as suggested: Off' || one.tabPressed !== 'false' || one.band !== 'Spend as suggested: Off') fails.push('RW-19 with the server\'s auto off the tab and the band read ' + JSON.stringify(one));
       if (!(one.spent.length === 1 && /^Power Strike\b/.test(one.spent[0]) && /\b2 points\b/.test(one.spent[0]))) fails.push('RW-19 the tab\'s Spent list reads ' + JSON.stringify(one.spent));
+      if (JSON.stringify(one.card) !== JSON.stringify(['Spent', 'Power Strike 2 points'])) fails.push('RW-19 the map card\'s Spent reads ' + JSON.stringify(one.card));
       await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').click());
       await wait(page, () => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').getAttribute('aria-pressed') === 'true', null, 5000);
       one = await both();
       a = calls(s, 'hr_talent_auto_set');
       if (calls(s, 'hr_talent_spend_suggested').length || a.length !== 3 || a[2].body.p_plan !== 'party') fails.push('RW-19 the tab\'s press sent ' + JSON.stringify(s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + c.body.p_plan)));
       if (one.tab !== 'Spend as suggested: On' || one.band !== 'Spend as suggested: On') fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
+      if (!one.card || one.card[0] !== 'Spent as suggested') fails.push('RW-19 with the rule on the map card\'s Spent reads ' + JSON.stringify(one.card));
 
       /* RW-14: Find talent, by an option's name */
       await page.click(W + ' .rdw-find');
@@ -759,6 +765,8 @@ const MUTANTS = [
     from: "runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null),", to: "runIntent(sc, repaint, () => (ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: ctx.character.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }), setTalentAuto(ctx.account, ctx.character, on ? PLAN : null)),", want: /RW-19/ },
   { name: 'the band\'s toggle is on while hunting', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', hunting || sc.pending);", to: "prop(go, 'disabled', sc.pending);", want: /RW-19/ },
   { name: 'the tab says nothing of what is spent', file: 'src/shell/windows/character/talents.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
+  { name: 'the map card says nothing of what is spent (Points 0, unexplained)', file: 'src/shell/windows/talents/card.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
+  { name: 'the map card never says the rule spent them', file: 'src/shell/windows/talents/card.js', from: "t(tl && tl.auto ? 'talents.spent_auto' : 'talents.spent_label')", to: "t('talents.spent_label')", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },
   { name: 'it opens on Havora, not where the hero is', file: 'src/shell/windows/talents/index.js', from: 'const p = L.pos[homeOf(cs, tl)] || L.pos.hearth;', to: 'const p = L.pos.hearth;', want: /RW-5/ },

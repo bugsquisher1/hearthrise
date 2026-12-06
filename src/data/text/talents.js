@@ -112,6 +112,7 @@ export const TALENTS_TEXT = Object.freeze({
   /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road
      the build holds points on, its points and its picks ("Challenge · 4 points · Long Hold"), and a road whose move the bar does not cast */
   spent_label: 'Spent',
+  spent_auto: 'Spent as suggested',
   spent_none: 'Nothing spent',
   not_on_bar: 'Not on bar',
   /* THE PLAN (lane/r-ui-roads-2): a saved build for the hero's hunt, paid one point at a time */

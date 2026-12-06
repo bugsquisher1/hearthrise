@@ -299,6 +299,12 @@ const SEED = '-4611686018427387904';
    bar rows drop it and Spring Tide's slot moves 8 -> 7 (warrens-4's settle-1 members diffed against origin/main: that row and that index, nothing
    else). Undertow never fired in a party and Green Sickness's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
    none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
+/* RE-PINNED 2026-12-05 (lane/talents-ux, QA pass 18 P2-8: the Healer's alone rule never fired), A BALANCE DIAL MEANT TO MOVE THEM: warrens-4, glade-4
+   and sewer-2 from settle 1, world, timeline and tally (kills 245 -> 256, 520 -> 559, 108 -> 111); glade-1-kite (no Healer) and muster-steps-4 held
+   whole. Cause: the Healer's default Green Sickness waits on mana at least 40%, not 78% (src/data/rule-subjects.js SICKNESS_WHEN), so a pinned
+   Healer casts it between heals and the packs die sooner. The lane's other engine change (src/core/talents.js: the suggested road follows the
+   bar) moves none: no pinned hero's settle hands the engine a build or a standing rule. Proof: this tree with SICKNESS_WHEN back on 78 holds all
+   five old pins (exit 0). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

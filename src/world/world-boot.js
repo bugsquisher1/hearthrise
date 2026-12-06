@@ -417,7 +417,7 @@ export async function bootWorld(panel, opts) {
   /* THE QA CAMERA (lane/hunt-polish 12-06): on a local world only (127.0.0.1 or localhost, with ?qa-camera in the URL),
      win.__hrQaFrame([x, y]) frames that tile and win.__hrQaFrame(null) lets go. A player's page never has it. */
   let qaAt = null;
-  const loc = win.location || {};
+  const loc = /** @type {{hostname?: string, search?: string}} */ (win.location || {});
   if (/^(127\.0\.0\.1|localhost)$/.test(loc.hostname || '') && /[?&]qa-camera\b/.test(loc.search || '')) {
     win.__hrQaFrame = (at) => { qaAt = Array.isArray(at) && at.every(Number.isFinite) ? { x: at[0], y: at[1] } : null; if (!running) sync(); };
   }

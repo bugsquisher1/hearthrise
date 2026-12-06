@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-06",
- "replay_ms": 2640,
+ "replay_ms": 2701,
  "counts": {
   "tracked_names": 1270,
   "entries": 1073
@@ -9188,17 +9188,18 @@
     "restate"
    ],
    "touched_by": [
-    "1051-company-start.sql"
+    "1051-company-start.sql",
+    "1152-talents-plan-cache.sql"
    ],
    "live": {
-    "md5": "6f4b7b1fe7e76c391d874532ebb12576",
-    "norm_len": 680,
+    "md5": "d12c5280a8cb7440692b9ec9669bb1a4",
+    "norm_len": 776,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "6f4b7b1fe7e76c391d874532ebb12576",
-    "norm_len": 680,
+    "md5": "d12c5280a8cb7440692b9ec9669bb1a4",
+    "norm_len": 776,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -11906,6 +11907,7 @@
    "touched_by": [
     "1029-spell-rule-rune-spells.generated.sql",
     "1069-wave3-moves-rune-spells.generated.sql",
+    "1149-undertow-cut-rune-spells.generated.sql",
     "2027-02-21-rune-spells.generated.sql",
     "2027-03-08-rune-ladder-rune-spells.generated.sql",
     "2027-03-24-undertow-rune-spells.generated.sql",
@@ -11913,14 +11915,14 @@
     "2027-05-25-tank-runes-rune-spells.generated.sql"
    ],
    "live": {
-    "md5": "b9e9b656c32fc6c90ce636a9e81a50d1",
-    "norm_len": 5275,
+    "md5": "0c408b6d20a90b23e5317058bbeca2cc",
+    "norm_len": 4976,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b9e9b656c32fc6c90ce636a9e81a50d1",
-    "norm_len": 5275,
+    "md5": "0c408b6d20a90b23e5317058bbeca2cc",
+    "norm_len": 4976,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19710,20 +19712,22 @@
    "sig": "hr_talent_points(p_level integer)",
    "name": "hr_talent_points",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1064-roads-sample.sql"
+    "1064-roads-sample.sql",
+    "1152-talents-plan-cache.sql"
    ],
    "live": {
-    "md5": "1fce0377a3c6dabaf2776bde1765b12a",
-    "norm_len": 373,
+    "md5": "8d1980a0440a05ab88eab79fad5e3474",
+    "norm_len": 469,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "1fce0377a3c6dabaf2776bde1765b12a",
-    "norm_len": 373,
+    "md5": "8d1980a0440a05ab88eab79fad5e3474",
+    "norm_len": 469,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -19898,20 +19902,22 @@
    "sig": "hr_talent_spent(p_nodes jsonb)",
    "name": "hr_talent_spent",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1064-roads-sample.sql"
+    "1064-roads-sample.sql",
+    "1152-talents-plan-cache.sql"
    ],
    "live": {
-    "md5": "a58e1c02cf355eee1292228a80029e17",
-    "norm_len": 491,
+    "md5": "9df8ee1244708bc044ddf6ae0ae103a8",
+    "norm_len": 587,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a58e1c02cf355eee1292228a80029e17",
-    "norm_len": 491,
+    "md5": "9df8ee1244708bc044ddf6ae0ae103a8",
+    "norm_len": 587,
     "source": "computed-from-replay"
    },
    "agree": true

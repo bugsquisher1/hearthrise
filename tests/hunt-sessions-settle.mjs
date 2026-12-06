@@ -4224,6 +4224,12 @@ const DB_ARMS = {
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_shrimp').price;
     await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);
+    /* (lane/sig-flame) the company stokes Off, as PARTY-GRIEF's do: on the lit flame (1160-arm-inner-flame.sql) Keep full burned this
+       purse's 2 Bones in the windows before it ran short (main's store meal, 10 bought for 40 g), so no window had one to sell and the
+       hunt ended gold_out. The cover never sells a Remains in the game (coverSellable: junk only; the Bones are this arm's own row above),
+       and the fire's share of a thin purse is the designer's (CONFLICTS 2026-12-06); 1159-flame-spares-cover.sql's §4 holds the spare. */
+    await db.query(`insert into public.company_flame (user_id, stoke) values ($1, public.hr_flame_stoke_clamp('{"keep": "off"}'::jsonb))
+                    on conflict (user_id) do update set stoke = excluded.stoke`, [UID]);
     const exec = makeExec(db);
     const doors = { closed: { mode: 'tick', session: h.sid }, viewed: { mode: 'settle', project: true, live: true, minWindowMs: 0 } };
     const seen = {};

@@ -101,12 +101,9 @@ export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
   const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);
   const busy = { equip: t('summary.equipping'), sell: t('summary.selling'), always: t('summary.always_busy'), deposit: t('summary.depositing') }[s.id];
   const fresh = {};
-  const r = await runIntent(sc, repaint, async () => {
-    const sum = { ok: true, paid: 0, moved: 0, set: 0, worn: 0 };
-    for (const { h, step } of per) {
-      const a = s.id === 'equip' ? await h.edgeIntent('equip', { equip: Object.assign({}, step.ops) })
-        : s.id === 'sell' ? await sellOut((ls) => h.edgeIntent('vendor_sell_many', { lines: ls }), () => leftOf(h), step.lines)
-          : s.id === 'always' ? await alwaysSell(h, step.items || []) : await depositPlanned(ctx.account, h, step.lines);
+  /* every hero's intent runs inside the one runIntent, whose words say the first refusal (say-why SW-1) */
+  const r = await runIntent(sc, repaint, async () => { const sum = { ok: true, paid: 0, moved: 0, set: 0, worn: 0 };
+    for (const { h, step } of per) { const a = await heroIntent(ctx, s.id, h, step, leftOf);
       if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };
       sum.paid += Number.isSafeInteger(a.paid) ? a.paid : 0;
       sum.moved += Number.isSafeInteger(a.moved) ? a.moved : 0;
@@ -118,6 +115,14 @@ export async function companyPress(ctx, cs, sc, repaint, s, leftOf) {
   }, busy, (a) => (s.id === 'equip' ? t('summary.equipped', { count: a.worn }) : s.id === 'sell' ? t('summary.sold', { gold: gold(a.paid) })
     : s.id === 'always' ? t('summary.always_done', { count: a.set }) : t('summary.deposited', { count: a.moved })), cs);
   return Object.assign({}, r, { fresh });
+}
+
+/* ONE HERO'S OWN INTENT for its own step of a folded row, its answer handed up to companyPress's runIntent. */
+function heroIntent(ctx, id, h, step, leftOf) {
+  if (id === 'equip') return h.edgeIntent('equip', { equip: Object.assign({}, step.ops) });
+  if (id === 'sell') return sellOut((ls) => h.edgeIntent('vendor_sell_many', { lines: ls }), () => leftOf(h), step.lines);
+  if (id === 'always') return alwaysSell(h, step.items || []);
+  return depositPlanned(ctx.account, h, step.lines);
 }
 
 /**

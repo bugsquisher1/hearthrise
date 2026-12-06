@@ -1655,3 +1655,93 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 - Counted from the append-only ledger (the day's floor sales of job faces), under the account's lock, the house pattern of `2026-10-25-stamina-refill.sql`. Past it the sale is refused `store_budget` with the gold left today, and a mixed Sell-all sells up to it.
 - 09 4.6's falling bid as the store's stock rises is unbuilt too; the budget alone closes the faucet, so the falling bid waits.
 - Guard: a light company selling its idle work day reads inside COMPANY_BAND on the gold ledger (`sinks/ledger.mjs`), and a sale one gold past the budget is refused on the replayed chain.
+
+## 26. What gold buys from Level 1 to 40 (2026-12-06, designer, lane/economy-l15; a newcomer audit and a 160-hour playtest)
+
+**How it plays:** your first gold buys the Homestead and your bags' first rungs. From Level 10 your four saves for the training dummy's skills, the Farmstead and each room your night's jobs bring the goods for. Once the purse holds most of a day's pay the coach offers extra hunting time. Something open always costs more than the purse holds, so you pick what matters. Gear is the road's: the Glade's iron and the Warrens' steel drop, and gold never skips them. Gold starts buying gear power at 40 (Temper) and 45 (imbuements, carry-over).
+
+**Asked.** "Gold stops mattering on day one: one run had 506k gold at Level 15, and the shop's most expensive item is 1,500." A new four nets about 427,000 by Level 12 to 14 (25.1), on the curve. With Talents, Traits, carry-over, Temper, imbuements, Signatures and the company flame live, what is there to spend on at Level 10 to 25?
+
+### 26.1 None of the seven reaches Level 10 to 25, by their own gates, and that is right
+
+| System | Where gold first meets it | Its price there |
+|---|---|---|
+| Talent reset | every Level | a hero's first is free, then 0.5 h of wage (6,702 at 10), doubling that day. A decision, never a goal |
+| Traits | Hask's Ford (45), the first ground with a Trait pool | nothing to own one. The store buys a Rare you won't wear (8.7) |
+| Carry-over | 45, with the first Rare | 52,882 for a rank II move onto item Level 40, plus parts and work |
+| Temper | rank 1 at 40 (`rankEvery`) | 19,649 gold and 18 kits a hero for a whole kit |
+| Imbuements | 45 (Fire Ward's part drops on the Ford) | 6,166 a fee at band 45, plus parts, Remains and work |
+| Signatures | Muster Barrows (55) and the Hearth Chests | no gold |
+| The company flame | from the first hunt | it burns the company's own Remains. Its gold side buys Remains from players, and Trading is paused |
+
+Gear power for gold starts where Steel is worn (`temper.js`: Bronze is never tempered) and where the parts drop. Moving any of them under 40 would sell the gear steps the road's drops are the chase for (Tyler 2026-11-18: paying for power lives in Temper and its kin, never a core tier behind gold). So the Temper and imbuement fees are not this stage's dial.
+
+### 26.2 Every sink a player meets, Level 1 to 40
+
+The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mjs` and the price functions it reads). The wage is 12,931 at Level 1, 13,404 at 10, 13,674 at 15, 14,231 at 25 and 15,109 at 40.
+
+| Sink | Opens | Price | What it buys |
+|---|---|---|---|
+| The Shop's Buy tab (gear, tools, seeds) | 1 | 8 to 1,500 | the starting band (23.8 (1): never a piece far behind the hero) |
+| Bag rungs, each hero | 1 | 3,000 rising to 37,000, 142,200 for all ten | 20 more stacks a rung |
+| Key Ring, each hero | 1 | 25,000 | keys off the bag |
+| Homestead deed | 1 | 26,000, gold alone | the House, 4 plots, the dummy's home |
+| Garden 1-3, Millrace Crate, Thicketwood Chest | 1 | 13,000 to 78,000, with wheat, pumpkins, logs or planks | plots, Storage |
+| Weapon glow, each hero | 1 | Ember 150 h of the hero's wage (2.05M at 15, 2.27M at 40), then Steel at 300 h | a look |
+| Companions | their skill gates | 5,000 to 25,000 | a companion |
+| Farm plot tiers, a plot | Farming 5, 15, 25, 45 | 510, 5,000, 25,000, 100,000 | bigger harvests |
+| Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |
+| Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP |
+| House dummy, a skill | 10, with the Homestead | 150,000, 250,000, 400,000, 600,000, gold alone | that skill trained at home with no fee |
+| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | double skill XP for its hours |
+| Farmstead, Cellar 1-3, Ironbanded Strongbox | 10 | 80,000 to 400,000, with goods | plots, longer food and draughts, Storage |
+| Bought hunting block, each hero, 2 a day | the first day | 4 then 6 h of wage: 53,616 and 80,424 at 10, 60,436 and 90,654 at 40 | 2 h of hunting |
+| Bought town work, 4 a day | the first day | 1.0, 1.5, 2.25, 3.375 h of wage | 2 h of work |
+| Blessing | 30 (free under it) | 1 h of wage, 14,518 at 30 | half of one death |
+| Manor, Garden 4, Cellar 4, Stonecross Vault | 30 | 230,000 to 460,000, with goods | a deed, plots, Storage |
+| Temper, imbuements, carry-over | 40 and 45 | 26.1 | gear power |
+
+### 26.3 Earned and spent, measured
+
+**The hour** (`stages.mjs`; MEASURED: `ground-pay.js` through `gold-estimate.js payPm`, the given bar, Steady, from its hold, the road's ground). Gross / the store's bill / net, gold a hero-hour. The store's bill is the only gold an hour spends.
+
+| Level | The four, a head | A melee alone | A mage alone |
+|---|---|---|---|
+| 1 | 7,759 / 1,422 / 6,336 | 8,534 / 776 / 7,759 | 6,595 / 1,293 / 5,302 |
+| 10 | 13,270 / 1,608 / 11,661 | 15,817 / 1,474 / 14,342 | 11,930 / 2,413 / 9,517 |
+| 15 | 12,402 / 1,504 / 10,898 | 15,930 / 1,367 / 14,563 | 9,982 / 2,803 / 7,179 |
+| 25 | 11,200 / 1,452 / 9,748 | 10,289 / 2,049 / 8,240 | 10,574 / 2,505 / 8,069 |
+| 40 | 10,214 / 2,976 / 7,237 | 12,420 / 1,163 / 11,256 | 8,023 / 3,082 / 4,941 |
+
+**The days, by stage** (10 h a hero a day; ASSUMED: a row is bought the day it opens and leaves the purse 2 h of wage a hero, cheapest first; a goods row waits for the nights its trades take, `first-weeks.mjs goodsNights`; the block card from the morning after it is offered, the server's sweep keeping its 20 h reserve; Temper rank 1 the day 40 comes; "bags" is each hero's ten rungs and its Key Ring). Net minted, then spent, then the purse at the stage's end in days of net pay. **Before and after this lane are the same: no price moved.**
+
+| Company | Level 1-9 | Level 10-24 | Level 25-40 |
+|---|---|---|---|
+| Four, takes what each stage offers, card at 1 a day | 1 day: 427k, spent 251k (deed 26k, bags 225k), purse 0.4 d | 4 days: 1.64M, spent 1.46M (House 614k, dummy 400k, bags 444k), 0.9 d | 8 days: 2.71M, spent 2.54M (House 1.77M, dummy 400k, blocks 295k, Temper 79k), 1.8 d |
+| Melee alone, the same | 132k, spent 102k, 0.2 d | 484k, spent 345k (House 130k, dummy 150k, bags 65k), 1.8 d | 1.21M, spent 1.13M (House 858k, dummy 250k, Temper 20k), 2.3 d |
+| Mage alone, the same | 77k, spent 40k, 0.5 d | 298k, spent 257k (House 130k, bags 127k), 1.0 d | 712k, spent 498k (House 78k, dummy 400k, Temper 20k), 5.5 d, saving for the dummy's third skill |
+| Four, buys nothing (the audit's run) | 427k, purse 1.0 d | 1.64M, purse 5.3 d | 2.64M, purse 16.3 d |
+| Melee and mage alone, buy nothing | 1.0 d | 6.4 and 4.6 d | 16.3 and 20.4 d |
+
+The card at 2 a day reads the same as at 1: the House takes the purse every evening, so the morning's sweep seldom clears its reserve. Two more shapes, read on the same model: a four that skips the dummy holds at most 1.2 days with nothing open (Levels 40 to 42, the House bought out at 37), and a four that runs no town job, so no goods row ever opens, 2.7 days at Levels 25 to 40 on the card at 1 a day (its second block, the training items and the glow stay open).
+
+**Reading.** A company that buys what its stage offers spends 70 to 94% of its net from Level 10 to 40 on progress and capacity, and its purse holds at most 1.8 days of pay (the four) or 5.5 (a mage alone, saving for an open rung). What is open costs more than the stage earns: at Level 10 to 24 a four's goals come to about 3.5M (the dummy 1.4M, four heroes' bags and Key Rings 0.67M, the House's first rows 1.39M with their goods) against 1.64M earned, before blocks and the glow. The audit's 506k at Level 15 is the run that bought nothing. The model's four that buys nothing holds 427k at the end of day 1 (Level 14) and 860k at the end of day 2 (Level 18). The model offers it the block card on day 1 (408k at Level 14), and Back in town names a shelf buy the purse covers (`next-buy.js`) from its first return. The Shop's Buy tab, which that run read as the ceiling, sells the starting band and names none of the goals.
+
+### 26.4 Ruled: in band, no price moves
+
+Every stage from Level 1 to 40 has goals that cost more than the stage earns, so a player has to choose (Tyler 2026-11-18: "I want people to make choices on what is important to them"). No price gives the audit's run a goal: it bought nothing at 26,000 and would buy nothing at 52,000, and a dearer House or bag only taxes the player who wants it (24.1's reason). What that run lacked is the goal on the screen it opened. EL-FIRST and gate 7 are untouched, since no lever moved.
+
+**Why not the dials the brief named.** The store's basics (the kit per use) are a cost on every hour, never a goal, and EL-KIT holds them at 0.2 to 0.3 of pay. House, bag and plot prices: dearer only, and the House is already a day's pay a row for a four (23.1). The block price owns EL-FIRST and gate 7's ledger, and a dearer block is no new goal. Temper and imbuement fees: gated at 40 and 45 (26.1).
+
+**The band (EL-STAGE, `tests/econ-levers.mjs`; `stages.mjs stageReading`).** The four and each role alone, buying the House, the dummy and the bags as they open and taking the block card at 1 a day, hold at most `STAGE_IDLE_MAX` 1 day of net pay with nothing open to buy, on every day from Level 10 to 40. Today 0.00 for every shape. Its mutants: the House at a tenth of its price (the four 2.43) and the dummy off sale (the four 1.20). EL-WEEK stays green on both, because the block card comes inside week one, so both are EL-STAGE's own catches. A lane that moves a House, dummy, bag or block price re-reads it in the same pass.
+
+### 26.5 Specs for other owners
+
+- **SG-1, the Shop names the goal (client; the Coordinator places it).** The Shop's Buy tab opens with one line above the gear: the account's next buy from `src/shell/next-buy.js` (`nextBuy`, the same answer as Back in town: the room, deed, chest, bag rung or dummy skill the purse covers, else the nearest with what it needs), and the next bought hunting block while the purse holds it, each with a Show press to where it's bought. "Next for your gold: Training dummy, Melee (150,000 gp)". Labels, never sentences. Display only: every price is the server's section.
+- **SG-2, the block card comes back (backend and client; named in 22.9 (1) and 24.1, now ruled).** An account that answered Not now or Up to 1 a day is offered the card again when its purse first holds twice what it held at that answer, at most once in 7 server days, never on by default. `hr_time_offer_of` reads the purse and time of the last answer (`account_time_offers` keeps both), and `hr_time_offer_answer` accepts the new answer as the account's rule. The card reads as it does. On the pre-EA Security list beside the block rule (it offers a standing purchase rule; it moves no gold itself).
+
+### 26.6 Found, for the next balance lane (Level 40 to 60)
+
+The four on the card at 1 a day, past the House's 30-step rows (`stages.mjs --to 60`): with nothing open it holds 0.7 to 2.7 days of pay at Levels 47 to 61. The House waits for the Keep at 55, Temper rank 2 waits for 80, and rank 1 is 20,000 a hero. Imbuements, carry-over and Traits from 45 are not in `stages.mjs` (the ledger reads them at 4.5%, 1.1% and the piece sales of what it mints by day 180, 9.2). Add them to the model and read Levels 40 to 60. The candidate dials are the Keep's step (55), Temper's `rankEvery` (40, band 30 to 50) and its `hoursPm` (band 2 to 4 h a piece).
+
+**Not done here.** No play run: the model is `first-weeks.mjs`'s, read against play through day 7 in 24.1. The flame's gold side waits for Trading, and no migration or edge change came from this lane.

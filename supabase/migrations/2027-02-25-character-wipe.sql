@@ -74,6 +74,9 @@ declare
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
     'display_names', 'game_events', 'game_saves', 'hearth_flames', 'hearthfind_log', 'hearthfind_ordinal', 'hero_play_net',
     'hero_tally', 'hero_tally_claims', 'hero_tally_given', 'hero_tally_tasks',
+    /* Tamsin's tally in a party (1175-tally-party.sql): each hero's "Auto-accept the party leader's choices" and the cards its party
+       offered it (a card names the hero that took the task); both key on player_state, so they go in the same TRUNCATE */
+    'hero_party_follow', 'hero_tally_asks',
     'hr_character_sheets', 'hr_combat_xp_credit_log', 'hr_discord_gift_claims', 'hr_import_marker', 'hr_kill_credit_log',
     'hr_rate_counters', 'hr_rejections', 'hr_return_anchor',
     'hr_tick_enrolment', 'hr_tick_horizon_log', 'hr_tick_ownership', 'hr_tick_probe', 'hr_tick_shadow', 'hr_world_notices',

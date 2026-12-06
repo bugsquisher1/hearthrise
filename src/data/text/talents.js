@@ -107,6 +107,16 @@ export const TALENTS_TEXT = Object.freeze({
      QA pass 18 P2-1/P2-2: the same words spent on one screen and toggled on the other, and neither said On or Off), and its answer */
   auto_on: 'Spend as suggested: On',
   auto_off: 'Spend as suggested: Off',
+  /* RESET (the map's band, src/shell/windows/talents/index.js; 1063 hr_talent_reset): its price is the server's quote; the ask names it */
+  reset: 'Reset',
+  reset_at: 'Reset · {price}',
+  reset_ask: 'Reset all for {price}?',
+  reset_free: 'Free',
+  reset_none: 'No resets left today',
+  resetting: 'Resetting…',
+  reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
+  /* the alert when Spend as suggested placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the moves' names */
+  auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent as suggested ({roads})', other: '{hero}: {count} Talent points spent as suggested ({roads})' }),
   /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
   not_in_hunt: 'Not during a hunt',
   /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road

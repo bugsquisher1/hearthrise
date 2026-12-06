@@ -211,7 +211,7 @@ const MUTANTS = [
   { test: 'V8', file: STORE, from: "  q[same] = { ...had, qty: had.qty === 'all' || press.qty === 'all' ? 'all' : had.qty + press.qty };", to: '  q[same] = { ...had };' },
   { test: 'V8', file: STORE, from: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all' && p.dir === head.dir) : [head];", to: '  const take = [head];' },
   { test: 'V8', file: STORE, from: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all' && p.dir === head.dir) : [head];", to: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all') : [head];" },
-  { test: 'V6', file: BAG, from: "export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id);", to: "export const isSpentMaterial = (id) => homeSpends().has(id) || TEMPER_SPENDS.has(id);" },
+  { test: 'V6', file: BAG, from: "export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);", to: "export const isSpentMaterial = (id) => homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);" },
   { test: 'V2', file: BAG, from: "(cat === 'all' || kindOf(r.id) === cat)", to: 'true' },
   { test: 'V3', file: BAG, from: '    count: (a, b) => b.qty - a.qty || byName(a, b),\n', to: '' },
   { test: 'V4', file: STORE, from: 'out[id] = [qty, !prev ? 0 : s && qty <= s[0] ? s[1] : next++];', to: 'out[id] = [qty, !prev ? 0 : s ? s[1] : next++];' },

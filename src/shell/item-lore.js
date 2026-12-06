@@ -34,7 +34,7 @@ import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { ITEM_DESC } from '../data/item-descriptions.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, riteOf, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, isSuperRare } from './bag-model.js';
+import { kindOf, riteOf, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
 import { dropWhereWords, dropPlaceOf, isRareItem } from './hunt-ground-facts.js';
@@ -302,6 +302,7 @@ export function usesOf(id) {
   if (it.type === 'outfit_bundle' && typeof it.outfit === 'string' && Object.hasOwn(OUTFIT_ROWS, it.outfit)) out.push(t('item.outfit_unlocks', { outfit: OUTFIT_ROWS[it.outfit].label }));
   if (houseSpends(id)) out.push(t('item.house_asks'));
   if (temperSpends(id)) out.push(t('item.temper_asks'));
+  if (carrySpends(id)) out.push(t('item.carry_asks'));
   /* a made imbuement goes on its kind's slot in town and lasts its hunted hours (21-flame-temper-imbue-loot.md 3.2), never "sell it" */
   const imb = imbueOfItem(id);
   if (imb) out.push(t('item.imbue_use', { slot: slotLabel(imbueSlotOf(imb)), hours: imbueHours() }));

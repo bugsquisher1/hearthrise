@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js
+// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js src/shell/windows/inventory/state.js src/shell/widgets/vitals-hub.js src/shell/windows/item-tip.js src/session/talent-sections.js src/shell/talent-news.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -26,6 +26,8 @@
 //   AW-0  PURE: every SKILLS_DEF skill has a guide row; edgeBody refuses a price
 //         field and an unknown verb; a bulk-sale plan never names a locked stack
 //   AW-70 SELL SPARE GEAR sells what the hero has outgrown in ONE sale, its total first; never what it wears or wants, a higher tier, a Rare, the kit, a locked or planned stack
+//   AW-80 .. AW-85 THE FAST-FORWARD PLAYTEST (2026-12-06): carry parts kept, ammo loads, packed food on the bar, the HUD's food, the card's
+//         item Level, Temper and imbue, the Talents reset quote and the auto-spend line (playtestRules)
 //   AW-64 HUNT PREP AND BEFORE YOU GO PRINT ONE READER of what the hero can use NOW (the hunt bag in
 //         a hunt), every tier of food, drink, ammo and runes, ammo in the engine's order (Andy #74)
 //
@@ -154,7 +156,7 @@ async function pure() {
     if (edgeBody(0, 'set_activity', { activity: a }, 'x')) fails.push('AW-22 edgeBody let through ' + JSON.stringify(a));
   }
   /* each window family runs its own pure rules (tests/_alpha-windows.mjs) */
-  return fails.concat(await planRules(ROOT), await itemTruthRules(ROOT));
+  return fails.concat(await planRules(ROOT), await itemTruthRules(ROOT), await playtestRules(ROOT));
 }
 
 /* AW-21 PLANS (pure): the two playtest 2026-10-29 rules, over the src at `base`. Their own function so `--mutate` judges
@@ -1317,7 +1319,112 @@ async function panelLeftovers(base) {
   return fails;
 }
 
+/* THE FAST-FORWARD PLAYTEST'S FIXES (2026-12-06, lane/playtest-fixes), over the src at `base` so the `ff6:` mutants judge a planted copy.
+   AW-80 Sell all junk never sells a carry-over part (the server's hr_carry_parts, tools/gen-carry-over.mjs), and its card says its use
+   AW-81 better ammo LOADS: the bag's press is Equip, and Equip upgrades (the bag's and the company Start's on the server) loads the highest rung
+         the weapon looses and the hero meets, from the hero's own stack
+   AW-82 packed own food the bar never names while it buys the store's: the bag's press is Put on the bar, which slots it in front of that store slot
+   AW-83 the HUD's food counts only what the bar names; the rest is said as not on the bar
+   AW-84 an item card shows its item Level, a worn slot's Temper and its imbuement's time left
+   AW-85 Talents: the reset quote is read from the server's section, Reset sends that price, and "Spend as suggested" placing points at a
+         level-up is told once (never on a load, never for a hero with the rule off) */
+async function playtestRules(base) {
+  const fails = [];
+  const imp = (p) => import(pathToFileURL(join(base, p)).href);
+  const { ITEMS } = await imp('src/data/items.js');
+  /* AW-80 */
+  const { lootToSell, carrySpends } = await imp('src/shell/bag-model.js');
+  const { rowsOf } = await import(pathToFileURL(join(ROOT, 'tools/gen-carry-over.mjs')).href);
+  const [danger, grounds, hunts, wings, co] = await Promise.all(['src/data/danger.js', 'src/data/grounds/index.js', 'src/data/hunts.js', 'src/data/catacomb-wings.js', 'src/core/carry-over.js'].map(imp));
+  const parts = [...new Set(rowsOf({ danger, grounds, hunts, wings, co }).parts.map((p) => p.it))].sort();
+  if (parts.length < 10) fails.push('AW-80 CONTROL: the generator names ' + parts.length + ' carry parts');
+  const soldParts = lootToSell(parts.map((id) => ({ id, qty: 5 })));
+  if (soldParts.length) fails.push('AW-80 Sell all junk sells ' + soldParts.length + ' carry-over parts: ' + soldParts.slice(0, 4).join(', '));
+  const extra = Object.keys(ITEMS).filter((id) => carrySpends(id) && !parts.includes(id));
+  if (extra.length) fails.push('AW-80 the bag keeps as carry parts what hr_carry_parts never takes: ' + extra.join(', '));
+  if (lootToSell([{ id: 'rat_tail', qty: 3 }]).join() !== 'rat_tail') fails.push('AW-80 CONTROL: plain junk is no longer sold');
+  const { usesOf } = await imp('src/shell/item-lore.js');
+  if (!usesOf(parts[0]).includes('Used to carry Traits over')) fails.push('AW-80 a carry part\'s card reads ' + JSON.stringify(usesOf(parts[0])));
+  /* AW-81 */
+  const { primaryOf, scratchOf } = await imp('src/shell/windows/inventory/state.js');
+  const { settingsOf } = await imp('src/session/hunt-sections.js');
+  const csOf = (slots) => ({ read: (k) => (k === 'hunt_settings' ? { preset: 0, slots, store: [] } : null) });
+  const stOf = (bag, eq, slots) => { const cs = csOf(slots || []); return { cs, sc: scratchOf(cs), qty: new Map(bag), eq, bar: settingsOf(cs), shop: null, rules: null }; };
+  const BOW = { weapon: 'shortbow', ammo: 'bronze_arrows' };
+  const archer = stOf([['mithril_arrows', 2000], ['bronze_arrows', 50]], BOW);
+  if (String(primaryOf(archer, 'mithril_arrows')) !== 'equip,Equip') fails.push('AW-81 2,000 Mithril Arrows in the bag offer ' + JSON.stringify(primaryOf(archer, 'mithril_arrows')) + ', want Equip (load them)');
+  if ((primaryOf(archer, 'bronze_arrows') || [])[0] === 'equip') fails.push('AW-81 the loaded Bronze Arrows offer Equip again');
+  const { pickUpgrades, companyWearLines } = await imp('src/core/upgrade-pick.js');
+  const ranged = (level) => ({ ranged: { xp: 1, level } });
+  const quiver = (bag, level, equipment = BOW) => pickUpgrades({ bag: bag.map(([id, qty]) => ({ id, qty })), equipment, skills: ranged(level), level }).ops.ammo || null;
+  const arrows = [['mithril_arrows', 2000], ['steel_arrows', 40], ['rune_arrows', 9]];
+  const q = [quiver(arrows, 45), quiver(arrows, 20), quiver(arrows, 45, { weapon: 'bronze_sword' }), quiver([['steel_arrows', 9]], 45, { ...BOW, ammo: 'mithril_arrows' })];
+  if (q.join() !== 'mithril_arrows,steel_arrows,,') fails.push('AW-81 Equip upgrades loads ' + JSON.stringify(q) + ' (want Mithril at Ranged 45, Steel at 20, nothing for a sword, never a lower rung over Mithril)');
+  const hero = (slot, bag) => ({ slot, input: { bag, equipment: { ...BOW }, skills: ranged(45), level: 45, chosen: null, prefer: null, pieces: {} } });
+  const lines = (heroes) => companyWearLines(heroes).filter((l) => l.equip_slot === 'ammo').map((l) => l.slot + ':' + l.item + (l.from !== undefined ? '<' + l.from : ''));
+  const own = lines([hero(0, [{ id: 'mithril_arrows', qty: 2000 }])]), lent = lines([hero(0, []), hero(1, [{ id: 'mithril_arrows', qty: 2000 }])]);
+  if (own.join() !== '0:mithril_arrows' || lent.join() !== '1:mithril_arrows') fails.push('AW-81 the company Start loads ' + JSON.stringify({ own, lent }) + ' (want each hero its own stack, none passed through Storage)');
+  /* AW-82 */
+  const { CONSUMABLES } = await imp('src/data/consumables.js');
+  const storeFood = Object.keys(CONSUMABLES).find((id) => CONSUMABLES[id].source === 'store' && CONSUMABLES[id].kind === 'food');
+  const slot = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 60 }] });
+  const tank = (slots) => stOf([['cooked_shark', 400]], { weapon: 'bronze_sword' }, slots);
+  const food = [primaryOf(tank([slot(storeFood)]), 'cooked_shark'), primaryOf(tank([]), 'cooked_shark'), primaryOf(tank([slot('cooked_shark'), slot(storeFood)]), 'cooked_shark')].map(String);
+  if (food.join('|') !== 'bar,Put on the bar|eat,Eat|eat,Eat') fails.push('AW-82 400 Cooked Shark offer ' + food.join(' | ') + ' (want Put on the bar while the bar buys ' + storeFood + ', else Eat)');
+  const { assignToBar } = await imp('src/shell/bar-assign.js');
+  let wire = null;
+  const barCs = { read: csOf([slot(storeFood)]).read, setHuntOptions: async (p, o) => { wire = o.slots; return { ok: true }; } };
+  await assignToBar(barCs, 'cooked_shark');
+  const put = wire ? wire.slice(0, 2).map((w) => (w ? w.action.id + '@' + JSON.stringify(w.conditions) : null)) : null;
+  if (!put || put[0] !== 'cooked_shark@' + JSON.stringify(slot(storeFood).conditions) || !String(put[1]).startsWith(storeFood + '@')) fails.push('AW-82 Put on the bar wrote ' + JSON.stringify(put) + ' (want the shark in front of the store slot, on its trigger)');
+  /* AW-83 */
+  const { foodOf } = await imp('src/shell/widgets/vitals-hub.js');
+  const hub = (slots) => foodOf([{ id: 'cooked_shark', qty: 400 }], slots === null ? null : settingsOf(csOf(slots)));
+  const f = [hub([slot(storeFood)]), hub([slot('cooked_shark')]), hub(null)].map((x) => x.n + '/' + (x.idle ? x.idle.qty : 0));
+  if (f.join() !== '0/400,400/0,400/0') fails.push('AW-83 the food socket counts ' + f.join(', ') + ' (want 400 Cooked Shark idle while no slot names it)');
+  /* AW-84 */
+  const { tipHtml } = await imp('src/shell/windows/item-tip.js');
+  const plain = (s) => s.replace(/<[^>]+>/g, '|');
+  const worn = plain(tipHtml('iron_helm', { worn: 'iron_helm', temper: { rank: 3, cap: 5, seated: true, itemLevel: 20 }, imbue: { name: 'Fire Ward', msLeft: 20 * 3600000 } }));
+  const bag = plain(tipHtml('iron_helm', {}));
+  const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
+  if (!worn.includes('|Item Level|23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
+  if (!(il > 0) || !bag.includes('|Item Level|' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  /* AW-85 */
+  const { talentsSectionOf } = await imp('src/session/talent-sections.js');
+  const sec = (o) => ({ live: true, level: 20, nodes: {}, auto: null, ...o });
+  const rq = [sec({ reset: { available: true, price: 1200, free: null } }), sec({ reset: { available: true, price: 0, free: 'first' } }), sec({ reset: { available: false, why: 'reset_limit', price: null } })]
+    .map((s) => JSON.stringify(talentsSectionOf(s).reset));
+  if (rq.join('|') !== '{"price":1200,"free":null}|{"price":0,"free":"first"}|null') fails.push('AW-85 the reset quote reads ' + rq.join(' | '));
+  const { resetTalents } = await imp('src/session/talent-intents.js');
+  let call = null;
+  const acct = { server: { rpc: async (fn, args) => { call = [fn, args.p_slot, args.p_price, typeof args.p_idem]; return { ok: true, body: { ok: true } }; } } };
+  await resetTalents(acct, { slot: 2, status: 'open' }, 1200);
+  if (JSON.stringify(call) !== '["hr_talent_reset",2,1200,"string"]') fails.push('AW-85 Reset sends ' + JSON.stringify(call));
+  const { talentWatch } = await imp('src/shell/talent-news.js');
+  const watch = talentWatch();
+  const at = (slot, s) => watch.news({ slot, read: (k) => (k === 'talents' ? s : null) }, () => false, 'Mira');
+  const L9 = { 'fireball.r1': true }, L11 = { 'fireball.r1': true, 'fireball.r2': true, 'fireball.r3': true };
+  const told = [at(0, sec({ level: 9, nodes: L9, auto: 'party' })), at(0, sec({ level: 11, nodes: L11, auto: 'party' })),
+    at(1, sec({ level: 9, nodes: L9 })), at(1, sec({ level: 11, nodes: L11 }))].map((x) => (x ? x.kind + ':' + x.text : null));
+  if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent as suggested (Fireball)' || told[2] !== null || told[3] !== null)
+    fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
+  return fails;
+}
+
 const MUTANTS = [
+  /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
+  ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
+  ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],
+  ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
+  ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
+  ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
+  ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', 'Put on the bar'] : ['eat', 'Eat']", "['eat', 'Eat']"],
+  ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
+  ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
+  ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', 'whole(base + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0))', 'whole(base)'],
+  ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: resetOf(sec.reset),', '    reset: null,'],
+  ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !now.auto || ', ' || '],
   /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */
   ['qa14: a seat that never went reads Rejoin', 'src/hunt-view/summary-model.js', "return mine && mine.ended ? 'hunts.rejoin' : 'hunts.join';", "return 'hunts.rejoin';"],
   /* QA pass 9 (AW-63q): All characters' party labels and the Combat tab's empty line */
@@ -1501,6 +1608,7 @@ const JUDGES = {
   'qa9:': (over) => tickerMutant(over, panelLeftovers),
   'qa11:': (over) => tickerMutant(over, panelLeftovers),
   'qa14:': (over) => tickerMutant(over, panelLeftovers),
+  'ff6:': (over) => tickerMutant(over, playtestRules),
 };
 
 async function main() {

@@ -10,7 +10,9 @@
 // numbers the window hands it from the envelope, and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, hoursWords } from '../../render/format.js';
+import { itemLevelOf } from '../../core/hunt/danger.js';
+import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
 import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
@@ -52,6 +54,14 @@ export function tipHtml(id, o) {
   const imb = imbueOfItem(id);
   const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
   if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
+  /* WHAT THE SMITH AND THE IMBUE GAVE (fast-forward playtest 2026-12-06 B: paid, then shown nowhere): a piece's item Level, a worn slot's
+     with its seated Temper ranks (src/data/temper.js: +ilPerRank a rank on what the slot wears), the slot's Temper and its imbuement's hunted
+     time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them) */
+  const tp = opt.temper, base = tp && tp.itemLevel ? tp.itemLevel : ITEMS[id] && ITEMS[id].slot ? itemLevelOf(ITEMS[id]) : 0;
+  const tl = (k, v) => '<p class="hw-tip-line"><small>' + esc(t('item.' + k)) + '</small>' + esc(v) + '</p>';
+  if (base && (tp || !opt.piece)) h += tl('item_level', whole(base + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0)));
+  if (tp && tp.rank) h += tl('temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap }));
+  if (opt.imbue) h += tl('imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
   const stats = statLines(id);

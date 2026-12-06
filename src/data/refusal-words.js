@@ -133,6 +133,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   talent_auto: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_plan: TALENT_WORDS,
+  /* Reset (1063-level-costs.sql hr_talent_reset): the price is the server's quote, re-read when it moved */
+  talent_reset: Object.freeze({ quote_changed: 'Price changed, check it again', reset_limit: 'No more resets today', insufficient_gold: 'Not enough gold' }),
   /* A kit-trade job (1073-k1-job-slice.sql hr_trade_job_start / hr_trade_job_end): the server's own reasons, in its order. */
   trade_job: Object.freeze({
     not_open: 'Jobs are not open yet',

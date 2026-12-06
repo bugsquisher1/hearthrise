@@ -82,8 +82,10 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
   ITM.ITEMS.v6_keepsake = { n: 'Keepsake', tag: 'quest', v: 1 };
   ok('V6', B.kindOf('v6_keepsake') === 'rare', 'a quest keepsake files under ' + B.kindOf('v6_keepsake') + ', not rare');
   /* an imbuement's part (Pike Ferrule makes Brute Edge, Urn Shard Mana Leech: src/data/imbue-rules.js) is kept for the bench; a body's part
-     no imbuement row names (Briar Burr, Coffin Nail) is Junk and sells (lane/tp-im-steps) */
-  const wards = ['pike_ferrule', 'urn_shard'], loose = ['briar_burr', 'coffin_nail'];
+     no imbuement row names (Briar Burr, Rat Incisor) is Junk and sells (lane/tp-im-steps), unless Carry over spends it (Coffin Nail, a
+     Catacombs part: hr_carry_parts, lane/playtest-fixes, fast-forward playtest 2026-12-06: Sell all junk sold them) */
+  const wards = ['pike_ferrule', 'urn_shard'], loose = ['briar_burr', 'rat_incisor'];
+  ok('V6', ITM.ITEMS.coffin_nail && ITM.ITEMS.coffin_nail.part === true && !B.plannedUse('coffin_nail') && B.kindOf('coffin_nail') === 'material', 'a part Carry over spends files under ' + B.kindOf('coffin_nail') + ', not material');
   ok('V6', wards.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'material'), 'an imbuement\'s part files under ' + wards.map((id) => B.kindOf(id)).join(',') + ', not material');
   ok('V6', loose.every((id) => ITM.ITEMS[id] && ITM.ITEMS[id].part === true && B.kindOf(id) === 'junk'), 'a part no imbuement names files under ' + loose.map((id) => B.kindOf(id)).join(',') + ', not junk');
   const planned = Object.keys(ITM.ITEMS).filter((id) => B.plannedUse(id));
@@ -213,7 +215,7 @@ const MUTANTS = [
   { test: 'V8', file: STORE, from: "  q[same] = { ...had, qty: had.qty === 'all' || press.qty === 'all' ? 'all' : had.qty + press.qty };", to: '  q[same] = { ...had };' },
   { test: 'V8', file: STORE, from: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all' && p.dir === head.dir) : [head];", to: '  const take = [head];' },
   { test: 'V8', file: STORE, from: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all' && p.dir === head.dir) : [head];", to: "  const take = head.qty === 'all' ? q.filter((p) => p.qty === 'all') : [head];" },
-  { test: 'V6', file: BAG, from: "export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id);", to: "export const isSpentMaterial = (id) => homeSpends().has(id) || TEMPER_SPENDS.has(id);" },
+  { test: 'V6', file: BAG, from: "export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);", to: "export const isSpentMaterial = (id) => homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);" },
   { test: 'V2', file: BAG, from: "(cat === 'all' || kindOf(r.id) === cat)", to: 'true' },
   { test: 'V3', file: BAG, from: '    count: (a, b) => b.qty - a.qty || byName(a, b),\n', to: '' },
   { test: 'V4', file: STORE, from: 'out[id] = [qty, !prev ? 0 : s && qty <= s[0] ? s[1] : next++];', to: 'out[id] = [qty, !prev ? 0 : s ? s[1] : next++];' },

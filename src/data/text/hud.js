@@ -37,6 +37,9 @@ export const HUD_TEXT = Object.freeze({
   food_store_title: 'No food in {where} · Bar buys {item} ({price} each)',
   food_store_town_title: 'No food in {where} · Bar buys {item} (about {price} each, by depth)',
   food_none_title: 'No food in {where}, no store food on the bar',
+  /* own food carried that no bar slot names (fast-forward playtest 2026-12-06: the hunt bought store food past it) */
+  food_idle: '{item} ×{n} in {where}, not on the bar',
+  food_buys: 'Bar buys {item} ({price} each)',
 
   /* A BOUGHT HUNTING BLOCK (the "+" after the timer, and the Shop's Services tab asks the same). {hours} "2 h", {price} "1,750 gp". */
   stam_ask: 'Buy {hours} of stamina for {price}?',

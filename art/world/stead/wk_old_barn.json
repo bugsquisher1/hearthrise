@@ -1,0 +1,35 @@
+{
+  "id": "wk_old_barn",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "wk_old_barn.png",
+  "frame": [
+    128,
+    128
+  ],
+  "anchor_px": [
+    64,
+    127
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "d80b1683-8c8a-413b-a568-af6c5c4cd987",
+    "name": "S1 Old Barn"
+  },
+  "notes": "Ported from PixelLab object d80b1683-8c8a-413b-a568-af6c5c4cd987 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

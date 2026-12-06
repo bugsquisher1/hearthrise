@@ -26,8 +26,10 @@ const read = (cs, key) => (cs && typeof cs.read === 'function' ? cs.read(key) : 
  *   borrowed  the moves the build lends, as the server says them: [{ move, opensAt (a Level, or null: not offered), open }]
  *   auto      the plan "Spend as suggested" spends new points for ('party' | 'solo'), or null (off; also while the server sends no word)
  *   builds    the saved builds, { hunt_id: nodes } (a plan per ground, past the hero's Level allowed)
+ *   reset     the next reset's server price, { price, free }, or null (none offered: resetOf below)
  * @returns {null | { live: true, level: number, nodes: object, points: number, spent: number, vowSlots: number, auto: null | string,
- *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object> }}
+ *   borrowed: { move: string, opensAt: number|null, open: boolean }[], builds: Record<string, object>,
+ *   reset: null | { price: number, free: null | string } }}
  */
 export function talentsSectionOf(sec) {
   if (!isObj(sec) || sec.live !== true) return null;
@@ -47,7 +49,16 @@ export function talentsSectionOf(sec) {
     vowSlots: Number.isInteger(sec.vow_slots) ? sec.vow_slots : vowSlotsAt(level),
     auto: PLANS.has(sec.auto) ? sec.auto : null,
     builds,
+    reset: resetOf(sec.reset),
   };
+}
+
+/* THE NEXT RESET'S QUOTE (1063-level-costs.sql hr_talent_reset_quote, the section's `reset`): { price, free ('first' | 'premium' | null) },
+   or null when the server offers none (no quote, `available` false: the day's resets spent). The press sends this price back, only
+   compared (hr_talent_reset answers quote_changed for another). */
+function resetOf(q) {
+  if (!isObj(q) || q.available !== true || !Number.isSafeInteger(q.price) || q.price < 0) return null;
+  return { price: q.price, free: q.free === 'first' || q.free === 'premium' ? q.free : null };
 }
 
 /**

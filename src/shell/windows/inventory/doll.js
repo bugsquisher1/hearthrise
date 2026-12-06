@@ -19,7 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../data/items.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
-import { bagOf, skillsOf, shopOf, equipmentOf } from '../../../session/item-sections.js';
+import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
 import { wornWeights, weightSentence, WEIGHT_ORDER } from '../../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -314,5 +314,7 @@ export function dollTip(ctx, st, el, action) {
   const pid = el.getAttribute('data-piece');
   const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
-    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece });
+    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece,
+    /* a worn slot's Temper and imbuement, the server's (item-tip.js) */
+    ...(action === 'slot' ? { temper: (temperStepsOf(st.cs) || {})[slot] || null, imbue: (imbuesOf(st.cs) || {})[slot] || null } : {}) });
 }

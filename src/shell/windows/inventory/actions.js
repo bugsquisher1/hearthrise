@@ -50,7 +50,7 @@ import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
-import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey } from './state.js';
+import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey, foodToBar } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
@@ -194,17 +194,22 @@ function sellPieceAt(st, repaint, id) {
   send(st, repaint, () => sellPiece(st.account, st.cs, p), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(p.sell) }), 'slot');
 }
 
+function doEat(st, id, repaint) {
+  const why = eatBlock(st.cs, id);
+  if (why) say(st, repaint, why, 'pick:' + id);
+  else send(st, repaint, () => st.cs.edgeIntent('eat', { item: id }), 'Eating…');
+}
+
 function doPrimary(st, id, repaint) {
   const cs = st.cs;
   const k = kindOf(id);
   if (k === 'gear') {
     const slot = equipSlotFor(id, st.eq);
     if (slot) wear(st, repaint, slot, id, 'pick:' + id);
-  } else if (k === 'food') {
-    const why = eatBlock(cs, id);
-    if (why) say(st, repaint, why, 'pick:' + id);
-    else send(st, repaint, () => cs.edgeIntent('eat', { item: id }), 'Eating…');
-  } else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
+  } else if (k === 'food' && !foodToBar(st, id)) doEat(st, id, repaint);
+  /* loading ammo is wearing it in the quiver (state.js primaryOf) */
+  else if (barKind(id) === 'ammo' && st.eq.ammo !== id) wear(st, repaint, 'ammo', id, 'pick:' + id);
+  else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
     send(st, repaint, () => assignToBar(cs, id), 'Putting it on the bar…');
   } else if (namedFuelOf(id)) doNamed(st, id, repaint);
   /* the strip's press is the one it shows (state.js primaryOf): Use while the bundle can be used, Sell once the server says it is owned */
@@ -329,8 +334,10 @@ function openMenu(ctx, body, st, id, at, repaint) {
   const item = (act, label, on, extra, why) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + (extra || '') + off(on) + '>' + esc(label) + '</button>'
     + (!on && why ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
-  const block = k === 'gear' ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : itemName(id) + ' does not go in any slot.') : '';
-  if (k === 'gear') h += item('m-equip', t('controls.equip'), !block, '', block);
+  /* ammo a weapon looses loads into the quiver (state.js primaryOf) */
+  const loads = barKind(id) === 'ammo' && st.eq.ammo !== id;
+  const block = k === 'gear' || loads ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : itemName(id) + ' does not go in any slot.') : '';
+  if (k === 'gear' || loads) h += item('m-equip', t('controls.equip'), !block, '', block);
   const eatWhy = k === 'food' ? eatBlock(st.cs, id) : '';
   if (k === 'food') h += item('m-eat', 'Eat', !eatWhy, '', eatWhy);
   const nf = namedFuelOf(id);
@@ -568,7 +575,8 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   const id = sc.menu ? sc.menu.id : cur;
   if (!id) return false;
   switch (action) {
-    case 'm-equip': case 'm-eat': doPrimary(st, id, repaint); return true;
+    case 'm-equip': doPrimary(st, id, repaint); return true;
+    case 'm-eat': doEat(st, id, repaint); return true;
     case 'm-hearth': doNamed(st, id, repaint); return true;
     case 'm-cook': closeMenu(ctx, st); goCook(st, id); return true;
     case 'm-use': doBundle(st, id, repaint, el); return true;

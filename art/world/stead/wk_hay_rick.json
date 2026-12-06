@@ -1,0 +1,35 @@
+{
+  "id": "wk_hay_rick",
+  "class": "bulky",
+  "style": "s1",
+  "material": "native",
+  "source": "wk_hay_rick.png",
+  "frame": [
+    38,
+    28
+  ],
+  "anchor_px": [
+    19,
+    27
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "42e38667-de9b-4bc0-bca8-3cc5ed2b56fa",
+    "name": "S1 Hay Rick"
+  },
+  "notes": "Ported from PixelLab object 42e38667-de9b-4bc0-bca8-3cc5ed2b56fa (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

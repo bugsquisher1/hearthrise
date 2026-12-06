@@ -6,6 +6,8 @@
 //   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
 //   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
 //                    (lane/talents-ux), and its open road is a bar move's
+//   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
+//                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
@@ -152,6 +154,27 @@ const cases = {
       if (off) return d + ' (bar ' + bar.join(', ') + '): "Spend as suggested" buys ' + off[0] + ' before the bar\'s roads are whole';
       if (!bar.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is no bar move\'s';
     }
+    return null;
+  },
+  /* SPARE MANA LAST (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3: "Spend as suggested" walked a mage into Frost Lance and
+     Hoarfrost, which the default bar holds back for spare mana: about one cast an hour at Level 10-30 against Fireball's 300, measured on the
+     real settle). A bar move whose default slot waits on spare mana (a self_mana_pct gte trigger) is walked after the bar's other roads, the
+     way to them excepted, and is never the open road; the mage's points go to Fireball first. */
+  'road-spare-last': (M) => {
+    const T = M.T;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const late = T.barMovesOf(d, true), first = T.barMovesOf(d).filter((m) => !late.includes(m) && M.TD.NODE_INDEX[m + '.w2']);
+      const order = T.suggestedOrder(d, 'party').map(([id]) => id);
+      const lastFirst = Math.max(-1, ...first.map((m) => order.indexOf(m + '.w2')));
+      for (const m of late) {
+        const early = ['w1', 'r4', 'r5', 'x2', 'w2'].map((s) => m + '.' + s).find((id) => order.indexOf(id) >= 0 && order.indexOf(id) < lastFirst);
+        if (early) return d + ': "Spend as suggested" buys ' + early + ' (held for spare mana) before the bar\'s other roads are whole';
+      }
+      if (late.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is a move held for spare mana';
+    }
+    const mage = T.spendSuggested({}, 'destruction', 'party', 14);
+    if (!mage['fireball.w2'] || mage['frost_lance.w1'] || T.suggestedOpen('destruction') !== 'fireball.open') return 'a Level 14 mage\'s suggested build: ' + Object.keys(mage).join(', ');
+    if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
     return null;
   },
   'ramp-and-caps': (M) => {
@@ -598,7 +621,12 @@ const mutants = [
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
   /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
   { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
-    edits: [[T, '  return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];', '  return [...all, ...COUNTRY_ROADS[HEARTH]];']] },
+    edits: [[T, '].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);', '].concat(COUNTRY_ROADS[HEARTH]);']] },
+  /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
+  { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
+    edits: [[T, '  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);', '  const rank = (m) => (bar.includes(m) ? 0 : 2);']] },
+  { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
+    edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
   { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
     edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },

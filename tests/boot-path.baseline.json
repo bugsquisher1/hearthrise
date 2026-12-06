@@ -439,11 +439,19 @@
       },
       {
         "modules": 10,
+        "gzipBytes": 134695,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 10,
         "gzipBytes": 134743,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06): phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; +49 B gzip to sign-in, +57 B to town; every stylesheet loads with the page, the ceilings had 5 B of slack"
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
       }
     ],
     "town": [
@@ -1473,11 +1481,27 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 832588,
+        "gzipBytes": 832618,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06): phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; +49 B gzip to sign-in, +57 B to town; every stylesheet loads with the page, the ceilings had 5 B of slack"
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834026,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes merged onto main e8ea639ef7 (+1.4 KB gzip town, the lane's own game-half code as measured on its base): the Talents auto-spend alert (shell/talent-news.js + its alert row and words), carry-over parts kept from Sell all junk (bag-model.js carryParts), packed food's Put on the bar and ammo's Equip in the bag (inventory/state.js, actions.js) and Hunt prep's carry list (hunt-prep.js), the HUD food socket counting only what the bar names (vitals-hub.js), the item card's Item Level, Temper and imbue (item-tip.js, doll.js), the reset quote reader and intent (talent-sections.js, talent-intents.js), the quiver pick (core/upgrade-pick.js); the Reset control itself is on the lazy Talents map"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834080,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
       }
     ]
   }

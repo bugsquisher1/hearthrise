@@ -26,6 +26,7 @@ import { itemName } from '../../widgets/bits.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { ITEMS } from '../../../data/items.js';
+import { CONSUMABLES } from '../../../data/consumables.js';
 import { REFUSAL_WORDS } from '../../../data/refusal-words.js';
 import { heroVitalsOf } from '../../../session/character-sections.js';
 import { t } from '../../../render/player-text.js';
@@ -114,13 +115,25 @@ export const equipWord = (sc, slot, id) => t(sc && askStands(sc, handsKey(slot, 
 /** The ask a two-handed swap makes: this stack, into this slot. */
 export const handsKey = (slot, id) => 'hands:' + slot + ':' + id;
 
+/** Is `id` a hero's own food the server's bar does not name while one of its slots buys the store's food of that kind? */
+export function foodToBar(st, id) {
+  const c = CONSUMABLES[id];
+  return !!(c && c.source === 'own' && st.bar && barIndexOf(st.cs, id) < 0 && st.bar.slots.some((s) => !s.empty && s.enabled
+    && s.action.type === 'consume' && CONSUMABLES[s.action.id] && CONSUMABLES[s.action.id].source === 'store' && CONSUMABLES[s.action.id].kind === c.kind));
+}
+
 /** The one primary action for a stack: [verb, label], or null. */
 export function primaryOf(st, id) {
   if (!id || !st.qty.has(id)) return null;
   const k = kindOf(id);
   /* a press that has asked about the other hand reads its answer (actions.js wear; QA pass 10 F4: it still said Equip over the ask) */
   if (k === 'gear') { const s = equipSlotFor(id, st.eq); return s ? ['equip', equipWord(st.sc, s, id)] : null; }
-  if (k === 'food') return ['eat', 'Eat'];
+  /* a food the bar never names while it buys the store's (fast-forward playtest 2026-12-06: 400 Cooked Shark carried 26 h, 3,111 store
+     Lobster eaten): Put on the bar, in front of that store slot (bar-assign.js); Eat stays in the menu */
+  if (k === 'food') return foodToBar(st, id) ? ['bar', 'Put on the bar'] : ['eat', 'Eat'];
+  /* ammo a weapon looses is LOADED (worn in the quiver: the bar's "loaded" shot spends it), never a slot of its own (the same playtest: 2,000
+     Mithril Arrows offered only "Put on the bar", Bronze still loaded) */
+  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', 'Put on the bar'];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', 'Burn'];

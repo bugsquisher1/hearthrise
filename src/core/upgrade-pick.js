@@ -22,22 +22,16 @@ import { castsOf, spellRow, mends, SPELL_SWITCH } from '../data/monster-spells.j
 import { ELEMENTS, PHYSICAL } from '../data/elements.js';
 import { armourWeights, maxHpFor, maxManaFor } from './vitals.js';
 import { armourValues } from './mitigation.js';
-import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE } from '../data/hunt-roles.js';
+import { roleWeaponOf, wornRoleKey, WEIGHT_FOR_ROLE, roleForWeapon, shootsItem } from '../data/hunt-roles.js';
 import { GEAR_STEPS, TRAITS } from '../data/danger.js';
 import { itemLevelOf } from './hunt/danger.js';
 
-/* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; src/data/gear-steps.js, 12-targets 8) ──
-   A piece's base is a catalogue row like any other, so the numbers below see only the base: a plain piece one tier up beat a Rare and the
-   press stripped its Traits (the freed piece waits on the slot line, its base never comes back to the bag: 1072-piece-verbs.sql). So a slot
-   that wears a piece (the server's `pieces` section: worn by this hero in this slot, the slot holding its base) takes a plain piece only
-   when that piece's GEAR PART beats the worn one's gear part AND its Traits, in thousandths of a step:
-     plain   item Level x the slot's weight (GEAR_STEPS.slotPm; a two-handed weapon carries GEAR_STEPS.twoHand's), the engine's gear part
-             (src/core/hunt/danger.js gearPartPm)
-     piece   its base's gear part + 1000 x each Trait's steps on the cell that suits it best (traitSteps by rank; a trade, its gain:
-             tradeSteps), the piece's Traits held to the gear slice's cap (conditionalStepsMax), as src/core/power-ledger.js clamps them
-   Every candidate must still beat the worn base on the numbers below. A Trait that does not fire on every blow is counted whole: the pick
-   errs toward keeping the Rare, the player's own swap always sticks. A Signature (a rule, never typed as steps: src/data/signatures.js)
-   or a Trait this build does not know is the player's call, never taken off by the press. */
+/* ── A WORN TRAIT PIECE IS WEIGHED IN THE ENGINE'S OWN STEPS (lane/piece-gear-fixes, 2026-11-27; gear-steps.js, 12-targets 8) ──
+   The numbers below see only a piece's base (a plain piece a tier up stripped a Rare's Traits: 1072-piece-verbs.sql). A slot wearing a
+   piece (the server's `pieces`) takes a plain one only when its GEAR PART beats the piece's gear part AND Traits, in thousandths of a step:
+   plain = item Level x the slot's weight (GEAR_STEPS.slotPm, twoHand's for a two-handed weapon: danger.js gearPartPm); piece = its base's
+   + 1000 x each Trait's steps by rank (a trade: tradeSteps), capped at conditionalStepsMax (power-ledger.js). It must still beat the base
+   on the numbers below; a Trait is counted whole, so the pick keeps the Rare. A Signature or an unknown Trait is the player's call. */
 const slotWeightPm = (slot, it) => (slot === 'weapon' && it && it.twoHanded === true
   ? GEAR_STEPS.twoHand.reduce((a, s) => a + (GEAR_STEPS.slotPm[s] || 0), 0) : GEAR_STEPS.slotPm[slot] || 0);
 /** A plain piece's gear part in equip slot `slot`, thousandths of a step (0 for a row the catalogue does not hold). */
@@ -343,6 +337,13 @@ export function pickUpgrades(o) {
     pieces: piecesInput(o && o.pieces),
     chosen, prefer: chosen || (o && PREFER.has(o.prefer) ? o.prefer : null) };
   const ops = {}, picks = [], choices = [];
+  /* THE QUIVER (playtest 2026-12-06): the highest rung the weapon looses and the hero meets (bag-model.js shotToLoad's rule) */
+  const role = ITEMS[worn.weapon] ? roleForWeapon(wornRoleKey(worn, ITEMS)) : null, rq = (id) => num(ITEMS[id].reqLv);
+  const shot = [...left.keys()].filter((id) => shootsItem(role, ITEMS[id]) && meets(ITEMS[id], ctx.skills, ctx.level)).reduce((a, id) => (!a || rq(id) > rq(a) ? id : a), null);
+  if (shot && !(shootsItem(role, ITEMS[worn.ammo]) && rq(worn.ammo) >= rq(shot))) {
+    picks.push({ slot: 'ammo', id: shot, replaces: worn.ammo || null, before: numbersOf(worn, ctx.level, true, ctx.skills), after: numbersOf({ ...worn, ammo: shot }, ctx.level, true, ctx.skills) });
+    ops.ammo = worn.ammo = shot;
+  }
   /* Empty slots first (the second ring goes beside the first, never over it), then worn ones, by the weight rule (weightFits). */
   for (const pass of [(s) => !worn[s], (s) => !!worn[s] && !(s in ops)]) {
     for (const slot of UPGRADE_SLOTS.concat(OFFHAND)) {
@@ -429,7 +430,8 @@ export function companyWearLines(heroes) {
     for (const m of left.values()) for (const [id, n] of m) if (n > 0) pool.set(id, (pool.get(id) || 0) + n);
     const plan = pickUpgrades(Object.assign({}, input, { bag: [...pool].map(([id, qty]) => ({ id, qty })), equipment: worn.get(slot) }));
     for (const [eq, id] of Object.entries(plan.ops)) {
-      if (typeof id !== 'string' || worn.get(slot)[eq] === id) continue;
+      /* ammo from the hero's own stack only */
+      if (typeof id !== 'string' || worn.get(slot)[eq] === id || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;
       const own = (left.get(slot).get(id) || 0) > 0;
       const donor = own ? null : [...left].find(([s2, m]) => s2 !== slot && (m.get(id) || 0) > 0);
       if (!own && !donor) continue;

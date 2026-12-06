@@ -39,6 +39,10 @@ import { HELD_HOME_OFFERS, HELD_HOME_ROOMS, STORAGE_CHESTS } from '../data/homes
 import { START_INVENTORY, START_EQUIPMENT } from '../data/start-kit.js';
 import { TEMPER_KITS } from '../data/temper.js';
 import { imbuePartUses } from '../data/imbue-rules.js';
+import { TRAITS } from '../data/danger.js';
+import { GROUND_PACKS } from '../data/grounds/index.js';
+import { HUNT_INDEX } from '../data/hunts.js';
+import { CATACOMB_WING_HUNTS } from '../data/catacomb-wings.js';
 import { jobRecipes } from '../core/trades.js';
 import { BAG_SEEN_MAX } from '../session/residue.js';
 import { itemName } from './widgets/bits.js';
@@ -126,8 +130,26 @@ let PARTS = null;
  * Junk and sells (lane/tp-im-steps, 2026-11-26: the old field promised every part an imbuement). From the rows, so a new row files its part.
  */
 export const plannedUse = (id) => (PARTS || (PARTS = imbuePartUses())).has(id);
-/** Does any recipe, House price or Temper rank spend this item? From the rows, so a new recipe or rung needs no list. */
-export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id);
+let CARRY_PARTS = null;
+/* CARRY OVER'S PARTS (fast-forward playtest 2026-12-06 E: Sell all junk sold them): a `part` of a ground some Trait calls home, its own
+   pack's or the packs of the monsters it spawns, the server's hr_carry_parts (tools/gen-carry-over.mjs partsOfGround), read once */
+function carryParts() {
+  if (CARRY_PARTS) return CARRY_PARTS;
+  CARRY_PARTS = new Set();
+  for (const g of new Set(Object.values(TRAITS).map((r) => r.source))) {
+    const pack = GROUND_PACKS.find((p) => p.id === g);
+    const hunt = pack ? null : HUNT_INDEX[g] || CATACOMB_WING_HUNTS.find((h) => h.id === g);
+    const mobs = new Set(((hunt && hunt.spawns) || []).map((s) => s.monster));
+    for (const p of pack ? [pack] : GROUND_PACKS.filter((q) => Object.keys(q.monsters || {}).some((m) => mobs.has(m)))) {
+      for (const [k, row] of Object.entries(p.items || {})) if (row && row.part === true) CARRY_PARTS.add(k);
+    }
+  }
+  return CARRY_PARTS;
+}
+/** Is this item one Carry over spends? */
+export const carrySpends = (id) => carryParts().has(id);
+/** Does any recipe, House price, Temper rank or Carry over spend this item? From the rows, so a new recipe or rung needs no list. */
+export const isSpentMaterial = (id) => inputSet().has(id) || homeSpends().has(id) || TEMPER_SPENDS.has(id) || carryParts().has(id);
 
 /** A Rare row: a revealed band (a Rare or Trophy row), not a server-only surprise. */
 export const isRareRow = (d) => !!d && d.lucky !== true && d.salvage !== true && d.ch < 1 && REVEAL_BANDS.includes(bandOf(d));

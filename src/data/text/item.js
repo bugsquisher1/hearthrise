@@ -14,6 +14,13 @@ export const ITEM_TEXT = Object.freeze({
   rarity_signature: 'Signature',
   /* a Trait piece's facts (piece-words.js) */
   piece_item_level: 'Item Level {level}',
+  /* a card's item Level, a worn slot's Temper and imbuement (src/shell/windows/item-tip.js; fast-forward playtest 2026-12-06 B) */
+  item_level: 'Item Level',
+  temper: 'Temper',
+  temper_of: '{rank} of {cap}',
+  temper_unseated: '{rank} of {cap} · Not seated',
+  imbued: 'Imbued',
+  imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
@@ -88,6 +95,7 @@ export const ITEM_TEXT = Object.freeze({
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
+  carry_asks: 'Used to carry Traits over',
   imbue_use: 'Imbues the {slot} slot in town · {hours} hunted hours',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',

@@ -311,7 +311,7 @@ const MUTANTS = [
   ['a Signature\'s row offers Carry over', 'src/shell/windows/inventory/doll.js', "    + (carriesOver(p) ? '<button", "    + (true ? '<button"],
   ['a piece naming a Signature carries over', 'src/shell/windows/inventory/doll.js', "p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);", "p.rarity !== 'signature';"],
   ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
-  ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece });', 'ground: heroGroundOf(st.cs), piece: null });'],
+  ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece,', 'ground: heroGroundOf(st.cs), piece: null,'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],
   ['a key row drops its Signatures', 'src/session/tower-sections.js', 'outfits: Object.freeze(outfits), signatures: Object.freeze(signatures),', 'outfits: Object.freeze(outfits), signatures: Object.freeze([]),'],
   ['a key row takes any chance', 'src/session/tower-sections.js', '&& pos(s.ppm) !== null && s.ppm <= 1000000)', '&& pos(s.ppm) !== null)'],

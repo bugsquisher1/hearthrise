@@ -82,6 +82,7 @@ import { trackOnce } from '../net/observability.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
+import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
 const residueOf = (cs) => {
@@ -306,7 +307,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch();
+  const spells = spellWatch(), talents = talentWatch();
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
@@ -471,6 +472,9 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
+    /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load */
+    const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs));
+    if (tal) now.push(tal);
     /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
@@ -531,7 +535,7 @@ export function createAlertCenter(account, opts) {
     gearSeen.delete(slot);
     heroUnit.delete(slot);
     jobSeen.delete(slot);
-    spells.forget(slot);
+    spells.forget(slot); talents.forget(slot);
     seen.delete(slot);
     for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].slot === slot) alerts.splice(i, 1);
     changed();

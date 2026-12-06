@@ -555,14 +555,16 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* the icons this rule draws finish loading while they stand: a fetch the browser still held back (an image is a delayable request) landed
            inside HS-17's five repaints on a loaded runner (run 47304155447, in-page-8: cooked_shrimp and salted_shrimp, this rule's icons) */
         const iconsIn = () => wait(page, () => Array.from(document.images).every((i) => i.complete), null);
-        s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [{ item: 'cooked_shrimp', left: 20, loaded: 20, essential: true }, { item: 'chalked_fire_rune', left: 50, loaded: 50, essential: true }] } });
+        /* the fixture's bar names Cooked Trout: the socket counts the food a slot names (fast-forward playtest 2026-12-06: "Food ×400" over
+           400 Cooked Shark no slot named while the hunt bought store Lobster) */
+        s.env.hunt = Object.assign({}, s.env.hunt, { session: { bag: [{ item: 'cooked_trout', left: 20, loaded: 20, essential: true }, { item: 'chalked_fire_rune', left: 50, loaded: 50, essential: true }] } });
         await pushEnvelope(page, s);
         await iconsIn();
         const f1 = await foodK();
         s.env.hunt.session.bag[0].left = 17;
         await pushEnvelope(page, s);
         const f2 = await foodK();
-        if (f1 !== 'Food ×20' || f2 !== 'Food ×17') fails.push('HS-18 the food socket reads ' + JSON.stringify([f1, f2]) + ' while the hunt bag held 20 then 17 Cooked Shrimp');
+        if (f1 !== 'Food ×20' || f2 !== 'Food ×17') fails.push('HS-18 the food socket reads ' + JSON.stringify([f1, f2]) + ' while the hunt bag held 20 then 17 Cooked Trout');
         /* Out of own food with a store food on the bar it says so and names the price (blind playtest 2026-10-31: "Food ×0" while the hero ate store shrimp). */
         s.env.hunt.session.bag = [];
         const barWas = s.env.hunt_settings.slots;
@@ -571,6 +573,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         await iconsIn();
         const f3 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
         if (f3[0] !== 'Food: 14 gp' || f3[1] !== 'No food in hunt bag · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 out of own food with store shrimp on the bar, the socket reads ' + JSON.stringify(f3));
+        /* own food no slot names is not counted and is said: the bar buys the store's past it */
+        s.env.hunt.session.bag = [{ item: 'cooked_shark', left: 400, loaded: 400, essential: true }];
+        await pushEnvelope(page, s);
+        await iconsIn();
+        const f5 = await page.evaluate(() => { const e = document.querySelector('.hb-socket.is-food'); return [e.querySelector('.hb-socket-k').textContent, e.title]; });
+        if (f5[0] !== 'Food: 14 gp' || f5[1] !== 'Cooked Shark ×400 in hunt bag, not on the bar · Bar buys Salted Shrimp (14 gp each)') fails.push('HS-18 400 Cooked Shark no slot names, the socket reads ' + JSON.stringify(f5));
+        s.env.hunt.session.bag = [];
         s.env.hunt_settings.slots = [];
         await pushEnvelope(page, s);
         const f4 = await foodK();
@@ -2149,7 +2158,9 @@ const MUTANTS = [
   ['controls stay on while an intent is in flight', 'src/shell/widgets/settings-intent.js', "prop(el, 'disabled', pending || v === null);", "prop(el, 'disabled', v === null);"],
   /* Re-anchored 10-22 (v0.2.28 shard 2): the hub reads carriedOf; the fault is the bag read mid-hunt, so bagOf is imported and read. */
   ['the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)', 'src/shell/widgets/vitals-hub.js', [["import { vitalsNow, carriedNow } from '../hud-predict.js';", "import { vitalsNow } from '../hud-predict.js';\nimport { bagOf } from '../../session/item-sections.js';"],
-    ['  const food = foodOf(carriedNow(cs));', '  const food = foodOf(bagOf(cs));']]],
+    ['  const food = foodOf(carriedNow(cs), set);', '  const food = foodOf(bagOf(cs), set);']]],
+  /* the fast-forward playtest 2026-12-06 (HS-18): 400 Cooked Shark no slot named read "Food ×400" */
+  ['the hub counts food no bar slot names (HS-18)', 'src/shell/widgets/vitals-hub.js', '  const food = foodOf(carriedNow(cs), set);', '  const food = foodOf(carriedNow(cs), null);'],
   ['the analyzer ignores the premium gate', 'src/shell/widgets/analyzer.js', 'const premium = isPremium(ctx.character);', 'const premium = true;'],
   ['a null per_hour shows dashes, not "Per hour after 10 min."', 'src/shell/widgets/analyzer.js', "prop(sec.querySelector('.ha-later'), 'hidden', v.rated);", "prop(sec.querySelector('.ha-later'), 'hidden', true);"],
   ['Configure action never warns a heal slot', 'src/shell/windows/configure-action.js', "healWarning(d, set, blow, vitalsOf(cs).hpMax)", "''"],

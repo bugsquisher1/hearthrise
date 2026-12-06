@@ -40,7 +40,8 @@
 //              1108-carry-on-keeps-the-leader.sql (each restates hr_carry_on after it), then 1111-party-home-together.sql (which splices
 //              1051's hr_company_line_set), 1120-carry-on-company-home.sql (which restates 1051's plan), 1127-storage-first.sql (which
 //              restates 1120's plan with the bar's Storage draw) and 1132-storage-share.sql (which restates 1127's plan with one split for the
-//              press, and 1024's hr_carry_on_plan), moves no body and no baseline row
+//              press, and 1024's hr_carry_on_plan), then 1152-talents-plan-cache.sql (which restates 1051's hr_hero_ground_of), moves no body
+//              and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -647,7 +648,9 @@ async function applyArm(db) {
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
     /* ...and 1130-lever-sweep.sql after them: it restates hr_company_line_set and hr_party_leave_together_of (the line held to the seed
        horizon), so a retry of the staged tail lays it again over theirs, as the chain does */
-    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+    /* ...and 1152-talents-plan-cache.sql last: it restates 1051's hr_hero_ground_of in PL/pgSQL (its §0 takes 1051's image or its own), so
+       the chain's end holds 1152's body, and a retry of the staged tail lays 1152 again over 1051's (lane/talents-ux: red on 496f5b17e3) */
+    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql', '1152-talents-plan-cache.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
   });

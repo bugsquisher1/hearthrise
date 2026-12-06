@@ -82,14 +82,9 @@ const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
    Frost Lance 70: at 50% it took Fireball's mana (Cellar net -24%, Fireball casts 163 -> 103 an hour); at 70% net -7%.
-   Green Sickness 40 (THE ALONE RULE FIRES, lane/talents-ux 2026-12-05, QA pass 18 P2-8): it carries the lone Healer's damage (abilities.js
-   aloneHitPm, Undertow cut), and at the old 78 a hero who heals itself never got there: Greater Mend keeps its mana between the drink's 30% and
-   about 60%, so a lone Healer cast it 0.5 to 6 times an hour (Wickstead L15 1.5) and a four's Healer 0.5 to 2.3. A 40% reserve still keeps
-   four Greater Mends in the pool before the drink. Measured on the real settle, default bar, Steady from the floor step, 6 paired seeds x 2 h
-   (gate 78 -> 40): ALONE Cellar L3 +15.4% Level XP (casts 6 -> 317 an hour), Sewer L10 +12.7%, Wickstead L15 +17.4% (24,670 -> 28,955),
-   Glade L24 +23.3%, Warrens L40 +23.6%, Ford L50 +9.3%, net gold -31 to +885 a head an hour, no death, Greater Mend's casts held; a FOUR
-   (tank, bow, mage, healer) +3.7 to +6.0% Level XP, net +146 to +353. 50 was too high (Warrens and Ford +2%, under 53 casts an hour).
-   (Was 78: the 2026-11-05 Sewer economy window, CONFLICTS.md, measured before the redesign's grounds.) */
+   Green Sickness 40 (the alone rule fires: lane/talents-ux, QA pass 18 P2-8): at 78 a Healer healing itself never got there (0.5 to 6
+   casts an hour alone). 78 -> 40, default bar, Steady, 6 paired seeds x 2 h: alone +9.3% (Ford L50) to +23.6% Level XP, Wickstead L15
+   24,670 -> 28,955; a four +3.7 to +6.0%. The rest: 1153-sickness-alone-gate.sql. */
 const SPARE_MANA = Object.freeze([{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);
 const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);
 /* OFF THE DEFAULT BARS, measured with their store runes on: Sword Flame Strike (playtest 2026-10-29 #9, CONFLICTS.md: net -20%, XP

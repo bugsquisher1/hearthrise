@@ -42,7 +42,6 @@ async function load(root) {
   M.PL = await imp('src/core/power-ledger.js');
   M.AU = await imp('src/core/hunt/auras.js');
   M.AB = await imp('src/data/abilities.js');
-  M.BS = await imp('src/data/basic-setups.js');
   M.roleData = await imp('src/data/hunt-roles.js');
   M.CM = await imp('src/data/condition-metrics.js');
   M.conditions = M.hunt.conditions;
@@ -134,7 +133,7 @@ const cases = {
       const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
       const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => M.TD.NODE_INDEX[m + '.x2']);
       if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
-      if (bar.join() !== M.BS.basicMovesOf(d).filter((m) => M.TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + M.BS.basicMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+      if (bar.join() !== M.T.barMovesOf(d).filter((m) => M.TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + M.T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
       const order = T.suggestedOrder(d, 'party');
       const moveOf = (id) => (M.TD.NODE_INDEX[id] || {}).move;
       /* the way to a bar road: the road its first stone leaves, up to that road's crossroads I */
@@ -601,7 +600,7 @@ const mutants = [
   { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
     edits: [[T, '  return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];', '  return [...all, ...COUNTRY_ROADS[HEARTH]];']] },
   { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
-    edits: [['src/data/basic-setups.js', "  const row = Object.prototype.hasOwnProperty.call(BASIC_SETUPS, d) ? BASIC_SETUPS[d] : null;", "  const row = BASIC_SETUPS.restoration;"]] },
+    edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },

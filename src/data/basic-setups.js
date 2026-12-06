@@ -37,16 +37,6 @@ export const BASIC_SETUPS = Object.freeze({
   restoration: setup('healer', null),
 });
 
-/** THE MOVES A BAR LEFT EMPTY CASTS for a hero of discipline `d`, in their order: its basic setup's role rule set, only the rows this
-    discipline holds (src/core/hunt-spawn.js placedAt keeps exactly those). The suggested talent road walks these moves' roads first
-    (src/core/talents.js roadsFor; lane/talents-ux, QA pass 18 P2-4: the road bought Stagger, Frost Slam and Shelter, which no such bar casts). */
-export function basicMovesOf(d) {
-  const row = Object.prototype.hasOwnProperty.call(BASIC_SETUPS, d) ? BASIC_SETUPS[d] : null;
-  if (!row || !ROLE_RULES[row.role]) return [];
-  return ROLE_RULES[row.role].map((s) => s.action.id)
-    .filter((id) => Object.prototype.hasOwnProperty.call(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(d)));
-}
-
 /** Every problem with the table, as strings. Empty = valid. */
 export function validate() {
   const out = [];

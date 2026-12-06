@@ -11,7 +11,7 @@
 --   hr_talent_nodes        299 nodes (the whole map: the Great Hearth, seven countries, nine borders)
 --   hr_talent_options      201 options, each lent move with the Level it opens at
 --   hr_talent_suggest      630 steps of "Spend as suggested" (7 disciplines x party, solo), never a vow; the roads of
---                          the moves each weapon's default bar casts first (src/data/basic-setups.js basicMovesOf), then the rest in map order
+--                          the moves each weapon's default bar casts first (src/core/talents.js barMovesOf), then the rest in map order
 --   hr_talent_open         7 open roads, hr_talent_disciplines 12 role keys
 -- HELD: 0 rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 

@@ -27,7 +27,8 @@
 
 import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
-import { basicMovesOf } from '../data/basic-setups.js';
+import { ROLE_RULES } from '../data/rule-subjects.js';
+import { ROLE_KEYS } from '../data/hunt-roles.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 
@@ -167,35 +168,36 @@ export function suggestedPick(node, plan) {
 const ROAD_ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
 const roadNodes = (move) => ROAD_ORDER.map((s) => move + '.' + s).filter((id) => own(NODE_INDEX, id));
 
+/** The moves a bar left empty casts for `discipline`: its role's default set (ROLE_RULES), the rows the discipline holds. */
+export function barMovesOf(discipline) {
+  const key = Object.keys(ROLE_KEYS).find((k) => ROLE_KEYS[k] && ROLE_KEYS[k].discipline === discipline);
+  const role = key ? ROLE_KEYS[key].roles[0] : null;
+  if (!role || !own(ROLE_RULES, role)) return [];
+  return ROLE_RULES[role].map((s) => s.action.id).filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
+}
+
 /** The roads a hero of discipline `discipline` walks: its own country's, then the roads in other countries of moves its weapon casts too
-    (17 section 1: a shared move lives where its weapons meet, so a Shield hero walks Power Strike's road in Sword), each country's in its
-    map order, then the Great Hearth's. THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4: the road bought Stagger, Frost Slam and
-    Shelter while the bar cast none of them): the roads of the moves the weapon's bar casts when left empty (basic-setups.js basicMovesOf,
-    the server's default set) come first, in that same order, and the others after them. */
+    (17 section 1), each country's in its map order, then the Great Hearth's; the roads of its bar's moves first (barMovesOf: the road
+    follows the bar, lane/talents-ux). */
 export function roadsFor(discipline) {
   const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
     .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
   const all = [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared];
-  const bar = new Set(basicMovesOf(discipline));
+  const bar = new Set(barMovesOf(discipline));
   return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];
 }
 
 /**
- * THE SUGGESTED ORDER for a hero of `discipline` on plan `plan`: [[nodeId, pick]] over its roads (roadsFor: the bar's moves first) and then
- * Mend's, every crossroads at its suggested pick, NEVER a vow (R8: the vow goes on the return card) and never a borrow (a choice). Past it
- * every point goes to the open road of the first road (its main move). A road that leaves a road not walked yet (its first stone touches
- * that road's crossroads I) is walked after the way to it: that road's stones up to its crossroads I, so every step is one the rules take.
+ * THE SUGGESTED ORDER for a hero of `discipline` on plan `plan`: [[nodeId, pick]] over its roads, every crossroads at its suggested pick,
+ * NEVER a vow (R8) and never a borrow. Past it every point goes to the open road of the first road. A road whose first stone leaves a road
+ * not walked yet comes after the way to it (that road's stones to its crossroads I).
  */
 export function suggestedOrder(discipline, plan) {
   const out = [], seen = new Set();
   const push = (id) => { if (seen.has(id) || !own(NODE_INDEX, id)) return; seen.add(id); const n = NODE_INDEX[id]; out.push([id, PICK_KINDS.includes(n.kind) ? suggestedPick(n, plan) : true]); };
-  /* the way to road `m`: the road its first stone leaves, walked to its crossroads I (and the way to that one first) */
   const wayTo = (m, depth) => {
-    const r1 = NODE_INDEX[m + '.r1'];
-    const from = r1 && r1.after.length === 1 ? r1.after[0] : null;
-    if (!from || seen.has(from) || !own(NODE_INDEX, from) || depth > 8) return;
-    const p = NODE_INDEX[from];
-    if (p.kind !== 'crossroads' || typeof p.move !== 'string') return;
+    const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 ? r1.after[0] : null, p = from && !seen.has(from) && own(NODE_INDEX, from) ? NODE_INDEX[from] : null;
+    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > 8) return;
     wayTo(p.move, depth + 1);
     for (const id of roadNodes(p.move)) { push(id); if (id === from) break; }
   };

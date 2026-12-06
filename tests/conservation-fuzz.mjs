@@ -17,6 +17,7 @@
 //     Σ player_inventory.qty + Σ player_equipment (1 per row)
 //       + Σ account_bank.qty (Storage, one per ACCOUNT)
 //       + Σ hunt_bag.qty_left (a running hunt's packed supplies) + Σ hunt_bag_pending.qty (a carry on its way)
+//       + Σ hunt_equip_pending (1 per row: a piece put on in a hunt, on its way)
 //       + Σ market_listings.qty (the escrow)
 //        == opening + Σ intended mints − Σ intended burns
 //
@@ -1256,6 +1257,8 @@ async function reconcile(db, books, ctx) {
   for (const r of invRows) add(r.item_id, Number(r.q));
   for (const r of eqRows) add(r.item_id, 1);
   for (const r of huntRows) add(r.item_id, Number(r.q));
+  /* a piece put on in a hunt, on its way to the worn set (1175-hunt-equip.sql): it left the bag at the press and is the hero's until it lands */
+  for (const r of await q('select item_id from hunt_equip_pending where item_id is not null')) add(r.item_id, 1);
   for (const r of lstRows) add(r.item_id, Number(r.q));
   for (const r of stoRows) add(r.item_id, Number(r.q));
 

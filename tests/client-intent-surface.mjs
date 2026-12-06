@@ -170,6 +170,9 @@ export const CLIENT_RPCS = Object.freeze({
   /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
   hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
   hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
+  /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */
+  hr_temper_rank: 'the next Temper rank on this hero\'s worn slot in town at the fee the temper_steps section quoted (the band\'s salts from the bag then Storage); refuses quote_changed, hunt_open, kits_owed (temper-intents.js rankTemper)',
+  hr_temper_seat: 'a slot\'s Temper ranks re-seated on the worn tier in town at the seat price the temper_steps section quoted; refuses quote_changed, hunt_open (temper-intents.js seatTemper)',
   /* The factions (2027-04-22-faction-standing.sql, behind the `factions` switch 2027-04-23-faction-section.sql): a slot, a side or a piece
      id and a fresh key, never a number; the server reads the Krell count, standing, swap time and cooldown itself. Moves no value. */
   hr_faction_join: 'join a side once, after the server counted this hero\'s Krell kill (faction-intents.js joinFaction)',

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/services.js — THE SHOP'S SERVICES TAB: STAMINA AND BLESSINGS (lane S2).
+// src/shell/windows/services.js — THE SHOP'S SERVICES TAB: STAMINA, BLESSINGS AND TEMPER (lane S2; Temper: ./temper-pane.js).
 //
 // Tyler 2026-10-25 ("Lets move services to the 'shop' menu"): no window of its own any more; the Shop
 // (shop.js) shows this pane as its third tab, and R opens the Shop on it (src/data/shell-windows.js tabKeys).
@@ -30,6 +30,7 @@ import { t } from '../../render/player-text.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { timeRuleHtml, patchTimeRule, actTimeRule } from './time-rule-pane.js';
 import { holdAsks } from '../armed-ask.js';
+import { temperPaneHtml, patchTemperPane, actTemperPane } from './temper-pane.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 /* A Blessing's name: "Blessing" when the server sells one, "Blessing II" among several (lane/level-costs, 2026-11-22). */
@@ -58,7 +59,9 @@ export function servicesPaneHtml() {
     + '<div class="hw-confirm hw-bless-confirm" role="alertdialog" aria-label="' + esc(t('shop.bless_confirm_label')) + '"><p class="hw-confirm-q"></p>'
     + '<div class="hw-confirm-do"><button type="button" class="hw-primary" data-hs-act="bless-yes"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="bless-no">' + esc(t('controls.cancel')) + '</button></div></div>'
-    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
+    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p>'
+    /* TEMPER (./temper-pane.js): the smith's crier sends a hero here; hidden while the server's temper_steps switch is off */
+    + temperPaneHtml() + '</div>';
 }
 
 /** Why Bless all is off, in words, or ''. Left out when the answer line already says the same words (play gate 0e9ad42 F7: one
@@ -167,13 +170,16 @@ export function patchServicesPane(body, ctx) {
   prop(bcf.querySelector('[data-hs-act="bless-yes"]'), 'disabled', sc.pending);
   /* THE HUNTING BLOCK'S "BUY DAILY" RULE (under the stamina block's controls) */
   patchTimeRule(root, cs, sc, 'hunt');
-  text(root.querySelector('.hh-intent-msg'), sc.msg);
+  /* the tab's own line (Temper keeps its own, inside its section) */
+  text(root.querySelector(':scope > .hh-intent-msg'), sc.msg);
   cls(root, 'is-pending', sc.pending);
+  patchTemperPane(root, ctx);
 }
 
 /** The tab's presses (the Shop routes its clicks here first); true when handled. */
 export function actServicesPane(ctx, body, action, ev, el) {
   if (ev.type !== 'click') return false;
+  if (actTemperPane(ctx, body, action, ev, el)) return true;
   const cs = ctx.character;
   const sc = scratchOf(cs);
   const repaint = () => patchServicesPane(body, ctx);

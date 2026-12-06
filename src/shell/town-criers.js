@@ -26,13 +26,13 @@ import { npcLine } from '../social/chat-lines.js';
 import { t } from '../render/player-text.js';
 import { BLESSING } from '../data/blessings.js';
 
-/** The goto target of a line: its `at` station (else the crier's stand), on its tab (`tab`, or the fact's `tabOf` field). */
+/** The goto target of a line: its `at` station (else the crier's stand), on its tab (`tab`, or the fact's `tabOf` field), at its row (`find`). */
 export function crierTarget(crier, line, fact) {
   const st = STATION_BY_ID[line.at || crier.stand];
   const opens = st && st.opens;
   if (!opens) return null;
   const tab = line.tab || (line.tabOf && fact && typeof fact === 'object' ? fact[line.tabOf] || null : null);
-  return opens.open === 'window' ? { win: opens.window, tab, find: null } : null;
+  return opens.open === 'window' ? { win: opens.window, tab, find: line.find || null } : null;
 }
 
 /** A fact's situation as a mark: its words (a task's label, ground and hunt), never a number that counts on (her task's kills), so a line said

@@ -335,6 +335,9 @@ export function buffsOf(cs) {
  * slot's Temper as the server holds it, { equip_slot: { rank, cap, seated, itemLevel, nextAt } }: the ranks bought, the most this hero's
  * Level opens, whether they count on what the slot wears, the worn piece's item Level (null with nothing worn) and the Level the next
  * rank opens at. A row that is no count is dropped. Null with none.
+ * `quote` is the server's price for the slot's next press (1071-tp-im-server.sql hr_temper_steps_view), or null when there is none:
+ * { rank, fee, kits, kit, kitsOwed } for the next rank (hr_temper_rank re-quotes it), { seat, tier } for a re-seat (hr_temper_seat). A
+ * kit the server did not say is buyable reads kitsOwed (the press stays off: CLAUDE.md §6, failing safe).
  */
 export function temperStepsOf(cs) {
   const s = read(cs, 'temper_steps');
@@ -342,9 +345,16 @@ export function temperStepsOf(cs) {
   const out = {};
   for (const [slot, v] of Object.entries(s)) {
     if (!/^[a-z0-9]{1,16}$/.test(slot) || !isObj(v) || count(v.rank) === null || count(v.cap) === null) continue;
-    out[slot] = { rank: v.rank, cap: v.cap, seated: v.seated === true, itemLevel: count(v.item_level), nextAt: count(v.next_at) };
+    out[slot] = { rank: v.rank, cap: v.cap, seated: v.seated === true, itemLevel: count(v.item_level), nextAt: count(v.next_at), quote: temperQuoteOf(v.quote) };
   }
   return Object.keys(out).length ? out : null;
+}
+function temperQuoteOf(q) {
+  if (!isObj(q)) return null;
+  if (count(q.seat) !== null && count(q.tier) !== null) return { seat: q.seat, tier: q.tier };
+  if (count(q.fee) === null || !count(q.kits) || !count(q.rank)) return null;
+  const kit = str(q.kit) && ID.test(q.kit) ? q.kit : null;
+  return { rank: q.rank, fee: q.fee, kits: q.kits, kit, kitsOwed: !kit || q.kits_owed !== false };
 }
 
 /** @type {Set<string>} */

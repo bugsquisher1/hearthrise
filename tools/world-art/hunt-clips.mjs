@@ -64,6 +64,20 @@ const HERO_FALL = [0, 2, 4, 6, 7, 8];
    the same lay. Their swings were refused on the read (the body turns to the viewer, empty hands, sparks), so they keep the engine's lunge. */
 const B40_D2 = 'art/world-src/gen-2026-12-05/d2-b40';
 const heroFall2 = (o) => ({ fps: 10, dirs: Object.fromEntries(['s', 'e', 'n', 'w'].map((f) => [f, { dir: `${B40_D2}/${o}-death/${NAME[f]}`, lay: HERO_FALL }])) });
+/* brief 40 batch 3 (2026-12-06): the swing facings re-rolled to hold their facing (the first rolls turned to the viewer), and the three
+   stills-only outfits' unarmed strikes. [try, lay], the blow on index 3. Refused again on the read: sorcerer w (paint off the staff, the body
+   turns), dawnward e (turns); sweeps_coat n, flamebearer s n and emberkeeper s n grew a burst over the head on every try. */
+const B40_D3 = 'art/world-src/gen-2026-12-05/d3-attacks';
+const P4 = [0, 2, 3, 4, 6, 8];
+const HERO_SWING3 = Object.freeze({
+  ranger: { s: ['t1', [0, 2, 4, 5, 6, 8]], w: ['t1', [0, 1, 3, 5, 6, 8]] },
+  witch: { w: ['t2', [0, 5, 6, 7, 8, 8]] },
+  brute: { w: ['t1', P4] }, berserker: { w: ['t1', P4] }, dawnward: { w: ['t1', P4] },
+  sweeps_coat: { s: ['t2', [0, 1, 2, 3, 6, 8]], e: ['t2', [0, 2, 4, 5, 7, 8]], w: ['t2', [0, 1, 2, 3, 6, 8]] },
+  flamebearer: { e: ['t1', P4], w: ['t1', P4] },
+  emberkeeper: { e: ['t2', [0, 2, 3, 4, 6, 7]], w: ['t1', P4] },
+});
+const heroSwing3 = (o) => Object.fromEntries(Object.entries(HERO_SWING3[o] || {}).map(([f, [t, lay]]) => [f, { dir: `${B40_D3}/${o}/${NAME[f]}/${t}`, lay }]));
 const FAR = ['ranger', 'sorcerer', 'witch', 'druid'];   // their sheets are in `farheroes` (src/data/world/atlas-sets.js)
 
 export const HUNT_CLIPS = Object.freeze([
@@ -204,7 +218,7 @@ export const HUNT_CLIPS = Object.freeze([
     /* brief 40: six of the nine raw frames a facing, the blow on index 3 (HERO_SWING: the frame furthest from the stance); a facing the read
        refused is absent and keeps the engine's lunge: the berserker's and the druid's south (no swing, a green flash), and the eight where the
        body turned to the viewer mid-swing (ranger s w, sorcerer w, witch w, brute w, berserker w, dawnward e w). The fall plays every other frame to the dead pose, which is its corpse. */
-    attack: { fps: 10, hit: 3, dirs: Object.fromEntries(Object.entries(HERO_SWING[o]).map(([f, lay]) => [f, { dir: `${B40}/${o}-attack/${NAME[f]}`, lay }])) },
+    attack: { fps: 10, hit: 3, dirs: { ...Object.fromEntries(Object.entries(HERO_SWING[o]).map(([f, lay]) => [f, { dir: `${B40}/${o}-attack/${NAME[f]}`, lay }])), ...heroSwing3(o) } },
     death: { fps: 10, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${B40}/deaths/${o}-death-${NAME[f]}/${NAME[f]}`, lay: HERO_FALL }])) },
   } })),
   /* the Sweep's Coat (the Hearth Chest's super-rare, lane/a-tower-art-gen 2026-11-16; round 6 redrew it as Tyler's hooded keeper): H1's recipe
@@ -213,6 +227,7 @@ export const HUNT_CLIPS = Object.freeze([
      each `still` is the facing's rotation on that canvas (6 px in), the drawing the roll started from. */
   { set: 'heroes', id: 'outfit_sweeps_coat', clips: {
     hit: { fps: 12, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${SWEEP}/hit/${NAME[f]}`, still: `${SWEEP}/hit/${NAME[f]}.png`, lay: HIT5 }])) },
+    attack: { fps: 10, hit: 3, dirs: heroSwing3('sweeps_coat') },
     death: heroFall2('sweeps_coat'),
   } },
   /* the faction outfits (lane/b-farm-house-faction-art 2026-11-18): the Sweep's Coat's recipe on their v3 characters, frames 0-4 of a 6-frame
@@ -220,6 +235,7 @@ export const HUNT_CLIPS = Object.freeze([
      the helm or the hood over the head (five rolls in all), so from behind both take the engine's 1 px recoil, as the druid does in e and n. */
   ...[['outfit_flamebearer', 'flamebearer-b79926f4'], ['outfit_emberkeeper', 'emberkeeper-3c9e676d']].map(([id, src]) => ({ set: 'factionwear', id, clips: {
     hit: { fps: 12, dirs: Object.fromEntries(['s', 'e', 'w'].map((f) => [f, { dir: `${FACTION}/${src}/hit/${NAME[f]}`, still: `${FACTION}/${src}/hit/${NAME[f]}.png`, lay: HIT5 }])) },
+    attack: { fps: 10, hit: 3, dirs: heroSwing3(id.slice(7)) },
     death: heroFall2(id.slice(7)),
   } })),
 ]);

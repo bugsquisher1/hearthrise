@@ -64,6 +64,16 @@
       }
     },
     {
+      "name": "attack",
+      "fps": 10,
+      "loop": false,
+      "hit": 3,
+      "dirs": {
+        "e": 6,
+        "w": 6
+      }
+    },
+    {
       "name": "corpse",
       "fps": 0,
       "loop": false,

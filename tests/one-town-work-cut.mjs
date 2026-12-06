@@ -39,7 +39,7 @@
 //   OTW-LIT       the chain end has trade_jobs lit, and lighting it is the file's last statement
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
 /* The fuel runs left with the old skill (lane/cloud-retire-flame-skill, 1162-1166): 1079's blocks run here at the chain end read the
@@ -60,6 +60,16 @@ const heldOf85 = (text) => {
   if (s < 0 || a < 0 || z < 0) throw Object.assign(new Error("no THE CUT'S HELD GOODS block in " + F85), { harness: true });
   return text.slice(a, z + 'end $$;'.length);
 };
+/* THE BLOCK'S LATER CARRIERS: a forward items catalogue carries 1085's held-goods block whole (tools/gen-catalogues.mjs writes it into
+   every new catalogue file: 1164-retire-flame-skill-items-catalogue.generated.sql), so a defect planted in 1085 alone was mended at the
+   chain end by its carrier and the in-order arm read clean (lane/sig-flame, GitHub 47617974531: the hunt-bag mutant uncaught). An
+   in-order mutant plants into 1085 AND every later file that carries the block and holds each anchor once. */
+const CARRIERS = readdirSync(join(ROOT, 'supabase', 'migrations')).filter((f) => /^\d{4}-.+\.sql$/.test(f) && f > F85)
+  .filter((f) => readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').includes("-- ── THE CUT'S HELD GOODS LEAVE")).sort();
+const carriersOf = (pairs) => CARRIERS.filter((f) => {
+  const x = readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r/g, '');
+  return pairs.every(([a]) => x.split(a).length === 2);
+});
 /* An in-order arm's planted defect (--mutate only): file -> [[find, replace]], handed to its own bootReplay. */
 let PATCH = null;
 /* ...and 1085's text under that defect, for the arm's own second apply */
@@ -594,7 +604,7 @@ async function main() {
       } else if (m.patch) {
         const pairs = Array.isArray(m.patch[1]) ? m.patch.slice(1) : [[m.patch[1], m.patch[2]]];
         if (m.patch[0] === F85 && pairs.some(([a]) => TEXT85.split(a).length !== 2)) { bad++; console.log('✗ anchor not found once in ' + F85 + ': ' + m.name); continue; }
-        PATCH = new Map([[m.patch[0], pairs]]);
+        PATCH = new Map([[m.patch[0], pairs], ...(m.patch[0] === F85 ? carriersOf(pairs).map((f) => [f, pairs]) : [])]);
         PATCHED85 = m.patch[0] === F85 ? pairs.reduce((x, [a, b]) => x.replace(a, () => b), TEXT85) : null;
         try { after = await play(db, m.arm, TEXT); } finally { PATCH = null; PATCHED85 = null; }
       } else if (m.file) {

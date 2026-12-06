@@ -254,6 +254,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },
   'src/session/hearth-intents.js': { rule: 1 },
+  /* lane/cloud-company-flame (1063-flame-temper.sql's verbs, lit by 1140): the Hearth panel's Burn and its stoke rule, each on the one rule */
+  'src/session/flame-intents.js': { rule: 2 },
   'src/session/hunt-after-intents.js': { rule: 1 },
   'src/session/loot-intents.js': { rule: 2 },
   'src/session/tally-intents.js': { rule: 4, read: 1 },
@@ -308,6 +310,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de']],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
+  ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
+  ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
   ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],
   ['src/session/farm-intents.js', 'plantCrop', 'hr_farm_plant', [0, 'turnip']],
   ['src/session/farm-intents.js', 'waterPlot', 'hr_farm_water', [0]],

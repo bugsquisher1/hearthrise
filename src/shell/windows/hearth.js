@@ -69,14 +69,16 @@ renderHearth.patch = function patchHearth(body, ctx) {
       const b = li.querySelector('[data-hs-act="flame-burn"]');
       attr(b, 'data-item', r.id);
       attr(b, 'aria-label', t('hearth.burn_label', { item: r.name }));
-      prop(b, 'disabled', !r.canBurn);
+      /* off while a press is in flight, or while the fire is full: the "Flame is full" line above says so (say-why SW-2) */
+      prop(b, 'disabled', sc.pending || m.full);
     },
   });
   cls(root.querySelector('.hf-none'), 'is-on', m.remains.length === 0);
   for (const b of root.querySelectorAll('[data-hs-act="flame-keep"]')) {
     const k = m.keeps.find((x) => x.keep === b.getAttribute('data-keep'));
     attr(b, 'aria-pressed', String(!!(k && k.on)));
-    prop(b, 'disabled', !(k && k.can));
+    /* the pressed target stays a live button that does nothing (aria-pressed says it is the rule; act reads k.can) */
+    prop(b, 'disabled', sc.pending);
   }
   text(root.querySelector('.hh-intent-msg'), sc.msg);
 };

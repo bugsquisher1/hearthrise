@@ -102,7 +102,8 @@ export async function openAccount(world, name, onAnswer = () => {}) {
   const hero = (slot) => ({
     slot,
     /* src/session/account-session.js */
-    create: (heroName) => rpc('hr_create_hero', { p_slot: slot, p_name: heroName, p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() }),
+    /* `set`: the way picked on the Create screen (start-kit.js STARTER_SETS): the server wears it, a bow's arrows loaded (hero-create.js) */
+    create: (heroName, set) => rpc('hr_create_hero', { p_slot: slot, p_name: heroName, p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, ...(set ? { p_set: set } : {}), p_idem: idem() }),
     load: () => rpc('hr_load', { p_slot: slot }),
     /* src/session/character-session.js */
     enterHunt: (hunt, bag, preset = 0) => rpc('hr_hunt_enter', { p_slot: slot, p_hunt: hunt, p_bag: bag, p_preset: preset, p_hours: null, p_idem: idem() }),

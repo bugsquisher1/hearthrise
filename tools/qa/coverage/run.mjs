@@ -75,7 +75,7 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
   for (const h of heroes) {
     const acct = await openAccount(world, h.name.toLowerCase(), () => {});
     const hero = acct.hero(0);
-    const made = await hero.create(h.name);
+    const made = await hero.create(h.name, h.way && h.way.id);
     if (!made.ok) throw new Error('coverage: ' + h.name + ' was not created: ' + made.error);
     crew.push({ name: h.name, way: h.way, focus: h.focus || 'combat', party: h.party || null, lead: !!h.lead, acct, hero,
       mem: newMemory(h.way, h.party ? 'party' : h.focus || 'combat'), busyUntil: 0, doing: null, lastPage: -1 });

@@ -245,6 +245,12 @@ begin
      or position('inner_flame' in replace((select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure),
                                           'hr_flag_on(''inner_flame'')', '')) > 0 then
     raise exception 'retire-old-flame-regen §4(a): a body still reads the old Inner Flame skill'; end if;
+  -- A RETRY AFTER 1141-retire-flame-skill.sql (the old skill's row, XP and hr_hearth_named.xp / req_lv gone whole): the probes below
+  -- stage the old skill's XP and its asked Level, which that state no longer holds, so the catalogue half above is the whole check.
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named' and column_name = 'req_lv') then
+    raise notice 'retire-old-flame-regen: a retry after 1141-retire-flame-skill.sql; the catalogue half holds, the old skill''s probes have nothing left to read';
+    return;
+  end if;
   -- the named fuel with the highest old Inner Flame Level, so a Level 1 hero is under it
   select n.item_id, n.req_lv into v_g, v_req from public.hr_hearth_named n order by n.req_lv desc, n.item_id limit 1;
   if v_g is null then raise exception 'retire-old-flame-regen §4-harness: hr_hearth_named is empty'; end if;

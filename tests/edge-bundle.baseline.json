@@ -943,6 +943,11 @@
         "bytes": 3814214,
         "on": "2026-12-06",
         "why": "cut locked in (14591 bytes)"
+      },
+      {
+        "bytes": 3814281,
+        "on": "2026-12-06",
+        "why": "lane/cloud-signatures-flame merge: the Hearth Chest's three rows in src/data/signatures.js (+67 B) over the retired fuel runs' cut, re-measured on the merged tree"
       }
     ]
   }

@@ -52,6 +52,10 @@
 //   SC-12 THE LEVEL-UP MOMENT: "Level N" rises over the viewed hero once when the
 //         server's Level goes up, never on a mount or reload, and not when its
 //         Combat text toggle is off (designer 2026-10-22)
+//   SC-27 A BLOW MID-STEP (QA 12-06 #2): a unit whose blow lands while it walks turns to its foe and swings
+//   SC-28 PASSING BY (QA 12-06 #7): a monster walking past a hero, fighting someone else, keeps its line (no S12 bow-out)
+//   SC-25 ITS OWN PACE (QA 12-06 #8): a server-track step rolls at the unit's measured pace, never a fixed tile time
+//   SC-26 FAR CORRECTION (QA 12-06 #6): a restart that moves a unit several tiles fades it out and in, never a slide through walls
 //   SC-14 A BLOW THAT DID NO HARM IS A SPARK, NOT A WORD (Tyler 2026-11-04): a miss, a dodge and a barrier's 0 on a
 //         hero draw the spark on the side the blow came from, a hero's miss the scuff on the monster, and none of them
 //         a float; one shows at a time on a unit under a full box's blows; 150 ms and gone; its toggle hides it
@@ -201,11 +205,11 @@ async function rules(M) {
     const cs = session(M, clock, [envelope(7, S0), envelope(8, S0 + 500)]);
     await cs.load();
     const v = viewer(M, cs);
-    clock.t = at(S0 + 174);               // the tank rolls 12,8 -> 13,9 (a diagonal), the strike playing
+    clock.t = at(S0 + 174);               // the tank rolls 12,8 -> 13,9 (a diagonal), its strike landing mid-step (QA 12-06 #2)
     const a = v.at(clock.t);
     const h0 = unitOf(a, 1);
     const fx0 = a.fx.find((e) => e.id === 'fx_power_strike');
-    ok('SC-1', h0 && h0.anim === 'walk' && h0.x > 12 && h0.x < 13 && h0.diag === 'se', 'the tank must be mid-diagonal, got ' + JSON.stringify(h0 && { x: h0.x, anim: h0.anim, diag: h0.diag }));
+    ok('SC-1', h0 && h0.anim === 'attack' && h0.x > 12 && h0.x < 13, 'the tank must be mid-diagonal, swinging, got ' + JSON.stringify(h0 && { x: h0.x, anim: h0.anim, diag: h0.diag }));
     ok('SC-1', fx0 && fx0.age > 0, 'the power strike must be playing, got ' + JSON.stringify(a.fx.map((e) => e.id)));
     const played = v.scene.stats().played;
     clock.t = C0 + 500;                   // the next envelope arrives on the same clock relation
@@ -215,7 +219,7 @@ async function rules(M) {
     const b = v.at(now);
     const h1 = unitOf(b, 1);
     const fx1 = b.fx.filter((e) => e.id === 'fx_power_strike');
-    ok('SC-1', h1 && h1.anim === 'walk' && h1.x > h0.x && h1.x - h0.x < 0.1 && h1.frame >= h0.frame && h1.frame <= h0.frame + 1,
+    ok('SC-1', h1 && h1.anim === h0.anim && h1.x > h0.x && h1.x - h0.x < 0.1 && h1.frame >= h0.frame && h1.frame <= h0.frame + 1,
       'a new envelope moved or restarted the walk: ' + JSON.stringify({ before: h0 && [h0.x, h0.frame], after: h1 && [h1.x, h1.frame] }));
     ok('SC-1', fx1.length === 1 && fx0 && Math.abs(fx1[0].age - fx0.age - 16) < 1e-6, 'a new envelope restarted or doubled an effect: ' + JSON.stringify({ before: fx0 && fx0.age, after: fx1.map((e) => e.age) }));
     ok('SC-2', v.scene.stats().played === played, 'a restated batch played again: ' + played + ' -> ' + v.scene.stats().played);
@@ -389,7 +393,7 @@ async function rules(M) {
     const g = v.at(at(S0 - 350 + 220 + 40));        // 40 ms after the ranger's bolt lands on the rat
     const ratHit = g.units.find((d) => d.unit === 101);
     ok('SC-7', g.floats.some((x) => x.text === '6' && x.kind === 'hit'), 'the dealt number must float when the bolt lands: ' + JSON.stringify(g.floats));
-    const mid = at(S0 + 174);
+    const mid = at(S0 + 440);               // still on the diagonal (to S0 + 465), its strike played
     const f = v.at(mid);
     const list = compose(f, mid);
     const tank = list.sprites.find((d) => d.id === 'outfit_knight');
@@ -500,9 +504,57 @@ async function rules(M) {
     ok('SC-7', !fl.some((x) => x.kind === 'hit'), 'damage dealt is switched off but floated: ' + JSON.stringify(fl));
   }
 
-  { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 24, the rat at 14,9 (due east)
+  { // SC-27 (QA 12-06 #2): a hero whose blow lands while it walks AWAY turns to its foe and swings, never fires from its back
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 1).concat([{ u: 1, x: 13, y: 9, atMs: S0 - 1000 }, { u: 1, x: 12, y: 9, atMs: S0 + 24 }]);
+    body.hunt_events = [{ id: 'w:1', type: 'dmg', atMs: S0 + 100, u: 1, t: 101, amount: 4, ability: 'basic', element: null }];
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 150);
+    const h = unitOf(v.at(clock.t), 1);
+    ok('SC-27', h && h.x > 12 && h.x < 13 && h.anim === 'attack' && h.dir === 'e',
+      'walking west while its blow lands on the rat due east, the tank must swing facing east, got ' + JSON.stringify(h && { x: h.x, anim: h.anim, dir: h.dir }));
+  }
+  { // SC-28 (QA 12-06 #7): a monster WALKING past a hero to no blow of his is not drawn aside (S12 is for one standing or fighting him)
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_events = [];
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 7, atMs: S0 - 1000 }, { u: 103, x: 13, y: 8, atMs: S0 + 24 }]);
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 24 + 250);
+    const q = unitOf(v.at(clock.t), 103);
+    ok('SC-28', q && q.y > 7.5 && q.y < 8 && q.x === 13, 'a wasp walking down past the hero must keep its line, got ' + JSON.stringify(q && [q.x, q.y]));
+  }
+  { // SC-25 (QA 12-06 #8): a server-track step with no duration rolls at the unit's own pace, never a fixed 312 ms then a stop
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([
+      { u: 103, x: 15, y: 7, atMs: S0 - 1000 }, { u: 103, x: 16, y: 7, atMs: S0 - 583 }, { u: 103, x: 17, y: 7, atMs: S0 - 166 }]);
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const q = unitOf(v.at(at(S0 - 166 + 312)), 103);
+    ok('SC-25', q && q.x > 16.6 && q.x < 16.9 && q.anim === 'walk', 'a 417 ms-a-tile wasp must be three quarters across 312 ms into its step, got ' + JSON.stringify(q && [q.x, q.anim]));
+  }
+  { // SC-26 (QA 12-06 #6): a restart's far correction fades the unit out and in, never draws it sliding across the ground
+    const clock = { t: C0 };
+    const cs = session(M, clock, [envelope(7, S0)]);
+    await cs.load();
+    const v = viewer(M, cs);
+    cs.timeline.rebase(S0 + 600, new Map([[2, [2, 9]]]), 250);
+    const mid = v.at(at(S0 + 601 + 180)), u2 = unitOf(mid, 2);
+    const end = unitOf(v.at(at(S0 + 601 + 400)), 2);
+    ok('SC-26', u2 && u2.alpha === 0 && end && end.x === 2 && end.alpha === 1,
+      'a 6-tile correction must be unseen mid-way and stand on its tile after, got ' + JSON.stringify({ mid: u2 && [u2.x, u2.alpha], end: end && [end.x, end.alpha] }));
+  }
+  { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 341 (its diagonal from S0 - 100 at its 312 ms pace), the rat at 14,9 (due east)
     const glances = () => {
       const body = envelope(7, S0);
+      body.hunt_track.find((s) => s.u === 1 && s.x === 13).atMs = S0 - 100;
       body.hunt_events = [
         { id: 'g:1', type: 'miss', atMs: S0 + 400, u: 101, t: 1 },
         { id: 'g:2', type: 'miss', atMs: S0 + 800, u: 101, t: 1, dodge: true },
@@ -851,10 +903,14 @@ const MUTANTS = [
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
   ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
-  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / (cur.dur || cfg.tileMs));', 'const f = (t - cur.atMs + 200) / (cur.dur || cfg.tileMs);'],
+  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / rollMs(a, i));', 'const f = (t - cur.atMs + 200) / rollMs(a, i);'],
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
+  ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
+  ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],
+  ['a server-track step rolls a fixed tile time (SC-25)', 'src/hunt-view/timeline.js', 'if (l > 0 && g > 0 && g <= l * cfg.tileMs * STRIDE_SLACK) return Math.round((g / l) * len);', ''],
+  ['a far correction slides across the ground (SC-26)', 'src/hunt-view/scene.js', 'if (Number.isFinite(p.fade)) alpha *= p.fade;', ''],
   ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
   ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + (aside.get(u) || 0), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
   ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene.js', '      if (d) return { x: d.x, y: d.y };\n', ''],

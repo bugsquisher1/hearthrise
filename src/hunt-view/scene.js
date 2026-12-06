@@ -343,9 +343,29 @@ export function createHuntScene(o) {
       plate: { text: left > 0 ? 'Walking to ' + name + ' (' + Math.ceil(left / 1000) + ' s)' : (m && m.name) || 'Hero', kind: 'self' } };
   }
 
+  /* S12: the heroes drawn this frame (frame() draws them before the monsters); a monster's stand-aside reads them */
+  let upright = [];
+  /**
+   * S12: the sideways shift monster `u` at `p` is drawn with: standing beside a hero, or walking while ENGAGED with him (its swing,
+   * queued blow or last blow is at him) straight above or below him, so a monster walking past a hero to reach
+   * another never bows out sideways (QA 12-06 #7). Kept in `aside` (a corpse lies where it stood aside).
+   */
+  function asideOf(u, p, foe) {
+    let shift = 0;
+    for (const h of upright) {
+      if (p.moving && foe !== h.unit) continue;   // walking: only toward the hero it fights (a monster passing by keeps its line)
+      const dx = p.x - h.x, w = Math.max(0, 1 - Math.abs(dx) / 0.5) * Math.max(0, 1 - Math.abs(Math.abs(p.y - h.y) - 1) / 0.5);
+      /* the side it took is kept while it stands aside, so a hero walking past beneath it never flips it across (LV-8) */
+      const was = aside.get(u) || 0, side = was ? Math.sign(was) : dx > 0 || (dx === 0 && u % 2) ? 1 : -1;
+      if (w > 0) { shift = side * STAGGER * w; break; }
+    }
+    aside.set(u, shift);
+    return shift;
+  }
+
   /** One unit's draw record at `now`, or null when it is gone (`at`: a stand-in position). */
   function unitAt(u, now, at) {
-    const p = at || tl.positionAt(u, now);
+    let p = at || tl.positionAt(u, now);
     if (!p) return null;
     const id = spriteOf(u);
     if (!id || !book.sprite(id) || book.sprite(id) === STUB_SPRITE) {
@@ -359,8 +379,22 @@ export function createHuntScene(o) {
     /* Facing: the way it walks; standing, toward the blow it is winding up or swinging, else the foe its next blow is
        queued at (the one it walked up to), else what it last acted on since its last move (no turning back between
        swings, never toward the body it walked away from: Tyler 11-14); else its last heading. */
+    /* A blow lands mid-step too (the engine strikes while it walks): a walking unit's swing is asked as well (QA 12-06 #2) */
+    const swing = hook.swingAt(u, id, now);
+    /* ...a blow landing before the step it walks is over; the wind-up of a blow at its walk's end waits for it to arrive */
+    const act = swing && (!p.moving || !Number.isFinite(p.until) || swing.at <= tl.clientAt(p.until)) ? swing : null;
+    /* S12 BEFORE facing, so a monster drawn aside faces the hero from where it is drawn, never the floor beside him */
+    if (!hero && !dead.has(u)) {
+      const foe = (act || hook.next(u) || hook.last(u) || {}).t;
+      const shift = asideOf(u, p, foe);
+      if (shift) p = Object.assign({}, p, { x: p.x + shift });
+    }
     let hx = p.hx, hy = p.hy;
-    const act = p.moving ? null : hook.swingAt(u, id, now);
+    if (p.moving && act) {
+      /* WALKING WHILE IT STRIKES: it turns to its foe for the blow's window (kept only if its attack clip has that facing) */
+      const q = tl.positionAt(act.t, now);
+      if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
+    }
     if (!p.moving) {
       const was = hook.last(u);
       const s = act || hook.next(u) || (was && now - was.at >= 0 && !(tl.clientAt(p.since) > was.at) ? was : null);
@@ -371,6 +405,7 @@ export function createHuntScene(o) {
     let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
+    if (Number.isFinite(p.fade)) alpha *= p.fade;   // timeline.js T8: a far correction fades out and in, never slides across the ground
     const died = dead.get(u);
     if (died !== undefined) {
       /* a unit the server walks again is not dead (HP above 0 at this instant, read as its bar reads it) */
@@ -402,7 +437,12 @@ export function createHuntScene(o) {
     let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);
     let anim = corpse ? corpse.anim : moving ? 'walk' : clips.idle ? 'idle' : walk ? 'walk' : 'idle';
     /* A STANDING unit plays the one-shot its events give it (clip-hook.js): a swing, a flinch, or 1 art px of recoil. */
-    const shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
+    let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
+    if (!under && p.moving && act) {
+      const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
+      shot = swing && swing.anim === 'attack' ? swing : null;
+      if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
+    }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
@@ -482,7 +522,10 @@ export function createHuntScene(o) {
     for (const u of ids) if (!dead.has(u) && serverDead(u)) dead.set(u, onScreen && standing.has(u) ? now : now - SCENE_TIMING.corpseMs);
     drawnAt = now;
     standing.clear();
-    for (const u of ids) {
+    /* heroes first (S12 reads where they are drawn), the frame's order kept */
+    const got = new Map();
+    upright = [];
+    for (const u of ids.filter((v) => isHero(v)).concat(ids.filter((v) => !isHero(v)))) {
       if (left(u)) { if (tl.forget(u, now)) { for (const m of perUnit) m.delete(u); hook.forget(u); } continue; }   // S11
       const d = unitAt(u, now);
       if (!d) {
@@ -492,28 +535,15 @@ export function createHuntScene(o) {
         continue;
       }
       if (!d.under) standing.add(u);
-      if (u === read.viewed) hero = d;
-      else units.push(d);
+      if (isHero(u)) upright.push(d);
+      got.set(u, d);
     }
+    for (const u of ids) { const d = got.get(u); if (!d) continue; if (u === read.viewed) hero = d; else units.push(d); }
     /* BEFORE THE FIRST SWING (just entered, travelling, or reloaded): the viewed hero is at the
        ground's entrance instead of leaving the screen empty, walking while the server's travel
        time runs ("Walking to Mill Cellar · 18 s"; travel_s is the server's one data value). */
     if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);
-    /* S12: a monster straight above or below a standing hero stands aside, by how near it is to that spot */
-    /* a fallen hero too: the monster that felled him keeps its place, never snapping onto his body */
-    const upright = (hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit)));
-    for (const d of units) {
-      if (d.under || isHero(d.unit)) continue;
-      let shift = 0;
-      for (const h of upright) {
-        const dx = d.x - h.x, w = Math.max(0, 1 - Math.abs(dx) / 0.5) * Math.max(0, 1 - Math.abs(Math.abs(d.y - h.y) - 1) / 0.5);
-        /* the side it took is kept while it stands aside, so a hero walking past beneath it never flips it across (LV-8) */
-        const was = aside.get(d.unit) || 0, side = was ? Math.sign(was) : dx > 0 || (dx === 0 && d.unit % 2) ? 1 : -1;
-        if (w > 0) { shift = side * STAGGER * w; break; }
-      }
-      aside.set(d.unit, shift);
-      d.x += shift;
-    }
+    /* S12 (a monster engaged straight above or below a hero stands aside) is drawn in unitAt: asideOf */
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */

@@ -1630,6 +1630,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "tally-party.js: the party tally card's reader and its two verbs, read by the alerts centre on every hero (1175-tally-party.sql); re-raised on the merge of main (configure-scroll) into lane/sec-tally"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809281,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "tally-asks.js: the party tally cards' alert lines split out of alerts.js (MS-1, 605 -> 599 lines); one module header more on the town path (1175-tally-party.sql, lane/sec-tally)"
       }
     ]
   }

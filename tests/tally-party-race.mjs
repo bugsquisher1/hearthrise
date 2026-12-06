@@ -2,7 +2,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/tally-party-race.mjs — TAMSIN'S TALLY IN A PARTY ON REAL BACKENDS: A LEAVE, AN ANSWER AND A SECOND TAKER AT THE LEADER'S TAKE
 //   (Security review of 1175, lane/sec-tally, 2026-12-06; supabase/migrations/1175-tally-party.sql SEC-TALLY,
-//   docs/design/redesign/13-security-list.md S-81).
+//   docs/design/redesign/13-security-list.md S-82).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/tally-party-race.mjs [--mutate] [--only=R1,R2]
 //

@@ -53,7 +53,7 @@
 --   moves no gold or item (a task pays later through hr_tally_claim, its per-day cap and the take's frozen terms unchanged). No client
 --   writes a table. The card names the task by catalogue id only. The follower's journal row names who caused it (by_user, by_slot,
 --   party; a card's take: from_user, from_slot, party), so a write onto another account's hero is attributable and reversible.
---   ON THE EA SECURITY LIST (13-security-list.md S-81): a verb that writes another account's tally row.
+--   ON THE EA SECURITY LIST (13-security-list.md S-82): a verb that writes another account's tally row.
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- A take: at most 3 other seats, one held-check and one card upsert or one take each. The section: one indexed read of at most 11 cards.

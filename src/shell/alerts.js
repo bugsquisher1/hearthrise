@@ -73,9 +73,8 @@ import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
-import { tallyOf, pickWords, countsWords } from '../session/tally-sections.js';
-import { tallyPartyOf } from '../session/tally-party.js';
-import { refusalWords } from './intent-words.js';
+import { tallyOf, pickWords } from '../session/tally-sections.js';
+import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { gold } from '../render/format.js';
 import { levelOf } from '../session/character-sections.js';
@@ -157,13 +156,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
-  /* A tally task another hero of this party took (1175-tally-party.sql): one card each, waiting for Take or No thanks; it goes when the
-     server stops listing it (answered anywhere, 24 hours, the party changed). A hero who can't take it yet reads why. */
-  for (const k of (tallyPartyOf(cs) || { asks: [] }).asks) {
-    const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };
-    out.push({ id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id,
-      text: k.reason ? t('tally.ask_why', { ...words, why: refusalWords(k.reason) }) : t('tally.ask', words) });
-  }
+  /* A tally task another hero of this party took (1175-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
+  out.push(...tallyAskLines(cs));
   const h = huntOf(cs);
   if (!h) return out;
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): its end is a label and its button opens Training (its own Start, never the

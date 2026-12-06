@@ -38,7 +38,7 @@
 //      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
 //   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
 //      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
-//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a standing hero is drawn
+//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero (standing or fallen) is drawn
 //      STAGGER tiles to one side, so a body taller than its tile never stacks on the hero's head or hides his legs (a Thicket
 //      creature on the hero's head, a Muster pauper under him). Display only: the track keeps the server's tile, the shift
 //      eases with the distance to that spot (no pop as it walks in), and a corpse lies where it was drawn standing.
@@ -492,13 +492,16 @@ export function createHuntScene(o) {
        time runs ("Walking to Mill Cellar · 18 s"; travel_s is the server's one data value). */
     if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);
     /* S12: a monster straight above or below a standing hero stands aside, by how near it is to that spot */
-    const upright = (hero && !hero.under ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit)));
+    /* a fallen hero too: the monster that felled him keeps its place, never snapping onto his body */
+    const upright = (hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit)));
     for (const d of units) {
       if (d.under || isHero(d.unit)) continue;
       let shift = 0;
       for (const h of upright) {
         const dx = d.x - h.x, w = Math.max(0, 1 - Math.abs(dx) / 0.5) * Math.max(0, 1 - Math.abs(Math.abs(d.y - h.y) - 1) / 0.5);
-        if (w > 0) { shift = (dx > 0 || (dx === 0 && d.unit % 2)) ? STAGGER * w : -STAGGER * w; break; }
+        /* the side it took is kept while it stands aside, so a hero walking past beneath it never flips it across (LV-8) */
+        const was = aside.get(d.unit) || 0, side = was ? Math.sign(was) : dx > 0 || (dx === 0 && d.unit % 2) ? 1 : -1;
+        if (w > 0) { shift = side * STAGGER * w; break; }
       }
       aside.set(d.unit, shift);
       d.x += shift;

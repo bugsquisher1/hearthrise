@@ -2109,6 +2109,12 @@ jobs:
         run: |
           node tests/level-curve.mjs --shard=2/3 --keep-world
           node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=2/3 --reuse-world
+      # tests/tally-party.mjs
+      - name: Tamsin's tally in a party - a take asks the party, auto-accept takes the leader's with the browser closed
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-party.mjs
+          node tools/mutant-gate.mjs node tests/tally-party.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # db-replay-10: Hunt sessions settle, split out of db-replay-8 (lane a-ci-speed, 2026-11-01). db-replay-8 measured

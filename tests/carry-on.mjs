@@ -646,8 +646,9 @@ async function applyArm(db) {
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
     /* ...and 1130-lever-sweep.sql after them: it restates hr_company_line_set and hr_party_leave_together_of (the line held to the seed
-       horizon), so a retry of the staged tail lays it again over theirs, as the chain does */
-    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+       horizon), so a retry of the staged tail lays it again over theirs, as the chain does; and 1152-talents-plan-cache.sql, which restates
+       1051's hr_hero_ground_of in plpgsql (lane/undertow-road): without it the retry left 1051's SQL body and read as a moved body */
+    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql', '1152-talents-plan-cache.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
     return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
   });

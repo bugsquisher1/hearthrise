@@ -1,0 +1,280 @@
+{
+ "object": "7ef9d90b-3b8f-4836-83c7-accac25bed4a",
+ "subject": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest",
+ "calls": {
+  "expand": {
+   "balance_after": 3854
+  },
+  "idle": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "b72c2383-caa2-4a69-9d55-9b2be9c17393",
+   "subs": [
+    [
+     "south",
+     "37fe79b5-7d5b-45a7-b15d-1de29c722d31"
+    ],
+    [
+     "south-west",
+     "ea48da9b-d854-4079-850a-7bf030c3c3bf"
+    ],
+    [
+     "west",
+     "bf086798-9fae-4ed8-afbb-ae97a870799b"
+    ],
+    [
+     "north-west",
+     "be8e72df-b88b-4555-a0f5-757774b91ce8"
+    ],
+    [
+     "north",
+     "fca89da0-e161-4f9b-a3d9-c457663056a0"
+    ],
+    [
+     "north-east",
+     "f69c6887-5d3c-490d-bdee-2c3fdcdf2bd3"
+    ],
+    [
+     "east",
+     "b3c45847-693a-4fd7-a80a-5fe7dde7e9dd"
+    ],
+    [
+     "south-east",
+     "7483531e-4e02-4ca8-8a97-3928e66114e4"
+    ]
+   ],
+   "balance_before": 3854,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3838
+  },
+  "walk": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "1b4b0181-9180-4073-86f0-bbc613ffe995",
+   "subs": [
+    [
+     "south",
+     "029967f5-f3ef-4bca-8cfc-51e77250b92c"
+    ],
+    [
+     "south-west",
+     "7500ce04-24a5-4b67-bc80-62caaa3e0256"
+    ],
+    [
+     "west",
+     "87632155-e44b-46d4-9d1c-3acfb28bb99d"
+    ],
+    [
+     "north-west",
+     "06f0f439-ee2c-4398-b078-0165c550ed83"
+    ],
+    [
+     "north",
+     "efe11b34-0b7b-40fd-a90e-ade0b1238738"
+    ],
+    [
+     "north-east",
+     "2c9d4610-5bd7-4c47-9c53-05a2ed11b866"
+    ],
+    [
+     "east",
+     "be223474-3b5c-4312-87de-0bb56ff1e21c"
+    ],
+    [
+     "south-east",
+     "6619d934-b820-43b1-9a64-14f957a6c815"
+    ]
+   ],
+   "balance_before": 3838,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3831
+  },
+  "attack": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest lunges forward and snaps its jaws at the target in front, then returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "group": "59828d37-f821-4b9b-90e5-b4e11bcdefde",
+   "subs": [
+    [
+     "south",
+     "cd3be583-f236-4481-b715-1972b0864365"
+    ],
+    [
+     "south-west",
+     "79c85bb4-94f0-4900-ad69-1b671a336cc8"
+    ],
+    [
+     "west",
+     "9b454c0f-7e04-446f-8e66-27680fbb612c"
+    ],
+    [
+     "north-west",
+     "9acf77c0-a847-4c1f-b015-6e930a404c1d"
+    ],
+    [
+     "north",
+     "de740147-3f05-49ad-86a3-310b446e6453"
+    ],
+    [
+     "north-east",
+     "387f71f2-7766-41a8-8771-20744fc948e9"
+    ],
+    [
+     "east",
+     "fa869c91-33e9-42d8-839f-0922926803ac"
+    ],
+    [
+     "south-east",
+     "1425e280-6fc2-47b3-9966-fb3073c2e08e"
+    ]
+   ],
+   "balance_before": 3830,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3820
+  },
+  "hit": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "912af5fc-7a8d-4c48-be36-caca3430886b",
+   "subs": [
+    [
+     "east",
+     "b01df14b-847e-4da8-9fab-c48d446ca067"
+    ],
+    [
+     "north",
+     "8240df25-a518-4379-809e-0dcb0b17076f"
+    ],
+    [
+     "west",
+     "fda2530c-2c84-4093-ab4c-7b2fef2e298a"
+    ],
+    [
+     "north-east",
+     "eb42551c-aa2e-4da6-b477-d5383f65fd06"
+    ]
+   ],
+   "balance_before": 3820,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3816
+  },
+  "dead_pose": {
+   "job": "e7babf9a-21be-45fb-b9a7-16d245bf2c37",
+   "balance_before": 3816,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "97f172d8-dd36-486d-9ab4-8a261fde3d31",
+   "subs": [
+    [
+     "south",
+     "3c581727-689c-4352-a3ac-ee11ba34708f"
+    ]
+   ],
+   "balance_before": 3811,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3811
+  },
+  "death-south-west": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "5f85e3a3-28b4-4c57-99ee-a3f30955691a",
+   "subs": [
+    [
+     "south-west",
+     "aebf2d92-2dca-466b-bafc-8a6063934967"
+    ]
+   ],
+   "balance_before": 3811,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3809
+  },
+  "death-west": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "51877bff-03e7-45e5-be44-6b7d465725dc",
+   "subs": [
+    [
+     "west",
+     "83293449-fe9e-4a03-a241-f38ed12e209a"
+    ]
+   ],
+   "balance_before": 3809,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3808
+  },
+  "death-north-west": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "598b8ca3-f034-4b0d-9420-2e44b4af3331",
+   "subs": [
+    [
+     "north-west",
+     "683a7cf4-8756-4a4b-8063-0d8b7de27bb1"
+    ]
+   ],
+   "balance_before": 3808,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3807
+  },
+  "death-north": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "0fb03a58-ec76-4b9d-896a-3c5d00e1b7f7",
+   "subs": [
+    [
+     "north",
+     "27a1b008-6019-4758-a2dd-378600501530"
+    ]
+   ],
+   "balance_before": 3807,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3806
+  },
+  "death-north-east": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "de6dad54-c176-47ec-90cb-5f94df68f5ee",
+   "subs": [
+    [
+     "north-east",
+     "29a3b23d-cbf4-4645-8260-3dee4c8e3511"
+    ]
+   ],
+   "balance_before": 3806,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3805
+  },
+  "death-east": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "46ae7b40-a680-44f7-9dca-3dec5f153348",
+   "subs": [
+    [
+     "east",
+     "f9a94a26-41b8-400f-a0a5-f2ff3bef68e2"
+    ]
+   ],
+   "balance_before": 3805,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3804
+  },
+  "death-south-east": {
+   "action": "the big heavy-bellied brood mother wyvern with dark green-black scales and a bony crest staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "5173fe3f-dc19-44b1-8b45-65658d422c01",
+   "subs": [
+    [
+     "south-east",
+     "5e0780ba-3e95-44c6-9369-5968e52eebb8"
+    ]
+   ],
+   "balance_before": 3804,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3803
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3803
+}

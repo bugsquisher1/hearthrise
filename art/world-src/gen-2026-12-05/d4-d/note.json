@@ -1,0 +1,50 @@
+{
+ "calls": {
+  "wagonmaster": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "ee0de98a-96d1-4e46-a5ed-3a01093032a7"
+    ]
+   ],
+   "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+   "balance_before": 3445,
+   "balance_after_submit": 3445,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3433
+  },
+  "sump_slime-v3": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f9cbbd18-c3ec-4293-9f98-5ca2ef114816"
+    ]
+   ],
+   "object": "217a84e9-15dc-4804-b8e9-fc5f14582150",
+   "balance_before": 3445,
+   "balance_after_submit": 3445,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 3433
+  }
+ },
+ "balance_after_all": 3433,
+ "lane": "batch 4: sump slime third try and the wagonmaster (brief 45 rows 2 and 7) as 8-direction objects, then clips (body.mjs)",
+ "read": {
+  "sump_slime-v3": "PASS (weak): a grey-brown jelly of the slime family with a rusted bar inside; the boot did not come",
+  "wagonmaster": "PASS: a gaunt dead man in a long coat and wide hat, coiled whip and waybill, matches the Ox Road folk"
+ },
+ "clips": {
+  "sump_slime-v3": "PASS all read (idle, walk, attack, hit, deaths to a puddle)",
+  "wagonmaster r1 (wagonmaster/)": "hit and deaths PASS; idle S (a white orb over the hat), walk E (a floating mark), attack S (green flash) and attack E (sparks) REJECT",
+  "wagonmaster r2 (wagonmaster-fix/)": "idle E PASS, idle S frames 0-3 only (specks from 4); walk S PASS, walk E REJECT (a bubble over the head); attack S and E PASS (a plain whip crack), attack N REJECT (a blue orb)",
+  "use": "per facing, the clean roll of r1/r2 as listed; walk E and attack N still owed (the model keeps adding a mark over this body: lay them by script if a third roll fails)"
+ }
+}

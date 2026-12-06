@@ -83,7 +83,9 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "nw": 5
       }
     },
     {
@@ -113,7 +115,9 @@
         "s": "art/world-src/gen-2026-11-08b/culvert_bat-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/culvert_bat-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/culvert_bat-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/culvert_bat-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/culvert_bat-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-sx/culvert_bat/hit/south-east lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-05/d5-sx/culvert_bat/hit/north-west lay 0 1 2 3 4"
       },
       "attack": {
         "s": "art/world-src/gen-2026-11-09b/b3-first-fights/culvert_bat/attack/south lay 0 0 1 2 3 4",

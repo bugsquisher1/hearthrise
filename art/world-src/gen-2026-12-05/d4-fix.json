@@ -1,0 +1,45 @@
+{
+ "conc": 3,
+ "jobs": {
+  "knight-attack-nw-r2": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "max": 4,
+   "out": "knight-attack-nw-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "a short downward chop with the sword in the right hand, the helmet plume stays on the helmet, the shield stays strapped on the left arm in every frame, then it returns to its stance, it keeps facing the same way, both feet planted, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "sorcerer-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/sorcerer-west",
+   "body": {
+    "image": {
+     "$file": "d4-attacks/stills/sorcerer-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same robed sorcerer in strict side profile facing left, the staff thrust forward at chest height held level in both hands, the same clothes, colours and size, feet planted where they were, nothing else appears in the frame"
+   }
+  },
+  "dawnward-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/dawnward-east",
+   "body": {
+    "image": {
+     "$file": "d4-attacks/stills/dawnward-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same armoured figure in strict side profile facing right, the mace raised high overhead ready to strike, the shield on the other arm, the same armour, colours and size, feet planted where they were, nothing else appears in the frame"
+   }
+  }
+ }
+}

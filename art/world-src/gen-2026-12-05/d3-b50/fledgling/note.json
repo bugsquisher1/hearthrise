@@ -1,0 +1,13 @@
+{
+ "object": "cc4e5d37-25ac-4aa1-92d9-27d59610aae1",
+ "subject": "the young wyvern fledgling, small and scrawny, dull green-grey scales, oversized head, wings folded",
+ "calls": {
+  "expand": {
+   "balance_before": 4116,
+   "balance_after": 4106
+  }
+ },
+ "rot_select": 200,
+ "rot_kept": true,
+ "verdict": "REJECTED: the expanded rotations are a different animal from the south sample (south grey and flat from above, the other seven green and side-on, two lying down). Replaced by fledgling-v2, a fresh 8-direction object (6 gens). This one cost 10 + 5."
+}

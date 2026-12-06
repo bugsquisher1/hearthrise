@@ -1,0 +1,43 @@
+{
+ "calls": {
+  "mill_cellar": {
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "no_background": false,
+   "style": "styles/floor-mill_cellar.png",
+   "style_size": {
+    "width": 128,
+    "height": 64
+   },
+   "description": "a tiny pixel art vignette of a place for a list row, a dusty mill cellar, flagstones and packed earth, grain sacks, a broken millstone leaning on a timber post in the centre, cobwebs, a dim lantern, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame"
+  },
+  "sewer": {
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "no_background": false,
+   "style": "styles/floor-sewer.png",
+   "style_size": {
+    "width": 128,
+    "height": 64
+   },
+   "description": "a tiny pixel art vignette of a place for a list row, a brick sewer tunnel, a channel of murky water down the middle, an iron grate in the centre of the floor, slime on the walls, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame"
+  },
+  "pyre_field": {
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "no_background": false,
+   "style": "styles/floor-pyre_field.png",
+   "style_size": {
+    "width": 128,
+    "height": 64
+   },
+   "description": "a tiny pixel art vignette of a place for a list row, a burnt field of grey ash and cinders, a heap of charred pyre logs smouldering in the centre, a few dead stumps, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame"
+  }
+ }
+}

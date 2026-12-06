@@ -1,0 +1,69 @@
+{
+ "calls": {
+  "keyart-wide-a": {
+   "size": {
+    "width": 688,
+    "height": 384
+   },
+   "no_background": false,
+   "style": "samples2/b43-keyart-r1/0.png",
+   "style_size": {
+    "width": 688,
+    "height": 384
+   },
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference"
+  },
+  "keyart-wide-b": {
+   "size": {
+    "width": 688,
+    "height": 384
+   },
+   "no_background": false,
+   "style": "samples2/b43-keyart-r1/0.png",
+   "style_size": {
+    "width": 688,
+    "height": 384
+   },
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, the hearth a little larger in the frame, more of the dusk sky"
+  },
+  "keyart-tall-a": {
+   "size": {
+    "width": 384,
+    "height": 688
+   },
+   "no_background": false,
+   "style": "samples2/b43-keyart-r1/0.png",
+   "style_size": {
+    "width": 688,
+    "height": 384
+   },
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, a tall portrait framing: the town wall and forest at the top, the hearth in the middle, the three adventurers at the bottom"
+  },
+  "keyart-tall-b": {
+   "size": {
+    "width": 384,
+    "height": 688
+   },
+   "no_background": false,
+   "style": "samples2/b43-keyart-r1/0.png",
+   "style_size": {
+    "width": 688,
+    "height": 384
+   },
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, a tall portrait framing seen a little lower, the hearth tower rising up the frame, the adventurers small at its foot"
+  },
+  "crest": {
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "no_background": true,
+   "style": "../../../assets/ui/emblem-hearth.png",
+   "style_size": {
+    "width": 32,
+    "height": 32
+   },
+   "description": "a heraldic shield crest, a rising sun over plowed fields, a hearth flame at its foot, gold on charcoal, hard pixels, no gradient, single color black outline, nothing else appears in the frame"
+  }
+ }
+}

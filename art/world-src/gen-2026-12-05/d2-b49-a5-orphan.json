@@ -1,0 +1,21 @@
+{
+ "object": "9149aad3-3224-412c-9b0c-c23ac329fd21",
+ "group": {
+  "description": "a single small trait mark emblem for an item card, a bold simple symbol in two or three colours, 32 px pixel art, no frame, no border, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+  "styles": [
+   "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+   "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+   "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+   "styles/ab-protective_ward.png"
+  ],
+  "items": {
+   "soft_scale": "a fish scale cracked open by an arrowhead",
+   "rams_head": "a ram's skull with curled horns battering a shield",
+   "worrier": "a hound's jaw with a red blood drop",
+   "snuffed": "a snuffed candle with a pale blue frost wisp",
+   "bailey_stand": "a stone tower shield planted in the ground before a skull",
+   "barred_door": "a wooden door barred with an iron bar",
+   "tarred_through": "a black tar-dipped shield with a rune fizzling out on it"
+  }
+ }
+}

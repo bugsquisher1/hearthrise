@@ -1,0 +1,280 @@
+{
+ "object": "cedc7efe-b6ad-4df1-9c6b-1c34585162a2",
+ "subject": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail",
+ "calls": {
+  "expand": {
+   "balance_after": 3946
+  },
+  "idle": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "6cfb843d-95ba-4e1f-b2cc-8f9e3a687d6c",
+   "subs": [
+    [
+     "south",
+     "16047ff7-318a-45ec-89e8-47609bfedac9"
+    ],
+    [
+     "south-west",
+     "b052d64b-ef20-416e-bc3e-4ef1ee1bdeff"
+    ],
+    [
+     "west",
+     "4d917fde-383d-4d25-9d15-6efc492c788d"
+    ],
+    [
+     "north-west",
+     "4d0719cf-5a8e-4491-999d-694444235e0f"
+    ],
+    [
+     "north",
+     "588cd02c-f21c-4343-9802-b164e7885d26"
+    ],
+    [
+     "north-east",
+     "b657a30e-cbcf-4895-b0bb-76e981377561"
+    ],
+    [
+     "east",
+     "91540bcc-bc5d-4f89-886a-fcd131d19dbe"
+    ],
+    [
+     "south-east",
+     "75f96306-3c9d-4fed-b586-45b4c6c891fa"
+    ]
+   ],
+   "balance_before": 3946,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3936
+  },
+  "walk": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "8f011f50-e7cc-4be9-893f-e27e4e0ed078",
+   "subs": [
+    [
+     "south",
+     "8884c3a6-c9fa-4916-bc11-40aa40b3bd39"
+    ],
+    [
+     "south-west",
+     "8a44c08b-1c0d-4146-bfb7-bac912ed9a28"
+    ],
+    [
+     "west",
+     "8b71836d-c1fb-4793-a7ff-864478021330"
+    ],
+    [
+     "north-west",
+     "78dcee9c-2556-449a-85b0-a8f048cd7cb1"
+    ],
+    [
+     "north",
+     "19336ddc-70d6-470c-8f92-36525b88e701"
+    ],
+    [
+     "north-east",
+     "8c326a01-c2e9-4661-bf23-25925bae6cdf"
+    ],
+    [
+     "east",
+     "5222d310-9388-4dcf-ba40-0e9db596c3fb"
+    ],
+    [
+     "south-east",
+     "a00de04d-53dd-4aea-9a53-f573ace8e50e"
+    ]
+   ],
+   "balance_before": 3936,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3921
+  },
+  "attack": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail lunges forward and snaps its jaws at the target in front, then returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "group": "4f6cdfde-6b78-42f4-8fb1-d1dc4d6c4dd1",
+   "subs": [
+    [
+     "south",
+     "c753a1ce-b3c4-4be6-91f6-ff122133ede3"
+    ],
+    [
+     "south-west",
+     "0fdb542b-f69e-49ff-aaee-d6be9616ec8b"
+    ],
+    [
+     "west",
+     "ad423781-509f-4d0f-806d-fec22294003c"
+    ],
+    [
+     "north-west",
+     "ae67144f-ecfc-44cd-8fc9-5ea2f6fb7d32"
+    ],
+    [
+     "north",
+     "64f80888-975d-4970-9dbf-8d8730d904bb"
+    ],
+    [
+     "north-east",
+     "a4da90bf-3ada-4e99-9eef-3602d8da5540"
+    ],
+    [
+     "east",
+     "e6ed9711-e58f-4246-9fbe-2fc434cb4f13"
+    ],
+    [
+     "south-east",
+     "173d45d1-68c0-4bc1-a416-911b3ad96311"
+    ]
+   ],
+   "balance_before": 3921,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3905
+  },
+  "hit": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "6bb3299a-c4a9-4e2a-b68a-c3b2292bb8de",
+   "subs": [
+    [
+     "east",
+     "4d432d36-3a2a-4cbb-808a-c82e4aa417d1"
+    ],
+    [
+     "north",
+     "1794d84b-d577-42b6-b7f8-d2c363cf4967"
+    ],
+    [
+     "west",
+     "cab1304b-2bc2-499c-a6c6-5d6548ab07c7"
+    ],
+    [
+     "north-east",
+     "033277d8-3613-4f62-bcd1-4929aa348062"
+    ]
+   ],
+   "balance_before": 3905,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3893
+  },
+  "dead_pose": {
+   "job": "5b8e2807-0196-4f09-9f6f-a398411d03bc",
+   "balance_before": 3893,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "7f5559ce-3139-46cf-b4a4-77ad7f6be14a",
+   "subs": [
+    [
+     "south",
+     "e7f2581e-6b7f-41f7-a10e-a8bc6b637233"
+    ]
+   ],
+   "balance_before": 3892,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3883
+  },
+  "death-south-west": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e12bb3e4-c0cd-49dd-8f55-6a6e84fbd19a",
+   "subs": [
+    [
+     "south-west",
+     "b44f3aef-2449-4027-8f46-e34c227040e1"
+    ]
+   ],
+   "balance_before": 3883,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3876
+  },
+  "death-west": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "3f771b57-8082-431c-9905-54393d49cc72",
+   "subs": [
+    [
+     "west",
+     "edaa5a15-ac06-488e-94b5-648308074342"
+    ]
+   ],
+   "balance_before": 3876,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3874
+  },
+  "death-north-west": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "710900d9-331c-4fb6-bb03-7bfced4d36d7",
+   "subs": [
+    [
+     "north-west",
+     "4f89f553-b455-4b7a-8e07-00653240f498"
+    ]
+   ],
+   "balance_before": 3874,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3872
+  },
+  "death-north": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "72ed195e-bc6b-4056-ac56-8acd8dd594e2",
+   "subs": [
+    [
+     "north",
+     "2b03862a-eb53-459b-af82-38a54fa987d8"
+    ]
+   ],
+   "balance_before": 3872,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3870
+  },
+  "death-north-east": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "11da9e4a-c94b-421d-bddd-3f37098fb0de",
+   "subs": [
+    [
+     "north-east",
+     "4096b73e-24e7-4129-ae74-fd1e3aab6109"
+    ]
+   ],
+   "balance_before": 3870,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3869
+  },
+  "death-east": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "f1b464e8-8365-47aa-9d60-1a848b843c75",
+   "subs": [
+    [
+     "east",
+     "ac001061-2e79-4fe3-905b-9167f745fc37"
+    ]
+   ],
+   "balance_before": 3869,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3859
+  },
+  "death-south-east": {
+   "action": "the huge old bull wyvern with thick scarred brown-grey hide and a spurred tail staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "7929212c-55e9-4569-80f9-ee20bd3d6cb0",
+   "subs": [
+    [
+     "south-east",
+     "cf4f28b2-3070-4669-9aad-eb3d59cdac48"
+    ]
+   ],
+   "balance_before": 3859,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3855
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3855
+}

@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "bull-attack-south-r2": {
+   "path": "/objects/cedc7efe-b6ad-4df1-9c6b-1c34585162a2/animations",
+   "max": 4,
+   "out": "bull_wyvern-attack-south-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the huge old bull wyvern lunges forward and snaps its jaws at the target in front, then returns to its stance, no flash, no spark, no dust, nothing new appears, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

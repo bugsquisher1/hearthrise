@@ -1,0 +1,590 @@
+{
+ "conc": 6,
+ "jobs": {
+  "slate_thrower-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-east.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-west.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-east.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-west.png"
+    },
+    "action": "throws a slate stone forward overhand at the target in front, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "slate_thrower/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/slate_thrower/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "stable_troll-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "stable_troll/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/stable_troll/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "the_landlord-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "the_landlord/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/the_landlord/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "troll_brewer-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "troll_brewer/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/troll_brewer/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "troll_picker-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "troll_picker/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/troll_picker/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "coal_runner-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "coal_runner/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/coal_runner/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "dead_teamster-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead_teamster/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/dead_teamster/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "drover-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-east.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-west.png"
+    },
+    "action": "strikes forward at the target in front with what it holds, then returns to its stance, both feet planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "drover/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/drover/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "yoke_ox-attack-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/attack/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-east.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-attack-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/attack/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-west.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-attack-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/attack/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-east.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-attack-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/attack/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-west.png"
+    },
+    "action": "the ox lowers its horns and butts forward at the target in front, then steps back to its stance, its hooves stay planted, it keeps facing the same way the whole time, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "yoke_ox/dead",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/yoke_ox/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its side on the ground, fallen over so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  }
+ }
+}

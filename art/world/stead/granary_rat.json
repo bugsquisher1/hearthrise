@@ -82,7 +82,9 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "sw": 5
       }
     },
     {
@@ -118,7 +120,9 @@
         "s": "art/world-src/gen-2026-11-08b/granary_rat-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/granary_rat-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/granary_rat-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/granary_rat-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/granary_rat-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/south-west lay 0 1 2 3 4"
       },
       "death": {
         "se": "art/world-src/gen-2026-11-09b/b6-fall-diagonals/granary_rat/deathpose-seated/south-east",

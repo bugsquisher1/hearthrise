@@ -1,0 +1,93 @@
+{
+ "conc": 4,
+ "jobs": {
+  "wick-stubble": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "dark tilled farm soil",
+    "lower_base_tile_id": "41da3b0c-8150-46b5-9859-ad4faadabdd6",
+    "upper_description": "short dry stubble grass in dull olive and dark straw, dim and low contrast, patchy with soil showing, no bright sand",
+    "style_image": {
+     "$file": "styles/tilled-soil-64.png"
+    }
+   }
+  },
+  "glade-moss": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "upper_description": "black leaf mould",
+    "upper_base_tile_id": "5d37d408-ec84-4e7c-9d08-5a197d94f4c8",
+    "lower_description": "dim dark moss in deep muted green, low contrast, a few small grey stones, never bright",
+    "style_image": {
+     "$file": "styles/floor128-glade.png"
+    }
+   }
+  },
+  "thicket-briar": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "trodden brown dirt with roots",
+    "lower_base_tile_id": "3014bce8-c79a-480d-ae51-2473716984e5",
+    "upper_description": "a dark tangled mass of thorny bramble seen from above, irregular clumps and gaps, no regular pattern, no lattice, dark green and brown",
+    "style_image": {
+     "$file": "styles/floor128-thicket.png"
+    }
+   }
+  },
+  "barrows-chalk": {
+   "path": "/tilesets",
+   "max": 20,
+   "body": {
+    "mode": "pro",
+    "transition_size": 0,
+    "tile_size": {
+     "width": 32,
+     "height": 32
+    },
+    "view": "high top-down",
+    "target_palette": {
+     "max_colors": 12
+    },
+    "lower_description": "cropped pale barrow grass",
+    "lower_base_tile_id": "bbbeabfc-4715-4ca9-9bea-aa194be900d7",
+    "upper_description": "bare chalky ground in dull grey-beige, darker than the grass, weathered with dark flint nodules, never white",
+    "style_image": {
+     "$file": "styles/floor128-barrows.png"
+    }
+   }
+  }
+ }
+}

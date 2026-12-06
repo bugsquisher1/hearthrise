@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "flamebearer-south-pose2": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/flamebearer-south-r2",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, facing the viewer, the right fist punched straight forward toward the viewer at chest height, the right arm bent forward and foreshortened, the fist large in front of the chest, the left fist at the hip, feet planted where they were"
+   }
+  },
+  "emberkeeper-south-pose2": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/emberkeeper-south-r2",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, facing the viewer, the right fist punched straight forward toward the viewer at chest height, the right arm bent forward and foreshortened, the fist large in front of the chest, the left fist at the hip, feet planted where they were"
+   }
+  }
+ }
+}

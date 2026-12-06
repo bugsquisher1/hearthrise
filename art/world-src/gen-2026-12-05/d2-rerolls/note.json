@@ -1,0 +1,62 @@
+{
+ "calls": {
+  "a3-stones-r2": {
+   "slots_n": 64,
+   "job": "00bf963b-45dc-4d20-ae8c-a21f9ed24342",
+   "object": "5b2b158f-0bc4-47b1-95e7-24df6e0208a4",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-step.png"
+   ],
+   "ids": [
+    "waystone",
+    "milepost"
+   ],
+   "slots": "slot i = ids[i % 2] for i < 64, rest from the description",
+   "balance_before": 4320,
+   "balance_after_submit": 4320,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "a5-traits-r2": {
+   "slots_n": 64,
+   "job": "3e44f82f-098d-4bc2-99f2-0b8c4b2575d0",
+   "object": "41944ff0-a339-434d-8fd9-94fe459a5342",
+   "styles": [
+    "d2-b49/picks/file_breaker.png",
+    "d2-b49/picks/full_wick.png",
+    "d2-b49/picks/captains_due.png"
+   ],
+   "ids": [
+    "soft_scale",
+    "snuffed"
+   ],
+   "slots": "slot i = ids[i % 2] for i < 64, rest from the description",
+   "balance_before": 4320,
+   "balance_after_submit": 4320,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4295,
+ "lane": "day 2 re-rolls of held picks",
+ "override": {
+  "waystone": "a3-stones-r2 c00",
+  "milepost": "a3-stones-r2 c01",
+  "soft_scale": "a5-traits-r2 c00",
+  "snuffed": "a5-traits-r2 c01"
+ },
+ "read": {
+  "stones": "PASS: square-cut posts with sharp corners, no headstone read (replace the day 2 waystone and milepost picks)",
+  "snuffed": "PASS: a black wick with a frost wisp, no flame",
+  "soft_scale": "WEAK: reads as a green leaf with an arrow, not a fish scale; leave for S4"
+ },
+ "picks": {
+  "waystone": "a3-stones-r2 c00 (by eye)",
+  "milepost": "a3-stones-r2 c01 (by eye)",
+  "soft_scale": "a5-traits-r2 c00 (by eye)",
+  "snuffed": "a5-traits-r2 c01 (by eye)"
+ }
+}

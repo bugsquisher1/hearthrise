@@ -1,0 +1,46 @@
+{
+ "lane": "day 2: Wickstead floor pair A, third try, with the shipped farm plot's tilled soil (gen-2026-11-18/farm-plot/picks/plot.png interior) as lower_reference_image and a crop of wickstead_ground as upper_reference_image",
+ "res": {
+  "usage": null,
+  "background_job_id": "1e660d11-9965-4fa8-a2c5-d96dfaf79326",
+  "tileset_id": "fafe01fd-209e-4ba9-bf1a-0ed8176392f6",
+  "status": "processing"
+ },
+ "balance_before": 4525,
+ "status": "failed",
+ "usage": {
+  "type": "usd",
+  "usd": 0
+ },
+ "tileset_id": "43556108-c2f1-4a05-942e-9bc2b9fc4592",
+ "balance_after": 4525,
+ "try1": "FAILED on the server (job fafe01fd, tileset 410 \"generation failed\"), not billed; the lower reference was 40x36, retried tiled to 64x64",
+ "try2": {
+  "res": {
+   "usage": null,
+   "background_job_id": "bafa94b4-c0f0-4aef-9d97-f9cee6a7266e",
+   "tileset_id": "4762abdb-7315-40d5-95ea-0240a86bd4d6",
+   "status": "processing"
+  },
+  "balance_before": 4525,
+  "status": "failed",
+  "balance_after": 4525,
+  "note": "FAILED on the server again (410), not billed: the pro pipeline seems to refuse lower/upper reference images"
+ },
+ "try3": {
+  "res": {
+   "usage": null,
+   "background_job_id": "0a9eefe0-3cbc-4439-bf6d-7606afabc4ed",
+   "tileset_id": "43556108-c2f1-4a05-942e-9bc2b9fc4592",
+   "status": "processing"
+  },
+  "balance_before": 4525,
+  "status": "completed",
+  "balance_after": 4510
+ },
+ "read": {
+  "soil": "PASS: soft rows of turned earth in the farm plot's look, no hard stripes",
+  "stubble": "FAIL again: a flat bright sand with dots"
+ },
+ "next": "chain the soil (its lower base tile id is in wick-floorA-r3/metadata.json) and draw the stubble by script or re-roll it darker"
+}

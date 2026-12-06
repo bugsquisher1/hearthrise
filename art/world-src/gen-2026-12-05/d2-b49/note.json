@@ -1,0 +1,99 @@
+{
+ "calls": {
+  "a3-road-stones": {
+   "slots_n": 64,
+   "job": "524eb80b-9139-488b-9473-a31b448c2792",
+   "object": "461c913e-f704-4a59-a058-c336809068b2",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-step.png",
+    "../../../assets/icons-bundle/pixel/items/riverstone_earrings.png"
+   ],
+   "ids": [
+    "start",
+    "rank",
+    "crossroads",
+    "waystone",
+    "open",
+    "vow",
+    "border",
+    "hybrid",
+    "crossing",
+    "final",
+    "milepost"
+   ],
+   "slots": "slot i = ids[i % 11] for i < 55, rest from the description",
+   "balance_before": 4395,
+   "balance_after_submit": 4395,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "a5-trait-sample": {
+   "slots_n": 64,
+   "job": "8b850c8c-83b9-49ad-807d-9fa9c5ee4da1",
+   "object": "84b7175f-ba58-4767-ae8b-22e78b46e521",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-protective_ward.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "file_breaker",
+    "last_file",
+    "pyre_tender",
+    "full_wick",
+    "captains_due"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 4395,
+   "balance_after_submit": 4395,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4370,
+ "override": {
+  "start": "a3-road-stones c00",
+  "rank": "a3-road-stones c01",
+  "crossroads": "a3-road-stones c02",
+  "waystone": "a3-road-stones c03",
+  "open": "a3-road-stones c04",
+  "vow": "a3-road-stones c05",
+  "border": "a3-road-stones c06",
+  "hybrid": "a3-road-stones c07",
+  "crossing": "a3-road-stones c08",
+  "final": "a3-road-stones c09",
+  "milepost": "a3-road-stones c54",
+  "file_breaker": "a5-trait-sample c00",
+  "last_file": "a5-trait-sample c21",
+  "pyre_tender": "a5-trait-sample c02",
+  "full_wick": "a5-trait-sample c03",
+  "captains_due": "a5-trait-sample c04"
+ },
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 49 A3 road stones (11 NODE_KINDS, 32 px; the four states stay script-drawn) and the A5 Trait mark sample of 5",
+ "read": {
+  "a3": "one family, columns in slot order, picks by eye. FLAG: waystone and milepost read as headstones, the exact fault 18-roads-review-ux P4 names: re-roll both as squarer cut posts before import",
+  "a5": "PASS: hammer through shields, bleeding shield, flame in a hand, tall blue candle, crown and sword; the other 35 run as a batch"
+ },
+ "picks": {
+  "start": "a3-road-stones c00 (by eye)",
+  "rank": "a3-road-stones c01 (by eye)",
+  "crossroads": "a3-road-stones c02 (by eye)",
+  "waystone": "a3-road-stones c03 (by eye)",
+  "open": "a3-road-stones c04 (by eye)",
+  "vow": "a3-road-stones c05 (by eye)",
+  "border": "a3-road-stones c06 (by eye)",
+  "hybrid": "a3-road-stones c07 (by eye)",
+  "crossing": "a3-road-stones c08 (by eye)",
+  "final": "a3-road-stones c09 (by eye)",
+  "milepost": "a3-road-stones c54 (by eye)",
+  "file_breaker": "a5-trait-sample c00 (by eye)",
+  "last_file": "a5-trait-sample c21 (by eye)",
+  "pyre_tender": "a5-trait-sample c02 (by eye)",
+  "full_wick": "a5-trait-sample c03 (by eye)",
+  "captains_due": "a5-trait-sample c04 (by eye)"
+ }
+}

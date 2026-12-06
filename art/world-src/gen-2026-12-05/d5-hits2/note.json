@@ -1,0 +1,99 @@
+{
+ "calls": {
+  "greened_pikeman-hit": {
+   "path": "/objects/6973c53e-a801-42d9-8de8-5618d9568d1e/animations",
+   "jobs": [
+    [
+     "east",
+     "da088f98-1c9d-4fb0-8eee-7dde17528fa3"
+    ],
+    [
+     "north",
+     "e0463c84-3896-4d14-b073-2436d7c828bf"
+    ],
+    [
+     "south-east",
+     "68f2074d-b76b-4e0e-b331-629d9d353d6d"
+    ],
+    [
+     "north-east",
+     "0a409aaa-f4af-48aa-aa46-05ecede9ac70"
+    ],
+    [
+     "north-west",
+     "9b6cd72b-83b2-4cad-8ce9-28609590efa2"
+    ]
+   ],
+   "object": "6973c53e-a801-42d9-8de8-5618d9568d1e",
+   "group": "5a5c2641-841c-414b-835d-abb573297d7a",
+   "balance_before": 3071,
+   "balance_after_submit": 3071,
+   "usage": 5,
+   "status": "completed",
+   "frames": 35,
+   "done": true,
+   "balance_after": 3062
+  },
+  "charred_pikeman-hit": {
+   "path": "/objects/fb184755-3ad1-4430-8836-30e78134d2cc/animations",
+   "jobs": [
+    [
+     "south",
+     "12cfa517-1570-4a37-9ac4-42ef9b9abfa2"
+    ],
+    [
+     "east",
+     "3f2b9857-f376-4640-995c-d25b845e05ca"
+    ],
+    [
+     "south-east",
+     "b821ea36-e936-4fb0-b69a-9ed0447ca328"
+    ]
+   ],
+   "object": "fb184755-3ad1-4430-8836-30e78134d2cc",
+   "group": "237d059f-d095-494a-9156-b2b57b419eb8",
+   "balance_before": 3062,
+   "balance_after_submit": 3061,
+   "usage": 3,
+   "status": "completed",
+   "frames": 21,
+   "done": true,
+   "balance_after": 3048
+  },
+  "stoker-hit": {
+   "path": "/objects/765cee1e-c89e-49f9-b594-a182e094bb5f/animations",
+   "jobs": [
+    [
+     "south",
+     "0b9e52b5-e013-4061-9795-77d0d5189b34"
+    ],
+    [
+     "east",
+     "8259cb7b-1024-4a80-97da-6f1eb60314a1"
+    ],
+    [
+     "north",
+     "629e4c7f-e535-4443-9500-b4d72b663ac8"
+    ]
+   ],
+   "object": "765cee1e-c89e-49f9-b594-a182e094bb5f",
+   "group": "2cefbe1e-0902-46cb-85c8-5af97a8b7f6a",
+   "balance_before": 3048,
+   "balance_after_submit": 3048,
+   "usage": 3,
+   "status": "completed",
+   "frames": 21,
+   "done": true,
+   "balance_after": 3036
+  }
+ },
+ "balance_after_all": 3036,
+ "lane": "batch 5: hit facings the Pyre Field and Slake bodies lack (greened_pikeman e n se ne nw, charred_pikeman s e se, stoker s e n)",
+ "read": {
+  "pass": "greened_pikeman all 5 (NE: the pike thins on frames 4-5, read at x2), charred_pikeman S and E, stoker E and N",
+  "reject": {
+   "charred_pikeman SE": "turns to face the viewer",
+   "stoker S": "the face lights orange on frames 5-6"
+  }
+ }
+}

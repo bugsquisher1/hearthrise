@@ -60,6 +60,10 @@ const HERO_SWING = Object.freeze({
   druid: { e: [0, 2, 3, 5, 6, 8], n: [0, 1, 3, 4, 6, 8], w: [0, 2, 4, 6, 7, 8] },
 });
 const HERO_FALL = [0, 2, 4, 6, 7, 8];
+/* brief 40 day 2 (2026-12-06): the falls of the three outfits whose PixelLab objects are gone, rolled from their own stills on a 64 px canvas,
+   the same lay. Their swings were refused on the read (the body turns to the viewer, empty hands, sparks), so they keep the engine's lunge. */
+const B40_D2 = 'art/world-src/gen-2026-12-05/d2-b40';
+const heroFall2 = (o) => ({ fps: 10, dirs: Object.fromEntries(['s', 'e', 'n', 'w'].map((f) => [f, { dir: `${B40_D2}/${o}-death/${NAME[f]}`, lay: HERO_FALL }])) });
 const FAR = ['ranger', 'sorcerer', 'witch', 'druid'];   // their sheets are in `farheroes` (src/data/world/atlas-sets.js)
 
 export const HUNT_CLIPS = Object.freeze([
@@ -209,11 +213,13 @@ export const HUNT_CLIPS = Object.freeze([
      each `still` is the facing's rotation on that canvas (6 px in), the drawing the roll started from. */
   { set: 'heroes', id: 'outfit_sweeps_coat', clips: {
     hit: { fps: 12, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${SWEEP}/hit/${NAME[f]}`, still: `${SWEEP}/hit/${NAME[f]}.png`, lay: HIT5 }])) },
+    death: heroFall2('sweeps_coat'),
   } },
   /* the faction outfits (lane/b-farm-house-faction-art 2026-11-18): the Sweep's Coat's recipe on their v3 characters, frames 0-4 of a 6-frame
      roll, each cleaned by its rule (art/world-src/gen-2026-11-18/faction-outfits/note.json). South, east and west only: every north roll grew
      the helm or the hood over the head (five rolls in all), so from behind both take the engine's 1 px recoil, as the druid does in e and n. */
   ...[['outfit_flamebearer', 'flamebearer-b79926f4'], ['outfit_emberkeeper', 'emberkeeper-3c9e676d']].map(([id, src]) => ({ set: 'factionwear', id, clips: {
     hit: { fps: 12, dirs: Object.fromEntries(['s', 'e', 'w'].map((f) => [f, { dir: `${FACTION}/${src}/hit/${NAME[f]}`, still: `${FACTION}/${src}/hit/${NAME[f]}.png`, lay: HIT5 }])) },
+    death: heroFall2(id.slice(7)),
   } })),
 ]);

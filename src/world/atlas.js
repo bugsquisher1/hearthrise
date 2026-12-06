@@ -15,7 +15,7 @@
 // (src/world/prewarm.js), so the first Play after a release does not wait for them.
 // ════════════════════════════════════════════════════════════════════════
 import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
-import { atlasPaths } from '../data/world/art-budget.js';
+import { atlasPaths, sheetSet, sheetPixels, sheetQuery } from '../data/world/art-budget.js';
 import { MATERIALS, OPEN_CLASSES, LIGHTS } from '../data/world/terrain.js';
 import { createBook, STUB_SPRITE } from './core/book.js';
 /* Each atlas image loads once per page (src/render/images.js): a remounted pane and the Character
@@ -31,9 +31,16 @@ export function loadAtlasManifest(o, set) {
   return import(urlOf(o, atlasPaths(set).manifest), { with: { type: 'json' } }).then((mod) => mod.default);
 }
 
-/** One set's decoded image, once per page. @param {{doc: Document, version: string}} o */
+/** One sheet's image URL, keyed by the pixel hash its set's manifest names (art-budget.js sheetQuery), so a sheet is never read
+    with another build's rects. A manifest that fails leaves the plain ?v= URL. @param {{doc: Document, version: string}} o */
+export function atlasImageUrl(o, sheet) {
+  return loadAtlasManifest(o, sheetSet(sheet).set).then((m) => sheetPixels(m, sheet), () => '')
+    .then((px) => new URL(atlasPaths(sheet).image + sheetQuery(o.version, px), o.doc.baseURI).href);
+}
+
+/** One sheet's decoded image, once per page. @param {{doc: Document, version: string}} o */
 export function loadAtlasImage(o, set) {
-  return heldImage(o.doc, urlOf(o, atlasPaths(set).image));
+  return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url));
 }
 
 /**

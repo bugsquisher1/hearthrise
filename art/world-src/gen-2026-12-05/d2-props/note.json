@@ -1,0 +1,162 @@
+{
+ "calls": {
+  "b41-wick-props": {
+   "slots_n": 64,
+   "job": "106a697a-f7c1-45f9-abc5-81a0f30d1692",
+   "object": "42e38667-de9b-4bc0-bca8-3cc5ed2b56fa",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-fern.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "wk_fence_run",
+    "wk_scarecrow",
+    "wk_hay_rick",
+    "wk_plow",
+    "wk_feed_trough",
+    "wk_hen_coop",
+    "wk_well_head",
+    "wk_flail",
+    "wk_turnip_heap",
+    "wk_wheelbarrow"
+   ],
+   "slots": "slot i = ids[i % 10] for i < 60, rest from the description",
+   "balance_before": 4510,
+   "balance_after_submit": 4510,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b41-glade-props": {
+   "slots_n": 64,
+   "job": "28697094-8551-4e8b-91f2-a68925e64dc1",
+   "object": "5b633507-1e69-404c-a1a3-51dd76767551",
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-litter.png",
+    "styles/p-reeds.png"
+   ],
+   "ids": [
+    "gl_glow_mushrooms",
+    "gl_mossy_trunk",
+    "gl_hanging_moss",
+    "gl_poacher_snare",
+    "gl_lean_to",
+    "gl_antlers"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 4510,
+   "balance_after_submit": 4510,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "b41-thicket-props": {
+   "slots_n": 64,
+   "job": "270ca763-1648-4a4b-858e-d5f397fffd90",
+   "object": "2c1c8743-73cb-412a-b632-cc257060a729",
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "ids": [
+    "th_briar_s",
+    "th_briar_m",
+    "th_briar_l",
+    "th_deer_carcass",
+    "th_claw_trunk",
+    "th_snapped_snare"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 4510,
+   "balance_after_submit": 4510,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "b42-ford-props": {
+   "slots_n": 64,
+   "job": "1b679960-4840-4536-aa94-a067cf002446",
+   "object": "fbf20caa-cc00-4a64-a3c9-1c01ec681cc4",
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-reeds.png",
+    "styles/p-litter.png"
+   ],
+   "ids": [
+    "hf_toll_rope",
+    "hf_drowned_shield",
+    "hf_skiff_hull",
+    "hf_pike_heads"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 4510,
+   "balance_after_submit": 4510,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 4455,
+ "picks": {
+  "wk_fence_run": "b41-wick-props c00 (by eye)",
+  "wk_scarecrow": "b41-wick-props c31 (by eye)",
+  "wk_hay_rick": "b41-wick-props c12 (by eye)",
+  "wk_plow": "b41-wick-props c23 (by eye)",
+  "wk_feed_trough": "b41-wick-props c24 (by eye)",
+  "wk_hen_coop": "b41-wick-props c25 (by eye)",
+  "wk_well_head": "b41-wick-props c26 (by eye)",
+  "wk_flail": "b41-wick-props c17 (by eye)",
+  "wk_turnip_heap": "b41-wick-props c18 (by eye)",
+  "wk_wheelbarrow": "b41-wick-props c39 (by eye)",
+  "gl_glow_mushrooms": "b41-glade-props c00 (cluster of 11, 10 asked for it; 32px, fill 81%)",
+  "gl_mossy_trunk": "b41-glade-props c13 (cluster of 11, 10 asked for it; 32px, fill 81%)",
+  "gl_hanging_moss": "b41-glade-props c08 (cluster of 12, 10 asked for it; 32px, fill 81%)",
+  "gl_poacher_snare": "b41-glade-props c51 (cluster of 12, 10 asked for it; 32px, fill 81%)",
+  "gl_lean_to": "b41-glade-props c34 (cluster of 9, 9 asked for it; 32px, fill 88%)",
+  "gl_antlers": "b41-glade-props c23 (cluster of 9, 9 asked for it; 32px, fill 81%)",
+  "th_briar_s": "b41-thicket-props c12 (by eye)",
+  "th_briar_m": "b41-thicket-props c01 (by eye)",
+  "th_briar_l": "b41-thicket-props c02 (by eye)",
+  "th_deer_carcass": "b41-thicket-props c09 (by eye)",
+  "th_claw_trunk": "b41-thicket-props c10 (by eye)",
+  "th_snapped_snare": "b41-thicket-props c05 (by eye)",
+  "hf_toll_rope": "b42-ford-props c00 (by eye)",
+  "hf_drowned_shield": "b42-ford-props c29 (by eye)",
+  "hf_skiff_hull": "b42-ford-props c26 (by eye)",
+  "hf_pike_heads": "b42-ford-props c03 (by eye)"
+ },
+ "override": {
+  "wk_fence_run": "b41-wick-props c00",
+  "wk_scarecrow": "b41-wick-props c31",
+  "wk_hay_rick": "b41-wick-props c12",
+  "wk_plow": "b41-wick-props c23",
+  "wk_feed_trough": "b41-wick-props c24",
+  "wk_hen_coop": "b41-wick-props c25",
+  "wk_well_head": "b41-wick-props c26",
+  "wk_flail": "b41-wick-props c17",
+  "wk_turnip_heap": "b41-wick-props c18",
+  "wk_wheelbarrow": "b41-wick-props c39",
+  "hf_toll_rope": "b42-ford-props c00",
+  "hf_drowned_shield": "b42-ford-props c29",
+  "hf_skiff_hull": "b42-ford-props c26",
+  "hf_pike_heads": "b42-ford-props c03",
+  "th_briar_s": "b41-thicket-props c12",
+  "th_briar_m": "b41-thicket-props c01",
+  "th_briar_l": "b41-thicket-props c02",
+  "th_deer_carcass": "b41-thicket-props c09",
+  "th_claw_trunk": "b41-thicket-props c10",
+  "th_snapped_snare": "b41-thicket-props c05"
+ },
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 41 rows 4, 7, 10 and brief 42 row 3, prop sheets (create-1-direction-object, style = shipped ford and forest props, 64 slots)",
+ "read": {
+  "note": "the columns came back in slot order this time and the clustering picker mixed them, so every Wickstead, Ford and Thicket pick is by eye (override); Glade picks are the picker's and read right",
+  "weak": [
+   "wk_turnip_heap: reads as radishes or red mushrooms, re-roll",
+   "gl_mossy_trunk: two crossed logs, not one trunk"
+  ],
+  "reject": "the Wickstead hay flail drawn as two hanging weights in some slots; the extra slots (anvil, pump, crates) are off-brief"
+ }
+}

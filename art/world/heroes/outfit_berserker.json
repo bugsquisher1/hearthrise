@@ -61,7 +61,8 @@
       "hit": 3,
       "dirs": {
         "e": 6,
-        "n": 6
+        "n": 6,
+        "w": 6
       }
     },
     {
@@ -154,7 +155,8 @@
       },
       "attack": {
         "e": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/east lay 0 2 3 5 6 8",
-        "n": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/north lay 0 2 4 6 7 8"
+        "n": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/north lay 0 2 4 6 7 8",
+        "w": "art/world-src/gen-2026-12-05/d3-attacks/berserker/west/t1 lay 0 2 3 4 6 8"
       },
       "death": {
         "s": "art/world-src/gen-2026-12-05/b40-batch/deaths/berserker-death-south/south lay 0 2 4 6 7 8",

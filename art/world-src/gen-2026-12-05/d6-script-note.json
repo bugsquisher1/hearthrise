@@ -1,0 +1,25 @@
+{
+ "lane": "batch 6 A (0 gens): scripted swings and flinches",
+ "attacks": {
+  "coal_runner/north-west": "still + d6-attacks/poses/coal_runner-north-west",
+  "coal_runner/south-east": "still + d6-attacks/poses/coal_runner-south-east",
+  "drover/south-east": "still + d6-attacks/poses/drover-south-east",
+  "the_landlord/north-west": "still + d6-attacks/poses/the_landlord-north-west",
+  "the_landlord/south-east": "still + d6-attacks/poses/the_landlord-south-east"
+ },
+ "hits": {
+  "slate_thrower/south": "still d5-sx/stills/slate_thrower/south.png, 1 px back on frames 1-2",
+  "slate_thrower/east": "still d5-sx/stills/slate_thrower/east.png, 1 px back on frames 1-2",
+  "stable_troll/south": "still d5-sx/stills/stable_troll/south.png, 1 px back on frames 1-2",
+  "the_landlord/east": "still d5-sx/stills/the_landlord/east.png, 1 px back on frames 1-2",
+  "troll_brewer/south": "still d5-sx/stills/troll_brewer/south.png, 1 px back on frames 1-2",
+  "coal_runner/south": "still d5-sx/stills/coal_runner/south.png, 1 px back on frames 1-2",
+  "coal_runner/east": "still d5-sx/stills/coal_runner/east.png, 1 px back on frames 1-2",
+  "dead_teamster/south": "still d5-sx/stills/dead_teamster/south.png, 1 px back on frames 1-2",
+  "drover/south": "still d5-sx/stills/drover/south.png, 1 px back on frames 1-2",
+  "charred_pikeman/south-east": "still d5-sx/stills/charred_pikeman/south-east.png, 1 px back on frames 1-2",
+  "stoker/south": "still d5-sx/stills/stoker/south.png, 1 px back on frames 1-2",
+  "rat/north": "still d5-sx/stills/rat/north.png, 1 px back on frames 1-2",
+  "kobold_tosher/north-west": "still d5-sx/stills/kobold_tosher/north-west.png, 1 px back on frames 1-2"
+ }
+}

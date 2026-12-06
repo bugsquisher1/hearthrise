@@ -1,0 +1,82 @@
+{
+ "calls": {
+  "keyart-wide-a": {
+   "job": "58f7a7c5-512d-4de2-954e-344389834a13",
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference",
+   "size": {
+    "width": 688,
+    "height": 384
+   },
+   "style": "samples2/b43-keyart-r1/0.png",
+   "balance_before": 4786,
+   "balance_after_submit": 4786,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "keyart-wide-b": {
+   "job": "48f0e3e5-5f88-4df8-a938-f755c0a225d1",
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, the hearth a little larger in the frame, more of the dusk sky",
+   "size": {
+    "width": 688,
+    "height": 384
+   },
+   "style": "samples2/b43-keyart-r1/0.png",
+   "balance_before": 4786,
+   "balance_after_submit": 4786,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "keyart-tall-a": {
+   "job": "330e2e3f-83cd-44be-b0d4-a058749c2d32",
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, a tall portrait framing: the town wall and forest at the top, the hearth in the middle, the three adventurers at the bottom",
+   "size": {
+    "width": 384,
+    "height": 688
+   },
+   "style": "samples2/b43-keyart-r1/0.png",
+   "balance_before": 4786,
+   "balance_after_submit": 4786,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "keyart-tall-b": {
+   "job": "db9ccefa-936c-4211-886c-fef2ad5decec",
+   "description": "pixel art key art, the great stone hearth of a walled market town at dusk seen from high above, its fire the only warm light, three adventurers standing before it with their backs to us, a knight with a red plume and a shield, a blonde archer, a robed caster with a pointed hat, long shadows, market stalls and timber houses around the cobbled square, dark forest beyond the town wall, hard pixels, no gradients, no bloom, the same composition and look as the reference, a tall portrait framing seen a little lower, the hearth tower rising up the frame, the adventurers small at its foot",
+   "size": {
+    "width": 384,
+    "height": 688
+   },
+   "style": "samples2/b43-keyart-r1/0.png",
+   "balance_before": 4786,
+   "balance_after_submit": 4786,
+   "status": "completed",
+   "usage": 25,
+   "images": 1
+  },
+  "crest": {
+   "job": "402d01f9-62ee-480d-aa3c-94699f07384e",
+   "description": "a heraldic shield crest, a rising sun over plowed fields, a hearth flame at its foot, gold on charcoal, hard pixels, no gradient, single color black outline, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 64
+   },
+   "style": "../../../assets/ui/emblem-hearth.png",
+   "balance_before": 4786,
+   "balance_after_submit": 4786,
+   "status": "completed",
+   "usage": 10,
+   "images": 16
+  }
+ },
+ "balance_after_all": 4675,
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 43 key art finals on the day 1 study (samples2/b43-keyart-r1) as style + the pixel crest (style assets/ui/emblem-hearth.png)",
+ "picks": {
+  "wide": "keyart-wide-b: the dusk sky, lit windows, the hearth fire the warm centre; wide-a is the alternate (flatter sky)",
+  "tall": "keyart-tall-a: night sky with clouds over the wall, the hearth and the three in the middle third. Reject tall-b (the hearth chimney becomes a tower taller than the wall)",
+  "crest": "crest-3: a plain shield, the sun over plowed fields, the flame at the foot, gold on charcoal. Alternate crest-13. Reject the crowned and eagle-topped ones (1, 8, 11, 14: royal marks not asked for) and the brick-hearth ones (4, 5: busy at 64)"
+ },
+ "owed": "the art director reads the three figures against the shipped knight, ranger and sorcerer; the word mark plate (row 4) is better set by script in Cinzel; capsules and og-image are crops by script (row 5)"
+}

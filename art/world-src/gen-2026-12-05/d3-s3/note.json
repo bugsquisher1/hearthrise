@@ -1,0 +1,69 @@
+{
+ "calls": {
+  "sewer-outfall": {
+   "job": "1ec9146d-7207-461c-b7f6-a90dfa2c3a00",
+   "description": "pixel art game map landmark, a big round brick sewer outfall arch with a rusted iron grate half torn off, a trickle of murky water from its mouth, moss on the bricks, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4025,
+   "balance_after_submit": 4025,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "warrens-totem": {
+   "job": "4d6c60c9-2e12-4687-915b-f187a868d40c",
+   "description": "pixel art game map landmark, a crude goblin totem pole of lashed timbers topped with a dented copper helmet, copper wire and bones hanging from it, a pile of copper ore at its foot, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4025,
+   "balance_after_submit": 4024,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "pyre-field-pyre": {
+   "job": "bd0e735f-61d7-47e9-a392-dd39d30fb457",
+   "description": "pixel art game map landmark, a great burnt-out funeral pyre of charred logs stacked in a square, ash heaped around it, a few embers still glowing in the middle, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4024,
+   "balance_after_submit": 4024,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "krells-hold-gate": {
+   "job": "86889ad1-e92a-4222-abb3-d902592343bf",
+   "description": "pixel art game map landmark, a heavy iron-bound oak gate in a squat stone gatehouse, a toll chain across the road in front, a torn banner over the arch, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4024,
+   "balance_after_submit": 4023,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 3965,
+ "lane": "batch 3: sink S3, a landmark each for the Sewer, the Warrens, the Pyre Field and Krell's Hold (generate-image-v2 128, 4 candidates for 10, cottage style, front-on words)",
+ "picks": {
+  "sewer-outfall": "0: brick outfall, grate half torn away, a trickle of water; 2 alternate",
+  "warrens-totem": "0: copper helmet on a lashed post, bones and wire hanging, ore at its foot; 3 alternate",
+  "pyre-field-pyre": "0: square burnt pyre, embers dim in the middle (3 glows brighter: too bright for the field)",
+  "krells-hold-gate": "2: squat gatehouse, iron-bound gate, toll chain, banner"
+ },
+ "read": "all 16 read; every one is a three-quarter view except the gates, which are front-on"
+}

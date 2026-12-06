@@ -1,0 +1,83 @@
+{
+ "conc": 6,
+ "jobs": {
+  "stable_troll-pose-south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/stable_troll-south-east",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/stable_troll/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the stone club raised high overhead ready to smash down, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "the_landlord-pose-south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/the_landlord-south-east",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/the_landlord/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the heavy keg raised high overhead ready to throw, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "the_landlord-pose-north-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/the_landlord-north-west",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/the_landlord/north-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the heavy keg raised high overhead ready to throw, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "coal_runner-pose-south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/coal_runner-south-east",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/coal_runner/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the coal bucket swung back high ready to fling, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "coal_runner-pose-north-west": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/coal_runner-north-west",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/coal_runner/north-west.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the coal bucket swung back high ready to fling, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  },
+  "drover-pose-south-east": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/drover-south-east",
+   "body": {
+    "image": {
+     "$file": "d5-sx/stills/drover/south-east.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure facing exactly the same way as now, the long goad pole thrust straight out in front at chest height, feet planted where they were, the same clothes, colours and size, nothing else appears in the frame"
+   }
+  }
+ }
+}

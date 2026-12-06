@@ -1,0 +1,13 @@
+{ "description": "a single small stone marker for a road map, 32 px pixel art, seen from high above at a slight angle, grey weathered stone, dark 1 px outline, lit from the upper left, transparent background, plain unlit stone with no glow, nothing else appears in the frame",
+  "groups": {
+  "a3-road-stones": { "styles": ["styles/p-toll.png", "styles/p-step.png", "../../../assets/icons-bundle/pixel/items/riverstone_earrings.png"], "items": {
+    "start": "a low round hearthstone with a carved flame ring on top", "rank": "a small square stone block with one carved notch",
+    "crossroads": "a short wooden signpost with two arms on a stone base", "waystone": "a squat rounded waystone with a carved ring",
+    "open": "a flat round paving stone", "vow": "a tall narrow standing stone menhir, slightly leaning",
+    "border": "a stone gatepost with a short iron bar across it", "hybrid": "a tall standing stone menhir split down the middle by a crack",
+    "crossing": "two flat stepping stones side by side", "final": "a tall carved stone obelisk with a capstone", "milepost": "a short stone milepost with carved lines" } },
+  "a5-trait-sample": { "description": "a single small trait mark emblem for an item card, a bold simple symbol in two or three colours, 32 px pixel art, no frame, no border, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+    "styles": ["styles/ab-power_strike.png", "styles/ab-rend.png", "styles/ab-protective_ward.png", "styles/ab-spring_tide.png"], "items": {
+    "file_breaker": "File Breaker: a war hammer smashing through a row of three small shields", "last_file": "Last File: a cracked shield held upright, a single drop of red blood under it",
+    "pyre_tender": "Pyre Tender: a small green-tinged flame cupped in an open hand", "full_wick": "Full Wick: a tall blue candle burning brightly, its wick long",
+    "captains_due": "Captain's Due: a broken crown pierced by a single sword" } } } }

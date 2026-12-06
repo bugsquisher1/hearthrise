@@ -1,0 +1,35 @@
+{
+ "conc": 2,
+ "jobs": {
+  "dead-pose-r2": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead-r2",
+   "body": {
+    "image": {
+     "$file": "d4-c/grayjaw/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same old grey wolf lying dead on its side on the ground, limp, legs stretched out, the same fur, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "hit-r2": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 8,
+   "out": "hit-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf flinches back by a pixel as if struck from the side it faces, then settles, its mouth stays closed, the same colours throughout",
+    "directions": [
+     "east",
+     "north",
+     "west",
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

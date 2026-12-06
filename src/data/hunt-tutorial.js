@@ -126,8 +126,7 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   characters: anchor('the character strip\'s Character list (a phone: Heroes, then its sheet\'s), then Create hero on the characters screen', 'characters'),
   /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then Spend as suggested */
   talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then Spend as suggested', 'character', true, 'talents'),
-  /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab above it (newcomer audit 2026-12-05:
-     the recruits came in "No party" with that window open, and no card was up to say where a party is made) */
+  /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab (newcomer audit 2026-12-05) */
   strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab', 'characters'),
 });
 
@@ -836,8 +835,7 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  /* a point to tell about: one left to spend, or "Spend as suggested" on (it spent the point itself: lane/talents-ux, QA pass 18 P2-1, the
-     card never came for a hero with the rule on, the default); spent by hand: none left with the rule off (with it on, Got it ends the card) */
+  /* a point to tell about: one left, or "Spend as suggested" on (lane/talents-ux, QA pass 18 P2-1); spent: none left with the rule off */
   talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || tl.auto === true),
   talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0 && tl.auto !== true),
   /* THE DANGER SCALE (the `danger` section; `falls` the newest hunt's report). A ground the scale opens on is a DANGER_GROUNDS row */

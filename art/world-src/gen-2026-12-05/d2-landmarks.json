@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "wick-barn-r3": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map building, the gable end of a weathered timber barn with a hay loft door above a wide barn door, straw spilling out, a broken cart shaft leaning against the wall, front view, seen straight on from the south, high top-down, one wall and the roof visible, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "ford-wagon-r3": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map object, a wooden ore wagon tilted and sunk to its axles, one wheel broken, green reeds grown through the spokes, dark ore heaped in its bed, NO water, NO puddle, NO ground and NO grass under it, only the wagon on a transparent background, front view, seen straight on from the south, high top-down, one wall and the roof visible, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  }
+ }
+}

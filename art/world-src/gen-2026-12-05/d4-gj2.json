@@ -1,0 +1,141 @@
+{
+ "conc": 4,
+ "jobs": {
+  "death-south": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/south",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-south-west": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-west": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-north-west": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-north": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/north",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-north-east": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-east": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  },
+  "death-south-east": {
+   "path": "/objects/c42e0faa-c137-4231-97f2-26fa96030631/animations",
+   "max": 4,
+   "out": "death-r2/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the old grey wolf staggers, falls over onto its side and lies still, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d4-c/grayjaw-fix/dead-r2/0.png"
+    }
+   }
+  }
+ }
+}

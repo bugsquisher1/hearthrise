@@ -1,0 +1,280 @@
+{
+ "object": "5584600a-8587-4725-8d00-d9f4b4a82847",
+ "subject": "the undead wagonmaster in a long coat and wide hat",
+ "calls": {
+  "expand": {
+   "balance_after": 3423
+  },
+  "idle": {
+   "action": "the undead wagonmaster in a long coat and wide hat standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "a849c6a0-e897-440d-9c5b-1c653bb78b49",
+   "subs": [
+    [
+     "south",
+     "cc62746e-3c6f-40e4-80c9-2084b8e78c33"
+    ],
+    [
+     "south-west",
+     "3c4ddb53-9038-44d7-aa14-d31ac6af6b53"
+    ],
+    [
+     "west",
+     "f7bb47c0-e150-4516-a5a3-bd21b85a2e98"
+    ],
+    [
+     "north-west",
+     "b40a2757-aaf4-4ac6-8f23-cd3eb29a970f"
+    ],
+    [
+     "north",
+     "d86e0308-cce7-4ef8-968f-cb82ecc13396"
+    ],
+    [
+     "north-east",
+     "fec20acf-1d79-4a88-9f34-0780a5c560d3"
+    ],
+    [
+     "east",
+     "af29c9c9-34de-44ad-b967-2b30f920ba42"
+    ],
+    [
+     "south-east",
+     "2437155a-632f-47aa-ac96-b6a5a69ee544"
+    ]
+   ],
+   "balance_before": 3423,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3408
+  },
+  "walk": {
+   "action": "the undead wagonmaster in a long coat and wide hat walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "a4aaed06-884e-435d-b998-453137747f41",
+   "subs": [
+    [
+     "south",
+     "44512ccb-fb2a-46c2-9deb-fa6f9ffa5552"
+    ],
+    [
+     "south-west",
+     "9b5d1a0d-9ee4-40a2-a884-24b4b7b7c8d3"
+    ],
+    [
+     "west",
+     "317e73f9-4969-45e4-ae98-549c648274de"
+    ],
+    [
+     "north-west",
+     "15bbc05d-4c73-4708-ad30-658d03a66fb4"
+    ],
+    [
+     "north",
+     "f0d070bb-cf1b-4fff-a406-4920103a2de6"
+    ],
+    [
+     "north-east",
+     "eaf60cb2-dfb4-4d23-87f9-66869fa92ac9"
+    ],
+    [
+     "east",
+     "c76a4c0c-e5e9-466b-bd2b-22369f5a0467"
+    ],
+    [
+     "south-east",
+     "fcc32d63-bc2e-45e0-b49a-eb3427401fa6"
+    ]
+   ],
+   "balance_before": 3408,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3391
+  },
+  "attack": {
+   "action": "the undead wagonmaster in a long coat and wide hat cracks the coiled whip forward at the target in front, then pulls it back to its side, the same colours throughout, nothing else appears in the frame",
+   "group": "25921986-33af-4521-b8e3-c267df9b39ba",
+   "subs": [
+    [
+     "south",
+     "77d3bd91-c4b7-420d-8cce-0ab8d66113cb"
+    ],
+    [
+     "south-west",
+     "7b6e1d74-5bb9-40c4-af19-b0c25a8aebe4"
+    ],
+    [
+     "west",
+     "1ee13be9-88df-4d7e-9aa0-20a3a4ffee42"
+    ],
+    [
+     "north-west",
+     "ad32d2d1-88fe-49d4-8ddc-45bab5493f06"
+    ],
+    [
+     "north",
+     "818180e9-fd7e-46af-920b-da6c86312b75"
+    ],
+    [
+     "north-east",
+     "4c3f147f-1267-4557-bc74-2c8d1e0d6814"
+    ],
+    [
+     "east",
+     "fff4b312-60f3-4384-8cd0-7e9c3b587d48"
+    ],
+    [
+     "south-east",
+     "a6b57732-4b5a-4a3b-9b47-32998683391c"
+    ]
+   ],
+   "balance_before": 3391,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3375
+  },
+  "hit": {
+   "action": "the undead wagonmaster in a long coat and wide hat flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "a878b3b5-9594-42e1-b003-3661c7ff08f9",
+   "subs": [
+    [
+     "east",
+     "5de1c9a0-9904-4abb-94e8-c60375809904"
+    ],
+    [
+     "north",
+     "84894dce-46ac-4007-a4c0-2bb55b6292f0"
+    ],
+    [
+     "west",
+     "a5e50a49-bd30-45f2-bdf4-3d347b52e404"
+    ],
+    [
+     "north-east",
+     "aa5f0a92-9457-4a2c-b070-134e4e4d5a8f"
+    ]
+   ],
+   "balance_before": 3375,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3368
+  },
+  "dead_pose": {
+   "job": "c1541345-c0bd-4f30-a463-380f56b17982",
+   "balance_before": 3368,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "23b5b074-9190-4ecf-af50-dc8be3c2d55c",
+   "subs": [
+    [
+     "south",
+     "27508ee0-466f-43ca-9773-f18308bd7bde"
+    ]
+   ],
+   "balance_before": 3357,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3357
+  },
+  "death-south-west": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "f87c262f-415e-4248-ad80-c52c80e3be3f",
+   "subs": [
+    [
+     "south-west",
+     "76baeccc-1fcb-4202-b3f7-24fbb7daaa06"
+    ]
+   ],
+   "balance_before": 3357,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3354
+  },
+  "death-west": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "d87416ac-7900-4634-9c0f-8047b8528f4f",
+   "subs": [
+    [
+     "west",
+     "b89b6f12-2cc6-4168-94f9-6b7d5af64803"
+    ]
+   ],
+   "balance_before": 3354,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3352
+  },
+  "death-north-west": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "f4322e9f-88c6-4a93-a5e5-a856a033f193",
+   "subs": [
+    [
+     "north-west",
+     "62465d33-fa67-4bfd-bc15-c4e081ca815c"
+    ]
+   ],
+   "balance_before": 3352,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3349
+  },
+  "death-north": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e7a2e8f3-8433-4ce8-a1d4-6b6b52ee8d23",
+   "subs": [
+    [
+     "north",
+     "0f9983db-0a1c-4f80-b101-8ac2f891c283"
+    ]
+   ],
+   "balance_before": 3349,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3349
+  },
+  "death-north-east": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e4134e04-a76f-40be-9ad1-b692854a375a",
+   "subs": [
+    [
+     "north-east",
+     "55403de4-b1aa-42be-9914-8f5f507cb29e"
+    ]
+   ],
+   "balance_before": 3349,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3347
+  },
+  "death-east": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "90d8c43c-4aba-464c-970b-b42e2c00a5b0",
+   "subs": [
+    [
+     "east",
+     "55136b31-8eb8-49b3-902e-3ce8aa72e2eb"
+    ]
+   ],
+   "balance_before": 3347,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3345
+  },
+  "death-south-east": {
+   "action": "the undead wagonmaster in a long coat and wide hat staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "c63f5ae5-3562-47b1-a717-3581e47d877a",
+   "subs": [
+    [
+     "south-east",
+     "0ddf6b62-2435-4fe1-82d7-f42bec958fa3"
+    ]
+   ],
+   "balance_before": 3345,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3343
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3343
+}

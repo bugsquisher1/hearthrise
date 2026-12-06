@@ -1,0 +1,50 @@
+{
+ "conc": 3,
+ "jobs": {
+  "sweeps_coat-north-t4": {
+   "path": "/animate-with-text-v3",
+   "out": "sweeps_coat/north/t4",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png"
+    },
+    "last_frame": {
+     "$file": "d3-attacks/poses/sweeps_coat-north/0.png"
+    },
+    "action": "seen from behind, the figure swings its arm out into a strike, feet planted, the same colours throughout",
+    "frame_count": 4,
+    "no_background": true
+   }
+  },
+  "flamebearer-north-t4": {
+   "path": "/animate-with-text-v3",
+   "out": "flamebearer/north/t4",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png"
+    },
+    "last_frame": {
+     "$file": "d3-attacks/poses/flamebearer-north/0.png"
+    },
+    "action": "seen from behind, the figure swings its arm out into a strike, feet planted, the same colours throughout",
+    "frame_count": 4,
+    "no_background": true
+   }
+  },
+  "emberkeeper-north-t4": {
+   "path": "/animate-with-text-v3",
+   "out": "emberkeeper/north/t4",
+   "body": {
+    "first_frame": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png"
+    },
+    "last_frame": {
+     "$file": "d3-attacks/poses/emberkeeper-north/0.png"
+    },
+    "action": "seen from behind, the figure swings its arm out into a strike, feet planted, the same colours throughout",
+    "frame_count": 4,
+    "no_background": true
+   }
+  }
+ }
+}

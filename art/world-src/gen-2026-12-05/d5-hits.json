@@ -1,0 +1,385 @@
+{
+ "conc": 3,
+ "jobs": {
+  "hive_wasp-hit": {
+   "path": "/objects/1c4dd534-ac8a-47de-90f3-bed71ad6a160/animations",
+   "max": 12,
+   "out": "hive_wasp",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "gray_whelp-hit": {
+   "path": "/objects/31be0beb-d34d-4224-b250-f16f98d04ed2/animations",
+   "max": 12,
+   "out": "gray_whelp",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "gray_wolf-hit": {
+   "path": "/objects/b6c0bef7-68de-4942-8543-b88ef2c96a78/animations",
+   "max": 12,
+   "out": "gray_wolf",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "briarcoat_wolf-hit": {
+   "path": "/objects/c8f8d528-0e5b-48df-b89d-3250ee7b4e5a/animations",
+   "max": 12,
+   "out": "briarcoat_wolf",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "dire_gray-hit": {
+   "path": "/objects/e16bfef7-7f43-472b-a3a8-09cb1a4e3242/animations",
+   "max": 12,
+   "out": "dire_gray",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "granary_rat-hit": {
+   "path": "/objects/dd6f2e56-e673-4f05-9d1b-72a50b328ea1/animations",
+   "max": 12,
+   "out": "granary_rat",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "barn_wasp-hit": {
+   "path": "/objects/1d3df241-bef2-4435-a408-6c7c9ea60ab1/animations",
+   "max": 12,
+   "out": "barn_wasp",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "barn_spider-hit": {
+   "path": "/objects/70b39926-6c54-4978-9862-72789e4b0669/animations",
+   "max": 12,
+   "out": "barn_spider",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "orchard_boar-hit": {
+   "path": "/objects/c7328683-df1f-492e-8526-761fcd184f45/animations",
+   "max": 12,
+   "out": "orchard_boar",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "turncoat-hit": {
+   "path": "/objects/5d7e2ad2-24f5-4ac9-909f-e500acbf6cca/animations",
+   "max": 12,
+   "out": "turncoat",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "carrion_crow-hit": {
+   "path": "/objects/3920ce88-0ce9-4434-8ca1-f0e8c56aef4f/animations",
+   "max": 12,
+   "out": "carrion_crow",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "glade_poacher-hit": {
+   "path": "/objects/3e5d4d7e-2699-4988-ac1e-c6f8a6b5ab4a/animations",
+   "max": 12,
+   "out": "glade_poacher",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "walking_vine-hit": {
+   "path": "/objects/376e08d7-9db6-4558-a023-8371912f8d99/animations",
+   "max": 12,
+   "out": "walking_vine",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_sluicer-hit": {
+   "path": "/objects/41214f2a-4343-4c41-bfd6-fafbecafcb36/animations",
+   "max": 12,
+   "out": "goblin_sluicer",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "brook_bear-hit": {
+   "path": "/objects/b76fcf34-678c-45d5-8226-8633c8e1d7ee/animations",
+   "max": 12,
+   "out": "brook_bear",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "rook_poacher-hit": {
+   "path": "/objects/ad8d1765-5d0a-4841-a2d1-0eb846974fa0/animations",
+   "max": 12,
+   "out": "rook_poacher",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "drain_rat-hit": {
+   "path": "/objects/6e991609-a3c6-4ac2-9a5b-0ccea35801ca/animations",
+   "max": 12,
+   "out": "drain_rat",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_scavenger-hit": {
+   "path": "/objects/94d5f382-fccf-4bc8-b85c-50964c322add/animations",
+   "max": 12,
+   "out": "goblin_scavenger",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_skulker-hit": {
+   "path": "/objects/377f0632-4b81-40a0-be61-47e4d71ae282/animations",
+   "max": 12,
+   "out": "goblin_skulker",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "goblin_digger-hit": {
+   "path": "/objects/5a8d97bb-ac90-41c8-b0a1-c08cf514140e/animations",
+   "max": 12,
+   "out": "goblin_digger",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "hobgoblin_foreman-hit": {
+   "path": "/objects/ffe7bb20-d57d-4b59-b42d-4248a9b549e0/animations",
+   "max": 12,
+   "out": "hobgoblin_foreman",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "chief_coppercap-hit": {
+   "path": "/objects/280d519f-0e7f-4242-aa5a-bcfc689c1c30/animations",
+   "max": 12,
+   "out": "chief_coppercap",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south-east",
+     "south-west",
+     "north-east",
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ },
+ "skipped": [
+  "rat (n,sw,ne,nw)",
+  "slime (s,se,sw,nw)",
+  "culvert_bat (se,sw,ne,nw)",
+  "cistern_spider (se,sw,ne,nw)",
+  "kobold_tosher (se,sw,ne,nw)",
+  "rat_king (se,sw,ne,nw)"
+ ],
+ "dropped": "grayjaw and sump_slime: their new bodies (d4-c, d4-d) carry full clip sets"
+}

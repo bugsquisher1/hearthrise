@@ -1,0 +1,12 @@
+{
+ "calls": {
+  "gatekeeper-hit-east-r3": {
+   "object": "4c759eff-7552-4819-b879-eba410501c20",
+   "directions": [
+    "east"
+   ],
+   "frames": 6,
+   "action": "flinches: only the head and shoulders rock back by one pixel and return, the arms hang still and both hands stay empty, nothing is held, nothing appears in the hands, it keeps facing the same way, the same colours throughout, nothing else appears in the frame"
+  }
+ }
+}

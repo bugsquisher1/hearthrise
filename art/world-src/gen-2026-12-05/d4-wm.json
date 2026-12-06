@@ -1,0 +1,68 @@
+{
+ "conc": 1,
+ "jobs": {
+  "idle-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "max": 16,
+   "out": "idle-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead wagonmaster stands still in his long coat and wide hat, only his chest rising and falling, his hands and what they hold stay where they are, both feet planted, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "walk-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "max": 16,
+   "out": "walk-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead wagonmaster walks forward with slow stiff steps, his coat swaying, his hands and what they hold stay at his sides, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "attack-r2": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "max": 16,
+   "out": "attack-r2",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead wagonmaster swings his coiled whip forward overhand at the target in front of him and pulls it back to his side, his body and feet stay where they are, the same colours throughout",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

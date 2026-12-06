@@ -1,0 +1,280 @@
+{
+ "object": "217a84e9-15dc-4804-b8e9-fc5f14582150",
+ "subject": "the murky grey-brown sewer slime",
+ "calls": {
+  "expand": {
+   "balance_after": 3423
+  },
+  "idle": {
+   "action": "the murky grey-brown sewer slime standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "ae45297a-76b6-4b50-8e73-2c6219597f62",
+   "subs": [
+    [
+     "south",
+     "c36f18f7-4bbc-4a9a-9ff2-34360df11fc9"
+    ],
+    [
+     "south-west",
+     "ab36ce12-f5a5-4440-82a4-2a1c1467b3ec"
+    ],
+    [
+     "west",
+     "408ef56c-578b-428c-97e9-d94152a06c64"
+    ],
+    [
+     "north-west",
+     "64a7603a-f122-4fdb-a9f1-18a2dbd6e85e"
+    ],
+    [
+     "north",
+     "4855d5aa-807f-4b29-ac84-c6d6203e0302"
+    ],
+    [
+     "north-east",
+     "074d3531-cdb3-4b19-bfa9-d1dd29857c61"
+    ],
+    [
+     "east",
+     "76f17655-eefc-43db-a59a-26675ffd725c"
+    ],
+    [
+     "south-east",
+     "ec037843-a613-4824-afd9-ac87546fb4fc"
+    ]
+   ],
+   "balance_before": 3423,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3409
+  },
+  "walk": {
+   "action": "the murky grey-brown sewer slime walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "99bcdae2-150d-4c45-ac1e-350ee64bfacb",
+   "subs": [
+    [
+     "south",
+     "008a4eb8-6fcc-4ad3-aee2-55527446018e"
+    ],
+    [
+     "south-west",
+     "e5734bc1-e3d1-427a-912e-d436576cc619"
+    ],
+    [
+     "west",
+     "8a65a465-8a39-454f-9d2e-369b80e80236"
+    ],
+    [
+     "north-west",
+     "99be4cac-7b5a-4f29-9ad5-819c5befddaa"
+    ],
+    [
+     "north",
+     "14d4c72b-e11c-4707-b754-f547d39feb72"
+    ],
+    [
+     "north-east",
+     "093b81cf-4cf2-4c0b-941d-c0adae197337"
+    ],
+    [
+     "east",
+     "6daca621-afa6-40f9-a6e7-90cd51eca61f"
+    ],
+    [
+     "south-east",
+     "a0bded03-210b-4057-bfab-49e9fe890c79"
+    ]
+   ],
+   "balance_before": 3409,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3394
+  },
+  "attack": {
+   "action": "the murky grey-brown sewer slime rears up tall, then slams its whole body forward and down onto the floor in front of it, then pulls back into its shape, the same colours throughout, nothing else appears in the frame",
+   "group": "08a88703-ce09-40db-a497-896cc173ea99",
+   "subs": [
+    [
+     "south",
+     "ab1e6cdf-8685-404a-9dd7-35332e979707"
+    ],
+    [
+     "south-west",
+     "901b39c0-d3ae-4c3f-8d38-765cbc746bb4"
+    ],
+    [
+     "west",
+     "da2e208b-b255-4b12-a739-cb4d33544038"
+    ],
+    [
+     "north-west",
+     "d622dc2f-d638-4c05-b0b1-158d1241ffe1"
+    ],
+    [
+     "north",
+     "aa09af8f-6c22-4e14-879c-4cecb9a1c0c8"
+    ],
+    [
+     "north-east",
+     "8077c3a9-c489-4d7e-8898-f18677db8630"
+    ],
+    [
+     "east",
+     "b7827fa6-3e34-433b-b33f-235d5d4ecc3a"
+    ],
+    [
+     "south-east",
+     "d77f6c40-3776-4d38-ada5-ba573fa2b442"
+    ]
+   ],
+   "balance_before": 3394,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3382
+  },
+  "hit": {
+   "action": "the murky grey-brown sewer slime flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "3dff3ddb-9af6-4ee3-b39f-522489558bd5",
+   "subs": [
+    [
+     "east",
+     "8100b4d9-c011-4551-9240-d5f8833bf3de"
+    ],
+    [
+     "north",
+     "1ec42dbf-54d4-4f3c-ab98-1db5466f0cc5"
+    ],
+    [
+     "west",
+     "00e70f7b-f88a-4d5b-9307-b34e6abf3065"
+    ],
+    [
+     "north-east",
+     "1ff97161-7aba-4f56-93ce-50812aa56dd1"
+    ]
+   ],
+   "balance_before": 3382,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3368
+  },
+  "dead_pose": {
+   "job": "cc614897-bc2f-4324-96cb-1e2c7b66809c",
+   "balance_before": 3368,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "d817e772-83a1-4ecb-a71b-526f71dc28db",
+   "subs": [
+    [
+     "south",
+     "89b90840-27e2-4185-ae8b-bb6639fc4628"
+    ]
+   ],
+   "balance_before": 3357,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3355
+  },
+  "death-south-west": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "f987bc07-2aa8-4c5d-81d8-b349f82e5fe9",
+   "subs": [
+    [
+     "south-west",
+     "ad3a4144-bb5b-415f-b2fa-130af57b4340"
+    ]
+   ],
+   "balance_before": 3355,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3354
+  },
+  "death-west": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e60fbdb7-6639-4ced-ab4b-2611e3290d55",
+   "subs": [
+    [
+     "west",
+     "a4ddbc1d-0c55-494d-a061-0604fc472ff6"
+    ]
+   ],
+   "balance_before": 3354,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3352
+  },
+  "death-north-west": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "afb25cd8-e4a2-4e33-be08-be3aa86a2845",
+   "subs": [
+    [
+     "north-west",
+     "0094cfec-d680-4372-bf6e-0f64a996f4fb"
+    ]
+   ],
+   "balance_before": 3352,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3349
+  },
+  "death-north": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "1ca8b839-071f-43f4-846f-0b621bce56d0",
+   "subs": [
+    [
+     "north",
+     "10c363a5-6ef3-4bb8-a827-74f0b9827c6d"
+    ]
+   ],
+   "balance_before": 3349,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3347
+  },
+  "death-north-east": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "e2edb158-5da7-4e28-b873-dba9e9e52565",
+   "subs": [
+    [
+     "north-east",
+     "c216d586-dc94-4f1c-bcf6-b533ab622773"
+    ]
+   ],
+   "balance_before": 3347,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3345
+  },
+  "death-east": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "293cac08-17f0-4b3c-bc70-73ff149fde48",
+   "subs": [
+    [
+     "east",
+     "9f9b095a-70ec-4024-a04d-4de6e4a218fc"
+    ]
+   ],
+   "balance_before": 3345,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3342
+  },
+  "death-south-east": {
+   "action": "the murky grey-brown sewer slime staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "a8b29944-7e8e-4df7-addb-0514178bfddd",
+   "subs": [
+    [
+     "south-east",
+     "b1cb091f-20c3-4316-b48d-1d89e65daf84"
+    ]
+   ],
+   "balance_before": 3342,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3341
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3341
+}

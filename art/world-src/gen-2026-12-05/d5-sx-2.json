@@ -1,0 +1,581 @@
+{
+ "conc": 8,
+ "jobs": {
+  "slate_thrower-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/slate_thrower/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/slate_thrower/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/slate_thrower/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "slate_thrower-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slate_thrower/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slate_thrower/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/slate_thrower/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/stable_troll/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/stable_troll/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/stable_troll/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "stable_troll-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "stable_troll/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/stable_troll/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/stable_troll/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/the_landlord/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/the_landlord/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/the_landlord/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "the_landlord-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "the_landlord/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/the_landlord/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/the_landlord/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_brewer/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_brewer/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_brewer/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_brewer-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_brewer/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_brewer/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_brewer/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_picker/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_picker/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_picker/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "troll_picker-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "troll_picker/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/troll_picker/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/troll_picker/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/coal_runner/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/coal_runner/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/coal_runner/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "coal_runner-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "coal_runner/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/coal_runner/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/coal_runner/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/dead_teamster/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/dead_teamster/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/dead_teamster/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "dead_teamster-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "dead_teamster/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/dead_teamster/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/dead_teamster/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/drover/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/drover/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/drover/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "drover-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "drover/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/drover/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/drover/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-death-south-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/death/south-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/yoke_ox/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-death-south-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/death/south-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/south-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/yoke_ox/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-death-north-east": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/death/north-east",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-east.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/yoke_ox/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "yoke_ox-death-north-west": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "yoke_ox/death/north-west",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/yoke_ox/north-west.png"
+    },
+    "last_frame": {
+     "$file": "d5-sx/yoke_ox/dead/0.png"
+    },
+    "action": "staggers, drops to one knee, falls over onto its side and lies still, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

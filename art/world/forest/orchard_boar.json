@@ -81,7 +81,8 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5
       }
     },
     {
@@ -168,7 +169,8 @@
         "s": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/orchard_boar-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/south-east lay 0 1 2 3 4"
       },
       "death": {
         "se": "art/world-src/gen-2026-11-09b/q4-fall-diagonals-sample/orchard_boar/death-seated/south-east",

@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "f97f1cc63d20ca73",
+ "authored": "0cd090c624e9f21e",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 742,
-  "typed": 21570,
+  "bindings": 741,
+  "typed": 21597,
   "files": 260,
   "lever": 302,
-  "notLever": 440,
+  "notLever": 439,
   "unclaimed": 0
  },
  "problems": [],
@@ -3806,9 +3806,10 @@
     "asserts": [],
     "mentions": [
      "tests/hunt-core/conditions.mjs",
-     "tests/hunt-core/engine-parity.mjs"
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/talents.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10794,7 +10795,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 71,
+    "mentionCount": 70,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13038,10 +13039,11 @@
      }
     ],
     "mentions": [
+     "tests/alpha-windows-pure.mjs",
      "tests/temper-steps.mjs",
      "tests/trade-formulas.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13189,7 +13191,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 26,
+    "mentionCount": 27,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14376,7 +14378,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 71,
+    "mentionCount": 70,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17691,6 +17693,10 @@
   {
    "at": "src/data/hunt-sessions.js#STAMINA_LOW_MIN",
    "why": "a low-stamina warning"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#BAG_NEAR_FULL_PM",
+   "why": "a nearly-full bag warning (Enter's ask, the checklist, the crier): moves no outcome"
   },
   {
    "at": "src/data/hunt-sessions.js#SESSIONS_KEPT",

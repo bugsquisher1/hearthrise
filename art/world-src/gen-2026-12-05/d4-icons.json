@@ -1,0 +1,183 @@
+{
+ "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d4-cobalt-armor": {
+   "styles": [
+    "iron_helm",
+    "iron_platebody",
+    "iron_platelegs"
+   ],
+   "items": {
+    "cobalt_helm": "a deep cobalt-blue steel full helm with a visor",
+    "cobalt_platebody": "a deep cobalt-blue steel plate breastplate with pauldrons",
+    "cobalt_platelegs": "a pair of deep cobalt-blue steel plate leg guards",
+    "cobalt_boots": "a pair of deep cobalt-blue steel plate boots",
+    "cobalt_gauntlets": "a pair of deep cobalt-blue steel plate gauntlets",
+    "cobalt_belt": "a heavy belt with deep cobalt-blue steel plates and buckle"
+   }
+  },
+  "d4-wolfram-armor": {
+   "styles": [
+    "mithril_helm",
+    "mithril_platebody",
+    "mithril_platelegs"
+   ],
+   "items": {
+    "wolfram_helm": "a heavy dark grey wolfram steel with a pale white sheen on the edges full helm with a visor",
+    "wolfram_platebody": "a heavy dark grey wolfram steel with a pale white sheen on the edges plate breastplate with pauldrons",
+    "wolfram_platelegs": "a pair of heavy dark grey wolfram steel with a pale white sheen on the edges plate leg guards",
+    "wolfram_boots": "a pair of heavy dark grey wolfram steel with a pale white sheen on the edges plate boots",
+    "wolfram_gauntlets": "a pair of heavy dark grey wolfram steel with a pale white sheen on the edges plate gauntlets",
+    "wolfram_belt": "a heavy belt with heavy dark grey wolfram steel with a pale white sheen on the edges plates and buckle"
+   }
+  },
+  "d4-drakehide": {
+   "styles": [
+    "dragonhide_body",
+    "dragonhide_helmet",
+    "dragonhide_boots"
+   ],
+   "items": {
+    "drakehide_helmet": "a drakehide leather cap of small red-brown scales",
+    "drakehide_body": "a drakehide leather jerkin of small red-brown scales with stitched seams",
+    "drakehide_pants": "a pair of drakehide scale leather trousers, red-brown",
+    "drakehide_boots": "a pair of drakehide scale leather boots, red-brown",
+    "drakehide_gloves": "a pair of drakehide scale leather gloves, red-brown",
+    "drakehide_belt": "a drakehide scale leather belt with a bone buckle"
+   }
+  },
+  "d4-metal-weapons": {
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "iron_hatchets"
+   ],
+   "items": {
+    "cobalt_sword": "a cobalt-blue steel longsword drawn corner to corner",
+    "wolfram_sword": "a heavy dark grey wolfram broadsword drawn corner to corner, a pale edge",
+    "cobalt_warhammer": "a cobalt-blue steel warhammer drawn corner to corner",
+    "wolfram_warhammer": "a massive dark grey wolfram warhammer drawn corner to corner",
+    "cobalt_hatchets": "a pair of crossed cobalt-blue steel hatchets",
+    "wolfram_hatchets": "a pair of crossed heavy dark grey wolfram hatchets",
+    "rune_hatchets": "a pair of crossed pale steel hatchets with blue runes cut in the heads",
+    "ember_hatchets": "a pair of crossed red-gold ember steel hatchets"
+   }
+  },
+  "d4-wood-weapons": {
+   "styles": [
+    "duskwood_bow",
+    "bonesetters_staff",
+    "maple_crossbow"
+   ],
+   "items": {
+    "juniper_bow": "a grey-green juniper wood bow drawn corner to corner, thick twisted limbs",
+    "rowan_bow": "a red-brown rowan wood bow drawn corner to corner, red berry beads at the grip",
+    "juniper_staff": "a grey-green juniper wood staff with a twisted head drawn corner to corner",
+    "rowan_staff": "a red-brown rowan wood staff with a cluster of red berries at its head drawn corner to corner",
+    "juniper_crossbow": "a grey-green juniper wood crossbow",
+    "rowan_crossbow": "a red-brown rowan wood crossbow with a red cord",
+    "juniper_codex": "a spellbook bound in grey-green juniper boards with a silver clasp",
+    "rowan_codex": "a spellbook bound in red-brown rowan boards with a red berry clasp"
+   }
+  },
+  "d4-ladder": {
+   "styles": [
+    "duskwood_bow",
+    "maple_crossbow",
+    "archmage_cloak"
+   ],
+   "items": {
+    "dawn_hatchets": "a pair of crossed pale gold dawn steel hatchets",
+    "yew_crossbow": "a dark red-brown yew crossbow",
+    "runewood_crossbow": "a pale runewood crossbow with blue runes on the stock",
+    "duskwood_crossbow": "a dusky purple-brown duskwood crossbow",
+    "duskwood_wand": "a short dusky purple-brown wand with a crescent head drawn corner to corner",
+    "duskwood_codex": "a spellbook bound in dusky purple-brown boards with a crescent moon clasp",
+    "archmage_cloak": "a deep blue archmage cloak with gold star embroidery",
+    "duskweave_cloak": "a dusky purple woven cloak with a silver clasp"
+   }
+  },
+  "d4-named": {
+   "styles": [
+    "iron_platelegs",
+    "limewashed_plate",
+    "bierguard_sword"
+   ],
+   "items": {
+    "burnt_crag_leg_plates": "a pair of scorched black and orange crag-stone leg plates",
+    "limewashed_plate": "a white limewashed plate breastplate, chipped",
+    "keepers_leg_plates": "a pair of dark iron leg plates with a brass keyhole on each knee",
+    "paupers_shroud": "a ragged grey burial shroud robe with a rope belt",
+    "watchmans_sword": "a plain watchman's short sword with a brass bell on the pommel",
+    "dunns_mallet": "a heavy wooden mallet with iron bands and a candle wax drip",
+    "kingsgrate": "a tall iron grate tower shield with a small crown at the top",
+    "bronze_rimmed_shield": "a round wooden shield with a bronze rim and boss"
+   }
+  },
+  "d4-materials": {
+   "styles": [
+    "copper_ring",
+    "iron_hatchets",
+    "bronze_rimmed_shield"
+   ],
+   "items": {
+    "rune_ore": "a lump of grey ore with glowing pale blue rune veins",
+    "cobalt_ore": "a lump of dark rock with deep blue cobalt crystals",
+    "cobalt_bar": "a deep blue cobalt metal bar ingot",
+    "wolfram_ore": "a lump of heavy black rock with grey metal flecks",
+    "wolfram_bar": "a heavy dark grey wolfram metal bar ingot",
+    "ember_whetstone": "a red whetstone with orange cracks",
+    "crown_shard": "a broken shard of a gold crown with one jewel",
+    "iron_hatchets": "a pair of crossed plain iron hatchets"
+   }
+  },
+  "d4-salts": {
+   "styles": [
+    "copper_ring",
+    "iron_hatchets",
+    "bronze_rimmed_shield"
+   ],
+   "items": {
+    "temper_salts": "a small cloth pouch of white tempering salt crystals",
+    "fine_temper_salts": "a small glass jar of fine white tempering salt",
+    "mithril_temper_salts": "a small jar of pale silver-blue tempering salt",
+    "rune_temper_salts": "a small jar of blue tempering salt with a rune on the lid",
+    "ember_temper_salts": "a small jar of red-orange tempering salt",
+    "dawn_temper_salts": "a small jar of pale gold tempering salt",
+    "cobalt_temper_salts": "a small jar of deep blue tempering salt",
+    "wolfram_temper_salts": "a small jar of dark grey tempering salt"
+   }
+  },
+  "d4-imbue-jewel": {
+   "styles": [
+    "cobalt_necklace",
+    "ember_necklace",
+    "copper_ring"
+   ],
+   "items": {
+    "imbue_fire_ward": "a small red wax seal with a shield mark",
+    "imbue_fire_edge": "a small red wax seal with a blade mark",
+    "imbue_brute_edge": "a small brown wax seal with a fist mark",
+    "imbue_life_leech": "a small dark red wax seal with a drop mark",
+    "imbue_mana_leech": "a small blue wax seal with a drop mark",
+    "dawn_necklace": "a pale gold necklace with a sun pendant",
+    "cobalt_necklace": "a deep blue steel chain necklace with a blue stone",
+    "wolfram_necklace": "a heavy dark grey chain necklace with a white stone"
+   }
+  },
+  "d4-shields": {
+   "styles": [
+    "cobalt_shield",
+    "dawn_shield",
+    "bronze_rimmed_shield"
+   ],
+   "items": {
+    "dawn_shield": "a pale gold kite shield with a rising sun",
+    "cobalt_shield": "a deep cobalt-blue steel kite shield",
+    "wolfram_shield": "a heavy dark grey wolfram tower shield with a pale rim",
+    "oak_crossbow": "a plain oak crossbow",
+    "ember_necklace": "a red-gold necklace with an ember stone"
+   }
+  }
+ }
+}

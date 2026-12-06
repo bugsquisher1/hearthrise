@@ -1,0 +1,499 @@
+{
+ "calls": {
+  "sweeps_coat-attack-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1820bb30-140c-4b75-ad86-683b1ef4422e"
+    ]
+   ],
+   "balance_before": 4882,
+   "balance_after_submit": 4882,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-attack-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b667f49e-40bc-493c-b4d2-0b47a267f26b"
+    ]
+   ],
+   "balance_before": 4882,
+   "balance_after_submit": 4882,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-attack-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "25ed4487-6a4a-45cb-8762-873ec82c1663"
+    ]
+   ],
+   "balance_before": 4882,
+   "balance_after_submit": 4882,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-attack-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "939a980b-aa91-4704-aceb-d2466bd6f3f0"
+    ]
+   ],
+   "balance_before": 4882,
+   "balance_after_submit": 4882,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "549c3727-3683-4962-8dc3-4de1a7e92abf"
+    ]
+   ],
+   "balance_before": 4882,
+   "balance_after_submit": 4882,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1
+  },
+  "sweeps_coat-death-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ede02c3a-93af-4ffa-a819-8b902ee598ef"
+    ]
+   ],
+   "balance_before": 4877,
+   "balance_after_submit": 4877,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-attack-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "96ca7bfd-6e7f-4dc7-9c79-7cd2ddc9c94e"
+    ]
+   ],
+   "balance_before": 4876,
+   "balance_after_submit": 4876,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-attack-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "182282ea-f3ea-42cb-966c-0e3d15ad2405"
+    ]
+   ],
+   "balance_before": 4875,
+   "balance_after_submit": 4875,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-death-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "fc765d54-aaca-40e6-a74e-64ea204f29db"
+    ]
+   ],
+   "balance_before": 4874,
+   "balance_after_submit": 4874,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-attack-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "03bc5850-33a7-4de8-af5f-3e5e83947653"
+    ]
+   ],
+   "balance_before": 4873,
+   "balance_after_submit": 4873,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-attack-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d90517c5-597d-47f8-96f7-b852b2e237b7"
+    ]
+   ],
+   "balance_before": 4872,
+   "balance_after_submit": 4872,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "88694e0a-34da-4d42-9c81-aeccccec66d1"
+    ]
+   ],
+   "balance_before": 4871,
+   "balance_after_submit": 4871,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1
+  },
+  "emberkeeper-attack-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "21ec70c2-988f-44de-aa64-e1803ba48311"
+    ]
+   ],
+   "balance_before": 4870,
+   "balance_after_submit": 4870,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-death-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ed60d52a-f90a-4f6b-9622-4705ad1e9d79"
+    ]
+   ],
+   "balance_before": 4865,
+   "balance_after_submit": 4865,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-death-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "495b5bda-6a01-42c9-88e5-88b6b82b50f1"
+    ]
+   ],
+   "balance_before": 4863,
+   "balance_after_submit": 4863,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-attack-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "bc972e9d-63c2-468c-a23e-99fcfb9be00b"
+    ]
+   ],
+   "balance_before": 4863,
+   "balance_after_submit": 4863,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-attack-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "222943ec-7b21-4f58-b85c-93010ed475ce"
+    ]
+   ],
+   "balance_before": 4862,
+   "balance_after_submit": 4862,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-death-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "34cc2388-3275-4bc7-8e1b-b015e0a86967"
+    ]
+   ],
+   "balance_before": 4861,
+   "balance_after_submit": 4860,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-attack-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9ca9a7df-54de-4063-92a1-5565ab25f400"
+    ]
+   ],
+   "balance_before": 4860,
+   "balance_after_submit": 4860,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "sweeps_coat-death-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7d2291cd-29d7-4eee-86b1-e2491167f8fe"
+    ]
+   ],
+   "balance_before": 4859,
+   "balance_after_submit": 4859,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "7dfd768e-8c18-4a7d-837f-3020f43c2e94"
+    ]
+   ],
+   "balance_before": 4858,
+   "balance_after_submit": 4858,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1
+  },
+  "flamebearer-death-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0b299b13-83c5-418b-84c5-c1aa270ef26d"
+    ]
+   ],
+   "balance_before": 4857,
+   "balance_after_submit": 4857,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-death-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2f400f0b-e8d0-438a-bc22-7ab59cdc255d"
+    ]
+   ],
+   "balance_before": 4851,
+   "balance_after_submit": 4851,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "berserker-attack-south-r2": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "jobs": [
+    [
+     "south",
+     "1f36048c-daf8-4f2a-8611-0e16fd2b0b6b"
+    ]
+   ],
+   "balance_before": 4851,
+   "balance_after_submit": 4851,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "druid-attack-south-r2": {
+   "path": "/objects/e4e96180-b199-4d59-9f67-ef9aa033ce16/animations",
+   "jobs": [
+    [
+     "south",
+     "27dfb057-1dde-446a-82dc-8cf3b96bb812"
+    ]
+   ],
+   "balance_before": 4850,
+   "balance_after_submit": 4850,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-death-east": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "27bd6064-254e-4697-be35-e0e50800ab6c"
+    ]
+   ],
+   "balance_before": 4849,
+   "balance_after_submit": 4849,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "b44-banded-pikeman-hit-east-r2": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "jobs": [
+    [
+     "east",
+     "5e31ea8f-a731-424d-b387-45f448ac9d33"
+    ]
+   ],
+   "balance_before": 4848,
+   "balance_after_submit": 4848,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7
+  },
+  "b44-bannerman-hit-east-r2": {
+   "path": "/objects/371d7c5c-7a9f-4cea-a4e1-6bb261a677ec/animations",
+   "jobs": [
+    [
+     "east",
+     "fbc8974e-691a-467c-bf50-0f4350ff0551"
+    ]
+   ],
+   "balance_before": 4847,
+   "balance_after_submit": 4847,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7
+  },
+  "b44-gatekeeper-hit-east-r2": {
+   "path": "/objects/4c759eff-7552-4819-b879-eba410501c20/animations",
+   "jobs": [
+    [
+     "east",
+     "b3c8aa93-ebd4-4c09-8e3e-ea12befb86d3"
+    ]
+   ],
+   "balance_before": 4845,
+   "balance_after_submit": 4845,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7
+  },
+  "emberkeeper-death-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "317dafe9-6a3e-42d0-a791-3743124c3360"
+    ]
+   ],
+   "balance_before": 4845,
+   "balance_after_submit": 4845,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "flamebearer-death-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "34b8dc04-6b01-4177-9821-1301475af66c"
+    ]
+   ],
+   "balance_before": 4843,
+   "balance_after_submit": 4843,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "emberkeeper-death-west": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "775f572c-929e-40fa-87e3-785f49e6e021"
+    ]
+   ],
+   "balance_before": 4839,
+   "balance_after_submit": 4839,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9
+  },
+  "gatekeeper-hit-east-r3": {
+   "object": "4c759eff-7552-4819-b879-eba410501c20",
+   "action": "flinches: only the head and shoulders rock back by one pixel and return, the arms hang still and both hands stay empty, nothing is held, nothing appears in the hands, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "f78a3294-4b20-49f5-a54f-210a79ac20e9",
+    "mode": "v3",
+    "frame_count": 6,
+    "display_name": "gatekeeper-hit-east-r3",
+    "description": "flinches: only the head and shoulders rock back by one pixel and return, the arms hang still and both hands stay empty, nothing is held, nothing appears in the hands, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "object_id": "4c759eff-7552-4819-b879-eba410501c20",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "e8759210-c777-49fd-86f1-38f8adae6870",
+      "animation_id": "550c3118-1f20-4398-a4fb-d8cb8a2ea906"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 4295,
+   "balance_after_submit": 4295,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "e8759210-c777-49fd-86f1-38f8adae6870",
+     "status": "completed",
+     "frames": 7
+    }
+   }
+  }
+ },
+ "balance_after_all": 4294,
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 40 leftovers by the uploaded-still route (/animate-with-text-v3 from each outfit's own rotation stills; their objects are gone) + berserker/druid south re-rolls + brief 44 three east re-rolls",
+ "read": {
+  "unarmed": "sweeps_coat, flamebearer, emberkeeper: attack and death x 4 facings each; every death ends lying flat. Weak: flamebearer south attack turns side-on mid-punch (re-roll in S2)",
+  "berserker-attack-south-r2": "PASS: both axes raised and chopped",
+  "druid-attack-south-r2": "PASS: the glow stays on the staff head",
+  "b44-banded-pikeman-hit-east-r2": "PASS: the pike holds",
+  "b44-bannerman-hit-east-r2": "PASS: the banner stays a banner",
+  "b44-gatekeeper-hit-east-r2": "REJECT again: a gold key appears in the hand on frames 4-7; keep the day 1 clip out, third try owed",
+  "gatekeeper-hit-east-r3": "PASS (third try): the hands stay as they were, no key appears; use this one"
+ }
+}

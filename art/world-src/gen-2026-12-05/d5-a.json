@@ -1,0 +1,72 @@
+{
+ "conc": 5,
+ "jobs": {
+  "sweeps_coat-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/sweeps_coat-north-r3",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, both arms thrust straight forward and up away from the viewer, the hands raised above the shoulders in front of the head, mid shove, the arm seen from behind going up the picture, feet planted where they were"
+   }
+  },
+  "flamebearer-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/flamebearer-north-r3",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, the right arm thrust straight forward and up away from the viewer, the fist raised high above the right shoulder in front of the head, mid punch, the arm seen from behind going up the picture, feet planted where they were"
+   }
+  },
+  "emberkeeper-north-pose3": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/emberkeeper-north-r3",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, the right arm thrust straight forward and up away from the viewer, the fist raised high above the right shoulder in front of the head, mid punch, the arm seen from behind going up the picture, feet planted where they were"
+   }
+  },
+  "wm-walk-east-r3": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "max": 4,
+   "out": "wagonmaster/walk-east-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the dead wagonmaster walks to the right with slow stiff steps, his coat swaying, the same colours throughout",
+    "directions": [
+     "east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "wm-attack-north-r3": {
+   "path": "/objects/5584600a-8587-4725-8d00-d9f4b4a82847/animations",
+   "max": 4,
+   "out": "wagonmaster/attack-north-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "seen from behind, the dead wagonmaster swings his coiled whip forward overhand away from the viewer and pulls it back to his side, the same colours throughout",
+    "directions": [
+     "north"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

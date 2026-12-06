@@ -6,6 +6,7 @@ const [gfile, out] = process.argv.slice(2);
 const G = JSON.parse(readFileSync(gfile, 'utf8'));
 const ITEMS = '../../../assets/icons-bundle/pixel/items/';
 const pal = palette();
+import { mkdirSync as _mk } from 'node:fs'; _mk(out, { recursive: true });
 const notePath = join(out, 'note.json');
 const note = existsSync(notePath) ? JSON.parse(readFileSync(notePath, 'utf8')) : { calls: {} };
 const jobs = [];

@@ -71,6 +71,7 @@ import { bootReplay } from './schema-replay.mjs';
 import {
   SHIM_CRYPTO, SHIM_VAULT, SHIM_NET, PROBE, K_SECRET, lit,
 } from './world-tick-token-shims.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 
 const TOKEN_FILE = '2026-09-22-world-tick-derived-token.sql';
 
@@ -109,8 +110,10 @@ async function apply(seed, patch) {
 /* Arm the config and lease one synthetic character, so a fire has something to
    roster. Without this the driver answers `empty` and every outcome arm below
    would be measuring nothing. The probe is a Great Hearth fuel run on the tick's town channel, `artisan` (no gather activity survives
-   the bench cut, 09-crafting.md 4.17). */
+   the bench cut, 09-crafting.md 4.17). The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill): the
+   artisan channel is inert machinery until its own retirement, so the fixture rows are planted (tests/_fuel-runs.mjs). */
 async function plantProbe(db) {
+  await plantFuelRuns(db);
   const [{ activity_id }] = (await db.query(
     "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by activity_id limit 1")).rows;
   await db.exec(`

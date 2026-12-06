@@ -80,7 +80,7 @@ import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
 /* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan channel this guard drives is inert machinery
    until its own retirement: the fixture rows are planted in the replayed catalogue and the shipped edge index (tests/_fuel-runs.mjs). */
-import { plantFuelRuns, plantEdgeFuelRuns } from './_fuel-runs.mjs';
+import { plantFuelRuns, plantEdgeFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 /* (the FUEL_RUNS this file imports is the shipped index: planted below, once the imports are bound) */
 import { setGold } from './_gold.mjs';
 import { runTick } from '../supabase/functions/hr-accrue/tick.js';
@@ -158,6 +158,7 @@ async function tickEntry() {
   }
   await writeFile(join(dir, 'tick.js'), tickSrc.replace(marker, '  }, st);'), 'utf8');
 
+  await plantEdgeDir(dir);   // the copy's catalogue.js is its own instance: its FUEL_RUNS is planted too, or the bench refuses
   const m = await import(pathToFileURL(join(dir, 'tick.js')).href);
   const g = await import(pathToFileURL(join(dir, 'tick-artisan.js')).href);
   return { runTick: m.runTick, sessionFromRoster: g.sessionFromRoster, dir };

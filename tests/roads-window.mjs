@@ -9,7 +9,7 @@
 // ci-run: node tests/roads-window.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/roads-window.mjs --mutate
 //
-// mutant-anchors: src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js
+// mutant-anchors: src/shell/windows/character/talents.js src/shell/windows/talents/index.js src/shell/windows/talents/card.js src/shell/windows/talents/map.js src/shell/windows/talents/camera.js src/session/talent-sections.js src/shell/windows/talents/road-plan.js src/shell/windows/talents/find.js src/core/talent-route.js src/styles/roads.css src/session/company-sections.js
 //
 // docs/design/redesign/20-v030-the-roads.md section 4 (R-UI), 18-roads-review-ux.md sections 3 to 6. The pure half reads the layout,
 // the route and the camera in node; the page half is play.html with supabase-js and the REST paths stubbed (tests/_client-harness.mjs),
@@ -753,6 +753,12 @@ async function checks(overrides, opts = {}) {
 
 /* each planted defect and the rule that must go red */
 const MUTANTS = [
+  /* RW-19 (lane/talents-ux, QA pass 18 P2-1/P2-2): the one toggle, its state in its label, the press the setting's, off while hunting */
+  { name: 'the tab\'s toggle never says Off', file: 'src/shell/windows/character/talents.js', from: "text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));", to: "text(go, t('talents.auto_on'));", want: /RW-19/ },
+  { name: 'the tab\'s press spends once instead of setting the rule', file: 'src/shell/windows/character/talents.js',
+    from: "runIntent(sc, repaint, () => setTalentAuto(ctx.account, ctx.character, on ? PLAN : null),", to: "runIntent(sc, repaint, () => (ctx.account.server.rpc('hr_talent_spend_suggested', { p_slot: ctx.character.slot, p_plan: PLAN, p_idem: crypto.randomUUID() }), setTalentAuto(ctx.account, ctx.character, on ? PLAN : null)),", want: /RW-19/ },
+  { name: 'the band\'s toggle is on while hunting', file: 'src/shell/windows/talents/index.js', from: "prop(go, 'disabled', hunting || sc.pending);", to: "prop(go, 'disabled', sc.pending);", want: /RW-19/ },
+  { name: 'the tab says nothing of what is spent', file: 'src/shell/windows/character/talents.js', from: "const spent = tl ? spentByRoad(tl.nodes) : [];", to: "const spent = [];", want: /RW-19/ },
   { name: 'Take on whatever the server holds', file: 'src/shell/windows/talents/card.js', from: "prop(take, 'disabled', !can || pending);", to: "prop(take, 'disabled', pending);", want: /RW-[79]/ },
   { name: 'the route not drawn', file: 'src/shell/windows/talents/map.js', from: "const st = onRoute.has(id) ? 'route' : (v.states[id] || 'locked');", to: "const st = v.states[id] || 'locked';", want: /RW-7/ },
   { name: 'it opens on Havora, not where the hero is', file: 'src/shell/windows/talents/index.js', from: 'const p = L.pos[homeOf(cs, tl)] || L.pos.hearth;', to: 'const p = L.pos.hearth;', want: /RW-5/ },

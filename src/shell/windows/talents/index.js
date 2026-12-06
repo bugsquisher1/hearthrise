@@ -134,8 +134,8 @@ export function patchBody(body, ctx) {
   /* Spend as suggested, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
      press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while the hero
      hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
-  const h = huntOf(cs);
-  const hunting = !!h && !h.ended;
+  const open = huntOf(cs);
+  const hunting = !!open && !open.ended;
   const on = !!(tl && tl.auto);
   const go = root.querySelector('[data-hs-act="rd-auto"]');
   text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));

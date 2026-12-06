@@ -68,8 +68,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
-import { actImbue } from './imbue-line.js';
-import { actCarry } from './carry.js';
+import { actImbue, actCarry } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 

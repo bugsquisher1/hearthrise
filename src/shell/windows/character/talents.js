@@ -18,7 +18,7 @@ import { whole } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
 
-export const TALENTS_TAB = t('talents.tab');
+/* the tab's name and whether it is offered are its door's (./talents-door.js): this card loads the first time the tab is shown */
 
 /* the worn set's role key (the same the server's hr_hunt_weapon_of reads), for the fork on its weapon's road */
 const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equipmentOf(cs) || {}); return eq && eq.weapon && ITEMS[eq.weapon] ? wornRoleKey(eq, ITEMS) : null; };
@@ -26,9 +26,6 @@ const roleKeyOf = (cs) => { const eq = /** @type {{ weapon?: string }} */ (equip
 const PLAN = 'party';
 /* the hero's Roads as the server holds them (null: the switch off, so the tab is hidden) */
 const roadsOf = (cs) => talentsOf(cs, roleKeyOf(cs), PLAN);
-
-/** Is the tab offered: the server sends the section only while the switch is on. */
-export const talentsShown = (cs) => roadsOf(cs) !== null;
 
 /** The tab's skeleton. */
 export function talentsHtml() {

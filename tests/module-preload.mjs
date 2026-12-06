@@ -113,6 +113,14 @@ export const ON_NEED = Object.freeze({
   'src/shell/windows/havora/index.js': 'the Havora window: src/shell/windows/havora-door.js loads it on the window\'s first open',
   'src/shell/windows/havora/works.js': 'the Havora window\'s Works tab, loaded with it',
   'src/shell/hearth-fire.js': 'the Hearthrise\'s fire on the Havora window\'s Hearth tab, loaded with it',
+  'src/shell/windows/temper-pane.js': 'Temper: src/shell/windows/temper-door.js loads it the first time Services is drawn while the server sends temper_steps',
+  'src/session/temper-intents.js': 'Temper\'s intents, loaded with it',
+  'src/shell/windows/inventory/imbue-line.js': 'the Imbue block: src/shell/windows/inventory/slot-doors.js loads it on the first imbuable slot line while the server sends imbues',
+  'src/session/imbue-intents.js': 'the Imbue block\'s intent, loaded with it',
+  'src/shell/windows/inventory/carry.js': 'Carry over: src/shell/windows/inventory/slot-doors.js loads it on the first slot line that shows a free Trait piece',
+  'src/session/carry-over.js': 'Carry over\'s quotes and press, loaded with it',
+  'src/shell/windows/character/talents.js': 'the Talents tab\'s card: src/shell/windows/character/talents-door.js loads it the first time the tab is shown',
+  'src/session/talent-intents.js': 'the talents\' intents, loaded with the tab\'s card, the Roads map or Share plan',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

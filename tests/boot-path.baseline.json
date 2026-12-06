@@ -388,6 +388,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "2026-12-05/06 redesign switch-ons: the Imbue block, carry-over panel, Temper pane, talent window/standing build, recruit offer and Trait tooltips reached the town stage (+8.3 KB gzip), sign-in +0.1 KB (whats-new 0.3.1 rows). Pages has refused every main push since 02fded367a, so live players ran a stale client against the new server. Follow-up: move the four panels to import() on open."
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134499,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/boot-path-cut: the switch-on panels (Temper, the Imbue block, Carry over, the Talents tab's card) moved behind import() on need; the town's game list now names other chunk hashes, so the published src/app/game-modules.js on the sign-in stage gzips 1 byte larger (134,499 vs 134,498), no code added to sign-in"
       }
     ],
     "town": [
@@ -1350,6 +1358,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/money-checks: the item card reads a piece's own server price (item-tip.js, a few bytes on the town stage); the switch-on panels' import() move is the lane that cuts this back"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834276,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ]
   }

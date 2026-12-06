@@ -38,8 +38,8 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
 import { pieceName, traitWords, traitRules, foundWords, standingWord } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
-import { carryLineHtml, patchCarry } from './carry.js';
-import { imbueLineHtml, patchImbueLine } from './imbue-line.js';
+/* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
+import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([

@@ -37,7 +37,8 @@ import { sheetHtml, patchSheet } from './sheet.js';
 import { askSheet, retrySheet } from './sheet-ask.js';
 import { deathsHtml, patchDeaths, actDeaths } from './deaths.js';
 import { titlesHtml, patchTitles, actTitles } from './titles.js';
-import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents.js';
+/* the Talents tab's card loads the first time it is shown (./talents-door.js) */
+import { talentsHtml, patchTalents, actTalents, talentsShown, TALENTS_TAB } from './talents-door.js';
 import { GLOW_HTML, patchGlow, actGlow } from './glow.js';
 import { leaveAsks } from '../../armed-ask.js';
 import { paneDoor } from '../../window-door.js';

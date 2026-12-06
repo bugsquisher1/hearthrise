@@ -89,6 +89,16 @@
         "runner": "by hand: node tests/temper-pane-world.mjs --shots DIR"
       }
     },
+    "slot-doors-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the town boots without the Imbue block or the Carry over panel, then each comes through its door (src/shell/windows/inventory/slot-doors.js) when a slot line asks. Slow by nature; that they stay off the boot path is held in CI by tests/module-preload.mjs MP-7 and tools/build-site.mjs SITE-10.",
+      "owner": "systems-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/slot-doors-world.mjs --shots DIR"
+      }
+    },
     "hero-colors-world.mjs": {
       "reason": "a manual walk of the real game on tools/qa/local-world.mjs: creation, the Outfit tab, a paid save, a second account seeing it, a reload, a stale price, the cap, a hunting hero. Slow by nature; the rules are mutation-proven in CI by tests/hero-colors.mjs.",
       "owner": "systems-engineer",

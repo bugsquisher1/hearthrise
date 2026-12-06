@@ -30,7 +30,8 @@ import { t } from '../../render/player-text.js';
 import { blessEveryHero, heroesToBless } from '../bless-all.js';
 import { timeRuleHtml, patchTimeRule, actTimeRule } from './time-rule-pane.js';
 import { holdAsks } from '../armed-ask.js';
-import { temperPaneHtml, patchTemperPane, actTemperPane } from './temper-pane.js';
+/* Temper loads the first time the server sends its section (./temper-door.js) */
+import { temperPaneHtml, patchTemperPane, actTemperPane } from './temper-door.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
 /* A Blessing's name: "Blessing" when the server sells one, "Blessing II" among several (lane/level-costs, 2026-11-22). */

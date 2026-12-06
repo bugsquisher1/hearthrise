@@ -209,9 +209,23 @@
    "status": "completed",
    "usage": 10,
    "images": 25
+  },
+  "ox_road-r2": {
+   "job": "56f8f991-cd3f-47fb-9c63-1cf15006e612",
+   "description": "a tiny pixel art vignette of a place for a list row, a rutted ox road through open grassland, a large abandoned ox cart with a broken yoke filling the centre of the frame, wheel ruts, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-ox_road.png",
+   "balance_before": 4294,
+   "balance_after_submit": 4294,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
   }
  },
- "balance_after_all": 4525,
+ "balance_after_all": 4284,
  "lane": "lane/art-gen-2026-12-05 day 2: brief 47 rows 1-2, ground vignettes 64x32 (generate-image-v2, 25 a call at 10 gens, style = a 128x64 crop of that ground's own floor)",
  "sample_read": "PASS: Mill Cellar 0, Sewer 2, Pyre Field 3 read as the place at x3; so the batch ran",
  "picks": {
@@ -227,7 +241,7 @@
   "krells_hold": 0,
   "coppercap_warrens": "3 (the totem reads as a figure in 0-2)",
   "carters_rest": 0,
-  "ox_road": "2 WEAK: the cart is a speck; re-roll owed",
+  "ox_road": "ox_road-r2-3: the cart is now the size of a landmark on the ruts (replaces the weak day 2 pick)",
   "burning_tower": 3,
   "unmarked_catacombs": 5
  }

@@ -447,9 +447,45 @@
    "usage": 1,
    "status": "completed",
    "frames": 9
+  },
+  "gatekeeper-hit-east-r3": {
+   "object": "4c759eff-7552-4819-b879-eba410501c20",
+   "action": "flinches: only the head and shoulders rock back by one pixel and return, the arms hang still and both hands stay empty, nothing is held, nothing appears in the hands, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+   "directions": [
+    "east"
+   ],
+   "res": {
+    "usage": null,
+    "animation_group_id": "f78a3294-4b20-49f5-a54f-210a79ac20e9",
+    "mode": "v3",
+    "frame_count": 6,
+    "display_name": "gatekeeper-hit-east-r3",
+    "description": "flinches: only the head and shoulders rock back by one pixel and return, the arms hang still and both hands stay empty, nothing is held, nothing appears in the hands, it keeps facing the same way, the same colours throughout, nothing else appears in the frame",
+    "object_id": "4c759eff-7552-4819-b879-eba410501c20",
+    "submissions": [
+     {
+      "direction": "east",
+      "status": "queued",
+      "background_job_id": "e8759210-c777-49fd-86f1-38f8adae6870",
+      "animation_id": "550c3118-1f20-4398-a4fb-d8cb8a2ea906"
+     }
+    ],
+    "enhanced_prompt": null,
+    "enhance_usage": null
+   },
+   "balance_before": 4295,
+   "balance_after_submit": 4295,
+   "usage": 1,
+   "dirs": {
+    "east": {
+     "job": "e8759210-c777-49fd-86f1-38f8adae6870",
+     "status": "completed",
+     "frames": 7
+    }
+   }
   }
  },
- "balance_after_all": 4838,
+ "balance_after_all": 4294,
  "lane": "lane/art-gen-2026-12-05 day 2: brief 40 leftovers by the uploaded-still route (/animate-with-text-v3 from each outfit's own rotation stills; their objects are gone) + berserker/druid south re-rolls + brief 44 three east re-rolls",
  "read": {
   "unarmed": "sweeps_coat, flamebearer, emberkeeper: attack and death x 4 facings each; every death ends lying flat. Weak: flamebearer south attack turns side-on mid-punch (re-roll in S2)",
@@ -457,6 +493,7 @@
   "druid-attack-south-r2": "PASS: the glow stays on the staff head",
   "b44-banded-pikeman-hit-east-r2": "PASS: the pike holds",
   "b44-bannerman-hit-east-r2": "PASS: the banner stays a banner",
-  "b44-gatekeeper-hit-east-r2": "REJECT again: a gold key appears in the hand on frames 4-7; keep the day 1 clip out, third try owed"
+  "b44-gatekeeper-hit-east-r2": "REJECT again: a gold key appears in the hand on frames 4-7; keep the day 1 clip out, third try owed",
+  "gatekeeper-hit-east-r3": "PASS (third try): the hands stay as they were, no key appears; use this one"
  }
 }

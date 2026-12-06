@@ -1,0 +1,17 @@
+{
+ "calls": {
+  "ox_road-r2": {
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "no_background": false,
+   "style": "styles/floor-ox_road.png",
+   "style_size": {
+    "width": 128,
+    "height": 64
+   },
+   "description": "a tiny pixel art vignette of a place for a list row, a rutted ox road through open grassland, a large abandoned ox cart with a broken yoke filling the centre of the frame, wheel ruts, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame"
+  }
+ }
+}

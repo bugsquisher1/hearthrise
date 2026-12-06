@@ -1,0 +1,49 @@
+{
+ "calls": {
+  "slake": {
+   "style_from": "../../../art/world/slake-floor/the_slake_ground.png",
+   "lower": "wet tidal mud with a faint sheen and small worm casts",
+   "upper": "a standing reed bed, tall dense brown-green reeds",
+   "job": "6608d78d-683b-468a-99ee-a317c74bc6fb",
+   "tileset_id": "d76a8337-e951-4e78-8e8b-e3eec7a5e78a",
+   "balance_before": 4455,
+   "status": "completed"
+  },
+  "barrows": {
+   "style_from": "../../../art/world/muster-floor/muster_barrows_ground.png",
+   "lower": "cropped pale barrow grass, short and dry",
+   "upper": "bare chalk and flint, pale grey-white with dark flint nodules",
+   "job": "eae58442-2f58-4b11-aad4-a1241c4e6617",
+   "tileset_id": "d1f535a9-78e6-4d95-880e-c438c5e46057",
+   "balance_before": 4455,
+   "status": "completed"
+  },
+  "thicket": {
+   "style_from": "../../../art/world/forest-floor/meadowbrook_ground.png",
+   "lower": "trodden brown dirt with exposed roots",
+   "upper": "dense thorny bramble and briar, dark green, a wall of thorns",
+   "job": "165bb17c-6eb4-4e49-ab40-74ac6884863b",
+   "tileset_id": "4b75fccd-e8aa-46f2-b7e4-eb432fa1404f",
+   "balance_before": 4455,
+   "status": "completed"
+  },
+  "glade": {
+   "style_from": "../../../art/world/glade-floor/mosslight_ground.png",
+   "lower": "deep wet moss with small pale stones",
+   "upper": "black leaf mould with a few fallen leaves",
+   "job": "b7ac254a-94c3-48a0-91cc-86ddab9f4506",
+   "tileset_id": "69dd05dc-285f-4d6b-87a8-2a7ec43624aa",
+   "balance_before": 4455,
+   "status": "completed"
+  }
+ },
+ "balance_after_all": 4395,
+ "lane": "lane/art-gen-2026-12-05 day 2: floor pairs for the Glade, Thicket, Barrows and Slake (brief 41 rows 5 and 8, brief 42 rows 5 and 7) by the Ford r2 recipe",
+ "read": {
+  "glade": "mould PASS (dark, soft); moss FAIL: a saturated bright green, brighter than the bodies will stand on",
+  "thicket": "dirt PASS; briar WEAK: a woven lattice that reads as a pattern",
+  "barrows": "grass PASS; chalk FAIL: near-white, brighter than any body (brief 42 REJECT)",
+  "slake": "PASS both: dark tidal mud and a dense reed bed; the best of the four"
+ },
+ "next": "keep the passing halves as base tiles (chain them with lower_base_tile_id) and re-roll only the failing half darker, or lift by ramp on import"
+}

@@ -74,7 +74,7 @@ export function run(o = {}) {
   }
   /* PF-3: the image key follows the sheet's pixels, and the manifest's hash is the sheet on disk */
   for (const [set, m] of Object.entries(manifests)) {
-    for (const name of budget.sheetsOf(m)) {
+    for (const name of [m.set].concat((m.pages || []).map((_, i) => budget.sheetOf(m.set, i + 2)))) {
       const px = budget.sheetPixels(m, name);
       const img = sheet(name);
       const real = png.pixelHash(img);

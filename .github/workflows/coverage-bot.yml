@@ -1,0 +1,85 @@
+# ============================================================
+# .github/workflows/coverage-bot.yml — THE FULL-GAME FAST-FORWARD BOT, SHARDED (2026-12-06).
+#
+# tools/qa/coverage/run.mjs plays every way to fight (6 solo heroes), a crafter and a party of four from
+# fresh accounts through the real engine on the replayed chain (tools/qa/local-world.mjs, PGlite, nothing
+# leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
+# Its 8 units (each solo hero, the crafter, the party) run one per job; the merge job writes one report.
+# Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
+# Read the result: the job summary, or the `coverage-report` artifact (coverage.md, coverage.json).
+# ============================================================
+name: coverage-bot
+
+on:
+  push:
+    branches: ['release/**', 'claude/project-thread-77n3p5']
+  workflow_dispatch:
+    inputs:
+      hours:
+        description: in-game hours a hero plays
+        default: '220'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: coverage-bot-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  HOURS: ${{ github.event.inputs.hours || '220' }}
+
+jobs:
+  shard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install node modules and the headless browser
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+      - name: Play shard ${{ matrix.shard }}/8 for ${{ env.HOURS }} in-game hours
+        run: node tools/qa/coverage/run.mjs --shard ${{ matrix.shard }}/8 --hours "$HOURS" --out out
+      - uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: coverage-shard-${{ matrix.shard }}
+          path: out/
+          if-no-files-found: warn
+
+  merge:
+    needs: shard
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: coverage-shard-*
+          path: out
+          merge-multiple: true
+      - name: Merge the shards into one report
+        run: |
+          node tools/qa/coverage/run.mjs --merge --out out
+          cat out/coverage.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: out/coverage.*

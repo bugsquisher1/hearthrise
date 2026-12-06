@@ -228,7 +228,7 @@ const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, 
  *   5. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
  * @param {{ purse: number|null, equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, shop: {offers:{item:string,kind:string,price:number}[]}|null,
  *           dummy: object|null, home: object|null, bag: {id:string,qty:number}[]|null, bank: {id:string,qty:number}[]|null,
- *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null }} o
+ *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null, finds?: boolean }} o
  *        `equipment`: the worn set with the bag's own Equip upgrades already on (so a piece the bag holds is never bought);
  *        `chosen`: the weight picked at Tamsin's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
  *        `bagGrow`: item-sections.js bagExpandOf; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces

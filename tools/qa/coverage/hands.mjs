@@ -102,7 +102,8 @@ export async function openAccount(world, name, onAnswer = () => {}) {
   const hero = (slot) => ({
     slot,
     /* src/session/account-session.js */
-    create: (heroName) => rpc('hr_create_hero', { p_slot: slot, p_name: heroName, p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, p_idem: idem() }),
+    /* `set`: the way picked on the Create screen (start-kit.js STARTER_SETS): the server wears it, a bow's arrows loaded (hero-create.js) */
+    create: (heroName, set) => rpc('hr_create_hero', { p_slot: slot, p_name: heroName, p_colors: { head: 0, body: 0, legs: 0, feet: 0 }, ...(set ? { p_set: set } : {}), p_idem: idem() }),
     load: () => rpc('hr_load', { p_slot: slot }),
     /* src/session/character-session.js */
     enterHunt: (hunt, bag, preset = 0) => rpc('hr_hunt_enter', { p_slot: slot, p_hunt: hunt, p_bag: bag, p_preset: preset, p_hours: null, p_idem: idem() }),
@@ -127,8 +128,9 @@ export async function openAccount(world, name, onAnswer = () => {}) {
     /* the engine's item intents (src/session/edge-intents.js) */
     equip: (map) => edge(slot, 'equip', { equip: map }),
     sell: (lines) => edge(slot, 'vendor_sell_many', { lines }),
-    buy: (offer, qty = 1) => edge(slot, 'shop_buy', { offer, qty }),
-    unlock: (offer) => edge(slot, 'unlock_buy', { offer }),
+    /* `shown`: the gold the Shop shows for the whole buy (shop.js: o.price x n); another price is refused quote_changed */
+    buy: (offer, qty = 1, shown) => edge(slot, 'shop_buy', { offer, qty, shown }),
+    unlock: (offer, shown) => edge(slot, 'unlock_buy', { offer, shown }),
     activity: (activity) => edge(slot, 'set_activity', { activity }),
     eat: (item) => edge(slot, 'eat', { item }),
     /* src/session/trade-intents.js, job-quotes.js (the Work window's Jobs list), while the client has them */

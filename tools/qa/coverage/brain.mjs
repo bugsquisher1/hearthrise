@@ -162,7 +162,7 @@ const RULES = [
       const seed = !!it.seed;
       const gear = it.slot && wornByRole(item, role) && (Number(it.reqLv) || 0) <= v.level && !v.worn[it.slot === 'ring' ? 'ring1' : it.slot];
       if (gear || (seed && (map.cropOfSeed.get(item) || {}).req <= (v.skills.farming || 1) && v.farm.some((p) => !p.crop))) {
-        return { type: 'buy', offer: s.id, qty: 1, key: 'buy:' + s.id, why: gear ? 'nothing on ' + it.slot + ' yet' : 'a seed for an empty plot' };
+        return { type: 'buy', offer: s.id, qty: 1, price: s.gold, key: 'buy:' + s.id, why: gear ? 'nothing on ' + it.slot + ' yet' : 'a seed for an empty plot' };
       }
     }
     return null;
@@ -174,7 +174,7 @@ const RULES = [
       if (s.verb !== 'unlock_buy' || !['property', 'plot', 'room'].includes(s.table) || mem.bought.has(s.id) || tried(mem, 'build:' + s.id)) continue;
       if (v.gold - s.gold < PACE.keepGold * 2) continue;
       if (!s.items.every((c) => owned(v, c.id) >= c.qty)) continue;
-      return { type: 'unlock', offer: s.id, key: 'build:' + s.id, why: s.name + ': the purse and the bag can pay it' };
+      return { type: 'unlock', offer: s.id, price: s.gold, key: 'build:' + s.id, why: s.name + ': the purse and the bag can pay it' };
     }
     /* the server's own next buys, at the server's price: a storage chest, the next hero, the land's next tier */
     const c = v.depotNext;

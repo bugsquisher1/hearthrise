@@ -5820,3 +5820,12 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *Restating a pinned function breaks its pins.* 1162 first restated hr_lb_skills to drop the board; 1079's pins went red. The board ranks nobody without the skill (the Stonemason precedent), so it was left and owed.
 5. *A comment can move an edge ceiling.* edge-bundle measures the packed bytes; after `--write` a longer comment in src/core/pacing.js was over by 4 bytes. Lock the cut in last.
 6. *Handoffs:* HANDOFFS 2026-12-05 (apply order 1160-1166, the owed machinery), CONFLICTS 2026-12-05 (six design calls), S-79.
+
+## 2026-12-06 lane/engine-movement: stop to shoot, one hero a tile, the way in, a pack on the way
+1. *A goal re-picked every sub-step is the jitter, whatever it scores.* The kiter's retreat had no clock and no claim, so its best tile flipped as it and its chaser moved, and at a dead end flipped through the chaser. A move it chooses is now its claimed `spot`, walked to the end unless the spot goes bad (the tank's plantOpen precedent: reuse the persisted claim, add no field).
+2. *"Never past the chaser" is a destination rule AND a path rule.* The way must not run along another monster's reach, and the tile must not lie toward the monster on it; either alone let the hero round its attacker (a two-wide lane, or the open room at distance 2).
+3. *A literal design rule has a measured price; build it, then hand the price over.* Stepping off only at melee costs lone shooters blows in rooms with nowhere to step (the Sewer 2-3x); the matrix's medians moved 1-5%. The lever and the alternative went to the designer, not into the code.
+4. *A detour pull needs no new state.* The pocket a fight is on is the pulled pack's (`aggro`, already persisted); a cleared detour keeps `routeIdx`, so the route goes on where it was bound.
+5. *Read what the QA named before believing its cause.* "A* tie-break" was a planned-through-the-pack bump, a 0.5 s blocked wait and a sidestep; planning the way in round standing monsters cut it to zero.
+6. *Fixtures encode the old walk.* h1's corridor start walks past two packs; cases about the route's own pull now stand only P0's pack (onlyPack, EAST_ROOM_START), cases about the new rule run the real Sewer.
+7. *Handoffs:* CONFLICTS 2026-12-06 lane/engine-movement (three designer calls), HANDOFFS 2026-12-06 (edge deploy, view lane).

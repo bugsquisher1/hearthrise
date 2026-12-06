@@ -403,9 +403,9 @@ const walkingToSpot = (h) => !!h.spot && (h.spot[0] !== h.x || h.spot[1] !== h.y
 /**
  * KEEP THE DISTANCE, STOP TO SHOOT (spec §3.2 #5, #7-9; RO-10..13; the Coordinator's rule 2026-12-06, the header). A kiter moves only
  * to step off a monster in melee with it or to regain its range, walks the move to its end (its claimed spot), and stops:
- *   a move it chose      walked to the end while its spot stays good (standable, unmarked, beside no monster) and its next step neither
- *                        walks into melee while its target is in range nor, in melee, stays as near (QA 2026-12-06 #3: a shooter
- *                        stepped into the pack charging it)
+ *   a move it chose      walked to the end while its spot stays good (standable, unmarked, beside no monster) and its next step keeps
+ *                        clear (`clear`, below); out of melee and out of range it walks on to regain its range (QA 2026-12-06 #3: a
+ *                        shooter stepped into the pack charging it)
  *   in melee             a monster nearer than min(dist, KITE.minGap), one beside it: it STEPS OFF (stepAway)
  *   its target in range  it stands and shoots; a monster walking at it is no reason to move until it is in melee
  *   out of range         (leashed monsters cannot come out) it closes in to the nearest standable tile from which the nearest
@@ -469,12 +469,13 @@ function keepDistance(inst, h, mons, marked) {
 }
 
 /*
- * STEP OFF (keepDistance, in melee): to the tile within KITE.searchRadius moves it can reach WITHOUT passing beside a monster, AWAY from
- * the pack centre (KITE.awayMin) and never toward a monster beside it, standable and unmarked, that best restores its distance
- * (`dist` + 1, KITE.shortPenalty a tile short) and sees a monster (KITE.noSightPenalty), nearest first. It claims the tile (its spot)
- * and walks there. With no such tile (a dead end, a monster on each side) it stands and fights where it is: it never runs back past the
- * monster chasing it (QA 2026-12-06 #1: a lone shooter shuttled up and down a corridor past its chaser, re-aiming every sub-step, and at
- * every dead end the best tile flipped to the far side, through the monster).
+ * STEP OFF (keepDistance, in melee): to the tile within KITE.searchRadius moves it can reach on a clear way (keepDistance `clear`),
+ * never toward a monster beside it, standable, unmarked and out of melee, AWAY from the pack centre (KITE.awayMin) when it can (else
+ * along a wall), that best restores its distance (`dist` + 1, KITE.shortPenalty a tile short), sees a monster (KITE.noSightPenalty) and
+ * leads on (KITE.deadEndPenalty), nearest first. It claims the tile (its spot) and walks there. With no such tile (a dead end, the area's
+ * edge, a monster on each side) it stands and fights where it is: it never runs back past the monster chasing it (QA 2026-12-06 #1: a lone
+ * shooter shuttled up and down a corridor past its chaser, re-aiming every sub-step, and at every dead end the best tile flipped to the
+ * far side, through the monster).
  */
 const LOOK = 2;
 function stepAway(inst, h, mons, marked, gap, minGap, clear) {

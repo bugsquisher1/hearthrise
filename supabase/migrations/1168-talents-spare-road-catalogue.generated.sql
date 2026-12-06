@@ -15,7 +15,7 @@
 --   hr_talent_open         7 open roads, hr_talent_disciplines 12 role keys
 -- HELD: 0 rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 
--- ORDER: the sequence in its name (1155-talents-spare-road-catalogue.generated.sql); the tables' first copy is 1064-roads-sample-catalogue.generated.sql. LIT: after
+-- ORDER: the sequence in its name (1168-talents-spare-road-catalogue.generated.sql); the tables' first copy is 1064-roads-sample-catalogue.generated.sql. LIT: after
 -- 1141-talents-armed.sql (the settle reads the build and the standing rule's inputs; §0 refuses a chain without it) and after the hr-accrue
 -- that plays the standing rule (src/core/talents.js standingBuild). Idempotent: tables made if missing and their rows rewritten whole, so a
 -- second apply is byte-identical. No begin/commit (CLAUDE.md §2).
@@ -79,7 +79,7 @@ begin
   foreach v_t in array array['hr_talent_rules', 'hr_talent_nodes', 'hr_talent_options', 'hr_talent_suggest', 'hr_talent_open', 'hr_talent_disciplines'] loop
     execute format('alter table public.%I enable row level security', v_t);
     execute format('revoke all on public.%I from public, anon, authenticated, service_role', v_t);
-    execute format('comment on table public.%I is %L', v_t, '1155-talents-spare-road-catalogue.generated.sql: the Roads catalogue (src/data/talents.js through tools/gen-talents.mjs).');
+    execute format('comment on table public.%I is %L', v_t, '1168-talents-spare-road-catalogue.generated.sql: the Roads catalogue (src/data/talents.js through tools/gen-talents.mjs).');
   end loop;
 end $mig$;
 

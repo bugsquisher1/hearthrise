@@ -43,9 +43,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    LIT (lane/undertow-road, 2026-12-05): 1151-talents-live-catalogue, after 1141 and the Undertow cut (1148-1150: every live move has its road).
    THE ROAD FOLLOWS THE BAR (lane/talents-ux, 2026-12-05, QA pass 18 P2-4): 1154-talents-bar-road-catalogue, hr_talent_suggest walking the roads
    of each weapon's default bar first (src/core/talents.js roadsFor and barMovesOf).
-   SPARE MANA LAST (lane/playtest-fixes, 2026-12-06, fast-forward playtest P1-3): 1155-talents-spare-road-catalogue, a bar move held back for
+   SPARE MANA LAST (lane/playtest-fixes, 2026-12-06, fast-forward playtest P1-3): 1168-talents-spare-road-catalogue, a bar move held back for
    spare mana walked after the bar's others (a mage: Fireball first). */
-export const OUT_NAME = '1155-talents-spare-road-catalogue.generated.sql';
+export const OUT_NAME = '1168-talents-spare-road-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 

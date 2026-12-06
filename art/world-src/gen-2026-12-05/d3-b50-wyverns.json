@@ -1,0 +1,349 @@
+{
+ "conc": 4,
+ "jobs": {
+  "ledge_wyvern": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "ledge_wyvern",
+   "body": {
+    "description": "a thin wiry ledge wyvern with a long slender neck, pale blue-grey scales, narrow wings folded high, a long whip tail, poised to spit, standing on its two hind legs facing the viewer, seen from the same high three-quarter angle as the reference creature, single color black outline, nothing else appears in the frame",
+    "name": "ledge_wyvern v1",
+    "view": "high top-down",
+    "image_size": {
+     "width": 52,
+     "height": 52
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d3-b50/fledgling-v2/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style only: outline, shading, angle and pixel size of the game creatures; the same family as this wyvern"
+    }
+   }
+  },
+  "bull_wyvern": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "bull_wyvern",
+   "body": {
+    "description": "a huge old bull wyvern, heavy and slow, thick scarred brown-grey hide, a broad horned head, wings folded, a massive tail ending in bony spurs, standing on its two hind legs facing the viewer, seen from the same high three-quarter angle as the reference creature, single color black outline, nothing else appears in the frame",
+    "name": "bull_wyvern v1",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d3-b50/fledgling-v2/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style only: outline, shading, angle and pixel size of the game creatures; the same family as this wyvern"
+    }
+   }
+  },
+  "crag_wyvern": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "crag_wyvern",
+   "body": {
+    "description": "a grown crag wyvern, lean and strong, dark slate-green scales, a faint orange ember glow in its throat, wings folded, a barbed tail, standing on its two hind legs facing the viewer, seen from the same high three-quarter angle as the reference creature, single color black outline, nothing else appears in the frame",
+    "name": "crag_wyvern v1",
+    "view": "high top-down",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d3-b50/fledgling-v2/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style only: outline, shading, angle and pixel size of the game creatures; the same family as this wyvern"
+    }
+   }
+  },
+  "brood_wyvern": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "brood_wyvern",
+   "body": {
+    "description": "a big brood mother wyvern, heavy-bellied, dark green-black scales, a bony crest along her head and back, wings half spread protectively, a thick tail, standing on its two hind legs facing the viewer, seen from the same high three-quarter angle as the reference creature, single color black outline, nothing else appears in the frame",
+    "name": "brood_wyvern v1",
+    "view": "high top-down",
+    "image_size": {
+     "width": 60,
+     "height": 60
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d3-b50/fledgling-v2/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "style only: outline, shading, angle and pixel size of the game creatures; the same family as this wyvern"
+    }
+   }
+  }
+ }
+}

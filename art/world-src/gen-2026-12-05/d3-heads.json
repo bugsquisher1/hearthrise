@@ -1,0 +1,7 @@
+{ "description": "a monster head portrait icon for the bestiary, the head and neck only, facing three-quarters left, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+  "groups": { "d3-wyvern-heads": { "styles": ["../../../assets/icons-bundle/pixel/heads/grayjaw.png", "../../../assets/icons-bundle/pixel/heads/dire_gray.png", "../../../assets/icons-bundle/pixel/heads/carrion_crow.png", "../../../assets/icons-bundle/pixel/heads/brook_bear.png"], "items": {
+    "wyvern_fledgling": "a young wyvern's head, small grey scales, big yellow eyes, short stubby horns, a scrawny neck",
+    "ledge_wyvern": "a thin wyvern's head on a long slender neck, pale blue-grey scales, narrow snout, mouth open to spit",
+    "bull_wyvern": "a huge old wyvern's head, thick scarred brown-grey hide, broad jaw, two heavy curved horns",
+    "crag_wyvern": "a lean wyvern's head, dark slate-green scales, an orange ember glow in the open mouth",
+    "brood_wyvern": "a big female wyvern's head, dark green-black scales, a bony crest down the back of the head" } } } }

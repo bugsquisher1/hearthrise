@@ -1,0 +1,660 @@
+{
+ "calls": {
+  "sweeps_coat-west-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "cd0f32c9-8e8e-4a99-859f-5b2b9bfc8195"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4280
+  },
+  "sweeps_coat-north-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "306b38fa-fe24-4314-80eb-6f435bf9ff03"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4278
+  },
+  "sweeps_coat-south-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "59774d53-4b1e-4427-8dca-753b32837b97"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4278
+  },
+  "sweeps_coat-east-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "95971f54-763e-417f-8377-31fa7de642bc"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4280
+  },
+  "sweeps_coat-east-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "13c451dd-a040-4f81-9822-0600fda8bc94"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4280
+  },
+  "sweeps_coat-west-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "865aeb8a-35d0-4610-b4be-5d42cf2c4fd4"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4276
+  },
+  "sweeps_coat-south-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0931b154-12dd-4500-b045-a1f335aa7e5d"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4276
+  },
+  "sweeps_coat-north-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "abbf1669-2206-4c7a-94bc-da0b917cbd5f"
+    ]
+   ],
+   "balance_before": 4284,
+   "balance_after_submit": 4284,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4280
+  },
+  "flamebearer-south-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "1c68e6f1-2e48-4df0-9ec1-d143f0d6d428"
+    ]
+   ],
+   "balance_before": 4280,
+   "balance_after_submit": 4279,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4271
+  },
+  "flamebearer-east-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "480e8e85-2c1e-4944-b7ba-bc5a746660d0"
+    ]
+   ],
+   "balance_before": 4280,
+   "balance_after_submit": 4279,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4271
+  },
+  "flamebearer-south-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a016edfc-5267-433f-a5db-00f4b0a00b07"
+    ]
+   ],
+   "balance_before": 4280,
+   "balance_after_submit": 4279,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4271
+  },
+  "flamebearer-east-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9fee84de-caeb-4ade-9208-072213d6581b"
+    ]
+   ],
+   "balance_before": 4280,
+   "balance_after_submit": 4279,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4271
+  },
+  "flamebearer-north-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "918aa538-32fa-486a-bce2-7bebf650816a"
+    ]
+   ],
+   "balance_before": 4278,
+   "balance_after_submit": 4278,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4270
+  },
+  "flamebearer-north-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f30d11c7-44f4-43a1-9b7a-895344243bd2"
+    ]
+   ],
+   "balance_before": 4278,
+   "balance_after_submit": 4278,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4271
+  },
+  "flamebearer-west-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "359243be-b182-4660-b961-5a15ebcec6cf"
+    ]
+   ],
+   "balance_before": 4276,
+   "balance_after_submit": 4276,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4268
+  },
+  "flamebearer-west-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "129629f9-a04a-4fa0-91a0-2203101efcf9"
+    ]
+   ],
+   "balance_before": 4276,
+   "balance_after_submit": 4276,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4268
+  },
+  "emberkeeper-south-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "927738ae-c572-4ff0-8076-5a68fc13020f"
+    ]
+   ],
+   "balance_before": 4271,
+   "balance_after_submit": 4271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4267
+  },
+  "emberkeeper-south-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8c68f20b-c7f3-4f6f-9792-160537a6a867"
+    ]
+   ],
+   "balance_before": 4271,
+   "balance_after_submit": 4271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4260
+  },
+  "emberkeeper-east-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f1a9ca32-3fa9-4258-a55c-b347442806a8"
+    ]
+   ],
+   "balance_before": 4271,
+   "balance_after_submit": 4271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4265
+  },
+  "emberkeeper-east-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6a7db62a-09be-46f8-a9ea-32f372925ccf"
+    ]
+   ],
+   "balance_before": 4271,
+   "balance_after_submit": 4271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4264
+  },
+  "emberkeeper-north-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3b81e52b-9e51-4098-91b8-11334b22e121"
+    ]
+   ],
+   "balance_before": 4271,
+   "balance_after_submit": 4271,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4263
+  },
+  "emberkeeper-north-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "109b305f-5db5-4d14-ae6e-ddf91881d633"
+    ]
+   ],
+   "balance_before": 4270,
+   "balance_after_submit": 4270,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4265
+  },
+  "emberkeeper-west-t2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "24504d87-420f-45f6-9638-98cd2861f641"
+    ]
+   ],
+   "balance_before": 4268,
+   "balance_after_submit": 4268,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4261
+  },
+  "emberkeeper-west-t1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a0c3bed7-6192-42b9-9092-038fc5216848"
+    ]
+   ],
+   "balance_before": 4268,
+   "balance_after_submit": 4268,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4262
+  },
+  "ranger-south-t1": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "jobs": [
+    [
+     "south",
+     "4f353e6d-e30c-41af-be73-ba09f15ed19d"
+    ]
+   ],
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "group": "e057aac1-7925-42ce-8ffd-449882823fa3",
+   "balance_before": 4267,
+   "balance_after_submit": 4267,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4255
+  },
+  "ranger-west-t1": {
+   "path": "/objects/0934ce5c-0838-4b3e-9b53-16e9e9504489/animations",
+   "jobs": [
+    [
+     "west",
+     "0141ef1c-03aa-4f3b-9d2a-3eeebf6b662c"
+    ]
+   ],
+   "object": "0934ce5c-0838-4b3e-9b53-16e9e9504489",
+   "group": "64fb2e7f-298c-4617-97fd-61d013a7af0b",
+   "balance_before": 4265,
+   "balance_after_submit": 4265,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4260
+  },
+  "sorcerer-west-t1": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "jobs": [
+    [
+     "west",
+     "27ded9fc-b3d8-4807-b7a1-e07df57b2736"
+    ]
+   ],
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "group": "11e981b1-5226-473e-8a77-4f8a1d790e45",
+   "balance_before": 4265,
+   "balance_after_submit": 4264,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4257
+  },
+  "witch-west-t1": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "jobs": [
+    [
+     "west",
+     "3b6476b2-7493-4ca5-9179-c31b04d967fa"
+    ]
+   ],
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "group": "b3764426-d1f8-44b7-8bb8-50e3fa477a7b",
+   "balance_before": 4264,
+   "balance_after_submit": 4264,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4260
+  },
+  "brute-west-t1": {
+   "path": "/objects/26e7de23-83d3-418b-aaa4-356cafae4fe5/animations",
+   "jobs": [
+    [
+     "west",
+     "b29428ee-497b-475a-ab0e-c6f16cf6f588"
+    ]
+   ],
+   "object": "26e7de23-83d3-418b-aaa4-356cafae4fe5",
+   "group": "2c696d73-376b-4606-89cc-413d04a5b89f",
+   "balance_before": 4263,
+   "balance_after_submit": 4262,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4255
+  },
+  "berserker-west-t1": {
+   "path": "/objects/6e27fec6-ce0d-4320-9b6e-753ab0b8518f/animations",
+   "jobs": [
+    [
+     "west",
+     "fef76376-797e-4e6b-aa98-b7ab7c8a962e"
+    ]
+   ],
+   "object": "6e27fec6-ce0d-4320-9b6e-753ab0b8518f",
+   "group": "7a0e127d-7767-477e-9abd-fa3f45f9458f",
+   "balance_before": 4262,
+   "balance_after_submit": 4262,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4252
+  },
+  "dawnward-east-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "east",
+     "b4b17d88-ff94-4a8a-a0c0-90ee7be57651"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "685541f3-61ab-4873-8ec0-5157dfc2286b",
+   "balance_before": 4261,
+   "balance_after_submit": 4260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4254
+  },
+  "dawnward-west-t1": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "west",
+     "39239ad6-ead7-442f-ab08-3688b3dfc29b"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "928c333c-ca70-4cf3-9751-18a25c2b52f8",
+   "balance_before": 4260,
+   "balance_after_submit": 4260,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4253
+  },
+  "emberkeeper-south-t3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "82bada09-149d-4b5f-904f-b229dd75ff92"
+    ]
+   ],
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4249
+  },
+  "sweeps_coat-north-t3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7c608c52-57ca-4f2a-b138-2b1bd871cc05"
+    ]
+   ],
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4246
+  },
+  "flamebearer-south-t3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "65e44a66-50ca-46c5-855c-91648c1e0fab"
+    ]
+   ],
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4247
+  },
+  "witch-west-t2": {
+   "path": "/objects/85ae81a0-1164-4a49-9101-48960535f0bc/animations",
+   "jobs": [
+    [
+     "west",
+     "46ac9293-e2b2-4a1f-85a9-148861cc6b67"
+    ]
+   ],
+   "object": "85ae81a0-1164-4a49-9101-48960535f0bc",
+   "group": "8fe51672-de9a-4b25-92f5-8806296cdcb2",
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4249
+  },
+  "emberkeeper-north-t3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7cff3f4f-e7d0-4738-99b0-e7970ffb8524"
+    ]
+   ],
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4249
+  },
+  "flamebearer-north-t3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a290e600-8806-4a14-a83d-8d552a0efcce"
+    ]
+   ],
+   "balance_before": 4252,
+   "balance_after_submit": 4252,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4247
+  }
+ },
+ "balance_after_all": 4246,
+ "lane": "lane/art-gen-2026-12-05 batch 3 (2026-12-06): A1 hero attack re-rolls for the 3 unarmed outfits (animate-with-text-v3 from their own stills, up to 3 tries a facing) and A2 the 8 armed facings cut for turning to the viewer (object route)",
+ "picks": {
+  "sweeps_coat south": "t2 (clean shove, no sparks)",
+  "sweeps_coat east": "t2 (side-on throughout)",
+  "sweeps_coat west": "t2",
+  "flamebearer east": "t1 (punch extends, side-on)",
+  "flamebearer west": "t1",
+  "emberkeeper east": "t2",
+  "emberkeeper west": "t1",
+  "ranger south": "t1",
+  "ranger west": "t1",
+  "sorcerer west": "t1 (the crystal flash is the staff's own, body holds)",
+  "witch west": "t2 (t1 refused: a white spark at the wand)",
+  "brute west": "t1",
+  "berserker west": "t1 (weak: the axes move little)",
+  "dawnward east": "t1",
+  "dawnward west": "t1"
+ },
+ "rejects": {
+  "sweeps_coat south t1": "sparks over the head",
+  "sweeps_coat north t1,t2,t3": "a flame or burst above the head in all three",
+  "flamebearer south t1,t2,t3": "fire in t1, a white star in t2, a flame sword in t3",
+  "flamebearer north t1,t2,t3": "fire above the head in all three",
+  "flamebearer east t2": "white sparks",
+  "emberkeeper south t1,t2,t3": "sparks; t2 turns side-on; t3 a fireball",
+  "emberkeeper north t1,t2,t3": "fire above the head",
+  "emberkeeper east t1": "sparks"
+ },
+ "failed": "5 facings failed all 3 tries: sweeps_coat north, flamebearer south and north, emberkeeper south and north. Naming fire to forbid it seems to invite it on these faction bodies. Next: interpolate from the still to an edited punch pose (edit-image-pro-flash, 5) as last_frame, with words that never name fire"
+}

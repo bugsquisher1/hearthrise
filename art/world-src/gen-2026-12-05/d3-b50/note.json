@@ -1,0 +1,152 @@
+{
+ "calls": {
+  "fledgling-frame": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "6a277fa9-13d8-4de4-b755-877c3245415e"
+    ]
+   ],
+   "object": "cc4e5d37-25ac-4aa1-92d9-27d59610aae1",
+   "balance_before": 4146,
+   "balance_after_submit": 4146,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 4141
+  },
+  "roost-floor": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "f87bdc6d-709c-4644-b0b0-1c03e73eba33"
+    ]
+   ],
+   "tileset": "09e454ce-39ee-4fd4-9ec2-b2da78156958",
+   "balance_before": 4146,
+   "balance_after_submit": 4146,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4126
+  },
+  "roost-ledge": {
+   "path": "/generate-image-v2",
+   "jobs": [
+    [
+     "one",
+     "1cc26c38-f830-43dc-97ea-f5d8d290296e"
+    ]
+   ],
+   "balance_before": 4146,
+   "balance_after_submit": 4146,
+   "usage": 10,
+   "status": "completed",
+   "frames": 4,
+   "done": true,
+   "balance_after": 4116
+  },
+  "fledgling-v2": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "77d345c0-2920-4096-b205-7f0cf25a94f6"
+    ]
+   ],
+   "object": "a547be0c-86f3-4fea-9277-65e3baf85f29",
+   "balance_before": 4106,
+   "balance_after_submit": 4106,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4100
+  },
+  "crag_wyvern": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "82e68452-2b02-4a80-91b5-3aad4296922f"
+    ]
+   ],
+   "object": "58fa131b-47f2-4f32-8ab2-a64b0405abbb",
+   "balance_before": 4100,
+   "balance_after_submit": 4100,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4069
+  },
+  "bull_wyvern": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "b08159e1-3d33-4919-9971-91de8c0dfe93"
+    ]
+   ],
+   "object": "cedc7efe-b6ad-4df1-9c6b-1c34585162a2",
+   "balance_before": 4100,
+   "balance_after_submit": 4100,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4069
+  },
+  "ledge_wyvern": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "52a61947-62df-432c-bb28-73cdb4101b66"
+    ]
+   ],
+   "object": "a47fa97e-384c-416c-96da-9f19017f0bdf",
+   "balance_before": 4100,
+   "balance_after_submit": 4100,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4069
+  },
+  "brood_wyvern": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "de553a95-4512-489b-8dba-636dae5c2990"
+    ]
+   ],
+   "object": "7ef9d90b-3b8f-4836-83c7-accac25bed4a",
+   "balance_before": 4100,
+   "balance_after_submit": 4100,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 4071
+  }
+ },
+ "balance_after_all": 4069,
+ "lane": "batch 3: brief 50 Wyvern Roost: its floor pair and ledge landmark before the bodies, then the five bodies as 8-direction pro-flash objects (6 gens each, the cheap route: one call draws the frame and the rotations)",
+ "read": {
+  "roost-floor": "rock half PASS (cracked grey crag slabs; run variety on import); grass half WEAK (came out grey-beige, not green-brown)",
+  "roost-ledge": "PASS: pick 0, a crag ledge holding a stick nest with bones and pale eggs, front-on; 2 is the alternate",
+  "fledgling-frame": "superseded: its expanded rotations did not match it (fledgling/note.json)",
+  "wyvern_fledgling (fledgling-v2)": "PASS: small grey young wyvern, the 8 facings agree",
+  "ledge_wyvern": "PASS: thin, pale blue-grey, long neck and tail",
+  "bull_wyvern": "PASS: the biggest, heavy, horned, spurred tail",
+  "crag_wyvern": "PASS: slate with an ember belly; the glow is large, read it on the dark ground",
+  "brood_wyvern": "PASS: black-winged, crested, the largest wingspan"
+ },
+ "ladder": "fledgling 48 < ledge 52 < crag 56 < brood 60 < bull 64 canvas"
+}

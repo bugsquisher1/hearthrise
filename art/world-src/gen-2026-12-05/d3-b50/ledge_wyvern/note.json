@@ -1,0 +1,166 @@
+{
+ "object": "a47fa97e-384c-416c-96da-9f19017f0bdf",
+ "subject": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales",
+ "calls": {
+  "expand": {
+   "balance_after": 4068
+  },
+  "idle": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "9e945f31-74fc-4b91-96b2-caea7bef77f2",
+   "subs": [
+    [
+     "south",
+     "c7d0f402-6da2-4db0-8809-860b384b6f58"
+    ],
+    [
+     "south-west",
+     "2beb1e10-43ea-47cd-be92-4ffcd96ce7fe"
+    ],
+    [
+     "west",
+     "856c42e8-0e1e-42e3-b028-31c5579feef4"
+    ],
+    [
+     "north-west",
+     "bbf8ae72-ae12-43ea-99b0-5125641241c9"
+    ],
+    [
+     "north",
+     "ed0749e0-6559-4bc8-9721-234ac1bd995a"
+    ],
+    [
+     "north-east",
+     "5af80d91-c9c9-4297-83b1-7ea2024c4df1"
+    ],
+    [
+     "east",
+     "8dba4164-222f-4fe5-87ec-dbfd3c8a3a78"
+    ],
+    [
+     "south-east",
+     "5b0709f5-0899-44c7-af8e-163a522645ca"
+    ]
+   ],
+   "balance_before": 4068,
+   "usage": 8,
+   "done": true,
+   "balance_after": 4053
+  },
+  "walk": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "08b9e96f-6f0c-4bb7-9475-854bd82bf960",
+   "subs": [
+    [
+     "south",
+     "d4addc94-ed46-4236-a5ea-fccfe8c80be0"
+    ],
+    [
+     "south-west",
+     "007cbb04-b6e1-4d1b-8661-cfd7275b1b13"
+    ],
+    [
+     "west",
+     "f487e8b5-4cca-49c6-9792-99a536564c59"
+    ],
+    [
+     "north-west",
+     "166ff93e-0f19-44d1-9f6b-dff299ac0939"
+    ],
+    [
+     "north",
+     "d7437577-aa22-4b7f-8e9b-6aef2f21aa21"
+    ],
+    [
+     "north-east",
+     "d9f1f777-9812-4f79-a0ba-83ac42e5b6b3"
+    ],
+    [
+     "east",
+     "520c310a-db76-48c8-9318-f2d879c8587a"
+    ],
+    [
+     "south-east",
+     "45143a66-5af9-4717-8bba-b3dcb47e4920"
+    ]
+   ],
+   "balance_before": 4053,
+   "usage": 8,
+   "done": true,
+   "balance_after": 4026
+  },
+  "attack": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales lunges forward and snaps its jaws at the target in front, then returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "group": "510d27fd-56a6-449c-be12-b484707ed8db",
+   "subs": [
+    [
+     "south",
+     "8939f872-a1d9-449f-a370-bbb636e05a64"
+    ],
+    [
+     "south-west",
+     "bf58fbec-70fe-46b1-9af2-b0da8db29e44"
+    ],
+    [
+     "west",
+     "24fc26b6-14e0-4eb4-b827-87e7f99c7bd5"
+    ],
+    [
+     "north-west",
+     "612a3822-8fc8-4aa2-ba10-10f5e9714d12"
+    ],
+    [
+     "north",
+     "d076c853-17bd-44fe-982d-1709ec8ffa9c"
+    ],
+    [
+     "north-east",
+     "b584fe16-2df0-495d-93c3-d705202a474d"
+    ],
+    [
+     "east",
+     "88169183-2589-4f38-a4ec-16a2c80939c6"
+    ],
+    [
+     "south-east",
+     "6d870351-da7c-448f-9e68-1f4a6f92365e"
+    ]
+   ],
+   "balance_before": 4026,
+   "usage": 8,
+   "done": true,
+   "balance_after": 4015
+  },
+  "hit": {
+   "action": "the thin wiry ledge wyvern with a long slender neck and pale blue-grey scales flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "9cecb9e6-913d-4a97-a9f3-190d34cd2dfc",
+   "subs": [
+    [
+     "east",
+     "e6ebddc4-278e-43b3-9527-10ba79d70fad"
+    ],
+    [
+     "north",
+     "6a733347-a489-4771-8099-89f5dff461ad"
+    ],
+    [
+     "west",
+     "7619177a-a3b5-4323-a38b-21bc0a8d4841"
+    ],
+    [
+     "north-east",
+     "b2db514e-5186-424b-a636-74bca736e6df"
+    ]
+   ],
+   "balance_before": 4015,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3965
+  },
+  "dead_pose": {
+   "job": "ff5dcf91-d89f-493f-a04a-00ef62fe4322",
+   "balance_before": 3965
+  }
+ },
+ "rot_kept": true
+}

@@ -1,0 +1,80 @@
+{
+ "calls": {
+  "barrows-chalk": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "467fbee9-6f08-4dd7-898c-2d0c3ed9cb73"
+    ]
+   ],
+   "tileset": "a61bfa92-d1b1-448b-940f-45a1364f4713",
+   "balance_before": 4206,
+   "balance_after_submit": 4206,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4161
+  },
+  "thicket-briar": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "532aef01-7670-4925-9a0a-f1d2d3015f53"
+    ]
+   ],
+   "tileset": "1b738fa1-c2ab-43a6-93b4-45b6bada07d0",
+   "balance_before": 4206,
+   "balance_after_submit": 4206,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4161
+  },
+  "glade-moss": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "8d6ff1ab-6b40-41e0-9f11-a8dabdb37ca6"
+    ]
+   ],
+   "tileset": "a41e2a6c-b2c2-4916-8347-3cfaa76354bc",
+   "balance_before": 4206,
+   "balance_after_submit": 4206,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4161
+  },
+  "wick-stubble": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "3cc47a7a-8a01-4568-8b93-ab7c7e73373e"
+    ]
+   ],
+   "tileset": "f10c4f97-2f83-4829-810f-c2f8036d430f",
+   "balance_before": 4206,
+   "balance_after_submit": 4206,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 4146
+  }
+ },
+ "balance_after_all": 4146,
+ "lane": "lane/art-gen-2026-12-05 batch 3: the failing floor halves re-rolled, chained to the passing halves by their terrain ids (lower_/upper_base_tile_id)",
+ "read": {
+  "wick-stubble": "PASS: dim straw stubble on the chained soil, low contrast, no bright sand. Wickstead pair A is done",
+  "glade-moss": "WEAK: a muted mid green now, still lighter than the shipped glade floor; take it with a one-step ramp lift down on import, or leave the old moss",
+  "thicket-briar": "FAIL (third roll of the briar): still a woven lattice. Stop generating it: build the briar wall from the briar clump props (d2 th_briar_s/m/l) or by script",
+  "barrows-chalk": "PASS: dull tan bare ground with flint, no longer white; it reads as bare earth more than chalk, which suits the barrows"
+ }
+}

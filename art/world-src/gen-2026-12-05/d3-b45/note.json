@@ -1,0 +1,105 @@
+{
+ "calls": {
+  "east-edit-a": {
+   "tool": "edit-image-pro-flash",
+   "src": "d2-b45/rot/east.png",
+   "description": "the same slime seen from its right side, facing right, a low rounded mound of dark green jelly, the rat skull and the small bones lying wholly inside the jelly well away from its edges, nothing sticks out of the jelly, a wet pale highlight on its upper left, the same colours and size, nothing else appears in the frame",
+   "job": "956a5553-a15b-452c-b0d8-ae54f3bd9542",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 4221,
+   "balance_after": 4216
+  },
+  "east-edit-b": {
+   "tool": "edit-image-pro-flash",
+   "src": "d2-b45/rot/south.png",
+   "description": "turn this slime to face right, seen from its side: a low rounded mound of dark green jelly, the rat skull small and wholly inside the jelly, nothing sticks out of the jelly, the same colours and size, nothing else appears in the frame",
+   "job": "ef43e2e6-9591-4546-b462-5b2b225fd148",
+   "status": "completed",
+   "usage": 5,
+   "balance_before": 4216,
+   "balance_after": 4211
+  },
+  "east-death": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d912616a-2c21-4c9b-aad0-65af96805fee"
+    ]
+   ],
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 4206
+  },
+  "east-attack": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "aa2e1e88-93da-402b-856e-38fe4d7e4471"
+    ]
+   ],
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 4210
+  },
+  "east-hit": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b5b90af1-7671-4aed-a980-b283f96bde9f"
+    ]
+   ],
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 4209
+  },
+  "east-walk": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "859fbb55-c745-429f-9418-310e22914f19"
+    ]
+   ],
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 4208
+  },
+  "east-idle": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f44eaa9a-5c37-4cae-bca7-6f94a66784c0"
+    ]
+   ],
+   "balance_before": 4211,
+   "balance_after_submit": 4211,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 4207
+  }
+ },
+ "balance_after_all": 4206
+}

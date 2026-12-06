@@ -1,0 +1,74 @@
+{
+ "calls": {
+  "d3-props": {
+   "object": "8d77c3bd-6f05-46cc-8c36-621c89ee86e3",
+   "ids": [
+    "wk_wheelbarrow",
+    "wk_turnip_heap",
+    "hf_drowned_shield",
+    "gl_mossy_trunk"
+   ],
+   "slots_n": 64,
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-fern.png",
+    "styles/p-litter.png"
+   ],
+   "note": "submitted by a run that died before writing its note (the folder did not exist; icons-batch now makes it first); frames read off the object",
+   "balance_before": 4246,
+   "status": "review",
+   "frames": 64,
+   "balance_after": 4221
+  },
+  "d3-traits": {
+   "slots_n": 64,
+   "job": "8adaef57-f2ef-4d4c-b339-34e99622b2ed",
+   "object": "8cd9d21d-52d1-406a-ac22-26af361b4cd4",
+   "styles": [
+    "d2-b49/picks/file_breaker.png",
+    "d2-b49/picks/full_wick.png",
+    "d2-b49/picks/captains_due.png"
+   ],
+   "ids": [
+    "soft_scale",
+    "worrier",
+    "pauper_share"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 4246,
+   "balance_after_submit": 4246,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4236,
+ "lane": "lane/art-gen-2026-12-05 batch 3: A3 prop re-rolls and A5 Trait re-rolls",
+ "override": {
+  "wk_wheelbarrow": "d3-props c40",
+  "wk_turnip_heap": "d3-props c09",
+  "hf_drowned_shield": "d3-props c02",
+  "gl_mossy_trunk": "d3-props c03",
+  "soft_scale": "d3-traits c00",
+  "worrier": "d3-traits c01",
+  "pauper_share": "d3-traits c02"
+ },
+ "read": {
+  "wk_wheelbarrow": "c40: the most level of the set, wheel and both legs on one line; every roll stays a three-quarter view, none is a true side view (if c40 still fails contact, draw the ground line level by script)",
+  "wk_turnip_heap": "c09: white roots with purple-red shoulders and green leaves, no longer radishes",
+  "hf_drowned_shield": "c02: a round shield, iron boss, broken rim, nothing under it",
+  "gl_mossy_trunk": "c03: one straight log left to right, moss on top",
+  "soft_scale": "c00: a cracked silver armour scale with a red arrow through it",
+  "worrier": "c01: a grey hound biting, blood under the jaw",
+  "pauper_share": "c02: a cracked bowl with one big gold coin"
+ },
+ "picks": {
+  "wk_wheelbarrow": "d3-props c40 (by eye)",
+  "wk_turnip_heap": "d3-props c09 (by eye)",
+  "hf_drowned_shield": "d3-props c02 (by eye)",
+  "gl_mossy_trunk": "d3-props c03 (by eye)",
+  "soft_scale": "d3-traits c00 (by eye)",
+  "worrier": "d3-traits c01 (by eye)",
+  "pauper_share": "d3-traits c02 (by eye)"
+ }
+}

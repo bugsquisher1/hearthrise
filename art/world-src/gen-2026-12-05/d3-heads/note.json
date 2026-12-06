@@ -1,0 +1,48 @@
+{
+ "calls": {
+  "d3-wyvern-heads": {
+   "slots_n": 64,
+   "job": "73b058c0-0e76-447a-8f20-4981ba76b3cb",
+   "object": "37e70af8-43db-4ac4-a34c-9caf131cbb48",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/grayjaw.png",
+    "../../../assets/icons-bundle/pixel/heads/dire_gray.png",
+    "../../../assets/icons-bundle/pixel/heads/carrion_crow.png",
+    "../../../assets/icons-bundle/pixel/heads/brook_bear.png"
+   ],
+   "ids": [
+    "wyvern_fledgling",
+    "ledge_wyvern",
+    "bull_wyvern",
+    "crag_wyvern",
+    "brood_wyvern"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 60, rest from the description",
+   "balance_before": 4068,
+   "balance_after_submit": 4068,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 4027,
+ "lane": "batch 3: brief 50, the five wyvern heads (Hunts and bestiary faces)",
+ "override": {
+  "wyvern_fledgling": "d3-wyvern-heads c00",
+  "ledge_wyvern": "d3-wyvern-heads c01",
+  "bull_wyvern": "d3-wyvern-heads c02",
+  "crag_wyvern": "d3-wyvern-heads c03",
+  "brood_wyvern": "d3-wyvern-heads c09"
+ },
+ "read": {
+  "all": "columns in slot order, each head matches its body's colours and horns",
+  "brood_wyvern": "WEAK: near-black on the dark sheet; lift one ramp step on import or re-roll lighter"
+ },
+ "picks": {
+  "wyvern_fledgling": "d3-wyvern-heads c00 (by eye)",
+  "ledge_wyvern": "d3-wyvern-heads c01 (by eye)",
+  "bull_wyvern": "d3-wyvern-heads c02 (by eye)",
+  "crag_wyvern": "d3-wyvern-heads c03 (by eye)",
+  "brood_wyvern": "d3-wyvern-heads c09 (by eye)"
+ }
+}

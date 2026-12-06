@@ -460,6 +460,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/boot-path-cut-2 with phone-fixes: sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134774,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
       }
     ],
     "town": [
@@ -1518,6 +1526,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 806029,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
       }
     ]
   }

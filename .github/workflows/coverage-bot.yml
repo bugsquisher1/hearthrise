@@ -6,7 +6,7 @@
 # leaves the runner), for HOURS in-game hours each, and reports coverage, stalls, refusals and pace.
 # Its 8 units (each solo hero, the crafter, the party) run one per job; the merge job writes one report.
 # Not a gate: it never blocks a push. It runs on every release branch and by hand (workflow_dispatch).
-# Read the result: the job summary, or the `coverage-report` artifact (coverage.md, coverage.json).
+# Read the result: the job summary, the merge job's log (between the COVERAGE REPORT lines), or the `coverage-report` artifact.
 # ============================================================
 name: coverage-bot
 
@@ -79,6 +79,8 @@ jobs:
         run: |
           node tools/qa/coverage/run.mjs --merge --out out
           cat out/coverage.md >> "$GITHUB_STEP_SUMMARY"
+          # the report in the log too: a reader with the API but no artifact host (a cloud thread's proxy) reads it from the job log
+          echo '===== COVERAGE REPORT ====='; cat out/coverage.md
       - uses: actions/upload-artifact@v4
         with:
           name: coverage-report

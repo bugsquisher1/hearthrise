@@ -130,13 +130,13 @@ export function primaryOf(st, id) {
   if (k === 'gear') { const s = equipSlotFor(id, st.eq); return s ? ['equip', equipWord(st.sc, s, id)] : null; }
   /* a food the bar never names while it buys the store's (fast-forward playtest 2026-12-06: 400 Cooked Shark carried 26 h, 3,111 store
      Lobster eaten): Put on the bar, in front of that store slot (bar-assign.js); Eat stays in the menu */
-  if (k === 'food') return foodToBar(st, id) ? ['bar', 'Put on the bar'] : ['eat', 'Eat'];
+  if (k === 'food') return foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')];
   /* ammo a weapon looses is LOADED (worn in the quiver: the bar's "loaded" shot spends it), never a slot of its own (the same playtest: 2,000
      Mithril Arrows offered only "Put on the bar", Bronze still loaded) */
   if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];
-  if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', 'Put on the bar'];
+  if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', t('prep.put_on_bar')];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
-  if (namedFuelOf(id)) return ['hearth', 'Burn'];
+  if (namedFuelOf(id)) return ['hearth', t('hearth.burn')];
   /* an outfit's bundle is USED (QA gate 2026-11-17: the strip offered only Sell for the Key Warden); once the server says the hero owns the
      outfit, the bundle is kept to sell or trade and Sell is its press */
   if (bundleOutfitOf(id) && !bundleUseBlock(st.cs, id)) return ['use', t('controls.use')];

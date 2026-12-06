@@ -928,9 +928,9 @@ async function selftest() {
       h('real').deaths === 1 && h('real').wallHours === 1 && h('real').lostHours > 0.9 && h('reenter').deaths > 5);
     /* 9b. the booked time: a hunt that ended in its first seconds books those seconds, never a minute (cell.mjs:408 before) */
     check('the booked time: the party books what it hunted (' + X.reenter.party.hours + ' h for ' + h('reenter').hours + ' hunted, ' + X.reenter.party.segments + ' hunts)', Math.abs(X.reenter.party.hours - h('reenter').hours) < 0.02 && Math.abs(X.real.party.hours - h('real').hours) < 0.02);
-    /* 9c. ruling 27-1 as amended: own heroes hunt on past a death unless the cell sets endTogether */
-    check('a death in a party: the rest hunt on (bow ' + h('apart', 0).hours + ' h after the hammer\'s ' + h('apart', 1).hours + ' h) unless they end together (bow ' + h('together', 0).hours + ' h, ' + Object.keys(h('together', 0).ended || {}).join(',') + ')',
-      h('apart', 0).hours > h('apart', 1).hours + 0.05 && (h('together', 0).ended || {}).party_member_died >= 1 && h('together', 0).hours <= h('together', 1).hours + 0.01);
+    /* 9c. a death ends alone under either party rule (hunt-sessions.js ENDS_ALONE, combat-sim.js cascadeFrom): the rest hunt on, endTogether or not */
+    check('a death in a party: the rest hunt on (bow ' + h('apart', 0).hours + ' h after the hammer\'s ' + h('apart', 1).hours + ' h), and still do when they end together (bow ' + h('together', 0).hours + ' h after ' + h('together', 1).hours + ' h, ' + Object.keys(h('together', 0).ended || {}).join(',') + ')',
+      h('apart', 0).hours > h('apart', 1).hours + 0.05 && h('together', 0).hours > h('together', 1).hours + 0.05 && !(h('together', 0).ended || {}).party_member_died);
     /* 9d. the ONE Blessing (lane/level-costs) cuts a death's Level XP loss by its cut, and is bought again at the hero's Level (src/core/wage.js) */
     const bw = h('blessed', 0), bl = await import(pathToFileURL(join(ROOT, 'src/data/blessings.js')).href), wg = await import(pathToFileURL(join(ROOT, 'src/core/wage.js')).href);
     const keep = 1 - bl.BLESSING.cutPm / 1000;

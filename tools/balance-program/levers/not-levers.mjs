@@ -94,7 +94,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/work-day.js#*', why:'calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window\'s days scanned): the hours are the levers (econ.work-day, econ.work-premium)' },
   /* player choice bounds and history */
   { at: 'src/data/hunt-sessions.js#SESSION_LIMITS', why: 'the hours a player may set a hunt to (1..24) and the bag lines shown' },
-  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
+  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#BAG_NEAR_FULL_PM', why: 'a nearly-full bag warning (Enter\'s ask, the checklist, the crier): moves no outcome' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
   { at: 'src/data/hunt-sessions.js#ANALYZER_RATE_AFTER_MS', why: 'when the analyzer shows a rate' }, { at: 'src/data/hunt-sessions.js#NO_FIGHT_END_MIN', why: 'a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix\'s TOOL RED' }, { at: 'src/data/hunt-sessions.js#NO_KILL_END_MIN', why: 'a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)' },
   { at: 'src/data/hunt-sessions.js#VALUE_HEADROOM', why: 'a server bound\'s headroom on a hunt\'s value' },
   { at: 'src/data/hunt-after.js#*', why: 'what a hero does after a hunt: the player\'s job counts and a grace' },

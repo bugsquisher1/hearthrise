@@ -116,8 +116,8 @@ Source: `art/world-src/gen-2026-12-05/` (the lane/art-gen-2026-12-05 branch). Im
   (WRITTEN by `art/world-src/gen-2026-12-05/d6-clip-rows.mjs` from `d6-import-list.json`; its header says how each lay is chosen), added to the
   rows of hunt-clips, barrow-clips and catacomb-clips by `withFacings` in `import-clips.mjs` (`--check` for drift). `d6-import-list.json` now carries a
   `status` on every row: 237 of its 249 passes are in the sheets, 12 are left (the three twin bodies' falls, which need a recolour, and the rat's north flinch).
-- **Seven title badges** `assets/icons-bundle/pixel/titles/<title id>.png` (`import-title-badges-2026-12-06.mjs`, `TITLE_ART` in `item-art.js`), on the
-  Titles tab of the Character window beside each row (`bits.js titleBadgeHtml`). `tests/pixel-icons.mjs` holds the list to exactly `TITLES`.
+- **Seven title badges** `assets/icons-bundle/pixel/titles/<title id>.png` (`import-title-badges-2026-12-06.mjs`, `TITLE_ART` in `src/shell/windows/character/title-art.js`, off the art manifests every page loads), on the
+  Titles tab of the Character window beside each row (`title-art.js titleBadgeHtml`). `tests/pixel-icons.mjs` holds the list to exactly `TITLES`.
 - **28 placeholder icons** replaced by PixelLab picks from `d4-icons/picks` (`ITEM_PICK_IDS_D4B`): the six named pieces, the cobalt and wolfram bars and ores,
   rune ore, the eight tempering salts, the five imbuements, the four ladder hatchets and the Duskwood codex. `twin-icons`, `ladder-icons`,
   `job-face-icons` and `named-piece-icons` no longer draw these ids (`withoutPicks`).

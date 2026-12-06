@@ -463,19 +463,51 @@
       },
       {
         "modules": 10,
+        "gzipBytes": 134774,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134775,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
+      },
+      {
+        "modules": 10,
         "gzipBytes": 134777,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+        "why": "lane/art-import-1206: the Titles tab's seven badges (src/shell/windows/character/title-art.js, 7 ids and one 32 px img cell on each title row) are the feature's own code in the game-half chunk, measured +0.1 KB gzip to town and the chunk split's rounding to sign-in; nothing a later import() could carry, the badge files load on use"
       },
       {
         "modules": 10,
-        "gzipBytes": 134851,
+        "gzipBytes": 134848,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+        "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134862,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "configure scroll fix: opaque sticky heads under the pin (hunt.css), rune section gated to the pick"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134864,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
       }
     ],
     "town": [
@@ -1537,19 +1569,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 805492,
+        "gzipBytes": 806029,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "art import f5606527: drakehide icons, the Glade hunter's blind and 51 creature flinch clips in the world art manifests (bytes of manifest)"
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
       },
       {
         "modules": 19,
-        "gzipBytes": 806058,
+        "gzipBytes": 806203,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
       },
       {
         "modules": 19,
@@ -1557,47 +1589,39 @@
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/sec-s80 (S-80 GO) onto main; re-measured on the merged tree"
+        "why": "hunt-overlap S12: scene.js draws a monster straight north or south of a hero aside (display rule, +0.2 KB)"
       },
       {
         "modules": 19,
-        "gzipBytes": 807497,
+        "gzipBytes": 806547,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
+        "why": "lane/art-import-1206: the Titles tab's seven badges (src/shell/windows/character/title-art.js, 7 ids and one 32 px img cell on each title row) are the feature's own code in the game-half chunk, measured +0.1 KB gzip to town and the chunk split's rounding to sign-in; nothing a later import() could carry, the badge files load on use"
       },
       {
         "modules": 19,
-        "gzipBytes": 807851,
+        "gzipBytes": 807773,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "view-movement: hunt scene/timeline fixes QA 12-06 #2 #6 #7 #8 (mid-step swing, far-correction fade, engaged-only S12, track pace)"
+        "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
       },
       {
         "modules": 19,
-        "gzipBytes": 807959,
+        "gzipBytes": 807787,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "view-movement: a monster's ranged shot draws a projectile (Tyler 12-06 kobolds), +0.1 KB"
+        "why": "configure scroll fix: opaque sticky heads under the pin (hunt.css), rune section gated to the pick"
       },
       {
         "modules": 19,
-        "gzipBytes": 808256,
+        "gzipBytes": 808434,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 808420,
-        "files": 29,
-        "rounds": 3,
-        "on": "2026-12-06",
-        "why": "portrait-facing: per-sheet pixel hash in atlas image URLs so an art import can never serve a stale sheet (+0.2 KB)"
+        "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
       }
     ]
   }

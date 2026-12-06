@@ -215,6 +215,9 @@ const IN_TOWN = { kind: 'in_town' }, HUNTING = { kind: 'hunting' };
 /* THE FIRST SEWER HUNT'S BEATS (lane/teach-first-hunt): in a party, in the Sewer, `s` seconds into the hunt by the server's clock */
 const SEWER = 'millrace_sewer';
 const SEWER_AT = (s) => [{ kind: 'in_party' }, { kind: 'hunt_for', hunt: SEWER, min: s * 1000 }];
+/* ...and the three that wait for the moment they matter (02-architecture 8b.5: six cards in four minutes read as a tour): in a party,
+   hunting, the first time the hero's Target or Distance leaves its role's default (the server's setting), or the party first falls back */
+const AT_MOMENT = (fact) => [{ kind: 'in_party' }, HUNTING, fact];
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the Thicket is where a hero has time to read, and the second return is when a bag has something to decide about. */
 const THICKET_BEHIND = { kind: 'been', hunt: THICKET };
@@ -331,9 +334,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('sewer_party', t('coach.sewer_party_title'), t('coach.sewer_party_any'),
     'world', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(0), hooks: ['[data-hs-widget="party"]'] }),
   step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(30), hooks: ['.hb-pl-row.is-target select'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
   step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(60), hooks: ['[data-coach-hook="distance"]'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'distance_changed' }), hooks: ['[data-coach-hook="distance"]'] }),
   step('sewer_bar', t('coach.sewer_bar_title'), t('coach.sewer_bar'),
     'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(120) }),
   step('sewer_bars', t('coach.sewer_bars_title'), t('coach.sewer_bars_any'),
@@ -341,7 +344,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* WHO THE MONSTERS GO AFTER (Tyler 2026-12-06: "mobs are always going after the healer, players need to understand WHY"): no threat meter
      (targeting.js), a shooter on the farthest hero (shooters.js), so the healer at Distance 5 is the kobolds' mark. The options, on the real controls. */
   step('sewer_aggro', t('coach.sewer_aggro_title'), t('coach.sewer_aggro'),
-    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(240), hooks: ['[data-coach-hook="distance"]'] }),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'fell_back' }), hooks: ['[data-coach-hook="distance"]'] }),
   /* the per-hour rows wait 10 minutes (hud.an_later), so the card does too: it speaks once the numbers it names are on screen */
   step('sewer_analyzer', t('coach.sewer_analyzer_title'), t('coach.sewer_analyzer'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
@@ -813,6 +816,8 @@ const FACTS = Object.freeze({
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
+  target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
+  distance_changed: (p, f) => (Number.isInteger(f.distance) && ROLE_DEFAULTS[f.role] ? f.distance !== ROLE_DEFAULTS[f.role].dist : null),
   stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
   /* this hunt, as the analyzer counts it */
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
@@ -1165,7 +1170,7 @@ const SAY = Object.freeze({
   /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
   sewer_target: (f) => {
     const tank = sewerSeats(f).find((s) => s.role === 'tank' && s.name !== f.name);
-    return tank && f.targetMode === 'follow' && f.role !== 'tank' ? { text: t('coach.sewer_target', { tank: tank.name }) } : null;
+    return { text: tank && f.targetMode === 'follow' && f.role !== 'tank' ? t('coach.sewer_target', { tank: tank.name }) : t('coach.sewer_target_any') };
   },
   /* another hero's tab: the healer's first (the bar that matters most to a party), else any other seat on this account's strip */
   sewer_bars: (f) => {

@@ -183,9 +183,10 @@ export async function rules(base) {
     const lessonAt = (sec, more) => { const c = T.currentCard(at(sec, more)); return c && c.id.startsWith('sewer_') ? T.cardFor(c, at(sec, more)) : null; };
     const walked = [];
     for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
-      const c = lessonAt(sec);
+      /* the moments: the Target pressed at 31 s, the Distance at 61 s, the first fall back at 241 s */
+      const c = lessonAt(sec, { ...(sec >= 31 ? { targetMode: 'nearest' } : {}), ...(sec >= 61 ? { distance: 2 } : {}), ...(sec >= 241 ? { falls: 1 } : {}) });
       if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'You hit up close, Cade holds the monsters, Tess heals and Wyn shoots from the back. Each hero fights by its own bar.') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
-        if (c.id === 'sewer_target' && !/Cade is fighting/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
+        if (c.id === 'sewer_target' && !/^Target picks/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
         if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung'); }
     }
     /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
@@ -194,11 +195,12 @@ export async function rules(base) {
     read.clear();
     const solo = lessonAt(900, { inParty: false, partySeats: [] });
     if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
-    const own = T.currentCard(at(45, { targetMode: 'nearest' }));
-    read.add('sewer_party');
-    const own2 = T.currentCard(at(45, { targetMode: 'nearest' }));
-    if (own2 && own2.id === 'sewer_target') fails.push('TO-10 a hero on its own Target is told it follows the tank');
-    if (!own) fails.push('TO-10 CONTROL: no card at all 45 s into a party\'s first Sewer hunt');
+    /* nobody pressed Target: no Target card however long the hunt runs; pressed to Nearest, it never says the hero follows the tank */
+    read.add('sewer_party'); read.add('sewer_bar'); read.add('sewer_bars');
+    const idle = T.currentCard(at(500, { distance: 1 }));
+    if (idle && idle.id === 'sewer_target') fails.push('TO-10 the Target card shows with no press on Target');
+    const own = T.cardFor(T.currentCard(at(45, { targetMode: 'nearest' })), at(45, { targetMode: 'nearest' }));
+    if (!own || own.id !== 'sewer_target' || /Cade/.test(own.text)) fails.push('TO-10 a hero on its own Target reads ' + JSON.stringify(own && own.text));
     /* ...and the coach's facts carry the server's seats, each with the role its weapon plays (party-sections.js) */
     const S = await imp('src/session/tutorial-sections.js');
     const cs10 = hero(0, null), env10 = cs10.record.data;

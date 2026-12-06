@@ -5,7 +5,7 @@
 // One row a job kind (src/data/trades.js KINDS; a job is its kind at a band, so Cook Shrimp and Cook Trout share the meal row). `why` is one
 // plain sentence, said like a player telling a friend. The numbers beside it in the Work window's card (your cost per 100 against the
 // shop's price, what the shop pays, what it feeds and the hunting it covers) are computed there from the server's quote and the catalogue,
-// never written here (work-why.js). tests/job-whys.mjs fails when a job the server can run has no row, and on banned words.
+// never written here (work-why.js): a row names no count or duration (JW-NUMS). tests/job-whys.mjs fails when a job the server can run has no row, and on banned words.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -15,7 +15,7 @@ export const JOB_WHYS = Object.freeze({
   fish: 'Raw fish is what you cook into food. Catch it yourself and your meals cost you almost nothing.',
   grain: 'Turnips and the like get pressed into drinks. A free crop is the cheapest way to keep drinks on your bar.',
   rune_stone: 'Rune essence is the raw stone for every rune you will ever cut. No essence, no runes.',
-  meal: 'Food keeps your heroes going on a hunt. One batch covers about an hour of hunting, and cooking it yourself beats the shop price.',
+  meal: 'Food keeps your heroes going on a hunt. Cooking it yourself beats the shop price, and the card shows how long a stack lasts.',
   drink: 'Drinks fill the same slot as food, so cooking both lets you hunt longer between trips to town.',
   bar: 'Bars feed everything a smith makes. Arrowheads, whetstones and tempering salts all start here.',
   honing_stone: 'Whetstones are the charges your melee heroes burn while they hunt. Grinding your own is much cheaper than buying them.',
@@ -24,9 +24,9 @@ export const JOB_WHYS = Object.freeze({
   shaft: 'Planks are the other half of an arrow. Sawing them is quick and keeps your fletcher busy.',
   arrow: 'Arrows are what your bow heroes shoot. Making your own costs a fraction of the shop and lets you hunt as long as you like.',
   bolt: 'Bolts are what your crossbow heroes shoot. Make them yourself and you never run dry halfway through a hunt.',
-  cut_stone: 'Blank runes are the base every chalked rune is cut from. One batch of essence turns into a pile of blanks.',
+  cut_stone: 'Blank runes are the base every chalked rune is cut from. A little essence turns into a pile of blanks.',
   rune_fire: 'Fire runes are what your mages cast with. Cutting your own is far cheaper than buying runes at the shop.',
-  rune_earth: 'Earth runes power your earth spells. Cut your own and your mage can cast all day.',
+  rune_earth: 'Earth runes power your earth spells. Cut your own and your mage never runs short.',
   rune_water: 'Water runes power your water spells. Buying them adds up fast, cutting them does not.',
   rune_ice: 'Ice runes power your ice spells. Make a stack before a long hunt so you never run out.',
   rune_poison: 'Poison runes power your poison spells. They come from the same blanks as every other rune.',

@@ -508,6 +508,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/camera-center (centered hunt camera, edge fill, dynamic framing and zoom) onto main"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134923,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -1654,6 +1662,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/camera-center (centered hunt camera, edge fill, dynamic framing and zoom) onto main"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805624,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ]
   }

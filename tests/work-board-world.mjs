@@ -7,18 +7,16 @@
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, a brand-new account from the sign-in screen. A manual
 // walk (tests/guards-unregistered.json), about a minute once the chain is cached.
-//   WB-DATA    every trade sits in exactly one category (src/data/work-categories.js validateWorkCategories), and a planted gap is caught
 //   WB-PLAY    THE HAPPY PATH: open Work (G), pick the Cooking category, pick Cook Shrimp, Start: the server's job runs (the line over the
 //              board is on, the job's line reads Working) and no Start is on while it runs
 //   WB-FIT     THE LAYOUT, at 1280x720 (a docked window) and 922x423 (a phone's sheet): the Jobs tab has ONE scroll region, the jobs list;
 //              the picked job's Start is inside the window and the viewport unscrolled; every category shows at once; text at least 12 px
 //   WB-KEEP    the list's scroll position stands through the envelope's repaints (a time skip's settles), and resets on a category change
-// mutant-anchors: none — a manual walk of the real game; WB-DATA plants its own gap in memory
+// mutant-anchors: none — a manual walk of the real game
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
-import { WORK_CATEGORIES, validateWorkCategories } from '../src/data/work-categories.js';
-import { TRADES } from '../src/data/trades.js';
+import { WORK_CATEGORIES } from '../src/data/work-categories.js';
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
@@ -29,14 +27,7 @@ const step = (name, ok, got) => {
 };
 const W = '[data-hs-win="skills-trade"]';
 
-/* WB-DATA */
-{
-  const faults = validateWorkCategories();
-  step('WB-DATA every trade in exactly one category', faults.length === 0, faults);
-  const planted = validateWorkCategories(WORK_CATEGORIES.slice(1), TRADES);
-  step('WB-DATA a category dropped is caught', planted.some((f) => /sits in no category/.test(f)), planted);
-}
-
+/* the categories' data is tests/job-whys.mjs JW-WORDS (CI); this walk plays them */
 let world;
 try { world = await openWorld(); } catch (e) { console.error('HARNESS: ' + e.message); process.exit(2); }
 try {

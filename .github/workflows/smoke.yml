@@ -6954,6 +6954,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/time-offer-race.mjs
+      - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/time-offer-race.mjs
+          node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── edge ── THE DEPLOYED GATEWAY. One read-only probe against the live Edge
   # Functions with a garbage token, plus its control. It is alone in a job on
   # purpose: it is the only step whose result depends on something OUTSIDE this

@@ -248,8 +248,8 @@ const MUTANTS = [
   ['H3', 'kills read off the G.stats residue', 'src/world/beat.js', [['kills: n(g.combatKillsThisFoe),', 'kills: n(g.stats && g.stats.kills),']]],
   ['H4', 'the bag names its item', 'src/world/hunt-scene.js', [["units.push({ id: 'loot_bag',", "units.push({ plate: { text: o.itemOf ? o.itemOf() : '', kind: 'ambient' }, id: 'loot_bag',"]]],
   ['H9', 'the bag lands on the corpse', 'src/world/choreo.js', [['const spot = bagSpot(at);', 'const spot = at;']]],
-  ['H6', 'the hunt camera stops at the room\'s edge again: the hero pushed off the middle', 'src/world/core/camera.js', [['    return hold(at - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, at - u / 2))) - a;']]],
-  ['H6', 'the hunt camera stops at the art\'s edge again (the old WC-11 clamp)', 'src/world/core/camera.js', [['    return hold(at - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, at - u / 2)) : at - u / 2) - a;']]],
+  ['H6', 'the hunt camera stops at the room\'s edge again: the hero pushed off the middle', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, t - u / 2))) - a;']]],
+  ['H6', 'the hunt camera stops at the art\'s edge again (the old WC-11 clamp)', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, t - u / 2)) : t - u / 2) - a;']]],
   ['H7', 'the scene rolls its own swing', 'src/world/hunt-scene.js', [['    beat(b) { ch.beat(b, b.at); },', '    beat(b) { ch.beat(b, b.at); },\n    roll(r) { return rollAttack(r, 1, 2); },']]],
 ];
 

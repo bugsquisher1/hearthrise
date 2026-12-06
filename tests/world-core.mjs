@@ -164,7 +164,8 @@ async function check(M) {
     const a = M.zsort.ySort(items).map((d) => d.seq).join(), b = M.zsort.ySort(items).map((d) => d.seq).join();
     ok('Z3', a === b && a === '2,3,0,1', 'ySort must be total and stable (got ' + a + ')');
     for (const id of Object.keys(rows)) {
-      const f = frame(id, { x: rows[id].start[0], y: rows[id].start[1] }, {}, wide);
+      /* the map's middle: a hunt camera is the hero's middle at every edge (camera.js), so a start in a corner shows a quarter of the map */
+      const cm = compiled(id), f = frame(id, { x: Math.floor(cm.w / 2), y: Math.floor(cm.h / 2) }, {}, wide);
       ok('Z3', f.sprites.length > 10 && f.sprites.every((d, i) => !i || M.zsort.compareDraw(f.sprites[i - 1], d) <= 0), id + ': the draw list is empty or not in y-sort order');
     }
   });
@@ -253,9 +254,9 @@ async function check(M) {
       }
     }
     /* ...and never per scene or room: the canvas sets z in measure() from the window and the map's ART GRID
-       (nothing else of the map) and nowhere else, and no room frame reaches it */
+       (nothing else of the map; a hunt's whole-step auto zoom, camera.js autoHuntZoom, is a pick like the viewer's) and nowhere else, and no room frame reaches it */
     const draws = M.canvasSrc.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
-    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
+    ok('C6', (draws.match(/(?<!let )\bz = /g) || []).length === 1 && /z = zoomFor\(win\.innerWidth, dpr, map && map\.grid, \(map && map\.kind === 'hunt' && autoPick\) \|\| zoomPick\);/.test(draws) && !/fitZoom|map\.frame/.test(draws),
       'the canvas must take ONE zoom from the window and the map\'s grid (measure) and never a per-room or fitted one');
     ok('C6', !('fitZoom' in M.camera) && !('frameCentre' in M.camera), 'the fitted zoom is gone (WORLD_SHELL §1: fitZoom is removed)');
     for (let z = 2; z <= 5; z++) {
@@ -355,6 +356,28 @@ async function check(M) {
         }
       }
       ok('C9', !bad && n > 1000, stage + ': ' + JSON.stringify(bad));
+    }
+
+    /* C11 DYNAMIC FRAMING (Tyler's #1 visual priority 2026-12-06). The hunt camera looks from the hero toward its fight's
+       middle, FIGHT_LEAN of the way and never more than FIGHT_LEAN_MAX_TILES an axis (the dead zone); alone, at the hero.
+       The auto zoom closes in to x3 only where the World shows 13 x 7 tiles at x3 and the fight fits with its pad; a big
+       pull steps back to the screen class's. The eased follow glides a short move and cuts a far one. */
+    {
+      const C = M.camera, h = { x: 10, y: 10 };
+      ok('C11', C.fightLook(h, []) === h && C.fightLook(h, null) === h, 'a hero alone is looked at itself');
+      const one = C.fightLook(h, [{ x: 12, y: 10 }]);
+      ok('C11', Math.abs(one.x - (10 + 2 * C.FIGHT_LEAN)) < 1e-9 && one.y === 10, 'a foe two tiles east leans the camera FIGHT_LEAN of the way: ' + JSON.stringify(one));
+      const far = C.fightLook(h, [{ x: 17, y: 3 }]);
+      ok('C11', far.x === 10 + C.FIGHT_LEAN_MAX_TILES && far.y === 10 - C.FIGHT_LEAN_MAX_TILES, 'a far pull leans at most the dead zone: ' + JSON.stringify(far));
+      const quiet = C.autoHuntZoom(1800, 1000, h, [{ x: 11, y: 10 }], 2), pull = C.autoHuntZoom(1800, 1000, h, [{ x: 4, y: 10 }, { x: 16, y: 10 }], 2);
+      ok('C11', quiet === 3 && pull === 2, 'on a 1800 x 1000 World a close fight takes x3 (' + quiet + ') and a 13-tile pull x2 (' + pull + ')');
+      ok('C11', C.autoHuntZoom(1100, 560, h, [], 2) === 2, 'a 1280x720 World (1100 x 560 uncovered) never closes in: under 13 x 7 tiles at x3');
+      const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
+      ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
+      ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');
+      let c = { x: 0, y: 0 };
+      for (let i = 0; i < 120; i++) c = C.followCam(c, { x: 32, y: 0 }, 16, 32);
+      ok('C11', c.x === 32, 'two seconds on, the follow has settled exactly (a held frame stops painting): ' + c.x);
     }
 
     /* C10 THE GREAT HEARTH, A SHOWPIECE (Tyler's UI audit 2026-11-18: centred on a new hero at 1440x900, the town never
@@ -1147,14 +1170,19 @@ const MUTANTS = [
   ['C6', 'a per-room zoom comes back', 'src/world/render/canvas-backend.js', [['    const k = dpr / z;\n', '    z = map.frame ? z + 1 : z;\n    const k = dpr / z;\n']]],
   ['C2', 'the x1.5 compose origin on any art px (its uneven columns re-cut as the camera moves)', 'src/world/core/camera.js', [['  const q = alignOf(z);\n  const cx', '  const q = 1;\n  const cx']]],
   ['C1', 'a whole town-zoom pick kept fractional at DPR 1.25', 'src/world/core/camera.js', [['return Number.isInteger(pick) ? Math.max(1, Math.round(z)) : z;', 'return z;']]],
-  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, zoomPick);', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, zoomPick);']]],
+  ['C6', 'a zoom fitted to the map width, passed in as a grid','src/world/render/canvas-backend.js', [['z = zoomFor(win.innerWidth, dpr, map && map.grid, (map && map.kind', 'z = zoomFor(win.innerWidth, dpr, map && { density: Math.max(1, Math.floor(W / (map.w * T))), wideDensity: 1 }, (map && map.kind']]],
   ['C1', 'the sandbox grid drawn at the base density (its tile twice the town\'s)', 'src/world/core/camera.js', [['  const g = grid || GRIDS.base;', '  const g = GRIDS.base;']]],
   ['C7', 'the camera ignores the docked window', 'src/world/core/camera.js', [['const inset = cleanInset(o.inset);', 'const inset = cleanInset(null);']]],
   ['C7', 'the leaning camera lets the hero walk under the window', 'src/world/core/camera.js', [['inset, mid(o.keep), margin, rule), o.sinceMs);', 'inset, null, margin, rule), o.sinceMs);']]],
   /* (C9's "a hunt hero held one tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
-  ['C9', 'the hunt camera stops at the art\'s edge again (the old N10 clamp): the hero pushed toward the analyzer', 'src/world/core/camera.js', [['    return hold(at - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, at - u / 2)) : at - u / 2) - a;']]],
-  ['C9', 'the hunt camera stops at the room\'s edge again', 'src/world/core/camera.js', [['    return hold(at - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, at - u / 2))) - a;']]],
+  ['C9', 'the hunt camera stops at the art\'s edge again (the old N10 clamp): the hero pushed toward the analyzer', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, t - u / 2)) : t - u / 2) - a;']]],
+  ['C9', 'the hunt camera stops at the room\'s edge again', 'src/world/core/camera.js', [['    return hold(t - u / 2) - a;', '    return hold(Math.min(hi - u, Math.max(lo, t - u / 2))) - a;']]],
   ['C10', 'the town frames no showpiece: a new hero never sees the Hearth\'s top', 'src/world/core/camera.js', [['{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }']]],
+  ['C11', 'the lean has no dead zone: a far pull drags the hero off screen', 'src/world/core/camera.js', [['const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));', 'const lean = (d) => d * FIGHT_LEAN;']]],
+  ['C11', 'the auto zoom closes in whatever the pull', 'src/world/core/camera.js', [['return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw', 'return true || x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw']]],
+  ['C11', 'the auto zoom closes in on a small screen', 'src/world/core/camera.js', [['if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;', '']]],
+  ['C11', 'the follow never cuts: a hero switch slides across the map', 'src/world/core/camera.js', [['> FOLLOW_SNAP_TILES * T) return to;', '> Infinity) return to;']]],
+  ['C11', 'the follow never settles: a still hunt repaints forever', 'src/world/core/camera.js', [['return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };', 'return { x, y };']]],
   ['C10', 'the showpiece eases its wish, not the move the hero allows: the camera outruns the walk', 'src/world/core/camera.js', [['  if (k != null) aim = hold(Math.min(', '  if (false) aim = hold(Math.min(']]],
   ['C10', 'the showpiece shoves the hero to the World\'s side to fit the Hearth\'s width', 'src/world/core/camera.js', [['const SHOW_REACH_X = 0.25;', 'const SHOW_REACH_X = 0.5;']]],
   ['C10', 'a phone frames the Hearth too: the hero shoved to a corner for a sliver of it', 'src/world/core/camera.js', [['const SHOW_MIN_SHARE = 0.5;', 'const SHOW_MIN_SHARE = 0;']]],

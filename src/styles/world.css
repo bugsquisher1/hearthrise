@@ -77,7 +77,10 @@
   height: 100%;
   display: block;
   image-rendering: pixelated;
+  transition: opacity 140ms ease-out;   /* the hunt's auto zoom cuts between whole steps under this fade (canvas-backend.js autoZoom) */
 }
+#panel-world .world-canvas.is-zoom-cut { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { #panel-world .world-canvas { transition: none; } }
 
 #panel-world .world-status {
   position: absolute;

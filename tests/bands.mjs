@@ -72,7 +72,9 @@ if (process.argv.includes('--mutate')) {
   const { plant } = await imp('tests/hunt-core/fixtures/h1.js');
   /* BD-9 reads the band pins and the measured companies: every pin's evidence and the depth-budget runs ride into the plant */
   const evidence = Object.values(JSON.parse(readFileSync(join(ROOT, 'tests', 'danger-band-pins.json'), 'utf8')).grounds).flatMap((p) => p.evidence || []);
-  const ALSO = [...new Set(['src/session', 'tools/balance-sim', 'tests/bands.mjs', 'tests/sustain.mjs', 'tests/_is-main.mjs', 'tools/balance-program/redesign/foundations',
+  /* tools/lib/geometric-curve.mjs: tools/balance-sim/skill-lines.mjs reads the one geometric walk since the old skill's curve left core-model
+     (lane/cloud-retire-flame-skill); the clean plant went red without it (lane/sig-flame, GitHub 47617974531) */
+  const ALSO = [...new Set(['src/session', 'tools/balance-sim', 'tools/lib/geometric-curve.mjs', 'tests/bands.mjs', 'tests/sustain.mjs', 'tests/_is-main.mjs', 'tools/balance-program/redesign/foundations',
     'tests/danger-band-pins.json', 'tools/balance-program/redesign/depth-budget', ...evidence])];
   const MUT = [
     ['tests/bands.mjs', 'a ground inside one tier reads the next tier\'s strong four (29 7.5)', [['src/core/bands.js', 'strong: own ? g.gearLevel : Math.max(', 'strong: false ? g.gearLevel : Math.max(']]],

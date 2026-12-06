@@ -1,0 +1,1771 @@
+{
+ "about": "batch 6 B: the clip facings for the importer. pass = every frame holds its facing and nothing new appears (read at x2); a death may turn as it falls. Unlisted facings were not read: do not import them.",
+ "count": 196,
+ "pass": 168,
+ "rows": [
+  {
+   "set": "stead",
+   "id": "barn_spider",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_spider/north-east",
+   "verdict": "reject",
+   "reason": "a stinger rises out of the abdomen on frame 4"
+  },
+  {
+   "set": "stead",
+   "id": "barn_spider",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_spider/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_spider",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_spider/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_spider",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_spider/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_wasp",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_wasp/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_wasp",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_wasp/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_wasp",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_wasp/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "barn_wasp",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/barn_wasp/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/briarcoat_wolf/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/briarcoat_wolf/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/briarcoat_wolf/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "briarcoat_wolf",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/briarcoat_wolf/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "brook_bear",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/brook_bear/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "brook_bear",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/brook_bear/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "brook_bear",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/brook_bear/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "brook_bear",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/brook_bear/south-west",
+   "verdict": "reject",
+   "reason": "the head turns toward the viewer"
+  },
+  {
+   "set": "glade",
+   "id": "carrion_crow",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/carrion_crow/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "carrion_crow",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/carrion_crow/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "carrion_crow",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/carrion_crow/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "carrion_crow",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/carrion_crow/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "chief_coppercap",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/chief_coppercap/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "chief_coppercap",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/chief_coppercap/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "chief_coppercap",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/chief_coppercap/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "chief_coppercap",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/chief_coppercap/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/south-east",
+   "verdict": "reject",
+   "reason": "dark specks over the back on frames 3-5"
+  },
+  {
+   "set": "forest",
+   "id": "dire_gray",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/dire_gray/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "sewer",
+   "id": "drain_rat",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/north-east",
+   "verdict": "reject",
+   "reason": "the body rotates on frames 3-5"
+  },
+  {
+   "set": "sewer",
+   "id": "drain_rat",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/north-west",
+   "verdict": "reject",
+   "reason": "the body rotates"
+  },
+  {
+   "set": "sewer",
+   "id": "drain_rat",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "sewer",
+   "id": "drain_rat",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "glade_poacher",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/glade_poacher/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "glade_poacher",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/glade_poacher/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "glade_poacher",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/glade_poacher/south-west",
+   "verdict": "reject",
+   "reason": "turns on frames 4-5"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_digger",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_digger",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_digger",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_digger/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_scavenger",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_scavenger/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_scavenger",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_scavenger/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_scavenger",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_scavenger/south-east",
+   "verdict": "reject",
+   "reason": "turns to face the viewer on frames 4-5"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_scavenger",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_scavenger/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_skulker",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_skulker/north-east",
+   "verdict": "reject",
+   "reason": "the dagger hand swings and flashes"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_skulker",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_skulker/north-west",
+   "verdict": "reject",
+   "reason": "the dagger hand swings"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_skulker",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_skulker/south-east",
+   "verdict": "reject",
+   "reason": "the dagger hand swings"
+  },
+  {
+   "set": "warren",
+   "id": "goblin_skulker",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_skulker/south-west",
+   "verdict": "reject",
+   "reason": "the dagger hand swings"
+  },
+  {
+   "set": "glade",
+   "id": "goblin_sluicer",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_sluicer/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "goblin_sluicer",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_sluicer/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "goblin_sluicer",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_sluicer/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "goblin_sluicer",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/goblin_sluicer/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "granary_rat",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/north-east",
+   "verdict": "reject",
+   "reason": "the body rotates on frames 3-6"
+  },
+  {
+   "set": "stead",
+   "id": "granary_rat",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/north-west",
+   "verdict": "reject",
+   "reason": "the body rotates"
+  },
+  {
+   "set": "stead",
+   "id": "granary_rat",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "granary_rat",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/granary_rat/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "gray_whelp",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_whelp/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "gray_whelp",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_whelp/north-west",
+   "verdict": "reject",
+   "reason": "the head turns the other way on frames 2-5"
+  },
+  {
+   "set": "forest",
+   "id": "gray_whelp",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_whelp/south-east",
+   "verdict": "reject",
+   "reason": "turns toward the viewer on frames 3-5"
+  },
+  {
+   "set": "forest",
+   "id": "gray_whelp",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_whelp/south-west",
+   "verdict": "reject",
+   "reason": "the head looks back and forth"
+  },
+  {
+   "set": "forest",
+   "id": "gray_wolf",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_wolf/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "gray_wolf",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_wolf/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "gray_wolf",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/gray_wolf/south-east",
+   "verdict": "reject",
+   "reason": "the head swings round on frames 3-5"
+  },
+  {
+   "set": "mill",
+   "id": "hive_wasp",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hive_wasp/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "mill",
+   "id": "hive_wasp",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hive_wasp/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "mill",
+   "id": "hive_wasp",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hive_wasp/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "mill",
+   "id": "hive_wasp",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hive_wasp/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hobgoblin_foreman/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hobgoblin_foreman/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hobgoblin_foreman/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "warren",
+   "id": "hobgoblin_foreman",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/hobgoblin_foreman/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "orchard_boar",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/north-east",
+   "verdict": "reject",
+   "reason": "the body turns on frames 3-5"
+  },
+  {
+   "set": "forest",
+   "id": "orchard_boar",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/north-west",
+   "verdict": "reject",
+   "reason": "the body turns"
+  },
+  {
+   "set": "forest",
+   "id": "orchard_boar",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "forest",
+   "id": "orchard_boar",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/orchard_boar/south-west",
+   "verdict": "reject",
+   "reason": "turns on frames 4-5"
+  },
+  {
+   "set": "glade",
+   "id": "rook_poacher",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/rook_poacher/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "rook_poacher",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/rook_poacher/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "rook_poacher",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/rook_poacher/south-east",
+   "verdict": "reject",
+   "reason": "an arrow appears and moves on frames 2-4"
+  },
+  {
+   "set": "glade",
+   "id": "rook_poacher",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/rook_poacher/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "turncoat",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/turncoat/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "stead",
+   "id": "turncoat",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/turncoat/north-west",
+   "verdict": "reject",
+   "reason": "turns side-on and the sword goes"
+  },
+  {
+   "set": "stead",
+   "id": "turncoat",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/turncoat/south-east",
+   "verdict": "reject",
+   "reason": "the sword arm lifts (the weapon hand must hold)"
+  },
+  {
+   "set": "stead",
+   "id": "turncoat",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/turncoat/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "walking_vine",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/walking_vine/north-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "walking_vine",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/walking_vine/north-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "walking_vine",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/walking_vine/south-east",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "glade",
+   "id": "walking_vine",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits/walking_vine/south-west",
+   "verdict": "pass",
+   "reason": "flinch holds its facing, feet and hands hold, nothing new (x2)"
+  },
+  {
+   "set": "slake",
+   "id": "greened_pikeman",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/greened_pikeman/east",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "slake",
+   "id": "greened_pikeman",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/greened_pikeman/north",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "slake",
+   "id": "greened_pikeman",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/greened_pikeman/north-east",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "slake",
+   "id": "greened_pikeman",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/greened_pikeman/north-west",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "slake",
+   "id": "greened_pikeman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/greened_pikeman/south-east",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "charred_pikeman",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/charred_pikeman/east",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "charred_pikeman",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/charred_pikeman/south",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "charred_pikeman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/charred_pikeman/south-east",
+   "verdict": "reject",
+   "reason": "turns to face the viewer"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "stoker",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/stoker/east",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "stoker",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/stoker/north",
+   "verdict": "pass",
+   "reason": "holds (x2)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "stoker",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d5-hits2/stoker/south",
+   "verdict": "reject",
+   "reason": "the face lights orange on frames 5-6"
+  },
+  {
+   "set": "march",
+   "id": "banded_pikeman",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_pikeman",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "banded_pikeman",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_pikeman",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "banded_pikeman",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_pikeman",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "banded_pikeman",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_pikeman",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/banded_pikeman-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "bannerman",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/bannerman-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "bannerman",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/bannerman-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "bannerman",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/bannerman-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "bannerman",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/bannerman-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "fordsunk",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/fordsunk-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "fordsunk",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/fordsunk-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "fordsunk",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/fordsunk-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "fordsunk",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/fordsunk-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "march",
+   "id": "wight",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "cairn_wight",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "wight",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "cairn_wight",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "wight",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "cairn_wight",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "march",
+   "id": "wight",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "cairn_wight",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/wight-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_knight",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "provost",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_knight",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "provost",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_knight",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/north-east",
+   "verdict": "reject",
+   "reason": "the shield changes arm on frames 2-4"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "provost",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/north-east",
+   "verdict": "reject",
+   "reason": "the shield changes arm on frames 2-4"
+  },
+  {
+   "set": "muster",
+   "id": "barrow_knight",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "provost",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose (one object serves both sprites: recolour on import)"
+  },
+  {
+   "set": "muster",
+   "id": "captain_hask",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/captain_hask-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "muster",
+   "id": "captain_hask",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/captain_hask-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "muster",
+   "id": "captain_hask",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/captain_hask-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "muster",
+   "id": "captain_hask",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/captain_hask-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "slake",
+   "id": "mudlark",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/mudlark-death/south-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "slake",
+   "id": "mudlark",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/mudlark-death/south-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "slake",
+   "id": "mudlark",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/mudlark-death/north-east",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "slake",
+   "id": "mudlark",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-s2/mudlark-death/north-west",
+   "verdict": "pass",
+   "reason": "falls and lies flat on its own dead pose"
+  },
+  {
+   "set": "heroes",
+   "id": "outfit_sweeps_coat",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d5-attacks/sweeps_coat/north/script",
+   "verdict": "pass",
+   "reason": "scripted: still + strike pose, already imported per the batch 5 read"
+  },
+  {
+   "set": "factionwear",
+   "id": "outfit_flamebearer",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d5-attacks/flamebearer/north/script",
+   "verdict": "pass",
+   "reason": "scripted: still + strike pose, already imported per the batch 5 read"
+  },
+  {
+   "set": "factionwear",
+   "id": "outfit_emberkeeper",
+   "clip": "attack",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d5-attacks/emberkeeper/north/script",
+   "verdict": "pass",
+   "reason": "scripted: still + strike pose, already imported per the batch 5 read"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/coal_runner/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/coal_runner/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/drover/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/the_landlord/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/the_landlord/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted: still + edited strike pose"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-attacks/poses/stable_troll-south-east",
+   "verdict": "reject",
+   "reason": "the strike pose barely moves the club: no swing to lay"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "charred_pikeman",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/charred_pikeman/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "pyrefolk",
+   "id": "stoker",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stoker/south/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "hunt",
+   "id": "rat",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/rat/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "hunt",
+   "id": "kobold_tosher",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/kobold_tosher/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/attack/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/attack/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/attack/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/attack/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "attack",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/attack/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "attack",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/attack/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/hit/south",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/hit/south",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "s",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/hit/south",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "e",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/hit/east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "rat",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/rat/hit/south-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "culvert_bat",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/culvert_bat/hit/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "culvert_bat",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/culvert_bat/hit/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "cistern_spider",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/cistern_spider/hit/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "cistern_spider",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/cistern_spider/hit/north-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "kobold_tosher",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/kobold_tosher/hit/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "rat_king",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/south-east",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "hunt",
+   "id": "rat_king",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/rat_king/hit/north-west",
+   "verdict": "pass",
+   "reason": "still route, holds (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/coal_runner/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "death",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/death/south-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+  }
+ ]
+}

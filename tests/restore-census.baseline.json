@@ -33,7 +33,7 @@
   "Classifications are AUTHORED, never generated — deciding what a restore owes",
   "a table is a judgement, and --write preserves whatever is already here."
  ],
- "generated": "2026-12-05",
+ "generated": "2026-12-06",
  "production": {
   "measured": "2026-11-14",
   "project": "nezapsylztqbbwuwembx (hearthrise-testing, Postgres 17.6, us-west-2, Small compute)",
@@ -1213,7 +1213,7 @@
   },
   "hr_activities": {
    "class": "seeded",
-   "replay": 182,
+   "replay": 165,
    "note": "Generated from src/data/*.js by tools/gen-catalogues.mjs; content guarded by --check as a smoke preflight. 344 rows on 2026-08-15, 508 now. Rebuilt from repo, never restored."
   },
   "hr_bans": {
@@ -1781,7 +1781,7 @@
   },
   "hr_hunt_limits": {
    "class": "seeded",
-   "replay": 49,
+   "replay": 47,
    "note": "Generated catalogue (2026-10-21-hunt-sessions-catalogue.generated.sql (tools/gen-hunt-sessions.mjs --check from src/data)): the session limits (presets, slots, conditions, bag lines, falls and hours ranges, cooldowns, vigour_low threshold, sessions kept). Every RPC reads them; a missing key fails the RPC closed. Rebuilt from repo, never restored; nothing player-owned."
   },
   "hr_hunt_resumable_kinds": {
@@ -2145,6 +2145,16 @@
    "replay": 67,
    "note": "Generated catalogue (2026-10-25-alpha-catalogue.generated.sql, tools/gen-alpha-catalogue.mjs --check from src/data/supply-basics.js): the shop's packable supplies and their prices. Rebuilt from repo, never restored."
   },
+  "hr_signature_chest_drops": {
+   "class": "seeded",
+   "replay": 3,
+   "note": "Generated catalogue (1159-chest-signatures-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS { chest, base } through src/core/chest-signatures.js): each Signature a Hearth Chest lock finds, its lock, slot, base, item Level and a key's chance in ppm. Empty, hr_chest_open rolls no Signature on any key (nothing found, nothing granted). Rebuilt from repo, never restored."
+  },
+  "hr_signature_drops": {
+   "class": "seeded",
+   "replay": 20,
+   "note": "Generated catalogue (1154-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
+  },
   "hr_sink_rules": {
    "class": "seeded",
    "replay": 5,
@@ -2157,7 +2167,7 @@
   },
   "hr_skills": {
    "class": "seeded",
-   "replay": 5,
+   "replay": 4,
    "note": "Generated catalogue — the skill list every XP write is validated against. 15 rows on 2026-08-15, 17 now. Rebuilt from repo, never restored."
   },
   "hr_stamina_refill_rule": {
@@ -2412,7 +2422,7 @@
   },
   "hr_town_station_hosts": {
    "class": "seeded",
-   "replay": 3,
+   "replay": 2,
    "note": "Generated catalogue (tools/gen-town-stations.mjs; today 2027-01-30-havora-yards.generated.sql, Havora 192x116): which activity stands at which station ((kind, skill|*, id|*) -> station), read by hr_town_station_for. Rebuilt from repo, never restored."
   },
   "hr_town_stations": {

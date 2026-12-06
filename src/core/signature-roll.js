@@ -7,28 +7,8 @@
 // builds only from the server's read with its `signatures` switch on (hunt-settle.js signatureDropsOf). With none, nothing here is called
 // and not one die is drawn. The server re-proves every piece it lands (1155-signature-drops.sql, its catalogue 1154).
 //
-// THE DESIGNER'S RULES (lane/cloud-signatures-drop):
-//   WHERE   a Signature rolls only on the kill of its home monster on its drop row's ground (SIGNATURE_DROPS[id].ground), an OPEN ground on
-//           the Danger scale and only while the window plays on it, or an open keyed hall (Krell's Hall) on its boss's daily prize roll
-//           (hunt-rewards.js payPrize). Nowhere else: not another ground the monster walks, not a called room, not the training yard.
-//   RATE    one given Signature in DROP_HOURS.rarity.signature.everyHours hunted hours for a hero at the reference: a kill of its home rolls
-//           p = chanceOf(hours, the ground's reference kills a head an hour x the monster's share of them, drop-rate.js) / heroes at the kill.
-//           No depth multiplier and no luck (21 D-5: the roll never reads the flame). A ground with k homes gives about k Signatures in
-//           those hours, one of each. IN A HALL the boss's kill is his daily prize: each hero whose prize this is rolls alone (the prize is
-//           personal, no split) at the key's hours over the Signature's (hallChance: one key a keyHours of hunting its ground, so a hero
-//           who opens the hall each time a key drops meets the same 1 in 45 hours), at most once a day (the prize's own day stamp).
-//   STREAM  each hero rolls on its OWN server-only stream, seed domain `n:<unit>` (action-rules.js SEED_DOMAIN), one a swing, so its finds
-//           never depend on who else stood there and a window cut anywhere draws the same numbers. No other draw in the hunt moves.
-//   ONE A KILL  the Trait roll goes first, as it always did; a hero whose Trait roll found a piece on this kill rolls no Signature on it
-//           (one piece a kill a hero, the server's kill key: trait_pieces_kill_once). The Traits' rate and pity are what they were.
-//   PITY    NONE. The one pity (personal-loot.js) counts finds owed on ONE rarity a hero chases anywhere; a Signature is one named piece on
-//           one home, so a shared counter would bank on one home and spend on another, and a counter a Signature would be 23 rows of new
-//           server state a hero. The unlucky hero's answer is the market (13-market). The tail without pity: p90 2.3x the hours, p99 4.6x.
-//   DUPLICATES  ALLOWED. Each piece is its own tradeable row (13-market 2.3); refusing one the account owns would make the roll read the
-//           account's pieces, which a sale empties. One a hero PLAYS (SIGNATURE_RULES.perHero) is the wear rule, not the drop's.
-//   THE PIECE  { key, unit, rarity: 'signature', signature, slot (its row's), base (its drop row's), ground (the hunt id), mon (the home
-//           monster), step, depth, iL (the base's item Level), kill (the monster's unit), atMs }. On the scale step is the swing's and
-//           depth the ground's reading of it (drop-rate.js depthOf, the server's hr_piece_depth_of); in a hall step 0, depth 1.
+// THE DESIGNER'S RULES (where it rolls, the rate, the stream, one piece a kill, no pity, duplicates, the piece) are
+// docs/design/redesign/20-v030-the-roads.md 1.3a; tests/signature-drop.mjs holds them.
 //
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================

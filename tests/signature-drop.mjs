@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/signature-drop.mjs — THE SIGNATURE DROP: THE 23, WHERE EACH ROLLS, AT WHAT RATE, AS WHAT PIECE, BOTH DOORS
-// (lane/cloud-signatures-drop, systems, 2026-12-05; 20-v030-the-roads.md 1.3, src/core/signature-roll.js the designer's rules,
+// (lane/cloud-signatures-drop, systems, 2026-12-05; 20-v030-the-roads.md 1.3 and 1.3a the designer's rules, src/core/signature-roll.js the roll,
 // src/data/signatures.js SIGNATURE_DROPS; CLAUDE.md §4 both paths).
 //
 //   node tests/signature-drop.mjs               the guard, then its planted mutants

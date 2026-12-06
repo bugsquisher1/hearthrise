@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "312a32a216037cb3",
+ "authored": "dc18aba04563937c",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,10 +63,10 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 247,
+  "levers": 245,
   "byCategory": {
    "base-damage": 14,
-   "skill-scaling": 11,
+   "skill-scaling": 10,
    "level-scaling": 9,
    "weapon-power": 6,
    "spells": 16,
@@ -75,7 +75,7 @@
    "resistances": 5,
    "crit": 3,
    "leech": 2,
-   "regen": 7,
+   "regen": 6,
    "monster-stats": 36,
    "spawn": 9,
    "monster-rewards": 20,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 138,
+   "global": 136,
    "archetype": 30,
    "content": 52,
    "exception-intentional": 18,
@@ -98,17 +98,17 @@
    "not-playable:dead": 8,
    "patch": 79,
    "not-playable:player-policy": 2,
-   "not-playable:outside-hunt": 40,
-   "not-playable:harness-fixed": 6,
+   "not-playable:outside-hunt": 39,
+   "not-playable:harness-fixed": 5,
    "not-playable:not-in-runs": 51,
    "variant": 5,
    "not-playable:not-built": 23,
    "not-playable:sql-only": 6
   },
   "byTest": {
-   "asserted": 141,
+   "asserted": 140,
    "mentioned only": 86,
-   "none": 20
+   "none": 19
   },
   "flags": {
    "redundant": 37,
@@ -118,10 +118,10 @@
  },
  "census": {
   "bindings": 741,
-  "typed": 21625,
-  "files": 258,
-  "lever": 304,
-  "notLever": 437,
+  "typed": 21569,
+  "files": 260,
+  "lever": 302,
+  "notLever": 439,
   "unclaimed": 0
  },
  "problems": [],
@@ -622,7 +622,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 351,
+     "line": 308,
      "text": "export const MAX_BANE_MULT = 1.40;",
      "binding": "MAX_BANE_MULT"
     }
@@ -900,7 +900,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 221,
+     "line": 214,
      "text": "export const SUPPLY_GATES = Object.freeze({",
      "binding": "SUPPLY_GATES"
     }
@@ -995,64 +995,13 @@
    "evidence": "MEASURED (the old party careers, skill-lines.json, read as measured)"
   },
   {
-   "id": "skill.flame-curve",
-   "category": "skill-scaling",
-   "name": "Inner Flame's curve",
-   "sites": [
-    {
-     "file": "src/data/core-model.js",
-     "line": 206,
-     "text": "export const FLAME_SKILL_CURVE = Object.freeze({ skill: 'inner_flame', base: 15, growthPermille: 40 });",
-     "binding": "FLAME_SKILL_CURVE"
-    }
-   ],
-   "definition": "XP from Inner Flame s to s+1 = floor(15 x s^2 x 1.04^(s-1)), the core rebuild's geometric curve, which every combat skill walked until stage 7; the Hearth fuel's XP is sized on it (FLAME_FUEL)",
-   "range": "base and growth above 0. The walk stops at 476 (2^53); the SQL twin hr_flame_skill_curve (tools/gen-skill-curve.mjs)",
-   "touches": "how fast Inner Flame rises at the Hearth, so the regeneration rate (vitals.js)",
-   "outcomes": [],
-   "formulas": [
-    "P03"
-   ],
-   "reach": {
-    "feeds": 9,
-    "closure": 78
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [
-     {
-      "file": "tests/bands.mjs",
-      "what": "BD-2 Inner Flame is not on the Level clock",
-      "reads": [
-       "FLAME_SKILL_CURVE"
-      ]
-     }
-    ],
-    "mentions": [
-     "tests/balance-calibration.mjs",
-     "tests/bands.mjs"
-    ],
-    "mentionCount": 2,
-    "verdict": "asserted"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "outside-hunt",
-    "note": "Inner Flame trains at the Hearth, never in a cell",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "CONFIRMED (read); retires with the old skill's XP (21-flame-temper-imbue-loot.md build step 5)"
-  },
-  {
    "id": "skill.weapon-xp",
    "category": "skill-scaling",
    "name": "Melee and Ranged XP a point of damage",
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 282,
+     "line": 276,
      "text": "hitXpPerDamage: 1.5,",
      "binding": "COMBAT_XP"
     }
@@ -1113,7 +1062,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 283,
+     "line": 277,
      "text": "defenseXpPerLevelPermille: 200,",
      "binding": "COMBAT_XP"
     }
@@ -1321,11 +1270,11 @@
      "tests/balance-grade.mjs",
      "tests/core-purity.mjs",
      "tests/delta-transport.mjs",
-     "tests/hearth-fuel-rate.mjs",
      "tests/hunt-core/drop-tables.mjs",
-     "tests/hunt-core/first-week-bands.mjs"
+     "tests/hunt-core/first-week-bands.mjs",
+     "tests/level-curve.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -1786,13 +1735,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 231,
+     "line": 224,
      "text": "hpBase: 150,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 232,
+     "line": 225,
      "text": "hpPerLevel: 10,",
      "binding": "VITALS"
     }
@@ -1868,13 +1817,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 233,
+     "line": 226,
      "text": "manaBase: 100,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 234,
+     "line": 227,
      "text": "manaPerLevel: 10,   // Tyler 2026-10-19: \"10 and 10\"",
      "binding": "VITALS"
     }
@@ -2185,7 +2134,7 @@
     },
     {
      "file": "src/data/hearthrise.js",
-     "line": 34,
+     "line": 39,
      "text": "fireShare: 250, fireDayCapShares: 4, marks: 5, floorPm: 1100, stepPm: 30, maxDays: 28,",
      "binding": "HEARTHRISE_FIRE"
     }
@@ -2219,9 +2168,10 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "the fire's reference day and the schedule helper",
+    "what": "the fire's reference day, its bones-an-hour unit and the schedule helper",
     "homes": [
      "src/data/hearthrise.js#FIRE_REFERENCE_DAY",
+     "src/data/hearthrise.js#BONES_PER_HOUR",
      "src/data/live-events.js#firstOf"
     ]
    },
@@ -2313,7 +2263,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 123,
+     "line": 120,
      "text": "export const ABILITY_LANES = Object.freeze({ offense: 2000, support: 2000, heal: 1000 });",
      "binding": "ABILITY_LANES"
     }
@@ -3046,7 +2996,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 152,
+     "line": 149,
      "text": "areaSide: 3,",
      "binding": "ABILITY_RULES"
     }
@@ -3132,7 +3082,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 154,
+     "line": 151,
      "text": "hitLowPm: 500,",
      "binding": "ABILITY_RULES"
     }
@@ -3274,7 +3224,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 255,
+     "line": 252,
      "text": "bonusPct: 20, durMs: 8000 }),",
      "binding": "ABILITIES"
     },
@@ -3755,7 +3705,7 @@
     },
     {
      "file": "src/data/abilities.js",
-     "line": 156,
+     "line": 153,
      "text": "pushMaxMs: 4000,",
      "binding": "ABILITY_RULES"
     }
@@ -3960,7 +3910,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 385,
+     "line": 379,
      "text": "lane: 'heal', cdMs: 6000, mana: 15, target: 'self', healHpPm: 110, whenBelowPct: 50, magicXpMult: 250 }),",
      "binding": "ABILITIES"
     }
@@ -4022,19 +3972,19 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 264,
+     "line": 258,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 265,
+     "line": 259,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 266,
+     "line": 260,
      "text": "ward: Object.freeze({ perPointPm: 1500 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4098,13 +4048,13 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 264,
+     "line": 258,
      "text": "dodge: Object.freeze({ maxPm: 650, k: 0.4 }),",
      "binding": "ARMOUR_MITIGATION"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 265,
+     "line": 259,
      "text": "absorb: Object.freeze({ maxPm: 750, k: 0.62 }),",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4168,7 +4118,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 267,
+     "line": 261,
      "text": "capPm: 600,",
      "binding": "ARMOUR_MITIGATION"
     }
@@ -4248,13 +4198,13 @@
     },
     {
      "file": "src/data/core-model.js",
-     "line": 235,
+     "line": 228,
      "text": "heavyHpPermille: 280,",
      "binding": "VITALS"
     },
     {
      "file": "src/data/core-model.js",
-     "line": 236,
+     "line": 229,
      "text": "lightManaPermille: 350,",
      "binding": "VITALS"
     }
@@ -5012,7 +4962,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 239,
+     "line": 233,
      "text": "inFightRegenPermillePerS: 3,",
      "binding": "VITALS"
     },
@@ -5021,9 +4971,15 @@
      "line": 38,
      "text": "oocRegenPermillePerS: 60,",
      "binding": "HUNT_TUNING"
+    },
+    {
+     "file": "src/core/vitals.js",
+     "line": 74,
+     "text": "export const REGEN_BASE_PM = 1019;",
+     "binding": "REGEN_BASE_PM"
     }
    ],
-   "definition": "0.3% of max HP a second in a fight, 6% out of one, x the Inner Flame rate",
+   "definition": "0.3% of max HP a second in a fight, 6% out of one, times every hero's base rate REGEN_BASE_PM 1019 permille (the old Inner Flame regen is retired; 1019 is its Level 1 rate, the one every band was measured on, lane/sig-flame)",
    "range": "permille a second, 0 or more",
    "touches": "downtime between pulls and food bought",
    "outcomes": [
@@ -5048,78 +5004,25 @@
     "closure": 78
    },
    "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "change": "mixed: data and code",
    "tests": {
     "asserts": [],
     "mentions": [
      "tests/accrual-engine.mjs",
      "tests/alpha-windows-inventory.mjs",
+     "tests/core-curves.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/first-week-bands.mjs",
      "tests/hunt-core/grid.mjs",
-     "tests/hunt-core/leash.mjs",
-     "tests/hunt-core/monster-formula.mjs"
+     "tests/hunt-core/leash.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "mentioned only"
    },
    "perturb": {
     "kind": "knob",
     "knob": "regen",
-    "existingPatches": []
-   },
-   "flags": [],
-   "evidence": "CONFIRMED (read)"
-  },
-  {
-   "id": "regen.inner-flame",
-   "category": "regen",
-   "name": "Inner Flame regeneration rate",
-   "sites": [
-    {
-     "file": "src/data/core-model.js",
-     "line": 291,
-     "text": "export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 });",
-     "binding": "FLAME_REGEN"
-    }
-   ],
-   "definition": "regen x (1 + P / (P + 50)), P the Inner Flame level: up to double",
-   "range": "k above 0. SQL twin hr_regen_permille",
-   "touches": "HP and mana regeneration of a hero with Inner Flame",
-   "outcomes": [
-    "takenPerH",
-    "healPerH",
-    "deathsPer1000h",
-    "lowHpTypical",
-    "lowHpP10",
-    "hpUnder30",
-    "hpUnder10",
-    "netLevelXpPerH",
-    "storePerH",
-    "suppliesPerH",
-    "huntedShare"
-   ],
-   "formulas": [
-    "C-REGEN",
-    "P12"
-   ],
-   "reach": {
-    "feeds": 2,
-    "closure": 78
-   },
-   "class": "global",
-   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
-   "tests": {
-    "asserts": [],
-    "mentions": [],
-    "mentionCount": 0,
-    "verdict": "none"
-   },
-   "perturb": {
-    "kind": "not-playable",
-    "gap": "harness-fixed",
-    "note": "a cell's Inner Flame level is the harness's, not trained in the cell",
     "existingPatches": []
    },
    "flags": [],
@@ -5313,7 +5216,7 @@
    "sites": [
     {
      "file": "src/data/abilities.js",
-     "line": 147,
+     "line": 144,
      "text": "manaRegenPctPerMin: 25,",
      "binding": "ABILITY_RULES"
     }
@@ -6395,7 +6298,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 295,
+     "line": 283,
      "text": "export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });",
      "binding": "MONSTER_LEVEL_BY_TIER"
     }
@@ -7090,7 +6993,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 56,
+    "mentionCount": 57,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7178,7 +7081,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 57,
+    "mentionCount": 58,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8130,7 +8033,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8299,7 +8202,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -8380,7 +8283,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10751,10 +10654,11 @@
     "mentions": [
      "tests/catacombs.mjs",
      "tests/hunt-core/tower-weapons-play.mjs",
+     "tests/signature-drop.mjs",
      "tests/tower-chest.mjs",
      "tests/tower-window.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11169,9 +11073,10 @@
    "tests": {
     "asserts": [],
     "mentions": [
-     "tests/gear-stats.mjs"
+     "tests/gear-stats.mjs",
+     "tests/signature-drop.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11708,7 +11613,7 @@
      "tests/gear-steps.mjs",
      "tests/ground-advice.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11783,7 +11688,7 @@
      "tests/gear-steps.mjs",
      "tests/ground-advice.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11882,7 +11787,7 @@
      "tests/gear-steps.mjs",
      "tests/ground-advice.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12103,9 +12008,10 @@
      "tests/content-coherence.mjs",
      "tests/drop-formula.mjs",
      "tests/flame-settle-db.mjs",
+     "tests/signature-drop.mjs",
      "tests/trait-pieces-db.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12186,7 +12092,7 @@
      "tests/gear-steps.mjs",
      "tests/ground-advice.mjs"
     ],
-    "mentionCount": 20,
+    "mentionCount": 21,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12261,7 +12167,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12336,7 +12242,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12412,7 +12318,7 @@
      "tests/danger-db.mjs",
      "tests/drop-formula.mjs"
     ],
-    "mentionCount": 44,
+    "mentionCount": 45,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12593,13 +12499,13 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 74,
+     "line": 73,
      "text": "pointSharePm: 333,",
      "binding": "TALENT_RULES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 80,
+     "line": 79,
      "text": "healInCapPm: 300,",
      "binding": "TALENT_RULES"
     }
@@ -12648,11 +12554,13 @@
     "mentions": [
      "tests/content-coherence.mjs",
      "tests/envelope-contract.mjs",
+     "tests/hunt-core/engine-parity.mjs",
      "tests/hunt-core/talent-effects.mjs",
      "tests/hunt-core/talents.mjs",
-     "tests/hunt-sessions-settle.mjs"
+     "tests/hunt-sessions-settle.mjs",
+     "tests/tank-runes-server.mjs"
     ],
-    "mentionCount": 5,
+    "mentionCount": 7,
     "verdict": "asserted"
    },
    "perturb": {
@@ -12671,25 +12579,25 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 91,
+     "line": 90,
      "text": "Object.freeze({ upTo: 20, borderPm: 500, havoraPm: null }),",
      "binding": "BORROW_BANDS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 92,
+     "line": 91,
      "text": "Object.freeze({ upTo: 50, borderPm: 800, havoraPm: null }),",
      "binding": "BORROW_BANDS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 96,
+     "line": 95,
      "text": "export const BORROW_OPEN = Object.freeze({ openFloor: 20, openLevel: POWER_LEDGER.rampLevel, openRound: 10 });",
      "binding": "BORROW_OPEN"
     },
     {
      "file": "src/data/talents.js",
-     "line": 120,
+     "line": 119,
      "text": "shelter: 1.4,",
      "binding": "BORROW_VALUES"
     }
@@ -12757,85 +12665,85 @@
    "sites": [
     {
      "file": "src/data/talents.js",
-     "line": 213,
+     "line": 212,
      "text": "way('Light Hands', 'Mend −2 mana', [mod('mend', { mana: -2 })]),",
      "binding": "HEARTH_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 275,
+     "line": 274,
      "text": "effects: [step('defense', 18, 'last_stand', 'near_fall'), step('offense', -8, 'vow.last_stand')] }),",
      "binding": "SHIELD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 334,
+     "line": 333,
      "text": "effects: [mod('green_sickness', { outPm: 200 }), mod('*heal', { outPm: -30 })] }),",
      "binding": "RESTORATION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 617,
+     "line": 616,
      "text": "effects: [react('challenge_self_heal', 'taunt', 'heal', { pm: 30, to: 'self' }), mod('*heal', { outPm: -30 })] }),",
      "binding": "BORDER_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 612,
+     "line": 611,
      "text": "options: [opt('healing_shelter', 'Healing Shelter', 'Shelter heals 50% of the shield', [mod('shelter', { healOfShieldPm: 500 })], true),",
      "binding": "BORDER_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 348,
+     "line": 347,
      "text": "[opt('heavy_strike', 'Heavy Strike', '+30% damage · +2 s cooldown', [mod('power_strike', { outPm: 300, cdMs: 2000 })], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 400,
+     "line": 399,
      "text": "[opt('wide_turn', 'Wide Turn', 'Hits up to 2 tiles away · −25% damage', [mod('turning_cut', { r: 1, outPm: -250 })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 441,
+     "line": 440,
      "text": "[opt('deep_cuts', 'Deep Cuts', 'Bleed lasts 50% longer', [mod('rend', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 484,
+     "line": 483,
      "text": "[opt('aimed_shot', 'Aimed Shot', '+25% damage · +3 mana', [mod('precision_shot', { outPm: 250, mana: 3 })], true),",
      "binding": "RANGED_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 549,
+     "line": 548,
      "text": "[opt('chilling_lance', 'Chilling Lance', 'Chill 4 s · −20% damage',",
      "binding": "DESTRUCTION_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 638,
+     "line": 637,
      "text": "[opt('wide_wounds', 'Wide Wounds', 'Turning Cut: 1 Bleed stack', [react('turn_bleed', 'hit', 'status', { of: 'turning_cut', status: 'bleed' })], true),",
      "binding": "MORE_BORDERS"
     },
     {
      "file": "src/data/talents.js",
-     "line": 375,
+     "line": 374,
      "text": "[opt('riposte', 'Riposte', 'After Parry: +4% damage for 4 s', [step('offense', 11, 'riposte', 'cast:parry:4000')], true),",
      "binding": "SWORD_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 414,
+     "line": 413,
      "text": "[opt('long_stagger', 'Long Stagger', 'Stagger: Chill 4 s', [react('stagger_chill', 'hit', 'status', { of: 'stagger', status: 'chill' })], true),",
      "binding": "CLUB_NODES"
     },
     {
      "file": "src/data/talents.js",
-     "line": 458,
+     "line": 457,
      "text": "[opt('deep_gash', 'Deep Gash', 'Bleed +3 s', [mod('gash', { statusMs: 3000 })], true),",
      "binding": "AXE_NODES"
     }
@@ -13036,14 +12944,14 @@
     "mentions": [
      "tests/accrual-engine.mjs",
      "tests/activity-intent.mjs",
+     "tests/client-intent-surface.mjs",
      "tests/flame-client.mjs",
      "tests/flame-rules.mjs",
      "tests/flame-settle-db.mjs",
-     "tests/hearth-fuel-rate.mjs",
      "tests/hearth-moods.mjs",
-     "tests/honor-window.mjs"
+     "tests/inner-flame.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13217,11 +13125,12 @@
      "tests/hunt-core/amount.mjs",
      "tests/imbue-apply.mjs",
      "tests/imbue.mjs",
+     "tests/slot-doors-world.mjs",
      "tests/tp-im-server.mjs",
      "tests/trade-formulas.mjs",
      "tests/worn-imbues-db.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13274,12 +13183,12 @@
      "tests/alpha-windows-hunts.mjs",
      "tests/alpha-windows-pure.mjs",
      "tests/carry-on.mjs",
+     "tests/carry-over-client.mjs",
+     "tests/carry-over-db.mjs",
      "tests/charge-sheaf-db.mjs",
-     "tests/client-intent-surface.mjs",
-     "tests/client-state-retired-fields.mjs",
-     "tests/core-purity.mjs"
+     "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 23,
+    "mentionCount": 26,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13488,7 +13397,7 @@
    "sites": [
     {
      "file": "src/data/core-model.js",
-     "line": 335,
+     "line": 292,
      "text": "export const FOOD_HEAL_SCALE = 12;",
      "binding": "FOOD_HEAL_SCALE"
     }
@@ -14668,9 +14577,10 @@
      "tests/balance-guard.mjs",
      "tests/core-loop.mjs",
      "tests/hunt-sessions-settle.mjs",
-     "tests/hunting-blocks.mjs"
+     "tests/hunting-blocks.mjs",
+     "tests/signature-drop.mjs"
     ],
-    "mentionCount": 4,
+    "mentionCount": 5,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16866,13 +16776,13 @@
    "sites": [
     {
      "file": "src/core/pacing.js",
-     "line": 33,
+     "line": 32,
      "text": "export const SPEED_FUSE = 0.70;",
      "binding": "SPEED_FUSE"
     },
     {
      "file": "src/core/pacing.js",
-     "line": 40,
+     "line": 39,
      "text": "export const MIN_ACTION_MS = 500;",
      "binding": "MIN_ACTION_MS"
     }
@@ -17090,24 +17000,24 @@
   {
    "id": "econ.hearth",
    "category": "economy",
-   "name": "The Hearth: fuels and burns",
+   "name": "The Hearth: named fuels and their burn",
    "sites": [
     {
      "file": "src/data/hearth.js",
-     "line": 52,
-     "text": "export const HEARTH_FUELS = Object.freeze([",
-     "binding": "HEARTH_FUELS"
+     "line": 42,
+     "text": "export const NAMED_FUELS = Object.freeze({",
+     "binding": "NAMED_FUELS"
     },
     {
-     "file": "src/data/core-model.js",
-     "line": 325,
-     "text": "export const FLAME_FUEL = Object.freeze({",
-     "binding": "FLAME_FUEL"
+     "file": "src/data/hearth.js",
+     "line": 53,
+     "text": "export const HEARTH_RULE = Object.freeze({ perDay: 20, queueS: 600 });",
+     "binding": "HEARTH_RULE"
     }
    ],
-   "definition": "burning bones and named fuels trains Inner Flame (15.6 XP a bone, recipe XP 40 x 0.39)",
+   "definition": "a named fuel colours the Great Hearth for its seconds (60 to 90), at most 20 a day a hero, a 600 s queue; it bursts a lit company flame. No skill trains there since the old Inner Flame skill retired (2026-12-05)",
    "range": "whole",
-   "touches": "Inner Flame, so regeneration",
+   "touches": "the Hearth's fire colour and a company flame's burst",
    "outcomes": [],
    "formulas": [
     "P12"
@@ -17121,16 +17031,11 @@
    "tests": {
     "asserts": [],
     "mentions": [
-     "tests/activity-intent.mjs",
-     "tests/activity-seam.mjs",
-     "tests/artisan-accrual.mjs",
-     "tests/flame-rules.mjs",
-     "tests/flame-settle-db.mjs",
-     "tests/ground-pack.mjs",
-     "tests/hearth-fuel-rate.mjs",
-     "tests/inner-flame.mjs"
+     "tests/inner-flame.mjs",
+     "tests/storage-view.mjs",
+     "tests/town-shows.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17139,7 +17044,7 @@
     "existingPatches": []
    },
    "rows": {
-    "what": "fuel values and the burn rule",
+    "what": "named fuel burns and the burn rule",
     "homes": [
      "src/data/hearth.js#NAMED_FUELS",
      "src/data/hearth.js#HEARTH_RULE"
@@ -17465,6 +17370,18 @@
   {
    "at": "src/data/party.js#PITY_UNIT",
    "why": "a unit: hero_pity holds billionths of a find owed (the one pity, 12-targets 8.6.1)"
+  },
+  {
+   "at": "src/core/chest-signatures.js#WEEK_DAYS",
+   "why": "a unit: the days in a week (a Tower key family's week of the free hunting day; the hunting day is STAMINA_MAX_MS, its own lever)"
+  },
+  {
+   "at": "src/core/chest-signatures.js#HOUR_MS",
+   "why": "a unit: the milliseconds in an hour (a key's worth in hunted hours)"
+  },
+  {
+   "at": "src/core/chest-signatures.js#chestHomes",
+   "why": "a unit: a Hearth Chest Signature's chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key's hours, lever gear.signatures)"
   },
   {
    "at": "src/core/temper-steps.js#rankQuote",
@@ -18125,6 +18042,14 @@
    "pin": "count",
    "keys": [
     "fuel"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
+  "src/data/hearthrise.js#BONES_PER_HOUR": {
+   "pin": "count",
+   "keys": [
+    "·"
    ],
    "typed": 1,
    "bindings": 1
@@ -18848,8 +18773,7 @@
   "src/data/companion-unlocks.js#COMPANION_OFFERS": {
    "pin": "keys",
    "keys": [
-    "gold",
-    "req_skill_level"
+    "gold"
    ],
    "bindings": 1
   },
@@ -19216,15 +19140,6 @@
    "typed": 14,
    "bindings": 1
   },
-  "src/data/core-model.js#FLAME_SKILL_CURVE": {
-   "pin": "count",
-   "keys": [
-    "base",
-    "growthPermille"
-   ],
-   "typed": 2,
-   "bindings": 1
-  },
   "src/data/core-model.js#COMBAT_XP": {
    "pin": "count",
    "keys": [
@@ -19580,10 +19495,10 @@
    "typed": 14,
    "bindings": 1
   },
-  "src/data/core-model.js#FLAME_REGEN": {
+  "src/core/vitals.js#REGEN_BASE_PM": {
    "pin": "count",
    "keys": [
-    "k"
+    "·"
    ],
    "typed": 1,
    "bindings": 1
@@ -21001,7 +20916,6 @@
     "iron_ore",
     "normal_plank",
     "oak_plank",
-    "reqLv",
     "rune_bar",
     "silk_thread",
     "steel_bar",
@@ -21010,7 +20924,7 @@
     "yew_plank",
     "·"
    ],
-   "typed": 28,
+   "typed": 26,
    "bindings": 1
   },
   "src/data/gold-ladders.js#BANK_BASE_HOURS_PM": {
@@ -21160,27 +21074,6 @@
     "strB"
    ],
    "typed": 40,
-   "bindings": 1
-  },
-  "src/data/hearth.js#HEARTH_FUELS": {
-   "pin": "count",
-   "keys": [
-    "·"
-   ],
-   "typed": 38,
-   "bindings": 1
-  },
-  "src/data/core-model.js#FLAME_FUEL": {
-   "pin": "count",
-   "keys": [
-    "bonesPerHour",
-    "recipeXp",
-    "refFlame",
-    "refHours",
-    "refLevel",
-    "xpPerBone"
-   ],
-   "typed": 6,
    "bindings": 1
   },
   "src/data/clans.js#CLAN_RULES": {

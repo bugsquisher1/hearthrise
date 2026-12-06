@@ -110,7 +110,7 @@ async function readSql(db) {
   out.vit = await one(`select l, a, public.hr_max_hp(l, a) as hp, public.hr_max_mana(l, a) as mana
                          from unnest($1::int[]) l, generate_series(0, 6) a`, [lv]);
   /* THE REGEN RATE READS NO SKILL (the old Inner Flame's regen retired, lane/cloud-company-flame): the probe hero holds each XP in
-     REGEN_XP on the old skill's row and hr_vitals_of answers its regen_pm, which the JS vitalsOf must equal (1000, the base) */
+     REGEN_XP on the old skill's row and hr_vitals_of answers its regen_pm, which the JS vitalsOf must equal (1019, the base: src/core/vitals.js REGEN_BASE_PM, lane/sig-flame) */
   await db.exec(`insert into auth.users (id) values ('${ENV_HERO}') on conflict do nothing;
     insert into public.player_state (user_id, slot, version) values ('${ENV_HERO}', 0, 1) on conflict (user_id, slot) do nothing;`);
   out.regen = [];
@@ -247,7 +247,7 @@ function compare(js, sql) {
     if (js.maxHp(r.l, r.a) !== r.hp) push(`max HP at Level ${r.l}, ${r.a} heavy: JS ${js.maxHp(r.l, r.a)}, SQL ${r.hp}`);
     if (js.maxMana(r.l, r.a) !== r.mana) push(`max mana at Level ${r.l}, ${r.a} light: JS ${js.maxMana(r.l, r.a)}, SQL ${r.mana}`);
   }
-  for (const r of sql.regen) if (js.regen(r.p) !== r.v || r.v !== 1000) push(`regen with ${r.p} old Inner Flame XP: JS ${js.regen(r.p)}, SQL ${r.v}, want the base 1000`);
+  for (const r of sql.regen) if (js.regen(r.p) !== r.v || r.v !== 1019) push(`regen with ${r.p} old Inner Flame XP: JS ${js.regen(r.p)}, SQL ${r.v}, want the base 1019`);
   for (const r of sql.monster) {
     const j = js.monster(r.m);
     if ((j ?? null) !== (r.v ?? null)) push(`monster ${r.m}: JS level ${j}, SQL ${r.v}`);

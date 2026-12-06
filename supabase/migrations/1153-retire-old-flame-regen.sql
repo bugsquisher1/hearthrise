@@ -13,8 +13,9 @@
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
--- §1 hr_vitals_of RESTATED (2027-02-10-settle-plan-cache.generated.sql's plan-cached image less its `f` CTE): regen_pm is 1000 for every
---    hero, the base rate; the old Inner Flame skill's row is no longer read. hr_regen_permille (its one caller was this body) is DROPPED, and
+-- §1 hr_vitals_of RESTATED (2027-02-10-settle-plan-cache.generated.sql's plan-cached image less its `f` CTE): regen_pm is 1019 for every
+--    hero, the base rate (src/core/vitals.js REGEN_BASE_PM: the old skill's Level 1 rate, which every band was measured on; at 1000
+--    level-curve C7 and lineup-v4 V4-1 left their bands, lane/sig-flame); the old Inner Flame skill's row is no longer read. hr_regen_permille (its one caller was this body) is DROPPED, and
 --    with it hr_hunt_limits' flame_regen_max_permille and flame_regen_k (read by nothing else).
 -- §2 hr_hearth_burn RESTATED (2027-04-19-key-under-lock.sql's image, its key-under-lock read kept) with three changes, each marked 1153:
 --    (a) no Inner Flame XP is credited (hr_apply moves the fuel alone) and no Inner Flame Level is asked (flame_too_low is gone: a named
@@ -77,7 +78,7 @@ create or replace function public.hr_vitals_of(p_user uuid, p_slot integer)
  set search_path = public, pg_catalog
 as $plc$
 -- PLAN-CACHE (2027-02-10-settle-plan-cache.generated.sql's shape, planned once per backend). RETIRE-OLD-FLAME-REGEN (1153): regen_pm is the
--- base rate, 1000, for every hero (src/core/vitals.js REGEN_BASE_PM); no skill row is read.
+-- base rate, 1019, for every hero (src/core/vitals.js REGEN_BASE_PM); no skill row is read.
 #variable_conflict use_column
 begin
   return (select hr_q.v from (
@@ -88,7 +89,7 @@ begin
                from public.player_equipment e join public.hr_items i on i.item_id = e.item_id
               where e.user_id = p_user and e.slot = p_slot)
   select jsonb_build_object('level', lv.level, 'max_hp', public.hr_max_hp(lv.level, w.heavy),
-                            'max_mana', public.hr_max_mana(lv.level, w.light), 'regen_pm', 1000)
+                            'max_mana', public.hr_max_mana(lv.level, w.light), 'regen_pm', 1019)
     from lv, w
   ) as hr_q(v) limit 1);
 end
@@ -223,7 +224,7 @@ revoke execute on function public.hr_hearth_burn(int, text, uuid) from public, a
 grant  execute on function public.hr_hearth_burn(int, text, uuid) to authenticated;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe rolled back ──────────
--- (a) THE REGEN: a hero holding deep old Inner Flame XP reads regen_pm 1000; hr_regen_permille is gone, no body names it, no limit row.
+-- (a) THE REGEN: a hero holding deep old Inner Flame XP reads regen_pm 1019 (the base); hr_regen_permille is gone, no body names it, no limit row.
 -- (b) DARK: a named fuel above the hero's old Inner Flame Level burns (no flame_too_low), credits no XP, touches no flame row, and answers
 --     the envelope.
 -- (c) LIT (the switch flipped inside the probe): the burst lands (burstPm of the room at Flame Level 1), journalled in the burn's row; at
@@ -265,7 +266,7 @@ begin
     -- (a) deep old XP, the base regen
     insert into public.player_skills (user_id, slot, skill_id, xp) values (c_u, 0, 'inner_flame', 10000000)
       on conflict (user_id, slot, skill_id) do update set xp = excluded.xp;
-    if (public.hr_vitals_of(c_u, 0)->>'regen_pm')::int is distinct from 1000 then
+    if (public.hr_vitals_of(c_u, 0)->>'regen_pm')::int is distinct from 1019 then
       raise exception 'retire-old-flame-regen §4(a): a hero with deep old Inner Flame XP regenerates at %', public.hr_vitals_of(c_u, 0)->>'regen_pm'; end if;
     update public.player_skills set xp = 0 where user_id = c_u and slot = 0 and skill_id = 'inner_flame';
     v_xp := 0;

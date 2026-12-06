@@ -616,8 +616,9 @@ export const COMBAT = [
 
   /* ── 11. REGENERATION ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('regen.hp', 'regen', 'global', 'HP regeneration in and out of a fight', {
-    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60')],
-    def: '0.3% of max HP a second in a fight, 6% out of one, at every hero\'s base rate (the old Inner Flame regen is retired)',
+    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60'),
+      at('src/core/vitals.js', 'export const REGEN_BASE_PM = 1019')],
+    def: '0.3% of max HP a second in a fight, 6% out of one, times every hero\'s base rate REGEN_BASE_PM 1019 permille (the old Inner Flame regen is retired; 1019 is its Level 1 rate, the one every band was measured on, lane/sig-flame)',
     range: 'permille a second, 0 or more',
     touches: 'downtime between pulls and food bought', out: [...SURVIVE, 'killsPerH'], f: ['C-REGEN'],
     perturb: K('regen'),

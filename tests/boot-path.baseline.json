@@ -508,6 +508,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134866,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/hunt-equip (1175): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js), its verb and reader (hunt-equip-intents/-sections.js) and their words (bag.js, refusal-words.js), all read by the Inventory the town stage loads"
       }
     ],
     "town": [
@@ -1622,6 +1630,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810232,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/hunt-equip (1175): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js), its verb and reader (hunt-equip-intents/-sections.js) and their words (bag.js, refusal-words.js), all read by the Inventory the town stage loads"
       }
     ]
   }

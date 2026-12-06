@@ -6,7 +6,7 @@
 // nothing to press; an earned one says "Claim for 3,000 gp"; a held one says Equip or Unequip, free, as often as the player likes.
 // Each press is ONE intent (src/session/title-intents.js), and the row changes only from the re-read envelope.
 // Per hero: the purse pays, but the kills and the title are this hero's.
-// THE ART: each row wears its title's badge (assets/icons-bundle/pixel/titles/, bits.js titleBadgeHtml), a thing of the creature it is earned from.
+// THE ART: each row wears its title's badge (assets/icons-bundle/pixel/titles/, title-art.js titleBadgeHtml), a thing of the creature it is earned from.
 // ════════════════════════════════════════════════════════════════════════
 import { TITLES } from '../../../data/titles.js';
 import { titlesOf } from '../../../session/character-sections.js';
@@ -16,7 +16,7 @@ import { rows, text, cls, prop, attr, element } from '../../../render/paint.js';
 import { whole, gold } from '../../../render/format.js';
 import { runIntent, paysFirst, payWord } from '../../intent-words.js';
 import { t } from '../../../render/player-text.js';
-import { titleBadgeHtml } from '../../widgets/bits.js';
+import { titleBadgeHtml } from './title-art.js';
 
 /** The Titles tab's skeleton. */
 export function titlesHtml() {

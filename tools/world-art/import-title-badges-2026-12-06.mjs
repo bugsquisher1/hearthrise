@@ -9,7 +9,7 @@
 // b-icons/note.json), finished exactly as the drop and faction icons are (import-drop-icons-2026-11-17.mjs iconOf). The title it dresses is the
 // creature's trade (src/data/titles.js): a rat's tail for the Ratcatcher, a wolf's fang for the Wolfslayer, the Warden's horn, a broken crown for
 // the Crownbreaker (the Rat King's), a goblin's pot lid for the Potbreaker, the grate key for the Sewerlord, the slag hammer for the Slagbreaker.
-// The Titles tab draws one beside each row (src/shell/widgets/bits.js titleBadgeHtml). tests/pixel-icons.mjs re-runs this finish and fails on a
+// The Titles tab draws one beside each row (src/shell/windows/character/title-art.js titleBadgeHtml). tests/pixel-icons.mjs re-runs this finish and fails on a
 // file that differs (rule [drawn]).
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
@@ -17,7 +17,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { encodePNG } from './png.mjs';
 import { iconOf } from './import-drop-icons-2026-11-17.mjs';
-import { TITLE_ART, TITLE_DIR } from '../../src/data/item-art.js';
+import { TITLE_ART, TITLE_DIR } from '../../src/shell/windows/character/title-art.js';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

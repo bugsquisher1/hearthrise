@@ -36,7 +36,7 @@
 //   factions  src/data/item-art.js FACTION_ART is not exactly the sides (src/data/grounds/shape.js STANDING_SIDES) and the pieces
 //             standing buys (src/data/factions.js FACTION_OUTFITS); the factions folder also runs the missing, orphan, size, palette,
 //             alpha, empty and duplicate rules (one 32x32 icon per listed id)
-//   titles    src/data/item-art.js TITLE_ART is not exactly the titles (src/data/titles.js TITLES); the titles folder also runs the missing,
+//   titles    src/shell/windows/character/title-art.js TITLE_ART is not exactly the titles (src/data/titles.js TITLES); the titles folder also runs the missing,
 //             orphan, size, palette, alpha, empty and duplicate rules, and [drawn] holds each badge to what
 //             tools/world-art/import-title-badges-2026-12-06.mjs finishes from its pick (one 32x32 badge per title)
 //
@@ -47,7 +47,7 @@
 // --selftest plants each defect into a copy of real shipped icons and requires it
 // to be caught BY ITS NAMED RULE; the clean copy must stay silent.
 //
-// mutant-anchors: assets/icons-bundle/pixel/items/ assets/icons-bundle/pixel/heads/ src/data/monster-art.js assets/icons-bundle/pixel/supplies/ assets/icons-bundle/pixel/abilities/ src/data/item-art.js art/world/palette.json tools/world-art/longbow-icon.mjs tools/world-art/twin-icons.mjs tools/world-art/march-shield-icons.mjs tools/world-art/ladder-icons.mjs tools/world-art/ability-tiles.mjs tools/world-art/krell-icons.mjs tools/world-art/step-tier-icons.mjs tools/world-art/arrowhead-icons.mjs tools/world-art/import-signature-icons-2026-12-05.mjs assets/icons-bundle/pixel/factions/ tools/world-art/faction-icons.mjs art/world-src/gen-2026-11-18/faction-icons/picks/ src/data/factions.js assets/icons-bundle/pixel/titles/ tools/world-art/import-title-badges-2026-12-06.mjs art/world-src/gen-2026-12-05/b-icons/picks/ src/data/titles.js
+// mutant-anchors: assets/icons-bundle/pixel/items/ assets/icons-bundle/pixel/heads/ src/data/monster-art.js assets/icons-bundle/pixel/supplies/ assets/icons-bundle/pixel/abilities/ src/data/item-art.js src/shell/windows/character/title-art.js art/world/palette.json tools/world-art/longbow-icon.mjs tools/world-art/twin-icons.mjs tools/world-art/march-shield-icons.mjs tools/world-art/ladder-icons.mjs tools/world-art/ability-tiles.mjs tools/world-art/krell-icons.mjs tools/world-art/step-tier-icons.mjs tools/world-art/arrowhead-icons.mjs tools/world-art/import-signature-icons-2026-12-05.mjs assets/icons-bundle/pixel/factions/ tools/world-art/faction-icons.mjs art/world-src/gen-2026-11-18/faction-icons/picks/ src/data/factions.js assets/icons-bundle/pixel/titles/ tools/world-art/import-title-badges-2026-12-06.mjs art/world-src/gen-2026-12-05/b-icons/picks/ src/data/titles.js
 //
 // Exit: 0 green · 1 a finding or a mutant escaped · 2 harness.
 //
@@ -80,7 +80,8 @@ import { SIGNATURE_PICK_IDS, signaturePick as signatureImage } from '../tools/wo
 /* the 46 Signatures are PixelLab picks finished by their importer: the file must hold exactly what the importer writes */
 const SIGNATURE_ICONS = Object.freeze(Object.fromEntries(SIGNATURE_PICK_IDS.map((id) => [id, () => id])));
 import { factionIcon } from '../tools/world-art/faction-icons.mjs';
-import { FACTION_ART, TITLE_ART } from '../src/data/item-art.js';
+import { FACTION_ART } from '../src/data/item-art.js';
+import { TITLE_ART } from '../src/shell/windows/character/title-art.js';
 import { titleBadge } from '../tools/world-art/import-title-badges-2026-12-06.mjs';
 import { TITLES } from '../src/data/titles.js';
 import { STANDING_SIDES } from '../src/data/grounds/shape.js';
@@ -99,7 +100,7 @@ const TITLE_DRAW = Object.fromEntries(TITLE_ART.map((id) => [id, () => id]));
 /** The title badge list `list` against the titles: exactly those ids (a title with no badge falls back to a glyph on its row). */
 export function checkTitleList(list, titles = Object.keys(TITLES)) {
   const out = [];
-  for (const id of titles) if (!list.includes(id)) out.push({ rule: 'titles', id, detail: id + ' is a title with no badge in TITLE_ART (src/data/item-art.js)' });
+  for (const id of titles) if (!list.includes(id)) out.push({ rule: 'titles', id, detail: id + ' is a title with no badge in TITLE_ART (title-art.js)' });
   for (const id of list) if (!titles.includes(id)) out.push({ rule: 'titles', id, detail: id + ' is in TITLE_ART and is no title (src/data/titles.js)' });
   return out;
 }

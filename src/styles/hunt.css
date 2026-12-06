@@ -456,13 +456,13 @@ select.ca-token { field-sizing: content; }
    two lines beside an empty third of the window; phone-touch PH-1 and hunt-screen HS-7 measure it). A supply's columns:
    amount, gold, gold per point, carried; a spell's: mana, cooldown, rune. The detail grows a little in a wider host (Hunt prep). */
 .ca-pick { display: grid; grid-template-columns: minmax(0, 1fr) clamp(232px, 28%, 320px); gap: 16px; min-height: 0; }
-.ca-well { position: relative; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; background: var(--surf-sunken); }
+.ca-well { position: relative; max-height: 380px; overflow-y: auto; overscroll-behavior: contain; background: var(--bg-1); } /* opaque: the sticky heads and pin must hide the rows under them */
 .ca-head, .ca-row { display: grid; grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 48px 88px 64px; align-items: center; column-gap: 12px; padding: 0 8px; }
 .ca-row.is-spell, .ca-run[data-run="spells"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 44px 76px 140px; }
 /* ammo: its price stands once, under "g per shot" (playtest 2026-12-01), so its empty column 1 takes no room */
 .ca-row.is-ammo, .ca-run[data-run="ammo"] .ca-head { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; }
 .ca-row.is-ammo .ca-c[data-c="1"], .ca-run[data-run="ammo"] .ca-head .ca-c[data-c="1"] { display: none; }
-.ca-head { position: sticky; top: 0; z-index: 1; min-height: 28px; background: var(--surf-sunken); font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); }
+.ca-head { position: sticky; top: 0; z-index: 1; min-height: 28px; background: var(--bg-1); font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); }
 .ca-head .ca-c { text-align: right; }
 .ca-head .ca-name { font: inherit; }
 /* the run's name heads the name column (Food, Drink, Arrows and bolts): the one line between the runs */
@@ -495,6 +495,8 @@ select.ca-token { field-sizing: content; }
 .ca-pinned { display: none; position: sticky; top: 0; z-index: 2; }
 .ca-pinned.is-on { display: block; border-bottom: 1px solid var(--line-soft); }
 .ca-pinned .ca-row { min-height: 32px; }
+/* The column heads stick UNDER the pinned pick, not behind it: both at top 0 hid the heads and slid rows half under the pin. */
+.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }
 .ca-empty { margin: 0; padding: 12px 8px; font-size: var(--t-small); color: var(--ink-3); }
 .ca-empty:empty { display: none; }
 /* The detail: the hovered row against the pick, one fact a line; no boxes. */
@@ -858,6 +860,7 @@ label.st-line { cursor: pointer; }
   /* The well is no scroller here (its head sticks to the sheet's), and the pick is the sentence's: no pinned copy. */
   .ca-well { max-height: none; overflow: visible; }
   .ca-pinned.is-on { display: none; }
+  .ca-pinned.is-on + .ca-runs .ca-head { top: 0; }
   .ca-detail { position: sticky; top: 0; max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain; }
   /* (the gold and cooldown columns, data-c 1, give way to the detail beside the list) */
   .ca-head, .ca-row { grid-template-columns: var(--icon-1) minmax(0, 1fr) 64px 88px 64px; column-gap: 6px; padding: 0 4px; }

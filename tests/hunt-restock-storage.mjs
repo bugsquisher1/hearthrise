@@ -23,7 +23,7 @@
 //   RS-PACE   an ammo line keeps three times its own pace in hand (arrows shot this hunt, a whetstone worn last hunt), never a kind's
 //             ceiling; no record at all is one use a swing
 //   RS-YARD   the same low line and full Storage: a hunt tops up, a training yard (which spends no supplies) does not
-//   RS-DOOR   (--mutate) a door whose Storage Carry on withdrew itself is left alone (the migration's §7(e) holds it at apply)
+//   RS-DOOR   a door whose Storage Carry on withdrew itself (its card's lines) is left alone
 //
 //   node tests/hunt-restock-storage.mjs            the guard
 //   node tests/hunt-restock-storage.mjs --mutate   planted SQL bodies must each turn their own arm red
@@ -51,7 +51,8 @@ const harness = (m) => Object.assign(new Error(m), { harness: true });
 const one = async (db, q, v = []) => Object.values((await db.query(q, v)).rows[0] || {})[0];
 const pinNow = (db) => (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
 const idem = () => crypto.randomUUID();
-const sameJson = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/* equal as values: jsonb hands keys back in its own order (shorter first), so objects compare on sorted keys (the settle harness's canon) */
+const sameJson = (a, b) => H.canon(a) === H.canon(b);
 
 /* the account's Storage, a hero's bag line, the session's pending lines, its own uses, and its store food bought (every heal row: the
    start bar's store slot buys the food of the hero's Level, 1120-start-food.sql) */
@@ -323,10 +324,10 @@ export function paceRed(x) {
 /* ── THE GUARD ─────────────────────────────────────────────────────────────── */
 async function readAll(db, M, { both = true } = {}) {
   return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, two: await twoReading(db),
-    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db) };
+    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db) };
 }
 const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...twoRed(x.two), ...runesRed(x.runes),
-  ...paceRed(x.pace), ...yardRed(x.yard)];
+  ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door)];
 
 async function boot() {
   const { db } = await bootReplay({});
@@ -344,7 +345,7 @@ async function guard() {
     const s = (p) => { const w = p.windows.find((v) => v.store > 0); return `first store food at minute ${(w.t / MIN).toFixed(1)} after ${w.own} own`; };
     console.log(`✓ hunt restock from Storage: RS-START (set out with ${x.start.viewed.loaded}, Storage kept ${x.start.viewed.start.storage}, no store food both paths), `
       + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), RS-TWO (one stack, two hunts, a Withdraw), `
-      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD`);
+      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR`);
   }
   return red.length ? 1 : 0;
 }
@@ -369,6 +370,9 @@ async function mutate() {
       '      perform public.hr_hunt_depot_restock((v_m->>\'session\')::uuid);\n', '      null;\n', 'RS-SETTLE', 'settle'],
     ['a training yard keeps its supplies topped up (it spends none)', REST,
       '  if exists (select 1 from public.hr_training_grounds t where t.hunt_id = v_s.hunt_id) then return 0; end if;\n', '', 'RS-YARD', 'yard'],
+    ['a training yard sets out with supplies from Storage', TOP,
+      '  if exists (select 1 from public.hunt_sessions h join public.hr_training_grounds t on t.hunt_id = h.hunt_id where h.id = p_session) then\n    return v_bag; end if;\n',
+      '', 'RS-YARD', 'yard'],
     ['the restock lands at once, inside the swings already shown (C-1)', REST,
       '  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);\n', '  v_at := v_s.settled_to;\n', 'RS-SETTLE', 'settle'],
     ['the restock debits no Storage (a dupe)', REST,
@@ -423,13 +427,21 @@ async function yardReading(db) {
     await db.query(`update public.hunt_bag set qty_left = 10 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
     const hunt = Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid]));
     await db.query('delete from public.hunt_bag_pending where session_id = $1', [sid]);
+    const door = await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "cooked_shrimp", "qty": 5}]'::jsonb, null)`, [B, sid]);
+    /* the same session on a training yard, its Storage full again */
+    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
     await db.query('update public.hunt_sessions set hunt_id = $2 where id = $1', [sid, yard]);
-    return { hunt, yard: Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid])) };
+    return { hunt, door, yard: Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid])),
+      yardDoor: await one(db, `select public.hr_hunt_depot_topup($1, 0, $2, '[{"item": "cooked_shrimp", "qty": 5}]'::jsonb, null)`, [B, sid]) };
   });
 }
-const yardRed = (x) => (x.hunt === 1 && x.yard === 0 ? [] : [`RS-YARD a hunt topped up ${x.hunt} line(s) (want 1), a training yard ${x.yard} (want 0)`]);
+const yardRed = (x) => {
+  const five = [{ item: 'cooked_shrimp', qty: 5 }];
+  return x.hunt === 1 && x.yard === 0 && !sameJson(x.door, five) && sameJson(x.yardDoor, five) ? []
+    : [`RS-YARD a hunt topped up ${x.hunt} line(s) at its settle (want 1) and its door read ${JSON.stringify(x.door)} (want more than 5); a training yard ${x.yard} (want 0) and ${JSON.stringify(x.yardDoor)} (want the 5 untouched)`];
+};
 
-/* RS-DOOR (mutate only: the migration's §7(e) holds it at apply): a door whose Storage Carry on withdrew itself is left alone */
+/* RS-DOOR: a door whose Storage Carry on withdrew itself is left alone */
 async function doorReading(db) {
   return H.inTx(db, async () => {
     await account(db, B, 1);

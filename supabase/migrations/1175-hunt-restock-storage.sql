@@ -340,6 +340,9 @@ begin
   if jsonb_typeof(p_pre) = 'object' and p_pre = '{}'::jsonb then return v_bag; end if;
   if not exists (select 1 from public.account_bank b join public.hr_hunt_supplies q on q.item_id = b.item_id
                   where b.user_id = p_uid and b.qty > 0) then return v_bag; end if;
+  -- a training yard spends no supplies: nothing to carry there
+  if exists (select 1 from public.hunt_sessions h join public.hr_training_grounds t on t.hunt_id = h.hunt_id where h.id = p_session) then
+    return v_bag; end if;
   if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || p_uid::text, 0)) then return v_bag; end if;
   -- what this transaction's split still holds back for the press's other heroes of this account (1132's v_back)
   begin

@@ -1550,6 +1550,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 806382,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt-overlap S12: scene.js draws a monster straight north or south of a hero aside (display rule, +0.2 KB)"
       }
     ]
   }

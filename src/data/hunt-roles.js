@@ -131,9 +131,15 @@ export const disciplineOf = (k) => (ROLE_KEYS[k] ? ROLE_KEYS[k].discipline : nul
    within `radius` tiles (Chebyshev, "on screen") that is not on the tank is pulled
    onto him and HELD there `holdMs` (no other tank's Challenge takes it meanwhile),
    at most once per the `challenge` ability's cdMs (src/data/abilities.js, the one
-   cooldown). No player input. The hold EQUALS the cooldown (designer 2026-10-21): a
-   lone tank's pack is never free between two Challenges (a 6 s hold left it 2 s in
-   every 8 to turn on the Healer). With two or more tanks ONE holds a lap
+   cooldown). No player input. The hold OUTLASTS the cooldown (designer 2026-10-21: a 6 s
+   hold left the pack 2 s in every 8 to turn on the Healer; lane/challenge-hold
+   2026-12-06, Tyler "Challenge should default hold for longer maybe": 8 s -> 10 s).
+   MEASURED (tools/balance-sim/challenge-table.mjs, the four [tank, bow, mage, healer],
+   mid kits, Steady, 2 paired seeds x 30 min): monsters turning off the tank an hour
+   357 -> 300 at Hask's Ford L30 and 426 -> 322 at Muster Barrows L60, Challenge casts
+   about a sixth fewer, the tank's share of the damage, the back row's damage, deaths
+   (none) and XP all inside the seeds' noise. A longer hold steadies the pack; it is
+   not a power raise. The Roads grow it further (Long Hold, Drawing Challenge). With two or more tanks ONE holds a lap
    (src/core/hunt/targeting.js holderTank: designer 2026-10-21, Option A); the others
    take only what is on a hero that is not a tank.
    holderMinHpPm: A TANK MUCH WEAKER THAN THE PARTY'S STRONGEST NEVER HOLDS (designer
@@ -146,7 +152,7 @@ export const disciplineOf = (k) => (ROLE_KEYS[k] ? ROLE_KEYS[k].discipline : nul
    no floor an L11 (827) and an L13 (894) holding died; L15 and up lived. At 900 every
    pair lived. The weaker tank still takes the overflow off the casters, and joins the
    rotation once the party's shared XP levels it close enough. */
-export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 8000, holderMinHpPm: 900 });
+export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });
 
 /* THE RANGED SPOT (spec §3.1 #10, §5 #4, ASSUMED). A spot is valid while its
    distance d from the hero's own target is in [want - bandBelow, want + bandAbove]

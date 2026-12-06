@@ -181,8 +181,8 @@ const cases = {
     const T = M.T;
     const base = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true };
     const g100 = T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 100);
-    if (g100.mods.challenge.cdMs !== 2000 || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
-    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.cdMs !== 4000) return 'past 200 a number is not whole';
+    if (g100.mods.challenge.cdMs !== undefined || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
+    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.holdMs !== 4000) return 'past 200 a number is not whole';
     const w = T.grantsOf({ ...base, 'challenge.x1': 'long_hold', 'challenge.w1': true }, 'shield', 20);
     if (w.mods.challenge.tauntRadius !== 1) return 'a tile is a rule, whole from Level 1: ' + JSON.stringify(w.mods.challenge);
     /* the clamp: Hard Challenge (+17) and Last Stand (+18) on defense, Last Stand's -8 on offense */
@@ -373,18 +373,18 @@ const cases = {
   },
   'engine-rows': (M) => {
     const T = M.T;
-    /* the tank's build: Long Hold and the reach waystone at Level 200 (cooldown 12 s, hold 12 s, reach 7) */
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true };
+    /* the tank's build: Long Hold, the reach waystone and Echoing Challenge at Level 200 (hold 14 s, reach 7, cooldown 12 s: the built row) */
+    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true, 'challenge.r4': true, 'challenge.r5': true, 'challenge.x2': 'echoing_challenge' };
     const k = H(M, 1, 11, 3, 'tank'); const r = H(M, 2, 16, 5, 'ranger');
     const far = E(M, 3, 0, 11 + M.roleData.CHALLENGE.radius + 1, 3, 2);
     const inst = fight(M, [k, r, far], { leader: 1 });
     M.TR.syncTalents(k, { talents: b, discipline: 'shield' }, 200);
-    if (k.tauntHoldMs !== 12000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
+    if (k.tauntHoldMs !== M.roleData.CHALLENGE.holdMs + 4000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
     inst.heroes = { 1: barOf(M, ['challenge']) };
     const sc = sc2(M, 1);
     M.targeting.chooseTargets(inst, sc); M.abilities.castAbilities(inst, sc);
     if (far.target !== 1) return 'a monster one tile past the old reach was not taken';
-    if (far.holdMs !== 12000) return 'the taunt held ' + far.holdMs + ' ms, not 12000';
+    if (far.holdMs !== k.tauntHoldMs) return 'the taunt held ' + far.holdMs + ' ms, not ' + k.tauntHoldMs;
     if (k.cds.challenge !== 12000) return 'the cast took the shared cooldown: ' + k.cds.challenge;
     /* the conditional row: Hard Challenge's defense holds only while a monster is held on the tank */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x1': 'hard_challenge' }, discipline: 'shield' }, 200);
@@ -394,7 +394,7 @@ const cases = {
     if (M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunted_less')) return 'the row held with no taunt';
     /* "for 4 s after a cast": the clock on the instance */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x2': 'mended', 'challenge.r4': true, 'challenge.r5': true, 'challenge.w2': true }, discipline: 'shield' }, 200);
-    k.cds = { challenge: 12000 };
+    k.cds = { challenge: 8000 };
     inst.atMs = 3900;
     if (!M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunt_brace')) return 'the brace did not hold 3.9 s after the cast';
     inst.atMs = 4100;

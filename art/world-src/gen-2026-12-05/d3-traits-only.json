@@ -1,0 +1,18 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d3-traits": {
+   "description": "a single small trait mark emblem for an item card, a bold simple symbol in two or three colours, 32 px pixel art, no frame, no border, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "styles": [
+    "d2-b49/picks/file_breaker.png",
+    "d2-b49/picks/full_wick.png",
+    "d2-b49/picks/captains_due.png"
+   ],
+   "items": {
+    "soft_scale": "a single armour scale plate, a rounded silver-grey overlapping scale with a crack and a red arrowhead stuck in it",
+    "worrier": "a grey hound's head biting, teeth bared, a red blood drop under the jaw",
+    "pauper_share": "a cracked wooden bowl holding one large gold coin, the coin clearly visible"
+   }
+  }
+ }
+}

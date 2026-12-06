@@ -1,0 +1,16 @@
+{
+ "existing_direction": "south",
+ "rotation_urls": {
+  "east": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/east.png?t=1796552423585",
+  "west": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/west.png?t=1796552423585",
+  "north": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/north.png?t=1796552423585",
+  "south": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/south.png?t=1796552423585",
+  "north-east": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/north-east.png?t=1796552423585",
+  "north-west": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/north-west.png?t=1796552423585",
+  "south-east": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/south-east.png?t=1796552423585",
+  "south-west": "https://backblaze.pixellab.ai/file/pixellab-characters/objects/813ba264-981b-46fa-a9eb-2a1d7695b6df/e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531/rotations/south-west.png?t=1796552423585"
+ },
+ "width": 48,
+ "height": 48,
+ "description": "a low dark green jelly creature with no face, a rat skull and small bones suspended inside it, a wet pale highlight on its upper left"
+}

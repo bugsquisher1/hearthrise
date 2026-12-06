@@ -1,0 +1,16 @@
+{
+ "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d4-cobalt-fix": {
+   "styles": [
+    "iron_boots",
+    "iron_belt",
+    "iron_gauntlets"
+   ],
+   "items": {
+    "cobalt_boots": "a pair of deep cobalt-blue steel plate boots, side by side",
+    "cobalt_belt": "a heavy leather belt set with deep cobalt-blue steel plates and a square buckle"
+   }
+  }
+ }
+}

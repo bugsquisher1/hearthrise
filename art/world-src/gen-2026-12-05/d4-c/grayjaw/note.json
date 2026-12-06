@@ -1,0 +1,280 @@
+{
+ "object": "c42e0faa-c137-4231-97f2-26fa96030631",
+ "subject": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff",
+ "calls": {
+  "expand": {
+   "balance_after": 3578
+  },
+  "idle": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff standing in place, frozen and alert, its feet planted and never lifting, only breathing, the same colours throughout, nothing else appears in the frame",
+   "group": "a90db128-9b82-48d1-9f63-d65d7ea18ad8",
+   "subs": [
+    [
+     "south",
+     "31b37947-18df-42fc-b0c2-bbd0dabdb9eb"
+    ],
+    [
+     "south-west",
+     "e0597572-659f-48fe-adfe-6ad3f3a3731b"
+    ],
+    [
+     "west",
+     "cc2f3866-ea70-4ae1-bec6-d5c9033ded88"
+    ],
+    [
+     "north-west",
+     "bb7d7500-825d-4141-be88-3fde40b776bf"
+    ],
+    [
+     "north",
+     "d471c7c3-b302-4a6c-a502-283b5e6b5ea1"
+    ],
+    [
+     "north-east",
+     "51792c9e-4498-4d0a-a7ba-032047d9203c"
+    ],
+    [
+     "east",
+     "672b2b5e-f9c5-427f-8b7f-467d70f621cc"
+    ],
+    [
+     "south-east",
+     "e96e16c2-8042-4bd9-b1a7-aec860939938"
+    ]
+   ],
+   "balance_before": 3578,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3567
+  },
+  "walk": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff walking forward, the same colours throughout, nothing else appears in the frame",
+   "group": "b5e06af5-8582-4e53-86a4-ce7891ba0f1f",
+   "subs": [
+    [
+     "south",
+     "78db8a59-1e28-4033-873d-6b2b2032e7b0"
+    ],
+    [
+     "south-west",
+     "351290a3-9d5e-47b2-b9a3-de30b2e83df4"
+    ],
+    [
+     "west",
+     "7ee801fc-5e18-4c45-9ad6-9c3c9becdb7f"
+    ],
+    [
+     "north-west",
+     "ae2f6dbe-7fd1-4ece-a204-54e02a512092"
+    ],
+    [
+     "north",
+     "f3c5490b-5a19-4659-8eb6-86e6d3953383"
+    ],
+    [
+     "north-east",
+     "293d1510-a2b2-4074-8107-b0416ada37c9"
+    ],
+    [
+     "east",
+     "67e8c097-2d31-4ea3-af3d-ba36818433b1"
+    ],
+    [
+     "south-east",
+     "77db0cef-f87b-4a22-ac0c-1b208f4ed468"
+    ]
+   ],
+   "balance_before": 3567,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3556
+  },
+  "attack": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff lunges forward and snaps its jaws at the target in front, then returns to its stance, the same colours throughout, nothing else appears in the frame",
+   "group": "9c38e21f-0057-4647-8ede-7d29469c8e4f",
+   "subs": [
+    [
+     "south",
+     "deafac4a-16ce-435a-a1e2-94efe692b2e3"
+    ],
+    [
+     "south-west",
+     "3c212f82-0d9b-4860-a3de-ca9d163e309e"
+    ],
+    [
+     "west",
+     "db1a6621-2170-4134-acd5-8df710eb19d5"
+    ],
+    [
+     "north-west",
+     "cca56dc8-2a1e-4d48-a795-8a618d8bb5c4"
+    ],
+    [
+     "north",
+     "43e582b3-b010-4734-a2bf-b4738a6a0720"
+    ],
+    [
+     "north-east",
+     "53dbc9fd-c35e-4a2b-a2ee-39bd4e04b69b"
+    ],
+    [
+     "east",
+     "80e74c9a-5a2e-4cdc-a8ee-2b21b44e3413"
+    ],
+    [
+     "south-east",
+     "6eff81e7-1975-405e-8f8e-6b21d4147463"
+    ]
+   ],
+   "balance_before": 3556,
+   "usage": 8,
+   "done": true,
+   "balance_after": 3544
+  },
+  "hit": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff flinches back by a pixel as if struck from the side it faces, then settles, the same colours throughout, nothing else appears in the frame",
+   "group": "05c6d164-316f-4cc4-b9c3-423b80f27fbd",
+   "subs": [
+    [
+     "east",
+     "49a7d4f1-a9a6-442f-afb1-f475d124f9cd"
+    ],
+    [
+     "north",
+     "cebf9e01-fb6e-49ff-8a42-fa0c35158c60"
+    ],
+    [
+     "west",
+     "59bc3a02-db52-42ee-bf93-8ac4e8552d2e"
+    ],
+    [
+     "north-east",
+     "c173262d-333b-4da0-93a6-a598ea2dd267"
+    ]
+   ],
+   "balance_before": 3544,
+   "usage": 4,
+   "done": true,
+   "balance_after": 3536
+  },
+  "dead_pose": {
+   "job": "bf453a61-ed67-42b2-b342-d1f755b527af",
+   "balance_before": 3536,
+   "usage": 5
+  },
+  "death-south": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "8a37f8fa-a214-4ee9-ae6e-1ee26f48822b",
+   "subs": [
+    [
+     "south",
+     "552db48a-3e7e-4b6a-b9ac-21e9105d824a"
+    ]
+   ],
+   "balance_before": 3531,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3528
+  },
+  "death-south-west": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "629035ea-a879-4d76-b4f3-f19fee2d37c6",
+   "subs": [
+    [
+     "south-west",
+     "08cee897-166b-4649-aacc-a2c37643ad12"
+    ]
+   ],
+   "balance_before": 3528,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3525
+  },
+  "death-west": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "60c7a8df-405b-4848-abe7-cb209f9bf75d",
+   "subs": [
+    [
+     "west",
+     "8ddc7e4a-a430-47cf-a3c4-40553de1a368"
+    ]
+   ],
+   "balance_before": 3525,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3520
+  },
+  "death-north-west": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "47c190b3-5af1-4949-986e-c9963bed74ad",
+   "subs": [
+    [
+     "north-west",
+     "8a1cdfba-659c-4fac-882a-1c99bd572640"
+    ]
+   ],
+   "balance_before": 3520,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3517
+  },
+  "death-north": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "cd6a0795-aa03-4480-8392-520c3e56bedd",
+   "subs": [
+    [
+     "north",
+     "f134f3d8-cfa4-49aa-b9c0-f745d91082c8"
+    ]
+   ],
+   "balance_before": 3517,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3511
+  },
+  "death-north-east": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "d1f9fedf-3d55-4d7f-aeec-057e1c80243e",
+   "subs": [
+    [
+     "north-east",
+     "2b7a4df2-7198-4b0e-b723-48c58c1a853b"
+    ]
+   ],
+   "balance_before": 3511,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3509
+  },
+  "death-east": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "b2d512f3-e7c4-4eeb-9919-9232dfd2ba88",
+   "subs": [
+    [
+     "east",
+     "990a4870-0e3b-4d55-851e-27e6f84a0a1a"
+    ]
+   ],
+   "balance_before": 3509,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3506
+  },
+  "death-south-east": {
+   "action": "the huge old grey wolf Grayjaw with a scarred pale jaw and a heavy dark ruff staggers, falls over onto its side and lies still, the same colours throughout, nothing else appears in the frame",
+   "group": "670cf676-cd04-49ef-847d-7a85a571c874",
+   "subs": [
+    [
+     "south-east",
+     "7db5184a-4513-4bb4-870c-c67ff1c086bc"
+    ]
+   ],
+   "balance_before": 3506,
+   "usage": 1,
+   "done": true,
+   "balance_after": 3501
+  }
+ },
+ "rot_kept": true,
+ "balance_after_all": 3501
+}

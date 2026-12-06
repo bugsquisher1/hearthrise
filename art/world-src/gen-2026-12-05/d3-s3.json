@@ -1,0 +1,56 @@
+{
+ "calls": {
+  "sewer-outfall": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a big round brick sewer outfall arch with a rusted iron grate half torn off, a trickle of murky water from its mouth, moss on the bricks, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "warrens-totem": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a crude goblin totem pole of lashed timbers topped with a dented copper helmet, copper wire and bones hanging from it, a pile of copper ore at its foot, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "pyre-field-pyre": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a great burnt-out funeral pyre of charred logs stacked in a square, ash heaped around it, a few embers still glowing in the middle, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  },
+  "krells-hold-gate": {
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "no_background": true,
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "style_size": {
+    "width": 160,
+    "height": 138
+   },
+   "description": "pixel art game map landmark, a heavy iron-bound oak gate in a squat stone gatehouse, a toll chain across the road in front, a torn banner over the arch, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame"
+  }
+ }
+}

@@ -1,0 +1,18 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+  "groups": {
+  "b41-wick-props": { "styles": ["styles/p-toll.png", "styles/p-fern.png", "styles/p-litter.png"], "items": {
+    "wk_fence_run": "a short run of split-rail wooden fence, two posts and two rails", "wk_scarecrow": "a ragged scarecrow on a pole, a sack head and a straw hat",
+    "wk_hay_rick": "a small round hay rick with a pole through the top", "wk_plow": "an old wooden hand plow with an iron share",
+    "wk_feed_trough": "a long wooden feed trough with grain in it", "wk_hen_coop": "a small wooden hen coop with a slanted roof and a ramp",
+    "wk_well_head": "a round stone well head with a wooden crank and bucket", "wk_flail": "a wooden grain flail lying on a sheaf of wheat",
+    "wk_turnip_heap": "a heap of pulled turnips", "wk_wheelbarrow": "a wooden wheelbarrow with a sack in it" } },
+  "b41-glade-props": { "styles": ["styles/p-fern.png", "styles/p-litter.png", "styles/p-reeds.png"], "items": {
+    "gl_glow_mushrooms": "a cluster of pale mushrooms glowing faintly blue-white", "gl_mossy_trunk": "a short fallen trunk eaten by thick green moss",
+    "gl_hanging_moss": "a low branch stub with long hanging grey-green moss", "gl_poacher_snare": "a poacher's wire snare on a bent sapling",
+    "gl_lean_to": "a small poacher's lean-to of sticks and bark", "gl_antlers": "a pair of shed deer antlers in the moss" } },
+  "b41-thicket-props": { "styles": ["styles/p-fern.png", "styles/p-litter.png", "styles/p-toll.png"], "items": {
+    "th_briar_s": "a small clump of thorny bramble briar", "th_briar_m": "a medium clump of dense thorny bramble briar", "th_briar_l": "a large wide thicket of dense thorny briar",
+    "th_deer_carcass": "a half-eaten deer carcass, ribs showing", "th_claw_trunk": "a tree stump with deep claw marks gouged in the bark", "th_snapped_snare": "a snapped snare, a broken stake and a loose loop of cord" } },
+  "b42-ford-props": { "styles": ["styles/p-toll.png", "styles/p-reeds.png", "styles/p-litter.png"], "items": {
+    "hf_toll_rope": "two short wooden toll posts with a sagging rope between them", "hf_drowned_shield": "a round wooden shield half sunk in shallow water and mud",
+    "hf_skiff_hull": "a small upturned wooden ferry skiff hull", "hf_pike_heads": "three rusted pike heads stuck upright in mud" } } } }

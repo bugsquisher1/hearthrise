@@ -1,0 +1,70 @@
+{
+ "conc": 5,
+ "jobs": {
+  "sweeps_coat-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/sweeps_coat-north",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, the same back view, both arms pushed straight out in front at chest height, palms open, mid shove, feet planted where they were"
+   }
+  },
+  "flamebearer-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/flamebearer-north",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, the same back view, the right arm punched straight out in front at shoulder height, fist closed, the left fist pulled back at the hip, mid punch, feet planted where they were"
+   }
+  },
+  "emberkeeper-north-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/emberkeeper-north",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, seen from behind, the same back view, the right arm punched straight out in front at shoulder height, fist closed, the left fist pulled back at the hip, mid punch, feet planted where they were"
+   }
+  },
+  "flamebearer-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/flamebearer-south",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, facing the viewer, the same front view, the right arm punched straight out in front at shoulder height, fist closed, the left fist pulled back at the hip, mid punch, feet planted where they were"
+   }
+  },
+  "emberkeeper-south-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "poses/emberkeeper-south",
+   "body": {
+    "image": {
+     "$file": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure in the same clothes, colours and size, facing the viewer, the same front view, the right arm punched straight out in front at shoulder height, fist closed, the left fist pulled back at the hip, mid punch, feet planted where they were"
+   }
+  }
+ }
+}

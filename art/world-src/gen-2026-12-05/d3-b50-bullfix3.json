@@ -1,0 +1,19 @@
+{
+ "conc": 1,
+ "jobs": {
+  "bull-attack-south-r3": {
+   "path": "/objects/cedc7efe-b6ad-4df1-9c6b-1c34585162a2/animations",
+   "max": 4,
+   "out": "bull_wyvern-attack-south-r3",
+   "body": {
+    "mode": "v3",
+    "animation_description": "the bull wyvern lowers its horned head and bites at the ground in front of it, its jaws open and close once, then it raises its head back to its stance, its body and feet stay where they are, the same colours throughout",
+    "directions": [
+     "south"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  }
+ }
+}

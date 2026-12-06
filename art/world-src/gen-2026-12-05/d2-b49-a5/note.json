@@ -1,0 +1,217 @@
+{
+ "calls": {
+  "a5-traits-b": {
+   "slots_n": 64,
+   "job": "c96df8c8-e4b2-4d2d-a49d-32bfef8027a9",
+   "object": "81f44b0c-ca08-4c5e-b514-9bdcf9585a06",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "first_rank",
+    "empty_wagon",
+    "slack_water",
+    "goaded",
+    "keepers_carry",
+    "pauper_share",
+    "floodmark"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 4370,
+   "balance_after_submit": 4370,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "a5-traits-c": {
+   "slots_n": 64,
+   "job": "db6b70ad-d8b9-44dc-98b3-70ec4c9d6005",
+   "object": "a4616fbc-f5c2-4c33-80d5-7acc2090cab5",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "ledge_footing",
+    "carters_flight",
+    "scorched_grip",
+    "slate_hand",
+    "behind_the_bar",
+    "banked_coals",
+    "numbed"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 4370,
+   "balance_after_submit": 4370,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "a5-traits-d": {
+   "slots_n": 64,
+   "job": "32ed332d-d0ef-4878-8dae-525a5162dd51",
+   "object": "e6cc3570-2677-4873-87f7-82747196d159",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "long_rite",
+    "raised_colors",
+    "crag_shelter",
+    "lime_pit",
+    "dunns_warning",
+    "early_start",
+    "banded_oath"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 4370,
+   "balance_after_submit": 4370,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "a5-traits-e": {
+   "slots_n": 64,
+   "job": "01431d92-6b26-444c-a4a1-4e71ea96ea8f",
+   "object": "caf356ae-d0aa-4444-8a62-27fc14f3cb9a",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "lookouts_promise",
+    "full_cellar",
+    "bottom_of_the_quiver",
+    "hasks_bargain",
+    "stair_bearer",
+    "bolting_team",
+    "sour_vault"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 4370,
+   "balance_after_submit": 4370,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "a5-traits-a": {
+   "object": "9149aad3-3224-412c-9b0c-c23ac329fd21",
+   "ids": [
+    "soft_scale",
+    "rams_head",
+    "worrier",
+    "snuffed",
+    "bailey_stand",
+    "barred_door",
+    "tarred_through"
+   ],
+   "slots_n": 64,
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "note": "submitted by a first run that died before writing its note (missing folder); billed 10; frames read off the object",
+   "status": "review",
+   "frames": 64
+  }
+ },
+ "balance_after_all": 4320,
+ "override": {
+  "first_rank": "a5-traits-b c00",
+  "empty_wagon": "a5-traits-b c01",
+  "slack_water": "a5-traits-b c02",
+  "goaded": "a5-traits-b c03",
+  "keepers_carry": "a5-traits-b c04",
+  "pauper_share": "a5-traits-b c05",
+  "floodmark": "a5-traits-b c06",
+  "ledge_footing": "a5-traits-c c00",
+  "carters_flight": "a5-traits-c c01",
+  "scorched_grip": "a5-traits-c c02",
+  "slate_hand": "a5-traits-c c03",
+  "behind_the_bar": "a5-traits-c c04",
+  "banked_coals": "a5-traits-c c05",
+  "numbed": "a5-traits-c c06",
+  "long_rite": "a5-traits-d c00",
+  "raised_colors": "a5-traits-d c01",
+  "crag_shelter": "a5-traits-d c02",
+  "lime_pit": "a5-traits-d c10",
+  "dunns_warning": "a5-traits-d c04",
+  "early_start": "a5-traits-d c05",
+  "banded_oath": "a5-traits-d c06",
+  "lookouts_promise": "a5-traits-e c00",
+  "full_cellar": "a5-traits-e c01",
+  "bottom_of_the_quiver": "a5-traits-e c02",
+  "hasks_bargain": "a5-traits-e c03",
+  "stair_bearer": "a5-traits-e c04",
+  "bolting_team": "a5-traits-e c05",
+  "sour_vault": "a5-traits-e c06",
+  "soft_scale": "a5-traits-a c00",
+  "rams_head": "a5-traits-a c01",
+  "worrier": "a5-traits-a c02",
+  "snuffed": "a5-traits-a c03",
+  "bailey_stand": "a5-traits-a c04",
+  "barred_door": "a5-traits-a c05",
+  "tarred_through": "a5-traits-a c06"
+ },
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 49 A5, the other 35 Trait marks after the sample of 5 passed (style = three sample picks + the ward emblem)",
+ "read": {
+  "note": "row 0 of every call came back in slot order, picks are by eye (row 0, Lime Pit from row 1 where the poison reads)",
+  "reject_reroll": [
+   "soft_scale: drew a battle axe, not a cracked scale",
+   "snuffed: a lit blue candle, should be snuffed with a frost wisp"
+  ],
+  "weak": [
+   "worrier: a crocodile jaw more than a hound",
+   "pauper_share: an empty bowl, the coin is lost at x1"
+  ]
+ },
+ "picks": {
+  "first_rank": "a5-traits-b c00 (by eye)",
+  "empty_wagon": "a5-traits-b c01 (by eye)",
+  "slack_water": "a5-traits-b c02 (by eye)",
+  "goaded": "a5-traits-b c03 (by eye)",
+  "keepers_carry": "a5-traits-b c04 (by eye)",
+  "pauper_share": "a5-traits-b c05 (by eye)",
+  "floodmark": "a5-traits-b c06 (by eye)",
+  "ledge_footing": "a5-traits-c c00 (by eye)",
+  "carters_flight": "a5-traits-c c01 (by eye)",
+  "scorched_grip": "a5-traits-c c02 (by eye)",
+  "slate_hand": "a5-traits-c c03 (by eye)",
+  "behind_the_bar": "a5-traits-c c04 (by eye)",
+  "banked_coals": "a5-traits-c c05 (by eye)",
+  "numbed": "a5-traits-c c06 (by eye)",
+  "long_rite": "a5-traits-d c00 (by eye)",
+  "raised_colors": "a5-traits-d c01 (by eye)",
+  "crag_shelter": "a5-traits-d c02 (by eye)",
+  "lime_pit": "a5-traits-d c10 (by eye)",
+  "dunns_warning": "a5-traits-d c04 (by eye)",
+  "early_start": "a5-traits-d c05 (by eye)",
+  "banded_oath": "a5-traits-d c06 (by eye)",
+  "lookouts_promise": "a5-traits-e c00 (by eye)",
+  "full_cellar": "a5-traits-e c01 (by eye)",
+  "bottom_of_the_quiver": "a5-traits-e c02 (by eye)",
+  "hasks_bargain": "a5-traits-e c03 (by eye)",
+  "stair_bearer": "a5-traits-e c04 (by eye)",
+  "bolting_team": "a5-traits-e c05 (by eye)",
+  "sour_vault": "a5-traits-e c06 (by eye)",
+  "soft_scale": "a5-traits-a c00 (by eye)",
+  "rams_head": "a5-traits-a c01 (by eye)",
+  "worrier": "a5-traits-a c02 (by eye)",
+  "snuffed": "a5-traits-a c03 (by eye)",
+  "bailey_stand": "a5-traits-a c04 (by eye)",
+  "barred_door": "a5-traits-a c05 (by eye)",
+  "tarred_through": "a5-traits-a c06 (by eye)"
+ }
+}

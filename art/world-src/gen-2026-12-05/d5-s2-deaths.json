@@ -1,0 +1,481 @@
+{
+ "conc": 4,
+ "jobs": {
+  "banded_pikeman-death-south-east": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "max": 4,
+   "out": "banded_pikeman-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/banded_pikeman/0.png"
+    }
+   }
+  },
+  "banded_pikeman-death-south-west": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "max": 4,
+   "out": "banded_pikeman-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/banded_pikeman/0.png"
+    }
+   }
+  },
+  "banded_pikeman-death-north-east": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "max": 4,
+   "out": "banded_pikeman-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/banded_pikeman/0.png"
+    }
+   }
+  },
+  "banded_pikeman-death-north-west": {
+   "path": "/objects/fd5d913f-f372-41a2-b45b-098b375b3570/animations",
+   "max": 4,
+   "out": "banded_pikeman-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/banded_pikeman/0.png"
+    }
+   }
+  },
+  "bannerman-death-south-east": {
+   "path": "/objects/371d7c5c-7a9f-4cea-a4e1-6bb261a677ec/animations",
+   "max": 4,
+   "out": "bannerman-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/bannerman/0.png"
+    }
+   }
+  },
+  "bannerman-death-south-west": {
+   "path": "/objects/371d7c5c-7a9f-4cea-a4e1-6bb261a677ec/animations",
+   "max": 4,
+   "out": "bannerman-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/bannerman/0.png"
+    }
+   }
+  },
+  "bannerman-death-north-east": {
+   "path": "/objects/371d7c5c-7a9f-4cea-a4e1-6bb261a677ec/animations",
+   "max": 4,
+   "out": "bannerman-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/bannerman/0.png"
+    }
+   }
+  },
+  "bannerman-death-north-west": {
+   "path": "/objects/371d7c5c-7a9f-4cea-a4e1-6bb261a677ec/animations",
+   "max": 4,
+   "out": "bannerman-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/bannerman/0.png"
+    }
+   }
+  },
+  "fordsunk-death-south-east": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "max": 4,
+   "out": "fordsunk-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/fordsunk/0.png"
+    }
+   }
+  },
+  "fordsunk-death-south-west": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "max": 4,
+   "out": "fordsunk-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/fordsunk/0.png"
+    }
+   }
+  },
+  "fordsunk-death-north-east": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "max": 4,
+   "out": "fordsunk-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/fordsunk/0.png"
+    }
+   }
+  },
+  "fordsunk-death-north-west": {
+   "path": "/objects/f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b/animations",
+   "max": 4,
+   "out": "fordsunk-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/fordsunk/0.png"
+    }
+   }
+  },
+  "wight-death-south-east": {
+   "path": "/objects/68b66de1-bf39-482d-83c5-60f9c95d225d/animations",
+   "max": 4,
+   "out": "wight-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/wight/0.png"
+    }
+   }
+  },
+  "wight-death-south-west": {
+   "path": "/objects/68b66de1-bf39-482d-83c5-60f9c95d225d/animations",
+   "max": 4,
+   "out": "wight-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/wight/0.png"
+    }
+   }
+  },
+  "wight-death-north-east": {
+   "path": "/objects/68b66de1-bf39-482d-83c5-60f9c95d225d/animations",
+   "max": 4,
+   "out": "wight-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/wight/0.png"
+    }
+   }
+  },
+  "wight-death-north-west": {
+   "path": "/objects/68b66de1-bf39-482d-83c5-60f9c95d225d/animations",
+   "max": 4,
+   "out": "wight-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/wight/0.png"
+    }
+   }
+  },
+  "barrow_knight-death-south-east": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/barrow_knight/0.png"
+    }
+   }
+  },
+  "barrow_knight-death-south-west": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/barrow_knight/0.png"
+    }
+   }
+  },
+  "barrow_knight-death-north-east": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/barrow_knight/0.png"
+    }
+   }
+  },
+  "barrow_knight-death-north-west": {
+   "path": "/objects/95e3ea23-fbf4-4bbd-b467-fa6beec1a011/animations",
+   "max": 4,
+   "out": "barrow_knight-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/barrow_knight/0.png"
+    }
+   }
+  },
+  "captain_hask-death-south-east": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/captain_hask/0.png"
+    }
+   }
+  },
+  "captain_hask-death-south-west": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/captain_hask/0.png"
+    }
+   }
+  },
+  "captain_hask-death-north-east": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/captain_hask/0.png"
+    }
+   }
+  },
+  "captain_hask-death-north-west": {
+   "path": "/objects/3de1b017-1ac7-4bb6-9976-553fc6a51e27/animations",
+   "max": 4,
+   "out": "captain_hask-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/captain_hask/0.png"
+    }
+   }
+  },
+  "mudlark-death-south-east": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark-death/south-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/mudlark/0.png"
+    }
+   }
+  },
+  "mudlark-death-south-west": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark-death/south-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "south-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/mudlark/0.png"
+    }
+   }
+  },
+  "mudlark-death-north-east": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark-death/north-east",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/mudlark/0.png"
+    }
+   }
+  },
+  "mudlark-death-north-west": {
+   "path": "/objects/b0f9bca5-f91f-462d-a28a-f7dcc24f0114/animations",
+   "max": 4,
+   "out": "mudlark-death/north-west",
+   "body": {
+    "mode": "v3",
+    "animation_description": "staggers, drops to one knee, falls over sideways onto its back and lies flat and still, whatever it held dropped beside it, the same colours throughout",
+    "directions": [
+     "north-west"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true,
+    "end_frame": {
+     "$file": "d5-s2/dead/mudlark/0.png"
+    }
+   }
+  }
+ }
+}

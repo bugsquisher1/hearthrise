@@ -1,0 +1,71 @@
+{
+ "calls": {
+  "d5-s4-emblems": {
+   "slots_n": 64,
+   "job": "4258e266-9f37-443e-b536-c5de388a461e",
+   "object": "04a4e698-3514-4e15-a516-eb7420f2d880",
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "ids": [
+    "gash",
+    "rend",
+    "fireball"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 3036,
+   "balance_after_submit": 3036,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d5-s4-items": {
+   "slots_n": 64,
+   "job": "93d96f3b-1c62-4076-8202-c1f7fabb7cc0",
+   "object": "5d9898d2-dd32-411b-a45b-85d1a30fedcc",
+   "styles": [
+    "iron_hatchets",
+    "boarhide_belt",
+    "apprentice_wand"
+   ],
+   "ids": [
+    "troll_pickers_hooks",
+    "lead_rein",
+    "hall_fire_wand"
+   ],
+   "slots": "slot i = ids[i % 3] for i < 63, rest from the description",
+   "balance_before": 3036,
+   "balance_after_submit": 3036,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 3004,
+ "lane": "batch 5 sink S4: second picks for the weak day 1 icons",
+ "override": {
+  "gash": "d5-s4-emblems c00",
+  "rend": "d5-s4-emblems c16",
+  "fireball": "d5-s4-emblems c02",
+  "troll_pickers_hooks": "d5-s4-items c00",
+  "lead_rein": "d5-s4-items c01",
+  "hall_fire_wand": "d5-s4-items c02"
+ },
+ "read": {
+  "gash": "an axe over one deep red wound, now unlike rend",
+  "rend": "c16: red tears through grey cloth",
+  "fireball": "a plain fire sphere, no bird",
+  "troll_pickers_hooks": "two crossed iron hay hooks with T handles",
+  "lead_rein": "a coiled rope with a brass clip",
+  "hall_fire_wand": "a thick dark wand, gold band, a coal in prongs; reads at x1"
+ },
+ "picks": {
+  "gash": "d5-s4-emblems c00 (by eye)",
+  "rend": "d5-s4-emblems c16 (by eye)",
+  "fireball": "d5-s4-emblems c02 (by eye)",
+  "troll_pickers_hooks": "d5-s4-items c00 (by eye)",
+  "lead_rein": "d5-s4-items c01 (by eye)",
+  "hall_fire_wand": "d5-s4-items c02 (by eye)"
+ }
+}

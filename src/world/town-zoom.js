@@ -102,15 +102,17 @@ export function createTownZoom(o) {
   stage.addEventListener('wheel', onWheel, { passive: false });
 
   return {
-    /** The zoom for a scene of `kind`: the town's pick there, null (the screen class's) anywhere else. */
-    zoomOf(kind) { return kind === 'town' ? current() : null; },
-    /** Show the control only over the town, never on the phone. */
+    /** The zoom for a scene of `kind`: the town's pick there; in a hunt the same pick, null (the backend's auto zoom, canvas-backend.js autoZoom) with none or on the phone; null (the screen class's) anywhere else. */
+    zoomOf(kind) { return kind === 'town' ? current() : kind === 'hunt' && !phone() ? picked() : null; },
+    /** Show the control over the town and a hunt, never on the phone. */
     show(kind) {
-      const on = kind === 'town' && !phone();
+      const on = (kind === 'town' || kind === 'hunt') && !phone();
       if (box.hidden === on) { box.hidden = !on; wheel = 0; }
       if (on) paint();
     },
     step,
+    /** Stand `right` CSS px plus the gap in from the stage's right edge (the strip a docked panel covers). */
+    place(right) { const r = (right + 10) + 'px'; if (box.style.right !== r) box.style.right = r; },
     destroy() {
       box.removeEventListener('click', onClick);
       stage.removeEventListener('wheel', onWheel);

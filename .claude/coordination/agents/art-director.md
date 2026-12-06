@@ -4139,3 +4139,9 @@ Misses: (1) a heredoc edit is refused by the worktree guard, again; Edit or node
 alone gave the bag its width: it escaped; the mutant must remove the pair. (3) a page.click on a missing control waits the full 120 s default.
 Left: at 844x390 the pinned pick line still covers most of a short hunt sheet; a phone's sheet head (42 px) and tabs plus find (94 px) cannot share
 a row at 358 px.
+
+
+## 2026-12-06 lane/camera-center (hunt camera centred, edge fill, dynamic framing)
+Done: hunt hero is the middle of the uncovered World at every edge (no room/art clamp); past the map the backend repeats the art's first lit edge tiles (edgeIn skips a black art margin) under a Bayer dither in --world-void, capped at 12/16. Framing leans 0.4 toward the fight, max 2 tiles; eased follow tau 160 ms, cut past 8 tiles; auto zoom x3 only when the uncovered World holds 13x7 tiles at x3 and the fight fits (1920x1080 yes, 1280x720 no, phone never), held 1.5 s, 140 ms fade cut. Zoom +/- now shown in hunts, beside the analyzer (place()).
+Lessons: (1) the cellar's flat dark surround is its own rock art, not void; a pixel rule must compare past-edge to inside-edge brightness, not count void. (2) heredocs and quoted node -e are refused or mangled; Write a scratch file then node it.
+Left: the 4x4 dither reads as halftone on bright grass edges; a ragged tile-shaped fade would look more hand-made. Pinch zoom on phones not built (phone keeps x2 by the view-zoom rule).

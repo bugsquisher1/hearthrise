@@ -11,9 +11,11 @@ import sandboxHd64 from './sandbox_hd64.js';
 import wickstead from './wickstead.js';
 import burningTower from './burning_tower.js';
 import { GROUND_PACKS } from '../../grounds/index.js';
+import { PACK_MAPS } from '../../grounds/maps.js';
 
-/* a ground pack's map follows its status (src/data/grounds): an open pack's is drawn, a staged one's is staged below */
-const packMaps = (status) => GROUND_PACKS.filter((p) => p.status === status).map((p) => p.map);
+/* a ground pack's map follows its status (src/data/grounds): an open pack's is drawn, a staged one's is staged below. The pack
+   carries its grid alone (it ships on the edge); the row that draws it comes through the client's own index, grounds/maps.js */
+const packMaps = (status) => GROUND_PACKS.filter((p) => p.status === status).map((p) => PACK_MAPS[p.id]);
 export const WORLD_MAPS = Object.freeze([millCellar, townCommon, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);
 
 /* STAGED MAPS: a staged hunt's map (src/data/hunts.js `staged`): its grid is authored and walked by the
@@ -23,7 +25,7 @@ export const WORLD_MAPS = Object.freeze([millCellar, townCommon, homeCottage, mi
 /* Empty since Wickstead opened on its painted ground (lane b-wickstead-art, 2026-10-28). */
 export const STAGED_MAPS = Object.freeze([...packMaps('staged')]);
 
-/** The row of map `id`, shipped or staged, or null: the engine's grid reader (src/core/hunt-ground.js). */
+/** The row of map `id`, shipped or staged, or null: the renderer's reader (the engine reads its grid through ./grids.js). */
 export function mapRowOf(id) {
   return WORLD_MAPS.find((m) => m.id === id) || STAGED_MAPS.find((m) => m.id === id) || null;
 }

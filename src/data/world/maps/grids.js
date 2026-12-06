@@ -5,33 +5,33 @@
 // takes its `rows` through its `legend`, nothing else. The renderer's index (./index.js) holds every map whole, and
 // through it the edge payload shipped Havora's buildings, stations, trees, wear, palisade, scree and piers
 // (../town/*.js, ../stations.js) and the 64 px sandbox: about 68 KB the server never reads. This index holds only
-// { id, rows, legend }, taken from the same row and legend objects (never a copy), for exactly the maps a ground names
-// (src/data/hunt-grounds.js groundOfHunt): the hunt maps below, every ground pack's map (open or staged) and, for
-// training, the town and the home.
+// { id, rows, legend }, for exactly the maps a ground names (src/data/hunt-grounds.js groundOfHunt): the hunt maps below,
+// every ground pack's map (open or staged) and, for training, the town and the home.
 //
-// A NEW HUNT MAP is its file in this folder, a row in ./index.js and a row here. tests/edge-bundle.mjs fails until the
-// two indexes agree on every ground's map (EB-5..EB-7), and its ceiling (EB-1) fails if the edge reaches ./index.js again.
+// A MAP IS TWO FILES (lane/props-off-edge 2026-12-05): its GRID, { id, legend, rows } alone (./<id>.grid.js; a pack's
+// grounds/<id>/grid.js), which this index imports, and its map row (./<id>.js; grounds/<id>/map.js), which takes the three
+// from the grid and adds what is drawn: props, faces, buildings, path, exits, the mask hash. Only the renderer reads a map
+// row, so a prop placed on a ground ships no byte to the edge. A NEW HUNT MAP is its two files, a row in ./index.js and a
+// row here. tests/edge-bundle.mjs fails until the two indexes agree on every ground's map (EB-5..EB-7), and if the edge
+// reaches ./index.js or any map row again (EB-8).
 //
 // PURE ESM, Node + Deno + browser.
-import millCellar from './mill_cellar.js';
-import homeCottage from './home_cottage.js';
-import millraceSewer from './millrace_sewer.js';
-import meadowbrookThicket from './meadowbrook_thicket.js';
-import coppercapWarrens from './coppercap_warrens.js';
-import mosslightGlade from './mosslight_glade.js';
-import wickstead from './wickstead.js';
-import burningTower from './burning_tower.js';
-import { TOWN_MAP } from '../town/plan.js';
-import { GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
+import millCellar from './mill_cellar.grid.js';
+import homeCottage from './home_cottage.grid.js';
+import millraceSewer from './millrace_sewer.grid.js';
+import meadowbrookThicket from './meadowbrook_thicket.grid.js';
+import coppercapWarrens from './coppercap_warrens.grid.js';
+import mosslightGlade from './mosslight_glade.grid.js';
+import wickstead from './wickstead.grid.js';
+import burningTower from './burning_tower.grid.js';
+import { TOWN_MAP, GROUND_ROWS, GROUND_LEGEND } from '../town/ground.js';
 import { GROUND_PACKS } from '../../grounds/index.js';
 
-const terrain = (id, rows, legend) => Object.freeze({ id, rows, legend });
-
 const GRIDS = new Map();
-for (const m of [millCellar, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower,
-  ...GROUND_PACKS.map((p) => p.map)]) GRIDS.set(m.id, terrain(m.id, m.rows, m.legend));
+for (const g of [millCellar, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower,
+  ...GROUND_PACKS.map((p) => p.map)]) GRIDS.set(g.id, g);
 /* Havora is built from ../town/*.js; its terrain is the ground's rows and legend alone. */
-GRIDS.set(TOWN_MAP, terrain(TOWN_MAP, GROUND_ROWS, GROUND_LEGEND));
+GRIDS.set(TOWN_MAP, Object.freeze({ id: TOWN_MAP, rows: GROUND_ROWS, legend: GROUND_LEGEND }));
 
 /** The terrain { id, rows, legend } of map `id` when a hunt can be fought on it, or null: the engine's grid reader. */
 export function gridMapOf(id) {

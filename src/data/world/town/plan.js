@@ -15,12 +15,13 @@
 //
 // TOWN_NAME is the one place the city's player-facing name lives (Tyler
 // 2026-10-25: "Havora", for now): a rename is this one line. The map id stays
-// `town_common` (server rows and saved positions key on it).
+// `town_common` (server rows and saved positions key on it); it lives with the
+// grid the engine walks (./ground.js TOWN_MAP), so the edge never loads the plan.
 // PURE ESM. Display data only: nothing here is a server number.
 // ════════════════════════════════════════════════════════════════════════
 
+export { TOWN_MAP } from './ground.js';
 export const TOWN_NAME = 'Havora';
-export const TOWN_MAP = 'town_common';
 
 /** The Westwood's width: plan x -24 is map column 0 (the map is 192 x 116: town/ground.js). */
 export const WEST = 24;

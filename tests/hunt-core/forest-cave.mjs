@@ -575,7 +575,7 @@ const mutants = [
   { name: 'a prop dropped into a full box', case: 'packs-on-the-map',
     edits: [['src/data/world/maps/coppercap_warrens.js', "{ id: 'cw_plank_bridge_wide', x: 51, y: 23 },", "{ id: 'cw_plank_bridge_wide', x: 51, y: 23 }, { id: 'mushrooms', x: 38, y: 9 },"]] },
   { name: 'the Drop bridged two wide', case: 'one-choke',
-    edits: [['src/data/world/maps/coppercap_warrens.js', "'#######.....###################################~~~~=~~~~~~##',\n    '######......###################################~~~~=~~~~~~##',\n    '######......###################################~~~~=~~~~~~##',",
+    edits: [['src/data/world/maps/coppercap_warrens.grid.js', "'#######.....###################################~~~~=~~~~~~##',\n    '######......###################################~~~~=~~~~~~##',\n    '######......###################################~~~~=~~~~~~##',",
       "'#######.....###################################~~~==~~~~~~##',\n    '######......###################################~~~==~~~~~~##',\n    '######......###################################~~~==~~~~~~##',"]] },
   { name: 'the full box cut to six', case: 'density-full-box',
     edits: [['src/data/grounds/shape.js', 'export const FULL_BOX = 8;', 'export const FULL_BOX = 6;']] },

@@ -8,7 +8,8 @@
 //   node tests/ground-pack.mjs --staged   GP-1..GP-4 and GP-9 alone (each staged pack rehearsed in a scratch copy)
 //   node tests/ground-pack.mjs --mutate   every claim bites a planted defect (no tree edit outlives the run)
 //
-//   GP-1  src/data/grounds/index.js is the written one (tools/pack.mjs index): one import and one row a pack folder, in id order
+//   GP-1  src/data/grounds/index.js is the written one (tools/pack.mjs index): one import and one row a pack folder, in id order,
+//         and so is src/data/grounds/maps.js, the client's index of the packs' map rows (a pack carries its map's grid alone)
 //   GP-2  every pack lints (tools/pack.mjs lintGround) and states its file honestly: an open pack names a file that is in
 //         tests/schema-apply-order.json and on disk; a staged one names none (a held ground emits no rows)
 //   GP-3  a shipped pack not yet folded into the whole files (tools/pack/whole.mjs) holds exactly what `tools/pack.mjs ship`
@@ -34,7 +35,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { ROOT, GROUNDS_DIR, packIds, indexText, sourceStamp, fixturePack, writePack, removePack } from '../tools/pack/files.mjs';
+import { ROOT, GROUNDS_DIR, packIds, indexText, mapsText, sourceStamp, fixturePack, writePack, removePack } from '../tools/pack/files.mjs';
 import { packSqlOf, applyOrder, foldedPacks } from '../tools/pack/whole.mjs';
 import { rowsOf, diffRows, PACK_TABLES } from '../tools/pack/sql.mjs';
 import { shipText, rehearse, frameOf, COVERED } from '../tools/pack/ship.mjs';
@@ -53,6 +54,8 @@ function childJson(code) {
 function gp1() {
   const want = indexText(packIds(), sourceStamp());
   ok(readFileSync(join(GROUNDS_DIR(), 'index.js'), 'utf8') === want, 'GP-1 src/data/grounds/index.js is not the written one: node tools/pack.mjs index');
+  ok(readFileSync(join(GROUNDS_DIR(), 'maps.js'), 'utf8') === mapsText(packIds(), sourceStamp()),
+    'GP-1 src/data/grounds/maps.js (the client\'s index of the packs\' map rows) is not the written one: node tools/pack.mjs index');
 }
 
 function gp2() {
@@ -412,6 +415,15 @@ async function mutate() {
   await bites('GP-1 a pack folder missing from the index', async () => {
     const p = await plantAll([g]);
     try { const idx = join(GROUNDS_DIR(), 'index.js'); const t = readFileSync(idx, 'utf8'); (await import('node:fs')).writeFileSync(idx, indexText([], sourceStamp())); try { gp1(); } finally { (await import('node:fs')).writeFileSync(idx, t); } } finally { unplant(p); }
+  });
+  /* GP-1: a pack the server's index names whose map row the client's index leaves out (its ground would draw nothing) */
+  await bites('GP-1 a pack folder missing from the client\'s map index', async () => {
+    const p = await plantAll([g]);
+    try {
+      const fs = await import('node:fs'), idx = join(GROUNDS_DIR(), 'maps.js'), t = readFileSync(idx, 'utf8');
+      fs.writeFileSync(idx, mapsText(packIds().filter((id) => !p.includes(id)), sourceStamp()));
+      try { gp1(); } finally { fs.writeFileSync(idx, t); }
+    } finally { unplant(p); }
   });
   /* GP-2: an open pack naming a file that is not in the order */
   await bites('GP-2 an open pack whose file is in no apply order', async () => { const p = await plantAll([g]); try { gp2(); } finally { unplant(p); } });

@@ -1590,6 +1590,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809086,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "tally-party.js: the party tally card's reader and its two verbs, read by the alerts centre on every hero (1175-tally-party.sql)"
       }
     ]
   }

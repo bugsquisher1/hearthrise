@@ -442,6 +442,7 @@ export const REASONS = Object.freeze({
     { cond: 'r.held || full || st.sc.pending || st.hunting', words: "t('tally.board_hunting')", where: 'the gold line under her board head says why every Take is off (hunting, three held, no weight yet), and data-off-why on the press' },
     { cond: 'order.indexOf(s) === 0', words: "t('tally.slot_first_why')", where: 'the first slot chip has nothing to go before; a press on it says so (data-off-why)' },
     { cond: '!tally', words: "t('tally.board_loading')", where: 'with no tally from the server the board says it is loading and every control stays off' },
+    { cond: '!party || sc.pending', words: "t('tally.board_loading')", where: 'the auto-accept box waits for the server\'s tally_party section, read in the same envelope as her board (1175-tally-party.sql)' },
   ],
   /* (src/shell/windows/work.js's hearth line and its Stop left with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
   'src/shell/windows/party.js': [],

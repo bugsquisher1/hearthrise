@@ -404,6 +404,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134501,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/props-off-edge: every hunt map split into its grid (the engine's) and its map row (the renderer's), so the edge ships no map row; the served content is the same, the bundle's chunk names re-hash with it and boot.js names two new ones (+1 B gzip to sign-in); town is 1.1 KB gzip lighter (the grids now sit together in the data chunk)"
       }
     ],
     "town": [

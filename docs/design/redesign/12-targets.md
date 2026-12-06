@@ -1671,8 +1671,8 @@ From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the l
 | Carry-over | 45, with the first Rare | 52,882 for a rank II move onto item Level 40, plus parts and work |
 | Temper | rank 1 at 40 (`rankEvery`) | 19,649 gold and 18 kits a hero for a whole kit |
 | Imbuements | 45 (Fire Ward's part drops on the Ford) | 6,166 a fee at band 45, plus parts, Remains and work |
-| Signatures | Muster Barrows (55) and the Hearth Chests | no gold |
-| The company flame | from the first hunt | it burns the company's own Remains. Its gold side buys Remains from players, and Trading is paused |
+| Signatures | Hask's Ford (45) and the grounds past it, and the Hearth Chests' Gold lock | no gold |
+| The company flame | from the first hunt | it burns the company's own Remains. Its gold side is the stoke rule's market orders for Remains (21 section 1), and Trading is paused |
 
 Gear power for gold starts where Steel is worn (`temper.js`: Bronze is never tempered) and where the parts drop. Moving any of them under 40 would sell the gear steps the road's drops are the chase for (Tyler 2026-11-18: paying for power lives in Temper and its kin, never a core tier behind gold). So the Temper and imbuement fees are not this stage's dial.
 

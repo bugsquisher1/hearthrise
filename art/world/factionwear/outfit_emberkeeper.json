@@ -70,6 +70,7 @@
       "loop": false,
       "hit": 3,
       "dirs": {
+        "s": 6,
         "e": 6,
         "w": 6
       }
@@ -164,6 +165,7 @@
         "w": "art/world-src/gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/hit/west lay 0 1 2 3 4"
       },
       "attack": {
+        "s": "art/world-src/gen-2026-12-05/d4-attacks/emberkeeper/south/script lay 0 2 3 4 5 8",
         "e": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/east/t2 lay 0 2 3 4 6 7",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/west/t1 lay 0 2 3 4 6 8"
       },

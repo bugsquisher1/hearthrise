@@ -957,8 +957,17 @@ async function runTests(mods) {
     ok(AR.awayRecapOf(env(T0 + H2, false, 's-2')) === null, 'another hunt is never compared with the old one');
     /* the stamp: written when the page is left; on screen only a new hunt's, and one per absence's length for a tab killed with no goodbye; bounded on the way in */
     const MIN = 60 * 1000;
-    const cs = env(T0 + 9 * MIN);
+    /* the cadence on one Level: the stamp holds the Level the server says now (10) */
+    const atLevel = (now) => Object.assign(env(now), { record: { residue: { awaySeen: { ...stamp, lv: 10 } } } });
+    const cs = atLevel(T0 + 9 * MIN);
     ok(AR.stampAway(cs) === false && cs.writes.length === 0, 'a hunt on screen does not renew a stamp 9 minutes old');
+    /* A LEVEL IN VIEW RENEWS IT (newcomer audit 2026-12-05: three heroes off screen read "Level 5 → 10" on the away card, the one on screen
+       "8 → 10"): a stamp whose Level the server has moved is renewed at once, so the card starts from the Level held at the leave */
+    const leveled = env(T0 + 2 * MIN);
+    ok(AR.stampAway(leveled) === true && leveled.writes[0][1].lv === 10 && leveled.writes[0][1].at === T0 + 2 * MIN,
+      'a Level gained in view (5 to 10) two minutes after the stamp renews it at once: ' + JSON.stringify(leveled.writes));
+    const back9 = AR.awayRecapFrom(atLevel(T0 + H2), { ...stamp, lv: 10, xp: XP_NOW - 7 });
+    ok(!!back9 && !/Level \d+ to/.test(back9.text), 'a stamp renewed at the Level held says no Level the absence did not gain: ' + JSON.stringify(back9 && back9.text));
     const due = env(T0 + 10 * MIN);
     ok(AR.stampAway(due) === true && due.writes[0][0] === 'awaySeen' && due.writes[0][1].at === T0 + 10 * MIN && due.writes[0][1].gold === 1956
       && due.writes[0][1].xp === XP_NOW && due.writes[0][1].lv === 10,
@@ -968,9 +977,9 @@ async function runTests(mods) {
     ok(AR.stampAway(along, false, null, true) === true && along.writes[0][1].at === T0 + 5 * MIN, 'a stamp renewed with another hero is written at once: ' + JSON.stringify(along.writes));
     const fresh = env(T0 + 1000, false, 's-2');
     ok(AR.stampAway(fresh) === true && fresh.writes[0][1].s === 's-2', 'a hunt not stamped yet is stamped at once, so a killed tab still has an answer');
-    const flicker = env(T0 + 30 * 1000);
+    const flicker = atLevel(T0 + 30 * 1000);
     ok(AR.stampAway(flicker, true) === false && flicker.writes.length === 0, 'leaving 30 s after the last stamp writes nothing (a page flickering in and out of view)');
-    const left = env(T0 + 90 * 1000);
+    const left = atLevel(T0 + 90 * 1000);
     ok(AR.stampAway(left, true) === true && left.writes[0][1].at === T0 + 90 * 1000, 'leaving 90 s after it writes now: ' + JSON.stringify(left.writes));
     /* A HUNT THAT ENDED IN VIEW: one last stamp with its final numbers, or the return credits what the player watched; never over a line still due */
     const endedAt = (now, end, o) => { const c = env(now, true); const r = c.read; c.read = (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'stamina', ended_at: new Date(end).toISOString() } } : r(k)); return Object.assign(c, o); };
@@ -1092,9 +1101,11 @@ async function runTests(mods) {
     ok(AR.awayRecapOf(hero(T0 + 30 * MIN, told, undefined, later)), 'and speaks at ten, as ever');
     ok(AR.awayRecapOf(hero(T0 + 25 * MIN, { back: 's-0' }, undefined, later)) === null, 'a return told in an older hunt counts too');
     /* in view the stamp is renewed as often as the shortest absence the line speaks of, so a tab killed with no goodbye overstates by less than that */
-    ok(AR.stampAway(hero(T0 + 2 * MIN)) === false, 'a new hero\'s stamp two minutes old is not renewed');
-    ok(AR.stampAway(hero(T0 + 3 * MIN)) === true, 'at three minutes it is');
-    ok(AR.stampAway(hero(T0 + 9 * MIN, told)) === false, 'after the first return, every ten minutes again');
+    /* (on the Level it holds: a stamp of another Level is renewed at once, R3) */
+    const held = { ...stamp, lv: 4 };
+    ok(AR.stampAway(hero(T0 + 2 * MIN, undefined, undefined, held)) === false, 'a new hero\'s stamp two minutes old is not renewed');
+    ok(AR.stampAway(hero(T0 + 3 * MIN, undefined, undefined, held)) === true, 'at three minutes it is');
+    ok(AR.stampAway(hero(T0 + 9 * MIN, told, undefined, held)) === false, 'after the first return, every ten minutes again');
     eq(CS.sanitizeResidueField('coach', { back: 's-1', backAt: 5 }), { back: 's-1', backAt: 5 }, 'the stamp of the return survives the residue');
     eq(CS.sanitizeResidueField('coach', { backAt: 5 }), {}, 'never without its return');
     eq(CS.sanitizeResidueField('coach', { back: 's-1', backAt: -1 }), { back: 's-1' }, 'and bounded');
@@ -1374,8 +1385,14 @@ async function runTests(mods) {
     const d = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: ROCK }));
     eq(d.picked, 'train:melee', 'a training choice is picked with its skill');
     eq(d.note, '122 gp/h, paid hourly in advance · up to 12 h · Out of gold: waits in town', 'the yard\'s cost, and what a short purse does');
-    eq(HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: null }, { ...TR, rate: { ...TR.rate, level: 5 } })).note,
-      'Yard from Level 10', 'under the yard\'s Level');
+    /* UNDER THE YARD'S LEVEL (newcomer audit 2026-12-05: a Level 5 hero was offered four yard skills the yard refuses it): no yard choice is
+       offered, and a yard pick the server still holds waits in town, saying from which Level */
+    const low = { ...TR, rate: { ...TR.rate, level: 5 } };
+    const u = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: null }, low));
+    eq(JSON.stringify(u.options.map((o) => o.value)), '["wait"]', 'under the yard\'s Level, the choices');
+    eq(u.picked + ' · ' + u.note, 'wait · Yard from Level 10', 'under the yard\'s Level, the pick and its line');
+    eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }, { ...TR, rate: { ...TR.rate, level: 10 } })).options.map((o) => o.value)),
+      '["job","wait","train:melee","train:ranged"]', 'at the yard\'s Level, its skills are offered');
     /* a server that sends no training offers none; one that sends no section draws no control */
     ok(!HA.afterChoices(hero({ choice: 'wait', skill: null, job: null }, null)).options.some((o) => o.value.startsWith('train')), 'no training section: no training choice');
     eq(HA.afterChoices(hero(undefined)), null, 'no section: no control');
@@ -1973,6 +1990,10 @@ const MUTANTS = [
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "      if (!doing) continue;\n", to: '' },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  const d = a && a.last && a.last.session === id ? a.last.done : null;\n", to: "  const d = a && a.last ? a.last.done : null;\n" },
   { test: 'R3f', file: 'src/shell/hunt-after.js', from: "  if (!a || !a.now) return '';\n", to: "  if (!a) return '';\n" },
+  /* newcomer audit 2026-12-05: a Level gained in view is told again as gained away (the off-screen heroes' "Level 5 → 10") */
+  { test: 'R3', file: 'src/shell/away-recap.js', from: 'was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at', to: 'was.s === next.s && next.at' },
+  /* newcomer audit 2026-12-05: the yard offered under its Level */
+  { test: 'R3f', file: 'src/shell/hunt-after.js', from: "row.place === 'yard' && !underYard(tr)) {", to: "row.place === 'yard') {" },
   /* W17: rise (Hunt prep rises over the bar whenever it needs the room, Coordinator review 2026-11-17) */
   { test: 'W17', file: 'src/shell/window-manager.js', from: '(rise || cap < DOCK_ROOM_PX)', to: '(cap < DOCK_ROOM_PX)' },
   { test: 'W17', file: 'src/data/shell-windows.js', from: 'over: true, rise: true,', to: 'over: true,' },
@@ -2179,7 +2200,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return r.back === session ? false :", to: "return" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !yardTookOver(cs, was, h)) return null;', to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at", to: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.xp" },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), STAMP_EVERY_MS)' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), LEAVE_EVERY_MS)' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return next.at >= h.endedAtMs ? cs.setResidue('awaySeen', next) : false;", to: "return cs.setResidue('awaySeen', next);" },

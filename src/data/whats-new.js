@@ -13,8 +13,10 @@
 //            date (src/build-info.js BUILD.date) stands in while the running version is this row's
 //   forNew   true: a brand-new account sees the card too (without the fresh line)
 //
-// 0.3.0's forNew is FALSE (designer, 2026-11-26): a brand-new account has nothing to compare against, and the first hour's coach teaches
-// every line on the card as the player meets it. So the card is for the accounts this release starts fresh. Set `since` at the release.
+// EVERY ROW'S forNew IS FALSE (designer, 2026-11-26 for 0.3.0; newcomer audit 2026-12-05 for 0.3.1, which said true): a brand-new account
+// has nothing to compare against, and the first hour's coach teaches every line on the card as the player meets it (0.3.1's Talents, Traits,
+// Temper and Imbue are Level 2 to 40 news on a Level 1 hero's first screen). So a card is for the accounts its release starts fresh.
+// tests/whats-new.mjs WN-CARD holds the newest row to it. Set `since` at the release.
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
 
@@ -30,7 +32,7 @@ export const WHATS_NEW = Object.freeze([
     fresh: 'share.news_030_fresh', lead: 'share.news_031_lead',
     lines: Object.freeze(['share.news_031_talents', 'share.news_031_traits', 'share.news_031_carry', 'share.news_031_temper',
       'share.news_031_imbue', 'share.news_031_loot']),
-    since: '2026-12-06', forNew: true,
+    since: '2026-12-06', forNew: false,
   }),
 ]);
 

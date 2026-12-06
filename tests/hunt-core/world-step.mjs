@@ -92,17 +92,42 @@ const cases = {
     }
     return null;
   },
-  /* A DEATH SENDS THE TICKED PARTY HOME (Tyler 2026-10-22, "Leave if anyone leaves the hunt or dies", default on): the
-     survivor ends `party_member_died` at its boundary and pays nothing. */
-  'party-death-ends-everyone': (M) => {
-    const fx = spanFixture(M, 7, { spanMs: 100000, members: [member(M, 'a', { unitId: 1, seat: 0, hp: 3, maxHp: 3, acc: 50, maxHit: 1, levelXp: 20000 }),
+  /* A DEATH SENDS ONLY THAT HERO HOME (lane/bag-full-party, the redesign's 12-targets 2.4; the Coordinator's v0.3.1 audit: one Bold death
+     while away sent the four home under the default All come home). Under All come home the weak hero ends `died`; the survivor pays
+     nothing for it and hunts on, killing, to the span's end. A boss room still ends for everyone (tests/boss-call.mjs BC-DEATH). */
+  'party-death-hunts-on': (M) => {
+    const mk = () => spanFixture(M, 7, { spanMs: 240000, members: [member(M, 'a', { unitId: 1, seat: 0, hp: 3, maxHp: 3, acc: 50, maxHit: 1, levelXp: 20000, together: true }),
       member(M, 'b', { unitId: 2, seat: 1, hp: 5000, maxHp: 5000, levelXp: 20000, together: true })] });
-    runSpan(M, fx, []);
+    const fx = mk();
+    const one = runSpan(M, fx, []);
     const [a, b] = fx.inst.members;
-    if (a.hs.endedReason !== 'died') return 'the weak hero ended ' + a.hs.endedReason;
-    if (b.hs.endedReason !== 'party_member_died') return 'the survivor ended ' + b.hs.endedReason + ', not party_member_died';
+    if (a.hs.endedReason !== 'died') return 'CONTROL: the weak hero ended ' + a.hs.endedReason;
+    if (b.hs.endedReason) return 'the survivor ended ' + b.hs.endedReason + ' at ' + (b.hs.endedAtMs - T0) + ' ms: a death sent the party home';
     if (b.state.levelXp < 20000 || b.hs.tally.deaths !== 0) return 'the survivor paid for a death it did not have';
-    return a.hs.endedAtMs === b.hs.endedAtMs ? null : 'the two ends are not on the same boundary: ' + a.hs.endedAtMs + ' / ' + b.hs.endedAtMs;
+    const after = JSON.parse(one).memberEvents.filter((e) => e.type === 'kill' && e.atMs > a.hs.endedAtMs).length;
+    if (!(b.hs.swingIndex > a.hs.swingIndex) || !(b.state.stats.kills > 0)) return 'the survivor stopped with the death (swings ' + b.hs.swingIndex + ' / ' + a.hs.swingIndex + ', kills after ' + after + ')';
+    for (const seed of [1, 2]) if (runSpan(M, mk(), cutsOf(seed, 7, 240000)) !== one) return 'cut set ' + seed + ' differs from the one span';
+    return null;
+  },
+  /* A FULL BAG SENDS ONLY THAT HERO HOME (lane/bag-full-party, QA pass 18 P1-1: one bag at 100 of 100 sent the four home 53 minutes into a
+     day under All come home). Both ticked: the hero whose bag takes no drop ends `bag_full`, the other hunts on to the span's end and kills
+     on; the same instants however the windows are cut (TICK-1: the browser's windows and the tick's walk the same swings). */
+  'party-bag-full-hunts-on': (M) => {
+    const mk = () => {
+      const a = member(M, 'a', { unitId: 1, seat: 0, hp: 5000, maxHp: 5000, levelXp: 20000, together: true });
+      const b = member(M, 'b', { unitId: 2, seat: 1, hp: 5000, maxHp: 5000, levelXp: 20000, together: true });
+      a.fx = { addItem: () => { a.hs.bagFull = true; return false; } };
+      return spanFixture(M, 7, { spanMs: 240000, members: [a, b] });
+    };
+    const fx = mk();
+    const one = runSpan(M, fx, []);
+    const [a, b] = fx.inst.members;
+    if (a.hs.endedReason !== 'bag_full') return 'CONTROL: the full bag ended ' + a.hs.endedReason + ' (no drop reached it?)';
+    if (b.hs.endedReason) return 'the hero with room ended ' + b.hs.endedReason + ' at ' + (b.hs.endedAtMs - T0) + ' ms: a full bag sent the party home';
+    const killsAt = JSON.parse(one).memberEvents.filter((e) => e.type === 'kill' && e.atMs > a.hs.endedAtMs).length;
+    if (!(b.state.stats.kills > 0) || b.hs.swingIndex <= a.hs.swingIndex) return 'the hero with room stopped with the full bag (swings ' + b.hs.swingIndex + ' / ' + a.hs.swingIndex + ', kills after ' + killsAt + ')';
+    for (const seed of [1, 2]) if (runSpan(M, mk(), cutsOf(seed, 7, 240000)) !== one) return 'cut set ' + seed + ' differs from the one span';
+    return null;
   },
   /* AWAY-1: there is no away path — the flag changes nothing. */
   'attended-equals-away': (M) => {
@@ -143,9 +168,13 @@ const mutants = [
       '  const u = world && m.unitId !== null ? world.units.find((x) => x.id === m.unitId) : null;\n  if (u) m.state.playerHp = u.alive ? u.hp : m.state.playerMaxHp;\n']] },
   { name: 'a death costs no XP', case: 'death-ends-the-hunt',
     edits: [['src/core/combat-sim.js', "    if (k === 'level') m.state.levelXp = (Number(m.state.levelXp) || 0) - xpLost[k];", "    if (k === 'level') m.state.levelXp = Number(m.state.levelXp) || 0;"]] },
-  { name: 'a party death leaves the survivor hunting', case: 'party-death-ends-everyone',
-    edits: [['src/core/combat-sim.js', "    if (o.hero && o.hero.leaveTogether === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';",
-      "    if (o.hero && o.hero.leaveTogether === true && why !== 'died') o.hs.partyEnd = 'left';"]] },
+  /* the default as it was before lane/bag-full-party: a death a trigger like a Leave (the room's own label, party_member_died, is
+     tests/boss-call.mjs BC-DEATH's and tests/boss-call-db.mjs's) */
+  { name: 'a death sends the party home', case: 'party-death-hunts-on',
+    edits: [['src/data/hunt-sessions.js', "export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);", "export const ENDS_ALONE = Object.freeze(['bag_full']);"]] },
+  /* the cascade as it was before lane/bag-full-party: a full bag was a trigger like a Leave */
+  { name: 'a full bag sends the party home', case: 'party-bag-full-hunts-on',
+    edits: [['src/core/combat-sim.js', ' || (!room && ENDS_ALONE.includes(why))) return;', ') return;']] },
   { name: 'the swing seed is indexed per window', case: 'split-parity',
     edits: [['src/core/combat-sim.js', "rng: createRng(seedOf(ctx, 's', sw))", "rng: createRng(seedOf(ctx, 's', swings))"]] },
   { name: 'the world steps once more after its last member ended', case: 'death-split-parity',

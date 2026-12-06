@@ -108,6 +108,15 @@ export const SUMMARY_TEXT = Object.freeze({
   sold: 'Sold for {gold}',
   sold_plain: 'Sold',
   deposited: { one: 'Deposited 1 stack', other: 'Deposited {count} stacks' },
+  /* THE COMPANY'S ROWS (src/shell/back-in-town.js companyTown, lane/bag-full-party): one row for every hero home from the party. Its
+     words name each hero with its count ("Wren 31 · Hollis 22"), or the one hero with something to do and that hero's own words. */
+  crew_each: '{name} {count}',
+  crew_one: '{name}: {words}',
+  equipping: 'Putting it on…',
+  equipped: { one: 'Equipped 1 piece', other: 'Equipped {count} pieces' },
+  /* A RARE FOUND (QA pass 18 P2-5: a Trait piece sat as one icon in the bag and nothing told it): its row under Top loot, the standing
+     ("Rare") over its name and Traits, what each Trait does under it; a mate's find in the same party hunt names who found it. */
+  rare_by: '{standing} · {name}',
 
   /* WHY THE HUNT ENDED (src/hunt-view/summary-model.js END_WORDS, one per END_ORDER name): labels on the end card. */
   end_died: 'Died',

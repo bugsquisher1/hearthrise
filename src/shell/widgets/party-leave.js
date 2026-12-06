@@ -34,6 +34,8 @@ export function seatEndWords(why, hunt, by = null) {
   if (why === 'died') return (runFallWords(hunt) || { seat: t('party.seat_died') }).seat;
   if (why === 'stamina') return t('party.seat_stamina');
   if (why === 'gold_out') return t('party.seat_gold');
+  /* a full bag sends only that hero home (src/data/hunt-sessions.js ENDS_ALONE): the rest read why, under either rule */
+  if (why === 'bag_full') return t('party.seat_bag');
   return SUPPLIES.has(why) ? t('party.seat_supplies') : t('party.seat_home');
 }
 

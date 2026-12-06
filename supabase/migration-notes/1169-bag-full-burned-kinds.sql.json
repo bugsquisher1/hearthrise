@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/sec-followups, backend-architect, 2026-12-06). Security 2026-12-06 SIG-FLAME S-75 R-1 (F-1, SF-1): hr_hunt_settle_session's bag_full arm spliced (marker BAG-FULL-BURNED, after 1117's splice): the `exists hunt_flame` escape is gone (lit, every hunt has that row, so a forged bag_full ended any lit hunt) and the count adds the kinds this window's walk burned for the session (hr.flame_burned from hr_flame_settle, keyed by session, read only while inner_flame is lit), as the engine counts them. A forged lit bag_full on a bag that is not full is end_not_proven; an honest one (a fuel burned to zero took the last space) is proven. ORDER: 1169 in its name, after 1096, 1117 (§0 pins its post image 7eaaba18) and 1159. EDGE: none."
+}

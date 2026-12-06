@@ -173,8 +173,11 @@
 //   END        under `end`, a dry essential heal line ends the hunt heals_out.
 //   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
-//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark, so the
-//              settle's proof counts the bag (a hunt with a lit fire's row is proved as "the fire was lit").
+//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark: the
+//              settle's proof counts the bag with nothing burned.
+//   BAG-CAP-LIT  the same proof with the fire lit (1169-bag-full-burned-kinds.sql; Security 2026-12-06 S-75 R-1): the kinds
+//              this window's walk burned count, "the fire was lit" proves nothing. Bone Chips burned to zero take the engine's
+//              last space and the hunt ends bag_full, both paths; a forged bag_full on an empty lit bag is end_not_proven.
 //   BAG-CAP-PARTY  one full bag never ends the party's day (lane/bag-full-party, QA pass 18 P1-1): under the unsaid All come home
 //              the full bag's seat ends bag_full and the other three hunt on, kill on and are told, both paths, the same rows.
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
@@ -3411,9 +3414,9 @@ const DB_ARMS = {
       'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }),
     };
     for (const [path, door] of Object.entries(DOORS)) {
-      /* (lane/sig-flame) the fire dark (each path's own transaction): 1096's proof answers a hunt with a hunt_flame row as "the fire was
-         lit" before it counts, and with inner_flame lit (1160-arm-inner-flame.sql) every hunt has one, so the count went unread
-         (GitHub 47622939521: "the proof forgets the hunt bag's lines" stayed green) */
+      /* (lane/sig-flame) the fire dark (each path's own transaction): the count with nothing burned. Until 1169 the proof answered a hunt
+         with a hunt_flame row as "the fire was lit" before it counted (GitHub 47622939521: "the proof forgets the hunt bag's lines" stayed
+         green); the count with the fire lit is BAG-CAP-LIT's */
       await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
       /* a hunt-bag line of a kind the bag no longer holds (all 40 packed): it comes home, so it takes a space */
       const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
@@ -3455,6 +3458,81 @@ const DB_ARMS = {
       if (!f || !f.r || f.r.error !== 'bank_full') problems.push(`${path}: a hunt delta of a new kind at the full bag answered ${JSON.stringify(f && f.r).slice(0, 200)}`);
       await db.query('rollback'); await db.query('begin');
     }
+    return problems;
+  }),
+  /* A FULL BAG IS COUNTED WITH THE FIRE LIT (1169-bag-full-burned-kinds.sql; Security 2026-12-06 S-75 R-1, F-1, probe SF-1). Lit, every hunt
+     has a hunt_flame row from its first instant, and 1096's proof answered that row as "the fire was lit" before it counted: a forged
+     bag_full ended any lit hunt. The count now adds the kinds this window's walk burned for the session (hr.flame_burned): the engine counts
+     a pickup the fire takes as it counts every pickup (member.js THE BAG'S ROOM).
+     (a) HONEST, BOTH PATHS (the browser closed, the hunt viewed): weak skeletons drop Bones (spared for trade, it lands) and Bone Chips (the
+         fire's); the bag holds Bones and all but one space in kinds the ground never drops, no Bone Chips; the stoke rule Keep full. The first
+         Bone Chips take the engine's last space and the walk burns them to zero: the hunt ends bag_full, every window lands, the bag one
+         under its cap in the database (the fire holds the last kind).
+     (b) FORGED, SF-1's lit half: an empty bag, stoke Off (nothing burns), a commit tampered to end bag_full: end_not_proven, the hunt open. */
+  'BAG-CAP-LIT': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const exec = makeExec(db);
+    const DOORS = {
+      'the browser closed': (sid) => ({ mode: 'tick', session: sid }),
+      'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }),
+    };
+    const FIRE = 'bone_chips', KEPT = 'bones';
+    const stoke = (keep) => db.query(`insert into public.company_flame (user_id) values ($1) on conflict (user_id) do nothing;`, [UID])
+      .then(() => db.query(`update public.company_flame set stoke = public.hr_flame_stoke_clamp(jsonb_build_object('keep', $2::text)), height_mpts = 0,
+                              flame_points = 0, carry_ms = 0 where user_id = $1`, [UID, keep]));
+    const stacks = async () => Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [UID]));
+    const ended = async (sid) => one(db, 'select ended_at is not null from public.hunt_sessions where id = $1', [sid]);
+    /* one path in its own transaction (the rollback runs on every return) */
+    const honest = async (path, door) => {
+      await db.query("update public.hr_flags set enabled = true where key = 'inner_flame'");
+      const h = await hunter(db, M, { minutesAgo: 6, level: 12, row: rowWith('weak_skeleton'), inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
+      await stoke('full');
+      const handed = await one(db, `select coalesce(jsonb_agg(f.item_id), '[]'::jsonb) from public.hr_flame_fuel f
+                                     where not exists (select 1 from public.hr_trade_recipes r where r.inputs ? f.item_id)`);
+      if (!handed.includes(FIRE) || handed.includes(KEPT)) return problems.push(`${path}: CONTROL: the read hands the fire ${JSON.stringify(handed)}, want ${FIRE} and not ${KEPT}`);
+      const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
+      const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sid])).map((r) => r.item_id);
+      /* the bag one space under its cap: Bones (the ground's kept drop, so it takes no new space), kinds the ground never drops, the lines */
+      await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
+      await db.query('insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, 1)', [UID, KEPT]);
+      await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
+        select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`,
+        [UID, [KEPT, FIRE, ...lines], cap - 2 - lines.length]);
+      if (await stacks() + lines.length !== cap - 1) return problems.push(`${path}: CONTROL: the bag holds ${await stacks()} kinds and ${lines.length} lines of ${cap}`);
+      let paid = 0;
+      const refusedWindows = [];
+      for (let t = 60000; t <= 360000 && !(await ended(h.sid)); t += 60000) {
+        const r = await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, ...door(h.sid) });
+        if (!r || r.outcome !== 'paid') refusedWindows.push(`+${t} ms ${r && r.outcome}/${r && r.reason}`);
+        else paid++;
+      }
+      const notProven = Number(await one(db, `select count(*) from public.hr_rejections where user_id = $1 and code = 'end_not_proven'`, [UID]));
+      if (refusedWindows.length || notProven) {
+        return problems.push(`${path}: an honest lit bag_full end was refused: ${refusedWindows.length} window(s) (${refusedWindows.slice(0, 2).join(', ')}), ${notProven} end_not_proven row(s)`);
+      }
+      const fire = (await q(db, 'select burned, units from public.hunt_flame where session_id = $1', [h.sid]))[0];
+      if (!fire) return problems.push(`${path}: CONTROL: the lit hunt froze no fire (no hunt_flame row): the escape's case is not the one played`);
+      const burned = Number(fire.burned && fire.burned[FIRE]) || 0;
+      const left = Number(await one(db, 'select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [UID, FIRE]));
+      if (!paid || !burned || left) return problems.push(`${path}: CONTROL: ${paid} window(s) paid, the fire took ${burned} ${FIRE}, the bag holds ${left} (want some burned to zero)`);
+      const s = await snapshot(db, h.sid);
+      if (s.session.end_reason !== 'bag_full' || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit}), not bag_full`);
+      if (await stacks() !== cap - 1) problems.push(`${path}: home from a bag the fire filled, it holds ${await stacks()} of ${cap} kinds (want ${cap - 1}: the fire holds the last)`);
+      return 0;
+    };
+    for (const [path, door] of Object.entries(DOORS)) {
+      try { await honest(path, door); } finally { await db.query('rollback'); await db.query('begin'); }
+    }
+    /* (b) FORGED, lit: nothing burns (stoke Off), the bag empty */
+    await db.query("update public.hr_flags set enabled = true where key = 'inner_flame'");
+    const h = await hunter(db, M, { minutesAgo: 4, level: 8, inv: {} });
+    await stoke('off');
+    const frozen = Number(await one(db, 'select count(*) from public.hunt_flame where session_id = $1', [h.sid]));
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [UID]);
+    const r = await settleTo(db, M, h.from + 60000, { tamper: (commit) => { for (const m of commit.members) m.hunt.ended = { reason: 'bag_full', at: m.hunt.to }; } });
+    if (frozen !== 1) problems.push(`forged: CONTROL: the lit hunt holds ${frozen} hunt_flame row(s), want 1 (the escape's case)`);
+    else if (!r.res || r.res.ok === true || r.res.error !== 'end_not_proven') problems.push(`forged: a lit bag_full end with an empty bag answered ${JSON.stringify(r.res).slice(0, 200)}, want end_not_proven`);
+    if (await ended(h.sid)) problems.push('forged: the forged bag_full end closed the hunt');
     return problems;
   }),
   /* ONE FULL BAG NEVER ENDS THE PARTY'S DAY (lane/bag-full-party; QA pass 18 P1-1, day 6: four heroes in under the default "If one comes
@@ -6529,6 +6607,13 @@ const DB_MUTANTS = [
     replace: "so an honest settle never meets this refusal.\n      if coalesce(current_setting('hr.hunt_session', true), '') = '' and v_stacks > v_st.bank_cap and v_stacks > v_stacks_before then" },
   { arm: 'BAG-CAP', name: '[bag full] the proof forgets the hunt bag\'s lines that come home', fn: 'public.hr_hunt_settle_session(uuid,integer,uuid,jsonb)',
     find: "select b.item_id from public.hunt_bag b where b.session_id = p_session and b.qty_left > 0\n", replace: "select b.item_id from public.hunt_bag b where false\n" },
+  /* 1169 (Security 2026-12-06 S-75 R-1): the lit proof counts what the fire took, and the lit escape stays gone */
+  { arm: 'BAG-CAP-LIT', name: '[bag full lit] the proof forgets the kinds the walk burned (an honest lit end is refused)', fn: SS,
+    find: "                                 union\n                                 select x.key from jsonb_each(case when public.hr_flag_on('inner_flame')",
+    replace: "                                 union\n                                 select x.key from jsonb_each(case when false" },
+  { arm: 'BAG-CAP-LIT', name: '[bag full lit] "the fire was lit" proves a full bag again (1096\'s escape: SF-1)', fn: SS,
+    find: "      when 'bag_full' then (select count(*) from (\n",
+    replace: "      when 'bag_full' then exists (select 1 from public.hunt_flame f where f.session_id = p_session) or (select count(*) from (\n" },
   /* TWO WRITES NOTHING READS (2027-03-30-dead-writes.sql): each stopped write goes red when it comes back, and the switch when it is deaf. */
   { arm: 'DEAD-WRITES', name: '[dead writes] the collection counter is stored with its switch off', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
     find: "          if not v_collect then continue; end if;\n", replace: "" },

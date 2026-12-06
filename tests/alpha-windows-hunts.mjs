@@ -589,7 +589,9 @@ async function checks(overrides, shots, opts) {
         const P = '[data-hs-win="hunt-prep"] ';
         const row = () => page.evaluate((w) => {
           const b = document.querySelector(w + '[data-hs-act="carry"][data-item="cooked_shrimp"]'), li = b && b.closest('li');
-          return li ? { press: b.textContent, label: b.getAttribute('aria-label'), small: li.querySelector('small').textContent, head: !!document.querySelector(w + '.hw-carry-head.is-on') } : null;
+          /* the fixture's bar names Cooked Trout, not the shrimp: the row says so and offers Put on the bar (fast-forward playtest 2026-12-06) */
+          const put = li && li.querySelector('[data-hs-act="carry-bar"]');
+          return li ? { press: b.textContent, label: b.getAttribute('aria-label'), small: li.querySelector('small').textContent, head: !!document.querySelector(w + '.hw-carry-head.is-on'), onBar: !!put && !put.hidden } : null;
         }, P);
         const carry = async (n) => {
           await page.click(P + '[data-hs-act="carry"][data-item="cooked_shrimp"]');
@@ -602,7 +604,7 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'p', 'hunt-prep'))) fails.push('AW-65 P did not open Hunt prep while hunting');
         await page.waitForTimeout(200);
         const r0 = await row();
-        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in backpack, 0 in hunt' || !r0.head)
+        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in backpack, 0 in hunt, not on the bar' || !r0.onBar || !r0.head)
           fails.push('AW-65 a hunting hero\'s Hunt prep offers ' + JSON.stringify(r0) + ' ' + errors.slice(0, 2).join(' | '));
         if (!(await carry(25))) fails.push('AW-65 Carry did not ask how many');
         for (let i = 0; i < 40 && !/^Carried/.test(await said()); i++) await page.waitForTimeout(100);
@@ -610,7 +612,7 @@ async function checks(overrides, shots, opts) {
         if (c.length !== 1 || c[0].body.p_slot !== 0 || c[0].body.p_item !== 'cooked_shrimp' || c[0].body.p_qty !== 25 || !/^[0-9a-f-]{36}$/.test(c[0].body.p_idem)
             || Object.keys(c[0].body).sort().join() !== 'p_idem,p_item,p_qty,p_slot') fails.push('AW-65 Carry 25 sent ' + JSON.stringify(c.map((x) => x.body)));
         const r1 = await row();
-        if (!r1 || r1.small !== '15 in backpack, 25 in hunt' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
+        if (!r1 || r1.small !== '15 in backpack, 25 in hunt, not on the bar' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
         if ((await said()) !== 'Carried 25 Cooked Shrimp into this hunt.') fails.push('AW-65 the answer reads ' + JSON.stringify(await said()));
         /* the hunt is still catching up: the hunter's own settle (paced: catch-up.js's rule), then ONE more ask under a NEW
            key (the first wrote nothing), and the line is the second answer's */
@@ -623,7 +625,7 @@ async function checks(overrides, shots, opts) {
         if (asks.length !== 2 || asks[0].body.p_idem === asks[1].body.p_idem || asks.some((x) => x.body.p_qty !== 5))
           fails.push('AW-65 a carry refused settle_first sent ' + JSON.stringify(asks.map((x) => x.body)));
         const r2 = await row();
-        if (!r2 || r2.small !== '10 in backpack, 30 in hunt') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
+        if (!r2 || r2.small !== '10 in backpack, 30 in hunt, not on the bar') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
         if (shots) await shot(page, 'alpha-1440x900-hunt-prep-carry');
       } else fails.push('AW-65 the screen did not mount');
       await ctx.close();

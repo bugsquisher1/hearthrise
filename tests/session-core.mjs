@@ -277,8 +277,8 @@ const ASKVIA_SITES = Object.freeze({
   /* lane/temper-pane: a Temper rank and a re-seat at the shown price, one askVia each on the one rule */
   'src/session/temper-intents.js': { rule: 2 },
   /* lane/roads-sample (1064): the Talents presses, one askVia each, sharing talent-intents.js press for the rule (lane/wn-sh: saveBuild; lane/r-ui-roads-2: setTalentAuto; lane/talents-plan-server: spendPlan;
-     lane/talents-ux: the one-shot spendSuggested left, setTalentAuto is the one Spend as suggested) */
-  'src/session/talent-intents.js': { rule: 4 },
+     lane/talents-ux: the one-shot spendSuggested left, setTalentAuto is the one Spend as suggested; lane/playtest-fixes: resetTalents) */
+  'src/session/talent-intents.js': { rule: 5 },
   /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
   'src/session/carry-over.js': { rule: 1 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
@@ -359,6 +359,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/talent-intents.js', 'saveBuild', 'hr_talent_build_save', ['muster_barrows', { 'mend.r1': true }]],
   ['src/session/talent-intents.js', 'setTalentAuto', 'hr_talent_auto_set', ['party']],
   ['src/session/talent-intents.js', 'spendPlan', 'hr_talent_spend_plan', ['muster_barrows']],
+  ['src/session/talent-intents.js', 'resetTalents', 'hr_talent_reset', [1200]],
   /* lane B1 (1071-work-blocks.sql): the standing block rule's two settings */
   ['src/session/time-intents.js', 'setTimeRule', 'hr_time_auto_set', ['work', 2]],
   ['src/session/time-intents.js', 'answerTimeOffer', 'hr_time_offer_answer', [1, 'hunt']],

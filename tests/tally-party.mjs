@@ -75,7 +75,8 @@ const holds = async (db, uid, task) => !!(await one(db, 'select exists (select 1
 const section = (db, uid) => one(db, "select public.hr_state_of($1::uuid, 0)->'tally_party'", [uid]);
 const asks = async (db, uid) => ((await section(db, uid)) || {}).asks || [];
 
-/* A party of three in town, A pinned leader, every hero with an armor weight chosen. */
+/* A party of three in town, opened by A (A wears the crown: no pin, which no verb sets on a party with another account's hero), every
+   hero with an armor weight chosen. */
 async function party(db, M, H) {
   const [A, B, C] = H.UIDS;
   for (const u of [A, B, C]) {
@@ -85,7 +86,6 @@ async function party(db, M, H) {
   const p = await one(db, 'select public.hr_party_open($1::uuid, 0)::text', [A]);
   await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [p, B]);
   await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [p, C]);
-  await db.query('update public.hunt_parties set lead_pin_user = $2, lead_pin_slot = 0 where id = $1', [p, A]);
   const f = await follow(db, B, true);
   if (!f || f.ok !== true || !f.tally_party || f.tally_party.follow !== true) throw new Error('follow_set refused: ' + JSON.stringify(f));
   const task2 = await one(db, `select t.task_id from public.hr_tally_tasks t join public.hr_hunt_grounds g on g.hunt_id = t.hunt_id

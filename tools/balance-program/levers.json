@@ -1270,11 +1270,11 @@
      "tests/balance-grade.mjs",
      "tests/core-purity.mjs",
      "tests/delta-transport.mjs",
-     "tests/hearth-fuel-rate.mjs",
      "tests/hunt-core/drop-tables.mjs",
-     "tests/hunt-core/first-week-bands.mjs"
+     "tests/hunt-core/first-week-bands.mjs",
+     "tests/level-curve.mjs"
     ],
-    "mentionCount": 12,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6175,7 +6175,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 116,
+    "mentionCount": 115,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6561,7 +6561,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10056,7 +10056,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10126,7 +10126,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10240,7 +10240,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 114,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10359,7 +10359,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 114,
     "verdict": "asserted"
    },
    "perturb": {
@@ -11324,7 +11324,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11422,7 +11422,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -12866,10 +12866,10 @@
      "tests/flame-client.mjs",
      "tests/flame-rules.mjs",
      "tests/flame-settle-db.mjs",
-     "tests/hearth-fuel-rate.mjs",
-     "tests/hearth-moods.mjs"
+     "tests/hearth-moods.mjs",
+     "tests/inner-flame.mjs"
     ],
-    "mentionCount": 13,
+    "mentionCount": 11,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13738,7 +13738,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 126,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14321,13 +14321,13 @@
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 275,
+     "line": 276,
      "text": "export const VENDOR_RAW_RATE = 0.20;",
      "binding": "VENDOR_RAW_RATE"
     },
     {
      "file": "supabase/functions/hr-accrue/catalogue.js",
-     "line": 292,
+     "line": 293,
      "text": "export const SHOP_BUYBACK_RATE = 0.5;",
      "binding": "SHOP_BUYBACK_RATE"
     }

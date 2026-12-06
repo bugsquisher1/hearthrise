@@ -57,7 +57,8 @@
 //         or a piece above the hero's skill), its slots and stacks marked until the answer, a
 //         refusal in words with nothing moved, the Shop's offer after a gear purchase, a reload agrees;
 //         the screen never offers what the server refuses (Tyler 2026-10-24): an unmet requirement
-//         (the server's numbers) or a running hunt turns Equip / Equip upgrades off with the reason
+//         (the server's numbers) turns Equip / Equip upgrades off with the reason; in a hunt (Tyler 2026-12-06) a piece goes on
+//         by the hunt's rules as ONE hr_hunt_equip, and one they refuse (another weapon type) is off with the rule
 //         beside it, and a refusal says why on the line pressed, in view; an item card's stat lines and compare carry a piece's own
 //         attribute (a resistance, a bane: the engine's numbers), and the card says what the piece does on the hero's ground
 //   AW-77 THE BAG'S SELECTION BEHAVES LIKE A FILE LIST (Tyler 2026-11-11: "I can hit ctrl+A to select all, but hitting
@@ -850,24 +851,30 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-21 MID-HUNT (Tyler 2026-10-24): the engine refuses every equip while the hunt is open (equip.js hunt_open),
-      // so the Inventory never offers one: Equip and Equip upgrades are off and say why, a press sends nothing, and the
-      // engine's own refusal reads as what to do
-      /* Level 30: every piece in the bag is wearable by its Level (Tyler 2026-10-24), so only the hunt turns them off. */
+    { // AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunting hero puts on an upgrade from its bag by the hunt's rules. A weapon
+      // of another type stays off and says the rule (the worn Iron Sword: only another sword); an armor piece into an empty slot goes on
+      // as ONE hr_hunt_equip naming the slot and the piece (never the engine's town equip); Equip upgrades stays on
+      /* Level 30: every piece in the bag is wearable by its Level (Tyler 2026-10-24), so only the hunt's rules turn one off. */
       const hunting = (e) => { Object.assign(e.inventory, { steel_helm: 1, iron_helm: 1, iron_platebody: 1 }); e.state = Object.assign({}, e.state, { level_xp: LEVEL_30_XP }); };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: hunting });
       if (up) {
         await openWin(page, 'b', 'inventory');
         await page.waitForTimeout(250);
+        const read = () => page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x);
+          return { equip: q('[data-hs-act="primary"]').disabled, why: q('.hw-pick-why').textContent, upg: q('[data-hs-act="equip-upgrades"]').disabled }; });
+        await page.click('.hw-pocket[data-item="shortbow"]');
+        await page.waitForTimeout(150);
+        const bow = await read();
+        if (!bow.equip || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a bow for the worn sword reads ' + JSON.stringify(bow));
         await page.click('.hw-pocket[data-item="iron_helm"]');
         await page.waitForTimeout(150);
+        const helm = await read();
+        if (helm.equip || helm.why || helm.upg) fails.push('AW-21 mid-hunt a helm into the empty slot reads ' + JSON.stringify(helm));
         await page.keyboard.press('Enter');
-        await page.waitForTimeout(300);
-        const mid = await page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x);
-          return { equip: q('[data-hs-act="primary"]').disabled, why: q('.hw-pick-why').textContent,
-            upg: q('[data-hs-act="equip-upgrades"]').disabled, upgWhy: q('.hw-upgrade-why').textContent }; });
-        if (!mid.equip || mid.why !== 'Leave the hunt to change gear' || !mid.upg || mid.upgWhy !== 'Leave the hunt to equip' || sent(s, 'hr-accrue', 'equip').length)
-          fails.push('AW-21 mid-hunt the Inventory reads ' + JSON.stringify(mid) + ', ' + sent(s, 'hr-accrue', 'equip').length + ' equip(s) sent');
+        await page.waitForTimeout(600);
+        const asks = sent(s, 'hr_hunt_equip');
+        if (asks.length !== 1 || JSON.stringify(asks[0].body.p_ops) !== '{"helmet":"iron_helm"}' || asks[0].body.p_slot !== 0 || sent(s, 'hr-accrue', 'equip').length)
+          fails.push('AW-21 mid-hunt the helm sent ' + JSON.stringify(asks.map((a) => a.body)) + ' and ' + sent(s, 'hr-accrue', 'equip').length + ' town equip(s)');
       } else fails.push('AW-21 the hunting character did not mount');
       if (errors.length) fails.push('AW-21 mid-hunt console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();

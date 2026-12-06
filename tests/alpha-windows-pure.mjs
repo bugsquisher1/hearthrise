@@ -194,7 +194,7 @@ async function planRules(base) {
   if (!/^Nothing left to move/.test(ran) || !/^No loot plans set/.test(none) || ready !== '') fails.push('AW-32 the Dispatch loot why reads ' + JSON.stringify([ran, none, ready]));
   /* AW-32 THE YARD IS THE REASON, NOT A HUNT (post-140 audit C7: at the Training Yard Equip upgrades said "Leave the hunt to put these on.", the chest's
      Use "Not available while hunting", Dispatch loot "works in town"). A training session is a hunt session, so the server refuses each of these
-     during it (hr_hunt_lock's open session, equip.js hunt_open) and the control stays off; it says the training. In a hunt each keeps the hunt's words. */
+     during it (hr_hunt_lock's open session, equip.js hunt_open) and the control stays off; it says the training. In a hunt each town-only one keeps the hunt's words. */
   {
     const { gearLockWhy, wearBlock } = await imp('src/shell/gear-gate.js');
     const { useBlock } = await imp('src/shell/windows/tower-chest.js');
@@ -205,7 +205,9 @@ async function planRules(base) {
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
     const busy = 'Not available while training';
     if (JSON.stringify(yard) !== JSON.stringify(['Stop training to change gear', 'Stop training to equip', 'Stop training to change gear', busy, busy])
-      || JSON.stringify(hunt) !== JSON.stringify(['Leave the hunt to change gear', 'Leave the hunt to equip', 'Leave the hunt to change gear', 'Dispatch loot works in town',
+      /* IN A HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql) gear is not off whole: each press says the hunt's own rule; a bare-handed hero
+         takes up a weapon in town (its type would change) */
+      || JSON.stringify(hunt) !== JSON.stringify(['', '', 'Take up a weapon in town', 'Dispatch loot works in town',
         'Not available while hunting']))
       fails.push('AW-32 the town controls\' why at the yard and on a hunt read ' + JSON.stringify({ yard, hunt }));
     /* Storage's note, its press's answer and the bag's Deposit (storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left town */

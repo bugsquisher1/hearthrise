@@ -171,6 +171,20 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_hunt: 'No monsters to pick here',
     bad_kind: 'Monster not on this hunt',
   }),
+  /* Putting on an upgrade in a hunt (1175-hunt-equip.sql hr_hunt_equip; Tyler 2026-12-06): armor freely, the weapon only for one of its
+     type. The bag's own lines say the type by name first (src/shell/gear-gate.js huntSwapWords); these are the server's codes. */
+  hunt_equip: Object.freeze({
+    no_hunt: 'Not hunting',
+    hunt_leaving: 'Already heading back to town',
+    training_open: 'Stop training to change gear',
+    hunt_weapon_type: 'Same weapon type only while hunting',
+    hunt_role: 'Changes your role, swap in town',
+    hunt_vitals: 'Lowers max health or mana, swap in town',
+    hunt_ammo: 'Ammo stays as it is while hunting',
+    hunt_take_off: 'Take gear off in town',
+    equip_pending: 'Already going on',
+    no_change: 'Already wearing that',
+  }),
   /* Carrying supplies into a running hunt (2027-02-21-hunt-carry-in.sql hr_hunt_restock). */
   hunt_restock: Object.freeze({
     no_hunt: 'Not hunting',

@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/hunt-equip, backend-architect, 2026-12-06; Tyler 2026-12-06: a hunting hero may put on an upgrade from its bag, armor slots freely, the weapon only for one of the same type). NEW client verb hr_hunt_equip(p_slot, p_ops, p_idem); NEW table hunt_equip_pending; hr_hunt_carry_land RESTATED (a pending piece lands at the seed horizon on the edge's existing carry cut, or comes home at an end); NEW section hunt_equip. EDGE: none. ON THE EA SECURITY LIST (inventory surface): 13-security-list.md S-81."
+}

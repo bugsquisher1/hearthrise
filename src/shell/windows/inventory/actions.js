@@ -58,7 +58,7 @@ import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
 import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
-import { wearBlock } from '../../gear-gate.js';
+import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { unlockRing } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
@@ -149,8 +149,17 @@ async function equipAndTidy(cs, ops) {
 function wear(st, repaint, slot, id, at) {
   const sc = st.sc;
   if (sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
-  const why = wearBlock(st.cs, id);
+  const why = wearBlock(st.cs, id, slot);
   if (why) { say(st, repaint, why, at); return Promise.resolve({ ok: false, error: 'blocked' }); }
+  /* IN A HUNT (Tyler 2026-12-06): ONE hr_hunt_equip by the hunt's rules (gear-gate.js); the piece leaves the bag now and goes on at the seed
+     horizon, so the doll shows it on its way (the `hunt_equip` section) and the bar stays as it is (the weapon's type never changes). */
+  if (huntGear(st.cs)) {
+    const ops = huntOps(slot, id, huntBase(st.cs));
+    sc.wearing = { slots: Object.keys(ops), items: id ? [id] : [] };
+    return send(st, repaint, async () => {
+      try { return await st.cs.huntEquip(ops); } finally { sc.wearing = null; }
+    }, t('bag.equipping'), () => t('bag.hunt_goes_on'), at);
+  }
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
   const dropped = handsDropped(slot, ops, st.eq);
@@ -177,7 +186,8 @@ const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || nu
 function wearPieceIn(st, repaint, slot, id) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p) return;
-  const why = wearBlock(st.cs, p.base);
+  /* a Trait piece is the account's, not the bag's: it goes on in town (hr_piece_wear refuses a hunt) */
+  const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);
   if (why) { say(st, repaint, why, 'slot'); return; }
   sc.sellPiece = null;
   sc.wearing = { slots: [slot], items: [] };
@@ -204,7 +214,8 @@ function doPrimary(st, id, repaint) {
   const cs = st.cs;
   const k = kindOf(id);
   if (k === 'gear') {
-    const slot = equipSlotFor(id, st.eq);
+    /* in a hunt, the free slot of a pair counts the pieces already on their way (gear-gate.js huntBase) */
+    const slot = equipSlotFor(id, huntGear(cs) ? huntBase(cs) : st.eq);
     if (slot) wear(st, repaint, slot, id, 'pick:' + id);
   } else if (k === 'food' && !foodToBar(st, id)) doEat(st, id, repaint);
   /* loading ammo is wearing it in the quiver (state.js primaryOf) */

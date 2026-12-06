@@ -159,7 +159,7 @@ async function checks(overrides, shots, opts = {}) {
 const MUTANTS = [
   ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
-  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 40px; }\n', '  .hw-sell-ask { top: 20px; }\n'],
+  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],
   ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
   ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
   ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],

@@ -3,7 +3,9 @@
 //
 //   map-valid        src/data/talents.js validates against the live moves; every road is 5 stones and 2 crossroads; the map is a tree
 //   path-rules       src/core/talents.js spendProblem: reachability, picks, points, the vow Level and slots, a hybrid's two crossroads
-//   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 28; never a vow; the solo plan's own pick
+//   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
+//   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
+//                    (lane/talents-ux), and its open road is a bar move's
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
@@ -18,7 +20,8 @@
 //   standing-walk    the standing rule's walk (src/core/talents.js standingBuild, hr_talent_standing's twin): off it is the build, on the
 //                    plan first then the road, never a vow, no road with no discipline, and walking at a then b is walking at b
 //   standing-both-paths  the rule on the real settle: a tank levels mid-span, 10-minute and 100-second windows play one hunt; a banked
-//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note)
+//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note);
+//                    a lone club hero crossing Level 11 spends on the bar's Power Strike, watched and closed alike (lane/talents-ux)
 //   no-build-no-change a hero with no build writes no field and reads the shared rows (the switch off plays as before)
 //
 // mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt/cast-targets.js src/core/hunt/conditions.js src/core/hunt-spawn.js
@@ -103,13 +106,52 @@ const cases = {
     if (at(5)['challenge.x1'] !== 'long_hold' || T.pointsSpent(at(5)) !== 4) return 'Level 5: crossroads I is not Long Hold: ' + JSON.stringify(at(5));
     if (at(5, 'solo')['challenge.x1'] !== 'hard_challenge') return 'the solo plan did not take Hard Challenge';
     if (at(9)['challenge.x2'] !== 'mended') return 'Level 9: crossroads II is not Mended';
-    if (!at(11)['frost_slam.r1']) return 'Level 11: Frost Slam\'s road did not start';
-    const b28 = at(28);
-    if (!b28['shelter.w2'] || T.pointsSpent(b28) !== 27) return 'Level 28: the Shield country is not whole';
+    /* THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4): the tank's bar casts Challenge and Power Strike, so Power Strike's road
+       comes before Frost Slam's (17 section 13, re-walked) */
+    if (!at(11)['power_strike.r1'] || at(11)['frost_slam.r1']) return 'Level 11: Power Strike\'s road did not start first: ' + JSON.stringify(at(11));
+    const b19 = at(19);
+    if (!b19['power_strike.w2'] || T.pointsSpent(b19) !== 18 || Object.keys(b19).some((k) => k.startsWith('frost_slam.'))) return 'Level 19: the bar\'s two roads are not whole first';
+    if (!at(20)['frost_slam.r1']) return 'Level 20: Frost Slam\'s road did not start';
+    const b37 = at(37);
+    if (!b37['shelter.w2'] || T.pointsSpent(b37) !== 36) return 'Level 37: the Shield country is not whole';
     for (const L of [30, 50, 200, 400]) if (Object.keys(at(L)).some((k) => k.startsWith('vow.'))) return 'the suggested rule took a vow at Level ' + L;
     if (T.pointsSpent(at(400)) !== T.pointsAt(400) || !(at(400)['challenge.open'] > 0)) return 'past the map the points did not go to the open road';
     const f = T.nextFork({}, 'shield', 'party');
     if (!f || f.id !== 'challenge.x1' || f.cost !== 4 || !f.options.find((o) => o.id === 'long_hold').suggested) return 'the next fork: ' + JSON.stringify(f);
+    return null;
+  },
+  /* THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4: Brannoc's club points went down Stagger's road and Hollis's shield ones
+     down Frost Slam's and Shelter's while their bars cast neither). For every weapon, "Spend as suggested" puts no point on a road off the
+     bar it is given (the bar the engine places for a hero whose bar holds no ability: hunt-spawn.js heroSetup, the server's default set)
+     until every road of that bar is whole, the way to a bar road (the stones up to the crossroads I it leaves) excepted; and the open road
+     it fills forever is a bar move's. */
+  'road-follows-bar': (M) => {
+    const T = M.T;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const key = Object.keys(M.roleData.ROLE_KEYS).find((k) => M.roleData.ROLE_KEYS[k].discipline === d);
+      const role = M.roleData.ROLE_KEYS[key].roles[0];
+      const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
+      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => M.TD.NODE_INDEX[m + '.x2']);
+      if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
+      if (bar.join() !== M.T.barMovesOf(d).filter((m) => M.TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + M.T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+      const order = T.suggestedOrder(d, 'party');
+      const moveOf = (id) => (M.TD.NODE_INDEX[id] || {}).move;
+      /* the way to a bar road: the road its first stone leaves, up to that road's crossroads I */
+      const way = new Set();
+      for (const m of bar) {
+        let from = (M.TD.NODE_INDEX[m + '.r1'] || { after: [] }).after[0];
+        while (from && M.TD.NODE_INDEX[from] && M.TD.NODE_INDEX[from].kind === 'crossroads') {
+          const p = M.TD.NODE_INDEX[from].move;
+          for (const s of ['r1', 'r2', 'r3', 'x1']) way.add(p + '.' + s);
+          from = (M.TD.NODE_INDEX[p + '.r1'] || { after: [] }).after[0];
+        }
+      }
+      const lastBar = Math.max(...bar.map((m) => order.findIndex(([id]) => id === m + '.w2')));
+      if (lastBar < 0) return d + ': a bar road is never walked whole';
+      const off = order.slice(0, lastBar).find(([id]) => !bar.includes(moveOf(id)) && !way.has(id));
+      if (off) return d + ' (bar ' + bar.join(', ') + '): "Spend as suggested" buys ' + off[0] + ' before the bar\'s roads are whole';
+      if (!bar.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is no bar move\'s';
+    }
     return null;
   },
   'ramp-and-caps': (M) => {
@@ -501,6 +543,18 @@ const cases = {
     if (sig(closed) !== sig(viewed)) return 'a Level\'s point under the standing rule played from two instants: 10-minute and 100-second windows played two hunts';
     if (sig(go({ auto: 'party' }, 600000, M.T.spendSuggested({}, 'shield', 'party', 60))) !== sig(closed)) return 'a banked tank with the rule on played otherwise than one already on the road';
     if (sig(go(null, 600000)) === sig(closed)) return 'CONTROL: the rule off played as the rule on (its idle points cost nothing)';
+    /* THE ROAD FOLLOWS THE BAR, BOTH PATHS (lane/talents-ux, QA pass 18 P2-4): a lone club hero crossing Level 11 under the rule, its tenth
+       point the bar's Power Strike (no longer Stagger's), played the same watched and closed, and as one handed that build */
+    const lone = (rule, windowMs, build, at) => P.run('wickstead', 10, ['melee_dps'], { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 0 }), start: () => ({ levelXp: at }), roads: () => build || {}, ...(rule ? { standing: () => rule } : {}) });
+    const cross = XP.charXpForLevel(11) - 300;
+    const cClosed = lone({ auto: 'party' }, 600000, null, cross), cViewed = lone({ auto: 'party' }, 100000, null, cross);
+    if (!(XP.charLevelFromXp(cClosed.members[0].levelXp) >= 11)) return 'CONTROL: the club hero never reached Level 11 inside the span';
+    if (sig(cClosed) !== sig(cViewed)) return 'the club hero\'s Level 11 point under the rule played two hunts watched and closed';
+    const at11 = XP.charXpForLevel(11);
+    const road11 = M.T.spendSuggested({}, 'club', 'party', 11);
+    if (!road11['power_strike.r1'] || road11['stagger.r1']) return 'the club\'s tenth point is not Power Strike\'s first stone: ' + JSON.stringify(road11);
+    if (sig(lone({ auto: 'party' }, 600000, null, at11)) !== sig(lone(null, 600000, road11, at11))) return 'a banked club hero with the rule on played otherwise than one handed the bar\'s road';
     return null;
   },
   'no-build-no-change': (M) => {
@@ -542,6 +596,11 @@ const mutants = [
   { name: 'a reaction on a move that lands no blow', case: 'every-node-lands', edits: [['src/data/talents.js', "{ of: 'turning_cut', pm: 10, to: 'self' }", "{ of: 'challenge', pm: 10, to: 'self' }"]] },
   { name: 'a status a road lays is hidden from the bar', case: 'bar-can-test', edits: [['src/data/statuses.js', "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs", "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', hidden: true, durationMs"]] },
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
+  /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
+  { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
+    edits: [[T, '  return [...all.filter((m) => bar.has(m)), ...all.filter((m) => !bar.has(m)), ...COUNTRY_ROADS[HEARTH]];', '  return [...all, ...COUNTRY_ROADS[HEARTH]];']] },
+  { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
+    edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },

@@ -21,9 +21,6 @@ export const TALENTS_TEXT = Object.freeze({
   fork_away: '{count} points away',
   suggested: '{name} (Suggested)',
   take: 'Take',
-  spend_suggested: 'Spend as suggested',
-  /* why Spend as suggested and Take are off (tests/say-why.mjs SW-2): no point left to spend */
-  no_points: 'No points',
   /* the busy and done lines of a press */
   spending: 'Spending…',
   taking: 'Taking…',
@@ -106,9 +103,18 @@ export const TALENTS_TEXT = Object.freeze({
   /* a spend problem the refusal table has no words for (a town's move not offered yet) */
   locked: 'Not offered yet',
 
-  /* THE STANDING RULE (lane/r-ui-roads-2, 1069): the band's one toggle, and its answer */
+  /* THE STANDING RULE (lane/r-ui-roads-2, 1069): ONE toggle on the tab and the map's band, its state in its own label (lane/talents-ux,
+     QA pass 18 P2-1/P2-2: the same words spent on one screen and toggled on the other, and neither said On or Off), and its answer */
   auto_on: 'Spend as suggested: On',
   auto_off: 'Spend as suggested: Off',
+  /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
+  not_in_hunt: 'Not during a hunt',
+  /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road
+     the build holds points on, its points and its picks ("Challenge · 4 points · Long Hold"), and a road whose move the bar does not cast */
+  spent_label: 'Spent',
+  spent_auto: 'Spent as suggested',
+  spent_none: 'Nothing spent',
+  not_on_bar: 'Not on bar',
   /* THE PLAN (lane/r-ui-roads-2): a saved build for the hero's hunt, paid one point at a time */
   plan_route: 'Plan route',
   plan: 'Plan',

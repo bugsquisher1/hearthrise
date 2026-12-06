@@ -46,6 +46,8 @@ export const ALERT_KINDS = Object.freeze([
   Object.freeze({ id: 'partywarn', label: 'Party warnings', glyph: 'uiWarn', action: 'party', button: 'Open your party', fadeMs: 120000 }),
   /* Tamsin paid a tally (2026-12-23-tally-tasks.sql): her gold and her pick, once per payment the server made. */
   Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
+  /* Another hero of this party took a tally task (1175-tally-party.sql tally_party.asks): Take / No thanks, this hero's one answer. It waits. */
+  Object.freeze({ id: 'tallyask', label: 'Party tally offers', glyph: 'navBounty', action: 'tallytake', button: 'Take', decline: 'No thanks' }),
   /* The Weighhouse (market design 2026-10-24): a sale, or goods back in Storage, batched per minute (src/shell/market-watch.js). */
   Object.freeze({ id: 'market', label: 'Weighhouse sales', glyph: 'navMarket', action: 'market', button: 'Open the market', fadeMs: 30000 }),
   /* A private message or a friend request came in (src/shell/social-watch.js). A request waits for its answer. */

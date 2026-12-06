@@ -22,6 +22,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tallyOf, pickWords, countsWords } from '../../session/tally-sections.js';
 import { tallyBoard, takeTask, dropTask, setTally, collectTally } from '../../session/tally-intents.js';
+import { tallyPartyOf, setFollow } from '../../session/tally-party.js';
 import { huntOf, settingsOf, serverNowOf } from '../../session/hunt-sections.js';
 import { huntName } from '../../session/party-sections.js';
 import { equipmentOf } from '../../session/item-sections.js';
@@ -159,7 +160,9 @@ export function renderTally(ctx) {
     + '<div class="ht-pick"><span class="ht-pick-line"></span><button type="button" class="hh-tool is-link" data-hs-act="pick-toggle"></button></div>'
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
-    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div></div>';
+    + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
+    /* IN A PARTY (1175-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed) */
+    + '<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label></div>';
 }
 
 const marksHtml = () => '<span class="ht-marks" aria-hidden="true">' + ('<span class="ht-five">' + '<i></i>'.repeat(MARKS / 2) + '</span>').repeat(2) + '</span>';
@@ -327,6 +330,12 @@ renderTally.patch = function patchTally(body, ctx) {
   cls(root.querySelector('.ht-wait'), 'is-on', !sc.board);
   text(root.querySelector('.ht-wait'), sc.board ? '' : t('tally.board_loading'));
   patchPick(root, st);
+  /* the box reads the server's column only; off and still until the server has sent it (fail safe) */
+  const party = tallyPartyOf(cs);
+  const follow = root.querySelector('[data-hs-act="follow"]');
+  text(follow.nextElementSibling, t('tally.follow'));
+  prop(follow, 'checked', !!party && party.follow);
+  prop(follow, 'disabled', !party || sc.pending);
   const repaint = () => ctx.refresh('tally');
   /* HER ANSWER, once per opening and after every intent (a read, never the record). */
   if (sc.stale && !sc.asking && ctx.account) {
@@ -366,6 +375,13 @@ renderTally.act = function actTally(ctx, body, action, ev, el) {
   if (action === 'keep' && ev.type === 'change') {
     const on = !!el.checked;
     run(() => setTally(ctx.account, cs, { task, keep: on }), t('tally.saving'), () => t(on ? 'tally.keep_on' : 'tally.keep_off'));
+    return true;
+  }
+  if (action === 'follow' && ev.type === 'change') {
+    const on = !!el.checked;
+    /* the box shows the server's answer, never the press: put it back until the envelope says otherwise */
+    el.checked = !on;
+    run(() => setFollow(ctx.account, cs, on), t('tally.saving'), () => t(on ? 'tally.follow_on' : 'tally.follow_off'));
     return true;
   }
   if (ev.type !== 'click') return false;

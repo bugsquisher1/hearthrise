@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/tally-party, game-designer, 2026-12-06). Tamsin's tally in a party: a take asks every other hero of the party (a card in the new tally_party section, hero_tally_asks), a hero set to 'Auto-accept the party leader's choices' (hero_party_follow) takes the leader's at once with its browser closed; new verbs hr_tally_ask_answer and hr_party_follow_set; hr_tally_accept restated over 1133's image. On the EA Security list: a verb that writes another account's tally row (opt-in, leader only, no value moves). ORDER: 1175 in its name (after every file on this lane's base). EDGE: none."
+}

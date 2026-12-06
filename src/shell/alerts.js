@@ -73,7 +73,9 @@ import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
-import { tallyOf, pickWords } from '../session/tally-sections.js';
+import { tallyOf, pickWords, countsWords } from '../session/tally-sections.js';
+import { tallyPartyOf } from '../session/tally-party.js';
+import { refusalWords } from './intent-words.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { gold } from '../render/format.js';
 import { levelOf } from '../session/character-sections.js';
@@ -154,6 +156,13 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
+  }
+  /* A tally task another hero of this party took (1175-tally-party.sql): one card each, waiting for Take or No thanks; it goes when the
+     server stops listing it (answered anywhere, 24 hours, the party changed). A hero who can't take it yet reads why. */
+  for (const k of (tallyPartyOf(cs) || { asks: [] }).asks) {
+    const words = { who: k.from || t('tally.ask_someone'), task: countsWords(k.task, huntName(k.hunt)) };
+    out.push({ id: 'tallyask:' + k.id, kind: 'tallyask', session: null, ask: k.id,
+      text: k.reason ? t('tally.ask_why', { ...words, why: refusalWords(k.reason) }) : t('tally.ask', words) });
   }
   const h = huntOf(cs);
   if (!h) return out;
@@ -508,7 +517,7 @@ export function createAlertCenter(account, opts) {
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || (a.kind === 'invite' && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;

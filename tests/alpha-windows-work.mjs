@@ -503,11 +503,6 @@ async function checks(overrides, shots, opts) {
         e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
-NaN      const pickJob = async (id) => {
-        await page.click(W + ' .hw-jobs-cat[data-jobs~="' + id + '"]');
-        await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick');
-        await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000);
-      };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
       if (!up) fails.push('AW-60 the town did not mount');
       else {
@@ -574,6 +569,12 @@ NaN      const pickJob = async (id) => {
         if (name === 'hr-accrue' && b.verb === 'set_activity' && b.activity && b.activity.kind === 'idle') Object.assign(s.env.state, { active_kind: 'idle', active_id: null });
       };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
+      /* the Jobs board shows one category's list and the picked job's card: a job is picked as a player picks it, its category, then its line */
+      const pickJob = async (id) => {
+        await page.click(W + ' .hw-jobs-cat[data-jobs~="' + id + '"]');
+        await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick');
+        await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000);
+      };
       const jobRow = () => page.evaluate((w) => { const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'); const b = li && li.querySelector('[data-hs-act="work-go"]');
         return li ? { name: li.querySelector('.hw-job-name').textContent, inputs: li.querySelector('.hw-job-inputs').textContent, quote: li.querySelector('.hw-job-quote').textContent, off: !!b && b.disabled, lv: li.querySelector('.hw-work-lv').textContent } : null; }, W);
       const jobLine = () => page.evaluate((w) => { const l = document.querySelector(w + ' .hw-jobs-now'); return l ? { on: l.classList.contains('is-on'), text: l.querySelector('.hw-burying-q').textContent,
@@ -821,8 +822,9 @@ NaN      const pickJob = async (id) => {
           await page.waitForTimeout(300);
           await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-jobs-rows .hw-jobs-line').length === 40);
           await page.waitForTimeout(400);
-          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hw-jobs-rows').hasAttribute('data-hs-trim'));
-          if (!trimmed) fails.push('AW-17 the long Jobs list trims nothing: the case proves nothing');
+          /* the Jobs board (work-jobs.js): the long list scrolls in its own region, so the Skills tab after it must still fit the sheet unscrolled */
+          const trimmed = await page.evaluate(() => { const l = document.querySelector('[data-hs-win="skills-trade"] .hw-jobs-rows'); return !!l && l.scrollHeight > l.clientHeight + 1; });
+          if (!trimmed) fails.push('AW-17 the long Jobs list does not scroll: the case proves nothing');
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
           await page.evaluate(() => document.fonts.ready.then(() => true));
           await page.waitForTimeout(500);

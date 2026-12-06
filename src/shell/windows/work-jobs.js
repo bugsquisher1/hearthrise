@@ -379,27 +379,28 @@ export function patchJobsPane(root, ctx, sc) {
      with a job to start now, else the first with any */
   const find = ctx.wm && typeof ctx.wm.wantsFind === 'function' ? ctx.wm.wantsFind('skills-trade') : null;
   const found = find ? list.rows.find((r) => r.id === find) : null;
+  /* taken once the list has the job (the first paint may come before the quotes are read) */
   if (found && sc.found !== find) { sc.cat = workCategoryOf(found.trade); sc.pick = found.id; }
-  sc.found = find;
+  if (found || !find) sc.found = find;
   const catOf = (r) => workCategoryOf(r.trade);
-  if (!sc.cat && order.length) sc.cat = catOf(order.find((r) => open(r)) || order[0]);
-  if (!sc.cat) sc.cat = WORK_CATEGORIES[0].id;
+  if (!sc.cat && order.length && !list.loading && order.some((r) => !!r.quote)) sc.cat = catOf(order.find((r) => open(r)) || order[0]);
+  const cat = sc.cat || WORK_CATEGORIES[0].id;   // until the quotes are read, the first category is shown and none is taken
   for (const b of pane.querySelectorAll('.hw-jobs-cat')) {
     const id = b.getAttribute('data-cat'), n = order.filter((r) => catOf(r) === id && open(r)).length;
-    attr(b, 'aria-pressed', String(id === sc.cat));
+    attr(b, 'aria-pressed', String(id === cat));
     /* the jobs it lists, so a coach card names the category its job sits in (launcher-coach.js) */
     attr(b, 'data-jobs', list.rows.filter((r) => catOf(r) === id).map((r) => r.id).join(' '));
     text(b.querySelector('.hw-jobs-cat-n'), n > 0 ? whole(n) : '');
     cls(b, 'is-empty', !order.some((r) => catOf(r) === id));
   }
-  const shown = order.filter((r) => catOf(r) === sc.cat);
-  const folded = fold.hidden > 0 ? list.rows.filter((r) => catOf(r) === sc.cat).length - shown.length : 0;
+  const shown = order.filter((r) => catOf(r) === cat);
+  const folded = fold.hidden > 0 ? list.rows.filter((r) => catOf(r) === cat).length - shown.length : 0;
   text(pane.querySelector('.hw-jobs-more'), folded > 0 ? t('work.jobs_more', { n: whole(folded) }) : '');
   /* THE PICKED JOB: kept while its category shows it (or a link asked for it), else the category's first */
-  const picked = list.rows.find((r) => r.id === sc.pick && catOf(r) === sc.cat);
+  const picked = list.rows.find((r) => r.id === sc.pick && catOf(r) === cat);
   if (!picked) sc.pick = shown.length ? shown[0].id : null;
   const listEl = pane.querySelector('.hw-jobs-rows');
-  if (sc.listCat !== sc.cat) { sc.listCat = sc.cat; listEl.scrollTop = 0; }
+  if (sc.listCat !== cat) { sc.listCat = cat; listEl.scrollTop = 0; }
   rows(listEl, shown, {
     key: (r) => r.id,
     build: (r) => element(ctx.doc, pickHtml(ctx.glyphs, r)),

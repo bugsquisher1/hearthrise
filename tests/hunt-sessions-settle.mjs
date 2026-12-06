@@ -174,6 +174,8 @@
 //   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
 //              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full.
+//   BAG-CAP-PARTY  one full bag never ends the party's day (lane/bag-full-party, QA pass 18 P1-1): under the unsaid All come home
+//              the full bag's seat ends bag_full and the other three hunt on, kill on and are told, both paths, the same rows.
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
 //              (stat ev:loot:<item>) is stored only while `collection_log` is on for the account, and then
 //              counts exactly what dropped (2027-03-30-dead-writes.sql). Both doors.
@@ -3426,6 +3428,49 @@ const DB_ARMS = {
     }
     return problems;
   }),
+  /* ONE FULL BAG NEVER ENDS THE PARTY'S DAY (lane/bag-full-party; QA pass 18 P1-1, day 6: four heroes in under the default "If one comes
+     home: All come home", seat 2's bag at 100 of 100 after 53 minutes, and the four came home: "Waited in town: 23 h 6 min"). The same
+     party here, the leader's line unsaid (All come home, 1111), seat 2's bag one space under its cap in kinds the ground never drops: its
+     hunt ends bag_full, and the other three hunt on to the span's end, kill on, and are told how seat 2's hunt ended (members[].ended).
+     BOTH PATHS, the same rows: the tick's 90 s windows (the browser closed) and a player's irregular instants (the hunt viewed). Red before
+     the fix: the three ended party_member_left at seat 2's boundary. */
+  'BAG-CAP-PARTY': async (db, M) => inTx(db, async () => {
+    const problems = [];
+    const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }, { ...STRONG }] });
+    const rule = (await q(db, 'select public.hr_party_leave_together_of(ps.user_id, 0, $2::uuid) b from public.player_state ps where ps.user_id = any($1::uuid[]) and ps.slot = 0', [UIDS, h.party])).map((r) => r.b);
+    if (rule.length !== 4 || !rule.every((b) => b === true)) return [`CONTROL: the party's rule reads ${rule.join()} unsaid, want All come home on every seat`];
+    const FULL = 2, uid = UIDS[FULL];
+    const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [uid]));
+    const drops = ['rat', 'wolf'].flatMap((k) => M.MONSTERS[k].drops.map((d) => d.id));
+    const lines = (await q(db, 'select item_id from public.hunt_bag where session_id = $1 and qty_left > 0', [h.sids[FULL]])).map((r) => r.item_id);
+    await db.query('delete from public.player_inventory where user_id = $1 and slot = 0', [uid]);
+    await db.query(`insert into public.player_inventory (user_id, slot, item_id, qty)
+      select $1, 0, i.item_id, 1 from public.hr_items i where not (i.item_id = any ($2::text[])) order by i.item_id limit $3`, [uid, [...drops, ...lines], cap - 1 - lines.length]);
+    const stacks = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0', [uid]));
+    if (stacks + lines.length !== cap - 1) return [`CONTROL: seat ${FULL}'s bag holds ${stacks} kinds and ${lines.length} lines of ${cap}`];
+    await db.query('savepoint bag_party');
+    const go = async (cuts) => { await run(db, M, h.from, cuts, { user: UIDS[0] }); return Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i]))); };
+    /* what each seat still hunting is told of the full bag's seat (its party view's members[].ended) */
+    const toldOf = async () => (await Promise.all([0, 1, 3].map((i) => one(db,
+      `select e->'ended'->>'why' from jsonb_array_elements(public.hr_hunt_party_view($1::uuid, 0)->'members') e where (e->>'seat')::int = $2`, [UIDS[i], FULL])))).join();
+    const tick = await go(ticksOf(90000, SPAN_MS));
+    const toldTick = await toldOf();
+    await db.query('rollback to savepoint bag_party');
+    const viewed = await go((from) => [from + 7001, from + 33333, from + 99999, from + 250001, from + 487000, from + 777777, from + 1000001, from + SPAN_MS]);
+    const toldViewed = await toldOf();
+    await db.query('rollback to savepoint bag_party');
+    const ends = (r) => r.map((s, i) => i + ':' + (s.session.end_reason || 'open')).join(' ');
+    if (tick[FULL].session.end_reason !== 'bag_full') return [...problems, `CONTROL: seat ${FULL} ended ${ends(tick)}, not bag_full (no drop reached the bag in ${SPAN_MS / 60000} min?)`];
+    for (const [path, r, told] of [['the browser closed', tick, toldTick], ['the hunt viewed', viewed, toldViewed]]) {
+      for (const i of [0, 1, 3]) {
+        if (r[i].session.ended_at !== null) problems.push(`${path}: seat ${i} ended ${r[i].session.end_reason} beside a full bag (${ends(r)})`);
+        else if (!(r[i].tally && r[i].tally.kills > r[FULL].tally.kills)) problems.push(`${path}: seat ${i} stopped killing with the full bag (kills ${r[i].tally && r[i].tally.kills} vs ${r[FULL].tally.kills})`);
+      }
+      if (told !== 'bag_full,bag_full,bag_full') problems.push(`${path}: the seats hunting on were told ${told} of seat ${FULL}, want bag_full`);
+    }
+    if (canon(tick) !== canon(viewed)) problems.push(`viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
+    return problems;
+  }),
   /* TWO WRITES NOTHING READS (2027-03-30-dead-writes.sql; hunt-path baseline 2026-11-10, finding 2). A settle journals no
      renown row and leaves the renown mark where it was, and it stores the collection counter (stat ev:loot:<item>) only
      while the `collection_log` switch is on for the account. The loot, the kill counters and the settle's own ledger rows
@@ -5994,6 +6039,9 @@ const MUTANTS = [
     from: "      if (bagCap !== null && items && Object.prototype.hasOwnProperty.call(items, id) && !(qtyOf(id) > 0 || lineHome(id))) {", to: '      if (false) {' },
   { arm: 'BAG-CAP', name: '[bag full] a full bag never ends the hunt', file: 'src/core/action-rules.js',
     from: '  bag_full: (hs) => hs.bagFull === true,', to: '  bag_full: () => false,' },
+  /* lane/bag-full-party: the cascade as it was, a full bag a trigger like a Leave (the QA day-6 party came home together) */
+  { arm: 'BAG-CAP-PARTY', name: '[bag full] one full bag sends the party home', file: 'src/core/combat-sim.js',
+    from: ' || (!room && ENDS_ALONE.includes(why))) return;', to: ') return;' },
   { arm: 'BAG-CAP', name: '[bag full] the hunt bag\'s lines take no space (the walk home passes the cap)', file: 'src/core/member.js',
     from: '    for (const id of Object.keys(hs.bag)) if (lineHome(id) && !(kinds.has(id) && qtyOf(id) > 0)) used++;\n', to: '' },  { arm: 'BAG-CAP', name: '[bag full] the settle hands the engine no cap', file: join(FN, 'hunt-settle.js'),
     from: 'bagCap: Number.isSafeInteger(env.state && env.state.bank_cap) && env.state.bank_cap >= 0 ? env.state.bank_cap : null,', to: 'bagCap: null,' },

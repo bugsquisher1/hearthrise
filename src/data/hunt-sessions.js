@@ -215,6 +215,16 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
    for everyone, no XP lost, Blessings kept, the fight's stamina and a hall's key spent. */
 export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
+/* THE ENDS THAT NEVER SEND THE PARTY HOME (game designer, lane/bag-full-party, 2026-12-05; QA pass 18 P1-1: one hero's bag at 100 of 100
+   sent four heroes home 53 minutes into a day, "Waited in town: 23 h 6 min"). A full bag is that hero's chore, never the party's end: under
+   either party rule the hero goes home `bag_full` and the rest hunt on (src/core/combat-sim.js cascadeFrom). All come home still answers
+   a Leave, a death, stamina, supplies, gold, a stop rule and a ground outgrown. A boss room stays one fight: there every end is everyone's. */
+export const ENDS_ALONE = Object.freeze(['bag_full']);
+
+/* A BAG READS NEARLY FULL at this share of its spaces, in permille (the designer's 80 of 100): Enter's ask, the hero's checklist, the
+   tutorial's Storage card and the town crier's line (lane/bag-full-party: one number, read by all four). */
+export const BAG_NEAR_FULL_PM = 800;
+
 /* THE NO-FIGHT SPAN, in hunt minutes (the server reads it as hr_hunt_limits.no_fight_min). MEASURED on the real settle,
    every ground at its floor, solo and as a party with a Healer (tests/hunt-core/no-fight.mjs quiet-gaps): the longest
    quiet stretch of a hunt that is fighting stays well under it (respawns, walks, a wiped pocket), so only a hero who

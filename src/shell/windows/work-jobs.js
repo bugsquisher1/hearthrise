@@ -35,6 +35,7 @@ import { runIntent, refusalWords, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeUnlockLine } from './skills.js';
 import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
+import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
@@ -141,7 +142,7 @@ export function farRow(r, level) {
 /** The pane's skeleton (inside the Work window). THE JOBS BOARD (lane/work-tab, Tyler 2026-12-06: "This scroll is terrible"): the
     categories (src/data/work-categories.js) as a rail, one compact line a job in the ONE list that scrolls, and the picked job's card
     beside it (its uses, the server's quote, the Amount and Start). `aside`: what stands under the card (the bought work, the Hallmark). */
-export function jobsPaneHtml(aside = '') {
+export function jobsPaneHtml(aside = '', railFoot = '') {
   const cat = (c) => '<button type="button" class="hw-cat hw-jobs-cat" data-hs-act="tjob-cat" data-cat="' + esc(c.id) + '" aria-pressed="false">'
     + '<span class="hw-jobs-cat-name">' + esc(c.label) + '</span><small class="hw-jobs-cat-n"></small></button>';
   return '<div class="hw-jobs" hidden>'
@@ -152,7 +153,7 @@ export function jobsPaneHtml(aside = '') {
     + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
     + '<p class="hw-why hw-jobs-why" role="status"></p>'
-    + '<div class="hw-jobs-board"><div class="hw-cats hw-jobs-cats" role="toolbar">' + WORK_CATEGORIES.map(cat).join('') + '</div>'
+    + '<div class="hw-jobs-board"><div class="hw-cats hw-jobs-cats" role="toolbar">' + WORK_CATEGORIES.map(cat).join('') + railFoot + '</div>'
     + '<div class="hw-jobs-listcol"><ul class="hw-ledger hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>'
     + '<div class="hw-jobs-side"><div class="hw-jobs-detail"></div>' + aside + '</div></div></div>';
 }
@@ -197,7 +198,7 @@ function patchPick(cs, li, r, sc, v) {
 
 /* THE PICKED JOB'S CARD (the work row's layout, windows.css .hw-work-row): what it makes, its name with the trade Level that opens it, what
    one attempt uses, then the server's quote or why it is shut; the Amount and Start under it. */
-function rowHtml(g, r) {
+function rowHtml(g, r, open = false) {
   return '<div class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
@@ -206,7 +207,7 @@ function rowHtml(g, r) {
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
     + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
-    + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></div>';
+    + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
 }
 
 /** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
@@ -328,6 +329,7 @@ export function patchJobsPane(root, ctx, sc) {
   const pane = root.querySelector('.hw-jobs');
   if (!pane) return;
   const s = tradeJobsOf(cs);
+  const list0 = jobListOf(cs);
   attr(pane, 'hidden', s ? null : '');
   if (!s) return;
   askJobQuotes(ctx.account, cs, !OPENED.has(pane), () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
@@ -341,6 +343,7 @@ export function patchJobsPane(root, ctx, sc) {
   text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
     : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
   cls(line, 'is-on', !!job);
+  cls(line, 'is-idle', !job && !list0.last);
   for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
@@ -348,6 +351,7 @@ export function patchJobsPane(root, ctx, sc) {
   if ((job && !done ? [t('work.job_collected'), t('work.job_stopped')] : [t('work.job_started')]).includes(sc.msg)) sc.msg = '';
   const list = jobListOf(cs);
   const last = list.last;
+  countDone(cs, last, list.rows);
   /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
   if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];
@@ -404,8 +408,10 @@ export function patchJobsPane(root, ctx, sc) {
   const card = pane.querySelector('.hw-jobs-detail'), r = sc.pick ? list.rows.find((x) => x.id === sc.pick) : null;
   let el = card.querySelector('.hw-job');
   if (!r) { if (el) el.remove(); return; }
-  if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r)); card.appendChild(el); }
+  if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r))); card.appendChild(el); }
   patchRow(cs, el, r, sc, v);
+  /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */
+  patchWhy(cs, el, r, list.rows, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);
 }
 
 /* ONE ROW'S START, at exactly what the row says (the picked count's server quote, else the list's whole one: startRowOf); a Start that

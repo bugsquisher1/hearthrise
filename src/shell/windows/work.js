@@ -43,8 +43,8 @@ export function renderWork() {
     + '<p class="hs-note hw-work-day" role="status"></p>'
     /* the board (work-jobs.js): under the picked job's card, the bought work, the Hallmark, and the note that trade Levels are the
        company's (on this tab, where a trade's Level opens a job; the Skills tab fits a phone's sheet without it: AW-17) */
-    + jobsPaneHtml('<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>' + workBlocksPaneHtml()
-      + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>')
+    + jobsPaneHtml('<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>' + workBlocksPaneHtml(),
+      '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>')
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }

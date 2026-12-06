@@ -146,4 +146,12 @@ export const WORK_TEXT = Object.freeze({
   away_job_left: '{left} left',
   away_job_done: 'Job done',
   job_show: 'Show job',
+  /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
+  why_head: 'Why do this?',
+  why_cost: 'Your cost: {cost} per 100',
+  why_cost_free: 'Your cost: no gold, just work time',
+  why_shop: 'Shop price: {price} per 100',
+  why_bid: 'The shop pays {price} per 100',
+  why_feeds: 'Used for: {list}',
+  why_hunt: '100 covers about {hunt} of hunting',
 });

@@ -2076,7 +2076,7 @@ async function workFirstPress(page, tag, spent, fails) {
   const m = await page.evaluate((w) => {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
     const list = document.querySelector(w + ' .hw-trade-list');
-    return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-rows .hw-job .hw-work-go')),
+    return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
       buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
       win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')) };
   }, W);
@@ -2093,7 +2093,7 @@ const workRunning = (env) => {
 };
 async function workOffPress(page, tag, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
-  const GO = '[data-hs-win="skills-trade"] .hw-jobs-rows .hw-job .hw-work-go';
+  const GO = '[data-hs-win="skills-trade"] .hw-jobs-detail .hw-job .hw-work-go';
   if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && b.disabled; }, GO, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no Start off while a job runs'); return; }
   await page.tap(GO, { force: true }).catch(() => null);
   await page.waitForTimeout(400);

@@ -181,20 +181,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     body.scrollTop += b.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - 4);
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
   }, q);
-  /* ...and a job's Start at the foot of Work's own list, the box its answer comes off (QA pass 13): the list scrolled until the row's bottom is its
-     bottom, in a body that shows the whole list. Answers false when the row cannot stand there (no list that scrolls, or no rows above it). */
-  const pressAtListFoot = (page, q) => page.evaluate((x) => {
-    const b = document.querySelector(x); if (!b || b.disabled) return false;
-    const list = b.closest('.hw-trade-list'), body = b.closest('[data-hs-body]');
-    if (!list || list.scrollHeight <= list.clientHeight + 1) return false;
-    list.scrollIntoView({ block: 'nearest' });
-    list.scrollTop += b.getBoundingClientRect().bottom - list.getBoundingClientRect().bottom;
-    const r = b.getBoundingClientRect(), l = list.getBoundingClientRect(), v = body.getBoundingClientRect();
-    if (Math.abs(r.bottom - l.bottom) > 2 || l.bottom > v.bottom + 1) return false;
-    b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
-  }, q);
-  /* IP-7's list: open jobs enough that the last stands at the list's foot (the jobs list puts the open ones first, work-jobs.js) */
-  const LAST_OPEN = 'meal_o8';
+  /* IP-7's list: open jobs enough that the Jobs board's list scrolls (work-jobs.js: the picked job's Start is in the card under it) */
   const manyOpen = () => {
     const e = townEnv(), job = e.trade_jobs.recipes[0];
     for (let i = 1; i <= 8; i++) e.trade_jobs.recipes.splice(i, 0, Object.assign({}, job, { id: 'meal_o' + i }));
@@ -402,10 +389,9 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-buy-' + tag + '.png') });
       if (await page.evaluate(() => !!document.querySelector('[data-hs-win="play-cap"]'))) fails.push('IP-7 [' + tag + '] a refused Buy opened the play-cap popup');
       await openJobs(page);
-      /* on the phone the Start stands at its list's foot, where the answer's room comes off (press-ack.js clearOfAnswer); on the desktop, high in it */
-      const startAt = '.hw-work-row[data-id="' + (tag === '667x375' ? LAST_OPEN : 'meal_b0') + '"] [data-hs-act="work-go"]';
-      if (tag !== '667x375') await press(page, JOB_START + ':not([disabled])');
-      else if (!(await pressAtListFoot(page, '[data-hs-win="skills-trade"] ' + startAt))) fails.push('IP-7 [' + tag + '] HARNESS: no Start to press at the Jobs list\'s foot');
+      /* the Start is the picked job's card's, at the board's foot on the phone, where the answer's room comes off (press-ack.js clearOfAnswer) */
+      const startAt = '.hw-work-row[data-id="meal_b0"] [data-hs-act="work-go"]';
+      await press(page, JOB_START + ':not([disabled])');
       await answered(page, '.hw-trade > .hh-intent-msg');
       await sleep(50);
       if (tag === '667x375') inViewRule(tag, 'a refused job Start', await readInView(page, 'skills-trade', '.hw-trade > .hh-intent-msg', startAt));

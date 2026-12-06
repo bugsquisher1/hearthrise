@@ -503,6 +503,11 @@ async function checks(overrides, shots, opts) {
         e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
+NaN      const pickJob = async (id) => {
+        await page.click(W + ' .hw-jobs-cat[data-jobs~="' + id + '"]');
+        await page.click(W + ' .hw-jobs-line[data-id="' + id + '"] .hw-jpick');
+        await wait(page, ([w, i]) => !!document.querySelector(w + ' .hw-jobs-detail .hw-job[data-id="' + i + '"]'), [W, id], 4000);
+      };
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);
       if (!up) fails.push('AW-60 the town did not mount');
       else {
@@ -612,18 +617,21 @@ async function checks(overrides, shots, opts) {
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
         const row = await jobRow();
         if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
-        const order = await page.evaluate((w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-job')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-off') ? ':shut' : '')), W);
-        if (order.join() !== 'meal_b0,imbuement_fire_ward:shut') fails.push('AW-22 the Jobs list reads ' + JSON.stringify(order) + ', want what the hero can start first');
+        /* the board opens on the category with a job to start (Cooking), the shut Fire Ward under Crafting */
+        const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
+          list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
+          craft: document.querySelector(w + ' .hw-jobs-cat[data-cat="crafting"]').getAttribute('data-jobs') }), W);
+        if (order.cat !== 'cooking' || order.list.join() !== 'meal_b0' || order.craft !== 'imbuement_fire_ward') fails.push('AW-22 the Jobs board reads ' + JSON.stringify(order) + ', want what the hero can start first');
         /* A JOB'S NAME READS WHOLE (QA pass 10: "Cut Chalked E..." twelve times at 1440 px): the longest name and its Level, planted on the row, are cut nowhere, the Level beside or under it */
         const names = await page.evaluate((w) => {
           const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'), n = li.querySelector('.hw-job-name'), l = li.querySelector('.hw-work-lv'), was = [n.textContent, l.textContent];
           n.textContent = 'Cut Chalked Rupture Runes'; l.textContent = 'Needs Runecutting 1';
           const g = document.createRange(); g.selectNodeContents(n);
           const a = g.getBoundingClientRect(), b = l.getBoundingClientRect(), s = li.querySelector('.hw-work-go').getBoundingClientRect(), c = n.getBoundingClientRect();
-          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: a.right > s.left + 0.5 || b.right > s.left + 0.5 };
+          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: (a.right > s.left + 0.5 && a.bottom > s.top + 0.5) || (b.right > s.left + 0.5 && b.bottom > s.top + 0.5) };
           n.textContent = was[0]; l.textContent = was[1];
           return out; }, W);
-        if (names.cut || names.over || names.past) fails.push('AW-22 the longest job name is cut beside its Level: ' + JSON.stringify(names));
+        if (names.cut || names.over || names.past) fails.push('AW-22 the longest job name is cut beside its Level or runs under Start (the card puts Start on its own line): ' + JSON.stringify(names));
         if (shots) await shot(page, 'work-1440x900-jobs');
         /* A ROW THE PURSE CAN'T PAY (item 4): the server's refusal, and an open quote over the purse now: Start can't be pressed by mouse, touch or
            keyboard, the row says the fee and what is missing, and nothing is sent whichever way it is pressed */
@@ -633,8 +641,9 @@ async function checks(overrides, shots, opts) {
         s.env.trade_jobs.recipes.push({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 1 }, quote: { ok: true, count: 4, fee: 400, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
         s.env.trade_jobs.recipes.push({ id: 'shaft_b0', name: 'Saw Normal Planks', trade: 'woodcrafting', kind: 'shaft', band: 0, face: 'normal_plank', r_level: 1, inputs: { normal_log: 1 }, quote: { ok: false, error: 'short_inputs', count_cap: 40 } });
         await pushEnvelope(page, s);
-        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 5, W, 14000);
+        await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 5, W, 14000);
         for (const [id, words] of [['drink_b0', 'Fee 113 gp · Need 77 gp more'], ['bar_b0', 'Fee 400 gp · Need 364 gp more'], ['shaft_b0', 'Needs 1 Normal Log, have 0 · Gathered with Woodcutting']]) {
+          await pickJob(id);
           const b = W + ' .hw-job[data-id="' + id + '"] [data-hs-act="work-go"]';
           const seen = await page.evaluate(([w, i]) => { const li = document.querySelector(w + ' .hw-job[data-id="' + i + '"]'); const go = li.querySelector('[data-hs-act="work-go"]'); go.scrollIntoView({ block: 'center' }); return { words: li.querySelector('.hw-job-quote').textContent, off: go.disabled }; }, [W, id]);
           if (seen.words !== words || !seen.off) fails.push('AW-22 a shut row reads ' + JSON.stringify(seen) + ', want ' + JSON.stringify(words));
@@ -660,7 +669,9 @@ async function checks(overrides, shots, opts) {
         if (out.why !== 'Leave the hunt first' || out.on) fails.push('AW-22 while hunting the list reads ' + JSON.stringify(out));
         s.env.state = Object.assign({}, kept, { gold: 5000, gold_v: 60 }); delete s.env.hunt; s.env.trade_jobs.recipes.splice(2);
         await pushEnvelope(page, s);
-        await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length === 2 && !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
+        await wait(page, (w) => Array.from(document.querySelectorAll(w + ' .hw-jobs-cat')).flatMap((c) => (c.getAttribute('data-jobs') || '').split(' ').filter(Boolean)).length === 2, W, 14000);
+        await pickJob('meal_b0');
+        await wait(page, (w) => !document.querySelector(w + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]').disabled, W, 14000);
         /* Start: ONE hr_trade_job_start naming the server's quote, never a number of the page's own */
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
@@ -808,9 +819,9 @@ async function checks(overrides, shots, opts) {
         for (const [key, id] of [['g', 'skills-trade']]) {
           if (!(await openWin(page, key, id))) { fails.push('AW-17 ' + id + ' did not open'); continue; }
           await page.waitForTimeout(300);
-          await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-job').length === 40);
+          await wait(page, () => document.querySelectorAll('[data-hs-win="skills-trade"] .hw-jobs-rows .hw-jobs-line').length === 40);
           await page.waitForTimeout(400);
-          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hw-trade-list').hasAttribute('data-hs-trim'));
+          const trimmed = await page.evaluate(() => document.querySelector('[data-hs-win="skills-trade"] .hw-jobs-rows').hasAttribute('data-hs-trim'));
           if (!trimmed) fails.push('AW-17 the long Jobs list trims nothing: the case proves nothing');
           await page.click('[data-hs-win="skills-trade"] .hw-tab[data-tab="skills"]');
           await page.evaluate(() => document.fonts.ready.then(() => true));
@@ -832,7 +843,7 @@ const MUTANTS = [
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
-  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 380,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380,"],
+  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 700,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id))', 'itemName(id)'],
   ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],

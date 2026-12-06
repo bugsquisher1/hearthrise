@@ -1102,6 +1102,8 @@ async function heroDoor(page, tag, fails) {
 
 /* ── PH-25 to PH-30 ── THE SMALL-PHONE PANEL ON v0.2.83 (2026-11-03). */
 const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
+/* PH-26 at 750x342: the numbers' least height, two of their one-line rows (hunt.css .ha-scroll in the phone query) */
+const DETAILS_SHORT_FLOOR = 34;
 /* A hero with no party: the server's party of one. */
 const aloneInHunt = (env) => { env.party = Object.assign({}, env.party, { members: [env.party.members[0]] }); };
 async function groundPage(page, tag, fails, floor) {
@@ -2570,12 +2572,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open(SMALLEST, HUNT);
       if (o.up) { await groundBackHunting(o.page, tag, fails); await done(o, tag); } else fails.push('PH-25 [' + tag + '] the hunt did not mount');
     }
-    for (const vp of run('details') ? SMALL_PHONES : []) { // PH-26
+    /* 750x342 (newcomer audit 2026-12-05, a phone with its browser bar): the list's grid row was 0 px and snapRows held it there, so Details showed
+       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen */
+    const SHORT_PHONE = { width: 750, height: 342 };
+    const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
+    for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
-      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, vp.width === 844 ? 88 : 72, true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
       const two = await open(vp, HUNT);
-      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, vp.width === 844 ? 60 : 45, false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);

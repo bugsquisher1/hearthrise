@@ -127,7 +127,9 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   characters: anchor('the character strip\'s Character list (a phone: Heroes, then its sheet\'s), then Create hero on the characters screen', 'characters'),
   /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then Spend as suggested */
   talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then Spend as suggested', 'character', true, 'talents'),
-  strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab'),
+  /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab above it (newcomer audit 2026-12-05:
+     the recruits came in "No party" with that window open, and no card was up to say where a party is made) */
+  strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab', 'characters'),
 });
 
 /** The window `card`'s controls live in (its card shows inside it while open), or null. */

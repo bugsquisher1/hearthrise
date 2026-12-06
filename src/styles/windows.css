@@ -529,9 +529,15 @@
 .hw-tiers { display: none; align-items: center; gap: 8px; }
 .hw-tiers.is-on { display: flex; }
 .hw-tiers .hh-seg { min-height: 36px; padding: 0 12px; }
-/* THE RISK on a Danger scale ground (company-pane.js stanceHtml): its name beside the pick, and its two lines as quiet as the tier's note. */
-.hw-stance { margin: 4px 0 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
+/* THE RISK on a Danger scale ground (company-pane.js stanceHtml), BESIDE ENTER (hunts.js: the page's foot; newcomer audit 2026-12-05, under Packs
+   it sat below the page's fold): the foot's first row, its name inline with the pick and its line, then what Bold costs, the depth and the hour,
+   a line each and as quiet as the tier's note (a phone keeps the pick, its line and Bold's: the phone query) */
+.hw-stance { flex: 1 0 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 10px; }
+.hw-stance[hidden] { display: none; }
+.hw-stance > * { flex: 1 0 100%; margin: 0; }
+.hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; margin: 0; }
+.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance-note { flex: 1 1 160px; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -934,6 +940,8 @@
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  /* the Risk row beside Enter keeps the pick, its line and what Bold costs: the depth and the hour give the ground's page its room */
+  :is(.hw-stance-depth, .hw-stance-gold) { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
   .hw-hd-head > .hw-hd-near { margin: 0; }

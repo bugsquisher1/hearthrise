@@ -396,6 +396,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/boot-path-cut: the switch-on panels (Temper, the Imbue block, Carry over, the Talents tab's card) moved behind import() on need; the town's game list now names other chunk hashes, so the published src/app/game-modules.js on the sign-in stage gzips 1 byte larger (134,499 vs 134,498), no code added to sign-in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134573,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish: +74 B gzip, stylesheets every stage loads (the Risk pick's row beside Enter in the Hunts foot, the Details list's two-row floor on a 750x342 phone); the town +83 B more, the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ],
     "town": [
@@ -1366,6 +1374,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834433,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish: +74 B gzip, stylesheets every stage loads (the Risk pick's row beside Enter in the Hunts foot, the Details list's two-row floor on a 750x342 phone); the town +83 B more, the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ]
   }

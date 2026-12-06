@@ -18,7 +18,8 @@ export const SHOP_TEXT = Object.freeze({
   def_heavy: 'Absorb',
   def_medium: 'Dodge',
   def_light: 'Ward',
-  /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
+  /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off.
+     The player is told it is coming and that their listings are safe, never the team's review (newcomer audit 2026-12-05, CLAUDE.md §10). */
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */
   bless_confirm_label: 'Confirm the Blessing',
@@ -26,7 +27,7 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_confirm: 'Confirm: {count} for {price}',
   market_buy_ask: 'Buy {count} {name} for {price}?',
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
-  market_paused_line: 'Trading paused for security review, listings safe',
+  market_paused_line: 'Trading paused · Back soon · Listings safe',
   bless_ask: 'Buy {name} for {price}? · Used up on death',
   bless_all_ask: 'Bless all? {cost} · Used up on death',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
@@ -35,7 +36,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_cost_free: 'Free',
   bless_cost_next_free: 'Next is free · Each priced when bought',
   market_closed_head: 'Trading paused',
-  market_closed_body: 'Security review before launch · Listings safe (take them back in My listings)',
+  market_closed_body: 'Back soon · Listings safe (take them back in My listings)',
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',

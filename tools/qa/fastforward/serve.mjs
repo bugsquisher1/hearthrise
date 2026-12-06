@@ -41,6 +41,8 @@ const ARMOR = {
   cloth: { helmet: '_helmet', body: '_body', pants: '_pants', boots: '_boots', gloves: '_gloves', belt: '_belt', tiers: ['apprentice', 'adept', 'scholar', 'warlock', 'sorcerer', 'archmage', 'duskweave', 'samite', 'cerecloth'] },
 };
 const lv = (id) => Number(ITEMS[id] && ITEMS[id].reqLv) || 0;
+/* weapons: every line piece but the practice ones (lines above bronze are not 'common' rarity); the rest: commons */
+const unpractised = (id) => !/practice/.test(id);
 const plain = (id) => !/practice|^oak_practice/.test(id) && (ITEMS[id].rarity || 'common') === 'common';
 
 /** Every piece of the way's lines a hero of `level` may wear, best last per slot (the jump puts the best two tiers in the bag). */
@@ -48,8 +50,8 @@ export function kitFor(way, level) {
   const w = WAYS[way] || WAYS.tank;
   const out = [];
   const best = (ids) => ids.filter((id) => lv(id) <= level).sort((a, b) => lv(a) - lv(b)).slice(-2);
-  out.push(...best(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'weapon' && plain(id) && w.weapon(ITEMS[id]))));
-  if (w.shield) out.push(...best(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'shield' && w.shield(id))));
+  out.push(...best(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'weapon' && unpractised(id) && w.weapon(ITEMS[id]))));
+  if (w.shield) out.push(...best(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === 'shield' && unpractised(id) && w.shield(id))));
   const a = ARMOR[w.armor];
   for (const slot of ['helmet', 'body', 'pants', 'boots', 'gloves', 'belt']) out.push(...best(a.tiers.map((t) => t + a[slot]).filter((id) => ITEMS[id])));
   for (const slot of ['cape', 'earrings', 'necklace', 'ring']) out.push(...best(Object.keys(ITEMS).filter((id) => ITEMS[id].slot === slot && plain(id))).slice(-1));

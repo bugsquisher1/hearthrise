@@ -463,11 +463,27 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134777,
+        "gzipBytes": 134774,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134775,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134850,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "app.css: 3-4 heroes stand 2x2 on Characters (Tyler playtest 2026-12-06, +0.1 KB)"
       }
     ],
     "town": [
@@ -1529,19 +1545,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 805492,
+        "gzipBytes": 806029,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "art import f5606527: drakehide icons, the Glade hunter's blind and 51 creature flinch clips in the world art manifests (bytes of manifest)"
+        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
       },
       {
         "modules": 19,
-        "gzipBytes": 806058,
+        "gzipBytes": 806203,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
       },
       {
         "modules": 19,
@@ -1549,15 +1565,23 @@
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/sec-s80 (S-80 GO) onto main; re-measured on the merged tree"
+        "why": "hunt-overlap S12: scene.js draws a monster straight north or south of a hero aside (display rule, +0.2 KB)"
       },
       {
         "modules": 19,
-        "gzipBytes": 807497,
+        "gzipBytes": 806459,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
+        "why": "app.css: 3-4 heroes stand 2x2 on Characters (Tyler playtest 2026-12-06, +0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807574,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/tyler-notes-ui (2x2 character grid, hero-create line) onto main after hunt-polish"
       }
     ]
   }

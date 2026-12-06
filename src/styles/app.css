@@ -204,8 +204,15 @@
 .char-row.is-empty .char-pick { background: var(--bg-1); }
 .char-row.is-empty .char-name b { font-weight: 400; color: var(--ink-3); }
 .char-row.is-empty .char-pick:hover b, .char-row.is-empty .char-pick:focus-visible b { color: var(--ink-2); }
+/* THREE OR FOUR HEROES STAND TWO BY TWO (Tyler's playtest 2026-12-06: he scrolled to see his heroes; tests/recruits-world.mjs RW-7): the
+   list is a 2-column grid in a wider card, so four rows take two rows' height on a desktop and on the phone's 423 px. Steel between cells. */
+.auth-card:has(.char-list > .char-row:nth-child(3)) { width: min(40rem, 100%); }
+.char-list:has(> .char-row:nth-child(3)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px; background: var(--steel-sep); }
+.char-list:has(> .char-row:nth-child(3)) > .char-row { border-top: 0; display: flex; }
+.char-list:has(> .char-row:nth-child(3)) .char-pick { gap: 10px; padding: 6px 10px 6px 12px; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .char-pick { min-height: 48px; padding: 4px 12px 4px 16px; }
+  .char-list:has(> .char-row:nth-child(3)) .char-pick { padding: 4px 8px 4px 10px; }
 }
 
 /* Forged Steel: the strip stands on a steel edge (the thin frame's bottom run, 3 art px = 6 px) over the World.

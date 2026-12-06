@@ -173,7 +173,8 @@
 //   END        under `end`, a dry essential heal line ends the hunt heals_out.
 //   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
-//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full.
+//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark, so the
+//              settle's proof counts the bag (a hunt with a lit fire's row is proved as "the fire was lit").
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
 //              (stat ev:loot:<item>) is stored only while `collection_log` is on for the account, and then
 //              counts exactly what dropped (2027-03-30-dead-writes.sql). Both doors.
@@ -3392,6 +3393,10 @@ const DB_ARMS = {
       'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }),
     };
     for (const [path, door] of Object.entries(DOORS)) {
+      /* (lane/sig-flame) the fire dark (each path's own transaction): 1096's proof answers a hunt with a hunt_flame row as "the fire was
+         lit" before it counts, and with inner_flame lit (1160-arm-inner-flame.sql) every hunt has one, so the count went unread
+         (GitHub 47622939521: "the proof forgets the hunt bag's lines" stayed green) */
+      await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
       /* a hunt-bag line of a kind the bag no longer holds (all 40 packed): it comes home, so it takes a space */
       const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
@@ -3414,6 +3419,8 @@ const DB_ARMS = {
       }
       const dropped = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2::text[])', [UID, drops]));
       if (!paid || !dropped) { problems.push(`${path}: CONTROL: ${paid} window(s) paid, ${dropped} kind(s) of the ground's drops landed in six minutes`); continue; }
+      const lit = Number(await one(db, 'select count(*) from public.hunt_flame where session_id = $1', [h.sid]));
+      if (lit) problems.push(`${path}: CONTROL: the hunt froze a fire (${lit} hunt_flame row), so the proof's count is not what ended it`);
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason !== 'bag_full' || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit}), not bag_full`);
       if (await stacks() !== cap) problems.push(`${path}: home from a full bag, it holds ${await stacks()} of ${cap} kinds`);

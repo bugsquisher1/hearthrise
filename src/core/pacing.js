@@ -68,7 +68,7 @@ const ARTISAN_SPEED_KEY = {
   cooking: 'cookSpeed', smithing: 'smithSpeed', crafting: 'craftSpeed',
   runecrafting: 'runeSpeed', stonemason: 'craftSpeed',
   /* the retired fuel runs' skill (artisan-sim.js FUEL_SKILL): inert machinery, kept whole until its own retirement (HANDOFFS
-     2026-12-05); no catalogue row is left to run at it and no room sells flameSpeed */
+     2026-12-05); no row is left to run at it; the Shrine's flameSpeed speeds none */
   inner_flame: 'flameSpeed',
 };
 

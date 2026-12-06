@@ -110,6 +110,10 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill); TJ-LEAN's town settle and TJ-BUSY's hearth run
+   drive the artisan channel, inert machinery until its own retirement: the fixture rows are planted in the main replay (the edge's
+   index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const MIN = 60000;
@@ -1888,6 +1892,7 @@ async function main() {
   }
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 600)); process.exit(2); }
+  await plantFuelRuns(db);
   await H.pinDice(db);
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   if (MUTATE) {

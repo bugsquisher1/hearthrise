@@ -3765,6 +3765,12 @@ jobs:
         run: |
           node tests/one-town-work-cut.mjs
           node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate
+      # tests/retired-flame-skill.mjs
+      - name: Old Inner Flame - the skill, its XP and the fuel runs stay retired (data, edge, chain end, a hero's rows)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/retired-flame-skill.mjs
+          node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
       # ── END SELF-REGISTERED GUARDS ──
 
   # THE ALPHA WINDOWS, split 2026-11-19 (see in-page-10): hunts 1/1, return 1/1. 18.9 min here,

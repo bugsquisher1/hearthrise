@@ -39,7 +39,7 @@ import { PREMIUM_LOGIN_REWARD } from './premium.js';
 import { HEARTHFIND_ITEMS, HEARTHFIND_TABLE } from './hearthfind.js';
 import { EFFECT_KINDS } from './item-effects.js';
 import { MONSTERS } from './monsters.js';
-import { NAMED_FUELS } from './hearth.js';
+import { NAMED_FUELS, FAMILY_FUELS } from './hearth.js';
 import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
@@ -125,7 +125,7 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   /* THE FAMILY REMAINS (src/data/hearth.js FAMILY_FUELS): a boneless creature's bones row. They fed the Hearth's fuel runs, which
      retired with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05). No scale ground drops one, so none is the
      company flame's Remains: sold until a ground or a job reads them. */
-  'lamp_jelly', 'dry_husk', 'pithwood',
+  ...FAMILY_FUELS,
   /* the boar and the bear (lane b-unsourced-items): their imbuement items, and the boar's bristles */
   'orchard_boar_tusk', 'brook_bear_tooth', 'boar_bristle',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
@@ -503,8 +503,17 @@ export const ENGINE_SKILL_CONSUMERS = Object.freeze({
 /** skill -> [consumer labels]: who uses what the skill makes. */
 export function skillConsumers() {
   const m = new Map();
-  /* (the gathering and bench skills left SKILLS_DEF with the cut: a trade's consumers are its jobs' goods, tests/kit-recipes.mjs KR-SOURCE;
-     the last bench rows, the Hearth's fuel runs, left with the old Inner Flame skill) */
+  /* A skill that makes an item (a source labelled 'made by <skill>') is consumed by that item's uses, other than feeding the skill
+     itself. None does today: the gathering and bench skills left SKILLS_DEF with the cut (a trade's consumers are its jobs' goods,
+     tests/kit-recipes.mjs KR-SOURCE), and the last bench rows, the Hearth's fuel runs, left with the old Inner Flame skill. */
+  const sources = itemSources(), uses = itemUses();
+  for (const [id, labels] of sources) {
+    for (const skill of Object.keys(SKILLS_DEF)) {
+      if (!labels.includes('made by ' + skill)) continue;
+      const u = (uses.get(id) || []).filter((l) => l.indexOf(skill + ' ') !== 0);
+      if (u.length) push(m, skill, id + ' -> ' + u[0]);
+    }
+  }
   for (const s of Object.keys(ENGINE_SKILL_CONSUMERS)) push(m, s, ENGINE_SKILL_CONSUMERS[s].label);
   return m;
 }

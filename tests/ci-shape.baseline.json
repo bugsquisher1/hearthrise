@@ -608,6 +608,8 @@
     "node tools/mutant-gate.mjs node tests/level-curve.mjs --selftest --shard=1/3 --reuse-world": "economy-selftests-2",
     "node tests/one-town-work-cut.mjs": "economy-selftests-2",
     "node tools/mutant-gate.mjs node tests/one-town-work-cut.mjs --mutate": "economy-selftests-2",
+    "node tests/retired-flame-skill.mjs": "economy-selftests-2",
+    "node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate": "economy-selftests-2",
     "node tests/alpha-windows-hunts.mjs": "in-page-12",
     "node tools/mutant-gate.mjs node tests/alpha-windows-hunts.mjs --mutate --shard=1/1": "in-page-12",
     "node tests/alpha-windows-return.mjs": "in-page-12",

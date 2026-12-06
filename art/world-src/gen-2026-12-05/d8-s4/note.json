@@ -1,0 +1,289 @@
+{
+ "calls": {
+  "s4-g1-melee": {
+   "slots_n": 64,
+   "job": "756eba63-0829-42f5-a47f-ab171343343f",
+   "object": "74554dfb-47fe-41db-be4f-369410ac06db",
+   "styles": [
+    "bierguard_sword",
+    "iron_warhammer",
+    "bonesetters_staff"
+   ],
+   "ids": [
+    "charred_sabre",
+    "barrow_knights_blade",
+    "floodwater_hatchets",
+    "stable_trolls_maul",
+    "troll_pickers_hooks",
+    "hall_fire_wand",
+    "bargemans_pole",
+    "the_wood_book"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-g2-ranged-body": {
+   "slots_n": 64,
+   "job": "f04ccc4d-86d2-40c2-b04c-a9be85079e17",
+   "object": "7309e64a-0fa5-458c-ae91-afeafb366741",
+   "styles": [
+    "duskwood_bow",
+    "iron_platebody",
+    "bronze_rimmed_shield"
+   ],
+   "ids": [
+    "bannermans_pavise",
+    "coal_runners_bow",
+    "provosts_longbow",
+    "wyvern_barb_crossbow",
+    "grave_guards_mail",
+    "gatekeepers_plate",
+    "catacomb_shroud",
+    "lamplighters_robe"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-g3-armor": {
+   "slots_n": 64,
+   "job": "75aae4b8-d7d0-446a-a46c-06e84f00e6ac",
+   "object": "d2a5d297-fcac-49ce-b48d-1fdb6deaf7f3",
+   "styles": [
+    "iron_helm",
+    "iron_platelegs",
+    "archmage_cloak"
+   ],
+   "ids": [
+    "brewers_apron",
+    "lychgate_leggings",
+    "ledgehide_breeches",
+    "sergeants_sash",
+    "hearth_masons_cloak",
+    "ossuary_helm",
+    "drovers_hat",
+    "pyre_priests_hood"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-g4-hands-feet": {
+   "slots_n": 64,
+   "job": "9f3f68f6-dbcb-47d2-a8ef-818885999692",
+   "object": "edb598c0-751c-45ef-9261-14649a78cdba",
+   "styles": [
+    "bronze_gauntlets",
+    "leather_boots",
+    "boarhide_belt"
+   ],
+   "ids": [
+    "pikemans_gauntlets",
+    "greened_bracers",
+    "teamsters_mitts",
+    "brood_bracers",
+    "slake_waders",
+    "night_carters_boots",
+    "cairn_belt",
+    "lead_rein"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-g5-rings-ears": {
+   "slots_n": 64,
+   "job": "6b51711c-8bd5-48f4-b167-839d04f003de",
+   "object": "d2e6bc83-8b2f-4258-81b7-3ee5899aaff8",
+   "styles": [
+    "cobalt_ring",
+    "cobalt_earrings",
+    "ember_ring"
+   ],
+   "ids": [
+    "stokers_ring",
+    "throwers_ring",
+    "vault_leech_ring",
+    "ledger_ring",
+    "drowned_signet",
+    "ferry_pennies",
+    "riverstone_earrings",
+    "bulls_tooth"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-g6-necks": {
+   "slots_n": 64,
+   "job": "edb6ab7e-a2ae-4b46-8fc9-0b8bf7f7502f",
+   "object": "2d03cc60-0ff9-490e-9009-8729e7796229",
+   "styles": [
+    "cobalt_necklace",
+    "hunter_necklace",
+    "dawnbound_amulet"
+   ],
+   "ids": [
+    "lurchers_collar",
+    "lock_keepers_chain",
+    "the_cold_candle",
+    "fledgling_claw",
+    "the_cellar_key",
+    "convoy_bell"
+   ],
+   "slots": "slot i = ids[i % 6] for i < 60, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-a5-traits-b": {
+   "slots_n": 64,
+   "job": "338364d1-7b21-4248-8db2-2af4d84b0659",
+   "object": "963e349d-b63a-4825-9b29-d2119f0388a5",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "first_rank",
+    "empty_wagon",
+    "slack_water",
+    "goaded",
+    "keepers_carry",
+    "pauper_share",
+    "floodmark"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-a5-traits-c": {
+   "slots_n": 64,
+   "job": "e81f57fa-8c05-48b9-bd42-cdcd2c1da889",
+   "object": "88675231-9983-4bb7-84b9-943a2f1cc59f",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "ledge_footing",
+    "carters_flight",
+    "scorched_grip",
+    "slate_hand",
+    "behind_the_bar",
+    "banked_coals",
+    "numbed"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-a5-traits-d": {
+   "slots_n": 64,
+   "job": "df8b610c-42c3-4d15-85d7-532c5eb1f93d",
+   "object": "e10b0384-7c7d-4322-87ec-a754c86cbe0b",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "long_rite",
+    "raised_colors",
+    "crag_shelter",
+    "lime_pit",
+    "dunns_warning",
+    "early_start",
+    "banded_oath"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-a5-traits-e": {
+   "slots_n": 64,
+   "job": "edd5740c-5a72-4117-a73a-9d420c7af3b5",
+   "object": "26a48ae9-bdba-4524-9afc-2ec517024348",
+   "styles": [
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/file_breaker.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/full_wick.png",
+    "../../../art/world-src/gen-2026-12-05/d2-b49/picks/captains_due.png",
+    "styles/ab-protective_ward.png"
+   ],
+   "ids": [
+    "lookouts_promise",
+    "full_cellar",
+    "bottom_of_the_quiver",
+    "hasks_bargain",
+    "stair_bearer",
+    "bolting_team",
+    "sour_vault"
+   ],
+   "slots": "slot i = ids[i % 7] for i < 63, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "s4-d4-named": {
+   "slots_n": 64,
+   "job": "7172da51-80cb-485a-adba-7265b2f263be",
+   "object": "e6b48711-1000-4342-b3e5-9f95e283814c",
+   "styles": [
+    "iron_platelegs",
+    "limewashed_plate",
+    "bierguard_sword"
+   ],
+   "ids": [
+    "burnt_crag_leg_plates",
+    "limewashed_plate",
+    "keepers_leg_plates",
+    "paupers_shroud",
+    "watchmans_sword",
+    "dunns_mallet",
+    "kingsgrate",
+    "bronze_rimmed_shield"
+   ],
+   "slots": "slot i = ids[i % 8] for i < 64, rest from the description",
+   "balance_before": 2472,
+   "balance_after_submit": 2472,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2362
+}

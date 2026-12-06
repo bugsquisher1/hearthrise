@@ -52,7 +52,9 @@
         "s": 6,
         "e": 6,
         "n": 6,
-        "w": 6
+        "w": 6,
+        "se": 6,
+        "nw": 6
       }
     },
     {
@@ -63,7 +65,26 @@
         "s": 6,
         "e": 6,
         "n": 6,
-        "w": 6
+        "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
+        "nw": 6
+      }
+    },
+    {
+      "name": "hit",
+      "fps": 12,
+      "loop": false,
+      "dirs": {
+        "s": 5,
+        "e": 5,
+        "n": 5,
+        "w": 5,
+        "se": 5,
+        "sw": 5,
+        "ne": 5,
+        "nw": 5
       }
     },
     {
@@ -74,7 +95,11 @@
         "s": 1,
         "e": 1,
         "n": 1,
-        "w": 1
+        "w": 1,
+        "se": 1,
+        "sw": 1,
+        "ne": 1,
+        "nw": 1
       }
     }
   ],
@@ -140,7 +165,29 @@
           1
         ]
       }
+    },
+    "clips": {
+      "attack": {
+        "se": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/attack/south-east lay 0 1 2 3 4 8",
+        "nw": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/attack/north-west lay 0 2 3 4 5 8"
+      },
+      "hit": {
+        "s": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/hit/south lay 0 1 2 3 4",
+        "e": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/hit/east lay 0 1 2 3 4",
+        "n": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north/script lay 0 1 2 3 4",
+        "w": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/west/script lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/south-east/script lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/south-west/script lay 0 1 2 3 4",
+        "ne": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north-east/script lay 0 1 2 3 4",
+        "nw": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north-west/script lay 0 1 2 3 4"
+      },
+      "death": {
+        "se": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/south-east lay 0 2 4 6 7 8",
+        "sw": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/south-west lay 0 2 4 6 7 8",
+        "ne": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/north-east lay 0 2 4 6 7 8",
+        "nw": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/north-west lay 0 2 4 6 7 8"
+      }
     }
   },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object faeae47d-2f66-46f3-ac21-28cdd0b5fe4b (style 1, 96 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the stone, shadow, moss, leaf, earth, bone, bronze ramps before the lock (lock.mjs snapTo): its hue is its identity."
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object faeae47d-2f66-46f3-ac21-28cdd0b5fe4b (style 1, 96 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the stone, shadow, moss, leaf, earth, bone, bronze ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (attack, hit, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
 }

@@ -1,0 +1,393 @@
+{
+ "conc": 2,
+ "jobs": {
+  "copper_delver-idle": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 16,
+   "out": "copper_delver/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "standing in place, frozen and alert, both feet planted and never lifting, only breathing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-walk": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 16,
+   "out": "copper_delver/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "walking forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-attack": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 16,
+   "out": "copper_delver/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "swings the small pick down in front and lifts it back, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-hit": {
+   "path": "/objects/a2bb0084-00b9-4807-8879-5039019f2ba2/animations",
+   "max": 16,
+   "out": "copper_delver/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "copper_delver-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "copper_delver/dead",
+   "body": {
+    "image": {
+     "$file": "d7-outfits/copper_delver/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, on its back, limp, what it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "harvest_reeve-idle": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 16,
+   "out": "harvest_reeve/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "standing in place, frozen and alert, both feet planted and never lifting, only breathing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-walk": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 16,
+   "out": "harvest_reeve/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "walking forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-attack": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 16,
+   "out": "harvest_reeve/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "swings the sickle in a short arc in front, then returns to its stance, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-hit": {
+   "path": "/objects/7a7b2d63-486b-46ee-80cb-931885d5455f/animations",
+   "max": 16,
+   "out": "harvest_reeve/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "harvest_reeve-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "harvest_reeve/dead",
+   "body": {
+    "image": {
+     "$file": "d7-outfits/harvest_reeve/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, on its back, limp, what it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "bargeman_oilskins-idle": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 16,
+   "out": "bargeman_oilskins/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "standing in place, frozen and alert, both feet planted and never lifting, only breathing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-walk": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 16,
+   "out": "bargeman_oilskins/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "walking forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-attack": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 16,
+   "out": "bargeman_oilskins/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "jabs the short barge hook forward and pulls it back, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-hit": {
+   "path": "/objects/0c4af867-f62a-4207-a765-40afe77c5f97/animations",
+   "max": 16,
+   "out": "bargeman_oilskins/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "bargeman_oilskins-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "bargeman_oilskins/dead",
+   "body": {
+    "image": {
+     "$file": "d7-outfits/bargeman_oilskins/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, on its back, limp, what it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "grave_warden-idle": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 16,
+   "out": "grave_warden/idle",
+   "body": {
+    "mode": "v3",
+    "animation_description": "standing in place, frozen and alert, both feet planted and never lifting, only breathing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-walk": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 16,
+   "out": "grave_warden/walk",
+   "body": {
+    "mode": "v3",
+    "animation_description": "walking forward at a steady pace, both feet lift in turn, the arms swing, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-attack": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 16,
+   "out": "grave_warden/attack",
+   "body": {
+    "mode": "v3",
+    "animation_description": "swings the lantern pole down in front like a club and lifts it back, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 8,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-hit": {
+   "path": "/objects/333935ce-ffba-473e-987b-85f0abc1526c/animations",
+   "max": 16,
+   "out": "grave_warden/hit",
+   "body": {
+    "mode": "v3",
+    "animation_description": "leans back by one pixel as if pushed from the side it faces, then returns to its stance, feet planted, it keeps facing the same way the whole time and never turns, the same colours throughout, nothing else appears in the frame",
+    "directions": [
+     "south",
+     "south-west",
+     "west",
+     "north-west",
+     "north",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "frame_count": 6,
+    "keep_first_frame": true
+   }
+  },
+  "grave_warden-dead": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "grave_warden/dead",
+   "body": {
+    "image": {
+     "$file": "d7-outfits/grave_warden/rot/south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure has fallen down and lies horizontally across the bottom of the frame, on its back, limp, what it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  }
+ }
+}

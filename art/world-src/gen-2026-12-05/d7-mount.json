@@ -1,0 +1,177 @@
+{
+ "conc": 2,
+ "jobs": {
+  "pony": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "pony",
+   "body": {
+    "description": "a shaggy hill pony, short and stocky, a thick dun brown coat with a dark mane and tail hanging long, a plain leather saddle and bridle, standing on four legs, single color black outline, nothing else appears in the frame",
+    "name": "hill pony",
+    "view": "high top-down",
+    "image_size": {
+     "width": 56,
+     "height": 56
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "styles/ox56.png"
+     },
+     "size": {
+      "width": 56,
+      "height": 56
+     },
+     "usage_description": "style, outline and angle of the game animals, not the subject"
+    }
+   }
+  },
+  "rider": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "rider",
+   "body": {
+    "description": "the knight from the reference, in the same silver plate armour with a red plume and a blue and gold shield, sitting astride a shaggy dun hill pony with a plain leather saddle, the rider upright, both rider and pony fully visible, single color black outline, nothing else appears in the frame",
+    "name": "knight on pony",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "b40/knight-attack-s/south/0.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "this exact knight: same armour, plume and shield, same pixel size"
+    }
+   }
+  }
+ }
+}

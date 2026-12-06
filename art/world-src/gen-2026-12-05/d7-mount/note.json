@@ -1,0 +1,42 @@
+{
+ "calls": {
+  "rider": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "f06a5bde-0258-4871-9977-36caf00569f9"
+    ]
+   ],
+   "object": "1678f98e-bbdb-4bbd-b24c-cf51981a9d1e",
+   "balance_before": 2688,
+   "balance_after_submit": 2688,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2666
+  },
+  "pony": {
+   "path": "/create-object-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "94bfee21-01cb-464a-b6e6-5ed7c28ff788"
+    ]
+   ],
+   "object": "67f68d54-3732-4af3-b804-a29441f0e6e8",
+   "balance_before": 2666,
+   "balance_after_submit": 2666,
+   "usage": 6,
+   "status": "completed",
+   "frames": 8,
+   "done": true,
+   "balance_after": 2639
+  }
+ },
+ "balance_after_all": 2639,
+ "refused_free": [
+  "{\"detail\":\"1 validation error for RequestObjectProFlash\\nfirst_direction\\n  Value error, style_image is 96x72, larger than the 56x56 canvas. Pass a crop of at most 56x56 that shows the style — a crop keeps the pixel grid, resizing would not, or a canvas of at least 96x72 (multiples of 4). [type=valu"
+ ]
+}

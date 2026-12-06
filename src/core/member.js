@@ -183,7 +183,7 @@ export function loadoutOf(equipment, items) {
 
 /* A member's vitals at its state NOW (src/core/vitals.js), into the state the engine reads. */
 function applyVitals(state, equipment, items) {
-  const v = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });
+  const v = vitalsOf({ levelXp: state.levelXp, equipment, items });
   state.playerMaxHp = Math.max(state.playerMaxHp || 0, v.maxHp);
   state.playerMaxMana = Math.max(state.playerMaxMana || 0, v.maxMana);
   state.regenPm = v.regenPm;

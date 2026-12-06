@@ -183,7 +183,7 @@ const ROWS = [
 const tiles = (list) => Object.freeze(list.map(([x, y]) => at(x, y)));
 /** Every station of Havora, in map tiles: `stands` is primary then overflow, `primary` how many are primary. */
 export const STATIONS = Object.freeze(ROWS.map((r) => Object.freeze({
-  id: r.id, map: TOWN_MAP, district: r.district, kind: r.kind, skill: r.skill || null, opens: r.opens,
+  id: r.id, map: TOWN_MAP, district: r.district, kind: r.kind, skill: null, opens: r.opens,
   props: Object.freeze(r.props.map(([id, x, y]) => { const [mx, my] = at(x, y); return Object.freeze({ id, x: mx, y: my }); })),
   stands: tiles(r.stands.concat(r.overflow)), primary: r.stands.length, fallback: r.fallback,
 })));

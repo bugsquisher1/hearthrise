@@ -778,8 +778,8 @@ const MUTANTS = [
   /* lane/r-ui-roads-2 */
   { name: 'borrowed read as names (the old reading of the section)', file: 'src/session/talent-sections.js', from: "sec.borrowed.filter((b) => isObj(b) && typeof b.move === 'string')",
     to: "sec.borrowed.filter((b) => typeof b === 'string')", want: /RW-11/ },
-  { name: 'the standing rule shown turned before the answer', file: 'src/shell/windows/talents/index.js', from: "attr(go, 'aria-pressed', String(!!(tl && tl.auto)));",
-    to: "attr(go, 'aria-pressed', String(sc.pending ? !(tl && tl.auto) : !!(tl && tl.auto)));", want: /RW-12/ },
+  { name: 'the standing rule shown turned before the answer', file: 'src/shell/windows/talents/index.js', from: "attr(go, 'aria-pressed', String(on));",
+    to: "attr(go, 'aria-pressed', String(sc.pending ? !on : on));", want: /RW-12/ },
   { name: 'the toggle only ever turns the rule on', file: 'src/shell/windows/talents/index.js', from: 'setTalentAuto(ctx.account, cs, on ? PLAN : null)', to: 'setTalentAuto(ctx.account, cs, PLAN)', want: /RW-12/ },
   { name: 'the plan shown before the server saved it', file: 'src/shell/windows/talents/road-plan.js', from: 'runIntent(sc, repaint, () => saveBuild(ctx.account, cs, plan.ground, p.nodes)',
     to: 'tl.builds[plan.ground] = p.nodes; MEMO.delete(tl); repaint(); runIntent(sc, repaint, () => saveBuild(ctx.account, cs, plan.ground, p.nodes)', want: /RW-13/ },

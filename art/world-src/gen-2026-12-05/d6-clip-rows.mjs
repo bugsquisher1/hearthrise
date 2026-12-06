@@ -26,7 +26,7 @@ const D7 = [['hunt', 'slime', 'attack', 'n', 'd7-a/slime/attack/north', [0, 1, 2
 export function rowsOf(list) {
   const out = [...D7];
   for (const r of list.rows) {
-    if (r.verdict !== 'pass' || SKIP.has(r.id + '/' + r.clip) || SKIP.has(r.id + '/' + r.clip + '/' + r.facing)) continue;
+    if (r.verdict !== 'pass' || r.id.startsWith('outfit_') || SKIP.has(r.id + '/' + r.clip) || SKIP.has(r.id + '/' + r.clip + '/' + r.facing)) continue;   // the heroes' scripted swings are hunt-clips' own rows
     const sc = JSON.parse(readFileSync(`art/world/${r.set}/${r.id}.json`, 'utf8'));
     const a = sc.anims.find((x) => x.name === r.clip);
     /* already in the sheet, drawn by something else (a re-run still writes the rows this file laid: its provenance names the folder) */
@@ -80,4 +80,18 @@ export function withFacings(tables, extra = D6_CLIPS) {
 `;
   writeFileSync('tools/world-art/clip-facings-2026-12-06.mjs', head + body + '\n' + tail);
   console.log(rows.length + ' rows');
+  /* THE LIST, REBUILT FOR WHAT IS LEFT (2026-12-06): every row gets a status. The rows are the list's own (d6-import-list.mjs is the older builder and writes
+     fewer rows than the committed list carries: the scripted flinches of the Morrow and Ox Road bodies and their other falls came after it), so they are read
+     here, never regenerated. `in the sheet`: its facing is drawn in art/world/<set>/<id>.json. `left`: a pass the importer cannot lay (the three twin bodies'
+     falls, the rat's north flinch). `rejected`: the read refused it. */
+  for (const r of list.rows) {
+    if (r.verdict !== 'pass') { r.status = 'rejected'; continue; }
+    const a = JSON.parse(readFileSync(`art/world/${r.set}/${r.id}.json`, 'utf8')).anims.find((x) => x.name === r.clip);
+    r.status = a && a.dirs[r.facing] ? 'in the sheet' : 'left';
+  }
+  list.about = list.about.replace(/ status:.*$/, '') + ' status: in the sheet (imported by hit-facings-2026-12-06.mjs and clip-facings-2026-12-06.mjs), left (a pass the importer cannot lay yet), rejected.';
+  list.in_the_sheet = list.rows.filter((r) => r.status === 'in the sheet').length;
+  list.left = list.rows.filter((r) => r.status === 'left').length;
+  writeFileSync(GEN + 'd6-import-list.json', JSON.stringify(list, null, 1) + '\n');
+  console.log(list.in_the_sheet + ' in the sheet, ' + list.left + ' left');
 }

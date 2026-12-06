@@ -71,6 +71,8 @@
 //         is named; turned on in Settings it is put with the residue, and after a reload every LIVING monster wears its name
 //         (bits.js monsterName) as a plate that gives way in a crowd (core/plates.js), the boss keeps its own; a corpse is
 //         never named; turned off, no name from the next frame
+//   SC-21 SIDE BY SIDE (lane/hunt-overlap 12-06): a monster on the tile straight north of the standing hero is drawn
+//         0.3-0.5 tile aside (scene.js S12), never stacked on his head
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -239,6 +241,20 @@ async function rules(M) {
     ok('SC-3', !bad, 'a unit left its track: ' + JSON.stringify(bad));
     const end = unitOf(v.at(C0 + DELAY + 60000), 1);
     ok('SC-3', end && end.x === 13 && end.y === 9 && end.anim !== 'walk', 'the track end must hold its last tile, got ' + JSON.stringify(end && [end.x, end.y, end.anim]));
+  }
+
+  { // SC-21: a monster on the tile straight north of the standing hero is drawn aside (scene.js S12), never on his head
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt.pose.units.find((x) => x.u === 103).x = 13; body.hunt.pose.units.find((x) => x.u === 103).y = 8;
+    const s = body.hunt_track.find((x) => x.u === 103); s.x = 13; s.y = 8;
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = C0 + DELAY + 60000;
+    const f = v.at(clock.t), h = unitOf(f, 1), q = unitOf(f, 103);
+    ok('SC-21', h && q && h.x === 13 && h.y === 9 && q.y === 8 && Math.abs(q.x - h.x) >= 0.3 && Math.abs(q.x - h.x) <= 0.5,
+      'a monster straight above the hero must stand aside 0.3-0.5 tile, got ' + JSON.stringify({ hero: h && [h.x, h.y], foe: q && [q.x, q.y] }));
   }
 
   { // SC-4: 30 fps vs 144 fps
@@ -781,7 +797,8 @@ const MUTANTS = [
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
-  ['monster names never show (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
+  ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
+  ['monster names never show (SC-19)','src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
   ['the names pick is not kept in the residue (SC-19)', 'src/session/residue.js', '  monsterNames: sanitizeSwitch,', '  monsterNamesX: sanitizeSwitch,'],
   ['a corpse keeps its name (SC-19)', 'src/hunt-view/scene.js', '      if (out.plate && !out.plate.text) delete out.plate;', '      if (out.plate && !out.plate.text) delete out.plate;\n    } else if (read.names && !hero) { out.plate = { text: monsterName(kindOf(u)), kind: \'ambient\', yields: true };'],
   ['compose drops a name\'s yield (SC-19)', 'src/world/core/compose.js', 'yields: u.plate.yields === true, ', ''],

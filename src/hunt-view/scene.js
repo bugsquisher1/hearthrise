@@ -38,6 +38,10 @@
 //      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
 //   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
 //      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
+//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero (standing or fallen) is drawn
+//      STAGGER tiles to one side, so a body taller than its tile never stacks on the hero's head or hides his legs (a Thicket
+//      creature on the hero's head, a Muster pauper under him). Display only: the track keeps the server's tile, the shift
+//      eases with the distance to that spot (no pop as it walks in), and a corpse lies where it was drawn standing.
 //   S10 THE ANIMATION HOOK (clip-hook.js H1-H4): a standing unit swings on its own blow event,
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
@@ -76,6 +80,7 @@ const MAX_FX = 96, MAX_FLOATS = 64, MAX_KEYS = 4096, PRUNE_AT = 512;
 /* FX-01: a target's numbers cycle through four offsets so a burst never stacks into one;
    an ability's name sits above them (FX-03) and the big numbers higher still (FX-02). */
 const OFFSETS = Object.freeze([[0, 0], [7, -4], [-7, -4], [0, -9]]);
+const STAGGER = 0.4;   // S12: tiles a monster straight above or below a hero is drawn aside
 const NAME_DY = -14, BIG_DY = -18, LEVEL_DY = -30;
 
 /* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
@@ -140,8 +145,9 @@ export function createHuntScene(o) {
   let fx = [], floats = [];
   const dead = new Map(), bleed = new Map(), cycle = new Map(), target = new Map(), risen = new Map();
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
+  const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced];
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
   const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t) });
@@ -371,7 +377,7 @@ export function createHuntScene(o) {
              dead frame. A step the timeline holds past the death (a walk the live engine draws rolling on from the
              last one, a restart dropping the steps after its instant) never moves it (Andy a16, v0.2.33: a corpse
              glided 1.5 tiles after the kill). */
-          if (!lie.has(u)) { const at = tl.positionAt(u, died) || p; lie.set(u, { dir, diag, hx, hy, x: at.x, y: at.y }); }
+          if (!lie.has(u)) { const at = tl.positionAt(u, died) || p; lie.set(u, { dir, diag, hx, hy, x: at.x + (aside.get(u) || 0), y: at.y }); }
           const fell = lie.get(u);
           ({ x, y } = fell);
           /* VW-05: the sprite's own death clip in the nearest facing it has, then its corpse frame; only art without them greys. */
@@ -485,6 +491,21 @@ export function createHuntScene(o) {
        ground's entrance instead of leaving the screen empty, walking while the server's travel
        time runs ("Walking to Mill Cellar · 18 s"; travel_s is the server's one data value). */
     if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);
+    /* S12: a monster straight above or below a standing hero stands aside, by how near it is to that spot */
+    /* a fallen hero too: the monster that felled him keeps its place, never snapping onto his body */
+    const upright = (hero ? [hero] : []).concat(units.filter((d) => isHero(d.unit)));
+    for (const d of units) {
+      if (d.under || isHero(d.unit)) continue;
+      let shift = 0;
+      for (const h of upright) {
+        const dx = d.x - h.x, w = Math.max(0, 1 - Math.abs(dx) / 0.5) * Math.max(0, 1 - Math.abs(Math.abs(d.y - h.y) - 1) / 0.5);
+        /* the side it took is kept while it stands aside, so a hero walking past beneath it never flips it across (LV-8) */
+        const was = aside.get(d.unit) || 0, side = was ? Math.sign(was) : dx > 0 || (dx === 0 && d.unit % 2) ? 1 : -1;
+        if (w > 0) { shift = side * STAGGER * w; break; }
+      }
+      aside.set(d.unit, shift);
+      d.x += shift;
+    }
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */

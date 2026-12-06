@@ -2155,6 +2155,11 @@
    "replay": 20,
    "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
   },
+  "hr_signature_rules": {
+   "class": "seeded",
+   "replay": 1,
+   "note": "Generated catalogue (1172-signature-day-fuse-catalogue.generated.sql, tools/gen-signature-drops.mjs DAY_FUSE): one row, day_fuse, the most Signatures the settle's land takes for one hero in one UTC day (1173-signature-day-fuse.sql). Empty, every settle carrying a Signature is refused (catalogue_missing). Rebuilt from repo, never restored."
+  },
   "hr_sink_rules": {
    "class": "seeded",
    "replay": 5,

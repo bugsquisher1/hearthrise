@@ -303,7 +303,7 @@ async function newPack(id, argv) {
   p.id = id; p.map = { ...p.map, id }; p.ground = { ...p.ground, map: id }; p.hunt = { ...p.hunt, name: id };
   if (Array.isArray(p.map.hunts)) p.map.hunts = p.map.hunts.map((h) => (h === fx ? id : h));
   console.log('pack new: ' + F.writePack(ROOT, p) + ' (from ' + like + ', map ' + mapWas + '); staged: plays in the sim, never listed or served');
-  console.log('  next: rename, draw map.js, set Levels and roles, then node tools/pack.mjs propose ' + id + ' --write');
+  console.log('  next: rename, draw grid.js (the rows) and map.js (what stands on them), set Levels and roles, then node tools/pack.mjs propose ' + id + ' --write');
 }
 
 /** `ship <id>`: the pack's additive file, its apply-order line, and the pack opened on it. */

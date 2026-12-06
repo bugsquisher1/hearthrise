@@ -333,9 +333,68 @@ const cases = {
     if (Object.keys(M.TRR.traitsField(undefined)).length) return 'an event with no Trait got a tr field';
     return null;
   },
+  /* THE WIDER WHENS (lane/trait-buffs, designer 2026-12-05; the cloud balance run's round 2, V7 re-read): five Traits that held on no
+     Steady cell read a state the reference company meets. Each holds where the old rule failed and fails just past the new line; every
+     Trait's tooltip says the number its `when` reads */
+  'wider-whens': (M) => {
+    const T = M.GS.TRAITS, R3 = M.GS.GEAR_STEPS.traitSteps[2];
+    /* [id, channel, put the world in the state (on: true = the new line holds, the old one failed; false = just past the new line)] */
+    const PIN = [
+      ['last_file', 'defense', (s, on) => pctHp(s.w, on ? 60 : 75)],
+      ['scorched_grip', 'offense', (s, on) => pctHp(s.w, on ? 60 : 75)],
+      ['tarred_through', 'defense', (s, on) => { if (on) s.extra.push(monU('barrow_pikeman', { cast: { kind: 'group', x: 0, y: 0 } })); }],
+      ['long_rite', 'heal', (s, on) => { for (const u of s.party) pctHp(u, on ? 70 : 85); }],
+      ['carters_flight', 'defense', (s, on) => { for (const u of s.party) pctHp(u, on ? 70 : 80); }],
+    ];
+    for (const [id, ch, put] of PIN) {
+      const s = scene(M, id);
+      if (s.err) return s.err;
+      if (T[id].raises !== ch) return 'CONTROL: ' + id + ' raises ' + T[id].raises;
+      for (const on of [true, false]) {
+        s.set(false);
+        put(s, on);
+        const got = condOf(M, s, ch, [{ id, rank: RANK }]) - condOf(M, s, ch, []);
+        if (got !== (on ? R3 : 0)) return id + ' moved ' + ch + ' by ' + got + (on ? ' in the state its new line holds' : ' just past its new line') + ', not ' + (on ? R3 : 0) + ' (when ' + JSON.stringify(T[id].when) + ')';
+      }
+    }
+    /* the tooltip says the number the rule reads (round 2 moved five whens and left their tooltips on the old numbers) */
+    const PCT = new Set(['self_hp_pct', 'self_mana_pct', 'party_hp_pct', 'ally_hp_pct', 'ally_mana_pct', 'target_hp_pct']);
+    for (const [id, t] of Object.entries(T)) {
+      const w = t.when, tip = String(t.tip);
+      if (PCT.has(w.metric) && !tip.includes(' ' + w.value + '% ')) return id + '\'s tooltip "' + tip + '" never says ' + w.value + '%, the line its when reads';
+      if (w.metric === 'allies_below' && w.value > 0 && !(tip.includes(w.value + '+ ') && tip.includes(String(w.subject).slice(6) + '% '))) return id + '\'s tooltip "' + tip + '" is not ' + w.value + '+ under ' + String(w.subject).slice(6) + '%';
+      if (w.metric === 'enemy_casting' && !tip.includes(w.value === 1 ? 'an enemy is casting' : w.value + '+ enemies are casting')) return id + '\'s tooltip "' + tip + '" does not say ' + w.value + ' casting';
+    }
+    return null;
+  },
+  /* THE BOTH PATHS for the wider whens (CLAUDE.md section 4): on the real settle a Pyre Field four on Steady wearing the five (the tank Last
+     File, Tarred Through and Scorched Grip; the healer Long Rite and Carter's Flight) names each on at least HELD events (MEASURED on this
+     hunt: 375, 233, 171, 393 and 83; the old lines 9, 13, 12, 1 and 0), and settles the same in 10-minute windows (the browser closed)
+     and 100-second ones (the hunt viewed) */
+  'wider-settle': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root);
+    const four = ['tank', 'ranger', 'mage', 'healer'];
+    const KIT = [[{ id: 'last_file', rank: 3 }, { id: 'tarred_through', rank: 3 }, { id: 'scorched_grip', rank: 3 }], [], [],
+      [{ id: 'long_rite', rank: 3 }, { id: 'carters_flight', rank: 3 }]];
+    const go = (windowMs) => {
+      const tr = {};
+      const r = P.run('pyre_field', 80, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }),
+        equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
+        bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 120 } } : {}),
+        traits: (r2, i) => KIT[i],
+        onWindow: (out) => { for (const e of out.events || []) if (e && typeof e.tr === 'string') for (const id of e.tr.split(',')) tr[id] = (tr[id] || 0) + 1; } });
+      return { sig: JSON.stringify({ t: r.totals, x: r.heroXp, tr }), tr };
+    };
+    const closed = go(600000), viewed = go(100000), HELD = 40;
+    for (const id of KIT.flat().map((w) => w.id)) if (!((closed.tr[id] || 0) >= HELD)) return id + ' held on ' + (closed.tr[id] || 0) + ' events of the real settle (Pyre Field, Steady), under ' + HELD + '; held: ' + JSON.stringify(closed.tr);
+    if (closed.sig !== viewed.sig) return 'the wider whens settled in 10-minute and 100-second windows played two hunts';
+    return null;
+  },
 };
 
 const TR = 'src/core/hunt/trait-rules.js';
+const TD = 'src/data/traits.js';
 /* (every client tree: the log reads the shell's widgets, which read the DOM helpers) */
 const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data', 'render'].includes(d) && statSync(join(ROOT, 'src', d)).isDirectory()).map((d) => 'src/' + d);
 const mutants = [
@@ -363,6 +422,11 @@ const mutants = [
   { name: 'the log forgets the Traits', case: 'view-names', edits: [['src/hunt-view/combat-log.js', 'text: ev.tr ? traitsSaid(ev, text) : text });', 'text });']] },
   { name: 'a Lab kit ignores a slot\'s room', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', "      if (keys.has(t.key) || (used[t.slot] || 0) >= (room[t.slot] || 0)) continue;", '      if (keys.has(t.key)) continue;']] },
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
+  { name: 'Last File back on 40%', case: 'wider-whens', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting'", "when: W('enemy_casting', 'gte', 2, 'any'), tip: '−{pct}% damage taken while an enemy is casting'"]] },
+  { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
+  { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party is below 80% health'", "tip: '+{pct}% healing while the party is below 50% health'"]] },
+  { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
   { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
   { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
   { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },

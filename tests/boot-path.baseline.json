@@ -1366,6 +1366,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834283,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/trait-buffs: five Trait tooltips name their new lines (src/data/traits.js on the town stage: 3 bytes shorter as written, a few bytes more after gzip)"
       }
     ]
   }

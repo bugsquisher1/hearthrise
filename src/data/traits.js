@@ -60,14 +60,14 @@ export const TRAITS = Object.freeze({
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets' }),
   /* shield */
   last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'muster_barrows', seat: 'tank',
-    when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 40% health' }),
+    when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
   bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'carters_rest', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '−{pct}% damage taken while 2+ party members are below 70% health' }),
   /* body */
   tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'krells_hold', seat: 'tank',
-    when: W('enemy_casting', 'gte', 2, 'any'), tip: '−{pct}% damage taken while 2+ enemies are casting' }),
+    when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting' }),
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'muster_barrows', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
@@ -92,10 +92,10 @@ export const TRAITS = Object.freeze({
   ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'wyvern_roost', seat: 'ranger',
     when: W('allies_below', 'eq', 0, 'under_90'), tip: '+{pct}% damage while no party member is below 90% health' }),
   carters_flight: T({ n: 20, name: 'Carter\'s Flight', slot: 'boots', raises: 'defense', key: 'retreat', source: 'hasks_ford', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 50), tip: '−{pct}% damage taken while the party is below 50% health' }),
+    when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while the party is below 75% health' }),
   /* gloves */
   scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'pyre_field', seat: 'melee_dps',
-    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% damage below 50% health' }),
+    when: W('self_hp_pct', 'lt', 70), tip: '+{pct}% damage below 70% health' }),
   slate_hand: T({ n: 22, name: 'Slate Hand', slot: 'gloves', raises: 'offense', key: 'caster_hunt', source: 'carters_rest', seat: 'ranger',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
   behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'carters_rest', seat: 'healer',
@@ -106,7 +106,7 @@ export const TRAITS = Object.freeze({
   numbed: T({ n: 25, name: 'Numbed', slot: 'belt', raises: 'defense', key: 'status_guard', source: 'the_slake', seat: 'tank',
     when: on('chill'), tip: '−{pct}% damage taken from chilled enemies' }),
   long_rite: T({ n: 26, name: 'Long Rite', slot: 'belt', raises: 'heal', key: 'mass_heal', source: 'muster_barrows', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health' }),
+    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% healing while the party is below 80% health' }),
   /* cape */
   captains_due: T({ n: 27, name: 'Captain\'s Due', slot: 'cape', raises: 'offense', key: 'boss', source: 'muster_barrows', seat: 'melee_dps',
     when: W('target_is_boss', 'eq', true), tip: '+{pct}% damage vs bosses',

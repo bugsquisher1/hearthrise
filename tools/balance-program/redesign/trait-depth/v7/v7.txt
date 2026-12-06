@@ -3,214 +3,214 @@ lines: in a best kit (>= 1 expected step) at most 40% of cells (12-targets 8.1 s
 
 ── v030: 16 Traits, 1 a piece ──
   Trait                  slot      seat       in kit       on top    beats its slot's rivals (cells it met one)
-  slack_water            pants     ranger     50  96%       2   4%    50 of 52    on top for bow 2
-  file_breaker           weapon    mage       27  52%      21  40%    12 of 52    on top for mage 13, bow 4, healer 4
-  first_rank             body      tank       19  37%       7  13%    19 of 19    on top for tank 4, hammer 2, axes 1
-  numbed                 belt      tank       17  33%       4   8%    17 of 17    on top for hammer 3, tank 1
+  slack_water            pants     ranger     50  96%       1   2%    49 of 52    on top for bow 1
+  file_breaker           weapon    mage       27  52%      20  38%    12 of 52    on top for bow 5, mage 13, healer 2
+  scorched_grip          gloves    melee_dps  24  46%       0   0%    alone in its slot
+  tarred_through         body      tank       18  35%       5  10%    18 of 23    on top for hammer 4, axes 1
+  carters_flight         boots     healer     17  33%       0   0%    alone in its slot
+  numbed                 belt      tank       17  33%       0   0%    17 of 25
   snuffed                weapon    melee_dps  13  25%       7  13%    31 of 52    on top for bow 7
   captains_due           cape      melee_dps  12  23%       0   0%    alone in its slot
-  rams_head              weapon    melee_dps   8  15%       8  15%    6 of 52    on top for healer 8
-  worrier                weapon    melee_dps   4   8%       3   6%    3 of 52    on top for healer 1, axes 2
-  goaded                 pants     melee_dps   2   4%       0   0%    2 of 52
-  bailey_stand           shield    tank        1   2%       0   0%    1 of 1
-  last_file              shield    tank        0   0%       0   0%    0 of 1
-  tarred_through         body      tank        0   0%       0   0%    0 of 19
-  pyre_tender            body      healer      0   0%       0   0%    0 of 19
-  carters_flight         boots     healer      0   0%       0   0%    alone in its slot
-  scorched_grip          gloves    melee_dps   0   0%       0   0%    alone in its slot
-  long_rite              belt      healer      0   0%       0   0%    0 of 17
-  over 40% in kit: slack_water, file_breaker · over 25% on top: file_breaker · in no kit: last_file, tarred_through, pyre_tender, carters_flight, scorched_grip, long_rite
+  rams_head              weapon    melee_dps   8  15%       7  13%    6 of 52    on top for healer 7
+  long_rite              belt      healer      8  15%       3   6%    8 of 25    on top for healer 3
+  last_file              shield    tank        5  10%       5  10%    5 of 5    on top for tank 5
+  first_rank             body      tank        5  10%       2   4%    5 of 23    on top for hammer 1, axes 1
+  worrier                weapon    melee_dps   4   8%       2   4%    3 of 52    on top for healer 1, axes 1
+  goaded                 pants     melee_dps   2   4%       0   0%    3 of 52
+  bailey_stand           shield    tank        0   0%       0   0%    0 of 5
+  pyre_tender            body      healer      0   0%       0   0%    0 of 23
+  over 40% in kit: slack_water, file_breaker, scorched_grip · over 25% on top: file_breaker · in no kit: bailey_stand, pyre_tender
 
 ── all40: 40 Traits, 1 a piece ──
   Trait                  slot      seat       in kit       on top    beats its slot's rivals (cells it met one)
-  slate_hand             gloves    ranger     51  98%       0   0%    52 of 52
-  slack_water            pants     ranger     49  94%       2   4%    50 of 52    on top for bow 2
+  slack_water            pants     ranger     49  94%       0   0%    50 of 52
+  slate_hand             gloves    ranger     38  73%       0   0%    40 of 52
   lime_pit               necklace  mage       35  67%       0   0%    35 of 52
   hasks_bargain          ring      melee_dps  31  60%      20  38%    31 of 32    on top for bow 6, mage 8, healer 6
-  sour_vault             earrings  tank       31  60%      12  23%    31 of 32    on top for tank 4, hammer 5, axes 3
-  file_breaker           weapon    mage       25  48%       7  13%    12 of 52    on top for mage 5, healer 2
-  floodmark              boots     ranger     17  33%       1   2%    13 of 52    on top for tank 1
-  first_rank             body      tank       17  33%       0   0%    19 of 19
+  sour_vault             earrings  tank       31  60%       8  15%    31 of 32    on top for hammer 5, axes 3
+  file_breaker           weapon    mage       26  50%       8  15%    12 of 52    on top for bow 1, mage 5, healer 2
+  tarred_through         body      tank       17  33%       0   0%    18 of 23
+  carters_flight         boots     healer     15  29%       0   0%    4 of 52
   snuffed                weapon    melee_dps  13  25%       5  10%    31 of 52    on top for bow 5
-  full_wick              helmet    mage       10  19%       0   0%    10 of 15
+  scorched_grip          gloves    melee_dps  13  25%       0   0%    12 of 52
+  full_wick              helmet    mage       10  19%       1   2%    10 of 15    on top for bow 1
   captains_due           cape      melee_dps   9  17%       0   0%    0 of 12
   dunns_warning          necklace  healer      9  17%       0   0%    9 of 52
   rams_head              weapon    melee_dps   8  15%       4   8%    6 of 52    on top for healer 4
-  banked_coals           belt      mage        7  13%       0   0%    7 of 24
+  long_rite              belt      healer      8  15%       0   0%    8 of 26
   early_start            necklace  melee_dps   7  13%       0   0%    8 of 52
+  first_rank             body      tank        6  12%       0   0%    5 of 23
+  floodmark              boots     ranger      6  12%       0   0%    11 of 52
+  last_file              shield    tank        5  10%       5  10%    5 of 5    on top for tank 5
   worrier                weapon    melee_dps   4   8%       1   2%    3 of 52    on top for healer 1
   paupers_share          helmet    tank        4   8%       0   0%    4 of 15
-  barred_door            shield    tank        3   6%       0   0%    3 of 4
   raised_colors          cape      melee_dps   3   6%       0   0%    12 of 12
-  soft_scale             weapon    ranger      2   4%       0   0%    0 of 52
   goaded                 pants     melee_dps   2   4%       0   0%    2 of 52
-  bailey_stand           shield    tank        1   2%       0   0%    1 of 4
+  soft_scale             weapon    ranger      1   2%       0   0%    0 of 52
   keepers_carry          helmet    healer      1   2%       0   0%    1 of 15
+  banked_coals           belt      mage        1   2%       0   0%    1 of 26
   lookouts_promise       ring      ranger      1   2%       0   0%    1 of 32
-  last_file              shield    tank        0   0%       0   0%    0 of 4
-  tarred_through         body      tank        0   0%       0   0%    0 of 19
-  pyre_tender            body      healer      0   0%       0   0%    0 of 19
+  bailey_stand           shield    tank        0   0%       0   0%    0 of 5
+  barred_door            shield    tank        0   0%       0   0%    0 of 5
+  pyre_tender            body      healer      0   0%       0   0%    0 of 23
   empty_wagon            pants     healer      0   0%       0   0%    0 of 52
-  ledge_footing          boots     ranger      0   0%       0   0%    39 of 52
-  carters_flight         boots     healer      0   0%       0   0%    0 of 52
-  scorched_grip          gloves    melee_dps   0   0%       0   0%    0 of 52
+  ledge_footing          boots     ranger      0   0%       0   0%    37 of 52
   behind_the_bar         gloves    healer      0   0%       0   0%    0 of 52
-  numbed                 belt      tank        0   0%       0   0%    17 of 24
-  long_rite              belt      healer      0   0%       0   0%    0 of 24
+  numbed                 belt      tank        0   0%       0   0%    17 of 26
   crag_shelter           cape      healer      0   0%       0   0%    0 of 12
   banded_oath            ring      tank        0   0%       0   0%    0 of 32
   full_cellar            ring      healer      0   0%       0   0%    0 of 32
   bottom_of_the_quiver   ring      ranger      0   0%       0   0%    0 of 32
   stair_bearer           earrings  healer      0   0%       0   0%    1 of 32
   bolting_team           earrings  melee_dps   0   0%       0   0%    0 of 32
-  over 40% in kit: slate_hand, slack_water, lime_pit, hasks_bargain, sour_vault, file_breaker · over 25% on top: hasks_bargain · in no kit: last_file, tarred_through, pyre_tender, empty_wagon, ledge_footing, carters_flight, scorched_grip, behind_the_bar, numbed, long_rite, crag_shelter, banded_oath, full_cellar, bottom_of_the_quiver, stair_bearer, bolting_team
+  over 40% in kit: slack_water, slate_hand, lime_pit, hasks_bargain, sour_vault, file_breaker · over 25% on top: hasks_bargain · in no kit: bailey_stand, barred_door, pyre_tender, empty_wagon, ledge_footing, behind_the_bar, numbed, crag_shelter, banded_oath, full_cellar, bottom_of_the_quiver, stair_bearer, bolting_team
 
 ── pairs: 40 Traits, 2 a piece ──
   Trait                  slot      seat       in kit       on top    beats its slot's rivals (cells it met one)
-  slack_water            pants     ranger     50  96%       2   4%    50 of 52    on top for bow 2
-  slate_hand             gloves    ranger     43  83%       0   0%    52 of 52
-  file_breaker           weapon    mage       41  79%      10  19%    12 of 52    on top for mage 5, bow 3, healer 2
+  slack_water            pants     ranger     50  96%       1   2%    50 of 52    on top for bow 1
+  slate_hand             gloves    ranger     42  81%       0   0%    40 of 52
+  file_breaker           weapon    mage       41  79%      11  21%    12 of 52    on top for bow 4, mage 5, healer 2
   lime_pit               necklace  mage       34  65%       0   0%    35 of 52
-  sour_vault             earrings  tank       31  60%      12  23%    31 of 32    on top for tank 4, hammer 5, axes 3
-  hasks_bargain          ring      melee_dps  29  56%      22  42%    31 of 32    on top for bow 8, mage 8, healer 6
-  rams_head              weapon    melee_dps  25  48%       4   8%    6 of 52    on top for healer 4
-  soft_scale             weapon    ranger     18  35%       0   0%    0 of 52
-  floodmark              boots     ranger     17  33%       1   2%    13 of 52    on top for tank 1
-  first_rank             body      tank       17  33%       0   0%    19 of 19
+  sour_vault             earrings  tank       31  60%       8  15%    31 of 32    on top for hammer 5, axes 3
+  hasks_bargain          ring      melee_dps  29  56%      21  40%    31 of 32    on top for bow 7, mage 8, healer 6
+  rams_head              weapon    melee_dps  26  50%       4   8%    6 of 52    on top for healer 4
+  tarred_through         body      tank       18  35%       0   0%    18 of 23
+  soft_scale             weapon    ranger     17  33%       0   0%    0 of 52
+  first_rank             body      tank       17  33%       0   0%    5 of 23
+  carters_flight         boots     healer     17  33%       0   0%    4 of 52
   early_start            necklace  melee_dps  17  33%       0   0%    8 of 52
   snuffed                weapon    melee_dps  13  25%       0   0%    31 of 52
+  scorched_grip          gloves    melee_dps  13  25%       0   0%    12 of 52
   dunns_warning          necklace  healer     13  25%       0   0%    9 of 52
-  full_wick              helmet    mage       10  19%       0   0%    10 of 15
+  full_wick              helmet    mage       10  19%       1   2%    10 of 15    on top for bow 1
   paupers_share          helmet    tank        9  17%       0   0%    4 of 15
+  long_rite              belt      healer      8  15%       0   0%    8 of 26
   worrier                weapon    melee_dps   6  12%       1   2%    3 of 52    on top for healer 1
   goaded                 pants     melee_dps   6  12%       0   0%    2 of 52
-  captains_due           cape      melee_dps   5  10%       0   0%    0 of 12
-  barred_door            shield    tank        3   6%       0   0%    3 of 4
-  banked_coals           belt      mage        3   6%       0   0%    7 of 24
+  captains_due           cape      melee_dps   6  12%       0   0%    0 of 12
+  last_file              shield    tank        5  10%       5  10%    5 of 5    on top for tank 5
+  floodmark              boots     ranger      5  10%       0   0%    11 of 52
+  barred_door            shield    tank        3   6%       0   0%    0 of 5
+  banked_coals           belt      mage        3   6%       0   0%    1 of 26
   raised_colors          cape      melee_dps   3   6%       0   0%    12 of 12
-  bailey_stand           shield    tank        1   2%       0   0%    1 of 4
+  bailey_stand           shield    tank        1   2%       0   0%    0 of 5
   keepers_carry          helmet    healer      1   2%       0   0%    1 of 15
   lookouts_promise       ring      ranger      1   2%       0   0%    1 of 32
-  last_file              shield    tank        0   0%       0   0%    0 of 4
-  tarred_through         body      tank        0   0%       0   0%    0 of 19
-  pyre_tender            body      healer      0   0%       0   0%    0 of 19
+  pyre_tender            body      healer      0   0%       0   0%    0 of 23
   empty_wagon            pants     healer      0   0%       0   0%    0 of 52
-  ledge_footing          boots     ranger      0   0%       0   0%    39 of 52
-  carters_flight         boots     healer      0   0%       0   0%    0 of 52
-  scorched_grip          gloves    melee_dps   0   0%       0   0%    0 of 52
+  ledge_footing          boots     ranger      0   0%       0   0%    37 of 52
   behind_the_bar         gloves    healer      0   0%       0   0%    0 of 52
-  numbed                 belt      tank        0   0%       0   0%    17 of 24
-  long_rite              belt      healer      0   0%       0   0%    0 of 24
+  numbed                 belt      tank        0   0%       0   0%    17 of 26
   crag_shelter           cape      healer      0   0%       0   0%    0 of 12
   banded_oath            ring      tank        0   0%       0   0%    0 of 32
   full_cellar            ring      healer      0   0%       0   0%    0 of 32
   bottom_of_the_quiver   ring      ranger      0   0%       0   0%    0 of 32
   stair_bearer           earrings  healer      0   0%       0   0%    1 of 32
   bolting_team           earrings  melee_dps   0   0%       0   0%    0 of 32
-  over 40% in kit: slack_water, slate_hand, file_breaker, lime_pit, sour_vault, hasks_bargain, rams_head · over 25% on top: hasks_bargain · in no kit: last_file, tarred_through, pyre_tender, empty_wagon, ledge_footing, carters_flight, scorched_grip, behind_the_bar, numbed, long_rite, crag_shelter, banded_oath, full_cellar, bottom_of_the_quiver, stair_bearer, bolting_team
-  pairs on one piece, most kits first: file_breaker+rams_head 22 (42%), file_breaker+soft_scale 13 (25%), early_start+lime_pit 9 (17%), dunns_warning+early_start 6 (12%), goaded+slack_water 6 (12%), full_wick+paupers_share 5 (10%), file_breaker+snuffed 5 (10%), snuffed+soft_scale 4 (8%)
+  over 40% in kit: slack_water, slate_hand, file_breaker, lime_pit, sour_vault, hasks_bargain, rams_head · over 25% on top: hasks_bargain · in no kit: pyre_tender, empty_wagon, ledge_footing, behind_the_bar, numbed, crag_shelter, banded_oath, full_cellar, bottom_of_the_quiver, stair_bearer, bolting_team
+  pairs on one piece, most kits first: file_breaker+rams_head 23 (44%), scorched_grip+slate_hand 13 (25%), file_breaker+soft_scale 13 (25%), first_rank+tarred_through 12 (23%), early_start+lime_pit 9 (17%), dunns_warning+early_start 6 (12%), goaded+slack_water 6 (12%), full_wick+paupers_share 5 (10%)
   pairs over 40%: file_breaker+rams_head
 
 ── step 2: average over the five grounds for the Trait's own seat, against its best case (at most half: traitAverageSharePm 500) ──
   snuffed                melee_dps  best krells_hold      4.27  avg  3.79  share 89%  OVER
-  slack_water            ranger     best muster_barrows   3.11  avg  2.72  share 88%  OVER
-  file_breaker           mage       best krells_hold      4.72  avg  4.04  share 86%  OVER
-  scorched_grip          melee_dps  best krells_hold      0.47  avg  0.34  share 72%  under a step even at its best
-  first_rank             tank       best muster_barrows   7.85  avg  5.37  share 68%  OVER
-  numbed                 tank       best krells_hold      7.41  avg  4.79  share 65%  OVER
-  tarred_through         tank       best krells_hold      1.23  avg  0.72  share 58%  OVER
+  slack_water            ranger     best muster_barrows   3.07  avg  2.68  share 87%  OVER
+  file_breaker           mage       best krells_hold      4.74  avg  4.04  share 85%  OVER
+  scorched_grip          melee_dps  best krells_hold      3.49  avg  2.85  share 82%  OVER
+  tarred_through         tank       best krells_hold      8.32  avg  6.66  share 80%  OVER
+  first_rank             tank       best muster_barrows   7.93  avg  5.41  share 68%  OVER
+  numbed                 tank       best krells_hold      7.40  avg  4.79  share 65%  OVER
+  last_file              tank       best krells_hold     19.60  avg 12.41  share 63%  OVER
   worrier                melee_dps  best muster_barrows   3.17  avg  1.81  share 57%  OVER
+  long_rite              healer     best pyre_field       4.65  avg  2.38  share 51%  OVER
+  carters_flight         healer     best pyre_field       1.94  avg  0.77  share 40%
   goaded                 melee_dps  best pyre_field       2.04  avg  0.80  share 39%
-  last_file              tank       best krells_hold      0.54  avg  0.21  share 38%  under a step even at its best
-  carters_flight         healer     best pyre_field       0.04  avg  0.01  share 30%  under a step even at its best
   pyre_tender            healer     best pyre_field       0.08  avg  0.02  share 28%  under a step even at its best
-  long_rite              healer     best pyre_field       0.03  avg  0.01  share 27%  under a step even at its best
   bailey_stand           tank       best muster_barrows   2.95  avg  0.59  share 20%
   captains_due           melee_dps  best muster_barrows   2.28  avg  0.46  share 20%
   rams_head              melee_dps  best muster_barrows   0.00  avg  0.00  share n/a  under a step even at its best
 
 ── always on? each v0.3.0 Trait's hold share of its channel over every cell seat that wore it (8.4: over half is a resting state) ──
-  file_breaker           median  33%  max  47%  over half on 0 of 52
-  slack_water            median  27%  max  34%  over half on 0 of 52
-  numbed                 median  18%  max  57%  over half on 1 of 52
+  last_file              median  36%  max  51%  over half on 1 of 5
+  file_breaker           median  33%  max  48%  over half on 0 of 52
+  slack_water            median  26%  max  34%  over half on 0 of 52
+  tarred_through         median  20%  max  32%  over half on 0 of 52
+  numbed                 median  18%  max  56%  over half on 2 of 52
   rams_head              median  16%  max  40%  over half on 0 of 52
-  first_rank             median  16%  max  38%  over half on 0 of 52
+  first_rank             median  16%  max  37%  over half on 0 of 52
+  carters_flight         median  12%  max  43%  over half on 0 of 52
   snuffed                median  10%  max  13%  over half on 0 of 52
+  scorched_grip          median   9%  max  41%  over half on 0 of 52
   goaded                 median   5%  max  20%  over half on 0 of 52
-  tarred_through         median   2%  max   5%  over half on 0 of 52
-  last_file              median   1%  max   1%  over half on 0 of 5
-  scorched_grip          median   1%  max   7%  over half on 0 of 52
+  long_rite              median   3%  max  94%  over half on 8 of 52
   bailey_stand           median   0%  max   8%  over half on 0 of 5
   captains_due           median   0%  max  26%  over half on 0 of 52
-  carters_flight         median   0%  max   1%  over half on 0 of 52
-  long_rite              median   0%  max   4%  over half on 0 of 52
   pyre_tender            median   0%  max  10%  over half on 0 of 52
   worrier                median   0%  max  64%  over half on 3 of 52
 
 ── the best v0.3.0 Rare kit at rank III, played (run.sh open): held step against the plain four, paired seeds ──
-  muster_barrows tank    plain 666  kit 671.3  +5.3 (se 3.1)  depth 16 -> 16
-  muster_barrows mixed   plain 608.2  kit 609.8  +1.8 (se 3.5)  depth 10 -> 10
-  muster_barrows axes    plain 604.1  kit 610.4  +6.3 (se 1.8)  depth 9 -> 10
-  hasks_ford tank        plain 649.3  kit 649.8  +0.5 (se 0.3)  depth 20 -> 20
-  hasks_ford mixed       plain 600.3  kit 606.1  +6 (se 2.5)  depth 11 -> 12
-  hasks_ford axes        plain 596.9  kit 602.5  +5.5 (se 2.1)  depth 11 -> 12
-  the_slake tank         plain 138.8  kit 143  +3.8 (se 1.2)  depth 19 -> 20
-  the_slake mixed        plain 98.9  kit 107.1  +8.3 (se 2.1)  depth 10 -> 12
-  pyre_field tank        plain 95  kit 98.4  +3.2 (se 2.4)  depth 17 -> 18
-  pyre_field mixed       plain 55.9  kit 55.7  -0.3 (se 2.6)  depth 11 -> 11
-  krells_hold tank       plain 101.7  kit 105.2  +3.5 (se 1.6)  depth 17 -> 17
-  krells_hold mixed      plain 42.3  kit 47.5  +5.2 (se 2.3)  depth 11 -> 11
+  muster_barrows tank    plain 666  kit 680.2  +14.2 (se 3.2)  depth 16 -> 17
+  muster_barrows mixed   plain 608.2  kit 614.8  +6.7 (se 3.9)  depth 10 -> 11
+  muster_barrows axes    plain 604.1  kit 608.7  +4.7 (se 3.9)  depth 9 -> 10
+  hasks_ford tank        plain 649.3  kit 649.8  +0.5 (se 0.5)  depth 20 -> 20
+  hasks_ford mixed       plain 600.3  kit 605.7  +5.5 (se 2.9)  depth 11 -> 12
+  hasks_ford axes        plain 596.9  kit 603.1  +5.8 (se 3)  depth 11 -> 12
+  the_slake tank         plain 138.8  kit 143.8  +4.7 (se 0.6)  depth 19 -> 20
+  the_slake mixed        plain 98.9  kit 112.3  +13.3 (se 2.7)  depth 10 -> 13
+  pyre_field tank        plain 95  kit 105.5  +10.2 (se 2.1)  depth 17 -> 19
+  pyre_field mixed       plain 55.9  kit 64.9  +8.8 (se 2.8)  depth 11 -> 12
+  krells_hold tank       plain 101.7  kit 114.3  +12.5 (se 1.5)  depth 17 -> 18
+  krells_hold mixed      plain 42.3  kit 48.3  +5.8 (se 2.4)  depth 11 -> 11
 
 ── the v0.3.0 kits by cell (Traits worth a step, expected steps) ──
-  muster_barrows tank    tank    first_rank 7.9, numbed 5.0, snuffed 4.1, slack_water 3.1, bailey_stand 3.0, captains_due 2.3
-  muster_barrows tank    bow     slack_water 3.0, file_breaker 2.9, captains_due 1.5
-  muster_barrows tank    mage    file_breaker 4.0, slack_water 2.8, captains_due 1.6
-  muster_barrows tank    healer  rams_head 3.5, slack_water 3.2, captains_due 1.6
-  muster_barrows mixed   hammer  first_rank 7.4, numbed 4.7, file_breaker 3.6, slack_water 2.5, captains_due 2.0
+  muster_barrows tank    tank    last_file 14.2, first_rank 7.9, numbed 4.9, snuffed 4.1, scorched_grip 3.3, slack_water 3.0, captains_due 2.3
+  muster_barrows tank    bow     file_breaker 2.8, slack_water 2.8, captains_due 1.5
+  muster_barrows tank    mage    file_breaker 4.0, slack_water 2.7, captains_due 1.6
+  muster_barrows tank    healer  rams_head 3.5, slack_water 3.0, captains_due 1.6
+  muster_barrows mixed   hammer  first_rank 7.3, numbed 4.7, file_breaker 3.6, slack_water 2.5, scorched_grip 2.2, captains_due 2.0
   muster_barrows mixed   bow     snuffed 3.4, slack_water 3.2, captains_due 1.5, first_rank 1.3
   muster_barrows mixed   mage    file_breaker 3.8, slack_water 3.2, captains_due 1.5
   muster_barrows mixed   healer  rams_head 3.4, slack_water 3.4, captains_due 1.8
-  muster_barrows axes    axes    first_rank 7.5, worrier 6.3, numbed 4.6, captains_due 2.6, slack_water 2.4
-  muster_barrows axes    bow     snuffed 3.9, slack_water 3.1, captains_due 1.5, first_rank 1.3
+  muster_barrows axes    axes    first_rank 7.5, worrier 6.3, numbed 4.5, captains_due 2.6, slack_water 2.4, scorched_grip 1.7
+  muster_barrows axes    bow     snuffed 3.9, slack_water 3.2, captains_due 1.5, first_rank 1.3
   muster_barrows axes    mage    file_breaker 3.8, slack_water 3.2, captains_due 1.5
-  muster_barrows axes    healer  worrier 3.9, slack_water 3.3, captains_due 1.8
-  hasks_ford tank        tank    first_rank 4.0, numbed 4.0, snuffed 2.8, slack_water 2.2
-  hasks_ford tank        bow     file_breaker 2.7, slack_water 2.4
-  hasks_ford tank        mage    file_breaker 3.5, slack_water 2.5
-  hasks_ford tank        healer  rams_head 3.6, slack_water 2.5
-  hasks_ford mixed       hammer  numbed 4.5, file_breaker 4.1, first_rank 3.5, slack_water 2.2
+  muster_barrows axes    healer  worrier 3.9, slack_water 3.3, captains_due 1.7
+  hasks_ford tank        tank    last_file 9.3, tarred_through 8.2, numbed 4.0, carters_flight 3.2, snuffed 2.8, scorched_grip 2.8, slack_water 2.3
+  hasks_ford tank        bow     file_breaker 2.8, slack_water 2.4
+  hasks_ford tank        mage    file_breaker 3.5, slack_water 2.5, scorched_grip 1.0
+  hasks_ford tank        healer  rams_head 3.6, long_rite 3.2, slack_water 2.5, carters_flight 1.0
+  hasks_ford mixed       hammer  tarred_through 8.1, numbed 4.5, file_breaker 4.1, scorched_grip 3.0, slack_water 2.1, carters_flight 1.5
   hasks_ford mixed       bow     snuffed 3.4, slack_water 2.8
-  hasks_ford mixed       mage    file_breaker 3.9, slack_water 3.0
-  hasks_ford mixed       healer  rams_head 4.0, slack_water 3.0
-  hasks_ford axes        axes    worrier 5.6, numbed 4.4, first_rank 3.7, slack_water 2.0
+  hasks_ford mixed       mage    file_breaker 3.9, slack_water 2.9, scorched_grip 1.1, tarred_through 1.0
+  hasks_ford mixed       healer  rams_head 4.0, slack_water 2.9, long_rite 2.5
+  hasks_ford axes        axes    tarred_through 8.1, worrier 5.6, numbed 4.4, scorched_grip 2.5, slack_water 2.1, carters_flight 1.3
   hasks_ford axes        bow     snuffed 3.9, slack_water 2.8
-  hasks_ford axes        mage    file_breaker 3.8, slack_water 2.9
-  hasks_ford axes        healer  rams_head 4.0, slack_water 2.9
-  the_slake tank         tank    first_rank 5.1, snuffed 4.7, numbed 3.8, slack_water 1.7
-  the_slake tank         bow     file_breaker 2.9, slack_water 2.1, numbed 1.1
-  the_slake tank         mage    file_breaker 3.9, slack_water 2.1
-  the_slake tank         healer  rams_head 3.8, slack_water 2.0
-  the_slake mixed        hammer  first_rank 4.2, file_breaker 4.0, numbed 3.6, slack_water 1.9
-  the_slake mixed        bow     snuffed 3.3, slack_water 2.6, first_rank 1.3, numbed 1.2
-  the_slake mixed        mage    file_breaker 4.0, slack_water 2.8
-  the_slake mixed        healer  rams_head 3.8, slack_water 2.6
-  the_slake axes         axes    worrier 6.1, first_rank 4.4, numbed 3.5, slack_water 1.7
-  the_slake axes         bow     snuffed 3.7, slack_water 2.6, first_rank 1.3, numbed 1.1
-  the_slake axes         mage    file_breaker 4.0, slack_water 2.8
-  the_slake axes         healer  rams_head 3.7, slack_water 2.7
-  pyre_field tank        tank    first_rank 4.4, snuffed 4.3, numbed 3.8, goaded 2.0
-  pyre_field tank        bow     file_breaker 2.9, slack_water 2.2, numbed 1.0, first_rank 1.0
-  pyre_field tank        mage    file_breaker 3.7, slack_water 2.3
-  pyre_field tank        healer  file_breaker 3.2, slack_water 2.1
-  pyre_field mixed       hammer  numbed 4.0, snuffed 3.9, first_rank 3.5, goaded 2.0
-  pyre_field mixed       bow     file_breaker 3.0, slack_water 2.6, first_rank 1.1
-  pyre_field mixed       mage    file_breaker 4.1, slack_water 2.6
-  pyre_field mixed       healer  file_breaker 3.4, slack_water 2.7
-  krells_hold tank       tank    numbed 7.4, first_rank 5.5, snuffed 3.9, slack_water 3.4
-  krells_hold tank       bow     slack_water 3.2, file_breaker 2.9
-  krells_hold tank       mage    file_breaker 4.7, slack_water 3.0
-  krells_hold tank       healer  file_breaker 3.5, slack_water 3.2
-  krells_hold mixed      hammer  numbed 5.8, file_breaker 4.6, first_rank 4.4, slack_water 2.3
-  krells_hold mixed      bow     snuffed 4.3, slack_water 2.8
-  krells_hold mixed      mage    file_breaker 4.7, slack_water 2.7
+  hasks_ford axes        mage    file_breaker 3.8, slack_water 2.9, scorched_grip 1.1, tarred_through 1.0
+  hasks_ford axes        healer  rams_head 4.0, slack_water 2.9, long_rite 2.3
+  the_slake tank         tank    last_file 9.8, carters_flight 5.7, tarred_through 5.3, snuffed 4.7, numbed 3.9, scorched_grip 3.1, slack_water 1.8
+  the_slake tank         bow     file_breaker 2.9, slack_water 2.1, numbed 1.1, scorched_grip 1.1, tarred_through 1.0
+  the_slake tank         mage    file_breaker 3.9, slack_water 2.2
+  the_slake tank         healer  long_rite 4.3, rams_head 3.8, slack_water 2.0, carters_flight 1.6
+  the_slake mixed        hammer  tarred_through 5.0, file_breaker 4.0, carters_flight 3.9, numbed 3.5, scorched_grip 3.2, slack_water 1.8
+  the_slake mixed        bow     snuffed 3.3, slack_water 2.5, tarred_through 1.5, scorched_grip 1.5, numbed 1.2, carters_flight 1.0
+  the_slake mixed        mage    file_breaker 4.1, slack_water 2.7
+  the_slake mixed        healer  rams_head 3.8, long_rite 3.4, slack_water 2.6
+  the_slake axes         axes    worrier 6.1, tarred_through 5.0, carters_flight 3.8, numbed 3.5, scorched_grip 2.7, slack_water 1.6
+  the_slake axes         bow     snuffed 3.7, slack_water 2.5, tarred_through 1.5, scorched_grip 1.5, numbed 1.2
+  the_slake axes         mage    file_breaker 4.0, slack_water 2.7
+  the_slake axes         healer  rams_head 3.7, long_rite 3.3, slack_water 2.6
+  pyre_field tank        tank    last_file 9.1, carters_flight 7.1, tarred_through 6.4, snuffed 4.3, numbed 3.8, scorched_grip 3.2, goaded 2.0
+  pyre_field tank        bow     file_breaker 2.9, slack_water 2.1, scorched_grip 1.4, carters_flight 1.2, tarred_through 1.2, numbed 1.0
+  pyre_field tank        mage    file_breaker 3.7, slack_water 2.2, scorched_grip 1.8, carters_flight 1.5
+  pyre_field tank        healer  long_rite 4.9, file_breaker 3.2, carters_flight 2.2, slack_water 2.0, scorched_grip 1.2
+  pyre_field mixed       hammer  tarred_through 6.4, carters_flight 5.2, numbed 4.0, snuffed 3.9, scorched_grip 3.0, goaded 2.0
+  pyre_field mixed       bow     file_breaker 3.1, slack_water 2.6, tarred_through 1.7, carters_flight 1.6, scorched_grip 1.5
+  pyre_field mixed       mage    file_breaker 4.1, slack_water 2.6, carters_flight 1.3, scorched_grip 1.0
+  pyre_field mixed       healer  long_rite 4.4, file_breaker 3.4, slack_water 2.6, carters_flight 1.7, tarred_through 1.0
+  krells_hold tank       tank    last_file 19.6, tarred_through 8.3, numbed 7.4, scorched_grip 4.1, snuffed 3.9, slack_water 3.2
+  krells_hold tank       bow     slack_water 3.0, file_breaker 2.9
+  krells_hold tank       mage    file_breaker 4.7, slack_water 2.9
+  krells_hold tank       healer  file_breaker 3.5, slack_water 3.0
+  krells_hold mixed      hammer  tarred_through 7.2, numbed 6.0, file_breaker 4.6, scorched_grip 3.5, slack_water 2.3
+  krells_hold mixed      bow     snuffed 4.3, slack_water 2.9
+  krells_hold mixed      mage    file_breaker 4.8, slack_water 2.8
   krells_hold mixed      healer  file_breaker 3.6, slack_water 2.8

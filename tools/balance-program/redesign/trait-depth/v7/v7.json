@@ -74,99 +74,109 @@
    "pool": 16,
    "perPiece": 1,
    "inKit": {
-    "first_rank": 19,
+    "last_file": 5,
+    "first_rank": 5,
     "numbed": 17,
     "snuffed": 13,
+    "scorched_grip": 24,
     "slack_water": 50,
-    "bailey_stand": 1,
     "captains_due": 12,
     "file_breaker": 27,
     "rams_head": 8,
     "worrier": 4,
+    "tarred_through": 18,
+    "carters_flight": 17,
+    "long_rite": 8,
     "goaded": 2
    },
    "onTop": {
-    "first_rank": 7,
-    "slack_water": 2,
-    "file_breaker": 21,
-    "rams_head": 8,
+    "last_file": 5,
+    "file_breaker": 20,
+    "rams_head": 7,
+    "first_rank": 2,
     "snuffed": 7,
-    "worrier": 3,
-    "numbed": 4
+    "worrier": 2,
+    "tarred_through": 5,
+    "long_rite": 3,
+    "slack_water": 1
    },
    "overKit": [
     "slack_water",
-    "file_breaker"
+    "file_breaker",
+    "scorched_grip"
    ],
    "overTop": [
     "file_breaker"
    ],
    "never": [
-    "last_file",
-    "tarred_through",
-    "pyre_tender",
-    "carters_flight",
-    "scorched_grip",
-    "long_rite"
+    "bailey_stand",
+    "pyre_tender"
    ],
    "alone": [
-    "captains_due",
+    "scorched_grip",
     "carters_flight",
-    "scorched_grip"
+    "captains_due"
    ],
    "rivalWin": {
-    "bailey_stand": 1,
+    "last_file": 5,
     "snuffed": 31,
-    "first_rank": 19,
-    "slack_water": 50,
+    "first_rank": 5,
+    "slack_water": 49,
     "numbed": 17,
     "file_breaker": 12,
     "rams_head": 6,
     "worrier": 3,
-    "goaded": 2
+    "tarred_through": 18,
+    "long_rite": 8,
+    "goaded": 3
    },
    "rivalMet": {
-    "bailey_stand": 1,
-    "last_file": 1,
+    "last_file": 5,
+    "bailey_stand": 5,
     "snuffed": 52,
     "file_breaker": 52,
     "rams_head": 52,
     "worrier": 52,
-    "first_rank": 19,
-    "tarred_through": 19,
-    "pyre_tender": 19,
+    "first_rank": 23,
+    "tarred_through": 23,
+    "pyre_tender": 23,
     "slack_water": 52,
     "goaded": 52,
-    "numbed": 17,
-    "long_rite": 17
+    "numbed": 25,
+    "long_rite": 25
    },
    "topBy": {
-    "first_rank": {
-     "tank": 4,
-     "hammer": 2,
-     "axes": 1
-    },
-    "slack_water": {
-     "bow": 2
+    "last_file": {
+     "tank": 5
     },
     "file_breaker": {
+     "bow": 5,
      "mage": 13,
-     "bow": 4,
-     "healer": 4
+     "healer": 2
     },
     "rams_head": {
-     "healer": 8
+     "healer": 7
+    },
+    "first_rank": {
+     "hammer": 1,
+     "axes": 1
     },
     "snuffed": {
      "bow": 7
     },
     "worrier": {
      "healer": 1,
-     "axes": 2
+     "axes": 1
     },
-    "numbed": {
-     "hammer": 3,
-     "tank": 1
+    "tarred_through": {
+     "hammer": 4,
+     "axes": 1
+    },
+    "long_rite": {
+     "healer": 3
+    },
+    "slack_water": {
+     "bow": 1
     }
    },
    "rows": [
@@ -176,11 +186,12 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 14.2",
       "first_rank 7.9",
-      "numbed 5.0",
+      "numbed 4.9",
       "snuffed 4.1",
-      "slack_water 3.1",
-      "bailey_stand 3.0",
+      "scorched_grip 3.3",
+      "slack_water 3.0",
       "captains_due 2.3"
      ]
     },
@@ -190,8 +201,8 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.0",
-      "file_breaker 2.9",
+      "file_breaker 2.8",
+      "slack_water 2.8",
       "captains_due 1.5"
      ]
     },
@@ -202,7 +213,7 @@
      "seat": "mage",
      "kit": [
       "file_breaker 4.0",
-      "slack_water 2.8",
+      "slack_water 2.7",
       "captains_due 1.6"
      ]
     },
@@ -213,7 +224,7 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.5",
-      "slack_water 3.2",
+      "slack_water 3.0",
       "captains_due 1.6"
      ]
     },
@@ -223,10 +234,11 @@
      "style": "hammer",
      "seat": "melee_dps",
      "kit": [
-      "first_rank 7.4",
+      "first_rank 7.3",
       "numbed 4.7",
       "file_breaker 3.6",
       "slack_water 2.5",
+      "scorched_grip 2.2",
       "captains_due 2.0"
      ]
     },
@@ -272,9 +284,10 @@
      "kit": [
       "first_rank 7.5",
       "worrier 6.3",
-      "numbed 4.6",
+      "numbed 4.5",
       "captains_due 2.6",
-      "slack_water 2.4"
+      "slack_water 2.4",
+      "scorched_grip 1.7"
      ]
     },
     {
@@ -284,7 +297,7 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.9",
-      "slack_water 3.1",
+      "slack_water 3.2",
       "captains_due 1.5",
       "first_rank 1.3"
      ]
@@ -308,7 +321,7 @@
      "kit": [
       "worrier 3.9",
       "slack_water 3.3",
-      "captains_due 1.8"
+      "captains_due 1.7"
      ]
     },
     {
@@ -317,10 +330,13 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
-      "first_rank 4.0",
+      "last_file 9.3",
+      "tarred_through 8.2",
       "numbed 4.0",
+      "carters_flight 3.2",
       "snuffed 2.8",
-      "slack_water 2.2"
+      "scorched_grip 2.8",
+      "slack_water 2.3"
      ]
     },
     {
@@ -329,7 +345,7 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "file_breaker 2.7",
+      "file_breaker 2.8",
       "slack_water 2.4"
      ]
     },
@@ -340,7 +356,8 @@
      "seat": "mage",
      "kit": [
       "file_breaker 3.5",
-      "slack_water 2.5"
+      "slack_water 2.5",
+      "scorched_grip 1.0"
      ]
     },
     {
@@ -350,7 +367,9 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.6",
-      "slack_water 2.5"
+      "long_rite 3.2",
+      "slack_water 2.5",
+      "carters_flight 1.0"
      ]
     },
     {
@@ -359,10 +378,12 @@
      "style": "hammer",
      "seat": "melee_dps",
      "kit": [
+      "tarred_through 8.1",
       "numbed 4.5",
       "file_breaker 4.1",
-      "first_rank 3.5",
-      "slack_water 2.2"
+      "scorched_grip 3.0",
+      "slack_water 2.1",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -382,7 +403,9 @@
      "seat": "mage",
      "kit": [
       "file_breaker 3.9",
-      "slack_water 3.0"
+      "slack_water 2.9",
+      "scorched_grip 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -392,7 +415,8 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "slack_water 3.0"
+      "slack_water 2.9",
+      "long_rite 2.5"
      ]
     },
     {
@@ -401,10 +425,12 @@
      "style": "axes",
      "seat": "melee_dps",
      "kit": [
+      "tarred_through 8.1",
       "worrier 5.6",
       "numbed 4.4",
-      "first_rank 3.7",
-      "slack_water 2.0"
+      "scorched_grip 2.5",
+      "slack_water 2.1",
+      "carters_flight 1.3"
      ]
     },
     {
@@ -424,7 +450,9 @@
      "seat": "mage",
      "kit": [
       "file_breaker 3.8",
-      "slack_water 2.9"
+      "slack_water 2.9",
+      "scorched_grip 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -434,7 +462,8 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "slack_water 2.9"
+      "slack_water 2.9",
+      "long_rite 2.3"
      ]
     },
     {
@@ -443,10 +472,13 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
-      "first_rank 5.1",
+      "last_file 9.8",
+      "carters_flight 5.7",
+      "tarred_through 5.3",
       "snuffed 4.7",
-      "numbed 3.8",
-      "slack_water 1.7"
+      "numbed 3.9",
+      "scorched_grip 3.1",
+      "slack_water 1.8"
      ]
     },
     {
@@ -457,7 +489,9 @@
      "kit": [
       "file_breaker 2.9",
       "slack_water 2.1",
-      "numbed 1.1"
+      "numbed 1.1",
+      "scorched_grip 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -467,7 +501,7 @@
      "seat": "mage",
      "kit": [
       "file_breaker 3.9",
-      "slack_water 2.1"
+      "slack_water 2.2"
      ]
     },
     {
@@ -476,8 +510,10 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
+      "long_rite 4.3",
       "rams_head 3.8",
-      "slack_water 2.0"
+      "slack_water 2.0",
+      "carters_flight 1.6"
      ]
     },
     {
@@ -486,10 +522,12 @@
      "style": "hammer",
      "seat": "melee_dps",
      "kit": [
-      "first_rank 4.2",
+      "tarred_through 5.0",
       "file_breaker 4.0",
-      "numbed 3.6",
-      "slack_water 1.9"
+      "carters_flight 3.9",
+      "numbed 3.5",
+      "scorched_grip 3.2",
+      "slack_water 1.8"
      ]
     },
     {
@@ -499,9 +537,11 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.3",
-      "slack_water 2.6",
-      "first_rank 1.3",
-      "numbed 1.2"
+      "slack_water 2.5",
+      "tarred_through 1.5",
+      "scorched_grip 1.5",
+      "numbed 1.2",
+      "carters_flight 1.0"
      ]
     },
     {
@@ -510,8 +550,8 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "file_breaker 4.0",
-      "slack_water 2.8"
+      "file_breaker 4.1",
+      "slack_water 2.7"
      ]
     },
     {
@@ -521,6 +561,7 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.8",
+      "long_rite 3.4",
       "slack_water 2.6"
      ]
     },
@@ -531,9 +572,11 @@
      "seat": "melee_dps",
      "kit": [
       "worrier 6.1",
-      "first_rank 4.4",
+      "tarred_through 5.0",
+      "carters_flight 3.8",
       "numbed 3.5",
-      "slack_water 1.7"
+      "scorched_grip 2.7",
+      "slack_water 1.6"
      ]
     },
     {
@@ -543,9 +586,10 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.7",
-      "slack_water 2.6",
-      "first_rank 1.3",
-      "numbed 1.1"
+      "slack_water 2.5",
+      "tarred_through 1.5",
+      "scorched_grip 1.5",
+      "numbed 1.2"
      ]
     },
     {
@@ -555,7 +599,7 @@
      "seat": "mage",
      "kit": [
       "file_breaker 4.0",
-      "slack_water 2.8"
+      "slack_water 2.7"
      ]
     },
     {
@@ -565,7 +609,8 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.7",
-      "slack_water 2.7"
+      "long_rite 3.3",
+      "slack_water 2.6"
      ]
     },
     {
@@ -574,9 +619,12 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
-      "first_rank 4.4",
+      "last_file 9.1",
+      "carters_flight 7.1",
+      "tarred_through 6.4",
       "snuffed 4.3",
       "numbed 3.8",
+      "scorched_grip 3.2",
       "goaded 2.0"
      ]
     },
@@ -587,9 +635,11 @@
      "seat": "ranger",
      "kit": [
       "file_breaker 2.9",
-      "slack_water 2.2",
-      "numbed 1.0",
-      "first_rank 1.0"
+      "slack_water 2.1",
+      "scorched_grip 1.4",
+      "carters_flight 1.2",
+      "tarred_through 1.2",
+      "numbed 1.0"
      ]
     },
     {
@@ -599,7 +649,9 @@
      "seat": "mage",
      "kit": [
       "file_breaker 3.7",
-      "slack_water 2.3"
+      "slack_water 2.2",
+      "scorched_grip 1.8",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -608,8 +660,11 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
+      "long_rite 4.9",
       "file_breaker 3.2",
-      "slack_water 2.1"
+      "carters_flight 2.2",
+      "slack_water 2.0",
+      "scorched_grip 1.2"
      ]
     },
     {
@@ -618,9 +673,11 @@
      "style": "hammer",
      "seat": "melee_dps",
      "kit": [
+      "tarred_through 6.4",
+      "carters_flight 5.2",
       "numbed 4.0",
       "snuffed 3.9",
-      "first_rank 3.5",
+      "scorched_grip 3.0",
       "goaded 2.0"
      ]
     },
@@ -630,9 +687,11 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "file_breaker 3.0",
+      "file_breaker 3.1",
       "slack_water 2.6",
-      "first_rank 1.1"
+      "tarred_through 1.7",
+      "carters_flight 1.6",
+      "scorched_grip 1.5"
      ]
     },
     {
@@ -642,7 +701,9 @@
      "seat": "mage",
      "kit": [
       "file_breaker 4.1",
-      "slack_water 2.6"
+      "slack_water 2.6",
+      "carters_flight 1.3",
+      "scorched_grip 1.0"
      ]
     },
     {
@@ -651,8 +712,11 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
+      "long_rite 4.4",
       "file_breaker 3.4",
-      "slack_water 2.7"
+      "slack_water 2.6",
+      "carters_flight 1.7",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -661,10 +725,12 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 19.6",
+      "tarred_through 8.3",
       "numbed 7.4",
-      "first_rank 5.5",
+      "scorched_grip 4.1",
       "snuffed 3.9",
-      "slack_water 3.4"
+      "slack_water 3.2"
      ]
     },
     {
@@ -673,7 +739,7 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.2",
+      "slack_water 3.0",
       "file_breaker 2.9"
      ]
     },
@@ -684,7 +750,7 @@
      "seat": "mage",
      "kit": [
       "file_breaker 4.7",
-      "slack_water 3.0"
+      "slack_water 2.9"
      ]
     },
     {
@@ -694,7 +760,7 @@
      "seat": "healer",
      "kit": [
       "file_breaker 3.5",
-      "slack_water 3.2"
+      "slack_water 3.0"
      ]
     },
     {
@@ -703,9 +769,10 @@
      "style": "hammer",
      "seat": "melee_dps",
      "kit": [
-      "numbed 5.8",
+      "tarred_through 7.2",
+      "numbed 6.0",
       "file_breaker 4.6",
-      "first_rank 4.4",
+      "scorched_grip 3.5",
       "slack_water 2.3"
      ]
     },
@@ -716,7 +783,7 @@
      "seat": "ranger",
      "kit": [
       "snuffed 4.3",
-      "slack_water 2.8"
+      "slack_water 2.9"
      ]
     },
     {
@@ -725,8 +792,8 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "file_breaker 4.7",
-      "slack_water 2.7"
+      "file_breaker 4.8",
+      "slack_water 2.8"
      ]
     },
     {
@@ -745,44 +812,47 @@
    "pool": 40,
    "perPiece": 1,
    "inKit": {
+    "last_file": 5,
     "sour_vault": 31,
-    "first_rank": 17,
+    "first_rank": 6,
     "raised_colors": 3,
-    "floodmark": 17,
+    "floodmark": 6,
     "snuffed": 13,
+    "scorched_grip": 13,
     "slack_water": 49,
-    "bailey_stand": 1,
     "lime_pit": 35,
     "full_wick": 10,
-    "slate_hand": 51,
-    "file_breaker": 25,
+    "file_breaker": 26,
     "early_start": 7,
     "hasks_bargain": 31,
+    "slate_hand": 38,
     "captains_due": 9,
     "rams_head": 8,
-    "banked_coals": 7,
+    "banked_coals": 1,
     "paupers_share": 4,
+    "tarred_through": 17,
     "worrier": 4,
-    "barred_door": 3,
-    "soft_scale": 2,
+    "carters_flight": 15,
+    "long_rite": 8,
     "dunns_warning": 9,
+    "soft_scale": 1,
     "goaded": 2,
     "lookouts_promise": 1,
     "keepers_carry": 1
    },
    "onTop": {
-    "sour_vault": 12,
-    "slack_water": 2,
-    "file_breaker": 7,
+    "last_file": 5,
+    "file_breaker": 8,
     "rams_head": 4,
+    "sour_vault": 8,
     "snuffed": 5,
     "worrier": 1,
-    "floodmark": 1,
-    "hasks_bargain": 20
+    "hasks_bargain": 20,
+    "full_wick": 1
    },
    "overKit": [
-    "slate_hand",
     "slack_water",
+    "slate_hand",
     "lime_pit",
     "hasks_bargain",
     "sour_vault",
@@ -792,16 +862,13 @@
     "hasks_bargain"
    ],
    "never": [
-    "last_file",
-    "tarred_through",
+    "bailey_stand",
+    "barred_door",
     "pyre_tender",
     "empty_wagon",
     "ledge_footing",
-    "carters_flight",
-    "scorched_grip",
     "behind_the_bar",
     "numbed",
-    "long_rite",
     "crag_shelter",
     "banded_oath",
     "full_cellar",
@@ -812,26 +879,29 @@
    "alone": [],
    "rivalWin": {
     "snuffed": 31,
-    "bailey_stand": 1,
-    "first_rank": 19,
+    "last_file": 5,
+    "first_rank": 5,
     "slack_water": 50,
     "full_wick": 10,
-    "floodmark": 13,
-    "slate_hand": 52,
+    "floodmark": 11,
+    "scorched_grip": 12,
     "numbed": 17,
     "raised_colors": 12,
     "lime_pit": 35,
     "sour_vault": 31,
-    "ledge_footing": 39,
+    "ledge_footing": 37,
+    "slate_hand": 40,
     "early_start": 8,
     "hasks_bargain": 31,
-    "banked_coals": 7,
+    "banked_coals": 1,
     "file_breaker": 12,
     "paupers_share": 4,
     "rams_head": 6,
     "worrier": 3,
-    "barred_door": 3,
+    "tarred_through": 18,
+    "long_rite": 8,
     "dunns_warning": 9,
+    "carters_flight": 4,
     "goaded": 2,
     "lookouts_promise": 1,
     "keepers_carry": 1,
@@ -843,12 +913,12 @@
     "file_breaker": 52,
     "rams_head": 52,
     "worrier": 52,
-    "bailey_stand": 4,
-    "barred_door": 4,
-    "last_file": 4,
-    "first_rank": 19,
-    "tarred_through": 19,
-    "pyre_tender": 19,
+    "last_file": 5,
+    "bailey_stand": 5,
+    "barred_door": 5,
+    "first_rank": 23,
+    "tarred_through": 23,
+    "pyre_tender": 23,
     "slack_water": 52,
     "goaded": 52,
     "empty_wagon": 52,
@@ -858,12 +928,12 @@
     "floodmark": 52,
     "ledge_footing": 52,
     "carters_flight": 52,
-    "slate_hand": 52,
     "scorched_grip": 52,
+    "slate_hand": 52,
     "behind_the_bar": 52,
-    "numbed": 24,
-    "banked_coals": 24,
-    "long_rite": 24,
+    "numbed": 26,
+    "banked_coals": 26,
+    "long_rite": 26,
     "raised_colors": 12,
     "captains_due": 12,
     "crag_shelter": 12,
@@ -880,20 +950,20 @@
     "bottom_of_the_quiver": 32
    },
    "topBy": {
-    "sour_vault": {
-     "tank": 4,
-     "hammer": 5,
-     "axes": 3
-    },
-    "slack_water": {
-     "bow": 2
+    "last_file": {
+     "tank": 5
     },
     "file_breaker": {
+     "bow": 1,
      "mage": 5,
      "healer": 2
     },
     "rams_head": {
      "healer": 4
+    },
+    "sour_vault": {
+     "hammer": 5,
+     "axes": 3
     },
     "snuffed": {
      "bow": 5
@@ -901,13 +971,13 @@
     "worrier": {
      "healer": 1
     },
-    "floodmark": {
-     "tank": 1
-    },
     "hasks_bargain": {
      "bow": 6,
      "mage": 8,
      "healer": 6
+    },
+    "full_wick": {
+     "bow": 1
     }
    },
    "rows": [
@@ -917,16 +987,16 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 14.2",
       "sour_vault 9.8",
       "first_rank 7.9",
       "raised_colors 6.9",
       "floodmark 5.3",
       "snuffed 4.1",
-      "slack_water 3.1",
-      "bailey_stand 3.0",
-      "lime_pit 2.6",
-      "full_wick 1.9",
-      "slate_hand 1.6"
+      "scorched_grip 3.3",
+      "slack_water 3.0",
+      "lime_pit 2.5",
+      "full_wick 1.9"
      ]
     },
     {
@@ -935,11 +1005,11 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.0",
-      "file_breaker 2.9",
+      "file_breaker 2.8",
+      "slack_water 2.8",
       "early_start 2.6",
-      "hasks_bargain 2.1",
-      "full_wick 2.0",
+      "hasks_bargain 2.2",
+      "full_wick 1.9",
       "slate_hand 1.5",
       "captains_due 1.5"
      ]
@@ -952,9 +1022,9 @@
      "kit": [
       "file_breaker 4.0",
       "lime_pit 3.2",
-      "slack_water 2.8",
+      "slack_water 2.7",
       "captains_due 1.6",
-      "slate_hand 1.6"
+      "slate_hand 1.5"
      ]
     },
     {
@@ -964,10 +1034,10 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.5",
-      "slack_water 3.2",
+      "slack_water 3.0",
       "early_start 2.1",
       "captains_due 1.6",
-      "slate_hand 1.6",
+      "slate_hand 1.5",
       "banked_coals 1.2"
      ]
     },
@@ -978,13 +1048,13 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 8.0",
-      "first_rank 7.4",
+      "first_rank 7.3",
       "raised_colors 6.7",
       "floodmark 4.3",
       "file_breaker 3.6",
       "slack_water 2.5",
+      "scorched_grip 2.2",
       "lime_pit 1.8",
-      "slate_hand 1.5",
       "paupers_share 1.1"
      ]
     },
@@ -995,12 +1065,13 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.4",
-      "hasks_bargain 3.3",
       "slack_water 3.2",
+      "hasks_bargain 3.2",
       "early_start 2.3",
       "sour_vault 1.9",
       "captains_due 1.5",
-      "slate_hand 1.4"
+      "slate_hand 1.4",
+      "tarred_through 1.1"
      ]
     },
     {
@@ -1014,7 +1085,7 @@
       "lime_pit 2.8",
       "captains_due 1.5",
       "slate_hand 1.4",
-      "hasks_bargain 1.1"
+      "hasks_bargain 1.0"
      ]
     },
     {
@@ -1043,7 +1114,7 @@
       "floodmark 4.3",
       "slack_water 2.4",
       "lime_pit 2.2",
-      "slate_hand 1.6",
+      "scorched_grip 1.7",
       "paupers_share 1.2"
      ]
     },
@@ -1055,11 +1126,12 @@
      "kit": [
       "snuffed 3.9",
       "hasks_bargain 3.3",
-      "slack_water 3.1",
+      "slack_water 3.2",
       "early_start 2.5",
       "sour_vault 1.9",
       "captains_due 1.5",
-      "slate_hand 1.4"
+      "slate_hand 1.4",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -1073,7 +1145,7 @@
       "lime_pit 2.8",
       "captains_due 1.5",
       "slate_hand 1.4",
-      "hasks_bargain 1.1"
+      "hasks_bargain 1.0"
      ]
     },
     {
@@ -1085,7 +1157,7 @@
       "worrier 3.9",
       "slack_water 3.3",
       "early_start 1.9",
-      "captains_due 1.8",
+      "captains_due 1.7",
       "slate_hand 1.4"
      ]
     },
@@ -1095,14 +1167,14 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
-      "floodmark 8.2",
+      "last_file 9.3",
+      "tarred_through 8.2",
       "sour_vault 8.0",
-      "first_rank 4.0",
+      "carters_flight 3.2",
       "snuffed 2.8",
-      "slate_hand 2.8",
+      "scorched_grip 2.8",
       "lime_pit 2.6",
-      "barred_door 2.3",
-      "slack_water 2.2",
+      "slack_water 2.3",
       "full_wick 1.9"
      ]
     },
@@ -1112,11 +1184,11 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 4.8",
+      "hasks_bargain 4.7",
       "slate_hand 2.8",
-      "soft_scale 2.8",
-      "lime_pit 2.4",
+      "file_breaker 2.8",
       "slack_water 2.4",
+      "lime_pit 2.4",
       "sour_vault 1.0"
      ]
     },
@@ -1128,7 +1200,7 @@
      "kit": [
       "hasks_bargain 6.4",
       "file_breaker 3.5",
-      "slate_hand 2.9",
+      "slate_hand 3.0",
       "lime_pit 2.5",
       "slack_water 2.5"
      ]
@@ -1139,12 +1211,13 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.5",
       "rams_head 3.6",
+      "long_rite 3.2",
       "dunns_warning 2.9",
-      "slate_hand 2.7",
+      "slate_hand 2.8",
       "slack_water 2.5",
-      "banked_coals 1.0",
+      "carters_flight 1.0",
       "sour_vault 1.0"
      ]
     },
@@ -1155,12 +1228,12 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 8.4",
-      "floodmark 8.1",
+      "tarred_through 8.1",
       "file_breaker 4.1",
-      "first_rank 3.5",
-      "slate_hand 3.0",
+      "scorched_grip 3.0",
       "lime_pit 2.2",
-      "slack_water 2.2"
+      "slack_water 2.1",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -1170,9 +1243,9 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.4",
-      "hasks_bargain 3.2",
-      "slack_water 2.8",
+      "hasks_bargain 3.3",
       "slate_hand 2.8",
+      "slack_water 2.8",
       "lime_pit 2.4",
       "sour_vault 1.1"
      ]
@@ -1183,12 +1256,13 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.8",
       "file_breaker 3.9",
       "slate_hand 3.0",
       "lime_pit 3.0",
-      "slack_water 3.0",
-      "sour_vault 1.1"
+      "slack_water 2.9",
+      "sour_vault 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -1198,12 +1272,12 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "hasks_bargain 3.8",
-      "slack_water 3.0",
+      "hasks_bargain 3.9",
+      "slack_water 2.9",
       "dunns_warning 2.9",
       "slate_hand 2.7",
-      "sour_vault 1.3",
-      "banked_coals 1.0"
+      "long_rite 2.5",
+      "sour_vault 1.3"
      ]
     },
     {
@@ -1218,7 +1292,7 @@
       "first_rank 3.7",
       "slate_hand 3.2",
       "lime_pit 2.9",
-      "slack_water 2.0"
+      "slack_water 2.1"
      ]
     },
     {
@@ -1228,8 +1302,8 @@
      "seat": "ranger",
      "kit": [
       "snuffed 3.9",
-      "hasks_bargain 3.3",
-      "slate_hand 2.9",
+      "hasks_bargain 3.2",
+      "slate_hand 2.8",
       "slack_water 2.8",
       "lime_pit 2.4",
       "sour_vault 1.1"
@@ -1241,12 +1315,13 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 4.7",
       "file_breaker 3.8",
       "slate_hand 3.0",
       "lime_pit 2.9",
       "slack_water 2.9",
-      "sour_vault 1.1"
+      "sour_vault 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -1256,12 +1331,12 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "hasks_bargain 3.9",
-      "dunns_warning 3.0",
+      "hasks_bargain 3.8",
+      "dunns_warning 2.9",
       "slack_water 2.9",
       "slate_hand 2.7",
-      "sour_vault 1.3",
-      "banked_coals 1.0"
+      "long_rite 2.3",
+      "sour_vault 1.3"
      ]
     },
     {
@@ -1270,15 +1345,15 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 9.8",
       "sour_vault 8.0",
-      "floodmark 5.2",
-      "first_rank 5.1",
+      "carters_flight 5.7",
+      "tarred_through 5.3",
       "snuffed 4.7",
-      "barred_door 4.6",
-      "lime_pit 3.1",
-      "slate_hand 2.0",
+      "scorched_grip 3.1",
+      "lime_pit 3.0",
       "full_wick 1.9",
-      "slack_water 1.7"
+      "slack_water 1.8"
      ]
     },
     {
@@ -1287,12 +1362,13 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 6.2",
+      "hasks_bargain 6.0",
       "soft_scale 3.0",
       "lime_pit 2.7",
       "slack_water 2.1",
       "slate_hand 2.0",
-      "sour_vault 1.8"
+      "sour_vault 1.8",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -1301,10 +1377,10 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 6.7",
+      "hasks_bargain 6.5",
       "file_breaker 3.9",
-      "lime_pit 3.2",
-      "slack_water 2.1",
+      "lime_pit 3.1",
+      "slack_water 2.2",
       "slate_hand 2.0"
      ]
     },
@@ -1314,13 +1390,14 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 6.0",
+      "hasks_bargain 5.8",
+      "long_rite 4.3",
       "rams_head 3.8",
       "early_start 2.1",
       "slate_hand 2.0",
       "slack_water 2.0",
-      "sour_vault 1.2",
-      "banked_coals 1.1"
+      "carters_flight 1.6",
+      "sour_vault 1.2"
      ]
     },
     {
@@ -1330,12 +1407,12 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 7.2",
-      "floodmark 5.0",
-      "first_rank 4.2",
+      "tarred_through 5.0",
       "file_breaker 4.0",
+      "carters_flight 3.9",
+      "scorched_grip 3.2",
       "lime_pit 2.3",
-      "slate_hand 2.0",
-      "slack_water 1.9",
+      "slack_water 1.8",
       "paupers_share 1.2"
      ]
     },
@@ -1347,12 +1424,12 @@
      "kit": [
       "hasks_bargain 4.9",
       "snuffed 3.3",
-      "slack_water 2.6",
+      "slack_water 2.5",
       "lime_pit 2.4",
       "sour_vault 2.1",
-      "slate_hand 1.8",
-      "floodmark 1.3",
-      "first_rank 1.3"
+      "slate_hand 1.9",
+      "tarred_through 1.5",
+      "carters_flight 1.0"
      ]
     },
     {
@@ -1362,8 +1439,8 @@
      "seat": "mage",
      "kit": [
       "hasks_bargain 5.1",
-      "file_breaker 4.0",
-      "slack_water 2.8",
+      "file_breaker 4.1",
+      "slack_water 2.7",
       "lime_pit 2.7",
       "slate_hand 1.8"
      ]
@@ -1374,8 +1451,9 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.5",
       "rams_head 3.8",
+      "long_rite 3.4",
       "slack_water 2.6",
       "dunns_warning 1.9",
       "slate_hand 1.8"
@@ -1390,10 +1468,10 @@
       "sour_vault 7.1",
       "worrier 6.1",
       "floodmark 5.0",
-      "first_rank 4.4",
+      "first_rank 4.5",
       "lime_pit 3.0",
-      "slate_hand 2.1",
-      "slack_water 1.7",
+      "scorched_grip 2.7",
+      "slack_water 1.6",
       "paupers_share 1.2"
      ]
     },
@@ -1403,14 +1481,13 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 5.0",
       "snuffed 3.7",
-      "slack_water 2.6",
+      "slack_water 2.5",
       "lime_pit 2.4",
       "sour_vault 2.1",
       "slate_hand 1.8",
-      "first_rank 1.3",
-      "floodmark 1.3"
+      "tarred_through 1.5"
      ]
     },
     {
@@ -1419,10 +1496,10 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 5.0",
       "file_breaker 4.0",
-      "slack_water 2.8",
       "lime_pit 2.7",
+      "slack_water 2.7",
       "slate_hand 1.8"
      ]
     },
@@ -1432,9 +1509,10 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.4",
+      "hasks_bargain 4.5",
       "rams_head 3.7",
-      "slack_water 2.7",
+      "long_rite 3.3",
+      "slack_water 2.6",
       "dunns_warning 1.9",
       "slate_hand 1.8"
      ]
@@ -1445,13 +1523,13 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 9.1",
       "sour_vault 7.3",
-      "floodmark 6.5",
-      "barred_door 5.4",
-      "first_rank 4.4",
+      "carters_flight 7.1",
+      "tarred_through 6.4",
       "snuffed 4.3",
-      "lime_pit 3.2",
-      "slate_hand 2.5",
+      "lime_pit 3.3",
+      "scorched_grip 3.2",
       "goaded 2.0",
       "full_wick 1.9"
      ]
@@ -1462,14 +1540,14 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 6.3",
-      "file_breaker 2.9",
+      "hasks_bargain 6.4",
       "full_wick 2.9",
-      "lime_pit 2.7",
-      "slack_water 2.2",
+      "file_breaker 2.9",
+      "lime_pit 2.8",
+      "slack_water 2.1",
       "sour_vault 1.6",
-      "first_rank 1.0",
-      "floodmark 1.0"
+      "carters_flight 1.2",
+      "tarred_through 1.2"
      ]
     },
     {
@@ -1478,10 +1556,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 7.1",
+      "hasks_bargain 7.3",
       "file_breaker 3.7",
-      "lime_pit 3.4",
-      "slate_hand 2.6"
+      "lime_pit 3.5",
+      "slate_hand 2.6",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -1490,13 +1569,14 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 6.2",
+      "hasks_bargain 6.4",
+      "long_rite 4.9",
       "file_breaker 3.2",
       "slate_hand 2.6",
       "dunns_warning 2.5",
-      "slack_water 2.1",
-      "sour_vault 1.3",
-      "banked_coals 1.2"
+      "carters_flight 2.2",
+      "slack_water 2.0",
+      "sour_vault 1.3"
      ]
     },
     {
@@ -1506,10 +1586,10 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 7.0",
-      "floodmark 6.4",
+      "tarred_through 6.4",
+      "carters_flight 5.2",
       "snuffed 3.9",
-      "first_rank 3.5",
-      "slate_hand 2.8",
+      "scorched_grip 3.0",
       "lime_pit 2.4",
       "goaded 2.0"
      ]
@@ -1520,14 +1600,14 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 5.1",
-      "file_breaker 3.0",
+      "hasks_bargain 5.2",
+      "file_breaker 3.1",
       "full_wick 2.9",
       "slack_water 2.6",
-      "slate_hand 2.5",
       "sour_vault 2.1",
-      "floodmark 1.6",
-      "first_rank 1.1"
+      "tarred_through 1.7",
+      "carters_flight 1.6",
+      "scorched_grip 1.5"
      ]
     },
     {
@@ -1536,11 +1616,12 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 6.1",
+      "hasks_bargain 6.2",
       "file_breaker 4.1",
-      "lime_pit 3.0",
+      "lime_pit 3.1",
       "slate_hand 2.7",
-      "slack_water 2.6"
+      "slack_water 2.6",
+      "carters_flight 1.3"
      ]
     },
     {
@@ -1549,13 +1630,15 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 5.3",
+      "hasks_bargain 5.4",
+      "long_rite 4.4",
       "file_breaker 3.4",
-      "slack_water 2.7",
-      "dunns_warning 2.6",
+      "dunns_warning 2.7",
+      "slack_water 2.6",
       "slate_hand 2.4",
-      "sour_vault 1.5",
-      "banked_coals 1.1"
+      "carters_flight 1.7",
+      "sour_vault 1.4",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -1564,13 +1647,13 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 19.6",
       "sour_vault 12.0",
-      "floodmark 8.3",
-      "first_rank 5.5",
+      "tarred_through 8.3",
+      "scorched_grip 4.1",
       "snuffed 3.9",
-      "slack_water 3.4",
+      "slack_water 3.2",
       "lime_pit 3.0",
-      "slate_hand 2.0",
       "full_wick 1.9"
      ]
     },
@@ -1580,10 +1663,10 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.2",
       "full_wick 3.1",
+      "slack_water 3.0",
       "file_breaker 2.9",
-      "lime_pit 2.7",
+      "lime_pit 2.8",
       "slate_hand 2.2"
      ]
     },
@@ -1595,7 +1678,7 @@
      "kit": [
       "file_breaker 4.7",
       "lime_pit 3.8",
-      "slack_water 3.0",
+      "slack_water 2.9",
       "slate_hand 2.2",
       "lookouts_promise 1.1"
      ]
@@ -1607,9 +1690,9 @@
      "seat": "healer",
      "kit": [
       "file_breaker 3.5",
-      "slack_water 3.2",
+      "slack_water 3.0",
       "dunns_warning 2.4",
-      "slate_hand 2.2",
+      "slate_hand 2.3",
       "keepers_carry 1.6"
      ]
     },
@@ -1623,9 +1706,9 @@
       "floodmark 7.2",
       "file_breaker 4.6",
       "first_rank 4.4",
+      "scorched_grip 3.5",
       "lime_pit 2.6",
-      "slack_water 2.3",
-      "slate_hand 2.0"
+      "slack_water 2.3"
      ]
     },
     {
@@ -1635,8 +1718,8 @@
      "seat": "ranger",
      "kit": [
       "snuffed 4.3",
-      "full_wick 3.1",
-      "slack_water 2.8",
+      "full_wick 3.2",
+      "slack_water 2.9",
       "lime_pit 2.7",
       "slate_hand 2.0"
      ]
@@ -1647,11 +1730,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "file_breaker 4.7",
+      "file_breaker 4.8",
       "lime_pit 3.6",
-      "slack_water 2.7",
-      "hasks_bargain 2.2",
-      "slate_hand 2.0"
+      "slack_water 2.8",
+      "hasks_bargain 2.6",
+      "slate_hand 2.1"
      ]
     },
     {
@@ -1663,8 +1746,8 @@
       "file_breaker 3.6",
       "slack_water 2.8",
       "dunns_warning 2.1",
-      "slate_hand 2.0",
-      "hasks_bargain 2.0"
+      "slate_hand 2.1",
+      "hasks_bargain 1.8"
      ]
     }
    ]
@@ -1673,39 +1756,45 @@
    "pool": 40,
    "perPiece": 2,
    "inKit": {
+    "last_file": 5,
     "sour_vault": 31,
     "first_rank": 17,
     "raised_colors": 3,
-    "floodmark": 17,
+    "floodmark": 5,
     "snuffed": 13,
+    "scorched_grip": 13,
     "slack_water": 50,
     "bailey_stand": 1,
     "lime_pit": 34,
-    "soft_scale": 18,
+    "soft_scale": 17,
     "full_wick": 10,
-    "slate_hand": 43,
+    "slate_hand": 42,
     "paupers_share": 9,
     "file_breaker": 41,
     "early_start": 17,
     "hasks_bargain": 29,
-    "rams_head": 25,
-    "captains_due": 5,
+    "rams_head": 26,
+    "captains_due": 6,
     "dunns_warning": 13,
     "banked_coals": 3,
+    "tarred_through": 18,
     "worrier": 6,
+    "carters_flight": 17,
     "barred_door": 3,
+    "long_rite": 8,
     "goaded": 6,
     "lookouts_promise": 1,
     "keepers_carry": 1
    },
    "onTop": {
-    "sour_vault": 12,
-    "slack_water": 2,
-    "file_breaker": 10,
+    "last_file": 5,
+    "file_breaker": 11,
     "rams_head": 4,
-    "hasks_bargain": 22,
+    "sour_vault": 8,
+    "slack_water": 1,
+    "hasks_bargain": 21,
     "worrier": 1,
-    "floodmark": 1
+    "full_wick": 1
    },
    "overKit": [
     "slack_water",
@@ -1720,16 +1809,11 @@
     "hasks_bargain"
    ],
    "never": [
-    "last_file",
-    "tarred_through",
     "pyre_tender",
     "empty_wagon",
     "ledge_footing",
-    "carters_flight",
-    "scorched_grip",
     "behind_the_bar",
     "numbed",
-    "long_rite",
     "crag_shelter",
     "banded_oath",
     "full_cellar",
@@ -1740,26 +1824,29 @@
    "alone": [],
    "rivalWin": {
     "snuffed": 31,
-    "bailey_stand": 1,
-    "first_rank": 19,
+    "last_file": 5,
+    "first_rank": 5,
     "slack_water": 50,
     "full_wick": 10,
-    "floodmark": 13,
-    "slate_hand": 52,
+    "floodmark": 11,
+    "scorched_grip": 12,
     "numbed": 17,
     "raised_colors": 12,
     "lime_pit": 35,
     "sour_vault": 31,
-    "ledge_footing": 39,
+    "ledge_footing": 37,
+    "slate_hand": 40,
     "early_start": 8,
     "hasks_bargain": 31,
-    "banked_coals": 7,
+    "banked_coals": 1,
     "file_breaker": 12,
     "paupers_share": 4,
     "rams_head": 6,
     "worrier": 3,
-    "barred_door": 3,
+    "tarred_through": 18,
+    "long_rite": 8,
     "dunns_warning": 9,
+    "carters_flight": 4,
     "goaded": 2,
     "lookouts_promise": 1,
     "keepers_carry": 1,
@@ -1771,12 +1858,12 @@
     "file_breaker": 52,
     "rams_head": 52,
     "worrier": 52,
-    "bailey_stand": 4,
-    "barred_door": 4,
-    "last_file": 4,
-    "first_rank": 19,
-    "tarred_through": 19,
-    "pyre_tender": 19,
+    "last_file": 5,
+    "bailey_stand": 5,
+    "barred_door": 5,
+    "first_rank": 23,
+    "tarred_through": 23,
+    "pyre_tender": 23,
     "slack_water": 52,
     "goaded": 52,
     "empty_wagon": 52,
@@ -1786,12 +1873,12 @@
     "floodmark": 52,
     "ledge_footing": 52,
     "carters_flight": 52,
-    "slate_hand": 52,
     "scorched_grip": 52,
+    "slate_hand": 52,
     "behind_the_bar": 52,
-    "numbed": 24,
-    "banked_coals": 24,
-    "long_rite": 24,
+    "numbed": 26,
+    "banked_coals": 26,
+    "long_rite": 26,
     "raised_colors": 12,
     "captains_due": 12,
     "crag_shelter": 12,
@@ -1808,32 +1895,34 @@
     "bottom_of_the_quiver": 32
    },
    "topBy": {
-    "sour_vault": {
-     "tank": 4,
-     "hammer": 5,
-     "axes": 3
-    },
-    "slack_water": {
-     "bow": 2
+    "last_file": {
+     "tank": 5
     },
     "file_breaker": {
+     "bow": 4,
      "mage": 5,
-     "bow": 3,
      "healer": 2
     },
     "rams_head": {
      "healer": 4
     },
+    "sour_vault": {
+     "hammer": 5,
+     "axes": 3
+    },
+    "slack_water": {
+     "bow": 1
+    },
     "hasks_bargain": {
-     "bow": 8,
+     "bow": 7,
      "mage": 8,
      "healer": 6
     },
     "worrier": {
      "healer": 1
     },
-    "floodmark": {
-     "tank": 1
+    "full_wick": {
+     "bow": 1
     }
    },
    "rows": [
@@ -1843,17 +1932,19 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 14.2",
       "sour_vault 9.8",
       "first_rank 7.9",
       "raised_colors 6.9",
       "floodmark 5.3",
       "snuffed 4.1",
-      "slack_water 3.1",
+      "scorched_grip 3.3",
+      "slack_water 3.0",
       "bailey_stand 3.0",
-      "lime_pit 2.6",
+      "lime_pit 2.5",
       "soft_scale 1.9",
       "full_wick 1.9",
-      "slate_hand 1.6",
+      "slate_hand 1.5",
       "paupers_share 1.5"
      ]
     },
@@ -1863,13 +1954,13 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.0",
-      "file_breaker 2.9",
+      "file_breaker 2.8",
+      "slack_water 2.8",
       "soft_scale 2.7",
       "early_start 2.6",
       "lime_pit 2.5",
-      "hasks_bargain 2.1",
-      "full_wick 2.0"
+      "hasks_bargain 2.2",
+      "full_wick 1.9"
      ]
     },
     {
@@ -1881,9 +1972,9 @@
       "file_breaker 4.0",
       "rams_head 3.2",
       "lime_pit 3.2",
-      "slack_water 2.8",
+      "slack_water 2.7",
       "early_start 2.7",
-      "slate_hand 1.6"
+      "captains_due 1.6"
      ]
     },
     {
@@ -1893,12 +1984,12 @@
      "seat": "healer",
      "kit": [
       "rams_head 3.5",
-      "slack_water 3.2",
       "file_breaker 3.1",
+      "slack_water 3.0",
       "early_start 2.1",
       "captains_due 1.6",
       "dunns_warning 1.6",
-      "slate_hand 1.6",
+      "slate_hand 1.5",
       "banked_coals 1.2"
      ]
     },
@@ -1909,12 +2000,13 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 8.0",
-      "first_rank 7.4",
+      "first_rank 7.3",
       "raised_colors 6.7",
-      "floodmark 4.3",
+      "tarred_through 4.3",
       "file_breaker 3.6",
       "snuffed 3.4",
       "slack_water 2.5",
+      "scorched_grip 2.2",
       "lime_pit 1.8",
       "slate_hand 1.5",
       "paupers_share 1.1"
@@ -1926,13 +2018,14 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 3.3",
       "slack_water 3.2",
+      "hasks_bargain 3.2",
       "soft_scale 2.6",
       "file_breaker 2.5",
       "early_start 2.3",
       "sour_vault 1.9",
-      "slate_hand 1.4"
+      "slate_hand 1.4",
+      "tarred_through 1.1"
      ]
     },
     {
@@ -1975,10 +2068,11 @@
       "first_rank 7.5",
       "raised_colors 7.3",
       "worrier 6.3",
-      "floodmark 4.3",
+      "tarred_through 4.3",
       "snuffed 3.9",
       "slack_water 2.4",
       "lime_pit 2.2",
+      "scorched_grip 1.7",
       "slate_hand 1.6",
       "paupers_share 1.2"
      ]
@@ -1990,12 +2084,13 @@
      "seat": "ranger",
      "kit": [
       "hasks_bargain 3.3",
-      "slack_water 3.1",
+      "slack_water 3.2",
       "worrier 2.7",
       "soft_scale 2.6",
       "early_start 2.5",
       "sour_vault 1.9",
-      "slate_hand 1.4"
+      "slate_hand 1.4",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -2023,7 +2118,7 @@
       "rams_head 3.4",
       "slack_water 3.3",
       "early_start 1.9",
-      "captains_due 1.8",
+      "captains_due 1.7",
       "dunns_warning 1.5",
       "slate_hand 1.4"
      ]
@@ -2034,14 +2129,17 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
-      "floodmark 8.2",
+      "last_file 9.3",
+      "tarred_through 8.2",
       "sour_vault 8.0",
       "first_rank 4.0",
+      "carters_flight 3.2",
       "snuffed 2.8",
+      "scorched_grip 2.8",
       "slate_hand 2.8",
       "lime_pit 2.6",
       "barred_door 2.3",
-      "slack_water 2.2",
+      "slack_water 2.3",
       "soft_scale 1.9",
       "full_wick 1.9",
       "paupers_share 1.3"
@@ -2053,12 +2151,12 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 4.8",
+      "hasks_bargain 4.7",
       "slate_hand 2.8",
+      "file_breaker 2.8",
       "soft_scale 2.8",
-      "file_breaker 2.7",
-      "lime_pit 2.4",
       "slack_water 2.4",
+      "lime_pit 2.4",
       "sour_vault 1.0"
      ]
     },
@@ -2071,7 +2169,7 @@
       "hasks_bargain 6.4",
       "file_breaker 3.5",
       "rams_head 3.1",
-      "slate_hand 2.9",
+      "slate_hand 3.0",
       "slack_water 2.5"
      ]
     },
@@ -2081,13 +2179,15 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.5",
       "rams_head 3.6",
+      "long_rite 3.2",
       "file_breaker 3.1",
       "dunns_warning 2.9",
-      "slate_hand 2.7",
+      "slate_hand 2.8",
       "slack_water 2.5",
       "early_start 1.8",
+      "carters_flight 1.0",
       "sour_vault 1.0"
      ]
     },
@@ -2098,13 +2198,15 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 8.4",
-      "floodmark 8.1",
+      "tarred_through 8.1",
       "file_breaker 4.1",
       "first_rank 3.5",
       "snuffed 3.4",
+      "scorched_grip 3.0",
       "slate_hand 3.0",
       "lime_pit 2.2",
-      "slack_water 2.2"
+      "slack_water 2.1",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -2114,10 +2216,10 @@
      "seat": "ranger",
      "kit": [
       "file_breaker 3.3",
-      "hasks_bargain 3.2",
+      "hasks_bargain 3.3",
       "soft_scale 3.0",
-      "slack_water 2.8",
       "slate_hand 2.8",
+      "slack_water 2.8",
       "lime_pit 2.4",
       "sour_vault 1.1"
      ]
@@ -2128,12 +2230,13 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.8",
       "file_breaker 3.9",
       "rams_head 3.3",
       "slate_hand 3.0",
-      "slack_water 3.0",
-      "sour_vault 1.1"
+      "slack_water 2.9",
+      "sour_vault 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -2143,11 +2246,12 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "hasks_bargain 3.8",
-      "file_breaker 3.5",
-      "slack_water 3.0",
+      "hasks_bargain 3.9",
+      "file_breaker 3.4",
+      "slack_water 2.9",
       "dunns_warning 2.9",
       "slate_hand 2.7",
+      "long_rite 2.5",
       "sour_vault 1.3",
       "banked_coals 1.0"
      ]
@@ -2165,7 +2269,9 @@
       "first_rank 3.7",
       "slate_hand 3.2",
       "lime_pit 2.9",
-      "slack_water 2.0"
+      "scorched_grip 2.5",
+      "slack_water 2.1",
+      "carters_flight 1.3"
      ]
     },
     {
@@ -2175,9 +2281,9 @@
      "seat": "ranger",
      "kit": [
       "file_breaker 3.3",
-      "hasks_bargain 3.3",
+      "hasks_bargain 3.2",
       "soft_scale 3.0",
-      "slate_hand 2.9",
+      "slate_hand 2.8",
       "slack_water 2.8",
       "lime_pit 2.4",
       "early_start 2.1",
@@ -2190,12 +2296,13 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 4.7",
       "file_breaker 3.8",
       "rams_head 3.3",
       "slate_hand 3.0",
       "slack_water 2.9",
-      "sour_vault 1.1"
+      "sour_vault 1.1",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -2205,11 +2312,12 @@
      "seat": "healer",
      "kit": [
       "rams_head 4.0",
-      "hasks_bargain 3.9",
+      "hasks_bargain 3.8",
       "file_breaker 3.4",
-      "dunns_warning 3.0",
+      "dunns_warning 2.9",
       "slack_water 2.9",
       "slate_hand 2.7",
+      "long_rite 2.3",
       "sour_vault 1.3",
       "banked_coals 1.0"
      ]
@@ -2220,16 +2328,19 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 9.8",
       "sour_vault 8.0",
-      "floodmark 5.2",
+      "carters_flight 5.7",
+      "tarred_through 5.3",
       "first_rank 5.1",
       "snuffed 4.7",
       "barred_door 4.6",
-      "lime_pit 3.1",
+      "scorched_grip 3.1",
+      "lime_pit 3.0",
       "slate_hand 2.0",
       "soft_scale 1.9",
       "full_wick 1.9",
-      "slack_water 1.7",
+      "slack_water 1.8",
       "goaded 1.6",
       "paupers_share 1.1"
      ]
@@ -2240,12 +2351,13 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 6.2",
+      "hasks_bargain 6.0",
       "soft_scale 3.0",
       "file_breaker 2.9",
       "lime_pit 2.7",
       "slack_water 2.1",
-      "sour_vault 1.8"
+      "sour_vault 1.8",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -2254,11 +2366,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 6.7",
+      "hasks_bargain 6.5",
       "file_breaker 3.9",
       "rams_head 3.2",
-      "lime_pit 3.2",
-      "slack_water 2.1"
+      "lime_pit 3.1",
+      "slack_water 2.2"
      ]
     },
     {
@@ -2267,12 +2379,15 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 6.0",
+      "hasks_bargain 5.8",
+      "long_rite 4.3",
       "rams_head 3.8",
       "file_breaker 3.3",
       "early_start 2.1",
+      "slate_hand 2.0",
       "slack_water 2.0",
-      "dunns_warning 2.0",
+      "dunns_warning 1.9",
+      "carters_flight 1.6",
       "sour_vault 1.2"
      ]
     },
@@ -2283,13 +2398,15 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 7.2",
-      "floodmark 5.0",
+      "tarred_through 5.0",
       "first_rank 4.2",
       "file_breaker 4.0",
+      "carters_flight 3.9",
       "snuffed 3.3",
+      "scorched_grip 3.2",
       "lime_pit 2.3",
       "slate_hand 2.0",
-      "slack_water 1.9",
+      "slack_water 1.8",
       "goaded 1.3",
       "paupers_share 1.2"
      ]
@@ -2303,11 +2420,12 @@
       "hasks_bargain 4.9",
       "file_breaker 2.9",
       "soft_scale 2.9",
-      "slack_water 2.6",
+      "slack_water 2.5",
       "sour_vault 2.1",
-      "slate_hand 1.8",
-      "floodmark 1.3",
-      "first_rank 1.3"
+      "slate_hand 1.9",
+      "tarred_through 1.5",
+      "first_rank 1.3",
+      "carters_flight 1.0"
      ]
     },
     {
@@ -2317,9 +2435,9 @@
      "seat": "mage",
      "kit": [
       "hasks_bargain 5.1",
-      "file_breaker 4.0",
+      "file_breaker 4.1",
       "rams_head 3.2",
-      "slack_water 2.8",
+      "slack_water 2.7",
       "lime_pit 2.7",
       "goaded 1.0"
      ]
@@ -2330,8 +2448,9 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.6",
+      "hasks_bargain 4.5",
       "rams_head 3.8",
+      "long_rite 3.4",
       "file_breaker 3.4",
       "slack_water 2.6",
       "dunns_warning 1.9",
@@ -2348,11 +2467,13 @@
       "sour_vault 7.1",
       "worrier 6.1",
       "floodmark 5.0",
-      "first_rank 4.4",
+      "first_rank 4.5",
+      "carters_flight 3.8",
       "snuffed 3.7",
       "lime_pit 3.0",
+      "scorched_grip 2.7",
       "slate_hand 2.1",
-      "slack_water 1.7",
+      "slack_water 1.6",
       "paupers_share 1.2",
       "goaded 1.1"
      ]
@@ -2363,14 +2484,14 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 5.0",
       "file_breaker 2.9",
       "soft_scale 2.9",
-      "slack_water 2.6",
+      "slack_water 2.5",
       "sour_vault 2.1",
       "slate_hand 1.8",
-      "first_rank 1.3",
-      "floodmark 1.3"
+      "tarred_through 1.5",
+      "first_rank 1.3"
      ]
     },
     {
@@ -2379,11 +2500,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 4.9",
+      "hasks_bargain 5.0",
       "file_breaker 4.0",
       "rams_head 3.2",
-      "slack_water 2.8",
-      "lime_pit 2.7"
+      "lime_pit 2.7",
+      "slack_water 2.7"
      ]
     },
     {
@@ -2392,10 +2513,11 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 4.4",
+      "hasks_bargain 4.5",
       "rams_head 3.7",
       "worrier 3.6",
-      "slack_water 2.7",
+      "long_rite 3.3",
+      "slack_water 2.6",
       "dunns_warning 1.9",
       "early_start 1.9",
       "slate_hand 1.8"
@@ -2407,16 +2529,19 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 9.1",
       "sour_vault 7.3",
+      "carters_flight 7.1",
       "floodmark 6.5",
       "barred_door 5.4",
-      "first_rank 4.4",
+      "first_rank 4.5",
       "snuffed 4.3",
-      "lime_pit 3.2",
+      "lime_pit 3.3",
+      "scorched_grip 3.2",
       "slate_hand 2.5",
       "goaded 2.0",
       "full_wick 1.9",
-      "slack_water 1.8",
+      "slack_water 1.7",
       "rams_head 1.7",
       "paupers_share 1.2"
      ]
@@ -2427,14 +2552,15 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 6.3",
-      "file_breaker 2.9",
+      "hasks_bargain 6.4",
       "full_wick 2.9",
-      "lime_pit 2.7",
+      "file_breaker 2.9",
+      "lime_pit 2.8",
       "rams_head 2.2",
       "sour_vault 1.6",
-      "first_rank 1.0",
-      "floodmark 1.0"
+      "carters_flight 1.2",
+      "tarred_through 1.2",
+      "first_rank 1.0"
      ]
     },
     {
@@ -2443,10 +2569,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 7.1",
+      "hasks_bargain 7.3",
       "file_breaker 3.7",
-      "lime_pit 3.4",
-      "slate_hand 2.6"
+      "lime_pit 3.5",
+      "rams_head 2.4",
+      "carters_flight 1.5"
      ]
     },
     {
@@ -2455,12 +2582,14 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 6.2",
+      "hasks_bargain 6.4",
+      "long_rite 4.9",
       "file_breaker 3.2",
       "rams_head 3.0",
       "slate_hand 2.6",
       "dunns_warning 2.5",
-      "slack_water 2.1",
+      "carters_flight 2.2",
+      "slack_water 2.0",
       "sour_vault 1.3"
      ]
     },
@@ -2471,10 +2600,12 @@
      "seat": "melee_dps",
      "kit": [
       "sour_vault 7.0",
-      "floodmark 6.4",
+      "tarred_through 6.4",
+      "carters_flight 5.2",
       "snuffed 3.9",
       "file_breaker 3.7",
       "first_rank 3.5",
+      "scorched_grip 3.0",
       "slate_hand 2.8",
       "lime_pit 2.4",
       "goaded 2.0",
@@ -2487,13 +2618,14 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "hasks_bargain 5.1",
-      "file_breaker 3.0",
+      "hasks_bargain 5.2",
+      "file_breaker 3.1",
       "full_wick 2.9",
       "slack_water 2.6",
       "rams_head 2.2",
       "sour_vault 2.1",
-      "floodmark 1.6",
+      "tarred_through 1.7",
+      "carters_flight 1.6",
       "first_rank 1.1"
      ]
     },
@@ -2503,11 +2635,12 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "hasks_bargain 6.1",
+      "hasks_bargain 6.2",
       "file_breaker 4.1",
-      "lime_pit 3.0",
+      "lime_pit 3.1",
       "rams_head 2.7",
-      "slack_water 2.6"
+      "slack_water 2.6",
+      "carters_flight 1.3"
      ]
     },
     {
@@ -2516,13 +2649,16 @@
      "style": "healer",
      "seat": "healer",
      "kit": [
-      "hasks_bargain 5.3",
+      "hasks_bargain 5.4",
+      "long_rite 4.4",
       "file_breaker 3.4",
       "rams_head 3.1",
-      "slack_water 2.7",
-      "dunns_warning 2.6",
+      "dunns_warning 2.7",
+      "slack_water 2.6",
       "slate_hand 2.4",
-      "sour_vault 1.5"
+      "carters_flight 1.7",
+      "sour_vault 1.4",
+      "tarred_through 1.0"
      ]
     },
     {
@@ -2531,16 +2667,17 @@
      "style": "tank",
      "seat": "tank",
      "kit": [
+      "last_file 19.6",
       "sour_vault 12.0",
-      "floodmark 8.3",
+      "tarred_through 8.3",
       "first_rank 5.5",
+      "scorched_grip 4.1",
       "snuffed 3.9",
-      "slack_water 3.4",
+      "slack_water 3.2",
       "lime_pit 3.0",
       "slate_hand 2.0",
       "full_wick 1.9",
-      "paupers_share 1.0",
-      "soft_scale 1.0"
+      "paupers_share 1.0"
      ]
     },
     {
@@ -2549,10 +2686,10 @@
      "style": "bow",
      "seat": "ranger",
      "kit": [
-      "slack_water 3.2",
       "full_wick 3.1",
+      "slack_water 3.0",
       "file_breaker 2.9",
-      "lime_pit 2.7",
+      "lime_pit 2.8",
       "slate_hand 2.2",
       "early_start 2.0",
       "soft_scale 1.3"
@@ -2566,7 +2703,7 @@
      "kit": [
       "file_breaker 4.7",
       "lime_pit 3.8",
-      "slack_water 3.0",
+      "slack_water 2.9",
       "slate_hand 2.2",
       "early_start 2.0",
       "rams_head 1.4",
@@ -2580,10 +2717,10 @@
      "seat": "healer",
      "kit": [
       "file_breaker 3.5",
-      "slack_water 3.2",
+      "slack_water 3.0",
       "dunns_warning 2.4",
       "soft_scale 2.3",
-      "slate_hand 2.2",
+      "slate_hand 2.3",
       "lime_pit 1.6",
       "keepers_carry 1.6"
      ]
@@ -2599,9 +2736,10 @@
       "file_breaker 4.6",
       "first_rank 4.4",
       "snuffed 4.3",
+      "scorched_grip 3.5",
       "lime_pit 2.6",
       "slack_water 2.3",
-      "slate_hand 2.0"
+      "slate_hand 2.1"
      ]
     },
     {
@@ -2611,8 +2749,8 @@
      "seat": "ranger",
      "kit": [
       "file_breaker 3.2",
-      "full_wick 3.1",
-      "slack_water 2.8",
+      "full_wick 3.2",
+      "slack_water 2.9",
       "lime_pit 2.7",
       "slate_hand 2.0",
       "early_start 1.9",
@@ -2625,11 +2763,11 @@
      "style": "mage",
      "seat": "mage",
      "kit": [
-      "file_breaker 4.7",
+      "file_breaker 4.8",
       "lime_pit 3.6",
-      "slack_water 2.7",
-      "hasks_bargain 2.2",
-      "slate_hand 2.0",
+      "slack_water 2.8",
+      "hasks_bargain 2.6",
+      "slate_hand 2.1",
       "early_start 1.9",
       "soft_scale 1.2"
      ]
@@ -2644,23 +2782,29 @@
       "slack_water 2.8",
       "soft_scale 2.4",
       "dunns_warning 2.1",
-      "slate_hand 2.0",
-      "hasks_bargain 2.0",
+      "slate_hand 2.1",
+      "hasks_bargain 1.8",
       "lime_pit 1.6"
      ]
     }
    ],
    "pairs": {
-    "snuffed+soft_scale": 4,
+    "snuffed+soft_scale": 3,
+    "bailey_stand+last_file": 1,
     "full_wick+paupers_share": 5,
+    "scorched_grip+slate_hand": 13,
     "file_breaker+soft_scale": 13,
     "early_start+lime_pit": 9,
-    "file_breaker+rams_head": 22,
+    "file_breaker+rams_head": 23,
     "dunns_warning+early_start": 6,
     "file_breaker+snuffed": 5,
+    "first_rank+tarred_through": 12,
     "snuffed+worrier": 3,
     "soft_scale+worrier": 1,
     "rams_head+worrier": 2,
+    "barred_door+last_file": 3,
+    "banked_coals+long_rite": 2,
+    "carters_flight+floodmark": 3,
     "goaded+slack_water": 6,
     "dunns_warning+lime_pit": 3,
     "rams_head+snuffed": 1
@@ -2675,11 +2819,11 @@
    "seat": "tank",
    "best": "muster_barrows",
    "home": "krells_hold",
-   "bestSteps": 2.953546666666667,
-   "avg": 0.5907093333333334,
+   "bestSteps": 2.9546,
+   "avg": 0.59092,
    "sharePm": 200,
    "per": {
-    "muster_barrows": 2.953546666666667,
+    "muster_barrows": 2.9546,
     "hasks_ford": 0,
     "the_slake": 0,
     "pyre_field": 0,
@@ -2705,45 +2849,45 @@
    "seat": "healer",
    "best": "pyre_field",
    "home": "hasks_ford",
-   "bestSteps": 0.03778666666666666,
-   "avg": 0.01137511111111111,
-   "sharePm": 301,
+   "bestSteps": 1.94244,
+   "avg": 0.7699857777777779,
+   "sharePm": 396,
    "per": {
-    "muster_barrows": 0,
-    "hasks_ford": 0.003973333333333334,
-    "the_slake": 0.015115555555555554,
-    "pyre_field": 0.03778666666666666,
-    "krells_hold": 0
+    "muster_barrows": 0.00013333333333333334,
+    "hasks_ford": 0.6779022222222224,
+    "the_slake": 1.1662000000000001,
+    "pyre_field": 1.94244,
+    "krells_hold": 0.06325333333333334
    }
   },
   "file_breaker": {
    "seat": "mage",
    "best": "krells_hold",
    "home": "muster_barrows",
-   "bestSteps": 4.72,
-   "avg": 4.045,
-   "sharePm": 857,
+   "bestSteps": 4.744999999999999,
+   "avg": 4.042666666666666,
+   "sharePm": 852,
    "per": {
     "muster_barrows": 3.853333333333333,
-    "hasks_ford": 3.7433333333333336,
-    "the_slake": 4.003333333333334,
-    "pyre_field": 3.905,
-    "krells_hold": 4.72
+    "hasks_ford": 3.733333333333333,
+    "the_slake": 3.986666666666667,
+    "pyre_field": 3.8949999999999996,
+    "krells_hold": 4.744999999999999
    }
   },
   "first_rank": {
    "seat": "tank",
    "best": "muster_barrows",
    "home": "muster_barrows",
-   "bestSteps": 7.8512,
-   "avg": 5.368658666666667,
-   "sharePm": 684,
+   "bestSteps": 7.928800000000001,
+   "avg": 5.405701333333333,
+   "sharePm": 682,
    "per": {
-    "muster_barrows": 7.8512,
+    "muster_barrows": 7.928800000000001,
     "hasks_ford": 3.9838933333333335,
-    "the_slake": 5.071466666666666,
-    "pyre_field": 4.447439999999999,
-    "krells_hold": 5.4892933333333325
+    "the_slake": 5.121306666666667,
+    "pyre_field": 4.470666666666666,
+    "krells_hold": 5.52384
    }
   },
   "goaded": {
@@ -2765,45 +2909,45 @@
    "seat": "tank",
    "best": "krells_hold",
    "home": "muster_barrows",
-   "bestSteps": 0.5374133333333333,
-   "avg": 0.2053253333333333,
-   "sharePm": 382,
+   "bestSteps": 19.601960000000002,
+   "avg": 12.405288000000002,
+   "sharePm": 633,
    "per": {
-    "muster_barrows": 0.22432000000000005,
-    "hasks_ford": 0.029293333333333338,
-    "the_slake": 0.08224000000000001,
-    "pyre_field": 0.15336,
-    "krells_hold": 0.5374133333333333
+    "muster_barrows": 14.212,
+    "hasks_ford": 9.315280000000001,
+    "the_slake": 9.777040000000001,
+    "pyre_field": 9.12016,
+    "krells_hold": 19.601960000000002
    }
   },
   "long_rite": {
    "seat": "healer",
    "best": "pyre_field",
    "home": "muster_barrows",
-   "bestSteps": 0.030000000000000002,
-   "avg": 0.008,
-   "sharePm": 267,
+   "bestSteps": 4.65,
+   "avg": 2.382333333333334,
+   "sharePm": 512,
    "per": {
-    "muster_barrows": 0,
-    "hasks_ford": 0.0033333333333333335,
-    "the_slake": 0.006666666666666667,
-    "pyre_field": 0.030000000000000002,
-    "krells_hold": 0
+    "muster_barrows": 0.32,
+    "hasks_ford": 2.6633333333333336,
+    "the_slake": 3.6933333333333334,
+    "pyre_field": 4.65,
+    "krells_hold": 0.585
    }
   },
   "numbed": {
    "seat": "tank",
    "best": "krells_hold",
    "home": "the_slake",
-   "bestSteps": 7.408626666666667,
-   "avg": 4.794021333333334,
+   "bestSteps": 7.40348,
+   "avg": 4.79332,
    "sharePm": 647,
    "per": {
-    "muster_barrows": 5.009813333333334,
+    "muster_barrows": 4.936800000000001,
     "hasks_ford": 3.9838933333333335,
-    "the_slake": 3.810453333333334,
-    "pyre_field": 3.75732,
-    "krells_hold": 7.408626666666667
+    "the_slake": 3.86152,
+    "pyre_field": 3.7809066666666666,
+    "krells_hold": 7.40348
    }
   },
   "pyre_tender": {
@@ -2840,30 +2984,30 @@
    "seat": "melee_dps",
    "best": "krells_hold",
    "home": "pyre_field",
-   "bestSteps": 0.47,
-   "avg": 0.337,
-   "sharePm": 717,
+   "bestSteps": 3.4899999999999998,
+   "avg": 2.8470000000000004,
+   "sharePm": 816,
    "per": {
-    "muster_barrows": 0.275,
-    "hasks_ford": 0.225,
-    "the_slake": 0.365,
-    "pyre_field": 0.35000000000000003,
-    "krells_hold": 0.47
+    "muster_barrows": 1.96,
+    "hasks_ford": 2.755,
+    "the_slake": 2.9800000000000004,
+    "pyre_field": 3.05,
+    "krells_hold": 3.4899999999999998
    }
   },
   "slack_water": {
    "seat": "ranger",
    "best": "muster_barrows",
    "home": "the_slake",
-   "bestSteps": 3.106666666666667,
-   "avg": 2.717666666666667,
-   "sharePm": 875,
+   "bestSteps": 3.073333333333333,
+   "avg": 2.6830000000000003,
+   "sharePm": 873,
    "per": {
-    "muster_barrows": 3.106666666666667,
-    "hasks_ford": 2.653333333333333,
-    "the_slake": 2.4133333333333336,
-    "pyre_field": 2.4,
-    "krells_hold": 3.0149999999999997
+    "muster_barrows": 3.073333333333333,
+    "hasks_ford": 2.6566666666666667,
+    "the_slake": 2.37,
+    "pyre_field": 2.3600000000000003,
+    "krells_hold": 2.955
    }
   },
   "snuffed": {
@@ -2885,15 +3029,15 @@
    "seat": "tank",
    "best": "krells_hold",
    "home": "krells_hold",
-   "bestSteps": 1.2283733333333333,
-   "avg": 0.7174746666666667,
-   "sharePm": 584,
+   "bestSteps": 8.324119999999999,
+   "avg": 6.658242666666668,
+   "sharePm": 800,
    "per": {
-    "muster_barrows": 0.2617066666666667,
-    "hasks_ford": 0.9959733333333334,
-    "the_slake": 0.41119999999999995,
-    "pyre_field": 0.6901200000000001,
-    "krells_hold": 1.2283733333333333
+    "muster_barrows": 5.123800000000001,
+    "hasks_ford": 8.17284,
+    "the_slake": 5.258240000000001,
+    "pyre_field": 6.412213333333334,
+    "krells_hold": 8.324119999999999
    }
   },
   "worrier": {
@@ -2927,20 +3071,20 @@
   },
   "carters_flight": {
    "n": 52,
-   "median": 0,
-   "max": 0.013,
+   "median": 0.118,
+   "max": 0.431,
    "over": 0
   },
   "file_breaker": {
    "n": 52,
-   "median": 0.334,
-   "max": 0.474,
+   "median": 0.332,
+   "max": 0.478,
    "over": 0
   },
   "first_rank": {
    "n": 52,
-   "median": 0.16,
-   "max": 0.376,
+   "median": 0.161,
+   "max": 0.367,
    "over": 0
   },
   "goaded": {
@@ -2951,21 +3095,21 @@
   },
   "last_file": {
    "n": 5,
-   "median": 0.006,
-   "max": 0.014,
-   "over": 0
+   "median": 0.357,
+   "max": 0.511,
+   "over": 1
   },
   "long_rite": {
    "n": 52,
-   "median": 0,
-   "max": 0.039,
-   "over": 0
+   "median": 0.027,
+   "max": 0.936,
+   "over": 8
   },
   "numbed": {
    "n": 52,
-   "median": 0.179,
-   "max": 0.575,
-   "over": 1
+   "median": 0.182,
+   "max": 0.555,
+   "over": 2
   },
   "pyre_tender": {
    "n": 52,
@@ -2981,14 +3125,14 @@
   },
   "scorched_grip": {
    "n": 52,
-   "median": 0.005,
-   "max": 0.068,
+   "median": 0.085,
+   "max": 0.406,
    "over": 0
   },
   "slack_water": {
    "n": 52,
-   "median": 0.267,
-   "max": 0.341,
+   "median": 0.264,
+   "max": 0.339,
    "over": 0
   },
   "snuffed": {
@@ -2999,8 +3143,8 @@
   },
   "tarred_through": {
    "n": 52,
-   "median": 0.016,
-   "max": 0.053,
+   "median": 0.197,
+   "max": 0.317,
    "over": 0
   },
   "worrier": {
@@ -3015,1099 +3159,11 @@
    "ground": "muster_barrows",
    "four": "tank",
    "plain": 666,
-   "open": 671.3,
-   "delta": 5.3,
-   "se": 3.1,
+   "open": 680.2,
+   "delta": 14.2,
+   "se": 3.2,
    "depth": [
     16,
-    16
-   ],
-   "kits": [
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "bailey_stand",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "muster_barrows",
-   "four": "mixed",
-   "plain": 608.2,
-   "open": 609.8,
-   "delta": 1.8,
-   "se": 3.5,
-   "depth": [
-    10,
-    10
-   ],
-   "kits": [
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "muster_barrows",
-   "four": "axes",
-   "plain": 604.1,
-   "open": 610.4,
-   "delta": 6.3,
-   "se": 1.8,
-   "depth": [
-    9,
-    10
-   ],
-   "kits": [
-    [
-     {
-      "id": "worrier",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "worrier",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     },
-     {
-      "id": "captains_due",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "hasks_ford",
-   "four": "tank",
-   "plain": 649.3,
-   "open": 649.8,
-   "delta": 0.5,
-   "se": 0.3,
-   "depth": [
-    20,
-    20
-   ],
-   "kits": [
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "last_file",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "hasks_ford",
-   "four": "mixed",
-   "plain": 600.3,
-   "open": 606.1,
-   "delta": 6,
-   "se": 2.5,
-   "depth": [
-    11,
-    12
-   ],
-   "kits": [
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "hasks_ford",
-   "four": "axes",
-   "plain": 596.9,
-   "open": 602.5,
-   "delta": 5.5,
-   "se": 2.1,
-   "depth": [
-    11,
-    12
-   ],
-   "kits": [
-    [
-     {
-      "id": "worrier",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "the_slake",
-   "four": "tank",
-   "plain": 138.8,
-   "open": 143,
-   "delta": 3.8,
-   "se": 1.2,
-   "depth": [
-    19,
-    20
-   ],
-   "kits": [
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "last_file",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "the_slake",
-   "four": "mixed",
-   "plain": 98.9,
-   "open": 107.1,
-   "delta": 8.3,
-   "se": 2.1,
-   "depth": [
-    10,
-    12
-   ],
-   "kits": [
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "rams_head",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "pyre_field",
-   "four": "tank",
-   "plain": 95,
-   "open": 98.4,
-   "delta": 3.2,
-   "se": 2.4,
-   "depth": [
-    17,
-    18
-   ],
-   "kits": [
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "last_file",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "goaded",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "pyre_field",
-   "four": "mixed",
-   "plain": 55.9,
-   "open": 55.7,
-   "delta": -0.3,
-   "se": 2.6,
-   "depth": [
-    11,
-    11
-   ],
-   "kits": [
-    [
-     {
-      "id": "snuffed",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "goaded",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "scorched_grip",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "carters_flight",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ]
-   ]
-  },
-  {
-   "ground": "krells_hold",
-   "four": "tank",
-   "plain": 101.7,
-   "open": 105.2,
-   "delta": 3.5,
-   "se": 1.6,
-   "depth": [
-    17,
     17
    ],
    "kits": [
@@ -4129,47 +3185,19 @@
       "rank": 3
      },
      {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
       "id": "scorched_grip",
       "rank": 3
      },
      {
       "id": "numbed",
       "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
      },
      {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
-      "rank": 3
-     }
-    ],
-    [
-     {
-      "id": "file_breaker",
-      "rank": 3
-     },
-     {
-      "id": "first_rank",
-      "rank": 3
-     },
-     {
-      "id": "slack_water",
-      "rank": 3
-     },
-     {
-      "id": "numbed",
+      "id": "captains_due",
       "rank": 3
      }
     ],
@@ -4187,21 +3215,81 @@
       "rank": 3
      },
      {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
       "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
       "rank": 3
      }
     ]
    ]
   },
   {
-   "ground": "krells_hold",
+   "ground": "muster_barrows",
    "four": "mixed",
-   "plain": 42.3,
-   "open": 47.5,
-   "delta": 5.2,
-   "se": 2.3,
+   "plain": 608.2,
+   "open": 614.8,
+   "delta": 6.7,
+   "se": 3.9,
    "depth": [
-    11,
+    10,
     11
    ],
    "kits": [
@@ -4219,11 +3307,19 @@
       "rank": 3
      },
      {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
       "id": "scorched_grip",
       "rank": 3
      },
      {
       "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
       "rank": 3
      }
     ],
@@ -4241,6 +3337,244 @@
       "rank": 3
      },
      {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "muster_barrows",
+   "four": "axes",
+   "plain": 604.1,
+   "open": 608.7,
+   "delta": 4.7,
+   "se": 3.9,
+   "depth": [
+    9,
+    10
+   ],
+   "kits": [
+    [
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "hasks_ford",
+   "four": "tank",
+   "plain": 649.3,
+   "open": 649.8,
+   "delta": 0.5,
+   "se": 0.5,
+   "depth": [
+    20,
+    20
+   ],
+   "kits": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "last_file",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
       "id": "numbed",
       "rank": 3
      }
@@ -4251,11 +3585,373 @@
       "rank": 3
      },
      {
-      "id": "first_rank",
+      "id": "tarred_through",
       "rank": 3
      },
      {
       "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "hasks_ford",
+   "four": "mixed",
+   "plain": 600.3,
+   "open": 605.7,
+   "delta": 5.5,
+   "se": 2.9,
+   "depth": [
+    11,
+    12
+   ],
+   "kits": [
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "hasks_ford",
+   "four": "axes",
+   "plain": 596.9,
+   "open": 603.1,
+   "delta": 5.8,
+   "se": 3,
+   "depth": [
+    11,
+    12
+   ],
+   "kits": [
+    [
+     {
+      "id": "worrier",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "the_slake",
+   "four": "tank",
+   "plain": 138.8,
+   "open": 143.8,
+   "delta": 4.7,
+   "se": 0.6,
+   "depth": [
+    19,
+    20
+   ],
+   "kits": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "last_file",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
       "rank": 3
      },
      {
@@ -4278,6 +3974,630 @@
      },
      {
       "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "the_slake",
+   "four": "mixed",
+   "plain": 98.9,
+   "open": 112.3,
+   "delta": 13.3,
+   "se": 2.7,
+   "depth": [
+    10,
+    13
+   ],
+   "kits": [
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "rams_head",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "pyre_field",
+   "four": "tank",
+   "plain": 95,
+   "open": 105.5,
+   "delta": 10.2,
+   "se": 2.1,
+   "depth": [
+    17,
+    19
+   ],
+   "kits": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "last_file",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "pyre_field",
+   "four": "mixed",
+   "plain": 55.9,
+   "open": 64.9,
+   "delta": 8.8,
+   "se": 2.8,
+   "depth": [
+    11,
+    12
+   ],
+   "kits": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "goaded",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "krells_hold",
+   "four": "tank",
+   "plain": 101.7,
+   "open": 114.3,
+   "delta": 12.5,
+   "se": 1.5,
+   "depth": [
+    17,
+    18
+   ],
+   "kits": [
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "last_file",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     }
+    ]
+   ]
+  },
+  {
+   "ground": "krells_hold",
+   "four": "mixed",
+   "plain": 42.3,
+   "open": 48.3,
+   "delta": 5.8,
+   "se": 2.4,
+   "depth": [
+    11,
+    11
+   ],
+   "kits": [
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "snuffed",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
       "rank": 3
      },
      {

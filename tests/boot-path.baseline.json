@@ -396,6 +396,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/boot-path-cut: the switch-on panels (Temper, the Imbue block, Carry over, the Talents tab's card) moved behind import() on need; the town's game list now names other chunk hashes, so the published src/app/game-modules.js on the sign-in stage gzips 1 byte larger (134,499 vs 134,498), no code added to sign-in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134500,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
       }
     ],
     "town": [
@@ -1374,6 +1382,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/trait-buffs: five Trait tooltips name their new lines (src/data/traits.js on the town stage: 3 bytes shorter as written, a few bytes more after gzip)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834875,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
       }
     ]
   }

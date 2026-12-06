@@ -299,7 +299,13 @@ const SEED = '-4611686018427387904';
    bar rows drop it and Spring Tide's slot moves 8 -> 7 (warrens-4's settle-1 members diffed against origin/main: that row and that index, nothing
    else). Undertow never fired in a party and Green Sickness's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
    none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
-/* NOT RE-PINNED (lane/sig-flame, 2026-12-06, the cloud branch merged over main 7489b59756): the old Inner Flame skill's regen retired
+/* RE-PINNED 2026-12-05 (lane/talents-ux, QA pass 18 P2-8: the Healer's alone rule never fired), A BALANCE DIAL MEANT TO MOVE THEM: warrens-4, glade-4
+   and sewer-2 from settle 1, world, timeline and tally (kills 245 -> 256, 520 -> 559, 108 -> 111); glade-1-kite (no Healer) and muster-steps-4 held
+   whole. Cause: the Healer's default Green Sickness waits on mana at least 40%, not 78% (src/data/rule-subjects.js SICKNESS_WHEN), so a pinned
+   Healer casts it between heals and the packs die sooner. The lane's other engine change (src/core/talents.js: the suggested road follows the
+   bar) moves none: no pinned hero's settle hands the engine a build or a standing rule. Proof: this tree with SICKNESS_WHEN back on 78 holds all
+   five old pins (exit 0). */
+/* NOT RE-PINNED (lane/sig-flame, 2026-12-06, the cloud branch merged over main 7489b59756, then 03ac4ca36f): the old Inner Flame skill's regen retired
    (02-architecture.md 2b, 1153-retire-old-flame-regen.sql) and every hero recovers at src/core/vitals.js REGEN_BASE_PM 1019, the rate the
    old skill's Level 1 gave every untrained hero, so every pin above holds as main left it (exit 0, 14 mutants caught). The cloud branch had
    the base at 1000 and moved warrens-4's kills 245 -> 240; that dial left two bands (level-curve C7, lineup-v4 V4-1) and is not shipped. */

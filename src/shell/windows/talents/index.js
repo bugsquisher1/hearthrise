@@ -27,6 +27,7 @@ import { nodeStates, routeTo, nextSuggested, vowsOf } from '../../../core/talent
 import { talentsOf } from '../../../session/talent-sections.js';
 import { setTalentAuto, spendTalent } from '../../../session/talent-intents.js';
 import { equipmentOf } from '../../../session/item-sections.js';
+import { huntOf } from '../../../session/hunt-sections.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole } from '../../../render/format.js';
 import { runIntent } from '../../intent-words.js';
@@ -64,7 +65,7 @@ export function renderBody(ctx) {
     + '<div class="rdw-band">'
     + '<p class="rdw-stat"><span></span><b class="rdw-points"></b></p><p class="rdw-stat"><span></span><b class="rdw-vows"></b></p>'
     /* the band's one toggle (18 section 8): the standing rule, as the server holds it */
-    + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button>'
+    + '<button type="button" class="hh-tool rdw-auto" data-hs-act="rd-auto" aria-pressed="false"></button><span class="hs-note rdw-auto-why"></span>'
     /* the phone's way to the sheet with nothing picked (the plan's rows): the desktop's card always stands beside the map */
     + '<button type="button" class="hh-tool rdw-sheet-open" data-hs-act="rd-sheet" aria-expanded="false"></button>'
     + '<span class="rdw-gap"></span>'
@@ -131,11 +132,16 @@ export function patchBody(body, ctx) {
   text(bandStats[1].querySelector('span'), t('talents.vows_label'));
   text(root.querySelector('.rdw-vows'), t('talents.vows_of', { held: whole(vw.held), open: whole(vw.open) }));
   /* Spend as suggested, the standing rule: pressed exactly while the SERVER's section says it is on (`auto`), never flipped by the
-     press itself; off while a press is out (its busy line says so) */
+     press itself, its state in its own label (the Talents tab's same control: lane/talents-ux, QA pass 18 P2-1/P2-2); off while the hero
+     hunts (every Talents verb answers hunt_open then: the line beside it says so) and while a press is out (its busy line says so) */
+  const open = huntOf(cs);
+  const hunting = !!open && !open.ended;
+  const on = !!(tl && tl.auto);
   const go = root.querySelector('[data-hs-act="rd-auto"]');
-  text(go, t('talents.spend_suggested'));
-  attr(go, 'aria-pressed', String(!!(tl && tl.auto)));
-  prop(go, 'disabled', sc.pending);
+  text(go, t(on ? 'talents.auto_on' : 'talents.auto_off'));
+  attr(go, 'aria-pressed', String(on));
+  prop(go, 'disabled', hunting || sc.pending);
+  text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '');
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');
   text(sheet, t('talents.plan_label'));
   attr(sheet, 'aria-expanded', String(sc.sheet && !sc.sel));

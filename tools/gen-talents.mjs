@@ -40,8 +40,10 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* ARMING (lane/arm-talents-temper, 2026-12-05): with TALENT_RULES.live true the next OUT_NAME is a NEW forward file (node tools/new-migration.mjs
    <slug> --generated): 1064 is APPLIED history. A lit file carries a §0 that refuses a chain without 1141-talents-armed.sql (the settle's read)
    and VERIFY(e), and applies after the hr-accrue that plays the standing rule (EDGE-ORDER: after). A dark file is 1064's bytes.
-   LIT (lane/undertow-road, 2026-12-05): 1151-talents-live-catalogue, after 1141 and the Undertow cut (1148-1150: every live move has its road). */
-export const OUT_NAME = '1151-talents-live-catalogue.generated.sql';
+   LIT (lane/undertow-road, 2026-12-05): 1151-talents-live-catalogue, after 1141 and the Undertow cut (1148-1150: every live move has its road).
+   THE ROAD FOLLOWS THE BAR (lane/talents-ux, 2026-12-05, QA pass 18 P2-4): 1154-talents-bar-road-catalogue, hr_talent_suggest walking the roads
+   of each weapon's default bar first (src/core/talents.js roadsFor and barMovesOf). */
+export const OUT_NAME = '1154-talents-bar-road-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -130,7 +132,8 @@ export function buildSql(r) {
 --                          from ${R.pointFrom}, vow slots at ${R.vowSlots.join(' / ')}, ${R.maxBorrowed} borrowed moves, ${R.savedMax} saved builds
 --   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth, seven countries, nine borders)
 --   hr_talent_options      ${r.options.length} options, each lent move with the Level it opens at
---   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow
+--   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow; the roads of
+--                          the moves each weapon's default bar casts first (src/core/talents.js barMovesOf), then the rest in map order
 --   hr_talent_open         ${r.open.length} open roads, hr_talent_disciplines ${r.disciplines.length} role keys
 -- HELD: ${r.held.length} rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 ${heldText}

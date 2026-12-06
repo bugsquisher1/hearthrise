@@ -6,12 +6,14 @@
 //   talentsSectionOf(sec)          the section normalized (the one reader of its shape), or null
 //   talentsOf(cs, roleKey, plan)   the section through talentsSectionOf, plus the next fork on the suggested road (display only), or null
 //                                  while the switch is off (the server projects null) or for no hero
+//   spentByRoad(nodes)             what a build has spent, a row a road (its points and picks), for the Talents tab's Spent list
 // The section's shape (hr_talents_view): { live, level, points, spent, nodes, auto, plan_hunt, borrowed: [{ move, opens_at, open }],
 // vow_slots, builds: { hunt_id: nodes }, reset }. `plan_hunt` (1073-talents-plan-server.sql) is read by company-sections.js planGroundOf,
 // the one reading of the plan's ground. A client-only reader: the engine reads only `nodes` (hunt-settle.js memberInput), so this lives
 // here and not in src/core (lane/r-ui-roads-2: it left the edge payload).
 // ════════════════════════════════════════════════════════════════════════
-import { nextFork, normalize, pointsAt, pointsSpent, vowSlotsAt } from '../core/talents.js';
+import { nextFork, normalize, optionOf, pointsAt, pointsSpent, vowSlotsAt } from '../core/talents.js';
+import { NODE_INDEX, TALENT_NODES } from '../data/talents.js';
 import { disciplineOf } from '../data/hunt-roles.js';
 
 const PLANS = new Set(['party', 'solo']);
@@ -46,6 +48,30 @@ export function talentsSectionOf(sec) {
     auto: PLANS.has(sec.auto) ? sec.auto : null,
     builds,
   };
+}
+
+/**
+ * WHAT A BUILD HAS SPENT, road by road (lane/talents-ux, QA pass 18 P2-1: "Points: 0" and a fork already picked, with nothing saying where
+ * the points went). `nodes` is the server's build; one row a move's road in map order, { move, points, picks: [option names] }, and one
+ * row each for a node of no road (a vow, a town, a hybrid, the crossing: { node, name, points: 1, picks }). Display only.
+ * @returns {{ move: string|null, node: string|null, name: string|null, points: number, picks: string[] }[]}
+ */
+export function spentByRoad(nodes) {
+  const b = normalize(nodes);
+  const rows = [], byMove = new Map();
+  for (const n of TALENT_NODES) {
+    if (!Object.prototype.hasOwnProperty.call(b, n.id)) continue;
+    const v = b[n.id];
+    const pts = n.kind === 'open' ? v : 1;
+    const pick = typeof v === 'string' ? optionOf(NODE_INDEX[n.id], v) : null;
+    if (typeof n.move === 'string' && n.move) {
+      let r = byMove.get(n.move);
+      if (!r) { r = { move: n.move, node: null, name: null, points: 0, picks: [] }; byMove.set(n.move, r); rows.push(r); }
+      r.points += pts;
+      if (pick) r.picks.push(pick.n);
+    } else rows.push({ move: null, node: n.id, name: n.n || null, points: pts, picks: pick ? [pick.n] : [] });
+  }
+  return rows;
 }
 
 /* One parse per envelope: the section object is replaced whole by each envelope. */

@@ -41,7 +41,7 @@ import { dropWhereWords, dropPlaceOf, isRareItem } from './hunt-ground-facts.js'
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
-import { SIGNATURES } from '../data/signatures.js';
+import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
 import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
@@ -124,6 +124,18 @@ export function kindWords(id, piece) {
 export function signatureRuleOf(id, piece) {
   const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
   return sid ? SIGNATURES[sid].tip || '' : '';
+}
+
+/** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said
+    "Dropped by Barrow Pikeman", its base's, where its home is the Barrow Knight, muster_knight). "Dropped by Barrow Knight at The Muster Barrows", "The Hearth
+    Chest, Gold key"; '' for no Signature or one that drops nowhere (src/data/signatures.js SIGNATURE_DROPS). */
+export function signatureSourceOf(piece) {
+  const sid = piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURE_DROPS, piece.signature) && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const d = sid ? SIGNATURE_DROPS[sid] : null, home = sid ? SIGNATURES[sid].home : null;
+  if (!d || !home) return '';
+  if (typeof d.chest === 'string') return t('item.sig_from_chest', { key: d.chest.charAt(0).toUpperCase() + d.chest.slice(1) });
+  const mon = home.kind === 'monster' ? MONSTERS[home.id] : null;
+  return mon ? t('item.sig_from', { monster: mon.name, place: huntName(d.ground) }) : '';
 }
 
 /** Where it comes from, in plain words. */

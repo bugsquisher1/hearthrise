@@ -21,6 +21,9 @@ export const ITEM_TEXT = Object.freeze({
   /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
   sig_limit: 'Limit',
   sig_one: 'One active per hero (first equipped)',
+  /* where a Signature piece comes from: its own home (src/shell/item-lore.js signatureSourceOf) */
+  sig_from: 'Dropped by {monster} at {place}',
+  sig_from_chest: 'The Hearth Chest, {key} key',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',

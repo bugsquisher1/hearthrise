@@ -12,7 +12,7 @@
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { whole, gold } from '../../render/format.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { standingOf } from '../item-standing.js';
@@ -86,7 +86,9 @@ export function tipHtml(id, o) {
   if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small>' + esc(wt.text) + '</p>';
   const need = needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
-  const src = sourcesOf(id, opt.offers);
+  /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
+  const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
+  const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>Comes from</small>' + esc(src.join('. ')) + '</p>';
   h += '<p class="hw-tip-line"><small>Used for</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an

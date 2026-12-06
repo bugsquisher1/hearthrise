@@ -33,7 +33,8 @@ export function hearthModel(flame, bag, pending) {
     title: t('hearth.title_level', { level: whole(flame.level) }),
     height: flame.room === null ? '' : t('hearth.height', { now: tenth(flame.height), room: tenth(flame.room) }),
     chance: t('hearth.chance', { pct: whole(Math.round(flame.luckPm / 10)) }),
-    burns: burnMpts > 0 ? t('hearth.burns', { n: tenth(burnMpts) }) : '',
+    /* only a burn the panel can show: under a tenth of a point it would read "Burns 0 an hour" (lane/sig-flame visual gate) */
+    burns: burnMpts >= 100 ? t('hearth.burns', { n: tenth(burnMpts) }) : '',
     full,
     remains: Object.freeze(remains),
     keeps: Object.freeze(STOKE_KEEPS.map((k) => Object.freeze({ keep: k, label: t('hearth.keep_' + k), on: k === flame.keep, can: !pending && k !== flame.keep }))),

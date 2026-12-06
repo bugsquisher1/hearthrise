@@ -88,6 +88,9 @@ async function pure(base) {
   if (HM.hearthModel(FS.flameOf(dark), bag, false) !== null) out.push('FC-3 a dark section shows a panel');
   const cold = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 0, luck_pm: 0 } })), [], false);
   if (cold.burns !== '' || cold.chance !== 'Rare chance +0%' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
+  /* a fire a few Bones high burns under a tenth an hour: no "Burns 0 an hour" line (lane/sig-flame visual gate: 6 Big Bones, 60 milli-points) */
+  const ember = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 60, luck_pm: 0 } })), [], false);
+  if (ember.burns !== '') out.push('FC-3 a fire under a tenth of a point an hour reads ' + JSON.stringify(ember.burns));
 
   /* FC-4 THE TWO PRESSES (src/session/flame-intents.js): each names only the item, the count, the slot and a key (or the rule with its one
      changed part); the answer's envelope is the hero, the account's other heroes are read again; a refusal says the server's code */
@@ -126,6 +129,7 @@ async function pure(base) {
 const MUTANTS = [
   ['the panel shows the fire\'s height past the room', 'src/shell/hearth-model.js', 'const full = flame.room !== null && flame.height >= flame.room;', 'const full = false;'],
   ['the panel rounds the height up', 'src/shell/hearth-model.js', 'const d = Math.floor(Math.max(0, Number(mpts) || 0) / 100);', 'const d = Math.ceil(Math.max(0, Number(mpts) || 0) / 100);'],
+  ['the panel says a fire burns 0 an hour', 'src/shell/hearth-model.js', 'burns: burnMpts >= 100 ?', 'burns: burnMpts > 0 ?'],
   ['the panel offers wood to the fire', 'src/shell/hearth-model.js', "filter((r) => r && Object.hasOwn(flame.fuel, r.id) &&", 'filter((r) => r &&'],
   ['a press in flight leaves Burn on', 'src/shell/hearth-model.js', 'canBurn: !full && !pending', 'canBurn: !full'],
   ['the stoke on the server\'s target can be pressed again', 'src/shell/hearth-model.js', 'can: !pending && k !== flame.keep', 'can: !pending'],

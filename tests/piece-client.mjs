@@ -41,7 +41,7 @@
 //         price; CONTROL: a plain stack still reads the shop's bid each
 //   PC-9  THE CHEST'S SIGNATURE IN THE BROWSER (1161-chest-signatures.sql): a key row reads the Signatures its lock finds as the server sent
 //         them (a malformed row dropped, none while dark); the open's answer names each key's Signature and its piece (a malformed name
-//         or a piece with no Signature reads none); the reveal rises the found piece's base (an outfit still leads), the loot leads with
+//         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece its lock); the reveal rises the found piece's base (an outfit still leads), the loot leads with
 //         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -253,6 +253,16 @@ async function pure(base) {
   const where = PW.foundWords({ ground: 'great_hearth', depth: 1, il: 100 });
   if (where !== 'Item Level 100 · The Hearth Chest') out.push('PC-9 a chest piece says it was found at ' + JSON.stringify(where));
   if (!TX.hasText('tower.signature_chance')) out.push('PC-9 the key\'s tip has no words for a Signature\'s chance');
+  /* a Signature piece's card says where IT comes from, its home, not its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade
+     read "Dropped by Barrow Pikeman", the mithril sword's); a chest piece names its lock; a Rare keeps its base's line (CONTROL) */
+  const IT = await u('src/shell/windows/item-tip.js');
+  const fromOf = (html) => (html.match(/<small>Comes from<\/small>([^<]*)/) || [])[1] || null;
+  const blade = fromOf(IT.tipHtml('mithril_sword', { piece: { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [], il: 60, ground: 'muster_barrows', depth: 7 } }));
+  if (blade !== 'Dropped by Barrow Knight at The Muster Barrows') out.push('PC-9 a Signature\'s card says it comes from ' + JSON.stringify(blade));
+  const chain = fromOf(IT.tipHtml('ember_necklace', { piece: { id: B, base: 'ember_necklace', rarity: 'signature', signature: 'lock_keepers_chain', traits: [], il: 100, ground: 'great_hearth', depth: 1 } }));
+  if (chain !== 'The Hearth Chest, Gold key') out.push('PC-9 a chest Signature\'s card says it comes from ' + JSON.stringify(chain));
+  const rareFrom = fromOf(IT.tipHtml('mithril_sword', { piece: { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }], il: 60, ground: 'muster_barrows', depth: 3 } }));
+  if (!rareFrom || /Barrow Knight /.test(rareFrom)) out.push('PC-9 (CONTROL) a Rare\'s card no longer reads its base\'s source: ' + JSON.stringify(rareFrom));
   return out;
 }
 
@@ -279,6 +289,7 @@ const MUTANTS = [
   ['the account copy carries no pieces', 'src/session/item-sections.js', "pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null } : null;", 'pieces: null } : null;'],
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
   ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
+  ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
   ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece });', 'ground: heroGroundOf(st.cs), piece: null });'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],
   ['a key row drops its Signatures', 'src/session/tower-sections.js', 'outfits: Object.freeze(outfits), signatures: Object.freeze(signatures),', 'outfits: Object.freeze(outfits), signatures: Object.freeze([]),'],

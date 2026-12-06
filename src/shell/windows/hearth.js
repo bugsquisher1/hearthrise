@@ -28,7 +28,7 @@ const scratchOf = (cs) => {
   return s;
 };
 
-const rowHtml = () => '<li class="hf-row"><span class="hf-item"></span>'
+const rowHtml = () => '<li class="hfl-row"><span class="hfl-item"></span>'
   + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn')) + '</button></li>';
 
 /** The skeleton (built once per opening). */
@@ -36,11 +36,11 @@ export function renderHearth() {
   const segs = STOKE_KEEPS.map((k) => '<button type="button" class="hh-seg" data-hs-act="flame-keep" data-keep="' + esc(k) + '">'
     + esc(t('hearth.keep_' + k)) + '</button>').join('');
   return '<div class="hw-hearth">'
-    + '<h3 class="hw-ledger-head is-on hf-title"></h3>'
-    + '<p class="hs-note hf-height"></p><p class="hs-note hf-chance"></p><p class="hs-note hf-burns"></p><p class="hs-note hf-full"></p>'
+    + '<h3 class="hw-ledger-head is-on hfl-title"></h3>'
+    + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-chance"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-full"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
-    + '<ul class="hf-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hf-none">' + esc(t('hearth.remains_none')) + '</p>'
-    + '<p class="hs-note hf-stoke">' + esc(t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
+    + '<ul class="hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
+    + '<p class="hs-note hfl-stoke">' + esc(t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span> <small>' + esc(t('hearth.stoke_note')) + '</small></p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -53,19 +53,19 @@ renderHearth.patch = function patchHearth(body, ctx) {
   const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
   attr(root, 'hidden', m ? null : '');
   if (!m) return;
-  text(root.querySelector('.hf-title'), m.title);
-  text(root.querySelector('.hf-height'), m.height);
-  text(root.querySelector('.hf-chance'), m.chance);
-  const burns = root.querySelector('.hf-burns');
+  text(root.querySelector('.hfl-title'), m.title);
+  text(root.querySelector('.hfl-height'), m.height);
+  text(root.querySelector('.hfl-chance'), m.chance);
+  const burns = root.querySelector('.hfl-burns');
   text(burns, m.burns);
   attr(burns, 'hidden', m.burns ? null : '');
-  const full = root.querySelector('.hf-full');
+  const full = root.querySelector('.hfl-full');
   text(full, m.full ? t('hearth.full') : '');
   attr(full, 'hidden', m.full ? null : '');
-  rows(root.querySelector('.hf-remains'), m.remains, {
+  rows(root.querySelector('.hfl-remains'), m.remains, {
     key: (r) => r.id, build: () => element(ctx.doc, rowHtml()),
     patch: (li, r) => {
-      text(li.querySelector('.hf-item'), whole(r.qty) + ' ' + r.name);
+      text(li.querySelector('.hfl-item'), whole(r.qty) + ' ' + r.name);
       const b = li.querySelector('[data-hs-act="flame-burn"]');
       attr(b, 'data-item', r.id);
       attr(b, 'aria-label', t('hearth.burn_label', { item: r.name }));
@@ -73,7 +73,7 @@ renderHearth.patch = function patchHearth(body, ctx) {
       prop(b, 'disabled', sc.pending || m.full);
     },
   });
-  cls(root.querySelector('.hf-none'), 'is-on', m.remains.length === 0);
+  cls(root.querySelector('.hfl-none'), 'is-on', m.remains.length === 0);
   for (const b of root.querySelectorAll('[data-hs-act="flame-keep"]')) {
     const k = m.keeps.find((x) => x.keep === b.getAttribute('data-keep'));
     attr(b, 'aria-pressed', String(!!(k && k.on)));

@@ -405,9 +405,7 @@ export function createCanvasBackend(o) {
       for (const l of lines) ctx.fillText(l.text, x, l.y);
     }
     ctx.globalAlpha = 1;
-    /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate, so
-       a number never prints on a name (lane/hunt-polish 12-06: the hero's damage, food and ability words sat on "Ovlap") */
-    const nameTop = new Map();
+    const nameTop = new Map();   // floats lift clear of their unit's name plate (lane/hunt-polish 12-06)
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
     for (const f of list.floats || []) {
       const big = f.kind === 'kill' || f.big;

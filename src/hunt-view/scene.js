@@ -6,8 +6,7 @@
 // out comes the state src/world/core/compose.js draws: the viewed hero, every
 // other unit, the floating numbers, the effects and the bleed badges.
 //
-// THE RULES (Tyler 10-18: rendering timing is independent of simulation and
-// persistence)
+// THE RULES (Tyler 10-18: rendering timing is independent of simulation and persistence)
 //   S1 every position, walk frame and facing is a function of the frame time
 //      and the timeline alone: a unit walks its 8-way cycle with its frame
 //      chosen by the distance it has walked (VW-11), never by frames drawn, so
@@ -31,19 +30,14 @@
 //      drops it, and the timeline with it (timeline.js T11, refused while it still
 //      holds a step or an event to play), so a long hunt walks only the units on
 //      screen each frame, never every monster it ever spawned.
-//   S9 THE SERVER'S DEAD STAY DOWN: once the screen has reached the snapshot's instant, a
-//      monster the snapshot lists dead is dead on screen too, whatever the timeline last
-//      held of it: drawn standing on a current frame it falls there, else it is gone (S7).
-//      Switched back to a hero, the monsters killed meanwhile stood (at their last drawn
-//      HP, or at 0: an empty bar) until a restart felled them anew (e-20261021-mobs, Andy #65).
+//   S9 THE SERVER'S DEAD STAY DOWN: once the screen has reached the snapshot's instant, a monster the snapshot lists dead is dead on screen
+//      too, whatever the timeline last held: drawn standing on a current frame it falls there, else it is gone (S7). Switched back to a hero,
+//      the monsters killed meanwhile used to stand until a restart felled them (e-20261021-mobs, Andy #65).
 //   S11 A HERO WHO LEFT IS GONE: once the screen has reached the snapshot's instant, a hero unit the hunt no longer holds (hero-roster.js
 //      R2) is not drawn, and the timeline drops it. Its corpse, if it died, lies as ever.
-//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero (standing or fallen) is drawn
-//      STAGGER tiles to one side, so a body taller than its tile never stacks on the hero's head or hides his legs (a Thicket
-//      creature on the hero's head, a Muster pauper under him). Display only: the track keeps the server's tile, the shift
-//      eases with the distance to that spot (no pop as it walks in), and a corpse lies where it was drawn standing. Its sparks, bolts and
-//      floats meet it where it is DRAWN (lane/hunt-polish 12-06), and frame().fall tells the World pane how long the viewed hero's fall
-//      has left (session/fall-hold.js: the town and the Defeated card wait for it).
+//   S12 SIDE BY SIDE (lane/hunt-overlap 12-06): a standing monster on the tile straight north or south of a hero is drawn STAGGER tiles
+//      aside, so a tall body never stacks on the hero. Display only: the track keeps the server tile, the shift eases in, a corpse lies where
+//      drawn, its sparks and floats meet it where DRAWN, and frame().fall tells the pane the viewed hero's fall time left (session/fall-hold.js).
 //   S10 THE ANIMATION HOOK (clip-hook.js H1-H4): a standing unit swings on its own blow event,
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.

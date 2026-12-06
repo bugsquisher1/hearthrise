@@ -105,6 +105,9 @@ export function groundRow(o) {
   }, o || {});
 }
 
+/* The party set down in the east room's south-west corner, P0 (the route's first pull) the only pack on its way. */
+export const EAST_ROOM_START = () => groundRow({ start: [[11, 6], [10, 6], [11, 5], [10, 5]] });
+
 export const hero = (M, id, x, y, o) => M.worldstate.makeUnit(Object.assign(
   { id, side: 'hero', kind: 'hero', pocket: null, alive: true, hp: 30, maxHp: 30, x, y, fx: x, fy: y, speed: 3200 }, o || {}));
 export const mon = (M, id, pocket, x, y, o) => M.worldstate.makeUnit(Object.assign(
@@ -160,9 +163,12 @@ export function member(M, key, o) {
 
 /** A two-hero party on the h1 ground: a real cycling world (hunt-spawn.newHuntWorld: packs spawned, phase travel). */
 export function spanFixture(M, seed, o) {
-  const ground = groundRow();
-  const grid = gridOf(M);
   const x = o || {};
+  /* `ground` (o.ground): another ground row on the same map, e.g. the party set down in the east room (EAST_ROOM_START), where no pack
+     stands on its way to P0 (from the corridor its walk passes the corridor's rat and the west room's slime, and a pack on the way is
+     pulled there: src/core/hunt/pull-cycle.js packOnTheWay) */
+  const ground = x.ground || groundRow();
+  const grid = gridOf(M);
   const members = x.members || [member(M, 'a', { unitId: 1, seat: 0 }), member(M, 'b', { unitId: 2, seat: 1 })];
   const w = M.spawn.newHuntWorld(ground, grid, members.filter((m) => m.unitId !== null)
     .map((m) => Object.assign({ role: m.hero.role, maxHp: m.state.playerMaxHp, maxMana: m.state.playerMaxMana }, m.snapshot(m.state))));

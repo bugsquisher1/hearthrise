@@ -309,6 +309,15 @@ const SEED = '-4611686018427387904';
    (02-architecture.md 2b, 1155-retire-old-flame-regen.sql) and every hero recovers at src/core/vitals.js REGEN_BASE_PM 1019, the rate the
    old skill's Level 1 gave every untrained hero, so every pin above holds as main left it (exit 0, 14 mutants caught). The cloud branch had
    the base at 1000 and moved warrens-4's kills 245 -> 240; that dial left two bands (level-curve C7, lineup-v4 V4-1) and is not shipped. */
+/* RE-PINNED 2026-12-06 (lane/engine-movement, the combat-movement QA and Tyler's "the party walked right past the swarm of bats"), A RULE
+   MEANT TO MOVE THEM: all five from settle 1, world, timeline and tally (kills warrens-4 256 -> 256, glade-4 559 -> 536, glade-1-kite
+   148 -> 149, sewer-2 111 -> 111, muster-steps-4 171 -> 190). Causes, all in src/core/hunt: a ranged hero in range stops to shoot and a
+   kiter steps off only a monster in melee, to a claimed tile it walks to the end, never back past its chaser (roles.js keepDistance,
+   stepAway, rangedPos); no hero stops on a tile another holds (movement.js standable); a follower nearer the leader than its trail tile
+   waits (movement.js followTrail); the leader's way in goes round the monsters standing now (pull-cycle.js travel); a living pack on the
+   way that sees the leader is pulled there (pull-cycle.js packOnTheWay: Muster's pikemen, +19 kills). The balance matrix's subset across
+   all of it (2 seeds x 1 h, 339 cells): no band row into or out of its band by status count beyond RED 50 -> 51, ok 186 -> 185; kills an
+   hour +0.6 to +2.6% by style (the mage -0.4%). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

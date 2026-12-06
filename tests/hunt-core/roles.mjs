@@ -39,6 +39,9 @@ function boxFight(M, gid, p, at, o = {}) {
   const w = M.hs.newHuntWorld(ground, grid, [hero], { density: o.density || 8 });
   const k = w.units[0];
   for (const m of w.units) if (m.side === 'mon') { m.hp = 1e9; m.maxHp = 1e9; }
+  /* only P's pack stands: an undying pack on his way would be pulled there (pull-cycle.js packOnTheWay) and never fall */
+  w.units = w.units.filter((u) => u.side !== 'mon' || u.pocket === p);
+  w.packs.forEach((pk, q) => { if (q !== p) Object.assign(pk, { alive: false, respawnAtMs: 1e15 }); });
   w.routeIdx = ground.route.indexOf(p);
   if (at) {
     k.x = k.fx = at[0]; k.y = k.fy = at[1];
@@ -171,16 +174,18 @@ const cases = {
     if (!d.goal) return 'the Melee DPS has no goal';
     return Math.max(Math.abs(d.goal[0] - 13), Math.abs(d.goal[1] - 3)) === 1 ? null : 'the Melee DPS went for its own nearest, goal ' + JSON.stringify(d.goal);
   },
-  /* RO-04 / RO-06: a ranged hero's spot is at its distance from ITS OWN target, with sight, off every monster. */
+  /* RO-04 / RO-06: a ranged hero's spot is at its distance from ITS OWN target, with sight, off every monster. (It starts past its
+     band's far edge, 4.1 from its target at distance 2, so it must walk: inside it, it would stop to shoot where it stands,
+     ranged-stops-to-shoot.) */
   'ranged-distance-from-own-target': (M) => {
-    const k = H(M, 1, 10, 5, 'tank'); const r = H(M, 2, 17, 5, 'ranger', { dist: 3 });
+    const k = H(M, 1, 10, 5, 'tank'); const r = H(M, 2, 17, 5, 'ranger', { dist: 2 });
     const own = E(M, 4, 0, 18, 1, 1); const tankTarget = E(M, 3, 0, 11, 5, 1);
     const inst = fight(M, [k, r, tankTarget, own]);
     place(M, inst);
     if (r.target !== 4) return 'fixture: the ranger should target 4, it targets ' + r.target;
     if (!r.spot) return 'the ranger claimed no spot';
     const d = Math.hypot(r.spot[0] - own.x, r.spot[1] - own.y);
-    if (d < 2 || d > 4.2) return 'the spot is ' + d.toFixed(2) + ' from the ranger\'s own target, outside [2, 4.2]';
+    if (d < 1 || d > 3.2) return 'the spot is ' + d.toFixed(2) + ' from the ranger\'s own target, outside [1, 3.2]';
     if (!M.grid.los(inst.grid, { x: r.spot[0], y: r.spot[1] }, own)) return 'no line of sight from the spot';
     return gapOf(inst, r.spot[0], r.spot[1]) >= 2 ? null : 'the spot is next to a monster';
   },
@@ -227,6 +232,101 @@ const cases = {
     if (Math.hypot(gx - cx, gy - cy) - Math.hypot(11 - cx, 1 - cy) <= 0.5) return 'the retreat is not away from the pack: ' + JSON.stringify(mage.goal);
     if (gapOf(inst, gx, gy) < 2) return 'the retreat tile is next to a monster';
     return M.leash.inArea(inst, 0, gx, gy) ? null : 'the retreat tile is outside the pack area';
+  },
+  /* STOP TO SHOOT (Coordinator 2026-12-06, the combat-movement QA #5): a ranged hero in range of its target, inside its band's far
+     edge, nothing beside it, stands and claims its tile, even with the target nearer than its band (it backed off at every pull); a
+     monster beside it moves it. */
+  'ranged-stops-to-shoot': (M) => {
+    const r = H(M, 2, 16, 5, 'ranger', { dist: 5 });
+    const m = E(M, 3, 0, 13, 3, 1, { hp: 5000, maxHp: 5000 });
+    const inst = fight(M, [H(M, 1, 11, 3, 'tank'), r, m]);
+    place(M, inst);
+    if (r.target !== 3) return 'fixture: the ranger should target 3, it targets ' + r.target;
+    if (r.goal || r.path.length || JSON.stringify(r.spot) !== '[16,5]') return 'in range, 3.6 from its target (band 4 to 6.2), nothing beside it, the ranger walked: goal ' + JSON.stringify(r.goal) + ', spot ' + JSON.stringify(r.spot);
+    const r2 = H(M, 2, 16, 5, 'ranger', { dist: 5 });
+    const inst2b = fight(M, [H(M, 1, 11, 3, 'tank'), r2, E(M, 3, 0, 13, 3, 1, { hp: 5000, maxHp: 5000 }), E(M, 4, 0, 15, 4, 1, { hp: 5000, maxHp: 5000 })]);
+    place(M, inst2b);
+    if (!r2.goal || !r2.spot) return 'a monster beside the ranger and it stood: goal ' + JSON.stringify(r2.goal);
+    return gapOf(inst2b, r2.spot[0], r2.spot[1]) >= 2 ? null : 'it stepped off to a tile beside a monster: ' + JSON.stringify(r2.spot);
+  },
+  /* STOP TO SHOOT, A KITER (QA #1, #3): its target in range and no monster in melee, it stands, though a monster is inside its distance;
+     one beside it, it steps off, away from the pack, and claims the tile it walks to. */
+  'kiter-stands-until-pressed': (M) => {
+    const mage = H(M, 1, 16, 3, 'mage', { dist: 5, chase: false });
+    const inst = fight(M, [mage, E(M, 3, 0, 13, 3, 1, { hp: 5000, maxHp: 5000 })]);
+    place(M, inst);
+    if (mage.goal || mage.path.length || JSON.stringify(mage.spot) !== '[16,3]') return 'a monster 3 tiles off (distance 5), nothing in melee, the kiter walked: goal ' + JSON.stringify(mage.goal);
+    const m2 = H(M, 1, 16, 3, 'mage', { dist: 5, chase: false });
+    const i2 = fight(M, [m2, E(M, 3, 0, 15, 3, 1, { hp: 5000, maxHp: 5000 })]);
+    place(M, i2);
+    if (!m2.goal || !m2.spot || m2.spot[0] !== m2.goal[0] || m2.spot[1] !== m2.goal[1]) return 'a monster beside the kiter: it did not step off to a claimed tile (goal ' + JSON.stringify(m2.goal) + ', spot ' + JSON.stringify(m2.spot) + ')';
+    return m2.goal[0] > 15 && gapOf(i2, m2.goal[0], m2.goal[1]) >= 2 ? null : 'the step off is not away from the monster: ' + JSON.stringify(m2.goal);
+  },
+  /* NEVER BACK PAST ITS CHASER (QA #1: a lone healer ran a two-wide corridor end to end, turned at the wall and ran straight back past
+     the monster on its heels, every 3 s for minutes). In a two-wide dead end it steps off away from the monster; cornered, it stands. */
+  'kiter-never-runs-back-past-its-chaser': (M) => {
+    const LANE = ['##########', '#........#', '#........#', '##########'];
+    const grid = M.grid.makeGrid(10, 4, (x, y) => LANE[y][x] !== '#', (x, y) => LANE[y][x] === '#');
+    const ground = groundRow({ start: [[8, 1]], route: [0], pockets: [{ room: [1, 1, 8, 2], spawns: [{ monster: 'rat', x: 6, y: 1 }] }] });
+    const lane = (hx, hy, mx, my) => {
+      const h = H(M, 1, hx, hy, 'healer', { dist: 5, chase: false });
+      const m = E(M, 2, 0, mx, my, 1, { hp: 5000, maxHp: 5000 });
+      const inst = { world: world(M, [h, m], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+      place(M, inst);
+      return { h, m };
+    };
+    const mid = lane(3, 1, 4, 2);
+    if (!mid.h.goal || mid.h.goal[0] >= 3) return 'chased from the east in the lane, the kiter did not step off west: goal ' + JSON.stringify(mid.h.goal);
+    if (mid.h.path.some(([x, y]) => Math.max(Math.abs(x - 4), Math.abs(y - 2)) < 1 || x > 3)) return 'its way runs back toward the monster: ' + JSON.stringify(mid.h.path);
+    const end = lane(1, 1, 2, 2);
+    return end.h.goal === null && !end.h.path.length ? null : 'at the dead end the kiter ran back past its chaser: goal ' + JSON.stringify(end.h.goal) + ', path ' + JSON.stringify(end.h.path);
+  },
+  /* NOR INTO ANOTHER'S MELEE (QA #3: a shooter stepped into the pack charging it): stepping off the monster on it, its way never runs
+     beside another. In a three-wide lane two monsters close the gate east of it; the way past them runs beside both, so it stands. */
+  'kiter-never-steps-into-another-melee': (M) => {
+    const LANE = ['#############', '#...........#', '#...........#', '#...........#', '#############'];
+    const grid = M.grid.makeGrid(13, 5, (x, y) => LANE[y][x] !== '#', (x, y) => LANE[y][x] === '#');
+    const ground = groundRow({ start: [[10, 2]], route: [0], pockets: [{ room: [1, 1, 11, 3], spawns: [{ monster: 'rat', x: 6, y: 2 }] }] });
+    const h = H(M, 1, 3, 2, 'healer', { dist: 4, chase: false });
+    const ms = [E(M, 2, 0, 2, 2, 1, { hp: 5000, maxHp: 5000 }), E(M, 3, 0, 5, 1, 1, { hp: 5000, maxHp: 5000 }), E(M, 4, 0, 5, 3, 1, { hp: 5000, maxHp: 5000 })];
+    const inst = { world: world(M, [h, ...ms], { phase: 'fight', leader: 1, packs: [{ aggro: true, holder: 1 }] }), ground, grid, occ: null, makeUnit: M.worldstate.makeUnit };
+    place(M, inst);
+    const beside = (h.path || []).filter(([x, y]) => ms.slice(1).some((m) => Math.max(Math.abs(m.x - x), Math.abs(m.y - y)) <= 1));
+    return !beside.length && !h.goal ? null : 'its way off the monster on it runs beside the gate\'s monsters at ' + JSON.stringify(beside) + ' (goal ' + JSON.stringify(h.goal) + ')';
+  },
+  /* A MOVE IS WALKED TO ITS END (QA #1: a retreat tile re-picked every 100 ms sub-step): a kiter stepping off a monster that stands still
+     keeps the tile it chose until it stands on it, then stops there. */
+  'kiter-walks-its-step-off-to-the-end': (M) => {
+    const mage = H(M, 1, 14, 3, 'mage', { dist: 4, chase: false });
+    const m = E(M, 2, 0, 13, 3, 1, { hp: 5000, maxHp: 5000, speed: 0 });
+    const inst = fight(M, [mage, m]);
+    const sc = sc2(M, 1);
+    let chosen = null; let moved = null;
+    for (let i = 0; i < 30; i++) {
+      M.movement.occupancy(inst); M.targeting.chooseTargets(inst, sc); M.roles.positionHeroes(inst, sc); M.movement.moveAll(inst, sc);
+      if (!chosen && mage.goal) chosen = JSON.stringify(mage.goal);
+      if (chosen && mage.goal && JSON.stringify(mage.goal) !== chosen) moved = moved || JSON.stringify(mage.goal);
+    }
+    if (!chosen) return 'a monster beside the kiter and it never stepped off';
+    if (moved) return 'the step off to ' + chosen + ' was re-aimed to ' + moved + ' on the way';
+    return JSON.stringify([mage.x, mage.y]) === chosen && !mage.path.length ? null : 'the kiter stopped at ' + mage.x + ',' + mage.y + ' short of ' + chosen;
+  },
+  /* ONE HERO A TILE (QA #4: in a single-file way the Melee DPS walked onto the only tile beside its mark, the tile the tank stood on, and
+     the two drew as one sprite for seconds at the Glade): it never stops on his tile; it walks round by the rooms to the mark's free side. */
+  'melee-never-stops-on-a-hero': (M) => {
+    const k = H(M, 1, 8, 8, 'tank'); const d = H(M, 2, 4, 8, 'melee_dps', { tmode: 'follow' });
+    const m = E(M, 3, 2, 9, 8, 1, { hp: 5000, maxHp: 5000 });
+    const inst = fight(M, [k, d, m], { leaderLast: 3, packs: [{ aggro: false, holder: null }, { aggro: false, holder: null }, { aggro: true, holder: 1 }] });
+    let stacked = 0;
+    run(M, inst, 120, sc2(M, 1), () => { if (d.x === k.x && d.y === k.y && M.movement.atRest(d) && !d.path.length) stacked++; });
+    if (stacked) return 'the Melee DPS stood on the tank\'s tile for ' + stacked + ' sub-steps';
+    if (k.x !== 8 || k.y !== 8) return 'fixture: the tank left his tile';
+    if (d.x !== 10 || d.y !== 8) return 'the Melee DPS stands at ' + d.x + ',' + d.y + ', not on the mark\'s free side (10,8)';
+    /* already on his tile (two walks that met), it steps off it */
+    const k2 = H(M, 1, 8, 8, 'tank'); const d2 = H(M, 2, 8, 8, 'melee_dps', { tmode: 'follow' });
+    const i2 = fight(M, [k2, d2, E(M, 3, 2, 9, 8, 1, { hp: 5000, maxHp: 5000 })], { leaderLast: 3, packs: [{ aggro: false, holder: null }, { aggro: false, holder: null }, { aggro: true, holder: 1 }] });
+    run(M, i2, 20, sc2(M, 1));
+    return (d2.x !== 8 || d2.y !== 8) && k2.x === 8 && k2.y === 8 ? null : 'a Melee DPS standing on the tank\'s tile stayed: it is at ' + d2.x + ',' + d2.y + ', the tank at ' + k2.x + ',' + k2.y;
   },
   /* RO-14 / RO-15 / a solo hunt is a party of one: per-role defaults; no Melee → the ranged kite; alone, follow is nearest. */
   'defaults-per-role': (M) => {
@@ -362,14 +462,31 @@ const mutants = [
     edits: [[R, "closeIn(inst, h, unitById(inst, h.target));", 'closeIn(inst, h, nearestTo(mons, h));']] },
   { name: 'ranged distance measured from the leader', case: 'ranged-distance-from-own-target',
     /* roles.js no longer imports leaderOf, so the mutant brings it (without, it threw a ReferenceError and was "caught" by that) */
-    edits: [[R, "  const tgt = unitById(inst, h.target);\n  if (!tgt) return;\n  const nearMon", "  const tgt = Object.assign({}, leaderOf(inst), { pocket: unitById(inst, h.target).pocket });\n  if (!tgt) return;\n  const nearMon"],
+    edits: [[R, "  const tgt = unitById(inst, h.target);\n  if (!tgt) return;\n  const want = h.dist;", "  const tgt = Object.assign({}, leaderOf(inst), { pocket: unitById(inst, h.target).pocket });\n  if (!tgt) return;\n  const want = h.dist;"],
       [R, 'import { atRest, unitById, setGoal,', 'import { atRest, unitById, leaderOf, setGoal,']] },
   { name: 'the spot band ignores the setting', case: 'ranged-distance-from-own-target', edits: [[R, '  const want = h.dist;\n  const living', '  const want = 6;\n  const living']] },
   { name: 'kiting needs only chase off', case: 'kite-predicate', edits: [[R, 'export const kites = (u) => !u.chase && u.dist > 1;', 'export const kites = (u) => !u.chase;']] },
-  { name: 'the kiter never closes in', case: 'kiter-closes-in-when-out-of-range', edits: [[R, '    if (best) setGoal(inst, h, best[0], best[1]);\n    return;', '    return;']] },
+  { name: 'the kiter never closes in', case: 'kiter-closes-in-when-out-of-range', edits: [[R, '  if (!best) return;\n  h.spot = best;\n', '  return;\n']] },
   { name: 'the kiter closes in from outside the area', case: 'kiter-closes-in-when-out-of-range',
-    edits: [[R, '    for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {', '    for (const [x, y] of [[4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8]]) {']] },
-  { name: 'the retreat may go toward the pack', case: 'kite-retreats-away-from-pack', edits: [[R, '    if (fromMean(x, y) - here <= KITE.awayMin) continue;\n', '']] },
+    edits: [[R, '  for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {', '  for (const [x, y] of [[4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8], [12, 8], [13, 8], [14, 8]]) {']] },
+  { name: 'the retreat may go toward the pack', case: 'kite-retreats-away-from-pack', edits: [[R, '    const out = fromMean(x, y) - here > KITE.awayMin;', '    const out = true;']] },
+  { name: 'a ranged hero in range walks to its band (no stop to shoot)', case: 'ranged-stops-to-shoot',
+    edits: [[R, ' && !heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }\n  const nearMon', ' && false) { h.spot = [h.x, h.y]; clearGoal(h); return; }\n  const nearMon']] },
+  { name: 'a kiter keeps its whole distance (it walks off a monster inside dist)', case: 'kiter-stands-until-pressed',
+    edits: [[R, '  if (here < minGap) {\n', '  if (here < want) {\n']] },
+  { name: 'a kiter in range of nothing stands (no step off)', case: 'kiter-stands-until-pressed',
+    edits: [[R, '    stepAway(inst, h, mons, marked, gap, minGap, clear);\n    return;\n  }', '    return;\n  }']] },
+  { name: 'a step off may run beside any monster (QA #3)', case: 'kiter-never-steps-into-another-melee',
+    edits: [[R, '    return c >= minGap || (c > 0 && cheb(m, h) < minGap', '    return c > 0 || (c > 0 && cheb(m, h) < minGap']] },
+  { name: 'a step off may go round to the far side of the monster on it', case: 'kiter-stands-until-pressed',
+    edits: [[R, '    if (on.some((m) => (x - h.x) * (m.x - h.x) + (y - h.y) * (m.y - h.y) > 0)) continue;\n', '']] },
+  { name: 'a step off is re-aimed every sub-step (QA #1)', case: 'kiter-walks-its-step-off-to-the-end',
+    edits: [[R, '  if (walkingToSpot(h)) {\n    const [sx, sy] = h.spot;', '  if (false) {\n    const [sx, sy] = h.spot;']] },
+  { name: 'a hero may stop on a tile another hero holds (QA #4)', case: 'melee-never-stops-on-a-hero',
+    edits: [['src/core/hunt/movement.js', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y) || heroHolds(inst, hero, x, y);', 'const taken = (inst, hero, x, y) => spotTaken(inst, hero, x, y);'],
+      ['src/core/hunt/movement.js', '  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n', '']] },
+  { name: 'a melee hero beside its mark stands on a tile another hero holds (QA #4)', case: 'melee-never-stops-on-a-hero',
+    edits: [[R, '  if (cheb(h, tgt) <= 1 && atRest(h) && !heroHolds(inst, h, h.x, h.y)) { clearGoal(h); return; }', '  if (cheb(h, tgt) <= 1 && atRest(h)) { clearGoal(h); return; }']] },
   { name: 'no Melee does not change chase', case: 'defaults-per-role', edits: [[R, '    chase: HUNT_ROLES[role].melee ? d.chase : (noMelee ? false : d.chase),', '    chase: d.chase,']] },
   { name: 'the party\'s defaults beat the player\'s own settings', case: 'settings-read-the-party-standing',
     edits: [[R, '  if (own && typeof own === \'object\') for (const k of SETTING_KEYS)', '  if (false) for (const k of SETTING_KEYS)']] },

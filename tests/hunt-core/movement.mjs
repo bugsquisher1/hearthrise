@@ -94,6 +94,18 @@ const cases = {
     if (JSON.stringify(f.goal) !== held) return 'a hero with its own target was still pulled along the trail';
     return null;
   },
+  /* QA 2026-12-06 #5: a follower NEARER the leader than its trail tile waits where it stands (a Melee DPS that fought ahead of the tank
+     walked three tiles back to its slot after every kill, then turned and followed him on); one farther than its tile walks to it. */
+  'follower-waits-nearer-than-its-slot': (M) => {
+    const lead = hero(M, 1, 12, 3); const near = hero(M, 2, 11, 3); const far = hero(M, 3, 6, 3);
+    const w = world(M, [lead, near, far], { leader: 1 });
+    w.trail = [[6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3]];
+    const inst = instOf(M, w);
+    M.movement.occupancy(inst);
+    M.movement.followTrail(inst);
+    if (near.goal || near.path.length) return 'a follower one tile behind the standing leader walked back to its trail tile ' + JSON.stringify(near.goal);
+    return far.goal && far.goal[0] === 8 && far.goal[1] === 3 ? null : 'a follower farther than its trail tile did not walk to it (goal ' + JSON.stringify(far.goal) + ', want [8,3])';
+  },
   /* RO-07: no two heroes claim one tile. */
   'spot-claimed-once': (M) => {
     const a = hero(M, 1, 12, 2); const b = hero(M, 2, 12, 5);
@@ -149,6 +161,8 @@ const mutants = [
     edits: [[MV, '      if (u.prog >= len) { u.fx = u.x; u.fy = u.y; u.prog = 0; }\n      continue;', '      if (u.prog >= len) { u.fx = u.x; u.fy = u.y; u.prog = 0; break; }\n      continue;']] },
   { name: 'followers ignore their own target', case: 'follow-trail-until-target',
     edits: [[MV, '    if (!u.alive || Number.isInteger(u.target)) continue;', '    if (!u.alive) continue;']] },
+  { name: 'a follower nearer the leader than its trail tile walks back to it (QA #5)', case: 'follower-waits-nearer-than-its-slot',
+    edits: [[MV, '    if (dist2(u, k) < dist2({ x: tx, y: ty }, k) && !heroHolds(inst, u, u.x, u.y))', '    if (false)']] },
   { name: 'a claimed spot is not reserved', case: 'spot-claimed-once',
     edits: [[MV, "  return inst.world.units.some((v) => v !== hero && v.alive && isHero(v) && v.spot && v.spot[0] === x && v.spot[1] === y);", '  return false;']] },
   { name: 'no hysteresis', case: 'hysteresis-holds-spot',

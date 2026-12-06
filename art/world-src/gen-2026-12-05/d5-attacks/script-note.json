@@ -1,0 +1,17 @@
+{
+ "lane": "batch 5 A: the three north strike facings re-laid by script with new poses (the arm raised up-screen, away from the viewer); same 9-frame shape as d4 (still, still, pose x4, still x3)",
+ "facings": {
+  "sweeps_coat/north": {
+   "still": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png",
+   "pose": "d5-a/poses/sweeps_coat-north-r3/0.png"
+  },
+  "flamebearer/north": {
+   "still": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png",
+   "pose": "d5-a/poses/flamebearer-north-r3/0.png"
+  },
+  "emberkeeper/north": {
+   "still": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png",
+   "pose": "d5-a/poses/emberkeeper-north-r3/0.png"
+  }
+ }
+}

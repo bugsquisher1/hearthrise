@@ -77,12 +77,16 @@ const HERO_SWING3 = Object.freeze({
   flamebearer: { e: ['t1', P4], w: ['t1', P4] },
   emberkeeper: { e: ['t2', [0, 2, 3, 4, 6, 7]], w: ['t1', P4] },
 });
-/* batch 4 (2026-12-06): four facings no roll held, laid by script from one drawn strike pose (still, pose x4, still). Refused: the three
-   north facings of the stills-only outfits (the arm goes out to the side, not at the target). */
+/* batch 4 (2026-12-06): four facings no roll held, laid by script from one drawn strike pose (still, pose x4, still). The three north facings of the
+   stills-only outfits were refused here (the arm went out to the side). */
 const B40_D4 = 'art/world-src/gen-2026-12-05/d4-attacks';
 const POSE = [0, 2, 3, 4, 5, 8];
 const HERO_SWING4 = Object.freeze({ dawnward: ['e'], sorcerer: ['w'], flamebearer: ['s'], emberkeeper: ['s'] });
-const heroSwing4 = (o) => Object.fromEntries((HERO_SWING4[o] || []).map((f) => [f, { dir: `${B40_D4}/${o}/${NAME[f]}/script`, lay: POSE }]));
+/* batch 5: the three north facings again, the arm raised up the picture, away from the viewer */
+const B40_D5 = 'art/world-src/gen-2026-12-05/d5-attacks';
+const NORTH5 = ['sweeps_coat', 'flamebearer', 'emberkeeper'];
+const heroSwing4 = (o) => Object.fromEntries([...(HERO_SWING4[o] || []).map((f) => [f, { dir: `${B40_D4}/${o}/${NAME[f]}/script`, lay: POSE }]),
+  ...(NORTH5.includes(o) ? [['n', { dir: `${B40_D5}/${o}/north/script`, lay: POSE }]] : [])]);
 const heroSwing3 = (o) => Object.fromEntries(Object.entries(HERO_SWING3[o] || {}).map(([f, [t, lay]]) => [f, { dir: `${B40_D3}/${o}/${NAME[f]}/${t}`, lay }]));
 const FAR = ['ranger', 'sorcerer', 'witch', 'druid'];   // their sheets are in `farheroes` (src/data/world/atlas-sets.js)
 
@@ -233,7 +237,7 @@ export const HUNT_CLIPS = Object.freeze([
      each `still` is the facing's rotation on that canvas (6 px in), the drawing the roll started from. */
   { set: 'heroes', id: 'outfit_sweeps_coat', clips: {
     hit: { fps: 12, dirs: Object.fromEntries(CARD.map((f) => [f, { dir: `${SWEEP}/hit/${NAME[f]}`, still: `${SWEEP}/hit/${NAME[f]}.png`, lay: HIT5 }])) },
-    attack: { fps: 10, hit: 3, dirs: heroSwing3('sweeps_coat') },
+    attack: { fps: 10, hit: 3, dirs: { ...heroSwing3('sweeps_coat'), ...heroSwing4('sweeps_coat') } },
     death: heroFall2('sweeps_coat'),
   } },
   /* the faction outfits (lane/b-farm-house-faction-art 2026-11-18): the Sweep's Coat's recipe on their v3 characters, frames 0-4 of a 6-frame

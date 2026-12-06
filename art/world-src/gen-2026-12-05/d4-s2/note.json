@@ -826,5 +826,56 @@
    "sorcerer SE, NW, death SE": "cyan specks off the crystal again, the fault the import refused on the west facing: hold until the import read decides if the crystal's own sparkle is allowed"
   },
   "unread": "SW and NE facings were not read one by one: read them at x2 before import"
+ },
+ "read_sw_ne": {
+  "attacks": {
+   "clean": [
+    "knight SW",
+    "knight NE",
+    "berserker SW",
+    "brute SW",
+    "brute NE",
+    "dawnward SW",
+    "dawnward NE",
+    "ranger SW",
+    "ranger NE",
+    "druid SW",
+    "druid NE",
+    "witch SW",
+    "witch NE"
+   ],
+   "reject": {
+    "berserker NE": "the body turns side-on on frames 3-4"
+   },
+   "hold": {
+    "sorcerer SW, NE": "cyan specks off the crystal (the import refused this on west)"
+   }
+  },
+  "deaths": {
+   "clean": [
+    "knight SW",
+    "knight NE",
+    "berserker SW",
+    "berserker NE",
+    "brute SW",
+    "brute NE",
+    "dawnward SW",
+    "dawnward NE",
+    "ranger SW",
+    "ranger NE",
+    "druid SW",
+    "druid NE",
+    "witch SW",
+    "witch NE"
+   ],
+   "hold": {
+    "sorcerer SW, NE": "cyan specks around the crystal while falling"
+   },
+   "note": "druid SW keeps its green staff-head orb on the ground at the end, as the still has it"
+  }
+ },
+ "clean_all_diagonals": {
+  "attack": "knight SE NE SW + NW (d4-attacks/knight-attack-nw-r2); berserker SE NW SW; brute all 4; dawnward all 4; ranger all 4; druid all 4; witch all 4",
+  "death": "all 8 bodies x 4 except sorcerer"
  }
 }

@@ -73,6 +73,7 @@
       "dirs": {
         "s": 6,
         "e": 6,
+        "n": 6,
         "w": 6
       }
     },
@@ -169,6 +170,7 @@
       "attack": {
         "s": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/south/t2 lay 0 1 2 3 6 8",
         "e": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/east/t2 lay 0 2 4 5 7 8",
+        "n": "art/world-src/gen-2026-12-05/d5-attacks/sweeps_coat/north/script lay 0 2 3 4 5 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/sweeps_coat/west/t2 lay 0 1 2 3 6 8"
       },
       "death": {

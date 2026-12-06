@@ -1,0 +1,116 @@
+{
+ "conc": 4,
+ "jobs": {
+  "banded_pikeman-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/banded_pikeman",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/banded_pikeman-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "bannerman-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/bannerman",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/bannerman-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "fordsunk-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/fordsunk",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/fordsunk-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "wight-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/wight",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/wight-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "barrow_knight-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/barrow_knight",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/barrow_knight-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "captain_hask-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/captain_hask",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/captain_hask-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  },
+  "mudlark-dead-pose": {
+   "path": "/edit-image-pro-flash",
+   "max": 10,
+   "out": "dead/mudlark",
+   "body": {
+    "image": {
+     "$file": "d5-s2/stills/mudlark-south.png"
+    },
+    "method": "text",
+    "no_background": true,
+    "description": "the same figure lying dead on its back on the ground, fallen over sideways so it lies horizontally across the bottom of the frame, limp, whatever it held dropped beside it, the same clothes, colours and scale, nothing else appears in the frame"
+   }
+  }
+ },
+ "objects": {
+  "banded_pikeman": "fd5d913f-f372-41a2-b45b-098b375b3570",
+  "bannerman": "371d7c5c-7a9f-4cea-a4e1-6bb261a677ec",
+  "fordsunk": "f9f7c6ba-4f8d-4cc0-bc9d-df3581a2ea0b",
+  "wight": "68b66de1-bf39-482d-83c5-60f9c95d225d",
+  "barrow_knight": "95e3ea23-fbf4-4bbd-b467-fa6beec1a011",
+  "captain_hask": "3de1b017-1ac7-4bb6-9976-553fc6a51e27",
+  "mudlark": "b0f9bca5-f91f-462d-a28a-f7dcc24f0114"
+ },
+ "gone": [
+  "slate_thrower",
+  "stable_troll",
+  "the_landlord",
+  "troll_brewer",
+  "troll_picker",
+  "coal_runner",
+  "dead_teamster",
+  "drover",
+  "yoke_ox"
+ ]
+}

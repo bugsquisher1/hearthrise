@@ -1478,6 +1478,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834026,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes merged onto main e8ea639ef7 (+1.4 KB gzip town, the lane's own game-half code as measured on its base): the Talents auto-spend alert (shell/talent-news.js + its alert row and words), carry-over parts kept from Sell all junk (bag-model.js carryParts), packed food's Put on the bar and ammo's Equip in the bag (inventory/state.js, actions.js) and Hunt prep's carry list (hunt-prep.js), the HUD food socket counting only what the bar names (vitals-hub.js), the item card's Item Level, Temper and imbue (item-tip.js, doll.js), the reset quote reader and intent (talent-sections.js, talent-intents.js), the quiver pick (core/upgrade-pick.js); the Reset control itself is on the lazy Talents map"
       }
     ]
   }

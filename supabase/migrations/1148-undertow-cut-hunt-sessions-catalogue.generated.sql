@@ -16,8 +16,8 @@
 -- NEW IN THIS FILE (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
 --   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
 --   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
---   reason or world shape moves. ORDER: the sequence in its name, before 1144-undertow-cut-rune-spells (its self-check compares hr_hunt_abilities'
---   rune rows) and 1145-undertow-cut. EDGE: the hr-accrue carrying the same src/core and src/data right after 1145.
+--   reason or world shape moves. ORDER: the sequence in its name, before 1149-undertow-cut-rune-spells (its self-check compares hr_hunt_abilities'
+--   rune rows) and 1150-undertow-cut. EDGE: the hr-accrue carrying the same src/core and src/data right after 1150.
 -- CARRIED FROM 1138-plot-sale-hunt-sessions-catalogue (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets 25.2). It carries
 --   1069-gear-phase-b-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached 0): a
 --   crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds: a vine's every harvest x

@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1145-undertow-cut.sql — UNDERTOW IS CUT: THE HEALER'S DEFAULT SET AND THE LAST-MOVE TEST LOSE IT, AND A BAR THAT
+-- supabase/migrations/1150-undertow-cut.sql — UNDERTOW IS CUT: THE HEALER'S DEFAULT SET AND THE LAST-MOVE TEST LOSE IT, AND A BAR THAT
 -- STILL NAMES IT READS WITHOUT IT (lane/undertow-road, the game designer with systems, 2026-12-05).
 --
--- STATUS: supabase/migration-notes/1145-undertow-cut.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1143-undertow-cut-hunt-sessions-catalogue.generated.sql (hr_hunt_abilities
--- holds no Undertow, which §4 (c) reads) and 1144-undertow-cut-rune-spells.generated.sql (hr_hunt_rune_spells() holds none).
+-- STATUS: supabase/migration-notes/1150-undertow-cut.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1148-undertow-cut-hunt-sessions-catalogue.generated.sql (hr_hunt_abilities
+-- holds no Undertow, which §4 (c) reads) and 1149-undertow-cut-rune-spells.generated.sql (hr_hunt_rune_spells() holds none).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
@@ -48,9 +48,9 @@ begin
      or to_regprocedure('public.hr_action_set_options(integer,integer,jsonb,uuid)') is null then
     raise exception 'PRECONDITION: hr_hunt_role_rules, hr_hunt_abilities, hr_hunt_condition_metrics and the bar''s checks, views and save must exist'; end if;
   if exists (select 1 from public.hr_hunt_abilities where ability_id = 'undertow') then
-    raise exception 'PRECONDITION: hr_hunt_abilities still holds Undertow: apply 1143-undertow-cut-hunt-sessions-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: hr_hunt_abilities still holds Undertow: apply 1148-undertow-cut-hunt-sessions-catalogue.generated.sql first'; end if;
   if public.hr_hunt_rune_spells() ? 'undertow' then
-    raise exception 'PRECONDITION: hr_hunt_rune_spells() still names Undertow: apply 1144-undertow-cut-rune-spells.generated.sql first'; end if;
+    raise exception 'PRECONDITION: hr_hunt_rune_spells() still names Undertow: apply 1149-undertow-cut-rune-spells.generated.sql first'; end if;
   if not exists (select 1 from public.hr_hunt_condition_metrics where metric = 'target_winding_up') then
     raise exception 'PRECONDITION: apply 1070-wave3-moves.sql first (the last full replace of the metric rows)'; end if;
 end $mig$;

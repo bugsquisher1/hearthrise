@@ -1,12 +1,12 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1147-talents-plan-cache.sql — THREE ROADS HELPERS THE LIT SETTLE CALLS, PLANNED ONCE (lane/undertow-road, systems, 2026-12-05).
+-- supabase/migrations/1152-talents-plan-cache.sql — THREE ROADS HELPERS THE LIT SETTLE CALLS, PLANNED ONCE (lane/undertow-road, systems, 2026-12-05).
 --
--- STATUS: supabase/migration-notes/1147-talents-plan-cache.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1146-talents-live-catalogue.generated.sql.
+-- STATUS: supabase/migration-notes/1152-talents-plan-cache.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1151-talents-live-catalogue.generated.sql.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHY ──────────────────────────────────────────────────────────────────────
--- With the Talents switch on (1146), the settle's member read (1141 hr_hunt_member_state -> hr_talents_engine_of) calls hr_talent_spent,
+-- With the Talents switch on (1151), the settle's member read (1141 hr_hunt_member_state -> hr_talents_engine_of) calls hr_talent_spent,
 -- hr_talent_points and hr_hero_ground_of 4 times a watched 4-hero settle (tests/settle-budget.mjs SB-3, MEASURED on the replay: red at
 -- 4/settle each). Each is a `LANGUAGE sql` body with a SET clause, which PostgreSQL 17 (production) parses, rewrites and plans again on every
 -- call. The same body inside `LANGUAGE plpgsql` is planned once per backend (tools/gen-plan-cache.mjs's form, restated here by hand as the

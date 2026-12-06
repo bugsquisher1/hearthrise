@@ -1633,9 +1633,9 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    forward file is a NEW one after 1058: Quarry Blow leaves, Stagger joins on the Earth family (the club's, its rework) and Gash on the Rupture family
    (the axes'), both reading Melee; every other spell unchanged, the same create or replace.
    UNDERTOW CUT (lane/undertow-road, 2026-12-05; 23-spell-audit.md section 4, the alone rule): 1069-wave3-moves-rune-spells is APPLIED history; the
-   forward file comes after 1143-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
+   forward file comes after 1148-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
    own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1144-undertow-cut-rune-spells.generated.sql');
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1149-undertow-cut-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1677,8 +1677,8 @@ const sqlRuneSpells = `-- ══════════════════
 -- empty. Carried from 1069-wave3-moves-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows, unchanged (Quarry
 -- Blow out; Stagger on the Earth family and Gash on the Rupture family, both reading Melee).
 --
--- APPLY ORDER: after 1143-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
---              self-check compares the two), before 1145-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
+-- APPLY ORDER: after 1148-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
+--              self-check compares the two), before 1150-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
 --              (create or replace).
 -- ══════════════════════════════════════════════════════════════
 

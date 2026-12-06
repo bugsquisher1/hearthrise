@@ -63,7 +63,7 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    2026-10-23), then the area spells' five conditions and Chill (2027-04-15-area-conditions.sql, lane/b-area-engine, Tyler 2026-11-08),
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05): the last full replace of the rows. */
-const METRICS_MIGRATION = 'supabase/migrations/1145-undertow-cut.sql';
+const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), then its literal spliced to
    drink the account's own Turnip Juice before the store's (QA pass 14, lane/qa14-server): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
 const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
@@ -71,7 +71,7 @@ const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
    strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05). */
-const BAR_MIGRATION = 'supabase/migrations/1145-undertow-cut.sql';
+const BAR_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
 
 async function load(root) {
   const M = await loadCore(root);

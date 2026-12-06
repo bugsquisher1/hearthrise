@@ -18,8 +18,8 @@
 -- empty. Carried from 1069-wave3-moves-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows, unchanged (Quarry
 -- Blow out; Stagger on the Earth family and Gash on the Rupture family, both reading Melee).
 --
--- APPLY ORDER: after 1143-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
---              self-check compares the two), before 1145-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
+-- APPLY ORDER: after 1148-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
+--              self-check compares the two), before 1150-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
 --              (create or replace).
 -- ══════════════════════════════════════════════════════════════
 

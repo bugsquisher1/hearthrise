@@ -63,7 +63,6 @@ export const LEVER_MOVES = Object.freeze({
   'crit.leather': ['+hero.crit'],
   // ── skills and Levels ──
   'skill.curve': ['+skill.cost', '-hero.skill'],
-  'skill.flame-curve': ['+skill.cost'],
   'skill.reference-career': ['+ref.hero'],
   'level.mode-share': ['+xp.share', '~death.mode'],
   'level.blessing-cut': ['+blessing.cut'],

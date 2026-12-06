@@ -40,14 +40,13 @@
 //   node tests/core-curves.mjs --selftest   each planted drift must be named (JS drifts, then
 //                                           drifts planted in the database's envelope)
 //
-// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Core model — curves JS = SQL, Level rows, Hearth fuel rate"):
+// CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Core model — curves JS = SQL, Level rows, named fuels"):
 //  THE CORE MODEL (docs/design/CORE_MODEL.md, 2026-10-19): the Level curve, the
 //  combat skills' uncapped curve, max HP / mana, the regen rate (no skill's: the old Inner Flame regen is retired) and monster levels
 //  agree in JS and SQL on every boundary (core-curves, PGlite replay); the Level
-//  curve's server rows are generated from the data (gen-level-curve);
-//  a bone burnt in the Great Hearth pays exactly its Inner Flame XP through the real
-//  edge accrual, and a boneless creature's fuel pays the same (hearth-fuel-rate); the
-//  Hearth's named fuels catalogue is src/data/hearth.js (gen-hearth-catalogue). Each
+//  curve's server rows are generated from the data (gen-level-curve); the
+//  Hearth's named fuels catalogue is src/data/hearth.js (gen-hearth-catalogue). (The
+//  bone's Inner Flame XP rate, hearth-fuel-rate, retired with the skill: lane/cloud-retire-flame-skill.) Each
 //  carries its own --selftest / --mutate proof. The Level HOURS (tests/level-curve.mjs) are
 //  a step of their own, registered by its header (it plays the engine): T-02 re-aimed 2026-11-22
 //  (12-targets 2.6), a Steady four at its held depth earns the hours table +-20%.

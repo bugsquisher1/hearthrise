@@ -30,7 +30,6 @@
 // ============================================================
 
 import { ITEMS } from './items.js';
-import { ARTISAN_RECIPES } from './recipes.js';
 import { CROPS } from './gathering.js';
 import { SKILLS_DEF } from './skills.js';
 import { SHOP_OFFERS } from './shops.js';
@@ -40,7 +39,8 @@ import { PREMIUM_LOGIN_REWARD } from './premium.js';
 import { HEARTHFIND_ITEMS, HEARTHFIND_TABLE } from './hearthfind.js';
 import { EFFECT_KINDS } from './item-effects.js';
 import { MONSTERS } from './monsters.js';
-import { NAMED_FUELS } from './hearth.js';
+import { NAMED_FUELS, FAMILY_FUELS } from './hearth.js';
+import { REMAINS } from './inner-flame.js';
 import { TEMPER_KITS } from './temper.js';
 import { imbuePartUses } from './imbue-rules.js';
 /* THE TRADE DOOR (lane/k1-job-slice, 2026-11-26): a job recipe's face is made by its trade (hr_trade_job_start), its inputs spent by it */
@@ -55,7 +55,7 @@ import { STEP_MATERIALS } from './gear-tiers.js';
 import { STEP_TRAIT_PIECES, TRAIT_BASE_HOLDS } from './slot-ladders.js';
 import { basePiecesOf } from './base-drops.js';
 import {
-  cropProductIds, seedIds, combatDropIds, artisanOutputIds,
+  cropProductIds, seedIds, combatDropIds,
 } from './item-authority.js';
 
 /* THE TRAIT CRAFT'S DOOR (09-crafting.md 4.13, the bench cut): Artificing's Trait craft, after v0.3.0, sets a Trait on each HELD base
@@ -70,7 +70,7 @@ const JOB_FIND_DOOR = "a gathering job's find";
 /* The data identities this module reads, re-exported so a Node guard can mutate
    the SAME objects (a bare import without the ?v= query is a second module
    instance, and a plant there would never reach these functions). */
-export { ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, ARTISAN_RECIPES, MONSTERS };
+export { ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS };
 
 /* ── SOURCES AN ENGINE HARD-CODES ───────────────────────────────────────────
    id -> { label, file, needle }. The guard reads `file` and fails unless it
@@ -122,6 +122,10 @@ export const VENDOR_TRASH = Object.freeze(['sticky_core', 'goblin_ear', 'goblin_
   'rat_kings_crown', 'coppercaps_cauldron',
   /* Wickstead's four (lane b-greenhaven-6), the same promise. */
   'granary_whisker', 'barn_wasp_sting', 'loft_web', 'torn_company_badge',
+  /* THE FAMILY REMAINS (src/data/hearth.js FAMILY_FUELS): a boneless creature's bones row. They fed the Hearth's fuel runs, which
+     retired with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05). No scale ground drops one, so none is the
+     company flame's Remains: sold until a ground or a job reads them. */
+  ...FAMILY_FUELS,
   /* the boar and the bear (lane b-unsourced-items): their imbuement items, and the boar's bristles */
   'orchard_boar_tusk', 'brook_bear_tooth', 'boar_bristle',
   /* the Slake's four and Hask's Ford's four (lane/b-slake-and-ford), the same promise: a Material that only sells until linings are built */
@@ -260,7 +264,7 @@ export const UNREACHABLE = Object.freeze({
     'mirewort_drops',
   ]),
   /* Tier 4+ ladder rungs, the old roster's uniques, and the dragon, undead, demon, troll and void materials
-     with the late recipes they feed (Cooking 25 panther and 70+, Inner Flame 35+, Crafting 60 keystones). */
+     with the late recipes they feed (Cooking 25 panther and 70+, the company flame's Remains, Crafting 60 keystones). */
   later: Object.freeze([
     'wraithglass_drops', 'shadowsilk_cape', 'warlords_torc', 'lazlos_maul',
     'void_censer', 'barrowking_mantle', 'jarls_rimetorc', 'chitinweave_cloak',
@@ -404,7 +408,7 @@ export function itemSources() {
   const m = new Map();
   addSet(m, cropProductIds(), 'harvested');
   addSet(m, combatDropIds(), 'monster drop');
-  for (const skill of Object.keys(ARTISAN_RECIPES)) addSet(m, artisanOutputIds(skill), 'made by ' + skill);
+  /* (no bench row makes anything: the Great Hearth's fuel runs, the last artisan rows, retired with the old Inner Flame skill, 2026-12-05) */
   /* the HELD Trait bases (slot-ladders.js TRAIT_BASE_HOLDS): a door on paper until Artificing's Trait craft ships (UNREACHABLE.traitBase) */
   addSet(m, Object.keys(TRAIT_BASE_HOLDS), TRAIT_CRAFT_DOOR);
   /* a job recipe's face (src/data/trades.js jobFaces): made by its trade (hr_trade_job_start, the job slice) */
@@ -442,12 +446,6 @@ export function itemSources() {
 /** id -> [use labels]. */
 export function itemUses() {
   const m = new Map();
-  for (const skill of Object.keys(ARTISAN_RECIPES)) {
-    for (const r of ARTISAN_RECIPES[skill] || []) {
-      Object.keys(recipeInputs(r)).forEach((id) => push(m, id, skill + ' input'));
-      if (r.gated) push(m, r.gated, 'unlocks a ' + skill + ' recipe');
-    }
-  }
   for (const o of SHOP_OFFERS) {
     for (const c of (o && o.cost) || []) if (c && c.kind === 'item') push(m, c.id, 'pays for ' + o.id);
   }
@@ -470,11 +468,14 @@ export function itemUses() {
   for (const id of Object.keys(CODED_USES)) push(m, id, CODED_USES[id].label);
   /* a training item is opened into its hero's training hours for its skill (hr_training_gear_open; the settle opens the next by itself) */
   for (const g of TRAINING_GEAR_ITEMS) push(m, g.id, 'opened into training hours');
-  /* a Tower key is used at the Hearth Chest (hr_chest_open); the Cinders also stoke it (and burn in the Hearth, a HEARTH_FUELS rung) */
+  /* a Tower key is used at the Hearth Chest (hr_chest_open); the Cinders stoke it */
   for (const k of HEARTH_CHEST_KEYS) push(m, k.item, 'used at the Hearth Chest');
   push(m, CINDERS, 'stokes the Hearth Chest');
   /* an outfit's bundle is used once: its hero owns the outfit for good (hr_outfit_bundle_use, 2027-04-30-sweeps-coat.sql) */
   for (const o of CHEST_OUTFITS) push(m, o.item, 'used: the hero owns the outfit');
+  /* Remains burn on the company flame (src/data/inner-flame.js REMAINS; the ones a scale ground drops are FLAME_FUEL, the server's
+     hr_flame_fuel: the stoke rule in the settle, hr_flame_burn by hand; 21-flame-temper-imbue-loot.md section 1) */
+  for (const id of REMAINS) push(m, id, 'burnt on the company flame (Remains)');
   /* a named fuel is burnt alone in the Great Hearth (src/data/hearth.js; hr_hearth_burn, 2027-01-31-inner-flame.sql) */
   for (const id of Object.keys(NAMED_FUELS)) push(m, id, 'burnt in the Great Hearth (a named fuel)');
   return m;
@@ -495,23 +496,23 @@ export const ENGINE_SKILL_CONSUMERS = Object.freeze({
   defense:      Object.freeze({ label: 'damage taken (combat engine)', file: 'src/core/member.js', needle: 'levelsOf(state.skills).defense' }),
   ranged:       Object.freeze({ label: 'ranged accuracy and damage (combat engine)', file: 'src/core/combat.js', needle: 'ranged' }),
   magic:        Object.freeze({ label: 'magic accuracy and damage (combat engine)', file: 'src/core/combat.js', needle: 'magic' }),
-  /* (Inner Flame's regeneration rate left, 1137-retire-old-flame-regen.sql: tests/catalogue-coherence.mjs PENDING_CONSUMER holds the skill
-     until its row and fuel runs retire) */
+  /* (Inner Flame left the list with its skill row and fuel runs: lane/cloud-retire-flame-skill 2026-12-05. The flame is the company's,
+     src/data/inner-flame.js, and no hero's skill) */
 });
 
 /** skill -> [consumer labels]: who uses what the skill makes. */
 export function skillConsumers() {
-  const uses = itemUses();
   const m = new Map();
-  const productsUsed = (ids, skill) => {
-    for (const id of ids) {
-      const u = (uses.get(id) || []).filter((l) => l.indexOf(skill + ' input') !== 0);
+  /* A skill that makes an item (a source labelled 'made by <skill>') is consumed by that item's uses, other than feeding the skill
+     itself. None does today: the gathering and bench skills left SKILLS_DEF with the cut (a trade's consumers are its jobs' goods,
+     tests/kit-recipes.mjs KR-SOURCE), and the last bench rows, the Hearth's fuel runs, left with the old Inner Flame skill. */
+  const sources = itemSources(), uses = itemUses();
+  for (const [id, labels] of sources) {
+    for (const skill of Object.keys(SKILLS_DEF)) {
+      if (!labels.includes('made by ' + skill)) continue;
+      const u = (uses.get(id) || []).filter((l) => l.indexOf(skill + ' ') !== 0);
       if (u.length) push(m, skill, id + ' -> ' + u[0]);
     }
-  };
-  /* (the gathering and bench skills left SKILLS_DEF with the cut: a trade's consumers are its jobs' goods, tests/kit-recipes.mjs KR-SOURCE) */
-  for (const skill of Object.keys(ARTISAN_RECIPES)) {
-    productsUsed([...artisanOutputIds(skill)], skill);
   }
   for (const s of Object.keys(ENGINE_SKILL_CONSUMERS)) push(m, s, ENGINE_SKILL_CONSUMERS[s].label);
   return m;

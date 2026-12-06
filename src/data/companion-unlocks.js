@@ -5,8 +5,12 @@
 // SERVER-OWNED boolean unlocks, so that the ONE existing spend RPC
 // (public.hr_unlock_buy) sells them with no new code path — the same treatment
 // worker_hire / plot:farm_land / bank got in slices 2 & 3. The census: four
-// companions have a `shop:` source, and exactly TWO of them carry a skill
-// requirement (honeybee → cooking 25, owl → inner_flame 50; Inner Flame replaced Prayer 2026-10-25).
+// companions have a `shop:` source, and NONE carries a skill requirement since
+// 2026-12-05 (lane/cloud-retire-flame-skill): the two that did read a skill no
+// hero holds any more (honeybee -> cooking 25, cut with the bench, 09-crafting
+// 4.17; owl -> inner_flame 50, retired with the company flame, 02 2b), so each
+// refused every hero forever. Both are sold ungated, like the raccoon and the
+// sparrow. The skill gate in hr_unlock_buy stays for the next skill-gated offer.
 //
 // ── THE ONE NEW SERVER INVARIANT ────────────────────────────────────────────
 // A companion is the first gold spend gated on a SKILL LEVEL rather than on the
@@ -61,8 +65,8 @@ export const COMPANION_OFFERS = Object.freeze([
     items: Object.freeze({}),
     req_property_tier: 0,
     req_item: null,
-    req_skill: 'cooking',
-    req_skill_level: 25,
+    req_skill: null,
+    req_skill_level: null,
   }),
   Object.freeze({
     offer_id: 'companion.owl',
@@ -74,8 +78,8 @@ export const COMPANION_OFFERS = Object.freeze([
     items: Object.freeze({}),
     req_property_tier: 0,
     req_item: null,
-    req_skill: 'inner_flame',
-    req_skill_level: 50,
+    req_skill: null,
+    req_skill_level: null,
   }),
   Object.freeze({
     offer_id: 'companion.raccoon',

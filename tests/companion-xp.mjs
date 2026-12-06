@@ -27,7 +27,7 @@ import { computeAccrual } from '../supabase/functions/hr-accrue/accrual.js';
 import { onTrainingHunt } from './hunt-fixture.mjs';
 /* Lane C2: combat accrues only on a hunt session — the fixture runs as a training hunt. */
 const computeAccrualOnHunt = (inp) => onTrainingHunt(inp);   // a fight is a hunt instance (lane S1); anything else is computeAccrual
-import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
+import { FIXTURE_FUEL_RUNS as FUEL_RUNS } from './_fuel-runs.mjs'; // the retired runs as a fixture: the artisan path is inert machinery (lane/cloud-retire-flame-skill)
 import {
   companionActionXp, companionSpanXp, COMPANION_XP_CAP,
 } from '../src/core/companion-xp.js';

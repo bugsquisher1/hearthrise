@@ -22,7 +22,9 @@
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { TREES, ROCKS, FISH_SPOTS } from '../../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../../src/data/recipes.js';
+/* NO ARTISAN ROW IS LEFT (the bench cut, 09-crafting 4.17; the Great Hearth's fuel runs with the old Inner Flame skill, 2026-12-05):
+   the BENCH section below measures nothing until the tool's bench half is cut with the rest of the artisan channel (HANDOFFS 2026-12-05). */
+const ARTISAN_RECIPES = Object.freeze({});
 import { ITEMS } from '../../src/data/items.js';
 import { SHOP_OFFERS } from '../../src/data/shops.js';
 import { recipeInputs } from '../../src/core/artisan.js';

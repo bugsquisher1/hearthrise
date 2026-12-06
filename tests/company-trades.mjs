@@ -47,6 +47,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan path is inert machinery until its own
+   retirement, driven here by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
@@ -292,12 +295,14 @@ async function arms(db, edge, only = null) {
 }
 
 async function loadEdge(dir) {
+  await plantEdgeDir(join(dir, FN));
   const tick = await import(pathToFileURL(join(dir, FN, 'tick.js')).href + `?m=${seq}`);
   const sa = await import(pathToFileURL(join(dir, FN, 'set-activity.js')).href + `?m=${seq}`);
   return { tick, sa };
 }
 
 async function prepare(db) {
+  await plantFuelRuns(db);
   await db.query("insert into public.hr_flags (key, enabled, note) values ('town_presence', true, 'company-trades') on conflict (key) do update set enabled = true");
   await db.query("update public.hr_flags set enabled = false where key = 'beta_premium'");
   await db.query('update public.hr_tick_config set enabled = true where id');

@@ -238,14 +238,12 @@ async function pureRules(M, base) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
 
-  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a fuel run at the Great Hearth, the one artisan
-     pointer the bench cut keeps, 09-crafting 4.17; training) is named on the Inventory's Stop line and in the Characters window; nothing
-     runs unseen. */
+  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a training session: the Great Hearth's fuel
+     runs, the last artisan pointer, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill, and 1141 idles any) is named
+     on the Inventory's Stop line and in the Characters window; nothing runs unseen. */
   await t('PI-TOWN', async () => {
     const at = (st) => ({ read: (k) => (k === 'state' ? st : null) });
-    for (const [st, want] of [[{ active_kind: 'artisan', active_id: 'fuel_bones' }, 'fueling the Great Hearth with Bones'],
-      [{ active_kind: 'training', active_id: 'dummy' }, 'training'],
-      [{ active_kind: 'artisan', active_id: 'no_such_recipe' }, 'at the Great Hearth']]) {
+    for (const [st, want] of [[{ active_kind: 'training', active_id: 'dummy' }, 'training']]) {
       const line = M.BURY.buryLine(at(st));
       if (!line || !/^[A-Z]/.test(line) || !line.toLowerCase().includes(want.toLowerCase())) return 'the Stop line for ' + JSON.stringify(st) + ' reads ' + JSON.stringify(line);
       const doing = M.PS.assignmentOf(at(st)).text;
@@ -617,15 +615,15 @@ async function pureRules(M, base) {
     srv.calls.length = 0;
     srv.reply = { ok: true };
     if (!(await M.PI.warnPartyGround(acc, c0, 'krells_hold')).ok) return 'CONTROL: a warning the server took is refused';
-    /* Live v0.2.11 "busy in town": an own character still fueling the Hearth is settled through the engine first
-       (set_activity idle collects before it switches), then the party starts. */
-    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'artisan', active_id: 'fuel_bones' });
+    /* Live v0.2.11 "busy in town": an own character still training in town is settled through the engine first
+       (set_activity idle collects before it switches), then the party starts (the fuel run this read before left with its skill). */
+    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'training', active_id: 'dummy' });
     await c0.load();
     srv.calls.length = 0;
     srv.reply = { ok: true };
     await M.PI.startPartyHunt(acc, c0, 'millrace_sewer');
     const order = srv.calls.map((c) => (c[0] === 'accrue' ? 'accrue:' + JSON.stringify(c[1].activity || c[1].verb || '') : c[0])).filter((x) => x !== 'hr_load');
-    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a fueling own character was not settled before the start: ' + JSON.stringify(order);
+    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a training own character was not settled before the start: ' + JSON.stringify(order);
     srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'idle', active_id: null });
     await c0.load();
     /* An ok re-reads every own character the verb touched: the party's, and the one that joined. */

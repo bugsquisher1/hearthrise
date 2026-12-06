@@ -146,6 +146,9 @@ import { readFile } from 'node:fs/promises';
 import { join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town path the fuzz prices is inert machinery until
+   its own retirement, driven by the fixture rows planted in each replayed catalogue (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 
 const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'));
 const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
@@ -922,6 +925,7 @@ async function boot(injectionId) {
     ({ db } = await bootReplay(patches
       ? { patches, fullChain: 'the fuzz judges the CHAIN-END economy; the injection file is checked above to be the LAST writer' }
       : {}));
+    await plantFuelRuns(db);
   } catch (e) {
     // A `gate: true` injection is one the MIGRATION'S OWN do$$ block is
     // supposed to refuse. That is a stronger result than the fuzz catching it
@@ -1008,6 +1012,7 @@ async function bootFinalBody(injectionId, signature) {
   let db;
   try {
     ({ db } = await bootReplay({}));
+    await plantFuelRuns(db);
   } catch (e) {
     if (e.harness) { process.stderr.write(`HARNESS: ${e.message}\n`); process.exit(2); }
     process.stderr.write(`HARNESS: migrations would not apply (CLEAN chain, before the "${injectionId}" `
@@ -3015,7 +3020,7 @@ async function accrualPhase(db, books, keys, rng, applyAs, q, divergences) {
     ({ computeAccrual } = await import('../supabase/functions/hr-accrue/accrual.js'));
     ({ ITEMS: ITEMS_DATA } = await import('../src/data/items.js'));
     ({ MONSTERS: MONSTERS_DATA } = await import('../src/data/monsters.js'));
-    ({ FUEL_RUNS: FUEL } = await import('../supabase/functions/hr-accrue/catalogue.js'));
+    FUEL = FIXTURE_FUEL_RUNS;   // the retired runs (the edge's own index is empty since lane/cloud-retire-flame-skill)
   } catch (e) {
     divergences.push(`accrual phase skipped: ${e.message}`);
     return { ran: false };

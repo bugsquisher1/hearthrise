@@ -940,9 +940,9 @@
         "why": "lane/cloud-signatures-flame merge: the Signature roll joins the company flame's cut bundle (src/core/signature-roll.js new, SIGNATURE_DROPS in src/data/signatures.js, its carry through hunt-settle.js, accrue-hunt.js, combat-sim.js and hunt-rewards.js), re-measured on the merged tree"
       },
       {
-        "bytes": 3828874,
-        "on": "2026-12-05",
-        "why": "src/data/signatures.js (edge-imported via signature-roll.js): the Hearth Chest's three drop rows gain their base, so the chest rolls them (lane/cloud-chest-signatures, 1141/1142); +69 B of data, no new module"
+        "bytes": 3814214,
+        "on": "2026-12-06",
+        "why": "cut locked in (14591 bytes)"
       }
     ]
   }

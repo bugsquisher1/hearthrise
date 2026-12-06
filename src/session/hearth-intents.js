@@ -11,8 +11,8 @@
 // fuel stand by the fire; its answer's `me` is handed to the character's
 // TownPresence, so the World walks the hero there from the server's yes (never
 // predicted). On ok the character takes the answer's `envelope` (rule 11), so the
-// bag and the flame change only from the server. An everyday fuel is a bench run
-// instead (set_activity on fuel_<item>: src/shell/windows/inventory/bury.js).
+// bag and the flame change only from the server. (The everyday fuel runs, a bench
+// run at the Hearth, left with the old Inner Flame skill, 2026-12-05.)
 // One ask in the account's intent ledger (askVia), so the pressed control waits.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';

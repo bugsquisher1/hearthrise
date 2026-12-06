@@ -7,6 +7,9 @@
 // claims the bench's held, re-aimed. The bench-only claims (b356's T2 client parity of `doArtisanAction`, T5's recipe
 // gate, T6's noBurn and the cooking settlement arm, the ammo-clamp ratchet) retired with the bench: their subjects are
 // gone. The bench's count stays as the hearth run's ("Burn" is a count of one, 4.17's bridge): T9. Every claim is driven through the REAL engine door (accrual.js computeAccrual).
+// THE FUEL RUNS RETIRED with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): the edge's index is EMPTY, so
+// no artisan pointer is payable (T5). The machinery stays inert until its own retirement (HANDOFFS 2026-12-05, owed), so every
+// other claim is driven on the last rows the game held (tests/_fuel-runs.mjs), passed in through the named `recipes` input.
 //
 //   T1  THE DISPATCH IS TOTAL: PAYABLE_KINDS and KIND_ACCRUERS agree in both directions (combat the one inline
 //       kind, a hunt session), and a kind with no simulation is REFUSED `unsupported_activity`, never priced
@@ -15,8 +18,9 @@
 //   T4  RUNNING DRY IS A STOP: the worked time is paid, the run ENDS (`activity: idle`), the watermark stamps now
 //       and the journal names the fuel; a run with no fuel at all still clears the pointer
 //   T4c THE ACTION THAT BURNS THE LAST FUEL ENDS THE RUN in that settle (report #68: "still fueling the hearth")
-//   T5  NO BENCH ROW IS PRICED: FUEL_RUNS is the fuel rows alone, and an artisan pointer on a cut bench recipe is
-//       refused `unknown_recipe` (a POINTER reason: a STOP forfeits it), never priced
+//   T5  NOTHING THE GAME RETIRED IS PRICED: the edge's FUEL_RUNS is empty, a retired fuel pointer on it and a pointer on a
+//       cut bench recipe are refused `unknown_recipe` (a POINTER reason: a STOP forfeits it), and the indexer takes
+//       fuel rows alone, never a bench row
 //   T7  SHAPE: every delta key is one hr_apply implements, every number an integer, the item map signed, the ledger
 //       kind `craft`, every meta value a scalar; the bench's old inputs (a recipe map, a tax, a bag cap, a gather
 //       index) reaching the engine change nothing
@@ -42,9 +46,8 @@ import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import { HUNT_SETTLE_MIN_MS } from '../supabase/functions/hr-accrue/hunt-settle.js';
 import { intentIdFor, POINTER_SKIP_REASONS } from '../supabase/functions/hr-accrue/intents.js';
 import { ITEMS } from '../src/data/items.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
-import { HEARTH_FUELS, fuelRecipeId } from '../src/data/hearth.js';
 import { simulateFuelSpan, indexFuelRuns } from '../src/core/artisan-sim.js';
+import { FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 import { advance } from '../supabase/functions/hr-accrue/tick-shadow.js';
 import { isMain } from './_is-main.mjs';
 
@@ -66,7 +69,7 @@ function call(over = {}) {
     hp: 50, levelXp: 0, gold: 0,
     skills: { inner_flame: 0 }, xpFrac: {}, equipment: {}, inventory: { [FUEL]: 1000000 }, storage: null,
     buffs: [], perks: null, workDay: null,
-    items: ITEMS, monsters: {}, recipes: FUEL_RUNS,
+    items: ITEMS, monsters: {}, recipes: FIXTURE_FUEL_RUNS,
     actionBudget: null, huntOpen: false, caller: 'accrue', callerAuthority: CALLER_AUTHORITY,
     ...over,
   });
@@ -124,20 +127,22 @@ function materialGuard() {
 
 /* ── T5 ─────────────────────────────────────────────────────────────────── */
 function benchGoneGuard() {
-  const want = HEARTH_FUELS.map((f) => fuelRecipeId(f.item)).sort();
   const got = Object.keys(FUEL_RUNS).sort();
-  ok(JSON.stringify(got) === JSON.stringify(want), `T5: FUEL_RUNS [${got.join(', ')}] is not one run a Hearth fuel [${want.join(', ')}]`);
-  for (const [id, e] of Object.entries(FUEL_RUNS)) {
+  ok(got.length === 0, `T5: the edge's FUEL_RUNS holds [${got.join(', ')}], but the fuel runs retired with the old Inner Flame skill`);
+  for (const id of Object.keys(FIXTURE_FUEL_RUNS)) {
+    const r = call({ activeId: id, recipes: FUEL_RUNS });
+    ok(r.accrued === false && r.reason === SKIP.NO_RECIPE, `T5: a retired '${id}' pointer on the edge's own index answered ${JSON.stringify({ accrued: r.accrued, reason: r.reason })}, not ${SKIP.NO_RECIPE}`);
+  }
+  for (const [id, e] of Object.entries(FIXTURE_FUEL_RUNS)) {
     ok(e.skill === 'inner_flame' && !e.recipe.output, `T5: ${id} is not an output-less Inner Flame run`);
   }
-  /* The index refuses a bench row whatever the data still holds. */
+  /* The index refuses a bench row whatever a bench holds. */
   const idx = indexFuelRuns({ smithing: [{ id: 'smelt_bronze', input: 'copper_ore', output: 'bronze_bar', xp: 6, ms: 2400 }],
     crafting: [{ id: 'fuel_kiln', input: 'coal', output: null, xp: 9, ms: 1 }],
     inner_flame: [{ id: 'fuel_bones', input: 'bones', output: null, xp: 40, ms: 400 }, { id: 'cook_x', input: 'x', output: 'y', xp: 1, ms: 1 },
       { id: 'burn_scrap', input: 'scrap', output: null, xp: 1, ms: 1 }] });
   ok(Object.keys(idx).join() === 'fuel_bones', `T5: indexFuelRuns took ${Object.keys(idx).join(', ')} from a bench, not fuel_bones alone`);
-  const benchIds = Object.values(ARTISAN_RECIPES || {}).flat().map((r) => r && r.id).filter((id) => id && !FUEL_RUNS[id]);
-  for (const id of ['forge_iron_platebody', ...benchIds.slice(0, 3)]) {
+  for (const id of ['forge_iron_platebody', 'smelt_bronze', 'cook_x']) {
     const r = call({ activeId: id, inventory: { copper_ore: 1000, [FUEL]: 1000 } });
     ok(r.accrued === false && r.reason === SKIP.NO_RECIPE, `T5: a pointer on the bench recipe '${id}' answered ${JSON.stringify({ accrued: r.accrued, reason: r.reason })}, not ${SKIP.NO_RECIPE}`);
   }
@@ -369,7 +374,7 @@ if (isMain(import.meta.url) && process.argv.includes('--selftest')) {
     process.exit(1);
   }
   const r = call();
-  console.log('Artisan accrual guard — the Hearth\'s fuel run: the fuel is the server\'s, running dry ends the run, no bench '
-    + `row is priced, the shape is hr_apply's. fuel_bones over 8 h: ${r.summary.ticks} actions at ${r.tickMs} ms, `
+  console.log('Artisan accrual guard — the retired fuel run prices nothing; the inert machinery on the fixture rows: the fuel is the '
+    + `server's, running dry ends the run, no bench row is priced, the shape is hr_apply's. fixture fuel_bones over 8 h: ${r.summary.ticks} actions at ${r.tickMs} ms, `
     + `${JSON.stringify(r.delta.xp)}.`);
 }

@@ -33,7 +33,6 @@ export async function deriveCatalogueRows() {
 const { ITEMS, isAutoEatable } = await imp('src/data/items.js');
 const { ARMOUR_WEIGHT } = await imp('src/data/core-model.js');
 const { expandItemSlot } = await imp('src/data/gathering.js');
-const { ARTISAN_RECIPES_EVERY: ARTISAN_RECIPES } = await imp('src/data/recipes.js');   // a dark (switched) job is an activity too: set_activity asks its switch
 const { MONSTERS, monsterLevelOf } = await imp('src/data/monsters.js');
 
 const itemIds = Object.keys(ITEMS).sort();
@@ -89,12 +88,9 @@ const activities = [];
 /* NO GATHER ROWS (the bench cut, 09-crafting.md 4.17, lane/bench-cut-data 2026-11-28): the trees, rocks and fishing spots left
    src/data/gathering.js, and every raw good is a job (src/data/trades.js, hr_trade_recipes), so no 'gather' activity is derived.
    Reading the cut lists here threw on the undefined export and stopped every catalogue render. */
-for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) {
-  for (const r of list) activities.push({
-    kind: 'artisan', activity_id: r.id, req_skill: skill, req_lv: Math.trunc(r.req ?? 1),
-    max_hp: null, is_boss: false, level: null,
-  });
-}
+/* NO ARTISAN ROWS (lane/cloud-retire-flame-skill, 2026-12-05; 09-crafting.md 4.13 row 3, 4.17 "the bridge"): the Great Hearth's
+   `fuel_*` runs were the last ones, and they left with the old Inner Flame skill when the company flame lit (src/data/inner-flame.js).
+   Every activity row is a fight. */
 for (const id of Object.keys(MONSTERS).sort()) {
   /* A CALLED ROW IS NO ACTIVITY (Call out, src/data/boss-calls.js): one verb reaches its room; no combat pointer, renown or fight clamp ever names it. */
   if (MONSTERS[id].called === true) continue;

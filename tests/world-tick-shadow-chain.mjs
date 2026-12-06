@@ -68,9 +68,14 @@
 
 import { readFile } from 'node:fs/promises';
 import { bootReplay, LAST_PATCHED } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan channel this guard drives is inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue and the shipped edge index (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeFuelRuns } from './_fuel-runs.mjs';
+import { FUEL_RUNS as SHIPPED_FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import { applyShadowState, SHADOW_STATE_V } from '../supabase/functions/hr-accrue/tick-contract.js';
 import { markSql, windowFrom } from './_tick-mark.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
+plantEdgeFuelRuns(SHIPPED_FUEL_RUNS);
 
 /* ── THE MUTATION PROOF (Security S-2, 2026-09-23) ──────────────────────────
    Until today this file took `--mutate` and IGNORED it: the flag parsed
@@ -203,6 +208,7 @@ async function runSuite({ patches, tickSource, allowReplayFailure = false } = {}
      replay failure is still a hole in disaster recovery and still exits 2. */
   const { db, failures } = await bootReplay(
     patches ? { patches, tolerant: allowReplayFailure, upTo: LAST_PATCHED } : { tolerant: allowReplayFailure });
+  await plantFuelRuns(db);
   if (failures.length) {
     if (allowReplayFailure) {
       if (db) await db.close();

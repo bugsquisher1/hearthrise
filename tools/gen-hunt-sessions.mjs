@@ -172,7 +172,8 @@ import { PREMIUM_LOGIN_REWARD } from '../src/data/premium.js';
 import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/world-state.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
-import { FLAME_SKILL_CURVE, VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
+import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
+import { GEOMETRIC_CURVE } from './lib/geometric-curve.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -680,8 +681,10 @@ export function catalogueRows(src = {}) {
        (hr_skill_level, hr_vitals_of), and the combat XP rates the value bound prices.
        One source; tests/core-curves.mjs pins the SQL twins to src/core/xp.js and
        src/core/vitals.js. The Level curve has its own rows (hr_level_curve,
-       tools/gen-level-curve.mjs) since lane/b-level-curve. */
-    skill_base: FLAME_SKILL_CURVE.base, skill_growth_permille: FLAME_SKILL_CURVE.growthPermille,
+       tools/gen-level-curve.mjs) since lane/b-level-curve. The skill_* pair is the old geometric curve's levers, RETIRING: history since
+       the old Inner Flame skill retired (lane/cloud-retire-flame-skill 2026-12-05; tools/lib/geometric-curve.mjs), kept so the APPLIED
+       1069 renders byte for byte; hr_skill_level reads its own tables since 1069, and the next forward catalogue drops the pair. */
+    skill_base: GEOMETRIC_CURVE.base, skill_growth_permille: GEOMETRIC_CURVE.growthPermille,
     hp_base: VITALS.hpBase, hp_per_level: VITALS.hpPerLevel, mana_base: VITALS.manaBase, mana_per_level: VITALS.manaPerLevel,
     heavy_hp_permille: VITALS.heavyHpPermille, light_mana_permille: VITALS.lightManaPermille, armour_slots: ARMOUR_SLOTS.length,
     in_fight_regen_permille_s: VITALS.inFightRegenPermillePerS,

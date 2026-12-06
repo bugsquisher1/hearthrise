@@ -56,6 +56,10 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill); the town work these arms bill is the artisan
+   channel's, inert machinery until its own retirement: the fixture rows are planted in the replay and in each door copy's edge index
+   (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { goldOf } from './_gold.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
@@ -559,8 +563,8 @@ const JS_MUTANTS = [
   { arm: 'WB-MIDNIGHT', name: 'the engine caps an earlier UTC day at the free day (boughtMs never read)', file: 'src/core/work-day.js',
     from: "  return b && typeof b === 'object' && Object.prototype.hasOwnProperty.call(b, dayMs) ? nat(b[dayMs]) : 0;", to: '  return 0;' },
 ];
-const townDoors = async (dir) => ({ tick: await import(pathToFileURL(join(dir, FN, 'tick.js')).href),
-  sa: await import(pathToFileURL(join(dir, FN, 'set-activity.js')).href) });
+const townDoors = async (dir) => { await plantEdgeDir(join(dir, FN)); return { tick: await import(pathToFileURL(join(dir, FN, 'tick.js')).href),
+  sa: await import(pathToFileURL(join(dir, FN, 'set-activity.js')).href) }; };
 
 /* §6 TEXT MUTANTS (planted into the text WB-MIDNIGHT-CHECK reads). The clock mutant (v_end past now in a day's first minute) is RETIRED:
    since the bench cut (5179db3554) 1075's §6 exits HRW75 before (d) when no gathering node exists, so no line that reads v_end runs and no
@@ -571,6 +575,7 @@ const S6_MUTANTS = [];
 async function main() {
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('✗ the chain would not replay: ' + String(e.message).slice(0, 600)); process.exit(2); }
+  await plantFuelRuns(db);
   await H.pinDice(db);
   const M = await H.loadEdge(H.ROOT);
   const edge = await townDoors(ROOT);

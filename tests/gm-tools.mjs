@@ -80,6 +80,10 @@ const { runGmStop } = await mod('supabase/functions/hr-accrue/gm-stop.js');
 const SA = await mod('supabase/functions/hr-accrue/set-activity.js');
 const { engineInputsFromEnvelope } = await mod('supabase/functions/hr-accrue/envelope.js');
 const { FUEL_RUNS } = await mod('supabase/functions/hr-accrue/catalogue.js');
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town job the arms burn is inert machinery until its
+   own retirement, driven by the fixture rows: planted in the shipped index set_activity reads and in each replayed catalogue. */
+const { plantFuelRuns, plantEdgeFuelRuns } = await import('./_fuel-runs.mjs');
+plantEdgeFuelRuns(FUEL_RUNS);
 const { checkInputs, gmSql } = await mod('tools/gm-allow.mjs');
 
 const U = (n) => `000000c9-0000-4000-8000-0000000d${String(n).padStart(4, '0')}`;
@@ -137,6 +141,7 @@ const qty = (k, u, slot, item) => k.one('select coalesce((select qty from public
 const stopOf = (k, gm, target, slot, reason, intentId) => runGmStop({ exec: k.engine, gm, stop: { target, slot, reason }, intentId: intentId === undefined ? key() : intentId });
 
 async function world(db) {
+  await plantFuelRuns(db);
   const k = kit(db);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   await db.query('update public.hr_market_config set enabled = true');
@@ -842,6 +847,7 @@ async function db_setEmailProbe(k) {
 
 /* ── THE CHAIN END'S WORLD: the GM (walled before it had a hero, as tools/gm-allow.mjs does) and two players, one hero each ──── */
 async function endWorld(db) {
+  await plantFuelRuns(db);
   const k = kit(db);
   await db.query('update public.hr_hunt_config set enabled = true where id');
   const dye = await k.one('select min(idx) from public.hr_outfit_dyes');

@@ -3,8 +3,8 @@
 // Tyler 2026-10-19 "Rebuild the core"; values: Game Designer ruling
 // docs/design/reviews/CORE_NUMBERS_2026-10-19.md, pending Tyler's approval).
 //
-// Level comes from kills only and is endless; Melee, Ranged, Magic, Defense and
-// Inner Flame train by use with no cap; gathering and crafting skills cap at 99
+// Level comes from kills only and is endless; Melee, Ranged, Magic and Defense
+// train by use with no cap; gathering and crafting skills cap at 99
 // (src/core/xp.js owns every curve; the server twins are pinned to these rows
 // by tests/core-curves.mjs). Every number here is ONE data constant, so a
 // ruling is a data edit, never a code change.
@@ -189,7 +189,7 @@ export const LEVEL_PACE = Object.freeze({
                             108 / 99 and 107 / 111). Not a balance dial: it says what the pay side pays, so the curve counts in hours
      top              10000 the last skill level the curve is written to (the server's rows): 190,000 hunted hours, 52 years of 10 h days.
                             Past it a skill keeps its XP and reads `top`, as the old curve stopped at 476 (2^53)
-   No cap a hero can meet. Inner Flame is not on this clock: FLAME_SKILL_CURVE below. */
+   No cap a hero can meet. */
 export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, top: 10000 });
 
 /* THE REFERENCE HEALTH OF A LEVEL: the display curve of max HP with no armor bonus (VITALS below), 150 + 10 (L - 1). The amount pipeline
@@ -197,13 +197,6 @@ export const SKILL_CURVE = Object.freeze({ pacePm: 1000, xpPerHealthHour: 120, t
 export function refHealthOf(level) {
   return VITALS.hpBase + VITALS.hpPerLevel * (Math.max(1, Math.floor(Number(level) || 1)) - 1);
 }
-
-/* INNER FLAME'S CURVE (Q2, the core rebuild's uncapped curve, the four combat skills' too until stage 7): XP from level s to s + 1 =
-   floor(base x s^2 x (1 + growthPermille / 1000)^(s - 1)), walked in exact integers (src/core/xp.js) to 2^53 (level 476). Inner Flame
-   trains at the Hearth, never in a fight, and its fuel's XP is sized on this curve (FLAME_FUEL below; tests/hearth-fuel-rate.mjs B1):
-   it keeps this curve until the flame of docs/design/redesign/21-flame-temper-imbue-loot.md retires the skill's XP (its build step 5).
-   The server's rows: hr_skill_curve (tools/gen-catalogues.mjs). */
-export const FLAME_SKILL_CURVE = Object.freeze({ skill: 'inner_flame', base: 15, growthPermille: 40 });
 
 /* THE SKILL-GATED SUPPLIES ON THE CLOCK (the designer's ruling, docs/design/redesign/29-tuning-pass.md section 7 item 10, built by
    lane/skills-time-parity 2026-11-23). Every skill-gated arrow, bolt, whetstone and rune tier keeps the LEVEL it arrived at on the measured
@@ -235,7 +228,7 @@ export const VITALS = Object.freeze({
   heavyHpPermille: 280,
   lightManaPermille: 350,
   /* Q6: HP regenerates this permille of max a second DURING a fight (the
-     resting rate is hunt-tuning.js oocRegenPermillePerS). No skill multiplies either: the old Inner Flame
+     resting rate is hunt-tuning.js oocRegenPermillePerS). No skill multiplies either: the old hero skill's
      regen is retired (src/core/vitals.js REGEN_BASE_PM; 02-architecture.md 2b). */
   inFightRegenPermillePerS: 3,
 });
@@ -289,37 +282,6 @@ export const COMBAT_XP = Object.freeze({
    A placed monster carries its own `level` (src/data/monsters.js). */
 export const MONSTER_LEVEL_BY_TIER = Object.freeze({ 1: 5, 2: 15, 3: 35, 4: 60, 5: 90, 6: 130 });
 
-/* INNER FLAME FROM FUELLING THE HEARTH (CORE_NUMBERS 2026-10-19 line 99: the skill ~ 0.6 x
-   Level for a player who burns everything; Tyler 2026-10-25: feed the Hearth, raise your Inner
-   Flame). Fuelling is a bench action, so its XP rides the pacing dial like every artisan grant
-   (pacing.js PACE.xp 0.39: the root cause of the live 3 bones -> 5 XP, 2026-10-19), and fractions
-   carry in player_skills.xp_frac.
-     refLevel / refFlame   plain Bones serve Inner Flame 1-15 (Big Bones open at 15), reached by
-                           Level 25: 0.6 x 25 = 15
-     bonesPerHour          a hero burning every bone of an in-range cellar hunt:
-                           464 kills/h x 0.26 bones a kill (forest-cave --play,
-                           measured 2026-10-19)
-     refHours              the hours to refLevel the rate was fitted to: the 10-19
-                           curve at its guard's line (2,900 x Level XP an hour). The
-                           10-27 Level curve (lane/b-level-curve) takes about 36 h to
-                           Level 25, so a hero who burns everything now reaches Inner
-                           Flame 15 near Level 11: the skill, like every combat skill,
-                           runs ahead of Level until the skill layer re-fits it
-                           (ruling 2026-10-25 §13.2, not approved)
-     xpPerBone             the Inner Flame XP a bone PAYS: skillXp(inner_flame, refFlame) /
-                           (bonesPerHour x refHours)
-                           = 22,539 / (121 x 11.97) = 15.56, to the tenth
-                           (tests/hearth-fuel-rate.mjs re-derives it)
-     recipeXp              the fuel_bones row's authored (pre-dial) XP: recipeXp x
-                           PACE.xp = xpPerBone exactly (40 x 0.39 = 15.6). The family fuels
-                           (Lamp Jelly, Dry Husk, Pithwood) pay the same: a boneless
-                           creature's fuel is its bones (src/data/hearth.js).
-   Only the plain-bones rung is set from the curve: the rungs above it keep the designer's
-   2026-09-12 values (scaling the whole ladder by the same factor breaks the per-apply XP
-   clamp at the top rungs). */
-export const FLAME_FUEL = Object.freeze({
-  refLevel: 25, refFlame: 15, bonesPerHour: 121, refHours: 11.97, xpPerBone: 15.6, recipeXp: 40,
-});
 
 /* FOOD HEALS MOVED x12 WITH MONSTER DAMAGE (CORE_NUMBERS Q3: monsterAttackDamageScale
    0.45 -> 5.4, every food and basic `heals` x12, prices unchanged); THE DRINKS followed
@@ -333,7 +295,7 @@ export const FOOD_HEAL_SCALE = 12;
    file's import of the engine, a layering breach in tests/layering.baseline.json; the engine files re-export them). ── */
 
 /* The skills the `combatXP` bonus channel pays: the four trained in a fight
-   (CORE_MODEL.md §4). Inner Flame trains at the Great Hearth, not in a fight. ONE list,
+   (CORE_MODEL.md §4). ONE list,
    read by both the XP grant and the hint the player sees. (src/core/progression.js) */
 export const COMBAT_XP_SKILLS = ['melee', 'ranged', 'magic', 'defense'];
 /* The gathering skills (src/core/pacing.js). */

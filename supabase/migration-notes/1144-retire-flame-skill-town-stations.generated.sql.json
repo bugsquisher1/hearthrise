@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/cloud-retire-flame-skill, systems-engineer, 2026-12-05). Written by tools/gen-town-stations.mjs (1086 is APPLIED history): hr_town_station_hosts loses the Hearth's artisan inner_flame host (no fuel run stands a hero at the fire; a named fuel's visit still uses the Hearth's stands, hr_town_place 'visit'). Every station, stand and prop kept. ORDER: after 1142 (no inner_flame skill left to host)."
+}

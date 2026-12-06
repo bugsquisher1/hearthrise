@@ -34,7 +34,7 @@ import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { ITEM_DESC } from '../data/item-descriptions.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, riteOf, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, isSuperRare } from './bag-model.js';
+import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
 import { dropWhereWords, dropPlaceOf, isRareItem } from './hunt-ground-facts.js';
@@ -276,10 +276,9 @@ export function usesOf(id) {
   if (k === 'ammo') out.push(ammoUse(id, it));
   if (k === 'food') out.push(t('item.eat_heals', { heals: it.heals }));
   if (k === 'drink') out.push(t('item.drink_restores', { mana: DRINK_ITEMS[id].mana }));
-  /* A Hearth fuel (bones and the family fuels): what the Great Hearth does with it, never "sell it" (ruling 2026-10-14,
-     Brannoc 10-22). Every output-less bench row is a fuel (src/data/hearth.js). */
-  const rite = riteOf(id);
-  if (rite) out.push(rite.recipe.req > 1 ? t('item.burn_trains_level', { skill: skillName(rite.skill), level: rite.recipe.req }) : t('item.burn_trains', { skill: skillName(rite.skill) }));
+  /* The company flame's Remains (bones and what is left of a monster): where they burn, never "sell it" (ruling 2026-10-14, Brannoc
+     10-22). The stoke rule and the Hearth panel's Burn spend them (src/data/inner-flame.js REMAINS; the fuel runs retired 2026-12-05). */
+  if (isRemains(id)) out.push(t('item.burn_remains'));
   /* A named fuel: a burst of the company's Inner Flame (1137: no old skill XP, no Level asked), and the square's fire takes its
      colour for everyone */
   const named = namedFuelOf(id);

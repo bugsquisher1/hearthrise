@@ -492,6 +492,22 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134862,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "configure scroll fix: opaque sticky heads under the pin (hunt.css), rune section gated to the pick"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134864,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
       }
     ],
     "town": [
@@ -1590,6 +1606,22 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807787,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "configure scroll fix: opaque sticky heads under the pin (hunt.css), rune section gated to the pick"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808434,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
       }
     ]
   }

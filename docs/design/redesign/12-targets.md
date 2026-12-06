@@ -1746,3 +1746,92 @@ Every stage from Level 1 to 40 has goals that cost more than the stage earns, so
 The four on the card at 1 a day, past the House's 30-step rows (`stages.mjs --to 60`): with nothing open it holds 0.7 to 2.7 days of pay at Levels 47 to 61. The House waits for the Keep at 55, Temper rank 2 waits for 80, and rank 1 is 20,000 a hero. Imbuements, carry-over and Traits from 45 are not in `stages.mjs` (the ledger reads them at 4.5%, 1.1% and the piece sales of what it mints by day 180, 9.2). Add them to the model and read Levels 40 to 60. The candidate dials are the Keep's step (55), Temper's `rankEvery` (40, band 30 to 50) and its `hoursPm` (band 2 to 4 h a piece).
 
 **Not done here.** No play run: the model is `first-weeks.mjs`'s, read against play through day 7 in 24.1. The flame's gold side waits for Trading, and no migration or edge change came from this lane.
+
+## 27. Threat: who the monsters go after (2026-12-06, designer, lane/threat-design; Tyler: "certain skills are powerful but generate a lot of threat, instead of it being distance from the mob")
+
+**How it plays.** Every monster remembers who has hurt it and who has kept its enemies alive. It goes after whoever it hates most. Your biggest hits and your biggest heals make the most hate. The tank's Challenge makes a lot of it at once and the tank's whole kit keeps adding more. Hit too hard too early and the pack turns on you. Heal a lot in a bad pull and it turns on your healer. A glance at the hunt tells you who is close to pulling.
+
+### 27.1 Measured first: the healer is almost never the target
+
+Real engine (`tests/hunt-core/fixtures/play-ground.mjs`, the settle the world tick runs, browser closed), a party of tank, melee, bow and Healer every seat at the Level, three seeds of 30 minutes each (1.5 h a ground). Share of monster swings and spell hits that landed on each hero:
+
+| Ground, Level | Swings | Tank | Melee | Bow | Healer | Deaths |
+|---|---|---|---|---|---|---|
+| Millrace Sewer, 15 | 3,482 | 93.4% | 4.0% | 1.3% | 1.3% | 0 |
+| Mosslight Glade, 22 | 1,608 | 98.9% | 0.4% | 0.4% | 0.4% | 0 |
+| Coppercap Warrens, 40 | 3,530 | 89.0% | 5.8% | 2.6% | 2.6% | 0 |
+| Krell's Hold, 90 | 1,330 | 99.1% | 0.8% | 0.1% | 0.1% | 0 |
+
+Why. The tank auto-casts Challenge whenever an engaged monster is off him, and it holds 8 s (`CHALLENGE.holdMs`), so the pack is pinned. A peel (`peel` in `hunt-roles.js`, the Healer's 180 permille) only fires on a monster queued with no free tile beside the tank, which is rare. Bow and Healer take the SAME count on every ground, so their hits are area spells and shooters' opening shots, not choices. The farthest-hero rule (`shooters.js aimOf`) picks whoever stands back at the pull, which is a seat accident, not a decision. Today nobody's play changes who gets hit. The tank's job is a button that is always pressed, and a DPS or Healer has no reason to hold back.
+
+### 27.2 The rules (five)
+
+1. **Each monster keeps a threat table**, one number per hero that has done anything to it or its pack. A monster attacks the hero at the top of its table.
+2. **Threat comes from what you do.** Damage dealt to the monster adds threat equal to the damage times the ability's threat weight. A heal adds threat to every monster engaged with the party, split across them, equal to the HP restored times the heal's weight. A buff or shield on an ally counts like a heal of its shield size.
+3. **A monster switches only when a new hero passes the current one by 10% (in melee range) or 30% (from range).** This is the classic overtake margin. It stops ping-pong and gives a lead to whoever is close.
+4. **Challenge sets the tank to the top plus 10% and forces the monster on him for 3 s.** Hold Fast keeps its rule (the lock stays while it runs) but it no longer needs to be an always-on button, because the tank's own hits carry a high weight.
+5. **Threat fades.** Every table loses 2% a second of its top value from heroes the monster cannot reach, and a hero who dies or leaves is wiped from it. A fresh pack starts empty, so the first hit at a pull matters.
+
+### 27.3 What it replaces (not layered on top)
+
+- **Gone:** the peel dice (`peel` permille on every role), "a monster keeps its target until that target falls" (TG-05/06), the leader-pull default, and the shooter's farthest-hero aim (`shooters.js aimOf`). A shooter reads the same table as everyone else. It still stands back and shoots, but now at whoever it hates.
+- **Kept:** the Target setting (who a HERO hits), surround slots, a shooter standing off, leashes, Hold Fast's lock, the one-holder-a-lap rule for two tanks (the leader's pick gets the tank weight, the second tank a reduced one).
+- **The opening:** the puller gets a small flat threat on every monster in the pack (one basic hit's worth), so a pack still walks to whoever pulled. The tank pulls, so the tank starts on top.
+
+### 27.4 Threat by ability family (weights are data, `src/data/abilities.js` gains a `threat` permille, default 1000)
+
+| Family | Weight | Why |
+|---|---|---|
+| Basic attack, any role | 1000 | the baseline |
+| Tank attacks (shield bash, taunting hits) | 3000 to 4000 | the tank holds by fighting, not by a timer |
+| Big hits and burst spells (a DPS's top cooldowns) | 1500 to 2500 | the "powerful but loud" lever Tyler asked for |
+| Damage over time, area spells | 600 to 800 a target | spreads thin, a safe opener |
+| Heals | 500 of HP restored, split across engaged monsters | a big heal in a big pull is loud |
+| Overheal | 0 | no threat for wasted healing |
+| Shields and buffs on allies | 500 of the shield | same as a heal |
+| Challenge | sets top + 10%, 3 s forced | the save button |
+| Shed skills (Fade, a feign, Careful stance) | removes 30% to 50% of your threat | a DPS or Healer's out |
+| Stances: Bold | x1.25 on everything you make | Bold already means risk |
+| Stances: Careful | x0.75 | the safe stance is also quieter |
+
+### 27.5 What each role decides
+
+- **Tank.** When to spend Challenge (it is now a save, on a cooldown that matters), which monster to hit first in a mixed pack, whether to hold a second pack or let it run to the Healer. A bar rule like "Challenge when a monster is off me" still works, so the idle default stays safe.
+- **Healer.** Big heal now or small heals often. Healing a tank who is about to die is loud. A healer who overheals is wasting mana, not threat. Their shed skill is their emergency.
+- **DPS.** Open with the big hit or wait for the tank to build a lead. Spend the burst at the end of a pull when the monster is nearly dead. Bold for speed, Careful for safety. This is a real choice every hero makes ONCE in their bar rules and keeps (first principle: a rule like "use Big Hit when my threat is under 70% of the tank's" is saved and copied, never repeated by hand).
+- **New bar condition:** `self_threat_pct` (my threat as a share of the top on my target), next to `self_hp_pct`. This is the only new rule subject.
+
+### 27.6 The readable meter (one glance, Charcoal & Gold)
+
+- On the hunt, each monster's health bar gets a thin gold line under it naming who it is on (the target hero's small portrait), as it does today.
+- The viewed hero gets ONE threat bar on their own frame: their threat on their current target as a share of the top. Charcoal empty, gold filling. It turns the warning token at 90% and the danger token when they hold it. A tank's bar reads the other way (how far ahead they are). Label: "Threat". Nothing else.
+- No per-monster table on screen. The Art Director owns the look. This is a hand-off note, not a mock.
+
+### 27.7 Browser closed
+
+The threat table lives on each monster unit in the instance (`PERSISTED.unit`, one compact list of [hero id, threat] pairs, at most the party's size). It is computed inside the one server settle by `src/core/combat-sim.js`, at 100 ms steps, the same path viewed or not. Nothing on the client authors it. The client draws the meter from the envelope's unit state. Integers only, no random draws, so it stays deterministic and the window-cut parity test (TICK-1) still holds.
+
+### 27.8 Talents, Roads and Traits
+
+- **Talents:** a tank branch node "+25% threat from attacks", a Healer node "heals make 20% less threat", a DPS node "your big hits make 15% less threat while you are under 50% of the top". All are `threat` multipliers in data rows, no code per node.
+- **Roads:** a guardian Road leans on threat (Challenge cooldown shorter), a striker Road on shedding (a free Fade after a kill).
+- **Traits:** gear rolls a small "threat +/- x%" trait, one per piece at most. A tank wants plus, everyone else minus.
+
+### 27.9 Risks
+
+- **The idle default must stay safe.** An unattended party with stock bars must not wipe more than today. Mitigation: the stock tank bar spends Challenge on a monster that leaves him, and the stock DPS bar holds burst until the tank leads by 30%.
+- **Cost per hero.** A table per monster adds writes to the settle. Cap it at party size, store integers, and measure with `tests/per-player-cost.mjs` (the baseline only shrinks, so this needs a written raise or a saving elsewhere).
+- **Solo hunts.** A party of one has no one to pass. The table still exists and does nothing. Fine.
+- **Healers become a target.** That is the point, but Healer deaths in the first 20 levels would be a bad first week. The Sewer and Thicket use low weights (data on the ground row) until Level 15.
+- **Boss calls and shooters** that were tuned to hit the back row now hit whoever leads. Their hit numbers were tuned for that and need a re-read.
+
+### 27.10 Balance plan (bands to re-measure, on the current set)
+
+- Party deaths an hour per ground, every tier (the risk band, `risk-table.mjs`).
+- Healer and DPS share of swings taken: the target is 70% to 85% on the tank in a played party, 5% to 15% on the Healer. Today it is 89% to 99% and 0.1% to 2.6%.
+- Kills an hour and Level XP an hour for parties (`party-advice-table.mjs`): a DPS that waits loses some speed, so read the level-hours band.
+- Supply cost an hour (Healers heal more when damage spreads), the sink bands in section 9.
+- Settle cost (`per-player-cost.mjs`).
+- Dials that own these bands: the threat weights, the overtake margins (10% / 30%), the fade rate, and Challenge's cooldown.
+
+**Not done here.** No engine or client code. The measurement script was a one-off read of the real settle (four grounds, three seeds, 30 minutes each, party of four, events tallied by target). It is not a guard.

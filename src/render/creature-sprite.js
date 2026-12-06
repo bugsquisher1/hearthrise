@@ -63,6 +63,14 @@ export async function creatureArt(doc, version, ids) {
   return ART;
 }
 
+/** The [x, y] of the frame a portrait draws from atlas row `row`: the FIRST IDLE frame facing `dir` (PORTRAIT_DIR, south), else
+    south, else null. Never a walk, swing, flinch, fall or corpse frame (tests/portrait-frame.mjs). */
+export function portraitFrame(row, dir) {
+  const dirs = row && row.anims && row.anims.idle && row.anims.idle.dirs;
+  const at = dirs && (dirs[dir || PORTRAIT_DIR] || dirs.s);
+  return at && at.length ? at[0] : null;
+}
+
 /* The opaque box of one frame, its bottom held at the anchor row (the feet): [x0, y0, x1, y1] in frame px. */
 function bodyBox(doc, image, sx, sy, fw, fh, footY) {
   const tmp = doc.createElement('canvas');
@@ -91,11 +99,10 @@ function bodyBox(doc, image, sx, sy, fw, fh, footY) {
 export function drawCreature(canvas, art, id, o) {
   const opt = o || {};
   const hit = art && art.get(id);
-  const dirs = hit && hit.row.anims.idle.dirs;
-  const at = dirs && (dirs[opt.dir || PORTRAIT_DIR] || dirs.s || Object.values(dirs)[0]);
-  if (!at || !at.length) return false;
+  const at = hit && portraitFrame(hit.row, opt.dir);
+  if (!at) return false;
   const [fw, fh] = hit.row.frame;
-  const [sx, sy] = at[0];
+  const [sx, sy] = at;
   const box = bodyBox(canvas.ownerDocument, hit.image, sx, sy, fw, fh, hit.row.anchor[1]);
   if (!box) return false;
   const scale = Math.max(1, Math.floor(opt.scale || 1));

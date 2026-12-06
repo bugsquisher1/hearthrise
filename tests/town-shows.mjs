@@ -76,15 +76,15 @@ const ADD = 'public.hr_gold_given_add(uuid,integer,bigint)';
 /* (1050-setups-free-gold-sinks-catalogue.generated.sql is the newest full replace of hr_sink_rules: re-applied last, as a replay does, so the house dummy's row stands and no setup slot is sold) */
 const CHAIN = [CATALOGUE, SEAMS, '2027-02-27-gold-given.sql', '2027-02-27-town-crier.sql', '2027-02-27-town-shows.sql', '2027-02-28-sink-price-plan.sql', '2027-03-07-gold-sinks-catalogue.generated.sql',
   '2027-03-16-crier-muted.sql', '2027-04-16-combat-training-gold-sinks-catalogue.generated.sql', '2027-04-19-key-under-lock.sql', '2027-05-05-hearth-moods.sql',
-  '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1153-retire-old-flame-regen.sql'];
+  '1050-setups-free-gold-sinks-catalogue.generated.sql', '1104-weapon-glow-seen.sql', '1155-retire-old-flame-regen.sql'];
 /* A FILE OF WHICH ONLY SOME BODIES STILL STAND at the chain end: 1049-setups-free.sql restated 2027-02-28-sink-price-plan.sql's section
    (setup slots are free), so only its hr_sink_price is that file's to re-apply; the whole file would refuse its own setup-slot self-check. */
 /* So with 2027-04-19-key-under-lock.sql: 1058-hunting-blocks.sql took the stamina refill it grants off every client, so only its
    hr_hearth_burn still stands as that file wrote it (the whole file would grant the retired refill back and refuse its own hygiene check). */
-/* And 1153-retire-old-flame-regen.sql (lane/cloud-company-flame): the newest hr_hearth_burn (no old Inner Flame Level asked, no XP paid),
+/* And 1155-retire-old-flame-regen.sql (lane/cloud-company-flame): the newest hr_hearth_burn (no old Inner Flame Level asked, no XP paid),
    re-applied last over the key-under-lock image, as a replay does; its hr_vitals_of and its self-check are not this arm's. */
 const PARTS = Object.freeze({ '2027-02-28-sink-price-plan.sql': ['hr_sink_price'], '2027-04-19-key-under-lock.sql': ['hr_hearth_burn'],
-  '1153-retire-old-flame-regen.sql': ['hr_hearth_burn'] });
+  '1155-retire-old-flame-regen.sql': ['hr_hearth_burn'] });
 /* A LATER FILE RESTATED A BODY ONE OF THESE FILES PINS (2027-04-19-key-under-lock.sql: hr_hearth_burn over 2027-02-27-town-shows.sql's image;
    2027-05-05-hearth-moods.sql: hr_hearth_flame_of, the chest's window first).
    The pin refuses any other image, so the file's own body goes back first, as the chain held it when the file ran, and the later file is

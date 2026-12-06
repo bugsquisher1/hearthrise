@@ -6,7 +6,7 @@
 // hr_hearth_burn): this names only the character's slot, the fuel's catalogue id
 // and a fresh key, never an amount, an XP figure, a colour or a time. The server
 // takes the fuel from the bag, raises the company flame by its burst while the
-// flame is lit (1153-retire-old-flame-regen.sql: no Inner Flame XP, no Level asked),
+// flame is lit (1155-retire-old-flame-regen.sql: no Inner Flame XP, no Level asked),
 // queues the square's colour, posts the line, and sets the hero's body on a free
 // fuel stand by the fire; its answer's `me` is handed to the character's
 // TownPresence, so the World walks the hero there from the server's yes (never

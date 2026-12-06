@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 // tests/signature-drops-db.mjs — A SIGNATURE DROPS ON ITS HOME AND LANDS ONCE ON THE SERVER, BOTH PATHS, AND THE LAND REFUSES EVERY FORGERY
-// (1154-signature-drops-catalogue.generated.sql, 1155-signature-drops.sql, 1156-arm-signatures.sql; lane/cloud-signatures-drop, systems,
+// (1156-signature-drops-catalogue.generated.sql, 1157-signature-drops.sql, 1158-arm-signatures.sql; lane/cloud-signatures-drop, systems,
 // 2026-12-05; 20-v030-the-roads.md 1.3 the 23, CLAUDE.md §1, §4 both paths, §6).
 //
 //   node tests/signature-drops-db.mjs            the guard
 //   node tests/signature-drops-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
 //
-// THE MEASURE: the replayed chain (PGlite) with its own switches, untouched (1156 lights `signatures`), the shipped world tick (browser
+// THE MEASURE: the replayed chain (PGlite) with its own switches, untouched (1158 lights `signatures`), the shipped world tick (browser
 // closed, the `fire` door) and the viewed hello (hunt viewed, the `viewed` door) through tools/settle-cost.mjs and the real engine, a Level
 // 60 four of steel on Muster Barrows on Steady, on an edge whose Signature hours are planted short (the server cannot re-prove an hour,
 // so the guard plants the rate and proves the bounds; tests/signature-drop.mjs measures the rate itself).
@@ -22,8 +22,8 @@
 //        piece_kill (a monster the journal names no kill of), piece_when, piece_where, piece_depth, bad_traits (a key the edge never
 //        sends); the untampered proposal then lands each piece once with one journal row, and the same proposal again lands nothing.
 //
-// mutant-anchors: supabase/migrations/1155-signature-drops.sql supabase/functions/hr-accrue/hunt-settle.js
-// ci-step: in-page-9 | Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1155)
+// mutant-anchors: supabase/migrations/1157-signature-drops.sql supabase/functions/hr-accrue/hunt-settle.js
+// ci-step: in-page-9 | Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1157)
 // ci-run: node tests/signature-drops-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
 import { isMain } from './_is-main.mjs';
@@ -86,7 +86,7 @@ async function bothPaths(boot, o = {}) {
     const closed = await door((await boot()).db, 'fire', edge.root);
     const viewed = await door((await boot()).db, 'viewed', edge.root);
     const lit = await one(closed.db, "select enabled from public.hr_flags where key = 'signatures'");
-    if (lit !== true) problems.push('SD-DB-1 the chain ends with signatures ' + JSON.stringify(lit) + ': 1156-arm-signatures.sql lights it');
+    if (lit !== true) problems.push('SD-DB-1 the chain ends with signatures ' + JSON.stringify(lit) + ': 1158-arm-signatures.sql lights it');
     const read = await one(closed.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [closed.users[0]]);
     if (!read || read.instance.signature_drops !== lit) problems.push('SD-DB-1 the read hands signature_drops ' + JSON.stringify(read && read.instance.signature_drops) + ' with the switch ' + lit);
     for (const [name, r] of [['browser closed', closed], ['hunt viewed', viewed]]) if (Number(r.inst.refusals) !== 0) problems.push('SD-DB-1 ' + name + ': ' + r.inst.refusals + ' window(s) refused');

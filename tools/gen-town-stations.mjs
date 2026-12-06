@@ -45,7 +45,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1086-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
    APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1164-retire-flame-skill-town-stations:
    the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, STAGED). */
-export const OUT_FILE = '1164-retire-flame-skill-town-stations.generated.sql';
+export const OUT_FILE = '1166-retire-flame-skill-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);

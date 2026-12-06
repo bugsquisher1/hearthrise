@@ -417,7 +417,7 @@ async function afterLock(db, sig, as, read = READ, lockText = LOCK) {
 const DB_ARMS = {
   'KL-HEARTH': async (db, M) => {
     const bad = [];
-    /* a named fuel asks no Level (1153); its old skill and the catalogue's req_lv left with it (1160) */
+    /* a named fuel asks no Level (1155); its old skill and the catalogue's req_lv left with it (1162) */
     const [fuel] = await q(db, 'select item_id from public.hr_hearth_named order by item_id limit 1');
     if (!fuel) return ['harness: hr_hearth_named is empty'];
     await hero(db, M, { inv: { [fuel.item_id]: 2 } });

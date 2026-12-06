@@ -1,12 +1,12 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1155-signature-drops.sql — THE SIGNATURE DROP LANDS ON THE SERVER: the settle's land proves a found Signature against
+-- supabase/migrations/1157-signature-drops.sql — THE SIGNATURE DROP LANDS ON THE SERVER: the settle's land proves a found Signature against
 --   the server's own catalogue and journal, and the read tells the engine whether Signatures roll (lane/cloud-signatures-drop, systems,
 --   2026-12-05; 20-v030-the-roads.md 1.3 the 23, 21-flame-temper-imbue-loot.md D-5, 13-security-list.md S-41).
 --
--- STATUS: supabase/migration-notes/1155-signature-drops.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1154-signature-drops-catalogue.generated.sql (hr_signature_drops, the
+-- STATUS: supabase/migration-notes/1157-signature-drops.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1156-signature-drops-catalogue.generated.sql (hr_signature_drops, the
 --   rules it reads), 1071-trait-pieces.sql (the land it restates, the table it writes), 1117-boss-room-risk.sql (the read it restates) and
---   1136-arm-traits.sql; before 1156-arm-signatures.sql (the switch). Applied as ONE transaction by the apply tool; never begin/commit here.
+--   1136-arm-traits.sql; before 1158-arm-signatures.sql (the switch). Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §4 self-check.
 --
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
@@ -51,7 +51,7 @@
 --
 -- EDGE: hr-accrue (hunt-settle.js signatureDropsOf, traitsFor; src/core/signature-roll.js). An older edge reads no signature_drops and
 --   proposes no Signature; this edge on an older read rolls none. Either order is safe while the switch is off; the edge carrying this
---   lane must be live BEFORE 1156-arm-signatures.sql lights it.
+--   lane must be live BEFORE 1158-arm-signatures.sql lights it.
 -- REVERSIBLE: restate hr_trait_pieces_land from 1071's body and hr_hunt_instance_read from the image §0 pins, less this file's lines.
 -- ════════════════════════════════════════════════════════════════════════
 
@@ -60,7 +60,7 @@ do $mig$
 declare r record; v_src text;
 begin
   if to_regclass('public.hr_signature_drops') is null then
-    raise exception 'PRECONDITION: 1154-signature-drops-catalogue.generated.sql first (hr_signature_drops)'; end if;
+    raise exception 'PRECONDITION: 1156-signature-drops-catalogue.generated.sql first (hr_signature_drops)'; end if;
   if to_regclass('public.trait_pieces') is null or to_regclass('public.player_boss_loot_day') is null
      or to_regprocedure('public.hr_piece_depth_of(text,integer)') is null or not exists (select 1 from public.hr_flags where key = 'signatures') then
     raise exception 'PRECONDITION: 1071-trait-pieces.sql and 2027-04-25-boss-daily.sql first (trait_pieces, player_boss_loot_day, the signatures switch)'; end if;
@@ -69,7 +69,7 @@ begin
     ('public.hr_hunt_instance_read(uuid,integer)', '2e5d08fc525e5f5a5ed8dc6d7571a4cf')) p(sig, pre) loop
     v_src := (select replace(prosrc, chr(13), '') from pg_proc where oid = to_regprocedure(r.sig));
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and position('SIGNATURE-DROPS (1155-signature-drops.sql)' in v_src) = 0 then
+    if md5(v_src) is distinct from r.pre and position('SIGNATURE-DROPS (1157-signature-drops.sql)' in v_src) = 0 then
       raise exception 'PIN: % is neither the image this file was written over (%) nor its own: md5 % - another file moved it; re-derive', r.sig, r.pre, md5(v_src); end if;
   end loop;
 end $mig$;
@@ -109,7 +109,7 @@ begin
   -- WORN-IMBUES (1077-worn-imbues.sql): RESTATED WHOLE (1076's body). Each member carries the imbuements it wears (worn_imbues:
   -- hr_worn_imbues_of, the server's own hero_worn_imbue rows on a worn piece, msLeft at its session's settled_to); the engine plays each
   -- to settled_to + msLeft, one instant on both doors. Null while the switch imbuements is off: the engine plays none, as before.
-  -- SIGNATURE-DROPS (1155-signature-drops.sql): RESTATED WHOLE (1077's body with 1117-boss-room-risk.sql's splice folded in). The instance
+  -- SIGNATURE-DROPS (1157-signature-drops.sql): RESTATED WHOLE (1077's body with 1117-boss-room-risk.sql's splice folded in). The instance
   -- carries whether its kills roll Signatures (signature_drops: the switch signatures); false while it is off, so the engine rolls none.
   v_role := coalesce(nullif(current_setting('role', true), 'none'), session_user);
   if v_role in ('anon', 'authenticated', 'service_role') then
@@ -136,7 +136,7 @@ begin
       'enabled', coalesce((select c.enabled from public.hr_hunt_config c where c.id), false),
       -- TRAIT-PIECES (1071-trait-pieces.sql): whether this window's kills roll Traits (the switch trait_drops; hunt-settle.js traitDropsOf).
       'trait_drops', public.hr_flag_on('trait_drops'),
-      -- SIGNATURE-DROPS (1155-signature-drops.sql): whether this window's kills roll Signatures (the switch signatures; hunt-settle.js
+      -- SIGNATURE-DROPS (1157-signature-drops.sql): whether this window's kills roll Signatures (the switch signatures; hunt-settle.js
       -- signatureDropsOf).
       'signature_drops', public.hr_flag_on('signatures'),
       -- INNER-FLAME (1074-inner-flame-luck.sql): the Remains items the company fires burn (hr_flame_fuel), null while the switch inner_flame
@@ -223,7 +223,7 @@ declare
 begin
   -- TRAIT-PIECES (1071-trait-pieces.sql): what this member's kills made this window, re-proved against the server's catalogue, clocks and
   -- the kill bound hr_hunt_apply_member already held its journal to, then written once. Any breach refuses the whole settle (hr_reject).
-  -- SIGNATURE-DROPS (1155-signature-drops.sql): RESTATED WHOLE (1071's body). A piece of rarity 'signature' is proved against the server's
+  -- SIGNATURE-DROPS (1157-signature-drops.sql): RESTATED WHOLE (1071's body). A piece of rarity 'signature' is proved against the server's
   -- hr_signature_drops and the member's journal (which monster its kills were); a window that found only Signatures and moved no pity is
   -- the `signatures` switch's alone, every other `traits` is trait_drops' as before.
   v_named := case when jsonb_typeof(p_traits) = 'object' and jsonb_typeof(p_traits->'found') = 'array'
@@ -255,7 +255,7 @@ begin
   v_from := floor(extract(epoch from p_from) * 1000)::bigint;
   v_to := ceil(extract(epoch from p_to) * 1000)::bigint;
   for v_pc in select e.value from jsonb_array_elements(p_traits->'found') e loop
-    -- SIGNATURE-DROPS (1155-signature-drops.sql): A SIGNATURE, proved against its catalogue row and the member's own journal
+    -- SIGNATURE-DROPS (1157-signature-drops.sql): A SIGNATURE, proved against its catalogue row and the member's own journal
     if jsonb_typeof(v_pc) = 'object' and v_pc->>'rarity' = 'signature' then
       if exists (select 1 from jsonb_object_keys(v_pc) k where k <> all (c_named_keys))
          or (select count(*) from jsonb_object_keys(v_pc)) <> array_length(c_named_keys, 1)

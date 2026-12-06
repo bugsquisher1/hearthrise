@@ -5,7 +5,7 @@
 //
 // It runs only when its caller hands the engine a `signatureDrops` (combat-sim.js simulateHuntInstance ctx.signatureDrops), which the edge
 // builds only from the server's read with its `signatures` switch on (hunt-settle.js signatureDropsOf). With none, nothing here is called
-// and not one die is drawn. The server re-proves every piece it lands (1155-signature-drops.sql, its catalogue 1154).
+// and not one die is drawn. The server re-proves every piece it lands (1157-signature-drops.sql, its catalogue 1156).
 //
 // THE DESIGNER'S RULES (where it rolls, the rate, the stream, one piece a kill, no pity, duplicates, the piece) are
 // docs/design/redesign/20-v030-the-roads.md 1.3a; tests/signature-drop.mjs holds them.

@@ -5813,10 +5813,10 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 4. *A filter that hides a whole kind of card hides it from its own Got it.* The goal line was never checked against `coach.hid`; key a line's hide by the line, not its moving id.
 5. *Not reproduced is a result:* House Pay while hunting (4 runs, every Pay sent) and the invite's "Sending…" (two doors, both answered at once). Said in CONFLICTS 2026-12-04 lane/qa16-flow with the rest.
 
-## 2026-12-05 lane/cloud-retire-flame-skill: the old Inner Flame skill and the hearth's fuel runs retire (1160-1164)
+## 2026-12-05 lane/cloud-retire-flame-skill: the old Inner Flame skill and the hearth's fuel runs retire (1162-1166)
 1. *Retire the rows, keep the machinery inert, plant the rows in tests.* Cutting the artisan channel with its last rows would have been a second lane's size (edge, SQL, tick, resume). The rows left everywhere real (src/data, hr_activities, the edge's `FUEL_RUNS = indexFuelRuns({})`); the ~70 guards that drive the channel plant `tests/_fuel-runs.mjs` (the last 17 rows) into their replay and into the edge's index, and `tests/retired-flame-skill.mjs` RF-3 refuses any src/ or supabase/ import of it.
 2. *Plant into the instance the doors import.* An edge door imports `./catalogue.js` by its plain URL; a `?t=` copy is its own module. plantEdgeDir(dir) plants the plain one, also for a mutant's temp copy.
-3. *A shared key name is not the retired thing.* `hr_flags.inner_flame` is the company flame's switch (1158): the guard forbids the skill row, never the key.
-4. *Restating a pinned function breaks its pins.* 1160 first restated hr_lb_skills to drop the board; 1079's pins went red. The board ranks nobody without the skill (the Stonemason precedent), so it was left and owed.
+3. *A shared key name is not the retired thing.* `hr_flags.inner_flame` is the company flame's switch (1160): the guard forbids the skill row, never the key.
+4. *Restating a pinned function breaks its pins.* 1162 first restated hr_lb_skills to drop the board; 1079's pins went red. The board ranks nobody without the skill (the Stonemason precedent), so it was left and owed.
 5. *A comment can move an edge ceiling.* edge-bundle measures the packed bytes; after `--write` a longer comment in src/core/pacing.js was over by 4 bytes. Lock the cut in last.
-6. *Handoffs:* HANDOFFS 2026-12-05 (apply order 1158-1164, the owed machinery), CONFLICTS 2026-12-05 (six design calls), S-79.
+6. *Handoffs:* HANDOFFS 2026-12-05 (apply order 1160-1166, the owed machinery), CONFLICTS 2026-12-05 (six design calls), S-79.

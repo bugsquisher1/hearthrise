@@ -871,7 +871,7 @@ const ARMS = {
     const inventory = async () => (await q(db, `select p.oid::regprocedure::text fn, md5(pg_get_functiondef(p.oid)) m from pg_proc p
       where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like any (array['hr_town_works%', 'hr_town_notice', 'hr_town_extras']) order by 1`)).map((r) => r.fn + ':' + r.m).join('\n');
     /* 1014's own self-check sets its probe hero on a gather or a Great Hearth fuel run, and the game holds neither since the old Inner
-       Flame skill left (1162): the fixture rows stand in for the re-apply (tests/_fuel-runs.mjs; this arm's fixture is rolled back) */
+       Flame skill left (1164): the fixture rows stand in for the re-apply (tests/_fuel-runs.mjs; this arm's fixture is rolled back) */
     await plantFuelRuns(db);
     const before = await inventory();
     for (const f of [CATALOGUE, SIZED]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)

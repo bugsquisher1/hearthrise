@@ -741,7 +741,7 @@ export async function proposeHuntSettle(plan, toMs, attempt, clock) {
   const t0 = tick();
   /* THE TRAIT ROLL (1071-trait-pieces.sql): handed only when the server's read says it is on; the engine rolls it on the scale alone */
   const drops = traitDropsOf(inst, members);
-  /* THE SIGNATURE ROLL (1155-signature-drops.sql): handed only when the server's read says its switch is on; the engine rolls it on a home */
+  /* THE SIGNATURE ROLL (1157-signature-drops.sql): handed only when the server's read says its switch is on; the engine rolls it on a home */
   const sigs = signatureDropsOf(inst);
   /* THE INNER FLAME (1074-inner-flame-luck.sql): the note of the window's Remains, handed only when the server's read says the fire is lit */
   const flame = flameDropsOf(inst);
@@ -889,7 +889,7 @@ export function traitsFor(drops, key, sigs = null) {
 }
 
 /** THE SIGNATURE ROLL THIS WINDOW HANDS THE ENGINE (src/core/signature-roll.js signatureSwing's `drops`), or null: only when the server's
-    read says the switch is on (hr_hunt_instance_read instance `signature_drops`, the `signatures` switch, 1155-signature-drops.sql). Built
+    read says the switch is on (hr_hunt_instance_read instance `signature_drops`, the `signatures` switch, 1157-signature-drops.sql). Built
     afresh for every proposal, so a degraded retry rolls from the window's start again. Carries none of the Lab's dials (`hours`). */
 export function signatureDropsOf(inst) {
   if (!inst || inst.signature_drops !== true) return null;

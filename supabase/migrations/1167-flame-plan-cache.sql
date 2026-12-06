@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1165-flame-plan-cache.sql — THE COMPANY FLAME'S SIX READ HELPERS AS plpgsql: planned once a backend, not once a call
+-- supabase/migrations/1167-flame-plan-cache.sql — THE COMPANY FLAME'S SIX READ HELPERS AS plpgsql: planned once a backend, not once a call
 --   (lane/cloud-signatures-flame, 2026-12-06; tests/settle-budget.mjs SB-3, tools/gen-plan-cache.mjs's form and reason).
 --
--- STATUS: supabase/migration-notes/1165-flame-plan-cache.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1167-flame-plan-cache.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. Either side of the flame's switch
---   (1158-arm-inner-flame.sql) is safe: no answer moves, only how often PostgreSQL 17 plans the body.
+--   (1160-arm-inner-flame.sql) is safe: no answer moves, only how often PostgreSQL 17 plans the body.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────

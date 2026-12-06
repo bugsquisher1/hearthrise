@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/retired-flame-skill.mjs — THE OLD INNER FLAME SKILL AND ITS FUEL RUNS STAY RETIRED (lane/cloud-retire-flame-skill, 2026-12-05;
-// docs/design/redesign/09-crafting.md 4.13 row 3 and 4.17, 21-flame-temper-imbue-loot.md 1.8 step 5; 1160 to 1164).
+// docs/design/redesign/09-crafting.md 4.13 row 3 and 4.17, 21-flame-temper-imbue-loot.md 1.8 step 5; 1162 to 1166).
 //
-// The flame is the company's (1158, src/data/inner-flame.js). The hero skill of that name, its XP and the Great Hearth's everyday
+// The flame is the company's (1160, src/data/inner-flame.js). The hero skill of that name, its XP and the Great Hearth's everyday
 // fuel runs (`fuel_<item>`, a town activity that trained it) left the game together, and nothing converts.
 //
 //   node tests/retired-flame-skill.mjs            the rules
@@ -13,7 +13,7 @@
 // ci-run: node tests/retired-flame-skill.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
 //
-// mutant-anchors: src/data/skills.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1160-retire-flame-skill.sql supabase/migrations/1162-retire-flame-skill-items-catalogue.generated.sql
+// mutant-anchors: src/data/skills.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql
 // mutant-writes-tree: no — a JS defect is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted), a SQL defect into the replay's own text
 //
 //   RF-1 DATA     src/data/skills.js holds no `inner_flame` row, and the catalogue rows derived from src/data (tools/catalogue-rows.mjs) hold
@@ -25,9 +25,9 @@
 //   RF-4 CHAIN    at the replayed chain's end hr_skills holds no `inner_flame`, hr_activities no `fuel_*` row, the town hosts no station
 //                 for the old skill, and neither companion offer asks a skill
 //   RF-5 A HERO   a hero who held Inner Flame XP, was on a fuel run, and had one stashed as its errand and as its last activity before
-//                 1160: at the chain's end it holds no row of the skill, one admin ledger row `retire_flame_skill` names the XP it lost,
+//                 1162: at the chain's end it holds no row of the skill, one admin ledger row `retire_flame_skill` names the XP it lost,
 //                 and its pointer, errand and last activity are idle or clear
-// NOT FORBIDDEN: the `inner_flame` key of hr_flags (the company flame's switch, 1158) and hr_lb_skills' `inner_flame` entry (its board
+// NOT FORBIDDEN: the `inner_flame` key of hr_flags (the company flame's switch, 1160) and hr_lb_skills' `inner_flame` entry (its board
 //   ranks nobody, as Stonemason's and Bounty Hunter's do; HANDOFFS 2026-12-05 owes it with the artisan machinery's retirement).
 // ════════════════════════════════════════════════════════════════════════
 import { readdirSync, readFileSync, statSync } from 'node:fs';
@@ -39,8 +39,8 @@ import { judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 
 const GUARD = 'tests/retired-flame-skill.mjs';
-const F1141 = '1160-retire-flame-skill.sql';
-const F1142 = '1162-retire-flame-skill-items-catalogue.generated.sql';
+const F1141 = '1162-retire-flame-skill.sql';
+const F1142 = '1164-retire-flame-skill-items-catalogue.generated.sql';
 const SKILL = 'inner_flame';
 /* the temp copy holds the edge beside src: catalogue.js imports src/ by `../../../src` */
 const COPY = ['supabase/functions'];
@@ -77,7 +77,7 @@ async function catalogueRows() {
   return fuel.length ? ['RF-1 the catalogue derived from src/data holds ' + fuel.length + ' old-skill row(s): ' + js(fuel.slice(0, 3).map((a) => a.kind + ':' + a.activity_id))] : [];
 }
 
-/* ── RF-4, RF-5: the replayed chain, a hero seeded just before 1160 ── */
+/* ── RF-4, RF-5: the replayed chain, a hero seeded just before 1162 ── */
 const SEED = `insert into auth.users (id) values ('${U}') on conflict do nothing;
 select set_config('request.jwt.claim.sub', '${U}', false);
 insert into public.hr_access_allowlist (user_id, note) values ('${U}', 'retired-flame-skill') on conflict (user_id) do nothing;
@@ -92,7 +92,7 @@ update public.player_state set active_kind = 'artisan', active_id = 'fuel_bones'
 
 async function chain(patches) {
   const r = await bootReplay({ seedBefore: new Map([[F1141, SEED]]),
-    ...(patches ? { patches, fullChain: 'the chain END is judged: 1163 and 1164 run after the planted catalogue, every later file after 1160' } : {}) });
+    ...(patches ? { patches, fullChain: 'the chain END is judged: 1165 and 1166 run after the planted catalogue, every later file after 1162' } : {}) });
   const out = [];
   try {
     const q = async (sql, a = []) => (await r.db.query(sql, a)).rows;
@@ -107,7 +107,7 @@ async function chain(patches) {
     }
     const gated = await q("select offer_id from public.hr_unlock_offers where offer_id in ('companion.owl', 'companion.honeybee') and (req_skill is not null or req_skill_level is not null)");
     if (gated.length) out.push('RF-4 a companion offer still asks a skill: ' + js(gated));
-    /* RF-5: the hero seeded before 1160 */
+    /* RF-5: the hero seeded before 1162 */
     if (!Number(await one('select count(*) from public.player_state where user_id = $1 and slot = 0', [U]))) return ['HARNESS the seeded hero is missing at the chain end'];
     const rows = await q('select slot, xp from public.player_skills where user_id = $1 and skill_id = $2', [U, SKILL]);
     if (rows.length) out.push('RF-5 the hero still holds Inner Flame: ' + js(rows));

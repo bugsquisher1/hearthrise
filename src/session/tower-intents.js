@@ -21,7 +21,7 @@
 //                                                                         a different one. Refuses no_key, week_limit { family, used, limit },
 //                                                                         chest_not_ready, in_hunt,
 //                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent },
-//                                                                         each open naming the Signature its key found (1161) or none
+//                                                                         each open naming the Signature its key found (1163) or none
 //   saveStokes(account, cs, key, stokes)           hr_chest_stoke_default the hero's default stokes for one kind of key (moves no value)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
@@ -62,7 +62,7 @@ function openedOf(b) {
     /* a Catacomb key's armor piece, its slot and weight (2027-05-08-catacombs.sql), or none */
     armor: id(o.armor), slot: id(o.armor) ? id(o.slot) : null, weight: id(o.armor) ? id(o.weight) : null,
     outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,
-    /* the Signature this key found and its piece (1161-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
+    /* the Signature this key found and its piece (1163-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
     signature: id(o.signature), piece: id(o.signature) && typeof o.piece === 'string' && PIECE_ID.test(o.piece) ? o.piece : null }));
   const haul = {};
   if (isObj(b.haul)) for (const [id, q] of Object.entries(b.haul)) if (WORD.test(id) && Number.isSafeInteger(q) && q > 0) haul[id] = q;

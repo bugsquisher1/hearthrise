@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/cloud-retire-flame-skill, systems-engineer, 2026-12-05). Written by tools/gen-hearth-catalogue.mjs (2027-01-31-hearth-catalogue is APPLIED history): hr_hearth_named rows without the old skill's xp and req_lv (the five named fuels, their colour and seconds unchanged), hr_hearth_rule unchanged. ORDER: after 1162-retire-flame-skill.sql (its precondition refuses while the two columns stand). EDGE-ORDER: either."
+}

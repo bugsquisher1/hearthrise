@@ -1,11 +1,11 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1156-arm-signatures.sql — SIGNATURES ON FOR v0.3.0: the server switch `signatures` lit
+-- supabase/migrations/1158-arm-signatures.sql — SIGNATURES ON FOR v0.3.0: the server switch `signatures` lit
 --   (lane/cloud-signatures-drop, systems, 2026-12-05; 20-v030-the-roads.md 1.3 the 23, HANDOFFS 2026-12-05 item 5's turn-on order:
 --   Imbuements, Traits, Inner Flame, Signatures, each one file).
 --
--- STATUS: supabase/migration-notes/1156-arm-signatures.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12), LAST of its lane: after 1154-signature-drops-catalogue.generated.sql (what
---   drops), 1155-signature-drops.sql (the land and the read it gates) and 1136-arm-traits.sql (trait_pieces lit: the wear and the sale).
+-- STATUS: supabase/migration-notes/1158-arm-signatures.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12), LAST of its lane: after 1156-signature-drops-catalogue.generated.sql (what
+--   drops), 1157-signature-drops.sql (the land and the read it gates) and 1136-arm-traits.sql (trait_pieces lit: the wear and the sale).
 -- EDGE FIRST: deploy the edge that carries this lane BEFORE this apply (src/core/signature-roll.js, hunt-settle.js signatureDropsOf). With
 --   the switch off that edge rolls nothing, so deploying first is safe; an older edge over a lit switch would roll nothing either (it reads
 --   no signature_drops), so either half alone moves no value.
@@ -30,7 +30,7 @@
 --
 -- ── COST (100x players) ──────────────────────────────────────────────────────
 -- Per settle: each member's worn-Signature read (one indexed probe, as before but lit). A window that finds a Signature writes one row and
---   one journal row (1155's COST: ~8,500 a day at 100x).
+--   one journal row (1157's COST: ~8,500 a day at 100x).
 --
 -- REVERSIBILITY: a later file sets the row back to false. Pieces stay where they are; with the switch off no Signature drops or plays.
 -- ════════════════════════════════════════════════════════════════════════
@@ -42,14 +42,14 @@ begin
   if (select count(*) from public.hr_flags where key = 'signatures') <> 1 then
     raise exception 'arm-signatures §0: the signatures row is missing (1071-trait-pieces.sql first)'; end if;
   if to_regclass('public.hr_signature_drops') is null or (select count(*) from public.hr_signature_drops) <> 20 then
-    raise exception 'arm-signatures §0: the Signature catalogue is not the 20 settle drops (1154-signature-drops-catalogue.generated.sql first)'; end if;
+    raise exception 'arm-signatures §0: the Signature catalogue is not the 20 settle drops (1156-signature-drops-catalogue.generated.sql first)'; end if;
   if position('hr_flag_on(''signatures'')' in (select prosrc from pg_proc where oid = 'public.hr_worn_signature_of(uuid,integer)'::regprocedure)) = 0
      or position('signatures_dark' in (select prosrc from pg_proc where oid =
           'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)'::regprocedure)) = 0 then
-    raise exception 'arm-signatures §0: the worn Signature or the land is not gated on the switch as written (1155-signature-drops.sql first)'; end if;
+    raise exception 'arm-signatures §0: the worn Signature or the land is not gated on the switch as written (1157-signature-drops.sql first)'; end if;
   v_src := (select prosrc from pg_proc where oid = 'public.hr_hunt_instance_read(uuid,integer)'::regprocedure);
   if position('''signature_drops'', public.hr_flag_on(''signatures'')' in v_src) = 0 or position('hr_worn_signature_of' in v_src) = 0 then
-    raise exception 'arm-signatures §0: hr_hunt_instance_read does not hand the switch and the worn Signature (1155-signature-drops.sql first)'; end if;
+    raise exception 'arm-signatures §0: hr_hunt_instance_read does not hand the switch and the worn Signature (1157-signature-drops.sql first)'; end if;
 end $pre$;
 
 -- ── §1 THE FLIP (one row; every other flag row compared before and after) ─────

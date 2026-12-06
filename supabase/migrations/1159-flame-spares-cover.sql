@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1157-flame-spares-cover.sql — THE FIRE SPARES WHAT THE HUNT SELLS FOR ITS FOOD (lane/cloud-company-flame, systems
+-- supabase/migrations/1159-flame-spares-cover.sql — THE FIRE SPARES WHAT THE HUNT SELLS FOR ITS FOOD (lane/cloud-company-flame, systems
 --   engineer, 2026-12-05; 21-flame-temper-imbue-loot.md 8.1, the stoke rule; the sell-to-cover of hr_hunt_apply_member (5b)).
 --
--- STATUS: supabase/migration-notes/1157-flame-spares-cover.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1153-retire-old-flame-regen.sql and before the arming file
+-- STATUS: supabase/migration-notes/1159-flame-spares-cover.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1155-retire-old-flame-regen.sql and before the arming file
 --   (arm-inner-flame), whose §0 refuses without this one. EDGE: none (the engine's claims and cover are unchanged).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -14,7 +14,7 @@
 -- the whole window cover_over; six such windows forfeit the hunt. Dark (today) nothing burns and nothing changes.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
--- hr_flame_settle RESTATED WHOLE (1074-inner-flame-luck.sql's image, its lines marked 1157): for each member whose `hunt.cover` sells an
+-- hr_flame_settle RESTATED WHOLE (1074-inner-flame-luck.sql's image, its lines marked 1159): for each member whose `hunt.cover` sells an
 --   item it also claims as fuel, the walk sees at most (the window's delta of that item less the cover's units) of it, the earliest drops
 --   first; the rest is never claimed onto the fire and lands in the bag, where the cover sells it. A member with no cover, or a cover of an
 --   item it does not claim, walks exactly as before. The DESIGN CALL (systems, the designer's to re-rule): the hunt's food comes before the
@@ -59,7 +59,7 @@ declare
   v_spare jsonb := '{}'::jsonb; v_c jsonb; v_q bigint; v_cap bigint;
 begin
   -- INNER-FLAME (1074-inner-flame-luck.sql): called by hr_hunt_apply_instance under its locks, only when a member carries `flame`.
-  -- FLAME-SPARES-COVER (1157-flame-spares-cover.sql): a window's sell-to-cover keeps its units of the window's loot out of the walk.
+  -- FLAME-SPARES-COVER (1159-flame-spares-cover.sql): a window's sell-to-cover keeps its units of the window's loot out of the walk.
   perform set_config('hr.flame_burned', '', true);
   if not public.hr_flag_on('inner_flame') then perform public.hr_reject('flame_dark'); end if;
   -- (1) every claim's shape, order and span; each member's claim is a subset of its own delta's loot
@@ -94,7 +94,7 @@ begin
     v_ok := not exists (select 1 from jsonb_each(v_sum) e
                          where coalesce((v_items->>e.key)::numeric, 0) > public.hr_flame_fuel_cap(p_hunt, e.key, v_kills));
     v_burnable := v_burnable || jsonb_build_object(v_m->>'session', v_ok);
-    -- 1157 THE FIRE SPARES THE COVER: each item the window's sell-to-cover sells (hr_hunt_apply_member (5b), `hunt.cover`, units) keeps
+    -- 1159 THE FIRE SPARES THE COVER: each item the window's sell-to-cover sells (hr_hunt_apply_member (5b), `hunt.cover`, units) keeps
     -- that many of the window's own loot out of the walk, so the member lands at least what its cover sells (else cover_over refused it)
     v_c := case when jsonb_typeof(v_m->'hunt'->'cover') = 'object' then v_m->'hunt'->'cover' else '{}'::jsonb end;
     if v_c <> '{}'::jsonb then
@@ -127,7 +127,7 @@ begin
         values (v_sid::uuid, v_u, (v_m->>'slot')::int, 0, public.hr_flame_top_of(v_u)) on conflict (session_id) do nothing;
       v_tops := v_tops || jsonb_build_object(v_sid, (select hf.top from public.hunt_flame hf where hf.session_id = v_sid::uuid));
     end loop;
-    -- 1157: a session's item named in v_spare burns at most its spare, its earliest drops first; the rest stays in the bag for the cover
+    -- 1159: a session's item named in v_spare burns at most its spare, its earliest drops first; the rest stays in the bag for the cover
     v_drops := '[]'::jsonb;
     for v_x in select e.value from jsonb_array_elements(v_claims) e
                 where (e.value->>5)::uuid = v_u and coalesce((v_burnable->>(e.value->>2))::boolean, false) order by (e.value->>0)::bigint loop

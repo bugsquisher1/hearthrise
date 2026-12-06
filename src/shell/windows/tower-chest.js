@@ -20,7 +20,7 @@
 //   its keys (a Catacomb key pressed in the Catacombs tab opens this tab on it). A Catacomb key finds ARMOR ("Armor chance", its helmets'
 //   share on the tip, the piece's slot and weight in the loot, the reveal in its metal's strip); a key whose armor is not in the chest yet
 //   (the server's `ready` false, its chest_not_ready) says "Armor coming soon" on its slot and on Use. The warmth is its family's own.
-//   THE CHEST'S SIGNATURES (1161-chest-signatures.sql): a key whose lock finds one lists each at the server's chance on its tip (the
+//   THE CHEST'S SIGNATURES (1163-chest-signatures.sql): a key whose lock finds one lists each at the server's chance on its tip (the
 //   section's keys[].signatures, none while the switch is off); a key that found one (the answer's opens[].signature) rises its piece in
 //   the reveal and leads the loot with its name and "Signature". The piece itself is the envelope's (the bag's Pieces).
 // The answer of a press (each key's weapon or none, what came out) is drawn from the server's answer; the counts come back with the envelope.

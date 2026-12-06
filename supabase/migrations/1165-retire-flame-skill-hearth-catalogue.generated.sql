@@ -3,8 +3,8 @@
 -- Do not hand-edit: any hand edit FAILS `node tools/gen-hearth-catalogue.mjs --check`.
 --   digest 62e7a1b1a881a70df908497047a7cc242999a7ca0b6969a17ba62cd7d704e987
 -- The Great Hearth's named fuels (each one's colour and seconds) and its rule, read by hr_hearth_burn
--- (1153-retire-old-flame-regen.sql). A full delete + insert of both tables. No value moves.
--- ORDER: after 1160-retire-flame-skill.sql (the old skill's xp and req_lv columns gone) and the items catalogue.
+-- (1155-retire-old-flame-regen.sql). A full delete + insert of both tables. No value moves.
+-- ORDER: after 1162-retire-flame-skill.sql (the old skill's xp and req_lv columns gone) and the items catalogue.
 -- No begin/commit.
 -- ════════════════════════════════════════════════════════════════════════
 do $mig$
@@ -13,7 +13,7 @@ begin
     raise exception 'PRECONDITION: apply 2027-01-31-inner-flame.sql first (the Hearth''s tables)'; end if;
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named'
               and column_name in ('xp', 'req_lv')) then
-    raise exception 'PRECONDITION: apply 1160-retire-flame-skill.sql first (the old skill''s columns leave hr_hearth_named)'; end if;
+    raise exception 'PRECONDITION: apply 1162-retire-flame-skill.sql first (the old skill''s columns leave hr_hearth_named)'; end if;
 end $mig$;
 
 delete from public.hr_hearth_named;

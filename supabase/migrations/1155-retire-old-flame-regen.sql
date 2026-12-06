@@ -1,13 +1,13 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1153-retire-old-flame-regen.sql — THE OLD INNER FLAME SKILL'S POWER RETIRES: no regen from it, no named fuel trains it
+-- supabase/migrations/1155-retire-old-flame-regen.sql — THE OLD INNER FLAME SKILL'S POWER RETIRES: no regen from it, no named fuel trains it
 --   (lane/cloud-company-flame, systems engineer, 2026-12-05; 02-architecture.md 2b "It gives no regeneration. Health and mana return come
 --   from Level, gear and supplies. The flame has one job"; 21-flame-temper-imbue-loot.md section 1.2 "Named fuel", 1.4 "hr_hearth_burn
 --   (built, restated)", 1.8 step 5; 09-crafting.md 4.13 row 3).
 --
--- STATUS: supabase/migration-notes/1153-retire-old-flame-regen.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1155-retire-old-flame-regen.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base (the APPLIED 1069 hunt-sessions catalogue wrote
 --   hr_hunt_limits' two flame_regen_* rows; tools/gen-hunt-sessions.mjs RETIRING_LIMITS still emits them so --check matches that applied
---   file; this file deletes them once their one reader is gone) and before 1158-arm-inner-flame.sql (the switch).
+--   file; this file deletes them once their one reader is gone) and before 1160-arm-inner-flame.sql (the switch).
 -- EDGE: src/core/vitals.js REGEN_BASE_PM (the engine's twin of §1). Either order is safe for money and drops (no settle bound reads regen);
 --   deploy the edge first so the fight and hr_vitals_of agree from the first settle.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -17,7 +17,7 @@
 --    hero, the base rate (src/core/vitals.js REGEN_BASE_PM: the old skill's Level 1 rate, which every band was measured on; at 1000
 --    level-curve C7 and lineup-v4 V4-1 left their bands, lane/sig-flame); the old Inner Flame skill's row is no longer read. hr_regen_permille (its one caller was this body) is DROPPED, and
 --    with it hr_hunt_limits' flame_regen_max_permille and flame_regen_k (read by nothing else).
--- §2 hr_hearth_burn RESTATED (2027-04-19-key-under-lock.sql's image, its key-under-lock read kept) with three changes, each marked 1153:
+-- §2 hr_hearth_burn RESTATED (2027-04-19-key-under-lock.sql's image, its key-under-lock read kept) with three changes, each marked 1155:
 --    (a) no Inner Flame XP is credited (hr_apply moves the fuel alone) and no Inner Flame Level is asked (flame_too_low is gone: a named
 --        fuel burns for any hero who holds it); hr_hearth_named.xp and req_lv stay in the catalogue, unread, until the old skill's own
 --        retirement regenerates it (HANDOFFS 2026-12-05 lane/cloud-company-flame);
@@ -77,7 +77,7 @@ create or replace function public.hr_vitals_of(p_user uuid, p_slot integer)
  cost 100
  set search_path = public, pg_catalog
 as $plc$
--- PLAN-CACHE (2027-02-10-settle-plan-cache.generated.sql's shape, planned once per backend). RETIRE-OLD-FLAME-REGEN (1153): regen_pm is the
+-- PLAN-CACHE (2027-02-10-settle-plan-cache.generated.sql's shape, planned once per backend). RETIRE-OLD-FLAME-REGEN (1155): regen_pm is the
 -- base rate, 1019, for every hero (src/core/vitals.js REGEN_BASE_PM); no skill row is read.
 #variable_conflict use_column
 begin
@@ -150,7 +150,7 @@ begin
   -- THE HERO HOLDS ONE, IN ITS BAG (the item menu is the bag's)
   select qty into v_have from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = p_item;
   if coalesce(v_have, 0) < 1 then return public.hr_note_rejection('hearth_burn', p_slot, jsonb_build_object('ok', false, 'error', 'no_item')); end if;
-  -- 1153 (a): NO INNER FLAME LEVEL IS ASKED: the old skill retired (02 2b); a named fuel burns for any hero who holds it.
+  -- 1155 (a): NO INNER FLAME LEVEL IS ASKED: the old skill retired (02 2b); a named fuel burns for any hero who holds it.
   -- THE HERO'S DAY (the server's UTC day)
   select count(*) into v_n from public.hearth_flames f
    where f.user_id = v_uid and f.slot = p_slot and f.created_at >= public.hr_utc_day_start(now());
@@ -162,7 +162,7 @@ begin
     return public.hr_note_rejection('hearth_burn', p_slot, jsonb_build_object('ok', false, 'error', 'hearth_busy',
       'wait_s', ceil(extract(epoch from (v_start - now())) - v_rule.queue_s)::int)); end if;
   v_meta := jsonb_build_object('reason', 'hearth_named', 'flame', v_fuel.flame, 'secs', v_fuel.secs, 'from', v_start, 'map', v_map);
-  -- 1153 (b): THE COMPANY FLAME'S BURST, lit only: the row is taken after the hero and before hr_apply, the order hr_flame_burn takes them
+  -- 1155 (b): THE COMPANY FLAME'S BURST, lit only: the row is taken after the hero and before hr_apply, the order hr_flame_burn takes them
   if public.hr_flag_on('inner_flame') then
     insert into public.company_flame (user_id) values (v_uid) on conflict (user_id) do nothing;
     select * into v_fl from public.company_flame where user_id = v_uid for update;
@@ -171,7 +171,7 @@ begin
     v_meta := v_meta || jsonb_build_object('burst_mpts', v_h1 - v_fl.height_mpts, 'height_before', v_fl.height_mpts, 'height_after', v_h1);
   end if;
   begin
-    -- THE BURN: the item, journalled, exactly once on this key (1153 (a): no XP moves)
+    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)
     v_a := public.hr_apply(v_uid, p_slot, v_ver, p_idem, jsonb_build_object(
              'items', jsonb_build_object(p_item, -1),
              'journal', jsonb_build_object('kind', 'craft', 'intent', v_verb, 'meta', v_meta)));
@@ -179,7 +179,7 @@ begin
       return public.hr_note_rejection('hearth_burn', p_slot, v_a || jsonb_build_object('ok', false)); end if;
     -- A KEY THIS CALL DID NOT DECIDE moves nothing more (never reached while the read above holds under the lock).
     if coalesce(v_a->>'replayed', 'false') = 'true' then return jsonb_build_object('ok', true, 'replayed', true); end if;
-    -- 1153 (b): the burst lands with the burn, inside this block, so a hearth_busy below rolls both back
+    -- 1155 (b): the burst lands with the burn, inside this block, so a hearth_busy below rolls both back
     if v_fl.user_id is not null and v_h1 <> v_fl.height_mpts then
       update public.company_flame set height_mpts = v_h1, updated_at = now() where user_id = v_uid;
     end if;
@@ -212,7 +212,7 @@ begin
     v_place := public.hr_town_place(v_uid, p_slot, v_map, 'hearth', 'visit');
     if v_place->>'ok' = 'true' then v_me := v_place->'me'; end if;
   end if;
-  -- 1153 (c): the hero as the burn left it (rule 11); burst_mpts is null while the flame is dark
+  -- 1155 (c): the hero as the burn left it (rule 11); burst_mpts is null while the flame is dark
   return jsonb_build_object('ok', true, 'version', v_a->'version', 'item', p_item,
     'flame', jsonb_build_object('flame', v_fuel.flame, 'from_ms', floor(extract(epoch from v_start) * 1000)::bigint,
                                 'until_ms', floor(extract(epoch from v_end) * 1000)::bigint),
@@ -246,10 +246,10 @@ begin
      or position('inner_flame' in replace((select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure),
                                           'hr_flag_on(''inner_flame'')', '')) > 0 then
     raise exception 'retire-old-flame-regen §4(a): a body still reads the old Inner Flame skill'; end if;
-  -- A RETRY AFTER 1160-retire-flame-skill.sql (the old skill's row, XP and hr_hearth_named.xp / req_lv gone whole): the probes below
+  -- A RETRY AFTER 1162-retire-flame-skill.sql (the old skill's row, XP and hr_hearth_named.xp / req_lv gone whole): the probes below
   -- stage the old skill's XP and its asked Level, which that state no longer holds, so the catalogue half above is the whole check.
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named' and column_name = 'req_lv') then
-    raise notice 'retire-old-flame-regen: a retry after 1160-retire-flame-skill.sql; the catalogue half holds, the old skill''s probes have nothing left to read';
+    raise notice 'retire-old-flame-regen: a retry after 1162-retire-flame-skill.sql; the catalogue half holds, the old skill''s probes have nothing left to read';
     return;
   end if;
   -- the named fuel with the highest old Inner Flame Level, so a Level 1 hero is under it

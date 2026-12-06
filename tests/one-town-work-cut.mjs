@@ -42,7 +42,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
-/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill, 1160-1164): 1079's blocks run here at the chain end read the
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill, 1162-1166): 1079's blocks run here at the chain end read the
    hearth run (hr_hearth_fuel_of) and the Inner Flame row, inert machinery until its own retirement: the fixture rows are planted. */
 import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';

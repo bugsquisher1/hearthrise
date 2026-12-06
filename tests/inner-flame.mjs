@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/inner-flame.mjs — THE GREAT HEARTH'S NAMED FUELS COLOUR THE SQUARE AND RAISE THE COMPANY FLAME
-// (Tyler 2026-10-25: the Great Hearth; 2027-01-31-inner-flame.sql, 1153-retire-old-flame-regen.sql, 1158-arm-inner-flame.sql;
+// (Tyler 2026-10-25: the Great Hearth; 2027-01-31-inner-flame.sql, 1155-retire-old-flame-regen.sql, 1160-arm-inner-flame.sql;
 // src/data/hearth.js NAMED_FUELS).
 //
 //   node tests/inner-flame.mjs             the guard
@@ -16,7 +16,7 @@
 //   IF-3 NAMED    a Den Knot burns ONCE for any hero (no Level asked, no XP paid: the old Inner Flame
 //                 skill is retired): the item leaves the bag, one craft row (intent hearth_burn:den_knot)
 //                 naming the burst, one system line naming the hero, the body at the Hearth, the
-//                 answer's envelope; ON THE CHAIN AS SHIPPED (1158-arm-inner-flame.sql lights inner_flame)
+//                 answer's envelope; ON THE CHAIN AS SHIPPED (1160-arm-inner-flame.sql lights inner_flame)
 //                 the company flame rises by its Level's burst, and a burn at the room stands it over the
 //                 room by the burst once, never further; ANOTHER player's town read in the square carries
 //                 the amber flame (the shared surface); a retried key burns nothing twice; a second named
@@ -60,7 +60,7 @@ export const MUTANTS = {
       '  select * into v_fuel from public.hr_hearth_named limit 1;\n  if not found then'] },
   burn_keeps_item: { arm: 'IF-3', why: 'the burn keeps the fuel',
     db: [BURN, "             'items', jsonb_build_object(p_item, -1),\n", ''] },
-  /* the retired skill trains again (lane/cloud-company-flame 1153; its catalogue XP column left with it, 1160) */
+  /* the retired skill trains again (lane/cloud-company-flame 1155; its catalogue XP column left with it, 1162) */
   burn_trains_old_skill: { arm: 'IF-3', why: 'a named fuel pays the retired Inner Flame skill XP again',
     db: [BURN, "             'items', jsonb_build_object(p_item, -1),\n", "             'items', jsonb_build_object(p_item, -1), 'xp', jsonb_build_object('inner_flame', 40),\n"] },
   burst_lost: { arm: 'IF-3', why: 'the lit burn journals a burst and never raises the company flame',
@@ -103,7 +103,7 @@ async function hero(db, uid) {
 const put = (db, uid, item, qty) => db.query(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 0, $2, $3)
   on conflict (user_id, slot, item_id) do update set qty = excluded.qty`, [uid, item, qty]);
 const qty = async (db, uid, item) => Number((await one(db, 'select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [uid, item])) || 0);
-/* the retired skill's rows: none may come back (1160 removed every one) */
+/* the retired skill's rows: none may come back (1162 removed every one) */
 const oldSkillRows = async (db, uid) => Number(await one(db, "select count(*) from public.player_skills where user_id = $1 and skill_id = 'inner_flame'", [uid]));
 async function burn(db, uid, item, key = idem()) {
   await asUser(db, uid);
@@ -128,7 +128,7 @@ const ARMS = {
                      values ($1, $2, 0, 'mill_cellar', now(), now(), now(), now(), $3)`, [idem(), U1, inst]);
     say(await burn(db, U1, 'den_knot'), 'hunting');
     await db.query('delete from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [U1]);
-    /* (the "below its level" refusal left with the old skill's gate, 1153: IF-3 burns with no Level asked) */
+    /* (the "below its level" refusal left with the old skill's gate, 1155: IF-3 burns with no Level asked) */
     /* nothing moved */
     if ((await qty(db, U1, 'den_knot')) !== 1 || (await qty(db, U1, 'bones')) !== 3 || (await oldSkillRows(db, U1)) !== 0
       || Number(await one(db, 'select count(*) from public.hearth_flames where user_id = $1', [U1])) !== 0) out.push('a refused burn moved something');
@@ -143,10 +143,10 @@ const ARMS = {
     if (!fuel) return ['CONTROL: the generated catalogue has no Den Knot'];
     await put(db, U1, 'den_knot', 2);
     await put(db, U1, 'rat_kings_knot', 1);
-    /* no Level is asked (1153) and the catalogue keeps none to ask (1160 dropped req_lv and xp) */
+    /* no Level is asked (1155) and the catalogue keeps none to ask (1162 dropped req_lv and xp) */
     if ('req_lv' in fuel || 'xp' in fuel) out.push('the named fuel row still carries the retired skill\'s columns: ' + JSON.stringify(fuel));
-    /* THE CHAIN AS SHIPPED: 1158-arm-inner-flame.sql lights the company flame */
-    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1158-arm-inner-flame.sql lights it for v0.3.0');
+    /* THE CHAIN AS SHIPPED: 1160-arm-inner-flame.sql lights the company flame */
+    if (await one(db, "select enabled from public.hr_flags where key = 'inner_flame'") !== true) out.push('the chain ends with inner_flame off: 1160-arm-inner-flame.sql lights it for v0.3.0');
     const burst = Number(await one(db, 'select public.hr_flame_burst_mpts(1)'));
     const room = Number(await one(db, 'select public.hr_flame_room_mpts(1)'));
     const key = idem();
@@ -193,7 +193,7 @@ const ARMS = {
     if (!prim || prim[0] !== 'hearth' || prim[1] !== 'Burn') out.push('the Den Knot offers ' + JSON.stringify(prim));
     const bonesPrim = ST.primaryOf(stOf({ bones: 120 }), 'bones');
     if (bonesPrim && bonesPrim[0] === 'hearth') out.push('Bones offer a Hearth press again: ' + JSON.stringify(bonesPrim));
-    /* (1153) a named fuel asks no Level: the Den Knot with no skills at all is offered, nothing blocks it */
+    /* (1155) a named fuel asks no Level: the Den Knot with no skills at all is offered, nothing blocks it */
     const why = BU.namedBlock(cs({ den_knot: 1 }), 'den_knot');
     if (why !== '') out.push('the Den Knot with no skills says ' + JSON.stringify(why));
     if (BU.namedBlock(cs({}), 'den_knot') === '') out.push('CONTROL: the Den Knot with none in the bag is not blocked, so the arm above proves nothing');

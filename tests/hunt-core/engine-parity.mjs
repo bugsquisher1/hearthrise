@@ -306,7 +306,7 @@ const SEED = '-4611686018427387904';
    bar) moves none: no pinned hero's settle hands the engine a build or a standing rule. Proof: this tree with SICKNESS_WHEN back on 78 holds all
    five old pins (exit 0). */
 /* NOT RE-PINNED (lane/sig-flame, 2026-12-06, the cloud branch merged over main 7489b59756, then 03ac4ca36f): the old Inner Flame skill's regen retired
-   (02-architecture.md 2b, 1153-retire-old-flame-regen.sql) and every hero recovers at src/core/vitals.js REGEN_BASE_PM 1019, the rate the
+   (02-architecture.md 2b, 1155-retire-old-flame-regen.sql) and every hero recovers at src/core/vitals.js REGEN_BASE_PM 1019, the rate the
    old skill's Level 1 gave every untrained hero, so every pin above holds as main left it (exit 0, 14 mutants caught). The cloud branch had
    the base at 1000 and moved warrens-4's kills 245 -> 240; that dial left two bands (level-curve C7, lineup-v4 V4-1) and is not shipped. */
 const SCENARIOS = Object.freeze({

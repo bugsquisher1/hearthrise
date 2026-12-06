@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "dc18aba04563937c",
+ "authored": "f97f1cc63d20ca73",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 741,
-  "typed": 21569,
+  "bindings": 742,
+  "typed": 21570,
   "files": 260,
   "lever": 302,
-  "notLever": 439,
+  "notLever": 440,
   "unclaimed": 0
  },
  "problems": [],
@@ -3768,14 +3768,14 @@
    "sites": [
     {
      "file": "src/data/rule-subjects.js",
-     "line": 89,
+     "line": 88,
      "text": "const SPARE_MANA = Object.freeze([{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);",
      "binding": "SPARE_MANA"
     },
     {
      "file": "src/data/rule-subjects.js",
-     "line": 90,
-     "text": "const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);",
+     "line": 89,
+     "text": "const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);",
      "binding": "SICKNESS_WHEN"
     }
    ],
@@ -3805,9 +3805,10 @@
    "tests": {
     "asserts": [],
     "mentions": [
-     "tests/hunt-core/conditions.mjs"
+     "tests/hunt-core/conditions.mjs",
+     "tests/hunt-core/engine-parity.mjs"
     ],
-    "mentionCount": 1,
+    "mentionCount": 2,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3815,7 +3816,7 @@
     "note": "a player can change it; the cells play the default",
     "from": [
      "src/data/rule-subjects.js: const SPARE_MANA = Object.freeze([{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);",
-     "src/data/rule-subjects.js: const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"
+     "src/data/rule-subjects.js: const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);"
     ],
     "existingPatches": []
    },
@@ -17370,6 +17371,10 @@
   {
    "at": "src/data/party.js#PITY_UNIT",
    "why": "a unit: hero_pity holds billionths of a find owed (the one pity, 12-targets 8.6.1)"
+  },
+  {
+   "at": "src/core/talents.js#suggestedOrder",
+   "why": "a recursion guard: the way to a road walks at most 8 roads back (no Roads tree is that deep); it shapes no pick and no number a hero plays"
   },
   {
    "at": "src/core/chest-signatures.js#WEEK_DAYS",

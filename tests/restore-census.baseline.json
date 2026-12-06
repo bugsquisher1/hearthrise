@@ -2148,12 +2148,12 @@
   "hr_signature_chest_drops": {
    "class": "seeded",
    "replay": 3,
-   "note": "Generated catalogue (1159-chest-signatures-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS { chest, base } through src/core/chest-signatures.js): each Signature a Hearth Chest lock finds, its lock, slot, base, item Level and a key's chance in ppm. Empty, hr_chest_open rolls no Signature on any key (nothing found, nothing granted). Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1161-chest-signatures-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS { chest, base } through src/core/chest-signatures.js): each Signature a Hearth Chest lock finds, its lock, slot, base, item Level and a key's chance in ppm. Empty, hr_chest_open rolls no Signature on any key (nothing found, nothing granted). Rebuilt from repo, never restored."
   },
   "hr_signature_drops": {
    "class": "seeded",
    "replay": 20,
-   "note": "Generated catalogue (1154-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
+   "note": "Generated catalogue (1156-signature-drops-catalogue.generated.sql, tools/gen-signature-drops.mjs from src/data/signatures.js SIGNATURE_DROPS): each Signature that drops, its hunt, home monster, slot, base and item Level, and whether it is a keyed hall's. Empty, every found Signature is refused (piece_signature). Rebuilt from repo, never restored."
   },
   "hr_sink_rules": {
    "class": "seeded",

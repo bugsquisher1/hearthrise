@@ -254,7 +254,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },
   'src/session/hearth-intents.js': { rule: 1 },
-  /* lane/cloud-company-flame (1063-flame-temper.sql's verbs, lit by 1158): the Hearth panel's Burn and its stoke rule, each on the one rule */
+  /* lane/cloud-company-flame (1063-flame-temper.sql's verbs, lit by 1160): the Hearth panel's Burn and its stoke rule, each on the one rule */
   'src/session/flame-intents.js': { rule: 2 },
   'src/session/hunt-after-intents.js': { rule: 1 },
   'src/session/loot-intents.js': { rule: 2 },

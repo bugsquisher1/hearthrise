@@ -115,7 +115,7 @@ function skillsWindow(groups) {
           const r = sk[id];
           text(li.querySelector('.hw-skill-lv'), String(r.level));
           patchSkillProgress(li, r, 0);
-          /* (Inner Flame's recovery line left with its regen, 1153-retire-old-flame-regen.sql: the regen reads no skill) */
+          /* (Inner Flame's recovery line left with its regen, 1155-retire-old-flame-regen.sql: the regen reads no skill) */
           const u = unlockLine(id, r.level, '');
           const nx = li.querySelector('.hw-skill-next');
           text(nx.querySelector('.hw-skill-one'), u.one);

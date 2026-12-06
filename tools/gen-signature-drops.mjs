@@ -5,7 +5,7 @@
 //
 // src/data/signatures.js SIGNATURE_DROPS is the one source of which Signature drops where and as what. The engine rolls from it through
 // src/core/signature-roll.js homesOn (an open ground's or an open hall's homes); the server re-proves every Signature piece the settle
-// proposes against this table (1155-signature-drops.sql hr_trait_pieces_land), so nothing is typed twice:
+// proposes against this table (1157-signature-drops.sql hr_trait_pieces_land), so nothing is typed twice:
 //   hr_signature_drops   one row a Signature that drops through the settle: signature_id, n, hunt_id (the ground's hunt, or the keyed
 //                        hall's), monster_id (its home), slot (the Signature's), base (the item it is), item_level (the base's), hall (true:
 //                        it rolls with the hall boss's daily prize, off the scale; false: on the scale ground's kills)
@@ -14,7 +14,7 @@
 // THE HEARTH CHEST'S (lane/cloud-chest-signatures, 2026-12-05; src/core/chest-signatures.js the rules), a second file OUT_CHEST_NAME:
 //   hr_signature_chest_drops   one row a Signature a Hearth Chest lock finds: signature_id, n, key_id (the lock: the key row a key of it
 //                        opens as), slot, base, item_level, chance_ppm (a key's chance at it, the rule's, in parts per million).
-//                        Read by hr_chest_open only (1161-chest-signatures.sql), which rolls it on the server's own stream
+//                        Read by hr_chest_open only (1163-chest-signatures.sql), which rolls it on the server's own stream
 // Its rows are exactly what chestHomes answers, so no row the rule does not price is served; its own table, so the settle's land
 // (hr_signature_drops) can never prove a chest Signature from a hunt.
 //
@@ -37,8 +37,8 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1154-signature-drops-catalogue.generated.sql';
-export const OUT_CHEST_NAME = '1159-chest-signatures-catalogue.generated.sql';
+export const OUT_NAME = '1156-signature-drops-catalogue.generated.sql';
+export const OUT_CHEST_NAME = '1161-chest-signatures-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const OUT_CHEST = join(ROOT, 'supabase', 'migrations', OUT_CHEST_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -128,14 +128,14 @@ export function buildSql(rows) {
 --   Any hand edit FAILS \`node tools/gen-signature-drops.mjs --check\`.
 --
 -- STATUS: supabase/migration-notes/${OUT_NAME}.json (STAGED until the Coordinator applies it).
--- WHAT (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): the numbers 1155-signature-drops.sql re-proves a found Signature
+-- WHAT (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): the numbers 1157-signature-drops.sql re-proves a found Signature
 -- against: hr_signature_drops (${rows.length} rows: ${scale} on a scale ground's kills, ${hall} with a keyed hall's daily prize), rewritten whole. A Hearth
 -- Chest's Signature is not here: its lock's are ${OUT_CHEST_NAME}'s.
--- ORDER: ${OUT_NAME.slice(0, 4)} in its name, before 1155-signature-drops.sql (its reader). Idempotent: the table is made if missing and its rows
+-- ORDER: ${OUT_NAME.slice(0, 4)} in its name, before 1157-signature-drops.sql (its reader). Idempotent: the table is made if missing and its rows
 -- rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
 -- SECURITY LIST as the bounds of S-41 (what a found Signature may be, 13-security-list.md).
--- REVERSIBLE: drop the table (after 1155-signature-drops.sql's land is restated without it).
+-- REVERSIBLE: drop the table (after 1157-signature-drops.sql's land is restated without it).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────
@@ -203,15 +203,15 @@ export function buildChestSql(rows, d) {
 --
 -- STATUS: supabase/migration-notes/${OUT_CHEST_NAME}.json (STAGED until the Coordinator applies it).
 -- WHAT (lane/cloud-chest-signatures, 2026-12-05; 20-v030-the-roads.md 1.3 "The Tower, Hearth Chest"): the Signatures a key of a Hearth Chest
--- lock finds, read by hr_chest_open only (1161-chest-signatures.sql): hr_signature_chest_drops (${rows.length} rows on ${locks.length} locks), rewritten
+-- lock finds, read by hr_chest_open only (1163-chest-signatures.sql): hr_signature_chest_drops (${rows.length} rows on ${locks.length} locks), rewritten
 -- whole. chance_ppm is the rule's (src/core/chest-signatures.js): a key's hours (the family's week over its opens: ${kh}) over
 -- a Signature's ${H} h, each row its own share of one draw a key. Signatures homed on a chest with no drop row never drop: ${never.join(', ') || 'none'}.
--- ORDER: ${OUT_CHEST_NAME.slice(0, 4)} in its name, before 1161-chest-signatures.sql (its reader). Safe on either side of 1156-arm-signatures.sql: nothing
--- reads it until 1161. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
+-- ORDER: ${OUT_CHEST_NAME.slice(0, 4)} in its name, before 1163-chest-signatures.sql (its reader). Safe on either side of 1158-arm-signatures.sql: nothing
+-- reads it until 1163. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
 -- begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
 -- SECURITY LIST as the bounds of S-78 (what a chest's Signature may be and how often, 13-security-list.md).
--- REVERSIBLE: drop the table (after 1161-chest-signatures.sql's open is restated without it).
+-- REVERSIBLE: drop the table (after 1163-chest-signatures.sql's open is restated without it).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS ─────────────────────────────────────────────────────────

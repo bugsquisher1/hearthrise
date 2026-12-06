@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (lane/cloud-signatures-flame, 2026-12-06). The company flame's six read helpers restated as plpgsql (hr_flame_level_of, hr_flame_fuel_cap, hr_flame_top_of, hr_flame_decay_ppm, hr_flame_luck_pm, hr_flame_room_mpts): lit, a settle calls them about 37 times and PostgreSQL 17 re-plans a SET-clause SQL function on every call (tests/settle-budget.mjs SB-3). Same bodies, same answers, language only. ORDER: by name after 1158; either side of the flame's switch is safe (answers do not move). No edge deploy. EDGE-ORDER: either."
-}

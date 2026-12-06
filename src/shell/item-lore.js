@@ -298,7 +298,7 @@ export function usesOf(id) {
   /* The company flame's Remains (bones and what is left of a monster): where they burn, never "sell it" (ruling 2026-10-14, Brannoc
      10-22). The stoke rule and the Hearth panel's Burn spend them (src/data/inner-flame.js REMAINS; the fuel runs retired 2026-12-05). */
   if (isRemains(id)) out.push(t('item.burn_remains'));
-  /* A named fuel: a burst of the company's Inner Flame (1153: no old skill XP, no Level asked), and the square's fire takes its
+  /* A named fuel: a burst of the company's Inner Flame (1155: no old skill XP, no Level asked), and the square's fire takes its
      colour for everyone */
   const named = namedFuelOf(id);
   if (named) out.push(t('item.burn_flame', { flame: FLAMES[named.flame].words }));

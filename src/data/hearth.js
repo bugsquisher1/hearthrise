@@ -10,7 +10,7 @@
 //
 //   NAMED_FUELS   one super-rare fuel per ground or boss. It always burns ALONE, by ONE call, hr_hearth_burn: it colours the
 //                 Hearth's fire for everyone in Havora for `secs` (a second named fuel queues behind it) and, while the company
-//                 flame is lit, bursts that company's flame (21 section 1.2, 1153-retire-old-flame-regen.sql). Rows are mirrored
+//                 flame is lit, bursts that company's flame (21 section 1.2, 1155-retire-old-flame-regen.sql). Rows are mirrored
 //                 into the server catalogue hr_hearth_named by tools/gen-hearth-catalogue.mjs (--check is the twin guard).
 //   FAMILY_FUELS  a creature with NO skeleton drops its family's remains in its bones row instead (Tyler 10-25): Lamp Jelly
 //                 (slimes), Dry Husk (insects and spiders), Pithwood (walking plants). A drop-table rule (tests/hunt-core/
@@ -36,7 +36,7 @@ export const FAMILY_FUELS = Object.freeze(['lamp_jelly', 'dry_husk', 'pithwood']
 
 /* ── THE NAMED FUELS (the sample of five, one per live ground; Tyler 10-25: "awesome") ─────────────────
    { flame (a FLAMES key), secs (how long the square burns its colour), chunk (the world sprite thrown) }. Any hero who holds one may
-   burn it: no Level is asked and no XP is paid (the old skill's gate and burst left with it, 1153 and the retirement). Where each
+   burn it: no Level is asked and no XP is paid (the old skill's gate and burst left with it, 1155 and the retirement). Where each
    drops: src/data/monsters.js. */
 const named = (flame, secs, chunk) => Object.freeze({ flame, secs, chunk });
 export const NAMED_FUELS = Object.freeze({

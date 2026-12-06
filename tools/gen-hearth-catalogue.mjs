@@ -4,7 +4,7 @@
 // (lane/b-inner-flame, 2026-10-27; Tyler 2026-10-25: Inner Flame replaces Prayer).
 //
 // src/data/hearth.js is the only source of these numbers; Postgres needs them to
-// burn a named fuel by itself (hr_hearth_burn, 1153-retire-old-flame-regen.sql: a
+// burn a named fuel by itself (hr_hearth_burn, 1155-retire-old-flame-regen.sql: a
 // client names a fuel, never its colour, duration or a clamp):
 //   NAMED_FUELS  -> hr_hearth_named (item, the colour, the seconds). The old Inner Flame
 //                   skill's XP and Level columns left with the skill (1141-retire-flame-
@@ -34,7 +34,7 @@ import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* THE OLD SKILL RETIRES (lane/cloud-retire-flame-skill, 2026-12-05): 2027-01-31 is APPLIED history; the rows lose xp and req_lv. */
-export const OUT_NAME = '1163-retire-flame-skill-hearth-catalogue.generated.sql';
+export const OUT_NAME = '1165-retire-flame-skill-hearth-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -73,8 +73,8 @@ export function render(rows = namedRows(), rule = ruleRow()) {
 -- Do not hand-edit: any hand edit FAILS \`node tools/gen-hearth-catalogue.mjs --check\`.
 --   digest ${digest}
 -- The Great Hearth's named fuels (each one's colour and seconds) and its rule, read by hr_hearth_burn
--- (1153-retire-old-flame-regen.sql). A full delete + insert of both tables. No value moves.
--- ORDER: after 1160-retire-flame-skill.sql (the old skill's xp and req_lv columns gone) and the items catalogue.
+-- (1155-retire-old-flame-regen.sql). A full delete + insert of both tables. No value moves.
+-- ORDER: after 1162-retire-flame-skill.sql (the old skill's xp and req_lv columns gone) and the items catalogue.
 -- No begin/commit.
 -- ════════════════════════════════════════════════════════════════════════
 do $mig$
@@ -83,7 +83,7 @@ begin
     raise exception 'PRECONDITION: apply 2027-01-31-inner-flame.sql first (the Hearth''s tables)'; end if;
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named'
               and column_name in ('xp', 'req_lv')) then
-    raise exception 'PRECONDITION: apply 1160-retire-flame-skill.sql first (the old skill''s columns leave hr_hearth_named)'; end if;
+    raise exception 'PRECONDITION: apply 1162-retire-flame-skill.sql first (the old skill''s columns leave hr_hearth_named)'; end if;
 end $mig$;
 
 delete from public.hr_hearth_named;

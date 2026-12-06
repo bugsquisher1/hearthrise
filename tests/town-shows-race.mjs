@@ -38,7 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { TOWN_WORKS } from '../src/data/town-works.js';
-/* The old Inner Flame skill and its fuel runs retired (lane/cloud-retire-flame-skill, 1160-1164): a named burn asks no skill (1153), and
+/* The old Inner Flame skill and its fuel runs retired (lane/cloud-retire-flame-skill, 1162-1166): a named burn asks no skill (1155), and
    R14's errand is the artisan channel's pointer, inert machinery until its own retirement, so the fixture rows are planted (tests/_fuel-runs.mjs). */
 import { plantFuelRuns } from './_fuel-runs.mjs';
 

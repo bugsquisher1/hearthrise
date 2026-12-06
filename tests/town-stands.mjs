@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1164-retire-flame-skill-town-stations.generated.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -216,7 +216,7 @@ async function rules(db) {
   const fw = fresh && (fresh.walkers || []).find((w) => w.id === V && w.slot === 0);
   if (!cw || cw.name !== 'Stand 6' || !fw || fw.name !== 'Renamed Six')
     fail('TS-2 a walker\'s look is not the minute-old one, then the new one: ' + JSON.stringify(cw && cw.name) + ' then ' + JSON.stringify(fw && fw.name));
-  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1160-1164) and the hosting machinery is inert until its own
+  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1162-1166) and the hosting machinery is inert until its own
      retirement, so its catalogue rows and the Hearth's host are the fixture's (tests/_fuel-runs.mjs, planted above) */
   await work(db, V, 0, 'artisan', 'fuel_bones');
   const moved = await view(db, V, 0, W.x, W.y);      // its own pending change first: `me` is its new stand at once
@@ -316,9 +316,9 @@ const MUTANTS = [
 /* ...and in the next generated catalogue (TS-4): [name, file, from, to]. A regenerated catalogue keeps these lines
    (tools/gen-town-stations.mjs writes them); a new OUT_FILE moves the file named here (the harness refuses a mismatch). */
 const NEXT_MUTANTS = [
-  ['a released worker is not noted again', 'supabase/migrations/1164-retire-flame-skill-town-stations.generated.sql',
+  ['a released worker is not noted again', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
     "       where ps.active_kind in ('gather', 'artisan', 'training')", "       where false and ps.active_kind in ('gather', 'artisan', 'training')"],
-  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1164-retire-flame-skill-town-stations.generated.sql',
+  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1166-retire-flame-skill-town-stations.generated.sql',
     '       where b.station_id is not null\n         and not exists', '       where false and b.station_id is not null\n         and not exists'],
 ];
 /* every mutant as [name, migration file, from, to] */

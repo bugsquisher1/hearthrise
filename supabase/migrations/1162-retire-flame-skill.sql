@@ -1,10 +1,10 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1160-retire-flame-skill.sql — THE OLD INNER FLAME SKILL LEAVES THE HEROES (lane/cloud-retire-flame-skill, 2026-12-05).
+-- supabase/migrations/1162-retire-flame-skill.sql — THE OLD INNER FLAME SKILL LEAVES THE HEROES (lane/cloud-retire-flame-skill, 2026-12-05).
 --
--- STATUS: supabase/migration-notes/1160-retire-flame-skill.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 1158-arm-inner-flame.sql
+-- STATUS: supabase/migration-notes/1162-retire-flame-skill.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 1160-arm-inner-flame.sql
 --   (the company flame lit in the same release; its HOLD is a release's, not an order's), and BEFORE 1162-retire-flame-skill-items-catalogue
---   (hr_skills loses `inner_flame`, hr_activities the `fuel_*` runs), 1163 (the Hearth's named-fuel rows without xp and req_lv) and 1164
+--   (hr_skills loses `inner_flame`, hr_activities the `fuel_*` runs), 1165 (the Hearth's named-fuel rows without xp and req_lv) and 1166
 --   (the Hearth's stands host no run). EDGE: the edge carrying this lane (catalogue.js FUEL_RUNS empty: every artisan pointer is refused)
 --   deploys BEFORE the apply, as every release's does.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -21,7 +21,7 @@
 --      that name one. Each changed hero's version moves.
 --   §3 THE GATES: the Owl's offer (Inner Flame 50) and the Honeybee's (Cooking 25, a skill the bench cut retired) sell with no skill
 --      asked, as src/data/shops.js and companion-unlocks.js now say (a gate on a skill no hero holds is a door nobody can open).
---   §4 hr_hearth_named loses xp and req_lv: the burn reads neither since 1153-retire-old-flame-regen.sql.
+--   §4 hr_hearth_named loses xp and req_lv: the burn reads neither since 1155-retire-old-flame-regen.sql.
 --   §5 SELF-CHECK.
 -- NOT RESTATED: hr_lb_skills() keeps `inner_flame` (a fixed list 1079 and others pin): its board ranks nobody once no hero holds the
 --   skill, as Stonemason's and Bounty Hunter's do (2027-02-12-leaderboard-heroes.sql), and the client's honor roll offers no such board
@@ -29,7 +29,7 @@
 -- KEPT, inert, OWED to the artisan channel's own retirement (HANDOFFS 2026-12-05 lane/cloud-retire-flame-skill): hr_apply's town-window
 -- path and its helpers (hr_hearth_fuel_of, hr_bench_makes, hr_hearth_errand, hr_resume_plan's artisan branch), the `bench_run` section,
 -- the world tick's channel machinery and hr_flame_skill_curve with hr_skill_level's flame branch (unreachable: hr_skills holds no
--- `inner_flame` after 1162, so the Level curve answers first). None can run: no artisan catalogue row is left to price.
+-- `inner_flame` after 1164, so the Level curve answers first). None can run: no artisan catalogue row is left to price.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- §0 PRECONDITIONS
@@ -42,10 +42,10 @@ begin
   -- the four combat skills stand (an empty or broken hr_skills can never read as "every skill left")
   if (select count(*) from public.hr_skills k where k.skill_id in ('melee', 'ranged', 'magic', 'defense')) <> 4 then
     raise exception 'retire-flame-skill §0: hr_skills lacks a combat skill'; end if;
-  -- the burn reads no old-skill column: 1153-retire-old-flame-regen.sql restated hr_hearth_burn with no gate and no XP
+  -- the burn reads no old-skill column: 1155-retire-old-flame-regen.sql restated hr_hearth_burn with no gate and no XP
   v_src := (select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure);
   if v_src is null or position('req_lv' in v_src) > 0 or position('flame_too_low' in v_src) > 0 or position('hr_flame_burst_mpts' in v_src) = 0 then
-    raise exception 'retire-flame-skill §0: hr_hearth_burn still reads the old skill''s Level (1153-retire-old-flame-regen.sql first)'; end if;
+    raise exception 'retire-flame-skill §0: hr_hearth_burn still reads the old skill''s Level (1155-retire-old-flame-regen.sql first)'; end if;
   -- ...and no other body reads hr_hearth_named's two old columns
   if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
               where n.nspname = 'public' and position('hr_hearth_named' in p.prosrc) > 0 and position('req_lv' in p.prosrc) > 0
@@ -56,7 +56,7 @@ begin
 end $pre$;
 
 -- §1 THE SKILL ROWS, JOURNALLED (nothing converts). Keyed on the id, never on "hr_skills no longer has it": hr_skills still holds
--- `inner_flame` when this file runs (1162 removes it), so that test would remove nothing and journal nothing. A retry finds nothing.
+-- `inner_flame` when this file runs (1164 removes it), so that test would remove nothing and journal nothing. A retry finds nothing.
 do $mig$
 declare r record; v_skills jsonb; v_slot int; v_accts int := 0;
 begin

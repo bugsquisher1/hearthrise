@@ -383,7 +383,7 @@ export const REFUSAL_WORDS = Object.freeze({
   trade_too_large: MARKET_WORDS.trade_too_large,
   /* The connection and the session. */
   rate_limited: 'Too many changes, try again',
-  /* The Great Hearth (hr_hearth_burn, 1153-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
+  /* The Great Hearth (hr_hearth_burn, 1155-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
   /* The company flame (hr_flame_burn): the fire stands at its room, nothing burned (the Hearth panel's own line is REFUSAL_VERB_WORDS') */

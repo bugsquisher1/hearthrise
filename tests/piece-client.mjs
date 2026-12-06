@@ -39,7 +39,7 @@
 //         (doll.js dollTip through item-tip.js) for a free piece and for a worn one says the section's `sell`, the price the Sell press
 //         sends and hr_piece_sell pays, never the shop's bid on a plain stack of its base; a piece the store buys none of names no
 //         price; CONTROL: a plain stack still reads the shop's bid each
-//   PC-9  THE CHEST'S SIGNATURE IN THE BROWSER (1161-chest-signatures.sql): a key row reads the Signatures its lock finds as the server sent
+//   PC-9  THE CHEST'S SIGNATURE IN THE BROWSER (1163-chest-signatures.sql): a key row reads the Signatures its lock finds as the server sent
 //         them (a malformed row dropped, none while dark); the open's answer names each key's Signature and its piece (a malformed name
 //         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece the chest); the reveal rises the found piece's base (an outfit still leads), the loot leads with
 //         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth

@@ -103,7 +103,7 @@ async function pure() {
   const bones = usesOf('bones');
   if (!bones.some((l) => /^Great Hearth: Remains for the company flame/.test(l)) || bones.some((l) => /sell|Inner Flame/i.test(l))) fails.push('AW-0 the bones tooltip reads ' + JSON.stringify(bones));
   const knot = usesOf('den_knot');
-  /* (lane/cloud-company-flame) a named fuel bursts the company flame and trains no skill (1153) */
+  /* (lane/cloud-company-flame) a named fuel bursts the company flame and trains no skill (1155) */
   if (!knot.some((l) => /^Great Hearth: Inner Flame burst, fire burns deep amber for Havora/.test(l)) || knot.some((l) => /XP|requires/.test(l))) fails.push('AW-0 the Den Knot tooltip reads ' + JSON.stringify(knot));
   /* AW-20: what cooks is read off the job rows (no id list; 09-crafting 4.17: a job cooks it, no bench): the bag's Cook is a link to the
      job's row in the Work window, and the raw food's tooltip names the job's trade and Level. */

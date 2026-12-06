@@ -6,7 +6,7 @@
 //   maxMana = floor((manaBase + manaPerLevel x (L-1)) x (1000 + lightPm) / 1000)
 //   heavyPm = floor(heavyHpPermille x heavy slots / ARMOUR_SLOTS)   (light alike)
 //   regen   = REGEN_BASE_PM (1019 permille of the base rates, every hero alike). The old Inner Flame
-//             skill's regen is retired (02-architecture.md 2b, 1153-retire-old-flame-regen.sql); the field
+//             skill's regen is retired (02-architecture.md 2b, 1155-retire-old-flame-regen.sql); the field
 //             stays the one place a hero's regen multiplier enters the fight
 //
 // DERIVED, NEVER STORED: the server computes the same integers in hr_vitals_of

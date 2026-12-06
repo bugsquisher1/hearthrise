@@ -17,7 +17,7 @@
 //             keys [{ key, family, item, name, from, held { bag, storage, ring }, base_pm, chance_ppm, stokes_default, stokes [{ n, pm, cost }],
 //                     inside { item: qty }, ready, skill_plus, outfits [{ outfit, item, pm }],
 //                     gear, ground, helmet_pm, armor [{ slot, weight, item }] (2027-05-08-catacombs.sql: a Catacomb key's armor),
-//                     signatures [{ signature, slot, base, ppm }] (1161-chest-signatures.sql: the Signatures its lock finds, [] while dark) }] } }
+//                     signatures [{ signature, slot, base, ppm }] (1163-chest-signatures.sql: the Signatures its lock finds, [] while dark) }] } }
 // The chest, the field and the board's place are read the same way for the Catacombs (./catacomb-sections.js imports them).
 //
 // CHECKPOINTS (Tyler 2026-11-16, lane/c-tower-checkpoints; replaces the week that started 60 floors under your best): a climb starts after
@@ -153,7 +153,7 @@ function keyOf(k) {
   const outfits = (Array.isArray(k.outfits) ? k.outfits : []).slice(0, 16)
     .filter((o) => isObj(o) && word(o.outfit) && word(o.item) && pos(o.pm) !== null && o.pm <= 1000)
     .map((o) => Object.freeze({ outfit: o.outfit, item: o.item, pm: o.pm }));
-  /* the Signatures this key's lock finds and a key's chance at each (parts per million), the server's rows (1161-chest-signatures.sql
+  /* the Signatures this key's lock finds and a key's chance at each (parts per million), the server's rows (1163-chest-signatures.sql
      hr_signature_chest_drops); [] while the switch signatures is off */
   const signatures = (Array.isArray(k.signatures) ? k.signatures : []).slice(0, 16)
     .filter((s) => isObj(s) && word(s.signature) && word(s.slot) && word(s.base) && pos(s.ppm) !== null && s.ppm <= 1000000)

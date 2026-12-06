@@ -3475,7 +3475,7 @@ const DB_ARMS = {
       if (!(score > mark0)) problems.push(`${path}: CONTROL: the hero scores ${score} against a mark of ${mark0}, so the old ratchet would not have moved either`);
       if (await mark() !== mark0) problems.push(`${path}: the renown mark moved ${mark0} -> ${await mark()}`);
       // ── the switch ON: the counter comes back, and counts exactly what dropped: what the hunt looted (the server's tally of what
-      //    landed, before the cover sold any) and, on the lit company flame (1158-arm-inner-flame.sql), the Remains the fire took as
+      //    landed, before the cover sold any) and, on the lit company flame (1160-arm-inner-flame.sql), the Remains the fire took as
       //    they dropped (hunt_flame.burned: found, then burned). The bag's gain alone misses both. ──
       await flip('everyone');
       const looted = async () => (await one(db, 'select coalesce(loot, \'{}\'::jsonb) from public.hunt_session_tally where session_id = $1', [h.sid])) || {};
@@ -5215,7 +5215,7 @@ const DB_ARMS = {
     const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });
     const [A, B] = UIDS; const [sA, sB] = h.sids;
     await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [A]);
-    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1158) Keep full would burn the Bones B lives on in the
+    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1160) Keep full would burn the Bones B lives on in the
        windows before it, so both companies stoke Off (a player's own choice), and the fire's share of a thin purse is the designer's
        (HANDOFFS 2026-12-05 lane/cloud-company-flame item 3) */
     for (const u of [A, B]) {

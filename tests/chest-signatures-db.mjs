@@ -81,7 +81,8 @@ const rowsOf = async (db, key) => q(db, 'select signature_id, slot, base, item_l
 const streamOf = async (db, to) => (await q(db, 'select n::int as n, public.hr_chest_signature_roll($1::uuid, 0, n) as r from generate_series(1, $2::int) n', [UID, to]));
 /* the Signature a key with roll r finds on a lock's rows (stacked in id order), or null */
 function bandOf(rows, r) { let cum = 0; for (const x of rows) { cum += x.chance_ppm; if (r < cum) return x.signature_id; } return null; }
-const piecesOf = (db) => q(db, `select id::text, signature, slot, base, item_level, rarity, hunt_id, step, depth, instance_id::text, kill_unit, found_slot, jsonb_array_length(traits) as traits
+const piecesOf = (db) => q(db, `select id::text, signature, slot, base, item_level, rarity, hunt_id, step, depth, instance_id::text, kill_unit, found_slot, jsonb_array_length(traits) as traits,
+                                        (worn_slot is not null or worn_equip_slot is not null or worn_at is not null) as worn
                                  from public.trait_pieces where user_id = $1 order by kill_unit`, [UID]);
 const journalOf = (db) => q(db, `select meta from public.player_ledger where user_id = $1 and kind = 'trait' and intent = 'signature_piece' order by (meta->>'n')::bigint`, [UID]);
 const openRow = (db, n) => one(db, 'select jsonb_build_object(\'signature\', signature, \'roll\', signature_roll) from public.chest_opens where user_id = $1 and slot = 0 and n = $2', [UID, n]);
@@ -159,8 +160,8 @@ async function foundArm(db) {
       const r = (key === 'gold' ? gold : bronze).find((x) => x.signature_id === want);
       const p = ps[0];
       if (ps.length !== 1 || !p || p.id !== o.piece || p.rarity !== 'signature' || p.signature !== want || p.base !== r.base || p.slot !== r.slot
-          || p.item_level !== r.item_level || p.traits !== 0 || p.hunt_id !== CHEST || p.step !== 0 || p.depth !== 1 || p.instance_id !== id || p.found_slot !== 0) {
-        bad.push(`CS-FOUND the ${want} piece reads ${JSON.stringify(ps)} (want one of base ${r.base}, ${r.slot}, item Level ${r.item_level}, found at the chest, step 0, depth 1, its kill the key ${at.n})`);
+          || p.item_level !== r.item_level || p.traits !== 0 || p.hunt_id !== CHEST || p.step !== 0 || p.depth !== 1 || p.instance_id !== id || p.found_slot !== 0 || p.worn !== false) {
+        bad.push(`CS-FOUND the ${want} piece reads ${JSON.stringify(ps)} (want one of base ${r.base}, ${r.slot}, item Level ${r.item_level}, found at the chest, step 0, depth 1, its kill the key ${at.n}, unworn: the lever sweep's ACCEPTED trait_pieces row rests on it)`);
       }
       if (js.length !== 1 || js[0].meta.piece !== o.piece || js[0].meta.signature !== want || js[0].meta.key !== key || js[0].meta.roll !== at.r || js[0].meta.chest !== CHEST) {
         bad.push(`CS-FOUND the ${want} find is journalled ${js.length} time(s): ${JSON.stringify(js).slice(0, 200)}`);
@@ -313,6 +314,9 @@ const MUTANTS = [
     find: 'v_srow.signature_id, p_chest, 0, 1, p_idem,', replace: "v_srow.signature_id, 'muster_barrows', 0, 1, p_idem," },
   { name: 'the piece\'s base is not its row\'s', arm: 'found', want: /^CS-FOUND the \w+ piece reads/, fn: OPEN,
     find: 'values (v_uid, p_slot, v_srow.base, v_srow.slot,', replace: "values (v_uid, p_slot, 'adept_body', v_srow.slot," },
+  /* the lever sweep ACCEPTS hr_chest_open's trait_pieces write because the piece lands unworn: a worn one would move a settle mid-hunt */
+  { name: 'the piece lands worn', arm: 'found', want: /^CS-FOUND the \w+ piece reads/, fn: OPEN,
+    find: 'returning id into v_spiece;', replace: 'returning id into v_spiece; update public.trait_pieces set worn_slot = p_slot, worn_equip_slot = v_srow.slot, worn_at = now() where id = v_spiece;' },
 ];
 
 async function runArm(db, name) {

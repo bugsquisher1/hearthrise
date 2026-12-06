@@ -78,6 +78,7 @@ begin
 end $mig$;
 comment on column public.chest_opens.signature is '1142-chest-signatures.sql: the Signature this key found (hr_signature_chest_drops, its trait_pieces row the one whose instance_id is intent_id and kill_unit is n), or null.';
 comment on column public.chest_opens.signature_roll is '1142-chest-signatures.sql: the key''s Signature roll (hr_chest_signature_roll, 0..999999), null when the switch signatures was off or its lock finds none.';
+comment on table public.trait_pieces is '1071-trait-pieces.sql: one Trait or Signature piece a row, owned by an account (12-targets 8, 13-market 2.3). Written by the settle''s land (hr_trait_pieces_land) and, for the Hearth Chest''s Signatures, by hr_chest_open (1142-chest-signatures.sql), always unworn; no column takes a client value.';
 
 -- ── §2 THE ROLL (owner-only): the key's own Signature stream ──────────────────
 -- The key's Signature roll on its OWN stream (never the weapon's, the slot's or the outfit's), 0..999999. The open walks the lock's

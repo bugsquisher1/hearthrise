@@ -219,8 +219,8 @@ const MUTANTS = [
   ['QW-UNIT one hero reads a limit and no way on', 'src/app/slot-offer.js', "  if (offer && most > 1)", "  if (false)"],
   ['QW-UNIT her tally is asked for mid-hunt', 'src/data/hunt-tutorial.js', "facts.tally.held === 0 && !facts.huntId", "facts.tally.held === 0"],
   ['QW-UNIT the title says one sale only', 'src/shell/back-in-town.js', 'SALES_PER_PRESS * sellQty(Infinity)', 'sellQty(Infinity)'],
-  ['QW-UNIT one sale and the rest stays', 'src/shell/windows/hunt-summary.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
-  ['QW-UNIT the press sells what it did not name', 'src/shell/windows/hunt-summary.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
+  ['QW-UNIT one sale and the rest stays', 'src/shell/company-chores.js', 'lines = (leftOf() || []).filter((l) => named.has(l.item));', 'lines = [];'],
+  ['QW-UNIT the press sells what it did not name', 'src/shell/company-chores.js', '(leftOf() || []).filter((l) => named.has(l.item))', '(leftOf() || [])'],
   ['QW-UNIT a short purse reads only the price', 'src/shell/windows/training.js', '(purse !== null && purse < price ?', '(false ?'],
   ['QW-UNIT another run\'s rooms on the card', 'src/hunt-view/summary-model.js', "cat.last.session === String(cur.id).toLowerCase() ?", "true ?"],
 ];

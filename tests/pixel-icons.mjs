@@ -44,7 +44,7 @@
 // --selftest plants each defect into a copy of real shipped icons and requires it
 // to be caught BY ITS NAMED RULE; the clean copy must stay silent.
 //
-// mutant-anchors: assets/icons-bundle/pixel/items/ assets/icons-bundle/pixel/heads/ src/data/monster-art.js assets/icons-bundle/pixel/supplies/ assets/icons-bundle/pixel/abilities/ src/data/item-art.js art/world/palette.json tools/world-art/longbow-icon.mjs tools/world-art/twin-icons.mjs tools/world-art/march-shield-icons.mjs tools/world-art/ladder-icons.mjs tools/world-art/ability-tiles.mjs tools/world-art/krell-icons.mjs tools/world-art/step-tier-icons.mjs tools/world-art/arrowhead-icons.mjs tools/world-art/signature-icons.mjs assets/icons-bundle/pixel/factions/ tools/world-art/faction-icons.mjs art/world-src/gen-2026-11-18/faction-icons/picks/ src/data/factions.js
+// mutant-anchors: assets/icons-bundle/pixel/items/ assets/icons-bundle/pixel/heads/ src/data/monster-art.js assets/icons-bundle/pixel/supplies/ assets/icons-bundle/pixel/abilities/ src/data/item-art.js art/world/palette.json tools/world-art/longbow-icon.mjs tools/world-art/twin-icons.mjs tools/world-art/march-shield-icons.mjs tools/world-art/ladder-icons.mjs tools/world-art/ability-tiles.mjs tools/world-art/krell-icons.mjs tools/world-art/step-tier-icons.mjs tools/world-art/arrowhead-icons.mjs tools/world-art/import-signature-icons-2026-12-05.mjs assets/icons-bundle/pixel/factions/ tools/world-art/faction-icons.mjs art/world-src/gen-2026-11-18/faction-icons/picks/ src/data/factions.js
 //
 // Exit: 0 green · 1 a finding or a mutant escaped · 2 harness.
 //

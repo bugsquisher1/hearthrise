@@ -1735,7 +1735,7 @@ const MUTANTS = [
   { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
   /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
   { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
-    'risk: leadPlays(account, slot, hunt, joins)?.risk };', 'risk: cs ? riskOn(cs, hunt) : null };'] },
+    'risk: leadPlays(account, slot, hunt, joins)?.risk,', 'risk: cs ? riskOn(cs, hunt) : null,'] },
   { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
     'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
   { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',

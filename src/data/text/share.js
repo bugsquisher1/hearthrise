@@ -57,4 +57,11 @@ export const SHARE_TEXT = Object.freeze({
   news_030_risk: 'Risk · Careful, Steady or Bold · Only Bold can die',
   news_030_recruits: 'Recruits · 3 more heroes join at Level 5',
   news_030_day: 'Hunting day · 12 hours, plus Shop blocks',
+  news_031_lead: 'The Roads are open. Your heroes earn talent points, Rares drop with Traits, and your gear can be tempered and imbued.',
+  news_031_talents: 'Talents · 1 point every Level from Level 2',
+  news_031_traits: 'Traits · Rares drop with a Trait',
+  news_031_carry: 'Carry over · Move a Trait to a better base',
+  news_031_temper: 'Temper · Shop, Services, from Level 40',
+  news_031_imbue: 'Imbue · Worn weapon, body and helmet',
+  news_031_loot: 'Loot · Each hero rolls its own drops',
 });

@@ -25,6 +25,13 @@ export const WHATS_NEW = Object.freeze([
     lines: Object.freeze(['share.news_030_risk', 'share.news_030_recruits', 'share.news_030_day']),
     since: '2026-12-05', forNew: false,
   }),
+  Object.freeze({
+    version: '0.3.1', card: 'whats_new_0_3_1',
+    fresh: 'share.news_030_fresh', lead: 'share.news_031_lead',
+    lines: Object.freeze(['share.news_031_talents', 'share.news_031_traits', 'share.news_031_carry', 'share.news_031_temper',
+      'share.news_031_imbue', 'share.news_031_loot']),
+    since: '2026-12-06', forNew: true,
+  }),
 ]);
 
 /** -1, 0 or 1 as semver `a` is under, at or over `b`. Pure. */

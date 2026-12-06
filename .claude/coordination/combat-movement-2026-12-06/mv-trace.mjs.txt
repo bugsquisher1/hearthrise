@@ -1,0 +1,123 @@
+import { pathToFileURL } from 'node:url';
+const ROOT = process.argv[2];
+const { loadPlay } = await import(pathToFileURL(ROOT + '/tests/hunt-core/fixtures/play-ground.mjs').href);
+const P = await loadPlay(ROOT);
+const SC = [
+  ['sewer-tank', 'millrace_sewer', 8, ['tank']],
+  ['sewer-ranger', 'millrace_sewer', 8, ['ranger']],
+  ['sewer-mage', 'millrace_sewer', 8, ['mage']],
+  ['sewer-healer', 'millrace_sewer', 8, ['healer']],
+  ['thicket-ranger', 'meadowbrook_thicket', 12, ['ranger']],
+  ['thicket-party', 'meadowbrook_thicket', 12, ['tank', 'healer', 'ranger', 'mage']],
+  ['glade-party', 'mosslight_glade', 24, ['tank', 'melee_dps', 'ranger', 'mage']],
+  ['glade-mage', 'mosslight_glade', 26, ['mage']],
+];
+const only = process.argv[3];
+const DUMP = process.argv[4];
+const cheb = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
+for (const [name, hunt, L, roles] of SC) {
+  if (only && !name.includes(only)) continue;
+  const track = [], evs = [];
+  try {
+    P.run(hunt, L, roles, { spanMs: 600000, windowMs: 100000, onWindow(out) {
+      for (const s of out.track || []) track.push(s);
+      for (const e of out.events || []) evs.push(e);
+    } });
+  } catch (e) { console.log(name, 'ERR', e.stack); continue; }
+  const pos = new Map();
+  for (const s of track) { (pos.get(s.u) || pos.set(s.u, []).get(s.u)).push(s); }
+  for (const a of pos.values()) a.sort((p, q) => p.atMs - q.atMs);
+  const heroIds = new Set(); for (const e of evs) if (e.type === 'xp' || e.type === 'eat' || e.type === 'drink' || e.type === 'cast') if (Number.isInteger(e.u)) heroIds.add(e.u);
+  const hs = [...heroIds].sort((a, b) => a - b);
+  const roleOf = (u) => roles[hs.indexOf(u)];
+  const tag = (x) => x + (heroIds.has(x) ? 'H' + (roleOf(x) || '') : 'M');
+  const at = (u, t) => { const a = pos.get(u); if (!a) return null; let r = null; for (const s of a) { if (s.atMs > t) break; r = s; } return r; };
+  const C = { steps: track.length, attacks: 0, teleport: 0, pingpong: 0, abab4s: 0, rangedAdjAttack: 0, heroAwayFromTgt: 0, monAwayFromTgt: 0, rangedStepIntoMelee: 0, monIdleNotAdj: 0 };
+  const ex = {};
+  const note = (k, s) => { (ex[k] = ex[k] || []).length < 4 && ex[k].push(s); };
+  for (const [u, a] of pos) {
+    for (let i = 1; i < a.length; i++) {
+      if (cheb(a[i], a[i - 1]) > 1 && a[i].atMs - a[i - 1].atMs < 2000) { C.teleport++; note('teleport', `u${tag(u)} ${a[i-1].x},${a[i-1].y}->${a[i].x},${a[i].y} in ${a[i].atMs - a[i-1].atMs}ms @${a[i].atMs}`); }
+      if (i >= 2 && a[i].x === a[i - 2].x && a[i].y === a[i - 2].y && a[i].atMs - a[i - 2].atMs < 1500) { C.pingpong++; note('pingpong', `u${tag(u)} (${a[i-2].x},${a[i-2].y})->(${a[i-1].x},${a[i-1].y})->back @${a[i-2].atMs}..${a[i].atMs}`); }
+      if (i >= 3 && a[i].x === a[i-2].x && a[i].y === a[i-2].y && a[i-1].x === a[i-3].x && a[i-1].y === a[i-3].y && a[i].atMs - a[i-3].atMs < 4000) C.abab4s++;
+    }
+  }
+  const killed = new Map(); for (const e of evs) if (e.type === 'kill') killed.set(e.t, e.atMs);
+  const hits = evs.filter((e) => (e.type === 'dmg' || e.type === 'miss') && Number.isInteger(e.u) && Number.isInteger(e.t) && e.u !== e.t);
+  C.attacks = hits.length;
+  for (const e of hits) {
+    if (!heroIds.has(e.u) || ['tank', 'melee_dps'].includes(roleOf(e.u))) continue;
+    const pu = at(e.u, e.atMs), pt = at(e.t, e.atMs); if (!pu || !pt) continue;
+    if (cheb(pu, pt) <= 1) { C.rangedAdjAttack++; note('rangedAdjAttack', `u${tag(e.u)}@${pu.x},${pu.y} hits u${e.t}@${pt.x},${pt.y} @${e.atMs}`); }
+  }
+  C.shotWhileWalkingAway = 0; C.blowWhileWalking = 0;
+  for (const e of hits) {
+    const a = pos.get(e.u); if (!a) continue;
+    let i = -1; for (let k = 0; k < a.length; k++) { if (a[k].atMs > e.atMs) break; i = k; }
+    if (i < 1) continue;
+    const s = a[i], p = a[i - 1];
+    const dur = (s.x !== p.x && s.y !== p.y) ? 442 : 312;
+    if (e.atMs - s.atMs >= dur) continue;
+    C.blowWhileWalking++;
+    const pt = at(e.t, e.atMs); if (!pt) continue;
+    const dot = (s.x - p.x) * (pt.x - s.x) + (s.y - p.y) * (pt.y - s.y);
+    if (dot < 0) { C.shotWhileWalkingAway++; note('facesAwayWhileHitting', `u${tag(e.u)} stepping ${p.x},${p.y}->${s.x},${s.y} hits u${tag(e.t)}@${pt.x},${pt.y} @${e.atMs}`); }
+  }
+  const byU = new Map(); for (const e of hits) (byU.get(e.u) || byU.set(e.u, []).get(e.u)).push(e);
+  for (const [u, a] of pos) {
+    const H = byU.get(u) || [];
+    for (let i = 1; i < a.length; i++) {
+      const s = a[i], p = a[i - 1];
+      if (cheb(s, p) !== 1) continue;
+      let h = null; for (const e of H) { if (e.atMs > s.atMs) break; if (s.atMs - e.atMs <= 1200) h = e; }
+      if (!h || (killed.has(h.t) && killed.get(h.t) <= s.atMs + 200)) continue;
+      const tp = at(h.t, s.atMs); if (!tp) continue;
+      const before = cheb(p, tp), after = cheb(s, tp);
+      if (heroIds.has(u)) {
+        const melee = ['tank', 'melee_dps'].includes(roleOf(u));
+        if (melee && after > before && before <= 1) { C.heroAwayFromTgt++; note('meleeLeavesTgt', `u${tag(u)} ${p.x},${p.y}->${s.x},${s.y} leaves u${h.t}@${tp.x},${tp.y} (d ${before}->${after}) @${s.atMs}, hit it @${h.atMs}`); }
+        if (!melee && after < before && after <= 1) { C.rangedStepIntoMelee++; note('rangedStepIntoMelee', `u${tag(u)} ${p.x},${p.y}->${s.x},${s.y} toward u${h.t}@${tp.x},${tp.y} (d ${before}->${after}) @${s.atMs}`); }
+      } else if (after > before && before <= 1) { C.monAwayFromTgt++; note('monLeavesTgt', `u${tag(u)} ${p.x},${p.y}->${s.x},${s.y} leaves u${tag(h.t)}@${tp.x},${tp.y} (d ${before}->${after}) @${s.atMs}`); }
+    }
+  }
+  // monster that attacked earlier, target alive, not adjacent, no step and no hit for >= 3 s (melee only: never hit from d>1)
+  const rangedMon = new Set(); for (const e of hits) if (!heroIds.has(e.u)) { const a = at(e.u, e.atMs), b = at(e.t, e.atMs); if (a && b && cheb(a, b) > 1) rangedMon.add(e.u); }
+  for (const [u, H] of byU) {
+    if (heroIds.has(u) || rangedMon.has(u)) continue;
+    for (let i = 1; i < H.length; i++) {
+      const gap = H[i].atMs - H[i - 1].atMs;
+      if (gap < 3000) continue;
+      const steps = (pos.get(u) || []).filter((s) => s.atMs > H[i - 1].atMs && s.atMs < H[i].atMs).length;
+      if (steps === 0) { C.monIdleNotAdj++; note('monStandsNoAttack', `u${tag(u)} no step, no blow ${H[i-1].atMs}..${H[i].atMs} (${gap} ms)`); }
+    }
+  }
+  // sampled: hero stacking and stalled melee monsters
+  const t0 = Math.min(...track.map((s) => s.atMs)), t1 = Math.max(...track.map((s) => s.atMs));
+  C.stackS = 0; C.monStallS = 0; C.backTwoReturn = 0;
+  const deadAt = (u) => killed.get(u) ?? Infinity;
+  for (let t = t0; t < t1; t += 500) {
+    const hp = hs.filter((h) => !(deadAt(h) <= t)).map((h) => [h, at(h, t)]).filter(([, p]) => p && t - p.atMs > 400);
+    const seen = new Map(); for (const [h, p] of hp) { const k = p.x + ',' + p.y; if (seen.has(k)) { C.stackS += 0.5; if (C.stackS <= 2) note('heroStack', `u${tag(h)} and u${tag(seen.get(k))} both stand on ${k} @${t}`); } else seen.set(k, h); }
+    for (const [u, H] of byU) {
+      if (heroIds.has(u) || rangedMon.has(u) || deadAt(u) <= t) continue;
+      let last = null; for (const e of H) { if (e.atMs > t) break; last = e; }
+      if (!last || t - last.atMs > 8000 || deadAt(last.t) <= t) continue;
+      const pu = at(u, t), pt = at(last.t, t); if (!pu || !pt) continue;
+      if (cheb(pu, pt) > 1 && t - pu.atMs >= 2000) { C.monStallS += 0.5; note('monStall', `u${tag(u)}@${pu.x},${pu.y} stands ${t - pu.atMs}ms, target u${tag(last.t)}@${pt.x},${pt.y} d=${cheb(pu, pt)} @${t}`); }
+    }
+  }
+  for (const [u, a] of pos) if (heroIds.has(u)) for (let i = 4; i < a.length; i++) {
+    const [A, B, Cc, D, E] = a.slice(i - 4, i + 1);
+    if (E.x === A.x && E.y === A.y && D.x === B.x && D.y === B.y && !(Cc.x === A.x && Cc.y === A.y) && E.atMs - A.atMs < 3000) { C.backTwoReturn++; note('outAndBack2', `u${tag(u)} ${A.x},${A.y}->${B.x},${B.y}->${Cc.x},${Cc.y}->back to ${E.x},${E.y} in ${E.atMs - A.atMs}ms @${A.atMs}`); }
+  }
+  console.log('\n== ' + name, JSON.stringify(C), 'heroes', hs.map(tag).join(','));
+  for (const [k, v] of Object.entries(ex)) console.log('  ' + k + ': ' + v.join('\n      '));
+  if (DUMP) {
+    const [lo, hi] = DUMP.split(':').map(Number);
+    const rows = [];
+    for (const s of track) if (s.atMs >= lo && s.atMs <= hi) rows.push([s.atMs, `step u${tag(s.u)} -> ${s.x},${s.y}`]);
+    for (const e of evs) if (e.atMs >= lo && e.atMs <= hi && ['dmg', 'miss', 'target', 'kill', 'cast', 'pull', 'pack_reset', 'spell'].includes(e.type)) rows.push([e.atMs, `${e.type} u${e.u ?? ''} t${e.t ?? ''} ${e.ability || e.spell || ''}`]);
+    rows.sort((a, b) => a[0] - b[0]);
+    for (const r of rows) console.log('   ', r[0] - lo, r[1]);
+  }
+}

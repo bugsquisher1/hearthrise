@@ -617,5 +617,10 @@
    "balance_after": 3154
   }
  },
- "balance_after_all": 3152
+ "balance_after_all": 3152,
+ "lane": "batch 5 S2: diagonal deaths for the March, Muster and Slake bodies whose objects live (banded_pikeman=barrow_pikeman, bannerman, fordsunk, wight=cairn_wight, barrow_knight=provost, captain_hask, mudlark), dead pose edited from each south rotation",
+ "read": {
+  "dead_poses": "all 7 lie flat with their weapon beside them",
+  "deaths": "SE and NW read for all 7: PASS (each falls and lies flat); SW and NE unread"
+ }
 }

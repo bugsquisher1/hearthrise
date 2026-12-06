@@ -14,7 +14,7 @@ import { renderBossBar } from './widgets/boss-bar.js';
 import { renderPartyPanel } from './widgets/party-panel.js';
 import { renderAnalyzer } from './widgets/analyzer.js';
 import { renderActionBar } from './widgets/action-bar.js';
-import { renderConfigureAction } from './windows/configure-action.js';
+import { renderConfigureAction } from './windows/configure-action-door.js';
 import { renderChat } from './windows/chat.js';
 import { renderFriends } from './windows/friends-door.js';
 import { renderClan } from './windows/clan-door.js';
@@ -60,6 +60,8 @@ import { renderTalents } from './windows/talents.js';
 import '../data/world/motion.js';
 import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
+/* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
+import '../core/hunt/tower.js';
 
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,

@@ -452,6 +452,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134747,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/boot-path-cut-2 with phone-fixes: sign-in a few bytes from the game-list chunk names"
       }
     ],
     "town": [
@@ -1502,6 +1510,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805470,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ]
   }

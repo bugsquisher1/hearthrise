@@ -536,6 +536,7 @@ export function equipSlotFor(id, equipment) {
  *  Healer = staff): a two-handed weapon takes the off-hand off, and an off-hand takes a two-handed
  *  weapon off, in the same delta, because hr_apply refuses the pair (two_handed) on the worn set. */
 export function equipOps(slot, id, equipment, loads) {
+  /** @type {Record<string, string|null>} */
   const ops = { [slot]: id };
   const eq = equipment || {};
   const it = id ? ITEMS[id] : null;

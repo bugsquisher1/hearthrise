@@ -171,10 +171,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
   /* a tap: its pointerdown holds the scroll region it lands in (window-fit.js), as a finger does; a bare click() left the body to be re-trimmed under the answer */
   const press = (page, q) => page.evaluate((x) => { const b = document.querySelector(x); if (!b || b.disabled) return false; b.scrollIntoView({ block: 'nearest' }); b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true; }, q);
   const answered = (page, q) => wait(page, (x) => { const m = document.querySelector(x); return m && m.textContent && !/…$/.test(m.textContent); }, q, 4000);
-  /* IP-7: scroll the body until the control sits at its foot, where the window's answer stands, then press it there */
+  /* IP-7: scroll the box that scrolls under the control (the body; on a phone the Shop's shown pane, windows.css) until the control sits at its
+     foot, where the window's answer stands, then press it there */
   const pressAtFoot = (page, q) => page.evaluate((x) => {
     const b = document.querySelector(x); if (!b || b.disabled) return false;
-    const body = b.closest('[data-hs-body]');
+    const top = b.closest('[data-hs-body]');
+    let body = b.parentElement;
+    while (body !== top && !(body.scrollHeight > body.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(body).overflowY))) body = body.parentElement;
     body.scrollTop += b.getBoundingClientRect().bottom - (body.getBoundingClientRect().bottom - 4);
     b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); b.click(); return true;
   }, q);
@@ -236,8 +239,11 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
     const b = body.getBoundingClientRect(), r = m.getBoundingClientRect();
     const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
     const pb = w.querySelector(p0);
-    /* what scrolls under the press: the window's body, or Work's own list (its answer stands under that list, QA pass 10) */
-    const sc = pb.closest('.hw-trade-list') || body, v = sc.getBoundingClientRect();
+    /* what scrolls under the press: the window's body, or a list of its own with the answer under it (Work's Jobs list, QA pass 10; the Shop's
+       shown pane on a phone, fast-forward playtest 2026-12-06) */
+    let sc = pb.parentElement;
+    while (sc !== body && !(sc.scrollHeight > sc.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+    const v = sc.getBoundingClientRect();
     const p = pb.getBoundingClientRect();
     const under = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
     return { text: m.textContent, room: sc.scrollHeight - sc.clientHeight, px: parseFloat(getComputedStyle(m).fontSize),

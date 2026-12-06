@@ -164,7 +164,7 @@ export function jobsPaneHtml(aside = '', railFoot = '') {
 function pickHtml(g, r) {
   return '<li class="hw-jobs-line" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '"><button type="button" class="hw-jpick" data-hs-act="tjob-pick" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico">' + itemIconHtml(g, r.face) + '</span>'
-    + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-why"></span></small></span></button></li>';
+    + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-sep"> · </span><span class="hw-jpick-why"></span></small></span></button></li>';
 }
 
 /** A JOB'S LINE IN WORDS: the server's time and fee for an open job ("8 m · 226 gp"), the purse short, or why it is shut; nothing while

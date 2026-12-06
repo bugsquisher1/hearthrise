@@ -723,8 +723,8 @@
 .hw-jobs > .hw-jobs-why { margin: 0 0 4px; }
 /* ...a plain line while no job runs: the well is for the job at work */
 .hw-jobs > .hw-jobs-now:not(.is-on) { background: none; box-shadow: none; padding-left: 0; color: var(--ink-2); }
-/* ...and gone while no job has run: the day line over it says the work left, and the board keeps the room */
-.hw-jobs > .hw-jobs-now.is-idle { display: none; }
+/* ...and unsaid while no job has run (the day line over it says the work left), its room kept so a Start moves no row (QR-START) */
+.hw-jobs > .hw-jobs-now.is-idle { visibility: hidden; }
 /* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js needOf) */
 .hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 440px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 248px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
 .hw-jobs-cats.hw-cats { flex-direction: column; flex-wrap: nowrap; align-self: start; margin: 0; }
@@ -747,7 +747,8 @@
 .hw-jpick-name > b, .hw-jpick-sub { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hw-jpick-sub { font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .hw-jpick-lv { color: var(--ink-3); }
-.hw-jpick-why:not(:empty)::before { content: " · "; color: var(--ink-3); }
+.hw-jpick-sep { color: var(--ink-3); }
+.hw-jpick-sep:has(+ .hw-jpick-why:empty) { display: none; }
 .hw-jpick-lv.is-short { color: var(--ink); font-weight: 700; }
 .hw-jobs-line.is-picked > .hw-jpick { background: var(--bg-3); box-shadow: inset 2px 0 0 var(--gold); }
 .hw-jobs-line.is-locked .hw-ico { opacity: .45; }
@@ -1057,19 +1058,27 @@
   .hs-win .hw-job-unit { display: none; }
   /* THE JOBS BOARD IN A SHEET: the categories a strip over the list, the list the one scroller, the picked job's card at the sheet's foot */
   .hs-win .hw-trade, .hs-win .hw-trade-list:has(> .hw-pane[data-pane="jobs"].is-on), .hs-win .hw-pane[data-pane="jobs"].is-on, .hs-win .hw-pane[data-pane="jobs"] > .hw-jobs:not([hidden]) { flex: 1 1 auto; }
-  .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px 0; }
+  .hs-win .hw-jobs-board { flex: 1 1 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); gap: 6px 0; }
+  /* the card under the categories, the list under it: an answer under the window shortens the list, never moves Start (QR-START) */
+  .hs-win .hw-jobs-side { order: 1; }
+  .hs-win .hw-jobs-listcol { order: 2; }
   .hs-win .hw-jobs-cats.hw-cats { display: flex; flex-direction: row; overflow-x: auto; scrollbar-width: none; }
   .hs-win .hw-jobs-cat.hw-cat { flex: 1 0 auto; justify-content: center; min-height: 40px; padding: 0 8px; border-left: 0; border-bottom: 2px solid transparent; }
   .hs-win .hw-jobs-cat.hw-cat[aria-pressed="true"] { border-bottom-color: var(--gold); }
   .hs-win .hw-jobs-side { overflow: visible; gap: 6px; }
   /* the sheet keeps its height for the list: no idle line (the day over it says the work left), the bought work only once the day is spent, no fold note */
-  .hs-win .hw-jobs > .hw-jobs-now:not(.is-on), .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
+  .hs-win .hw-jobs-more, .hs-win .hw-jobs-detail .hw-job-inputs { display: none; }
   .hs-win .hw-jpick { min-height: 40px; }
-  /* while a job runs its line over the board says it all: no why under it, no card (every Start is off), the list keeps the room */
-  .hs-win .hw-jobs-now.is-on ~ .hw-jobs-why, .hs-win .hw-jobs-now.is-on ~ .hw-jobs-board .hw-jobs-detail { display: none; }
+  /* the running job's line stays one line, so a Start or Stop moves no row (QR-START) */
+  .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }
+  .hs-win .hw-jobs-now .hw-burying-q { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
+  .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
+  .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }
+  .hs-win .hw-jobs.is-spent .hw-jobs-board { grid-template-rows: minmax(0, 1fr); }
   .hs-win .hw-jobs-cat.hw-cat { padding: 0 6px; }
   .hs-win .hw-jobs-cats > .hw-work-company, .hs-win .hw-jobs-detail .hw-work-lv { display: none; }
-  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 6px 0 0; border-bottom: 0; border-top: 2px solid var(--steel-sep); }
+  .hs-win .hw-jobs-detail > .hw-work-row { flex-wrap: nowrap; padding: 0 0 6px; border-top: 0; border-bottom: 2px solid var(--steel-sep); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-ico { display: none; }
   .hs-win .hw-jobs-detail .hw-job-name { font-size: var(--t-small); }
   .hs-win .hw-jobs-detail > .hw-work-row > .hw-work-go { min-width: 0; }

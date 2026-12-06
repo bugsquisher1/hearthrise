@@ -32,6 +32,7 @@ export default Object.freeze({
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the gather nodes (hunt-grounds.js `gather`, INERT until the gather engine lands): the full sprite on each node's tile */
+    { id: 'wk_old_barn', x: 38, y: 2 },
     { id: 'pine', x: 7, y: 14 }, { id: 'pine', x: 20, y: 14 }, { id: 'pine', x: 7, y: 25 },
     { id: 'pine', x: 5, y: 3 }, { id: 'pine', x: 21, y: 3 }, { id: 'pine', x: 5, y: 9 },
     { id: 'oak', x: 39, y: 17 }, { id: 'oak', x: 56, y: 17 }, { id: 'oak', x: 39, y: 24 }, { id: 'oak', x: 56, y: 24 },
@@ -77,5 +78,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 20, to: 'town_common' }]),
   start: Object.freeze([1, 20]),
-  maskHash: 'cfd94222',
+  maskHash: 'e1ec5662',
 });

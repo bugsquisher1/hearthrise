@@ -40,6 +40,7 @@ import { measureFrame } from './measure.mjs';
 import { HUNT_CLIPS } from './hunt-clips.mjs';
 import { BARROW_CLIPS } from './barrow-clips.mjs';
 import { CATACOMB_CLIPS } from './catacomb-clips.mjs';
+import { withFacings } from './clip-facings-2026-12-06.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 const SEAT_PX = 3;          // port-pixellab.mjs: a swing frame may stand this far above the anchor
@@ -211,7 +212,7 @@ function run(argv) {
   const check = argv.includes('--check');
   const only = argv.includes('--id') ? argv[argv.indexOf('--id') + 1] : null;
   let stale = 0, done = 0;
-  for (const row of HUNT_CLIPS.concat(BARROW_CLIPS, CATACOMB_CLIPS)) {
+  for (const row of withFacings(HUNT_CLIPS.concat(BARROW_CLIPS, CATACOMB_CLIPS))) {
     if (only && row.id !== only) continue;
     const dir = join(ROOT, ART_DIR, row.set), jp = join(dir, row.id + '.json');
     const sc0 = JSON.parse(readFileSync(jp, 'utf8'));

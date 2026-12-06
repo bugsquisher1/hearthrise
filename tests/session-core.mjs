@@ -276,8 +276,11 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/imbue-intents.js': { rule: 1 },
   /* lane/temper-pane: a Temper rank and a re-seat at the shown price, one askVia each on the one rule */
   'src/session/temper-intents.js': { rule: 2 },
-  /* lane/roads-sample (1064): the Talents presses, one askVia each, sharing talent-intents.js press for the rule (lane/wn-sh: saveBuild; lane/r-ui-roads-2: setTalentAuto; lane/talents-plan-server: spendPlan) */
-  'src/session/talent-intents.js': { rule: 5 },
+  /* lane/roads-sample (1064): the Talents presses, one askVia each, sharing talent-intents.js press for the rule (lane/wn-sh: saveBuild; lane/r-ui-roads-2: setTalentAuto; lane/talents-plan-server: spendPlan;
+     lane/talents-ux: the one-shot spendSuggested left, setTalentAuto is the one Spend as suggested) */
+  'src/session/talent-intents.js': { rule: 4 },
+  /* lane/carry-over (1144): Carry over at the quoted fee, one askVia on the one rule (registered by lane/talents-ux: it was in no row, red on 496f5b17e3) */
+  'src/session/carry-over.js': { rule: 1 },
   /* lane B1 (1071-work-blocks.sql): the standing block rule and its offer, one askVia each on the one rule */
   'src/session/time-intents.js': { rule: 2 },
   /* lane/sw3-works-client (1099-hall-work-buy.sql): the hall's next work at the quote the player saw, one askVia on the rule (registered by lane/sw4-works-plan) */
@@ -309,6 +312,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/boss-intents.js', 'openHall', 'hr_boss_hall_enter', ['krells_hall']],
   ['src/session/carry-intents.js', 'carryIntoHunt', 'hr_hunt_restock', ['cooked_shrimp', 5]],
   ['src/session/carry-on-intents.js', 'carryOn', 'hr_carry_on', [0, null, []]],
+  ['src/session/carry-over.js', 'carryOver', 'hr_carry_over', ['11111111-1111-4111-8111-111111111111', { base: 'steel_boots', quote: { ok: true, fee: 30218 } }]],
   ['src/session/carry-on-intents.js', 'setCompanyLine', 'hr_company_line_set', ['wear_upgrades', 'off']],
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de']],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],

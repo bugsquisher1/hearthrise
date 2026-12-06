@@ -492,6 +492,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134853,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "atlas sheets keyed by their pixel hash (art-budget sheetQuery, atlas.js atlasImageUrl): a same-version art import can no longer pair new rects with a cached old sheet"
       }
     ],
     "town": [
@@ -1590,6 +1598,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807918,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "atlas sheets keyed by their pixel hash (art-budget sheetQuery, atlas.js atlasImageUrl): a same-version art import can no longer pair new rects with a cached old sheet"
       }
     ]
   }

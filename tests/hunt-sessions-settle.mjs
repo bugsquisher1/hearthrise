@@ -461,10 +461,13 @@ const groundWith = (M, monster, over) => ({ ground: rowWith(monster, over)(), gr
 /* Ghouls: a low hero dies there (the DEATH arms). */
 const deadlyRow = rowWith('ghoul');
 /* The fixture's rats and wolf in pockets 0-1 (pickups), ghouls in pocket 2 (the death): one window holds
-   both (tests/settle-hooks.mjs H-ALL). */
+   both (tests/settle-hooks.mjs H-ALL). The party is set down in the east room, by pocket 0: from the corridor its walk to pocket 0
+   passes pocket 2's ghoul, which it pulls first since lane/engine-movement (pull-cycle.js packOnTheWay), so the death came before
+   any pickup. */
 const mixedRow = () => {
   const g = groundRow();
-  return { ...g, pockets: g.pockets.map((p, i) => (i === 2 ? { ...p, spawns: p.spawns.map((s) => ({ ...s, monster: 'ghoul' })) } : p)) };
+  return { ...g, start: [[11, 6], [10, 6], [11, 5], [10, 5]],
+    pockets: g.pockets.map((p, i) => (i === 2 ? { ...p, spawns: p.spawns.map((s) => ({ ...s, monster: 'ghoul' })) } : p)) };
 };
 /* The DB arms' settles play the ground installGround last put in the catalogue. */
 let fixtureRow = groundRow;
@@ -2771,7 +2774,7 @@ const DB_ARMS = {
   'CARRY-HORIZON': async (db, M) => {
     const problems = [];
     const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
-    const SEED = 3000;   // p06's dying control on this ground: Level 5, the death at +19,000 ms
+    const SEED = 3000;   // p06's dying control on this ground: Level 5, the death at +43,600 ms (+19,000 ms before lane/engine-movement)
     const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
     const exec = makeExec(db);
     const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
@@ -2817,8 +2820,15 @@ const DB_ARMS = {
         home: Number(await one(db, `select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = 'cooked_shark'), 0)::int`, [UID])),
         pending: Number(await one(db, 'select count(*)::int from public.hunt_bag_pending where session_id = $1', [h.sid])) };
     });
-    /* the pre-press windows of a press at p: closed, every 2 s cut before it; viewed, one ask past the floor if the press is past it */
-    const preOf = (door, p) => (door === 'closed' ? cutsOf('closed', 0, p - 1) : p > 15500 ? [15500] : []);
+    /* the pre-press windows of a press at p: closed, every 2 s cut before it; viewed, an ask past the floor and one every 15.7 s while
+       the press is past it (since lane/engine-movement the hero meets the corridor's ghoul, on its way, first, and dies at +43.6 s, so
+       one ask at 15.5 s left its presses 20 s and more past the last window) */
+    const preOf = (door, p) => {
+      if (door === 'closed') return cutsOf('closed', 0, p - 1);
+      const asks = [];
+      for (let t = 15500; t < p; t += 15731) asks.push(t);
+      return asks;
+    };
     let D = null;
     for (const door of ['closed', 'viewed']) {
       const control = await play(door, preOf(door, 12000), null);
@@ -3109,7 +3119,9 @@ const DB_ARMS = {
     const price = M.SB.BASIC_INDEX[SHOP] ? M.SB.storeUsePrice(SHOP, 20) : null;
     if (!(price > 0) || M.SB.BASIC_INDEX[SHOP].partner !== CHALKED) return [`CONTROL: the shop's tier-1 Fire rune is ${JSON.stringify(M.SB.BASIC_INDEX[SHOP])}`];
     const FIRE = M.RUNES.RUNE_TIERS.map((t) => M.RUNES.runeId('fire', t.tier));
-    const CUTS = { closed: Array.from({ length: 12 }, (_, i) => (i + 1) * 30000), viewed: [17345, 41111, 77777, 120000, 151515, 199999, 243210, 300000, 333333, 360000] };
+    /* (the closed door's first window ends at 10 s: since lane/engine-movement the mage pulls the corridor's rat, on its way, at once and
+       casts three carried runes by 17 s, so a 30 s first window spent all four and never ended with one left) */
+    const CUTS = { closed: [10000, ...Array.from({ length: 12 }, (_, i) => (i + 1) * 30000)], viewed: [17345, 41111, 77777, 120000, 151515, 199999, 243210, 300000, 333333, 360000] };
     const doors = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
     const slot0 = async () => (await one(db, 'select public.hr_hunt_settings_view($1::uuid, 0) v', [UID])).slots[0];
     const said = (x) => JSON.stringify({ usable: x && x.usable, why: x && x.why, own: x && x.action && x.action.own, onEmpty: x && x.action && x.action.onEmpty, store: x && x.action && x.action.store });
@@ -4317,16 +4329,20 @@ const DB_ARMS = {
      and a player's irregular instants (viewed): both write the same report, byte for byte. The dying hero's lowest health is 0, struck
      by the monster its death row names, at the death's own instant, and it counts a close call; the eating hero's food rule fired as
      often as it ate, and the report holds the bar as played and the gear worn. The `hunt` section (every character) carries the stored
-     report with the rules block's shares, and the free analyzer's session block carries it too. */
+     report with the rules block's shares, and the free analyzer's session block carries it too. The dying hero enters at 60 of its
+     190 HP, over the quarter line: DOOMED's 20 is under it, and a close call is a blow across it (report.js), so DOOMED's death counted
+     one only when the walk to its first pull regenerated it over the line (since lane/engine-movement it pulls the corridor's ghoul,
+     on its way, at once). */
   REPORT: async (db, M) => {
     const problems = [];
-    for (const [who, fx] of [['the dying hero', DOOMED], ['the eating hero', STRONG]]) {
+    const DYING = { ...DOOMED, hp: 60 };
+    for (const [who, fx] of [['the dying hero', DYING], ['the eating hero', STRONG]]) {
       const { a, b } = await compareRuns(db, M, fx, ticksOf(90000, SPAN_MS), attendedCuts);
       const ra = a[0].tally && a[0].tally.report, rb = b[0].tally && b[0].tally.report;
       if (!ra || !Object.keys(ra).length) { problems.push(`${who}: CONTROL: no report was written (${JSON.stringify(a[0].tally).slice(0, 200)})`); continue; }
       if (canon(ra) !== canon(rb)) problems.push(`${who}: the browser closed wrote ${canon(ra).slice(0, 300)}, the hunt viewed ${canon(rb).slice(0, 300)} ${firstDiff(canon(ra), canon(rb))}`);
       if (!Array.isArray(ra.bar) || !ra.gear || !Number.isInteger(ra.gear.n)) problems.push(`${who}: the report holds no bar or gear: ${canon(ra).slice(0, 300)}`);
-      if (fx === DOOMED) {
+      if (fx === DYING) {
         const death = (a[0].events || []).find((e) => e[0] === 'death');
         if (!death) { problems.push(`${who}: CONTROL: it did not die`); continue; }
         if (!ra.low || ra.low.pm !== 0 || ra.low.at !== Date.parse(death[1])) problems.push(`${who}: its lowest health ${JSON.stringify(ra.low)} is not 0 at its death ${death[1]}`);
@@ -4368,7 +4384,10 @@ const DB_ARMS = {
     const problems = [];
     const HSEC = await import(pathToFileURL(join(ROOT, 'src', 'session', 'hunt-sections.js')).href);
     const SM = await import(pathToFileURL(join(ROOT, 'src', 'hunt-view', 'summary-model.js')).href);
-    const START = 20;   // a thin purse at the store's 3 g meal (lane/b-econ2)
+    /* a thin purse at the store's 3 g meal (lane/b-econ2). 17 g since lane/engine-movement: the hero meets the corridor's rat, on its
+       way, first, and from 20 g its purse fell no lower than 8 g in 20 minutes, so no window sold a Bone; from 17 g the window to
+       +720 s sells one, and from 14 g the first window ran out before a Bone dropped (gold_out) */
+    const START = 17;
     const h = await hunter(db, M, { minutesAgo: 25, inv: {}, bag: [], gold: START, level: 3,
       options: { supply_source: 'store', on_empty: 'end', gold_floor: 0,
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });

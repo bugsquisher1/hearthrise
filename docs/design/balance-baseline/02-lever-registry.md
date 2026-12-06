@@ -32,7 +32,7 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Life and mana leech | 2 | 0 | 0 | 2 | 0 | 0 | 1 | 0 |
 | Regeneration | 6 | 5 | 0 | 0 | 1 | 2 | 4 | 3 |
 | Monster HP, damage, armor, resistances and behavior | 36 | 15 | 9 | 4 | 8 | 5 | 21 | 24 |
-| Spawn pacing and encounter composition | 9 | 7 | 0 | 2 | 0 | 0 | 5 | 5 |
+| Spawn pacing and encounter composition | 10 | 8 | 0 | 2 | 0 | 0 | 5 | 5 |
 | Monster XP and loot values | 20 | 11 | 0 | 2 | 7 | 2 | 10 | 12 |
 | Equipment stats and progression | 25 | 10 | 4 | 10 | 1 | 0 | 17 | 18 |
 | Imbuement effects | 2 | 1 | 0 | 1 | 0 | 0 | 2 | 1 |
@@ -40,15 +40,15 @@ Labels. CONFIRMED means read in the code at the baseline. MEASURED means a playe
 | Party bonuses and interactions | 6 | 1 | 3 | 0 | 2 | 2 | 2 | 3 |
 | Rare-drop probabilities | 8 | 4 | 0 | 3 | 1 | 0 | 6 | 5 |
 | Economy sources and sinks | 50 | 37 | 2 | 11 | 0 | 0 | 44 | 37 |
-| **All** | **245** | 136 | 30 | 52 | 27 | 27 | 134 | 140 |
+| **All** | **246** | 137 | 30 | 52 | 27 | 27 | 134 | 140 |
 <!-- END GENERATED:COUNTS -->
 
 <!-- GENERATED:CENSUS (tools/balance-program/levers.mjs --write) -->
 | | Count |
 |---|---|
-| Top-level bindings in the rule code that hold a typed number | 741 (in 260 files, 21597 typed numbers) |
-| Claimed by a lever | 302 |
-| Claimed by a not-a-lever reason | 439 |
+| Top-level bindings in the rule code that hold a typed number | 743 (in 260 files, 21601 typed numbers) |
+| Claimed by a lever | 303 |
+| Claimed by a not-a-lever reason | 440 |
 | Unclaimed | 0 |
 | Exceptions, intentional and accidental | 18 and 9 |
 | Values read at | 861ae52e3 (origin/baseline/overhaul-start). Rule code and migrations the same as the baseline: NO |

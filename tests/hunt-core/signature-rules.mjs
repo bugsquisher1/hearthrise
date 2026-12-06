@@ -1585,9 +1585,10 @@ const cases = {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
-      /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 145 s, past its
-         span of 140 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: risk === 'bold' ? 140000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
+      /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
+         span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
+         lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: risk === 'bold' ? 110000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
         ...(sig ? { signature: (role, i) => sig[i] } : {}),
@@ -1706,7 +1707,7 @@ const cases = {
     }
     /* THE FALL-BACK SAVE ON BOTH DOORS (CLAUDE.md section 4: a rule that touches a death): a Bold four deep enough to die, with the Cloak,
        saves a death and breaks that pull off at the save, and the closed and viewed hunts play the same; the plain Bold four dies */
-    /* (the viewed door in 20 s windows: seven settle cuts across the save, its clock and its fall back) */
+    /* (the viewed door in 20 s windows: five settle cuts across the save, its clock and its fall back) */
     const boldPlain = go(null, 600000, 'bold'), boldClosed = go(SIGB, 600000, 'bold'), boldViewed = go(SIGB, 20000, 'bold');
     if (!boldPlain.seen.deaths) return 'CONTROL: the plain Bold four never died in 15 minutes: ' + JSON.stringify(boldPlain.seen);
     if (!boldClosed.seen.saved || boldClosed.seen.fallAtSave !== boldClosed.seen.saved) return 'the Cloak on the real settle: ' + JSON.stringify(boldClosed.seen) + ' (want a save, each breaking its pull off at once)';

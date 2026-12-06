@@ -234,9 +234,11 @@ const cases = {
     /* every Trait worn must hold at least once (each names its family) */
     const FAMILY = { defense: ['first_rank'], offense: ['early_start'], trade: ['hasks_bargain'], low: ['bottom_of_the_quiver'], 'move (area)': ['file_breaker'],
       'move (spell)': ['full_wick'], party: ['snuffed'], 'heal (on a target)': ['keepers_carry'], heal: ['full_cellar'] };
+    /* (Danger step 630: the healer's Keeper's Carry holds on a heal at an ally under half, and at step 570 such a heal came once in 15
+       minutes, then never once a ranged hero in range stood to shoot (lane/engine-movement); at 630 it holds 6 times) */
     const go = (kit, windowMs) => {
       const tr = {};
-      const r = P.run(G, 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }),
+      const r = P.run(G, 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 630 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 120 } } : {}),
         ...(kit ? { traits: (r2, i) => kit[i] } : {}),

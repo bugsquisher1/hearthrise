@@ -522,15 +522,17 @@ function rules(M) {
 
   { // LV-A: ARMOUR WEIGHTS, BOTH PATHS (ruling K7): the PEER tank wears a mixed set (leather dodges, a plate helm
     // absorbs, a cloth belt wards); the server's settle lands its blows through that chain and the viewer's
-    // browser, which holds only the peer's frozen numbers, predicts every commit.
+    // browser, which holds only the peer's frozen numbers, predicts every commit. 192 s: since lane/engine-movement the Melee hero
+    // stands beside its tank, not on his tile, and 96 s held 13 blows at the peer, which a browser with no armour predicted alike;
+    // 192 s holds 31, and that browser is off at two commits.
     const mis = [memberOf(M, 'a', 0, 'melee_dps', 8), memberOf(M, 'b', 1, 'tank', 8)];
     mis[1].equipment = { weapon: 'bronze_sword', shield: 'practice_shield', helmet: 'bronze_helm', body: 'leather_body', pants: 'leather_pants', belt: 'apprentice_belt' };
     let dodges = 0, peerUnit = null;
-    const r = run(M, mis, 96000, { onCommit: ({ c }) => {
+    const r = run(M, mis, 192000, { onCommit: ({ c }) => {
       peerUnit = mis[1].unitId;
       dodges += c.tl.hunt_events.filter((e) => e.type === 'miss' && e.dodge === true && e.t === peerUnit).length;
     } });
-    ok('LV-A', dodges > 0, 'the armoured peer tank dodged nothing in 96 s on the server (its armour never reached the fight)');
+    ok('LV-A', dodges > 0, 'the armoured peer tank dodged nothing in 192 s on the server (its armour never reached the fight)');
     const bad = r.verdicts.filter((x) => x.v !== 'match');
     ok('LV-A', r.verdicts.length >= 5 && bad.length === 0, `the viewer's browser did not predict the armoured peer: ${bad.length} of ${r.verdicts.length} commits diverged`);
   }
@@ -2355,7 +2357,11 @@ const MUTANTS = [
   ['the holder never rotates (LV-T)', 'src/core/hunt/targeting.js', 'return tanks[runs % tanks.length];', 'return tanks[0];', /^LV-T/],
   ['a peer row carries its full setup (LV-P)', 'supabase/functions/hr-accrue/hunt-settle.js', '      if (!self) {', '      if (false) {', /^LV-P/],
   ['the look-ahead is its own number at the edge (LV-H)', 'supabase/functions/hr-accrue/hunt-settle.js', 'export const LIVE_SEEDS = HUNT_TUNING.liveSeeds;', 'export const LIVE_SEEDS = 64;', /^LV-H/],
-  ['the holder walks out of its pack area (LV-KITE)', 'src/core/hunt/leash.js', 'return held < 0 || inArea(inst, held, x, y);', 'return true;', /^LV-KITE: browser closed/],
+  /* (two doors hold "kiters never kite outside the area": the kite's tiles, all inside it, and the walk's leash; since lane/engine-movement
+     the kite walks a short clear way to a tile inside, so the leash alone no longer moves this hunt (hunt-core/leash.mjs proves each door,
+     only-the-holder-is-leashed-in-a-fight and kite-stays-in-area) and the both-paths arm reads them falling together: 108 resets in 120 s) */
+  ['the holder walks out of its pack area (LV-KITE)', 'src/core/hunt/leash.js', 'return held < 0 || inArea(inst, held, x, y);', 'return true;', /^LV-KITE: browser closed/,
+    [['src/core/hunt/movement.js', '    && inArea(inst, pocket, x, y) && !(claims ? claimed(claims, x, y) : taken(inst, hero, x, y));', '    && !(claims ? claimed(claims, x, y) : taken(inst, hero, x, y));']]],
   ['a walled pull stays on short ground (LV-RING, Andy #64)', 'src/core/hunt/pull-cycle.js', '    if (walled && !arrived && roomierEdge(inst, k, p, Math.round(c.x), Math.round(c.y))) return;\n', '', /^LV-RING: browser closed/],
   ['the tank plants wherever the pull leaves him (LV-OPEN, Tyler + Andy 10-25)', 'src/core/hunt/roles.js', '  if (plantOpen(inst, h, onMe, near, zone)) return;\n', '', /^LV-OPEN: browser closed/],
   ["the browser's pack area is not the server's (LV-OPEN, viewed)", 'src/hunt-view/live-engine.js',

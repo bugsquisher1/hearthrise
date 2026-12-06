@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "0cd090c624e9f21e",
+ "authored": "b0b6f3392f82d80f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 245,
+  "levers": 246,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -77,7 +77,7 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 36,
-   "spawn": 9,
+   "spawn": 10,
    "monster-rewards": 20,
    "rare-drops": 8,
    "equipment": 25,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 136,
+   "global": 137,
    "archetype": 30,
    "content": 52,
    "exception-intentional": 18,
@@ -96,7 +96,7 @@
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 79,
+   "patch": 80,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
@@ -107,7 +107,7 @@
   },
   "byTest": {
    "asserted": 140,
-   "mentioned only": 86,
+   "mentioned only": 87,
    "none": 19
   },
   "flags": {
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 741,
-  "typed": 21597,
+  "bindings": 743,
+  "typed": 21601,
   "files": 260,
-  "lever": 302,
-  "notLever": 439,
+  "lever": 303,
+  "notLever": 440,
   "unclaimed": 0
  },
  "problems": [],
@@ -1272,9 +1272,9 @@
      "tests/delta-transport.mjs",
      "tests/hunt-core/drop-tables.mjs",
      "tests/hunt-core/first-week-bands.mjs",
-     "tests/level-curve.mjs"
+     "tests/hunt-scene.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6254,7 +6254,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 116,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6640,7 +6640,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7258,6 +7258,59 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "spawn.pack-on-the-way",
+   "category": "spawn",
+   "name": "A pack on the way is pulled",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "line": 48,
+     "text": "passNotice: 5,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a living pack of a route pocket still ahead in the lap, with a monster within 5 tiles of the walking leader and in his sight while he stands inside its area, is pulled there; cleared, the route goes on (src/core/hunt/pull-cycle.js packOnTheWay, Tyler 2026-12-06)",
+   "range": "whole tiles, 1 or more",
+   "touches": "pulls an hour on the grounds whose walk crosses a pocket (MEASURED lane/engine-movement: the Sewer, Carter's Rest, Hask's Ford, Muster Barrows and the Catacomb wings, +0 to +11%)",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [
+     "tests/accrual-engine.mjs",
+     "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
+     "tests/hunt-core/grid.mjs",
+     "tests/hunt-core/leash.mjs",
+     "tests/hunt-core/pull-cycle.mjs",
+     "tests/hunt-core/world-state.mjs"
+    ],
+    "mentionCount": 10,
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: passNotice: 5,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)"
   },
   {
    "id": "danger.power-step",
@@ -10135,7 +10188,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10205,7 +10258,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10319,7 +10372,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10438,7 +10491,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14129,7 +14182,7 @@
    "sites": [
     {
      "file": "src/data/hunt-tuning.js",
-     "line": 56,
+     "line": 60,
      "text": "partyShareRangePm: 667,",
      "binding": "HUNT_TUNING"
     }
@@ -14273,8 +14326,8 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 164,
-     "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });",
+     "line": 167,
+     "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }
    ],
@@ -14319,7 +14372,7 @@
     "note": "the cells play each way's default distance; a player may set another (player policy)",
     "from": [
      "src/data/rule-subjects.js: export const HERO_DISTANCE = Object.freeze({ min: 1, max: 8 });",
-     "src/data/hunt-roles.js: export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });"
+     "src/data/hunt-roles.js: export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });"
     ],
     "existingPatches": []
    },
@@ -14335,7 +14388,8 @@
      "src/core/hunt/roles.js#ROOM_MAX",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
-     "src/core/hunt/roles.js#inBand"
+     "src/core/hunt/roles.js#inBand",
+     "src/core/hunt/roles.js#rangedPos"
     ]
    },
    "flags": [],
@@ -18727,6 +18781,14 @@
    "typed": 2,
    "bindings": 1
   },
+  "src/core/hunt/roles.js#rangedPos": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
   "src/data/start-kit.js#ACCOUNT_KIT": {
    "pin": "open",
    "bindings": 1
@@ -19497,13 +19559,14 @@
     "liveSeeds",
     "oocRegenPermillePerS",
     "partyShareRangePm",
+    "passNotice",
     "pathNodeCap",
     "regroupMs",
     "regroupRadius",
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 14,
+   "typed": 15,
    "bindings": 1
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
@@ -20667,11 +20730,12 @@
    "pin": "count",
    "keys": [
     "awayMin",
+    "deadEndPenalty",
     "noSightPenalty",
     "searchRadius",
     "shortPenalty"
    ],
-   "typed": 4,
+   "typed": 5,
    "bindings": 1
   },
   "src/data/loot-bands.js#VENDOR_GEAR_RATES": {

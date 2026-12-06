@@ -522,7 +522,9 @@ export async function playBoth(bag) {
   const play = (b, windowMs) => {
     const uses = {}, buys = {};
     const add = (to, from) => { for (const [id, n] of Object.entries(from || {})) if (/juice/.test(id)) to[id] = (to[id] || 0) + n; };
-    run(HUNT, 3, ['mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], bag: () => JSON.parse(JSON.stringify(b)), holdLevel: true,
+    /* (no holdLevel: it starts every window again at the first Level, so a 10 s cut and a 10 min one are two hunts, play-ground.mjs
+       "compare cuts with neither"; they matched by chance until lane/engine-movement, 2026-12-06, read 19 against 16) */
+    run(HUNT, 3, ['mage'], { spanMs: 20 * 60000, windowMs, secret: '42', bar: () => [], bag: () => JSON.parse(JSON.stringify(b)),
       onWindow: (w) => { for (const m of w.members || []) { add(uses, m.hunt && m.hunt.uses); add(buys, m.hunt && m.hunt.buys); } } });
     return { uses, buys };
   };

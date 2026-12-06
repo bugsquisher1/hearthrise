@@ -101,6 +101,9 @@ import { join } from 'node:path';
 import { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET } from './world-tick-token-shims.mjs';
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); town_hour_bench drives the artisan channel, inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue (the edge's index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { playedBar, PLAYED_OPTIONS } from '../tools/balance-sim/played.mjs';
 
@@ -738,6 +741,7 @@ async function main() {
   const base = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
   const pinned = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8'));
   const { db } = await bootReplay();
+  await plantFuelRuns(db);
   await pinDice(db);
   const M = await loadEdge(ROOT);
   const onlyAt = argv.indexOf('--only');

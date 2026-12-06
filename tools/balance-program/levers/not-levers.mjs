@@ -28,6 +28,10 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/inner-flame.js#decay', why: 'units: 60 minutes x a million parts (decayPpm is the lever)' },
   { at: 'src/core/imbue.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (IMBUE.hours is the lever)' },
   { at: 'src/data/party.js#PITY_UNIT', why: 'a unit: hero_pity holds billionths of a find owed (the one pity, 12-targets 8.6.1)' },
+  { at: 'src/core/talents.js#suggestedOrder', why: 'a recursion guard: the way to a road walks at most 8 roads back (no Roads tree is that deep); it shapes no pick and no number a hero plays' },
+  { at: 'src/core/chest-signatures.js#WEEK_DAYS', why: 'a unit: the days in a week (a Tower key family\'s week of the free hunting day; the hunting day is STAMINA_MAX_MS, its own lever)' },
+  { at: 'src/core/chest-signatures.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (a key\'s worth in hunted hours)' },
+  { at: 'src/core/chest-signatures.js#chestHomes', why: 'a unit: a Hearth Chest Signature\'s chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key\'s hours, lever gear.signatures)' },
   { at: 'src/core/temper-steps.js#rankQuote', why: 'units: milli-hours x permille (TEMPER_STEPS is the lever)' },
   { at: 'src/core/temper-steps.js#seatPrice', why: 'units: milli-hours x permille (TEMPER_STEPS.carryPm is the lever)' },
   /* validators and audit bands: quoted as ranges */

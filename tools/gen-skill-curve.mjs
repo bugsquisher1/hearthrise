@@ -39,6 +39,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, join } from 'node:path';
 import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
+import { GEOMETRIC_CURVE, geometricWalk } from './lib/geometric-curve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* 1069-skill-time-parity (lane/skills-time-parity, 2026-11-23): the first cut. A new curve after this file is applied is a new file
@@ -54,11 +55,19 @@ const PRE = Object.freeze({ level: '45e3f51dbe83604aa92709d82f8e03e9', xpFor: '1
 const PLAN_1046 = 'coalesce((select c.level from public.hr_skill_curve c where c.xp <= greatest(0, coalesce(p_xp, 0)) order by c.xp desc, c.level desc limit 1), 1)';
 
 const md5 = (s) => createHash('md5').update(s.replace(/\r/g, '')).digest('hex');
+
+/* THE OLD INNER FLAME CURVE, AS 1069 WROTE IT (history: tools/lib/geometric-curve.mjs). The skill retired (lane/cloud-retire-flame-skill,
+   2026-12-05): src/data/core-model.js and src/core/xp.js no longer hold its curve and hr_skills no longer holds the skill, so
+   hr_skill_level and hr_skill_xp_for_level answer 'inner_flame' on the Level curve (their first branch) and the flame branch is never
+   reached. 1069 is APPLIED: --check renders it from the old levers and walk. OWED (HANDOFFS 2026-12-05): a forward file that drops
+   hr_flame_skill_curve and the dead branch. */
+export const FLAME_AT_1069 = GEOMETRIC_CURVE;
+const flameWalkOf = (F) => geometricWalk(F);
 const whole = (v, min = 1) => Number.isSafeInteger(v) && v >= min;
 
 /** The curves as rows, read through src/core/xp.js (the one walk), with the levers they come from. Throws on a malformed source. */
 export function curvesOf({ CM, XP }) {
-  const S = CM.SKILL_CURVE, H = CM.LEVEL_HOURS, V = CM.VITALS, F = CM.FLAME_SKILL_CURVE;
+  const S = CM.SKILL_CURVE, H = CM.LEVEL_HOURS, V = CM.VITALS, F = CM.FLAME_SKILL_CURVE || FLAME_AT_1069;
   for (const [k, v] of [['pacePm', S.pacePm], ['xpPerHealthHour', S.xpPerHealthHour], ['top', S.top]]) {
     if (!whole(v)) throw new Error('gen-skill-curve: SKILL_CURVE.' + k + ' ' + v + ' is not a whole number over 0');
   }
@@ -69,9 +78,10 @@ export function curvesOf({ CM, XP }) {
   if (!whole(V.hpBase) || !whole(V.hpPerLevel, 0)) throw new Error('gen-skill-curve: VITALS.hpBase / hpPerLevel are not whole numbers');
   if (!F || typeof F.skill !== 'string' || !/^[a-z_]{1,32}$/.test(F.skill)) throw new Error('gen-skill-curve: FLAME_SKILL_CURVE.skill names no skill');
   const time = [], flame = [];
+  const FW = flameWalkOf(F);
   for (let lv = 1; lv <= S.top; lv++) time.push(XP.skillXpForLevel('melee', lv));
   for (let lv = 1; ; lv++) {
-    const x = XP.skillXpForLevel(F.skill, lv);
+    const x = FW.xpFor(lv);
     if (lv > 1 && x <= flame[flame.length - 1]) break;
     flame.push(x);
   }
@@ -82,7 +92,7 @@ export function curvesOf({ CM, XP }) {
     }
   }
   if (time.length !== S.top) throw new Error('gen-skill-curve: the time curve stops at level ' + time.length + ', short of its top ' + S.top);
-  return { S, H, V, F, time, flame, rampTop: CM.RAMP_TOP };
+  return { S, H, V, F, FW, time, flame, rampTop: CM.RAMP_TOP };
 }
 
 /* the rows' fingerprint, as Postgres prints it: md5(string_agg(level || ':' || xp, ',' order by level)) */
@@ -97,17 +107,21 @@ function probes(top, flameTop) {
 /** The SQL, from `curvesOf`'s answer and the walk (`XP`, for the probes' expected values). */
 export function buildSql(C, XP) {
   const { S, H, V, F, time, flame } = C;
+  const FW = C.FW || flameWalkOf(F);
+  /* the walk a probe reads: Inner Flame's from the history above, every other skill's from src/core/xp.js */
+  const xpOf = (skill, l) => (skill === F.skill ? FW.xpFor(l) : XP.skillXpForLevel(skill, l));
+  const lvOf = (skill, x) => (skill === F.skill ? FW.levelOf(x) : XP.skillLevelFromXp(skill, x));
   const ramp = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.firstS);
   const num = BigInt(S.pacePm) * BigInt(S.xpPerHealthHour) * BigInt(H.ceiling);
   const levels = probes(S.top, flame.length);
   const want = [];
   for (const skill of ['melee', 'defense', F.skill]) {
     for (const l of levels) {
-      const x = XP.skillXpForLevel(skill, l);
+      const x = xpOf(skill, l);
       /* Inner Flame's last row lies past 2^53 (the walk's own stop, as the old table's did): the browser cannot hold x - 1 or x + 1 there,
          so that boundary is no probe (no hero reaches it) */
       if (!Number.isSafeInteger(x + 1)) continue;
-      want.push(`('${skill}', ${l}, ${x}, ${XP.skillLevelFromXp(skill, x)}, ${XP.skillLevelFromXp(skill, x - 1)}, ${XP.skillLevelFromXp(skill, x + 1)})`);
+      want.push(`('${skill}', ${l}, ${x}, ${lvOf(skill, x)}, ${lvOf(skill, x - 1)}, ${lvOf(skill, x + 1)})`);
     }
   }
   const flameValues = flame.map((x, i) => `  (${i + 1},${x})`).join(',\n');
@@ -315,7 +329,7 @@ async function selftest() {
   expectThrow('a skill XP rate of 0', () => curvesOf(withCM({ SKILL_CURVE: { ...M.CM.SKILL_CURVE, xpPerHealthHour: 0 } })));
   expectThrow('a top under 200', () => curvesOf(withCM({ SKILL_CURVE: { ...M.CM.SKILL_CURVE, top: 150 } })));
   expectThrow('an hours lever of 0', () => curvesOf(withCM({ LEVEL_HOURS: { ...M.CM.LEVEL_HOURS, half: 0 } })));
-  expectThrow('an Inner Flame curve naming no skill', () => curvesOf(withCM({ FLAME_SKILL_CURVE: { ...M.CM.FLAME_SKILL_CURVE, skill: 'Inner Flame!' } })));
+  expectThrow('an Inner Flame curve naming no skill', () => curvesOf(withCM({ FLAME_SKILL_CURVE: { ...FLAME_AT_1069, skill: 'Inner Flame!' } })));
   expectThrow('a walk that does not rise', () => curvesOf({ CM: M.CM, XP: { ...M.XP, skillXpForLevel: (k, l) => (k === 'melee' && l > 50 ? M.XP.skillXpForLevel(k, 50) : M.XP.skillXpForLevel(k, l)) } }));
   expectThrow('a walk past 2^53 inside the top', () => curvesOf({ CM: M.CM, XP: { ...M.XP, skillXpForLevel: (k, l) => (k === 'melee' && l > 900 ? 2 ** 54 + l : M.XP.skillXpForLevel(k, l)) } }));
   const C = curvesOf(M);
@@ -345,7 +359,7 @@ async function main() {
       console.error('gen-skill-curve --check FAILED: ' + OUT_NAME + ' is stale. Run: node tools/gen-skill-curve.mjs');
       process.exit(1);
     }
-    console.log('gen-skill-curve --check: ' + OUT_NAME + ' matches src/data/core-model.js SKILL_CURVE and FLAME_SKILL_CURVE');
+    console.log('gen-skill-curve --check: ' + OUT_NAME + ' matches src/data/core-model.js SKILL_CURVE and the 1069 flame history (FLAME_AT_1069)');
     return;
   }
   if (process.argv.includes('--post')) { console.log(JSON.stringify(buildSql(curvesOf(M), M.XP).post)); return; }

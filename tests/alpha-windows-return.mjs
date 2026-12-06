@@ -35,7 +35,8 @@
 //         stood on the gold "Next:" plate, whose foot read as a half-filled progress bar), "Setting out." goes once the hunt it set out on is over,
 //         and every press is in reach as the window opens (door panel 2026-11-04: a hunt out of stamina opened with none in sight)
 //   AW-67 NOTHING LIES ON THE PRESS IN HAND (newcomer panel 2026-11-03, 1366x768, the coach's line up): a stack in hand drops the last press's
-//         result; its Burn all, and Stop while it fuels, take a real press at their middle, over the answer line and inside the column; the
+//         result; its first press, and the bag line's Stop while the hero trains, take a real press at their middle, over the answer line and
+//         inside the column (a fuel run's Burn all and Stop until the fuel runs left with the old Inner Flame skill, 2026-12-05); the
 //         player's own scroll is not fought; the Shop's tabs stay whole at the top of a scrolled body; the All characters card's
 //         figure says what it is (optimizer panel: "Bag 19,369 gp" beside "Your gold 51.7k")
 //   AW-71 THE SAME CARD KEEPS ITS BOX AND ITS WORDS FOLLOW THE SERVER (door panel 2026-11-04): "You have 19 left" stood over a bar reading 6 for a whole hunt
@@ -534,7 +535,8 @@ async function checks(overrides, shots, opts) {
       const W67 = '[data-hs-win="inventory"] ';
       const town = (e) => {
         for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events', 'party']) delete e[k];
-        e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null });
+        /* a training session the server holds: the bag line names it with its Stop (bury.js buryLine) */
+        e.state = Object.assign({}, e.state, { active_kind: 'training', active_id: 'yard' });
         e.inventory = Object.assign({}, e.inventory, { bones: 23 });
         /* Services as the server sends it (1071's time_blocks.hunt with its rule, the one Blessing, stamina's ms / max_ms): the shared
            fixture has none of them, so the tab drew its loading lines, and with the label sweep's shorter lines it stopped scrolling
@@ -565,17 +567,12 @@ async function checks(overrides, shots, opts) {
         /* the column: the one beside the doll, which scrolls on its own while the doll stands still (AW-100) */
         const col = await page.evaluate((w) => { const c = document.querySelector(w + '.hw-inv-side'); return c.scrollHeight - c.clientHeight; }, W67);
         if (col <= 0) fails.push('AW-67 CONTROL: the column does not overflow at this size, so this proves nothing');
-        const fuel = await takes(page, W67 + '.hw-pick [data-hs-act="primary"]');
-        if (!fuel.hit) fails.push('AW-67 Burn all does not take a press with the stack in hand: ' + JSON.stringify(fuel));
-        await page.click(W67 + '.hw-pick [data-hs-act="primary"]');
+        const first = await takes(page, W67 + '.hw-pick [data-hs-act="primary"]');
+        if (!first.hit) fails.push('AW-67 the stack\'s first press does not take a press with the stack in hand: ' + JSON.stringify(first));
         await wait(page, (w) => document.querySelector(w + '.hw-burying.is-on'), W67, 4000);
-        await page.waitForTimeout(400);
-        const line = await page.evaluate((w) => document.querySelector(w + '.hh-intent-msg').textContent, W67);
-        /* The press that worked reads as one: the job's own line has the Stop, and no "Already fueling... Stop it first." sits over it. */
-        const onFire = await page.evaluate((w) => document.querySelector(w + '.hw-pick-why').textContent, W67);
-        if (onFire) fails.push('AW-67 the stack just put on the fire is refused in words: ' + JSON.stringify(onFire));
+        const line = await page.evaluate((w) => { const b = document.querySelector(w + '.hw-burying'); return b && b.classList.contains('is-on') ? b.textContent : ''; }, W67);
         const stop = await takes(page, W67 + '[data-hs-act="bury-stop"]');
-        if (!stop.hit) fails.push('AW-67 Stop does not take a press while it fuels (line ' + JSON.stringify(line) + '): ' + JSON.stringify(stop));
+        if (!stop.hit) fails.push('AW-67 Stop does not take a press while the hero trains (line ' + JSON.stringify(line) + '): ' + JSON.stringify(stop));
         /* The player's own scroll stands: the next patch does not pull the column back. */
         await page.evaluate((w) => { document.querySelector(w + '.hw-inv-side').scrollTop = 0; }, W67);
         await page.waitForTimeout(700);
@@ -807,7 +804,7 @@ const MUTANTS = [
   ['AW-71 the same card keeps its first number', 'src/shell/launcher-coach.js', '  else if (key) sameCardWords(have, html);\n', ''],
   ['AW-71 the same card keeps its first title (play-fix-state 2026-11-28)', 'src/shell/launcher-coach.js', '  if (head && headNow && head.textContent !== headNow.textContent) head.textContent = headNow.textContent;\n', ''],
   ['AW-71 the folded card keeps its first title', 'src/shell/launcher-coach.js', '  if (tab && tabNow && tab.data !== tabNow.data) tab.data = tabNow.data;\n', ''],
-  ['AW-67 the stack on the fire is refused in words', 'src/shell/windows/inventory/grid.js', "(buryingOf(st.cs) === buryRecipeOf(cur) ? '' : buryBlock(st.cs, buryRecipeOf(cur)))", 'buryBlock(st.cs, buryRecipeOf(cur))'],
+  /* ('AW-67 the stack on the fire is refused in words' retired with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
   ['AW-67 the card reads as a purse', 'src/data/text/heroes.js', "  bag_worth: 'Bag worth {gold}',", "  bag_worth: 'Bag {gold}',"],
   ['AW-67 the press in hand stays under the answer', 'src/shell/windows/inventory/index.js', '  if (over > 0) col.scrollTop += over + 4;\n', ''],
   ['AW-67 the column fights the player', 'src/shell/windows/inventory/index.js', '  if (st.sc.clearSig === sig) return;\n', ''],
@@ -821,8 +818,8 @@ const MUTANTS = [
   ['AW-105 a phone stacks the Go to press under the steps', 'src/styles/summary.css', '  .hsum-card.is-onward > .hsum-foot { order: 0; position: sticky;', '  .hsum-card.is-onward > .hsum-foot { order: 1; position: static;'],
   ['AW-78 the steps are not the newest card\'s', 'src/shell/windows/hunt-summary.js', "const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };", "const town = { steps: [], primary: 'again' };"],
   ['AW-78 the return card rings the Shop, never the summary\'s row', 'src/data/hunt-tutorial.js', "      hooks: ['[data-hs-win=\"hunt-summary\"] [data-hs-act=\"town\"][data-step=\"sell\"]',\n        '[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',", "      hooks: ['[data-hs-win=\"shop\"] .hw-tab[data-tab=\"sell\"]',"],
-  ['Bury debits the bag before the server answers', 'src/shell/windows/inventory/bury.js', "  const qty = n || buryQty(cs, id);\n", "  const qty = n || buryQty(cs, id);\n  delete cs.read('inventory')[id];\n"],
-  ['the Burying line ignores the server pointer', 'src/shell/windows/inventory/bury.js', "  if (e) return buryingWord() + ' ' + itemName(e.input) + ' · ' + t('work.now_left', { n: whole(buryQty(cs, e.input)) });", "  if (e) return '';"],
+  /* ('Bury debits the bag before the server answers' and 'the Burying line ignores the server pointer' retired with the fuel runs: the
+     bag's Burn all and its Burying line left bury.js with them, lane/cloud-retire-flame-skill; re-read by lane/sig-flame, GitHub 47617974531) */
   ['a new player gets no pointer to Hunts', 'src/shell/launcher.js', "+ (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>'", "+ '</nav>'"],
   ['coach: the card leaves when its window opens (AW-17b, playtest 2026-10-24)', 'src/shell/shell.js', "placeCoach(slot, win && slot.parentElement.getAttribute('data-hs-win') === win ? windowCoachHtml(ctx, card) : '');", "placeCoach(slot, '');"],
   ['coach: nothing inside a window is ringed (AW-17b)', 'src/shell/shell.js', '    ringCoach(ctx, card, ringRoots);\n', ''],

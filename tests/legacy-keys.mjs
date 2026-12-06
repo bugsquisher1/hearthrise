@@ -154,6 +154,10 @@ async function bootFire() {
   const { bootReplay } = await import('./schema-replay.mjs');
   const { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET, PROBE, lit } = await import('./world-tick-token-shims.mjs');
   const { db } = await bootReplay({});
+  /* the fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill): the probe's town run is the fixture's row, planted
+     into this replay only (tests/_fuel-runs.mjs), as the other artisan-channel guards do (lane/sig-flame, GitHub 47617974531) */
+  const { plantFuelRuns } = await import('./_fuel-runs.mjs');
+  await plantFuelRuns(db);
   await db.exec(SHIM_CRYPTO + SHIM_VAULT + SHIM_NET);
   /* The probe is a Great Hearth fuel run on the tick's town channel, `artisan` (no gather activity survives the bench cut,
      09-crafting.md 4.17), so a fire has someone to roster. */

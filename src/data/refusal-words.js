@@ -177,6 +177,20 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unknown_supply: 'Only food, drinks, ammo and runes',
     bad_qty: 'Carry 1 to 100,000 at a time',
   }),
+  /* the company flame's burn (src/session/flame-intents.js); a burn past the room takes nothing (21 section 1.5) */
+  flame_burn: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    flame_full: 'Flame is full · 0 burned',
+    none_held: 'None in bag',
+    bad_item: 'Not a Remains',
+    bad_count: 'Burn 1 to 100,000 at a time',
+  }),
+  /* the stoke rule is read by every hunt's settle, so it changes while no hero of the account hunts (Security C-2) */
+  flame_stoke: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    hunt_open: 'Not while a hero is hunting',
+    bad_rule: 'Keep full, Keep 2/3 or Off only',
+  }),
   /* A named fuel in the Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn): the Hearth is in Havora's square. */
   hearth_burn: Object.freeze({
     hunting: 'Great Hearth is in town',
@@ -368,10 +382,11 @@ export const REFUSAL_WORDS = Object.freeze({
   trade_too_large: MARKET_WORDS.trade_too_large,
   /* The connection and the session. */
   rate_limited: 'Too many changes, try again',
-  /* The Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn; intent-words.js adds the numbers it sent) */
+  /* The Great Hearth (hr_hearth_burn, 1155-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
-  flame_too_low: 'Inner Flame too low',
+  /* The company flame (hr_flame_burn): the fire stands at its room, nothing burned (the Hearth panel's own line is REFUSAL_VERB_WORDS') */
+  flame_full: 'Flame is full',
   hearth_limit: 'Daily fuel limit reached',
   hearth_busy: 'Great Hearth busy, try again soon',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */

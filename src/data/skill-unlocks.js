@@ -1,8 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/data/skill-unlocks.js — WHAT EACH SKILL LEVEL OPENS, FROM THE CATALOGUES.
 //
-// Derived, never typed: every recipe (src/data/recipes.js), gathering node and
-// crop (src/data/gathering.js) and item (src/data/items.js) that names a skill
+// Derived, never typed: every crop (src/data/gathering.js) and item
+// (src/data/items.js) that names a skill
 // requirement is an unlock of that skill at that level, named as the
 // catalogue names it, with its kind in words (src/data/item-uses.js). A new
 // row unlocks itself. Read by the skill ledgers (src/shell/windows/skills.js).
@@ -18,7 +18,6 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { SKILLS_DEF } from './skills.js';
-import { ARTISAN_RECIPES } from './recipes.js';
 import { CROPS } from './gathering.js';
 import { ITEMS } from './items.js';
 import { DRINK_ITEMS } from './drinks.js';
@@ -37,8 +36,7 @@ function unlocks() {
   if (UNLOCKS) return UNLOCKS;
   UNLOCKS = new Map();
   const add = (skill, lv, what, use, id) => { if (!(lv > 1) || !what) return; if (!UNLOCKS.has(skill)) UNLOCKS.set(skill, []); UNLOCKS.get(skill).push([lv, what, use || '', id || null]); };
-  /* the bench rows left are Hearth fuels (09-crafting 4.17): each opens under its own name and makes nothing */
-  for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) for (const r of list || []) add(skill, r.req, r.name, '');
+  /* (no bench row is left: the Hearth's fuel runs, the last, retired with the old Inner Flame skill, 2026-12-05) */
   for (const c of Object.values(CROPS)) if (c) add('farming', c.req || c.lv, c.prod ? nameOf(c.prod) : c.name, nodeUse('farming'));
   /* (a call-only piece, src/data/boss-calls.js CALL_ITEMS, is a 1% chase off a called boss's win, never the next step up) */
   const reach = new Map([...reachableSources()].filter(([, door]) => !/_called$/.test(door)));
@@ -54,7 +52,7 @@ function unlocks() {
 /**
  * What this skill (or LEVEL_REQ: the hero's Level) opens next above `level`: "Next at level 3: Bronze Axe (woodcutting
  * tool), Bronze Pickaxe (mining tool)", or ''. `keep(id)`, when given, keeps only the item unlocks it answers true for
- * (the coach names the gear the hero's role wears); recipes and nodes always count.
+ * (the coach names the gear the hero's role wears); crops always count.
  */
 export function nextUnlock(skill, level, keep) {
   const n = nextUnlocks(skill, level, keep);

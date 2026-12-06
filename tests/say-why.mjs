@@ -18,13 +18,13 @@
 //        with the visible words that say why (not a title: phones have no hover),
 //        and those words must still be in its file. A new rule-disabled control
 //        with no entry is red; deleting its words is red.
-//   SW-3 THE WORDS ARE THE SERVER'S NUMBERS (pure). A fuel above the skill says
-//        "Big Bones: requires Inner Flame 15" from the catalogue and the server's
-//        level from the client's pre-check, and "Requires Inner Flame 15, now 11"
-//        from the engine's activity_locked (since the bench cut, 09-crafting 4.17,
-//        the Hearth's fuel runs are the bag's one town press).
-//   SW-4 ON SCREEN (play.html, stubbed server): the item menu's Burn all is off
-//        WITH its visible line; a Shop buy short of gold says how much more.
+//   SW-3 THE WORDS ARE THE SERVER'S NUMBERS (pure). The engine's activity_locked on a
+//        spawn-gated hunt reads its own words, never the fallback. (Its fuel arms, Big
+//        Bones above the old Inner Flame skill, left with the Hearth's fuel runs:
+//        lane/cloud-retire-flame-skill, 2026-12-05.)
+//   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
+//        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
+//        visible line; a Shop buy short of gold says how much more.
 //        `--shots <dir>` saves each at
 //        1440×900 and 844×390.
 //
@@ -208,6 +208,10 @@ export const REASONS = Object.freeze({
   'src/shell/windows/recruits-pane.js': [
     { cond: 'sc.pending || !o.ready', words: "t('heroes.recruits_wait', { count, name, at: o.at })", where: 'a recruit\'s name field: off with the press, the line above the rows says the recruits come when the first hero reaches Level 5 (or Recruiting… while a press is out)' },
     { cond: 'sc.pending || !o || !o.ready', words: "t('heroes.recruits_wait', { count, name, at: o.at })", where: 'Recruit 3 heroes: the line above the rows says the recruits come when the first hero reaches Level 5; with no offer the press is hidden; Recruiting… while a press is out' },
+  ],
+  /* lane/cloud-company-flame: the Hearth panel's Burn, off while the company flame is at its room */
+  'src/shell/windows/hearth.js': [
+    { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
   ],
   'src/shell/windows/house-works-body.js': [
     { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
@@ -439,10 +443,7 @@ export const REASONS = Object.freeze({
     { cond: 'order.indexOf(s) === 0', words: "t('tally.slot_first_why')", where: 'the first slot chip has nothing to go before; a press on it says so (data-off-why)' },
     { cond: '!tally', words: "t('tally.board_loading')", where: 'with no tally from the server the board says it is loading and every control stays off' },
   ],
-  'src/shell/windows/work.js': [
-    /* the Great Hearth's fuel run (09-crafting 4.17): its Stop shows only with the line that names the run */
-    { cond: 'sc.pending || !line', words: 'buryLine(cs)', where: 'the hearth line\'s Stop: the line beside it names the run the server holds; with none it is hidden, and a press in flight says so on the window\'s line' },
-  ],
+  /* (src/shell/windows/work.js's hearth line and its Stop left with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
   'src/shell/windows/party.js': [],
   'src/shell/windows/chat.js': [
     { cond: '!can', words: "placeholder", where: 'the field\'s placeholder says what the tab is for (a read-only tab has no send)' },
@@ -544,17 +545,8 @@ export function unsaidOff(files) {
 async function pure(base = ROOT) {
   const fails = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  const { buryRecipeOf, buryBlock, startBury } = await imp('src/shell/windows/inventory/bury.js');
-  const { runIntent, refusalText } = await imp('src/shell/intent-words.js');
+  const { refusalText } = await imp('src/shell/intent-words.js');
   const { refusalOf } = await imp('src/session/refusal.js');
-  const read = (lv, inv) => (k) => (k === 'skills' ? { inner_flame: { xp: 0, level: lv } } : k === 'inventory' ? inv : k === 'state' ? { active_kind: 'idle', active_id: null } : null);
-  const big = buryBlock({ read: read(11, { big_bones: 2 }) }, buryRecipeOf('big_bones'));
-  if (big !== 'Big Bones: requires Inner Flame 15, now 11') fails.push('SW-3 Burn all above the level reads ' + JSON.stringify(big));
-  /* The engine's own refusal of the same press (activity_locked), driven through the one start path (the bag's Burn all). */
-  const sc = { pending: false, msg: '' };
-  const cs = { read: read(11, { big_bones: 2 }), edgeIntent: async () => refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', kind: 'artisan', id: 'fuel_big_bones' } }) };
-  await startBury(cs, sc, 'big_bones', (fn, busy, done) => runIntent(sc, () => {}, fn, busy, done, cs), () => {});
-  if (sc.msg !== 'Requires Inner Flame 15, now 11') fails.push('SW-3 the engine\'s activity_locked on Burn all reads ' + JSON.stringify(sc.msg));
   const gate = refusalText(refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', id: 'mosslight_glade', spawn_gate: true } }));
   if (!gate || /did not go through/.test(gate)) fails.push('SW-3 a spawn-gated hunt reads the fallback: ' + JSON.stringify(gate));
   return fails;
@@ -613,7 +605,7 @@ async function screens(overrides) {
         await page.keyboard.press(key);
         return wait(page, (x) => document.querySelector('[data-hs-win="' + x + '"] [data-hs-built]'), id, 3000);
       };
-      /* (a) Burn all in the item menu, above the server's Inner Flame: off, with its own visible line. */
+      /* (a) no fuel run is left (lane/cloud-retire-flame-skill, 2026-12-05): the big bones' item menu offers no Burn all. */
       if (!(await openWin('b', 'inventory'))) fails.push('SW-4 the bag did not open');
       else {
         const pocket = '[data-hs-win="inventory"] .hw-pocket[data-item="big_bones"]';
@@ -621,13 +613,9 @@ async function screens(overrides) {
         else {
           await page.click(pocket, { button: 'right' });
           await page.waitForTimeout(250);
-          const m = await page.evaluate(() => {
-            const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-bury"]');
-            const why = document.querySelector('.hw-menu.is-on .hw-mi-why[data-why="m-bury"]');
-            return { label: b && b.textContent, off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
-          });
-          if (m.label !== 'Burn all 2' || !m.off || m.why !== 'Big Bones: requires Inner Flame 15, now 2' || !m.shown) fails.push('SW-4 the item menu\'s Burn all reads ' + JSON.stringify(m));
-          await shot('burn-all');
+          const m = await page.evaluate(() => ({ menu: !!document.querySelector('.hw-menu.is-on'), burn: !!document.querySelector('.hw-menu.is-on [data-hs-act="m-bury"]') }));
+          if (!m.menu || m.burn) fails.push('SW-4 the big bones\' item menu ' + (m.menu ? 'still offers Burn all' : 'did not open'));
+          await shot('bones-menu');
           await page.keyboard.press('Escape');
         }
         /* (a2) the loot plan on a starting-kit item: Sell off, its reason on its own visible line under it. */
@@ -698,13 +686,12 @@ const MUTANTS = [
     "          + (short ? ', need ' + gold(short) + ' more' : ''));", "          + '');", true],
   ['a new rule-disabled control with no reason', 'src/shell/windows/services.js',
     "  prop(yes, 'disabled', sc.pending);\n  /* BLESSINGS */", "  prop(yes, 'disabled', sc.pending || purse === 0);\n  /* BLESSINGS */"],
-  ['the engine\'s activity_locked on a fuel run reads as a hunt\'s', 'src/shell/windows/inventory/bury.js',
-    "cs.edgeIntent('set_activity', { activity }).then(levelWords)", "cs.edgeIntent('set_activity', { activity })"],
   ['the menu\'s reason line is hidden (a title-only reason, on screen)', 'src/styles/windows.css',
     '.hw-mi-why { max-width: 280px;', '.hw-mi-why { display: none; max-width: 280px;', true],
-  ['the fuel run\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
-    "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => {",
-    "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => {"],
+  /* (re-anchored when the fuel runs left, lane/cloud-retire-flame-skill 2026-12-05: the bag line's Stop now stops a training session) */
+  ['the bag line\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
+    "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => t('work.job_stopped'));",
+    "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => t('work.job_stopped'));"],
   ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "(job ? t('work.jobs_one') : ", '('],
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],

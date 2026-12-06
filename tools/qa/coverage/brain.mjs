@@ -15,8 +15,7 @@
 //   4  sell          loot the hero has no use for (trash, worse gear, a pile past what its crafts need)
 //   5  buy           a listed Shop row that opens something (gear for an empty slot, a seed for an empty plot)
 //   6  build         a house tier, a room rung, a plot or a chest the purse and the bag can pay
-//   7  craft         back in town with fuel in the bag (a visit's budget at most): a run into the Great Hearth
-//                    (the one artisan row the bench cut kept, src/data/recipes.js)
+//   (the craft rule, a run of fuel into the Great Hearth, left with the old Inner Flame skill and its fuel runs, 2026-12-05)
 //   8  hunt          stamina left: the game's own advice for this Level (src/shell/hunt-list.js), a ground
 //                    in band not yet visited first, a harder tier once Normal is held twice
 //   9  job           (the designer's ruling (c), 2026-11-29) a free hero in town starts a company job of the trade data
@@ -32,7 +31,6 @@ import { wornByRole } from '../../../src/data/hunt-tutorial.js';
 import { recommendedHunt } from '../../../src/shell/hunt-list.js';
 import { roleForWeapon, roleKeyOf, shootsItem } from '../../../src/data/hunt-roles.js';
 import { isShield } from '../../../src/data/shields.js';
-import { pacedActionMs } from '../../../src/core/pacing.js';
 
 /* How the brain spends time. Plain numbers, not balance: how long a sensible player stays on one thing. */
 export const PACE = Object.freeze({
@@ -193,28 +191,6 @@ const RULES = [
       return { type: 'land', level: f.level, key: 'land:' + f.level, why: 'the land\'s tier ' + f.level + ' opens the next crops' };
     }
     return null;
-  } },
-
-  { id: 'craft', pick: ({ v, map, mem }) => {
-    if (v.hunting || (mem.focus !== 'crafter' && mem.visitMin >= PACE.visitMin)) return null;
-    const lv = (s) => v.skills[s] || 1;
-    const want = wantedItems(v, map, mem);
-    /* it turns held stock into what another skill uses (fish -> food, ore -> bars -> gear, logs -> planks, bones -> Inner Flame);
-       never the stock a wanted build is waiting for */
-    const spare = (id) => owned(v, id) - (want.get(id) || 0);
-    const crafts = map.recipes.filter((r) => r.req <= lv(r.skill) && !tried(mem, 'work:' + r.id)
-      && Object.entries(r.inputs).length && Object.entries(r.inputs).every(([id, n]) => spare(id) >= n * PACE.minBatches) && (!r.gated || owned(v, r.gated) > 0));
-    /* the least-trained skill's highest recipe it can make, so every bench is trained */
-    crafts.sort((a, b) => lv(a.skill) - lv(b.skill) || b.req - a.req);
-    if (!crafts.length) return null;
-    const r = crafts[0];
-    const batches = Math.min(...Object.entries(r.inputs).map(([id, n]) => Math.floor(spare(id) / n)));
-    const count = Math.min(batches, 100000);
-    /* the bench stops at its count (2026-12-01-bench-count.sql): wait as long as the count takes, the visit's budget at most */
-    const budget = mem.focus === 'crafter' ? PACE.workStretchMin : PACE.visitMin - mem.visitMin;
-    const minutes = Math.min(budget, PACE.workStretchMin, Math.max(1, Math.ceil((count * pacedActionMs(r.ms)) / 60000) + 1));
-    return { type: 'work', kind: 'artisan', id: r.id, skill: r.skill, count, minutes, key: 'work:' + r.id,
-      why: 'back in town, the bag holds ' + batches + ' batches for ' + r.name };
   } },
 
   { id: 'hunt', pick: ({ v, map, mem }) => {

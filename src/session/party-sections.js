@@ -34,7 +34,6 @@
 
 import { roleForWeapon, WEAPON_ROLES } from '../data/hunt-roles.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { ARTISAN_RECIPES } from '../data/recipes.js';
 import { huntOf, staminaOf, cappedAt, serverNowOf } from './hunt-sections.js';
 import { trainingPhrase } from './training-sections.js';
 import { openJobOf } from './trade-sections.js';
@@ -172,17 +171,14 @@ export function noticesOf(cs) {
 /** A hunt's player-facing name. */
 export function huntName(id) { return (id && HUNT_INDEX[id] && HUNT_INDEX[id].name) || 'a hunt'; }
 
-/* A town activity in words, keyed kind:id (the catalogue the engine runs); a row it does not know falls back to its kind. */
-/* Since the bench cut (09-crafting 4.17) the one artisan pointer is a run of fuel into the Great Hearth (an output-less row:
-   src/data/hearth.js); a job is the trade_jobs section's, never a pointer. */
-const TOWN_WORDS = new Map((ARTISAN_RECIPES.inner_flame || []).filter((r) => r && !r.output)
-  .map((r) => ['artisan:' + r.id, 'fueling the Great Hearth with ' + r.name]));
-const TOWN_KIND_WORDS = Object.freeze({ artisan: 'at the Great Hearth', training: 'training' });
+/* A town activity in words, by the server pointer's kind. The one town pointer left is a training session: a job is the trade_jobs
+   section's, never a pointer, and the Great Hearth's fuel runs (the last artisan pointer) retired with the old Inner Flame skill
+   (lane/cloud-retire-flame-skill, 2026-12-05). */
+const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });
 
-/** The town activity the server's pointer names ("fishing at the Shrimp Spot"), or null when there is none. Pure. */
+/** The town activity the server's pointer names ("training"), or null when there is none. Pure. */
 export function townActivityWords(st) {
-  if (!isObj(st) || !Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind)) return null;
-  return TOWN_WORDS.get(st.active_kind + ':' + st.active_id) || TOWN_KIND_WORDS[st.active_kind];
+  return isObj(st) && Object.prototype.hasOwnProperty.call(TOWN_KIND_WORDS, st.active_kind) ? TOWN_KIND_WORDS[st.active_kind] : null;
 }
 
 /* A fight's line: "Hunting in Mill Cellar", or a training session's own ("Training Melee at the Training Yard"): a yard session is a

@@ -55,7 +55,7 @@ import { readFileSync } from 'node:fs';
 import { run, FIXTURE } from '../tools/balance-sim/calibrate.mjs';
 import { loadCellRunner } from '../tools/balance-sim/cell.mjs';
 import { loadLines, skillsAt, AS_MEASURED, madeOn } from '../tools/balance-sim/skill-lines.mjs';
-import { FLAME_SKILL_CURVE } from '../src/data/core-model.js';
+import { geometricWalk } from '../tools/lib/geometric-curve.mjs';
 import { charLevelFromXp, skillLevelFromXp } from '../src/core/xp.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
@@ -78,6 +78,7 @@ const SEAT_SHARE_PTS = 10;
 const TAKEN_MIN = 10000;
 /* BC-6: a recorded hero's main skill against its skill line, in levels (set from the measure below the header) */
 const LINE_PTS = 6;
+const GEO = geometricWalk();
 /* THE LINES ON THE CURVE THE RECORDINGS WERE MADE ON (lane/refhero-recut, 2026-11-27): the live snapshot (skill-lines.json) is the careers on
    the Level clock now (12-targets 8.5 item 2), and every recorded hero earned its skills on the geometric curve, so BC-6 reads the careers
    measured on that curve (skill-lines-geometric.json, frozen) against them. A recording made on the clock reads the live lines; until one
@@ -241,8 +242,8 @@ export function lineFails(fx, snap) {
     if (!k || seen.has(key) || (s.size === 1 && L > topOf(s.ground) + 10)) continue;
     seen.add(key);
     /* both as they were made: the recorded hero's level on the curve it earned its XP on, the career's as measured (stage 7 moved the combat
-       skills onto the Level clock; a recording and the snapshot both predate it, so both read on Inner Flame's curve, the one they walked) */
-    const rec = skillLevelFromXp(fx.skillCurve === 'time' ? k : FLAME_SKILL_CURVE.skill, (x.skills || {})[k] || 0), line = s.size > 1 ? 'party' : 'alone';
+       skills onto the Level clock; a recording and the snapshot both predate it, so both read on the old geometric curve, the one they walked) */
+    const xpOf = (x.skills || {})[k] || 0, rec = fx.skillCurve === 'time' ? skillLevelFromXp(k, xpOf) : GEO.levelOf(xpOf), line = s.size > 1 ? 'party' : 'alone';
     const got = snap === 'level' ? L : skillsAt(snap, line, STYLE[x.role], L, AS_MEASURED)[k];
     rows.push(`  ${(x.role + ' ' + line + ' L' + L).padEnd(24)} ${k} record ${rec}, line ${got}`);
     if (Math.abs(got - rec) > LINE_PTS) fails.push(`a ${x.role} at Level ${L} (${line}): its ${k} line reads ${got}, the recorded hero ${rec}, past ${LINE_PTS} levels`);

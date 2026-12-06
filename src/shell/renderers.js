@@ -43,6 +43,7 @@ import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
 import { renderTally } from './windows/tally.js';
 import { renderHonor } from './windows/honor-door.js';
+import { renderHearth } from './windows/hearth-door.js';
 import { renderHavora } from './windows/havora-door.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
 import { renderMonster } from './windows/monster.js';
@@ -71,6 +72,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   farm: renderFarm,
   tally: renderTally,
   honor: renderHonor,
+  hearth: renderHearth,
   havora: renderHavora,
   house: renderHouse,
   training: renderTraining,

@@ -94,10 +94,10 @@
 //   TICK-1     N tick windows (90 s) and odd cuts == ONE window, through the
 //              database: the character, the session, the bag, the tally, the
 //              ledger sums, the timeline, and the instance WORLD itself.
-//   DEATHXP-FLAME  Inner Flame keeps Prayer's death loss (Tyler 2026-10-25): a hero part-way into its Inner
-//              Flame dies and the death prices it as a combat skill (DEATH_XP_LOSS of its progress, never a
-//              level), the same with the browser closed (the tick's windows) and the hunt viewed (a player's
-//              irregular instants), and the bank says so
+//   DEATHXP-SKILL  the death prices every combat skill the catalogue holds, not a weapon list: a hero part-way into a Ranged
+//              its sword fight never trains dies and the death prices it (DEATH_XP_LOSS of its progress, never a level), the same
+//              with the browser closed (the tick's windows) and the hunt viewed (a player's irregular instants), and the
+//              bank says so (the arm was Inner Flame's until that skill retired, lane/cloud-retire-flame-skill 2026-12-05)
 //   DEATHXP-BLESS  the ONE Blessing cuts a death by its cut (lane/level-costs, 2026-11-22; src/data/blessings.js
 //              BLESSING): the data row and hr_level_costs after the chain; a hero holding it dies with the browser
 //              closed and with the hunt viewed, each door debits the share less the cut, the death log names the
@@ -173,7 +173,8 @@
 //   END        under `end`, a dry essential heal line ends the hunt heals_out.
 //   BAG-CAP    a full bag ends the hunt (1094-bag-full-ends-hunt.sql; audit pass 2 B-05): the drop that takes the last
 //              space ends it bag_full, the bag never passes its cap, nothing is refused or forfeited, with the browser
-//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full.
+//              closed and the hunt viewed; a forged hunt delta past the cap is refused bank_full. The fire dark, so the
+//              settle's proof counts the bag (a hunt with a lit fire's row is proved as "the fire was lit").
 //   BAG-CAP-PARTY  one full bag never ends the party's day (lane/bag-full-party, QA pass 18 P1-1): under the unsaid All come home
 //              the full bag's seat ends bag_full and the other three hunt on, kill on and are told, both paths, the same rows.
 //   DEAD-WRITES  a settle journals no renown row and leaves the mark alone; the collection counter
@@ -355,6 +356,10 @@ import { isMain } from './_is-main.mjs';
 import { setGold } from './_gold.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
+/* The fuel runs left with the old Inner Flame skill (lane/cloud-retire-flame-skill); the artisan pointer the RESUME, ITINERARY, END and
+   FORFEIT-PLAN arms go back to is inert machinery until its own retirement: the fixture rows are planted in the main replay and the
+   edge's index (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -367,6 +372,7 @@ const UID = UIDS[0];
 
 async function loadEdge(root) {
   const u = (p) => pathToFileURL(join(root, p)).href;
+  await plantEdgeDir(join(root, FN));
   /* the engine's own instance of a src/data module: src/core imports src/data with the build's ?v= (CLAUDE.md §5) */
   const V = sourceQuery(root);
   return {
@@ -2008,19 +2014,20 @@ const DB_ARMS = {
     if (canon(a) !== canon(b)) problems.push(`across midnight a player's instants wrote different rows from the tick's ${firstDiff(canon(a), canon(b))}`);
     return problems;
   },
-  'DEATHXP-FLAME': async (db, M) => {
+  'DEATHXP-SKILL': async (db, M) => {
     const problems = [];
-    const start = M.XP.skillXpForLevel('inner_flame', 10) + 1000;
-    const want = M.AR.skillDeathLoss('inner_flame', start);
-    if (!(want > 0)) return [`CONTROL: a death at Inner Flame 10 + 1000 XP would cost ${want}`];
-    const FLAME = { ...DOOMED, skillsXp: { ...DOOMED.skillsXp, inner_flame: start } };
-    const { a, b } = await compareRuns(db, M, FLAME, ticksOf(90000, SPAN_MS), attendedCuts);
+    const start = M.XP.skillXpForLevel('ranged', 10) + 1000;
+    const want = M.AR.skillDeathLoss('ranged', start);
+    if (!(want > 0)) return [`CONTROL: a death at Ranged 10 + 1000 XP would cost ${want}`];
+    /* the fixture's Level seeds every combat skill at that Level (character), and skillsXp is credited on top */
+    const HELD = { ...DOOMED, skillsXp: { ...DOOMED.skillsXp, ranged: start - M.XP.skillXpForLevel('ranged', DOOMED.level) } };
+    const { a, b } = await compareRuns(db, M, HELD, ticksOf(90000, SPAN_MS), attendedCuts);
     for (const [door, s] of [['the browser closed', a[0]], ['the hunt viewed', b[0]]]) {
       if ((s.deaths || []).length !== 1) { problems.push(`CONTROL (${door}): the hero died ${(s.deaths || []).length} time(s)`); continue; }
       const price = s.death_xp || {};
-      if (Number(price.inner_flame) !== want) problems.push(`${door}: the death cost Inner Flame ${price.inner_flame}, not ${want} (DEATH_XP_LOSS of its progress)`);
-      const bank = s.skills && s.skills.inner_flame ? Number(s.skills.inner_flame[0]) : null;
-      if (bank !== start - want) problems.push(`${door}: Inner Flame banks ${bank} after the death, not ${start} - ${want}`);
+      if (Number(price.ranged) !== want) problems.push(`${door}: the death cost Ranged ${price.ranged}, not ${want} (DEATH_XP_LOSS of its progress)`);
+      const bank = s.skills && s.skills.ranged ? Number(s.skills.ranged[0]) : null;
+      if (bank !== start - want) problems.push(`${door}: Ranged banks ${bank} after the death, not ${start} - ${want}`);
     }
     return problems;
   },
@@ -3404,6 +3411,10 @@ const DB_ARMS = {
       'the hunt viewed': () => ({ mode: 'settle', bucket: null, project: true, live: true }),
     };
     for (const [path, door] of Object.entries(DOORS)) {
+      /* (lane/sig-flame) the fire dark (each path's own transaction): 1096's proof answers a hunt with a hunt_flame row as "the fire was
+         lit" before it counts, and with inner_flame lit (1160-arm-inner-flame.sql) every hunt has one, so the count went unread
+         (GitHub 47622939521: "the proof forgets the hunt bag's lines" stayed green) */
+      await db.query("update public.hr_flags set enabled = false where key = 'inner_flame'");
       /* a hunt-bag line of a kind the bag no longer holds (all 40 packed): it comes home, so it takes a space */
       const h = await hunter(db, M, { minutesAgo: 6, level: 12, inv: { cooked_shrimp: 40 }, bag: [{ item: 'cooked_shrimp', qty: 40 }] });
       const cap = Number(await one(db, 'select bank_cap from public.player_state where user_id = $1 and slot = 0', [UID]));
@@ -3426,6 +3437,8 @@ const DB_ARMS = {
       }
       const dropped = Number(await one(db, 'select count(*) from public.player_inventory where user_id = $1 and slot = 0 and item_id = any ($2::text[])', [UID, drops]));
       if (!paid || !dropped) { problems.push(`${path}: CONTROL: ${paid} window(s) paid, ${dropped} kind(s) of the ground's drops landed in six minutes`); continue; }
+      const lit = Number(await one(db, 'select count(*) from public.hunt_flame where session_id = $1', [h.sid]));
+      if (lit) problems.push(`${path}: CONTROL: the hunt froze a fire (${lit} hunt_flame row), so the proof's count is not what ended it`);
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason !== 'bag_full' || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit}), not bag_full`);
       if (await stacks() !== cap) problems.push(`${path}: home from a full bag, it holds ${await stacks()} of ${cap} kinds`);
@@ -3529,13 +3542,19 @@ const DB_ARMS = {
       const score = await num('select public.hr_renown_of($1::uuid, 0)');
       if (!(score > mark0)) problems.push(`${path}: CONTROL: the hero scores ${score} against a mark of ${mark0}, so the old ratchet would not have moved either`);
       if (await mark() !== mark0) problems.push(`${path}: the renown mark moved ${mark0} -> ${await mark()}`);
-      // ── the switch ON: the counter comes back, and counts exactly what dropped ──
+      // ── the switch ON: the counter comes back, and counts exactly what dropped: what the hunt looted (the server's tally of what
+      //    landed, before the cover sold any) and, on the lit company flame (1160-arm-inner-flame.sql), the Remains the fire took as
+      //    they dropped (hunt_flame.burned: found, then burned). The bag's gain alone misses both. ──
       await flip('everyone');
+      const looted = async () => (await one(db, 'select coalesce(loot, \'{}\'::jsonb) from public.hunt_session_tally where session_id = $1', [h.sid])) || {};
+      const burned = async () => (await one(db, 'select coalesce(burned, \'{}\'::jsonb) from public.hunt_flame where session_id = $1', [h.sid])) || {};
+      const tally1 = await looted(), burn1 = await burned();
       for (let t = 300000; t <= 480000; t += 60000) await settle(t);
-      const want = gained(bag1, await bag());
+      const want = gained(tally1, await looted()), fire = gained(burn1, await burned());
+      for (const [id, n] of Object.entries(fire)) want[id] = (want[id] || 0) + n;
       const got = Object.fromEntries((await lootRows()).filter((r) => drops.includes(r.id)).map((r) => [r.id, Number(r.value)]));
       if (!Object.keys(want).length) problems.push(`${path}: CONTROL: nothing dropped in the four minutes with the switch on`);
-      if (canon(got) !== canon(want)) problems.push(`${path}: with collection_log on the counter holds ${JSON.stringify(got)}, the bag gained ${JSON.stringify(want)}`);
+      if (canon(got) !== canon(want)) problems.push(`${path}: with collection_log on the counter holds ${JSON.stringify(got)}, the hunt looted and burned ${JSON.stringify(want)}`);
       if (await renownRows() !== 0 || await mark() !== mark0) problems.push(`${path}: renown moved with the switch on (${await renownRows()} row(s), mark ${await mark()})`);
       const s = await snapshot(db, h.sid);
       if (s.session.end_reason || s.session.forfeit) problems.push(`${path}: the hunt ended ${s.session.end_reason} (forfeit ${s.session.forfeit})`);
@@ -4277,6 +4296,12 @@ const DB_ARMS = {
         slots: [{ action: { type: 'consume', id: 'salted_shrimp' }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 99 }], join: 'and' }] } });
     const meal = M.SB.BASIC_SUPPLIES.find((x) => x.id === 'salted_shrimp').price;
     await db.query('insert into public.hr_hunt_cover_items (item_id, unit) values ($1, $2) on conflict (item_id) do update set unit = $2', ['bones', meal]);
+    /* (lane/sig-flame) the company stokes Off, as PARTY-GRIEF's do: on the lit flame (1160-arm-inner-flame.sql) Keep full burned this
+       purse's 2 Bones in the windows before it ran short (main's store meal, 10 bought for 40 g), so no window had one to sell and the
+       hunt ended gold_out. The cover never sells a Remains in the game (coverSellable: junk only; the Bones are this arm's own row above),
+       and the fire's share of a thin purse is the designer's (CONFLICTS 2026-12-06); 1159-flame-spares-cover.sql's §4 holds the spare. */
+    await db.query(`insert into public.company_flame (user_id, stoke) values ($1, public.hr_flame_stoke_clamp('{"keep": "off"}'::jsonb))
+                    on conflict (user_id) do update set stoke = excluded.stoke`, [UID]);
     const exec = makeExec(db);
     const doors = { closed: { mode: 'tick', session: h.sid }, viewed: { mode: 'settle', project: true, live: true, minWindowMs: 0 } };
     const seen = {};
@@ -5279,6 +5304,13 @@ const DB_ARMS = {
     const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });
     const [A, B] = UIDS; const [sA, sB] = h.sids;
     await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [A]);
+    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1160) Keep full would burn the Bones B lives on in the
+       windows before it, so both companies stoke Off (a player's own choice), and the fire's share of a thin purse is the designer's
+       (HANDOFFS 2026-12-05 lane/cloud-company-flame item 3) */
+    for (const u of [A, B]) {
+      await db.query(`insert into public.company_flame (user_id, stoke) values ($1, public.hr_flame_stoke_clamp('{"keep": "off"}'::jsonb))
+                      on conflict (user_id) do update set stoke = excluded.stoke`, [u]);
+    }
     /* A bone is worth one store meal, read off the store's row (tests/settle-hooks.mjs H-COVER sets 50 g: one pickup covers a meal),
        so every meal past the purse sells a bone and a window that eats more meals than it loots bones sells from the bag: the
        race. At 50 g one bone covered three meals, and on the formula's rats (lane/b-ground-formula-2: fewer bites, coin
@@ -6510,10 +6542,10 @@ const DB_MUTANTS = [
   { arm: 'DEAD-WRITES', name: '[dead writes] a settle raises the renown mark again', fn: 'public.hr_apply(uuid,integer,bigint,uuid,jsonb)',
     find: "    -- ── RENOWN: NO RATCHET AND NO JOURNAL ROW (DEAD-WRITES, 2027-03-30-dead-writes.sql) ──\n",
     replace: "    update public.player_state ps set renown_high = greatest(coalesce(ps.renown_high, 0), coalesce(public.hr_renown_of(v_uid, v_slot), 0)) where ps.user_id = v_uid and ps.slot = v_slot;\n" },
-  /* INNER FLAME KEEPS PRAYER'S DEATH LOSS (2027-01-31-inner-flame.sql): the death's skills are the catalogue's combat rows. */
-  { arm: 'DEATHXP-FLAME', name: '[inner flame] a death no longer prices Inner Flame', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
+  /* THE DEATH'S SKILLS ARE THE CATALOGUE'S COMBAT ROWS (2027-01-31-inner-flame.sql), never a weapon list: one left out goes red. */
+  { arm: 'DEATHXP-SKILL', name: '[death skills] a death no longer prices Ranged', fn: 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
     find: "  c_xp_skills constant text[] := array(select k.skill_id from public.hr_skills k where k.cat = 'combat' order by k.skill_id);",
-    replace: "  c_xp_skills constant text[] := array(select k.skill_id from public.hr_skills k where k.cat = 'combat' and k.skill_id <> 'inner_flame' order by k.skill_id);" },
+    replace: "  c_xp_skills constant text[] := array(select k.skill_id from public.hr_skills k where k.cat = 'combat' and k.skill_id <> 'ranged' order by k.skill_id);" },
   /* LEAVE TOGETHER (2026-12-18-party-leave-together.sql): each server rule goes red on its own defect. */
   /* the box's one reading since 1025-own-heroes-apart.sql: hr_party_leave_together_of (said, else on only beside another account's hero) */
   { arm: 'PARTY-LEAVE', name: '[leave together] a cascade end is proven for an unticked hero', fn: SS,
@@ -7038,7 +7070,7 @@ async function main() {
   /* the engine mutants first, each slice in its own process, before this one boots a replay of its own */
   const jsBad = MUTATE && !jsPart ? jsMutantsInChildren(picked(MUTANTS).length, pick) : 0;
   let db;
-  try { ({ db } = await bootReplay(CLOSED ? { keepClosed: true } : undefined)); } catch (e) {
+  try { ({ db } = await bootReplay(CLOSED ? { keepClosed: true } : undefined)); await plantFuelRuns(db); } catch (e) {
     console.error(`✗ the chain would not replay: ${String(e.message).slice(0, 600)}`);
     process.exit(1);
   }

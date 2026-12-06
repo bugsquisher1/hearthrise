@@ -21,9 +21,9 @@
 //   lock, loot plan        hr_item_lock, hr_loot_rule_set (Keep in bag / Deposit in
 //                          storage / Sell, or Don't pick up: loot-dispatch.js)
 //   Dispatch loot          ONE hr_loot_dispatch: the server runs every plan in town
-//   fuel (and stop)        the engine's `set_activity` on the item's Hearth fuel row (bury.js): the server burns the stack (or
-//                          one: "Burn") and pays; the hero walks to a fuel stand. A raw food's Cook is a link to its job
-//                          in the Work window (bury.js cookTarget; 09-crafting 4.17: no bench)
+//   stop                   the engine's `set_activity` idle on the town activity the line under the bag names (bury.js).
+//                          A raw food's Cook is a link to its job in the Work window (bury.js cookTarget; 09-crafting
+//                          4.17: no bench)
 //   a named fuel           hr_hearth_burn (bury.js burnNamed): one, alone, the square's colour
 // While one is in flight every action control is off; the counts change only
 // when the re-read envelope replaces the bag and the worn set.
@@ -56,7 +56,7 @@ import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
-import { buryRecipeOf, buryLabel, buryBlock, startBury, stopBury, buryQty, namedBlock, burnNamed, cookTarget } from './bury.js';
+import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
 import { wearBlock } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -206,8 +206,7 @@ function doPrimary(st, id, repaint) {
     else send(st, repaint, () => cs.edgeIntent('eat', { item: id }), 'Eating…');
   } else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
     send(st, repaint, () => assignToBar(cs, id), 'Putting it on the bar…');
-  } else if (buryRecipeOf(id)) doBury(st, id, repaint);
-  else if (namedFuelOf(id)) doNamed(st, id, repaint);
+  } else if (namedFuelOf(id)) doNamed(st, id, repaint);
   /* the strip's press is the one it shows (state.js primaryOf): Use while the bundle can be used, Sell once the server says it is owned */
   else if (bundleOutfitOf(id) && !bundleUseBlock(cs, id)) doBundle(st, id, repaint);
   /* a raw food a Cooking job takes: Cook opens that job's row in the Work window (Enter on the strip; a press follows the link itself) */
@@ -236,13 +235,6 @@ function doBundle(st, id, repaint, btn) {
   }
   dropAsk(st.sc);
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
-}
-
-/* Burn the whole stack, or one (bury.js): refused here only for what the screen already knows (a hunt, the level, one running). */
-function doBury(st, id, repaint, count) {
-  const why = buryBlock(st.cs, buryRecipeOf(id));
-  if (why) { say(st, repaint, why); return; }
-  startBury(st.cs, st.sc, id, (fn, busy, done) => send(st, repaint, fn, busy, done), repaint, count);
 }
 
 /* Burn ONE named fuel in the Great Hearth (bury.js burnNamed): refused here only for what the screen already knows. */
@@ -341,11 +333,6 @@ function openMenu(ctx, body, st, id, at, repaint) {
   if (k === 'gear') h += item('m-equip', t('controls.equip'), !block, '', block);
   const eatWhy = k === 'food' ? eatBlock(st.cs, id) : '';
   if (k === 'food') h += item('m-eat', 'Eat', !eatWhy, '', eatWhy);
-  const br = buryRecipeOf(id);
-  const brWhy = br ? buryBlock(st.cs, br) : '';
-  /* a fuel stack offers ONE ("Burn", a bench count of one) beside the whole stack ("Burn all N"; Tyler 10-25, the words 11-18) */
-  if (br && buryQty(st.cs, id) > br.need) h += item('m-fuel-one', 'Burn', !brWhy, '', brWhy);
-  if (br) h += item('m-bury', buryLabel(br, buryQty(st.cs, id), st.cs), !brWhy, '', brWhy);
   const nf = namedFuelOf(id);
   const nfWhy = nf ? namedBlock(st.cs, id) : '';
   if (nf) h += item('m-hearth', 'Burn', !nfWhy, '', nfWhy);
@@ -582,8 +569,6 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   if (!id) return false;
   switch (action) {
     case 'm-equip': case 'm-eat': doPrimary(st, id, repaint); return true;
-    case 'm-bury': doBury(st, id, repaint); return true;
-    case 'm-fuel-one': doBury(st, id, repaint, 1); return true;
     case 'm-hearth': doNamed(st, id, repaint); return true;
     case 'm-cook': closeMenu(ctx, st); goCook(st, id); return true;
     case 'm-use': doBundle(st, id, repaint, el); return true;

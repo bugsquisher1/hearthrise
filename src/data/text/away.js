@@ -42,7 +42,6 @@ export const AWAY_TEXT = Object.freeze({
   card_ended_ago: 'Hunt ended {time} ago',
   card_ended: 'Hunt ended',
   /* A run of fuel still burning says how it ends (retention dive 2026-11-20); its press opens the Work window. */
-  work_how_bench: 'Runs until out of materials',
   see_hero: 'See your hero',
   work_change: 'Stop or change it',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */

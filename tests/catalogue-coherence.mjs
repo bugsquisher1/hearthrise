@@ -137,7 +137,7 @@ import {
   CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
-  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
+  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
 } from '../src/data/catalogue-coherence.js';
 
 import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trades.js';
@@ -322,11 +322,12 @@ export function protectedFails({ items = ITEMS, monsters = MONSTERS, reach = rea
   return out;
 }
 
-/* C17. Every work row's good: the jobs', and the artisan table's (the hearth's fuel runs, which make none). */
+/* C17. Every work row's good: the jobs' (the last artisan rows, the hearth's fuel runs, made none and retired with the old Inner Flame
+   skill, 2026-12-05). */
 const WORN = { weapon: 1, armor: 1, jewelry: 1, offhand: 1 };
-export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, items = ITEMS } = {}) {
+export function madeGearFails({ jobs = jobFaces(), items = ITEMS } = {}) {
   const out = [];
-  const rows = jobs.map((j) => ({ id: j.id, output: j.output })).concat(Object.values(artisan).flat().map((r) => ({ id: r.id, output: r.output })));
+  const rows = jobs.map((j) => ({ id: j.id, output: j.output }));
   if (jobs.length < 100) out.push(`C17 only ${jobs.length} jobs: nothing to judge`);
   for (const r of rows) {
     const it = r.output ? items[r.output] : null;
@@ -427,7 +428,9 @@ export const PENDING_SOURCE = Object.freeze({
      Rare row on its home monster, staged with its ground, src/data/catalogue-coherence.js UNREACHABLE.staged.) */
 });
 export const PENDING_CONSUMER = Object.freeze({
-  /* (prayer's row left with the skill, 2026-10-27: Inner Flame's regen rate is an ENGINE_SKILL_CONSUMERS row) */
+  /* (prayer's row left with the skill, 2026-10-27) */
+  /* (inner_flame's row left with the skill, its XP and its fuel runs, lane/cloud-retire-flame-skill 2026-12-05: 02-architecture.md 2b,
+     09-crafting.md 4.13 row 3) */
 });
 
 const EQUIP_TYPES = { weapon: 1, armor: 1, jewelry: 1, ammo: 1 };

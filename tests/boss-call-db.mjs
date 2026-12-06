@@ -873,11 +873,12 @@ async function forged(boot) {
       ['skill XP on a win', (m) => { m.delta.xp = { melee: 1 }; }, 'called_pays'],
       ['coin on a win', (m) => { m.delta.gold = 5; }, 'called_pays'],
       ['a second kill', (m) => { m.delta.progress = [...m.delta.progress, KILL]; }, 'called_pays'],
-      /* ...and with nothing else in the window to refuse it: the title's counter moves once a fight */
-      ['a second kill and no drops', (m) => { m.delta.progress = [KILL, KILL]; delete m.delta.items; }, 'called_pays'],
+      /* ...and with nothing else in the window to refuse it: the title's counter moves once a fight. A forgery with no drops claims no
+         Remains on the lit company flame either (1160-arm-inner-flame.sql), so hr_flame_settle's flame_over does not answer first */
+      ['a second kill and no drops', (m) => { m.delta.progress = [KILL, KILL]; delete m.delta.items; delete m.flame; }, 'called_pays'],
       ['a loot count past the item', (m) => { m.delta.progress = [...m.delta.progress, { kind: 'stat', key: 'ev:loot:rat_tail', period: '', add: 5, state: 'active' }]; }, 'called_pays'],
       ['the end stripped off his kill', (m) => { m.hunt.ended = null; }, 'called_pays'],
-      ['his kill stripped off the end', (m) => { m.delta.progress = m.delta.progress.filter((op) => !isKill(op) && !/^ev:loot:/.test(op.key) && op.key !== 'rare_drops'); delete m.delta.items; }, 'end_not_proven'],
+      ['his kill stripped off the end', (m) => { m.delta.progress = m.delta.progress.filter((op) => !isKill(op) && !/^ev:loot:/.test(op.key) && op.key !== 'rare_drops'); delete m.delta.items; delete m.flame; }, 'end_not_proven'],
     ];
     for (const [name, plantIt, want] of W) {
       const plan = await M.HS.readHuntSettle({ exec, user: w, slot: 0, atMs: anchorMs + WINDOW }, 'tick');

@@ -183,7 +183,7 @@ export function loadoutOf(equipment, items) {
 
 /* A member's vitals at its state NOW (src/core/vitals.js), into the state the engine reads. */
 function applyVitals(state, equipment, items) {
-  const v = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });
+  const v = vitalsOf({ levelXp: state.levelXp, equipment, items });
   state.playerMaxHp = Math.max(state.playerMaxHp || 0, v.maxHp);
   state.playerMaxMana = Math.max(state.playerMaxMana || 0, v.maxMana);
   state.regenPm = v.regenPm;
@@ -255,15 +255,14 @@ export function memberSide(mi, ctx) {
     return bagCap - used;
   };
   const fx = {
-    /* SKILL XP through the SHARED grant (perks, the carried remainder). A
-       Inner Flame level raises the regen rate from the next swing. */
+    /* SKILL XP through the SHARED grant (perks, the carried remainder). No skill moves a vital (the old Inner Flame regen is
+       retired, src/core/vitals.js), so a grant never re-reads them. */
     addXp(skillId, amt) {
       const before = Number(state.skills[skillId]) || 0;
       grantXp(state, skillId, amt, { bonus, authored: false });
       const applied = (Number(state.skills[skillId]) || 0) - before;
       if (applied > 0) xpGained[skillId] = (xpGained[skillId] || 0) + applied;
       hs.tally.xp[skillId] = (hs.tally.xp[skillId] || 0) + (Number(amt) || 0);
-      if (skillId === 'inner_flame' && applied > 0) applyVitals(state, equipment, items);
     },
     /* TRAINING'S FIXED RATE (src/core/hunt/training.js trainingTick; Tyler 2026-11-14, the same rate for every hero): skill XP through
        the same carry, with no XP perk, buff or pace dial, so an hour of training pays exactly src/data/training.js xpPerHour. */

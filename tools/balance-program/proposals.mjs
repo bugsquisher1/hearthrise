@@ -127,10 +127,9 @@ const STATIC = {
     edits: [
       { file: 'src/core/perks.js', from: '    propertyTier: nonNegInt(r.propertyTier),', to: "    propertyTier: nonNegInt(r.propertyTier),\n    talents: r.talents && typeof r.talents === 'object' ? r.talents : null," },
       { file: 'src/core/perks.js', from: '  /* The property capstone. */', to: "  /* TALENTS (the matrix's scratch hook): Force on the permanent damage key, summed with the rest and capped with them */\n  if (key === 'damage' && s.talents && s.talents.force > 0) t += s.talents.force / 1000;\n\n  /* The property capstone. */" },
-      { file: 'src/core/member.js', from: 'function applyVitals(state, equipment, items) {\n  const v = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });',
-        to: 'function applyVitals(state, equipment, items, talents) {\n  const v0 = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });\n  const v = talents ? { ...v0, maxHp: Math.round(v0.maxHp * (1 + (talents.grit || 0) / 1000)), maxMana: Math.round(v0.maxMana * (1 + (talents.reserve || 0) / 1000)) } : v0;' },
+      { file: 'src/core/member.js', from: 'function applyVitals(state, equipment, items) {\n  const v = vitalsOf({ levelXp: state.levelXp, equipment, items });',
+        to: 'function applyVitals(state, equipment, items, talents) {\n  const v0 = vitalsOf({ levelXp: state.levelXp, equipment, items });\n  const v = talents ? { ...v0, maxHp: Math.round(v0.maxHp * (1 + (talents.grit || 0) / 1000)), maxMana: Math.round(v0.maxMana * (1 + (talents.reserve || 0) / 1000)) } : v0;' },
       { file: 'src/core/member.js', from: '  applyVitals(state, equipment, items);', to: '  applyVitals(state, equipment, items, mi.perks && mi.perks.talents);' },
-      { file: 'src/core/member.js', from: 'applied > 0) applyVitals(state, equipment, items);', to: 'applied > 0) applyVitals(state, equipment, items, mi.perks && mi.perks.talents);' },
       { file: 'src/core/member.js', from: '> lv0) applyVitals(state, equipment, items);', to: '> lv0) applyVitals(state, equipment, items, mi.perks && mi.perks.talents);' },
       { file: 'src/core/member.js', from: 'temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null };', to: 'temperSteps: mi.perks && mi.perks.temperSteps ? mi.perks.temperSteps : null, talents: mi.perks && mi.perks.talents ? mi.perks.talents : null };' },
       { file: 'src/core/member.js', from: "  const def = Math.floor((Number(levelsOf(state.skills).defense) || 1) + skillPlusOf(c.eq, 'defense') + (Number(c.eq.guardB) || 0));",

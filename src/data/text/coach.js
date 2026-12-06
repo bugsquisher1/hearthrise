@@ -113,8 +113,6 @@ export const COACH_TEXT = Object.freeze({
   press_mouse: 'Right-click',
   press_touch: 'Hold',
   party_own: 'Right-click {name}\'s tab → Invite to party',
-  fuel_hearth: 'Bag → {fuel} → Burn all',
-  fuel_hearth_in: 'Press {fuel}, then Burn all',
   harvest_ready: 'Farm → Harvest, then press Turnip Juice',
   harvest_cook: 'Work → Jobs → {recipe}',
   juice_slot: 'Put {item} in an empty slot',

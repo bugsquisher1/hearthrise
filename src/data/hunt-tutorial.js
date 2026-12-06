@@ -25,7 +25,7 @@
 //                { skill, work } the skill and its recipe, { task } Tamsin's task
 //     hooks      the ring hooks the card's way needs that the client does not carry yet (lane 2 adds them); the
 //                card shows without them. Tokens: {store} (the store rune B5 names), {slot} (the card's bar slot),
-//                {other} (another hero's strip slot), {fuel} (the fuel stack the Hearth card names), {spell} (the rune spell "A spell costs runes" offers),
+//                {other} (another hero's strip slot), {spell} (the rune spell "A spell costs runes" offers),
 //                {shot} (the ammo stack "Nothing to shoot" names)
 //     inWindow   the words once the card shows INSIDE its window (it no longer says "open X")
 //     when       the facts the card needs to be on the hero's way (all of them); unmet = passed by
@@ -90,7 +90,6 @@ import { CONSUMABLES } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
 import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
-import { HEARTH_FUELS } from './hearth.js';
 import { RECRUITS } from './recruits.js';
 import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
@@ -211,11 +210,6 @@ const JUICE_BOUGHT = 10;
    8 -> 7 (designer 2026-10-28, lane/b-first-hour): on the 10-25 curve Level 8 is about two hours in, so the day-one goals
    sat unseen through a first evening; Level 7 is about 40 minutes, the Thicket's first half hour. */
 const DAY_ONE_LEVEL = 7;
-/* The fuel a hero carries before the Hearth card asks it to burn some: the Cellar's quarter hour leaves about a dozen
-   (9 Bones and 3 Lamp Jelly a fresh kit hero, forest-cave --play), the Thicket about 160 Bones an hour. */
-const FUEL_CARD_AT = 10;
-/* The everyday fuels a hero at Inner Flame 1 can burn (hearth.js HEARTH_FUELS: Bones and the family fuels). */
-const FIRST_FUELS = Object.freeze(HEARTH_FUELS.filter((x) => x.req <= 1).map((x) => x.item));
 /* A job's kit recipe row by its face (src/data/trades.js KIT_RECIPES): the lowest band's, the one a new hero works first. */
 const jobFor = (item) => KIT_RECIPES.filter((r) => faceOf(r.kind, r.band) === item).sort((a, b) => a.band - b.band)[0] || null;
 /* Eat on time: Configure action's − and + move an HP condition in 5% steps (configure-action.js nudge), and the card
@@ -399,15 +393,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('storage', 'Bag nearly full',
     'Deposit stacks in Storage',
     'storage', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, when: [{ kind: 'bag_full' }] }),
-  /* THE HEARTH, TAUGHT (designer 2026-10-28, lane/b-first-hour): Inner Flame was named only in a bracket of the Sell
-     card, so no hero was ever asked to fuel the Hearth. In town with a stack of fuel and no Inner Flame XP yet, the
-     card names the stack and rings it in the bag, then its Burn all. Finished by the server's Inner Flame XP. */
-  step('fuel_hearth', 'Feed the Hearth',
-    'Bag → Bones → Burn all',
-    'inventory', { kind: 'skill_xp', skill: 'inner_flame' }, { reactive: true, when: [IN_TOWN, { kind: 'fuel_held', n: FUEL_CARD_AT }],
-      inWindow: 'Press Bones, then Burn all',
-      /* while the walk and the burn run (no XP yet) the ring rests: pressing Burn all again only says it is running */
-      hooks: ['[data-hs-win="inventory"]:not(:has(.hw-burying.is-on)) .hw-pocket[data-item="{fuel}"]', '[data-hs-win="inventory"]:not(:has(.hw-burying.is-on)) .hw-pick[data-item="{fuel}"] [data-hs-act="primary"]'] }),
   /* DEFENSE THAT NEVER TRAINS (designer 2026-10-28): it rises only from blows taken in armor or behind a shield
      (Tyler 2026-10-18; core/vitals.js wearsArmour). The kit's Practice Shield trains it, but a hero who took up a staff,
      a bow, the hatchets or the club wears nothing that counts. In town with nothing worn that counts (its first-minute
@@ -818,8 +803,6 @@ const FACTS = Object.freeze({
   /* another card the player has read (Got it, or on screen long enough) */
   card_read: (p, f) => (f.read instanceof Set ? f.read.has(p.card) : null),
   unarmoured: (p, f) => known(f.armoured, (a) => a === false),
-  /* the bag holds at least `n` of the fuels Inner Flame 1 burns (Bones and the family fuels) */
-  fuel_held: (p, f) => known(f.bag, (b) => FIRST_FUELS.reduce((n, id) => n + (Number(b[id]) || 0), 0) >= p.n),
   upgrades: (p, f) => known(f.upgrades, (u) => u.length > 0),
   upgrades_none: (p, f) => known(f.upgrades, (u) => u.length === 0),
   bag_full: (p, f) => (f.stacks == null || !f.bagCap ? null : f.stacks >= Math.ceil(f.bagCap * BAG_NEAR_FULL)),
@@ -872,7 +855,7 @@ const FACTS = Object.freeze({
 });
 const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
-  carries: ['item'], wields: ['item'], kills: ['atLeast'], fuel_held: ['n'], bought_drinks: ['n'] });
+  carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */
 function judge(d, f, c) {
@@ -1137,12 +1120,6 @@ const SAY = Object.freeze({
     const o = (outsideParty(f) || []).find((x) => x.name);
     return o ? { text: t('coach.party_own', { name: o.name }), other: o.slot } : null;
   },
-  fuel_hearth: (f) => {
-    /* the bag's biggest first-rung fuel stack: the one the card rings and names */
-    const top = f.bag ? FIRST_FUELS.map((id) => [id, Number(f.bag[id]) || 0]).sort((a, b) => b[1] - a[1])[0] : null;
-    if (!top || !(top[1] > 0) || !name(top[0])) return null;
-    return { text: t('coach.fuel_hearth', { fuel: name(top[0]) }), textIn: t('coach.fuel_hearth_in', { fuel: name(top[0]) }), fuel: top[0] };
-  },
   harvest_juice: (f) => {
     const juice = jobFor('turnip_juice');
     if (!juice) return null;
@@ -1200,7 +1177,7 @@ export function cardFor(card, facts) {
   const item = card.ring && card.ring.item;
   const barSlot = Number.isInteger(said.barSlot) ? said.barSlot : item && at(item) >= 0 ? at(item) : null;
   const hooks = (card.hooks || []).map((h) => h.replace('{store}', said.store || '').replace('{other}', said.other === undefined ? '' : String(said.other))
-    .replace('{slot}', barSlot === null ? '' : String(barSlot)).replace('{fuel}', said.fuel || '').replace('{spell}', said.spell || '').replace('{shot}', said.shot || ''));
+    .replace('{slot}', barSlot === null ? '' : String(barSlot)).replace('{spell}', said.spell || '').replace('{shot}', said.shot || ''));
   const textIn = said.textIn || card.inWindow || null;
   /* `said.anchor`: the words moved on to another surface (Klappa's Klub: from the bench to the bag), so the ring goes with them */
   return Object.freeze({ ...card, ...(said.title ? { title: said.title } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });

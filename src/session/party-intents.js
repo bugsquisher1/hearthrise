@@ -83,10 +83,10 @@ async function settled(cs, ans, reread) {
 
 /* The town activities a hunt replaces (the server makes them yield; settling first through the engine pays the
    stretch since their last settle, which SQL cannot). */
-const TOWN_KINDS = Object.freeze(['artisan', 'training']);   // a fuel run at the Great Hearth, a training session (no gathering node since 09 4.17)
+const TOWN_KINDS = Object.freeze(['training']);   // a training session (no gathering node since 09 4.17, no fuel run since 2026-12-05)
 
 /**
- * Before a hunt: an own character still gathering, on an artisan run or training is stopped through the engine
+ * Before a hunt: an own character still training is stopped through the engine
  * (set_activity idle collects before it switches), so what it earned is paid. A refusal here does not stop the
  * hunt: the server makes the activity yield anyway.
  */

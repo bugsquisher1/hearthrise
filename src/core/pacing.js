@@ -17,8 +17,7 @@
 export const PACE = { xp: 0.39, actionMs: 1.60 };
 /* Farming, and the combat skills trained in a fight: their XP is paid as the core
    model states it (src/data/core-model.js COMBAT_XP; the skill curve was fitted to
-   it as paid). Inner Flame is trained at a bench (fuelling the Great Hearth) and stays on the
-   dial like every artisan skill: its rates are authored pre-dial (FLAME_FUEL). */
+   it as paid). */
 export const PACE_EXEMPT_SKILLS = ['farming', 'melee', 'ranged', 'magic', 'defense'];
 
 export const SPEED_KEYS = { cookSpeed: 1, smithSpeed: 1, craftSpeed: 1, flameSpeed: 1, runeSpeed: 1, gatherSpeed: 1 };
@@ -66,8 +65,11 @@ export { GATHER_SKILLS };
    and maps to `craftSpeed` (the Workshop speeds the crafting family): a
    bespoke key with no room rung to produce it would be a GHOST KEY. */
 const ARTISAN_SPEED_KEY = {
-  cooking: 'cookSpeed', smithing: 'smithSpeed', crafting: 'craftSpeed', inner_flame: 'flameSpeed',
+  cooking: 'cookSpeed', smithing: 'smithSpeed', crafting: 'craftSpeed',
   runecrafting: 'runeSpeed', stonemason: 'craftSpeed',
+  /* the retired fuel runs' skill (artisan-sim.js FUEL_SKILL): inert machinery, kept whole until its own retirement (HANDOFFS
+     2026-12-05); no row is left to run at it; the Shrine's flameSpeed speeds none */
+  inner_flame: 'flameSpeed',
 };
 
 /** Which perk key governs this skill's action speed. One list, so a new

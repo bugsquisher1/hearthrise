@@ -429,10 +429,16 @@ function contract(R, cs, body, tl) {
   const pc = R.PC.piecesOf(cs);
   need('pieces', !!body.pieces && Array.isArray(body.pieces.pieces) && !!pc && pc.pieces.length === 0 && isNum(pc.sellLeft) && R.PC.freePiecesOf(cs).length === 0,
     'piecesOf yields ' + JSON.stringify(pc) + ' from ' + JSON.stringify(body.pieces));
-  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): the switch is off, so the server projects null and the
-     return card's reader yields no hunt (tests/flame-client.mjs reads the lit section through the same reader, tests/flame-settle-db.mjs the server) */
-  need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
-    'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
+  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): LIT at the chain end (1160-arm-inner-flame.sql), so
+     the reader yields the server's own numbers (Level, height, room, luck, burn rate, stoke rule, fuel bands) and the hero's hunts as the server
+     lists them, and no hunt the server did not list (tests/flame-client.mjs reads a planted section, tests/flame-settle-db.mjs the server) */
+  const fo = R.FL.flameOf(cs), fb = body.flame;
+  const fh = fb && Array.isArray(fb.hunts) && fb.hunts[0] ? R.FL.flameHuntOf(cs, fb.hunts[0].session) : null;
+  need('flame', !!fb && !!fo && fo.level === fb.level && fo.height === fb.height && fo.room === fb.room && fo.luckPm === fb.luck_pm
+    && fo.burnPpm === fb.burn_ppm && fo.keep === fb.stoke.keep && JSON.stringify(Object.keys(fo.fuel).sort()) === JSON.stringify(Object.keys(fb.fuel).sort())
+    && fo.hunts.length === fb.hunts.length && fb.hunts.length > 0 && !!fh && fh.units === fb.hunts[0].units
+    && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
+    'flameOf yields ' + JSON.stringify(fo) + ' from ' + JSON.stringify(fb));
   /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
      trades, each the server's own XP and Level, and a hunter reads no job. Its quotes, last job and stock are hr_trade_job_quotes' (jobsContract). */
   const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
@@ -760,6 +766,8 @@ const DB_MUTANTS = [
   ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
+  /* (lane/cloud-company-flame) the lit `flame` section (1160): a renamed luck reads as none */
+  ['flame', 'public.hr_flame_view(uuid,integer)', "'luck_pm', public.hr_flame_luck_pm(v_h),", "'luckpm', public.hr_flame_luck_pm(v_h),"],
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],

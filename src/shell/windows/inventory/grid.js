@@ -35,7 +35,7 @@ import { MOBILE_QUERY } from '../../../render/mobile-query.js';
 import { elsewhereHtml, patchElsewhere } from './elsewhere.js';
 import { kindPickHtml, kindRowHtml, patchKinds } from '../kind-row.js';
 import { ringTabHtml, ringPaneHtml, patchRing } from './key-ring.js';
-import { buryLine, jobLinkOf, buryBlock, buryRecipeOf, buryingOf, namedBlock, cookTarget } from './bury.js';
+import { buryLine, jobLinkOf, namedBlock, cookTarget } from './bury.js';
 import { gotoKey } from '../../goto.js';
 import { upgradeLineHtml, patchUpgradeLine } from '../../widgets/upgrade-line.js';
 import { wearBlock, gearLockWhy, withNeed } from '../../gear-gate.js';
@@ -188,8 +188,7 @@ export function patchTools(root, st, ctx) {
   cls(pb, 'is-on', !!prim);
   /* Cook is a link to the job's row in the Work window (bury.js cookTarget): the shell's link press follows it (goto.js) */
   attr(pb, 'data-hs-goto', prim && prim[0] === 'cook' ? gotoKey(cookTarget(cur)) : null);
-  /* This very stack on the fire says nothing here: the job's own line below has its Stop, and "Already fueling... Stop it first." read as a refusal of the press that had just worked (door panel 2026-11-04). */
-  const buryWhy = prim && prim[0] === 'bury' ? (buryingOf(st.cs) === buryRecipeOf(cur) ? '' : buryBlock(st.cs, buryRecipeOf(cur))) : prim && prim[0] === 'hearth' ? namedBlock(st.cs, cur) : '';
+  const buryWhy = prim && prim[0] === 'hearth' ? namedBlock(st.cs, cur) : '';
   /* Equip the server's sections already refuse (a hunt running, a requirement unmet: gear-gate.js) is off, and says why. */
   const wearWhy = prim && prim[0] === 'equip' ? wearBlock(st.cs, cur) : '';
   /* ...and Eat at full HP (state.js eatBlock: the engine's already_full) */

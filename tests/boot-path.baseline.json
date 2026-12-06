@@ -1558,6 +1558,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807851,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: hunt scene/timeline fixes QA 12-06 #2 #6 #7 #8 (mid-step swing, far-correction fade, engaged-only S12, track pace)"
       }
     ]
   }

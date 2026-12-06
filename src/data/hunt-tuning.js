@@ -43,7 +43,7 @@ export const HUNT_TUNING = Object.freeze({
   regroupMs: 1500,
   regroupRadius: 7,
   /* A PACK ON THE WAY (Tyler 2026-12-06: "after killing the rat king, the party walked right past the swarm of bats"): a living pack of
-     another route pocket that the walking leader comes this many tiles (Chebyshev) of, inside its area and in sight, sees him and is
+     a route pocket ahead in the lap that the walking leader comes this many tiles of, inside its area and in sight, sees him and is
      pulled where he stands (src/core/hunt/pull-cycle.js packOnTheWay). */
   passNotice: 5,
   /* hunt_instances.world may not exceed this many UTF-8 bytes (engine contract #4, ASSUMED). */

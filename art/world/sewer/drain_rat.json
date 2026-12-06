@@ -82,7 +82,9 @@
         "s": 5,
         "e": 5,
         "n": 5,
-        "w": 5
+        "w": 5,
+        "se": 5,
+        "sw": 5
       }
     },
     {
@@ -118,7 +120,9 @@
         "s": "art/world-src/gen-2026-11-08b/drain_rat-hit/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-08b/drain_rat-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/drain_rat-hit/hit/north lay 0 1 2 3 4",
-        "w": "art/world-src/gen-2026-11-08b/drain_rat-hit/hit/west lay 0 1 2 3 4"
+        "w": "art/world-src/gen-2026-11-08b/drain_rat-hit/hit/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/south-east lay 0 1 2 3 4",
+        "sw": "art/world-src/gen-2026-12-05/d5-hits/drain_rat/south-west lay 0 1 2 3 4"
       },
       "death": {
         "se": "art/world-src/gen-2026-11-09/m2-fall-diagonals-sample/drain_rat/m2pose/death/south-east",

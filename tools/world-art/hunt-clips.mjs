@@ -21,6 +21,7 @@ const S11 = 'art/world-src/gen-2026-11-09';     // brief 11 samples: M1 first fi
 const B13 = 'art/world-src/gen-2026-11-09b';    // brief 13: Q1 sample, B3 first fights, Q4 sample, B6 falls
 const SWEEP = 'art/world-src/gen-2026-11-16/05-keykeeper/r5-2abf0617';     // lane/a-tower-art-gen round 6: the Sweep's Coat's own flinch (the hooded keeper)
 const FACTION = 'art/world-src/gen-2026-11-18/faction-outfits';
+import { D6_HITS, GEN } from './hit-facings-2026-12-06.mjs';
 const B40 = 'art/world-src/gen-2026-12-05/b40-batch';   // brief 40 (2026-12-05): the heroes' swing and fall, 9 raw frames a facing, s e n w             // lane/b-farm-house-faction-art: the Flamebearer's and Emberkeeper's flinches
 
 export const NAME = Object.freeze({ s: 'south', e: 'east', n: 'north', w: 'west', se: 'south-east', sw: 'south-west', ne: 'north-east', nw: 'north-west' });
@@ -90,7 +91,7 @@ const heroSwing4 = (o) => Object.fromEntries([...(HERO_SWING4[o] || []).map((f) 
 const heroSwing3 = (o) => Object.fromEntries(Object.entries(HERO_SWING3[o] || {}).map(([f, [t, lay]]) => [f, { dir: `${B40_D3}/${o}/${NAME[f]}/${t}`, lay }]));
 const FAR = ['ranger', 'sorcerer', 'witch', 'druid'];   // their sheets are in `farheroes` (src/data/world/atlas-sets.js)
 
-export const HUNT_CLIPS = Object.freeze([
+const BASE_CLIPS = [
   /* ── THE FIRST FIGHTS (Mill Cellar, the Sewer's kobolds and the Hive): drawn swings and falls replace the derived ones ── */
   { set: 'hunt', id: 'rat', clips: {
     ...hits('rat', ['s', 'e', 'w'], flinchDiag('m3-flinch-diagonals-sample', 'rat', 'se', 'm3')),
@@ -248,4 +249,18 @@ export const HUNT_CLIPS = Object.freeze([
     attack: { fps: 10, hit: 3, dirs: { ...heroSwing3(id.slice(7)), ...heroSwing4(id.slice(7)) } },
     death: heroFall2(id.slice(7)),
   } })),
-]);
+];
+/* the 2026-12-06 flinch facings (hit-facings-2026-12-06.mjs) join each body's row: frames 0-4 at 12 fps as every flinch; a facing the row
+   already draws keeps its shipped clip, and a body with no row here gets one */
+function withHits(base, hits) {
+  const rows = base.map((r) => ({ ...r, clips: { ...r.clips } }));
+  for (const [set, id, f, dir] of hits) {
+    let row = rows.find((r) => r.set === set && r.id === id);
+    if (!row) rows.push(row = { set, id, clips: {} });
+    const hit = row.clips.hit ? { ...row.clips.hit, dirs: { ...row.clips.hit.dirs } } : { fps: 12, dirs: {} };
+    if (!hit.dirs[f]) hit.dirs[f] = { dir: GEN + dir, lay: HIT5 };
+    row.clips.hit = hit;
+  }
+  return rows;
+}
+export const HUNT_CLIPS = Object.freeze(withHits(BASE_CLIPS, D6_HITS));

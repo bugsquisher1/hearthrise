@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-muster.png",
   "size": [2048,1416],
-  "pixels": "fdd35f01deeb9799b732905981f7c93e2f06722dfca272fdf8209752c3438134",
+  "pixels": "ace8591d3aea99c1c68982d85f1737d6a83fe57f22689b3bff4057cadceb373b",
   "sprites": {
     "barrow_knight": {
       "class": "brute",

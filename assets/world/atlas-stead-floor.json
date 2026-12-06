@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead-floor.png",
   "size": [2048,924],
-  "pixels": "0f72fee7adecb73bf172d4533a0c8139f8fe05f2a2a01b5b9ea9cf43c7cd8c36",
+  "pixels": "1bc25a96c27bd12f0fff6fc1c70ea4bd73e66d0b1787282bd6bff0b4c03c6c58",
   "sprites": {},
   "terrain": {
     "wickstead_ground": {

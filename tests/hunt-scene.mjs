@@ -73,6 +73,11 @@
 //         never named; turned off, no name from the next frame
 //   SC-21 SIDE BY SIDE (lane/hunt-overlap 12-06): a monster on the tile straight north of the standing hero is drawn
 //         0.3-0.5 tile aside (scene.js S12), never stacked on his head
+//   SC-22 ON THE DRAWN BODY (lane/hunt-polish 12-06): a blow on that monster sparks and floats where it is drawn, and the painted
+//         float starts over its head (core/compose.js), naming its unit so the backend lifts it over that unit's name plate
+//   SC-23 PROPS BEHIND, NEVER ON A HEAD: a unit on the tile straight south of a standing prop is drawn PROP_ASIDE tile aside
+//   SC-24 THE FALL IS SEEN (src/session/fall-hold.js F1-F3): a died end of a watched hunt holds the hunt view and the Defeated
+//         card until the viewed hero's death clip has played (the scene's frame().fall), never past MAX_MS, never when unwatched
 //   SC-20 A MEMBER WHO LEFT (QA pass 10: "Hero" in a default red outfit stood on the other account's screen for 7 to 20 s): until the screen
 //         reaches the snapshot that dropped it, it is drawn under its own name, outfit and colors, whatever its seat says by then (its own,
 //         another hero's or nobody's) and though the prediction alone still runs it; from that instant it is not drawn and the timeline
@@ -255,6 +260,59 @@ async function rules(M) {
     const f = v.at(clock.t), h = unitOf(f, 1), q = unitOf(f, 103);
     ok('SC-21', h && q && h.x === 13 && h.y === 9 && q.y === 8 && Math.abs(q.x - h.x) >= 0.3 && Math.abs(q.x - h.x) <= 0.5,
       'a monster straight above the hero must stand aside 0.3-0.5 tile, got ' + JSON.stringify({ hero: h && [h.x, h.y], foe: q && [q.x, q.y] }));
+    /* SC-22: a blow on it sparks and floats where it is DRAWN, never at its server tile */
+    const hitAt = S0 + 60500;
+    v.scene.onEvent({ key: 'i:sc22', id: 'sc22', type: 'dmg', atMs: hitAt, u: 1, t: 103, amount: 9, ability: 'basic', element: null }, clock.t);
+    const g = v.at(at(hitAt) + 40), q2 = unitOf(g, 103), num = g.floats.find((x) => x.text === '9');
+    const spark = g.fx.find((e) => e.x !== h.x && Math.abs(e.y - 8) < 1e-9);
+    ok('SC-22', q2 && num && num.unit === 103 && Math.abs(num.x - q2.x) < 1e-9, 'the number floats over the drawn body (S12 shift) and names it, got ' + JSON.stringify({ num, foe: q2 && q2.x }));
+    ok('SC-22', q2 && spark && Math.abs(spark.x - q2.x) < 1e-9, 'the hit spark lands on the drawn body, got ' + JSON.stringify({ fx: g.fx.map((e) => [e.id, e.x, e.y]), foe: q2 && q2.x }));
+    /* ...and the painted frame starts that number at the body's head, over its bar, never at its tile's row (core/compose.js) */
+    const list = M.K.composeFrame(M.map, M.book, Object.assign({ t: at(hitAt) + 40, roofAlpha: {} }, g), { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 }, M.tables, 32);
+    const painted = list.floats.find((x) => x.text === '9'), bar = list.bars.find((b) => Math.abs(b.x - (q2.x + 0.5) * 32) < 2);
+    ok('SC-22', painted && painted.unit === 103 && bar && Math.abs(painted.x - bar.x - num.dx) < 1e-6 && painted.base <= bar.y && painted.y < painted.base,
+      'the painted float starts over the drawn head and names its unit for the backend\'s plate lift, got ' + JSON.stringify({ painted, bar }));
+  }
+
+  { // SC-23: a unit straight south of a standing prop (a rock pile, a crate) is drawn aside (core/compose.js besideProp), never under it
+    const K = 32, map = M.map;
+    const tall = map.objects.find((o) => { const s = M.book.sprite(o.id); return s && s.layer !== 'decal' && (s.height || 0) >= K / 2 && o.fw === 1; });
+    const drawnX = (x, y) => {
+      const l = M.K.composeFrame(map, M.book, { t: 0, roofAlpha: {}, hero: { id: 'out_knight', unit: 1, x, y, anim: 'idle', dir: 's', plate: { text: 'Pip', kind: 'self' } } }, { ox: 0, oy: 0, w: map.w * K, h: map.h * K }, M.tables, K);
+      const p = l.plates.find((q) => q.text === 'Pip');
+      return p ? p.x / K - 0.5 - x : null;
+    };
+    const near = tall && drawnX(tall.x, tall.y + tall.fh), free = drawnX(1, 1);
+    ok('SC-23', map.kind === 'hunt' && tall && near !== null && free !== null && Math.abs(Math.abs(near - free) - M.K.PROP_ASIDE) <= 1 / K + 1e-9,   // a sprite is placed on whole art px
+      'a hero on the tile south of ' + (tall && tall.id) + ' must stand ' + M.K.PROP_ASIDE + ' tile aside, got ' + JSON.stringify({ near, free }));
+  }
+
+  { // SC-24: THE FALL IS SEEN (session/fall-hold.js): the scene reports the viewed hero's fall; the town and the card wait for it
+    const FH = await import(pathToFileURL(join(ROOT, 'src/session/fall-hold.js')).href + V);
+    const cs = {}, t0 = 5000;
+    FH.noteHuntFrame(cs, t0, null);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 200) === FH.FALL_HOLD.MAX_MS, 'a died end on a watched hunt holds (F1), up to MAX_MS before the kill plays (F2)');
+    FH.noteHuntFrame(cs, t0 + 400, 900);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 400) === 900 + FH.FALL_HOLD.BEAT_MS, 'once falling, it holds for the clip left and a beat (F2), got ' + FH.fallHoldLeft(cs, 's1', t0 + 400));
+    FH.noteHuntFrame(cs, t0 + 1300, 0);
+    ok('SC-24', FH.fallHoldLeft(cs, 's1', t0 + 400 + 900 + FH.FALL_HOLD.BEAT_MS) === 0, 'the fall\'s end is fixed by its first frame: a later frame never pushes it on');
+    const away = {};
+    FH.noteHuntFrame(away, t0, null);
+    ok('SC-24', FH.fallHoldLeft(away, 's2', t0 + FH.FALL_HOLD.WATCH_MS + 1) === 0 && FH.fallHoldLeft(away, 's2', t0 + 10) === 0, 'a hunt not on screen holds nothing, and a session is decided once (F1, F3)');
+    /* the scene's own report: a hero with a death clip, felled, says how long his fall has left */
+    const clock = { t: C0 };
+    const cs2 = session(M, clock, [envelope(7, S0)]);
+    await cs2.load();
+    const v = viewer(M, cs2);
+    clock.t = C0 + DELAY + 60000;
+    const standing = v.at(clock.t);
+    const hid = standing.hero && standing.hero.id;
+    const clip = hid && M.book.sprite(hid).anims && M.book.sprite(hid).anims.death;
+    v.scene.onEvent({ key: 'i:sc24', id: 'sc24', type: 'kill', atMs: S0 + 60100, u: 101, t: 1 }, clock.t);
+    const len = clip ? Math.round((M.book.frames(hid, 'death', 's') * 1000) / clip.fps) : 0;
+    const f1 = v.at(at(S0 + 60100) + 100);
+    ok('SC-24', standing.fall === null && !!clip && !!f1.hero && f1.hero.under && Math.abs(f1.fall - (len - 100)) <= 1,
+      'the frame reports the viewed hero\'s fall left (' + len + ' ms clip), got ' + JSON.stringify({ before: standing.fall, after: f1.fall, under: f1.hero && f1.hero.under }));
   }
 
   { // SC-4: 30 fps vs 144 fps
@@ -798,6 +856,11 @@ const MUTANTS = [
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a monster straight above the hero stacks on his head (SC-21)', 'src/hunt-view/scene.js', 'const STAGGER = 0.4;', 'const STAGGER = 0;'],
+  ['a float sits at the server tile, not the drawn body (SC-22)', 'src/hunt-view/scene.js', 'x: p.x + (aside.get(u) || 0), y: p.y, dx, dy,', 'x: p.x, y: p.y, dx, dy,'],
+  ['a hit spark lands on the server tile (SC-22)', 'src/hunt-view/scene.js', '      if (d) return { x: d.x, y: d.y };\n', ''],
+  ['a float starts at the tile row, not the head (SC-22)', 'src/world/core/compose.js', '    const h = f.unit != null ? heads.get(f.unit) : null;', '    const h = null;'],
+  ['a prop stacks on a head (SC-23)', 'src/world/core/compose.js', '      if (!tall.has(tx + \',\' + ty)) continue;', '      continue;'],
+  ['the scene reports no fall (SC-24)', 'src/hunt-view/scene.js', 'Math.max(0, died + fallMsOf(hero.id) - now) : null;', 'null : null;'],
   ['monster names never show (SC-19)','src/hunt-view/scene.js', '        else if (read.names) {', '        else if (false) {'],
   ['the names pick is not kept in the residue (SC-19)', 'src/session/residue.js', '  monsterNames: sanitizeSwitch,', '  monsterNamesX: sanitizeSwitch,'],
   ['a corpse keeps its name (SC-19)', 'src/hunt-view/scene.js', '      if (out.plate && !out.plate.text) delete out.plate;', '      if (out.plate && !out.plate.text) delete out.plate;\n    } else if (read.names && !hero) { out.plate = { text: monsterName(kindOf(u)), kind: \'ambient\', yields: true };'],

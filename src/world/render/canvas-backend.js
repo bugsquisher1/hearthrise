@@ -373,19 +373,6 @@ export function createCanvasBackend(o) {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
     ctx.lineJoin = 'round';
-    for (const f of list.floats || []) {
-      const big = f.kind === 'kill' || f.big;
-      const px = Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr));
-      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
-      ctx.lineWidth = Math.max(2, Math.round(px / 5));
-      ctx.globalAlpha = f.alpha;
-      const [x, y] = at(f.x, f.y);
-      ctx.strokeStyle = tone('plate-line');
-      ctx.strokeText(f.text, x, y);
-      ctx.fillStyle = tone('float-' + f.kind);
-      ctx.fillText(f.text, x, y);
-    }
-    ctx.globalAlpha = 1;
     if (list.mark) {
       const [x, y] = at(list.mark.x, list.mark.y);
       ctx.strokeStyle = tone('walk-mark');
@@ -416,6 +403,25 @@ export function createCanvasBackend(o) {
       for (const l of lines) ctx.strokeText(l.text, x, l.y);
       ctx.fillStyle = tone('plate-' + (p.kind || 'self'));
       for (const l of lines) ctx.fillText(l.text, x, l.y);
+    }
+    ctx.globalAlpha = 1;
+    /* FLOATS, after the names: a float over a unit (compose.js `unit`, `base`) is lifted clear of that unit's laid name plate, so
+       a number never prints on a name (lane/hunt-polish 12-06: the hero's damage, food and ability words sat on "Ovlap") */
+    const nameTop = new Map();
+    for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
+    for (const f of list.floats || []) {
+      const big = f.kind === 'kill' || f.big;
+      const px = Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr));
+      ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
+      ctx.lineWidth = Math.max(2, Math.round(px / 5));
+      ctx.globalAlpha = f.alpha;
+      const [x, y] = at(f.x, f.y);
+      const top = f.unit != null ? nameTop.get(f.unit) : undefined;
+      const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
+      ctx.strokeStyle = tone('plate-line');
+      ctx.strokeText(f.text, x, y - lift);
+      ctx.fillStyle = tone('float-' + f.kind);
+      ctx.fillText(f.text, x, y - lift);
     }
     ctx.globalAlpha = 1;
     for (const b of list.bubbles || []) bubble(b, at, font(4.2));
@@ -454,7 +460,7 @@ export function createCanvasBackend(o) {
     const k = dpr / z;
     const art = (q) => ({ left: q.left * k, right: q.right * k, top: q.top * k, bottom: q.bottom * k });
     return frameView(state.camera || state.hero, W / z, H / z, map, z, T,
-      { inset: Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}), keep: state.hero,
+      { inset: Object.assign(art(inset), inset.keep ? { keep: art(inset.keep) } : {}), keep: state.qaFrame ? state.camera : state.hero,   // qaFrame: the QA camera hook (world-boot.js), never a player's
         from: camFrom, sinceMs: t0 - insetSince });
   }
   /** The [cx, cy] chunks on the map under `view` grown by `pad` art px on every side. */

@@ -497,6 +497,17 @@ const cases = {
     const start = M.cond.suggestedConditions({ type: 'ability', id: 'greater_mend' });
     return JSON.stringify(start) === JSON.stringify([c('ally_hp_pct', 'lt', M.AD.ABILITIES.greater_mend.whenBelowPct, 'lowest')]) ? null : 'a new Greater Mend slot starts with ' + JSON.stringify(start);
   },
+  /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
+     slot, read as a spell added; 1175-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
+  'saved-bar-untouched': (M) => {
+    const sword = (id) => M.AD.ABILITIES[id] && (M.AD.ABILITIES[id].universal || M.AD.ABILITIES[id].disciplines.includes('sword'));
+    const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
+    if (!ids([]).includes('power_strike')) return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
+    const got = ids(saved);
+    return got.some((id) => ['power_strike', 'turning_cut', 'rend'].includes(id))
+      ? 'a saved bar with no move of its weapon got the role\'s moves back in its empty slot: ' + got.join() : null;
+  },
   /* ON / OFF AND IGNORED MONSTERS (Tyler 2026-10-19 Configure action; c23): a slot switched Off never fires (and still holds
      its lane: no role default stands in); a slot never fires while its hero fights a monster it ignores, never takes one as
      a single target, and an area slot never aims at one. */

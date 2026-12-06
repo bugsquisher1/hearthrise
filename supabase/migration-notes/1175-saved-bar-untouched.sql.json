@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/slot-edit-dup, systems-engineer, 2026-12-06). hr_hunt_settings_view ONE SPLICE (marker SAVED-BAR-UNTOUCHED, pinned on 1125-drink-own-first.sql's image): the role's default moves stand only on a bar whose ability lane holds no valid slot of any discipline; before, they came back in the first empty slot whenever a saved bar held no move of the worn discipline, so swapping the last one for another weapon's spell read as a spell added. Same rule in the engine (src/core/hunt/conditions.js placeBar): the edge bundle moves with it and deploys after this apply. No player row, grant or signature moves. Not on the Security list (no value moves)."
+}

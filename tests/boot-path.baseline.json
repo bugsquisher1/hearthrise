@@ -420,6 +420,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134693,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -1422,6 +1430,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832482,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ]
   }

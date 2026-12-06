@@ -13,7 +13,7 @@
 // ci-run: node tests/retired-flame-skill.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
 //
-// mutant-anchors: src/data/skills.js src/shell/windows/character/sheet.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql
+// mutant-anchors: src/data/skills.js src/shell/windows/character/sheet.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql supabase/migrations/1171-hearth-burn-note.sql
 // mutant-writes-tree: no — a JS defect is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted), a SQL defect into the replay's own text
 //
 //   RF-1 DATA     src/data/skills.js holds no `inner_flame` row, and the catalogue rows derived from src/data (tools/catalogue-rows.mjs) hold
@@ -28,6 +28,8 @@
 //                 1162: at the chain's end it holds no row of the skill, one admin ledger row `retire_flame_skill` names the XP it lost,
 //                 and its pointer, errand and last activity are idle or clear
 //   RF-6 WORDS    no screen under src/shell names the old Inner Flame skill as a source (the character sheet's Regeneration did)
+//   RF-7 RECORD   at the chain end no row of the client RPC surface (hr_client_rpc_baseline) names Inner Flame XP, and hr_hearth_burn's names
+//                 its money: luck, room + burst, no XP (Security 2026-12-06 R-4, F-7; 1171-hearth-burn-note.sql)
 // NOT FORBIDDEN: the `inner_flame` key of hr_flags (the company flame's switch, 1160) and hr_lb_skills' `inner_flame` entry (its board
 //   ranks nobody, as Stonemason's and Bounty Hunter's do; HANDOFFS 2026-12-05 owes it with the artisan machinery's retirement).
 // ════════════════════════════════════════════════════════════════════════
@@ -42,6 +44,7 @@ import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 const GUARD = 'tests/retired-flame-skill.mjs';
 const F1141 = '1162-retire-flame-skill.sql';
 const F1142 = '1164-retire-flame-skill-items-catalogue.generated.sql';
+const F1171 = '1171-hearth-burn-note.sql';
 const SKILL = 'inner_flame';
 /* the temp copy holds the edge beside src: catalogue.js imports src/ by `../../../src` */
 const COPY = ['supabase/functions'];
@@ -113,6 +116,11 @@ async function chain(patches) {
     }
     const gated = await q("select offer_id from public.hr_unlock_offers where offer_id in ('companion.owl', 'companion.honeybee') and (req_skill is not null or req_skill_level is not null)");
     if (gated.length) out.push('RF-4 a companion offer still asks a skill: ' + js(gated));
+    /* RF-7: the approval record a gate reads describes what the verbs do now */
+    const stale = await q("select proname from public.hr_client_rpc_baseline where note ~* 'inner flame xp' order by 1");
+    if (stale.length) out.push('RF-7 the client surface still describes Inner Flame XP: ' + js(stale.map((x) => x.proname)));
+    const burn = await one("select note from public.hr_client_rpc_baseline where proname = 'hr_hearth_burn' and grantee = 'authenticated'");
+    if (!burn || !/MONEY \(luck\)/.test(burn) || !/room \+ burst/.test(burn) || !/no XP/.test(burn)) out.push('RF-7 hr_hearth_burn\'s surface note does not name its luck, its room + burst and no XP: ' + js(burn));
     /* RF-5: the hero seeded before 1162 */
     if (!Number(await one('select count(*) from public.player_state where user_id = $1 and slot = 0', [U]))) return ['HARNESS the seeded hero is missing at the chain end'];
     const rows = await q('select slot, xp from public.player_skills where user_id = $1 and skill_id = $2', [U, SKILL]);
@@ -144,13 +152,17 @@ const SQL_MUTANTS = [
   ['the hero\'s loss is not journalled', F1141, [['    insert into public.player_ledger (user_id, slot, kind, intent, meta)\n', '    if false then insert into public.player_ledger (user_id, slot, kind, intent, meta)\n'],
     ["nothing converts'));\n", "nothing converts')); end if;\n"]]],
   ['the journal names no XP', F1141, [["jsonb_object_agg(g.slot::text || ':inner_flame', g.xp)", "jsonb_object_agg(g.slot::text || ':inner_flame', 0)"]]],
+  /* the chain before 1171 (its update and its §4 gone): the record still says the burn pays Inner Flame XP */
+  ['the surface note still describes the retired XP', F1171, [[" where proname = 'hr_hearth_burn' and grantee = 'authenticated';\n\n-- ── §4", ' where false;\n\n-- ── §4'],
+    ["  if exists (select 1 from public.hr_client_rpc_baseline where note ~* 'inner flame xp') then", '  if false then'],
+    ['  if v_note is null or position(', '  if false and (v_note is null or position('], ["position('no XP' in v_note) = 0 then", "position('no XP' in v_note) = 0) then"]]],
 ];
 
 async function plain() {
   const fails = [...await pure(ROOT), ...await catalogueRows(), ...await chain(null)];
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? 'retired-flame-skill: ' + fails.length + ' rule(s) RED'
-    : 'retired-flame-skill: no Inner Flame skill row in the data, the catalogue or the chain end, no fuel run in the edge, no hero\'s row left unjournalled, no screen names it as a source (RF-1 to RF-6 green)');
+    : 'retired-flame-skill: no Inner Flame skill row in the data, the catalogue or the chain end, no fuel run in the edge, no hero\'s row left unjournalled, no screen names it as a source, the client surface names no retired XP (RF-1 to RF-7 green)');
   return fails.length ? 1 : 0;
 }
 

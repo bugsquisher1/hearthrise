@@ -11,7 +11,7 @@
 // ci-run: node tests/piece-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js
+// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PC-1  THE READERS (src/session/piece-sections.js): dark (no section) reads null and nothing; lit, a row reads as the server sent it, a
@@ -263,6 +263,12 @@ async function pure(base) {
   if (chain !== 'The Hearth Chest') out.push('PC-9 a chest Signature\'s card says it comes from ' + JSON.stringify(chain));
   const rareFrom = fromOf(IT.tipHtml('mithril_sword', { piece: { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }], il: 60, ground: 'muster_barrows', depth: 3 } }));
   if (!rareFrom || /Barrow Knight /.test(rareFrom)) out.push('PC-9 (CONTROL) a Rare\'s card no longer reads its base\'s source: ' + JSON.stringify(rareFrom));
+  /* a Signature piece draws its own icon in its frame, never the chest glyph (lane/sig-flame visual gate: the Rares strip); a Rare its base's */
+  const BT = await u('src/shell/widgets/bits.js');
+  const sigIcon = BT.itemIconHtml({}, { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [] });
+  if (!/pixel\/items\/barrow_knights_blade\.png/.test(sigIcon) || !/is-signature/.test(sigIcon)) out.push('PC-9 a Signature piece draws ' + sigIcon.slice(0, 200));
+  const rareIcon = BT.itemIconHtml({}, { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }] });
+  if (!/pixel\/items\/mithril_sword\.png/.test(rareIcon)) out.push('PC-9 (CONTROL) a Rare piece draws ' + rareIcon.slice(0, 200));
   return out;
 }
 
@@ -289,6 +295,7 @@ const MUTANTS = [
   ['the account copy carries no pieces', 'src/session/item-sections.js', "pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null } : null;", 'pieces: null } : null;'],
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
   ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
+  ['a Signature piece draws the chest glyph', 'src/shell/widgets/bits.js', 'const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) ? PIXEL_DIR', 'const src = ITEMS[id] ? PIXEL_DIR'],
   ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
   ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece });', 'ground: heroGroundOf(st.cs), piece: null });'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],

@@ -852,10 +852,9 @@
   .hw-store > .hw-store-bankhead { margin-top: 14px; }
   /* THE ANSWER UNDER THE LIST, NEVER OVER A ROW (fast-forward playtest 2026-12-06, 750x342: "Paid 8 gp." stuck to the sheet's foot lay over
      the next Buy): the tabs and the purse stand, the shown pane scrolls between them and the answer, as Work's Jobs list does. */
-  .hs-win[data-hs-win="shop"] .hs-win-body { display: flex; flex-direction: column; overflow: hidden; }
-  .hw-shop { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-  .hw-shop > .hw-tabs { flex: none; margin-top: 0; padding-top: 0; }
-  .hw-shop > .hw-pane.is-on { flex: 0 1 auto; min-height: 0; overflow-y: auto; }
+  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }
+  .hw-shop { flex: 1; min-height: 0; display: flex; flex-flow: column; }
+  .hw-shop > .hw-pane { min-height: 0; overflow-y: auto; }
   .hw-sell-ask { top: 0; }
   /* A Shop row on the half-wide sheet: the icon and name on one line, the count and the price under them (the name had 23 px and read "C…"). */
   .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }

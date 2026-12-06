@@ -3007,9 +3007,9 @@ const MUTANTS = [
   ['PH-45 the town\'s food price wears a sign', 'src/shell/widgets/vitals-hub.js', "t('hud.food_store', { price: gold(store.price) })", "(huntBagOf(cs) ? '' : '~') + t('hud.food_store', { price: gold(store.price) })"],
   /* the fast-forward playtest */
   ['PH-46 the bag\'s foot stays stuck over a picked item\'s Equip', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky;', '[data-hs-win="inventory"] .hw-inv > .hw-inv-foot { position: sticky;'],
-  ['PH-47 the Shop\'s answer sticks over the list on a phone', 'src/styles/windows.css', '  .hs-win[data-hs-win="shop"] .hs-win-body { display: flex; flex-direction: column; overflow: hidden; }\n', ''],
+  ['PH-47 the Shop\'s answer sticks over the list on a phone', 'src/styles/windows.css', '  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }\n', ''],
   ['PH-48 six Character tabs keep one row', 'src/styles/character.css', '  .hw-cs > .hw-tabs { flex-wrap: wrap; }\n  .hw-cs > .hw-tabs:not(:has(> .hw-tab[hidden])) { display: grid; grid-template-columns: repeat(3, 1fr); }\n', ''],
-  ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { flex: 1 0 auto; min-height: var(--tap);', '.hw-tab { flex: 1 0 auto;'],
+  ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
 ];
 
 async function main() {

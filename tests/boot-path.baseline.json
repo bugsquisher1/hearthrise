@@ -436,6 +436,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134743,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06): phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; +49 B gzip to sign-in, +57 B to town; every stylesheet loads with the page, the ceilings had 5 B of slack"
       }
     ],
     "town": [
@@ -1462,6 +1470,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832588,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06): phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; +49 B gzip to sign-in, +57 B to town; every stylesheet loads with the page, the ceilings had 5 B of slack"
       }
     ]
   }

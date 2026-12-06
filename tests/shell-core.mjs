@@ -979,7 +979,7 @@ async function runTests(mods) {
     ok(AR.stampAway(fresh) === true && fresh.writes[0][1].s === 's-2', 'a hunt not stamped yet is stamped at once, so a killed tab still has an answer');
     const flicker = atLevel(T0 + 30 * 1000);
     ok(AR.stampAway(flicker, true) === false && flicker.writes.length === 0, 'leaving 30 s after the last stamp writes nothing (a page flickering in and out of view)');
-    const left = env(T0 + 90 * 1000);
+    const left = atLevel(T0 + 90 * 1000);
     ok(AR.stampAway(left, true) === true && left.writes[0][1].at === T0 + 90 * 1000, 'leaving 90 s after it writes now: ' + JSON.stringify(left.writes));
     /* A HUNT THAT ENDED IN VIEW: one last stamp with its final numbers, or the return credits what the player watched; never over a line still due */
     const endedAt = (now, end, o) => { const c = env(now, true); const r = c.read; c.read = (k) => (k === 'hunt' ? { ...r(k), session: { end_reason: 'stamina', ended_at: new Date(end).toISOString() } } : r(k)); return Object.assign(c, o); };
@@ -2200,7 +2200,7 @@ const MUTANTS = [
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return r.back === session ? false :", to: "return" },
   { test: 'R3', file: 'src/shell/away-recap.js', from: '  if (over && !yardTookOver(cs, was, h)) return null;', to: '' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.at", to: "'away:' + was.s.replace(/[^A-Za-z0-9_:.-]/g, '_').slice(0, 64) + ':' + was.xp" },
-  { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
+  { test: 'R3', file: 'src/shell/away-recap.js', from: '} else if (!force && was && was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;', to: '}' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), STAMP_EVERY_MS)' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: 'Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))', to: 'Math.min(awayMinMsOf(cs, null), LEAVE_EVERY_MS)' },
   { test: 'R3', file: 'src/shell/away-recap.js', from: "return next.at >= h.endedAtMs ? cs.setResidue('awaySeen', next) : false;", to: "return cs.setResidue('awaySeen', next);" },

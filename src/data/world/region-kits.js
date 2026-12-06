@@ -89,7 +89,7 @@ export const REGION_KITS = Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
       meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge mb_wolf_den') }),
-      coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne') }),
+      coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne cw_helm_totem') }),
       /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
          south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */
       mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones') }),

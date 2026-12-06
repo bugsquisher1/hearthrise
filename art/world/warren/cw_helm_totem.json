@@ -1,0 +1,35 @@
+{
+  "id": "cw_helm_totem",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "cw_helm_totem.png",
+  "frame": [
+    128,
+    126
+  ],
+  "anchor_px": [
+    64,
+    125
+  ],
+  "footprint": [
+    2,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "4d6c60c9-2e12-4687-915b-f187a868d40c",
+    "name": "S1 Helm Totem"
+  },
+  "notes": "Ported from PixelLab object 4d6c60c9-2e12-4687-915b-f187a868d40c (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

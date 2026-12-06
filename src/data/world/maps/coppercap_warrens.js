@@ -62,7 +62,7 @@ export default Object.freeze({
     /* P4 the Foreman's Cut */
     { id: 'corner_rubble', x: 26, y: 26 }, { id: 'mushrooms', x: 31, y: 34 }, { id: 'exposed_dirt', x: 33, y: 31 },
     /* P5 the Chief's Hall: the cart at the ramp foot, his throne between the gold */
-    { id: 'cw_mine_cart', x: 6, y: 26 }, { id: 'cw_throne', x: 2, y: 32 }, { id: 'cw_copper_pots', x: 12, y: 27 }, { id: 'bones', x: 6, y: 36 },
+    { id: 'cw_mine_cart', x: 6, y: 26 }, { id: 'cw_throne', x: 2, y: 32 }, { id: 'cw_helm_totem', x: 34, y: 4 }, { id: 'cw_copper_pots', x: 12, y: 27 }, { id: 'bones', x: 6, y: 36 },
     /* the floor scatter: stalagmites and spoil along the walls */
     { id: 'sack_pile', x: 51, y: 3 }, { id: 'cw_stalagmite', x: 36, y: 5 }, { id: 'cw_stalagmite', x: 54, y: 5 }, { id: 'cw_stalagmite', x: 11, y: 6 },
     { id: 'cw_stalagmite', x: 31, y: 8 }, { id: 'cw_stalagmite', x: 26, y: 11 }, { id: 'cw_stalagmite', x: 7, y: 12 }, { id: 'cw_stalagmite', x: 56, y: 15 },
@@ -87,5 +87,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 9, y: 0, to: 'town_common' }]),
   start: Object.freeze([9, 1]),
-  maskHash: 'e96a7db9',
+  maskHash: '94d2e4af',
 });

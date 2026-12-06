@@ -1935,11 +1935,14 @@ const DB_ARMS = {
   /* BOTH-PATH WITH A FALL-BACK SAVE (lane/signatures-batch-4, 15 #40 Hearth Mason's Cloak, src/core/hunt/fall-save.js; CLAUDE.md section 4:
      a rule that touches a death ships both doors). With the Signatures lit, the doomed hero wears the Cloak, handed by the server's own
      read (`worn_signature`): its first would-be death is saved at 1 HP, once an hour on its clock, so it dies later than the plain doomed
-     hero, exactly once, and the tick's 90 s windows and a player's instants round that death write the same rows. */
+     hero, exactly once, and the tick's 90 s windows and a player's instants round that death write the same rows. The plain hero wears
+     the same piece with the Signatures dark (its stats, no save): since lane/engine-movement the doomed hero meets the corridor's ghoul,
+     on its way, at once, and bare it died at 3.7 s while the piece's own armour alone held the Cloak's hero to 13.7 s, so "later than
+     the bare hero" passed with no save at all. */
   'BOTH-PATH-SAVE': async (db, M) => {
     const problems = [];
-    const wear = async () => {
-      await db.query("update public.hr_flags set enabled = true where key = any (array['trait_pieces', 'signatures'])");
+    const wearOf = (sig) => async () => {
+      await db.query('update public.hr_flags set enabled = (key = \'trait_pieces\' or $1) where key = any (array[\'trait_pieces\', \'signatures\'])', [sig]);
       const cape = await one(db, "select min(item_id) from public.hr_item_slots where equip_slot = 'cape'");
       await db.query(`insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'cape', $2)
                       on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id`, [UIDS[0], cape]);
@@ -1948,9 +1951,9 @@ const DB_ARMS = {
         [UIDS[0], cape]);
     };
     const deathOf = (s) => Date.parse((((s && s.events) || []).find((e) => e[0] === 'death') || [])[1]);
-    const plain = await compareRuns(db, M, DOOMED, ticksOf(90000, SPAN_MS), attendedCuts);
+    const plain = await compareRuns(db, M, { ...DOOMED, beforeEnter: wearOf(false) }, ticksOf(90000, SPAN_MS), attendedCuts);
     await rewindDice(db);
-    const { a, b, h } = await compareRuns(db, M, { ...DOOMED, beforeEnter: wear }, ticksOf(90000, SPAN_MS), attendedCuts);
+    const { a, b, h } = await compareRuns(db, M, { ...DOOMED, beforeEnter: wearOf(true) }, ticksOf(90000, SPAN_MS), attendedCuts);
     const read = (a[0] && a[0].read) || null;
     void read; void h;
     if (!((a[0].deaths || []).length === 1)) problems.push(`CONTROL: the Cloak's doomed hero did not die exactly once (${JSON.stringify(a[0].deaths)})`);

@@ -943,6 +943,11 @@
         "bytes": 3836270,
         "on": "2026-12-05",
         "why": "lane/arm-talents-temper +7,421 B (merged over main 02fded367a): the Talents standing rule's twin in the engine (src/core/talents.js planSteps, standingBuild, standingOf; hunt-spawn.js, talent-rows.js, member.js, hunt-settle.js memberInput), so a Level's point plays from the swing it arrives on both doors (Security 2026-12-04 C-2 lighting note)"
+      },
+      {
+        "bytes": 3836433,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party (QA18 P1-1): ENDS_ALONE and BAG_NEAR_FULL_PM in hunt-sessions.js, read by combat-sim.js cascadeFrom so a full bag sends only that hero home"
       }
     ]
   }

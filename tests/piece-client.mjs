@@ -11,7 +11,7 @@
 // ci-run: node tests/piece-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js
+// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PC-1  THE READERS (src/session/piece-sections.js): dark (no section) reads null and nothing; lit, a row reads as the server sent it, a
@@ -35,13 +35,17 @@
 //   PC-7  A SETUP SAYS ITS PIECE WAS SOLD (item-sections.js presetsOf, 1074-setup-pieces.sql): a setup's pieces read as the server sent them
 //         (a malformed id dropped) and its `gone` slots only among them; a setup with none reads neither; piece_gone and the Setups line's
 //         label have words
+//   PC-8  ONE PRICE FOR A PIECE (QA pass 18 P2-6: a Rare's card said "The shop pays 27 gp each", its Sell 15,109): the doll's card
+//         (doll.js dollTip through item-tip.js) for a free piece and for a worn one says the section's `sell`, the price the Sell press
+//         sends and hr_piece_sell pays, never the shop's bid on a plain stack of its base; a piece the store buys none of names no
+//         price; CONTROL: a plain stack still reads the shop's bid each
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333';
-const D = '44444444-4444-4444-8444-444444444444', E = '55555555-5555-4555-8555-555555555555';
+const D = '44444444-4444-4444-8444-444444444444', E = '55555555-5555-4555-8555-555555555555', F = '66666666-6666-4666-8666-666666666666';
 const NOW = 1_800_000_000_000;
 const row = (id, o) => Object.assign({ id, base: 'steel_platebody', slot: 'body', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }], signature: null, il: 60,
   ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: NOW - 60000, worn: null, escrow: null, sell: 26184 }, o);
@@ -182,6 +186,30 @@ async function pure(base) {
   if (!rare || JSON.stringify(rare.pieces) !== JSON.stringify({ body: A }) || JSON.stringify(rare.gone) !== '["body"]') out.push('PC-7 a setup with a sold piece reads ' + JSON.stringify(rare && { pieces: rare.pieces, gone: rare.gone }));
   if (!plain || Object.keys(plain.pieces).length || plain.gone.length) out.push('PC-7 a setup with no piece reads ' + JSON.stringify(plain && { pieces: plain.pieces, gone: plain.gone }));
   if (!RW.REFUSAL_WORDS.piece_gone || !TX.hasText('prep.piece_sold')) out.push('PC-7 piece_gone or the line\'s label has no words');
+
+  /* PC-8 */
+  const DL = await u('src/shell/windows/inventory/doll.js');
+  const shopCs = csOf({ pieces: { pieces: SECTION.pieces.concat([row(F, { sell: null })]), sell_left: 19 }, equipment: { body: 'steel_platebody' },
+    shop: { offers: [], bids: { steel_platebody: 27 } } });
+  const tipOf = (attrs, action) => {
+    const tip = { innerHTML: '', at: {}, className: '', style: {}, offsetWidth: 200, offsetHeight: 100, classList: { add() {}, remove() {}, contains: () => false },
+      getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
+    const doc = { documentElement: { classList: { contains: () => false } }, querySelector: (s) => (s === '.hw-tip' ? tip : null), createElement: () => tip,
+      body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
+    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
+    DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
+    return (tip.innerHTML.match(/<small>Value<\/small>([^<]*)/) || [])[1] || null;
+  };
+  /* the slot line's row for a free piece (what a hover on it shows), the worn piece's slot, and a piece the store buys none of */
+  const freeTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': B }, 'fit-row');
+  if (freeTip !== 'The shop pays 39,276 gp') out.push('PC-8 a free piece\'s card says ' + JSON.stringify(freeTip) + ', its Sell sends 39,276 (the base\'s stack bid is 27)');
+  const wornTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': A, 'data-slot': 'body' }, 'slot');
+  if (wornTip !== 'The shop pays 26,184 gp') out.push('PC-8 a worn piece\'s card says ' + JSON.stringify(wornTip) + ', the server prices it 26,184');
+  const noneTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': F }, 'fit-row');
+  if (noneTip !== null) out.push('PC-8 a piece the store buys none of has a card saying ' + JSON.stringify(noneTip));
+  /* CONTROL: a plain stack of the base still reads the shop's bid on it */
+  const plainTip = tipOf({ 'data-item': 'steel_platebody' }, 'fit-row');
+  if (plainTip !== 'The shop pays 27 gp each') out.push('PC-8 (CONTROL) a plain stack\'s card says ' + JSON.stringify(plainTip));
   return out;
 }
 
@@ -207,10 +235,12 @@ const MUTANTS = [
   ['another hero reads its own old list', 'src/session/piece-sections.js', "accountSection(cs, 'pieces')", "cs.read('pieces')"],
   ['the account copy carries no pieces', 'src/session/item-sections.js', "pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null } : null;", 'pieces: null } : null;'],
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
+  ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
+  ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece });', 'ground: heroGroundOf(st.cs), piece: null });'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,
   /* the Start's wear lines are the edge's own file (PC-5 closed), its imports of src the planted copy's */
   copy: ['supabase/functions/hr-accrue'],
-  green: 'Trait pieces in the browser: the readers, the drop said once, the return card line, ids and the server\'s price only' });
+  green: 'Trait pieces in the browser: the readers, the drop said once, the return card line, ids and the server\'s price only, one price on the card and the Sell' });

@@ -1518,6 +1518,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805492,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "art import f5606527: drakehide icons, the Glade hunter's blind and 51 creature flinch clips in the world art manifests (bytes of manifest)"
       }
     ]
   }

@@ -41,7 +41,7 @@
 //         price; CONTROL: a plain stack still reads the shop's bid each
 //   PC-9  THE CHEST'S SIGNATURE IN THE BROWSER (1161-chest-signatures.sql): a key row reads the Signatures its lock finds as the server sent
 //         them (a malformed row dropped, none while dark); the open's answer names each key's Signature and its piece (a malformed name
-//         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece its lock); the reveal rises the found piece's base (an outfit still leads), the loot leads with
+//         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece the chest); the reveal rises the found piece's base (an outfit still leads), the loot leads with
 //         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
@@ -254,13 +254,13 @@ async function pure(base) {
   if (where !== 'Item Level 100 · The Hearth Chest') out.push('PC-9 a chest piece says it was found at ' + JSON.stringify(where));
   if (!TX.hasText('tower.signature_chance')) out.push('PC-9 the key\'s tip has no words for a Signature\'s chance');
   /* a Signature piece's card says where IT comes from, its home, not its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade
-     read "Dropped by Barrow Pikeman", the mithril sword's); a chest piece names its lock; a Rare keeps its base's line (CONTROL) */
+     read "Dropped by Barrow Pikeman", the mithril sword's); a chest piece names the chest; a Rare keeps its base's line (CONTROL) */
   const IT = await u('src/shell/windows/item-tip.js');
   const fromOf = (html) => (html.match(/<small>Comes from<\/small>([^<]*)/) || [])[1] || null;
   const blade = fromOf(IT.tipHtml('mithril_sword', { piece: { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [], il: 60, ground: 'muster_barrows', depth: 7 } }));
   if (blade !== 'Dropped by Barrow Knight at The Muster Barrows') out.push('PC-9 a Signature\'s card says it comes from ' + JSON.stringify(blade));
   const chain = fromOf(IT.tipHtml('ember_necklace', { piece: { id: B, base: 'ember_necklace', rarity: 'signature', signature: 'lock_keepers_chain', traits: [], il: 100, ground: 'great_hearth', depth: 1 } }));
-  if (chain !== 'The Hearth Chest, Gold key') out.push('PC-9 a chest Signature\'s card says it comes from ' + JSON.stringify(chain));
+  if (chain !== 'The Hearth Chest') out.push('PC-9 a chest Signature\'s card says it comes from ' + JSON.stringify(chain));
   const rareFrom = fromOf(IT.tipHtml('mithril_sword', { piece: { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }], il: 60, ground: 'muster_barrows', depth: 3 } }));
   if (!rareFrom || /Barrow Knight /.test(rareFrom)) out.push('PC-9 (CONTROL) a Rare\'s card no longer reads its base\'s source: ' + JSON.stringify(rareFrom));
   return out;

@@ -28,7 +28,9 @@ const scratchOf = (cs) => {
   return s;
 };
 
-const rowHtml = () => '<li class="hfl-row"><span class="hfl-item"></span>'
+/* the house's ledger line (windows.css .hw-line): the name takes the row, the Burn sits at its end. Its own hfl- hooks: the friends list
+   owns .hf-row, whose dot column squeezed a Remains' name under its Burn (lane/sig-flame visual gate) */
+const rowHtml = () => '<li class="hw-line hfl-row"><span class="hw-line-name hfl-item"></span>'
   + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn')) + '</button></li>';
 
 /** The skeleton (built once per opening). */
@@ -39,9 +41,9 @@ export function renderHearth() {
     + '<h3 class="hw-ledger-head is-on hfl-title"></h3>'
     + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-chance"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-full"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
-    + '<ul class="hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
+    + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
     + '<p class="hs-note hfl-stoke">' + esc(t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
-    + segs + '</span> <small>' + esc(t('hearth.stoke_note')) + '</small></p>'
+    + segs + '</span></p><p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
 

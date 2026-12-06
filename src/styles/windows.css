@@ -1486,14 +1486,6 @@
   .tw-skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* THE HEARTH PANEL (src/shell/windows/hearth.js): the company flame's lines, each Remains in the bag with its Burn, the stoke rule. Its own
-   prefix (hfl-): the friends list owns .hf-row, whose dot column squeezed a Remains' name under its Burn (lane/sig-flame visual gate). */
-.hfl-remains { margin: 0 0 10px; padding: 0; list-style: none; }
-.hfl-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 4px 2px; border-bottom: 1px solid var(--line-soft); }
-.hfl-item { min-width: 0; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
-.hfl-row .hh-tool { min-height: 30px; padding: 0 16px; }
-.hfl-stoke small { display: block; margin-top: 6px; color: var(--ink-3); }
-
 /* THE BURNING TOWER window itself is src/styles/tower.css; the hunt bar's floor and the Havora door stay here, with their surfaces. */
 .ht-tower { display: inline-flex; align-items: baseline; gap: 6px; font-variant-numeric: lining-nums tabular-nums; }
 .ht-tower .ht-floor { color: var(--gold-2); }

@@ -134,6 +134,19 @@ function sanitizeMarketView(v) {
   return out;
 }
 
+/** How many of each job kind this player has seen finish, up to JOBS_DONE_CAP (the Work window's "Why do this?" folds at the cap,
+    src/shell/windows/work-why.js), and the last finished job counted, so a reload never counts it twice. Display state only. */
+export const JOBS_DONE_CAP = 3;
+const JOB_KEY = /^[a-z][a-z0-9_]{0,40}$/;
+function sanitizeJobsDone(v) {
+  const out = { last: null, n: {} };
+  if (!v || typeof v !== 'object') return out;
+  if (typeof v.last === 'string' && /^[A-Za-z0-9-]{1,64}$/.test(v.last)) out.last = v.last;
+  const n = v.n && typeof v.n === 'object' ? v.n : {};
+  for (const k of Object.keys(n).slice(0, 64)) if (JOB_KEY.test(k) && Number.isSafeInteger(n[k]) && n[k] > 0) out.n[k] = Math.min(JOBS_DONE_CAP, n[k]);
+  return out;
+}
+
 /** The server time of the last market sale this player was told about (src/shell/market-watch.js). */
 const sanitizeMarketSeen = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : 0);
 
@@ -282,6 +295,7 @@ const SANITIZERS = Object.freeze({
   panelAlpha: sanitizePanelAlpha,   // display preference: the window opacity, a percent (src/shell/panel-alpha.js); gates and spends nothing
   coach: sanitizeCoach,             // display state: the coach line folded to its title, this visit's hides, the return mark (src/shell/launcher-coach.js); gates and spends nothing
   marketView: sanitizeMarketView,   // display preference: the market window's category, sort, delivery and source; the server still decides each press
+  jobsDone: sanitizeJobsDone,       // display state: how many of each job kind finished, so the Work window folds its help (src/shell/windows/work-why.js); gates and spends nothing
   marketSeen: sanitizeMarketSeen,   // display state: the newest market sale already told (src/shell/market-watch.js); gates and spends nothing
   townZoom: sanitizeTownZoom,       // display preference: the viewer's town zoom, one for every hero (src/world/town-zoom.js); gates and spends nothing
   shareReplay: sanitizeSwitch,      // display preference: whether the screen may be recorded, one for every hero (src/session/replay-pref.js); gates and spends nothing

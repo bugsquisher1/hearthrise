@@ -30,7 +30,7 @@ import { holdAsks, leaveAsks } from '../armed-ask.js';
 
 const HALLMARK = paneDoor(new URL('./hallmark-pane.js', import.meta.url).href + new URL(import.meta.url).search);
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs' }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('skills-trade', { pending: false, msg: '', tab: 'jobs', cat: null, pick: null }, { hallmark: null, wblockConfirm: null }); SCRATCH.set(cs, s); } return s; };
 
 /** The skeleton: the work day, the Jobs list, the bought work, the trades, the press's answer. */
 export function renderWork() {
@@ -39,15 +39,12 @@ export function renderWork() {
   return '<div class="hw-trade"><div class="hw-trade-list">'
     + '<div class="hw-tabs" role="tablist">' + tab('jobs', t('work.jobs_head')) + tab('skills', t('wiki.tab_skills')) + '</div>'
     + '<div class="hw-pane" data-pane="jobs">'
-    /* THE WORK DAY (1059-company-trades.sql): today's town work left; nothing gates on it here, the server stops the work */
-    + '<p class="hs-note hw-work-day" role="status"></p>'
-    + jobsPaneHtml()
-    + '<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>'
-    /* on this tab, where a trade's Level opens a job (the Skills tab fits a phone's sheet without it: AW-17), under the list it explains (QA pass 14:
-       over it, it pushed the first job past a 667x375 sheet) */
-    + '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>'
-    /* THE BOUGHT WORK AT THE LIST'S FOOT (QA pass 14: at 844x390 it stood over every job and no Start showed unscrolled); patch lifts it under the day once the day is spent */
-    + workBlocksPaneHtml()
+    /* the board (work-jobs.js): under the picked job's card, the bought work, the Hallmark, and the note that trade Levels are the
+       company's (on this tab, where a trade's Level opens a job; the Skills tab fits a phone's sheet without it: AW-17) */
+    + jobsPaneHtml('<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>' + workBlocksPaneHtml(),
+      '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>',
+      /* THE WORK DAY (1059-company-trades.sql): today's town work left, in the job's line while no job runs; the server stops the work */
+      '<p class="hs-note hw-work-day" role="status"></p>')
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }
@@ -68,9 +65,8 @@ renderWork.patch = function patchWork(body, ctx) {
   const dayEl = root.querySelector('.hw-work-day');
   text(dayEl, !day ? '' : leftMs > 0 ? t('work.day_left', { left: hoursWords(leftMs), cap: hoursWords(day.capMs) }) : t('work.day_done'));
   cls(dayEl, 'is-off', !day);
-  /* a spent day's next press is a block, so the block stands under the day; with work left, the first job does */
-  const blocks = root.querySelector('.hw-work-blocks'), above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company');
-  if (above.nextElementSibling !== blocks) above.after(blocks);
+  /* the bought work stands under the picked job's card, beside the Start it feeds (lane/work-tab) */
+  cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);
   patchWorkBlocksPane(root, ctx, sc);
   patchJobsPane(root, ctx, sc);
   /* a crafted piece's Hallmark or reforge, while the server offers this hero one at that bench */

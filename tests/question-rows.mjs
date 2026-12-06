@@ -121,8 +121,9 @@ async function checks(overrides, shots, opts = {}) {
         s.onCall = null;
         s.env.work_day = { cap_ms: 36000000, today_ms: 36000000, left_ms: 0, premium: false };
         await pushEnvelope(page, s);
-        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs');
-          return !!b && !!j && !b.hidden && !!(b.compareDocumentPosition(j) & 4); }, W, 3000);
+        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
+          /* the Jobs board (work-jobs.js): the bought hours over the picked job's card */
+          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W, 3000);
         if (!over) fails.push('QR-ASK [' + tag + '] CONTROL: on a spent day the bought hours do not stand over the jobs');
         else {
           await page.waitForTimeout(300);

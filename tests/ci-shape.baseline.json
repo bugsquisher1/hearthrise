@@ -901,6 +901,8 @@
     "node tools/mutant-gate.mjs node tests/hunt-screen-pure.mjs --mutate": "client-guards",
     "node tests/item-standing.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate": "client-guards",
+    "node tests/job-whys.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest": "client-guards",
     "node tests/lost-answers.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/lost-answers.mjs --mutate": "client-guards",
     "node tests/market-read-wait.mjs": "client-guards",

@@ -60,7 +60,7 @@ export const CONTROLS = Object.freeze({
   // rows pressed whole: a list's line, a doll's slot, a landing, a page in a table of contents, a name
   'hw-go': 'row', 'hw-mi': 'row', 'hw-slot': 'row', 'tt-lbl': 'row', 'ca-row': 'row', 'hw-dl-head': 'row', 'mf-open': 'row',
   'hw-icon-name': 'row', 'hc-name': 'row', 'hc-link': 'row', 'ck-toc-go': 'row', 'hpb-ready': 'row', 'char-pick': 'row',
-  'hs-name': 'row', 'hero-dye': 'choice',
+  'hs-name': 'row', 'hero-dye': 'choice', 'hw-jpick': 'row',
   // the way to fight a new hero is made with (src/app/hero-create.js pickCardsHtml): a sunk well, the gold edge when picked
   'hero-way': 'choice',
   // the chat's own: its tab's x and the "New messages" pill over the log

@@ -1898,8 +1898,21 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
             + JSON.stringify(await page.evaluate(() => [document.querySelector('.ca-weapon').textContent, document.querySelector('.ca-req').textContent])));
         }
       }
+      /* The rune section is the PICK's supply: a rune spell picked shows it, and a hovered shot under that slot never does (Tyler
+         2026-12-06: Iron Bolts read "Use carried runes, No Water runes"). */
+      if (await page.$('.ca-run[data-run="spells"] .ca-row[data-id="flame_strike"]')) {
+        await page.click('.ca-run[data-run="spells"] .ca-row[data-id="flame_strike"]');
+        const onPick = await wait(page, () => !!document.querySelector('.ca-runes.is-on'), null, 3000);
+        await page.click('.ca-tab[data-tab="ammo"]');
+        await wait(page, () => document.querySelectorAll('.ca-runs .ca-row').length > 0, null, 3000);
+        const shot = await page.$eval('.ca-runs .ca-row', (b) => b.getAttribute('data-id'));
+        await page.hover('.ca-runs .ca-row[data-id="' + shot + '"]');
+        const offHover = await wait(page, (id) => (document.querySelector('.ca-d-name') || {}).textContent && !document.querySelector('.ca-runes.is-on')
+          && document.querySelector('.ca-row:hover') && document.querySelector('.ca-row:hover').getAttribute('data-id') === id, shot, 3000);
+        if (!onPick || !offHover) fails.push('HS-8 the rune section is not the pick\'s alone (on for a picked rune spell ' + onPick + ', off over ' + shot + ' ' + offHover + ')');
+      } else fails.push('HS-8 Flame Strike is not on the Spells list to pick');
       await page.click('.ca-tab[data-tab="food"]');
-      const food = await page.$$eval('.ca-run[data-run="food"] .ca-list .ca-row', (n) => n.map((b) => ({ id: b.getAttribute('data-id'),
+      const food =await page.$$eval('.ca-run[data-run="food"] .ca-list .ca-row', (n) => n.map((b) => ({ id: b.getAttribute('data-id'),
         cells: Array.from(b.querySelectorAll('.ca-c')).map((c) => c.textContent) })));
       const heals = FIXTURE.hunt_settings.store.filter((r) => r.kind === 'heal');
       const priced = food.filter((r) => r.cells[2] !== '—');
@@ -1921,6 +1934,13 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         pinned: (document.querySelector('.ca-pinned.is-on .ca-name') || {}).textContent, lead: document.querySelector('.ca-lead').textContent }));
       if (cmp.vs !== 'vs Salted Trout' || JSON.stringify(cmp.lines) !== JSON.stringify(['+96 HP a use', '+140 gold a use', '2.5× the gold per HP'])
         || cmp.pinned !== 'Salted Trout' || !/^Eat Salted Trout/.test(cmp.lead)) fails.push('HS-8 the comparison or the sentence read ' + JSON.stringify(cmp));
+      /* Scrolled, the run's heads stick UNDER the pinned pick, never behind it (Tyler 2026-12-06 "clunky when scrolling"). */
+      const stick = await page.evaluate(() => { const w = document.querySelector('.ca-well'); w.scrollTop = 160;
+        const pin = document.querySelector('.ca-pinned.is-on').getBoundingClientRect(), h = document.querySelector('.ca-run .ca-head').getBoundingClientRect();
+        const bg = getComputedStyle(document.querySelector('.ca-run .ca-head')).backgroundColor;
+        return { pin: Math.round(pin.bottom), head: Math.round(h.top), top: w.scrollTop, bg }; });
+      if (!stick.top || stick.head < stick.pin - 1 || !/^rgb\(/.test(stick.bg)) fails.push('HS-8 scrolled, the list\'s heads hide behind the pinned pick: ' + JSON.stringify(stick));
+      await page.evaluate(() => { document.querySelector('.ca-well').scrollTop = 0; });
       /* A food slot starts at HP below 50% (Eat at is gone); the player moves it to 60. */
       if ((await page.$$eval('.ca-cond.is-on', (n) => n.length)) !== 1) fails.push('HS-8 a new food slot does not start with its HP condition');
       await page.fill('.ca-cond[data-cond="0"] [data-f="value"]', '60');
@@ -2141,6 +2161,10 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 const MUTANTS = [
   /* The mutants planted in modules with no DOM are proven in Node (tests/hunt-screen-pure.mjs): a new one goes there, by the rule
      id that catches it here. These need the page: the widgets, the windows, the stylesheets, the layout data and the clocks. */
+  /* Tyler 2026-12-06 (HS-8): Configure action's heads hide behind the pinned pick; a hovered shot shows the slot's rune section */
+  ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
+  ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],
+  ['a hovered row shows the pick\'s rune section again (HS-8)', 'src/shell/windows/configure-action.js', 'patchRunes(root, showsPick ? d : { action: {} }, {', 'patchRunes(root, d, {'],
   /* UI audit 2026-11-18 (HS-32): Summary in a hunt is the hunt on now; the analyzer's list ends on a whole row */
   ['Summary in a hunt shows the hunt before again (HS-32)', 'src/shell/windows/hunt-summary.js', 'const list = [...(now ? [now] : []), ...sanitizeSummaries(summariesOf(cs))];', 'const list = sanitizeSummaries(summariesOf(cs));'],
   ['the analyzer\'s list ends mid-row again (HS-32)', 'src/shell/widgets/analyzer.js', "  if (cut < foot) box.style.maxHeight = Math.max(0, Math.floor(cut - top)) + 'px';", ''],
@@ -2224,7 +2248,7 @@ const MUTANTS = [
   ['the ember stands still', 'src/shell/widgets/action-bar.js', "style.height = (Math.round((1 - left / r.cdMs) * 1000) / 10) + '%';", "style.height = '50%';"],
   ['a slot that comes back builds a new icon', 'src/render/paint.js', '  const el = k ? (m.get(k) || build()) : null;', '  const el = k ? build() : null;'],
   ['a loot line that comes back is built again', 'src/shell/widgets/analyzer.js', '    keep: true,\n', ''],
-  ['an atlas is decoded once per caller', 'src/world/atlas.js', 'return heldImage(o.doc, urlOf(o, atlasPaths(set).image));', "return heldImage(o.doc, urlOf(o, atlasPaths(set).image) + '&n=' + Math.random());"],
+  ['an atlas is decoded once per caller', 'src/world/atlas.js', 'return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url));', "return atlasImageUrl(o, set).then((url) => heldImage(o.doc, url + '&n=' + Math.random()));"],
   ['the phone bar keeps the whole panel (HS-22)', 'src/styles/hunt.css', '  .hb-pl-more { position: fixed;', '  .hb-pl-more { display: contents; } .hb-xx { position: fixed;'],
   ['the desktop bar keeps the settings form open (HS-12)', 'src/styles/hunt.css', 'transform: translateY(8px); visibility: hidden;', 'transform: translateY(8px); visibility: visible;'],
   ['the phone hub keeps the big medal (HS-22)', 'src/styles/hunt.css', '  .hb-medal { width: 72px; height: 72px; align-self: center; }', '  .hb-medal { width: 88px; height: 88px; align-self: center; }'],

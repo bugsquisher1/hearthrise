@@ -1,0 +1,31 @@
+{
+ "conc": 2,
+ "jobs": {
+  "slime-attack-north": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "slime/attack/north",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/slime/north.png"
+    },
+    "action": "seen from behind, the slime rears up tall and slams its whole body forward and down away from the viewer, then pulls back into its shape, it keeps facing the same way, the same colours throughout",
+    "frame_count": 6,
+    "no_background": true
+   }
+  },
+  "rat_king-attack-south": {
+   "path": "/animate-with-text-v3",
+   "max": 10,
+   "out": "rat_king/attack/south",
+   "body": {
+    "first_frame": {
+     "$file": "d5-sx/stills/rat_king/south.png"
+    },
+    "action": "the rat king swings his sceptre down at the target in front of him and brings it back, facing the viewer the whole time, both feet planted, the same colours throughout",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

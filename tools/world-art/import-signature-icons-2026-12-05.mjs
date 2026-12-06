@@ -21,12 +21,17 @@ import { isMain } from '../../tests/_is-main.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
 export const PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'a1-batch', 'picks');
+/** The second round's picks (d8-s4, read at x8 beside the shipped one): only where one beats it. The Charred Sabre's c48 has the orange ember cracks its
+    brief names ("glowing ember cracks along the edge"); the shipped pick's cracks are dull red. The other 45 stay: the second round's candidates are the
+    same drawings with small changes (read at x3: g1 to g5 and the named sheet, whose slots do not follow their ids; the necks and the Trait groups were not read), none clearly better. */
+export const PICKS_S4 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd8-s4', 'picks');
+const SECOND = new Set(['charred_sabre']);
 
 /** Every Signature's piece, in the data's order. */
 export const SIGNATURE_PICK_IDS = Object.freeze((Array.isArray(SIGNATURES) ? SIGNATURES : Object.values(SIGNATURES)).map((s) => s.id));
 
 /** One Signature's icon from its pick, finished and checked. */
-export const signaturePick = (id) => iconOf(id, PICKS);
+export const signaturePick = (id) => iconOf(id, SECOND.has(id) ? PICKS_S4 : PICKS);
 
 function main() {
   const check = process.argv.includes('--check');

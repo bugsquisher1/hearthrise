@@ -117,7 +117,7 @@ export function pickCardsHtml(picked) {
       /* its accessible name is the weapon and what it does, never the whole card read run together (QA pass 6) */
       + ' aria-label="' + esc(r.name + ', ' + r.does) + '">'
       + '<b>' + esc(r.name) + '</b>' + (r.mark ? ' <span class="hero-way-mark">' + esc(r.mark) + '</span>' : '')
-      + '<span class="hero-way-does">' + esc(r.does) + sepHtml() + esc(r.uses) + '</span>'
+      + '<span class="hero-way-does">' + esc(r.does) + (r.uses ? sepHtml() + esc(r.uses) : '') + '</span>'
       + (r.tag ? '<span class="hero-way-tag">' + esc(r.tag) + '</span>' : '')
       + (r.cost ? '<span class="hero-way-cost">' + esc(r.cost) + '</span>' : '')
       + '</button>').join('') + '</div>';

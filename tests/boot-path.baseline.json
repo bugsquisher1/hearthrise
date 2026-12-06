@@ -468,6 +468,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134851,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
       }
     ],
     "town": [
@@ -1558,6 +1566,30 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807851,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: hunt scene/timeline fixes QA 12-06 #2 #6 #7 #8 (mid-step swing, far-correction fade, engaged-only S12, track pace)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807959,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: a monster's ranged shot draws a projectile (Tyler 12-06 kobolds), +0.1 KB"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808256,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
       }
     ]
   }

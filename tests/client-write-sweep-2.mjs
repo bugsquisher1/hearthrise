@@ -440,7 +440,7 @@ async function run({ patches } = {}) {
       + 'renders in step, which would be a silent half-write');
 
     // RENAME — the UPDATE path, i.e. the privilege the dead grant carried.
-    const r2 = await claim(UID, 'Ironvale Keep');
+    const r2 = await claim(UID, 'Keep');
     ok(r2 && r2.ok === true && r2.renamed === true,
       `C4: the rename path (UPDATE) failed after the sweep: ${JSON.stringify(r2)}`);
     const [{ c }] = (await db.query(
@@ -448,7 +448,7 @@ async function run({ patches } = {}) {
     ok(c === 'ironvale keep', `C4: the rename did not move the primary key (canonical=${c})`);
 
     // The namespace still arbitrates: a second player cannot take a held name.
-    const r3 = await claim(UID2, 'Ironvale Keep');
+    const r3 = await claim(UID2, 'Keep');
     ok(r3 && r3.ok === false && r3.error === 'taken',
       `C4: a rival's claim on a held name returned ${JSON.stringify(r3)}, expected taken. The `
       + 'sweep must not have loosened the one property this table exists for.');

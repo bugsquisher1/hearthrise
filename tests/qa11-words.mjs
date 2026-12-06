@@ -143,7 +143,7 @@ async function pure(base) {
     const is = (p, id, ref) => p.id === id && p.ref && (p.ref.room === ref || p.ref.sign === ref);
     const plate = (p) => (p.find((x) => is(x, 'signpost', 'deed')) || {}).plate;
     const camp = draw(own(0, [false, false], [])), deed = draw(own(1, [true, false], ['melee'])), none = HS.boughtProps('home_cottage', HS.homeEnv(null, null, null).bought);
-    if (!plate(camp) || plate(camp).text !== "Wanderer's Cottage" || PROPERTY_TIERS[0].name !== "Wanderer's Cottage") fails.push('QW-HOME the first rung\'s sign reads ' + JSON.stringify(plate(camp)));
+    if (!plate(camp) || plate(camp).text !== "Cottage" || PROPERTY_TIERS[0].name !== "Cottage") fails.push('QW-HOME the first rung\'s sign reads ' + JSON.stringify(plate(camp)));
     if (!plate(deed) || plate(deed).text !== PROPERTY_TIERS[1].name) fails.push('QW-HOME a deed\'s sign reads ' + JSON.stringify(plate(deed)));
     const n = (p, id, ref) => p.filter((x) => is(x, id, ref)).length;
     if (n(camp, 'crates', 'chest') !== 0 || n(camp, 'dummy', 'dummy') !== 0 || n(deed, 'crates', 'chest') !== 1 || n(deed, 'dummy', 'dummy') !== 1) fails.push('QW-HOME the crates and the dummy drawn: ' + JSON.stringify([n(camp, 'crates', 'chest'), n(camp, 'dummy', 'dummy'), n(deed, 'crates', 'chest'), n(deed, 'dummy', 'dummy')]));

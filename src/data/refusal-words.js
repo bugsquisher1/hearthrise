@@ -265,7 +265,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   house_dummy: Object.freeze({
     quote_changed: 'Price changed, check it and try again',
-    no_home: 'Requires the Hearthside Homestead',
+    no_home: 'Needs a House (House → Deed)',
     insufficient_gold: 'Not enough gold',
     dummy_max: 'Every skill unlocked',
     already_owned: 'Already unlocked',
@@ -469,12 +469,12 @@ export const REFUSAL_WORDS = Object.freeze({
   start_kit: 'Shop doesn\'t buy starting kit',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
-  prereq_property_tier: 'Requires the next home',
+  prereq_property_tier: 'Needs a bigger home (House → Deed)',
   prereq_item: 'Requires a plan',
   unlock_daily_cap: 'Daily building limit reached',
   already_built: 'Chest already built',
   needs_previous_chest: 'Build the previous chest first',
-  needs_property_tier: 'House too small for that chest',
+  needs_property_tier: 'Needs a bigger home (House → Deed)',
   unknown_chest: 'Unknown chest',
   version_conflict: 'Hero changed, check the price and try again',
   quote_changed: 'Prices changed, check the total and try again',

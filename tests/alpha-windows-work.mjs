@@ -500,7 +500,7 @@ async function checks(overrides, shots, opts) {
         e.inventory = { bone_chips: 12, rat_tail: 31, venom_sac: 3, chalked_fire_rune: 40, turnip_juice: 9, cooked_shrimp: 5, stone_maul: 1 };
         e.shop = Object.assign({}, e.shop, { bids: { bone_chips: 5, rat_tail: 6, venom_sac: 40, turnip_juice: 6, cooked_shrimp: 3, stone_maul: 20 } });
         /* the deed names Venom Sac, a Junk drop no recipe spends: only the House's own word keeps it from Sell all junk */
-        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Stonecross Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
+        e.home = { tier: 2, rooms: [], tiers: [{ offer: 'property.manor', name: 'Manor', tier: 3, need: 2, owned: false, gold: 10000, items: { oak_plank: 6, silk_thread: 8, venom_sac: 2 } }] };
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       const say = (q) => page.evaluate((x) => { const el = document.querySelector(x); return el ? el.textContent : null; }, q);

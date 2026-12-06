@@ -962,15 +962,15 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **How it plays:** the House window says which deed you own and what it opens. The Home tab is the cottage you live in, and what you build there (the Garden, the Cellar, the training dummy, the hall's works) is what changes in it.
 
-**Ruled: a look for each deed is not needed for the first build.** None of the ten directions or the first-build targets asks for one. A deed's use is beds, rooms, chests and works, and those already show. The loader is ready (`src/world/home-scene.js homeMapFor` reads the server's rung, `HOUSE_TEMPLATES` is one row a look), so a look is a map and a row later and nothing is lost by waiting. It is a real gap for the next patch: a Stonecross Manor is 150,000 gold and a Hearthrise Castle 2,500,000, and neither changes the picture.
+**Ruled: a look for each deed is not needed for the first build.** None of the ten directions or the first-build targets asks for one. A deed's use is beds, rooms, chests and works, and those already show. The loader is ready (`src/world/home-scene.js homeMapFor` reads the server's rung, `HOUSE_TEMPLATES` is one row a look), so a look is a map and a row later and nothing is lost by waiting. It is a real gap for the next patch: a Manor is 150,000 gold and a Castle 2,500,000, and neither changes the picture.
 
-**The smallest honest option, one client lane, no art:** (1) one `signpost` (a sprite the scene already draws) at the lane's gate, its plate the deed's name from the server's rung, no plate while the rung is unknown. (2) The first rung's name agrees with its picture: "Wanderer's Camp" becomes "Wanderer's Cottage" (`src/data/homestead-tiers.js`, the one place it stands). Do both or neither: a plate that says Camp over a walled cottage is worse than today.
+**The smallest honest option, one client lane, no art:** (1) one `signpost` (a sprite the scene already draws) at the lane's gate, its plate the deed's name from the server's rung, no plate while the rung is unknown. (2) The first rung's name agrees with its picture: "Wanderer's Camp" becomes "Cottage" (`src/data/homestead-tiers.js`, the one place it stands). Do both or neither: a plate that says Camp over a walled cottage is worse than today.
 
 **Never:** the 64x64 deed exteriors inside the painted interior. They are another perspective and another grid (the art rule: styles are never mixed), and a house standing inside a house reads as a bug.
 
-**Next patch, not now:** three looks, cottage (to the Farmstead), manor (Stonecross Manor) and castle (Ironvale Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
+**Next patch, not now:** three looks, cottage (to the Farmstead), manor (Manor) and castle (Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
 
-**Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the Hearthside Homestead (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads Hearthside Homestead. Nothing else on the screen is named by this change.
+**Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the House (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads House. Nothing else on the screen is named by this change.
 
 ## 14. Where the Tower's first key stands (2026-12-02, designer, lane/qa9-far; QA pass 10 player A)
 
@@ -1085,7 +1085,7 @@ Krell's enrage alone meets Steady, but then every party wins on the food a step 
 
 ## 19. The Home, built (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F7)
 
-Section 13's smallest honest option is built: the signpost on the lane with the deed's name from the server's rung, and "Wanderer's Cottage". **Ruled: what was bought shows.** A chest is a thing in the house, so each built chest stands as a stack of crates by the wall (tap: Storage), and the dummy stands in the yard once a skill of it is bought (tap: Training). No art: `signpost`, `crates` and `dummy` are sprites the home's sheet already draws. Nothing stands before the server has said it (`home`, `depot`, `training`). The floor's look for each deed stays next patch's (section 13).
+Section 13's smallest honest option is built: the signpost on the lane with the deed's name from the server's rung, and "Cottage". **Ruled: what was bought shows.** A chest is a thing in the house, so each built chest stands as a stack of crates by the wall (tap: Storage), and the dummy stands in the yard once a skill of it is bought (tap: Training). No art: `signpost`, `crates` and `dummy` are sprites the home's sheet already draws. Nothing stands before the server has said it (`home`, `depot`, `training`). The floor's look for each deed stays next patch's (section 13).
 
 ## 20. The small words (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F5, F6, F8)
 
@@ -1363,7 +1363,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 
 ### 22.9 Gold with nowhere to go, the shield, and 80 hours of bronze (BUILT 2026-12-03, designer, lane/pace-20plus; QA pass 13 B)
 
-**How it plays:** at 20 the list sends your four to Mosslight Glade, at 32 the Warrens, and you never hunt bronze for three days because it pays a little more. Back in town with 34,000 gold at Level 8, the card reads "Next buy: Hearthside Homestead (400 gp) · Needs Copper Ore 20 and Normal Log 30". A tank at 12 in a Practice Shield reads "Next upgrade: Ironbound Shield (shield)", and Show opens the Glade.
+**How it plays:** at 20 the list sends your four to Mosslight Glade, at 32 the Warrens, and you never hunt bronze for three days because it pays a little more. Back in town with 34,000 gold at Level 8, the card reads "Next buy: House (400 gp) · Needs Copper Ore 20 and Normal Log 30". A tank at 12 in a Practice Shield reads "Next upgrade: Ironbound Shield (shield)", and Show opens the Glade.
 
 - **The road (the Recommended tag, Next ground, Needs you, the coach: one answer).** A ground a company has outgrown (its Level past the band's top) is recommended only where no ground further along pays 0.75 of the best (`NEXT_BAND_PM`, `src/shell/hunt-list.js`). MEASURED on the new rows: the four is sent to Wickstead or the Sewer to 19, the Glade 20 to 31 (0.76 to 0.88 of the best, 0.89 of its XP: 0.76 to 0.78 where it holds the Sewer's Depth 20 and the Glade is new), the Warrens 32, the Ford 45, the Slake 50, the Barrows 55, Pyre Field 70, Krell's Hold 85, and every lone way the Glade from 16 to 20 up to 44. The Barrows are recommended for the first time (0.41 of a reference hour before, 0.71 to 0.81 now). The pay it gives up is a quarter of an hour's at most, nearly all of it gold, and the next tier's gear is what it buys. "Better gear" stays the second question and now agrees with the first from 20. `tests/ground-advice.mjs` GA-ROAD. When the coin rows above are set it is a tenth.
 - **The sink was there and never offered.** The House holds 11.6M of gold (deeds 400, 25,000, 150,000, 600,000, 2,500,000; rooms 8.3M), bought hunting blocks about 55,000 and 82,000 a hero a day, and the Works after it. Two lines of one file hid it: "Next buy" answered with a drop ("Next upgrade: Iron Gauntlets, Mosslight", Levels 15 to 30) before it looked at anything gold buys, and it named no deed whose materials were not in hand, so an account with no Mining or Woodcutting job was never told of a House. Both are fixed in `src/shell/next-buy.js`: what gold buys now comes first, then the deed it covers with what it waits on, then the find, then a block.
@@ -1411,7 +1411,7 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 ### 23.1 Where gold sits in the first weeks
 
-**How it plays:** your first gold buys the Hearthside Homestead (26,000) once your first Mining and Woodcutting jobs bring its ore and logs. Each next room, chest and deed is a few hours to a day of your company's pay, so from Level 5 to 30 there is always a named thing to save for. Past that, when your purse holds 3 days of pay, the coach offers bought hunting time, and the Keep, the works and the glow wait further on.
+**How it plays:** your first gold buys the House (26,000) once your first Mining and Woodcutting jobs bring its ore and logs. Each next room, chest and deed is a few hours to a day of your company's pay, so from Level 5 to 30 there is always a named thing to save for. Past that, when your purse holds 3 days of pay, the coach offers bought hunting time, and the Keep, the works and the glow wait further on.
 
 **Found (QA pass 14 B):** 587,000 gold alone at Level 36 on day 8, a four 300,000 to 400,000 a day, and the House said 400. Its first rows were priced when the first grounds paid about 1/30 of the wage (the `homestead-tiers.js` header asked to read them again when those grounds joined the Danger scale). They have, so a Level 10 hour pays 13,400 and the whole first House cost 87,000: one morning of a four.
 
@@ -1450,7 +1450,7 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 ### 23.5 The Homestead deed is gold alone (QA pass 15 A; designer, lane/qa15-econ, 2026-12-04)
 
-**How it plays:** after the first party hunt the House reads "Hearthside Homestead · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
+**How it plays:** after the first party hunt the House reads "House · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
 
 **Found (QA pass 15 A, build 4c883f4d7c):** a four held 486,449 gold on day 1 and 1,052,364 on day 3 with nothing bought. The deed asked for 20 Copper Ore and 30 Normal Log. Every room, chest and the dummy sat behind it, and a company hunts its first day before any hero works (a hero hunts or works, never both), so day 1 had nothing open. The 23.1 model bought the whole first House on day 1 because it never asked for the goods, and it left the dummy out.
 

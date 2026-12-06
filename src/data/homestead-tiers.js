@@ -67,14 +67,14 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "camp",
     "step": 1,
-    "name": "Wanderer's Cottage",
+    "name": "Cottage",
     "plots": 2,
     "rooms": []
   },
   {
     "id": "homestead",
     "step": 1,
-    "name": "Hearthside Homestead",
+    "name": "House",
     "plots": 4,
     "rooms": [
       "kitchen",
@@ -84,7 +84,7 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "farmstead",
     "step": 10,
-    "name": "Fieldworth Farmstead",
+    "name": "Farmstead",
     "plots": 6,
     "rooms": [
       "workshop",
@@ -95,7 +95,7 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "manor",
     "step": 30,
-    "name": "Stonecross Manor",
+    "name": "Manor",
     "plots": 8,
     "rooms": [
       "library"
@@ -104,7 +104,7 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "keep",
     "step": 55,
-    "name": "Ironvale Keep",
+    "name": "Keep",
     "plots": 10,
     "rooms": [
       "shrine",
@@ -114,7 +114,7 @@ export const PROPERTY_TIERS = Object.freeze([
   {
     "id": "castle",
     "step": 90,
-    "name": "Hearthrise Castle",
+    "name": "Castle",
     "plots": 12,
     "rooms": []
   }

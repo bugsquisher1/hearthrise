@@ -58,9 +58,9 @@ const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-enve
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const SECTIONS = {
   home: { tier: 1, tiers: [
-    { offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, gold: 400, items: { normal_log: 30 }, need: 0, owned: true },
-    { offer: 'property.farmstead', name: 'Fieldworth Farmstead', tier: 2, gold: 2500, items: { oak_log: 40, copper_ore: 5 }, need: 1, owned: false },
-    { offer: 'property.manor', name: 'Stonecross Manor', tier: 3, gold: 10000, items: { iron_ore: 40 }, need: 2, owned: false }],
+    { offer: 'property.homestead', name: 'House', tier: 1, gold: 400, items: { normal_log: 30 }, need: 0, owned: true },
+    { offer: 'property.farmstead', name: 'Farmstead', tier: 2, gold: 2500, items: { oak_log: 40, copper_ore: 5 }, need: 1, owned: false },
+    { offer: 'property.manor', name: 'Manor', tier: 3, gold: 10000, items: { iron_ore: 40 }, need: 2, owned: false }],
   rooms: [
     /* the Garden is the one room the Homestead opens that the bench cut keeps (homestead-tiers.js HELD_HOME_ROOMS holds the Kitchen) */
     { room: 'garden', name: 'Garden', level: 1, rungs: 5, opens: 1, rung_name: 'Kitchen Garden',
@@ -152,13 +152,13 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         if (errors.length) fails.push('HW-1 console errors: ' + errors.join(' | ').slice(0, 300));
         const head = (await txt(page, '.hw-house-name')) + ' / ' + (await txt(page, '.hw-house-note'));
-        if (!/Hearthside Homestead/.test(head) || !/Shared house · /.test(head)
+        if (!/House/.test(head) || !/Shared house · /.test(head)
           || !/Gold: shared purse · Materials: Tyler's bag, then Storage/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
         // HW-2
         const deed = await lines(page, '.hw-deed');
         if (deed.length !== 3 || !/Owned/.test(deed[0].t) || deed[0].btn !== 'none'
           || !/Opens the Cellar/.test(deed[1].t) || !/2,500 gp/.test(deed[1].t) || deed[1].btn !== 'off' || !deed[1].short.some((m) => /Oak Log/i.test(m))
-          || deed[1].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[2].t) || deed[2].btn !== 'none' || !/After the Fieldworth Farmstead/.test(deed[2].t)) {
+          || deed[1].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[2].t) || deed[2].btn !== 'none' || !/After the Farmstead/.test(deed[2].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }
         /* HW-7 the Farmstead: 40 oak logs against none in the bag + 30 in Storage is short; the copper is in the bag. */
@@ -167,7 +167,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
         if (!/Hearthstone, 1 of 5 · Nothing to build yet/.test(by('Kitchen').t) || /cooking|Iron Stove|gp/.test(by('Kitchen').t) || by('Kitchen').btn !== 'none') fails.push('HW-3 the held Kitchen reads ' + JSON.stringify(by('Kitchen')));
-        if (!/Opens with the Fieldworth Farmstead/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
+        if (!/Opens with the Farmstead/.test(by('Cellar').t) || by('Cellar').btn !== 'none') fails.push('HW-3 the Cellar reads ' + JSON.stringify(by('Cellar')));
         // The Garden has a purpose (game-designer ruling 2026-10-22): its rung is offered and says what it builds,
         // on the ONE field the account's heroes share (Tyler 2026-10-23, 2026-12-14-shared-farm.sql).
         if (!/Kitchen Garden, 1 of 5: 1 more shared farm bed · Next: Herb Rows, 2 more shared farm beds/.test(by('Garden').t) || by('Garden').btn === 'none' || !/600 gp/.test(by('Garden').t)) fails.push('HW-3 the Garden reads ' + JSON.stringify(by('Garden')));
@@ -198,7 +198,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
         await idle(page);
         const ub = sent(s, (c) => c.name === 'hr-accrue' && c.body.verb === 'unlock_buy');
         if (ub.length !== 1 || ub[0].body.offer !== 'room.garden.2' || Object.keys(ub[0].body).some((k) => /price|gold|cost/i.test(k))) fails.push('HW-5 Pay sent ' + JSON.stringify(ub.map((c) => c.body)));
-        if (!/^Requires the next home/.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
+        if (!/^Needs a bigger home \(House → Deed\)/.test(await txt(page, '.hh-intent-msg') || '')) fails.push('HW-5 the refusal reads ' + JSON.stringify(await txt(page, '.hh-intent-msg')));
         // HW-7 the confirmation names the order; HW-8 the server's shortfall in its own numbers
         await press(page, W + '.hw-rooms > li:first-child [data-hs-act="house-ask"]', 'HW-7');
         const note = await txt(page, '.hw-confirm-note') || '';

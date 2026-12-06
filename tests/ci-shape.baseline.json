@@ -351,6 +351,8 @@
     "node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate": "in-page-9",
     "node tests/early-pace.mjs": "in-page-9",
     "node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate": "in-page-9",
+    "node tests/hunt-restock-storage.mjs": "in-page-9",
+    "node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate": "in-page-9",
     "node tests/party-pay.mjs --keep-world": "in-page-9",
     "node tools/mutant-gate.mjs node tests/party-pay.mjs --mutate --reuse-world": "in-page-9",
     "node tools/gen-signature-drops.mjs --check": "in-page-9",

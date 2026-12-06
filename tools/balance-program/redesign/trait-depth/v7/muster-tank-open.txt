@@ -3,13 +3,13 @@ V1 on muster_barrows (6 seeds x 10 h, held step read from hour 4; step 0 = the g
 levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       671.3 +- 4.8     -5.3  48.5  80.9   10.4    1.6       2     49.6      0     0  6 (0/0/6)                       6  {"hold":1943,"climb":955,"fall":72}
+base:steady       680.2 +- 6.7      7.1  42.6  80.5    9.8    1.3       2     48.8      0     0  2 (0/0/2)                       6  {"hold":1897,"climb":963,"fall":60}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       1.0302x  sd 0.0199  n 6  window 6 h  seeds 1.0258 1.0058 1.0613 1.0176 1.0451 1.0256
+  base:steady       1.0668x  sd 0.0304  n 6  window 6 h  seeds 1.1022 1.0634 1.0722 1.0603 1.0139 1.089
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L60  coin 15681 +- 268  income 18098 +- 355  store 2799  kit share 0.15 (meal 265, drink 1161, charge 585, shot 788)  loot by band: common 252, uncommon 159, scarce 2007, other 0  n 6
+  base:steady       L60  coin 16092 +- 299  income 18584 +- 273  store 2839  kit share 0.15 (meal 275, drink 1184, charge 590, shot 790)  loot by band: common 253, uncommon 165, scarce 2073, other 0  n 6
 
 power moves (paired seeds): the held step at the changed power minus at base
 
@@ -17,21 +17,21 @@ the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), 
   base:steady       tank 0.934  bow 0.06  mage 0.001  healer 0.005
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       tank dps 11.4 land 57.97% hit 33.3 (6368.5/h) | bow dps 18.86 land 81.68% hit 26.44 (515.5/h) | mage dps 22.33 land 79.23% hit 27.02 (8.17/h) | healer dps 11.33 land 87.98% hit 52.27 (23.33/h)
-                    barrow_pikeman(swarm) 178.6/h 36.3 s 633 | cairn_wight(stalker) 84/h 37 s 275 | muster_knight(brute) 84/h 50.2 s 853 | captain_hask(brute) 6.9/h 155.2 s 2803
-                    broke off by: fall:barrow_pikeman@0 45, fall:muster_knight@0 24, fall:captain_hask@0 2, fall:cairn_wight@0 1
+  base:steady       tank dps 11.52 land 57.92% hit 33.88 (6413.33/h) | bow dps 18.89 land 81.97% hit 27.17 (516.67/h) | mage dps 22.37 land 80.08% hit 23.08 (8.17/h) | healer dps 11.35 land 87.83% hit 54.91 (20.17/h)
+                    barrow_pikeman(swarm) 175.8/h 37.2 s 659 | cairn_wight(stalker) 82.6/h 37.9 s 285 | muster_knight(brute) 82.8/h 51 s 879 | captain_hask(brute) 6.8/h 157.7 s 3043
+                    broke off by: fall:barrow_pikeman@0 44, fall:muster_knight@0 16
 
 what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
-  base:steady       tank dealt {"brute":456,"swarm":349,"stalker":195} taken {"none":1000} | bow dealt {"stalker":357,"swarm":343,"brute":300} taken {"none":1000} | mage dealt {"swarm":402,"brute":370,"stalker":228} taken {"none":1000} | healer dealt {"brute":429,"swarm":351,"stalker":220} taken {"none":1000}
+  base:steady       tank dealt {"brute":456,"swarm":348,"stalker":196} taken {"none":1000} | bow dealt {"stalker":358,"swarm":342,"brute":300} taken {"none":1000} | mage dealt {"swarm":403,"brute":370,"stalker":227} taken {"none":1000} | healer dealt {"brute":428,"swarm":352,"stalker":220} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 72.6 (depth 16)  free 85  spell 857  food 58  taken 19.92 pm/s
+  base:steady       abs 74.3 (depth 17)  free 82  spell 859  food 59  taken 20.4 pm/s
 
 the worn Traits (--traits theory, lane/traits-in-engine): by seat, each Trait's hold share of its own channel's events (rank 3; party-wide ones on every hero they reach)
-  base:steady       tank    blows 133636, struck 221405, heals 6520 | slack_water 0.367, captains_due 0.24, first_rank 0.211, numbed 0.139, snuffed 0.124, bailey_stand 0.082, scorched_grip 0.024
-  base:steady       bow     blows 201267, struck 25259, heals 0 | slack_water 0.351, file_breaker 0.285, numbed 0.253, first_rank 0.218, captains_due 0.158, scorched_grip 0.001
-  base:steady       mage    blows 219438, struck 387, heals 0 | file_breaker 0.402, slack_water 0.339, captains_due 0.166, numbed 0.134, first_rank 0.054
-  base:steady       healer  blows 140466, struck 1243, heals 94342 | slack_water 0.365, rams_head 0.354, numbed 0.327, first_rank 0.228, captains_due 0.172
+  base:steady       tank    blows 134218, struck 222757, heals 6973 | slack_water 0.347, last_file 0.333, scorched_grip 0.274, captains_due 0.24, first_rank 0.212, numbed 0.138, snuffed 0.125, carters_flight 0.002
+  base:steady       bow     blows 201572, struck 25422, heals 0 | slack_water 0.335, file_breaker 0.284, numbed 0.254, first_rank 0.217, captains_due 0.158, scorched_grip 0.014, carters_flight 0.004
+  base:steady       mage    blows 219838, struck 406, heals 0 | file_breaker 0.404, slack_water 0.322, tarred_through 0.195, captains_due 0.166, numbed 0.165, carters_flight 0
+  base:steady       healer  blows 140432, struck 1060, heals 96320 | rams_head 0.354, slack_water 0.35, first_rank 0.228, captains_due 0.171, long_rite 0.025
 
-wall 96 s
+wall 62 s

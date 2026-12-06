@@ -3,35 +3,35 @@ V1 on hasks_ford (6 seeds x 6 h, held step read from hour 4; step 0 = the ground
 levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
 held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
 cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
-base:steady       601.7 +- 6.3      2.3  97.9   100    2.9    0.2     0.4     67.1      0     0  0 (0/0/0)                       2  {"hold":2239,"climb":171,"fall":3}
+base:steady       608.5 +- 3.9     -0.7  92.1   100    2.6    0.2     0.7     66.2      0     0  0 (0/0/0)                       2  {"hold":2196,"climb":179,"fall":2}
 
 pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
-  base:steady       1.0567x  sd 0.0284  n 6  window 2 h  seeds 1.0473 1.0036 1.0624 1.0774 1.074 1.0754
+  base:steady       1.0879x  sd 0.0195  n 6  window 2 h  seeds 1.0596 1.0985 1.0728 1.115 1.088 1.0933
 
 gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
-  base:steady       L52  coin 13125 +- 146  income 15328 +- 229  store 2938  kit share 0.19 (meal 195, drink 1425, charge 564, shot 754)  loot by band: common 531, uncommon 237, scarce 1436, other 0  n 6
+  base:steady       L52  coin 13448 +- 208  income 15721 +- 318  store 2953  kit share 0.19 (meal 195, drink 1435, charge 566, shot 757)  loot by band: common 542, uncommon 246, scarce 1484, other 0  n 6
 
 power moves (paired seeds): the held step at the changed power minus at base
 
 the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
-  base:steady       hammer 0.678  bow 0.1  mage 0.107  healer 0.115
+  base:steady       hammer 0.678  bow 0.1  mage 0.106  healer 0.115
 
 the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
-  base:steady       hammer dps 18.5 land 67.42% hit 30.43 (5687.67/h) | bow dps 17.44 land 93.85% hit 53.16 (480.67/h) | mage dps 21.9 land 83.02% hit 24.7 (1102.33/h) | healer dps 9.68 land 89.68% hit 41.88 (703/h)
-                    fordsunk(brute) 122.8/h 28.5 s 427 | banded_pikeman(swarm) 290.3/h 22.9 s 315 | ledger_wight(caster) 89.2/h 34.9 s 1181 | bannerman(warder) 33.5/h 32.4 s 185
-                    broke off by: fall:ledger_wight@2 2, fall:fordsunk@0 1
+  base:steady       hammer dps 18.58 land 67.4% hit 30.69 (5719.17/h) | bow dps 17.49 land 93.95% hit 52.95 (490.33/h) | mage dps 21.95 land 82.73% hit 24.76 (1106.83/h) | healer dps 9.73 land 89.58% hit 41.97 (712/h)
+                    fordsunk(brute) 121.1/h 29 s 439 | banded_pikeman(swarm) 286.2/h 23.3 s 323 | ledger_wight(caster) 87.9/h 35.7 s 1213 | bannerman(warder) 33/h 33.1 s 195
+                    broke off by: fall:banded_pikeman@0 2
 
 what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
-  base:steady       hammer dealt {"swarm":495,"brute":311,"caster":119,"warder":75} taken {"none":1000} | bow dealt {"swarm":447,"caster":274,"brute":219,"warder":59} taken {"none":1000} | mage dealt {"swarm":484,"caster":230,"brute":204,"warder":82} taken {"none":1000} | healer dealt {"swarm":381,"brute":360,"caster":186,"warder":73} taken {"none":1000}
+  base:steady       hammer dealt {"swarm":498,"brute":311,"caster":117,"warder":74} taken {"none":1000} | bow dealt {"swarm":446,"caster":276,"brute":218,"warder":59} taken {"none":1000} | mage dealt {"swarm":485,"caster":228,"brute":204,"warder":83} taken {"none":1000} | healer dealt {"swarm":378,"brute":362,"caster":187,"warder":73} taken {"none":1000}
 
 held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
 that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
-  base:steady       abs 45.2 (depth 12)  free 131  spell 827  food 42  taken 25.11 pm/s
+  base:steady       abs 47.3 (depth 13)  free 128  spell 830  food 42  taken 25.45 pm/s
 
 the worn Traits (--traits census:0, lane/traits-in-engine): by seat, each Trait's hold share of its own channel's events (rank 3; party-wide ones on every hero they reach)
-  base:steady       hammer  blows 118736, struck 138031, heals 2481 | keepers_carry 1, hasks_bargain 0.792, file_breaker 0.407, slate_hand 0.299, dunns_warning 0.264, lime_pit 0.224, slack_water 0.219, numbed 0.166, first_rank 0.131, tarred_through 0.039, scorched_grip 0.025, soft_scale 0, empty_wagon 0, full_wick 0, carters_flight 0, long_rite 0, captains_due 0, crag_shelter 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
-  base:steady       bow     blows 116324, struck 16240, heals 0 | file_breaker 0.334, soft_scale 0.303, slack_water 0.284, slate_hand 0.284, lime_pit 0.243, hasks_bargain 0.23, numbed 0.193, first_rank 0.154, tarred_through 0.016, full_wick 0.006, empty_wagon 0, keepers_carry 0, carters_flight 0, scorched_grip 0, long_rite 0, captains_due 0, crag_shelter 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
-  base:steady       mage    blows 129323, struck 32947, heals 0 | file_breaker 0.391, hasks_bargain 0.336, slate_hand 0.3, lime_pit 0.298, slack_water 0.296, soft_scale 0.289, numbed 0.179, first_rank 0.16, tarred_through 0.022, scorched_grip 0.017, crag_shelter 0.004, full_wick 0.002, empty_wagon 0, keepers_carry 0, carters_flight 0, long_rite 0, captains_due 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
-  base:steady       healer  blows 80880, struck 22697, heals 70893 | file_breaker 0.348, slack_water 0.296, dunns_warning 0.289, hasks_bargain 0.285, slate_hand 0.272, numbed 0.176, lime_pit 0.154, first_rank 0.152, crag_shelter 0.032, keepers_carry 0.024, tarred_through 0.014, full_wick 0.001, banded_oath 0.001, soft_scale 0, empty_wagon 0, carters_flight 0, scorched_grip 0, long_rite 0, captains_due 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       hammer  blows 119272, struck 138816, heals 2603 | keepers_carry 1, hasks_bargain 0.795, long_rite 0.515, file_breaker 0.41, tarred_through 0.302, scorched_grip 0.302, slate_hand 0.3, dunns_warning 0.261, lime_pit 0.224, slack_water 0.211, numbed 0.166, first_rank 0.131, carters_flight 0.057, soft_scale 0, empty_wagon 0, full_wick 0, captains_due 0, crag_shelter 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       bow     blows 116534, struck 16584, heals 0 | file_breaker 0.331, soft_scale 0.301, slate_hand 0.283, slack_water 0.278, lime_pit 0.244, hasks_bargain 0.237, tarred_through 0.198, numbed 0.192, first_rank 0.151, carters_flight 0.07, scorched_grip 0.014, full_wick 0.005, empty_wagon 0, keepers_carry 0, long_rite 0, captains_due 0, crag_shelter 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       mage    blows 129532, struck 32967, heals 0 | file_breaker 0.389, hasks_bargain 0.349, slate_hand 0.302, lime_pit 0.297, soft_scale 0.288, slack_water 0.288, tarred_through 0.24, numbed 0.181, first_rank 0.164, carters_flight 0.158, scorched_grip 0.11, crag_shelter 0.004, full_wick 0.002, empty_wagon 0, keepers_carry 0, long_rite 0, captains_due 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       healer  blows 81129, struck 22955, heals 71360 | file_breaker 0.344, hasks_bargain 0.294, slack_water 0.292, dunns_warning 0.291, slate_hand 0.27, long_rite 0.25, tarred_through 0.181, numbed 0.175, lime_pit 0.155, first_rank 0.149, carters_flight 0.117, crag_shelter 0.034, keepers_carry 0.025, scorched_grip 0.018, full_wick 0.001, banded_oath 0.001, soft_scale 0, empty_wagon 0, captains_due 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
 
-wall 57 s
+wall 34 s

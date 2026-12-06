@@ -282,10 +282,10 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 3 | Ram's Head | Weapon | +N% damage vs targets that resist your attack | Krell's Hold | Melee | Yes |
 | 4 | Worrier | Weapon | +N% damage vs bleeding targets | Pyre Field | Melee | Yes |
 | 5 | Snuffed | Weapon | Party: +N% damage vs chilled targets | Catacombs, Bone Wing | Melee | Later |
-| 6 | Last File | Shield | −N% damage taken below 40% health | Muster Barrows | Tank | Yes |
+| 6 | Last File | Shield | −N% damage taken below 70% health | Muster Barrows | Tank | Yes |
 | 7 | Bailey Stand | Shield | −N% damage taken vs bosses | Krell's Hold | Tank | Yes |
 | 8 | Barred Door | Shield | −N% damage taken while 2+ party members are below 70% health | Carter's Rest | Tank | Later |
-| 9 | Tarred Through | Body | −N% damage taken while 2+ enemies are casting | Krell's Hold | Tank | Yes |
+| 9 | Tarred Through | Body | −N% damage taken while an enemy is casting | Krell's Hold | Tank | Yes |
 | 10 | First Rank | Body | −N% damage taken above 90% health | Muster Barrows | Tank | Yes |
 | 11 | Pyre Tender | Body | +N% healing while 2+ party members are below 50% health | Pyre Field | Healer | Yes |
 | 12 | Empty Wagon | Legs | +N% healing below 30% mana | The Ox Road | Healer | Later |
@@ -296,13 +296,13 @@ N is the rank's number: about 1.5, 2.5 or 3.5 for ranks I to III. "Party:" Trait
 | 17 | Pauper's Share | Helmet | −N% damage taken while your healer is below 30% mana | Catacombs, Bone Wing | Tank | Later |
 | 18 | Floodmark | Boots | −N% damage taken while an enemy is casting on you | Catacombs, Flooded Wing | Ranger | Later |
 | 19 | Ledge Footing | Boots | +N% damage while no party member is below 70% health | Wyvern Roost | Ranger | Later |
-| 20 | Carter's Flight | Boots | −N% damage taken while the party is below 50% health | Carter's Rest | Healer | Later |
-| 21 | Scorched Grip | Gloves | +N% damage below 50% health | Pyre Field | Melee | Yes |
+| 20 | Carter's Flight | Boots | −N% damage taken while the party is below 75% health | Carter's Rest | Healer | Later |
+| 21 | Scorched Grip | Gloves | +N% damage below 70% health | Pyre Field | Melee | Yes |
 | 22 | Slate Hand | Gloves | +N% damage while an enemy is casting | Carter's Rest | Ranger | Later |
 | 23 | Behind the Bar | Gloves | +N% healing while you're below 50% health | Carter's Rest | Healer | Later |
 | 24 | Banked Coals | Belt | +N% spell damage below 30% mana | The Ox Road | Mage | Later |
 | 25 | Numbed | Belt | −N% damage taken from chilled enemies | Catacombs, Flooded Wing | Tank | Later |
-| 26 | Long Rite | Belt | +N% healing while the party is below 50% health | Pyre Field | Healer | Yes |
+| 26 | Long Rite | Belt | +N% healing while the party is below 80% health | Pyre Field | Healer | Yes |
 | 27 | Captain's Due | Cape | +N% damage vs bosses | Muster Barrows | Melee | Yes |
 | 28 | Raised Colors | Cape | Party: +N% damage vs bosses | Krell's Hold | Melee | Yes |
 | 29 | Crag Shelter | Cape | −N% damage taken below 30% mana | Wyvern Roost | Healer | Later |

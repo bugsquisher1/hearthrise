@@ -730,6 +730,41 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 
 **Tests:** `tests/drop-formula.mjs` DF-6 (live, Rares only: the server's own roll on every open Trait ground, Very Rare hours planted fast, finds no Very Rare and moves no Very Rare pity; 5 new mutants), `tests/hunt-core/trait-rules.mjs` `live`, `tests/trait-pieces-db.mjs` TP-2 as shipped (both doors; 3 new mutants), `tests/envelope-contract.mjs` (the lit `pieces` section), `tests/item-standing.mjs` IS-2 (the card's Trait lines; 3 new mutants), the 1136 and 1137 self-checks.
 
+### 8.13 The weak Traits read a state the reference company meets, ruled (2026-12-05, designer and systems, lane/trait-buffs)
+
+**How it plays.** A tank's Last File now cuts damage whenever the tank is below 70% health, not only in the last moments before a fall back. A healer's Long Rite helps whenever the party has taken a real hit. Each of these Traits now matters on an ordinary Steady hunt, not only on Bold.
+
+8.12 ruling 4 left six Traits worth no step on any Steady reference cell. The cloud balance run (`lane/cloud-balance-checks`, `trait-depth/v7/what-if-wider-whens/`) read two rounds of wider `when`s on its 40 cells. This lane sets five of them and re-reads V7 on the recorded 52 cells (census set 0, which holds all five, played again; sets 1 and 2 hold none of them and stand).
+
+| Trait | Rule | Tooltip at rank I | Why this line |
+|---|---|---|---|
+| Last File | own health below 70% | −1.5% damage taken below 70% health | 40% sat under Steady's fall back, so it never held (0 to 1% of hits). At 70% it holds on 32 to 38% of the tank's hits on four grounds |
+| Tarred Through | one enemy casting | −1.5% damage taken while an enemy is casting | The candidate's own rule (#9). Two casters at once is rare on every open ground (1 to 5%); one holds on 9 to 32% |
+| Scorched Grip | own health below 70% | +1.5% damage below 70% health | The front seat's Trait, read where the front seat lives: 17 to 41% on the front, under 20% behind it |
+| Long Rite | the party below 80% | +1.5% healing while the party is below 80% health | The sustained mass heal. 23 to 49% of the healer's heals on the Ford, the Slake and the Pyre Field, 3 to 7% on Muster and Krell's Hold |
+| Carter's Flight | the party below 75% | −1.5% damage taken while the party is below 75% health | Measured three ways: 70% held at most 28% (round 2), the cloud run's wider round 1 up to 79% (a resting state), 75% at most 43% (the Pyre Field's healer). 75% is the line that makes it a real retreat Trait and keeps it a condition |
+
+**Pyre Tender, ruled: its rule stays.** Neither a bigger number nor a different slot can place it, and a wider `when` is not the fix:
+- **The number.** On the 52 cells it is worth 0.08 steps at its best (the Pyre Field's healer) because two party members under half health holds on at most 1% of the healer's heals on Steady. A step needs about 12 times its rank III size, 120 steps against the gear slice's cap of 20 (`conditionalStepsMax`). No size inside the budget reaches one step.
+- **The slot.** It is the healer's only Trait worth anything on the body slot already, and the kit leaves it out by its KEY: it shares `mass_heal` with Long Rite (Tyler's twins, "they won't stack"), which is worth 4.65 steps on the same cell. Any slot it moves to keeps that key.
+- **So it is Long Rite's crisis twin.** Two heroes under half health is the moment a Bold party is about to lose someone, which Steady's fall back prevents. It stays the Bold Trait 8.12 ruling 4 named, and is read with the Bold cells before the Very Rare patch. If Bold shows it dominated by Long Rite there too, the fix is its question (a crisis Long Rite does not cover), not its size.
+
+**MEASURED** (`trait-depth/v7/run.sh` census set 0 on the 13 recorded fours, `v7.mjs --partial`; evidence `v7.txt`, `v7.json`):
+
+| Reading | Line | Before (8.12) | After |
+|---|---|---|---|
+| Always on (median hold over half) | none | none | none. The highest medians: Last File 36%, File Breaker 33%, Slack Water 26% |
+| Highest single hold, own seat | under half | Worrier 64% (axes on bleeders) | Last File 51% on one cell (Krell's Hold, the tank, the boss ground; 32 to 38% elsewhere). Long Rite is 92 to 94% on a front seat that wears it, whose only heals are its own while hurt; on the healer it is at most 49% |
+| On top (gate 6) | at most 25% | File Breaker 40% | File Breaker 38% (8.12 ruling 3 owns it). None of the five over 10% |
+| In the best kit | at most 40% | Slack Water 96%, File Breaker 52% | the same two, and Scorched Grip 46%: the only gloves Trait that rolls, so every kit that wears gloves takes it (8.4: the pool's question) |
+| Best on no cell | none | six | Bailey Stand (one shield cell) and Pyre Tender |
+
+**The best v0.3.0 kit, played again** (rank III, the same dice, `run.sh` open on the new census): Muster +14.2, +6.7 and +4.7 (tank, mixed, axes); the Ford +0.5, +5.5 and +5.8; the Slake +4.7 and +13.3; the Pyre Field +10.2 and +8.8; Krell's Hold +12.5 and +5.8 (se 0.5 to 3.9). Before: -0.3 to +8.3. The kit now buys up to about 14 steps on the hard grounds, still under one tier (about 16 steps, 3.1a; the gear slice's cap is 20), which is the band section 8 sets: a whole kit a tier up still beats a kit a tier down. Rank I and II, which players find first, are 40% and 70% of it.
+
+The pool reads wider: Tarred Through is in 35% of kits and beats First Rank on the body for the front seat in 18 of 23 cells, Carter's Flight in 33%, Long Rite in 15% (on top for 3 healers), Last File on top for 5 tanks.
+
+**Tests:** `tests/hunt-core/trait-rules.mjs` `wider-whens` (each of the five holds where its old line failed and fails just past its new line; every Trait's tooltip says the number its `when` reads; 4 mutants) and `wider-settle` (both paths: a Pyre Field four wearing the five names each on 40+ events of the real settle where the old lines made at most 13, and settles the same in 10-minute and 100-second windows; 1 mutant). No catalogue carries a `when` or a tooltip (`gen-trait-pieces`, `gen-carry-over`, `gen-flame-temper`, `gen-piece-value`, `gen-trades` all `--check` clean), so no migration. The edge's engine data moves (`traits.js`).
+
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 
 **How it plays.** Your heroes earn gold every hunt. Gold buys extra hunting time, your kit, Temper, imbuements, carry-over, a Blessing before a risky Bold hunt, a Talent reset, and your hall. Each price is a number of hours of pay at your hero's Level, so a reset or a Blessing feels the same at Level 30 and at Level 300.

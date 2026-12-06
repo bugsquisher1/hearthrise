@@ -399,11 +399,11 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134573,
+        "gzipBytes": 134598,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "lane/newcomer-polish: +74 B gzip, stylesheets every stage loads (the Risk pick's row beside Enter in the Hunts foot, the Details list's two-row floor on a 750x342 phone); the town +83 B more, the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
+        "why": "lane/newcomer-polish, measured on main 7489b59756 merged: sign-in +99 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot, the Details list's two-row floor at 750x342); town +182 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ],
     "town": [
@@ -1377,11 +1377,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 834433,
+        "gzipBytes": 834283,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/newcomer-polish: +74 B gzip, stylesheets every stage loads (the Risk pick's row beside Enter in the Hunts foot, the Details list's two-row floor on a 750x342 phone); the town +83 B more, the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
+        "why": "lane/trait-buffs: five Trait tooltips name their new lines (src/data/traits.js on the town stage: 3 bytes shorter as written, a few bytes more after gzip)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834465,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish, measured on main 7489b59756 merged: sign-in +99 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot, the Details list's two-row floor at 750x342); town +182 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ]
   }

@@ -79,8 +79,11 @@
       "fps": 12,
       "loop": false,
       "dirs": {
+        "s": 5,
+        "e": 5,
         "n": 5,
         "w": 5,
+        "se": 5,
         "sw": 5,
         "ne": 5,
         "nw": 5
@@ -185,8 +188,11 @@
         "nw": "art/world-src/gen-2026-11-09b/b7-pyre-bodies/charred_pikeman/death-seated/north-west"
       },
       "hit": {
+        "s": "art/world-src/gen-2026-12-05/d5-hits2/charred_pikeman/south lay 0 1 2 3 4",
+        "e": "art/world-src/gen-2026-12-05/d5-hits2/charred_pikeman/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-14/25-pyre-hits/charred_pikeman/hit2/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-14/25-pyre-hits/charred_pikeman/hit2/west lay 0 1 2 3 4",
+        "se": "art/world-src/gen-2026-12-05/d6-hits/charred_pikeman/south-east/script lay 0 1 2 3 4",
         "sw": "art/world-src/gen-2026-11-14/25-pyre-hits/charred_pikeman/hit2/south-west lay 0 1 2 3 4",
         "ne": "art/world-src/gen-2026-11-14/25-pyre-hits/charred_pikeman/hit2/north-east lay 0 1 2 3 4",
         "nw": "art/world-src/gen-2026-11-14/25-pyre-hits/charred_pikeman/hit2/north-west lay 0 1 2 3 4"

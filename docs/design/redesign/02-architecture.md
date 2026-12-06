@@ -518,6 +518,146 @@ The tutorial runs once for the account. No tip ever points at something hidden. 
 
 **8. Open questions.** Is Level 5 the right moment for the company, or is it sooner? Does a new player want to name and style three recruits, or take them and change them later? A blind first-hour play by a stranger answers both. The walk-through of every step against real data is owed when the content for it exists, since this package names no item or monster.
 
+## 8b. Onboarding and navigation (2026-12-06)
+
+The owner, 2026-12-06: "It's a great game, but it's not easy to understand what's going on as a fresh player. There's so much in the game already and a lot of navigation that isn't explained. It will turn a lot of people away." This section is the answer. It is a design, not a build. It was written after a blind play of a brand-new account on `origin/main` at 441c04e05 through `tools/qa/local-world.mjs`: sign-in to Level 14, about 9 hours of game time with skips, desktop 1280x720, and the first 15 minutes again on a phone at 922x423. The 69 screenshots are in `art/review/ux-onboarding-1206/` in the lane's worktree (that folder is not committed).
+
+**How it plays.**
+
+- You make one hero and land in town. The screen shows your hero, five icons with their names under them, and one line that says what to press. Nothing else asks for you.
+- You take Tamsin's rats, walk into the Mill Cellar and watch your hero fight. A minute in you hit Level 2 and the game shows you your first Talent. Twelve minutes in the Cellar is done and you are Level 5.
+- Three recruits walk in through the gate. One press takes all four of you into the Sewer. This is the best part of the first hour, so nothing stands between you and it.
+- A quarter of an hour into the Sewer the game tells you that you can close it. It says how long your party will hunt and when to come back.
+- When you come back there is one card for the whole party. It shows what you earned, up to three things that need you, and one button to carry on.
+- The first time a hero spends real gold at the store on runes or food, that card says so and shows you the job in town that makes them for less. That is how you meet crafting. You meet it because it saves you money, not because a menu had a Work button.
+- A new place shows up in the Town menu when you can use it. The next one that is coming is listed under it with its Level, so you always know something is ahead.
+- Any game word you don't know has the same small tip everywhere. Hover it or tap it.
+
+### 8b.1 What the blind play found
+
+Ranked by how likely each is to end a first session. "Shot" is the file number in `art/review/ux-onboarding-1206/`.
+
+| # | Moment | What a new player sees | Shot |
+|---|---|---|---|
+| 1 | Right after Recruit your party, Level 5 | Four heroes, an empty town, and no line saying what to do. The only card on screen is a stale one about a Talent point. The recruits read "No party", and the one hint is "Invite: right-click a player or a character tab" | 023, 024, 025 |
+| 2 | Forming the party | The way to bring your recruits is three separate buttons (Bring Yeva, Bring Hale, Bring Sabe) at the bottom of a hunt page that is 1,922 px tall in a 303 px view. Six screens of scrolling past drops, packs and prep | 028 |
+| 3 | The first screen in town | Eight icons with no names, a 20-slot bar with 14 empty slots, a fight panel (Target, Offensive, Chase, Distance), Chat open over a quarter of the town, three account links, two place tabs, and a card that says "Tamsin's tally (Q) → Take Giant Rats" before the player knows who Tamsin is | 003 |
+| 4 | Everything is open at minute one | The Town menu lists 11 places at Level 1 (Shop, Market, Storage, Tamsin's tally, Havora, Hearth, Farm, House, Training, Burning Tower, Hearth Chest). Counting tabs, a Level 1 hero can reach about 35 places. Tamsin's board lists tasks up to Level 85. The Sewer page shows a Level 25 boss and "Requires 10 Rat King wins" to a Level 5 hero | 037, 004, 029 |
+| 5 | The guidance disagrees with itself | The end card says "Next: Spend your talent points" after the points were spent for the player. The end card says the Sewer wants a party while Hunts says "Recommended: Meadowbrook Thicket". The Talent toast says "Open Talents" and the window that opens is called The Roads | 016, 013, 027 |
+| 6 | The first Talent | The first build choice in the game arrives as a toast that says it was already spent. One toast per hero per point, so a party Level stacks four. The point went into Turning Cut, which the bar showed as locked. The window's help line explains how to drag a map, not what a Talent is | 012, 013, 014, 033 |
+| 7 | Coming back after 8 hours | A screen with four Play buttons, one per hero, before anything else. Then the away card repeats the same party numbers four times with lines like "Store supplies/hr at Depth 18: 455". The approved design is one card for the party with totals first (section 9) | 056, 057 |
+| 8 | Crafting never connects | Work opens as one flat list of about 60 jobs and its help line is "Start a job, see the trades". A job blocks hunting and nothing says a hero works when the hunting day is over. The 292 Cooked Shrimp from the first job went to Storage and the next hunt bought food from the store anyway. In 8 hours away Hale spent 30,069 gp of 102,161 gp earned on store supplies and nothing said so | 035, 050, 052, 057 |
+| 9 | The end card buries its best part | The Back in town list (Equip, Sell junk, Always sell these, Bless) is the clearest thing in the first hour. It sits under a page of fight statistics in a card three screens tall. "Safe to close" is never said. Buying the Next buy puts it in the bag instead of on the hero | 016, 017, 021, 047 |
+| 10 | Words nobody explains | Depth, Risk, Stamina and its + button (211,904 gp for the party at Level 7), Inner Flame, Stoke, Vows, Crossroads, DPS and HPS, Set as next hunt, Dispatch loot, Key Ring. Each window's ? gives one line that repeats its title | 006, 046, 069, 013 |
+
+What worked and must be kept: hunting inside two minutes, the ring on the icon the card names, the card moving inside the window it sends you to, the Back in town presses, "Always sell these", the reason printed on a button that is off ("Working: Cook Shrimp. Stop the job first"), item tips with Comes from and Used for, and the party standing together in town after a hunt (shot 044). The phone pass was cleaner than the desktop one because its panels start folded (shots 060 to 067).
+
+Presses to the core actions today, from an idle town: start the recommended hunt 2, take a task 3 (2 with the key), start a job 2, buy the next upgrade 3 and then a trip to the bag to wear it, recruit and be hunting as four 9.
+
+### 8b.2 The plan: one thread, three places it shows
+
+The game already has the parts: the coach card and its ring, What next, the Path table (`src/data/the-path.js`), the Back in town list and Needs you. They were built one at a time and they don't talk to each other. The plan makes them one thing and takes away what competes with it. It adds no tour, no checklist screen and no new window.
+
+**1. One next step, and every surface says the same one.** The server's facts already pick the card a hero is on. One function answers "what is the next step for this party" and the coach card, the end card's gold button, the Recommended line in Hunts and the away card's first row all read it. They can never disagree again. In town during the first day there is always a step. Got it folds the card to its title. It doesn't leave the player with nothing.
+
+**2. The Path decides what the top bar shows.** Each Path row already names the windows it opens. The icon row and the Town and Social menus now read it: a window is listed once its row has opened for the account, read from what the server projects (Level, grounds hunted, recruits, the first stamina end). Under the open places the menu lists the next two that are coming, dimmed, as "Level 10 · Burning Tower". That line is the long game showing itself early. The Path's rule 6 stays true: Settings has Show every window, and with it on nothing is hidden. A window that is not shown yet does not answer its key. This is display only. It gates nothing on the server.
+
+**3. One help pattern: the glossary word.** Every game word has one row: the word, a tip of one or two short sentences, and its Book page. The word is drawn the same way wherever it is a label, and a hover or a tap shows the tip. A window's ? lists that window's words instead of repeating its title. The coach card that first uses a word reads the same row, and so does the Book. One source, so a word is explained once and the same everywhere.
+
+**4. The big moments happen in the world, in one press.** The recruits are met on the end card, not in the All characters window. One button takes the party to the Sewer. The first Talent is shown as a choice that was made for you with a way to change it, once for the party, not as four toasts. The first Rare of an account gets its own moment on screen.
+
+**5. The return is one card.** Totals, up to three rows that need you, Carry on. The hunt's analysis folds under Details. The make-or-buy row lives here.
+
+### 8b.3 The first day, step by step, walked against the live game
+
+Every name below was read off the screen in the blind play. "Holds" is what the player has from the steps before it.
+
+| # | Step | Holds going in | The one line | Shown for the first time |
+|---|---|---|---|---|
+| 1 | Create a hero, Club | Nothing | The weapon cards. Two lines each. The rune detail shows when a card is picked | The hero, 3,200 gp, 150 Cooked Shrimp, Power Strike |
+| 2 | Take Giant Rats on Tamsin's tally | Step 1 | "Tamsin pays you to kill rats. Take her task." Ring on Town, then on Tamsin's tally | Hunts, Inventory, Character, Town (Shop, Tamsin's tally), Menu, Book |
+| 3 | Hunts, Mill Cellar, Enter | A task for 15 Giant Rats | "Pick the Mill Cellar, then Enter." | The hunt view. Depth and Risk as glossary words |
+| 4 | Level 2, about one minute in | A hunt running | "Level 2. Your first Talent is Turning Cut. You can change it in town." | Talents |
+| 5 | The Cellar ends at Level 5, about 12 minutes, 29 kills | 1,295 gp, a Bronze Helm from Tamsin, loot | End card: Level 1 to 5, top loot, Back in town (Equip, Sell junk, Always sell these, Bless) | Back in town, Blessing, Storage |
+| 6 | Recruit your party, on the end card | Level 5 | "Three recruits want in." One press. They walk in and stand with you | The hero tabs, Party |
+| 7 | Enter the Sewer, one press for all four | Sword and shield, Staff, Bow and crossbow recruits at Level 5 | "Take them to the Sewer." The button brings the whole party | The party panel. The Sewer lessons from `lane/teach-first-hunt` |
+| 8 | 15 minutes into the Sewer | A party hunting on Steady | "You can close the game. Your party hunts for about 11 more hours, then goes to work." | Stamina as a glossary word |
+| 9 | The first return | Levels, coins, loot, better gear in bags | One card: totals, up to three rows, Carry on | Needs you |
+| 10 | The store bill row, when one hero's bill is a real share of what they earned | Bones from the Cellar and the Sewer, gold | "Hale spent 30,069 gp on store runes. Runes you cut in town cost less." Show opens Work on that job | Work, with the Jobs board and Why do this from `lane/work-tab` |
+| 11 | The hunting day ends | The Work board | "Your heroes are out of stamina. They work in town until tomorrow." | Farm, House, Market |
+| 12 | Level 10 | Four heroes at Level 10 | "Level 10. The Burning Tower is open." | Burning Tower, Hearth Chest, Training |
+
+Step 10 was checked against the run: after 8 hours away the store bills were Marlow 2,938 gp, Yeva 7,165 gp, Sabe 5,024 gp and Hale 30,069 gp, each of about 102,000 gp in coins. A row that shows at one tenth of a hero's coins picks Hale and nobody else. The job it points at is real: Cut Chalked Water Runes needs Runecutting 1, a Bone and 100 Blank Runes, and Blank Runes come from Rune Essence, which is Mining 1. The row's own numbers come from the same data as the Why do this line. Step 12's Level is `TOWER_RULES.minLevel` and `TRAINING_RULES.minLevel`, both 10.
+
+Step 10 has one thing it depends on, and it is not text. Today what a job makes goes to Storage and the next hunt does not use it. Until a hunt takes its supplies from Storage before the store (the rule section 9 already has: "restock from storage and then the store"), the row would be telling the player something that isn't true. Lane 7 is that rule.
+
+### 8b.4 The navigation map
+
+| Place | First shown | Change |
+|---|---|---|
+| Hunts, Inventory, Character, Menu, Book | Minute 0 | Each icon has its name under it on a desktop |
+| Town: Shop, Tamsin's tally | Minute 0 | The rest of the Town menu arrives by the Path |
+| Talents | Level 2 | One word on every control: Talents. The Roads stays as the title of the map |
+| Storage, Blessings | The first hunt's end | |
+| Hero tabs, Party | The recruit press | All characters is the first tab of the hero strip, as the phone has it |
+| Work | The first store bill row, or the first stamina end | Opens on the job the row named |
+| Farm, House, Market, Home tab | The first stamina end | |
+| Hearth | The first Remains burned | The away card says "Flame: burned 90 Remains" with the word as a glossary word |
+| Burning Tower, Hearth Chest, Training | Level 10 | Listed as coming from Level 5 |
+| Friends, Clan, Leaderboards | The first party hunt | Chat is there from minute 0 |
+| Temper | Level 40 | Already says so. Keep |
+
+**Hide, merge and move.** These are layout calls, decided here.
+
+- Chat starts small on a new account: its last two lines and nothing else, and a press opens it. It was opened at the start on purpose so a new player sees other people. Full size it covered a quarter of the town with "No messages yet".
+- Character list and Sign out move into Menu. They sat beside the hero's name as links.
+- Tamsin's board shows the tasks in reach and the next one. The rest fold under Later.
+- A ground's boss section is one line ("Rat King: 4 of 10 wins") until the party can call it.
+- On a ground's page the decision is pinned at the bottom: who goes, Risk, Enter. Enemies, drops and prep scroll above it. Bring party is one press, and the party is remembered for the next hunt.
+- The end card's order is the headline, top loot, Back in town, one gold button. The fight analysis folds under Details.
+- The alert switches leave All characters for Settings (lane 3, which owns the Settings rows).
+- Buying the Next buy offers Buy and equip.
+- A party Level gives one Talent line for the party, not one toast a hero.
+
+Nothing here removes a system. The cuts that are the owner's are in 8b.7.
+
+### 8b.5 How the two lanes already building join
+
+- **`lane/teach-first-hunt`** is step 7. Its eight Sewer cards are the lessons of the first party hunt and its Talents explainer is the tip behind the Talents word. Lane 1 keeps all of it and re-times three cards. Follow the tank, Distance and Why the healer gets hit move from the hunt's clock to the moment they matter: the first press on Target, the first press on Distance, and the first time the party falls back. Six cards in the first four minutes of the best hunt in the hour reads as a tour. The other five keep their clock.
+- **`lane/work-tab`** is where step 10 lands. Its Jobs board and categories are what Work opens to, and its Why do this is the text the store bill row reuses. Lane 5 only adds the row and the press that opens Work on a job.
+
+### 8b.6 The lanes
+
+Each lane names its files so two can run at once. All start after `lane/teach-first-hunt` and `lane/work-tab` merge, since both touch `launcher-coach.js`. Plain tests locally, proofs only for guards a lane edits, GitHub judges the rest. Every lane that changes a screen ends with the art director reading its screenshots against `docs/ART_DIRECTION.md`.
+
+| # | Lane | First-hour value | Files | Test |
+|---|---|---|---|---|
+| 1 | `lane/ux-next-step` One next step. No gap after the recruit press. Re-time three Sewer cards | Highest. Ends finding 1 and 5 | `src/data/hunt-tutorial.js`, `src/session/tutorial-sections.js`, `src/shell/launcher-coach.js`, `src/shell/hunt-list.js`, `src/data/text/coach.js` | `tests/next-step-world.mjs`, a local-world walk from sign-in to the first stamina end. At eight checkpoints a card is on screen in town, and the card, Hunts' Recommended and the end card's button name the same ground |
+| 2 | `lane/ux-party-moment` Recruit on the end card. Bring party in one press. The decision pinned on a ground's page. Boss section as one line | High. Ends finding 2 | `src/shell/windows/recruits-pane.js`, `hunt-after-pane.js`, `hunt-detail.js`, `boss-call-pane.js`, `src/data/text/hunts.js`, `src/styles/hunt.css` | `tests/party-in-one-press.mjs`, local-world: from the Level 5 end card to four heroes hunting the Sewer in three presses, hunt viewed and browser closed |
+| 3 | `lane/ux-path-reveal` The Path shows the bar and the menus. Coming up lines. Show every window | High. Ends finding 4 | `src/data/the-path.js`, new `src/session/path-sections.js`, `src/shell/launcher.js`, `launcher-menu.js`, `window-manager.js`, `src/data/settings.js`, `src/shell/windows/tally.js`, `characters.js`, `settings.js`, `tests/the-path.mjs` | `tests/path-reveal.mjs`: a Level 1 hero's facts give five icons and two Town lines. Each Path row adds exactly its windows. Every launcher window is opened by a row, so a new window can't be left out. The switch shows all. A hidden window's key does nothing |
+| 4 | `lane/ux-first-screen` Names under icons. Chat small on a new account. Account links into Menu. Depends on lane 3 for `shell.css` | Medium. Ends finding 3 | `src/styles/shell.css`, `src/app/character-strip.js`, `src/data/shell-windows.js`, `src/shell/windows/chat.js` | `tests/first-screen.mjs`, local-world at 1280x720 and 922x423 on a fresh account: every icon has a visible name on the desktop, no window covers the hero, the card's ring is on screen |
+| 5 | `lane/ux-return-card` End card order. One away card for the party. One Talent line a party Level. The store bill row. Buy and equip. Runs after lane 1 | Medium. Ends findings 7 and 9 and places 8 | `src/shell/windows/hunt-summary.js`, `windows/away.js`, `windows/shop.js`, `src/shell/away-recap.js`, `back-in-town.js`, `talent-news.js`, `next-buy.js`, `src/data/text/summary.js`, `text/away.js` | `tests/return-card-world.mjs`, local-world: four heroes away 8 hours give one totals block, at most three rows, and the hero blocks folded. The store bill row shows for a hero over the share and its press opens Work on that job. Hunt viewed and browser closed |
+| 6 | `lane/ux-glossary` The glossary rows, the one tip, the ? of each window, the Book reading the same rows | Medium. Ends finding 10 | new `src/data/glossary.js`, new `src/data/text/glossary.js`, new `src/render/gloss.js`, `src/shell/window-head.js`, `src/shell/wiki-model.js`, `src/data/text/windows.js`, `src/styles/notice.css` | `tests/glossary.mjs`: every word a coach card or a Path line uses has a row, every row's Book page exists, every window's ? lists rows and not a sentence. The words are read by a person, as every player line is |
+| 7 | `lane/hunt-restock-storage` A hunt takes its food, drinks and runes from Storage before the store. Systems and backend, a staged migration, on the pre-EA Security list since it moves inventory | Needed before lane 5's row is true | The start-hunt RPC and the settle's restock, `src/session/carry-intents.js` | A test with the hunt viewed and one with the browser closed: 292 Cooked Shrimp in Storage, a hunt started, the bar eats them before it buys one |
+
+First 12 glossary rows, as a sample to play before the rest are written (the no mass generation rule): Depth, Risk, Stamina, Town work, Talent, Blessing, Tally, Storage, Flame, Rare, Party, Setup.
+
+| Word | Tip |
+|---|---|
+| Depth | How far in your party is. Deeper monsters hit harder and pay more. |
+| Risk | How hard your party pushes. Only Bold can die. |
+| Stamina | How long a hero can hunt today. It fills back up in town. |
+| Town work | What a hero does when the hunting day is over. |
+| Blessing | You lose half as much XP when you die. It's used up when you do. |
+| Flame | Your luck. Burn bones at the Hearth and rare drops come more often. |
+| Tally | Tamsin pays you to kill things. Three tasks a day. |
+
+### 8b.7 What only the owner decides
+
+1. **The second row of the bar.** A new hero's bar shows 20 slots and 14 are empty. The plan would show the second row once the first is full. The bar is the part of the screen the owner has already redesigned and settled, so this waits for a yes.
+2. **Buy stamina on the first screen.** The + beside the stamina clock is there from minute one and its price for the party at Level 7 is 211,904 gp. The plan would show it from the first time a hero runs out. It is a money surface, so where it shows is the owner's call.
+3. **The Premium analyzer views on a new account.** Training, Taken, Dealt and Party are tabs on the first hunt. Showing them from day two would calm the first hunt. Hiding a Premium perk from a player in their 30 free days is a money call.
+
 ## 9. Away and return
 
 **1. Recommended design.**

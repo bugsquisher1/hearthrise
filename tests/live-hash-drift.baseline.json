@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-06",
- "replay_ms": 3608,
+ "replay_ms": 3102,
  "counts": {
   "tracked_names": 1271,
   "entries": 1073
@@ -21434,17 +21434,18 @@
    "touched_by": [
     "1071-work-blocks.sql",
     "1102-hall-works-plan.sql",
-    "1103-works-rule-switch.sql"
+    "1103-works-rule-switch.sql",
+    "1174-block-card-again.sql"
    ],
    "live": {
-    "md5": "28bbc58f62eb2a80e97610762682b4fe",
-    "norm_len": 6439,
+    "md5": "2b234c2ae93ec71c1caf3f782226f094",
+    "norm_len": 8164,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "28bbc58f62eb2a80e97610762682b4fe",
-    "norm_len": 6439,
+    "md5": "2b234c2ae93ec71c1caf3f782226f094",
+    "norm_len": 8164,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -21453,22 +21454,24 @@
    "sig": "hr_time_offer_of(p_user uuid)",
    "name": "hr_time_offer_of",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
     "1071-work-blocks.sql",
-    "1102-hall-works-plan.sql"
+    "1102-hall-works-plan.sql",
+    "1174-block-card-again.sql"
    ],
    "live": {
-    "md5": "3fbb1285414b3f44e8cbb6905139bcd3",
-    "norm_len": 2782,
+    "md5": "00714fd851f05e181754d4ecabcf0606",
+    "norm_len": 4915,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "3fbb1285414b3f44e8cbb6905139bcd3",
-    "norm_len": 2782,
+    "md5": "00714fd851f05e181754d4ecabcf0606",
+    "norm_len": 4915,
     "source": "computed-from-replay"
    },
    "agree": true

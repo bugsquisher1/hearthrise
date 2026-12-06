@@ -5,6 +5,7 @@
   "painted": true,
   "style": "s1",
   "material": "native",
+  "shade": { "stone": 2 },
   "source": "wickstead_ground.png",
   "lower": "painted",
   "upper": "painted",

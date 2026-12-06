@@ -20,6 +20,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { decodePNG, encodePNG, createImage } from './png.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -58,7 +59,8 @@ export function wand(staff) {
   return out;
 }
 
-export const DRAW = Object.freeze({
+/* 2026-12-06: an id import-item-icons-2026-12-05.mjs now finishes from a PixelLab pick (ITEM_PICK_IDS_D4B) is no longer drawn here (withoutPicks) */
+export const DRAW = withoutPicks({
   rune_hatchets: () => redye('mithril_hatchets', 'mithril_sword', 'rune_sword'),
   ember_hatchets: () => redye('mithril_hatchets', 'mithril_sword', 'ember_sword'),
   dawn_hatchets: () => redye('mithril_hatchets', 'mithril_sword', 'dawn_sword'),

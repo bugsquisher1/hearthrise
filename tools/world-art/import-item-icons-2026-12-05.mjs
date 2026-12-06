@@ -46,7 +46,19 @@ const D5 = new Set(ITEM_PICK_IDS_D5);
 export const PICKS_D6 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd6-icons', 'picks');
 export const ITEM_PICK_IDS_D6 = Object.freeze(['drakehide_belt', 'drakehide_body', 'drakehide_boots', 'drakehide_gloves', 'drakehide_helmet', 'drakehide_pants']);
 const D6 = new Set(ITEM_PICK_IDS_D6);
-const D4 = new Set(ITEM_PICK_IDS_D4);
+/** Batch 4's other picks (2026-12-06, read at x5 against the placeholders the drawing tools made of them): the named pieces, the job goods' bars, ores and
+    tempering salts, the five imbuements, the ladder's hatchets, the Duskwood codex (the Duskwood wand stays drawn: the step wands are re-dyed from it, and a crescent staff re-dyed reads as a wrench). Each replaces a re-dye (twin-icons, ladder-icons,
+    job-face-icons and named-piece-icons stop drawing these ids: withoutPicks). Held on the read, still drawn by script: the crossbows (the Oak one
+    reads as a bow), the Crown Shard (a whole crown), the Kingsgrate, the bronze-rimmed shield, the Emberforged Whetstone (a bar, not a stone). */
+export const ITEM_PICK_IDS_D4B = Object.freeze(`burnt_crag_leg_plates limewashed_plate keepers_leg_plates paupers_shroud watchmans_sword dunns_mallet
+  cobalt_bar wolfram_bar cobalt_ore wolfram_ore rune_ore
+  temper_salts fine_temper_salts mithril_temper_salts rune_temper_salts ember_temper_salts dawn_temper_salts cobalt_temper_salts wolfram_temper_salts
+  imbue_brute_edge imbue_fire_edge imbue_fire_ward imbue_life_leech imbue_mana_leech
+  iron_hatchets dawn_hatchets ember_hatchets rune_hatchets duskwood_codex`.split(/\s+/));
+const PICKED = new Set([...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]);
+/** A drawing tool's table without the ids a pick replaced (it no longer draws them, so its `drawn` rule holds nothing of them). Frozen. */
+export const withoutPicks = (draw) => Object.freeze(Object.fromEntries(Object.entries(draw).filter(([id]) => !PICKED.has(id))));
+const D4 = new Set([...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B]);
 
 /** One item's icon from its pick, finished and checked. */
 export const itemPick = (id) => iconOf(id, D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
@@ -54,12 +66,12 @@ export const itemPick = (id) => iconOf(id, D6.has(id) ? PICKS_D6 : D5.has(id) ? 
 function main() {
   const check = process.argv.includes('--check');
   let stale = 0;
-  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]) {
+  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]) {
     const png = encodePNG(itemPick(id)), file = join(OUT, id + '.png');
     if (check) { const cur = existsSync(file) ? readFileSync(file) : null; if (!cur || !cur.equals(png)) { console.error('stale: ' + id + '.png'); stale++; } }
     else writeFileSync(file, png);
   }
-  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length) + ' item icons)';
+  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D4B.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length) + ' item icons)';
   if (check) { console.log((stale ? 'import-item-icons --check: ' + stale + ' stale' : 'import-item-icons --check: fresh') + tail); process.exit(stale ? 1 : 0); }
   console.log('import-item-icons: wrote' + tail);
 }

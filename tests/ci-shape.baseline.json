@@ -1072,6 +1072,8 @@
     "node tests/town-shows-race.mjs": "pg17",
     "node tools/mutant-gate.mjs node tests/town-shows-race.mjs --mutate": "pg17",
     "node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest": "pg17",
+    "node tests/time-offer-race.mjs": "pg17",
+    "node tools/mutant-gate.mjs node tests/time-offer-race.mjs --mutate": "pg17",
     "node tests/edge-jwt-gate.mjs --strict": "edge",
     "node tests/edge-body-cap.mjs": "edge",
     "node tools/mutant-gate.mjs node tests/edge-body-cap.mjs --mutate": "edge",

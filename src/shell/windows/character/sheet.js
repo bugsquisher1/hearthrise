@@ -29,7 +29,7 @@ import { sheetXpLine } from '../../live-events-view.js';
 /* [key, label] of each number line; a line shows only when its value exists. A value is a number and its unit, a genre stat
    line ("Hit chance 69%"); what it is measured against is its tooltip, so no value wraps (UI audit 2026-11-18 #8). */
 const VITALS = Object.freeze([['hp', 'Max health'], ['mana', 'Max mana'], ['regen', 'Regeneration'], ['speed', 'Speed'], ['cap', 'Bag space'], ['stamina', 'Stamina']]);
-const VITAL_TIPS = Object.freeze({ regen: 'Health and mana recovery · Source: Inner Flame', speed: 'Walking speed in tiles a second', cap: 'Spaces in the bag' });
+const VITAL_TIPS = Object.freeze({ regen: 'Health and mana recovery · Every hero alike', speed: 'Walking speed in tiles a second', cap: 'Spaces in the bag' });
 const COMBAT = Object.freeze([['damage', 'Damage'], ['accuracy', 'Hit chance'], ['crit', 'Critical chance'], ['defence', 'Defense'],
   ['dodge', 'Dodge'], ['absorb', 'Absorb'], ['ward', 'Ward'], ['steady', 'Damage cut']]);
 /* What each line means and what it is measured against, for its tooltip (ruling K7: Heavy = Absorb, Medium = Dodge, Light = Ward;

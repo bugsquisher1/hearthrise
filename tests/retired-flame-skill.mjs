@@ -13,7 +13,7 @@
 // ci-run: node tests/retired-flame-skill.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/retired-flame-skill.mjs --mutate
 //
-// mutant-anchors: src/data/skills.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql
+// mutant-anchors: src/data/skills.js src/shell/windows/character/sheet.js supabase/functions/hr-accrue/catalogue.js src/session/residue.js supabase/migrations/1162-retire-flame-skill.sql supabase/migrations/1164-retire-flame-skill-items-catalogue.generated.sql
 // mutant-writes-tree: no — a JS defect is planted into a temp copy of src and the edge (tests/_pure-guard.mjs planted), a SQL defect into the replay's own text
 //
 //   RF-1 DATA     src/data/skills.js holds no `inner_flame` row, and the catalogue rows derived from src/data (tools/catalogue-rows.mjs) hold
@@ -27,6 +27,7 @@
 //   RF-5 A HERO   a hero who held Inner Flame XP, was on a fuel run, and had one stashed as its errand and as its last activity before
 //                 1162: at the chain's end it holds no row of the skill, one admin ledger row `retire_flame_skill` names the XP it lost,
 //                 and its pointer, errand and last activity are idle or clear
+//   RF-6 WORDS    no screen under src/shell names the old Inner Flame skill as a source (the character sheet's Regeneration did)
 // NOT FORBIDDEN: the `inner_flame` key of hr_flags (the company flame's switch, 1160) and hr_lb_skills' `inner_flame` entry (its board
 //   ranks nobody, as Stonemason's and Bounty Hunter's do; HANDOFFS 2026-12-05 owes it with the artisan machinery's retirement).
 // ════════════════════════════════════════════════════════════════════════
@@ -64,6 +65,11 @@ async function pure(base) {
   });
   for (const dir of ['src', 'supabase']) {
     for (const p of walk(join(base, dir))) if (/_fuel-runs(\.mjs)?['"]/.test(readFileSync(p, 'utf8'))) out.push('RF-3 ' + relative(base, p).replace(/\\/g, '/') + ' imports the test fixture tests/_fuel-runs.mjs');
+  }
+  /* RF-6 (the Coordinator's fast-forward playtest, 2026-12-06: the sheet's Regeneration still said "Source: Inner Flame"): no screen names
+     the old skill as a source; the company flame is the account's, and recovery is every hero's alike */
+  for (const p of walk(join(base, 'src', 'shell'))) {
+    if (/Source: Inner Flame/.test(readFileSync(p, 'utf8'))) out.push('RF-6 ' + relative(base, p).replace(/\\/g, '/') + ' names the old Inner Flame skill as a source');
   }
   return out;
 }
@@ -128,6 +134,8 @@ const JS_MUTANTS = [
     "export const SKILLS_DEF = {\n  inner_flame: { name: 'Inner Flame', icon: 'x', cat: 'combat' },\n"],
   ['the edge indexes a fuel run again', 'supabase/functions/hr-accrue/catalogue.js', 'export const FUEL_RUNS = indexFuelRuns({});',
     "export const FUEL_RUNS = indexFuelRuns({ inner_flame: [{ id: 'fuel_bones', name: 'Bones', input: 'bones', output: null, xp: 40, req: 1, ms: 400 }] });"],
+  ['the sheet names the old skill as the recovery\'s source', 'src/shell/windows/character/sheet.js', 'Health and mana recovery · Every hero alike',
+    'Health and mana recovery · Source: Inner Flame'],
   ['a client module imports the fixture', 'src/session/residue.js', "\nfunction sanitizeAwaySeen(v) {",
     "\nimport '../../tests/_fuel-runs.mjs';\nfunction sanitizeAwaySeen(v) {"],
 ];
@@ -142,7 +150,7 @@ async function plain() {
   const fails = [...await pure(ROOT), ...await catalogueRows(), ...await chain(null)];
   for (const f of fails) console.log('  ✗ ' + f);
   console.log(fails.length ? 'retired-flame-skill: ' + fails.length + ' rule(s) RED'
-    : 'retired-flame-skill: no Inner Flame skill row in the data, the catalogue or the chain end, no fuel run in the edge, no hero\'s row left unjournalled (RF-1 to RF-5 green)');
+    : 'retired-flame-skill: no Inner Flame skill row in the data, the catalogue or the chain end, no fuel run in the edge, no hero\'s row left unjournalled, no screen names it as a source (RF-1 to RF-6 green)');
   return fails.length ? 1 : 0;
 }
 

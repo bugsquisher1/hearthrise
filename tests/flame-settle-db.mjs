@@ -16,7 +16,8 @@
 //        lights trait_drops, 1160-arm-inner-flame.sql inner_flame: red if either is off at the chain's end); the closed and the viewed hunt
 //        from one anchor store the
 //        SAME fires (height, Flame XP, carry, Level) and the same Remains burned for every hero; Keep full (the default) burns some and keeps
-//        every fire under its room; each hero's bag holds exactly what the same hunt on Off holds less what it burned (the gross is the net
+//        every fire under its room, and never a Remains a trade makes things from (Bones, Big Bones, Grave Dust: they stay for the jobs,
+//        the Hearth's Burn takes them by hand); each hero's bag holds exactly what the same hunt on Off holds less what it burned (the gross is the net
 //        plus the burn, never more); each hero's hunt journal names its burn; the read hands each hero the luck its hunt froze as it began,
 //        after its fire moved to other luck (CONTROL: every fire's luck at the end, on both doors, differs from the frozen one, so a read of the
 //        fire as it is now is seen); on Off nothing burns and the fire only burns down.
@@ -38,6 +39,7 @@
 // ci-step: in-page-6 | Inner Flame in the settle - the walk both paths and any cut, luck frozen per hunt, the claim bounds (1074)
 // ci-run: node tests/flame-settle-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/flame-settle-db.mjs --mutate
+import { jobRecipes } from '../src/core/trades.js';
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
@@ -64,6 +66,9 @@ const FOLDED = new Set(foldedPacks(FLAME_OUT));
 const SERVED_DROPS = new Set(GROUND_PACKS.filter((p) => FOLDED.has(p.id) && Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, p.id))
   .flatMap((p) => Object.values(p.monsters || {}).flatMap((m) => (m.drops || []).map((d) => d.id))));
 const FUEL = FLAME_FUEL.map((r) => r.item).filter((item) => SERVED_DROPS.has(item));
+/* (lane/sig-flame) what a trade makes things from (the job recipes' inputs: Bones, Big Bones, Grave Dust) stays off the fire's stoke rule */
+const TRADE_INPUTS = new Set(jobRecipes().flatMap((j) => Object.keys(j.inputs || {})));
+const AUTO_FUEL = FUEL.filter((item) => !TRADE_INPUTS.has(item));
 const one = async (db, sql, params) => { const r = await db.query(sql, params); const row = r.rows[0]; return row ? row[Object.keys(row)[0]] : null; };
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
@@ -167,15 +172,20 @@ async function bothPaths(boot, o = {}) {
     /* the luck each hunt rolls at is the one it froze as it began, after its fire moved */
     const want = Number(await one(closed.db, 'select public.hr_flame_luck_pm($1)', [STEP_MPTS]));
     const read = await one(closed.db, 'select public.hr_hunt_instance_read($1::uuid, 0)', [closed.users[0]]);
-    if (!read || !Array.isArray(read.instance.flame) || JSON.stringify(read.instance.flame) !== JSON.stringify([...FUEL].sort())) problems.push('FS-2 a lit read says flame ' + JSON.stringify(read && read.instance.flame));
+    if (!read || !Array.isArray(read.instance.flame) || JSON.stringify(read.instance.flame) !== JSON.stringify([...AUTO_FUEL].sort())) problems.push('FS-2 a lit read says flame ' + JSON.stringify(read && read.instance.flame) + ', want the fuel no trade uses ' + JSON.stringify([...AUTO_FUEL].sort()));
+    /* FS-2 THE TRADES' MATERIALS (the Coordinator's playtest, 2026-12-06: Keep full burned the Bones a rune job needs): no hunt burned one */
+    for (const h of a.hunts) for (const item of Object.keys(h.burned || {})) if (TRADE_INPUTS.has(item)) problems.push('FS-2 seat ' + h.seat + ' burned ' + item + ', a trade\'s material, by the stoke rule');
+    if (!FUEL.some((item) => TRADE_INPUTS.has(item))) problems.push('FS-2 CONTROL: no served fuel is a trade\'s material, so the spare is not seen');
     for (const m of (read && read.members) || []) if (!m.drops || m.drops.luck_pm !== want) { problems.push('FS-2 the read hands luck ' + canon(m.drops) + ', the hunt froze ' + want); break; }
     if (a.hunts.some((h) => h.luck_pm !== want) || a.fires.every((f) => Number(f.h) === STEP_MPTS) || !(want > 0)) problems.push('FS-2 the frozen luck is not the start fire\'s (' + want + '): ' + canon(a.hunts.map((h) => h.luck_pm)));
-    /* CONTROL: every fire ends at other luck than it froze, or a read of the fire as it is now hands the frozen number and nothing above sees it */
+    /* CONTROL: some fire ends at other luck than it froze, or a read of the fire as it is now hands the frozen number and nothing above sees it
+       (one is enough: the read above flags any member whose luck is not the frozen one. Every one was asked while Keep full burned the Bones;
+       the trades keep them now (lane/sig-flame), the fires move less and two of four end inside their start step) */
     for (const [name, r, s] of [['browser closed', closed, a], ['hunt viewed', viewed, b]]) {
       const now = [];
       for (const f of s.fires) now.push(Number(await one(r.db, 'select public.hr_flame_luck_pm($1)', [f.h])));
       EVIDENCE.push('FS-2 ' + name + ': luck frozen ' + s.hunts.map((h) => h.luck_pm).join('/') + ', at the end ' + now.join('/'));
-      if (now.length !== 4 || now.some((l) => l === want)) problems.push('FS-2 CONTROL: ' + name + ': the luck at the end (' + now.join('/') + ', fires ' + s.fires.map((f) => f.h).join('/') + ') must differ from the frozen one (' + want + ', fire ' + STEP_MPTS + ') for every hero');
+      if (now.length !== 4 || now.every((l) => l === want)) problems.push('FS-2 CONTROL: ' + name + ': the luck at the end (' + now.join('/') + ', fires ' + s.fires.map((f) => f.h).join('/') + ') must differ from the frozen one (' + want + ', fire ' + STEP_MPTS + ') for some hero');
     }
   } finally { if (edge) edge.done(); }
   return problems;
@@ -358,6 +368,8 @@ const MUTANTS = [
     find: 'greatest(0, coalesce(p_height, 0)) + r.luck_half_mpts', repl: 'greatest(1, coalesce(p_height, 0)) * 30', want: /^FS-2 CONTROL: (browser closed|hunt viewed): the luck at the end/, test: bothPaths },
   { name: 'a hunt freezes no luck', fn: 'public.hr_flame_session_freeze()',
     find: "if not public.hr_flag_on('inner_flame') then return null; end if;", repl: 'return null;', want: /^FS-2/, test: bothPaths },
+  { name: 'the stoke burns a trade\'s material', fn: 'public.hr_hunt_instance_read(uuid,integer)',
+    find: '\n                                                                where not exists (select 1 from public.hr_trade_recipes r where r.inputs ? f.item_id)) end,', repl: ') end,', want: /^FS-2/, test: bothPaths },
   { name: 'the walk ignores the stoke rule', fn: 'public.hr_flame_settle(uuid,text,jsonb)',
     find: "select coalesce((r.keeps->>(f.stoke->>'keep'))::int, 0) into v_keep", repl: 'select 1000 into v_keep', want: /^FS-2/, test: bothPaths },
   { name: 'the walk burns every drop at the window end', fn: 'public.hr_flame_walk(bigint,bigint,bigint,jsonb,jsonb,integer,jsonb)',

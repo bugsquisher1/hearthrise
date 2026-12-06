@@ -43,6 +43,8 @@
 //         them (a malformed row dropped, none while dark); the open's answer names each key's Signature and its piece (a malformed name
 //         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece the chest); the reveal rises the found piece's base (an outfit still leads), the loot leads with
 //         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth
+//   PC-10 NO CARRY OVER ON A SIGNATURE (doll.js pieceFitHtml, carriesOver): its slot-line row offers Equip and Sell, never the Carry over
+//         the server refuses it; a Rare's row keeps all three
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -269,6 +271,16 @@ async function pure(base) {
   if (!/pixel\/items\/barrow_knights_blade\.png/.test(sigIcon) || !/is-signature/.test(sigIcon)) out.push('PC-9 a Signature piece draws ' + sigIcon.slice(0, 200));
   const rareIcon = BT.itemIconHtml({}, { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }] });
   if (!/pixel\/items\/mithril_sword\.png/.test(rareIcon)) out.push('PC-9 (CONTROL) a Rare piece draws ' + rareIcon.slice(0, 200));
+
+  /* PC-10 NO CARRY OVER ON A SIGNATURE (the Coordinator's fast-forward playtest, 2026-12-06: the slot line offered Carry over on a
+     Signature, which 1144-carry-over.sql refuses 'signature'): its fit row has Equip and Sell and no Carry over; a Rare's keeps all three */
+  const sigRow = DL.pieceFitHtml({}, { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [] });
+  const rareRow = DL.pieceFitHtml({}, { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }] });
+  if (/data-hs-act="carry-piece"/.test(sigRow) || !/data-hs-act="wear-piece"/.test(sigRow) || !/data-hs-act="sell-piece"/.test(sigRow)) {
+    out.push('PC-10 a Signature\'s fit row reads ' + sigRow.slice(0, 300));
+  }
+  if (!/data-hs-act="carry-piece"/.test(rareRow)) out.push('PC-10 (CONTROL) a Rare\'s fit row offers no Carry over: ' + rareRow.slice(0, 300));
+  if (DL.carriesOver({ id: B, rarity: 'rare', signature: 'barrow_knights_blade' })) out.push('PC-10 a piece naming a Signature offers Carry over');
   return out;
 }
 
@@ -296,6 +308,8 @@ const MUTANTS = [
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
   ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
   ['a Signature piece draws the chest glyph', 'src/shell/widgets/bits.js', 'const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) ? PIXEL_DIR', 'const src = ITEMS[id] ? PIXEL_DIR'],
+  ['a Signature\'s row offers Carry over', 'src/shell/windows/inventory/doll.js', "    + (carriesOver(p) ? '<button", "    + (true ? '<button"],
+  ['a piece naming a Signature carries over', 'src/shell/windows/inventory/doll.js', "p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);", "p.rarity !== 'signature';"],
   ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
   ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece });', 'ground: heroGroundOf(st.cs), piece: null });'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],

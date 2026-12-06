@@ -140,8 +140,11 @@ begin
       -- signatureDropsOf).
       'signature_drops', public.hr_flag_on('signatures'),
       -- INNER-FLAME (1074-inner-flame-luck.sql): the Remains items the company fires burn (hr_flame_fuel), null while the switch inner_flame
-      -- is off (hunt-settle.js flameDropsOf): the edge names each one a hero picks up only then, and only these.
-      'flame', case when public.hr_flag_on('inner_flame') then (select coalesce(jsonb_agg(f.item_id order by f.item_id), '[]'::jsonb) from public.hr_flame_fuel f) end,
+      -- is off (hunt-settle.js flameDropsOf): the edge names each one a hero picks up only then, and only these. TRADE-SPARE (lane/sig-flame,
+      -- the Coordinator's playtest: Keep full burned the Bones a rune job needs): a Remains a trade recipe makes things from (hr_trade_recipes
+      -- inputs: Bones, Big Bones, Grave Dust) never goes on the fire by the stoke rule; the Hearth's Burn (hr_flame_burn) still takes it by hand.
+      'flame', case when public.hr_flag_on('inner_flame') then (select coalesce(jsonb_agg(f.item_id order by f.item_id), '[]'::jsonb) from public.hr_flame_fuel f
+                                                                where not exists (select 1 from public.hr_trade_recipes r where r.inputs ? f.item_id)) end,
       -- PERSONAL-LOOT (1076-personal-loot.sql): whether this instance's kills roll personal loot (its frozen rule; hunt-settle.js personalLoot).
       'personal_loot', v_i.personal_loot,
       -- THE INSTANCE'S KEYED SEED SECRET (hunt-seed.js): reachable by the engine only.

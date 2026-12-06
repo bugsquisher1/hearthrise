@@ -28,7 +28,7 @@ export const HEARTH_TEXT = Object.freeze({
   keep_full: 'Keep full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
-  stoke_note: 'Dropped Remains burn up to this',
+  stoke_note: 'Remains no trade uses burn up to this',
   stoke_setting: 'Setting…',
   stoke_set: 'Stoke: {rule}',
 });

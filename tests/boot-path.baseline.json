@@ -484,6 +484,22 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134911,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134912,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
       }
     ],
     "town": [
@@ -1606,6 +1622,22 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810005,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810011,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
       }
     ]
   }

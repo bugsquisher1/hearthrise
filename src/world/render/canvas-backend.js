@@ -481,9 +481,10 @@ export function createCanvasBackend(o) {
         from: camFrom, sinceMs: t0 - insetSince });
     if (hunt) autoZoom(state, t0);
     /* THE EASED FOLLOW (camera.js followCam): a hunt camera glides onto its frame; reduced motion cuts */
-    if (!hunt || reduceMotion()) { followAt = t0; return fv; }
-    const cam = followCam(lastCam, fv.cam, t0 - followAt, T);
-    followAt = t0;
+    const ft = Number.isFinite(state.t) ? state.t : t0;   // the scene's own clock when it names one, so two views of one state ease alike
+    if (!hunt || reduceMotion()) { followAt = ft; return fv; }
+    const cam = followCam(lastCam, fv.cam, ft - followAt, T);
+    followAt = ft;
     return cam === fv.cam ? fv : viewAt(cam, W / z, H / z, z, T, cleanInset(ins));
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
@@ -579,6 +580,7 @@ export function createCanvasBackend(o) {
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
     if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
     const e = edgeIn();
+    if (!e) return;   // the ground not whole yet: the void, until every chunk holds its art (the floor's signature reads edgeOf)
     const fold = (t, n, lo, hi) => {
       if (t >= 0 && t < n) return t;
       const d = t < 0 ? -1 - t : t - n, b = Math.max(1, Math.min(EDGE_BAND, n - lo - hi)), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
@@ -602,13 +604,14 @@ export function createCanvasBackend(o) {
     if (kept) return kept;
     const all = [];
     for (let cy = 0; cy * CHUNK < map.h * T; cy++) for (let cx = 0; cx * CHUNK < map.w * T; cx++) all.push([cx, cy]);
-    if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return { l: 0, r: 0, t: 0, b: 0 }; }
+    if (!ground.whole(all)) { for (const [cx, cy] of all) ground.get(cx, cy); if (!ground.whole(all)) return null; }
     const lit = (x0, y0, w, h) => {
       let n = 0, on = 0;
       for (let cy = Math.floor(y0 / CHUNK); cy * CHUNK < y0 + h; cy++) for (let cx = Math.floor(x0 / CHUNK); cx * CHUNK < x0 + w; cx++) {
         const ax = Math.max(x0, cx * CHUNK), ay = Math.max(y0, cy * CHUNK), bx = Math.min(x0 + w, (cx + 1) * CHUNK), by = Math.min(y0 + h, (cy + 1) * CHUNK);
         if (bx <= ax || by <= ay) continue;
-        const d = ground.get(cx, cy).getContext('2d').getImageData(ax - cx * CHUNK, ay - cy * CHUNK, bx - ax, by - ay).data;
+        const img = ground.get(cx, cy).getContext('2d').getImageData(ax - cx * CHUNK, ay - cy * CHUNK, bx - ax, by - ay), d = img && img.data;
+        if (!d) continue;   // a canvas with no pixels to read (a test's stub)
         for (let i = 0; i < d.length; i += 4) { n++; if (d[i] + d[i + 1] + d[i + 2] > EDGE_DARK) on++; }
       }
       return n > 0 && on / n > EDGE_LIT;

@@ -82,12 +82,16 @@ const slot = (id, conditions, join) => Object.freeze({ id: 'd_' + id,
    has its mana. Measured on the real settle, 6-seed medians, against first-grounds-net-chain and drop-tables (raise a gate before
    touching a ground's coin if another row turns the chain red):
    Frost Lance 70: at 50% it took Fireball's mana (Cellar net -24%, Fireball casts 163 -> 103 an hour); at 70% net -7%.
-   Green Sickness 78: with no gate its mana and runes cost the Sewer party about 150 g/h (1,687). From 70 to 80 the Sewer reads the same on 24 seeds (1,867, 1,857,
-   1,855, +-10, between the Thicket's 1,820 and the Glade's 1,876), but its guards read six: first-grounds-net-chain over the Thicket's 1,838 and glade-between under the
-   Glade's 1,855.5, a window of 17.5 g/h that neighboring gates land in and out of in no order (71 to 80 read 1,824 to 1,899.5; 80 read 1,881.5, 78 reads 1,847.5). So 78 is the
-   nearest gate that lands, not a fine tuning (CONFLICTS.md 2026-11-05). At 70 the Warrens' total-value was red (5,748 g against 5,735). Full mana at the top of a fight still fires it first. */
+   Green Sickness 40 (THE ALONE RULE FIRES, lane/talents-ux 2026-12-05, QA pass 18 P2-8): it carries the lone Healer's damage (abilities.js
+   aloneHitPm, Undertow cut), and at the old 78 a hero who heals itself never got there: Greater Mend keeps its mana between the drink's 30% and
+   about 60%, so a lone Healer cast it 0.5 to 6 times an hour (Wickstead L15 1.5) and a four's Healer 0.5 to 2.3. A 40% reserve still keeps
+   four Greater Mends in the pool before the drink. Measured on the real settle, default bar, Steady from the floor step, 6 paired seeds x 2 h
+   (gate 78 -> 40): ALONE Cellar L3 +15.4% Level XP (casts 6 -> 317 an hour), Sewer L10 +12.7%, Wickstead L15 +17.4% (24,670 -> 28,955),
+   Glade L24 +23.3%, Warrens L40 +23.6%, Ford L50 +9.3%, net gold -31 to +885 a head an hour, no death, Greater Mend's casts held; a FOUR
+   (tank, bow, mage, healer) +3.7 to +6.0% Level XP, net +146 to +353. 50 was too high (Warrens and Ford +2%, under 53 casts an hour).
+   (Was 78: the 2026-11-05 Sewer economy window, CONFLICTS.md, measured before the redesign's grounds.) */
 const SPARE_MANA = Object.freeze([{ metric: 'self_mana_pct', op: 'gte', value: 70 }]);
-const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);
+const SICKNESS_WHEN = Object.freeze([{ metric: 'ally_hp_pct', op: 'gte', value: 70, subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);
 /* OFF THE DEFAULT BARS, measured with their store runes on: Sword Flame Strike (playtest 2026-10-29 #9, CONFLICTS.md: net -20%, XP
    +15%) and the hammer's Quarry Blow (its twin, lane/c-spell-rule), and no tank or sword-alone way gets a rune spell to speed it up
    (Tyler 2026-11-19: the sword and shield levels slow alone on purpose). REND WAS OFF (weapon-rungs: about +1% XP at the Thicket for

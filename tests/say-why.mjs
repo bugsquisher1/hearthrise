@@ -230,12 +230,16 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/roads-sample, 1064-roads-sample.sql): Spend as suggested is off with no point to spend, and its line says so */
+  /* the Talents tab (lane/roads-sample, 1064-roads-sample.sql): Spend as suggested is the standing rule's ONE toggle since lane/talents-ux
+     (QA pass 18 P2-2), off while the hero hunts (the server's hunt_open) with its line beside it */
   'src/shell/windows/character/talents.js': [
-    { cond: 'noPoints || sc.pending', words: "t('talents.no_points')", where: 'Spend as suggested: the line beside it says No points while the server\'s section holds none to spend (the busy line says Spending… for a press)' },
+    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.hw-tl-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off: the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
   ],
-  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it (the band's Spend as
-     suggested is the standing rule's toggle since lane/r-ui-roads-2, off only while its press is out) */
+  /* the Roads map's band: the same toggle, the same rule and line (lane/talents-ux) */
+  'src/shell/windows/talents/index.js': [
+    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off (the band): the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
+  ],
+  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
   'src/shell/windows/talents/road-plan.js': [
     { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed moves full, No free vow slot) in the server words' },

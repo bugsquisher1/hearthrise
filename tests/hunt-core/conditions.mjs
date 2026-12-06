@@ -31,6 +31,8 @@
 //   starter-bars-both-paths a new caster's bar, watched and with the browser closed: the same result
 //   alone-rule-both-paths   the alone rule (Undertow cut into Green Sickness's aloneHitPm, 23-spell-audit section 4): a lone Healer and a tank
 //                           with a Healer cast Green Sickness watched and closed alike, nobody casts Undertow, and alone its hits land harder
+//   alone-rule-fires        QA pass 18 P2-8: a lone Healer on the default bar keeps casting Green Sickness past the top of the fight
+//                           (its 40% mana reserve), watched and closed alike
 //   area-moves-default every weapon key and role: an unedited bar holds its discipline's area moves (playtest v0.2.127)
 //   default-rune-spells the bow's unedited set ends Raking Shot, Flame Volley on the Plain Fire Rune (the balance audit's fix 7); no tank or
 //                     sword-alone way casts a rune spell by default (Tyler 2026-11-19)
@@ -70,8 +72,9 @@ const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
-   strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05). */
-const BAR_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
+   strike: lane/c-spell-rule 2026-11-21), and the tank's Challenge on "my HP is at least 60%" (lane/moves-pass-1, 23-spell-audit section 3), and Undertow off the Healer's set (cut, lane/undertow-road 2026-12-05),
+   and the Healer's Green Sickness on a 40% mana gate (the alone rule fires, lane/talents-ux 2026-12-05, QA pass 18 P2-8). */
+const BAR_MIGRATION = 'supabase/migrations/1153-sickness-alone-gate.sql';
 
 async function load(root) {
   const M = await loadCore(root);
@@ -984,8 +987,9 @@ const cases = {
       M.abilities.castAbilities(inst, sc);
       return sc.events.filter((e) => e.type === 'cast').map((e) => e.ability).join();
     };
-    const safe = run(95); const hurt = run(60); const spent = run(95, 150);
-    if (spent) return 'with the tank at 95% and half its mana the healer cast ' + spent + ': the mana goes to Greater Mend first';
+    /* the reserve (rule-subjects.js SICKNESS_WHEN, 40% since lane/talents-ux): a third of its mana is kept for Greater Mend */
+    const safe = run(95); const hurt = run(60); const spent = run(95, 100);
+    if (spent) return 'with the tank at 95% and a third of its mana the healer cast ' + spent + ': the mana goes to Greater Mend first';
     return safe === 'green_sickness' && hurt === 'greater_mend' ? null : 'with the tank at 95% the healer cast ' + (safe || 'nothing') + '; at 60% ' + (hurt || 'nothing');
   },
   /* NO DEFAULT BAR HOLDS A SPELL IT CAN'T CAST, AND EVERY STYLE'S FIRST FIGHTS FIRE (designer 2026-11-05, lane/a-silent-triggers: a new
@@ -1116,6 +1120,25 @@ const cases = {
     }
     /* the same Healer and ground: its hits alone at least half again its hits beside a living tank (the rule doubles them, before armor) */
     return seen[1] >= 1.5 * seen[2] ? null : 'a lone Healer\'s Green Sickness lands ' + seen[1].toFixed(2) + ' a hit, beside a tank ' + seen[2].toFixed(2) + ': the alone rule is not read';
+  },
+  /* THE ALONE RULE FIRES ON THE BAR A HERO IS GIVEN (QA pass 18 P2-8: a Level 15 Healer alone at Wickstead for 2 h, "Green Sickness used once ·
+     0% of own damage"; its default slot waited for 78% mana, which Greater Mend never leaves a Healer that heals itself). A lone Healer on the
+     default bar, Steady from the floor, 30 minutes past the top of the fight: Green Sickness keeps firing (the 40% reserve, rule-subjects.js
+     SICKNESS_WHEN; at 78 it cast 1 to 3 times), Greater Mend keeps healing, and the hunt with the browser closed casts exactly what the watched
+     one does. */
+  'alone-rule-fires': (M) => {
+    const play = (windowMs) => {
+      const casts = [];
+      const r = M.play.run('wickstead', 15, ['healer'], { spanMs: 30 * 60000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 0 }),
+        onWindow: (w) => { for (const e of w.events || []) if (e.type === 'cast') casts.push([e.atMs, e.u, e.ability]); } });
+      return { casts, n: (id) => casts.filter((c) => c[2] === id && c[0] - casts[0][0] >= 5 * 60000).length, falls: r.totals.falls };
+    };
+    const watched = play(10000), closed = play(600000);
+    if (!watched.casts.length) return 'CONTROL: the lone Healer cast nothing in 30 minutes';
+    if (JSON.stringify(watched.casts) !== JSON.stringify(closed.casts)) return 'the casts differ with the browser closed (' + watched.casts.length + ' watched, ' + closed.casts.length + ' closed)';
+    if (!(watched.n('greater_mend') >= 30)) return 'CONTROL: Greater Mend cast ' + watched.n('greater_mend') + ' times past the first 5 minutes, so the Healer was never hurt';
+    /* about 270 an hour at the 40 gate (6 seeds x 2 h); the old 78 gate cast it 1.5 an hour here */
+    return watched.n('green_sickness') >= 25 ? null : 'a lone Healer cast Green Sickness ' + watched.n('green_sickness') + ' times in the 25 minutes past the top of the fight: the alone rule never lands';
   },
   'density-settle': (M) => {
     const out = freshHealer(M, 'millrace_sewer', 1, 1, { density: 16 });
@@ -1338,7 +1361,10 @@ const mutants = [
   { name: 'the healer\'s default rule set has no attack-when-safe rule', case: 'healer-default-rules',
     edits: [['src/data/rule-subjects.js', ", slot('green_sickness', SICKNESS_WHEN), slot('spring_tide')]),", ", slot('spring_tide')]),"]] },
   { name: 'the healer\'s attack spends the mana a heal needs', case: 'healer-default-rules',
-    edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);", "subject: 'lowest' }]);"]] },
+    edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }]);"]] },
+  /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
+  { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
+    edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

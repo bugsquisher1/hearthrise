@@ -123,7 +123,8 @@ function recruitFact(cs) {
 /* The Roads as the coach reads them: { points, left }, or null while the server sends no `talents` section (the switch off). */
 function talentFacts(cs) {
   const tl = talentsOf(cs, null);
-  return tl ? { points: tl.points, left: tl.left } : null;
+  /* `auto`: "Spend as suggested" is on (the server's setting), so the point was spent for the hero (the card says so) */
+  return tl ? { points: tl.points, left: tl.left, auto: tl.auto !== null } : null;
 }
 
 /* The open hunt's depth ({ depth, of }) when the `danger` section says it plays the scale, else null. */

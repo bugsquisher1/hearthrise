@@ -351,7 +351,6 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/imbue-intents.js', 'applyImbue', 'hr_imbue_apply', ['brute_edge', 'weapon', 6813]],
   ['src/session/temper-intents.js', 'rankTemper', 'hr_temper_rank', ['weapon', 3929]],
   ['src/session/temper-intents.js', 'seatTemper', 'hr_temper_seat', ['weapon', 1375]],
-  ['src/session/talent-intents.js', 'spendSuggested', 'hr_talent_spend_suggested', ['party']],
   ['src/session/talent-intents.js', 'spendTalent', 'hr_talent_spend', ['mend.r1', null]],
   ['src/session/talent-intents.js', 'saveBuild', 'hr_talent_build_save', ['muster_barrows', { 'mend.r1': true }]],
   ['src/session/talent-intents.js', 'setTalentAuto', 'hr_talent_auto_set', ['party']],

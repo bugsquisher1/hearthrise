@@ -222,6 +222,13 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     });
   }
 
+  /** The price the page shows for `a`'s offer: the envelope's own `shop` row (item-sections.js shopOf), else the data's. */
+  function shownOf(c, a) {
+    const offers = c.env && c.env.shop && Array.isArray(c.env.shop.offers) ? c.env.shop.offers : [];
+    const o = offers.find((x) => x && x.offer === a.offer);
+    return o && Number.isSafeInteger(o.price) ? o.price : Math.max(0, Math.round(Number(a.price) || 0));
+  }
+
   /** Start `a`. True when it takes time (the hero is busy), false for an instant step. */
   async function start(c, a, v) {
     const before = holdingsOf(v);
@@ -230,8 +237,8 @@ export async function play({ world, map, heroes, hours, log = console.log, pageC
     switch (a.type) {
       case 'equip': ans = await c.hero.equip(a.map); break;
       case 'sell': ans = await c.hero.sell(a.lines); break;
-      case 'buy': ans = await c.hero.buy(a.offer, a.qty); if (ans.ok) c.mem.bought.add(a.offer); break;
-      case 'unlock': ans = await c.hero.unlock(a.offer); if (ans.ok) c.mem.bought.add(a.offer); break;
+      case 'buy': ans = await c.hero.buy(a.offer, a.qty, shownOf(c, a) * a.qty); if (ans.ok) c.mem.bought.add(a.offer); break;
+      case 'unlock': ans = await c.hero.unlock(a.offer, shownOf(c, a)); if (ans.ok) c.mem.bought.add(a.offer); break;
       case 'plant': ans = await c.hero.plant(a.plot, a.crop); break;
       case 'harvest': ans = await c.hero.harvest(a.plot); break;
       case 'burn': ans = await c.hero.burn(a.item); break;

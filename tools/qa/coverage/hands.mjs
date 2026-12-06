@@ -127,8 +127,9 @@ export async function openAccount(world, name, onAnswer = () => {}) {
     /* the engine's item intents (src/session/edge-intents.js) */
     equip: (map) => edge(slot, 'equip', { equip: map }),
     sell: (lines) => edge(slot, 'vendor_sell_many', { lines }),
-    buy: (offer, qty = 1) => edge(slot, 'shop_buy', { offer, qty }),
-    unlock: (offer) => edge(slot, 'unlock_buy', { offer }),
+    /* `shown`: the gold the Shop shows for the whole buy (shop.js: o.price x n); another price is refused quote_changed */
+    buy: (offer, qty = 1, shown) => edge(slot, 'shop_buy', { offer, qty, shown }),
+    unlock: (offer, shown) => edge(slot, 'unlock_buy', { offer, shown }),
     activity: (activity) => edge(slot, 'set_activity', { activity }),
     eat: (item) => edge(slot, 'eat', { item }),
     /* src/session/trade-intents.js, job-quotes.js (the Work window's Jobs list), while the client has them */

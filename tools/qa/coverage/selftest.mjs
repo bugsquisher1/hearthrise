@@ -18,7 +18,6 @@
 // Each check runs a planted twin that must FAIL it (the check bites), so a check that can't go red is caught here.
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../src/data/skills.js';
-import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
 import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
@@ -37,13 +36,12 @@ export async function selftest() {
   // ── C1 the map is the data ──
   const lens = (m) => ({ skills: m.skills.length, grounds: m.grounds.length, recipes: m.recipes.length, jobs: m.jobs.length, nodes: m.nodes.length, items: m.items.length });
   const want = { skills: Object.keys(SKILLS_DEF).length, grounds: Object.keys(OPEN_GROUNDS).length,
-    recipes: Object.values(ARTISAN_RECIPES).reduce((s, l) => s + (l || []).filter((r) => r && r.id).length, 0),
+    recipes: 0,   // no artisan row is left (the fuel runs retired with the old Inner Flame skill, 2026-12-05): map.mjs keeps the list empty
     jobs: jobFaces().length, nodes: Object.keys(CROPS).length, items: Object.keys(ITEMS).length };
   check('C1 every list is the data\'s length', JSON.stringify(lens(map)) === JSON.stringify(want), { map: lens(map), data: want });
   check('C1 every open ground is a row with its tiers', Object.keys(OPEN_GROUNDS).every((id) => map.grounds.some((g) => g.id === id && g.tiers.includes('normal'))));
-  /* the twin: a map missing one recipe must fail the length check */
-  const short = { ...map, recipes: map.recipes.slice(1) };
-  check('C1 (twin) a dropped row is seen', JSON.stringify(lens(short)) !== JSON.stringify(want));
+  /* the twin: a map missing one row must fail the length check */
+  check('C1 (twin) a dropped row is seen', JSON.stringify(lens({ ...map, items: map.items.slice(1) })) !== JSON.stringify(want));
   check('C1 (twin) a dropped job is seen', JSON.stringify(lens({ ...map, jobs: map.jobs.slice(1) })) !== JSON.stringify(want));
 
   // ── C2 every rule answers ──
@@ -52,8 +50,6 @@ export async function selftest() {
   const firstCrop = map.nodes.find((n) => n.kind === 'crop' && n.req === 1);
   const sellable = map.items.find((i) => i.uses.length && i.uses.every((u) => u === 'vendor trash') && ITEMS[i.id].v > 0);
   const home = map.sinks.filter((s) => s.table === 'property').sort((a, b) => a.gold - b.gold)[0];
-  /* the Great Hearth's first fuel run: the one artisan row the bench cut kept (it makes nothing) */
-  const r1 = map.recipes.find((r) => r.req === 1 && Object.keys(r.inputs).length === 1);
   /* rule 9's hero: a crafter in town (it never hunts), the server's trade_jobs section, and the server's quote for the first job */
   const job1 = map.jobs[0];
   const quoted = (over = {}) => [{ id: job1.id, trade: job1.trade, quote: { ok: true, count: 3, fee: 10, lenMs: 25 * 60000, ...over } }];
@@ -65,7 +61,6 @@ export async function selftest() {
     sell: (v) => { v.bag[sellable.id] = 9; },
     buy: (v) => { v.gold = 5000; },
     build: (v, mem) => { v.gold = home.gold + 5000; for (const c of home.items) v.bag[c.id] = c.qty; for (const s of map.sinks) if (s.verb === 'shop_buy') mem.bought.add(s.id); },
-    craft: (v) => { for (const [id, n] of Object.entries(r1.inputs)) v.bag[id] = n * 10; v.skills[r1.skill] = 1; },
     hunt: () => {},
     job: (v, mem) => { jobReady(v, mem); },
   };
@@ -94,8 +89,9 @@ export async function selftest() {
   const v1 = base(); v1.bag = { bones: 2, oak_plank: 1, rat_tail: 8 };
   record(j, { hour: 1, hero: 'A', action: { type: 'hunt', ground: 'mill_cellar' }, answer: { ok: true }, before: holdingsOf(v0), after: { ...holdingsOf(v0), rat_tail: 8 } });
   check('C3 a rise is obtained by its action', j.obtained.rat_tail && j.obtained.rat_tail.via[0] === 'drop on mill_cellar', j.obtained.rat_tail);
-  record(j, { hour: 2, hero: 'A', action: { type: 'work', kind: 'artisan', id: r1.id, skill: r1.skill }, answer: { ok: true }, before: { ...holdingsOf(v0), rat_tail: 8 }, after: holdingsOf(v1) });
-  check('C3 a fall is used as its input', j.used.bones && j.used.bones.via[0] === r1.skill + ' input (' + r1.id + ')', j.used.bones);
+  /* a company job spends a set of its inputs (the fuel run that burned bones here retired with the old Inner Flame skill, 2026-12-05) */
+  record(j, { hour: 2, hero: 'A', action: { type: 'job', id: job1.id, trade: job1.trade }, answer: { ok: true }, before: { ...holdingsOf(v0), rat_tail: 8 }, after: holdingsOf(v1) });
+  check('C3 a fall is used as its input', j.used.bones && j.used.bones.via[0] === job1.trade + ' input (' + job1.id + ')', j.used.bones);
   check('C3 (twin) an unchanged count is neither', !j.obtained.oak_plank && !j.used.oak_plank);
   const before = holdingsOf(v1);
   record(j, { hour: 3, hero: 'A', action: { type: 'buy', offer: 'supply.x', key: 'buy:supply.x' }, answer: { ok: false, error: 'not_listed', body: { ok: false, error: 'not_listed' } }, before, after: { ...before, junk: 5 } });
@@ -107,15 +103,18 @@ export async function selftest() {
   // ── C4 the report's verdicts ──
   const run = { journal: j, crew: [{ name: 'A', way: 'tank', uid: 'x' }], gameHours: 4, wallMs: 1 };
   j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: {}, gold: 1, staminaMin: 1 });
-  j.refusals.push({ hour: 4, hero: 'A', action: 'work work:' + r1.id, error: 'unknown_activity' });
-  const R = verdicts({ map, run, kills: {} });
+  /* a skill whose every try the server refused: Farming on a fixture map (the real skills are the four fought ones since the bench cut,
+     and the fuel run this read before retired with the old Inner Flame skill, 2026-12-05) */
+  const fmap = { ...map, skills: [...map.skills, { id: 'farming', name: 'Farming', cat: 'gather', cap: 99 }] };
+  j.refusals.push({ hour: 4, hero: 'A', action: 'plant plant:' + firstCrop.id, error: 'unknown_activity' });
+  const R = verdicts({ map: fmap, run, kills: {} });
   const doored = R.items.find((i) => i.paperDoor && !j.obtained[i.id] && !j.used[i.id]);
   check('C4 a door on paper never walked through is "never reached"', doored && doored.status === 'never reached', doored);
   check('C4 a dropped item is reached', R.items.find((i) => i.id === 'rat_tail').status !== 'never reached');
-  const blocked = R.stalls.find((s) => s.kind === 'blocked' && s.skill === r1.skill);
+  const blocked = R.stalls.find((s) => s.kind === 'blocked' && s.skill === 'farming');
   check('C4 a skill whose every try was refused is a stall, with the server\'s word', blocked && /unknown_activity/.test(blocked.why), R.stalls);
-  j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: { [r1.skill]: 5 }, gold: 1, staminaMin: 1 });
-  check('C4 (twin) a trained skill is no blocked stall', !verdicts({ map, run, kills: {} }).stalls.some((s) => s.kind === 'blocked' && s.skill === r1.skill));
+  j.samples.push({ hour: 4, hero: 'A', level: 3, xp: 0, skills: { farming: 5 }, gold: 1, staminaMin: 1 });
+  check('C4 (twin) a trained skill is no blocked stall', !verdicts({ map: fmap, run, kills: {} }).stalls.some((s) => s.kind === 'blocked' && s.skill === 'farming'));
 
   // ── C5 the company's jobs ──
   check('C5 the map reads the client\'s own job press', map.jobPress !== null && map.jobPress === jobPressOf(), map.jobPress);

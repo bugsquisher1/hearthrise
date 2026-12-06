@@ -224,6 +224,9 @@ export const CLIENT_RPCS = Object.freeze({
   hr_tally_accept: 'take a kill task by id at her board in town, with the armour weight the first time; no count, no price (tally-intents.js takeTask)',
   /* The Great Hearth (2027-01-31-inner-flame.sql): a slot, a catalogue id and a key; the XP, colour, time and clamps are the server’s. */
   hr_hearth_burn: 'burn ONE named fuel from the bag in the Great Hearth by its catalogue id and a fresh key; never an amount, an XP figure or a colour (hearth-intents.js burnNamedFuel)',
+  /* THE COMPANY FLAME (1063-flame-temper.sql, 1130-lever-sweep.sql; src/session/flame-intents.js, the Hearth panel): the server prices, rooms and journals every unit */
+  hr_flame_burn: 'burn up to a count of one Remains from the bag onto the account fire by its catalogue id and a fresh key; never a height, a worth or a luck (flame-intents.js burnRemains)',
+  hr_flame_stoke_set: 'set the stoke rule (Keep full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',

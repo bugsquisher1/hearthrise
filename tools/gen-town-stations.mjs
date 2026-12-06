@@ -43,8 +43,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lane/b-havora-polish, APPLIED 10-26; 2027-01-31: the Hearth's fuel stands host Inner Flame, which replaced Prayer,
    lane/b-inner-flame, APPLIED 10-27; 2027-02-09: the kitchen's stands at its cook fires first, lane/a-first-hour-leftovers;
    2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1086-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
-   STAGED: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept). */
-export const OUT_FILE = '1086-bench-cut-town-stations.generated.sql';
+   APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1144-retire-flame-skill-town-stations:
+   the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, STAGED). */
+export const OUT_FILE = '1144-retire-flame-skill-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 export const ROLES = Object.freeze(['work', 'arrive', 'idle', 'visit', 'bench']);
@@ -62,13 +63,10 @@ export function facingOf(x, y, face) {
   return dy > 0 ? 's' : 'n';
 }
 
-/** Every artisan row id by skill (the hearth's fuel runs) and every hunt id: what must land somewhere. No gather node: the trees,
-    rocks and fishing spots left src/data/gathering.js with the bench cut (09-crafting.md 4.17), so no gather activity exists to place. */
+/** Every hunt id: what must land somewhere. No gather node: the trees, rocks and fishing spots left src/data/gathering.js with the
+    bench cut (09-crafting.md 4.17); no artisan row: the Hearth's fuel runs left with the old Inner Flame skill (2026-12-05). */
 function activities(D) {
-  const out = [];
-  for (const [skill, list] of Object.entries(D.recipes.ARTISAN_RECIPES)) for (const r of list) out.push({ kind: 'artisan', skill, id: r.id });
-  for (const h of D.hunts.HUNTS) out.push({ kind: 'combat', skill: null, id: h.id });
-  return out;
+  return D.hunts.HUNTS.map((h) => ({ kind: 'combat', skill: null, id: h.id }));
 }
 
 /** The station an activity lands on (the server rule, hr_town_station_for): id, then skill, then kind; else null. */
@@ -405,9 +403,9 @@ end $$;
 /** The data, read from a tree (the repo, or a mutant copy). */
 export async function inputs(root) {
   const u = (p) => pathToFileURL(join(root, ...p.split('/'))).href;
-  const [stations, maps, gathering, recipes, hunts, skills] = await Promise.all(['src/data/world/stations.js', 'src/data/world/maps/index.js',
-    'src/data/gathering.js', 'src/data/recipes.js', 'src/data/hunts.js', 'src/data/skills.js'].map((p) => import(u(p))));
-  return { stations, maps, gathering, recipes, hunts, skills };
+  const [stations, maps, gathering, hunts, skills] = await Promise.all(['src/data/world/stations.js', 'src/data/world/maps/index.js',
+    'src/data/gathering.js', 'src/data/hunts.js', 'src/data/skills.js'].map((p) => import(u(p))));
+  return { stations, maps, gathering, hunts, skills };
 }
 
 /** (mapId) -> (x, y) -> walkable and reachable from the start, from the compiled collision mask (the World's own). */
@@ -459,8 +457,8 @@ async function selftest() {
   expectThrow('an unknown role', () => buildSql(withStations((l) => { l[0].role = 'loiter'; }), walk));
   expectThrow('no idle station', () => buildSql(withStations((l) => { for (const s of l) if (s.role === 'idle') s.role = 'bench'; }), walk));
   expectThrow('two idle stations', () => buildSql(withStations((l) => { for (const s of l) if (s.role === 'bench') s.role = 'idle'; }), walk));
-  /* the bench cut (09-crafting 4.17): no gathering node is left to land, and the one artisan run is the Great Hearth's fuel run */
-  expectThrow('the Great Hearth fuel run that lands nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.skill !== 'inner_flame'); }), walk));
+  /* the bench cut (09-crafting 4.17): no gathering node is left to land; the Great Hearth's fuel run, the last artisan run, retired
+     with the old Inner Flame skill (2026-12-05), so a hunt is the one activity that must land (its case below) */
   expectThrow('a cut trade skill hosted again', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'artisan', skill: 'cooking' }); }), walk));
   expectThrow('a hunt that sets its heroes down nowhere', () => buildSql(withStations((l) => { for (const s of l) s.hosts = (s.hosts || []).filter((h) => h.kind !== 'combat'); }), walk));
   expectThrow('a host skill that is no skill', () => buildSql(withStations((l) => { work(l).hosts.push({ kind: 'gather', skill: 'fletching' }); }), walk));

@@ -20,13 +20,15 @@
 //                                                                         shows the server's chance at that default, so the press can't send
 //                                                                         a different one. Refuses no_key, week_limit { family, used, limit },
 //                                                                         chest_not_ready, in_hunt,
-//                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent }
+//                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent },
+//                                                                         each open naming the Signature its key found (1142) or none
 //   saveStokes(account, cs, key, stokes)           hr_chest_stoke_default the hero's default stokes for one kind of key (moves no value)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { settleTownActivity } from './party-intents.js';
 
 const WORD = /^[a-z0-9_]{1,64}$/;
+const PIECE_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 const usable = (account, cs) => !!account && !!account.server && typeof account.server.rpc === 'function'
@@ -51,14 +53,17 @@ function refused(ans, verb) {
 }
 
 /* The open's answer, read field by field: one row a key (its stokes, the chance it rolled at, the weapon or none and its family, the armor
-   piece or none and its slot and weight, the super-rare outfit or none and the bundle it came out as), the haul. */
+   piece or none and its slot and weight, the super-rare outfit or none and the bundle it came out as, the Signature or none and its piece),
+   the haul. */
 function openedOf(b) {
   const id = (v) => (typeof v === 'string' && WORD.test(v) ? v : null);
   const opens = (Array.isArray(b.opens) ? b.opens : []).slice(0, 64).filter(isObj).map((o) => Object.freeze({
     stokes: nat(o.stokes) ?? 0, chancePpm: nat(o.chance_ppm), weapon: id(o.weapon), family: id(o.family),
     /* a Catacomb key's armor piece, its slot and weight (2027-05-08-catacombs.sql), or none */
     armor: id(o.armor), slot: id(o.armor) ? id(o.slot) : null, weight: id(o.armor) ? id(o.weight) : null,
-    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null }));
+    outfit: id(o.outfit), bundle: id(o.outfit) ? id(o.bundle) : null,
+    /* the Signature this key found and its piece (1142-chest-signatures.sql: a trait_pieces row the envelope's `pieces` lists), or none */
+    signature: id(o.signature), piece: id(o.signature) && typeof o.piece === 'string' && PIECE_ID.test(o.piece) ? o.piece : null }));
   const haul = {};
   if (isObj(b.haul)) for (const [id, q] of Object.entries(b.haul)) if (WORD.test(id) && Number.isSafeInteger(q) && q > 0) haul[id] = q;
   return { opens: Object.freeze(opens), haul: Object.freeze(haul), cindersSpent: nat(b.cinders_spent) ?? 0 };

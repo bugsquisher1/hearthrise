@@ -39,6 +39,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { ownHeroSlots } from './_slots.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { TOWN_WORKS as TOWN_WORKS_DATA } from '../src/data/town-works.js';
 /* THE WEIGHHOUSE'S DAY, read from the row (78,000 since lane/a29-sinks): every cap the DB arms walk is this, never a typed number */
@@ -869,6 +870,9 @@ const ARMS = {
     await give(db, A, 0, 1000);
     const inventory = async () => (await q(db, `select p.oid::regprocedure::text fn, md5(pg_get_functiondef(p.oid)) m from pg_proc p
       where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like any (array['hr_town_works%', 'hr_town_notice', 'hr_town_extras']) order by 1`)).map((r) => r.fn + ':' + r.m).join('\n');
+    /* 1014's own self-check sets its probe hero on a gather or a Great Hearth fuel run, and the game holds neither since the old Inner
+       Flame skill left (1142): the fixture rows stand in for the re-apply (tests/_fuel-runs.mjs; this arm's fixture is rolled back) */
+    await plantFuelRuns(db);
     const before = await inventory();
     for (const f of [CATALOGUE, SIZED]) await db.exec(plantIn(f));   // the newest catalogue and the bodies on it (2027-03-04 is their history)
     if ((await inventory()) !== before) out.push('a second apply moved a body');

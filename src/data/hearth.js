@@ -1,37 +1,27 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/hearth.js — THE GREAT HEARTH: WHAT IT BURNS, AND WHAT A NAMED FUEL
-// DOES TO ITS FLAME. (Tyler 2026-10-25: Prayer + burying bones read as an OSRS
-// lift; "feed the Hearth, raise your Inner Flame". Design: docs/planning/
-// PRIORITY_BOARD.md "The Hearth: Inner Flame replaces Prayer (2026-10-25)".)
+// src/data/hearth.js — THE GREAT HEARTH: WHAT A NAMED FUEL DOES TO ITS FIRE.
+// (Tyler 2026-10-25: "feed the Hearth"; the company flame since 2026-12-05.)
 //
-// ONE VERB, "Fuel the hearth". Two kinds of fuel, two server paths:
-//   HEARTH_FUELS  the everyday ladder. The bench src/data/recipes.js
-//                 ARTISAN_RECIPES.inner_flame is BUILT from these rows (one recipe
-//                 `fuel_<item>` a row, output null): a server-run town activity at
-//                 the Great Hearth (set_activity artisan; the town stands put the
-//                 body on a fuel stand, 2027-01-28-town-stands.sql), the bag and the
-//                 XP moving every settle and journalled as `craft` (hr-accrue + hr_apply).
-//                 Creatures with skeletons drop bones; a creature with NO skeleton
-//                 drops its family's fuel instead (Tyler 10-25), and that fuel pays
-//                 what a bone pays: Lamp Jelly (slimes), Dry Husk (insects and
-//                 spiders), Pithwood (walking plants). Clinker (golems, elementals)
-//                 and Wisp Wax (spirits) are designed and ship with the first
-//                 reachable ground that has those bodies (no item without a source).
-//   NAMED_FUELS   one super-rare fuel per ground or boss. It always burns ALONE
-//                 (never in a Fuel all): ONE call, hr_hearth_burn (2027-01-31-inner-
-//                 flame.sql), pays a burst of Inner Flame XP and colours the Hearth's
-//                 flame for everyone in Havora for `secs` (a second named fuel queues
-//                 behind it). Rows are mirrored into the server catalogue
-//                 hr_hearth_named by tools/gen-hearth-catalogue.mjs (--check is the
-//                 twin guard); XP is authored PRE-DIAL and the generator stores what the
-//                 server PAYS (src/core/pacing.js pacedXp).
+// THE GREAT HEARTH IS WHERE A COMPANY'S FLAME BURNS (docs/design/redesign/02-architecture.md 2b, 21-flame-temper-imbue-loot.md
+// section 1; the flame's levers and its Remains are src/data/inner-flame.js). Remains go on the fire by the stoke rule while
+// heroes hunt and by the Hearth panel's Burn (hr_flame_burn), never by a hero standing at it. The old hero skill "Inner Flame"
+// and the everyday fuel runs that trained it (`fuel_<item>`, a town activity at the Hearth) left together (lane/cloud-retire-
+// flame-skill, 2026-12-05; 09-crafting.md 4.13 row 3 and 4.17 "the bridge"; 21 section 1.8 step 5): no bench run is left.
+//
+//   NAMED_FUELS   one super-rare fuel per ground or boss. It always burns ALONE, by ONE call, hr_hearth_burn: it colours the
+//                 Hearth's fire for everyone in Havora for `secs` (a second named fuel queues behind it) and, while the company
+//                 flame is lit, bursts that company's flame (21 section 1.2, 1137-retire-old-flame-regen.sql). Rows are mirrored
+//                 into the server catalogue hr_hearth_named by tools/gen-hearth-catalogue.mjs (--check is the twin guard).
+//   FAMILY_FUELS  a creature with NO skeleton drops its family's remains in its bones row instead (Tyler 10-25): Lamp Jelly
+//                 (slimes), Dry Husk (insects and spiders), Pithwood (walking plants). A drop-table rule (tests/hunt-core/
+//                 drop-tables.mjs four-slots), not a fuel: no scale ground drops one, so none is the company flame's Remains.
 //
 // NAMES (DESIGN_STANDARDS §2): each named fuel is a thing from its creature or
 // its ground, never a mood word: the wax comb from the hive's heart, the knot the
 // Rat King's tails are tied in, the resin knot of the Dire Gray's den pine, the
 // copper scale off Chief Coppercap's stolen pots, the glowing moss off a Walking
-// Vine. Copy rule (the board): Inner Flame is warmth and recovery, never fire
-// damage; it never sits beside Flame Strike / Flame Volley in a list.
+// Vine. Copy rule (the board): the flame is luck and warmth, never fire damage;
+// it never sits beside Flame Strike / Flame Volley in a list.
 //
 // RATES live on the monsters' drop rows (src/data/monsters.js, the Rare band:
 // src/data/loot-bands.js) and are PROVISIONAL with every loot number (Tyler
@@ -39,55 +29,22 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
-import { FLAME_FUEL } from './core-model.js';
 
-/* ── THE EVERYDAY LADDER ───────────────────────────────────────────────────
-   { item, xp (pre-dial, per item), req (Inner Flame), ms (per item, before the pacing dial), chunk (the
-   world sprite thrown into the fire, atlas-common: art/world/common/fuel_*.json) }. Rung order. */
-const fuel = (item, xp, req, ms, chunk) => Object.freeze({ item, xp, req, ms, chunk });
-/* THE FAMILY FUELS: a boneless creature's bones (Tyler 10-25): slimes, insects and spiders, walking plants. Each is
-   its dropper's BONES ROW, not its own product (tests/hunt-core/drop-tables.mjs four-slots reads this list), and
-   burns on the plain bone's rung. A new family is one id here plus its item and its chunk sprite `fuel_<id>`. */
+/* THE FAMILY REMAINS: a boneless creature's bones row (Tyler 10-25): slimes, insects and spiders, walking plants. Each is its dropper's
+   BONES ROW, not its own product (tests/hunt-core/drop-tables.mjs four-slots reads this list). A new family is one id here plus its item. */
 export const FAMILY_FUELS = Object.freeze(['lamp_jelly', 'dry_husk', 'pithwood']);
-export const HEARTH_FUELS = Object.freeze([
-  fuel('bones', FLAME_FUEL.recipeXp, 1, 400, 'fuel_bone'),
-  ...FAMILY_FUELS.map((item) => fuel(item, FLAME_FUEL.recipeXp, 1, 400, 'fuel_' + item)),
-  /* TOWER CINDERS (lane/c-tower-chest; the Burning Tower board §5, Tyler 2026-11-14): the chest's own fuel, burnt in the fire it came
-     out of. The design sizes 50 at "about 1,950 Inner Flame XP ... an hour of a hunt's bones": 100 pre-dial a Cinder (39 paid, 2.5 bones'
-     worth), burning at a bone's XP a second (1,000 ms, 2.5 x a bone's 400), from Inner Flame 1 like a bone. Its only other door is the
-     chest's stokes (src/data/chests.js). The chest's Cinders are bound: they come from no kill, floor or death. */
-  fuel('tower_cinders', 100, 1, 1000, 'fuel_coal'),
-  /* Big Bones paid 15, under a plain bone's 40 (the board's "15 -> retuned"): the designer's retune puts it between
-     Bones and Dragon Bones (game-designer call, lane/b-inner-flame 2026-10-27) */
-  fuel('big_bones', 60, 15, 1500, 'fuel_bone'),
-  fuel('dragon_bones', 72, 35, 2000, 'fuel_bone'),
-  /* the higher rungs keep their inputs, levels and XP (designer 2026-09-12); only the rite verbs are gone */
-  fuel('bone_chips', 105, 40, 2200, 'fuel_bone'),
-  fuel('grave_dust', 155, 46, 2400, 'fuel_bone'),
-  fuel('razor_claw', 212, 52, 2500, 'fuel_bone'),
-  fuel('vamp_dust', 295, 58, 2600, 'fuel_bone'),
-  fuel('demon_shard', 420, 65, 2800, 'fuel_coal'),
-  fuel('wraith_veil', 600, 72, 3000, 'fuel_dry_husk'),
-  fuel('dragon_scale', 855, 79, 3200, 'fuel_bone'),
-  fuel('lich_soul', 1210, 86, 3400, 'fuel_bone'),
-  fuel('ancient_claw', 1700, 92, 3600, 'fuel_bone'),
-  fuel('void_chitin', 2400, 99, 3800, 'fuel_dry_husk'),
-]);
-
-/* The recipe id a fuel burns under: `fuel_<item>` (derived, so a new rung is one row above). */
-export const fuelRecipeId = (item) => 'fuel_' + item;
 
 /* ── THE NAMED FUELS (the sample of five, one per live ground; Tyler 10-25: "awesome") ─────────────────
-   { xp (pre-dial, the burst), req (Inner Flame: about 0.6 x the ground's floor Level, the curve a hero who
-   burns its bones is on; designer 2026-10-27), flame (a FLAMES key), secs (how long the square burns its
-   colour), chunk (the world sprite thrown) }. Where each drops: src/data/monsters.js. */
-const named = (xp, req, flame, secs, chunk) => Object.freeze({ xp, req, flame, secs, chunk });
+   { flame (a FLAMES key), secs (how long the square burns its colour), chunk (the world sprite thrown) }. Any hero who holds one may
+   burn it: no Level is asked and no XP is paid (the old skill's gate and burst left with it, 1137 and the retirement). Where each
+   drops: src/data/monsters.js. */
+const named = (flame, secs, chunk) => Object.freeze({ flame, secs, chunk });
 export const NAMED_FUELS = Object.freeze({
-  queens_comb: named(1500, 1, 'honey', 60, 'fuel_queens_comb'),            // Hive Wasp, Mill Cellar
-  den_knot: named(3000, 3, 'amber', 60, 'fuel_den_knot'),                  // Dire Gray, Meadowbrook Thicket
-  rat_kings_knot: named(3000, 5, 'marsh', 60, 'fuel_rat_kings_knot'),      // the Rat King, The Sewer
-  mosslight_clump: named(4500, 10, 'mosslight', 90, 'fuel_mosslight_clump'), // Walking Vine, Mosslight Glade
-  verdigris_cake: named(4500, 19, 'verdigris', 90, 'fuel_verdigris_cake'), // Chief Coppercap, Coppercap Warrens
+  queens_comb: named('honey', 60, 'fuel_queens_comb'),            // Hive Wasp, Mill Cellar
+  den_knot: named('amber', 60, 'fuel_den_knot'),                  // Dire Gray, Meadowbrook Thicket
+  rat_kings_knot: named('marsh', 60, 'fuel_rat_kings_knot'),      // the Rat King, The Sewer
+  mosslight_clump: named('mosslight', 90, 'fuel_mosslight_clump'), // Walking Vine, Mosslight Glade
+  verdigris_cake: named('verdigris', 90, 'fuel_verdigris_cake'), // Chief Coppercap, Coppercap Warrens
 });
 
 /* ── THE SHARED FLAME'S LIMITS (server-enforced: the catalogue's hr_hearth_rule row) ──────────────────
@@ -108,7 +65,6 @@ export const FLAMES = Object.freeze({
   verdigris: flame('hearth_fire_verdigris', 'hearth_flare_verdigris', 'hearth_burn_sparks_verdigris', 'burns copper green'),
 });
 
-/* ── THE BURN, ON SCREEN (display only; no output waits on it). A hero at a fuel stand whose server pointer
-   is a fuel bench throws one chunk every `throwEveryMs` (each standing for what burnt since the last); the
-   throw flies `throwMs`, then the flare plays. A named fuel throws once, on arrival. */
-export const BURN_SHOW = Object.freeze({ throwEveryMs: 1500, throwMs: 300, arcTiles: 1.5 });
+/* ── THE BURN, ON SCREEN (display only; no output waits on it). A named fuel is thrown once, on the hero's arrival at the fire:
+   the throw flies `throwMs` on an arc `arcTiles` high, then the flare plays. */
+export const BURN_SHOW = Object.freeze({ throwMs: 300, arcTiles: 1.5 });

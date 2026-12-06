@@ -178,7 +178,7 @@ import { BUFF_MAX_UNTIL_MS, BUFFS_DEF, buffQueueFromServer, buffBonusFor, tickBu
   from '../src/core/buffs.js';
 import { computeAccrual } from '../supabase/functions/hr-accrue/accrual.js';
 import { huntAccrual } from './hunt-fixture.mjs';
-import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
+import { FIXTURE_FUEL_RUNS as FUEL_RUNS } from './_fuel-runs.mjs'; // the retired runs, as a fixture: the engine's artisan path is inert machinery
 /* THE EMITTER ITSELF (step 2). [16]/[17] apply the delta the `eat` verb actually
    builds rather than a hand-written imitation of it, which is the only way this
    guard can see the two halves of the feature drift apart. */

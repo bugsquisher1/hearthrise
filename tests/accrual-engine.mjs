@@ -6,9 +6,12 @@
 // rows). This file holds the fuel run's engine half and the shell around both. Mechanical claims, none of them
 // provable from a browser:
 //
-//   1. THE PAYLOAD AND THE TIMELINE. The fuel index the edge imports carries every `fuel_*` row and nothing else (a
-//      bench row on it is a bench priced again), resolves no prototype key, and a buff held for part of a window pays
-//      for that part and no more (the b347 slice rule, re-aimed from the gather night to the fuel run).
+//   1. THE PAYLOAD AND THE TIMELINE. The fuel index the edge imports is EMPTY since the old Inner Flame skill retired
+//      with its fuel runs (lane/cloud-retire-flame-skill, 2026-12-05): a fuel pointer is refused `unknown_recipe`. The
+//      machinery stays inert until its own retirement, so it is still proven on the last rows the game held
+//      (tests/_fuel-runs.mjs, passed in through the engine's named `recipes` input): the indexer takes fuel rows and
+//      nothing else (a bench row on it is a bench priced again), resolves no prototype key, and a buff held for part of
+//      a window pays for that part and no more (the b347 slice rule, re-aimed from the gather night to the fuel run).
 //      The old GATHER PARITY claim (server span == the client's own loop) RETIRED with gathering: no client computes a
 //      town span any more, the engine is the only construction, and a "parity" against it would be the engine equal
 //      to itself. The tool carry, the gather bag-full stop and the Timberline / Deep Waters stand payloads left with
@@ -42,8 +45,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRng } from '../src/core/rng.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
-import { isFuelRun, FUEL_SKILL } from '../src/core/artisan-sim.js';
+import { isFuelRun, FUEL_SKILL, indexFuelRuns } from '../src/core/artisan-sim.js';
+import { FIXTURE_ARTISAN, FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 
 import {
   computeAccrual, zeroBonus,
@@ -130,28 +133,40 @@ function serverAccrual(over) {
     hp: 60, maxHp: 60, gold: 1234,
     skills: { ...baseSkills(), inner_flame: MAXED.inner_flame },
     equipment: EQUIPMENT,
-    inventory: { [FUEL_RUNS[BASE_RUN].recipe.input]: FUEL_STACK },
+    inventory: { [FIXTURE_FUEL_RUNS[BASE_RUN].recipe.input]: FUEL_STACK },
     items: ITEMS,
     monsters: MONSTERS,
-    recipes: FUEL_RUNS,
+    recipes: FIXTURE_FUEL_RUNS,
     ...over,
   });
 }
 
 // ── 1a. THE FUEL INDEX THE EDGE CARRIES ─────────────────────────────────────
-/* Re-aimed from GATHER (the node index) and TIMBERLINE-S1 / DEEPWATERS-S1 (the payload carries the new stands): the
-   index is the one the edge imports (hr-accrue/catalogue.js FUEL_RUNS), never a local rebuild, so a fuel row the
-   client paints but the payload lacks is caught here rather than as a night refused `unknown_recipe`. */
+/* Re-aimed twice: from GATHER (the node index) to the fuel runs, then, when the old Inner Flame skill retired with its
+   fuel runs (lane/cloud-retire-flame-skill, 2026-12-05), to an EMPTY index. The edge's index (hr-accrue/catalogue.js
+   FUEL_RUNS) holds nothing, so a fuel pointer is refused `unknown_recipe` (a refusing reason: the window is deferred,
+   never confiscated) and no fuel row can be paid. The indexer itself is proven on the fixture bench: fuel rows in,
+   any other row (a bench row that makes an item, a fuel row that makes one, a second bench's fuel-named row) out. */
 function fuelIndexGuard() {
+  eq(Object.keys(FUEL_RUNS), [], 'FUEL-INDEX: the edge fuel index holds a row, but the fuel runs retired with the old Inner Flame skill');
+  for (const id of Object.keys(FIXTURE_FUEL_RUNS)) {
+    const r = serverAccrual({ recipes: FUEL_RUNS, activeId: id });
+    ok(r.accrued !== true && r.reason === 'unknown_recipe',
+      `FUEL-INDEX: a retired '${id}' pointer on the edge's own index answered accrued=${r.accrued} reason=${r.reason}, not unknown_recipe`);
+  }
   const want = [];
-  for (const [skill, rows] of Object.entries(ARTISAN_RECIPES)) {
+  for (const [skill, rows] of Object.entries(FIXTURE_ARTISAN)) {
     for (const r of rows || []) if (isFuelRun(skill, r)) want.push(r.id);
   }
-  ok(want.length > 0, 'FUEL-INDEX: ARTISAN_RECIPES holds no fuel run at all — every arm below would pass on an empty set');
-  eq(Object.keys(FUEL_RUNS).sort(), want.sort(),
-    'FUEL-INDEX: the edge fuel index is not exactly the data\'s fuel runs (a row the client offers is refused, or a '
-    + 'row that is not a fuel run is priced)');
-  for (const [id, e] of Object.entries(FUEL_RUNS)) {
+  ok(want.length > 0, 'FUEL-INDEX: the fixture bench holds no fuel run at all — every arm below would pass on an empty set');
+  const mixed = {
+    ...FIXTURE_ARTISAN,
+    [FUEL_SKILL]: [...FIXTURE_ARTISAN[FUEL_SKILL], { id: 'fuel_iron_bar', input: 'iron_ore', output: 'iron_bar', xp: 9, req: 1, ms: 400 }],
+    smithing: [{ id: 'iron_bar', input: 'iron_ore', output: 'iron_bar', xp: 9, req: 1, ms: 400 }, { id: 'fuel_ore', input: 'iron_ore', output: null, xp: 9, req: 1, ms: 400 }],
+  };
+  eq(Object.keys(indexFuelRuns(mixed)).sort(), want.sort(),
+    'FUEL-INDEX: the indexer is not exactly the bench\'s fuel runs (a row that makes an item, or another bench\'s row, is priced)');
+  for (const [id, e] of Object.entries(FIXTURE_FUEL_RUNS)) {
     ok(e && e.skill === FUEL_SKILL && isFuelRun(e.skill, e.recipe),
       `FUEL-INDEX: '${id}' is on the index but is not a ${FUEL_SKILL} fuel run — a bench row priced again`);
     ok(Object.isFrozen(e), `FUEL-INDEX: '${id}' is a mutable entry — a caller could rewrite the row the engine prices`);
@@ -159,7 +174,7 @@ function fuelIndexGuard() {
   /* The prototype hazard, measured rather than asserted about. `active_id` is bounded by /^[a-z0-9_]{1,64}$/, which
      matches `constructor`. */
   for (const probe of ['__proto__', 'constructor', 'toString', 'valueOf']) {
-    ok(FUEL_RUNS[probe] === undefined, `FUEL-INDEX: the index resolves '${probe}' — a null-prototype container was expected`);
+    ok(FUEL_RUNS[probe] === undefined && FIXTURE_FUEL_RUNS[probe] === undefined, `FUEL-INDEX: the index resolves '${probe}' — a null-prototype container was expected`);
     const r = serverAccrual({ activeId: probe });
     ok(r.accrued === false && !r.delta, `FUEL-INDEX: a pointer on '${probe}' produced a grant`);
   }
@@ -172,17 +187,17 @@ function fuelIndexGuard() {
     nowMs: FROM_MS + 3600000, skills: { inner_flame: 0 }, equipment: {},
     inventory: { bones: 100000 }, recipes,
   });
-  const s = run(FUEL_RUNS);
+  const s = run(FIXTURE_FUEL_RUNS);
   ok(s.accrued === true, `FUEL-INDEX: a 1 h Bones span accrued nothing (reason: ${s.reason})`);
   if (s.accrued) {
     eq(s.summary.ticks, Math.floor(3600000 / s.tickMs), 'FUEL-INDEX: 1 h of Bones did not run one action an interval');
     eq(s.delta.items, { bones: -s.summary.ticks }, 'FUEL-INDEX: 1 h of Bones did not burn one Bones an action');
     ok(s.delta.xp && s.delta.xp.inner_flame > 0 && s.delta.xp.inner_flame % s.summary.ticks === 0,
       `FUEL-INDEX: 1 h of Bones paid ${JSON.stringify(s.delta.xp)} over ${s.summary.ticks} actions, not one flat grant an action`);
-    const again = run(FUEL_RUNS);
+    const again = run(FIXTURE_FUEL_RUNS);
     eq(again.delta, s.delta, 'FUEL-INDEX: the same window priced twice gave two answers (a fuel run draws no RNG)');
   }
-  const without = Object.assign(Object.create(null), FUEL_RUNS);
+  const without = Object.assign(Object.create(null), FIXTURE_FUEL_RUNS);
   delete without.fuel_bones;
   const refused = run(without);
   ok(refused.accrued !== true && refused.reason === 'unknown_recipe',
@@ -821,6 +836,9 @@ async function shellGuard() {
        (hr_trait_drops_of, server rows only), built by hunt-settle.js traitDropsOf only when the read's `instance.trait_drops` is true
        (the server's switch); never hr_state_of, never a client field. */
     'traitDrops',
+    /* THE SIGNATURE ROLL (1138-signature-drops.sql): the instance read's `instance.signature_drops` (the server's `signatures` switch),
+       built by hunt-settle.js signatureDropsOf into the found list the engine fills; never hr_state_of, never a client field. */
+    'signatureDrops',
     /* THE INNER FLAME (1074-inner-flame-luck.sql): the fire's fuel items, the instance read's `flame` (the server's hr_flame_fuel rows,
        only while the company's fire is lit), built by hunt-settle.js flameDropsOf into the note the engine fills; never hr_state_of,
        never a client field. */
@@ -931,7 +949,8 @@ const REACHABLE_CAP_H = reachableCapHours();
 const FORECAST_CAP_H = 24;
 
 /* ── THE FUEL SWEEP (b356, Security C1; re-aimed by the one-town-work cut) ──
-   Every fuel row on the edge's own index, at a given span, maxed, with UNLIMITED
+   Every fuel row the inert machinery could price (the fixture's: the edge's own index is empty since the fuel
+   runs retired, 2026-12-05), at a given span, maxed, with UNLIMITED
    fuel — the honest worst case for a clamp: the stack is the only other bound,
    and a player who left a full Storage is not doing anything wrong. The bench
    sweep (290 recipes, the fletch amnesty, the Runecrafting / Stonemason lanes)
@@ -940,7 +959,7 @@ const FORECAST_CAP_H = 24;
    the dimensions this sweep bounds. */
 function fuelSweep(spanH) {
   const out = [];
-  for (const id of Object.keys(FUEL_RUNS)) {
+  for (const id of Object.keys(FIXTURE_FUEL_RUNS)) {
     const r = computeAccrual({
       userId: USER, slot: 0,
       nowMs: NOW_MS, accruedToMs: NOW_MS - spanH * 3600000,
@@ -949,9 +968,9 @@ function fuelSweep(spanH) {
       actionBudget: null,
       hp: 99, maxHp: 99, gold: 0,
       skills: { ...MAXED }, equipment: EQUIPMENT,
-      inventory: { [FUEL_RUNS[id].recipe.input]: FUEL_STACK },
+      inventory: { [FIXTURE_FUEL_RUNS[id].recipe.input]: FUEL_STACK },
       items: ITEMS, monsters: MONSTERS,
-      recipes: FUEL_RUNS,
+      recipes: FIXTURE_FUEL_RUNS,
     });
     if (r.accrued) out.push([`${spanH}h ${id}`, r.delta]);
   }
@@ -1051,8 +1070,8 @@ async function clampGuard() {
     /* THE CONTROL: the sweep priced EVERY row. A row the sweep cannot run is a row
        with no headroom measurement at all, and an empty sweep would pass every
        line below against nothing. */
-    ok(rows.length === Object.keys(FUEL_RUNS).length && rows.length > 0,
-      `CLAMP: the fuel sweep priced ${rows.length} of ${Object.keys(FUEL_RUNS).length} fuel rows at ${spanH}h`);
+    ok(rows.length === Object.keys(FIXTURE_FUEL_RUNS).length && rows.length > 0,
+      `CLAMP: the fuel sweep priced ${rows.length} of ${Object.keys(FIXTURE_FUEL_RUNS).length} fuel rows at ${spanH}h`);
     for (const [where, d] of rows) {
       bump('max_xp_delta', Math.max(0, ...Object.values(d.xp || {})), where);
       bump('max_gold_delta', d.gold || 0, where);

@@ -299,6 +299,11 @@ const SEED = '-4611686018427387904';
    bar rows drop it and Spring Tide's slot moves 8 -> 7 (warrens-4's settle-1 members diffed against origin/main: that row and that index, nothing
    else). Undertow never fired in a party and Green Sickness's alone rule never holds beside another hero, so no blow moved. Proof the switch moves
    none: origin/main with TALENT_RULES.live true holds all five old pins (no pinned hero's settle hands the engine a build). */
+/* RE-PINNED 2026-12-05 (lane/cloud-company-flame; 02-architecture.md 2b "It gives no regeneration"), ALL FIVE SCENARIOS from settle 1, the
+   kills held but warrens-4's (245 -> 240; 520 / 148 / 108 / 171 held). Cause: the old Inner Flame skill's regen retired
+   (src/core/vitals.js REGEN_BASE_PM, 1137-retire-old-flame-regen.sql): every hero recovers at the base 1000 permille, where the old skill's
+   Level 1 gave every hero 1019 (-1.9% regen). Proof: the base's src/core/vitals.js, src/core/member.js and src/data/core-model.js (FLAME_REGEN) laid back over
+   this tree hold all five old pins (exit 0, 14 mutants caught). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

@@ -38,6 +38,10 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, chainFiles, ROOT } from './schema-replay.mjs';
+/* The fuel runs left the game with the old skill (lane/cloud-retire-flame-skill): the edge's index is empty and its artisan
+   path is inert machinery until its own retirement. This chain (before 1079) still lists the rows; the edge copy under test
+   gets them from the fixture, so the fuel hero is still a settleable control for W-TICK, W-FUEL and W-COUNT. */
+import { plantEdgeFuelRuns } from './_fuel-runs.mjs';
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -246,6 +250,9 @@ async function loadEdge(dir) {
   const imp = (p) => import(pathToFileURL(join(dir, p)).href + `?w=${++seq}`);
   const [tick, sa, accrual, envelope, catalogue, items] = [await imp(`${FN}/tick.js`), await imp(`${FN}/set-activity.js`), await imp(`${FN}/accrual.js`),
     await imp(`${FN}/envelope.js`), await imp(`${FN}/catalogue.js`), await imp('src/data/items.js')];
+  /* the doors import catalogue.js by its plain URL inside `dir`: that instance is the one they read */
+  plantEdgeFuelRuns((await import(pathToFileURL(join(dir, `${FN}/catalogue.js`)).href)).FUEL_RUNS);
+  plantEdgeFuelRuns(catalogue.FUEL_RUNS);
   return { tick, setActivity: sa.runSetActivity, accrual, envelope, catalogue, items: items.ITEMS };
 }
 
@@ -265,8 +272,8 @@ async function fixture(db) {
 
 const MUTANTS = [
   { id: 'bench_priced', arm: 'W-SAFE', file: `${FN}/catalogue.js`, why: 'the engine prices a bench again, as a fuel: its inputs burn for XP',
-    from: 'export const FUEL_RUNS = indexFuelRuns(ARTISAN_RECIPES);',
-    to: 'export const FUEL_RUNS = new Proxy(indexFuelRuns(ARTISAN_RECIPES), { get: (t, k) => t[k] || { skill: "inner_flame", recipe: { id: k, input: globalThis.__W_INPUT[k], output: null, xp: 9, ms: 400 } }, getOwnPropertyDescriptor: (t, k) => Reflect.getOwnPropertyDescriptor(t, k) || { value: 1, configurable: true, enumerable: true } });' },
+    from: 'export const FUEL_RUNS = indexFuelRuns({});',
+    to: 'export const FUEL_RUNS = new Proxy(indexFuelRuns({}), { get: (t, k) => t[k] || { skill: "inner_flame", recipe: { id: k, input: globalThis.__W_INPUT[k], output: null, xp: 9, ms: 400 } }, getOwnPropertyDescriptor: (t, k) => Reflect.getOwnPropertyDescriptor(t, k) || { value: 1, configurable: true, enumerable: true } });' },
   { id: 'drop_pays', arm: 'W-SAFE', file: `${FN}/set-activity.js`, why: 'the window a Stop drops pays something for it',
     from: "    accrued_to: 'now',\n    journal: {", to: "    accrued_to: 'now',\n    items: { bones: 5 },\n    journal: {" },
   { id: 'one_stops_all', arm: 'W-TICK', file: `${FN}/tick.js`, why: 'one hero\'s failure ends the fire',

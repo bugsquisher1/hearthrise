@@ -83,9 +83,14 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, inventory, chainFiles, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan channel this guard drives is inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue and the shipped edge index (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
+import { FUEL_RUNS as SHIPPED_FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import * as TICK from '../supabase/functions/hr-accrue/tick.js';
 import { xpForLevel } from '../src/core/xp.js';
 import { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET, K_SECRET } from './world-tick-token-shims.mjs';
+plantEdgeFuelRuns(SHIPPED_FUEL_RUNS);
 
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 const CONTROL = Boolean(process.env.HR_MUTANT_CONTROL);
@@ -685,6 +690,7 @@ const bodies = async (db) => (await db.query(
 /* The arms run on the WHOLE chain (see CHAIN above); P-IDEM re-applies this lane's newest file on the chain as of it. */
 async function boot({ upTo } = {}) {
   const { db } = await bootReplay(upTo ? { upTo } : {});
+  await plantFuelRuns(db);
   /* What Supabase has and PGlite does not, from the ONE copy the token guards
      pin against node:crypto and the migration's own vector. */
   await db.exec(SHIM_CRYPTO + SHIM_VAULT + SHIM_NET);
@@ -832,6 +838,7 @@ async function edgeCopy(file, find, repl, and) {
     }
     await writeFile(join(dir, file), out, 'utf8');
   }
+  await plantEdgeDir(dir);   // the copy's catalogue.js is its own instance: its FUEL_RUNS is planted too, or the bench refuses
   const mod = await import(pathToFileURL(join(dir, 'tick.js')).href);
   return { mod, base };
 }

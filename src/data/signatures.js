@@ -133,9 +133,11 @@
 // Wing), is sized on a scale ground its seat meets with room over the plain four (the doc says which). `slot` the equip slot its piece
 // fills; `weapon` the weapon kind a weapon Signature is (src/data/items.js weaponType: its piece is that weapon).
 //
-// DARK (SIGNATURE_RULES.live false): nothing drops one, no screen shows one, and no server or client file hands a hero `wornSignature`
-// (tests/hunt-core/signature-rules.mjs dark); the engine plays one only on a hero handed it (src/core/hunt/signature-rules.js), which only
-// the Lab and the tests do. Wave 4 hands it with the piece table and its Security review.
+// LIVE IN v0.3.0, THE 23 OF SIGNATURE_DROPS (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): SIGNATURE_RULES.live is
+// the data's twin of the server's `signatures` switch (lit by the arming file after the land, 1139-arm-signatures.sql). A Signature drops
+// only from its row in SIGNATURE_DROPS below (src/core/signature-roll.js, handed only on the server's switch); the hero plays the one the
+// server's projection hands it (hr_worn_signature_of), and no other src or server file names `wornSignature` (tests/hunt-core/
+// signature-rules.mjs live). The rows with no drop row stay in data, sized and played by the Lab, and drop nowhere.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -152,7 +154,8 @@ export const SIGNATURES = Object.freeze({
     tip: 'Below 30% health: gain a shield for 25% of max health (60 s cooldown)',
     reacts: [{ on: 'hp_below', belowPm: 300, do: 'shield', pm: 250, clockMs: 60000 }] }),
   barrow_knights_blade: sig({ id: 'barrow_knights_blade', n: 6, name: 'Barrow Knight\'s Blade', slot: 'weapon', weapon: 'sword', move: 'turning_cut',
-    home: { kind: 'monster', id: 'barrow_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
+    /* RE-HOMED (lane/cloud-signatures-drop, 20 1.3 "Muster: 5, 6, 36"): Muster's own Barrow Knight, muster_knight; barrow_knight spawns nowhere */
+    home: { kind: 'monster', id: 'muster_knight' }, best: { seat: 'melee_dps', ground: 'muster_barrows' },
     tip: 'Turning Cut hits: gain a shield for 6% of max health',
     reacts: [{ on: 'hit', of: 'turning_cut', do: 'shield', pm: 60 }] }),
   lurchers_collar: sig({ id: 'lurchers_collar', n: 9, name: 'Lurcher\'s Collar', slot: 'necklace', move: 'hunters_mark',
@@ -240,7 +243,10 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Green Sickness: your next Greater Mend heals 30% more',
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
-  slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
+  /* UNDERTOW'S (lane/cloud-signatures-drop; 23-spell-audit.md item 4 and its table: #22 was Undertow's, "Undertow vs Sick", before batch 3
+     made it the alone rule, and both act only alone). The move is ruled cut into an alone rule on Green Sickness (23 item 4, owed: engine,
+     catalogue and bar); until it is, the live move keeps its Signature (CC-5), and the cut drops this tag (CC-6 holds a move to a live one) */
+  slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots', move: 'undertow',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
     tip: 'While you hunt alone: each kill heals you for 4% of max health',
     reacts: [{ on: 'kill', alone: true, do: 'heal', to: 'self', pm: 40 }] }),
@@ -347,8 +353,53 @@ export const SIGNATURES = Object.freeze({
     reacts: [{ on: 'cast', of: 'gash', min: 3, do: 'boon', to: 'self', status: 'whetted' }] }),
 });
 
-/* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); the switch that hands one, off until wave 4 */
+/* THE RULES (15 "Proposed rules"): one Signature a hero plays (the first equipped); `live` the data's twin of the server's `signatures`
+   switch (1139-arm-signatures.sql), on for v0.3.0 */
 export const SIGNATURE_RULES = Object.freeze({
   perHero: 1,
-  live: false,
+  live: true,
+});
+
+/* ── THE DROP (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3, the designer's rules below) ───────────────────────────
+   The Signatures v0.3.0 ships, by home. A row is { ground, base }: the ground (a hunt id: an open scale ground, or Krell's Hall) on which its
+   home monster's kills roll it, and the piece it is (the item it wears as). A row { chest, base } rolls on a key of that Hearth Chest lock
+   (src/core/chest-signatures.js, the server's hr_chest_open). A Signature with no row here drops nowhere (#30, #39, #40, every row homed
+   on a staged ground). The roll is src/core/signature-roll.js; the server's twin, 1137-signature-drops-catalogue.generated.sql.
+   THE RATE: one given Signature in DROP_HOURS.rarity.signature.everyHours hunted hours on its ground, for a hero at the reference (the
+   ground's reference kills, its monster's share of them), split over the heroes at the kill. No depth, no luck, no pity (21 D-5). In
+   Krell's Hall it rolls with the daily prize, at the key's hours over the Signature's (signature-roll.js hallChance).
+   THE BASE: in a slot a ground drops, its plain piece there at the ground's base item Level of the kind the Signature's seat wears (its
+   weapon kind, the healer's or the mage's magic, the seat's armor class: hunt-roles.js); in a made slot (cape, jewelry), the slot ladder's
+   piece at the ground's base item Level, else the rung under it (tests/signature-drop.mjs SD-2 holds every row to it). */
+const drop = (ground, base) => Object.freeze({ ground, base });
+export const SIGNATURE_DROPS = Object.freeze({
+  /* Muster Barrows, Captain Hask with them */
+  pikemans_gauntlets: drop('muster_barrows', 'mithril_gauntlets'),
+  barrow_knights_blade: drop('muster_barrows', 'mithril_sword'),
+  cairn_belt: drop('muster_barrows', 'mithril_belt'),
+  drowned_signet: drop('muster_barrows', 'seam_jasper_band'),
+  /* Hask's Ford */
+  bannermans_pavise: drop('hasks_ford', 'coppercap_shield'),
+  ferry_pennies: drop('hasks_ford', 'spidereye_studs'),
+  riverstone_earrings: drop('hasks_ford', 'spidereye_studs'),
+  ledger_ring: drop('hasks_ford', 'seam_jasper_band'),
+  /* the Slake */
+  bargemans_pole: drop('the_slake', 'willow_staff'),
+  greened_bracers: drop('the_slake', 'scholar_gloves'),
+  slake_waders: drop('the_slake', 'steel_boots'),
+  sergeants_sash: drop('the_slake', 'warband_bulwark'),
+  /* the Pyre Field */
+  charred_sabre: drop('pyre_field', 'rune_sword'),
+  lurchers_collar: drop('pyre_field', 'warlords_torc'),
+  provosts_longbow: drop('pyre_field', 'yew_bow'),
+  stokers_ring: drop('pyre_field', 'ruby_signet'),
+  /* Krell's Hold, and Lord Krell in his hall */
+  grave_guards_mail: drop('krells_hold', 'rune_platebody'),
+  gatekeepers_plate: drop('krells_hold', 'rune_platebody'),
+  pyre_priests_hood: drop('krells_hold', 'sorcerer_helmet'),
+  hall_fire_wand: drop('krells_hold_hall', 'yew_wand'),
+  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
+  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
+  lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),
+  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),
 });

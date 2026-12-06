@@ -1,0 +1,104 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/hearth.js — THE HEARTH PANEL: THE COMPANY'S INNER FLAME (loaded on its first open: ./hearth-door.js; lane/cloud-company-flame,
+//   21-flame-temper-imbue-loot.md section 1.5).
+//
+// One panel, a window on the desktop and a sheet on a phone (the shell's own frame). The account's one flame: its Level, its height
+// against the room, the Rare chance the height gives and what it burns an hour while heroes hunt; the Remains this hero's bag holds,
+// each with its Burn (ONE hr_flame_burn, src/session/flame-intents.js burnRemains: the whole stack offered, the server takes what fits
+// the room); the stoke rule, Keep full / Keep 2/3 / Off (ONE hr_flame_stoke_set). Every number is the server's `flame` section
+// (../hearth-model.js), replaced by each envelope; nothing is predicted, every control is off while a press is in flight, and the answer's
+// envelope (or the server's refusal, in its own words) is what moves the panel. Shown only while the server sends the section
+// (src/data/shell-windows.js `section: 'flame'`): dark, the Hearth's stands open the bag as before.
+// ════════════════════════════════════════════════════════════════════════
+import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
+import { bagOf } from '../../session/item-sections.js';
+import { burnRemains, setStoke } from '../../session/flame-intents.js';
+import { hearthModel } from '../hearth-model.js';
+import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
+import { whole } from '../../render/format.js';
+import { escapeHtml as esc } from '../../utils/dom.js';
+import { runIntent } from '../intent-words.js';
+import { t } from '../../render/player-text.js';
+
+const SCRATCH = new WeakMap();
+/* Display scratch per CharacterSession: a press in flight and the last answer's words (never a number the server owns). */
+const scratchOf = (cs) => {
+  let s = SCRATCH.get(cs);
+  if (!s) { s = { pending: false, msg: '' }; SCRATCH.set(cs, s); }
+  return s;
+};
+
+const rowHtml = () => '<li class="hf-row"><span class="hf-item"></span>'
+  + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn')) + '</button></li>';
+
+/** The skeleton (built once per opening). */
+export function renderHearth() {
+  const segs = STOKE_KEEPS.map((k) => '<button type="button" class="hh-seg" data-hs-act="flame-keep" data-keep="' + esc(k) + '">'
+    + esc(t('hearth.keep_' + k)) + '</button>').join('');
+  return '<div class="hw-hearth">'
+    + '<h3 class="hw-ledger-head is-on hf-title"></h3>'
+    + '<p class="hs-note hf-height"></p><p class="hs-note hf-chance"></p><p class="hs-note hf-burns"></p><p class="hs-note hf-full"></p>'
+    + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
+    + '<ul class="hf-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hf-none">' + esc(t('hearth.remains_none')) + '</p>'
+    + '<p class="hs-note hf-stoke">' + esc(t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
+    + segs + '</span> <small>' + esc(t('hearth.stoke_note')) + '</small></p>'
+    + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
+}
+
+renderHearth.patch = function patchHearth(body, ctx) {
+  const cs = ctx.character;
+  const root = body.querySelector('.hw-hearth');
+  if (!cs || !root) return;
+  const sc = scratchOf(cs);
+  const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
+  attr(root, 'hidden', m ? null : '');
+  if (!m) return;
+  text(root.querySelector('.hf-title'), m.title);
+  text(root.querySelector('.hf-height'), m.height);
+  text(root.querySelector('.hf-chance'), m.chance);
+  const burns = root.querySelector('.hf-burns');
+  text(burns, m.burns);
+  attr(burns, 'hidden', m.burns ? null : '');
+  const full = root.querySelector('.hf-full');
+  text(full, m.full ? t('hearth.full') : '');
+  attr(full, 'hidden', m.full ? null : '');
+  rows(root.querySelector('.hf-remains'), m.remains, {
+    key: (r) => r.id, build: () => element(ctx.doc, rowHtml()),
+    patch: (li, r) => {
+      text(li.querySelector('.hf-item'), whole(r.qty) + ' ' + r.name);
+      const b = li.querySelector('[data-hs-act="flame-burn"]');
+      attr(b, 'data-item', r.id);
+      attr(b, 'aria-label', t('hearth.burn_label', { item: r.name }));
+      /* off while a press is in flight, or while the fire is full: the "Flame is full" line above says so (say-why SW-2) */
+      prop(b, 'disabled', sc.pending || m.full);
+    },
+  });
+  cls(root.querySelector('.hf-none'), 'is-on', m.remains.length === 0);
+  for (const b of root.querySelectorAll('[data-hs-act="flame-keep"]')) {
+    const k = m.keeps.find((x) => x.keep === b.getAttribute('data-keep'));
+    attr(b, 'aria-pressed', String(!!(k && k.on)));
+    /* the pressed target stays a live button that does nothing (aria-pressed says it is the rule; act reads k.can) */
+    prop(b, 'disabled', sc.pending);
+  }
+  text(root.querySelector('.hh-intent-msg'), sc.msg);
+};
+
+renderHearth.act = function actHearth(ctx, body, action, ev, el) {
+  const cs = ctx.character;
+  if (!cs || (action !== 'flame-burn' && action !== 'flame-keep')) return false;
+  const sc = scratchOf(cs);
+  const repaint = () => ctx.refresh('hearth');
+  const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
+  if (!m) return true;
+  if (action === 'flame-burn') {
+    const r = m.remains.find((x) => x.id === el.getAttribute('data-item'));
+    if (!r || !r.canBurn) return true;
+    runIntent(sc, repaint, () => burnRemains(ctx.account, cs, r.id, r.qty), t('hearth.burning'),
+      (a) => (a.kept > 0 ? t('hearth.burned_kept', { n: whole(a.burned || 0), kept: whole(a.kept) }) : t('hearth.burned', { n: whole(a.burned || 0) })), cs);
+    return true;
+  }
+  const k = m.keeps.find((x) => x.keep === el.getAttribute('data-keep'));
+  if (!k || !k.can) return true;
+  runIntent(sc, repaint, () => setStoke(ctx.account, cs, k.keep), t('hearth.stoke_setting'), () => t('hearth.stoke_set', { rule: k.label }), cs);
+  return true;
+};

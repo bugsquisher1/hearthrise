@@ -377,11 +377,11 @@ function awaitPack(inst, k, p) {
 }
 
 /* The living heroes regain HP (PC-12): the resting rate out of a fight, the
-   in-fight rate during one (CORE_NUMBERS Q6), each times the hero's Inner Flame regen
-   rate (`regenPm`, src/core/vitals.js regenPermille). A hero wearing an OWN HEAL (the fist
+   in-fight rate during one (CORE_NUMBERS Q6), each times the hero's regen
+   rate (`regenPm`, src/core/vitals.js REGEN_BASE_PM). A hero wearing an OWN HEAL (the fist
    line's wraps: `selfHealPm`, written on the unit at every boundary, combat-sim.js syncUnit)
    regains that permille of max HP a second on top, while hurt, in a fight or out of one, never
-   multiplied by Inner Flame (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
+   multiplied by the regen rate (a wiki formula, per 100 ms sub-step, carried below one HP in hpMilli):
      milli-HP += floor(maxHp x (rate x regenPm + selfHealPm x 1000) x 100 / 1,000,000) */
 function tickHeroes(inst, sc) {
   const rate = inst.world.phase !== PHASE.FIGHT ? HUNT_TUNING.oocRegenPermillePerS : VITALS.inFightRegenPermillePerS;

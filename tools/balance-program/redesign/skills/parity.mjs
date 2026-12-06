@@ -39,6 +39,7 @@ const { DANGER_GROUNDS } = await imp('src/data/danger.js');
 const { refHealth } = await imp('src/core/hunt/amount.js');
 const CM = await imp('src/data/core-model.js');
 const XP = await imp('src/core/xp.js');
+const { geometricWalk } = await imp('tools/lib/geometric-curve.mjs');
 
 /* the cells read, Level or ground:Level, in rising Level: the first hours, each early ground, the two scale bands at their reference Levels
    (src/data/danger.js refLevel), the off-scale middle and the Catacomb wings. A bare Level plays the ground the game sends a four to. */
@@ -111,8 +112,9 @@ const kAt = (L, pick) => {
   for (let i = 1; i < pts.length; i++) if (L <= pts[i][0]) return pts[i - 1][1] + ((pts[i][1] - pts[i - 1][1]) * (L - pts[i - 1][0])) / (pts[i][0] - pts[i - 1][0]);
   return pts[pts.length - 1][1];
 };
-/* the retired curve is the geometric one Inner Flame keeps (core-model.js FLAME_SKILL_CURVE), read through the one walk */
-const curves = { retired: (s) => XP.skillXpForLevel(CM.FLAME_SKILL_CURVE.skill, s), 'this tree': (s) => XP.skillXpForLevel('melee', s) };
+/* the retired curve is the old geometric one (tools/lib/geometric-curve.mjs, history since the Inner Flame skill retired) */
+const GEO = geometricWalk();
+const curves = { retired: (s) => GEO.xpFor(s), 'this tree': (s) => XP.skillXpForLevel('melee', s) };
 const MILESTONES = [10, 30, 60, 100, 150, 200];
 /* walk the Level clock in tenths of an hour: Level from the hours formula, skill XP at K(Level) x refHealth(Level); each skill milestone's
    hours (and the Level then), and the skill at each Level milestone */

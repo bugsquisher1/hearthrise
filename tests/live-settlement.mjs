@@ -56,6 +56,9 @@ import { GROUND_PACKS } from '../src/data/grounds/index.js';
 /* (a staged pack's keyed hall brings its room's own rows, shape.js `hall`: unserved with it) */
 const UNSERVED = new Set(GROUND_PACKS.filter((p) => p.status !== 'open').flatMap((p) => [...Object.keys(p.monsters || {}), ...Object.keys((p.hall && p.hall.monsters) || {})]));
 import { bootReplay, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town run this guard settles is inert machinery until
+   its own retirement, driven by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
@@ -113,6 +116,7 @@ export async function sqlGuard() {
     problems.push(`SETTLE-SQL: the migration chain would not apply — ${e.message}`);
     return;
   }
+  await plantFuelRuns(db);
   const uid = '000000fe-0000-4000-a000-0000000000fe';
   await db.query('insert into auth.users(id) values ($1) on conflict (id) do nothing', [uid]);
   await db.query('insert into profiles(id, display_name) values ($1,$2) '

@@ -5,7 +5,8 @@
 //   traitWords(p)         each Trait's name and rank in Roman numerals, joined by " · "; '' for a Signature (the piece is its rule). The
 //                         names are the hunt view's own resolver's (src/render/source-names.js), so no screen file reads the Trait table
 //   traitRules(p)         [{ head, text }] each Trait's name and rank, and what it does at that rank (source-names.js traitRule); [] for none
-//   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"
+//   foundWords(p)         "Item Level 60 · Muster Barrows, depth 3"; a piece a Hearth Chest key found (1142-chest-signatures.sql: its
+//                         ground is the chest's id) "Item Level 100 · The Hearth Chest", no depth
 //   standingWord(p)       "Rare" / "Very Rare" / "Signature"
 //   pieceNewsOf(cs, told, who, nowMs)   the drop moment: one `rare` alert a piece this hero just found (the answer's hunt_settle.found,
 //                         or the section's newest finds of its open hunt), each once (`told` by id)
@@ -13,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, traitRule } from '../render/source-names.js';
 import { SIGNATURES } from '../data/signatures.js';
+import { CHESTS } from '../data/chests.js';
 import { itemName } from './widgets/bits.js';
 import { huntName } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
@@ -36,9 +38,13 @@ export function traitWords(p) {
 export function traitRules(p) {
   return (p && p.traits ? p.traits : []).map((tr) => ({ head: (nameOf(tr.id) || tr.id) + (ROMAN[tr.rank] ? ' ' + ROMAN[tr.rank] : ''), text: traitRule(tr.id, tr.rank) || '' }));
 }
+/* a chest's id names the chest (src/data/chests.js CHESTS), else the ground's */
+const chestOf = (ground) => (typeof ground === 'string' && Object.hasOwn(CHESTS, ground) ? CHESTS[ground] : null);
+const placeName = (ground) => (chestOf(ground) ? chestOf(ground).name : huntName(ground));
 export function foundWords(p) {
   if (!p) return '';
-  const where = !p.ground ? '' : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
+  const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)
+    : Number.isInteger(p.depth) ? t('item.piece_found_depth', { ground: huntName(p.ground), depth: whole(p.depth) }) : huntName(p.ground);
   return [Number.isInteger(p.il) ? t('item.piece_item_level', { level: whole(p.il) }) : '', where].filter(Boolean).join(' · ');
 }
 
@@ -54,5 +60,5 @@ export function pieceNewsOf(cs, told, who, nowMs) {
   return [...all.values()].filter((p) => !told('piece:' + p.id)).map((p) => ({
     id: 'piece:' + p.id, kind: 'rare', session: p.session, item: p.base, piece: p,
     text: t('item.piece_found_for', { standing: standingWord(p), hero: who, name: pieceName(p) }) + (traitWords(p) ? ' · ' + traitWords(p) : ''),
-    hero: who, place: p.ground ? huntName(p.ground) : '', at: p.atMs }));
+    hero: who, place: p.ground ? placeName(p.ground) : '', at: p.atMs }));
 }

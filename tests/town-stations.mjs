@@ -139,9 +139,10 @@ function check(S, editRow = null) {
     ok('ST-6', !!st && (kind === null || st.kind === kind) && (skill === undefined || st.skill === skill), JSON.stringify(a) + ' stands at ' + id + ', not a ' + kind + ' station' + (skill ? ' of ' + skill : ''));
     return st;
   };
-  /* THE BENCH CUT (09-crafting 4.17): a trade is a job with no body at a station, so the one town run is the Great Hearth's fuel run;
-     a gathering pointer (none can be set) and a cut trade stand on the square, and no station names a skill that is gone */
-  want({ kind: 'artisan', skill: 'inner_flame' }, 'artisan', 'inner_flame');
+  /* THE BENCH CUT (09-crafting 4.17): a trade is a job with no body at a station; the Great Hearth's fuel run, the last town run,
+     retired with the old Inner Flame skill (lane/cloud-retire-flame-skill). A gathering pointer (none can be set), a cut trade and the
+     retired run stand on the square, and no station names a skill that is gone */
+  want({ kind: 'artisan', skill: 'inner_flame' }, 'idle');
   for (const crop of Object.keys(M.gathering.CROPS)) want({ kind: 'gather', skill: 'farming', node: crop }, 'idle');
   for (const skill of ['smithing', 'crafting', 'cooking', 'runecrafting', 'woodcutting', 'mining', 'fishing']) want({ kind: 'artisan', skill }, 'idle');
   for (const s of S.STATIONS) ok('ST-6', s.skill === null || !!M.skills.SKILLS_DEF[s.skill], s.id + ' names ' + s.skill + ', which is no skill');
@@ -314,7 +315,7 @@ if (process.argv.includes('--selftest')) {
     ['ST-4', 'the gatehouse below the plan', (c) => { by(c, 'gatehouse').stands.length = 30; }],
     ['ST-4', 'Hearth Square below 130', (c) => { by(c, 'hearth_square').stands.length = 40; }],
     ['ST-5', 'a fallback loop', (c) => { by(c, 'square_benches').fallback = 'hearth'; }],
-    ['ST-6', 'the Great Hearth fuel run stands at the forge', (c) => { c.stationFor = (a) => (a && a.skill === 'inner_flame' ? 'smithy_forges' : M.stations.stationFor(a)); }],
+    ['ST-6', 'the retired fuel run is hosted at the Hearth again', (c) => { c.stationFor = (a) => (a && a.skill === 'inner_flame' ? 'hearth' : M.stations.stationFor(a)); }],
     ['ST-6', 'a cut trade hosted again (cooking at the kitchen)', (c) => { c.stationFor = (a) => (a && a.skill === 'cooking' ? 'tavern_kitchen' : M.stations.stationFor(a)); }],
     ['ST-6', 'a station names a cut skill', (c) => { c.STATIONS[c.STATIONS.findIndex((s) => s.id === 'mine')] = Object.assign({}, by(c, 'mine'), { skill: 'mining' }); }],
     ['ST-6', 'the sewer leaves from the gatehouse', (c) => { c.stationFor = (a) => (a && a.kind === 'hunt' ? 'gatehouse' : M.stations.stationFor(a)); }],

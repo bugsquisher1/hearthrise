@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/cloud-signatures-drop, 2026-12-05). Signatures on for v0.3.0: the hr_flags row signatures lit (the settle's Signature roll through hr_hunt_instance_read signature_drops, the land's Signature branch, the worn Signature the engine plays); no other flag, table, function or number moves. ORDER: 1139 in its name, LAST of this lane (after 1137 and 1138). EDGE FIRST: deploy the edge carrying this lane (src/core/signature-roll.js, hunt-settle.js signatureDropsOf) BEFORE this apply; with the switch off that edge rolls nothing, so deploying first is safe. MONEY SURFACE: on the pre-EA Security list (13-security-list.md S-41); apply only with that review's GO. EDGE-ORDER: after."
+}

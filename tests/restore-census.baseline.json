@@ -732,6 +732,7 @@
   "hunt_bag_pending",
   "hunt_bests",
   "hunt_density",
+  "hunt_equip_pending",
   "hunt_flame",
   "hunt_parties",
   "hunt_parties",
@@ -2537,6 +2538,11 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "PLAYER VALUE (1129-carry-horizon.sql) — a mid-hunt carry on its way: items that LEFT player_inventory at the press (a matched hunt_pack pair) and join hunt_bag when the session's settled_to reaches lands_at (the seed horizon), or come home at its end. Losing it loses the items. Holds in-flight carries only (about 34 s each); written only by hr_hunt_restock and the trigger hr_hunt_carry_land; RLS own-read, no client write."
+  },
+  "hunt_equip_pending": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (1175-hunt-equip.sql) — a piece a hunting hero put on from its bag, on its way: the unit LEFT player_inventory at the press (journalled kind equip, intent hunt_equip) and goes on when the session's settled_to reaches lands_at (the seed horizon), or comes home at its end. Losing it loses the piece. Holds in-flight pieces only (about 34 s each); written only by hr_hunt_equip and the trigger hr_hunt_carry_land; RLS own-read, no client write."
   },
   "hunt_bests": {
    "class": "restore_only",

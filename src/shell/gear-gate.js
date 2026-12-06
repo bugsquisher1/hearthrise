@@ -44,7 +44,7 @@ export function gearLocked(cs) {
   return !!h && !h.ended && !!st && st.active_kind === 'combat';
 }
 
-/** True while that session is a HUNT (not the Training Yard): gear goes on by the hunt's rules then (hr_hunt_equip, CharacterSession.huntEquip). */
+/** True while that session is a HUNT (not the Training Yard): gear goes on by the hunt's rules then (hr_hunt_equip, session/hunt-equip.js huntEquip). */
 export function huntGear(cs) {
   return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);
 }

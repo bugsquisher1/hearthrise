@@ -323,10 +323,6 @@ export class CharacterSession {
   /** An item intent through the engine (EDGE_INTENTS fields only); the screen changes only from the server's envelope, the
       engine's answer applied as it stands, ONE round trip (r16). `read`: a market read (no envelope, nothing applied:
       edgeRead hands back the server's answer). The server prices it. `intentId`: a gesture's own key, resent after a lost answer (market-intents.js). */
-  /** Put pieces from the bag on in a hunt (Tyler 2026-12-06; 1175-hunt-equip.sql): ONE hr_hunt_equip naming { equip slot: item id }; each
-      leaves the bag now and goes on at the seed horizon (hunt-equip.js reads the `hunt_equip` section). The answer IS the envelope (rule 11). */
-  huntEquip(ops) { return this._ask('hunt_equip', () => this._server.rpc('hr_hunt_equip', { p_slot: this.slot, p_ops: ops, p_idem: newIdem() }), true); }
-
   async edgeIntent(verb, fields, read, intentId) {
     if (this._closed) return { ok: false, error: 'closed' };
     const body = edgeBody(this.slot, verb, fields, intentId || newIdem());

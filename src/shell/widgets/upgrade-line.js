@@ -22,6 +22,7 @@ import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
 import { t as tx } from '../../render/player-text.js';
+import { huntEquip } from '../../session/hunt-equip.js';
 import { whyLine } from './why-line.js';
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights
@@ -69,8 +70,9 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
 /**
  * Put the plan on: ONE `equip` intent, its slots and stacks marked until the server answers. Its words show on the
  * line (`sc.msgAt = 'upgrade'`) until it lands: a success's count moves to the window's own line (the plan is gone).
+ * `account`: the signed-in account, whose link sends a hunt's press (hunt-equip.js).
  */
-export function equipUpgrades(cs, sc, repaint, plan) {
+export function equipUpgrades(cs, sc, repaint, plan, account) {
   const slots = Object.keys(plan.ops);
   if (!slots.length || sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   sc.msgAt = 'upgrade';
@@ -81,7 +83,7 @@ export function equipUpgrades(cs, sc, repaint, plan) {
   /* in a hunt ONE hr_hunt_equip (the plan is already cut to the hunt's rules: upgradeOf); the pieces go on at the seed horizon */
   const hunt = huntGear(cs);
   return runIntent(sc, repaint, async () => {
-    if (hunt) { try { return await cs.huntEquip(Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
+    if (hunt) { try { return await huntEquip(account, cs, Object.assign({}, plan.ops)); } finally { sc.wearing = null; } }
     try { return await cs.edgeIntent('equip', { equip: Object.assign({}, plan.ops) }); } finally { sc.wearing = null; }
   }, 'Putting it on…', () => { sc.msgAt = null; return hunt ? tx('bag.hunt_goes_on') : n === 1 ? 'Equipped 1 piece' : 'Put on ' + n + ' pieces.'; }, cs);
 }

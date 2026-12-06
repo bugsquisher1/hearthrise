@@ -68,6 +68,7 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
+import { huntEquip } from '../../../session/hunt-equip.js';
 import { actImbue, actCarry } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
@@ -151,14 +152,11 @@ function wear(st, repaint, slot, id, at) {
   if (sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
   const why = wearBlock(st.cs, id, slot);
   if (why) { say(st, repaint, why, at); return Promise.resolve({ ok: false, error: 'blocked' }); }
-  /* IN A HUNT (Tyler 2026-12-06): ONE hr_hunt_equip by the hunt's rules (gear-gate.js); the piece leaves the bag now and goes on at the seed
-     horizon, so the doll shows it on its way (the `hunt_equip` section) and the bar stays as it is (the weapon's type never changes). */
+  /* IN A HUNT (Tyler 2026-12-06): ONE hr_hunt_equip by the hunt's rules (gear-gate.js); it goes on at the seed horizon, the bar unmoved */
   if (huntGear(st.cs)) {
     const ops = huntOps(slot, id, huntBase(st.cs));
     sc.wearing = { slots: Object.keys(ops), items: id ? [id] : [] };
-    return send(st, repaint, async () => {
-      try { return await st.cs.huntEquip(ops); } finally { sc.wearing = null; }
-    }, t('bag.equipping'), () => t('bag.hunt_goes_on'), at);
+    return send(st, repaint, () => huntEquip(st.account, st.cs, ops).finally(() => { sc.wearing = null; }), t('bag.equipping'), () => t('bag.hunt_goes_on'), at);
   }
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
@@ -186,8 +184,7 @@ const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || nu
 function wearPieceIn(st, repaint, slot, id) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p) return;
-  /* a Trait piece is the account's, not the bag's: it goes on in town (hr_piece_wear refuses a hunt) */
-  const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);
+  const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);   // a Rare is the account's: town only
   if (why) { say(st, repaint, why, 'slot'); return; }
   sc.sellPiece = null;
   sc.wearing = { slots: [slot], items: [] };
@@ -214,8 +211,7 @@ function doPrimary(st, id, repaint) {
   const cs = st.cs;
   const k = kindOf(id);
   if (k === 'gear') {
-    /* in a hunt, the free slot of a pair counts the pieces already on their way (gear-gate.js huntBase) */
-    const slot = equipSlotFor(id, huntGear(cs) ? huntBase(cs) : st.eq);
+    const slot = equipSlotFor(id, huntGear(cs) ? huntBase(cs) : st.eq);   // a hunt's pair slot counts the pieces on their way
     if (slot) wear(st, repaint, slot, id, 'pick:' + id);
   } else if (k === 'food' && !foodToBar(st, id)) doEat(st, id, repaint);
   /* loading ammo is wearing it in the quiver (state.js primaryOf) */
@@ -578,7 +574,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'confirm-yes': doSell(st, repaint); return true;
     case 'confirm-no': sc.confirm = null; repaint(); return true;
     case 'bury-stop': doStopBury(st, repaint); return true;
-    case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade); return true;
+    case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
     case 'ring-unlock': unlockRing(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;

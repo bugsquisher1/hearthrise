@@ -5,6 +5,26 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.1 — 2026-12-06 (The Roads Open)
+
+**Talents.** Every weapon has its own country of talents. Your hero earns 1 point every Level from Level 2, and a suggested road spends them for you until you pick your own.
+
+**Traits.** Rare gear now drops with a Trait on the grounds from Level 45 up. Hover a Rare in your bag to see what its Trait does.
+
+**Carry over.** Move a Rare's Trait onto a better base from the gear slot in your bag.
+
+**Temper.** From Level 40, temper your worn gear under Services at the Shop, with salts your company smiths.
+
+**Imbue.** Put a made imbuement on your worn weapon, body or helmet for twenty hours of hunting.
+
+**Your own loot.** In a party, each hero rolls its own drops.
+
+**Recruits.** Any company with fewer than four heroes can now recruit up to four.
+
+**Healers.** Undertow is gone. Green Sickness hits twice as hard while your healer hunts alone.
+
+**The farm.** Raw crops no longer sell for more than their seed.
+
 ## v0.3.0 — 2026-12-05 (Risk, Recruits and Your Company)
 
 **A big update.** Your heroes came with you, but hunts, gear and prices work differently now, so look over each hero before you hunt.

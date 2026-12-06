@@ -24,8 +24,8 @@
 // so a docked panel never covers the hero. The art still draws under it, and a
 // panel is shorter than its strip, so the strip's art shows around it: the
 // whole view stays on the map's art wherever the hero allows (NO VOID, in town
-// and in a hunt). In a hunt the viewed hero is at the middle of that part
-// unless that would show the void (frameView).
+// on a walked map). In a hunt the viewed hero is always at the middle of that
+// part; past the map the backend draws the ground's own edge (frameView).
 //
 // A KEEP-ONLY COVER (game designer 2026-12-03: the hero is never drawn under
 // Chat at its home). The inset's `keep` strips (Chat at its home, on a walked
@@ -145,12 +145,12 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
   else c = shown(t - u / 2, u, k, show, hold);
   if (span <= u && (ea || eb)) c = hold(c);   // a small room centred, slid only as far as keeps the hero clear of a keep-only cover
   if (art) {
-    /* A HUNT (frameView): the uncovered part on the hero and inside the room; then NO VOID on the
-       map's art, which outranks the middle; then the hero, which outranks everything (it is never
-       under a panel: only a hero within a panel's width of the art's edge pulls the void in). */
-    if (span > u) c = Math.min(hi - u, Math.max(lo, c));
-    if (art[1] - art[0] >= v) c = Math.min(art[1] - u - b, Math.max(art[0] + a, c));
-    return hold(c) - a;
+    /* A HUNT (frameView; Coordinator 2026-12-06, Tyler's "weird angle": the healer stood at the analyzer's edge where the
+       art's edge stopped the camera): the viewed hero is the middle of the uncovered part, at every edge. No room or art
+       clamp: past the map the backend draws the ground's own edge (canvas-backend.js edgeFill), never flat void. Only a
+       keep-only cover (a phone's sheet) may slide it. */
+    const at = k != null ? k : t;
+    return hold(at - u / 2) - a;
   }
   if (span > u) {
     c = hold(c);
@@ -248,13 +248,11 @@ export function alignOf(z) {
  *
  * A HUNT ROOM (map kind 'hunt') IS FRAMED ON THE VIEWED HERO (Tyler 2026-10-22,
  * "this is ridiculous": the hero stood at the analyzer's edge with most of the
- * World empty cave wall): the hero sits at the middle of the uncovered part, which
- * stays inside the room. NO VOID ON THE ART outranks the middle (Tyler's UI audit
- * 2026-11-18, N10: a black band showed under and below the short panels, the
- * first hunt on 95% of its floor at 1440x900): the whole view stays on the map's
- * art, so near the art's edge the hero moves toward that panel rather than the
- * void showing. The hero's fight (its tile and the ring round it) is never under
- * a panel, which outranks both: only there does the void come back.
+ * World empty cave wall): the hero sits at the middle of the uncovered part at
+ * every edge (Coordinator 2026-12-06: the art clamp pushed the hero toward the
+ * analyzer). There is still no black band (the UI audit's N10): past the map the
+ * backend draws the ground's own edge, darkened by distance (canvas-backend.js
+ * edgeFill).
  * @param {{inset?: any, keep?: any, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {

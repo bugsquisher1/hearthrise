@@ -26,6 +26,9 @@ import { paintStub } from '../stub-atlas.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
+const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the map (edgeFill)
+const SHADE = [6, 10, 13];   // of 16 px darkened, by tiles past the map: never all 16, so the edge never reads as a flat black band
+const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;       // a new map's first view: ground baked per frame while the last frame stays
 const AHEAD_MS = 6;      // the chunks just off screen: baked per idle slice, so walking onto one bakes nothing
 const OPAQUE = Object.freeze({ alpha: false });   // a layer every frame covers whole: the browser copies it, never blends it
@@ -60,6 +63,7 @@ export function createCanvasBackend(o) {
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
   let map = null;
+  const shades = new Map();   // edgeFill's dither tiles, by density and tile size
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
   let z = 2, dpr = 1, W = 1, H = 1, dirty = true, inset = cleanInset(null);
@@ -526,7 +530,43 @@ export function createCanvasBackend(o) {
     g.fillStyle = tone('void');
     g.fillRect(0, 0, view.w, view.h);
     for (const [cx, cy] of chunksOf(view, 0)) g.drawImage(ground.get(cx, cy), cx * CHUNK - view.ox, cy * CHUNK - view.oy);
+    edgeFill(g, view);
     for (const d of decals) blit(g, d, view);
+  }
+  /* THE GROUND'S OWN EDGE PAST THE MAP (Coordinator 2026-12-06: the hunt camera keeps the viewed hero in the middle, so a
+     hero near the map's edge shows what lies past it). Never flat void: every tile past the map repeats the map's own
+     outer EDGE_BAND tiles (folded back and forth, so a wall, rock or dark water edge carries on), then a world-aligned
+     ordered dither in --world-void darkens it by distance, capped short of solid (whole art px, no alpha, no smoothing). */
+  function edgeFill(g, view) {
+    const mw = map.w, mh = map.h;
+    const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
+    if (tx0 >= 0 && ty0 >= 0 && tx1 <= mw && ty1 <= mh) return;
+    const fold = (t, n) => {
+      if (t >= 0 && t < n) return t;
+      const d = t < 0 ? -1 - t : t - n, b = Math.min(EDGE_BAND, n), i = d % (2 * b), k = i < b ? i : 2 * b - 1 - i;
+      return t < 0 ? k : n - 1 - k;
+    };
+    for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) {
+      const dx = tx < 0 ? -tx : tx >= mw ? tx - mw + 1 : 0, dy = ty < 0 ? -ty : ty >= mh ? ty - mh + 1 : 0;
+      if (!dx && !dy) continue;
+      const sx = fold(tx, mw) * T, sy = fold(ty, mh) * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
+      const x = tx * T - view.ox, y = ty * T - view.oy;
+      g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, x, y, T, T);
+      g.drawImage(shadeTile(Math.max(dx, dy)), x, y);
+    }
+  }
+  /* a tile of --world-void in a 4 x 4 Bayer order, SHADE[d - 1] of 16 px set (the last for every tile further out) */
+  function shadeTile(d) {
+    const n = SHADE[Math.min(d, SHADE.length) - 1], key = n + '@' + T;
+    let c = shades.get(key);
+    if (c) return c;
+    c = doc.createElement('canvas');
+    c.width = T; c.height = T;
+    const h = c.getContext('2d');
+    h.fillStyle = tone('void');
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (BAYER4[(y & 3) * 4 + (x & 3)] < n) h.fillRect(x, y, 1, 1);
+    shades.set(key, c);
+    return c;
   }
 
   function draw(state) {

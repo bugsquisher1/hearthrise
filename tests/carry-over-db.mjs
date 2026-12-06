@@ -30,6 +30,10 @@
 //   CO-6 A CARRY PART IS NO BASE (Security S-73 C-1, its probe PR-8): a catalogue row that makes a carry part a fitting base (made here
 //        in the replay: the Coffin Nail a body at item Level 80; none is today) is refused not_plain by the read and the press, and nothing
 //        moves (before the fix the press carried and took 1 of 5 nails for 4 parts and the base).
+//   CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 R-1, probe PR-7): every piece Level a Trait ground drops, onto
+//        every base Level of a carry slot at or over its tier, every Rare rank and Very Rare rank pair: the store bid a carry adds stays
+//        under its fee at the chain's own dials. Its mutants are Security's triggers as catalogue rows: the fee dial at 400, a Level 20
+//        Trait ground, a Level 180 base, a Very Rare's value hours doubled.
 //   --case=<name> runs one case; --mutate --mutant=<part of a name> those mutants only.
 //
 // mutant-anchors: supabase/migrations/1144-carry-over.sql
@@ -429,6 +433,61 @@ async function partBase(boot) {
   return problems;
 }
 
+/* CO-7 CARRY THEN SELL NEVER BEATS SELLING AS FOUND (Security 2026-12-05 carry-over R-1, its probe PR-7). The store's bid for a piece
+   (hr_piece_store_bid, what hr_piece_sell pays) grows with item Level, and a carry (hr_carry_fee, what hr_carry_target quotes) raises it: if
+   the bid a carry adds ever passes its fee, carrying a Very Rare up and selling it mints gold. The sweep: every piece Level a Trait ground
+   drops (hr_piece_bases), onto every base Level of a carry slot at or over its tier, every rank of a Rare and every rank pair of a Very Rare,
+   at the chain's own dials: bid(new) - bid(old) - fee must stay under 0 (gold only: the base and the parts it also burns only make it worse).
+   Red the day a dial or a row moves it: hours_per_step_pm at or under 475 (500 today), a Trait ground at Level 32 or under, a base at Level
+   168 or over, or the piece-value dials raised. The evidence names the margin and the fee dial's edge (the lowest hours_per_step_pm that
+   still holds, found on the chain in a rolled-back transaction). */
+const CARRY_SELL_SWEEP = `
+  with pil as (select distinct l.item_level il from public.hr_piece_bases b join public.hr_item_levels l on l.item_id = b.item_id),
+       bil as (select distinct l.item_level il from public.hr_item_levels l join public.hr_item_slots s on s.item_id = l.item_id
+                join public.hr_carry_slots c on c.equip_slot = s.equip_slot),
+       rk as (select r1, r2 from generate_series(1, 3) r1 cross join generate_series(0, 3) r2),
+       c as (select pil.il old_il, bil.il new_il, case when rk.r2 = 0 then 'rare' else 'very_rare' end rarity, rk.r1, rk.r2,
+                    (select trait_steps from public.hr_carry_rules where id = 1) st
+               from pil cross join bil cross join rk
+              where bil.il / 20 >= pil.il / 20)
+  select rarity, old_il, new_il, r1, r2,
+         (public.hr_piece_store_bid(rarity, new_il, greatest(r1, r2)) - public.hr_piece_store_bid(rarity, old_il, greatest(r1, r2))
+           - public.hr_carry_fee(st[r1] + case when r2 = 0 then 0 else st[r2] end, new_il))::bigint as gain
+    from c order by gain desc, rarity, old_il, new_il, r1, r2`;
+async function carryThenSell(boot) {
+  const problems = [];
+  const { db } = await boot();
+  /* CONTROL: the sweep reads the verbs' own arithmetic */
+  const uses = async (fn, callee) => String(await one(db, 'select prosrc from pg_proc where oid = $1::regprocedure', [fn])).includes('public.' + callee + '(');
+  if (!(await uses('public.hr_piece_sell(integer,uuid,bigint,uuid)', 'hr_piece_store_bid')) || !(await uses(TARGET, 'hr_carry_fee'))) {
+    return ['CO-7 CONTROL: hr_piece_sell no longer prices with hr_piece_store_bid or hr_carry_target with hr_carry_fee: the sweep reads another sum'];
+  }
+  const rows = (await db.query(CARRY_SELL_SWEEP)).rows;
+  const levels = [...new Set(rows.map((x) => x.old_il))].sort((a, b) => a - b);
+  if (!rows.length || rows.some((x) => x.gain === null)) return ['CO-7 CONTROL: the sweep read ' + rows.length + ' combinations, ' + rows.filter((x) => x.gain === null).length + ' with no price'];
+  const fmt = (x) => x.rarity + ' ' + x.r1 + (x.r2 ? '+' + x.r2 : '') + ' il ' + x.old_il + '->' + x.new_il + ': ' + (Number(x.gain) > 0 ? '+' : '') + x.gain;
+  const best = rows[0];
+  if (Number(best.gain) >= 0) {
+    problems.push('CO-7 a carry then a sale beats selling the piece as found: ' + fmt(best) + ' gold (' + rows.filter((x) => Number(x.gain) >= 0).length + ' of ' + rows.length
+      + ' combinations; piece Levels ' + levels.join('/') + ', hours_per_step_pm ' + await one(db, 'select hours_per_step_pm from public.hr_carry_rules where id = 1') + ')');
+    return problems;
+  }
+  /* the fee dial's edge: the lowest hours_per_step_pm at which every combination still loses (rolled back) */
+  const dial = Number(await one(db, 'select hours_per_step_pm from public.hr_carry_rules where id = 1'));
+  let lo = 0, hi = dial;
+  await db.query('begin');
+  try {
+    while (hi - lo > 1) {
+      const mid = Math.floor((lo + hi) / 2);
+      await db.query('update public.hr_carry_rules set hours_per_step_pm = $1 where id = 1', [mid]);
+      if (Number((await db.query(CARRY_SELL_SWEEP)).rows[0].gain) < 0) hi = mid; else lo = mid;
+    }
+  } finally { await db.query('rollback'); }
+  console.log('  CO-7 ' + rows.length + ' combinations (piece Levels ' + levels.join('/') + '), the best ' + fmt(best) + '; the fee dial holds down to hours_per_step_pm '
+    + hi + ' (today ' + dial + ')');
+  return problems;
+}
+
 /* --mutate: a SQL defect planted in a replayed function body */
 const OVER = 'public.hr_carry_over(integer,uuid,text,bigint,uuid)';
 const TARGET = 'public.hr_carry_target(uuid,integer,trait_pieces,text)';
@@ -457,6 +516,15 @@ const MUTANTS = [
   { name: 'the read lists every slot', fn: QUOTE, find: 'and k.trait_slot = v_p.slot)', repl: 'or true)', want: /^CO-2 the read lists a base of another slot/, test: played },
   { name: 'a refusal carries no fresh quote', fn: OVER, find: "when v_q->>'error' in ('no_base', 'short_parts')", repl: "when false", want: /^CO-[34] .*(no_base|short_parts)/, test: refusals },
   { name: 'a rule refusal is let through to the take', fn: OVER, find: "  if coalesce(v_q->>'ok', 'false') <> 'true' then\n", repl: "  if false then\n", want: /^CO-3/, test: refusals },
+  /* CO-7: each trigger Security named, as a catalogue row the replay is given (no body moves) */
+  { name: 'the carry fee falls to 400 permille an hour a step (at or under 475)', sql: 'update public.hr_carry_rules set hours_per_step_pm = 400 where id = 1',
+    want: /^CO-7 a carry then a sale/, test: carryThenSell },
+  { name: 'a Trait ground drops pieces at item Level 20 (at or under 32)', sql: "insert into public.hr_piece_bases (hunt_id, slot, item_id) values ('mosslight_glade', 'body', 'adept_body') on conflict do nothing",
+    want: /^CO-7 a carry then a sale/, test: carryThenSell },
+  { name: 'a base stands at item Level 180 (at or over 168)', sql: "update public.hr_item_levels set item_level = 180 where item_id = 'cerecloth_body'",
+    want: /^CO-7 a carry then a sale/, test: carryThenSell },
+  { name: 'the store\'s piece value rises (a Very Rare\'s hours doubled)', sql: "update public.hr_piece_value_hours set hours_pm = hours_pm * 2 where rarity = 'very_rare'",
+    want: /^CO-7 a carry then a sale/, test: carryThenSell },
 ];
 
 async function main() {
@@ -467,9 +535,13 @@ async function main() {
     for (const m of list) {
       const boot = async () => {
         const b = await bootReplay();
-        const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
-        if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
-        await b.db.exec(def.replace(m.find, () => m.repl));
+        if (m.fn) {
+          const def = (await one(b.db, 'select pg_get_functiondef($1::regprocedure)', [m.fn])).replace(/\r/g, '');
+          if (!def.includes(m.find)) throw new Error('HARNESS: ' + m.fn + ' has no ' + JSON.stringify(m.find.slice(0, 60)));
+          await b.db.exec(def.replace(m.find, () => m.repl));
+        }
+        /* a catalogue row the replay is given (CO-7's triggers): it must move a row, or the mutant measures nothing */
+        if (m.sql) { const r = await b.db.query(m.sql); if (!r.affectedRows) throw new Error('HARNESS: ' + m.name + ' moved no row'); }
         return b;
       };
       let got = [];
@@ -486,11 +558,11 @@ async function main() {
   }
   const boot = () => bootReplay();
   const problems = [];
-  /* --case=<name>: one case (dark, played, refusals, key, bothPaths, partBase) */
+  /* --case=<name>: one case (dark, played, refusals, key, bothPaths, partBase, carryThenSell) */
   const only = (process.argv.find((x) => x.startsWith('--case=')) || '').slice(7);
-  for (const c of [dark, played, refusals, key, bothPaths, partBase]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [dark, played, refusals, key, bothPaths, partBase, carryThenSell]) { if (only && c.name !== only) continue; problems.push(...await c(boot)); await closeReplays(); }
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'carry-over-db: ' + problems.length + ' FAILED' : 'carry-over-db: green (dark, the carry played, every refusal moves nothing, the key, both paths, a carry part is no base)');
+  console.log(problems.length ? 'carry-over-db: ' + problems.length + ' FAILED' : 'carry-over-db: green (dark, the carry played, every refusal moves nothing, the key, both paths, a carry part is no base, carry then sell never beats selling as found)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

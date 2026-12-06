@@ -370,7 +370,8 @@ function patchPage(det, ctx, sc, v) {
   text(enter, armed ? askedPressWords(ask) : back ? t(rejoinWord(party)) : party && !follower ? t('controls.enter_with_party') : t('controls.enter'));
   prop(det.querySelector('[data-hs-act="ask-wait"]'), 'hidden', !(armed && ask.without));
   /* Enter (Go as, Find a party and Bring are patchGo's: off for a member too). */
-  for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);
+  /* the foot's own presses: the Risk pick's stand in it too and are patchStance's (a member's stay off, HS-14) */
+  for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || !!now);
   /* ENTER OFF SAYS WHY, BESIDE IT (midgame panel 2026-11-01: a hero sent home by a friend's death, left in the party, read "the game is broken"), with the way out. */
   /* ...and a ground this hero or a seat has outgrown (blind playthrough 2026-11-19, P1: a Level 5 leader's Enter with party stayed on for the
      Cellar and the refusal blamed the friend), by the server's Levels */

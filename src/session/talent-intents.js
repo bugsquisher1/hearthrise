@@ -3,8 +3,6 @@
 //
 // supabase/migrations/1064-roads-sample.sql (1069, 1073). A hero's Talent build lives on the server (hero_talents); the client reads the `talents`
 // section (src/session/talent-sections.js talentsOf) and sends intents naming a node and a pick, never a point count or a Level:
-//   spendSuggested(account, cs, plan)  ONE hr_talent_spend_suggested(p_slot, p_plan, p_idem): every point left along the server's
-//                                   suggested order for the worn weapon, never a vow
 //   spendTalent(account, cs, node, pick)  ONE hr_talent_spend(p_slot, p_node, p_pick, p_idem): one point on one node
 //   setTalentAuto(account, cs, plan)  ONE hr_talent_auto_set(p_slot, p_plan, p_idem) (1069-talent-standing-rule.sql): the standing rule
 //                                   "Spend as suggested", a plan word ('party' | 'solo') or null (off); turning it on spends every point
@@ -49,13 +47,9 @@ async function press(cs, verb, send) {
   return { ok: true, spent: Number.isSafeInteger(b.spent) ? b.spent : null };
 }
 
-/** "Spend as suggested": every point left on the server's suggested road for plan `plan`. */
-export function spendSuggested(account, cs, plan) {
-  if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !PLANS.has(plan)) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return askVia(cs, 'talent_suggested', () => press(cs, 'talent_suggested', () => account.server.rpc('hr_talent_spend_suggested', { p_slot: cs.slot, p_plan: plan, p_idem: newIdem() })));
-}
-
-/** The standing rule: "Spend as suggested" for plan `plan` as each Level comes, or null to turn it off. */
+/** The standing rule: "Spend as suggested" for plan `plan` as each Level comes, or null to turn it off. Turning it on spends every point
+    left at once (1069 hr_talent_auto_set), so it is the one "Spend as suggested" control on every screen (lane/talents-ux, QA pass 18
+    P2-2: the Talents tab's one-shot press of the same name spent where the map's toggled). */
 export function setTalentAuto(account, cs, plan) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !(plan === null || PLANS.has(plan))) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'talent_auto', () => press(cs, 'talent_auto', () => account.server.rpc('hr_talent_auto_set', { p_slot: cs.slot, p_plan: plan, p_idem: newIdem() })));

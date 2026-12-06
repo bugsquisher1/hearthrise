@@ -333,7 +333,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
     'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
       inWindow: t('coach.talent_point_in'),
-      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-suggested"]:not([disabled])'] }),
+      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-auto"]:not([disabled])'] }),
   /* THE DANGER SCALE, ONCE (02 package 3; 12-targets 2.6: the player sees only "Depth N of 20"): the first hunt on a ground the scale opens on */
   step('depth', 'Depth', t('coach.depth'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }] }),
@@ -853,8 +853,10 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0),
-  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0),
+  /* a point to tell about: one left to spend, or "Spend as suggested" on (it spent the point itself: lane/talents-ux, QA pass 18 P2-1, the
+     card never came for a hero with the rule on, the default); spent by hand: none left with the rule off (with it on, Got it ends the card) */
+  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || tl.auto === true),
+  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0 && tl.auto !== true),
   /* THE DANGER SCALE (the `danger` section; `falls` the newest hunt's report). A ground the scale opens on is a DANGER_GROUNDS row */
   /* no `danger` section is the tier path (danger-sections.js: null, none), so a hunt with none is off the scale */
   on_scale: (p, f) => !!f.huntId && !!scaleHunt(f),
@@ -1118,7 +1120,10 @@ const SAY = Object.freeze({
   },
   /* unstated until the server's recruit press is ready (never a card on a guess): its count in the words */
   more_heroes: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.more_heroes', { count: f.recruits.count }) } : null),
-  talent_point: () => ({ text: t('coach.talent_point'), textIn: t('coach.talent_point_in') }),
+  /* with "Spend as suggested" on the point is already spent: the card says so and where to see it (lane/talents-ux, QA pass 18 P2-1) */
+  talent_point: (f) => (f.talents && f.talents.auto === true
+    ? { text: t('coach.talent_point_auto'), textIn: t('coach.talent_point_auto_in') }
+    : { text: t('coach.talent_point'), textIn: t('coach.talent_point_in') }),
   /* "Depth 4 of 20", the HUD's own words for the server's step (`depth`: src/session/danger-sections.js depthOf over the `danger` section) */
   depth: (f) => {
     const d = scaleHunt(f) && f.depth && Number.isInteger(f.depth.depth) ? f.depth : null;

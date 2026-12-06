@@ -399,11 +399,19 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134598,
+        "gzipBytes": 134500,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "lane/newcomer-polish, measured on main 7489b59756 merged: sign-in +99 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot, the Details list's two-row floor at 750x342); town +182 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134639,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish, measured on main 03ac4ca36f merged: sign-in +139 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot with its phone layout, the Details list's two-row floor at 750x342); town +213 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ],
     "town": [
@@ -1385,11 +1393,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 834465,
+        "gzipBytes": 834875,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/newcomer-polish, measured on main 7489b59756 merged: sign-in +99 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot, the Details list's two-row floor at 750x342); town +182 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 835088,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish, measured on main 03ac4ca36f merged: sign-in +139 B gzip, stylesheets every stage loads (the Risk pick on Enter's row in the Hunts foot with its phone layout, the Details list's two-row floor at 750x342); town +213 B, that CSS plus the near-Level advice (hunt-list.js adviceLevel) and the yard offered only at its Level (hunt-after.js)"
       }
     ]
   }

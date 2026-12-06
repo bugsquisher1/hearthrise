@@ -393,22 +393,28 @@ Sword and shield, "Spend as suggested" on, plan solo until Level 5 (the company 
 | 7 to 8 | 6 to 7 | Crossroads I | Challenge rank stones 4 to 5 | The road goes on |
 | 9 | 8 | Rank 5 | **Challenge crossroads II**: Mended | Next to rank 5 |
 | 10 | 9 | Crossroads II | Waystone: −2% damage taken for 4 s | Off crossroads II |
-| 11 | 10 | Challenge crossroads I | Frost Slam rank stone 1 (waits for Melee 12) | Frost Slam's road leaves crossroads I |
-| 12 to 13 | 11 to 12 | Frost Slam stone 1 | Frost Slam rank stones 2 to 3 | Frost Slam learned at Melee 12 |
-| 14 | 13 | Rank 3 | **Frost Slam crossroads I**: Long Frost | Next to rank 3 |
-| 15 | 14 | Crossroads I | Waystone: Frost Slam usable solo | Off crossroads I |
-| 16 to 17 | 15 to 16 | Crossroads I | Frost Slam rank stones 4 to 5 | The road goes on |
-| 18 | 17 | Rank 5 | **Frost Slam crossroads II**: Cold Ground | Next to rank 5 |
-| 19 | 18 | Crossroads II | Waystone: Frost Slam radius +1 tile | Off crossroads II |
-| 20 to 22 | 19 to 21 | Frost Slam crossroads I | Shelter rank stones 1 to 3 | Shelter learned at Melee 20 |
-| 23 | 22 | Rank 3 | **Shelter crossroads I**: Steady Shelter | Next to rank 3 |
-| 24 | 23 | Crossroads I | Waystone: Shelter −5 s cooldown | Off crossroads I |
-| 25 to 26 | 24 to 25 | Crossroads I | Shelter rank stones 4 to 5 | The road goes on |
-| 27 | 26 | Rank 5 | **Shelter crossroads II**: Strong Shelter | Next to rank 5 |
-| 28 | 27 | Crossroads II | Waystone: +10% shield on allies near fall-back | Off crossroads II |
-| 29 | 28 | Shield country | Havora to Sword: Power Strike rank stone 1 | Shield heroes wield Power Strike. Its road starts at Havora |
-| 30 | 29 | Vow slot 1 opens | Spend as suggested goes on to Power Strike stone 2. **The return card offers Hold Fast** | A vow is never taken by the rule |
-| 30+ | | | The player takes Hold Fast with the next point, or not | Hold Fast sits beside Challenge's crossroads I, owned at 5 |
+| 11 to 13 | 10 to 12 | Challenge's road whole | Power Strike rank stones 1 to 3 | **The road follows the bar** (below): the tank's bar casts Challenge and Power Strike. Power Strike's road leaves the Hearth |
+| 14 | 13 | Rank 3 | **Power Strike crossroads I**: Heavy Strike | Next to rank 3 |
+| 15 | 14 | Crossroads I | Waystone: Power Strike +5% damage | Off crossroads I |
+| 16 to 17 | 15 to 16 | Crossroads I | Power Strike rank stones 4 to 5 | The road goes on |
+| 18 | 17 | Rank 5 | **Power Strike crossroads II**: Breaking Strike | Next to rank 5 |
+| 19 | 18 | Crossroads II | Waystone: Power Strike −2 mana | Off crossroads II. Both bar roads whole |
+| 20 to 22 | 19 to 21 | Challenge crossroads I | Frost Slam rank stones 1 to 3 | Frost Slam's road leaves Challenge's crossroads I. Learned at Melee 12 |
+| 23 | 22 | Rank 3 | **Frost Slam crossroads I**: Long Frost | Next to rank 3 |
+| 24 | 23 | Crossroads I | Waystone: Frost Slam usable solo | Off crossroads I |
+| 25 to 26 | 24 to 25 | Crossroads I | Frost Slam rank stones 4 to 5 | The road goes on |
+| 27 | 26 | Rank 5 | **Frost Slam crossroads II**: Cold Ground | Next to rank 5 |
+| 28 | 27 | Crossroads II | Waystone: Frost Slam radius +1 tile | Off crossroads II |
+| 29 to 31 | 28 to 30 | Frost Slam crossroads I | Shelter rank stones 1 to 3 | Shelter learned at Melee 20 |
+| 30 | 29 | Vow slot 1 opens | Spend as suggested goes on to Shelter stone 2. **The return card offers Hold Fast** | A vow is never taken by the rule |
+| 32 | 31 | Rank 3 | **Shelter crossroads I**: Steady Shelter | Next to rank 3 |
+| 33 | 32 | Crossroads I | Waystone: Shelter −5 s cooldown | Off crossroads I |
+| 34 to 35 | 33 to 34 | Crossroads I | Shelter rank stones 4 to 5 | The road goes on |
+| 36 | 35 | Rank 5 | **Shelter crossroads II**: Strong Shelter | Next to rank 5 |
+| 37 | 36 | Crossroads II | Waystone: +10% shield on allies near fall-back | Off crossroads II. Shield country whole |
+| 38+ | 37+ | Power Strike crossroads I | Flame Strike's road, then Mend's | Flame Strike's road leaves Power Strike's crossroads I |
+
+**The road follows the bar (lane/talents-ux, 2026-12-05, QA pass 18 P2-4).** Frost Slam, Shelter and Stagger are the player's picks, never on a bar a hero is given (they cost runes or answer a moment), so the first road above bought 18 points of moves a new tank never cast (a rank on a move never cast is an idle point, 19 row 2). "Spend as suggested" now walks first the roads of the moves the weapon's bar casts when the player has not set it (`src/core/talents.js` barMovesOf: the role rule set the weapon's role plays, the server's default set), in that order, then the rest of its roads in map order, then Mend's. A road that leaves a road not walked yet is walked after the way to it. Per weapon: Shield Challenge, Power Strike, then Frost Slam, Shelter, Flame Strike. Sword Power Strike, Turning Cut, then Flame Strike, Parry. Club Turning Cut, Power Strike, then Stagger. Dual axes Rend, Turning Cut, then Gash. Bow, wand and staff walk their own map order (every road there is on the bar but Protective Ward). The open road past the map is the first bar road's, as before. Guarded by `tests/hunt-core/talents.mjs` road-follows-bar; the server walks the same order from `1154-talents-bar-road-catalogue.generated.sql`.
 
 Borrowing: the Sword · Shield town is reachable at Level 29, but Turning Cut's value isn't measured, so its opening Level waits on the Lab. The Shield · Restoration town's Greater Mend is not offered: under the heal rule it still adds 40.3 steps to a four with no healer (18 section 7c).
 
@@ -469,7 +475,7 @@ Borrowing: the Sword · Shield town is reachable at Level 29, but Turning Cut's 
 - **Weapon and stance vows.** Single Combat, Braced and Point Blank hold alone, Long Range in a party. Duelist's Guard and Marked Prey ride a cast. Cold Focus and Fire Focus pay in the other element's damage.
 - **Hybrids that repeated a country option at no cost** are re-written to join the two countries (Barbed Arrows, Frost Arrows, Mana Arrows, Wide Wounds, Hamstring, Cold Shoulder, Rime Plate, Second Strike, Tempered Strikes, Pressing Guard, Shield Wall, Covering Strike).
 - **Towns wait on the Lab.** A town move with no measured value (Power Strike, Flame Strike, Turning Cut, Rend, Raking Shot, Circle of Renewal) shows and lends nothing until it is measured. Four towns wait whole: Club · Dual Axe, Dual Axe · Ranged, Restoration · Sword, Sword · Club. Their hybrids and vows work now.
-- **Shared roads are walked by every weapon that casts the move.** After Shelter, a Shield hero's suggested road goes on to Power Strike and Flame Strike in Sword (section 13). A club hero goes on to Power Strike, an axe or sword hero to Turning Cut.
+- **Shared roads are walked by every weapon that casts the move.** A shared move on the weapon's own bar comes with the bar's roads (section 13, "the road follows the bar"): a Shield hero walks Power Strike's right after Challenge's, a club hero Power Strike's after Turning Cut's, an axe or sword hero Turning Cut's after its first road. A shared move off the bar comes after the country's own roads (the Shield hero's Flame Strike, after Shelter).
 - **Quarry Blow and Undertow have no road.** Stagger replaces one in wave 3 and the other is cut.
 
 ## Changes from the town values

@@ -205,7 +205,8 @@ export const CLIENT_RPCS = Object.freeze({
   /* Tend the field (1017-tend-the-field.sql): a slot, a crop id or null, the bill's gold AS THE SERVER SENT IT (compared, never charged as given) and a key; never a plot. */
   /* THE ROADS (1064-roads-sample.sql; src/session/talent-intents.js): a node id and a pick, or a plan word; never a point count or a Level */
   hr_talent_spend: 'one Talent point on one Roads node, a node id and an option id or none; the server checks path, pick, points and slots against its catalogue (talent-intents.js spendTalent)',
-  hr_talent_spend_suggested: 'every Talent point left on the server\'s suggested road for the worn weapon, a plan word; never a vow (talent-intents.js spendSuggested)',
+  /* (hr_talent_spend_suggested, the Talents tab's one-shot press, left the client with lane/talents-ux: hr_talent_auto_set is the one
+     "Spend as suggested" control, and turning it on spends every point left; QA pass 18 P2-2) */
   hr_talent_build_save: 'a saved build (a plan, past the Level allowed) for one ground: a ground id and node ids with their picks, checked whole against the server catalogue; spends nothing. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
   /* 1069-talent-standing-rule.sql: the standing rule, a setting */
   hr_talent_auto_set: 'the hero\'s "Spend as suggested" setting, a plan word or null (off); on spends every point left, the saved plan for the planned hunt first (1073), then the server\'s suggested road, never a vow (talent-intents.js setTalentAuto)',

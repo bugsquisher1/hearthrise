@@ -943,8 +943,14 @@
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
-  /* the Risk row beside Enter keeps the pick, its line and what Bold costs: the depth and the hour give the ground's page its room */
-  .hw-hd-foot .hw-stance-depth { display: none; }
+  /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
+     hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
+  .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
+  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
+  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
+  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
+  .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
   .hw-hd-head > .hw-hd-near { margin: 0; }

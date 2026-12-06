@@ -4,6 +4,7 @@ import { partyMembershipOf, noticesOf } from '../session/party-sections.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { nameOf } from '../session/item-sections.js';
 import { cameHomeWords, staminaLowWords, andWords } from '../data/party-words.js';
+import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { seatEndWords } from './widgets/party-leave.js';
 import { t } from '../render/player-text.js';
 import { runRulesOf } from '../data/tower.js';
@@ -99,7 +100,8 @@ export function onCard(cs, account) {
   if (!v || v === cs) return v ? 'own' : '';
   const h = huntOf(cs), k = huntOf(v), p = partyMembershipOf(cs), q = partyMembershipOf(v);
   if (!h || !k || !p || !q || p.id !== q.id || h.huntId !== k.huntId) return '';
-  return k.ended ? (k.endedAtMs === h.endedAtMs ? 'same' : '') : p.leaveTogether === true || roomOfHunt(h.huntId) ? 'soon' : '';
+  /* ...never for an end that sends only its own hero home (a full bag, a death: hunt-sessions.js ENDS_ALONE), outside a boss room */
+  return k.ended ? (k.endedAtMs === h.endedAtMs ? 'same' : '') : (p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason)) || roomOfHunt(h.huntId) ? 'soon' : '';
 }
 
 /** Does the server's party section still show a seat hunting? Then no "Party came home" line. Pure. */

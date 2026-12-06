@@ -21,8 +21,8 @@
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
 // falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, died,
-// out of stamina or supplies ...) and the party says All come home (each
+// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, out
+// of stamina or supplies ...; never a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
 // hero.leaveTogether, the server's one value a party: its leader's line), every
 // other member standing in the world ends at its own next boundary,
 // `party_member_died` or `party_member_left`, paid for every swing up to it and
@@ -228,8 +228,8 @@ function die(m, f, out, share) {
 
 /* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
    trigger, so two ticked heroes never send each other home in a loop; nor is any end of a member the leader removed (a kick sends nobody
-   home, Coordinator ruling 2026-10-23: hs.kicked, the server's read), nor an end that is the hero's own chore (ENDS_ALONE: a full bag,
-   lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
+   home, Coordinator ruling 2026-10-23: hs.kicked, the server's read), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
+   death; lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
    in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
    at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
@@ -535,7 +535,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);
+        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs, !!room);
       }
       for (const [id, m] of byUnit) {
         const u = world.units.find((x) => x.id === id);

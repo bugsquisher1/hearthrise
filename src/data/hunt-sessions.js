@@ -216,10 +216,15 @@ export const STAMINA_MAX_MS = Object.freeze({ free: 10 * 3600000, premium: 12 * 
 export const END_ORDER = Object.freeze(['died', 'fell_back', 'boss_felled', 'party_member_died', 'party_member_left', 'outgrown', 'heals_out', 'ammo_out', 'runes_out', 'gold_out', 'bag_full', 'rule', 'stamina', 'hours', 'boss_time', 'floor_time', 'left', 'changed', 'no_fight', 'no_kills', 'server']);
 
 /* THE ENDS THAT NEVER SEND THE PARTY HOME (game designer, lane/bag-full-party, 2026-12-05; QA pass 18 P1-1: one hero's bag at 100 of 100
-   sent four heroes home 53 minutes into a day, "Waited in town: 23 h 6 min"). A full bag is that hero's chore, never the party's end: under
-   either party rule the hero goes home `bag_full` and the rest hunt on (src/core/combat-sim.js cascadeFrom). All come home still answers
-   a Leave, a death, stamina, supplies, gold, a stop rule and a ground outgrown. A boss room stays one fight: there every end is everyone's. */
-export const ENDS_ALONE = Object.freeze(['bag_full']);
+   sent four heroes home 53 minutes into a day, "Waited in town: 23 h 6 min"; and the Coordinator's newcomer audit of v0.3.1: one Bold death
+   while away sent four home too). Under either party rule the hero goes home with its own end and the rest hunt on
+   (src/core/combat-sim.js cascadeFrom):
+     bag_full  a chore, never the party's end
+     died      the redesign's rule (12-targets 2.4): one hero dies on Bold, so the rest finish the hunt one Risk safer (danger.js RISKS
+               afterDeath); a death decides nothing for the living, and only Bold can die (CLAUDE.md §6)
+   All come home answers what the company decides or runs out of: a Leave, stamina, supplies, gold, a stop rule and a ground outgrown. A boss
+   room stays one fight: there every end is everyone's. */
+export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);
 
 /* A BAG READS NEARLY FULL at this share of its spaces, in permille (the designer's 80 of 100): Enter's ask, the hero's checklist, the
    tutorial's Storage card and the town crier's line (lane/bag-full-party: one number, read by all four). */

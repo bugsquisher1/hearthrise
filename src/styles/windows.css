@@ -48,6 +48,11 @@
 /* A long name wraps rather than clips beside the count and the price (667 wide, a wide fallback font). */
 .hw-shop .hw-line-name b { white-space: normal; line-height: 1.15; }
 .hw-shop .hw-line-name small { font-size: clamp(var(--t-micro), var(--t-micro) + (100vw - 1024px) / 170, var(--t-small)); }
+/* The Buy tab's goal rows (12-targets 26.5 SG-1, shop.js patchGoals): a Shop line's shape under their own class, so the gear, tool and
+   seed lists' rows stay the Shop's offers alone; the next buy and the hunting block, each with its Show. */
+.hw-goal-row { display: flex; align-items: center; gap: 8px; min-height: round(down, clamp(52px, 52px + (100vw - 1024px) / 64, 56px), 2px); padding: 2px 0; border-top: 2px solid var(--steel-sep); }
+.hw-goal-row .hw-ico { width: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-goal-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 /* The one primary: the gold plate (shell.css, Forged Steel). Here only when it shows. */
 /* The Game Master window (windows/game-master-body.js): plain rows under Forged Steel section heads. */
 .gm-part { margin-bottom: 12px; }

@@ -25,6 +25,9 @@
 //   AW-74 A SEED SAYS WHAT THE SERVER STILL NEEDS (coverage bot 2026-11-07; audit 2026-11-29 R-14: the Shop sold seeds no plot would take):
 //         the server's `needs` on a row (1089-shop-seed-gate.sql) reads "Requires plot tier 2" and holds its Buy off with that why; a seed
 //         the server sends no need for (the turnip, and a wheat on the same tier 1 land) names none and can be bought
+//   AW-111 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1): with a purse that holds the server's next hunting block, the Buy tab opens with
+//         "For your gold" above the gear, the next buy and "Hunting block (53,616 gp)" each a Show link (the block's opens Services), and the
+//         Buy lists still hold only the Shop's offers
 //   AW-31 THE CLEAN RETURN (designer walk 2026-10-25 #5, #6; Tyler 2026-10-25 Services in the Shop): a hero leaving the
 //         Cellar gets the summary as the one notice (no analyzer, party panel, hunt bar or "has ended" toast); its main press is
 //         the tutorial card's next step ("Next: Sell what only pays coin", Hunt again second), which opens the Shop with
@@ -322,6 +325,45 @@ async function checks(overrides, shots, opts) {
           if (!s.row || /Requires/.test(s.row) || s.off !== false) fails.push('AW-74 the ' + id + ' the server sells reads ' + JSON.stringify(s));
         }
       } else fails.push('AW-74 the Shop did not open');
+      await ctx.close();
+    }
+
+    if (runs('AW-111')) { // AW-111 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1: the Buy tab "sells the starting band and names none of the goals")
+      /* The fixture's hero with a purse that holds the server's next hunting block (its `time_blocks` quote): the Buy tab opens with "For your gold"
+         above the gear, its rows the next buy and the block, each a Show (a link, sending nothing) to where it is bought; the block's opens the
+         Services tab. The gear, tool and seed lists still hold only the Shop's offers. */
+      const goal = (e) => {
+        e.state = Object.assign({}, e.state, { gold: 60000 });
+        e.time_blocks = { hunt: { kind: 'hunt', available: true, price: 53616, block_ms: 2 * 3600000, n: 1, bought: 0, per_day: 2 } };
+      };
+      const { ctx, page, errors, up } = await open({ mutateEnv: goal });
+      if (up && await openWin(page, 'v', 'shop')) {
+        await page.waitForTimeout(200);
+        const said = await page.evaluate(() => {
+          const pane = document.querySelector('.hw-shop [data-pane="buy"]');
+          const head = pane.querySelector('.hw-goal-head'), list = pane.querySelector('.hw-goal');
+          const first = pane.querySelector('.hw-ledger-head.is-on');
+          return { head: head && head.classList.contains('is-on') ? head.textContent : null, headFirst: first === head,
+            rows: Array.from(list.querySelectorAll('.hw-goal-row')).map((r) => ({ kind: r.getAttribute('data-goal'), title: r.querySelector('b').textContent,
+              words: r.querySelector('small').textContent, verb: r.querySelector('button').textContent, go: r.querySelector('button').getAttribute('data-hs-goto'),
+              off: r.querySelector('button').disabled })),
+            stray: Array.from(pane.querySelectorAll('.hw-buy-list > li')).filter((l) => !l.querySelector('[data-hs-act="buy"]')).length };
+        });
+        const blk = said.rows.find((r) => r.kind === 'block');
+        if (said.head !== 'For your gold' || !said.headFirst) fails.push('AW-111 the Buy tab opens with ' + JSON.stringify(said.head) + (said.headFirst ? '' : ', not first'));
+        if (!blk || blk.title !== 'Hunting block (53,616 gp)' || blk.words !== '+2 h of stamina' || blk.verb !== 'Show' || blk.go !== 'shop|services|' || blk.off)
+          fails.push('AW-111 the block row reads ' + JSON.stringify(blk));
+        if (said.rows.length > 2 || said.rows.some((r) => r.verb !== 'Show' || !r.go || !/^Next buy: /.test(r.title) && r.kind !== 'block')) fails.push('AW-111 the goal rows read ' + JSON.stringify(said.rows));
+        if (said.stray) fails.push('AW-111 ' + said.stray + ' row(s) in the Buy lists are not the Shop\'s offers');
+        if (shots) await shot(page, 'alpha-1440x900-shop-goal');
+        if (blk) {
+          await page.click('.hw-shop .hw-goal-row[data-goal="block"] button');
+          await page.waitForTimeout(250);
+          const tab = await page.evaluate(() => (document.querySelector('[data-hs-win="shop"] .hw-tab[aria-selected="true"]') || {}).dataset?.tab);
+          if (tab !== 'services') fails.push('AW-111 the block\'s Show opened the tab ' + JSON.stringify(tab) + ', want Services');
+        }
+        if (errors.length) fails.push('AW-111 console errors: ' + errors.join(' | ').slice(0, 300));
+      } else fails.push('AW-111 the Shop did not open');
       await ctx.close();
     }
 
@@ -798,6 +840,9 @@ const MUTANTS = [
   ['AW-67 the Shop\'s last row reads on above its tabs', 'src/styles/windows.css', 'position: sticky; top: -10px; margin-top: -10px; padding-top: 10px;', 'position: sticky; top: 0;'],
   ['AW-67 a Shop tab keeps the last tab\'s scroll', 'src/shell/windows/shop.js', "sc.wear = false; body.scrollTop = 0; repaint(); return true; }", "sc.wear = false; repaint(); return true; }"],
   ['AW-74 a seed the land cannot grow yet is sold with no word', 'src/shell/windows/shop.js', "+ (need ? ', ' + need : '')", "+ ''"],
+  /* lane/next-buy (AW-111, 12-targets 26.5 SG-1): the Shop names the goal */
+  ['AW-111 the Buy tab names no goal', 'src/shell/windows/shop.js', '  patchGoals(root, st, ctx);\n', ''],
+  ['AW-111 a goal\'s Show opens nothing', 'src/shell/windows/shop.js', "      attr(b, 'data-hs-goto', gotoKey(targetOf(g.place)));\n", ''],
   ['AW-72 a ring lands under the answer line', 'src/shell/press-ack.js', 'return { box: p, top: b.top, floor };', 'return { box: p, top: b.top, floor: b.bottom };'],
   ['AW-66 the summary\'s presses lie on a phone\'s numbers', 'src/styles/summary.css', '  .hsum-card.is-on { display: flex; flex-direction: column; }\n', ''],
   ['AW-105b Recruit your party falls under the fold behind a greyed Hunt again (art review #2)', 'src/shell/windows/hunt-summary.js', "const way = town.primary === 'ground' || town.primary === 'party' ? town.steps.find((s) => s.id === town.primary) : null;", "const way = town.primary === 'ground' ? town.steps.find((s) => s.id === town.primary) : null;"],

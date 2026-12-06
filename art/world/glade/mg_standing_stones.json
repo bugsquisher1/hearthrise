@@ -1,0 +1,35 @@
+{
+  "id": "mg_standing_stones",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "mg_standing_stones.png",
+  "frame": [
+    128,
+    119
+  ],
+  "anchor_px": [
+    64,
+    118
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "0426a2cb-3e17-45a5-8063-47d3e05ab4b9",
+    "name": "S1 Mosslight Standing Stones"
+  },
+  "notes": "Ported from PixelLab object 0426a2cb-3e17-45a5-8063-47d3e05ab4b9 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

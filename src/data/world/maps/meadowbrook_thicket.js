@@ -56,7 +56,7 @@ export default Object.freeze({
     { id: 'rocks', x: 38, y: 22 }, { id: 'mb_fern', x: 55, y: 22 }, { id: 'mushrooms', x: 41, y: 16 }, { id: 'pine', x: 40, y: 15 },
     { id: 'mb_leaf_litter', x: 48, y: 18 },
     /* P4 Grayjaw's Den: the bones round the hollow oaks */
-    { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'bone_pile', x: 55, y: 32 }, { id: 'mushrooms', x: 40, y: 34 },
+    { id: 'bone_pile', x: 53, y: 36 }, { id: 'bone_pile', x: 49, y: 36 }, { id: 'bone_pile', x: 55, y: 32 }, { id: 'mushrooms', x: 42, y: 36 },
     { id: 'mb_leaf_litter', x: 44, y: 30 }, { id: 'mb_fern', x: 56, y: 30 },
     /* P5 Fern Hollow */
     { id: 'mb_fern', x: 6, y: 28 }, { id: 'mb_fern', x: 18, y: 30 }, { id: 'mb_fern', x: 14, y: 37 }, { id: 'mushrooms', x: 5, y: 34 },
@@ -66,7 +66,7 @@ export default Object.freeze({
     { id: 'bush', x: 20, y: 7 }, { id: 'rocks', x: 38, y: 7 }, { id: 'pine', x: 57, y: 9 }, { id: 'bush', x: 42, y: 11 },
     { id: 'oak', x: 45, y: 11 }, { id: 'rocks', x: 50, y: 15 }, { id: 'rocks', x: 20, y: 17 }, { id: 'pine', x: 36, y: 20 },
     { id: 'oak', x: 57, y: 21 }, { id: 'rocks', x: 45, y: 24 }, { id: 'bush', x: 6, y: 27 }, { id: 'rocks', x: 16, y: 27 },
-    { id: 'pine', x: 44, y: 28 }, { id: 'oak', x: 52, y: 28 }, { id: 'pine', x: 38, y: 34 }, { id: 'rocks', x: 10, y: 37 },
+    { id: 'pine', x: 44, y: 28 }, { id: 'oak', x: 52, y: 28 }, { id: 'mb_wolf_den', x: 38, y: 35 }, { id: 'rocks', x: 10, y: 37 },
     { id: 'oak', x: 45, y: 37 }, { id: 'rocks', x: 15, y: 38 }, { id: 'bush', x: 51, y: 38 },
     /* the edge scatter: flowers, leaves and ferns in the grass */
     { id: 'mb_flowers', x: 53, y: 2 }, { id: 'mb_flowers', x: 21, y: 3 }, { id: 'mb_flowers', x: 41, y: 3 }, { id: 'mb_leaf_litter', x: 46, y: 5 },
@@ -87,5 +87,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 19, to: 'town_common' }]),
   start: Object.freeze([1, 19]),
-  maskHash: '4d981f23',
+  maskHash: 'd0ea731a',
 });

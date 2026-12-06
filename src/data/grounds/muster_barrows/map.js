@@ -44,6 +44,7 @@ export default Object.freeze({
     { id: 'hf_tent_torn', x: 9, y: 13 }, { id: 'hf_pikes_fallen', x: 16, y: 12 },
     /* the Long Barrows */
     { id: 'skull', x: 34, y: 22 },
+    { id: 'mu_barrow_mound_a', x: 20, y: 5 }, { id: 'mu_barrow_mound_b', x: 10, y: 35 }, { id: 'mu_barrow_mound_c', x: 43, y: 37 },
     { id: 'mu_barrow_door', x: 32, y: 18 }, { id: 'mu_sword_marker', x: 24, y: 14 }, { id: 'mu_sword_marker', x: 30, y: 26 }, { id: 'mu_urns', x: 23, y: 16 },
     { id: 'mu_grave_open', x: 33, y: 16 }, { id: 'mu_kerbstones', x: 30, y: 20 }, { id: 'mu_coffin_lid', x: 26, y: 22 },
     /* the Sergeants' Row */
@@ -78,5 +79,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 9, to: 'town_common' }]),
   start: Object.freeze([1, 9]),
-  maskHash: '34269664',
+  maskHash: '8b36656c',
 });

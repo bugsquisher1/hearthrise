@@ -87,9 +87,11 @@ export const REGION_KITS = Object.freeze({
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
-      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge') }),
+      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge mb_wolf_den') }),
       coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne') }),
-      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('') }),
+      /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
+         south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */
+      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones') }),
       wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
@@ -182,7 +184,7 @@ export const REGION_KITS = Object.freeze({
     sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
-      muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door') }),
+      muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
       the_slake: Object.freeze({ family: 'march', signature: ids('sl_grounded_barge sl_stake_nets') }),
       /* the burnt pyres stand on the two pyre rows, which block a step: they are in the field's paint, and the sprites wait for an open cell */
       pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre pf_burnt_pyre') }),

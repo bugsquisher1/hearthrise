@@ -1,0 +1,90 @@
+{
+ "calls": {
+  "emberkeeper-south-pose2": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "df9b2996-3fad-424d-b934-a2924cc1e39b"
+    ]
+   ],
+   "balance_before": 3767,
+   "balance_after_submit": 3767,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3757
+  },
+  "flamebearer-south-pose2": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "540561b2-9524-4482-ad87-d531d803173b"
+    ]
+   ],
+   "balance_before": 3767,
+   "balance_after_submit": 3767,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3757
+  },
+  "roost-grass": {
+   "path": "/tilesets",
+   "jobs": [
+    [
+     "one",
+     "c9d6e6b6-80b1-43fd-8f8b-1979f029f8ac"
+    ]
+   ],
+   "tileset": "e8b4b27c-3b3b-4fc0-9d53-01605b8e63b0",
+   "balance_before": 3757,
+   "balance_after_submit": 3757,
+   "usage": 15,
+   "status": "completed",
+   "frames": 0,
+   "done": true,
+   "balance_after": 3740
+  },
+  "sorcerer-west-r3": {
+   "path": "/objects/e60aff3a-0e05-45d3-a83e-a8801ddf4fe8/animations",
+   "jobs": [
+    [
+     "west",
+     "cb574108-1be3-46c3-a018-b55dec836795"
+    ]
+   ],
+   "object": "e60aff3a-0e05-45d3-a83e-a8801ddf4fe8",
+   "group": "c1236f09-3c77-4325-b937-6b350e9c5f41",
+   "balance_before": 3757,
+   "balance_after_submit": 3757,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 3756
+  },
+  "dawnward-east-r2": {
+   "path": "/objects/478371a8-809e-4ee5-8722-96b008a3fa87/animations",
+   "jobs": [
+    [
+     "east",
+     "fafcd78b-4c3f-420f-93db-1aeec2339c63"
+    ]
+   ],
+   "object": "478371a8-809e-4ee5-8722-96b008a3fa87",
+   "group": "8a47e3c7-b91a-4002-aaa2-5bce8c85102c",
+   "balance_before": 3757,
+   "balance_after_submit": 3757,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 3756
+  }
+ },
+ "balance_after_all": 3740
+}

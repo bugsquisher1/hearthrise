@@ -1,0 +1,15 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen strictly from the side like the reference wagon, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d4-wheelbarrow": {
+   "styles": [
+    "../../../art/world/march/hf_wagon_tipped.png",
+    "../../../art/world/cottage/cart_wheel.png"
+   ],
+   "items": {
+    "wk_wheelbarrow": "a wooden wheelbarrow seen strictly from the side, its one wheel at the front and its two legs at the back all standing on the same flat ground line, the handles level, a sack in the bed"
+   },
+   "slots": 16
+  }
+ }
+}

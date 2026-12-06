@@ -1,0 +1,46 @@
+{
+ "lane": "batch 4 A (0 gens): the five owed attack facings laid by script from the still and a clean strike pose",
+ "layout": "frames 0-1 still, 2-5 pose, 6-8 still (9 frames, the v3 clip shape; blow on frame 3)",
+ "facings": {
+  "sweeps_coat/north": {
+   "still": "../gen-2026-11-16/05-keykeeper/r5-2abf0617/north.png",
+   "pose": "d3-attacks/poses/sweeps_coat-north/0.png",
+   "pose_shift": [
+    0,
+    0
+   ]
+  },
+  "flamebearer/north": {
+   "still": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/north.png",
+   "pose": "d3-attacks/poses/flamebearer-north/0.png",
+   "pose_shift": [
+    0,
+    0
+   ]
+  },
+  "emberkeeper/north": {
+   "still": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/north.png",
+   "pose": "d3-attacks/poses/emberkeeper-north/0.png",
+   "pose_shift": [
+    0,
+    0
+   ]
+  },
+  "flamebearer/south": {
+   "still": "../gen-2026-11-18/faction-outfits/flamebearer-b79926f4/south.png",
+   "pose": "d4-attacks/poses/flamebearer-south-r2/0.png",
+   "pose_shift": [
+    0,
+    0
+   ]
+  },
+  "emberkeeper/south": {
+   "still": "../gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/south.png",
+   "pose": "d4-attacks/poses/emberkeeper-south-r2/0.png",
+   "pose_shift": [
+    0,
+    0
+   ]
+  }
+ }
+}

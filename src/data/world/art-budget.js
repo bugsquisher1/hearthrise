@@ -236,8 +236,19 @@ export const READABLE = Object.freeze({ ring: 3, kits: Object.freeze(['barrow_ma
 //            CYCLE: the slice at tile column x uses frame (x mod frames), so a
 //            128 px stone pattern repeats without a seam every 32 px.
 //   terrain  { id: { kind, lower, upper, cycle?, of?, key?, at?, seed?, tiles: { NWNESWSE: [[x,y], …] } } }
+//   pages    (only on a set that outgrew one sheet) [{ image, size, pixels }]: its sheets after the first, page 2 onward. `image`,
+//            `size` and `pixels` above are page 1. A set's art spills onto pages a whole sprite or terrain at a time
+//            (tools/world-art/pack.mjs packPages), never onto a sheet over ATLAS_MAX, so any ground can grow.
+//   A sprite or terrain on page n ≥ 2 carries `page: n`; its rects are on that page's sheet. A renderer
+//   draws it from the SHEET sheetOf(set, page): the set's own name for page 1, `<set>.<n>` after it, and
+//   atlasPaths(sheet).image is that sheet's file (assets/world/atlas-glade.2.png). The manifest stays one
+//   file per set, read on the first open as before; a page's image loads only when a scene draws from it.
 export const MANIFEST_VERSION = 1;
 export const atlasPaths = (set) => Object.freeze({
   image: `assets/world/atlas-${set}.png`,
   manifest: `assets/world/atlas-${set}.json`,
 });
+/** The sheet a set's page `page` (counted from 1) is drawn from: the set itself, or `<set>.<page>`. */
+export const sheetOf = (set, page) => (page > 1 ? set + '.' + page : set);
+/** Every sheet of a set's manifest, page 1 first. */
+export const sheetsOf = (manifest) => [manifest.set].concat((manifest.pages || []).map((_, i) => sheetOf(manifest.set, i + 2)));

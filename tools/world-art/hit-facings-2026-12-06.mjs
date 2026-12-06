@@ -1,10 +1,10 @@
-// tools/world-art/hit-facings-2026-12-06.mjs — THE FIRST SEVEN SETS' NEW FLINCH FACINGS (art generation 2026-12-05, batches 5 and 6).
+// tools/world-art/hit-facings-2026-12-06.mjs — THE FIRST GROUNDS' NEW FLINCH FACINGS (art generation 2026-12-05, batches 5 and 6).
 // Every row is a `pass` of art/world-src/gen-2026-12-05/d6-import-list.json (read at x2: every frame holds its facing, nothing new
 // appears). tools/world-art/hunt-clips.mjs lays them over its own rows; a facing a row already draws keeps its shipped clip.
 // [set, sprite id, facing, frames folder under art/world-src/gen-2026-12-05/]. Rebuilt from the list, never by hand.
-// HELD: the Glade's 20 passing facings (brook_bear, carrion_crow, glade_poacher, goblin_sluicer, rook_poacher, walking_vine): with them the
-// glade atlas is 4096 wide, over ATLAS_MAX. They wait for a second Glade set. Also left out: the rat's scripted north flinch (hunt-scene
-// SC-15 stands on the rat having no north clip: the engine's recoil).
+// The Glade's 20 passing facings came in once a set could spill onto a second sheet (lane/atlas-split: build.mjs places them on the
+// glade's pages; nothing here names a page). Left out: the rat's scripted north flinch (hunt-scene SC-15 stands on the rat having no
+// north clip: the engine's recoil).
 export const GEN = 'art/world-src/gen-2026-12-05/';
 export const D6_HITS = Object.freeze([
   ['hunt', 'cistern_spider', 'ne', 'd5-sx/cistern_spider/hit/north-east'],
@@ -33,6 +33,26 @@ export const D6_HITS = Object.freeze([
   ['forest', 'gray_wolf', 'ne', 'd5-hits/gray_wolf/north-east'],
   ['forest', 'gray_wolf', 'nw', 'd5-hits/gray_wolf/north-west'],
   ['forest', 'orchard_boar', 'se', 'd5-hits/orchard_boar/south-east'],
+  ['glade', 'brook_bear', 'ne', 'd5-hits/brook_bear/north-east'],
+  ['glade', 'brook_bear', 'nw', 'd5-hits/brook_bear/north-west'],
+  ['glade', 'brook_bear', 'se', 'd5-hits/brook_bear/south-east'],
+  ['glade', 'carrion_crow', 'ne', 'd5-hits/carrion_crow/north-east'],
+  ['glade', 'carrion_crow', 'nw', 'd5-hits/carrion_crow/north-west'],
+  ['glade', 'carrion_crow', 'se', 'd5-hits/carrion_crow/south-east'],
+  ['glade', 'carrion_crow', 'sw', 'd5-hits/carrion_crow/south-west'],
+  ['glade', 'glade_poacher', 'ne', 'd5-hits/glade_poacher/north-east'],
+  ['glade', 'glade_poacher', 'nw', 'd5-hits/glade_poacher/north-west'],
+  ['glade', 'goblin_sluicer', 'ne', 'd5-hits/goblin_sluicer/north-east'],
+  ['glade', 'goblin_sluicer', 'nw', 'd5-hits/goblin_sluicer/north-west'],
+  ['glade', 'goblin_sluicer', 'se', 'd5-hits/goblin_sluicer/south-east'],
+  ['glade', 'goblin_sluicer', 'sw', 'd5-hits/goblin_sluicer/south-west'],
+  ['glade', 'rook_poacher', 'ne', 'd5-hits/rook_poacher/north-east'],
+  ['glade', 'rook_poacher', 'nw', 'd5-hits/rook_poacher/north-west'],
+  ['glade', 'rook_poacher', 'sw', 'd5-hits/rook_poacher/south-west'],
+  ['glade', 'walking_vine', 'ne', 'd5-hits/walking_vine/north-east'],
+  ['glade', 'walking_vine', 'nw', 'd5-hits/walking_vine/north-west'],
+  ['glade', 'walking_vine', 'se', 'd5-hits/walking_vine/south-east'],
+  ['glade', 'walking_vine', 'sw', 'd5-hits/walking_vine/south-west'],
   ['stead', 'barn_spider', 'nw', 'd5-hits/barn_spider/north-west'],
   ['stead', 'barn_spider', 'se', 'd5-hits/barn_spider/south-east'],
   ['stead', 'barn_spider', 'sw', 'd5-hits/barn_spider/south-west'],

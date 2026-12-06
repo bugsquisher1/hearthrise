@@ -40,8 +40,14 @@
 // frames are region keys: alpha is cut, colours are kept exactly (never graded or palette-snapped), each sprite is held
 // to validateMask instead of the scale budget, its manifest's palette is MASK_PALETTE and it carries no shadow.
 //
+// PAGES (lane/atlas-split 2026-12-06): a set whose frames outgrow one ATLAS_MAX sheet spills onto more, a whole sprite or terrain a
+// page (pack.mjs packPages): assets/world/atlas-<set>.png is page 1, atlas-<set>.<n>.png page n, and the one manifest names them
+// (art-budget.js MANIFEST `pages`, `page`). The import tools (import-clips.mjs and the rest) write into art/world/<set> and never
+// choose a page: this build does, every run. A set read as one image (atlas-sets.js ONE_SHEET_SETS) that would need a second page is
+// a finding [one-sheet]; a page over ATLAS_MAX (a unit too big for any sheet) is [atlas-size]; a page file no manifest names is drift.
+//
 // Exit 0 green · 1 a finding or drift · 2 harness error.
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodeSheetPNG, crop, pixelHash, createImage } from './png.mjs';
@@ -49,11 +55,11 @@ import { lock, regradeFinding, liftBody, shadeGround } from './lock.mjs';
 import { restyle, restyleProblems } from './restyle.mjs';
 import { measureFrame, contactSpans } from './measure.mjs';
 import { validateSprite, validateMask, validateTerrain, validateAtlasSize, referenceFrames, MASK_PALETTE, REGRADE_KEPT } from './validate.mjs';
-import { pack } from './pack.mjs';
-import { FACINGS, MANIFEST_VERSION, atlasPaths, gridOf } from '../../src/data/world/art-budget.js';
+import { packPages } from './pack.mjs';
+import { FACINGS, MANIFEST_VERSION, atlasPaths, gridOf, sheetOf } from '../../src/data/world/art-budget.js';
 import { PALETTE_ID } from './palette.mjs';
 import { ALPHA_CUT } from '../../src/data/world/palette.js';
-import { KEY_SETS } from '../../src/data/world/atlas-sets.js';
+import { KEY_SETS, ONE_SHEET_SETS } from '../../src/data/world/atlas-sets.js';
 import { VARIETY_COUNT } from '../../src/world/core/ground-variety.js';
 import { varietyTiles, decalOf } from './variety.mjs';
 import { isMain as isEntryModule } from '../../tests/_is-main.mjs';
@@ -166,6 +172,15 @@ function varietyOf(root, sc, T) {
   return tiles.length === VARIETY_COUNT ? { tiles, findings: [] } : bad(`${tiles.length} variants, the picker reads ${VARIETY_COUNT}`);
 }
 
+/** What a set's packed pages ({ width, height }[]) raise: a page over ATLAS_MAX ([atlas-size]: a unit too big for any sheet), and a
+    set read as one image (atlas-sets.js ONE_SHEET_SETS) that would need a second page ([one-sheet]). */
+export function pageFindings(set, pages, oneSheet = ONE_SHEET_SETS) {
+  const out = [];
+  pages.forEach((p, i) => out.push(...validateAtlasSize(sheetOf(set, i + 1), p.width, p.height)));
+  if (pages.length > 1 && oneSheet.includes(set)) out.push({ rule: 'one-sheet', id: set, detail: `its art needs ${pages.length} pages, but it is read as one image (atlas-sets.js ONE_SHEET_SETS): move sprites to a set of their own, as farheroes did` });
+  return out;
+}
+
 /** Build one set in memory. */
 export function buildSet(root, set) {
   const findings = [];
@@ -200,16 +215,24 @@ export function buildSet(root, set) {
     findings.push(...(masks ? validateMask(sp, grid) : validateSprite(sp, grid)));
     sprites.push({ sc, sp, frame });
   }
-  const all = [];
-  for (const { sc, sp } of sprites) for (const f of sp.frames) all.push({ key: `${sc.id}:${f.anim}:${f.dir}:${f.i}`, img: f.img });
-  for (const { sc, tiles } of terrains) for (const [k, list] of Object.entries(tiles)) list.forEach((img, i) => all.push({ key: `${sc.id}:${k}:${i}`, img }));
-  if (!all.length) return { set, findings: [...findings, { rule: 'empty', id: set, detail: 'the set has no frames' }] };
-  const packed = pack(all);
-  findings.push(...validateAtlasSize(set, packed.width, packed.height));
+  /* the pack's units: each sprite's and each terrain's frames, kept on one page together */
+  const units = [];
+  for (const { sc, sp } of sprites) units.push({ id: 's:' + sc.id, frames: sp.frames.map((f) => ({ key: `${sc.id}:${f.anim}:${f.dir}:${f.i}`, img: f.img })) });
+  for (const { sc, tiles } of terrains) units.push({ id: 't:' + sc.id, frames: Object.entries(tiles).flatMap(([k, list]) => list.map((img, i) => ({ key: `${sc.id}:${k}:${i}`, img }))) });
+  if (!units.some((u) => u.frames.length)) return { set, findings: [...findings, { rule: 'empty', id: set, detail: 'the set has no frames' }] };
+  const { pages, pageOf } = packPages(units);
+  findings.push(...pageFindings(set, pages));
+  const rects = new Map();
+  for (const p of pages) for (const [k, r] of p.rects) rects.set(k, r);
+  const packed = { rects };
+  const sheetMeta = (p, i) => ({ image: atlasPaths(sheetOf(set, i + 1)).image.split('/').pop(), size: [p.width, p.height], pixels: pixelHash(p.image) });
+  const pageField = (unit) => { const n = pageOf.get(unit); return n > 1 ? { page: n } : {}; };
 
+  const first = sheetMeta(pages[0], 0);
   const manifest = {
     version: MANIFEST_VERSION, set, palette: masks ? MASK_PALETTE : PALETTE_ID, T,
-    image: atlasPaths(set).image.split('/').pop(), size: [packed.width, packed.height], pixels: pixelHash(packed.image),
+    image: first.image, size: first.size, pixels: first.pixels,
+    ...(pages.length > 1 ? { pages: pages.slice(1).map((p, i) => sheetMeta(p, i + 1)) } : {}),
     sprites: {}, terrain: {},
   };
   for (const { sc, sp, frame } of sprites.sort((a, b) => (a.sc.id < b.sc.id ? -1 : 1))) {
@@ -226,21 +249,31 @@ export function buildSet(root, set) {
       class: sc.class, layer: cls.layer || 'prop', frame, anchor: sc.anchor_px, footprint: sp.footprint,
       overhang: sp.overhang, hover: sp.hover, height: median(ms.map((m) => m.mass.h)),
       contact: contactOf(sc, ms[0], grid.scale), shadow: cls.contact && !masks ? shadowOf(sc, cls, refs, grid) : null,
-      ...(sc.blend === 'add' ? { blend: 'add' } : {}), anims,
+      ...(sc.blend === 'add' ? { blend: 'add' } : {}), ...pageField('s:' + sc.id), anims,
     };
   }
   for (const { sc, tiles } of terrains.sort((a, b) => (a.sc.id < b.sc.id ? -1 : 1))) {
     const out = {};
     for (const k of Object.keys(tiles).sort()) out[k] = tiles[k].map((_, i) => packed.rects.get(`${sc.id}:${k}:${i}`));
     const variety = sc.kind === 'variety' ? { of: sc.of.split('/')[1], ...(sc.at ? { at: sc.at } : { key: sc.key }), seed: sc.seed | 0 } : {};
-    manifest.terrain[sc.id] = { kind: sc.kind || 'wang16', lower: sc.lower, upper: sc.upper, ...(sc.cycle ? { cycle: sc.cycle } : {}), ...(sc.painted ? { painted: true } : {}), ...variety, tiles: out };
+    manifest.terrain[sc.id] = { kind: sc.kind || 'wang16', lower: sc.lower, upper: sc.upper, ...(sc.cycle ? { cycle: sc.cycle } : {}), ...(sc.painted ? { painted: true } : {}), ...variety, ...pageField('t:' + sc.id), tiles: out };
   }
-  return { set, findings, manifest, atlas: packed.image, sprites, grid };
+  /* atlas: page 1's image; atlases: every page's, page 1 first */
+  return { set, findings, manifest, atlas: pages[0].image, atlases: pages.map((p) => p.image), sprites, grid };
 }
 
-/** A manifest sprite back out of its atlas, as the record validateSprite reads. */
-export function spriteFromAtlas(manifest, atlas, id) {
+/** The decoded sheet a sprite or terrain record `r` is on: `atlas` is one image (a one-page set) or every page's, page 1 first. */
+export const pageImage = (atlas, r) => (Array.isArray(atlas) ? atlas[((r && r.page) || 1) - 1] : atlas);
+
+/** Every page of a built set read back from the tree, page 1 first (a missing file is left undefined for the caller to name). */
+export function readPages(root, manifest) {
+  return [manifest.image, ...(manifest.pages || []).map((p) => p.image)].map((f) => { const p = join(root, OUT_DIR, f); return existsSync(p) ? decodePNG(readFileSync(p)) : undefined; });
+}
+
+/** A manifest sprite back out of its atlas (one image, or the set's pages), as the record validateSprite reads. */
+export function spriteFromAtlas(manifest, pagesOrAtlas, id) {
   const s = manifest.sprites[id];
+  const atlas = pageImage(pagesOrAtlas, s);
   const [fw, fh] = s.frame;
   const frames = [];
   for (const [anim, a] of Object.entries(s.anims)) {
@@ -249,10 +282,11 @@ export function spriteFromAtlas(manifest, atlas, id) {
   return { id, class: s.class, anchor: s.anchor, footprint: s.footprint, overhang: s.overhang, hover: s.hover, frames };
 }
 
-/** A manifest terrain back out of its atlas. */
-export function terrainFromAtlas(manifest, atlas, id) {
+/** A manifest terrain back out of its atlas (one image, or the set's pages). */
+export function terrainFromAtlas(manifest, pagesOrAtlas, id) {
   const tiles = {};
   const T = manifest.T;
+  const atlas = pageImage(pagesOrAtlas, manifest.terrain[id]);
   for (const [k, list] of Object.entries(manifest.terrain[id].tiles)) tiles[k] = list.map(([x, y]) => crop(atlas, x, y, T, T));
   const t = manifest.terrain[id];
   return { id, kind: t.kind, cycle: t.cycle, tiles };
@@ -281,19 +315,37 @@ export function checkAll(root = ROOT) {
     findings.push(...b.findings);
     if (!b.manifest) continue;
     const p = atlasPaths(set);
-    const mPath = join(root, p.manifest), iPath = join(root, p.image);
-    if (!existsSync(mPath) || !existsSync(iPath)) { drift.push(`${set}: ${p.manifest} or ${p.image} is missing — run node tools/world-art/build.mjs`); continue; }
+    const mPath = join(root, p.manifest);
+    const sheets = [b.manifest, ...(b.manifest.pages || [])];
+    const missing = [p.manifest, ...sheets.map((s) => `${OUT_DIR}/${s.image}`)].filter((f) => !existsSync(join(root, f)));
+    if (missing.length) { drift.push(`${set}: ${missing.join(', ')} missing — run node tools/world-art/build.mjs`); continue; }
     const want = stringifyManifest(b.manifest) + '\n';
     if (readFileSync(mPath, 'utf8').replace(/\r\n/g, '\n') !== want) drift.push(`${set}: ${p.manifest} differs from a rebuild of ${ART_DIR}/${set} — run node tools/world-art/build.mjs --set ${set}`);
-    const committed = pixelHash(decodePNG(readFileSync(iPath)));
-    if (committed !== b.manifest.pixels) drift.push(`${set}: ${p.image} pixels differ from a rebuild (sha ${committed.slice(0, 12)} vs ${b.manifest.pixels.slice(0, 12)})`);
+    for (const s of sheets) {
+      const committed = pixelHash(decodePNG(readFileSync(join(root, OUT_DIR, s.image))));
+      if (committed !== s.pixels) drift.push(`${set}: ${OUT_DIR}/${s.image} pixels differ from a rebuild (sha ${committed.slice(0, 12)} vs ${s.pixels.slice(0, 12)})`);
+    }
   }
   const outDir = join(root, OUT_DIR);
   if (existsSync(outDir)) for (const f of readdirSync(outDir)) {
-    const m = f.match(/^atlas-(.+)\.(png|json)$/);
-    if (m && !sets.includes(m[1])) drift.push(`${OUT_DIR}/${f} has no source set ${ART_DIR}/${m[1]}`);
+    const m = pageFile(f);
+    if (!m) continue;
+    if (!sets.includes(m.set)) drift.push(`${OUT_DIR}/${f} has no source set ${ART_DIR}/${m.set}`);
+    else if (m.page > 1 && !builtPages(root, m.set).includes(f)) drift.push(`${OUT_DIR}/${f} is a page the manifest of ${m.set} does not name — run node tools/world-art/build.mjs --set ${m.set}`);
   }
   return { findings, drift, sets };
+}
+
+/** An assets/world file's set and page: atlas-<set>.json, atlas-<set>.png (page 1), atlas-<set>.<n>.png (page n); null for any other file. */
+export function pageFile(f) {
+  const m = f.match(/^atlas-(.+?)(?:\.(\d+))?\.(png|json)$/);
+  if (!m || (m[2] && m[3] !== 'png')) return null;
+  return { set: m[1], page: m[2] ? Number(m[2]) : 1 };
+}
+/* the page files (2 onward) a set's committed manifest names */
+function builtPages(root, set) {
+  const f = join(root, atlasPaths(set).manifest);
+  return existsSync(f) ? (JSON.parse(readFileSync(f, 'utf8')).pages || []).map((p) => p.image) : [];
 }
 
 function report(b) {
@@ -320,16 +372,18 @@ if (isMain) {
     let red = 0;
     for (const set of sets) {
       const b = buildSet(ROOT, set);
-      console.log(`${set}: ${Object.keys(b.manifest ? b.manifest.sprites : {}).length} sprites, ${Object.keys(b.manifest ? b.manifest.terrain : {}).length} terrains, atlas ${b.manifest ? b.manifest.size.join('x') : '-'}`);
+      console.log(`${set}: ${Object.keys(b.manifest ? b.manifest.sprites : {}).length} sprites, ${Object.keys(b.manifest ? b.manifest.terrain : {}).length} terrains, atlas ${b.manifest ? [b.manifest, ...(b.manifest.pages || [])].map((s) => s.size.join('x')).join(' + ') : '-'}`);
       if (argv.includes('--report')) report(b);
       for (const f of b.findings) console.log(`  ✗ [${f.rule}] ${f.id}: ${f.detail}`);
       if (b.findings.length) { red++; continue; }
       if (argv.includes('--report')) continue;
       const p = atlasPaths(set);
       mkdirSync(join(ROOT, OUT_DIR), { recursive: true });
-      writeFileSync(join(ROOT, p.image), encodeSheetPNG(b.atlas));
+      const files = b.atlases.map((img, i) => { const f = atlasPaths(sheetOf(set, i + 1)).image; writeFileSync(join(ROOT, f), encodeSheetPNG(img)); return f; });
+      /* a page the set no longer needs goes with the rebuild (this tool wrote it) */
+      for (const f of readdirSync(join(ROOT, OUT_DIR))) { const m = pageFile(f); if (m && m.set === set && m.page > b.atlases.length) { rmSync(join(ROOT, OUT_DIR, f)); console.log(`  removed ${OUT_DIR}/${f}`); } }
       writeFileSync(join(ROOT, p.manifest), stringifyManifest(b.manifest) + '\n');
-      console.log(`  wrote ${p.image} + ${p.manifest}`);
+      console.log(`  wrote ${files.join(' + ')} + ${p.manifest}`);
     }
     process.exit(red ? 1 : 0);
   } catch (e) {

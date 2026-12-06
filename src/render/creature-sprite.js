@@ -22,6 +22,7 @@
 /* the sets a first open reads: no creature is in a worn set (the faction looks, fetched only with a hero who wears one) */
 import { FIRST_OPEN_SETS } from '../data/world/atlas-sets.js';
 import { loadAtlasManifest, loadAtlasImage } from '../world/atlas.js';
+import { sheetOf } from '../data/world/art-budget.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 
 /** The direction a creature's portrait faces: front, toward the player. */
@@ -35,7 +36,7 @@ export function withWorn(by, alias = HUNT_ART_ALIAS) {
   return by;
 }
 
-let rows = null;   // Promise<Map<id, { set, row }>>: every unit sprite with an idle clip (the first set that carries it)
+let rows = null;   // Promise<Map<id, { sheet, row }>>: every unit sprite with an idle clip (the first set that carries it), on its page's sheet
 
 function unitRows(doc, version) {
   if (!rows) {
@@ -43,7 +44,7 @@ function unitRows(doc, version) {
       const by = new Map();
       for (const [set, m] of all) {
         for (const [id, row] of Object.entries((m && m.sprites) || {})) {
-          if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { set, row });
+          if (!by.has(id) && row.layer === 'unit' && row.anims && row.anims.idle) by.set(id, { sheet: sheetOf(set, row.page), row });
         }
       }
       return withWorn(by);
@@ -52,12 +53,12 @@ function unitRows(doc, version) {
   return rows;
 }
 
-/** The art of creatures `ids` (sprite ids): loads only the sets that carry them; resolves to the shared map. */
+/** The art of creatures `ids` (sprite ids): loads only the sheets that carry them (a set's page: art-budget.js sheetOf); resolves to the shared map. */
 export async function creatureArt(doc, version, ids) {
   const by = await unitRows(doc, version);
   const want = (ids || []).filter((id) => !ART.has(id) && by.has(id));
-  await Promise.all(Array.from(new Set(want.map((id) => by.get(id).set))).map((set) => loadAtlasImage({ doc, version }, set).then((image) => {
-    for (const [id, r] of by) if (r.set === set) ART.set(id, { image, row: r.row });
+  await Promise.all(Array.from(new Set(want.map((id) => by.get(id).sheet))).map((sheet) => loadAtlasImage({ doc, version }, sheet).then((image) => {
+    for (const [id, r] of by) if (r.sheet === sheet) ART.set(id, { image, row: r.row });
   }, () => null)));
   return ART;
 }

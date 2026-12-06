@@ -65,6 +65,9 @@
 //   T9  NEXT BUY WALKS THE WHOLE SHELF (L03): after the Shop's gear, each shelf's next rung (rooms, the deed, a chest, the bag, the
 //       dummy, a hero slot, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
 //       "Need N more"; every price the server's; Show opens where it is bought
+//   T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, next-buy.js shopGoals): the Buy tab's line is the next GOLD buy (the shelf, never a
+//       find) and the next hunting block only while the server sells one and the purse holds it, one block row never beside a refill, each
+//       Show to where it is bought; nothing before the server's purse is read; labels only
 // No ?v= on imports here (tests/**).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards-5, step "Hunt summary - mutation proof"):
@@ -1148,6 +1151,51 @@ async function runTests(M) {
     eq(!left || (left.kind !== 'slot' && left.kind !== 'refill'), true, 'any other end: no refill and no hero slot');
   });
 
+  /* T11 THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1; next-buy.js shopGoals): the Buy tab's line names what the purse is for, the same shelf as
+     Back in town but only what gold buys (never a find), and the next hunting block while the purse holds it, each a place Show opens. */
+  await t('T11 THE SHOP NAMES THE GOAL: the next gold buy and the hunting block the purse holds, never a find, every price the server\'s', async () => {
+    const { NB } = M;
+    const { targetOf } = await import(pathToFileURL(join(M.ROOT, 'src/shell/goto.js')).href);
+    ok(typeof NB.shopGoals === 'function' && typeof NB.shopGoalsOf === 'function', 'next-buy.js has the Shop\'s goal line');
+    const tank = { weapon: 'steel_sword', shield: 'coppercap_shield', helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt',
+      necklace: 'wolfbone_torc', earrings: 'fang_studs', ring1: 'banded_signet', ring2: 'banded_signet' };
+    const sk = { defense: { level: 31, xp: 0 }, melee: { level: 31, xp: 0 }, mining: { level: 1, xp: 0 } };
+    const goals = (over) => NB.shopGoals(Object.assign({ purse: 200000, equipment: tank, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null,
+      bag: [], bank: [], chests: null, bagGrow: null, refill: null, block: null }, over || {}));
+    const see = (g) => g.map((x) => [x.kind, x.title, x.words, targetOf(x.place)]);
+    const dummy = { hasHome: true, nextPrice: 150000, busy: null };
+    const block = { available: true, why: null, price: 53616, blockMs: 2 * 3600000, perDay: 2, boughtToday: 0 };
+    eq(see(goals({ dummy, block })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee', { win: 'house', tab: null, find: null }],
+      ['block', 'Hunting block (53,616 gp)', '+2 h of stamina', { win: 'shop', tab: 'services', find: null }]], 'the dummy\'s next skill, then the block, each Show to where it is bought');
+    eq(see(goals({ dummy, block, purse: 50000 })), [['dummy', 'Next buy: House dummy skill (150,000 gp)', 'Train at home, no hourly fee · Need 100,000 gp more', { win: 'house', tab: null, find: null }]],
+      'a purse short of both: the nearest goal with what it needs, and no block');
+    eq(goals({ dummy, block: { ...block, available: false, why: 'block_limit' } }).map((x) => x.kind), ['dummy'], 'no block the server will not sell now, whatever price it carries');
+    /* never a find (a drop is not bought): the bare gloves slot names nothing gold buys here, so the line is the deed it waits on */
+    const noGloves = { ...tank }; delete noGloves.gloves;
+    eq(NB.nextBuy(Object.assign({ purse: 200000, equipment: noGloves, skills: sk, level: 31, prefer: 'heavy', chosen: 'heavy', shop: null, dummy: null, home: null, bag: [], bank: [] })).kind, 'find',
+      'Back in town names the find');
+    eq(goals({ equipment: noGloves }), [], 'the Shop names no find');
+    eq(goals({ equipment: noGloves, dummy }).map((x) => x.kind), ['dummy'], 'a gold goal past the find');
+    /* the refill is the block's own row, never the buy line too */
+    eq(goals({ refill: block, block }).map((x) => x.kind), ['block'], 'one hunting block row, never a refill beside it');
+    eq([goals({ purse: null, dummy, block }), goals({ purse: 0, dummy, block })], [[], []], 'nothing until the server\'s purse is read');
+    const said = goals({ dummy, block }).flatMap((g) => [g.title, g.words]).filter((w) => /\.$/.test(w) || /;|—/.test(w));
+    eq(said, [], 'every line a label, no full stop, semicolon or dash');
+    /* FROM A SESSION: the server's sections, its block quote and its purse */
+    const env = () => {
+      const e = endedEnv(30);
+      e.state = Object.assign({}, e.state, { active_kind: 'idle', active_id: null, gold: 60000 });
+      e.inventory = {};
+      e.equipment = tank;
+      e.time_blocks = { hunt: { kind: 'hunt', available: true, price: 53616, block_ms: 2 * 3600000, n: 1, bought: 0, per_day: 2 } };
+      return e;
+    };
+    const c = sessionOn([], env);
+    ok(await c.load(), 'the envelope applied');
+    const fromCs = NB.shopGoalsOf(c, null);
+    eq(fromCs.some((g) => g.kind === 'block' && g.title === 'Hunting block (53,616 gp)'), true, 'the session\'s block quote at the server\'s price: ' + JSON.stringify(fromCs.map((g) => g.title)));
+  });
+
   /* T10 THE COMPANY'S ROWS (lane/bag-full-party, QA pass 18 P1-1: personal loot filled each hero's bag from its own drops, the card offered only the
      leader's Equip and Sell, and a recruit's bag filled unseen in about five days). The card's Equip, Sell, Always sell and Deposit fold in every
      other hero of the account home from the same party: one row each, the counts and values summed, each hero named with its share; ONE press runs
@@ -1365,7 +1413,7 @@ const MUTANTS = [
   { test: 'T9', file: NEXT, from: "  fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));\n", to: '' },
   { test: 'T9', file: NEXT, from: "const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, refillRows]);", to: "const SHELF = Object.freeze([roomRows, chestRows, bagRows, dummyRows, refillRows]);" },
   { test: 'T9', file: NEXT, from: "if (!c || !c.canBuild || !holds(c.items, o.bag, o.bank)) return [];", to: 'if (!c) return [];' },
-  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });", to: 'refill: huntBlockOf(cs) });' },
+  { test: 'T9', file: NEXT, from: "refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };", to: 'refill: huntBlockOf(cs) };' },
   { test: 'T9', file: NEXT, from: "opens.length ? t('summary.buy_deed_words', { rooms: listWords(opens) }) : '',", to: "''," },
   { test: 'T9', file: 'src/shell/goto.js', from: "  if (place.kind === 'storage') return { win: 'storage', tab: null, find: null };\n", to: '' },
   /* T7 the end card's junk sale: none of it, the House's needs swept, a planned Deposit sold too, a mixed sale called junk, a key swept, nothing fresh */
@@ -1387,8 +1435,8 @@ const MUTANTS = [
   /* the full-game audit's A11 under designer ruling 2b: Next buy off the plan's weight rule (a better piece of a worn off weight sold), and nothing
      saying where the hero's own weight comes from */
   { test: 'T5', file: NEXT, from: "prefer: o.prefer, chosen: o.chosen });", to: "prefer: o.prefer });" },
-  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findOffhand(o)" },
-  { test: 'T5', file: NEXT, from: " || findPiece(o) || findOffhand(o)", to: " || findPiece(o)" },
+  { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findOffhand(o))" },
+  { test: 'T5', file: NEXT, from: " : findPiece(o) || findOffhand(o))", to: " : findPiece(o))" },
   { test: 'T5', file: NEXT, from: "(it.tier || 1) > (worn.tier || 1) && ", to: '' },
   { test: 'T9', file: NEXT, from: "  const buy = covered.find((r) => !r.waits && r.kind !== 'refill')", to: "  const buy = findPiece(o) || covered.find((r) => !r.waits && r.kind !== 'refill')" },
   { test: 'T9', file: NEXT, from: "!r.waits && r.kind !== 'refill') || covered.find((r) => r.waits)", to: "!r.waits && r.kind !== 'refill')" },
@@ -1407,6 +1455,13 @@ const MUTANTS = [
   { test: 'T1', file: TOWN, from: 'title: step.doneTitle || did.get(step.id)', to: 'title: did.get(step.id)' },
   { test: 'T4', file: TOWN, from: "lines.map((l) => l.item), 'deposit');", to: "lines.map((l) => l.item), 'withdraw');" },
   { test: 'T4', file: TOWN, from: "return Object.assign({ moved: r && r.ok ? r.count : 0 }, r", to: "return Object.assign({ moved: lines.length }, r" },
+  /* T11 the Shop's goal line (12-targets 26.5 SG-1) */
+  { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { refill: null })" },
+  { test: 'T11', file: NEXT, from: "Object.assign({}, o, { refill: null, finds: false })", to: "Object.assign({}, o, { finds: false })" },
+  { test: 'T11', file: NEXT, from: ' && q.price <= o.purse', to: '' },
+  { test: 'T11', file: NEXT, from: "q && q.available === true && ", to: 'q && ' },
+  { test: 'T11', file: NEXT, from: '  return [buy, block].filter(Boolean);', to: '  return [buy].filter(Boolean);' },
+  { test: 'T11', file: NEXT, from: '(o.finds === false ? null : findPiece(o) || findOffhand(o))', to: '(findPiece(o) || findOffhand(o))' },
 ];
 
 async function selftest() {

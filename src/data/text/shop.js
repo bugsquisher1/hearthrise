@@ -88,6 +88,10 @@ export const SHOP_TEXT = Object.freeze({
   block_quote_short: '+{hours} for {price} · Need {short} more · Blocks today: {n} of {max}',
   block_full: 'Full day of stamina banked',
   block_used: 'All {max} blocks bought today · Resets 00:00 UTC',
+  /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block
+     while the purse holds it ({price}: the server's quote) */
+  goal_head: 'For your gold',
+  goal_block: 'Hunting block ({price})',
   /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
      slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
   temper_head: 'Temper',

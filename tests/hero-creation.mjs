@@ -148,9 +148,13 @@ export function checkClient({ cells = previewDyes, text = refusalText, shop = sh
   for (const r of STARTER_PICKS) {
     const row = (new RegExp('<button[^>]*data-hero-set="' + r.set + '"[^>]*>(.*?)</button>').exec(how) || [])[1] || '';
     const aloud = row.replace(/<[^>]+>/g, ' ').replace(/ /g, ' ').replace(/\s+/g, ' ').trim();
-    const want = [r.name, r.mark, r.does + ' · ' + r.uses, r.tag, r.cost].filter(Boolean).join(' ');
+    const want = [r.name, r.mark, r.uses ? r.does + ' · ' + r.uses : r.does, r.tag, r.cost].filter(Boolean).join(' ');
     if (aloud !== want) out.push('H-C6 the ' + r.name + ' card reads aloud as ' + JSON.stringify(aloud));
   }
+  /* H-C8 (Tyler's playtest 2026-12-06): a line on most cards sets nothing apart ("Uses food" on every way); every hero eats food */
+  const usesSaid = STARTER_PICKS.map((r) => r.uses).filter(Boolean);
+  for (const u of new Set(usesSaid)) if (usesSaid.filter((v) => v === u).length > 2) out.push('H-C8 ' + JSON.stringify(u) + ' is on more than two cards');
+  if (usesSaid.some((u) => /food/i.test(u))) out.push('H-C8 a card says it uses food, which every hero does: ' + JSON.stringify(usesSaid));
   /* H-C7 (audit 2026-11-29 R-20): before a pick no outfit is named (it read "Starting outfit: Plate Harness" over every weapon); a pick names
      its own; every color region's legend says what it dyes on the outfit shown. ONE RULE FOR EVERY PICKER (QA pass 16 A: "Legs: Pants (hidden)"
      offered a color the hero did not show): a region is offered only where the outfit shown dyes it, as on the Outfit tab, and an outfit that

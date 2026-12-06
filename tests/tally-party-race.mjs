@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/tally-party-race.mjs — TAMSIN'S TALLY IN A PARTY ON REAL BACKENDS: A LEAVE, AN ANSWER AND A SECOND TAKER AT THE LEADER'S TAKE
+// tests/tally-party-race.mjs — TAMSIN'S TALLY IN A PARTY ON REAL BACKENDS: A REMOVAL, AN ANSWER AND A SECOND TAKER AT THE LEADER'S TAKE
 //   (Security review of 1175, lane/sec-tally, 2026-12-06; supabase/migrations/1175-tally-party.sql SEC-TALLY,
 //   docs/design/redesign/13-security-list.md S-82).
 //
@@ -11,9 +11,11 @@
 // interleaving is the one named, every run. tests/tally-party.mjs plays every rule on PGlite, ONE backend, where a second press can only
 // run after the first committed. Every race seats three accounts through the real doors (invite, accept): A opened the party (A wears
 // the crown), B is set to "Auto-accept the party leader's choices", C is a guest.
-//   R1 LEAVE   B leaves while A's take is between reading the seats and taking for B (the gate: an expired card of B's that A's sweep
-//              must delete first). B's leave waits for A's take (A holds the party's row), and then B holds the task it followed; or B
-//              left first and holds nothing. Never both: an ex-member written by its old leader.
+//   R1 REMOVED B is removed (the crown's Remove, from a second tab) while A's take is between reading the seats and taking for B (the
+//              gate: an expired card of B's that A's sweep must delete first). The removal waits for the take (A holds the party's row),
+//              or B holds nothing. Never both: a removed hero written by its old leader. (B's own Leave already queued behind the take
+//              before 1175's change, by accident: its "left" notice to A's hero waits on that hero's lock. A Remove, a Disband and the
+//              company Start's own-hero move write no notice to the taker, so only the party's row orders them.)
 //   R2 ANSWER  B presses Take on its card for the task (C offered it) while A, the crown, takes the same task (the gate: B's card row).
 //              Both presses answer: no deadlock aborts the follower's press (the follower's backend is set to look for a deadlock
 //              first, so a cycle can only show as its failed press). B holds the task once; no hero lists a card for a task it holds.
@@ -26,7 +28,7 @@
 //   presses of ONE account also queue there, by accident. Its control takes the bucket out: the hero's lock alone must hold, and the
 //   concurrency mutant takes the bucket out with the defect it plants.
 // mutant-anchors: supabase/migrations/1175-tally-party.sql
-// ci-step: pg17 | Tally party races - a leave, an answer and a second taker at the leader's take (PostgreSQL 17)
+// ci-step: pg17 | Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
 // ci-run: node tests/tally-party-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
 // Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster. HR_PG_TEMPLATE = an
@@ -65,7 +67,7 @@ const CONTROLS = {
   hero_lock_alone: { race: 'R3', why: 'with no rate bucket in the way, the hero\'s lock alone lets one answer of a card land', edits: [[ANSWER, BUCKET, '']] },
 };
 const MUTANTS = {
-  party_unheld: { race: 'R1', why: 'the party\'s row is not held: a follower that left while the take was in flight is written anyway',
+  party_unheld: { race: 'R1', why: 'the party\'s row is not held: a follower removed while the take was in flight is written anyway',
     edits: [[ASK_PARTY, PARTY_HELD, '']] },
   card_before_hero: { race: 'R2', why: 'the card is locked before the hero (the old order): the follower\'s Take deadlocks with the crown\'s take',
     edits: [[ANSWER, HERO_FIRST, '']] },
@@ -114,7 +116,7 @@ async function asClient(c, uid, sql, params, pre = []) {
 const bare = (r) => (r && typeof r === 'object' ? Object.fromEntries(Object.entries(r).filter(([k]) => !['tally', 'tally_party', 'envelope', 'party'].includes(k))) : r);
 const takeAs = (c, uid, task, pre) => asClient(c, uid, 'select public.hr_tally_accept(0, $1, null, $2::uuid) r', [task, idem()], pre).then(bare);
 const answerAs = (c, uid, ask, take, pre) => asClient(c, uid, 'select public.hr_tally_ask_answer(0, $1::uuid, $2::boolean, $3::uuid) r', [ask, take, idem()], pre).then(bare);
-const leaveAs = (c, uid) => asClient(c, uid, 'select public.hr_hunt_party_leave(0, $1::uuid) r', [idem()]).then(bare);
+const kickAs = (c, uid, seat) => asClient(c, uid, 'select public.hr_hunt_party_kick(0, $1::int, $2::uuid) r', [seat, idem()]).then(bare);
 
 const holds = async (w, u, task) => (await w.db.query('select exists (select 1 from public.hero_tally_tasks where user_id = $1 and slot = 0 and task_id = $2) h', [u, task])).rows[0].h;
 const takesOf = async (w, u, task) => (await w.db.query('select meta from public.player_ledger where user_id = $1 and slot = 0 and intent = $2 order by at, id', [u, 'tally_accept:' + task])).rows.map((r) => r.meta);
@@ -201,21 +203,23 @@ const RACES = {
       values ($1, 0, $2, $3, $4, 0, now() - interval '25 hours') returning id::text i`, [P.B, other, P.pid, P.C])).rows[0].i;
     await w.gate.exec('begin');
     await w.gate.query('select 1 from public.hero_tally_asks where id = $1 for update', [stale]);
+    const seatB = (await w.db.query('select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [P.pid, P.B])).rows[0].seat;
     const pa = takeAs(w.P1, P.A, CELLAR);
     const ba = await blocked(w, w.P1, pa);
-    const pb = leaveAs(w.P2, P.B);
+    /* the crown removes B from a second tab (a 'party' press, its own key: nothing of the take's queues it) */
+    const pb = kickAs(w.P2, P.A, seatB);
     const bb = await blocked(w, w.P2, pb);
     await w.gate.exec('commit');
     const r = await both(pa, pb);
     if (!ba) out.push('the race never opened: the crown\'s take did not park on the gate');
     if (r.problems.length) return out.concat(r.problems);
     if (!r.a || r.a.ok !== true) out.push('the crown\'s take answered ' + js(r.a));
-    if (!r.b || r.b.ok !== true) out.push('the leave answered ' + js(r.b));
-    if (await seated(w, P.pid, P.B)) out.push('B is still seated after its leave');
+    if (!r.b || r.b.ok !== true) out.push('the Remove answered ' + js(r.b));
+    if (await seated(w, P.pid, P.B)) out.push('B is still seated after the Remove');
     const held = await holds(w, P.B, CELLAR);
     const rows = await takesOf(w, P.B, CELLAR);
-    if (held && !bb) out.push('AN EX-MEMBER WRITTEN: B\'s leave landed while the crown\'s take was in flight, and B holds the task anyway: ' + js(rows));
-    if (!held && bb) out.push('B\'s leave waited for the crown\'s take, yet B does not hold the task it followed');
+    /* the Remove waited for the take: B was a member when the take landed (it holds the task, or the take asked it), either is right */
+    if (held && !bb) out.push('A REMOVED HERO WRITTEN: the Remove landed while the crown\'s take was in flight, and B holds the task anyway: ' + js(rows));
     if (held && (rows.length !== 1 || rows[0].via !== 'follow' || rows[0].by_user !== P.A || rows[0].party !== P.pid)) out.push('B\'s journal reads ' + js(rows));
     if ((await listed(w, P.B)).length) out.push('B, out of the party, lists a card: ' + js(await listed(w, P.B)));
     return out;

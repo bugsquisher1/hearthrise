@@ -40,7 +40,9 @@
 --   THE PARTY HELD: the asking take holds its party's row (FOR KEY SHARE, SKIP LOCKED: tried, never waited on) before it reads the crown
 --     and the seats. Every verb that moves a seat or the crown (leave, kick, disband, join, the close, the lead pin, the company's Start)
 --     takes that row FOR UPDATE first, so none lands until the take commits: a follower is a member when its take lands, never a hero
---     that left a moment before (R1). A party verb in flight makes the take ask only (the cards stand only while both heroes sit).
+--     removed a moment before (R1: the crown's own Remove from a second tab; a Disband and the company Start's own-hero move are the
+--     same shape. A follower's own Leave already queued behind the take: its "left" notice to the taker's hero waits on that hero's
+--     lock). A party verb in flight makes the take ask only (the cards stand only while both heroes sit).
 --   THE HERO, THEN ITS CARD: hr_tally_ask_answer takes the hero's lock before it locks the card (the house order: the character, then its
 --     rows). It used to lock the card first: a leader's take that had TRIED the hero's lock and got it waited on the card while the answer
 --     waited on the hero, a deadlock whose loser was the follower's press (R2). What waits now waits only inside a member's own
@@ -193,7 +195,7 @@ begin
   -- (the pin, else the front role, then Level), and in a party with another account's hero it named a GUEST (a tank, or anyone who
   -- out-levelled the crown), whose take then landed on every follower while the crowned leader's only asked. The party's row is held
   -- first (key share, tried, never waited on): no seat leaves, no crown passes and the party does not close until this take commits, so
-  -- a follower is a member when its take lands; a party verb in flight makes this take ask only.
+  -- a follower is a member when its take lands, never one removed a moment before; a party verb in flight makes this take ask only.
   select m.party_id into v_party from public.hunt_party_members m
     join public.hunt_parties p on p.id = m.party_id and p.closed_at is null
    where m.user_id = p_user and m.slot = p_slot;

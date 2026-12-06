@@ -304,7 +304,8 @@ async function jobWordRules(base) {
   want('a raise for its own hero', IW.refusalText(RF.refusalOf(raised), busy), 'Working: Catch Shrimp · Stop the job first');
   want('a raise for another player\'s', IW.refusalText(RF.refusalOf(raised), at(null)), 'A hero is at a job · Stop the job first');
   /* A REFUSED START, in the server's own numbers (QA P1-5: "Still saving, try again") */
-  const no = (body) => IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null));
+  /* a refusal that throws (a strict text reader on a missing row) reads as words the arm can judge, so the mutant below is caught, not a harness stop */
+  const no = (body) => { try { return IW.refusalText({ ok: false, error: body.error, verb: 'trade_job', item: body.item || null, body }, at(null)); } catch (e) { return 'threw: ' + e.message; } };
   want('busy with a hunt', no({ error: 'busy', doing: 'hunt' }), 'Leave the hunt first');
   /* a server that still names a retired fuel run reads the plain words, never a missing text row (lane/cloud-retire-flame-skill: the
      table kept `artisan` -> work.block_fuel after the row left, and the strict text reader threw) */
@@ -942,8 +943,8 @@ const MUTANTS = [
   ['jobs: an ended job is read four times a second', 'src/session/town-poll.js', 'if (a.busy || now - a.at < Math.min(JOB_WAIT_MAX_MS, SESSION_CONFIG.townPollMs * a.n)) return false;', 'if (a.busy) return false;'],
   ['jobs: a job stopped early reads as done', 'src/shell/town-news.js', ' || !Number.isFinite(now) || now < saw.endsAt) return null;', ') return null;'],
   ['jobs: another job\'s result is told', 'src/shell/town-news.js', 'const r = last && last.id === saw.id ? last : null,', 'const r = null,'],
-  ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', "  if (job) return Number.isFinite(clock)", '  if (false) return Number.isFinite(clock)'],
-  ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', 'return !job || job.id !== id || now < job.endsAt; }', 'return true; }'],
+  ['jobs: the away stamp forgets the job', 'src/shell/away-work.js', '  return job && Number.isFinite(clock)', '  return false && Number.isFinite(clock)'],
+  ['jobs: the away line is judged before the server collected', 'src/shell/away-work.js', '  return !job || job.id !== id || now < job.endsAt;', '  return true;'],
   ['jobs: the away line says no result', 'src/shell/away-work.js', 'const result = !still && last && last.id === id ? last : null;', 'const result = null;'],
   ['jobs: the alert centre forgets the job it saw', 'src/shell/alerts.js', 'if (job && (!saw || saw.id === job.id)) { jobSeen.set(cs.slot, job); return null; }', 'if (job) return null;'],
   ['jobs: the done line never has its result', 'src/shell/alerts.js', 'const line = jobDoneOf(cs, saw, last);', 'const line = jobDoneOf(cs, saw, null);'],

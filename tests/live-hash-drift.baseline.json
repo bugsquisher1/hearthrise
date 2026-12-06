@@ -25,9 +25,9 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-06",
- "replay_ms": 5198,
+ "replay_ms": 3168,
  "counts": {
-  "tracked_names": 1270,
+  "tracked_names": 1271,
   "entries": 1073
  },
  "functions": [
@@ -4057,22 +4057,24 @@
    "sig": "hr_chest_open(p_slot integer, p_chest text, p_key text, p_count integer, p_stokes integer, p_idem uuid)",
    "name": "hr_chest_open",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1163-chest-signatures.sql",
     "2027-04-27-tower-chest.sql",
     "2027-05-08-catacombs.sql"
    ],
    "live": {
-    "md5": "9a924e89327d5d2bb3b5b842ef34823f",
-    "norm_len": 17715,
+    "md5": "6ea2bfd12ca96b3bb5b0e18d0de5b89f",
+    "norm_len": 20682,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "9a924e89327d5d2bb3b5b842ef34823f",
-    "norm_len": 17715,
+    "md5": "6ea2bfd12ca96b3bb5b0e18d0de5b89f",
+    "norm_len": 20682,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -4147,22 +4149,47 @@
    "sig": "hr_chest_section(p_user uuid, p_slot integer)",
    "name": "hr_chest_section",
    "tracked_by": [
+    "chain",
     "pin",
     "restate"
    ],
    "touched_by": [
+    "1163-chest-signatures.sql",
     "2027-04-27-tower-chest.sql",
     "2027-05-08-catacombs.sql"
    ],
    "live": {
-    "md5": "b4bed4ccc9da9d4610ad64dcf6107ac8",
-    "norm_len": 4406,
+    "md5": "f969fd07b7020f648909a44675609b87",
+    "norm_len": 5196,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "b4bed4ccc9da9d4610ad64dcf6107ac8",
-    "norm_len": 4406,
+    "md5": "f969fd07b7020f648909a44675609b87",
+    "norm_len": 5196,
+    "source": "computed-from-replay"
+   },
+   "agree": true
+  },
+  {
+   "sig": "hr_chest_signature_roll(p_user uuid, p_slot integer, p_n bigint)",
+   "name": "hr_chest_signature_roll",
+   "tracked_by": [
+    "pin",
+    "restate"
+   ],
+   "touched_by": [
+    "1163-chest-signatures.sql"
+   ],
+   "live": {
+    "md5": "4a1b6c1468439c85877bfce2d035ce27",
+    "norm_len": 377,
+    "measured": "2026-12-06",
+    "source": "measured-live"
+   },
+   "replay": {
+    "md5": "4a1b6c1468439c85877bfce2d035ce27",
+    "norm_len": 377,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6708,6 +6735,7 @@
    "sig": "hr_flame_burn(p_item text, p_count integer, p_slot integer, p_idem uuid)",
    "name": "hr_flame_burn",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -6811,17 +6839,18 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "5ce3053307ff235eb98bdc277e50f86e",
-    "norm_len": 363,
+    "md5": "e15af9c066ce618542385623e4c43b66",
+    "norm_len": 459,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5ce3053307ff235eb98bdc277e50f86e",
-    "norm_len": 363,
+    "md5": "e15af9c066ce618542385623e4c43b66",
+    "norm_len": 459,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6833,17 +6862,18 @@
     "restate"
    ],
    "touched_by": [
-    "1074-inner-flame-luck.sql"
+    "1074-inner-flame-luck.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "cc368cf3d3c4f8ca14a937aaefd7d8f6",
-    "norm_len": 467,
+    "md5": "4375534ecdcfec19fb77750bae5f4efd",
+    "norm_len": 563,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "cc368cf3d3c4f8ca14a937aaefd7d8f6",
-    "norm_len": 467,
+    "md5": "4375534ecdcfec19fb77750bae5f4efd",
+    "norm_len": 563,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6858,17 +6888,18 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "a010e70c47173f62819ec1ad403e29d8",
-    "norm_len": 293,
+    "md5": "5ac4cee76ef891d561fd213779f14155",
+    "norm_len": 389,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "a010e70c47173f62819ec1ad403e29d8",
-    "norm_len": 293,
+    "md5": "5ac4cee76ef891d561fd213779f14155",
+    "norm_len": 389,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6884,17 +6915,18 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "982bd6c50137da2c11b7d469ff194557",
-    "norm_len": 348,
+    "md5": "95c6c7de54a63c5ad62efadf82d1d96b",
+    "norm_len": 444,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "982bd6c50137da2c11b7d469ff194557",
-    "norm_len": 348,
+    "md5": "95c6c7de54a63c5ad62efadf82d1d96b",
+    "norm_len": 444,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6931,17 +6963,18 @@
    "touched_by": [
     "1063-flame-temper-catalogue.generated.sql",
     "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-    "1138-pity-margin-flame-temper-catalogue.generated.sql"
+    "1138-pity-margin-flame-temper-catalogue.generated.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "af06fb09362b32370906127468fde548",
-    "norm_len": 285,
+    "md5": "a39fdab95f2ffec65e26bc4440187c19",
+    "norm_len": 381,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "af06fb09362b32370906127468fde548",
-    "norm_len": 285,
+    "md5": "a39fdab95f2ffec65e26bc4440187c19",
+    "norm_len": 381,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -6950,6 +6983,7 @@
    "sig": "hr_flame_session_freeze()",
    "name": "hr_flame_session_freeze",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -6972,20 +7006,22 @@
    "sig": "hr_flame_settle(p_instance uuid, p_hunt text, p_members jsonb)",
    "name": "hr_flame_settle",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
-    "1074-inner-flame-luck.sql"
+    "1074-inner-flame-luck.sql",
+    "1159-flame-spares-cover.sql"
    ],
    "live": {
-    "md5": "c9a6378b730fc0738367ca74a9aa257d",
-    "norm_len": 7146,
+    "md5": "1fe7d2cc09ff0c3a3cc6bdecdb3c5757",
+    "norm_len": 8588,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "c9a6378b730fc0738367ca74a9aa257d",
-    "norm_len": 7146,
+    "md5": "1fe7d2cc09ff0c3a3cc6bdecdb3c5757",
+    "norm_len": 8588,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -7072,17 +7108,18 @@
     "restate"
    ],
    "touched_by": [
-    "1074-inner-flame-luck.sql"
+    "1074-inner-flame-luck.sql",
+    "1167-flame-plan-cache.sql"
    ],
    "live": {
-    "md5": "4c7b53eb62bb05e5120df5a7de39a509",
-    "norm_len": 457,
+    "md5": "c2cd05165cf8b2e520faee2360f6eab6",
+    "norm_len": 553,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "4c7b53eb62bb05e5120df5a7de39a509",
-    "norm_len": 457,
+    "md5": "c2cd05165cf8b2e520faee2360f6eab6",
+    "norm_len": 553,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -7116,6 +7153,7 @@
    "sig": "hr_flame_view(p_user uuid, p_slot integer)",
    "name": "hr_flame_view",
    "tracked_by": [
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -8698,19 +8736,20 @@
     "restate"
    ],
    "touched_by": [
+    "1155-retire-old-flame-regen.sql",
     "2027-01-31-inner-flame.sql",
     "2027-02-27-town-shows.sql",
     "2027-04-19-key-under-lock.sql"
    ],
    "live": {
-    "md5": "2cccdf3f522a09c52f596ae70f1c16e8",
-    "norm_len": 8276,
+    "md5": "442a8cf60d2eba7c4f3b23a4e8f86f39",
+    "norm_len": 9190,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2cccdf3f522a09c52f596ae70f1c16e8",
-    "norm_len": 8276,
+    "md5": "442a8cf60d2eba7c4f3b23a4e8f86f39",
+    "norm_len": 9190,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -10542,6 +10581,7 @@
     "1076-personal-loot.sql",
     "1077-worn-imbues.sql",
     "1117-boss-room-risk.sql",
+    "1157-signature-drops.sql",
     "2026-10-23-hunt-world-state.sql",
     "2026-11-01-party-leader-density.sql",
     "2026-11-16-hunt-density-bounds.sql",
@@ -10558,14 +10598,14 @@
     "2027-04-25-boss-daily.sql"
    ],
    "live": {
-    "md5": "f7d935c3921e78953598dc51a4f8d9fe",
-    "norm_len": 9823,
+    "md5": "79f0246dc7be9f8eaae186b2c1eb1086",
+    "norm_len": 10695,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "f7d935c3921e78953598dc51a4f8d9fe",
-    "norm_len": 9823,
+    "md5": "79f0246dc7be9f8eaae186b2c1eb1086",
+    "norm_len": 10695,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -16545,6 +16585,7 @@
    "name": "hr_piece_depth_of",
    "tracked_by": [
     "chain",
+    "pin",
     "restate"
    ],
    "touched_by": [
@@ -17600,32 +17641,6 @@
    "replay": {
     "md5": "b2c393a838d6d862743becb47f9240c8",
     "norm_len": 252,
-    "source": "computed-from-replay"
-   },
-   "agree": true
-  },
-  {
-   "sig": "hr_regen_permille(p_flame integer)",
-   "name": "hr_regen_permille",
-   "tracked_by": [
-    "chain",
-    "pin",
-    "restate"
-   ],
-   "touched_by": [
-    "2026-10-27-core-bodies.sql",
-    "2027-01-31-inner-flame.sql",
-    "2027-02-10-settle-plan-cache.generated.sql"
-   ],
-   "live": {
-    "md5": "007af7702fa5f8c9aa21d5166a660744",
-    "norm_len": 580,
-    "measured": "2026-12-06",
-    "source": "measured-live"
-   },
-   "replay": {
-    "md5": "007af7702fa5f8c9aa21d5166a660744",
-    "norm_len": 580,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -22704,6 +22719,7 @@
    ],
    "touched_by": [
     "1086-bench-cut-town-stations.generated.sql",
+    "1166-retire-flame-skill-town-stations.generated.sql",
     "2027-01-26-town-stations.generated.sql",
     "2027-01-29-havora-stations.generated.sql",
     "2027-01-30-havora-yards.generated.sql",
@@ -24350,17 +24366,18 @@
     "restate"
    ],
    "touched_by": [
-    "1071-trait-pieces.sql"
+    "1071-trait-pieces.sql",
+    "1157-signature-drops.sql"
    ],
    "live": {
-    "md5": "5a5d312405396d1b7adad39851d6ad41",
-    "norm_len": 10767,
+    "md5": "51d70e3f19f0dc6189d7154f07c4aae2",
+    "norm_len": 17899,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "5a5d312405396d1b7adad39851d6ad41",
-    "norm_len": 10767,
+    "md5": "51d70e3f19f0dc6189d7154f07c4aae2",
+    "norm_len": 17899,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -24681,19 +24698,20 @@
     "restate"
    ],
    "touched_by": [
+    "1155-retire-old-flame-regen.sql",
     "2026-10-27-core-bodies.sql",
     "2027-01-31-inner-flame.sql",
     "2027-02-10-settle-plan-cache.generated.sql"
    ],
    "live": {
-    "md5": "05bb35d7380d4cbe2ad9d0b1478a04ae",
-    "norm_len": 1135,
+    "md5": "40861c40a98157210a89ebe00a61e8b5",
+    "norm_len": 1028,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "05bb35d7380d4cbe2ad9d0b1478a04ae",
-    "norm_len": 1135,
+    "md5": "40861c40a98157210a89ebe00a61e8b5",
+    "norm_len": 1028,
     "source": "computed-from-replay"
    },
    "agree": true

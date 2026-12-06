@@ -377,6 +377,25 @@ function frameBox(book, id, tx, ty, o, T) {
    and placed all its objects (966) to keep the ~150 near its view. Kept per map for its book, materials and grid: the
    cells that raise a wall or a rock top (row order) and each object's drawn box. A frame places only what lies near its
    view, in the whole walk's order, so its list is the whole walk's (tests/world-core.mjs W6). */
+/* The tiles a STANDING map object covers ("x,y"; a decal or a sprite under half a tile tall covers none), once per map and
+   book; a hunt's only (the town's walk keeps its own place: compose's besideProp). */
+export const PROP_ASIDE = 0.4;
+const TALL = new WeakMap();
+function tallTilesOf(map, book, T) {
+  const had = TALL.get(map);
+  if (had && had.book === book && had.T === T) return had.tiles;
+  const tiles = new Set();
+  if (map.kind === 'hunt') {
+    for (const o of map.objects) {
+      const s = book.sprite(o.id);
+      if (!s || s.layer === 'decal' || (s.height || 0) < T / 2) continue;
+      for (let y = o.y; y < o.y + (o.fh || 1); y++) for (let x = o.x; x < o.x + (o.fw || 1); x++) tiles.add(x + ',' + y);
+    }
+  }
+  TALL.set(map, { book, T, tiles });
+  return tiles;
+}
+
 const STANDING = new WeakMap();
 function standingOf(map, book, tables, T) {
   const had = STANDING.get(map);
@@ -540,6 +559,7 @@ export function composeFrame(map, book, state, view, tables, T) {
      beneath the standing: a corpse), plate:{text,title?,kind,alpha?,yields? (gives way in a crowd: core/plates.js)}, bar, barKind, mana, badge, target, dye, pour, glow (a weapon glow tier) }.
      dir is the cardinal; diag the diagonal of a diagonal step, drawn when the clip has it (core/facing.js). */
   function unit(u, isHero) {
+    if (!u.under && Number.isFinite(u.x) && Number.isFinite(u.y)) { const s = besideProp(u.x, u.y); if (s) u = Object.assign({}, u, { x: u.x + s }); }
     const anim = u.anim || 'idle';
     const dir = book.facing(u.id, anim, u.dir || 's', u.diag);
     const i = Number.isInteger(u.frame) ? u.frame : clipFrame(book, u.id, anim, dir, u.age == null ? state.t || 0 : u.age);
@@ -556,15 +576,33 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* After head(): a recoil moves the art alone, so a full box's blows never shake a name, a bar or the lamp. */
     if (u.recoil) { d.x += u.recoil[0]; d.y += u.recoil[1]; }
     if (u.plate) plates.push({ text: u.plate.text, title: u.plate.title || null, kind: u.plate.kind, yields: u.plate.yields === true, x: cx, y: top - (u.bar == null ? 0 : 4), alpha: u.plate.alpha != null ? u.plate.alpha : u.alpha == null ? 1 : u.alpha,
-      /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null });
+      /* the plate names its owner, so a right-click on the NAME picks the unit too */ id: u.id, ref: u.ref || null, unit: u.unit != null ? u.unit : null });
     if (u.bar != null) {
       const pct = Math.max(0, Math.min(1, u.bar));
       bars.push({ x: cx, y: top - 2, w: 18, pct, kind: u.barKind === 'pct' ? barTone(pct) : isHero ? 'hero' : 'foe', mana: u.mana == null ? null : Math.max(0, Math.min(1, u.mana)) });
       if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
     } else if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
     if (u.target) target = { x: cx - 15, y: top - 2, w: 30, h: foot - top + 6 };
+    /* where a float over this unit starts: over its bar (the name plate is laid in screen px; the backend lifts it clear) */
+    if (u.unit != null) heads.set(u.unit, { cx, y: top - (u.bar == null ? 0 : 4) });
     return { cx, foot, top };
   }
+  const heads = new Map();   // unit -> its drawn head anchor this frame (floats)
+  /* PROPS STAND BEHIND, NEVER ON A HEAD (lane/hunt-polish 12-06, scene.js S12's rule for props): a unit standing on the tile straight south of
+     a standing map object (a rock pile, a crate) is drawn up to PROP_ASIDE tiles to its side, toward the open side, eased by how near it
+     is to that spot, so its head and name never sit in the object. Display only: its tile is the server's. */
+  const tall = tallTilesOf(map, book, T);
+  const besideProp = (x, y) => {
+    const ty = Math.round(y) - 1;
+    for (const tx of [Math.floor(x), Math.ceil(x)]) {
+      if (!tall.has(tx + ',' + ty)) continue;
+      const w = Math.max(0, 1 - Math.abs(x - tx) / 0.5) * Math.max(0, 1 - Math.abs(y - ty - 1) / 0.5);
+      if (w <= 0) continue;
+      const side = tall.has((tx + 1) + ',' + ty) && !tall.has((tx - 1) + ',' + ty) ? -1 : 1;
+      return side * PROP_ASIDE * w;
+    }
+    return 0;
+  };
   /* A speech bubble over a map object ({ text, x, y } in tiles: the speaker's tile). */
   for (const b of state.bubbles || []) {
     const o = map.objects.find((m) => m.x === b.x && m.y === b.y);
@@ -585,7 +623,12 @@ export function composeFrame(map, book, state, view, tables, T) {
      caller passes their age so the same list draws the same frame anywhere. */
   for (const f of state.floats || []) {
     const age = Math.max(0, Math.min(1, f.age / (f.life || 1000)));
-    floats.push({ text: f.text, kind: f.kind, big: !!f.big, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, alpha: age < 0.66 ? 1 : (1 - age) / 0.34 });
+    const alpha = age < 0.66 ? 1 : (1 - age) / 0.34;
+    /* A FLOAT OVER A DRAWN UNIT starts at its drawn head (its S12 shift, its height), never at its server tile; `unit` and `base` let the
+       backend lift it over that unit's laid name plate, so a number never prints on a name (lane/hunt-polish 12-06) */
+    const h = f.unit != null ? heads.get(f.unit) : null;
+    if (h) floats.push({ text: f.text, kind: f.kind, big: !!f.big, unit: f.unit, base: h.y, x: h.cx + (f.dx || 0), y: h.y - 2 * k + (f.dy || 0) - 14 * k * age, alpha });
+    else floats.push({ text: f.text, kind: f.kind, big: !!f.big, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, alpha });
   }
   /* AMBIENT LOOPS (map-compile.js `ambient`: the Great Hearth's fire): a looping effect the MAP places, on the
      state's clock, its anchor `lift` art px above the tile's foot row and `dx` across; drawn with the effects, after the light.

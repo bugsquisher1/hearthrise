@@ -51,6 +51,7 @@ import { huntOfMap, DRAWN_MAPS } from './hunt-maps.js';
 import { OPEN_HUNT, unmappedBanner, bannerFoot } from './idle-banner.js';
 import { createHuntScene } from './hunt-scene.js';
 import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
+import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { createWalkScene } from './walk-scene.js';
 import { createTownZoom } from './town-zoom.js';
@@ -274,6 +275,7 @@ export async function bootWorld(panel, opts) {
     if (stage && stage.dataset.live !== key) stage.dataset.live = key;
     tl.advance(now);
     const f = scene.frame(now);
+    noteHuntFrame(character, Date.now(), f.fall);   // fall-hold.js: the hero's fall plays before the town (F1, F2)
     /* A unit whose sheet has not landed is asked for and drawn when it lands, never a stub box (the Tower's rooms name monsters its scene's sheets lack). */
     const units = f.units.filter((u) => {
       if (!worn.ready(u.id)) return false;   // a seat in a faction look: drawn once its worn set lands (worn-sets.js)
@@ -376,6 +378,11 @@ export async function bootWorld(panel, opts) {
   function route() {
     const G = view();
     let sc = readScene(G, homeMapFor(homeNow().tier));
+    /* THE FALL IS SEEN (fall-hold.js): a hunt that ended `died` stays on screen until the hero's fall has played */
+    if (scene && scene.kind === 'hunt' && sc.kind !== 'hunt' && character) {
+      const h = huntOf(character);
+      if (h && h.ended && h.endReason === 'died' && fallHoldLeft(character, h.sessionId, Date.now()) > 0) sc = scene;
+    }
     const grid = ROWS.get(sc.map).grid;
     if (grid && grid !== 'base' && !artOf(sc.map)) {
       /* ANOTHER GRID'S ART IS STILL LOADING: the Common stays on screen; a failed load sends the viewer back to it */
@@ -407,6 +414,13 @@ export async function bootWorld(panel, opts) {
   }
 
   let heroNow = null;
+  /* THE QA CAMERA (lane/hunt-polish 12-06): on a local world only (127.0.0.1 or localhost, with ?qa-camera in the URL),
+     win.__hrQaFrame([x, y]) frames that tile and win.__hrQaFrame(null) lets go. A player's page never has it. */
+  let qaAt = null;
+  const loc = win.location || {};
+  if (/^(127\.0\.0\.1|localhost)$/.test(loc.hostname || '') && /[?&]qa-camera\b/.test(loc.search || '')) {
+    win.__hrQaFrame = (at) => { qaAt = Array.isArray(at) && at.every(Number.isFinite) ? { x: at[0], y: at[1] } : null; if (!running) sync(); };
+  }
   function step(dt) {
     const G = view();
     const sc = route();
@@ -427,6 +441,7 @@ export async function bootWorld(panel, opts) {
       cast = walkState(G, map, now);
     }
     heroNow = cast.hero;
+    if (qaAt) cast = Object.assign({}, cast, { camera: qaAt, qaFrame: true });   // the QA camera (local world only)
     const targets = roofTargets(map.buildings, heroBuilding(map.buildings, cast.hero));
     for (const id of Object.keys(targets)) roofAlpha[id] = id in roofAlpha ? stepAlpha(roofAlpha[id], targets[id], dt) : targets[id];
     if (viewSheets.held(sc.map, cast)) return;   // a sheet this frame draws is on its way: the last frame stays on screen

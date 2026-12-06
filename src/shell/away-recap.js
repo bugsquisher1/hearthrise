@@ -464,7 +464,7 @@ export function stampAway(cs, leaving = false, told = null, force = false) {
     /* THE NIGHT AFTER (R-01, the header): past the end, a hunt that ended on its own is renewed as a running one is, so its idle line counts
        from the leave; one the player left by hand never writes again */
     if (!endedItself(h) || next.at - was.at < (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS)) return false;
-  } else if (!force && was && was.s === next.s && was.lv === next.lv && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;
+  } else if (!force && was && was.s === next.s && (was.lv === next.lv || !Number.isSafeInteger(was.lv)) && next.at - was.at < Math.min(awayMinMsOf(cs, null), (leaving ? LEAVE_EVERY_MS : STAMP_EVERY_MS))) return false;
   /* A LEVEL IN VIEW RENEWS IT (newcomer audit 2026-12-05, played: the away card read "Level 5 → 10" for the three heroes not on screen and "8 → 10" for
      the one that was). Only the hero on screen has the server's watched mark (1060-watched-stamp.sql); the others are judged from this stamp, renewed
      by age, so a Level gained since its last renewal was told again as gained away. A stamp whose Level the server has moved is renewed at once:

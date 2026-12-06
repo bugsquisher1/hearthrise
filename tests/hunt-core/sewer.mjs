@@ -2319,7 +2319,7 @@ const cases = {
 const mutants = [
   /* THE PARTY POINTER WHERE THE RECRUITS ARRIVE (newcomer audit 2026-12-05) */
   { name: 'Hunt together stays out of All characters, where the recruits arrive', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "the card stands inside All characters while it is open', 'characters'),", "the card stands inside All characters while it is open'),"]] },
+    edits: [['src/data/hunt-tutorial.js', "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab', 'characters'),", "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab'),"]] },
   /* THE SPELL OFFER IS ONE THE HERO CAN CAST NOW (retention dive 2026-11-20, dead moment E) */
   { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },

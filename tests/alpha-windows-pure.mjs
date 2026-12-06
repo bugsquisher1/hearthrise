@@ -1418,7 +1418,7 @@ const MUTANTS = [
   ['ff6: Equip upgrades leaves the quiver alone', 'src/core/upgrade-pick.js', '  if (shot && !(shootsItem(role, ITEMS[worn.ammo])', '  if (false && shot && !(shootsItem(role, ITEMS[worn.ammo])'],
   ['ff6: the quiver loads a lower rung', 'src/core/upgrade-pick.js', '!a || rq(id) > rq(a) ? id : a', '!a || rq(id) < rq(a) ? id : a'],
   ['ff6: the company passes one arrow through Storage', 'src/core/upgrade-pick.js', " || (eq === 'ammo' && !(left.get(slot).get(id) > 0))) continue;", ') continue;'],
-  ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', 'Put on the bar'] : ['eat', 'Eat']", "['eat', 'Eat']"],
+  ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', t('prep.put_on_bar')] : ['eat', t('bar.verb_eat')]", "['eat', t('bar.verb_eat')]"],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
   ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],

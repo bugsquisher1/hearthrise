@@ -243,6 +243,7 @@ export function createTimeline(o) {
     const roll = rollMs(a, i);
     const f = Math.min(1, (t - cur.atMs) / roll);
     const moving = f < 1 && (cur.x !== prev.x || cur.y !== prev.y);
+    /** @type {{x:number,y:number,moving:boolean,d:number,hx:any,hy:any,since:number,until:number,fade?:number}} */
     const out = { x: prev.x + (cur.x - prev.x) * f, y: prev.y + (cur.y - prev.y) * f, moving,
       d: prev.d + (cur.d - prev.d) * f, hx: cur.hx, hy: cur.hy, since: cur.atMs, until: cur.atMs + roll };
     if (cur.far && f < 1) out.fade = Math.max(0, 1 - Math.min(f, 1 - f) / FADE_EDGE);

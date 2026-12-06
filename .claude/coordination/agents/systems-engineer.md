@@ -5821,11 +5821,14 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 5. *A comment can move an edge ceiling.* edge-bundle measures the packed bytes; after `--write` a longer comment in src/core/pacing.js was over by 4 bytes. Lock the cut in last.
 6. *Handoffs:* HANDOFFS 2026-12-05 (apply order 1160-1166, the owed machinery), CONFLICTS 2026-12-05 (six design calls), S-79.
 
-## 2026-12-06 lane/engine-movement: stop to shoot, one hero a tile, the way in, a pack on the way
+## 2026-12-06 lane/engine-movement: stop to shoot, one hero a tile, the follower wait, a pack on the way
 1. *A goal re-picked every sub-step is the jitter, whatever it scores.* The kiter's retreat had no clock and no claim, so its best tile flipped as it and its chaser moved, and at a dead end flipped through the chaser. A move it chooses is now its claimed `spot`, walked to the end unless the spot goes bad (the tank's plantOpen precedent: reuse the persisted claim, add no field).
 2. *"Never past the chaser" is a destination rule AND a path rule.* The way must not run along another monster's reach, and the tile must not lie toward the monster on it; either alone let the hero round its attacker (a two-wide lane, or the open room at distance 2).
 3. *A literal design rule has a measured price; build it, then hand the price over.* Stepping off only at melee costs lone shooters blows in rooms with nowhere to step (the Sewer 2-3x); the matrix's medians moved 1-5%. The lever and the alternative went to the designer, not into the code.
 4. *A detour pull needs no new state.* The pocket a fight is on is the pulled pack's (`aggro`, already persisted); a cleared detour keeps `routeIdx`, so the route goes on where it was bound.
-5. *Read what the QA named before believing its cause.* "A* tie-break" was a planned-through-the-pack bump, a 0.5 s blocked wait and a sidestep; planning the way in round standing monsters cut it to zero.
-6. *Fixtures encode the old walk.* h1's corridor start walks past two packs; cases about the route's own pull now stand only P0's pack (onlyPack, EAST_ROOM_START), cases about the new rule run the real Sewer.
-7. *Handoffs:* CONFLICTS 2026-12-06 lane/engine-movement (three designer calls), HANDOFFS 2026-12-06 (edge deploy, view lane).
+5. *Read what the QA named before believing its cause.* "A* tie-break" was a planned-through-the-pack bump, a 0.5 s blocked wait and a sidestep. The fix cut it to zero and moved where the tank pulls (Krell's C7 0.84 -> 0.78), so it came out: a P4 "if cheap" is not cheap when it moves a band.
+6. *A walk past a pack has an economy.* Pulling every pack the walk passes farmed the ones the lap already cleared (they stand up behind the party on the scale): Carter's C7 1.63x. Only packs still ahead in the lap; one pull a pocket a lap stays the route's.
+7. *Isolate a band move by switching one rule off on a copy.* Carter's 1.43x was the ranged stand rule alone (off: 1.00x), not the pack on the way: three scratch trees, one change each, three runs.
+8. *A guard calibrated on a bug reads the fix as a red.* LV-TGT's 90% Follow counted the follower standing on the tank's tile; LV-T's lap began at route[0]'s pull, so a pack pulled on the new lap's way read in the old lap; LV-44's frail control lived on two misses. Each fixed at its premise, with its mutants re-run.
+9. *Fixtures encode the old walk.* h1's corridor start walks past two packs; cases about the route's own pull now stand only P0's pack (onlyPack, EAST_ROOM_START), cases about the new rule run the real Sewer.
+10. *Handoffs:* CONFLICTS 2026-12-06 lane/engine-movement (four designer calls, Carter's C7 a known red), HANDOFFS 2026-12-06 (edge deploy, view lane).

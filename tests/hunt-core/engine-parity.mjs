@@ -528,9 +528,12 @@ const mutants = [
   /* the optimizations, each broken (lane/r-engine-profile): every one must move the pin, or the pin does not hold it */
   { name: 'a ranged hero\'s spot search forgets the monsters beside a tile (roles.js besideNear)', only: ['glade-4'],
     edits: [['src/core/hunt/roles.js', 'const near = mons.filter((m) => cheb(m, c) <= r + 1);', 'const near = [];']] },
-  { name: 'a spot search reads no other hero\'s claimed spot (movement.js claimsOf)', only: ['warrens-4', 'glade-4'],
-    edits: [['src/core/hunt/movement.js', "if (v !== hero && v.alive && isHero(v) && v.spot) out.push(v.spot);", "if (v !== hero && v.alive && isHero(v) && v.spot) out.length = 0;"]] },
-  { name: 'the band asked first is a step closer than the spot rule\'s (roles.js onBand)', only: ['glade-4'],
+  /* (since lane/engine-movement the list also holds the tile each other hero stands on or walks to, and a claimed spot is nearly always
+     one of those, so dropping the spots alone moves no pinned hunt: the mutant drops the whole list a spot search reads) */
+  { name: 'a spot search reads no other hero\'s claimed spot or tile (movement.js claimsOf)', only: ['warrens-4', 'glade-4', 'muster-steps-4'],
+    edits: [['src/core/hunt/movement.js', "  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n  return out;", "  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n  return [];"]] },
+  /* (glade-4 and the others: since lane/engine-movement a ranged hero in range stands, so it searches a spot less often) */
+  { name: 'the band asked first is a step closer than the spot rule\'s (roles.js onBand)', only: ['glade-4', 'warrens-4', 'muster-steps-4'],
     edits: [['src/core/hunt/roles.js', 'const onBand = (x, y) => inBand((x - tgt.x) * (x - tgt.x) + (y - tgt.y) * (y - tgt.y), want);',
       'const onBand = (x, y) => inBand((x - tgt.x) * (x - tgt.x) + (y - tgt.y) * (y - tgt.y), want - 1);']] },
   { name: 'A* breaks a tie by the newest entry (grid.js heap)', only: ['warrens-4', 'glade-4'],

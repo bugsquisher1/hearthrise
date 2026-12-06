@@ -9,6 +9,7 @@
 //   join              and / or
 //   ally-subject      a heal slot on "the tank below 80%" heals the tank, never the lower mage; 85% = no heal
 //   consume-slot      an explicit eat slot replaces the eat-at default; a kind slot falls back when its item is gone
+//   saved-bar-untouched a bar whose moves are all another weapon's keeps its empty slot: the role's moves stand only on an empty ability lane
 //   attack-item       an area shot hits its whole footprint for ONE unit; an empty stack falls back to the next slot
 //   metrics-misc      target_is_boss, item_qty, effect_missing
 //   stop-rule         a stop rule ends the hunt `rule` only after holding forMs; a break resets the hold
@@ -1376,6 +1377,8 @@ const mutants = [
   /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
   { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
+  { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
+    edits: [['src/core/hunt/conditions.js', "&& LANE_OF[s.action.type] === 'ability');", "&& LANE_OF[s.action.type] === 'ability' && (!allowed || allowed(s.action.id)));"]] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

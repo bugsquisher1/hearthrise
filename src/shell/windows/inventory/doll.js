@@ -28,7 +28,7 @@ import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { compare, sortFits } from '../../bag-model.js';
 import { needOf } from '../../item-lore.js';
 import { gearLocked, huntGear, huntWearWhy, GEAR_HUNT_WORDS } from '../../gear-gate.js';
-import { huntEquipOf } from '../../../session/hunt-equip.js';
+import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
 import { busyWords } from '../../training-words.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -200,7 +200,7 @@ export function patchSlotLine(root, st, ctx) {
   prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || !!offWhy);
   attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
-  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : locked ? lockWhy : '', said);
+  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy, said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
   const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
@@ -295,7 +295,8 @@ function patchPieceFits(line, st, ctx, o) {
       text(li.querySelector('.hw-fit-delta'), traitWords(p));
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
-      text(li.querySelector('.hw-fit-need'), short ? need.text : foundWords(p));
+      /* the Level it asks, or (a hunt, the yard) that it goes on in town, or where it was found */
+      text(li.querySelector('.hw-fit-need'), short ? need.text : o.locked ? o.lockWhy : foundWords(p));
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || o.locked || short);
       attr(wearB, 'data-off-why', short ? need.text : o.locked ? o.lockWhy : null);

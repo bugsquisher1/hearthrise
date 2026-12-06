@@ -22,7 +22,7 @@ import { runIntent } from '../intent-words.js';
 import { upgradePlan, upgradeWords, preferredWeight } from '../upgrade-plan.js';
 import { gearLockWhy, huntGear, huntPlan, GEAR_HUNT_WORDS } from '../gear-gate.js';
 import { t as tx } from '../../render/player-text.js';
-import { huntEquip } from '../../session/hunt-equip.js';
+import { huntEquip } from '../../session/hunt-equip-intents.js';
 import { whyLine } from './why-line.js';
 
 /** This character's plan, from what the server sent (empty `ops` when nothing is better); a tie between armor weights
@@ -70,7 +70,7 @@ export function patchUpgradeLine(root, plan, on, pending, o) {
 /**
  * Put the plan on: ONE `equip` intent, its slots and stacks marked until the server answers. Its words show on the
  * line (`sc.msgAt = 'upgrade'`) until it lands: a success's count moves to the window's own line (the plan is gone).
- * `account`: the signed-in account, whose link sends a hunt's press (hunt-equip.js).
+ * `account`: the signed-in account, whose link sends a hunt's press (hunt-equip-intents.js).
  */
 export function equipUpgrades(cs, sc, repaint, plan, account) {
   const slots = Object.keys(plan.ops);

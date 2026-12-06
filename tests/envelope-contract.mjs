@@ -569,7 +569,7 @@ async function readers(root) {
     WG: await import(u('src/session/weapon-glow-sections.js')),
     HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
-    HE: await import(u('src/session/hunt-equip.js')),
+    HE: await import(u('src/session/hunt-equip-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
     TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),

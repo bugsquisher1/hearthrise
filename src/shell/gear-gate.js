@@ -23,7 +23,7 @@ import { armourWeights } from '../core/vitals.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { skillsOf, equipmentOf } from '../session/item-sections.js';
 import { levelOf } from '../session/character-sections.js';
-import { huntEquipOf } from '../session/hunt-equip.js';
+import { huntEquipOf } from '../session/hunt-equip-sections.js';
 import { REFUSAL_VERB_WORDS, REFUSAL_WORDS } from '../data/refusal-words.js';
 import { t, hasText } from '../render/player-text.js';
 import { needOf } from './item-lore.js';
@@ -44,7 +44,7 @@ export function gearLocked(cs) {
   return !!h && !h.ended && !!st && st.active_kind === 'combat';
 }
 
-/** True while that session is a HUNT (not the Training Yard): gear goes on by the hunt's rules then (hr_hunt_equip, session/hunt-equip.js huntEquip). */
+/** True while that session is a HUNT (not the Training Yard): gear goes on by the hunt's rules then (hr_hunt_equip, session/hunt-equip-intents.js huntEquip). */
 export function huntGear(cs) {
   return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);
 }

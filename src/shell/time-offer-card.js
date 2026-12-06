@@ -7,7 +7,7 @@
 // ONE hr_time_offer_answer naming the card's kind (src/session/time-intents.js answerTimeOffer; 1102-hall-works-plan.sql), so a stale
 // card never answers the one that replaced it: a choice sets every hero's standing "buy daily" rule (or, on the works card, the account's
 // works rule) and Not now sets none. The works card is answered once. The block card comes back, reading as it did, when the server offers
-// it again (12-targets 26.5 SG-2, 1169-block-card-again.sql: an answer under the top choice, 7 server days on, the purse doubled); the card
+// it again (12-targets 26.5 SG-2, 1174-block-card-again.sql: an answer under the top choice, 7 server days on, the purse doubled); the card
 // shows whatever the envelope offers, so nothing here decides that.
 //
 // EVERY STATE IS THE SERVER'S. The card shows only while the envelope carries the offer, its choices are the server's, and it goes when

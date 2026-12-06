@@ -7,7 +7,7 @@
 //   node tests/time-offer-card.mjs --mutate   every planted defect (in a temp copy of src, or a SQL one in the live body inside the arm's
 //                                             rolled-back transaction) must turn its arm red
 //
-// mutant-anchors: src/shell/time-offer-card.js src/shell/launcher-coach.js supabase/migrations/1169-block-card-again.sql
+// mutant-anchors: src/shell/time-offer-card.js src/shell/launcher-coach.js supabase/migrations/1174-block-card-again.sql
 // ci-step: db-replay-17 | Block offer card - shown when the server offers, buttons off until it answers, back a week on once the purse doubles
 // ci-run: node tests/time-offer-card.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/time-offer-card.mjs --mutate
@@ -19,7 +19,7 @@
 //              the answer lands, the server holds the rule, the card is gone, and A RELOAD (a new CharacterSession) shows none; a
 //              choice the server did not offer is never sent
 //   OC-NOT-NOW Not now on another account: the card goes, no rule is set, and a reload with a fuller purse the same day does not offer it
-//   OC-AGAIN   THE CARD AGAIN (12-targets 26.5 SG-2, 1169-block-card-again.sql): after Not now at P nothing inside the week (3P) and a
+//   OC-AGAIN   THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): after Not now at P nothing inside the week (3P) and a
 //              forged answer is offer_answered; 8 server days on it comes back at 3P, not at 1.5P, reading as it did; "Up to 1 a day"
 //              through the coach (buttons off while out) sets the rule, keeps the hero's own ceiling, moves the server's row to 3P today
 //              and journals `again`; a reload shows none and a second answer is refused; next time 6P, not 5P; Up to 2 (the top) ends it,
@@ -147,7 +147,7 @@ const ARMS = {
     return p;
   },
 
-  /* THE CARD AGAIN (12-targets 26.5 SG-2, 1169-block-card-again.sql): Not now at P; nothing inside the week, even at 3P, and a forged
+  /* THE CARD AGAIN (12-targets 26.5 SG-2, 1174-block-card-again.sql): Not now at P; nothing inside the week, even at 3P, and a forged
      answer is refused; a week on the card comes back at 3P (twice P), not at 1.5P; "Up to 1 a day" through the coach sets the rule, keeps
      the hero's own ceiling, moves the server's row to 3P today and journals it; the next time needs 6P; Up to 2 (the top) ends it. */
   'OC-AGAIN': async (base, db) => {
@@ -256,7 +256,7 @@ const MUTANTS = [
   { arm: 'OC-PLAY', why: 'the tip\'s ring stays on its control while the offer is up', over: () => swap(COACH, '  const all = offerOwnsCoach(ctx) ? [] : ringPlan(', '  const all = false ? [] : ringPlan(') },
   { arm: 'OC-PLAY', why: 'the ring never comes back after the answer', over: () => swap(COACH, '  return !!cs && !!offerShown(cs) && !coachCovered(wm);', '  return !!cs;') },
   { arm: 'OC-NOT-NOW', why: 'Not now is never sent', over: () => swap(CARD, 'if (b) answerOffer(ctx, Number(b.getAttribute(\'data-n\'))', 'if (b && b.getAttribute(\'data-n\') !== \'0\') answerOffer(ctx, Number(b.getAttribute(\'data-n\'))') },
-  /* THE CARD AGAIN, planted in the live bodies of 1169-block-card-again.sql */
+  /* THE CARD AGAIN, planted in the live bodies of 1174-block-card-again.sql */
   { arm: 'OC-AGAIN', why: 'the card comes back inside the week', sql: { fn: 'public.hr_time_offer_of(uuid)', find: '>= c_again_days, false);', repl: '>= 0, false);' } },
   { arm: 'OC-AGAIN', why: 'the card comes back before the purse doubles', sql: { fn: 'public.hr_time_offer_of(uuid)',
     find: 'if v_again and v_purse < c_again_x * coalesce(v_was, 0) then', repl: 'if false then' } },

@@ -1384,8 +1384,11 @@ async function runTests(mods) {
     const u = HA.afterChoices(hero({ choice: 'train', skill: 'melee', job: null }, low));
     eq(JSON.stringify(u.options.map((o) => o.value)), '["wait"]', 'under the yard\'s Level, the choices');
     eq(u.picked + ' · ' + u.note, 'wait · Yard from Level 10', 'under the yard\'s Level, the pick and its line');
+    /* (lane/sec-followups: this line still offered the retired fuel run as a job after the two lanes that wrote it merged.) A trade job is
+       no job to go back to either: it is the trade_jobs section's, never a pointer, and the server's hunt_after.job (hr_hunt_after_job)
+       names only an hr_activities row, which since 1162 holds combat alone. Offering one would promise a job hr_hunt_resume never starts. */
     eq(JSON.stringify(HA.afterChoices(hero({ choice: 'job', skill: null, job: ROCK }, { ...TR, rate: { ...TR.rate, level: 10 } })).options.map((o) => o.value)),
-      '["job","wait","train:melee","train:ranged"]', 'at the yard\'s Level, its skills are offered');
+      '["wait","train:melee","train:ranged"]', 'at the yard\'s Level, its skills are offered (and no retired fuel run)');
     /* a server that sends no training offers none; one that sends no section draws no control */
     ok(!HA.afterChoices(hero({ choice: 'wait', skill: null, job: null }, null)).options.some((o) => o.value.startsWith('train')), 'no training section: no training choice');
     eq(HA.afterChoices(hero(undefined)), null, 'no section: no control');

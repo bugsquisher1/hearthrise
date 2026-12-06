@@ -25,7 +25,7 @@
  },
  "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
  "live_measured": "2026-12-06",
- "replay_ms": 3286,
+ "replay_ms": 3608,
  "counts": {
   "tracked_names": 1271,
   "entries": 1073
@@ -12236,6 +12236,7 @@
     "1094-bag-full-ends-hunt.sql",
     "1096-no-kills.sql",
     "1117-boss-room-risk.sql",
+    "1169-bag-full-burned-kinds.sql",
     "2026-10-21-hunt-sessions.sql",
     "2026-10-22-hunt-sessions-settle.sql",
     "2026-10-23-hunt-supply-ledger.sql",
@@ -12255,14 +12256,14 @@
     "2027-05-28-cellar-outgrown.sql"
    ],
    "live": {
-    "md5": "2c30343e2e4ddfb7f6ea369c54c4aa18",
-    "norm_len": 26589,
+    "md5": "87c22976aaceec75bd1e489a6dbfd3a2",
+    "norm_len": 27152,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "2c30343e2e4ddfb7f6ea369c54c4aa18",
-    "norm_len": 26589,
+    "md5": "87c22976aaceec75bd1e489a6dbfd3a2",
+    "norm_len": 27152,
     "source": "computed-from-replay"
    },
    "agree": true
@@ -24367,17 +24368,18 @@
    ],
    "touched_by": [
     "1071-trait-pieces.sql",
-    "1157-signature-drops.sql"
+    "1157-signature-drops.sql",
+    "1173-signature-day-fuse.sql"
    ],
    "live": {
-    "md5": "51d70e3f19f0dc6189d7154f07c4aae2",
-    "norm_len": 17899,
+    "md5": "c19d557b98a0fce4dc56c8904fce1496",
+    "norm_len": 18960,
     "measured": "2026-12-06",
     "source": "measured-live"
    },
    "replay": {
-    "md5": "51d70e3f19f0dc6189d7154f07c4aae2",
-    "norm_len": 17899,
+    "md5": "c19d557b98a0fce4dc56c8904fce1496",
+    "norm_len": 18960,
     "source": "computed-from-replay"
    },
    "agree": true

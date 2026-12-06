@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1169-block-card-again.sql — THE BLOCK CARD COMES BACK: an account that answered Not now or Up to 1 a day is offered
+-- supabase/migrations/1174-block-card-again.sql — THE BLOCK CARD COMES BACK: an account that answered Not now or Up to 1 a day is offered
 --   it again once its purse doubles, at most once in 7 server days (lane/next-buy, backend-architect, 2026-12-06; 12-targets.md 26.5
 --   SG-2, the economy ruling of 2026-12-06, and 22.9 "named, for other lanes" (1); the card is 9.3's, 24.1's offer days).
 --
--- STATUS: supabase/migration-notes/1169-block-card-again.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1174-block-card-again.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (after 1102-hall-works-plan.sql and
 --   1103-works-rule-switch.sql, whose hr_time_offer_of and four-argument hr_time_offer_answer it restates: PINNED in §0).
 --   Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -80,17 +80,17 @@ begin
     raise exception 'PRECONDITION: a helper this file calls is absent'; end if;
   -- THE PINS: each body this file restates is the image its file wrote, or this file's own (a second apply)
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = 'public.hr_time_offer_of(uuid)'::regprocedure;
-  if v_md5 <> 'b3900b0cd4fc8a1e8783700136e6143f' and strpos(v_src, 'BLOCK-CARD-AGAIN (1169-block-card-again.sql') = 0 then
+  if v_md5 <> 'b3900b0cd4fc8a1e8783700136e6143f' and strpos(v_src, 'BLOCK-CARD-AGAIN (1174-block-card-again.sql') = 0 then
     raise exception 'PIN: hr_time_offer_of is neither 1102''s image nor this file''s (md5 %): another file moved it; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')), prosrc into v_md5, v_src from pg_proc where oid = 'public.hr_time_offer_answer(integer,integer,uuid,text)'::regprocedure;
-  if v_md5 <> '996495cd58ed66e90d95770b4dedc2a5' and strpos(v_src, 'BLOCK-CARD-AGAIN (1169-block-card-again.sql') = 0 then
+  if v_md5 <> '996495cd58ed66e90d95770b4dedc2a5' and strpos(v_src, 'BLOCK-CARD-AGAIN (1174-block-card-again.sql') = 0 then
     raise exception 'PIN: hr_time_offer_answer is neither 1103''s image nor this file''s (md5 %): another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
 -- ── §1 THE ANSWER KEEPS ITS PURSE ────────────────────────────────────────────────────────────────────────────────────────────
 alter table public.account_time_offers add column if not exists purse bigint check (purse is null or purse >= 0);
 comment on table public.account_time_offers is
-  '1071-work-blocks.sql: the account''s answer to each offer card (12-targets 9.3, 9.5); up_to 0 = Not now. answered_at and purse (1169-block-card-again.sql): the time and the account purse of the LAST answer, read by hr_time_offer_of to offer the block card again (26.5 SG-2). Written only by hr_time_offer_answer.';
+  '1071-work-blocks.sql: the account''s answer to each offer card (12-targets 9.3, 9.5); up_to 0 = Not now. answered_at and purse (1174-block-card-again.sql): the time and the account purse of the LAST answer, read by hr_time_offer_of to offer the block card again (26.5 SG-2). Written only by hr_time_offer_answer.';
 
 -- ── §2 THE OFFER: THE BLOCK CARD AGAIN, THEN THE WORKS CARD ───────────────────────────────────────────────────────────────────
 create or replace function public.hr_time_offer_of(p_user uuid)
@@ -103,7 +103,7 @@ declare
   v_up int; v_was bigint; v_day date; v_top int; v_c int; v_again boolean := false; v_all_top boolean; v_bar bigint;
 begin
   -- WORK-BLOCKS (1071-work-blocks.sql; 12-targets 9.3), HALL-WORKS-PLAN (1102-hall-works-plan.sql; 9.5) and
-  -- BLOCK-CARD-AGAIN (1169-block-card-again.sql; 26.5 SG-2): THE ONE OFFER the coach card reads. First the block rule's (hr_time_standing.offer_kind)
+  -- BLOCK-CARD-AGAIN (1174-block-card-again.sql; 26.5 SG-2): THE ONE OFFER the coach card reads. First the block rule's (hr_time_standing.offer_kind)
   -- while the account has not answered it, or AGAIN once its answer was under the top choice, 7 server days have passed since it and the
   -- purse holds twice what it held then; then the hall's works (`works`, one choice: "Save for the next work") while unanswered, a work is
   -- left to build and the hall is whole. Any card shows only while the purse holds offer_days of the company's pay: offer_days x the free
@@ -142,7 +142,7 @@ begin
   if not v_block then
     return jsonb_build_object('kind', s.offer_kind, 'choices', to_jsonb(s.offer_choices), 'threshold', v_need, 'purse', v_purse);
   end if;
-  -- THE CARD AGAIN: the purse holds twice the answered one (above) and the card's own threshold (above); a row from before 1169 holds no
+  -- THE CARD AGAIN: the purse holds twice the answered one (above) and the card's own threshold (above); a row from before 1174 holds no
   -- purse, so it waits for twice the threshold, the least it held while the card stood. Only while some hero does not already run the top
   -- choice. `threshold` is the bar it passed.
   if v_again and not coalesce(v_all_top, false) then
@@ -166,7 +166,7 @@ declare
   v_kind text; v_choices int[]; v_was int; v_again boolean := false; v_purse bigint; v_prev jsonb;
 begin
   -- WORK-BLOCKS (1071-work-blocks.sql), HALL-WORKS-PLAN (1102-hall-works-plan.sql), WORKS-RULE-SWITCH (1103-works-rule-switch.sql) and
-  -- BLOCK-CARD-AGAIN (1169-block-card-again.sql): THE ACCOUNT'S ANSWER to the card p_kind names (null: the block rule's, 1071's card).
+  -- BLOCK-CARD-AGAIN (1174-block-card-again.sql): THE ACCOUNT'S ANSWER to the card p_kind names (null: the block rule's, 1071's card).
   -- The block rule's: [Up to 1 a day] [Up to 2 a day] set the offer kind's rule on every hero of the account; [Not now] (null or 0) sets
   -- nothing. Answered once, it is answered AGAIN only while the server offers it again (hr_time_offer_of `again`: under the top choice,
   -- 7 server days on, the purse doubled), and that answer is the account's rule the same way. The hall's works (`works`): [Save for the
@@ -214,7 +214,7 @@ begin
     end if;
   end if;
   if exists (select 1 from public.account_time_offers o where o.user_id = v_uid and o.kind = v_kind) then
-    -- THE CARD AGAIN (1169): the block rule's card answered once is answered again only while the server offers it again, read here under
+    -- THE CARD AGAIN (1174): the block rule's card answered once is answered again only while the server offers it again, read here under
     -- every hero's lock (a second tab's press after this one's lands reads no card)
     if v_kind = s.offer_kind and (public.hr_time_offer_of(v_uid)->>'again') is not distinct from 'true' then
       v_again := true;
@@ -270,69 +270,69 @@ end $fn$;
 --     never offered again.
 do $chk$
 declare
-  c_u  constant uuid := '000000c0-0000-4000-a000-0000a2116901';
-  k    constant text := '000000c0-0000-4000-b000-00a21169';
+  c_u  constant uuid := '000000c0-0000-4000-a000-0000a2117401';
+  k    constant text := '000000c0-0000-4000-b000-00a21174';
   c_p  constant bigint := 1000000;
   s    public.hr_time_standing%rowtype;
   v    jsonb; o jsonb; v_txt text := 'public.hr_time_offer_answer(integer,integer,uuid,text)'; v_role text; v_need bigint;
 begin
-  if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1169 §4(a): the signed-in client cannot call the answer'; end if;
+  if not has_function_privilege('authenticated', v_txt, 'execute') then raise exception '1174 §4(a): the signed-in client cannot call the answer'; end if;
   foreach v_role in array array['anon', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_role) and has_function_privilege(v_role, v_txt, 'execute') then
-      raise exception '1169 §4(a): % can execute the answer', v_role; end if;
+      raise exception '1174 §4(a): % can execute the answer', v_role; end if;
   end loop;
   foreach v_role in array array['anon', 'authenticated'] loop
     if has_function_privilege(v_role, 'public.hr_time_offer_of(uuid)', 'execute') then
-      raise exception '1169 §4(a): % can execute the internal offer', v_role; end if;
+      raise exception '1174 §4(a): % can execute the internal offer', v_role; end if;
   end loop;
   if not (select p.prosecdef from pg_proc p where p.oid = v_txt::regprocedure)
      or not exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = v_txt::regprocedure and c like 'search_path=%')
      or not exists (select 1 from pg_proc p, unnest(p.proconfig) c where p.oid = 'public.hr_time_offer_of(uuid)'::regprocedure and c like 'search_path=%') then
-    raise exception '1169 §4(a): the answer or the offer lost its SECURITY DEFINER or its pinned search_path'; end if;
+    raise exception '1174 §4(a): the answer or the offer lost its SECURITY DEFINER or its pinned search_path'; end if;
   perform public.hr_assert_grant_hygiene(true);
   select * into s from public.hr_time_standing where id;
-  if s.id is null then raise exception '1169 §4: no standing row to probe with'; end if;
+  if s.id is null then raise exception '1174 §4: no standing row to probe with'; end if;
   if (select max(c) from unnest(s.offer_choices) c) <> 2 or not (1 = any (s.offer_choices)) then
-    raise exception '1169 §4: the probe reads the card as [1, 2], the catalogue says %', s.offer_choices; end if;
+    raise exception '1174 §4: the probe reads the card as [1, 2], the catalogue says %', s.offer_choices; end if;
 
   begin
     perform set_config('request.jwt.claim.sub', c_u::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_u, 'role', 'authenticated')::text, true);
     insert into auth.users (id) values (c_u) on conflict (id) do nothing;
-    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1169 block-card-again probe') on conflict (user_id) do nothing;
+    insert into public.hr_access_allowlist (user_id, note) values (c_u, '1174 block-card-again probe') on conflict (user_id) do nothing;
     v := public.hr_create_character(0);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1169 §4: hr_create_character(0) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1174 §4: hr_create_character(0) refused: %', v; end if;
     v := public.hr_create_character(1);
-    if coalesce(v->>'ok', '') <> 'true' then raise exception '1169 §4: hr_create_character(1) refused: %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' then raise exception '1174 §4: hr_create_character(1) refused: %', v; end if;
     -- (b) the first card, Not now at P
     update public.account_wallet set gold = c_p where user_id = c_u;
     o := public.hr_time_offer_of(c_u);
-    if o->>'kind' is distinct from s.offer_kind or o ? 'again' then raise exception '1169 §4(b): a purse of P is offered %', o; end if;
+    if o->>'kind' is distinct from s.offer_kind or o ? 'again' then raise exception '1174 §4(b): a purse of P is offered %', o; end if;
     v_need := (o->>'threshold')::bigint;
-    if v_need > c_p or v_need < 1 then raise exception '1169 §4(b): the card''s threshold % does not fit the probe''s purse', v_need; end if;
+    if v_need > c_p or v_need < 1 then raise exception '1174 §4(b): the card''s threshold % does not fit the probe''s purse', v_need; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 0, (k || '0001')::uuid, null);
     if v->>'ok' is distinct from 'true' or v ? 'again'
        or not exists (select 1 from public.account_time_offers where user_id = c_u and kind = s.offer_kind and up_to = 0 and purse = c_p)
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'time_offer:' || s.offer_kind || ':off' and l.gold = 0
              and (l.meta->>'purse')::bigint = c_p) <> 1 then
-      raise exception '1169 §4(b): Not now answered % and kept %', v - 'envelope' - 'time_blocks',
+      raise exception '1174 §4(b): Not now answered % and kept %', v - 'envelope' - 'time_blocks',
         (select to_jsonb(o2) from public.account_time_offers o2 where o2.user_id = c_u and o2.kind = s.offer_kind); end if;
     update public.account_wallet set gold = 3 * c_p where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(b): inside the week the card came back: %', public.hr_time_offer_of(c_u); end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(b): inside the week the card came back: %', public.hr_time_offer_of(c_u); end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 1, (k || '0002')::uuid, null);
-    if v->>'error' is distinct from 'offer_answered' then raise exception '1169 §4(b): a forged answer inside the week answered %', v - 'envelope' - 'time_blocks'; end if;
+    if v->>'error' is distinct from 'offer_answered' then raise exception '1174 §4(b): a forged answer inside the week answered %', v - 'envelope' - 'time_blocks'; end if;
     -- 8 server days on: offered again at 3P (the bar 2P), not at 1.5P
     update public.account_time_offers set answered_at = answered_at - interval '8 days' where user_id = c_u and kind = s.offer_kind;
     o := public.hr_time_offer_of(c_u);
     if o->>'kind' is distinct from s.offer_kind or (o->>'again') is distinct from 'true' or (o->>'threshold')::bigint <> greatest(2 * c_p, v_need) then
-      raise exception '1169 §4(b): 8 days on at 3P the offer reads %', o; end if;
+      raise exception '1174 §4(b): 8 days on at 3P the offer reads %', o; end if;
     update public.account_wallet set gold = 3 * c_p / 2 where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(b): at 1.5P the card came back: %', public.hr_time_offer_of(c_u); end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(b): at 1.5P the card came back: %', public.hr_time_offer_of(c_u); end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 1, (k || '0003')::uuid, null);
-    if v->>'error' is distinct from 'offer_answered' then raise exception '1169 §4(b): an answer under the doubled purse answered %', v - 'envelope' - 'time_blocks'; end if;
+    if v->>'error' is distinct from 'offer_answered' then raise exception '1174 §4(b): an answer under the doubled purse answered %', v - 'envelope' - 'time_blocks'; end if;
     -- "Up to 1" again: both heroes at 1, hero 1's own ceiling kept, the row at 3P today, journalled again
     update public.account_wallet set gold = 3 * c_p where user_id = c_u;
     perform public.hr_time_rule_write(c_u, 1, s.offer_kind, 1, 777777, 'probe');
@@ -347,37 +347,37 @@ begin
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.intent = 'time_offer:' || s.offer_kind || ':1'
              and (l.meta->>'again')::boolean and (l.meta #>> '{was,up_to}')::int = 0 and (l.meta #>> '{was,purse}')::bigint = c_p) <> 1
        or (select count(*) from public.player_ledger l where l.user_id = c_u and l.meta->>'why' = 'offer_again') <> 2 then
-      raise exception '1169 §4(b): "Up to 1" again answered %, rules %', v - 'envelope' - 'time_blocks',
+      raise exception '1174 §4(b): "Up to 1" again answered %, rules %', v - 'envelope' - 'time_blocks',
         (select jsonb_agg(to_jsonb(r)) from public.hero_time_rules r where r.user_id = c_u); end if;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(b): the card stays after its answer again'; end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(b): the card stays after its answer again'; end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 2, (k || '0005')::uuid, null);
-    if v->>'error' is distinct from 'offer_answered' then raise exception '1169 §4(b): a second answer again answered %', v - 'envelope' - 'time_blocks'; end if;
+    if v->>'error' is distinct from 'offer_answered' then raise exception '1174 §4(b): a second answer again answered %', v - 'envelope' - 'time_blocks'; end if;
     -- 8 days on: it needs 6P now (twice 3P)
     update public.account_time_offers set answered_at = answered_at - interval '8 days' where user_id = c_u and kind = s.offer_kind;
     update public.account_wallet set gold = 5 * c_p where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(b): at 5P after a 3P answer the card came back'; end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(b): at 5P after a 3P answer the card came back'; end if;
     update public.account_wallet set gold = 6 * c_p where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'again') is distinct from 'true' then raise exception '1169 §4(b): at 6P the card is not offered: %', public.hr_time_offer_of(c_u); end if;
+    if (public.hr_time_offer_of(c_u)->>'again') is distinct from 'true' then raise exception '1174 §4(b): at 6P the card is not offered: %', public.hr_time_offer_of(c_u); end if;
     delete from public.hr_rate_counters where user_id = c_u;
     v := public.hr_time_offer_answer(0, 2, (k || '0006')::uuid, null);
     if v->>'ok' is distinct from 'true' or (select count(*) from public.hero_time_rules r where r.user_id = c_u and r.kind = s.offer_kind and r.up_to = 2) <> 2 then
-      raise exception '1169 §4(b): "Up to 2" again answered %', v - 'envelope' - 'time_blocks'; end if;
+      raise exception '1174 §4(b): "Up to 2" again answered %', v - 'envelope' - 'time_blocks'; end if;
     -- the top choice: never again
     update public.account_time_offers set answered_at = answered_at - interval '30 days' where user_id = c_u and kind = s.offer_kind;
     update public.account_wallet set gold = 100 * c_p where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(b): the top choice is offered again'; end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(b): the top choice is offered again'; end if;
     -- (c) a row from before §1 waits for twice the threshold; every hero at the top is never offered
     update public.account_time_offers set up_to = 0, purse = null where user_id = c_u and kind = s.offer_kind;
     delete from public.hero_time_rules where user_id = c_u;
     update public.account_wallet set gold = 2 * v_need - 1 where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(c): an unpursed row is offered under twice the threshold'; end if;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(c): an unpursed row is offered under twice the threshold'; end if;
     update public.account_wallet set gold = 2 * v_need where user_id = c_u;
-    if (public.hr_time_offer_of(c_u)->>'again') is distinct from 'true' then raise exception '1169 §4(c): an unpursed row is not offered at twice the threshold: %', public.hr_time_offer_of(c_u); end if;
+    if (public.hr_time_offer_of(c_u)->>'again') is distinct from 'true' then raise exception '1174 §4(c): an unpursed row is not offered at twice the threshold: %', public.hr_time_offer_of(c_u); end if;
     perform public.hr_time_rule_write(c_u, 0, s.offer_kind, 2, null, 'probe');
     perform public.hr_time_rule_write(c_u, 1, s.offer_kind, 2, null, 'probe');
-    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1169 §4(c): every hero at the top is offered again'; end if;
-    raise exception using errcode = 'HRW69', message = '1169 §4: probe rolled back';
-  exception when sqlstate 'HRW69' then null;
+    if (public.hr_time_offer_of(c_u)->>'kind') is not distinct from s.offer_kind then raise exception '1174 §4(c): every hero at the top is offered again'; end if;
+    raise exception using errcode = 'HRW74', message = '1174 §4: probe rolled back';
+  exception when sqlstate 'HRW74' then null;
   end;
 end $chk$;

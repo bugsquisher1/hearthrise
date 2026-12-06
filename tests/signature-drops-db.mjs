@@ -21,8 +21,15 @@
 //        Muster kill), piece_signature (#40 Hearth Mason's Cloak and a Chest row: no catalogue row), piece_twice (the same kill twice),
 //        piece_kill (a monster the journal names no kill of), piece_when, piece_where, piece_depth, bad_traits (a key the edge never
 //        sends); the untampered proposal then lands each piece once with one journal row, and the same proposal again lands nothing.
+//   SD-DB-3 THE DAY FUSE (1172, 1173; Security 2026-12-06 R-3, F-4: a forged engine landed up to 32 a WINDOW a hero). (a) THE DIAL: the
+//        served hr_signature_rules.day_fuse is tools/gen-signature-drops.mjs DAY_FUSE, and it stands above the honest day: the busiest
+//        Signature ground's reference rate a hero-hour (src/core killsHeadHour x killShares x killChance, every home) at HEADROOM (the
+//        measured busiest hero ran 1.68x its ground's reference) over a whole UTC day of 24 hunted hours, plus a hall's daily prize, is a
+//        Poisson mean whose chance of day_fuse or more is under 1e-9. (b) THE LAND, through the real commit: the same untampered proposal,
+//        its finder's day already holding day_fuse of the land's Signatures, is refused signature_day_cap, journalled in hr_rejections,
+//        nothing landed (inside a rolled-back transaction: the journal is append-only).
 //
-// mutant-anchors: supabase/migrations/1157-signature-drops.sql supabase/functions/hr-accrue/hunt-settle.js
+// mutant-anchors: supabase/migrations/1157-signature-drops.sql supabase/migrations/1173-signature-day-fuse.sql supabase/functions/hr-accrue/hunt-settle.js src/data/drop-hours.js
 // ci-step: in-page-9 | Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1157)
 // ci-run: node tests/signature-drops-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
@@ -31,6 +38,9 @@ import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { plant } from './hunt-core/fixtures/h1.js';
 import { homesOn } from '../src/core/signature-roll.js';
+import { pathToFileURL } from 'node:url';
+import { join } from 'node:path';
+import { DAY_FUSE } from '../tools/gen-signature-drops.mjs';
 
 const MUSTER = 'muster_barrows';
 const ANCHOR = Date.UTC(2026, 10, 1, 12, 0, 0);
@@ -192,6 +202,24 @@ async function refusals(boot, o = {}) {
     await db.query("update public.hr_flags set enabled = true where key = 'signatures'");
     if (!dark || dark.ok !== false || dark.error !== 'signatures_dark') problems.push('SD-DB-2 a Signature with the switch off answered ' + JSON.stringify(dark).slice(0, 200));
     if (Number(await one(db, 'select count(*) from public.trait_pieces')) !== before) problems.push('SD-DB-2 a refused commit landed a piece');
+    /* SD-DB-3 (b) THE DAY FUSE: the same untampered proposal, its finder's day already full; rolled back (the journal is append-only) */
+    const finder = found.p.commit.members[found.i];
+    const dayFuse = Number(await one(db, 'select day_fuse from public.hr_signature_rules where id'));
+    if (dayFuse !== DAY_FUSE) problems.push('SD-DB-3 the chain serves day_fuse ' + dayFuse + ', tools/gen-signature-drops.mjs DAY_FUSE is ' + DAY_FUSE);
+    await db.query('begin');
+    try {
+      await db.query(`insert into public.player_ledger (user_id, slot, kind, intent, item_id, meta)
+        select $1::uuid, $2::int, 'trait', 'signature_piece', 'mithril_belt', jsonb_build_object('reason', 'signature_piece', 'instance', $4::uuid, 'probe', g)
+          from generate_series(1, $3::int) g`, [finder.user, finder.slot, dayFuse, crypto.randomUUID()]);
+      const capped = await M.HS.commitHuntSettle(ex, { ...found.p.commit, project: null });
+      const noted = Number(await one(db, "select count(*) from public.hr_rejections where user_id = $1 and code = 'signature_day_cap'", [finder.user]));
+      const landed = Number(await one(db, 'select count(*) from public.trait_pieces')) - before;
+      if (!capped || capped.ok !== false || capped.error !== 'signature_day_cap') problems.push('SD-DB-3 a Signature past its finder\'s day of ' + dayFuse + ' answered ' + JSON.stringify(capped).slice(0, 200));
+      else if (!noted) problems.push('SD-DB-3 the day fuse refused the settle and journalled no signature_day_cap refusal');
+      if (landed) problems.push('SD-DB-3 a settle the day fuse refused landed ' + landed + ' piece(s)');
+      EVIDENCE.push('SD-DB-3 a day of ' + dayFuse + ' then ' + piece.signature + ': ' + (capped && capped.error) + ', ' + noted + ' refusal row(s), ' + landed + ' landed');
+    } finally { await db.query('rollback'); }
+    await fuse();
     /* the untampered proposal lands each piece once, journalled once; the same proposal again lands nothing */
     const want = found.p.commit.members.reduce((n, m) => n + ((m.traits && m.traits.found.length) || 0), 0);
     const res = await M.HS.commitHuntSettle(ex, { ...found.p.commit, project: null });
@@ -204,6 +232,43 @@ async function refusals(boot, o = {}) {
     if (Number(await one(db, 'select count(*) from public.trait_pieces')) !== after) problems.push('SD-DB-2 the same proposal committed twice landed its pieces twice');
   } finally { edge.done(); }
   return problems;
+}
+
+/* SD-DB-3 (a) THE DIAL OVER THE DATA'S RATES. HEADROOM: the measured busiest hero (tools/gen-signature-drops.mjs DAY_FUSE's note: a Level
+   99 lone sword on Muster Barrows, 0.149 an hour against the ground's reference 0.089) ran 1.68x the reference; 3 covers a deeper pull no
+   fixture plays yet. A UTC day holds at most 24 hunted hours; a keyed hall's daily prize adds at most one. `root`: a planted copy (a mutant). */
+const HEADROOM = 3, DAY_HOURS = 24, HALLS_A_DAY = 1, TAIL = 1e-9;
+/* P(N >= k) for N ~ Poisson(lambda), summed from k upward (no 1 - sum cancellation in a 1e-12 tail) */
+const poissonAtLeast = (lambda, k) => {
+  let term = Math.exp(-lambda);
+  for (let i = 1; i <= k; i++) term *= lambda / i;
+  let tail = 0;
+  for (let i = k; i < k + 400 && term > 0; i++) { tail += term; term *= lambda / (i + 1); }
+  return tail;
+};
+async function dialCase(boot, o = {}) {
+  const edge = o.edits && o.edits.length ? plant(o.edits) : null;
+  try {
+    const root = edge ? edge.root : join(import.meta.dirname, '..');
+    const imp = (p) => import(pathToFileURL(join(root, p)).href + (edge ? '?m=' + Date.now() : ''));
+    const [SR, DR, G] = await Promise.all([imp('src/core/signature-roll.js'), imp('src/core/drop-rate.js'), imp('src/data/hunt-grounds.js')]);
+    let worst = { gid: null, rate: 0 };
+    for (const gid of Object.keys(G.OPEN_GROUNDS)) {
+      const g = G.OPEN_GROUNDS[gid], homes = Object.keys(SR.homesOn(gid) || {});
+      if (!homes.length) continue;
+      const k = DR.killsHeadHour(g), sh = DR.killShares(g) || {};
+      const rate = homes.reduce((a, m) => a + (k || 0) * (sh[m] || 0) * (SR.killChance(g, m) || 0), 0);
+      if (rate > worst.rate) worst = { gid, rate };
+    }
+    if (!worst.gid) return ['SD-DB-3 CONTROL: no open ground rolls a Signature'];
+    const lambda = worst.rate * HEADROOM * DAY_HOURS + HALLS_A_DAY;
+    const p = poissonAtLeast(lambda, DAY_FUSE);
+    EVIDENCE.push('SD-DB-3 the busiest reference ' + worst.gid + ' ' + worst.rate.toFixed(4) + ' a hero-hour; at ' + HEADROOM + 'x over ' + DAY_HOURS + ' h + '
+      + HALLS_A_DAY + ' hall, mean ' + lambda.toFixed(2) + ', P(' + DAY_FUSE + ' or more) ' + p.toExponential(1));
+    return p < TAIL ? [] : ['SD-DB-3 the day fuse ' + DAY_FUSE + ' sits inside the honest tail: on ' + worst.gid + ' a hero\'s day means ' + lambda.toFixed(2)
+      + ' Signatures (reference ' + worst.rate.toFixed(4) + ' an hour x ' + HEADROOM + ' x ' + DAY_HOURS + ' h + ' + HALLS_A_DAY + '), P(' + DAY_FUSE + ' or more) '
+      + p.toExponential(1) + ' (want under ' + TAIL + '): raise DAY_FUSE with the rate'];
+  } finally { if (edge) edge.done(); }
 }
 
 const LAND = 'public.hr_trait_pieces_land(text,uuid,integer,uuid,uuid,jsonb,jsonb,timestamp with time zone,timestamp with time zone)';
@@ -224,6 +289,10 @@ const MUTANTS = [
   { name: 'the read never hands signature_drops', fn: 'public.hr_hunt_instance_read(uuid,integer)', find: "'signature_drops', public.hr_flag_on('signatures'),", repl: "'signature_drops', false,", want: /^SD-DB-1/, test: bothPaths },
   { name: 'the chain leaves signatures off', sql: "update public.hr_flags set enabled = false where key = 'signatures'", want: /^SD-DB-1/, test: bothPaths },
   { name: 'the edge never carries a Signature', edits: [['supabase/functions/hr-accrue/hunt-settle.js', 'function traitsFor(drops, key, sigs = null) {', 'function traitsFor(drops, key, sigs = null) { sigs = null;']], want: /^SD-DB-1/, test: bothPaths },
+  /* SD-DB-3: the day fuse (1173) and its dial (1172) */
+  { name: 'the land keeps no day fuse (a forged engine lands 32 a window again)', fn: LAND, find: '      if v_day > v_fuse then\n', repl: '      if false then\n', want: /^SD-DB-3/, test: refusals },
+  { name: 'the Signature hours shrink twentyfold and the fuse stays', edits: [['src/data/drop-hours.js', 'signature: Object.freeze({ everyHours: 45, band', 'signature: Object.freeze({ everyHours: 2, band']],
+    want: /^SD-DB-3/, test: dialCase },
 ];
 
 async function main() {
@@ -260,10 +329,10 @@ async function main() {
   const boot = () => bootReplay();
   /* one case's replays at a time (trait-pieces-db's lesson): each case closes what it booted */
   const problems = [];
-  for (const c of [bothPaths, refusals]) { problems.push(...await c(boot)); await closeReplays(); }
+  for (const c of [bothPaths, refusals, dialCase]) { problems.push(...await c(boot)); await closeReplays(); }
   for (const e of EVIDENCE) console.log('  ' + e);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'signature-drops-db: ' + problems.length + ' FAILED' : 'signature-drops-db: green (both paths on the home, landed once, ten forgeries and the dark switch refused)');
+  console.log(problems.length ? 'signature-drops-db: ' + problems.length + ' FAILED' : 'signature-drops-db: green (both paths on the home, landed once, ten forgeries and the dark switch refused, the day fuse refuses and stands above the honest day)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

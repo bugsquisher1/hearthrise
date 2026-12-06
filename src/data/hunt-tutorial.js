@@ -391,8 +391,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('storage', 'Bag nearly full',
     'Deposit stacks in Storage',
     'storage', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, when: [{ kind: 'bag_full' }] }),
-  /* (THE HEARTH, TAUGHT, left with the old Inner Flame skill: lane/cloud-retire-flame-skill 2026-12-05. A hero no longer stands at the
-     fire to burn its fuel; the company flame takes Remains by the stoke rule while heroes hunt, 21-flame-temper-imbue-loot.md 1.9.) */
   /* DEFENSE THAT NEVER TRAINS (designer 2026-10-28): it rises only from blows taken in armor or behind a shield
      (Tyler 2026-10-18; core/vitals.js wearsArmour). The kit's Practice Shield trains it, but a hero who took up a staff,
      a bow, the hatchets or the club wears nothing that counts. In town with nothing worn that counts (its first-minute

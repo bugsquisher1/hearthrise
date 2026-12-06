@@ -149,7 +149,7 @@ export const MUTANTS = {
     db: [BURN, "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n    v_start := greatest(now(), coalesce((select max(f.ends_at) from public.hearth_flames f where f.map_id = v_map), now()));",
       "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n    v_start := greatest(now(), coalesce((select max(f.ends_at) from public.hearth_flames f where f.map_id = v_map), now()), coalesce((select max(s.ends_at) from public.town_shows s where s.map_id = v_map), now()));"] },
   burn_key_first: { arm: 'TS-NAMED', why: 'the Hearth\'s key is held over the charge, which deadlocks against a powder on the same account',
-    db: [BURN, "    -- THE BURN: the item and the XP, journalled, exactly once on this key\n", "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n"] },
+    db: [BURN, "    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)\n", "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n"] },
   burn_race_charges: { arm: 'TS-NAMED', why: 'a burn that lost the queue race keeps the item and the XP',
     db: [BURN, "raise exception using errcode = 'HR942', message = 'hearth_busy'; end if;", "return jsonb_build_object('ok', false, 'error', 'hearth_busy', 'wait_s', 1); end if;"] },
   /* THE CLIMB */

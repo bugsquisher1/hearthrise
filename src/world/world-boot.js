@@ -238,7 +238,6 @@ export async function bootWorld(panel, opts) {
   const readEnv = createEnvReader(homeNow, town);
   let hearthView = null, hearthMap = null, showsView = null;
 
-  /* THE GREAT HEARTH in a town frame, display only; the book's own sprites (an unloaded colour draws the plain fire) */
   function hearthState(map, f, now) {
     if (hearthMap !== map) { hearthMap = map; hearthView = createHearthView(map, { sprites: book.sprites }); showsView = createTownShows(map, { sprites: book.sprites }); }
     return hearthView.frame({ place: f.place, me: town.me(), hero: f.hero, burn: town.lastBurn(), flame: town.hearth() }, now);

@@ -177,8 +177,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     unknown_supply: 'Only food, drinks, ammo and runes',
     bad_qty: 'Carry 1 to 100,000 at a time',
   }),
-  /* The company flame (1063-flame-temper.sql hr_flame_burn, 1130-lever-sweep.sql hr_flame_stoke_set; src/session/flame-intents.js). The
-     room is the server's: a burn past it takes nothing (21 section 1.5 "Flame is full · 0 burned"). */
+  /* the company flame's burn (src/session/flame-intents.js); a burn past the room takes nothing (21 section 1.5) */
   flame_burn: Object.freeze({
     not_open: 'Inner Flame not lit yet',
     flame_full: 'Flame is full · 0 burned',

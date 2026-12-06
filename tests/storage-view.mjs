@@ -197,7 +197,8 @@ async function runTests({ B, S, R, H, IF, MON, ITM, T, DRK, HTH }) {
 
 const MUTANTS = [
   { test: 'V6', file: BAG, from: '  for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);\n', to: '' },
-  { test: 'V6', file: BAG, from: '  for (const r of FUEL_ROWS) INPUTS.add(r.input);\n', to: '' },
+  /* (lane/sig-flame) the fuel rows' inputs left with the fuel runs; the company flame's Remains file as inputs now */
+  { test: 'V6', file: BAG, from: '  for (const id of REMAINS) INPUTS.add(id);\n', to: '' },
   { test: 'V1', file: BAG, from: "if (it.raw || it.tag === 'crafting-mat' || it.seed || inputSet().has(id)) return 'material';", to: "if (it.raw || it.tag === 'crafting-mat') return 'material';" },
   { test: 'V1', file: BAG, from: "  if (RARE_RUNGS.has(it.rarity)) return 'rare';\n", to: '' },
   { test: 'V6', file: BAG, from: "  if (it.type === 'trophy' || RARE_TAGS.has(it.tag)) return 'rare';\n", to: '' },

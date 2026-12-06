@@ -476,6 +476,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134908,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
       }
     ],
     "town": [
@@ -1590,6 +1598,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809961,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
       }
     ]
   }

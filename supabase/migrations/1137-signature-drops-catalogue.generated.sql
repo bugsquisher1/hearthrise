@@ -7,7 +7,7 @@
 -- STATUS: supabase/migration-notes/1137-signature-drops-catalogue.generated.sql.json (STAGED until the Coordinator applies it).
 -- WHAT (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3): the numbers 1138-signature-drops.sql re-proves a found Signature
 -- against: hr_signature_drops (20 rows: 19 on a scale ground's kills, 1 with a keyed hall's daily prize), rewritten whole. A Hearth
--- Chest's Signature is not here: the chest's roll is owed.
+-- Chest's Signature is not here: its lock's are 1141-chest-signatures-catalogue.generated.sql's.
 -- ORDER: 1137 in its name, before 1138-signature-drops.sql (its reader). Idempotent: the table is made if missing and its rows
 -- rewritten whole, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA

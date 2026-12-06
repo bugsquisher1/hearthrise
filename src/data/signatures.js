@@ -362,8 +362,8 @@ export const SIGNATURE_RULES = Object.freeze({
 
 /* ── THE DROP (lane/cloud-signatures-drop, 2026-12-05; 20-v030-the-roads.md 1.3, the designer's rules below) ───────────────────────────
    The Signatures v0.3.0 ships, by home. A row is { ground, base }: the ground (a hunt id: an open scale ground, or Krell's Hall) on which its
-   home monster's kills roll it, and the piece it is (the item it wears as). A row { chest } is a Hearth Chest's and does not drop yet: the
-   chest's roll is owed (hr_chest_open, 2027-05-08-catacombs.sql). A Signature with no row here drops nowhere (#30, #39, #40, every row homed
+   home monster's kills roll it, and the piece it is (the item it wears as). A row { chest, base } rolls on a key of that Hearth Chest lock
+   (src/core/chest-signatures.js, the server's hr_chest_open). A Signature with no row here drops nowhere (#30, #39, #40, every row homed
    on a staged ground). The roll is src/core/signature-roll.js; the server's twin, 1137-signature-drops-catalogue.generated.sql.
    THE RATE: one given Signature in DROP_HOURS.rarity.signature.everyHours hunted hours on its ground, for a hero at the reference (the
    ground's reference kills, its monster's share of them), split over the heroes at the kill. No depth, no luck, no pity (21 D-5). In
@@ -398,8 +398,8 @@ export const SIGNATURE_DROPS = Object.freeze({
   gatekeepers_plate: drop('krells_hold', 'rune_platebody'),
   pyre_priests_hood: drop('krells_hold', 'sorcerer_helmet'),
   hall_fire_wand: drop('krells_hold_hall', 'yew_wand'),
-  /* the Tower's Hearth Chest: ships with the chest's roll, owed */
-  lamplighters_robe: Object.freeze({ chest: 'bronze' }),
-  lock_keepers_chain: Object.freeze({ chest: 'gold' }),
-  lychgate_leggings: Object.freeze({ chest: 'gold' }),
+  /* the Tower's Hearth Chest, by lock (each base the key's own tier) */
+  lamplighters_robe: Object.freeze({ chest: 'bronze', base: 'adept_body' }),
+  lock_keepers_chain: Object.freeze({ chest: 'gold', base: 'ember_necklace' }),
+  lychgate_leggings: Object.freeze({ chest: 'gold', base: 'archmage_pants' }),
 });

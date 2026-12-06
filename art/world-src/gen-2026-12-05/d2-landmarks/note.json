@@ -1,0 +1,40 @@
+{
+ "calls": {
+  "wick-barn-r3": {
+   "job": "d80b1683-8c8a-413b-a568-af6c5c4cd987",
+   "description": "pixel art game map building, the gable end of a weathered timber barn with a hay loft door above a wide barn door, straw spilling out, a broken cart shaft leaning against the wall, front view, seen straight on from the south, high top-down, one wall and the roof visible, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4902,
+   "balance_after_submit": 4902,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "ford-wagon-r3": {
+   "job": "d5181029-99d9-47b3-aacc-93d7a6143426",
+   "description": "pixel art game map object, a wooden ore wagon tilted and sunk to its axles, one wheel broken, green reeds grown through the spokes, dark ore heaped in its bed, NO water, NO puddle, NO ground and NO grass under it, only the wagon on a transparent background, front view, seen straight on from the south, high top-down, one wall and the roof visible, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 4902,
+   "balance_after_submit": 4902,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 4882,
+ "lane": "lane/art-gen-2026-12-05 day 2 (2026-12-06): the barn and ore wagon re-rolled front-on (coordinator: shipped buildings are front-on), style = art/world/cottage/neighbour_cottage.png",
+ "matte": "generated with no_background false by mistake (the spec left it out): the flat #c8e6e0 ground was cleared free by matte.mjs (flood fill from the border); matte/ holds the cut-outs",
+ "picks": {
+  "wick-barn-r3": "0: front-on gable, loft door with hay, the cart shaft at the wall. Reject 1 (ruined, roof angled), 2 (thin, plain), 3 is the alternate",
+  "ford-wagon-r3": "0: side-on, reeds through the spokes, ore heaped, no ground under it. Reject 1 and 3 (angled three-quarter), 2 (reeds hide the wheel)"
+ },
+ "skipped": "the Slake hull (the ground already has a broken barge)"
+}

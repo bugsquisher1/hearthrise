@@ -1,0 +1,180 @@
+{
+ "object": "e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531",
+ "calls": {
+  "expand": {
+   "res": {
+    "usage": null,
+    "object_id": "e1d792c5-dc6f-40c9-bf6d-9e1fc1c93531",
+    "background_job_id": "26052919-5ebb-406e-a093-c56882addc40",
+    "status": "expanding",
+    "min_generations": 10,
+    "max_generations": 10
+   },
+   "balance_before": 4838,
+   "balance_after_submit": 4838,
+   "status": "review-expansion",
+   "balance_after": 4828
+  },
+  "hit": {
+   "action": "the slime is struck from the side it faces: it squashes and wobbles back by a pixel, then settles, the skull and bones shake inside, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 4828,
+   "balance_after_submit": 4828,
+   "dirs": {},
+   "refill": {
+    "dirs": [
+     "west",
+     "north-east"
+    ],
+    "group": "4ed87771-be5a-4ab8-8c9f-0e38e61120ad",
+    "refused": [],
+    "balance_before": 4795
+   }
+  },
+  "attack": {
+   "action": "the slime rears up tall, then slams its whole body forward and down onto the floor in front of it, then pulls back into its shape, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 4828,
+   "balance_after_submit": 4828,
+   "dirs": {},
+   "refill": {
+    "dirs": [
+     "east",
+     "south-east"
+    ],
+    "group": "91f4ff4e-5a9c-475f-ab1c-c8148d9aa311",
+    "refused": [],
+    "balance_before": 4796
+   }
+  },
+  "walk": {
+   "action": "the slime creeps forward by squashing flat and stretching ahead, its base sliding along the floor, the skull and bones inside wobbling, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 4828,
+   "balance_after_submit": 4828,
+   "dirs": {},
+   "refill": {
+    "dirs": [
+     "east",
+     "south-east"
+    ],
+    "group": "1bf31061-ac10-4292-82db-0bd48388bafd",
+    "refused": [],
+    "balance_before": 4798
+   }
+  },
+  "idle": {
+   "action": "the slime sitting in place with its base flat on the floor and never lifting, only breathing: the whole jelly slowly swells a little taller and settles back, the skull and bones inside drift by a pixel, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 4828,
+   "balance_after_submit": 4828,
+   "dirs": {},
+   "refill": {
+    "dirs": [
+     "west",
+     "north-west",
+     "north-east",
+     "east",
+     "south-east"
+    ],
+    "group": "a83e21ec-abc5-408d-89fd-e46bf3cd7b11",
+    "refused": [],
+    "balance_before": 4806
+   }
+  },
+  "dead_pose": {
+   "job": "59c5da63-3633-420a-b79a-4ca3ea19ae84",
+   "usage": 5,
+   "balance_before": 4828
+  },
+  "death-south": {
+   "action": "the slime shudders, bursts and collapses flat into a puddle on the floor and lies still, the same colours throughout, nothing else appears in the frame",
+   "balance_before": 4823,
+   "balance_after_submit": 4823,
+   "dirs": {}
+  },
+  "death-south-west": {
+   "group": "10196b7d-c88a-413a-ae1f-0fa0cf6718fb",
+   "balance_before": 4792
+  },
+  "death-west": {
+   "group": "1fe1da8c-654b-4b71-9929-08e522b61b9d",
+   "balance_before": 4791
+  },
+  "death-north-west": {
+   "group": "a46ec334-fb59-4e92-b6f0-0037c669a54f",
+   "balance_before": 4790
+  },
+  "death-north": {
+   "group": "9bb2ae6e-2329-4a75-8227-ebb82041f7c1",
+   "balance_before": 4790
+  },
+  "death-north-east": {
+   "group": "c2521b4d-0862-4456-a4c4-57c19406b69d",
+   "balance_before": 4789
+  },
+  "death-east": {
+   "group": "a6bba660-acbf-4095-b5c8-eb1e6aa66b7a",
+   "balance_before": 4787
+  },
+  "death-south-east": {
+   "group": "26d7614c-e00a-4f57-9b36-af779e9cdb68",
+   "balance_before": 4787
+  }
+ },
+ "kept": [
+  200,
+  "{\"usage\":null,\"created_object_ids\":[],\"directions\":8}"
+ ],
+ "saved": {
+  "death": [
+   "south-east",
+   "east",
+   "north-east",
+   "north",
+   "north-west",
+   "west",
+   "south-west",
+   "south"
+  ],
+  "hit": [
+   "east",
+   "north",
+   "north-east",
+   "west"
+  ],
+  "attack": [
+   "east",
+   "north",
+   "north-east",
+   "north-west",
+   "south",
+   "south-east",
+   "south-west",
+   "west"
+  ],
+  "walk": [
+   "east",
+   "north",
+   "north-east",
+   "north-west",
+   "south",
+   "south-east",
+   "south-west",
+   "west"
+  ],
+  "idle": [
+   "east",
+   "north",
+   "north-east",
+   "north-west",
+   "south",
+   "south-east",
+   "south-west",
+   "west"
+  ]
+ },
+ "balance_after_all": 4725,
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 45 row 1, the slime body: the sample object expanded to 8 directions and kept, then idle 8, walk 8, attack 8, hit 4 (e n w ne), death 8 to an edited puddle pose",
+ "incident": "slime2 asked 28 direction jobs at once; the 20-job limit refused some (no job id, not billed) and the run died; slime3 re-asked only the missing directions on the same groups, one call at a time",
+ "read": {
+  "pass": "idle breathes in place, attack rears and slams, hit squashes, death bursts into a flat puddle with the skull in it",
+  "weak": "east and west facings: the rat skull juts out past the jelly (from the rotation itself); walk east barely moves. Import S, N and the diagonals; re-roll the E/W rotation later"
+ }
+}

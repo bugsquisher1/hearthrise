@@ -1,0 +1,234 @@
+{
+ "calls": {
+  "mill_cellar": {
+   "job": "f2d6248a-0951-411b-a770-499800ed33e5",
+   "description": "a tiny pixel art vignette of a place for a list row, a dusty mill cellar, flagstones and packed earth, grain sacks, a broken millstone leaning on a timber post in the centre, cobwebs, a dim lantern, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-mill_cellar.png",
+   "balance_before": 4675,
+   "balance_after_submit": 4675,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "sewer": {
+   "job": "342fb8de-20d6-4859-9daa-fd84723ab922",
+   "description": "a tiny pixel art vignette of a place for a list row, a brick sewer tunnel, a channel of murky water down the middle, an iron grate in the centre of the floor, slime on the walls, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-sewer.png",
+   "balance_before": 4675,
+   "balance_after_submit": 4675,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "pyre_field": {
+   "job": "6931f08e-553c-42a4-bd7c-09a1e0744da1",
+   "description": "a tiny pixel art vignette of a place for a list row, a burnt field of grey ash and cinders, a heap of charred pyre logs smouldering in the centre, a few dead stumps, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-pyre_field.png",
+   "balance_before": 4675,
+   "balance_after_submit": 4675,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "thicket": {
+   "job": "3efed097-5504-40db-aec5-69c97c2ee07b",
+   "description": "a tiny pixel art vignette of a place for a list row, a thorny thicket clearing, trodden dirt with roots, bramble and briar walls around it, a wolf den under the roots of a fallen oak in the centre, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-thicket.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "wickstead": {
+   "job": "940c9dc0-edfb-44eb-91ff-2c3449cb6228",
+   "description": "a tiny pixel art vignette of a place for a list row, a farmstead field, plowed furrows and stubble, the gable end of a timber barn in the centre, a broken cart shaft against it, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-wickstead.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "mosslight_glade": {
+   "job": "c525ce9d-89be-48a7-a3c3-aa2058dcb2e5",
+   "description": "a tiny pixel art vignette of a place for a list row, a mossy forest glade, a ring of leaning mossy standing stones in the centre with faint pale glowing mushrooms at their feet, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-mosslight_glade.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "hasks_ford": {
+   "job": "06e0803a-1c6e-44f3-96aa-dc444d389bee",
+   "description": "a tiny pixel art vignette of a place for a list row, a shallow river ford over round stones, gravel banks, an ore wagon sunk to its axles in the water in the centre, reeds, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-hasks_ford.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "muster_barrows": {
+   "job": "71a2051d-631b-4a59-b61b-faaad27e2abb",
+   "description": "a tiny pixel art vignette of a place for a list row, pale barrow grass and chalk, a low grass burial mound with a cracked-open stone door in the centre, small cairns, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-muster_barrows.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "the_slake": {
+   "job": "991eae20-674a-407d-b503-70ed38c3f4d0",
+   "description": "a tiny pixel art vignette of a place for a list row, wet tidal mud and reed beds, a broken-backed wooden barge hull stranded in the centre, mooring posts, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-the_slake.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "krells_hold": {
+   "job": "83e4de48-e6ca-4df9-839e-18bf7cc06d2f",
+   "description": "a tiny pixel art vignette of a place for a list row, the stone courtyard of a fortified hold, a heavy iron-bound gate in the centre, banners on the walls, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-krells_hold.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "coppercap_warrens": {
+   "job": "91d18153-044a-4175-8c29-300f72fce0b3",
+   "description": "a tiny pixel art vignette of a place for a list row, goblin warrens in a cave, dug earth tunnels, copper ore, a crude goblin totem with a copper cap in the centre, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-coppercap_warrens.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "carters_rest": {
+   "job": "3e8b9ff0-f688-4ed7-983e-21a3d48dd623",
+   "description": "a tiny pixel art vignette of a place for a list row, a roadside waystation yard, packed dirt, a broken wagon and a water trough in the centre, a lantern post, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-carters_rest.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "ox_road": {
+   "job": "8366d931-44fb-4f51-9596-5b635de9f675",
+   "description": "a tiny pixel art vignette of a place for a list row, a rutted ox road through open country, wheel ruts, an abandoned yoke and cart in the centre, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-ox_road.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "burning_tower": {
+   "job": "c84f6b94-082a-4543-9883-ab5fcfb40e43",
+   "description": "a tiny pixel art vignette of a place for a list row, the inside of a burning stone tower, iron floor plates and ash, a glowing ember flue in the centre, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-burning_tower.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  },
+  "unmarked_catacombs": {
+   "job": "37ff3792-4a94-4ebf-b2c8-9c7867b5ea0b",
+   "description": "a tiny pixel art vignette of a place for a list row, a dark stone catacomb vault, burial niches with candles, a stone bier in the centre, seen from high above, no figures, no people, no creatures, no text, no frame, nothing else appears in the frame",
+   "size": {
+    "width": 64,
+    "height": 32
+   },
+   "style": "styles/floor-unmarked_catacombs.png",
+   "balance_before": 4645,
+   "balance_after_submit": 4645,
+   "status": "completed",
+   "usage": 10,
+   "images": 25
+  }
+ },
+ "balance_after_all": 4525,
+ "lane": "lane/art-gen-2026-12-05 day 2: brief 47 rows 1-2, ground vignettes 64x32 (generate-image-v2, 25 a call at 10 gens, style = a 128x64 crop of that ground's own floor)",
+ "sample_read": "PASS: Mill Cellar 0, Sewer 2, Pyre Field 3 read as the place at x3; so the batch ran",
+ "picks": {
+  "mill_cellar": 0,
+  "sewer": 2,
+  "pyre_field": 3,
+  "thicket": 2,
+  "wickstead": 3,
+  "mosslight_glade": 3,
+  "hasks_ford": 1,
+  "muster_barrows": 1,
+  "the_slake": "3 (dark: lift a step on import)",
+  "krells_hold": 0,
+  "coppercap_warrens": "3 (the totem reads as a figure in 0-2)",
+  "carters_rest": 0,
+  "ox_road": "2 WEAK: the cart is a speck; re-roll owed",
+  "burning_tower": 3,
+  "unmarked_catacombs": 5
+ }
+}

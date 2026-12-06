@@ -11,7 +11,8 @@
 -- How it plays: a party of four stands at her board. The leader takes "15 Giant Rats". Every other hero in the party gets a card:
 --   "Bram took 15 Giant Rats. Take it too?" with Take / No thanks. A hero who ticked "Auto-accept the party leader's choices" never sees
 --   the card: the task is already on its tally, even with its browser closed. The choice is made once and remembered (first principle).
--- · ANY hero's take asks the others (a non-leader's too). Only the LEADER's take is auto-accepted (hr_party_lead_of, the one leader rule).
+-- · ANY hero's take asks the others (a non-leader's too). Only the LEADER's take is auto-accepted: the party's crown
+--   (hunt_parties.leader_user / leader_slot, the seat every party window marks; SEC-TALLY below, Security 2026-12-06).
 --   Taking it from a card asks the rest again, so nobody is left out; a hero who holds it already is never asked.
 -- · A hero who cannot take it now (in a hunt, slots full, outgrown, no armour weight chosen yet) still gets the card, with the reason;
 --   a follower whose auto-take was refused gets the card with that reason instead of a silent miss.
@@ -22,30 +23,44 @@
 -- ── THE CONTRACT ─────────────────────────────────────────────────────────────
 -- hero_party_follow (NEW): per hero, leader_choices boolean. hero_tally_asks (NEW): one open ask per hero and task.
 -- hr_tally_blocker (NEW, internal): the take's refusals, one place: no_character, tally_in_town, unknown_task, outgrown, already_held,
---   tally_full, weight_needed. hr_tally_take (NEW, internal): lock, blocker, write, journal (tally_accept:<task>, meta `via`).
---   For ANOTHER hero (p_wait false) it never waits on a lock: a hero busy in its own verb gets a card instead (no lock-order deadlock).
+--   tally_full, weight_needed. hr_tally_take(p_user, p_slot, p_task, p_weight, p_wait, p_via, p_by) (NEW, internal): lock, blocker,
+--   write, journal (tally_accept:<task>, meta `via` and p_by: who caused it, SEC-TALLY). For ANOTHER hero (p_wait false) it only TRIES
+--   that hero's lock: a hero busy in its own verb gets a card instead.
 -- hr_tally_accept (RESTATED WHOLE, marker TALLY-PARTY): the same verb, its key, receipt and answer; the take is hr_tally_take; then the
 --   party is asked (hr_tally_ask_party).
 -- hr_tally_ask_answer(p_slot, p_ask, p_take, p_idem) (NEW verb): take or decline one card of this hero's; refuses ask_gone.
 -- hr_party_follow_set(p_slot, p_on, p_idem) (NEW verb): the setting.
--- `tally_party` section (NEW): { follow, asks: [{ id, task, hunt, from, reason, at }] }, live cards only.
+-- `tally_party` section (NEW): { follow, asks: [{ id, task, hunt, from, reason, at }] }, live cards only, never one for a task held.
 -- REFUSAL CODES NEW: ask_gone.
 --
 -- ── CONCURRENCY ──────────────────────────────────────────────────────────────
 -- The taker holds its own hero lock (hr_hunt_lock). Another hero's is only TRIED (pg_try_advisory_xact_lock + player_state SKIP LOCKED):
 --   two leaders' verbs can never wait on each other. A card upserts on (hero, task), so two takes write one card.
+-- SEC-TALLY (Security review lane/sec-tally, 2026-12-06; raced on PostgreSQL 17 by tests/tally-party-race.mjs):
+--   THE PARTY HELD: the asking take holds its party's row (FOR KEY SHARE, SKIP LOCKED: tried, never waited on) before it reads the crown
+--     and the seats. Every verb that moves a seat or the crown (leave, kick, disband, join, the close, the lead pin, the company's Start)
+--     takes that row FOR UPDATE first, so none lands until the take commits: a follower is a member when its take lands, never a hero
+--     that left a moment before (R1). A party verb in flight makes the take ask only (the cards stand only while both heroes sit).
+--   THE HERO, THEN ITS CARD: hr_tally_ask_answer takes the hero's lock before it locks the card (the house order: the character, then its
+--     rows). It used to lock the card first: a leader's take that had TRIED the hero's lock and got it waited on the card while the answer
+--     waited on the hero, a deadlock whose loser was the follower's press (R2). What waits now waits only inside a member's own
+--     subtransaction in hr_tally_ask_party, which a detected deadlock rolls back to "asked nothing more".
+--   A card for a task the hero already holds (taken through the Start's entry take, or a crossing take) is never listed (hr_tally_party_view):
+--     its Take could only be refused already_held (CLAUDE.md section 6).
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- A take can now land on another account's hero only if that hero opted in (leader_choices) and only from its party's leader; it moves
---   no gold or item (a task pays later through hr_tally_claim, its per-day cap unchanged). No client writes a table. The card names the
---   task by catalogue id only. ON THE EA SECURITY LIST (13-security-list.md): a verb that writes another account's tally row.
+-- A take can now land on another account's hero only if that hero opted in (leader_choices) and only from its party's crowned leader; it
+--   moves no gold or item (a task pays later through hr_tally_claim, its per-day cap and the take's frozen terms unchanged). No client
+--   writes a table. The card names the task by catalogue id only. The follower's journal row names who caused it (by_user, by_slot,
+--   party; a card's take: from_user, from_slot, party), so a write onto another account's hero is attributable and reversible.
+--   ON THE EA SECURITY LIST (13-security-list.md S-81): a verb that writes another account's tally row.
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- A take: at most 3 other seats, one held-check and one card upsert or one take each. The section: one indexed read of at most 11 cards.
 --   Nothing per tick.
 --
 -- EDGE: none. CLIENT: src/session/tally-party.js, src/shell/alerts.js (the card), src/shell/windows/tally.js (the setting),
---   src/data/text/tally.js. GUARDS: tests/tally-party.mjs and this file's §4.
+--   src/data/text/tally.js. GUARDS: tests/tally-party.mjs (PGlite), tests/tally-party-race.mjs (PostgreSQL 17) and this file's §4.
 -- REVERSIBLE: restate hr_tally_accept from 1133-tally-outgrown.sql (md5 1d670290), drop the two verbs, the section row, the helpers
 --   and the two tables. A task taken by follow stays held (journalled).
 -- ════════════════════════════════════════════════════════════════════════
@@ -122,12 +137,15 @@ begin
   return null;
 end $fn$;
 
-create or replace function public.hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text)
+create or replace function public.hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text,
+                                                p_by jsonb)
 returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_s public.hunt_sessions%rowtype; v_t public.hr_tally_tasks%rowtype; v_cfg public.hr_tally_config%rowtype;
         v_w text; v_place int; v_err jsonb;
 begin
   -- TALLY-PARTY (1175-tally-party.sql): one take, for the caller (p_wait) or for another hero of its party (never waits on its lock).
+  -- SEC-TALLY (Security 2026-12-06): p_by names who caused a take that is not the hero's own board press (the crown it follows:
+  -- by_user, by_slot, party; the hero whose card it answered: from_user, from_slot, party). It rides in the journal row.
   if not p_wait then
     if not pg_try_advisory_xact_lock(hashtextextended(p_user::text || ':' || p_slot::text, 0)) then
       return jsonb_build_object('ok', false, 'error', 'busy'); end if;
@@ -148,7 +166,8 @@ begin
    where not exists (select 1 from public.hero_tally_tasks x where x.user_id = p_user and x.slot = p_slot and x.place = g);
   insert into public.hero_tally_tasks (user_id, slot, place, task_id, target) values (p_user, p_slot, v_place, p_task, v_t.target);
   perform public.hr_tally_journal(p_user, p_slot, 'tally_accept:' || p_task, jsonb_build_object('task', p_task, 'place', v_place,
-    'target', v_t.target, 'weight', coalesce(p_weight, v_w)) || case when p_via is null then '{}'::jsonb else jsonb_build_object('via', p_via) end);
+    'target', v_t.target, 'weight', coalesce(p_weight, v_w)) || case when p_via is null then '{}'::jsonb else jsonb_build_object('via', p_via) end
+    || coalesce(p_by, '{}'::jsonb));
   delete from public.hero_tally_asks a where a.user_id = p_user and a.slot = p_slot and a.task_id = p_task;
   return jsonb_build_object('ok', true, 'task', p_task, 'place', v_place);
 end $fn$;
@@ -164,17 +183,27 @@ $fn$;
 
 create or replace function public.hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
-declare v_party uuid; v_lead record; v_is_lead boolean := false; v_m record; v_r jsonb; v_why text;
+declare v_party uuid; v_is_lead boolean := false; v_m record; v_r jsonb; v_why text; v_by jsonb;
 begin
   -- TALLY-PARTY (1175-tally-party.sql): every other hero of the taker's party is asked; the leader's take is taken at once by a hero
   -- set to follow it. A hero holding the task already is not asked. A courtesy over a take already made: a failure here asks nothing
   -- more, never undoes the take.
+  -- SEC-TALLY (Security 2026-12-06): THE LEADER IS THE PARTY'S CROWN, hunt_parties.leader_user / leader_slot: the seat every party window
+  -- marks, the one that kicks and disbands, the one a follower agreed to follow. Never hr_party_lead_of: that is an own party's default
+  -- (the pin, else the front role, then Level), and in a party with another account's hero it named a GUEST (a tank, or anyone who
+  -- out-levelled the crown), whose take then landed on every follower while the crowned leader's only asked. The party's row is held
+  -- first (key share, tried, never waited on): no seat leaves, no crown passes and the party does not close until this take commits, so
+  -- a follower is a member when its take lands; a party verb in flight makes this take ask only.
   select m.party_id into v_party from public.hunt_party_members m
     join public.hunt_parties p on p.id = m.party_id and p.closed_at is null
    where m.user_id = p_user and m.slot = p_slot;
   if v_party is null then return; end if;
-  select * into v_lead from public.hr_party_lead_of(v_party);
-  v_is_lead := v_lead.user_id = p_user and v_lead.slot = p_slot;
+  perform 1 from public.hunt_parties p where p.id = v_party and p.closed_at is null for key share skip locked;
+  if found then
+    select p.leader_user = p_user and p.leader_slot = p_slot into v_is_lead from public.hunt_parties p where p.id = v_party;
+  end if;
+  v_is_lead := coalesce(v_is_lead, false);
+  v_by := jsonb_build_object('by_user', p_user, 'by_slot', p_slot, 'party', v_party);
   for v_m in select m.user_id, m.slot from public.hunt_party_members m
               where m.party_id = v_party and not (m.user_id = p_user and m.slot = p_slot) order by m.seat loop
     begin
@@ -182,7 +211,7 @@ begin
          and not public.hr_tally_ask_live(a.party_id, a.user_id, a.slot, a.from_user, a.from_slot, a.at);
       continue when exists (select 1 from public.hero_tally_tasks x where x.user_id = v_m.user_id and x.slot = v_m.slot and x.task_id = p_task);
       if v_is_lead and exists (select 1 from public.hero_party_follow f where f.user_id = v_m.user_id and f.slot = v_m.slot and f.leader_choices) then
-        v_r := public.hr_tally_take(v_m.user_id, v_m.slot, p_task, null, false, 'follow');
+        v_r := public.hr_tally_take(v_m.user_id, v_m.slot, p_task, null, false, 'follow', v_by);
         continue when coalesce(v_r->>'ok', '') = 'true';
       else
         v_r := public.hr_tally_blocker(v_m.user_id, v_m.slot, p_task, null,
@@ -202,6 +231,8 @@ end $fn$;
 create or replace function public.hr_tally_party_view(p_user uuid, p_slot integer)
 returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
   -- TALLY-PARTY (1175-tally-party.sql): the setting and the live cards, newest first.
+  -- SEC-TALLY (Security 2026-12-06): never a card for a task the hero holds now (the Start's entry take, a crossing take): its Take could
+  -- only be refused already_held, the browser saying one thing while the server says another (CLAUDE.md section 6).
   select jsonb_build_object(
     'follow', coalesce((select f.leader_choices from public.hero_party_follow f where f.user_id = p_user and f.slot = p_slot), false),
     'asks', coalesce((select jsonb_agg(x.j order by x.at desc, x.id) from (
@@ -210,18 +241,19 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
           from public.hero_tally_asks a join public.hr_tally_tasks c on c.task_id = a.task_id
          where a.user_id = p_user and a.slot = p_slot
            and public.hr_tally_ask_live(a.party_id, a.user_id, a.slot, a.from_user, a.from_slot, a.at)
+           and not exists (select 1 from public.hero_tally_tasks t where t.user_id = a.user_id and t.slot = a.slot and t.task_id = a.task_id)
          order by a.at desc, a.id limit 6) x), '[]'::jsonb))
 $fn$;
 
 revoke all on function public.hr_tally_blocker(uuid, integer, text, text, boolean) from public, anon, authenticated, service_role;
-revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text) from public, anon, authenticated, service_role;
+revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text, jsonb) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_ask_live(uuid, uuid, integer, uuid, integer, timestamptz) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_ask_party(uuid, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_party_view(uuid, integer) from public, anon, authenticated, service_role;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then
     revoke all on function public.hr_tally_blocker(uuid, integer, text, text, boolean) from hr_engine;
-    revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text) from hr_engine;
+    revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text, jsonb) from hr_engine;
     revoke all on function public.hr_tally_ask_live(uuid, uuid, integer, uuid, integer, timestamptz) from hr_engine;
     revoke all on function public.hr_tally_ask_party(uuid, integer, text) from hr_engine;
     revoke all on function public.hr_tally_party_view(uuid, integer) from hr_engine;
@@ -253,7 +285,7 @@ begin
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return public.hr_note_rejection('tally_accept', p_slot, v_r); end if;
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
-  v_r := public.hr_tally_take(v_uid, p_slot, p_task, p_weight, true, null);
+  v_r := public.hr_tally_take(v_uid, p_slot, p_task, p_weight, true, null, null);
   if coalesce(v_r->>'ok', '') <> 'true' then return public.hr_note_rejection('tally_accept', p_slot, v_r); end if;
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, v_verb, v_r, now())
@@ -279,6 +311,9 @@ begin
   v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, v_verb);
   if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;
   if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;
+  -- SEC-TALLY (Security 2026-12-06): THE HERO'S LOCK, THEN ITS CARD (the house order). Card first, a leader's take that had tried this
+  -- hero's lock and got it waited on the card while this answer waited on the hero: a deadlock this press lost (race R2).
+  perform public.hr_hunt_lock(v_uid, p_slot);
   select * into v_a from public.hero_tally_asks a where a.id = p_ask and a.user_id = v_uid and a.slot = p_slot for update;
   if not found then return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'ask_gone')); end if;
   if not public.hr_tally_ask_live(v_a.party_id, v_a.user_id, v_a.slot, v_a.from_user, v_a.from_slot, v_a.at) then
@@ -286,7 +321,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'ask_gone', 'tally_party', public.hr_tally_party_view(v_uid, p_slot));
   end if;
   if p_take then
-    v_r := public.hr_tally_take(v_uid, p_slot, v_a.task_id, null, true, 'ask');
+    v_r := public.hr_tally_take(v_uid, p_slot, v_a.task_id, null, true, 'ask',
+      jsonb_build_object('from_user', v_a.from_user, 'from_slot', v_a.from_slot, 'party', v_a.party_id));
     if coalesce(v_r->>'ok', '') <> 'true' then
       if v_r->>'error' = 'already_held' then delete from public.hero_tally_asks where id = p_ask;
       else update public.hero_tally_asks set reason = left(v_r->>'error', 32) where id = p_ask; end if;
@@ -346,11 +382,13 @@ insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the verb carries this file's marker; the helpers run for no client role; the two verbs and the take are authenticated,
 --     never anon; hygiene STRICT green
--- (b) a party of three, leader A, B set to follow, C not: A takes the Cellar task. B holds it (journal via follow) with no card;
---     C holds nothing and has one card naming A; A has no card
+-- (b) a party of three opened by A (A wears the crown; no pin), B set to follow, C not: A takes the Cellar task. B holds it (journal via
+--     follow, naming A and the party: SEC-TALLY) with no card; C holds nothing and has one card naming A; A has no card
 -- (c) C takes it from the card: held, card gone; a second answer on the gone card refuses ask_gone
 -- (d) a non-leader (C) takes another task: A and B are asked (B follows the LEADER only, so B gets a card, not the task); B declines:
---     card gone, nothing held; A's card goes when A leaves the party (the party changed)
+--     card gone, nothing held; A's card goes when A leaves the party (the party changed). SEC-TALLY: C out-levels A here, so
+--     hr_party_lead_of names C; the crown is still A's, and B still only gets a card
+-- (e) SEC-TALLY: a card for a task the hero holds through another door is not listed (and is again once the hero no longer holds it)
 do $chk$
 declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000001175a1';
@@ -362,7 +400,7 @@ begin
   if strpos((select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_tally_accept(integer,text,text,uuid)'::regprocedure), 'TALLY-PARTY (1175') = 0 then
     raise exception 'tally-party §4(a): hr_tally_accept is not this file''s body'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
-    if exists (select 1 from pg_roles where rolname = v_r) and (has_function_privilege(v_r, 'public.hr_tally_take(uuid,integer,text,text,boolean,text)', 'execute')
+    if exists (select 1 from pg_roles where rolname = v_r) and (has_function_privilege(v_r, 'public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', 'execute')
        or has_function_privilege(v_r, 'public.hr_tally_ask_party(uuid,integer,text)', 'execute')) then
       raise exception 'tally-party §4(a): an internal helper is executable by %', v_r; end if;
   end loop;
@@ -389,7 +427,8 @@ begin
     v_party := public.hr_party_open(c_a, 0);
     perform public.hr_party_seat_into(v_party, c_b, 0);
     perform public.hr_party_seat_into(v_party, c_c, 0);
-    update public.hunt_parties set lead_pin_user = c_a, lead_pin_slot = 0 where id = v_party;
+    if not exists (select 1 from public.hunt_parties where id = v_party and leader_user = c_a and leader_slot = 0 and lead_pin_user is null) then
+      raise exception 'tally-party §4-harness: the opener does not wear the crown'; end if;
     perform set_config('request.jwt.claim.sub', c_b::text, true);
     delete from public.hr_rate_counters where user_id = c_b;
     v := public.hr_party_follow_set(0, true, gen_random_uuid());
@@ -400,7 +439,8 @@ begin
     v := public.hr_tally_accept(0, 'cellar_giant_rats', null, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'tally-party §4(b): the leader''s take answered %', v; end if;
     if not exists (select 1 from public.hero_tally_tasks where user_id = c_b and task_id = 'cellar_giant_rats')
-       or not exists (select 1 from public.player_ledger where user_id = c_b and intent = 'tally_accept:cellar_giant_rats' and meta->>'via' = 'follow')
+       or not exists (select 1 from public.player_ledger where user_id = c_b and intent = 'tally_accept:cellar_giant_rats' and meta->>'via' = 'follow'
+                        and meta->>'by_user' = c_a::text and meta->>'by_slot' = '0' and meta->>'party' = v_party::text)
        or exists (select 1 from public.hero_tally_asks where user_id = c_b) then
       raise exception 'tally-party §4(b): the follower did not take the leader''s task (%)', public.hr_tally_party_view(c_b, 0); end if;
     if exists (select 1 from public.hero_tally_tasks where user_id = c_c)
@@ -421,7 +461,11 @@ begin
     delete from public.hr_rate_counters where user_id = c_c;
     v := public.hr_tally_ask_answer(0, v_ask, true, gen_random_uuid());
     if v->>'error' is distinct from 'ask_gone' then raise exception 'tally-party §4(c): a gone card answered %', v; end if;
-    -- (d)
+    -- (d) C, a guest who out-levels the crown: hr_party_lead_of's pick (an own party's default), never the leader B follows
+    update public.player_state set level_xp = 100000 where user_id = c_c and slot = 0;
+    if (select l.user_id from public.hr_party_lead_of(v_party) l) is distinct from c_c then
+      raise exception 'tally-party §4-harness: hr_party_lead_of does not name the out-levelled guest (Level % vs %)',
+        public.hr_level_of(c_c, 0), public.hr_level_of(c_a, 0); end if;
     delete from public.hr_rate_counters where user_id = c_c;
     v := public.hr_tally_accept(0, v_task2, null, gen_random_uuid());
     if coalesce(v->>'ok', '') <> 'true' then raise exception 'tally-party §4(d): the non-leader''s take answered %', v; end if;
@@ -435,6 +479,18 @@ begin
     if coalesce(v->>'ok', '') <> 'true' or exists (select 1 from public.hero_tally_asks where user_id = c_b)
        or exists (select 1 from public.hero_tally_tasks where user_id = c_b and task_id = v_task2) then
       raise exception 'tally-party §4(d): the decline answered %', v; end if;
+    -- (e) A's card for C's task, while A holds that task through another door (the Start's entry take writes this row the same way)
+    if jsonb_array_length(public.hr_tally_party_view(c_a, 0)->'asks') <> 1 then
+      raise exception 'tally-party §4(e): A does not read C''s card (%)', public.hr_tally_party_view(c_a, 0); end if;
+    insert into public.hero_tally_tasks (user_id, slot, place, task_id, target)
+      select c_a, 0, (select min(g) from generate_series(1, 3) g where not exists (select 1 from public.hero_tally_tasks x
+                        where x.user_id = c_a and x.slot = 0 and x.place = g)), t.task_id, t.target
+        from public.hr_tally_tasks t where t.task_id = v_task2;
+    if jsonb_array_length(public.hr_tally_party_view(c_a, 0)->'asks') <> 0 then
+      raise exception 'tally-party §4(e): a card stands for a task the hero holds (%)', public.hr_tally_party_view(c_a, 0); end if;
+    delete from public.hero_tally_tasks where user_id = c_a and slot = 0 and task_id = v_task2;
+    if jsonb_array_length(public.hr_tally_party_view(c_a, 0)->'asks') <> 1 then
+      raise exception 'tally-party §4(e): the card did not come back once the task was let go (%)', public.hr_tally_party_view(c_a, 0); end if;
     delete from public.hunt_party_members where party_id = v_party and user_id = c_a;
     if jsonb_array_length(public.hr_tally_party_view(c_a, 0)->'asks') <> 0 then
       raise exception 'tally-party §4(d): a card outlived the party (%)', public.hr_tally_party_view(c_a, 0); end if;

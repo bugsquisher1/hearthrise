@@ -6966,6 +6966,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/beta-load.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/tally-party-race.mjs
+      - name: Tally party races - a leave, an answer and a second taker at the leader's take (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/tally-party-race.mjs
+          node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
       # tests/time-offer-race.mjs
       - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
         if: ${{ !cancelled() }}

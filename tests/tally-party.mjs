@@ -18,6 +18,15 @@
 //   TP-4 NON-LEAD C (not the leader) takes a task: A and B are asked, B is NOT auto-taken (it follows the leader only).
 //   TP-5 GONE     the party changes (the taker leaves): the card is gone from the section and its answer refuses ask_gone.
 //   TP-6 OWN      only the hero's own card answers; no client role writes either table.
+//   SEC-TALLY (Security review lane/sec-tally, 2026-12-06):
+//   TP-2          the follower's journal row names who caused the take (by_user, by_slot, party): a write onto another account's hero
+//                 is attributable.
+//   TP-7 CROWN    a party built by the real doors (invite, accept; no pin), whose guest C out-levels the crowned leader A, so
+//                 hr_party_lead_of names C: C's take only ASKS the follower B (a card naming C); A's take, the crown's, lands on B.
+//                 The window's leader seat is the one B follows. (CONFIRMED before the fix: C's take landed on B, A's only asked.)
+//   TP-8 HELD     a card stands for a task, then the hero holds that task through another door (the Start's entry take,
+//                 hr_tally_take_on_entry): the section lists no card a Take could only have refused already_held.
+//   The races (a leave or an answer at the leader's take) need two backends: tests/tally-party-race.mjs, PostgreSQL 17.
 // ════════════════════════════════════════════════════════════════════════
 import { mkdtempSync, rmSync, cpSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -44,6 +53,15 @@ export const MUTANTS = {
     db: ['public.hr_tally_ask_answer(integer,uuid,boolean,uuid)', 'where a.id = p_ask and a.user_id = v_uid and a.slot = p_slot for update', 'where a.id = p_ask for update'] },
   reader_drops: { arm: 'TP-1', why: 'the client reader drops the cards',
     js: ['src/session/tally-party.js', [['.slice(0, 6)', '.slice(0, 0)']]] },
+  follow_lead_of: { arm: 'TP-7', why: 'the follower follows hr_party_lead_of (an own party\'s default: a guest who out-levels the crown), not the crown',
+    db: ['public.hr_tally_ask_party(uuid,integer,text)',
+      'select p.leader_user = p_user and p.leader_slot = p_slot into v_is_lead from public.hunt_parties p where p.id = v_party;',
+      'select l.user_id = p_user and l.slot = p_slot into v_is_lead from public.hr_party_lead_of(v_party) l;'] },
+  follow_unsigned: { arm: 'TP-2', why: 'the follower\'s journal row does not say whose take landed on it',
+    db: ['public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', "\n    || coalesce(p_by, '{}'::jsonb));", ');'] },
+  held_card_shown: { arm: 'TP-8', why: 'a card is listed for a task the hero already holds (its Take can only be refused already_held)',
+    db: ['public.hr_tally_party_view(uuid,integer)',
+      '\n           and not exists (select 1 from public.hero_tally_tasks t where t.user_id = a.user_id and t.slot = a.slot and t.task_id = a.task_id)', ''] },
 };
 
 async function q(db, sql, p) { return (await db.query(sql, p)).rows; }
@@ -104,8 +122,10 @@ const ARMS = {
     if (!r || r.ok !== true) return ['CONTROL: the leader\'s take answered ' + JSON.stringify(r)];
     if (!(await holds(db, P.B, CELLAR))) out.push('the follower does not hold the leader\'s task (browser closed, no call of its own)');
     if ((await asks(db, P.B)).length) out.push('the follower got a card as well');
-    const via = await one(db, "select meta->>'via' from public.player_ledger where user_id = $1 and intent = $2", [P.B, 'tally_accept:' + CELLAR]);
-    if (via !== 'follow') out.push('the follower\'s take is journalled via ' + via);
+    const meta = await one(db, 'select meta from public.player_ledger where user_id = $1 and intent = $2', [P.B, 'tally_accept:' + CELLAR]);
+    if (!meta || meta.via !== 'follow') out.push('the follower\'s take is journalled ' + JSON.stringify(meta));
+    /* SEC-TALLY: whose take it was, in the follower's own row (a write onto another account's hero is attributable and reversible) */
+    else if (meta.by_user !== P.A || meta.by_slot !== 0 || meta.party !== P.party) out.push('the follower\'s journal row does not name the leader and the party: ' + JSON.stringify(meta));
     /* a follower who cannot take it now gets the card with the reason (here: no armor weight chosen yet) */
     if (P.task2) {
       await db.query('update public.hero_tally set weight = null where user_id = $1', [P.B]);
@@ -169,7 +189,73 @@ const ARMS = {
     }
     return out;
   },
+  'TP-7': async (db, M, X) => {
+    const out = [];
+    const P = await doorParty(db, M, X.H);
+    if (!P.task2) return ['CONTROL: no second task'];
+    /* the guest out-levels the crown: hr_party_lead_of (an own party's default) names C, the window still crowns A */
+    await db.query('update public.player_state set level_xp = $2 where user_id = $1 and slot = 0', [P.C, M.XP.charXpForLevel(4)]);
+    const crown = (await q(db, 'select leader_user, leader_slot, lead_pin_user from public.hunt_parties where id = $1', [P.party]))[0];
+    const leadOf = await one(db, 'select l.user_id::text from public.hr_party_lead_of($1::uuid) l', [P.party]);
+    if (!crown || crown.leader_user !== P.A || crown.lead_pin_user !== null || leadOf !== P.C) {
+      return ['CONTROL: the party is not crowned A with hr_party_lead_of naming the guest C: ' + JSON.stringify({ crown, leadOf })];
+    }
+    const view = await rpc(db, P.B, 'select public.hr_hunt_party_view($1::uuid, 0)', [P.B]);
+    const seatA = await one(db, 'select seat from public.hunt_party_members where party_id = $1 and user_id = $2', [P.party, P.A]);
+    if (!view || view.leader_seat !== seatA) out.push('B\'s party window does not crown A: ' + JSON.stringify(view && { leader_seat: view.leader_seat, seatA }));
+    /* the guest's take: B is asked, never taken */
+    const rc = await take(db, P.C, CELLAR);
+    if (!rc || rc.ok !== true) return out.concat('CONTROL: the guest\'s take answered ' + JSON.stringify(rc));
+    if (await holds(db, P.B, CELLAR)) out.push('the follower took the task of a guest who is not the party\'s crowned leader');
+    const card = (await asks(db, P.B)).find((a) => a.task === CELLAR);
+    const cName = await one(db, 'select public.hr_character_name($1::uuid, 0)', [P.C]);
+    if (!card || card.from !== String(cName).slice(0, 24)) out.push('the follower was not asked about the guest\'s task: ' + JSON.stringify(await asks(db, P.B)));
+    /* the crown's take: it lands on B, and B's row says it was A's */
+    const ra = await take(db, P.A, P.task2);
+    if (!ra || ra.ok !== true) return out.concat('CONTROL: the crowned leader\'s take answered ' + JSON.stringify(ra));
+    if (!(await holds(db, P.B, P.task2))) out.push('the follower did not take the crowned leader\'s task');
+    const meta = await one(db, 'select meta from public.player_ledger where user_id = $1 and intent = $2', [P.B, 'tally_accept:' + P.task2]);
+    if (!meta || meta.via !== 'follow' || meta.by_user !== P.A || meta.party !== P.party) out.push('the follower\'s row reads ' + JSON.stringify(meta));
+    return out;
+  },
+  'TP-8': async (db, M, X) => {
+    const out = [];
+    const P = await party(db, M, X.H);
+    const r = await take(db, P.A, CELLAR);
+    if (!r || r.ok !== true) return ['CONTROL: the leader\'s take answered ' + JSON.stringify(r)];
+    if (!(await asks(db, P.C)).some((a) => a.task === CELLAR)) return ['CONTROL: C was not asked'];
+    /* C then holds the Cellar task through the Start's entry take (GR-78), a door that never reads the cards */
+    const hunt = await one(db, 'select hunt_id from public.hr_tally_tasks where task_id = $1', [CELLAR]);
+    const got = await one(db, 'select public.hr_tally_take_on_entry($1::uuid, 0, $2)', [P.C, hunt]);
+    if (got !== CELLAR || !(await holds(db, P.C, CELLAR))) return ['CONTROL: the entry take took ' + JSON.stringify(got)];
+    const left = (await asks(db, P.C)).filter((a) => a.task === CELLAR);
+    if (left.length) out.push('a card stands for a task the hero holds (its Take could only be refused already_held): ' + JSON.stringify(left));
+    return out;
+  },
 };
+
+/* A party built through the real doors (2026-10-28-party-flow.sql, 1059-no-party-finder.sql): A invites B and C by account, each
+   accepts; A opened it, so A wears the crown; nobody pins (hr_party_lead_set refuses a party with another account's hero). */
+async function doorParty(db, M, H) {
+  const [A, B, C] = H.UIDS;
+  for (const u of [A, B, C]) {
+    await H.character(db, M, u, { inv: {} });
+    await db.query("insert into public.hero_tally (user_id, slot, weight) values ($1, 0, 'light') on conflict (user_id, slot) do update set weight = 'light'", [u]);
+  }
+  for (const u of [B, C]) {
+    const inv = await rpc(db, A, 'select public.hr_hunt_party_invite_player(0, $1::uuid, 0, $2::uuid)', [u, idem()]);
+    if (!inv || inv.ok !== true) throw new Error('invite refused: ' + JSON.stringify(inv));
+    const p = await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)::text', [A]);
+    const iid = await one(db, 'select id::text from public.hunt_party_invites where to_user = $1 and to_slot = 0 and party_id = $2', [u, p]);
+    const acc = await rpc(db, u, 'select public.hr_hunt_party_accept(0, $1::uuid, $2::uuid)', [iid, idem()]);
+    if (!acc || acc.ok !== true) throw new Error('accept refused: ' + JSON.stringify(acc));
+  }
+  const f = await follow(db, B, true);
+  if (!f || f.ok !== true) throw new Error('follow_set refused: ' + JSON.stringify(f));
+  const task2 = await one(db, `select t.task_id from public.hr_tally_tasks t join public.hr_hunt_grounds g on g.hunt_id = t.hunt_id
+    where t.task_id <> $1 and g.ends_at_level is null order by t.ord limit 1`, [CELLAR]);
+  return { A, B, C, party: await one(db, 'select public.hr_hunt_party_of($1::uuid, 0)::text', [A]), task2 };
+}
 
 async function runArm(db, M, X, id, mutant) {
   await db.query('begin');

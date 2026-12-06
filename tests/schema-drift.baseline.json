@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-06",
- "digest": "fbf6b1070eaafb10cbb14cb343e6b3424084bfd322b3988604555e7cd3510a7b",
+ "digest": "a0425a68072a68879e445148d7cf5ffea06a6c99ed25ef7653879f72fc69ca43",
  "counts": {
   "relations": 400,
   "functions": 1080,
@@ -1277,7 +1277,7 @@
    "hr_tally_pick(p_user uuid, p_slot integer, p_task text)",
    "hr_tally_section(p_user uuid, p_slot integer)",
    "hr_tally_set(p_slot integer, p_task text, p_keep boolean, p_weight text, p_order text[], p_idem uuid)",
-   "hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text)",
+   "hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text, p_by jsonb)",
    "hr_tally_take_on_entry(p_uid uuid, p_slot integer, p_hunt text)",
    "hr_tally_task_terms()",
    "hr_tally_view(p_slot integer)",

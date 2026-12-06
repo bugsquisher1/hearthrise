@@ -3,7 +3,7 @@
 // interpolated to it. One call at a time (8 jobs at most in flight), the note saved after every submit; a rerun resumes.
 import { call, poll, get, balance, bytes, save, join } from './plx.mjs';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-const [OBJ, OUT, SUBJ] = process.argv.slice(2); mkdirSync(OUT, { recursive: true });
+const [OBJ, OUT, SUBJ, ATT] = process.argv.slice(2).filter((a) => !a.startsWith("--")); mkdirSync(OUT, { recursive: true });
 const NF = join(OUT, 'note.json'); const note = existsSync(NF) ? JSON.parse(readFileSync(NF, 'utf8')) : { object: OBJ, subject: SUBJ, calls: {} };
 const flush = () => writeFileSync(NF, JSON.stringify(note, null, 1));
 const ALL = ['south', 'south-west', 'west', 'north-west', 'north', 'north-east', 'east', 'south-east'];
@@ -39,11 +39,11 @@ async function anim(key, body) {
 }
 await anim('idle', { animation_description: `${SUBJ} standing in place, frozen and alert, its feet planted and never lifting, only breathing, ${END}`, directions: ALL, frame_count: 8 });
 await anim('walk', { animation_description: `${SUBJ} walking forward, ${END}`, directions: ALL, frame_count: 6 });
-await anim('attack', { animation_description: `${SUBJ} lunges forward and snaps its jaws at the target in front, then returns to its stance, ${END}`, directions: ALL, frame_count: 6 });
+await anim('attack', { animation_description: `${SUBJ} ${ATT || "lunges forward and snaps its jaws at the target in front, then returns to its stance"}, ${END}`, directions: ALL, frame_count: 6 });
 await anim('hit', { animation_description: `${SUBJ} flinches back by a pixel as if struck from the side it faces, then settles, ${END}`, directions: ['east', 'north', 'west', 'north-east'], frame_count: 6 });
 const pose = join(OUT, 'dead.png');
 if (!existsSync(pose) && !note.calls.dead_pose?.error) {
-  const r = await call('/edit-image-pro-flash', { image: { type: 'base64', base64: readFileSync(join(OUT, 'rot', 'south.png')).toString('base64'), format: 'png' }, method: 'text', no_background: true, description: `the same ${SUBJ} lying dead on its side on the ground, limp, wings spread flat, the same colours and scale, nothing else appears in the frame` }, 10);
+  const r = await call('/edit-image-pro-flash', { image: { type: 'base64', base64: readFileSync(join(OUT, 'rot', 'south.png')).toString('base64'), format: 'png' }, method: 'text', no_background: true, description: `the same ${SUBJ} lying dead on its side on the ground, limp, the same colours and scale, nothing else appears in the frame` }, 10);
   if (r.ok) { note.calls.dead_pose = { job: r.res.background_job_id, balance_before: r.before.gens }; flush(); const j = await waitJob(r.res.background_job_id); save(pose, Buffer.from(j.last_response.images[0].base64, 'base64')); note.calls.dead_pose.usage = j.usage?.generations; flush(); }
   else { note.calls.dead_pose = { error: r.error.slice(0, 200) }; flush(); }
 }

@@ -1,0 +1,177 @@
+{
+ "conc": 2,
+ "jobs": {
+  "sump_slime-v3": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "sump_slime-v3",
+   "body": {
+    "description": "a low rounded mound of murky grey-brown sewer jelly with no face, a small rusted iron bar and a tiny old boot floating deep inside the middle of the jelly, wholly inside it, a wet pale highlight on its upper left, single color black outline, nothing else appears in the frame",
+    "name": "sump slime v3",
+    "view": "high top-down",
+    "image_size": {
+     "width": 48,
+     "height": 48
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "d2-b45/rot/south.png"
+     },
+     "size": {
+      "width": 48,
+      "height": 48
+     },
+     "usage_description": "the same kind of slime, the same shape, outline and size: only the colour and the things inside change"
+    }
+   }
+  },
+  "wagonmaster": {
+   "path": "/create-object-pro-flash",
+   "max": 30,
+   "out": "wagonmaster",
+   "body": {
+    "description": "the undead wagonmaster of a lost convoy, a gaunt dead man in a long road-stained coat and a wide hat, grey dead skin, a coiled whip in one hand and a rolled waybill in the other, standing, single color black outline, nothing else appears in the frame",
+    "name": "wagonmaster v1",
+    "view": "high top-down",
+    "image_size": {
+     "width": 64,
+     "height": 64
+    },
+    "n_directions": 8,
+    "target_palette": {
+     "colors": [
+      "#0b0a0c",
+      "#17141a",
+      "#231d1f",
+      "#2f2723",
+      "#3a3a3e",
+      "#4f4e52",
+      "#6a6865",
+      "#8a867d",
+      "#aaa49a",
+      "#2a1c14",
+      "#3d2a1d",
+      "#553a26",
+      "#6e4c30",
+      "#8a6440",
+      "#a88457",
+      "#c49a5c",
+      "#16241a",
+      "#1f3322",
+      "#2c4a2c",
+      "#3d6234",
+      "#557a3e",
+      "#73944c",
+      "#4a5a2a",
+      "#6b7a38",
+      "#c9bfa0",
+      "#e6dcbc",
+      "#1a2c44",
+      "#2b4a6a",
+      "#3e1216",
+      "#5e1a1f",
+      "#b5835f",
+      "#dcae86",
+      "#f2a03a",
+      "#ffd36a",
+      "#8e1f1f",
+      "#c23a2a",
+      "#4fa8e8",
+      "#a8e4ff",
+      "#7ccf4a",
+      "#e8c547",
+      "#4a2e18",
+      "#7a4f26",
+      "#a8743a",
+      "#cfa25c",
+      "#2c2e33",
+      "#4a4d54",
+      "#6e727a",
+      "#969aa1",
+      "#3a4652",
+      "#5c6c7a",
+      "#8a9aa8",
+      "#c4ccd2",
+      "#2e4a52",
+      "#4f7a80",
+      "#86b4b4",
+      "#c8e6e0"
+     ],
+     "name": "hr-world-56-v2"
+    },
+    "style_image": {
+     "image": {
+      "$file": "styles/drover64.png"
+     },
+     "size": {
+      "width": 64,
+      "height": 64
+     },
+     "usage_description": "style, outline, angle and size of the Ox Road folk"
+    }
+   }
+  }
+ }
+}

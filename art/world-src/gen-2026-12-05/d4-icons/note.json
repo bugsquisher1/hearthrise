@@ -314,12 +314,34 @@
    "usd": 0,
    "status": "completed",
    "usage": 10
+  },
+  "d4-heads45": {
+   "slots_n": 64,
+   "job": "011075e1-3aea-4604-8a0f-be662c7fe489",
+   "object": "f05345a7-7418-4e02-9ed1-f529e1139021",
+   "styles": [
+    "../../../assets/icons-bundle/pixel/heads/drain_rat.png",
+    "../../../assets/icons-bundle/pixel/heads/dire_gray.png",
+    "../../../assets/icons-bundle/pixel/heads/drover.png"
+   ],
+   "ids": [
+    "granary_rat",
+    "slime",
+    "sump_slime",
+    "wagonmaster"
+   ],
+   "slots": "slot i = ids[i % 4] for i < 64, rest from the description",
+   "balance_before": 3433,
+   "balance_after_submit": 3433,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
   }
  },
  "refused_free": [
   "{\"detail\":\"item_descriptions has 64 entries but the effective size 52 produces only 16 objects.\"}"
  ],
- "balance_after_all": 3610,
+ "balance_after_all": 3423,
  "override": {
   "cobalt_helm": "d4-cobalt-armor c00",
   "cobalt_platebody": "d4-cobalt-armor c01",
@@ -400,7 +422,11 @@
   "ember_necklace": "d4-shields c04",
   "wk_wheelbarrow": "d4-wheelbarrow c05",
   "cobalt_boots": "d4-cobalt-fix c00",
-  "cobalt_belt": "d4-cobalt-fix c33"
+  "cobalt_belt": "d4-cobalt-fix c33",
+  "granary_rat": "d4-heads45 c00",
+  "slime": "d4-heads45 c01",
+  "sump_slime": "d4-heads45 c02",
+  "wagonmaster": "d4-heads45 c03"
  },
  "lane": "batch 4 C: own PixelLab icons for the re-dyed placeholders (step-tier-icons, named-piece-icons, job-face-icons, twin-icons, ladder-icons DRAW lists) not already made in d2 (b48), 8 ids a call, plus the wheelbarrow in strict side view (style hf_wagon_tipped + cart_wheel)",
  "read": {
@@ -416,7 +442,8 @@
    "wolfram_belt": "a plain brown leather belt, little wolfram on it"
   },
   "wheelbarrow": "c05: side view, wheel and both legs on one ground line, level handles",
-  "cobalt_fix": "boots c00 a blue plate pair; belt c33 blue plates and a square buckle"
+  "cobalt_fix": "boots c00 a blue plate pair; belt c33 blue plates and a square buckle",
+  "heads45": "brief 45 row 8: granary rat (fat, yellow incisors, torn ear, not a hamster), slime (skull inside), sump slime (bar inside), wagonmaster (dead face under the hat); all row 0"
  },
  "picks": {
   "wk_wheelbarrow": "d4-wheelbarrow c05 (by eye)",
@@ -498,6 +525,10 @@
   "cobalt_shield": "d4-shields c01 (by eye)",
   "wolfram_shield": "d4-shields c02 (by eye)",
   "oak_crossbow": "d4-shields c03 (by eye)",
-  "ember_necklace": "d4-shields c04 (by eye)"
+  "ember_necklace": "d4-shields c04 (by eye)",
+  "granary_rat": "d4-heads45 c00 (by eye)",
+  "slime": "d4-heads45 c01 (by eye)",
+  "sump_slime": "d4-heads45 c02 (by eye)",
+  "wagonmaster": "d4-heads45 c03 (by eye)"
  }
 }

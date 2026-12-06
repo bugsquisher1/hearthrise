@@ -84,7 +84,71 @@
    "frames": 9,
    "done": true,
    "balance_after": 3756
+  },
+  "dawnward-east-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "526c7e31-8d43-423d-9a43-ecde233b7d19"
+    ]
+   ],
+   "balance_before": 3456,
+   "balance_after_submit": 3456,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3446
+  },
+  "sorcerer-west-pose": {
+   "path": "/edit-image-pro-flash",
+   "jobs": [
+    [
+     "one",
+     "15f72f1a-be09-4431-813a-7871656c61ac"
+    ]
+   ],
+   "balance_before": 3456,
+   "balance_after_submit": 3456,
+   "usage": 5,
+   "status": "completed",
+   "frames": 1,
+   "done": true,
+   "balance_after": 3446
+  },
+  "knight-attack-nw-r2": {
+   "path": "/objects/e6b1bc58-8481-40c0-b361-77f9eed15927/animations",
+   "jobs": [
+    [
+     "north-west",
+     "196f42bb-0a86-4979-85cd-fd31a82af2ff"
+    ]
+   ],
+   "object": "e6b1bc58-8481-40c0-b361-77f9eed15927",
+   "group": "1cb6b448-5f95-4f87-ab4a-a4293a43b305",
+   "balance_before": 3456,
+   "balance_after_submit": 3456,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 3445
   }
  },
- "balance_after_all": 3740
+ "balance_after_all": 3445,
+ "lane": "batch 4 A and B: two new south strike poses for the scripted facings (d4-script-attacks.mjs, script-note.json), the sorcerer west and dawnward east re-rolls, the Roost grass half",
+ "read": {
+  "flamebearer-south-pose2": "PASS: the right fist forward at the chest, foreshortened",
+  "emberkeeper-south-pose2": "PASS: the same",
+  "script facings": "all five read: still, strike pose on frames 2-5, still; the poses sit on the still's feet with no shift (the edit kept the canvas)",
+  "sorcerer-west-r3": "REJECT: the body now holds profile, but cyan specks still come off the crystal on frames 0-4",
+  "dawnward-east-r2": "REJECT: turns to face the viewer from frame 2",
+  "roost-grass": "REJECT: the chained rock came back a pale cobble (the base tile id did not hold the old rock) and the grass is a near-black mat",
+  "knight-attack-nw-r2": "PASS",
+  "sorcerer-west-pose": "PASS: staff thrust level in strict profile (the crystal keeps its own cyan, as in the still)",
+  "dawnward-east-pose": "PASS: mace raised overhead in strict profile"
+ },
+ "owed": "sorcerer west and dawnward east: lay them by script like the five (an edited strike pose, 5 each) rather than another clip roll",
+ "scripted_more": "sorcerer/west/script and dawnward/east/script laid like the five (script-note.json)"
 }

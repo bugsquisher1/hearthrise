@@ -20,7 +20,8 @@
 //   standing-walk    the standing rule's walk (src/core/talents.js standingBuild, hr_talent_standing's twin): off it is the build, on the
 //                    plan first then the road, never a vow, no road with no discipline, and walking at a then b is walking at b
 //   standing-both-paths  the rule on the real settle: a tank levels mid-span, 10-minute and 100-second windows play one hunt; a banked
-//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note)
+//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note);
+//                    a lone club hero crossing Level 11 spends on the bar's Power Strike, watched and closed alike (lane/talents-ux)
 //   no-build-no-change a hero with no build writes no field and reads the shared rows (the switch off plays as before)
 //
 // mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt/cast-targets.js src/core/hunt/conditions.js src/core/hunt-spawn.js
@@ -543,6 +544,18 @@ const cases = {
     if (sig(closed) !== sig(viewed)) return 'a Level\'s point under the standing rule played from two instants: 10-minute and 100-second windows played two hunts';
     if (sig(go({ auto: 'party' }, 600000, M.T.spendSuggested({}, 'shield', 'party', 60))) !== sig(closed)) return 'a banked tank with the rule on played otherwise than one already on the road';
     if (sig(go(null, 600000)) === sig(closed)) return 'CONTROL: the rule off played as the rule on (its idle points cost nothing)';
+    /* THE ROAD FOLLOWS THE BAR, BOTH PATHS (lane/talents-ux, QA pass 18 P2-4): a lone club hero crossing Level 11 under the rule, its tenth
+       point the bar's Power Strike (no longer Stagger's), played the same watched and closed, and as one handed that build */
+    const lone = (rule, windowMs, build, at) => P.run('wickstead', 10, ['melee_dps'], { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 0 }), start: () => ({ levelXp: at }), roads: () => build || {}, ...(rule ? { standing: () => rule } : {}) });
+    const cross = XP.charXpForLevel(11) - 300;
+    const cClosed = lone({ auto: 'party' }, 600000, null, cross), cViewed = lone({ auto: 'party' }, 100000, null, cross);
+    if (!(XP.charLevelFromXp(cClosed.members[0].levelXp) >= 11)) return 'CONTROL: the club hero never reached Level 11 inside the span';
+    if (sig(cClosed) !== sig(cViewed)) return 'the club hero\'s Level 11 point under the rule played two hunts watched and closed';
+    const at11 = XP.charXpForLevel(11);
+    const road11 = M.T.spendSuggested({}, 'club', 'party', 11);
+    if (!road11['power_strike.r1'] || road11['stagger.r1']) return 'the club\'s tenth point is not Power Strike\'s first stone: ' + JSON.stringify(road11);
+    if (sig(lone({ auto: 'party' }, 600000, null, at11)) !== sig(lone(null, 600000, road11, at11))) return 'a banked club hero with the rule on played otherwise than one handed the bar\'s road';
     return null;
   },
   'no-build-no-change': (M) => {

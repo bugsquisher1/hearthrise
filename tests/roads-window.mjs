@@ -58,6 +58,10 @@
 //   RW-18 A LENT MOVE'S PRICE (DISCOVERIES 2026-11-27, lane/borrow-price-card): a border town's card says each lent move's opening
 //         Level and its price from its band (src/core/talents.js borrowBand, the engine's own): Greater Mend "Opens at Level 120 ·
 //         −80% power", Shelter "Full power"; on the phone the line lies whole on the town's sheet
+//   RW-19 ONE CONTROL (QA pass 18 P2-1/P2-2, lane/talents-ux): the Character window's Talents tab and the map's band show the SAME
+//         toggle, "Spend as suggested: On" or "Off" from the server's `auto`; the tab's press is ONE hr_talent_auto_set (the one-shot
+//         hr_talent_spend_suggested is gone); the tab's Spent list names the server's roads and their points; while the hero hunts both
+//         are off with Not during a hunt beside them and a press sends nothing
 //
 // Exit: 0 green · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
@@ -518,6 +522,26 @@ async function checks(overrides, opts = {}) {
       await wait(page, ({ W }) => document.querySelector(W + ' [data-hs-act="rd-auto"]').getAttribute('aria-pressed') === 'false', { W }, 5000);
       a = calls(s, 'hr_talent_auto_set');
       if (a.length !== 2 || a[1].body.p_plan !== null) fails.push('RW-12 turning it off sent ' + JSON.stringify(a.map((c) => c.body.p_plan)));
+      /* RW-19: ONE CONTROL, ITS STATE IN ITS LABEL, AND WHAT IT SPENT (QA pass 18 P2-1/P2-2): the Talents tab's Spend as suggested is the
+         band's same toggle, both reading On or Off from the server's `auto`; the tab's press is ONE hr_talent_auto_set (never the one-shot
+         hr_talent_spend_suggested); the tab lists the server's spent roads */
+      const both = () => page.evaluate(({ W }) => {
+        const tab = document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]'), bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
+        return { tab: tab ? tab.textContent : null, tabPressed: tab ? tab.getAttribute('aria-pressed') : null, band: bandB ? bandB.textContent : null,
+          oneShot: !!document.querySelector('[data-hs-win="character"] [data-hs-act="tl-suggested"]'),
+          spent: [...document.querySelectorAll('[data-hs-win="character"] .hw-tl-spent li')].map((li) => li.innerText.replace(/\s+/g, ' ').trim()) };
+      }, { W });
+      await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
+      await page.waitForTimeout(250);
+      let one = await both();
+      if (one.oneShot || one.tab !== 'Spend as suggested: Off' || one.tabPressed !== 'false' || one.band !== 'Spend as suggested: Off') fails.push('RW-19 with the server\'s auto off the tab and the band read ' + JSON.stringify(one));
+      if (!(one.spent.length === 1 && /^Power Strike\b/.test(one.spent[0]) && /\b2 points\b/.test(one.spent[0]))) fails.push('RW-19 the tab\'s Spent list reads ' + JSON.stringify(one.spent));
+      await page.evaluate(() => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').click());
+      await wait(page, () => document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]').getAttribute('aria-pressed') === 'true', null, 5000);
+      one = await both();
+      a = calls(s, 'hr_talent_auto_set');
+      if (calls(s, 'hr_talent_spend_suggested').length || a.length !== 3 || a[2].body.p_plan !== 'party') fails.push('RW-19 the tab\'s press sent ' + JSON.stringify(s.calls.filter((c) => /^hr_talent/.test(c.name)).map((c) => c.name + ':' + c.body.p_plan)));
+      if (one.tab !== 'Spend as suggested: On' || one.band !== 'Spend as suggested: On') fails.push('RW-19 with the server\'s auto on the tab and the band read ' + JSON.stringify(one));
 
       /* RW-14: Find talent, by an option's name */
       await page.click(W + ' .rdw-find');
@@ -589,6 +613,26 @@ async function checks(overrides, opts = {}) {
         fails.push('RW-18 the border town\'s options read ' + JSON.stringify(lent));
       }
       if (errors.length) fails.push('RW-12 console errors: ' + errors.slice(0, 3).join(' | '));
+      await ctx.close();
+    }
+    /* RW-19, HUNTING: every Talents verb answers hunt_open while the hero hunts, so the tab's and the band's toggle are off, each with its
+       line beside it (Not during a hunt), and a press sends nothing */
+    {
+      const { ctx, page, s } = await open(SECTION(OWNED, LEVEL, pointsAt(LEVEL), { auto: 'party' }), undefined, false, { hunt: clone(BASE_ENV.hunt) });
+      await openMap(page);
+      await page.evaluate(() => document.querySelector('[data-hs-win="character"] .hw-tab[data-tab="talents"]').click());
+      await page.waitForTimeout(300);
+      const off = await page.evaluate(({ W }) => {
+        const tab = document.querySelector('[data-hs-win="character"] [data-hs-act="tl-auto"]'), bandB = document.querySelector(W + ' [data-hs-act="rd-auto"]');
+        if (tab) tab.click();
+        if (bandB) bandB.click();
+        return { tab: tab && [tab.textContent, tab.disabled], tabWhy: (document.querySelector('[data-hs-win="character"] .hw-tl-why') || {}).textContent,
+          band: bandB && [bandB.textContent, bandB.disabled], bandWhy: (document.querySelector(W + ' .rdw-auto-why') || {}).textContent };
+      }, { W });
+      await page.waitForTimeout(300);
+      if (!off.tab || off.tab[0] !== 'Spend as suggested: On' || off.tab[1] !== true || off.tabWhy !== 'Not during a hunt'
+        || !off.band || off.band[1] !== true || off.bandWhy !== 'Not during a hunt') fails.push('RW-19 while hunting the toggles read ' + JSON.stringify(off));
+      if (calls(s, 'hr_talent_auto_set').length) fails.push('RW-19 a press while hunting sent hr_talent_auto_set');
       await ctx.close();
     }
     /* RW-13: Plan route, then Spend on plan, at Level 6: 3 points left for a plan of 4. The company section still names an older plan

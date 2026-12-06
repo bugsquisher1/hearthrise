@@ -217,6 +217,16 @@
         "selftest": false,
         "runner": "by hand: node tests/day-skip-world.mjs --shots DIR"
       }
+    },
+    "work-board-world.mjs": {
+      "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a fresh account opens the Work window on the real play.html and hr-accrue engine over the replayed chain, picks a category and a job and starts it, and measures the Jobs board at 1280x720 and 922x423 (one scroll region, Start in view, scroll kept through the envelope). WB-DATA plants its own category gap.",
+      "owner": "art-director",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": true,
+        "runner": "by hand: node tests/work-board-world.mjs --shots DIR"
+      }
     }
   },
   "$proof_baseline_comment": [

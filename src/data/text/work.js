@@ -82,6 +82,9 @@ export const WORK_TEXT = Object.freeze({
   job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · {hours}',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs to unlock',
+  /* a job's line in the Jobs list (work-jobs.js pickWords): the running job's, and an open job that costs nothing */
+  jobs_working: 'Working',
+  jobs_free: 'Free',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'With daily blocks',
   /* the time left fits no try of this job (1109 work_cap need_ms) */

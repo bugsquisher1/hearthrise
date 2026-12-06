@@ -190,6 +190,8 @@ export const PREP_TEXT = Object.freeze({
   ready_bag: 'Bag: {used} of {cap} spaces',
   ready_short_bag: 'bag nearly full',
   ready_short_bag_full: 'bag full',
+  /* Before you go: an own hero the press sends whose bag is at the near-full line (src/shell/hunt-go.js beforeLines) */
+  go_bag_of: '{name}’s bag: {used} of {cap} spaces',
   ready_bar_later: 'Action bar: set when a hunt is picked',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',

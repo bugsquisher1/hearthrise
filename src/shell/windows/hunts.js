@@ -338,7 +338,7 @@ function patchPage(det, ctx, sc, v) {
   const setups = setupsOf(cs);
   const chosen = chosenOf(sc, setups, goAsOf(cs, r.hunt));
   const other = (setups || []).find((p) => p.preset === chosen && !p.inUse);
-  const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null });
+  const before = now ? [] : beforeLines(cs, { hunt: r.hunt, other: other ? other.name : null, going: goingOwn(ctx.peers(), cs, party, !!rejoin && rejoin === r.hunt) });
   const free = freeHeroes(cs, ctx.peers());
   patchGo(det, ctx, {
     setups, chosen, off: sc.pending || !!now || follower,

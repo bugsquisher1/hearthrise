@@ -463,35 +463,19 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134774,
-        "files": 20,
-        "rounds": 2,
-        "on": "2026-12-06",
-        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
-      },
-      {
-        "modules": 10,
-        "gzipBytes": 134775,
-        "files": 20,
-        "rounds": 2,
-        "on": "2026-12-06",
-        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
-      },
-      {
-        "modules": 10,
         "gzipBytes": 134777,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "lane/art-import-1206: the Titles tab's seven badges (src/shell/windows/character/title-art.js, 7 ids and one 32 px img cell on each title row) are the feature's own code in the game-half chunk, measured +0.1 KB gzip to town and the chunk split's rounding to sign-in; nothing a later import() could carry, the badge files load on use"
+        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
       },
       {
         "modules": 10,
-        "gzipBytes": 134848,
+        "gzipBytes": 134851,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
       }
     ],
     "town": [
@@ -1553,19 +1537,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 806029,
+        "gzipBytes": 805492,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/next-buy (12-targets 26.5 SG-1): the Shop's Buy tab names the goal: shop.js patchGoals and next-buy.js shopGoals/shopGoalsOf, two shop text rows (goal_head, goal_block) read at sign-in through the text table, three .hw-goal-row rules in windows.css; about 0.5 KB gzip on the town stage"
+        "why": "art import f5606527: drakehide icons, the Glade hunter's blind and 51 creature flinch clips in the world art manifests (bytes of manifest)"
       },
       {
         "modules": 19,
-        "gzipBytes": 806203,
+        "gzipBytes": 806058,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/next-buy (Shop next-buy line, SG-1) onto main with the atlas-split page-2 manifest; both lanes raised the ceiling on their own base"
+        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
       },
       {
         "modules": 19,
@@ -1573,23 +1557,39 @@
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "hunt-overlap S12: scene.js draws a monster straight north or south of a hero aside (display rule, +0.2 KB)"
+        "why": "merge of lane/sec-s80 (S-80 GO) onto main; re-measured on the merged tree"
       },
       {
         "modules": 19,
-        "gzipBytes": 806547,
+        "gzipBytes": 807497,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/art-import-1206: the Titles tab's seven badges (src/shell/windows/character/title-art.js, 7 ids and one 32 px img cell on each title row) are the feature's own code in the game-half chunk, measured +0.1 KB gzip to town and the chunk split's rounding to sign-in; nothing a later import() could carry, the badge files load on use"
+        "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
       },
       {
         "modules": 19,
-        "gzipBytes": 807773,
+        "gzipBytes": 807851,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+        "why": "view-movement: hunt scene/timeline fixes QA 12-06 #2 #6 #7 #8 (mid-step swing, far-correction fade, engaged-only S12, track pace)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807959,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: a monster's ranged shot draws a projectile (Tyler 12-06 kobolds), +0.1 KB"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808256,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
       }
     ]
   }

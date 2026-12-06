@@ -164,8 +164,11 @@
   .hw-cs-outfit { grid-template-columns: 1fr; }
   .hw-dl-head { grid-template-columns: 1fr 1fr; }
   /* the two sides stack on a phone sheet, each still read top to bottom; a press is a thumb tall */
-  /* five tabs share the 400 px sheet once the Faction tab shows: tighter padding keeps them on one row */
-  .hw-cs > .hw-tabs .hw-tab { padding: 4px 6px; }
+  /* the sheet's tabs wrap to a second row where one cannot hold them, each row's tabs sharing its width; all six (Faction and Talents shown)
+     stand three and three (fast-forward playtest 2026-12-06: at 750x342 and 667x375 Deaths ran out of the sheet). A thumb's height each. */
+  .hw-cs > .hw-tabs { flex-wrap: wrap; }
+  .hw-cs > .hw-tabs:not(:has(> .hw-tab[hidden])) { display: grid; grid-template-columns: repeat(3, 1fr); }
+  .hw-cs > .hw-tabs .hw-tab { flex: 1 0 auto; min-height: var(--tap); padding: 4px 6px; }
   .hfx-sides { grid-template-columns: 1fr; }
   .hfx-side + .hfx-side { padding-left: 2px; margin-left: 0; border-left: 0; border-top: 2px solid var(--steel-sep); }
   .hfx-side .hh-tool, .hw-cs-faction .hh-tool { min-height: 44px; }

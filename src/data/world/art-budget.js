@@ -252,3 +252,18 @@ export const atlasPaths = (set) => Object.freeze({
 export const sheetOf = (set, page) => (page > 1 ? set + '.' + page : set);
 /** Every sheet of a set's manifest, page 1 first. */
 export const sheetsOf = (manifest) => [manifest.set].concat((manifest.pages || []).map((_, i) => sheetOf(manifest.set, i + 2)));
+
+/* A SHEET'S IMAGE IS KEYED BY ITS OWN PIXELS (lane/portrait-facing 2026-12-06): an art import that lands without a version bump
+   ships a new manifest and a new sheet under the same ?v=, and the service worker and browser cache keep whichever they saw
+   first, so new rects were read off an old sheet (portraits drew fall frames, backs and empty cells). The image URL carries
+   the drift identity of the sheet its manifest describes, so a sheet always matches the rects that read it. */
+/** The set a sheet (`<set>` or `<set>.<n>`) belongs to, and its page counted from 1. */
+export const sheetSet = (sheet) => { const m = /^(.*)\.(\d+)$/.exec(sheet); return m ? { set: m[1], page: Number(m[2]) } : { set: sheet, page: 1 }; };
+/** The `pixels` hash of sheet `sheet` in its set's `manifest` ('' when the manifest has none for it). */
+export function sheetPixels(manifest, sheet) {
+  const { page } = sheetSet(sheet);
+  const meta = page > 1 ? ((manifest && manifest.pages) || [])[page - 2] : manifest;
+  return meta && typeof meta.pixels === 'string' ? meta.pixels : '';
+}
+/** The query a sheet's image is fetched with: the build's cache-buster and, when known, the first 16 hex of its pixel hash. */
+export const sheetQuery = (version, pixels) => '?v=' + version + (pixels ? '&px=' + pixels.slice(0, 16) : '');

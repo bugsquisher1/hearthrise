@@ -361,6 +361,14 @@ export const FACTION_DIR = 'assets/icons-bundle/pixel/factions/';
 export const FACTION_ART = Object.freeze(['first_flame', 'last_ember',
   'flamebearer', 'flamebearer_shield', 'flamebearer_light', 'emberkeeper', 'emberkeeper_lantern', 'emberkeeper_coal']);
 
+/* THE TITLES' BADGES (2026-12-06, art generation 2026-12-05 batch 2): one 32x32 pixel badge per title (src/data/titles.js TITLES), a thing of the
+   creature it is earned from (a rat's tail, a wolf's fang, the Warden's horn, a broken crown, a goblin's pot lid, the grate key, the slag hammer),
+   under assets/icons-bundle/pixel/titles/<title id>.png. PixelLab picks (art/world-src/gen-2026-12-05/b-icons/picks) finished by
+   tools/world-art/import-title-badges-2026-12-06.mjs; the Titles tab shows one beside each row (bits.js titleBadgeHtml). The ids are listed here,
+   not read from titles.js, which the page never imports; tests/pixel-icons.mjs holds this list to exactly the titles, a file for each. */
+export const TITLE_DIR = 'assets/icons-bundle/pixel/titles/';
+export const TITLE_ART = Object.freeze(['ratcatcher', 'wolfer', 'gamekeeper', 'knotcutter', 'potbreaker', 'grate_thief', 'cauldron_thief']);
+
 /* ICONS DRAWN BEFORE THEIR ITEM ROW LANDS (the Krell's Hold, Muster Barrows and Hask's Ford drops, the Pyre Field's shroud pin),
    imported from art/world-src/gen-2026-11-12 by tools/world-art/import-heads-icons-2026-11-12.mjs. They sit under items/ like
    every item icon; tests/pixel-icons.mjs requires the file for each and does not call it an orphan. Delete an id here the day its

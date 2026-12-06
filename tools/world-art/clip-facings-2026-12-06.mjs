@@ -6,6 +6,8 @@
 // already draws keeps its shipped clip. Left out: the twin bodies barrow_pikeman, cairn_wight and provost (a recolour), the rat's north flinch.
 export const FACINGS_GEN = 'art/world-src/gen-2026-12-05/';
 export const D6_CLIPS = Object.freeze([
+  ['hunt', 'slime', 'attack', 'n', 'd7-a/slime/attack/north', [0, 1, 2, 3, 4, 5]],
+  ['hunt', 'rat_king', 'attack', 's', 'd7-a/rat_king/attack/south', [0, 2, 3, 4, 5, 6]],
   ['slake', 'greened_pikeman', 'hit', 'e', 'd5-hits2/greened_pikeman/east', [0, 1, 2, 3, 4]],
   ['slake', 'greened_pikeman', 'hit', 'n', 'd5-hits2/greened_pikeman/north', [0, 1, 2, 3, 4]],
   ['slake', 'greened_pikeman', 'hit', 'ne', 'd5-hits2/greened_pikeman/north-east', [0, 1, 2, 3, 4]],

@@ -20,8 +20,11 @@ const GEN = 'art/world-src/gen-2026-12-05/';
 const frames = (dir) => readdirSync(dir).filter((f) => /^\d+\.png$/.test(f)).sort((a, b) => parseInt(a) - parseInt(b)).map((f) => decodePNG(readFileSync(dir + '/' + f)));
 const diff = (a, b) => { let n = 0; for (let i = 3; i < a.data.length; i += 4) if ((a.data[i] >= 128) !== (b.data[i] >= 128) || (a.data[i] >= 128 && (a.data[i - 3] !== b.data[i - 3] || a.data[i - 2] !== b.data[i - 2]))) n++; return n; };
 
+/* batch 7's two swings (d7-a, read at x3): the slime from behind, rearing then slamming flat (frames 0-5, the slam on index 3); the Rat King's sceptre swung down from the south (the blow on raw 4; its last two frames hold the sceptre across, so the fall back to stance is the idle's) */
+const D7 = [['hunt', 'slime', 'attack', 'n', 'd7-a/slime/attack/north', [0, 1, 2, 3, 4, 5]], ['hunt', 'rat_king', 'attack', 's', 'd7-a/rat_king/attack/south', [0, 2, 3, 4, 5, 6]]];
+
 export function rowsOf(list) {
-  const out = [];
+  const out = [...D7];
   for (const r of list.rows) {
     if (r.verdict !== 'pass' || SKIP.has(r.id + '/' + r.clip) || SKIP.has(r.id + '/' + r.clip + '/' + r.facing)) continue;
     const sc = JSON.parse(readFileSync(`art/world/${r.set}/${r.id}.json`, 'utf8'));
@@ -59,6 +62,22 @@ if (isMain(import.meta.url)) {
 export const FACINGS_GEN = 'art/world-src/gen-2026-12-05/';
 export const D6_CLIPS = Object.freeze([
 `;
-  writeFileSync('tools/world-art/clip-facings-2026-12-06.mjs', head + body + '\n]);\n');
+  const tail = `]);
+
+const FPS = { hit: 12, attack: 10, death: 10 };
+/** The tables' rows with these facings added: a facing a row already draws keeps its shipped clip; a body with no row gets one. Pure. */
+export function withFacings(tables, extra = D6_CLIPS) {
+  const rows = tables.map((r) => ({ ...r, clips: { ...r.clips } }));
+  for (const [set, id, clip, f, dir, lay] of extra) {
+    let row = rows.find((r) => r.set === set && r.id === id);
+    if (!row) rows.push(row = { set, id, clips: {} });
+    const c = row.clips[clip] ? { ...row.clips[clip], dirs: { ...row.clips[clip].dirs } } : { fps: FPS[clip], ...(clip === 'attack' ? { hit: 3 } : {}), dirs: {} };
+    if (!c.dirs[f]) c.dirs[f] = { dir: FACINGS_GEN + dir, lay };
+    row.clips[clip] = c;
+  }
+  return rows;
+}
+`;
+  writeFileSync('tools/world-art/clip-facings-2026-12-06.mjs', head + body + '\n' + tail);
   console.log(rows.length + ' rows');
 }

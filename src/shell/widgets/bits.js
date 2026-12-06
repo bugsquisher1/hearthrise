@@ -11,7 +11,7 @@ import { DRINK_ITEMS } from '../../data/drinks.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { SKILLS_DEF } from '../../data/skills.js';
 import { TRADES } from '../../data/trades.js';
-import { PIXEL_DIR, ABILITY_DIR, ABILITY_ART, SUPPLY_DIR, SUPPLY_ART_AHEAD, FACTION_DIR, FACTION_ART } from '../../data/item-art.js';
+import { PIXEL_DIR, ABILITY_DIR, ABILITY_ART, SUPPLY_DIR, SUPPLY_ART_AHEAD, FACTION_DIR, FACTION_ART, TITLE_DIR, TITLE_ART } from '../../data/item-art.js';
 import { BASIC_INDEX } from '../../data/supply-basics.js';
 import { SIGNATURES } from '../../data/signatures.js';
 import { ROLE_GLYPH } from '../../data/hunt-hud.js';
@@ -111,6 +111,12 @@ export function itemIconHtml(glyphs, item, fallback) {
 export function factionIconHtml(glyphs, id) {
   if (FACTION_ART.includes(id)) return '<img class="hh-icon" src="' + esc(FACTION_DIR + id + '.png') + '" alt="" width="32" height="32" decoding="async">';
   return '<span class="hh-icon is-glyph">' + glyphSvg(glyphs, 'uiFlame') + '</span>';
+}
+
+/** A title's 32 px pixel badge at x2 (src/data/item-art.js TITLE_ART), or a crown glyph for a title this client has no art for (one the server added since). */
+export function titleBadgeHtml(glyphs, id) {
+  if (TITLE_ART.includes(id)) return '<img class="hh-icon" src="' + esc(TITLE_DIR + id + '.png') + '" alt="" width="32" height="32" decoding="async">';
+  return '<span class="hh-icon is-glyph">' + glyphSvg(glyphs, 'uiCrown') + '</span>';
 }
 
 /* A glyph for an ability with no pixel tile yet, and for the slot kinds that name no one item. */

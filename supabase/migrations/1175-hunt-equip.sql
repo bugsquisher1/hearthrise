@@ -6,7 +6,7 @@
 -- STATUS: supabase/migration-notes/1175-hunt-equip.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, after 1129-carry-horizon.sql (whose
 --   hr_hunt_carry_land it restates; §0 refuses any other image). Applied as ONE transaction by the apply tool; never begin/commit here.
---   Ends with its §4 self-check.
+--   Ends with its §5 self-check.
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): 13-security-list.md S-81 (it moves a hero's gear between its bag, a pending line and its worn set).
 -- EDGE: none. The engine reads the worn set fresh at every settle (hr_hunt_member_state `equipment`, combat-sim.js syncUnit at every
 --   boundary) and already cuts a window at the session's next carry (hr_hunt_member_read carry_at_ms, hunt-settle.js carryStopMs): a piece

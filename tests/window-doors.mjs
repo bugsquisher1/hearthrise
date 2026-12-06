@@ -6,11 +6,11 @@
 //   node tests/window-doors.mjs --mutate   every planted defect must turn a NAMED rule red (stopping at the first; tests/_mutant-verdict.mjs),
 //                                          each over the blocks of the rule its name starts with (tests/_alpha-windows.mjs runs)
 //
-// ci-step: in-page-59 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs and the Crier's bar load on their first open, on the tab their press asked for, and a lost file is asked for again
+// ci-step: in-page-59 | The Market, the Tower, a climb's end card, the Clan, the House, Settings, Friends, Inspect, Report a problem, the Outfit and Faction tabs, the Crier's bar and Configure action load on their first open, on the tab their press asked for, and a lost file is asked for again; the items' flavour lines come once the town is up
 // ci-run: node tests/window-doors.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/window-doors.mjs --mutate
 //
-// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js
+// mutant-anchors: src/shell/window-door.js src/shell/window-manager.js src/shell/body-loader.js src/utils/late-import.js src/shell/windows/market-door.js src/shell/windows/market/state.js src/shell/windows/climb-card-door.js src/shell/renderers.js src/shell/windows/training-door.js src/shell/windows/havora-door.js src/shell/windows/havora/index.js src/shell/windows/house.js src/shell/windows/settings.js src/shell/windows/settings-door.js src/shell/windows/report.js src/shell/windows/report-door.js src/shell/windows/friends.js src/shell/windows/inspect.js src/shell/windows/inspect-door.js src/shell/windows/character/index.js src/shell/windows/chat-crier-door.js src/shell/windows/configure-action-door.js src/shell/item-flavour-door.js
 //
 // The real play.html on the alpha windows' harness (tests/_alpha-windows.mjs: supabase-js and the REST paths stubbed): the real
 // presses, with one file of the window lost once. That the town loads none of it is tests/module-preload.mjs MP-7's and the site
@@ -43,12 +43,20 @@
 //   WD-FACTION the Faction tab (its section sent) with faction.js lost once, then the side's name
 //   WD-CRIER   the chat's Crier button with chat-crier.js lost once, then the bar at the server's price, its press heard, the button shuts it.
 //              Shut while it loads it stays shut, and opens again
+//   WD-CONFIG  an action bar slot as Configure action's first open with action-table.js lost once, then the window; shut and opened again it is
+//              the window at once, on the slot's own tab (the view the last opening left is forgotten through the door)
+//   WD-FLAVOUR the items' flavour lines (src/shell/item-flavour-door.js): the town asks for them by itself once it is up; a card drawn while
+//              they are on their way has no flavour line, and once they came the same card has its line
 // ════════════════════════════════════════════════════════════════════════
 import { clone, pageRun, openWin, reloadAndPlay, wait, plain, mutate } from './_alpha-windows.mjs';
 import { pressBar } from './_bar.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT } from './_client-harness.mjs';
+import { pathToFileURL } from 'node:url';
+
+/* the copper ore's flavour line, as the lines' own module says it */
+const COPPER_LINE = (await import(pathToFileURL(join(ROOT, 'src/data/item-descriptions.js')).href)).ITEM_DESC.copper_ore;
 
 const LIST = { id: 'aaaaaaaa-0000-4000-8000-000000000001', item_id: 'copper_ore', qty: 5, each: 12, from: 'Wren' };
 const CLAN_ID = 'cccccccc-0000-4000-8000-000000000001';
@@ -85,7 +93,7 @@ const SOCIAL = { ok: true, online: 2, online_players: 2, friends: [{ id: WREN, n
 const withTower = (e) => { inTown(e); e.tower = tower(); e.entry_gates = GATES; };
 
 /* what the page holds of the windows behind a door (any request it has made, a preload too) */
-const BEHIND = /\/src\/shell\/(windows\/(market\/|tower(-chest|-catacombs)?\.js|clan\.js|training\.js|havora\/|house(-dummy)?\.js|settings\.js|report\.js|friends\.js|block-list\.js|inspect\.js)|hearth-fire\.js|market-model\.js|report-model\.js|tower-(stage|end-card)\.js)/;
+const BEHIND = /\/src\/shell\/(windows\/(market\/|tower(-chest|-catacombs)?\.js|clan\.js|training\.js|havora\/|house(-dummy)?\.js|settings\.js|report\.js|friends\.js|block-list\.js|inspect\.js|configure-(action|runes)\.js)|hearth-fire\.js|market-model\.js|report-model\.js|action-table\.js|tower-(stage|end-card)\.js)/;
 const held = (page) => page.evaluate((re) => performance.getEntriesByType('resource').map((r) => r.name).filter((n) => new RegExp(re).test(n)), BEHIND.source);
 const tabOn = (page, win) => page.evaluate((w) => { const t = document.querySelector('[data-hs-win="' + w + '"] .hw-tab[aria-selected="true"]'); return t ? t.getAttribute('data-tab') : null; }, win);
 const catOn = (page) => page.evaluate(() => { const t = document.querySelector('[data-hs-win="settings"] .st-tab.is-on'); return t ? t.getAttribute('data-cat') : null; });
@@ -628,6 +636,66 @@ export async function checks(overrides, shots, opts = {}) {
       }
       await ctx.close();
     }
+    if (runs('WD-CONFIG')) { // WD-CONFIG
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown });
+      const CA = '[data-hs-win="configure-action"]';
+      const tabOf = () => page.evaluate((q) => { const t = document.querySelector(q + ' .ca-tab[aria-selected="true"]'); return t ? t.getAttribute('data-tab') : null; }, CA);
+      if (!up || !(await wait(page, () => document.querySelector('.hb-slot[data-slot="5"]'), null, 6000))) fails.push('HARNESS WD-CONFIG the action bar did not mount');
+      else {
+        const had = (await held(page)).filter((n) => /configure-(action|runes)\.js|action-table\.js/.test(n));
+        if (had.length) fails.push('WD-CONFIG the town holds ' + had.join(' ') + ' of a window nobody opened');
+        const lost = await lose(page, 'src/shell/action-table.js');
+        await page.click('.hb-slot[data-slot="5"]');
+        if (!(await says(page, 'configure-action', LOST, 4000))) fails.push('WD-CONFIG a lost file reads ' + await bodyText(page, 'configure-action'));
+        if (!(await wait(page, (q) => document.querySelector(q + ' .ca-tab'), CA, 12000))) fails.push('WD-CONFIG Configure action never came after action-table.js was lost once (' + lost.asks + ' asks)');
+        else {
+          /* a slot opened afresh opens on its own tab: the view the window kept is forgotten through the door (resetConfigureView) */
+          await page.click(CA + ' .ca-tab[data-tab="ammo"]');
+          await wait(page, (q) => document.querySelector(q + ' .ca-tab[data-tab="ammo"][aria-selected="true"]'), CA, 3000);
+          await shutWin(page, 'configure-action');
+          await page.click('.hb-slot[data-slot="5"]');
+          const second = await page.evaluate((q) => [!!document.querySelector(q + ' .ca-tab'), !!document.querySelector(q + ' [data-hs-door]')], CA);
+          if (JSON.stringify(second) !== '[true,false]') fails.push('WD-CONFIG opened again it shows ' + JSON.stringify(second));
+          if ((await tabOf()) === 'ammo') fails.push('WD-CONFIG a slot opened again keeps the tab the last opening left (the window\'s view was not forgotten)');
+        }
+        if (lost.again.length) fails.push('WD-CONFIG modules the page held were fetched again: ' + lost.again.slice(0, 3).join(' '));
+        const bad = errors.filter((e) => !/action-table|ERR_FAILED|Failed to fetch/.test(e));
+        if (bad.length) fails.push('WD-CONFIG console errors: ' + bad.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
+    if (runs('WD-FLAVOUR')) { // WD-FLAVOUR
+      let go = () => {}, asks = 0;
+      const { ctx, page, up, errors } = await open({ mutateEnv: inTown, before: async (p) => {
+        p.on('request', (r) => { if (/\/src\/data\/item-descriptions\.js/.test(r.url())) asks++; });
+        go = await hold(p, 'src/data/item-descriptions.js');
+      } });
+      const POCKET = '[data-hs-win="inventory"] .hw-pocket[data-item="copper_ore"]';
+      const flavour = () => page.evaluate(() => { const t = document.querySelector('.hw-tip.is-on'); return t ? ((t.querySelector('.hw-tip-flavour') || {}).textContent || '') : null; });
+      const hover = async () => { await page.mouse.move(2, 2); await page.waitForTimeout(150); await page.hover(POCKET); await page.waitForTimeout(150); };
+      if (!up) fails.push('HARNESS WD-FLAVOUR the screen did not mount');
+      else {
+        /* the town asks for the lines by itself once it is up, before any card wants one */
+        for (const t0 = Date.now(); !asks && Date.now() - t0 < 9000;) await page.waitForTimeout(100);
+        if (!asks) fails.push('WD-FLAVOUR the town never asked for the flavour lines once it was up');
+        if (!(await openWin(page, 'b', 'inventory'))) fails.push('HARNESS WD-FLAVOUR the Inventory did not open');
+        else {
+          await hover();
+          const before = await flavour();
+          if (before === null) fails.push('HARNESS WD-FLAVOUR the copper ore\'s card did not show');
+          else if (before !== '') fails.push('WD-FLAVOUR a card drawn before the lines came reads a flavour line: ' + JSON.stringify(before));
+          const came = page.waitForResponse(/\/src\/data\/item-descriptions\.js/, { timeout: 9000 }).then(() => true, () => false);
+          go();
+          await came;
+          await page.waitForTimeout(300);
+          await hover();
+          const after = await flavour();
+          if (after !== COPPER_LINE) fails.push('WD-FLAVOUR once the lines came the same card reads ' + JSON.stringify(after) + ', want ' + JSON.stringify(COPPER_LINE));
+        }
+        if (errors.length) fails.push('WD-FLAVOUR console errors: ' + errors.slice(0, 3).join(' | '));
+      }
+      await ctx.close();
+    }
   });
 }
 
@@ -665,10 +733,16 @@ const MUTANTS = [
   ['WD-FACTION its door fetches a file that is not there', 'src/shell/windows/character/index.js', "new URL('./faction.js'", "new URL('./factions.js'"],
   ['WD-CRIER its door fetches a file that is not there', 'src/shell/windows/chat-crier-door.js', "new URL('./chat-crier.js'", "new URL('./crier.js'"],
   ['WD-CRIER its button never shuts the bar', 'src/shell/windows/chat-crier-door.js', '  if (OPEN.has(body)) OPEN.delete(body); else OPEN.add(body);', '  OPEN.add(body);'],
+  ['WD-CONFIG Configure action loads with the town', 'src/shell/renderers.js', "import { renderConfigureAction } from './windows/configure-action-door.js';", "import { renderConfigureAction } from './windows/configure-action.js';"],
+  ['WD-CONFIG its door fetches a file that is not there', 'src/shell/windows/configure-action-door.js', "new URL('./configure-action.js'", "new URL('./configure-actions.js'"],
+  ['WD-CONFIG a slot opened again keeps its last view', 'src/shell/windows/configure-action-door.js', 'if (body) body.resetConfigureView(cs);', 'void cs;'],
+  ['WD-FLAVOUR the lines wait for a card', 'src/shell/item-flavour-door.js', 'if (page) {', 'if (false) {'],
+  ['WD-FLAVOUR the drawn card is kept after the lines came', 'src/shell/item-flavour-door.js', "    if (doc) for (const el of doc.querySelectorAll('.hw-tip')) el.removeAttribute('data-for');\n", ''],
+  ['WD-FLAVOUR its door fetches a file that is not there', 'src/shell/item-flavour-door.js', "new URL('../data/item-descriptions.js'", "new URL('../data/item-description.js'"],
 ];
 /* a close forgets the tab twice (as it starts to slide out, and as it is dropped): the planted defect is in both */
 const COMPANION = { 'WD-SHUT a tab asked for outlives its window': ['src/shell/window-manager.js', '    tabWanted.delete(id);\n    if (rows.get(id).startsOpen)', '    if (rows.get(id).startsOpen)'] };
 
-const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs and the Crier\'s bar load on their first open, where their press said, and a lost file is asked for again',
+const G = { guard: 'tests/window-doors.mjs', green: 'the Market, the Tower, a climb\'s end card, Training, Havora, the Clan, the House, Settings, Report a problem, Friends, Inspect, the Outfit and Faction tabs, the Crier\'s bar and Configure action load on their first open, where their press said, and a lost file is asked for again; the items\' flavour lines come once the town is up',
   pure: null, checks, mutants: MUTANTS, companion: COMPANION, judges: {} };
 process.exit(process.argv.includes('--mutate') ? await mutate(G) : await plain(G));

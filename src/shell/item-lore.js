@@ -15,7 +15,7 @@
 //   usesOf(id)      ["Used in Cooking: Wheat Bread", "Eat to heal 18 health"]
 //   saleWords(id)   who won't buy it: "" or "For your own use. ..."
 //   needOf(id, sk, lv)  "Needs Melee 30 — you have 20" / "Needs Level 30 — you're 28", against the server's numbers
-//   flavourOf(id)   the item's one-line description, or ''
+//   flavourOf(id)   the item's one-line description, or '' (and '' until the lines have come: ./item-flavour-door.js)
 //   groundEdgeWords(id, hunt)  what the piece does on ONE ground, from the monsters there: its bane and its element resistance against
 //                   the kinds and the spells on that ground, or null when it does nothing special there (a bane's own number is on the
 //                   card's stat lines: bag-model.js statLines)
@@ -32,7 +32,8 @@ import { TRADES } from '../data/trades.js';
 import { jobRecipes } from '../core/trades.js';
 import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
-import { ITEM_DESC } from '../data/item-descriptions.js';
+/* the flavour lines load by URL, once the town is up (./item-flavour-door.js): never on the town's boot path */
+import { flavourLine } from './item-flavour-door.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
@@ -373,5 +374,5 @@ export function possiblePerksOf(id) {
 
 /** The item's description line, or ''. */
 export function flavourOf(id) {
-  return ITEM_DESC[id] || DRINK_DESC[id] || '';
+  return flavourLine(id) || DRINK_DESC[id] || '';
 }

@@ -222,6 +222,8 @@ export async function pageRun(overrides, shots, { stopAtFirst = false, rules = n
     /* a case's cards read are the ACCOUNT's now (1039): the coach's reads go to the account's row, the rest of the residue stays the hero's */
     if (o.residue && o.residue.coach && Array.isArray(o.residue.coach.read)) s.coach = { read: o.residue.coach.read.slice(), taught: [], v: 1 };
     await stub(page, s);
+    /* a case's own routes, set before the page asks for anything (a file held or lost from the first load on) */
+    if (o.before) await o.before(page);
     const up = await signInAndPlay(page, base);
     return { ctx, page, errors, s, up };
   };

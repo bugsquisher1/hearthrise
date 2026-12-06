@@ -444,6 +444,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134694,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -1478,6 +1486,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 803865,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
       }
     ]
   }

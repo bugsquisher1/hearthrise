@@ -121,6 +121,13 @@ export const ON_NEED = Object.freeze({
   'src/session/carry-over.js': 'Carry over\'s quotes and press, loaded with it',
   'src/shell/windows/character/talents.js': 'the Talents tab\'s card: src/shell/windows/character/talents-door.js loads it the first time the tab is shown',
   'src/session/talent-intents.js': 'the talents\' intents, loaded with the tab\'s card, the Roads map or Share plan',
+  'src/data/item-descriptions.js': 'the items\' flavour lines: src/shell/item-flavour-door.js loads them once the town is idle, or for the first card that wants one',
+  'src/data/style-gear.js': 'the style gear\'s rows and lines, read only by the flavour lines',
+  'src/shell/windows/configure-action.js': 'Configure action: src/shell/windows/configure-action-door.js loads it the first time a bar slot opens it',
+  'src/shell/windows/configure-runes.js': 'a rune spell\'s supply block, loaded with Configure action',
+  'src/shell/action-table.js': 'Configure action\'s rows table, loaded with it',
+  'src/core/hunt/pull-cycle.js': 'the hunt\'s hardest blow, which Configure action\'s heal warning reads (the engine\'s too)',
+  'src/core/hunt/roles.js': 'the pull cycle\'s roles, loaded with it (the engine\'s too)',
 });
 
 /* Line-start import/export statements with a `from` (multi-line named lists included), bare

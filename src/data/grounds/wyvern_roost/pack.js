@@ -19,7 +19,7 @@
 // pays in coin, Dragon Bones (Hearth fuel, Inner Flame 35) and Dragon Scales (Hearth fuel, Inner Flame 79, their only use now), two rows
 // that had no source in the game. Each body drops one imbuement item. The odds are the band's (no gear to fit).
 import { definePack, box } from '../shape.js';
-import map from './map.js';
+import map from './grid.js';
 
 const FL = 'wyvern_fledgling', LW = 'ledge_wyvern', BW = 'bull_wyvern', CW = 'crag_wyvern', BR = 'brood_wyvern';
 

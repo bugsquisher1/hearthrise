@@ -241,8 +241,8 @@ function memberOf(M, user, seat, role, level) {
     skills: { melee: M.XP.skillXpForLevel('melee', L), defense: M.XP.skillXpForLevel('defense', L), ranged: M.XP.skillXpForLevel('ranged', L), magic: 0, inner_flame: 0 },
     levelXp: M.XP.charXpForLevel(L), xpFrac: null, hp: 1e6, gold: 500, equipment: role === 'tank' ? { weapon, shield: 'practice_shield' } : { weapon }, inventory: {}, buffs: [], perks: null,
     deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false,
-    /* THE PARTY'S ONE RULE said All come home (1093-party-rule.sql: the leader's line, read into every hero's leaveTogether),
-       so a partner's death sends this hero home (LV-Q, LV-E). */
+    /* THE PARTY'S ONE RULE said All come home (1093-party-rule.sql: the leader's line, read into every hero's leaveTogether); a partner's
+       death sends nobody home since lane/bag-full-party (hunt-sessions.js ENDS_ALONE), so LV-E ends its viewer by its own stamina. */
     /* (the SHIELD makes the tank, Tyler 2026-10-23: a tank's key is the shield's, a sword alone plays Melee damage) */
     hero: M.SPAWN.heroSetup({ weaponType: role === 'ranger' ? 'ranged' : role === 'melee_dps' ? 'hammer' : 'shield', options: {}, bar: [], partyRoles: ['tank', 'melee_dps'], leaveTogether: true }),
   };
@@ -1256,9 +1256,10 @@ function rules(M) {
 
   { // LV-Q: ONE DEATH STOPS THE WHOLE PARTY AT ONCE (Tyler 2026-10-19; live v0.2.23, Andy: "2nd char starts to run
     // away after death"). A duo whose tank falls (Andy's was a Sewer duo at 8): from the sub-step the tank dies nobody acts again
-    // (the party's hunt ends at each member's next boundary). Before: the ranger, alone and targeted, kited 5 tiles
-    // away for the rest of the swing and could take blows the death had already ended. BROWSER CLOSED: the server's
-    // commits; VIEWED: the live engine's fed swings (LV-D: the same).
+    // for the rest of that swing (the fallen hero's hunt ends at its next boundary; the survivor hunts on from the next swing, a death
+    // sends only that hero home since lane/bag-full-party). Before: the ranger, alone and targeted, kited 5 tiles away for the rest
+    // of the swing and could take blows the death had already ended. BROWSER CLOSED: the server's commits; VIEWED: the live engine's
+    // fed swings (LV-D: the same).
     // THE DEADLY CASE IS BUILT HERE, FROM DATA (lane/b-ground-formula-fix): the formula made the Sewer a gentle ground (no blow
     // passes 10% of its floor hero's HP, balance-sheet.js), and Andy's duo at 14 no longer fell in 10 minutes. So the rule
     // no longer leans on how hard a ground's rows hit: for this case only (a what-if on the engine's own rows, put back after,
@@ -1275,18 +1276,22 @@ function rules(M) {
     const tankHp = deadly.hp;
     deadly.put();
     try {
+      /* what the party did after the death, inside the death's own swing (to the next boundary on the duo's one clock) */
+      const tick = M.CB.tickMs;
       const after = (steps, events, ids) => {
         const death = events.find((e) => e.type === 'kill' && ids.includes(e.t));
         if (!death) return null;
-        return { at: death.atMs - T0, steps: steps.filter((s) => ids.includes(s.u) && s.atMs > death.atMs).length,
-          blows: events.filter((e) => e.atMs > death.atMs && (ids.includes(e.u) || ids.includes(e.t))).length };
+        const end = T0 + (Math.floor((death.atMs - T0) / tick) + 1) * tick;
+        const inSwing = (t) => t > death.atMs && t < end;
+        return { at: death.atMs - T0, steps: steps.filter((s) => ids.includes(s.u) && inSwing(s.atMs)).length,
+          blows: events.filter((e) => inSwing(e.atMs) && (ids.includes(e.u) || ids.includes(e.t))).length };
       };
       const mis = mk();
       const srv = server(M, mis, { hunt: HUNT });
       const steps = [], events = [];
       let ids = [];
       /* the first commit is one swing long, so both heroes are named before any death (a fast one fell inside a first 10 s commit, unnamed) */
-      for (let t = T0 + 2000; t <= T0 + 600000 && !mis.every((m) => m.unitId === null && m.huntSession.swingIndex > 0); t += t === T0 + 2000 ? 8000 : 10000) {
+      for (let t = T0 + 2000; t <= T0 + 600000 && !mis.some((m) => m.unitId === null && m.huntSession.swingIndex > 0) && !after(steps, events, ids); t += t === T0 + 2000 ? 8000 : 10000) {
         const c = srv.commit(t);
         if (!ids.length) ids = mis.map((m) => m.unitId);
         if (c) { steps.push(...c.tl.hunt_track); events.push(...c.tl.hunt_events); }
@@ -1299,8 +1304,8 @@ function rules(M) {
       const viewed = after(v.fed.steps, v.fed.events, vids);
       console.log(`  LV-Q a Sewer duo's tank falls at ${closed && closed.at} ms (blows to a 1/${SHARE} of its ${tankHp} HP): after it, closed ${closed && closed.steps} hero steps / ${closed && closed.blows} blows, viewed ${viewed && viewed.steps} / ${viewed && viewed.blows}`);
       ok('LV-Q', !!closed && !!viewed, 'the duo never lost a hero in 10 minutes (the rule needs a death)');
-      ok('LV-Q', closed && closed.steps === 0 && closed.blows === 0, `browser closed: after the death the party took ${closed && closed.steps} steps and ${closed && closed.blows} blows`);
-      ok('LV-Q', viewed && viewed.steps === 0 && viewed.blows === 0, `viewed: after the death the party took ${viewed && viewed.steps} steps and ${viewed && viewed.blows} blows on screen`);
+      ok('LV-Q', closed && closed.steps === 0 && closed.blows === 0, `browser closed: in the death's swing the party took ${closed && closed.steps} steps and ${closed && closed.blows} blows after it`);
+      ok('LV-Q', viewed && viewed.steps === 0 && viewed.blows === 0, `viewed: in the death's swing the party took ${viewed && viewed.steps} steps and ${viewed && viewed.blows} blows on screen after it`);
     } finally {
       deadly.back();
     }
@@ -1316,10 +1321,15 @@ function rules(M) {
     for (const m of mis) m.huntId = 'coppercap_warrens';
     mis[0].hp = 30;
     const where = M.HG.huntGroundOf('coppercap_warrens');
-    const ctl = M.AC.accrueHunt({ instance: { id: 'i-live', nextSwingAtMs: T0, world: null, worldSwing: 0 }, window: { fromMs: T0, toMs: T0 + 16000 },
+    const accrue = () => M.AC.accrueHunt({ instance: { id: 'i-live', nextSwingAtMs: T0, world: null, worldSwing: 0 }, window: { fromMs: T0, toMs: T0 + 16000 },
       secret: SECRET, ground: where.ground, grid: where.grid, items: M.ITEMS, monsters: M.MONSTERS, members: clone(mis) });
+    /* THE VIEWER'S OWN END AT THE BOUNDARY THE TANK'S DEATH ENDS AT (a death sends only the tank home since lane/bag-full-party,
+       hunt-sessions.js ENDS_ALONE): its stamina runs out exactly there, read off the same hunt with no limit */
+    const fell = (accrue().members.find((p) => p.key === mis[0].key) || { hunt: {} }).hunt.ended;
+    if (fell && fell.reason === 'died') mis[1].huntSession.staminaMs = Date.parse(fell.at) - T0;
+    const ctl = accrue();
     const why = ctl.members.map((p) => p.hunt && p.hunt.ended && p.hunt.ended.reason).join(',');
-    ok('LV-E', why === 'died,party_member_died', `the fixture's tank did not die with its partner's hunt ended after it (ends: ${why})`);
+    ok('LV-E', why === 'died,stamina', `the fixture's tank did not die with its partner's own hunt ended beside it (ends: ${why})`);
     const code = `
       import { pathToFileURL } from 'node:url';
       import { join } from 'node:path';
@@ -1373,12 +1383,15 @@ function rules(M) {
     if (!r) ok('LV-E', false, ch.error && ch.error.code === 'ETIMEDOUT' ? 'the live view froze: a frame step after the tank died never returned within 20 s'
       : 'the live view child failed: ' + String(ch.stderr || ch.error || '').trim().slice(0, 300));
     else {
-      console.log(`  LV-E tank died: viewed ${r.viewed.frames} frames, ${r.viewed.swings} swing(s) run, slowest frame ${r.viewed.worst} ms, ended ${r.viewed.ended}; reload 20 s later: slowest frame ${r.reload.worst} ms, ended ${r.reload.ended}`);
+      console.log(`  LV-E tank fell at ${fell ? Date.parse(fell.at) - T0 : null} ms, its partner's stamina ${mis[1].huntSession.staminaMs} ms: viewed ${r.viewed.frames} frames, ${r.viewed.swings} swing(s) run, slowest frame ${r.viewed.worst} ms, ended ${r.viewed.ended}; reload 20 s later: slowest frame ${r.reload.worst} ms, ended ${r.reload.ended}`);
       ok('LV-E', r.viewed.ended && !r.viewed.running && r.reload.ended && !r.reload.running,
         `after the tank died the prediction reads ended ${r.viewed.ended} / running ${r.viewed.running} (viewed), ${r.reload.ended} / ${r.reload.running} (reload), want ended and not running`);
       ok('LV-E', r.early && r.early.idle === false && r.early.late === true,
         `a start point that landed before the engine (it loads on need): ${JSON.stringify(r.early)}, want it held (no prediction) and seeding the engine when it arrives`);
-      ok('LV-E', r.viewed.swings <= 3, `the viewed live view ran ${r.viewed.swings} swings for a hunt that ended at its second boundary (empty swings after the end)`);
+      /* the swings to the boundary the two ends land on, and the one more a clock end (the viewer's stamina) met at a window's first boundary
+         steps (combat-sim.js: no window is empty) */
+      const most = fell ? (Date.parse(fell.at) - T0) / M.CB.tickMs + 1 : 3;
+      ok('LV-E', r.viewed.swings <= most, `the viewed live view ran ${r.viewed.swings} swings for a hunt that ended at ${fell && fell.at} (${most} at most: empty swings after the end)`);
       ok('LV-E', r.viewed.same && r.reload.same, 'the five plays of one start point did not run the same frames and swings (the fastest-of-five reading needs a deterministic play)');
       ok('LV-E', r.viewed.worst < 50 && r.reload.worst < 50, `a frame step took ${r.viewed.worst} ms (viewed) / ${r.reload.worst} ms (reload), budget 50 ms`);
     }

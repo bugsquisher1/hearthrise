@@ -90,12 +90,12 @@ function stepWorld(world, swingCtx, track, events) {
   const sc = { atMs, dtMs: HUNT_TUNING.stepMs, swing: world.swing, rng: swingCtx.rng,
     ...(typeof swingCtx.xpMultOf === 'function' ? { xpMultOf: swingCtx.xpMultOf } : {}),
     emit: (ev) => { events.push(ev); }, track: (st) => { track.push(st); } };
-  /* A DEATH STOPS THE SWING (Tyler 2026-10-19): the swing stops at the sub-step a hero dies. Its hunt,
-     and every ticked member's (LEAVE TOGETHER, Tyler 2026-10-22: combat-sim.js cascadeFrom), ends at
-     the next boundary, and until then nobody acts: a leaving survivor no longer flees or fights on alone
-     for the rest of the swing (live v0.2.23, Andy: "2nd char starts to run away after death") nor dies a
-     second death the first one already ended. An unticked survivor waits out the rest of that one swing
-     (at most one swing interval) and hunts on from the next. */
+  /* A DEATH STOPS THE SWING (Tyler 2026-10-19): the swing stops at the sub-step a hero dies. Its hunt ends
+     at the next boundary (in a boss room every member's: combat-sim.js cascadeFrom; elsewhere a death sends
+     only that hero home, hunt-sessions.js ENDS_ALONE), and until then nobody acts: a survivor no longer flees
+     or fights on alone for the rest of the swing (live v0.2.23, Andy: "2nd char starts to run away after
+     death") nor dies a second death the first one already ended. A survivor waits out the rest of that one
+     swing (at most one swing interval) and hunts on from the next, one Risk safer (danger.js afterDeath). */
   const heroes = world.units.filter((u) => isHero(u) && u.alive);
   for (let i = 0; i < n; i++) {
     sc.atMs = atMs + i * HUNT_TUNING.stepMs;

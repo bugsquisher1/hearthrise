@@ -84,6 +84,15 @@
 /* a long name wraps rather than losing its end (visual read 2026-11-26: "Studded Leather C..."; a Signature's name is the find) */
 .hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }
 .hsum-loot .hsum-n { grid-column: 2; font-size: var(--t-micro); line-height: 1.2; color: var(--ink-2); }
+/* A RARE THE HUNT FOUND (lane/bag-full-party, QA pass 18 P2-5: a Trait piece sat as one icon in the bag), first under Top loot, the full
+   width: its standing in the rare colour (a mate's find names who), its name and Traits, what they do under it. The away card says it alike. */
+.hsum-rare { align-items: flex-start; padding: 4px 0; }
+.hsum-rare .hsum-name small, .haway-pieces .haway-best-name small { color: var(--rar-rare); }
+.hsum-rare .hsum-name b { white-space: normal; line-height: 1.2; }
+.hsum-rule { font-size: var(--t-micro); line-height: 1.25; color: var(--ink-2); }
+.hsum-rule:empty { display: none; }
+.hsum-rares + .hsum-loot { border-top: 2px solid var(--steel-sep); }
+.hsum-rares:empty + .hsum-loot { border-top: 0; }
 /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as a list between the numbers and the foot, each row one step with its
    count and value, its one press at the right; the first open step's press is the card's gold plate; a done row stays, ticked in green. */
 .hsum-town { display: none; margin-top: 4px; }

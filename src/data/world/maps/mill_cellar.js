@@ -6,31 +6,17 @@
 // a055f449 painted with the Sewer's cut-wall masonry (the cellar drains into it), so
 // the walls are in the paint (`cellar_ground`, art/world/mill). The props are the
 // Sewer kit's and the mill set's (a style-1 sheet): sacks, grain, the spare millstone.
+import grid from './mill_cellar.grid.js';
 export default Object.freeze({
-  id: 'mill_cellar',
+  id: grid.id,
   name: 'Mill Cellar',
   kind: 'hunt',
   hunts: Object.freeze(['mill_cellar']),
   outdoor: false,
   light: 'cellar',
   ground: 'cellar_ground',
-  legend: Object.freeze({ '#': 'rock', '.': 'earth' }),
-  rows: Object.freeze([
-    '########################',
-    '########################',
-    '########################',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '###...................##',
-    '########################',
-    '########################',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the north wall: the stair up to the mill (the exit), two torches, a web and the wasps' nest */

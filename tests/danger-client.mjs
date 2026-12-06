@@ -12,6 +12,7 @@
 //        pick names itself Risk on screen
 //   DC-8 the top bar's depth sits in its own quiet mark (.ht-mark, the body face), never inside the ground's Cinzel name
 //   DC-12 a saved Risk says "from next hunt" only while the hero is hunting (audit 2026-11-30 P4-c)
+//   DC-14 the Risk pick stands in the Hunts page's foot with Enter, never below the scrolled page's fold (newcomer audit 2026-12-05)
 //   DC-9 a plan with no Risk shows the server's default (Steady) pressed with its line, never "Pick a Risk"; the server's own stance wins
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job in-page-2, step "Danger client - Risk pick and depth on the band"):
@@ -96,6 +97,18 @@ for (let i = 0; i < 20 && !sent.length; i++) await new Promise((res) => setTimeo
 check('DC-7', took === true && sent.length === 1 && sent[0][0] === 'hr_hunt_risk_set' && sent[0][1].p_risk === 'steady', 'a Risk press sends its one intent: ' + JSON.stringify(sent));
 /* ...as a section head like Packs and Go as (QA pass 9: an inline "Risk" under Packs read as part of Packs) */
 check('DC-7', /^<div class="hw-stance" hidden><h4 class="hw-hd-h">Risk<\/h4>/.test(pane.stanceHtml()), 'the pick says Risk on screen in its own section head, not only to a screen reader');
+/* DC-14 THE RISK BESIDE ENTER (newcomer audit 2026-12-05, played at 1440x900: the pick stood under Packs, ~1,100 px below the fold of a 340 px page,
+   so a first hunt went in on Steady without the player ever seeing a Risk): the Hunts window draws it in the page's foot, the row Enter stands in
+   (it never scrolls), not in the scrolled page */
+{
+  const { renderHunts } = await import('../src/shell/windows/hunts.js');
+  const html = renderHunts(null), page = html.indexOf('<div class="hw-hd-page">'), foot = html.indexOf('<div class="hw-hd-foot">');
+  const pick = html.indexOf('<div class="hw-stance"'), enter = html.indexOf('data-hs-act="enter"');
+  check('DC-14', page >= 0 && foot > page && pick > foot && enter > pick && html.split('<div class="hw-stance"').length === 2,
+    'the Risk pick stands in the foot with Enter, once (page ' + page + ', foot ' + foot + ', pick ' + pick + ', Enter ' + enter + ')');
+  const css = readFileSync(new URL('../src/styles/windows.css', import.meta.url), 'utf8');
+  check('DC-14', /\n\.hw-stance\[hidden\] \{ display: none; \}/.test(css), 'the foot\'s Risk row hides off the scale (its flex display would show it)');
+}
 
 // DC-8 (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)" in the name's Cinzel capitals)
 const barSrc = readFileSync(new URL('../src/shell/widgets/hunt-topbar.js', import.meta.url), 'utf8');

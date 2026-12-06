@@ -6,6 +6,9 @@
 // THE MOUNTAIN'S EDGE (lane/a-havora-rock 2026-11-17, Tyler's gate: its edges ran straight with tile staircases): the rock's cells along
 // open ground and along its upper tier were redrawn by a smooth noise into bays and spurs a cell or two deep, never on a stand, an
 // exit or a placed thing's footprint, every open cell still reachable; the grass patch east of the market lost its ruled west column.
+/** The town map's id (server rows and saved positions key on it). Here with the grid the engine walks, so the engine's index
+    (maps/grids.js) reads no plan: ./plan.js passes it on. */
+export const TOWN_MAP = 'town_common';
 /** What each ground character is (src/data/world/terrain.js MATERIALS). The town map (maps/town_common.js) and the engine's
     terrain index (maps/grids.js) both read it here, so the grid the server walks and the ground the client draws cannot disagree. */
 export const GROUND_LEGEND = Object.freeze({ '.': 'grass', ':': 'cobble', '=': 'earth', '_': 'flagstone', '#': 'planks', '~': 'water', '^': 'cliff', '|': 'palisade', 'o': 'site', '%': 'tilled', ',': 'gravel', ';': 'setts', 'S': 'sand', 'B': 'deck', '-': 'beach', 'M': 'peak' });

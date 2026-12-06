@@ -1,0 +1,35 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/grounds/maps.js — EVERY GROUND PACK'S MAP ROW, FOR THE CLIENT (lane/props-off-edge 2026-12-05). Written with ./index.js
+// by `node tools/pack.mjs index` (checked by tests/ground-pack.mjs GP-1): one import and one row a pack, in id order.
+//
+// A pack carries its map's GRID alone (./<id>/grid.js, { id, legend, rows }: what the engine walks), because every pack ships in
+// the hr-accrue edge payload. Its map row (./<id>/map.js) takes that grid and adds what is drawn on it: the props, faces,
+// buildings, path, exits and the mask hash. Only the renderer's index (src/data/world/maps/index.js) reads it, through this
+// file, so a prop placed on a ground ships no byte to the edge; an edge payload that reaches a map row is red
+// (tests/edge-bundle.mjs EB-8).
+//
+// PURE ESM. Data only.
+// ════════════════════════════════════════════════════════════════════════
+/* map imports (tools/pack.mjs index) */
+import map_carters_rest from './carters_rest/map.js';
+import map_hasks_ford from './hasks_ford/map.js';
+import map_krells_hold from './krells_hold/map.js';
+import map_muster_barrows from './muster_barrows/map.js';
+import map_ox_road from './ox_road/map.js';
+import map_pyre_field from './pyre_field/map.js';
+import map_the_slake from './the_slake/map.js';
+import map_unmarked_catacombs from './unmarked_catacombs/map.js';
+import map_wyvern_roost from './wyvern_roost/map.js';
+
+export const PACK_MAPS = Object.freeze({
+  /* map rows (tools/pack.mjs index) */
+  carters_rest: map_carters_rest,
+  hasks_ford: map_hasks_ford,
+  krells_hold: map_krells_hold,
+  muster_barrows: map_muster_barrows,
+  ox_road: map_ox_road,
+  pyre_field: map_pyre_field,
+  the_slake: map_the_slake,
+  unmarked_catacombs: map_unmarked_catacombs,
+  wyvern_roost: map_wyvern_roost,
+});

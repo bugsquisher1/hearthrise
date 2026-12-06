@@ -529,9 +529,18 @@
 .hw-tiers { display: none; align-items: center; gap: 8px; }
 .hw-tiers.is-on { display: flex; }
 .hw-tiers .hh-seg { min-height: 36px; padding: 0 12px; }
-/* THE RISK on a Danger scale ground (company-pane.js stanceHtml): its name beside the pick, and its two lines as quiet as the tier's note. */
-.hw-stance { margin: 4px 0 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
+/* THE RISK on a Danger scale ground (company-pane.js stanceHtml), BESIDE ENTER (hunts.js: the page's foot; newcomer audit 2026-12-05, under Packs
+   it sat below the page's fold): its name and the pick on Enter's own row, then its line and the depth beside it, and what Bold costs, as quiet as
+   the tier's note. Its parts are the foot's own items (contents), and the hour's estimate stays off the foot (the window's head says the advised
+   ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
+.hw-stance { display: contents; }
+.hw-stance[hidden] { display: none; }
+.hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
+.hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
+.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
+.hw-stance-note { margin-right: 16px; }
+.hw-hd-foot .hw-stance-gold { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -614,12 +623,12 @@
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); }
-.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
+.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .hw-hd-foot .hh-intent-msg { flex: 1; min-width: 0; margin: 0; }
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; }
+.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -929,10 +938,18 @@
   .hw-hd-name { font-size: var(--t-h2); }
   /* A refusal gets the foot's width, on its own line over the press (panel 2026-11-01: one word per line in 45 px): the rule
      outside this query does it at every size since the play pass of 11-28, so the sheet keeps only its own padding. */
-  .hw-hd-foot { flex-wrap: wrap; gap: 8px; padding: 6px 12px 8px; }
+  .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
+     hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
+  .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
+  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
+  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
+  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
+  .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
   .hw-hd-head > .hw-hd-near { margin: 0; }

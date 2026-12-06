@@ -53,7 +53,7 @@ import { gold, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 
 const ROMAN = Object.freeze(['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX']);
-/** How many sales one press of Sell makes (hunt-summary.js sellOut): a stack of more than this many thousands takes another press. */
+/** How many sales one press of Sell makes (company-chores.js sellOut): a stack of more than this many thousands takes another press. */
 export const SALES_PER_PRESS = 8;
 const names = (ids) => listWords(ids.map(itemName));
 /* The most plans one "Always sell these" press sets: each is one hr_loot_rule_set, and they share the server's `hunt` rate bucket (30 a minute,
@@ -129,14 +129,14 @@ export function townSteps(o) {
   const junk = new Set(rules ? lootToSell(bag, (o && o.needs) || null).filter((id) => !rules.loot[id] && !isStartKit(id)) : []);
   const sale = sellPlan(bag, bag.filter((r) => marked.has(r.id) || junk.has(r.id)).map((r) => r.id), { locked: rules ? rules.locked : null, bids });
   const lines = sale.lines;   // one sale's worth: sellPlan stops at SELL_LINES_MAX
-  /* ...and the press sells on until these stacks are gone (hunt-summary.js sellOut), so the title says what they all bring */
+  /* ...and the press sells on until these stacks are gone (company-chores.js sellOut), so the title says what they all bring */
   const held = new Map(bag.map((r) => [r.id, r.qty]));
   const total = lines.reduce((n, l) => n + bids.get(l.item) * Math.max(l.qty, Math.min(held.get(l.item), SALES_PER_PRESS * sellQty(Infinity))), 0);
   const allJunk = lines.length > 0 && lines.every((l) => kindOf(l.item) === 'junk');
   const allMarked = lines.every((l) => marked.has(l.item));
   add({ id: 'sell', count: lines.length, title: allJunk ? t('summary.sell_junk', { total: gold(total) }) : t('summary.sell_n', { count: lines.length, total: gold(total) }),
     words: !lines.length ? '' : allMarked ? t('summary.sell_words', { names: names(lines.map((l) => l.item)) }) : names(lines.map((l) => l.item)),
-    verb: t('controls.sell'), icon: lines.length ? lines[0].item : null, lines,
+    verb: t('controls.sell'), icon: lines.length ? lines[0].item : null, lines, gold: total, junk: allJunk,
     /* the junk this sale takes that no plan holds yet: what "Always sell these" offers once it is sold */
     fresh: lines.filter((l) => !marked.has(l.item)).map((l) => l.item) });
   /* always: the junk this card sold with no plan (`sold`, the window's scratch), while the server's plan does not say Sell for it; one press sets
@@ -148,7 +148,7 @@ export function townSteps(o) {
   const dep = planned(bag, rules, 'deposit');
   const worth = dep.reduce((n, r) => n + (bids && bids.has(r.id) ? bids.get(r.id) * r.qty : 0), 0);
   add({ id: 'deposit', count: dep.length, title: t(worth > 0 ? 'summary.deposit_worth' : 'summary.deposit_n', worth > 0 ? { count: dep.length, worth: gold(worth) } : { count: dep.length }),
-    words: dep.length ? t('summary.deposit_words', { count: dep.length, names: names(dep.map((r) => r.id)) }) : '', verb: t('controls.deposit'), icon: dep.length ? dep[0].id : null,
+    words: dep.length ? t('summary.deposit_words', { count: dep.length, names: names(dep.map((r) => r.id)) }) : '', verb: t('controls.deposit'), icon: dep.length ? dep[0].id : null, gold: worth,
     lines: dep.map((r) => ({ item: r.id, qty: r.qty })) });
   /* bless: the tiers not on, while the purse covers the next (the server prices each as it is bought); a purse not read yet reads as enough */
   const b = o && o.blessings;

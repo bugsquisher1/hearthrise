@@ -1,0 +1,37 @@
+{
+ "calls": {
+  "slime-attack-north": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "8c70c6c6-5667-43f3-9e70-e82f6f093229"
+    ]
+   ],
+   "balance_before": 2714,
+   "balance_after_submit": 2714,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 2713
+  },
+  "rat_king-attack-south": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "40aa042b-fa0c-49d3-a941-6299e2b93e40"
+    ]
+   ],
+   "balance_before": 2714,
+   "balance_after_submit": 2714,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 2712
+  }
+ },
+ "balance_after_all": 2712
+}

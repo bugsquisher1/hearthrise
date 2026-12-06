@@ -54,8 +54,13 @@
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan channel this guard drives is inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue and the shipped edge index (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeFuelRuns } from './_fuel-runs.mjs';
+import { FUEL_RUNS as SHIPPED_FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import { gatherDryRun, analyzeRows } from '../services/world-tick/replay.js';
 import { settledWatermarkMs } from '../supabase/functions/hr-accrue/accrual.js';
+plantEdgeFuelRuns(SHIPPED_FUEL_RUNS);
 
 /* A synthetic uuid, v-nibble 4 but a fixed body: it is not a value
    gen_random_uuid() produces, so it cannot collide with a real character
@@ -403,6 +408,7 @@ async function plant(db, m) {
 
 async function runDbArms(m) {
   const { db, failures } = await bootReplay({});
+  await plantFuelRuns(db);
   if (failures.length) {
     console.error('the schema replay did not complete:', failures);
     process.exit(2);

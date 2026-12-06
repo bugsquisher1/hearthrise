@@ -6,7 +6,7 @@
 //   node tests/town-stands.mjs --load     + the synthetic load: 60 viewers reading every 2 s over 240 bodies
 //   node tests/town-stands.mjs --mutate   every planted defect in the migration must turn a rule RED
 //
-// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1086-bench-cut-town-stations.generated.sql
+// mutant-anchors: supabase/migrations/2027-01-28-town-stands.sql, supabase/migrations/1144-retire-flame-skill-town-stations.generated.sql
 //
 // supabase/migrations/2027-01-28-town-stands.sql proves its contract inside ONE
 // transaction (its §6, on every replay). This guard plays it the way the game
@@ -54,6 +54,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.mjs';
@@ -170,6 +171,7 @@ async function nextCatalogue(patches) {
 async function rules(db) {
   const fails = [];
   const fail = (m) => fails.push(m);
+  await plantFuelRuns(db);
   await people(db, 6, [0, 1]);
   const V = U(6);   // the viewer: its own account, idle
   /* WHERE TO LOOK: the catalogue's own tiles (the town is whatever the generated catalogue says, today Havora) */
@@ -214,7 +216,9 @@ async function rules(db) {
   const fw = fresh && (fresh.walkers || []).find((w) => w.id === V && w.slot === 0);
   if (!cw || cw.name !== 'Stand 6' || !fw || fw.name !== 'Renamed Six')
     fail('TS-2 a walker\'s look is not the minute-old one, then the new one: ' + JSON.stringify(cw && cw.name) + ' then ' + JSON.stringify(fw && fw.name));
-  await work(db, V, 0, 'artisan', 'fuel_bones');   // the Great Hearth's fuel run: the one hosted town work the bench cut keeps
+  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1141-1144) and the hosting machinery is inert until its own
+     retirement, so its catalogue rows and the Hearth's host are the fixture's (tests/_fuel-runs.mjs, planted above) */
+  await work(db, V, 0, 'artisan', 'fuel_bones');
   const moved = await view(db, V, 0, W.x, W.y);      // its own pending change first: `me` is its new stand at once
   const cook = await one(db, "select public.hr_town_station_for('town_common', 'artisan', 'fuel_bones')");
   const vb = await standOf(db, V, 0);
@@ -312,9 +316,9 @@ const MUTANTS = [
 /* ...and in the next generated catalogue (TS-4): [name, file, from, to]. A regenerated catalogue keeps these lines
    (tools/gen-town-stations.mjs writes them); a new OUT_FILE moves the file named here (the harness refuses a mismatch). */
 const NEXT_MUTANTS = [
-  ['a released worker is not noted again', 'supabase/migrations/1086-bench-cut-town-stations.generated.sql',
+  ['a released worker is not noted again', 'supabase/migrations/1144-retire-flame-skill-town-stations.generated.sql',
     "       where ps.active_kind in ('gather', 'artisan', 'training')", "       where false and ps.active_kind in ('gather', 'artisan', 'training')"],
-  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1086-bench-cut-town-stations.generated.sql',
+  ['a body is left on a stand the catalogue lacks', 'supabase/migrations/1144-retire-flame-skill-town-stations.generated.sql',
     '       where b.station_id is not null\n         and not exists', '       where false and b.station_id is not null\n         and not exists'],
 ];
 /* every mutant as [name, migration file, from, to] */

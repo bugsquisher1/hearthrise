@@ -17,6 +17,8 @@
 //   TO-8  Got it on What next hides the line for this visit, whatever goal it names as the Level moves; the next visit shows it (QA pass 16 B)
 //   TO-9  Hunt together on a recruit's tab names the first hero out hunting too (it joins at the next Start), passes a hero planned in (the
 //         `company` section's joins, carried by the shell's roster) and is done once all are gathered (QA pass 16 B)
+//   TO-10 a party's first Sewer hunt teaches its lessons in order on the hunt's own clock, naming the party's real heroes from the server's
+//         seats; a lone hero, and a hero on its own Target, are not taught what is untrue for them (Tyler 2026-12-06, lane/teach-first-hunt)
 //
 //   node tests/tutorial-once.mjs            the guard
 //   node tests/tutorial-once.mjs --mutate   each planted defect must turn its own line red
@@ -169,6 +171,43 @@ export async function rules(base) {
     const f9 = S.tutorialFactsOf(hero(3, null), { roster: roster(1) });
     if (!f9 || !(f9.roster || []).some((h) => h.slot === 0 && h.joins === 1)) fails.push('TO-9 the coach\'s facts drop the planned seat: ' + JSON.stringify(f9 && f9.roster));
   }
+  /* TO-10 (Tyler 2026-12-06: the first Sewer hunt was stand-and-watch; lane/teach-first-hunt): a party's first Sewer hunt plays its lessons in
+     order on the hunt's own clock, each Got it once, naming the party's real heroes, and the one press the next card rings (a healer's tab);
+     a lone hero in the Sewer, and a hero who picked its own Target, are not taught what is not true for them */
+  {
+    const seats = [{ name: 'Wren', role: 'melee_dps' }, { name: 'Cade', role: 'tank' }, { name: 'Tess', role: 'healer' }, { name: 'Wyn', role: 'ranger' }];
+    const roster = seats.map((s, slot) => ({ slot, name: s.name, level: 5, open: true, hunting: true }));
+    const read = new Set();
+    const at = (sec, more) => ({ charLevel: 5, levelXp: 50, huntId: 'millrace_sewer', sessionId: 's10', inParty: true, name: 'Wren', self: 0, role: 'melee_dps',
+      targetMode: 'follow', partySeats: seats, roster, read, huntMs: sec * 1000, visited: new Set(['mill_cellar']), ...more });
+    const lessonAt = (sec, more) => { const c = T.currentCard(at(sec, more)); return c && c.id.startsWith('sewer_') ? T.cardFor(c, at(sec, more)) : null; };
+    const walked = [];
+    for (const sec of [0, 10, 31, 61, 121, 181, 241, 300, 601, 721, 900]) {
+      const c = lessonAt(sec);
+      if (c) { walked.push(sec + ':' + c.id); read.add(c.id); if (c.id === 'sewer_party' && c.text !== 'You hit up close, Cade holds the monsters, Tess heals and Wyn shoots from the back. Each hero fights by its own bar.') fails.push('TO-10 Your party reads ' + JSON.stringify(c.text));
+        if (c.id === 'sewer_target' && !/Cade is fighting/.test(c.text)) fails.push('TO-10 Follow the tank reads ' + JSON.stringify(c.text));
+        if (c.id === 'sewer_bars' && (!/^Press Tess's tab/.test(c.text) || !c.hooks.includes('.char-tab[data-slot="2"]'))) fails.push('TO-10 Every hero has a bar reads ' + JSON.stringify(c) + ', want the healer\'s tab rung'); }
+    }
+    /* one beat a step of the hunt's clock: nothing at 10 s or 5 min, the analyzer once its per-hour rows show (10 min) */
+    const want = ['0:sewer_party', '31:sewer_target', '61:sewer_distance', '121:sewer_bar', '181:sewer_bars', '241:sewer_aggro', '601:sewer_analyzer', '721:sewer_away'];
+    if (walked.join() !== want.join()) fails.push('TO-10 the first Sewer hunt teaches ' + JSON.stringify(walked) + ', want ' + JSON.stringify(want));
+    read.clear();
+    const solo = lessonAt(900, { inParty: false, partySeats: [] });
+    if (solo) fails.push('TO-10 a lone hero in the Sewer is taught ' + solo.id);
+    const own = T.currentCard(at(45, { targetMode: 'nearest' }));
+    read.add('sewer_party');
+    const own2 = T.currentCard(at(45, { targetMode: 'nearest' }));
+    if (own2 && own2.id === 'sewer_target') fails.push('TO-10 a hero on its own Target is told it follows the tank');
+    if (!own) fails.push('TO-10 CONTROL: no card at all 45 s into a party\'s first Sewer hunt');
+    /* ...and the coach's facts carry the server's seats, each with the role its weapon plays (party-sections.js) */
+    const S = await imp('src/session/tutorial-sections.js');
+    const cs10 = hero(0, null), env10 = cs10.record.data;
+    env10.party = { id: '00000000-0000-4000-8000-000000000010', self_seat: 0, leader_seat: 0, hunt: 'millrace_sewer', max: 4,
+      members: [{ seat: 0, name: 'Wren', weapon: 'club' }, { seat: 1, name: 'Cade', weapon: 'shield' }, { seat: 2, name: 'Tess', weapon: 'staff' }] };
+    const f10 = S.tutorialFactsOf(cs10, {});
+    if (!f10 || JSON.stringify(f10.partySeats) !== JSON.stringify([{ name: 'Wren', role: 'melee_dps' }, { name: 'Cade', role: 'tank' }, { name: 'Tess', role: 'healer' }]))
+      fails.push('TO-10 the coach\'s facts carry the party as ' + JSON.stringify(f10 && f10.partySeats));
+  }
   return fails;
 }
 
@@ -193,6 +232,11 @@ const MUTANTS = [
   ['a hero planned into the party is still asked (TO-9)', 'src/data/hunt-tutorial.js', ' && !promised(h));', ');', 'TO-9'],
   ['the coach reads no planned seat (TO-9)', 'src/session/tutorial-sections.js', 'joins: Number.isInteger(h.joins) ? h.joins : null }))', 'joins: null }))', 'TO-9'],
   ['the better-gear card has no action words (TO-5)', 'src/data/hunt-tutorial.js', "  equip_upgrades: t('coach.next_equip_upgrades'),\n", '', 'TO-5'],
+  /* lane/teach-first-hunt: the first Sewer hunt's lessons, for a party only, on the hunt's own clock, naming the real heroes */
+  ['the Sewer lessons teach a lone hero (TO-10)', 'src/data/hunt-tutorial.js', "const SEWER_AT = (s) => [{ kind: 'in_party' }, ", 'const SEWER_AT = (s) => [', 'TO-10'],
+  ['the Sewer lessons ignore the hunt clock (TO-10)', 'src/data/hunt-tutorial.js', "hunt_for: (p, f) => f.huntId === p.hunt && known(f.huntMs, (ms) => ms >= p.min),", 'hunt_for: (p, f) => f.huntId === p.hunt,', 'TO-10'],
+  ['the coach reads no party seats (TO-10)', 'src/session/tutorial-sections.js', "partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],", 'partySeats: [],', 'TO-10'],
+  ['Follow the tank ignores the Target picked (TO-10)', 'src/data/hunt-tutorial.js', " && f.targetMode === 'follow' && f.role !== 'tank'", '', 'TO-10'],
 ];
 
 async function main() {

@@ -121,7 +121,10 @@ export const START_SKILL_XP = Object.freeze({});
    store's rune its default slot names (src/data/rule-subjects.js). The Air Rune
    it carried is gone with the old rune ladder. */
 /* THE STARTER BAR (Tyler 2026-10-21): a hero whose stored bar holds nothing eats its kit's Cooked Shrimp, then buys the store food of its Level
-   (src/core/store-food.js startBarAt), then its own Turnip Juice, then the store's drink. Placed by the engine (conditions.js heroSlots) and the view (1120, 1125). */
+   (src/core/store-food.js startBarAt), then the store's drink. Placed by the engine (conditions.js heroSlots) and the view (1120, 1175).
+   NOTHING IT CANNOT USE (Tyler 2026-12-06, the designer's ruling, lane/teach-first-hunt): a fresh hero holds no Turnip Juice, so its slot sat
+   struck on every new bar. It is gone: the juice_slot coach card (hunt-tutorial.js) asks the player to slot it the first time the hero carries
+   juice, and that saved bar drinks it before the store's (a stored bar is the player's). */
 /* LEVER (start.food-pm): one bite of that food heals this much of the Level's bare health, permille (12-targets 22.8): Shrimp to 14, Trout to 34,
    Lobster to 72, Swordfish to 101, Shark past it. On Salted Shrimp for good a four earned 0.60 to 0.73 of a reference hour past Level 20 */
 export const START_FOOD_PM = 250;
@@ -130,7 +133,6 @@ const startSlot = (id, item, metric, value) => Object.freeze({ id, action: Objec
 export const START_BAR = Object.freeze([
   startSlot('d_food', 'cooked_shrimp', 'self_hp_pct', 60),
   startSlot('d_food_store', 'salted_shrimp', 'self_hp_pct', 60),
-  startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30),
   startSlot('d_drink', 'thin_turnip_juice', 'self_mana_pct', 30),
 ]);
 

@@ -48,4 +48,6 @@ export const PARTY_TEXT = Object.freeze({
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */
   invited_wait: 'Invited: {names} · Waiting for an answer',
   invited_more: 'Leader: pick a hunt, then Enter with party · Invited: {names}',
+  /* the Targeted tag's tooltip (targeting.js: no threat meter; shooters.js: a shooter aims at the farthest hero) */
+  targeted_why: 'A monster is attacking this hero. It stays on them until they fall, someone hits it, or the tank uses Challenge. Shooters aim at the hero standing farthest away.',
 });

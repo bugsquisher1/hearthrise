@@ -73,6 +73,7 @@ export const REGION_KITS = Object.freeze({
       floor_grate hanging_chains moss_puddle pipe_outflow wall_chunk wall_torch
       cart_wheel chest chopping_block flour_sack sack_tall turnip_crate
       bush oak pine rocks woodpile
+      wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
       mb_fallen_log mb_fern mb_flowers mb_hollow_oak mb_leaf_litter mb_reeds mb_stepping_stones
       mb_stepping_stones_1 mb_stepping_stones_2 mb_stepping_stones_3 mb_stepping_stones_4 mb_stepping_stones_5 mb_stepping_stones_6
       cw_coal_seam cw_copper_pots cw_copper_vein cw_gold_seam cw_iron_vein cw_mine_cart cw_ore_stain cw_plank_bridge cw_plank_bridge_wide cw_puddle
@@ -87,10 +88,12 @@ export const REGION_KITS = Object.freeze({
     grounds: Object.freeze({
       mill_cellar: Object.freeze({ family: 'sewer', signature: ids('millstone') }),
       millrace_sewer: Object.freeze({ family: 'sewer', signature: ids('grate_bridge rat_nest') }),
-      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge') }),
+      meadowbrook_thicket: Object.freeze({ family: 'meadow', signature: ids('mb_log_bridge mb_wolf_den') }),
       coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne') }),
-      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('') }),
-      wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge') }),
+      /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
+         south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */
+      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones') }),
+      wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge wk_old_barn') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),
     }),
@@ -182,7 +185,7 @@ export const REGION_KITS = Object.freeze({
     sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep'),
     grounds: Object.freeze({
       hasks_ford: Object.freeze({ family: 'march', signature: ids('hf_toll_stone hf_ford_marker') }),
-      muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door') }),
+      muster_barrows: Object.freeze({ family: 'march', signature: ids('mu_barrow_door mu_barrow_mound') }),
       the_slake: Object.freeze({ family: 'march', signature: ids('sl_grounded_barge sl_stake_nets') }),
       /* the burnt pyres stand on the two pyre rows, which block a step: they are in the field's paint, and the sprites wait for an open cell */
       pyre_field: Object.freeze({ family: 'ash', signature: ids('pf_great_pyre pf_burnt_pyre') }),

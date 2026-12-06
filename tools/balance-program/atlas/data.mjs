@@ -5,7 +5,7 @@
 // selftest plants into (ITEMS, MONSTERS, RECIPES, JOBS, HUNT_GROUNDS ...), beside the game's own pure helpers (pacing, the XP curve, the shop's
 // bid, recipe inputs, the job slice's speed, yield and XP). Nothing here is a number of its own: every value is the game's.
 // THE TOWN IS THE JOB SLICE (the bench cut, 09-crafting.md 4.17): every good is made by a job (src/core/trades.js jobRecipes), gathering
-// included; RECIPES holds the one artisan row left, the hearth's fuel runs (src/data/recipes.js), which make no item.
+// included; RECIPES is empty: no artisan row is left (the hearth's fuel runs retired with the old Inner Flame skill, 2026-12-05).
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join, resolve, dirname } from 'node:path';
@@ -16,11 +16,11 @@ const mod = (p) => import(pathToFileURL(join(ROOT, p)).href);
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
 export async function loadData() {
-  const [I, M, HG, H, LB, CH, TW, TWW, CA, BH, BC, BE, HF, SH, SB, RC, GA, TP, JW, IM, LE, TT, SK, CC, PR, TR, ST, GT, HT, XP, PA, BS, CAT, SC, TJ, TD] = await Promise.all([
+  const [I, M, HG, H, LB, CH, TW, TWW, CA, BH, BC, BE, HF, SH, SB, GA, TP, JW, IM, LE, TT, SK, CC, PR, TR, ST, GT, HT, XP, PA, BS, CAT, SC, TJ, TD] = await Promise.all([
     mod('src/data/items.js'), mod('src/data/monsters.js'), mod('src/data/hunt-grounds.js'), mod('src/data/hunts.js'), mod('src/data/loot-bands.js'),
     mod('src/data/chests.js'), mod('src/data/tower.js'), mod('src/data/tower-weapons.js'), mod('src/data/catacomb-armor.js'), mod('src/data/boss-halls.js'),
     mod('src/data/boss-calls.js'), mod('src/data/bestiary.js'), mod('src/data/hearthfind.js'), mod('src/data/shops.js'), mod('src/data/supply-basics.js'),
-    mod('src/data/recipes.js'), mod('src/data/gathering.js'), mod('src/data/temper.js'), mod('src/data/jewelry.js'), mod('src/data/imbuements.js'),
+    mod('src/data/gathering.js'), mod('src/data/temper.js'), mod('src/data/jewelry.js'), mod('src/data/imbuements.js'),
     mod('src/data/live-events.js'), Promise.all([mod('src/data/tally-tasks.js'), mod('src/data/tally-materials.js')]).then(([t, m]) => ({ TALLY_RULES: t.TALLY_RULES, TALLY_TASKS: m.tallyRows() })), mod('src/data/start-kit.js'), mod('src/data/catalogue-coherence.js'), mod('src/data/premium.js'),
     mod('src/data/training.js'), mod('src/data/stamina-refill.js'), mod('src/data/gear-tiers.js'), mod('tools/balance-sim/tier-axis.mjs'), mod('src/core/xp.js'),
     mod('src/core/pacing.js'), mod('src/data/balance-sheet.js'), mod('supabase/functions/hr-accrue/catalogue.js'),
@@ -51,7 +51,8 @@ export async function loadData() {
     BESTIARY: BE.BESTIARY, TROPHY_STAGES: BE.TROPHY_STAGES, MAX_MEMORY_DROP_MULT: BE.MAX_MEMORY_DROP_MULT, MAX_TROPHY_DROP_MULT: BE.MAX_TROPHY_DROP_MULT,
     HEARTHFIND_TABLE: HF.HEARTHFIND_TABLE,
     SHOP_OFFERS: SH.SHOP_OFFERS, SHOP_LISTED: new Set(SB.SHOP_LISTED_OFFER_IDS), BASIC_SUPPLIES: SB.BASIC_SUPPLIES, BASIC_EFFECT_SHARE: SB.BASIC_EFFECT_SHARE,
-    RECIPES: Object.fromEntries(Object.entries(RC.ARTISAN_RECIPES_EVERY).map(([k, v]) => [k, v.slice()])),
+    /* no artisan row is left (the bench cut; the Great Hearth's fuel runs with the old Inner Flame skill, 2026-12-05): a selftest plants its own */
+    RECIPES: {},
     JOBS: jobs, TRADES: TD.TRADES, CROPS: GA.CROPS,
     /* one attempt's seconds at trade Level L (no tool: toolPm 1000), the goods a set makes there (yield, permille / 1000) and the trade XP an
        hour of its work (XP is seconds of work, 09 4.5), each as hr_trade_job_start's bound reads them (src/core/trades.js jobBound) */

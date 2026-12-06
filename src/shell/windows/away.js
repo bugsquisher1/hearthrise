@@ -43,7 +43,7 @@ import { renderCarry, patchCarry, followCarry, pressCarry, pressLine, carryPlanF
 import { renderNeeds, patchNeeds } from '../needs-you.js';
 import { regear } from '../../session/carry-on-intents.js';
 import { piecesFoundIn } from '../../session/piece-sections.js';
-import { pieceName, traitWords, standingWord } from '../piece-words.js';
+import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
 import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
@@ -243,8 +243,9 @@ renderAway.patch = function patchAway(body, ctx) {
       text(best.querySelector('b'), b.best ? withNeed(heroOf(ctx, a), b.best, itemName(b.best)) : '');
       rows(li.querySelector('.haway-pieces'), b.pieces, {
         key: (p) => p.id,
-        build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b></span></li>'),
-        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); },
+        build: (p) => element(ctx.doc, '<li class="haway-best"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, p) + '</span><span class="haway-best-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+        /* ...and what its Traits do (QA pass 18 P2-5: the effect stood only in the bag's tooltip) */
+        patch: (el, p) => { text(el.querySelector('small'), standingWord(p)); text(el.querySelector('b'), pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '')); text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · ')); },
       });
       text(li.querySelector('.haway-why'), b.why);
       text(li.querySelector('.haway-flame'), b.flame);

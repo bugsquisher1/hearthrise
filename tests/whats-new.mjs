@@ -102,6 +102,14 @@ const ARMS = {
     const newbie = of({ version: '0.3.0', createdAtMs: at + 3600 * 1000 });
     if (newbie !== null) p.push('a brand-new account sees the 0.3.0 card: ' + JSON.stringify(newbie));
     if (of({ version: '0.3.0', createdAtMs: null }) !== null) p.push('an account of no known age sees the 0.3.0 card');
+    /* ...and so is every row since (newcomer audit 2026-12-05: 0.3.1 showed a Level 1 hero's first screen Temper from Level 40): at each row's own
+       version, its build dated its own day, an account made an hour into that day reads no card */
+    const { WHATS_NEW } = await imp(base, 'src/data/whats-new.js');
+    for (const r of WHATS_NEW) {
+      const d = r.since || day, made = Date.parse(d + 'T00:00:00Z') + 3600 * 1000;
+      const seen = whatsNewOf({ version: r.version, buildDate: d, read: new Set(), createdAtMs: made });
+      if (seen !== null) p.push(`a brand-new account sees the ${r.version} card: ` + JSON.stringify(seen));
+    }
     if (of({ version: '0.3.0', createdAtMs: at - DAY, read: new Set(['whats_new_0_3_0']) }) !== null) p.push('a read card shows again');
     /* a forNew row: a new account sees it with no fresh line; a later build with no date on the row still shows it, its fresh line
        waiting on the row's own date */
@@ -179,6 +187,7 @@ const MUTANTS = [
   { arm: 'WN-ROWS', why: 'the lead with a semicolon', over: () => swap('src/data/text/share.js', "'Hunts now run on Risk. Three recruits", "'Hunts now run on Risk; three recruits") },
   { arm: 'WN-ROWS', why: 'a feature line written as a sentence', over: () => swap('src/data/text/share.js', "Only Bold can die',", "Only Bold can die.',") },
   { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.0 card', over: () => swap('src/data/whats-new.js', "since: '2026-12-05', forNew: false,", "since: '2026-12-05', forNew: true,") },
+  { arm: 'WN-CARD', why: 'a brand-new account sees the 0.3.1 card (newcomer audit 2026-12-05)', over: () => swap('src/data/whats-new.js', "since: '2026-12-06', forNew: false,", "since: '2026-12-06', forNew: true,") },
 ];
 
 async function main() {

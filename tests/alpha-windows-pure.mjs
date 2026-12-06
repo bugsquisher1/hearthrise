@@ -11,7 +11,7 @@
 //   node tests/alpha-windows-pure.mjs --mutate --shard=K/N   the Kth of N shards, balanced by measured seconds (CI splits them)
 //   node tests/alpha-windows-pure.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //
-// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/session/hearth-sections.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js src/shell/windows/inventory/state.js src/shell/widgets/vitals-hub.js src/shell/windows/item-tip.js src/session/talent-sections.js src/shell/talent-news.js
+// mutant-anchors: src/styles/hunt.css src/shell/windows/characters.js src/shell/windows/chat-combat.js src/shell/windows/character/sheet-ask.js src/shell/windows/inventory/actions.js src/shell/windows/inventory/bury.js src/shell/bag-model.js src/session/edge-intents.js src/shell/hunt-list.js src/shell/launcher-coach.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/shell/hunt-ground-facts.js src/shell/hunt-go.js src/shell/alerts.js src/shell/carry-in.js src/shell/action-facts.js src/shell/social-watch.js src/shell/windows/inventory/index.js src/shell/windows/inventory/state.js src/shell/widgets/vitals-hub.js src/shell/windows/item-tip.js src/session/talent-sections.js src/shell/talent-news.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tickerMutant, pureMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -69,44 +69,48 @@ async function pure() {
   fails.push(...priceProbe(edgeBody));
   if (edgeBody(0, 'grant_gold', { qty: 1 }, 'x')) fails.push('AW-0 edgeBody built an unknown verb');
   if (!edgeBody(0, 'vendor_sell_many', { lines: [{ item: 'rat_tail', qty: 3 }] }, 'x')) fails.push('AW-0 edgeBody refused a well-formed sale');
-  /* AW-19: a fuel run the server holds gets the Stop line (every kind: party-ui PI-TOWN); since the bench cut (09-crafting 4.17) a gathering
-     pointer is no town work and gets none */
+  /* AW-19: a town activity the server holds gets the Stop line (every kind: party-ui PI-TOWN): a training session. Since the bench cut
+     (09-crafting 4.17) a gathering pointer is no town work, and since the fuel runs left with the old Inner Flame skill (lane/cloud-retire-
+     flame-skill, 2026-12-05) a fuel pointer is none either: neither gets a line. */
   const { buryLine } = await imp('src/shell/windows/inventory/bury.js');
-  if (!/^Fueling the Great Hearth with Bones · 12 left$/.test(buryLine({ read: (k) => (k === 'state' ? { active_kind: 'artisan', active_id: 'fuel_bones' } : k === 'inventory' ? { bones: 12 } : null) })))
-    fails.push('AW-19 a fuel run gets no Stop line, so it would run unseen');
+  if (buryLine({ read: (k) => (k === 'state' ? { active_kind: 'training', active_id: 'yard' } : null) }) !== 'Training')
+    fails.push('AW-19 a training session gets no Stop line, so it would run unseen');
   if (buryLine({ read: (k) => (k === 'state' ? { active_kind: 'gather', active_id: 'copper_rock' } : null) }) !== '') fails.push('AW-19 a gathering pointer reads as town work after the bench cut');
+  if (/[Ff]uel/.test(buryLine({ read: (k) => (k === 'state' ? { active_kind: 'artisan', active_id: 'fuel_bones' } : k === 'inventory' ? { bones: 12 } : null) }))) fails.push('AW-19 a retired fuel pointer still reads as fueling');
   if (edgeBody(0, 'set_activity', { activity: { kind: 'combat', id: 'rat' } }, 'x')) fails.push('AW-0 edgeBody let the client declare a fight through set_activity');
   /* BONES FEED THE GREAT HEARTH (ruling 2026-10-14; Brannoc 10-22: the tooltip said "Sell it at the shop" and Sell all
-     loot sold them; Tyler 2026-10-25: Inner Flame replaces Prayer): an item a recipe spends without making anything is kept
-     out of Sell all loot, and its tooltip says its use; a named fuel is Rare, never bulk-sold loot. */
+     loot sold them): the company flame's Remains (src/data/inner-flame.js REMAINS) are kept out of Sell all loot, and the tooltip says
+     their use; a named fuel is Rare, never bulk-sold loot. The family fuels (Lamp Jelly...) fed only the fuel runs that left with the old
+     Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): Junk now, and sold. */
   const { lootToSell } = await imp('src/shell/bag-model.js');
   const { usesOf } = await imp('src/shell/item-lore.js');
   const sold = lootToSell([{ id: 'bones', qty: 15 }, { id: 'rat_tail', qty: 4 }, { id: 'razor_claw', qty: 1 }, { id: 'lamp_jelly', qty: 3 }, { id: 'den_knot', qty: 1 }]);
-  if (sold.join(',') !== 'rat_tail') fails.push('AW-0 Sell all loot would sell ' + sold.join(', ') + ' (bones and every Hearth fuel are kept for the Great Hearth)');
+  if (sold.join(',') !== 'rat_tail,lamp_jelly') fails.push('AW-0 Sell all loot would sell ' + sold.join(', ') + ' (want Rat Tail and Lamp Jelly: the Remains and the named fuel are kept for the Great Hearth)');
   /* board 2026-10-25 #22: Sell all loot sold Silk Thread, the first Crafting recipes' thread. Tyler 2026-11-08: a bulk sale never
-     sweeps a Material, whatever the hero's level: Big Bones (an Inner Flame 15 fuel) stay too, and only the Junk is sold */
+     sweeps a Material, whatever the hero's level: Big Bones (Remains for the company flame) stay too, and only the Junk is sold */
   const crafter = lootToSell([{ id: 'silk_thread', qty: 6 }, { id: 'big_bones', qty: 3 }, { id: 'rat_tail', qty: 2 }]);
   if (crafter.join(',') !== 'rat_tail') fails.push('AW-0 Sell all junk sells ' + crafter.join(', ') + ' (want rat_tail only: Silk Thread and Big Bones are Materials)');
   /* WHAT THE PRICE LEAVES OUT (blind playtest 2026-10-31: "Sell all loot · 423 gp" over a list worth 1,215; "×2,004 · 1 gp
      each · Sell · 1,000 gp"): the loot the button keeps is named with its worth, and a stack past one sale's limit is marked. */
   {
     const { lootKept, lootSale, sellQty } = await imp('src/shell/bag-model.js');
-    const bag = [{ id: 'bones', qty: 10 }, { id: 'rat_tail', qty: 2004 }, { id: 'den_knot', qty: 1 }, { id: 'lamp_jelly', qty: 1 }];
-    const shop = { bids: new Map([['bones', 1], ['rat_tail', 1], ['lamp_jelly', 9]]) };
+    const bag = [{ id: 'bones', qty: 10 }, { id: 'rat_tail', qty: 2004 }, { id: 'den_knot', qty: 1 }, { id: 'big_bones', qty: 1 }];
+    const shop = { bids: new Map([['bones', 1], ['rat_tail', 1], ['big_bones', 9]]) };
     const kept = lootKept(bag, { locked: new Set() }, shop, null);
-    if (kept.ids.join() !== 'bones,lamp_jelly' || kept.worth !== 19) fails.push('AW-0 Sell all loot says it keeps ' + JSON.stringify(kept));
+    if (kept.ids.join() !== 'bones,big_bones' || kept.worth !== 19) fails.push('AW-0 Sell all loot says it keeps ' + JSON.stringify(kept));
     const sale = lootSale(bag, { locked: new Set() }, shop, null);
     if (sale.total !== 1000 || sale.capped !== true || sellQty(2004) !== 1000) fails.push('AW-0 the sale of ×2,004 at 1 gp reads ' + JSON.stringify(sale));
     if (lootKept(bag, { locked: new Set(['bones']) }, shop, null).worth !== 9) fails.push('AW-0 a locked stack is counted among what Sell all loot keeps');
   }
   const bones = usesOf('bones');
-  if (!bones.some((l) => /^Great Hearth: trains Inner Flame/.test(l)) || bones.some((l) => /sell/i.test(l))) fails.push('AW-0 the bones tooltip reads ' + JSON.stringify(bones));
+  if (!bones.some((l) => /^Great Hearth: Remains for the company flame/.test(l)) || bones.some((l) => /sell|Inner Flame/i.test(l))) fails.push('AW-0 the bones tooltip reads ' + JSON.stringify(bones));
   const knot = usesOf('den_knot');
-  if (!knot.some((l) => /^Great Hearth: Inner Flame XP burst, fire burns deep amber for Havora/.test(l))) fails.push('AW-0 the Den Knot tooltip reads ' + JSON.stringify(knot));
+  /* (lane/cloud-company-flame) a named fuel bursts the company flame and trains no skill (1155) */
+  if (!knot.some((l) => /^Great Hearth: Inner Flame burst, fire burns deep amber for Havora/.test(l)) || knot.some((l) => /XP|requires/.test(l))) fails.push('AW-0 the Den Knot tooltip reads ' + JSON.stringify(knot));
   /* AW-20: what cooks is read off the job rows (no id list; 09-crafting 4.17: a job cooks it, no bench): the bag's Cook is a link to the
      job's row in the Work window, and the raw food's tooltip names the job's trade and Level. */
   const { cookOf } = await imp('src/shell/bag-model.js');
-  const { cookTarget, buryRecipeOf, buryBlock, buryLabel } = await imp('src/shell/windows/inventory/bury.js');
+  const { cookTarget } = await imp('src/shell/windows/inventory/bury.js');
   const cooks = ['shrimp', 'trout', 'turnip', 'cooked_shrimp', 'bones'].map((id) => (cookOf(id) ? cookOf(id).id : null));
   if (cooks.join() !== 'meal_b0,meal_b1,,,') fails.push('AW-20 cookOf reads ' + cooks.join());
   const toJob = cookTarget('shrimp');
@@ -117,11 +121,7 @@ async function pure() {
   if (lootToSell(meat.map((id) => ({ id, qty: 4 }))).join() !== meat.join()) fails.push('AW-20 Sell all junk keeps the raw meat: ' + lootToSell(meat.map((id) => ({ id, qty: 4 }))).join());
   for (const id of meat) if (cookOf(id) || cookTarget(id) || usesOf(id).some((l) => /[Cc]ook/.test(l))) fails.push('AW-20 ' + id + ' still promises a cook: ' + JSON.stringify(usesOf(id)));
   if (!usesOf('shrimp').includes('Cookable (requires Cooking 1)') || !usesOf('trout').includes('Cookable (requires Cooking 11)')) fails.push('AW-20 the raw fish tooltips read ' + JSON.stringify([usesOf('shrimp'), usesOf('trout')]));
-  /* the Hearth refuses in words, from the server's level and bag */
-  const cs = (lv, inv, st) => ({ read: (k) => (k === 'skills' ? { inner_flame: { xp: 0, level: lv } } : k === 'inventory' ? inv : k === 'state' ? st || { active_kind: 'idle', active_id: null } : null) });
-  const bonesE = buryRecipeOf('bones');
-  const words = [buryBlock(cs(1, { bones: 3 }), bonesE), buryBlock(cs(1, { bones: 3 }, { active_kind: 'artisan', active_id: 'fuel_bones' }), bonesE), buryLabel(bonesE, 3), buryLabel(bonesE, 1)];
-  if (words.join('|') !== '|Already fueling the Great Hearth with Bones. Stop it first.|Burn all 3|Burn') fails.push('AW-20 the Hearth says ' + JSON.stringify(words));
+  /* (the Hearth's fuel run words, its Burn all and its level gate, left with the fuel runs and the old Inner Flame skill, 2026-12-05) */
   /* AW-21 PURE: "Equip upgrades" by the core's numbers for the CURRENT style (src/shell/upgrade-plan.js). */
   const { upgradePlan, upgradeWords } = await imp('src/shell/upgrade-plan.js');
   const lv1 = { defense: { level: 1 }, melee: { level: 1 }, ranged: { level: 1 }, magic: { level: 1 } };
@@ -148,11 +148,11 @@ async function pure() {
   if (Object.keys(under.ops).length) fails.push('AW-21 a Level-' + (IRON_LV - 1) + ' hero (Defense 99) would put on ' + ops(under));
   const blind = plan({ weapon: 'bronze_sword' }, [['iron_helm']], null, null);
   if (Object.keys(blind.ops).length) fails.push('AW-21 with no server Level Equip upgrades would put on ' + ops(blind));
-  /* AW-22: town work (09-crafting 4.17: a job, or a fuel run into the Great Hearth). The client may declare a fuel run by its row, with a
-     count or none; never a gathering node, a bench recipe, a fight or a THEN. */
-  if (!edgeBody(0, 'set_activity', { activity: { kind: 'artisan', id: 'fuel_bones', count: 1 } }, 'x') || !edgeBody(0, 'set_activity', { activity: { kind: 'artisan', id: 'fuel_bones' } }, 'x')) fails.push('AW-22 edgeBody refused a fuel run');
+  /* AW-22: town work (09-crafting 4.17: a job; the Great Hearth's fuel runs left with the old Inner Flame skill, lane/cloud-retire-flame-skill
+     2026-12-05). The client may declare only a stop (idle); never a fuel run, a gathering node, a bench recipe, a fight or a THEN. */
+  if (!edgeBody(0, 'set_activity', { activity: { kind: 'idle' } }, 'x')) fails.push('AW-22 edgeBody refused a stop');
   for (const a of [{ kind: 'gather', id: 'copper_rock', count: 20 }, { kind: 'artisan', id: 'smelt_bronze' }, { kind: 'artisan', id: 'fuel_bones', count: 2, next: 'wait' },
-    { kind: 'artisan', id: 'fuel_bones', count: 0 }]) {
+    { kind: 'artisan', id: 'fuel_bones', count: 0 }, { kind: 'artisan', id: 'fuel_bones', count: 1 }, { kind: 'artisan', id: 'fuel_bones' }]) {
     if (edgeBody(0, 'set_activity', { activity: a }, 'x')) fails.push('AW-22 edgeBody let through ' + JSON.stringify(a));
   }
   /* each window family runs its own pure rules (tests/_alpha-windows.mjs) */
@@ -198,16 +198,15 @@ async function planRules(base) {
   {
     const { gearLockWhy, wearBlock } = await imp('src/shell/gear-gate.js');
     const { useBlock } = await imp('src/shell/windows/tower-chest.js');
-    const { buryBlock } = await imp('src/shell/windows/inventory/bury.js');
     const at = (huntId) => ({ read: (k) => ({ hunt: { session_id: 's-1', hunt_id: huntId, ended: false, session: {}, hero: {}, pose: { units: [] } },
       state: { active_kind: 'combat' }, inventory: { bones: 3 }, bag_rules: { locked: [], loot: { bones: 'sell' } } })[k] });
-    const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true }),
-      buryBlock(cs, { skill: 'inner_flame' })];
+    /* (the fuel run's own block, the sixth, left with the fuel runs, 2026-12-05) */
+    const said = (cs) => [gearLockWhy(cs), gearLockWhy(cs, 'upgrades'), wearBlock(cs, 'iron_sword'), dispatchBlock(cs), useBlock(cs, { chest: {} }, { heldAll: 1, ready: true })];
     const yard = said(at('training_yard_melee')), hunt = said(at('wickstead'));
     const busy = 'Not available while training';
-    if (JSON.stringify(yard) !== JSON.stringify(['Stop training to change gear', 'Stop training to equip', 'Stop training to change gear', busy, busy, busy])
+    if (JSON.stringify(yard) !== JSON.stringify(['Stop training to change gear', 'Stop training to equip', 'Stop training to change gear', busy, busy])
       || JSON.stringify(hunt) !== JSON.stringify(['Leave the hunt to change gear', 'Leave the hunt to equip', 'Leave the hunt to change gear', 'Dispatch loot works in town',
-        'Not available while hunting', 'Great Hearth is in town']))
+        'Not available while hunting']))
       fails.push('AW-32 the town controls\' why at the yard and on a hunt read ' + JSON.stringify({ yard, hunt }));
     /* Storage's note, its press's answer and the bag's Deposit (storage-model.js storeAwayWords): "Storage is in town" read as if the hero had left town */
     const { storeAwayWords } = await imp('src/shell/storage-model.js');
@@ -502,7 +501,7 @@ async function planRules(base) {
   const { pickWords } = await imp('src/session/tally-sections.js');
   const picked = [['iron_boots', 'Iron Boots'], ['iron_helmet', 'an Iron Helm']].map(([item]) => pickWords({ pick: 'piece', item, qty: 1 }, (id) => ({ iron_boots: 'Iron Boots', iron_helmet: 'Iron Helm' }[id]))).join('|');
   if (picked !== 'Iron Boots|an Iron Helm') fails.push('AW-27 her pick reads ' + picked);
-  /* While fueling the picked stack, its pocket and the work line count alike (the panel 2026-11-01: "×15 · 14 being used" by a pocket of 1). */
+  /* A picked stack being used, its pocket and the work line count alike (the panel 2026-11-01: "×15 · 14 being used" by a pocket of 1). */
   const { pickCountWords, sellCatWords } = await imp('src/shell/windows/inventory/grid.js');
   /* QA pass 6: the All tab's press read "Sell all all" */
   if (sellCatWords('all') !== 'Sell all' || sellCatWords('junk') !== 'Sell all junk') fails.push('AW-27 the sell press reads ' + JSON.stringify([sellCatWords('all'), sellCatWords('junk')]));
@@ -1163,13 +1162,10 @@ async function panelLeftovers(base) {
   if (how(party(true, false, 'mill_cellar'), 'mill_cellar') !== 'party') fails.push('AW-61 the leader\'s Hunt again: ' + how(party(true, false, 'mill_cellar'), 'mill_cellar'));
   if (how(party(false, true, 'mill_cellar'), 'mill_cellar') !== 'enter') fails.push('AW-61 a member going back in: ' + how(party(false, true, 'mill_cellar'), 'mill_cellar'));
   if (!/^off:Party hunting elsewhere/.test(how(party(true, true, 'wickstead'), 'mill_cellar'))) fails.push('AW-61 Hunt again elsewhere with the party out: ' + how(party(true, true, 'wickstead'), 'mill_cellar'));
-  /* THE ROSTER LINE: a fuel run past its end is not "fueling". */
+  /* THE ROSTER LINE: a training session reads as one, an idle hero as none. (A fuel run past its end, the line's other half, left with the fuel
+     runs and the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05.) */
   const { heroOf } = await imp('src/session/roster-read.js');
-  const body = (left, ageMs) => ({ ok: true, name: 'Tess', now: '2026-11-01T12:00:00.000Z', inventory: { bones: left },
-    state: { level_xp: 0, gold: 1, gold_v: 1, active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: new Date(Date.parse('2026-11-01T12:00:00.000Z') - ageMs).toISOString() } });
-  if (!/fueling the Great Hearth/.test(heroOf(body(1000, 60000)).doing || '')) fails.push('AW-61 a run with bones left reads ' + heroOf(body(1000, 60000)).doing);
-  if (heroOf(body(392, 3600000)).doing !== null) fails.push('AW-61 a run past its end still reads ' + heroOf(body(392, 3600000)).doing);
-  if (heroOf(body(0, 0)).doing !== null) fails.push('AW-61 a run with nothing left reads ' + heroOf(body(0, 0)).doing);
+  if (heroOf({ ok: true, now: '2026-11-01T12:00:00.000Z', state: { level_xp: 0, active_kind: 'idle', active_id: null } }).doing !== null) fails.push('AW-61 an idle hero reads busy');
   const training = { ok: true, now: '2026-11-01T12:00:00.000Z', state: { level_xp: 0, active_kind: 'training', active_id: 'yard', accrued_to: '2026-11-01T01:00:00.000Z' } };
   if (!heroOf(training).doing) fails.push('AW-61 a training session reads idle');
   /* A PRIVATE MESSAGE, A FRIEND REQUEST: a toast, once; the message's words stay in the chat. */
@@ -1308,10 +1304,7 @@ async function panelLeftovers(base) {
     || takeWhyOf({ weight: null, held: [], heldMax: 3 }, false, suggestedWeight({}, 'tank')) !== '') fails.push('AW-62 the weight that suits reads ' + JSON.stringify([suggestedWeight({}, 'tank').words, takeWhyOf({ weight: null, held: [], heldMax: 3 }, false, suggestedWeight({}, 'tank'))]));
   if (!/^Pick an armor weight/.test(takeWhyOf({ weight: null, held: [], heldMax: 3 }, false)) || !/^Max tasks: three/.test(takeWhyOf({ weight: 'heavy', held: [1, 2, 3], heldMax: 3 }, false))
     || takeWhyOf({ weight: 'heavy', held: [], heldMax: 3 }, false) !== '' || takeWhyOf({ weight: null, held: [], heldMax: 3 }, true) !== '') fails.push('AW-62 the line over her board is wrong');
-  const { buryLabel, buryRecipeOf } = await imp('src/shell/windows/inventory/bury.js');
-  const bones = buryRecipeOf('bones');
-  const burning = { read: (k) => (k === 'state' ? { active_kind: 'artisan', active_id: bones.recipe.id } : null) };
-  if (buryLabel(bones, 59) !== 'Burn all 59' || buryLabel(bones, 59, { read: () => null }) !== 'Burn all 59' || buryLabel(bones, 59, burning) !== 'Fueling…') fails.push('AW-62 the fuel label reads ' + buryLabel(bones, 59, burning));
+  /* (the fuel label, Burn all N and Fueling..., left with the fuel runs and the old Inner Flame skill, 2026-12-05) */
   const { rareSaleWords } = await imp('src/shell/item-lore.js');
   if (rareSaleWords([{ item: 'rat_tail', qty: 4 }, { item: 'alpha_fang', qty: 3 }]) !== 'Sells rare finds: 3 Alpha Fangs' || rareSaleWords([{ item: 'rat_tail', qty: 4 }]) !== '') fails.push('AW-62 the sale says ' + rareSaleWords([{ item: 'alpha_fang', qty: 3 }]));
   /* (the hero-slot offer left with the purchase, FB-5 2026-11-21: all four slots are free; the line over the roster is tests/client-boot-pure.mjs B-11's) */
@@ -1467,7 +1460,6 @@ const MUTANTS = [
   ['item truth: panel: a card stood whole goes back to a line on the next paint (post-140 C12)', 'src/shell/launcher-coach.js', "  if (p.getAttribute('data-fit') === 'whole') { if (!more.hidden) more.hidden = true; return; }\n", ''],
   ['item truth: panel: More runs into the words (post-140 C12)', 'src/shell/launcher-coach.js', "    + (line ? ' <button type=\"button\" class=\"hs-coach-more\"", "    + (line ? '<button type=\"button\" class=\"hs-coach-more\""],
   ['item truth: panel: the line over her board goes', 'src/shell/windows/tally.js', "  return !tally.weight ? (suggest ? '' : t('tally.no_weight')) : tally.held.length >= tally.heldMax ? t('tally.board_full', { n: countWord(tally.heldMax) }) : '';", "  return '';"],
-  ['item truth: panel: Burn all keeps its old number', 'src/shell/windows/inventory/bury.js', "  if (cs && buryingOf(cs) === e) return 'Fueling…';\n", ''],
   ['item truth: panel: the sale hides its rares', 'src/shell/item-lore.js', "rare.length ? t('item.sells_rares', { items: listWords(rare) }) : ''", "''"],
   ['item truth: panel: a coach card takes the window', 'src/shell/launcher-coach.js', "(line ? ' is-line' : '')", "''"],
   ['item truth: panel: a full bag says nothing', 'src/shell/windows/inventory/index.js', "  return used >= cap ? 'Bag full", "  return false ? 'Bag full"],
@@ -1482,8 +1474,8 @@ const MUTANTS = [
   ['item truth: panel: a member starts a hunt', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } : { how: null, why: t('summary.again_leader') };", "return party.isLeader ? { how: 'party', why: '' } : { how: 'enter', why: '' };"],
   ['item truth: panel: a member cannot go back in', 'src/hunt-view/summary-model.js', "return party.hunt === hunt ? { how: 'enter', why: '' } :", "return false ? { how: 'enter', why: '' } :"],
   ['item truth: panel: the leader enters alone', 'src/hunt-view/summary-model.js', "return party.isLeader ? { how: 'party', why: '' } :", "return party.isLeader ? { how: 'enter', why: '' } :"],
-  ['item truth: panel: a finished job reads working', 'src/session/roster-read.js', "return a.kind === 'busy' && !fuelRunOver(read, Date.parse(body.now)) ? a.text : null;", "return a.kind === 'busy' ? a.text : null;"],
-  ['item truth: panel: a run is over at once', 'src/session/hearth-sections.js', '  return nowMs - since >= coverOf(r, row) * fuelEachMs(row);', '  return true;'],
+  /* (three fuel run mutants, Burn all's old number, a finished run read as working and a run over at once, retired with their subject:
+     lane/cloud-retire-flame-skill, 2026-12-05) */
   ['item truth: a closed whisper line comes back on a reload (AW-61)', 'src/shell/alerts.js', "const DEDUPE = new Set(['ended', 'death', 'party', 'whisper']);", "const DEDUPE = new Set(['ended', 'death', 'party']);"],
   ['item truth: panel: a whisper toasts for every line', 'src/shell/social-watch.js', '      if (had) had.id = id;\n      else alerts.say(', '      alerts.say('],
   ['item truth: a closed whisper line says only its first whisper closed (AW-61)', 'src/shell/social-watch.js', '      if (had) had.id = id;', '      if (had) continue;'],

@@ -57,9 +57,7 @@ import { menuProvidersOf } from './menu-providers.js';
 import { followDeaths, deathPopupOf } from './death-popup.js';
 import { takeFresh, takeStarted, summaryDone, summaryClosedBy } from '../hunt-view/summary-recorder.js';
 import { sizeStore, gripHtml, pressGrip } from './window-sizes.js';
-import { watchTown, settleSpentBench, settleStaleTown, settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
-import { STAMP_EVERY_MS } from './away-recap.js';
-import { fuelSpentAtMs } from '../session/hearth-sections.js';
+import { settleDoneJob, settleAwaySeat } from '../session/town-poll.js';
 import { applyPanelAlpha, clearPanelAlpha } from './panel-alpha.js';
 import { mountWidgetMoves, paintMove } from './widget-move.js';
 import { followGoto, seekRow, ownsKey } from './goto.js';
@@ -452,12 +450,9 @@ export function mountShell(root, o) {
     ageAsks(Date.now());   // a question nobody answered ends on this pass, before the windows it stands in are patched
     coach(true); followSummary(); if (ctx.character && ctx.character.timeline) ctx.character.timeline.advance(ctx.now());
     if (heroUnder()) placeWidgets();
-    /* The Work window or the bag watches the town work: the viewed character re-reads at townPollMs (town-poll.js). */
-    if (ctx.character && (wm.isOpen('skills-trade') || wm.isOpen('inventory'))) watchTown(ctx.character);
-    /* A fuel run the server's own numbers say is spent (report #68) or a job past its end is read again for EVERY open character, watched or not. */
-    for (const p of ctx.peers()) { settleSpentBench(p, fuelSpentAtMs(p)); settleDoneJob(p); }
-    /* What "While you were away" will compare with stays fresh for the hero on screen (./away-work.js); an away seat on its party, read again (town-poll.js). */
-    if (ctx.character) { if (!doc.hidden) settleStaleTown(ctx.character, STAMP_EVERY_MS); settleAwaySeat(ctx.character); }
+    /* A job past its end is read again for EVERY open character, watched or not; an away seat on the viewed hero's party, read again (town-poll.js). */
+    for (const p of ctx.peers()) settleDoneJob(p);
+    if (ctx.character) settleAwaySeat(ctx.character);
     for (const row of hud.rows()) {
       const render = WIDGET_RENDERERS[row.id];
       const el = render.patch && (row.layer === 'screen' ? screenHud : worldHud).querySelector('[data-hs-widget="' + row.id + '"]');

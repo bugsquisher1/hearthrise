@@ -20,12 +20,16 @@
 //   its keys (a Catacomb key pressed in the Catacombs tab opens this tab on it). A Catacomb key finds ARMOR ("Armor chance", its helmets'
 //   share on the tip, the piece's slot and weight in the loot, the reveal in its metal's strip); a key whose armor is not in the chest yet
 //   (the server's `ready` false, its chest_not_ready) says "Armor coming soon" on its slot and on Use. The warmth is its family's own.
+//   THE CHEST'S SIGNATURES (1163-chest-signatures.sql): a key whose lock finds one lists each at the server's chance on its tip (the
+//   section's keys[].signatures, none while the switch is off); a key that found one (the answer's opens[].signature) rises its piece in
+//   the reveal and leads the loot with its name and "Signature". The piece itself is the envelope's (the bag's Pieces).
 // The answer of a press (each key's weapon or none, what came out) is drawn from the server's answer; the counts come back with the envelope.
 // ════════════════════════════════════════════════════════════════════════
 import { keyRow, stokeRow, familyRow } from '../../session/tower-sections.js';
 import { openChest, saveStokes } from '../../session/tower-intents.js';
 import { huntOf } from '../../session/hunt-sections.js';
 import { CHESTS, CINDERS, TOWER_KEY_FAMILY } from '../../data/chests.js';
+import { SIGNATURES, SIGNATURE_DROPS } from '../../data/signatures.js';
 import { PIXEL_DIR } from '../../data/item-art.js';
 import { TOWER_ART, SCALE } from '../../data/tower-art.js';
 import { text, attr, prop, rows, cls, element } from '../../render/paint.js';
@@ -41,6 +45,14 @@ import { metalWord } from '../tower-stage.js';
 
 /* The one chest today (src/data/chests.js CHESTS: a later chest is a row). */
 const CHEST_ID = Object.keys(CHESTS)[0];
+
+/* A Signature the server named: its name and the piece it wears as (src/data/signatures.js, the catalogue the server's rows are generated
+   from), or null for one this client does not know. */
+export function signatureShown(id) {
+  const s = typeof id === 'string' && Object.hasOwn(SIGNATURES, id) ? SIGNATURES[id] : null;
+  const d = s && Object.hasOwn(SIGNATURE_DROPS, id) ? SIGNATURE_DROPS[id] : null;
+  return s && d && typeof d.base === 'string' ? { id, name: s.name, base: d.base } : null;
+}
 
 /** THE KEY FAMILY SHOWN (2027-05-08-catacombs.sql: the chest lists every family whose switch is on): with one family, null (every key
     shows); with more, the one pressed while the server still lists it, else the picked key's, else the first with a key held, else the
@@ -227,9 +239,11 @@ export function revealHtml(r) {
   /* the strip is the key's metal's (a Catacomb key's is its Tower row's at the same door: metalOfKey) */
   const metal = r ? r.metal || r.key : null;
   if (!r || !REVEAL_KEYS.includes(metal)) return '';
-  /* a super-rare outfit is the find that rises (its bundle's icon, `has-outfit` for the art's own smoke), else the weapon or the armor piece */
+  /* a super-rare outfit is the find that rises (its bundle's icon, `has-outfit` for the art's own smoke), else a Signature's piece (its
+     base's icon), else the weapon or the armor piece */
   const bundle = r.opens.map((o) => o.bundle).find(Boolean) || null;
-  const up = bundle || r.opens.map((o) => o.weapon || o.armor).find(Boolean) || null;
+  const sig = r.opens.map((o) => signatureShown(o.signature)).find(Boolean) || null;
+  const up = bundle || (sig && sig.base) || r.opens.map((o) => o.weapon || o.armor).find(Boolean) || null;
   return '<div class="tc-reveal' + (up ? ' has-weapon' : '') + (bundle ? ' has-outfit' : '') + '" data-key="' + esc(metal) + '"><span class="tc-reveal-chest"></span>'
     + (up ? '<span class="tc-reveal-col"></span><img class="tc-reveal-item" src="' + esc(PIXEL_DIR + up + '.png') + '" alt="" width="32" height="32" decoding="async">' : '')
     + '</div>';
@@ -243,8 +257,30 @@ function armorWords(slot, weight) {
   return s && w ? t('catacomb.armor_found', { slot: s, weight: w }) : s || w;
 }
 
-/* The last press's answer: the reveal in the scene, and the loot under it (the server's answer, drawn once): each tower weapon found in
-   gold with its type and bonus, each armor piece with its slot and weight, then every other item with its count, the keys used when more
+/** THE LOOT a press's answer lists, as HTML (pure over the server's answer `r` and its key row `k`): a super-rare outfit first, labelled
+    as one (its bundle is the item in the haul); then each Signature found (a piece, not a haul item: its own name, "Signature", the
+    Signature's frame the bag draws it in); then each tower weapon in gold with its type and bonus, each armor piece with its slot and weight; then every
+    other item with its count. */
+export function lootHtml(r, k, cs, glyphs) {
+  const weapons = r.opens.filter((o) => o.weapon);
+  /* a Catacomb key's armor piece, in gold with its slot and weight (2027-05-08-catacombs.sql) */
+  const armor = r.opens.filter((o) => o.armor);
+  const finds = r.opens.filter((o) => o.bundle);
+  const sigs = r.opens.map((o) => signatureShown(o.signature)).filter(Boolean);
+  const ids = weapons.map((o) => o.weapon).concat(armor.map((o) => o.armor), finds.map((o) => o.bundle));
+  const rest = Object.fromEntries(Object.entries(r.haul).filter(([id]) => !ids.includes(id)));
+  /* each find's icon through the one item icon (bits.js itemIconHtml): a Signature's piece is drawn as the bag draws it, in its frame */
+  const well = (id, name, sub, found, icon = id) => '<div class="tc-loot-item' + (found ? ' tt-found-row' : '') + '">' + itemIconHtml(glyphs, icon)
+    + '<span><b class="' + (found ? 'tt-found' : 'tc-loot-name') + '">' + esc(name) + '</b><span class="tc-loot-sub">' + esc(withNeed(cs, id, sub)) + '</span></span></div>';
+  return finds.map((o) => well(o.bundle, itemName(o.bundle), t('tower.super_rare'), true)).join('')
+    + sigs.map((x) => well(x.base, x.name, t('item.rarity_signature'), true, { base: x.base, rarity: 'signature', signature: x.id, traits: [] })).join('')
+    + weapons.map((o) => well(o.weapon, itemName(o.weapon),
+      [o.family ? familyWord(o.family) : '', k && k.skillPlus !== null ? t('tower.plus', { plus: k.skillPlus }) : ''].filter(Boolean).join(' '), true)).join('')
+    + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join('')
+    + Object.entries(rest).filter(([, q]) => Number.isSafeInteger(q) && q > 0).map(([id, q]) => well(id, itemName(id), t('tower.count', { count: whole(q) }), false)).join('');
+}
+
+/* The last press's answer: the reveal in the scene, and the loot under it (the server's answer, drawn once), the keys used when more
    than one. */
 const SHOWN = new WeakMap();
 function patchResult(pane, r, tw, cs) {
@@ -257,26 +293,10 @@ function patchResult(pane, r, tw, cs) {
   const reveal = revealHtml(r);
   slot.innerHTML = reveal;
   cls(pane.querySelector('.tc-scene'), 'is-open', !!reveal);
-  const k = keyRow(tw, r.key);
-  const weapons = r.opens.filter((o) => o.weapon);
-  /* a Catacomb key's armor piece, in gold with its slot and weight (2027-05-08-catacombs.sql) */
-  const armor = r.opens.filter((o) => o.armor);
-  /* a super-rare outfit found leads the list, labelled as one (its bundle is the item in the haul) */
-  const finds = r.opens.filter((o) => o.bundle);
-  const ids = weapons.map((o) => o.weapon).concat(armor.map((o) => o.armor), finds.map((o) => o.bundle));
-  const rest = Object.fromEntries(Object.entries(r.haul).filter(([id]) => !ids.includes(id)));
   const used = pane.querySelector('.tc-used');
   prop(used, 'hidden', r.opens.length < 2);
   text(used, r.opens.length > 1 ? t('tower.opened_many', { count: r.opens.length }) : '');
-  /* each find's icon through the one item icon (bits.js itemIconHtml): the Chest is three Signatures' home, so its haul wears their frame */
-  const glyphs = (pane.ownerDocument.defaultView || {}).HR_GLYPHS;
-  const well = (id, name, sub, found) => '<div class="tc-loot-item' + (found ? ' tt-found-row' : '') + '">' + itemIconHtml(glyphs, id)
-    + '<span><b class="' + (found ? 'tt-found' : 'tc-loot-name') + '">' + esc(name) + '</b><span class="tc-loot-sub">' + esc(withNeed(cs, id, sub)) + '</span></span></div>';
-  pane.querySelector('.tc-loot').innerHTML = finds.map((o) => well(o.bundle, itemName(o.bundle), t('tower.super_rare'), true)).join('')
-    + weapons.map((o) => well(o.weapon, itemName(o.weapon),
-    [o.family ? familyWord(o.family) : '', k && k.skillPlus !== null ? t('tower.plus', { plus: k.skillPlus }) : ''].filter(Boolean).join(' '), true)).join('')
-    + armor.map((o) => well(o.armor, itemName(o.armor), armorWords(o.slot, o.weight), true)).join('')
-    + Object.entries(rest).filter(([, q]) => Number.isSafeInteger(q) && q > 0).map(([id, q]) => well(id, itemName(id), t('tower.count', { count: whole(q) }), false)).join('');
+  pane.querySelector('.tc-loot').innerHTML = lootHtml(r, keyRow(tw, r.key), cs, (pane.ownerDocument.defaultView || {}).HR_GLYPHS);
   revealInWindow(host);
 }
 
@@ -315,7 +335,10 @@ export function patchChest(pane, cs, tw, sc) {
       Object.keys(k.inside).length ? t('tower.inside', { list: lootList(k.inside).join(', ') }) : '',
       k.skillPlus !== null ? t('tower.skill_plus', { plus: k.skillPlus }) : '',
       /* the super-rare outfits this key can find, each at the server's chance */
-      ...k.outfits.map((o) => t('tower.outfit_chance', { name: itemName(o.item), pct: ppmWords(o.pm * 1000) }))].filter(Boolean).join('\n');
+      ...k.outfits.map((o) => t('tower.outfit_chance', { name: itemName(o.item), pct: ppmWords(o.pm * 1000) })),
+      /* the Signatures this key's lock finds, each at the server's chance (none while the switch is off) */
+      ...k.signatures.map((s) => t('tower.signature_chance', { name: (signatureShown(s.signature) || { name: itemName(s.base) }).name, pct: ppmWords(s.ppm) }))]
+      .filter(Boolean).join('\n');
     attr(pane.querySelector('.tc-pick[data-key="' + k.key + '"]'), 'title', tip || null);
   }
   const st = k && k.stokesDefault ? stokeRow(k, k.stokesDefault) : null;

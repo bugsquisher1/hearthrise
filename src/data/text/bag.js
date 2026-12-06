@@ -8,8 +8,9 @@
 // ════════════════════════════════════════════════════════════════════════
 
 export const BAG_TEXT = Object.freeze({
-  /* a named fuel's burn the server had already made, asked about again (its figures are not kept) */
+  /* a named fuel's burn: the server's answer, with the company flame's rise while the flame is lit (1155, burst_mpts) */
   fuel_burned: 'Burned in the Great Hearth',
+  fuel_burned_flame: 'Burned in the Great Hearth · Inner Flame rises',
   /* +SKILL while worn (src/core/combat.js SKILL_PLUS_FIELDS: a tower weapon's), the item card's stat names */
   stat_max_hp: 'Max health',
   stat_max_mana: 'Max mana',

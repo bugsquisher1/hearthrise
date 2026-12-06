@@ -5,6 +5,24 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.2 — 2026-12-06 (Signatures and the Flame)
+
+**Signatures.** 23 named pieces now drop: from their home monsters on the Roads' grounds, from Lord Krell's daily prize, and from the Hearth Chest. Each card says where it drops.
+
+**The company flame.** Your Hearth's flame now raises your Trait luck. Open the Hearth to stoke it. It burns Remains your trades don't need, and never Bones or Grave Dust.
+
+**Inner Flame retired.** The old skill is gone. Every hero now recovers health at its old Level 1 rate.
+
+**Full bags.** A full bag or a death on Bold sends only that hero home. The rest keep hunting, one Risk safer after a death. Each hero's bag space shows before you enter.
+
+**Talents.** One "Spend as suggested" switch, and a list of what it spent. The suggested road now follows the moves on your bar.
+
+**Healers.** Green Sickness now casts when your mana is at 40% or more, so the alone bonus really fires.
+
+**Easier start.** Risk sits next to Enter. Recruits point you to forming a party. A hero minutes from its next Level is sent to the next ground.
+
+**Traits.** Five weak Traits now trigger much more often, and every tooltip states its number.
+
 ## v0.3.1 — 2026-12-06 (The Roads Open)
 
 **Talents.** Every weapon has its own country of talents. Your hero earns 1 point every Level from Level 2, and a suggested road spends them for you until you pick your own.

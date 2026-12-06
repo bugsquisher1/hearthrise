@@ -23,7 +23,6 @@ import { BAG_CATS, BAG_SORTS, view, kindOf, equipSlotFor, sellPlan, namedFuelOf,
 import { isRareOnly } from '../../hunt-ground-facts.js';
 import { barKind, barIndexOf } from '../../bar-assign.js';
 import { itemName } from '../../widgets/bits.js';
-import { buryRecipeOf, buryLabel, buryQty } from './bury.js';
 import { bundleOutfitOf, bundleUseBlock } from './outfit-bundle.js';
 import { upgradeOf } from '../../widgets/upgrade-line.js';
 import { ITEMS } from '../../../data/items.js';
@@ -136,8 +135,6 @@ export function primaryOf(st, id) {
      Mithril Arrows offered only "Put on the bar", Bronze still loaded) */
   if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];
   if (barKind(id) && st.bar && barIndexOf(st.cs, id) < 0) return ['bar', 'Put on the bar'];
-  const br = buryRecipeOf(id);
-  if (br) return ['bury', buryLabel(br, buryQty(st.cs, id), st.cs)];
   /* a named fuel burns alone in the Great Hearth (bury.js burnNamed) */
   if (namedFuelOf(id)) return ['hearth', 'Burn'];
   /* an outfit's bundle is USED (QA gate 2026-11-17: the strip offered only Sell for the Key Warden); once the server says the hero owns the

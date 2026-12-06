@@ -51,6 +51,7 @@
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 
 const MUTATE = process.argv.includes('--mutate');
 const mod = (f) => import(pathToFileURL(join(ROOT, f)).href);
@@ -59,6 +60,10 @@ const { refusalText } = await mod('src/shell/intent-words.js');
 const { REFUSAL_WORDS } = await mod('src/data/refusal-words.js');
 const { SESSION_CONFIG } = await mod('src/session/config.js');
 const { AccountSession } = await mod('src/session/account-session.js');
+/* THE TOWN DOOR'S RUN IS A FIXTURE (lane/cloud-retire-flame-skill): the Great Hearth's fuel runs left the game with the old Inner Flame
+   skill, and the artisan channel is inert machinery until its own retirement, so the cap's town half is driven with the fixture rows,
+   planted in the replay and in this edge instance's index (tests/_fuel-runs.mjs). */
+await plantEdgeDir(join(ROOT, 'supabase', 'functions', 'hr-accrue'));
 const SA = await mod('supabase/functions/hr-accrue/set-activity.js');
 
 const idem = () => crypto.randomUUID();
@@ -97,10 +102,11 @@ const capAt = (db, n) => db.query("update public.hr_hunt_limits set value = $1 w
 
 async function world(db, accounts) {
   await db.query('update public.hr_hunt_config set enabled = true where id');
+  await plantFuelRuns(db);
   const hunt = await one(db, `select g.hunt_id from public.hr_hunt_grounds g left join public.hr_hunts h on h.hunt_id = g.hunt_id
                               order by coalesce(h.band_min, 0), g.hunt_id limit 1`);
   const other = await one(db, 'select hunt_id from public.hr_hunt_grounds where hunt_id <> $1 order by hunt_id limit 1', [hunt]);
-  /* the town door's run: a Great Hearth fuel run at Inner Flame 1 (the bench cut keeps no gather activity, 09-crafting.md 4.17) */
+  /* the town door's run: a fixture fuel run that asks Level 1 (planted above; no game row is left to run the channel) */
   const run = await one(db, "select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' and coalesce(req_lv, 1) <= 1 order by activity_id limit 1");
   if (!hunt || !other || !run) throw Object.assign(new Error('HARNESS: no ground, no second ground or no level-1 town run'), { harness: true });
   for (const [i, [uid, n]] of accounts.entries()) {

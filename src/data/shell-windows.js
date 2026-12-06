@@ -103,6 +103,11 @@ export const SHELL_WINDOWS = Object.freeze([
      other letter is taken and WASD walks; You died gave X up, a popup only the game opens). The Tavern on the map opens it on Round. Its label is the city's name, read from the one place it lives.
      Its glyph is the Hearth's fire: the castle is the Town group's own (LAUNCHER_GROUPS). */
   Object.freeze({ id: 'havora', label: TOWN_NAME, key: 'x', group: 'town', glyph: 'uiFire', width: 420, object: 'ledger' }),
+  /* THE HEARTH PANEL, the company's Inner Flame (21-flame-temper-imbue-loot.md section 1.5; lane/cloud-company-flame): its Level, height, Rare
+     chance, Burn and the stoke rule. Shown only while the server sends the `flame` section (the inner_flame switch); the Hearth's stands
+     open it (src/data/world/stations.js), and while it is dark they open the bag, as before. No key: every letter is taken. */
+  Object.freeze({ id: 'hearth', label: 'Hearth', title: 'The Great Hearth', key: null, noShortcut: true, group: 'town', section: 'flame', orElse: 'inventory',
+    glyph: 'uiFlame', width: 400, object: 'ledger' }),
   /* The farm plots (P1 2026-10-22: no client door to farming). Per hero: each hero has its own plots on the server. */
   Object.freeze({ id: 'farm', label: 'Farm', key: 'j', group: 'town', glyph: 'uiSprout', width: 440, object: 'plain' }),
   /* Lane S2: stamina refills, blessings and the character's name, each priced by the server. */

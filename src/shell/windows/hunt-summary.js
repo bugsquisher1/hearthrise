@@ -40,7 +40,8 @@ import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldStep, nextPressWords } from '../launcher-coach.js';
 import { coachWindow, coachTab } from '../../data/hunt-tutorial.js';
-import { townStepsOf, depositPlanned, alwaysSell, SALES_PER_PRESS } from '../back-in-town.js';
+import { townStepsOf, depositPlanned, alwaysSell } from '../back-in-town.js';
+import { crewOf, companyTown, companyPress, sellOut, raresOf } from '../company-chores.js';
 import { equipUpgrades } from '../widgets/upgrade-line.js';
 import { blessAll } from '../bless-all.js';
 import { blessingsOf } from '../../session/item-sections.js';
@@ -57,7 +58,10 @@ import { targetOf, gotoKey } from '../goto.js';
 import { sideName, spanWords as standingWords } from '../faction-words.js';
 import { riskHtml, rulesHtml, patchReport } from '../hunt-report.js';
 import { armAsk, armTold, askStands, askUp, dropAsk, holdAsks } from '../armed-ask.js';
-import { goAskOf, askedPressWords, partyWentWords } from '../go-ask.js';
+import { goAskOf, askedPressWords, partyWentWords, goingOwn } from '../go-ask.js';
+import { pieceName, traitWords, traitRules, standingWord } from '../piece-words.js';
+/* the Sell press's loop lives with the company's rows (../company-chores.js); its old door stays open for its readers (tests/qa11-words.mjs) */
+export { sellOut };
 
 /* THE BLESS STEP ASKS BEFORE GOLD (QA pass 11 F4: 14,635 gp on one press, while Services asks): its question by its price, '' for a free one. */
 const blessAskKey = (s) => (s && s.id === 'bless' && s.cost > 0 ? 'bless:' + s.cost : '');
@@ -84,14 +88,17 @@ const nextStepOf = (ctx) => heldStep(ctx);
 observeSessions(attach);
 
 const SCRATCH = new WeakMap();
-const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, items: [] } }); SCRATCH.set(cs, s); } return s; };
+const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };
 /* The Back in town steps pressed on this card (by its session id), each with its title as pressed, so a step with nothing left reads
    Done and stays saying what it did. Display only. */
 const didOf = (sc, id) => { let d = sc.did.get(id); if (!d) { d = new Map(); sc.did.clear(); sc.did.set(id, d); } return d; };
-/* The junk this card's Sell took with no plan (its step's `fresh`), what "Always sell these" offers. Display only: a reload forgets the offer,
-   never a plan (the plans are the server's). */
-const soldOf = (sc, id) => (sc.sold.id === id ? sc.sold.items : []);
-const townOf = (cs, sc, id) => townStepsOf(cs, didOf(sc, id), soldOf(sc, id));
+/* The junk this card's Sell took with no plan (its step's `fresh`), what "Always sell these" offers, by hero slot (a company row sells each
+   hero's own). Display only: a reload forgets the offer, never a plan (the plans are the server's). */
+const soldOf = (sc, id, slot) => (sc.sold.id === id && Array.isArray(sc.sold.bySlot[slot]) ? sc.sold.bySlot[slot] : []);
+/* One hero's own rows, and the card's: this hero's with every other hero of the account home from its party folded in (QA pass 18 P1-1:
+   the card offered only the leader's Equip and Sell while a recruit's bag filled; ../back-in-town.js companyTown). */
+const ownTown = (h, sc, id) => townStepsOf(h, didOf(sc, id), soldOf(sc, id, h.slot));
+const townOf = (ctx, cs, sc, id) => companyTown([cs, ...crewOf(ctx.peers(), cs)].map((h) => ({ slot: h.slot, name: nameOf(h) || '', town: ownTown(h, sc, id) })));
 /* ── The window ── */
 /* THE DETAILS, under the presses: the hunt's balance for everyone, balance per hour once the server rates the hunt (10 minutes of it: a
    shorter hunt showed a bare "–" there, core-loop play 2026-10-30), Level XP per hour with no party or solo bonus (the analyzer's own
@@ -172,7 +179,7 @@ export function renderHuntSummary() {
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, right under why it ended */
     + riskHtml()
     /* TOP LOOT next (first-30 play 2026-11-12: the first gear drop sat under the sticky foot, out of sight) */
-    + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
+    + '<h4 class="hw-ledger-head hsum-h-loot">Top loot</h4><ul class="hsum-list hsum-rares"></ul><ul class="hsum-list hsum-loot"></ul><ul class="hsum-falls hsum-mates"></ul>'
     /* BACK IN TOWN (UX flow audit 2026-11-11, flow C): the trip home as steps, each one press with its count and value (../back-in-town.js);
        the first open one is the card's one gold press, and a done one stays, ticked. After the result and the loot (UI audit 2026-11-18 #1);
        the window grows to its content, so they are in view as it opens. */
@@ -225,6 +232,20 @@ function itemLines(host, ctx, items) {
       text(el.querySelector('b'), itemName(x.it));
       text(el.querySelector('small'), withNeed(ctx.character, x.it, x.from === 'store' ? 'from the store' : x.from ? 'from the bag' : ''));
       text(el.querySelector('.hsum-n'), '×' + whole(x.n));
+    },
+  });
+}
+
+/* A RARE'S ROW: its icon, its standing (and who found it, a mate's), its name and Traits, and what each Trait does under them. */
+function rareLines(host, ctx, list) {
+  rows(host, list, {
+    key: (x) => x.p.id,
+    build: (x) => li(ctx.doc, '<li class="hsum-item hsum-rare"><span class="hsum-ico">' + itemIconHtml(ctx.glyphs, x.p) + '</span>'
+      + '<span class="hsum-name"><small></small><b></b><span class="hsum-rule"></span></span></li>'),
+    patch: (el, x) => {
+      text(el.querySelector('small'), x.by ? t('summary.rare_by', { standing: standingWord(x.p), name: x.by }) : standingWord(x.p));
+      text(el.querySelector('b'), pieceName(x.p) + (traitWords(x.p) ? ' · ' + traitWords(x.p) : ''));
+      text(el.querySelector('.hsum-rule'), traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · '));
     },
   });
 }
@@ -299,7 +320,10 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     cls(root.querySelector('.hsum-stats'), 'is-empty', !!cur.train || STATS.every(([k]) => cur[k] === null || cur[k] === undefined));
     const loot = cur.loot.map(([it, n]) => ({ it, n }));
     const finds = roomFinds(ctx, cs, cur);
-    cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length > 0);
+    /* THE RARES IT FOUND (QA pass 18 P2-5): first under Top loot, each with what its Traits do (../company-chores.js raresOf) */
+    const rares = raresOf(ctx.peers(), cs, cur, cur === list[0] && !huntOpen);
+    cls(root.querySelector('.hsum-h-loot'), 'is-on', loot.length + finds.length + rares.length > 0);
+    rareLines(root.querySelector('.hsum-rares'), ctx, rares);
     itemLines(root.querySelector('.hsum-loot'), ctx, loot);
     lines(root.querySelector('.hsum-mates'), ctx.doc, finds);
     const sup = cur.supplies.map(([it, src, n]) => ({ it, n, from: src === 'store' ? 'store' : 'bag' }));
@@ -317,7 +341,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* THE LEADER OF A PARTY THE ACCOUNT FILLS ALONE: "Hunt again, all four" is Carry on for that party's heroes (21-combat change 9, ../carry-on.js) */
     const own = route && route.how === 'party' ? ownPartyOf(ctx, cs) : null;
     /* an ask of Hunt again's stands while the server's record still makes it (go-ask.js); the party's own (a bill, the plan's heroes) is judged by its press */
-    const ask = again && route && route.how && !own ? againAsk(cs, again.hunt, route.how) : null;
+    const ask = again && route && route.how && !own ? againAsk(ctx, cs, again.hunt, route.how) : null;
     if (sc.asked && !sc.pending && !own && !blessAsked(sc) && !(ask && ask.key === sc.asked.key)) dropAsk(sc);
     /* ...an ask that leaves a seat in town reads Go without it (1127-party-start-leaves-away.sql); back into the hunt its party is still on, the seat's own word, Rejoin or Join, never Hunt again (QA pass 15) */
     const armed = ask && askStands(sc, ask.key) ? ask : null;
@@ -337,7 +361,7 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     prop(next, 'hidden', !card);
     text(next, nextPressWords(card));
     /* the steps are about the bag NOW: the newest hunt's card only, with no hunt running */
-    const town = cur === list[0] && !huntOpen ? townOf(cs, sc, cur.id) : { steps: [], primary: 'again' };
+    const town = cur === list[0] && !huntOpen ? townOf(ctx, cs, sc, cur.id) : { steps: [], primary: 'again' };
     /* the Blessing's question stands at the price it asked */
     if (blessAsked(sc) && !sc.pending && !town.steps.some((s) => !s.done && blessAskKey(s) === sc.asked.key)) dropAsk(sc);
     patchTown(root, ctx, sc, town);
@@ -425,17 +449,26 @@ function patchTown(root, ctx, sc, town) {
    Deposit stacks as ONE hr_bank_move_many (back-in-town.js depositPlanned), the Services tab's Bless all. An answer that went marks the step pressed
    on this card, so a step with nothing left reads Done; the answer's words land on the summary's own line. */
 function doTown(ctx, cs, sc, repaint, cur, step) {
-  const town = townOf(cs, sc, cur.id);
+  const town = townOf(ctx, cs, sc, cur.id);
   const s = town.steps.find((x) => x.id === step && !x.done);
   if (!s || sc.pending) return;
   const mark = (r) => { if (r && (r.ok || r.moved > 0)) { didOf(sc, cur.id).set(step, s.title); repaint(); } };
+  /* A COMPANY ROW (../back-in-town.js companyTown, its per list): every hero's own intent for its own step */
+  if (Array.isArray(s.per) && s.per.some((p) => p.slot !== cs.slot)) {
+    companyPress(ctx, cs, sc, repaint, s, (h) => (ownTown(h, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines).then((r) => {
+      /* the junk each hero's sale took with no plan is what its own "Always sell these" offers next, once the server has taken the sale */
+      if (r && r.ok && Object.keys(r.fresh).length) sc.sold = { id: cur.id, bySlot: r.fresh };
+      mark(r);
+    });
+    return;
+  }
   if (step === 'equip') { equipUpgrades(cs, sc, repaint, { ops: s.ops }).then(mark); return; }
   if (step === 'sell') {
     const lines = s.lines, fresh = s.fresh || [];
-    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (townOf(cs, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines, lines), t('summary.selling'),
+    runIntent(sc, repaint, () => sellOut((ls) => cs.edgeIntent('vendor_sell_many', { lines: ls }), () => (ownTown(cs, sc, cur.id).steps.find((x) => x.id === 'sell' && !x.done) || {}).lines, lines), t('summary.selling'),
       (r) => (r && Number.isSafeInteger(r.paid) ? t('summary.sold', { gold: gold(r.paid) }) : t('summary.sold_plain')), cs).then((r) => {
       /* the junk it sold with no plan is what "Always sell these" offers next, once the server has taken the sale */
-      if (r && r.ok && fresh.length) sc.sold = { id: cur.id, items: fresh.slice() };
+      if (r && r.ok && fresh.length) sc.sold = { id: cur.id, bySlot: { [cs.slot]: fresh.slice() } };
       mark(r);
     });
     return;
@@ -457,22 +490,6 @@ function doTown(ctx, cs, sc, repaint, cur, step) {
     dropAsk(sc);
     runIntent(sc, repaint, () => blessAll(cs), t('shop.bless_all_busy'), () => { const b = blessingsOf(cs); return b ? t('shop.bless_all_done', { count: b.tiers.length }) : ''; }, cs).then(mark);
   }
-}
-
-/* ONE SALE TAKES 1,000 OF A STACK (bag-model.js sellQty; QA pass 11 F8: "Sell junk for 7,209" left another 345), so one press sells on, one
-   vendor_sell_many at a time on the bag the server answered, only what the press named, until none of it is left or a sale is refused.
-   `send(lines)` one sale, `leftOf()` the lines still to sell. Pure over the two. */
-export async function sellOut(send, leftOf, first) {
-  const named = new Set(first.map((l) => l.item));
-  let lines = first, paid = 0, r = null;
-  for (let i = 0; i < SALES_PER_PRESS && lines.length; i++) {
-    const a = await send(lines);
-    if (!a || !a.ok) return r ? Object.assign({}, r, { paid }) : a;
-    r = a;
-    paid += Number.isSafeInteger(a.paid) ? a.paid : 0;
-    lines = (leftOf() || []).filter((l) => named.has(l.item));
-  }
-  return r ? Object.assign({}, r, Number.isSafeInteger(r.paid) ? { paid } : {}) : { ok: false, error: 'nothing_to_sell' };
 }
 
 renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
@@ -529,16 +546,17 @@ renderHuntSummary.act = function actHuntSummary(ctx, body, action, ev, el) {
 
 /* HUNT AGAIN ASKS WHAT ENTER ASKS (QA pass 10 F3, P1: one press walked a dead Level 6 back into the Pyre Field): the one rule (go-ask.js), its words
    carrying the facts this card has no page for. A lone hero, a party's leader (its Start), or a seat going back into the hunt its party is on. */
-function againAsk(cs, hunt, how) {
-  const party = partyMembershipOf(cs);
-  return goAskOf(cs, hunt, { party, rejoining: !!party && how === 'enter' });
+function againAsk(ctx, cs, hunt, how) {
+  const party = partyMembershipOf(cs), rejoining = !!party && how === 'enter';
+  /* ...and the bags of the heroes it sends at the near-full line (QA pass 18 P1-1; go-ask.js goingOwn, fullBagsOf) */
+  return goAskOf(cs, hunt, { party, rejoining, heroes: goingOwn(ctx.peers(), cs, party, rejoining) });
 }
 
 /* The first press asks (a leader's other seats under the floor hear it first), the next goes while those words still stand (armed-ask.js). True while
    this press only asked. */
 function askedFirst(ctx, cs, sc, repaint, hunt, how) {
   if (sc.pending) return true;
-  const ask = againAsk(cs, hunt, how);
+  const ask = againAsk(ctx, cs, hunt, how);
   if (!ask || askStands(sc, ask.key)) { dropAsk(sc); return false; }
   if (ask.tell) runIntent(sc, repaint, () => warnPartyGround(ctx.account, cs, hunt), t('hunts.telling'), () => ask.words, cs).then((r) => { armTold(sc, ask, r, cs, () => dropPartyPick(ctx.account, cs)); repaint(); });
   else { armAsk(sc, ask.key, ask.words); repaint(); }

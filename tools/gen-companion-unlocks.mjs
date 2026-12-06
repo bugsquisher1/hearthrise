@@ -147,11 +147,16 @@ async function deriveBuy() {
 }
 
 // ── EMIT ────────────────────────────────────────────────────────────────────
-/* THE FILE THIS WRITES IS APPLIED HISTORY (2026-08-19), cut when Inner Flame was still named `prayer`. The
-   rename lives in 2027-01-31-inner-flame.sql (it renames the live owl row's req_skill), so the frozen file
-   keeps the skill ids it was cut with: the drift guard above reads today's names, the emission the cut's. */
-const AT_CUT = Object.freeze({ inner_flame: 'prayer' });
-const OFFERS_AT_CUT = COMPANION_OFFERS.map((o) => (o.req_skill && AT_CUT[o.req_skill] ? { ...o, req_skill: AT_CUT[o.req_skill] } : o));
+/* THE FILE THIS WRITES IS APPLIED HISTORY (2026-08-19), cut when the owl was gated on `prayer` 50 and the honeybee on
+   `cooking` 25. Both gates have left since: the rename to inner_flame (2027-01-31-inner-flame.sql), then the bench cut and
+   the old Inner Flame skill's retirement, which sell both ungated (lane/cloud-retire-flame-skill, 2026-12-05: its cut file
+   writes the live rows). So the frozen file keeps the gates it was cut with: the drift guard above reads today's offers,
+   the emission the cut's. */
+const AT_CUT = Object.freeze({
+  'companion.honeybee': Object.freeze({ req_skill: 'cooking', req_skill_level: 25 }),
+  'companion.owl': Object.freeze({ req_skill: 'prayer', req_skill_level: 50 }),
+});
+const OFFERS_AT_CUT = COMPANION_OFFERS.map((o) => (AT_CUT[o.offer_id] ? { ...o, ...AT_CUT[o.offer_id] } : o));
 const q = (s) => (s === null || s === undefined ? 'null' : `'${String(s).replace(/'/g, "''")}'`);
 const num = (n) => (n === null || n === undefined ? 'null' : String(n));
 const jb = (o) => `${q(JSON.stringify(o))}::jsonb`;

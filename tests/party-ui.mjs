@@ -238,14 +238,12 @@ async function pureRules(M, base) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
 
-  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a fuel run at the Great Hearth, the one artisan
-     pointer the bench cut keeps, 09-crafting 4.17; training) is named on the Inventory's Stop line and in the Characters window; nothing
-     runs unseen. */
+  /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a training session: the Great Hearth's fuel
+     runs, the last artisan pointer, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill, and 1162 idles any) is named
+     on the Inventory's Stop line and in the Characters window; nothing runs unseen. */
   await t('PI-TOWN', async () => {
     const at = (st) => ({ read: (k) => (k === 'state' ? st : null) });
-    for (const [st, want] of [[{ active_kind: 'artisan', active_id: 'fuel_bones' }, 'fueling the Great Hearth with Bones'],
-      [{ active_kind: 'training', active_id: 'dummy' }, 'training'],
-      [{ active_kind: 'artisan', active_id: 'no_such_recipe' }, 'at the Great Hearth']]) {
+    for (const [st, want] of [[{ active_kind: 'training', active_id: 'dummy' }, 'training']]) {
       const line = M.BURY.buryLine(at(st));
       if (!line || !/^[A-Z]/.test(line) || !line.toLowerCase().includes(want.toLowerCase())) return 'the Stop line for ' + JSON.stringify(st) + ' reads ' + JSON.stringify(line);
       const doing = M.PS.assignmentOf(at(st)).text;
@@ -617,15 +615,15 @@ async function pureRules(M, base) {
     srv.calls.length = 0;
     srv.reply = { ok: true };
     if (!(await M.PI.warnPartyGround(acc, c0, 'krells_hold')).ok) return 'CONTROL: a warning the server took is refused';
-    /* Live v0.2.11 "busy in town": an own character still fueling the Hearth is settled through the engine first
-       (set_activity idle collects before it switches), then the party starts. */
-    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'artisan', active_id: 'fuel_bones' });
+    /* Live v0.2.11 "busy in town": an own character still training in town is settled through the engine first
+       (set_activity idle collects before it switches), then the party starts (the fuel run this read before left with its skill). */
+    srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'training', active_id: 'dummy' });
     await c0.load();
     srv.calls.length = 0;
     srv.reply = { ok: true };
     await M.PI.startPartyHunt(acc, c0, 'millrace_sewer');
     const order = srv.calls.map((c) => (c[0] === 'accrue' ? 'accrue:' + JSON.stringify(c[1].activity || c[1].verb || '') : c[0])).filter((x) => x !== 'hr_load');
-    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a fueling own character was not settled before the start: ' + JSON.stringify(order);
+    if (!/^accrue:.*idle/.test(order[0] || '') || !order.includes('hr_hunt_party_start')) return 'a training own character was not settled before the start: ' + JSON.stringify(order);
     srv.env[0].state = Object.assign({}, srv.env[0].state, { active_kind: 'idle', active_id: null });
     await c0.load();
     /* An ok re-reads every own character the verb touched: the party's, and the one that joined. */
@@ -1126,8 +1124,10 @@ async function pureRules(M, base) {
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies') {
-      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+      /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
+      || M.PL.seatEndWords('bag_full') !== 'Bag full') {
+      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
     }
     /* THE TRANSITION, ALL COME HOME: Mira leaves, the server ends Tyler's hunt party_member_left, naming her */
     tsrv.env[0].party.leave_together = true;
@@ -1584,6 +1584,20 @@ async function pureRules(M, base) {
     if (why('party_member_left', 'Bramwell', 'left') !== 'Party came home · Bramwell left the hunt') return 'a plain leave reads ' + why('party_member_left', 'Bramwell', 'left');
     if (why('party_member_died', 'Bramwell', 'died') !== 'Party came home · Bramwell died') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
     if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Party came home · Bramwell left the hunt') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
+    /* a full bag brings the party home only from a boss room (lane/bag-full-party, ENDS_ALONE), and says so, never "left the hunt" */
+    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Party came home · Bramwell’s bag is full') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
+    /* ONE END, ONE LINE (party-end-lines.js onCard): an own hero home with a full bag or a death while the one on screen hunts on under
+       All come home is no "soon": the one on screen is not coming home with it, so its line is a toast, not the System tab's alone */
+    {
+      const PID = '11111111-0000-4000-8000-00000000000b';
+      const sec = (slot, hunt) => ({ slot, read: (k) => (k === 'party' ? { id: PID, hunt: 'meadowbrook_thicket', max: 4, open: true, self_seat: slot, leader_seat: 0, leave_together: true,
+        members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: 'shield', hunting: true }, { seat: 1, name: 'Wrenna', level: 6, weapon: 'staff', hunting: !hunt.ended }] } : k === 'hunt' ? hunt : undefined) });
+      const viewed = sec(0, { session_id: 's0', hunt_id: 'meadowbrook_thicket', ended: false });
+      const home = (reason) => sec(1, { session_id: 's1', hunt_id: 'meadowbrook_thicket', ended: true, session: { end_reason: reason, ended_at: '2026-10-17T12:30:00Z' } });
+      const account = { viewed: 0, character: (n) => (n === 0 ? viewed : null) };
+      const got = ['stamina', 'bag_full', 'died'].map((r) => M.PEL.onCard(home(r), account));
+      if (got.join() !== 'soon,,') return 'with All come home the card is said to tell ' + JSON.stringify(got) + ' (stamina, a full bag, a death)';
+    }
     if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party came home · Bramwell out of stamina') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
     if (M.SM.endedSessionOf({ read: (k) => (k === 'hunt' ? { session_id: 's', ended: true, session: { id: 's', end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'stamina', ended_at: '2026-10-17T12:30:00Z' } } : null) }).why !== 'stamina') return 'the ended session drops end_by_why';
     /* (3) THE NOTICES: every kind's words; then one line, once, on the server's id. One notice in the centre at a time, since the mutant
@@ -2349,8 +2363,9 @@ const PURE_MUTANTS = [
   ['a kick names a user', 'src/session/character-session.js', "{ p_slot: this.slot, p_seat: seat, p_idem: newIdem() }", "{ p_slot: this.slot, p_seat: seat, p_user: this.uid, p_idem: newIdem() }"],
   ['a malformed seat is sent', 'src/session/character-session.js', "if (this._closed || !Number.isInteger(seat) || seat < 0 || seat > 7) return { ok: false, error: 'bad_intent' };", "if (this._closed) return { ok: false, error: 'bad_intent' };"],
   ['the server role pick is trusted over the weapon', 'src/session/party-sections.js', "role: roleForWeapon(w, pick),", "role: pick || roleForWeapon(w, null),"],
-  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "artisan: 'at the Great Hearth', training: 'training' });", "artisan: 'at the Great Hearth' });"],
-  ['a fuel run is not named', 'src/session/party-sections.js', "  .map((r) => ['artisan:' + r.id, 'fueling the Great Hearth with ' + r.name]));", "  .map((r) => ['artisan:' + r.id + ':x', 'fueling the Great Hearth with ' + r.name]));"],
+  ['a training pointer runs with no Stop line', 'src/session/party-sections.js', "const TOWN_KIND_WORDS = Object.freeze({ training: 'training' });", 'const TOWN_KIND_WORDS = Object.freeze({});'],
+  /* ('a fuel run is not named' retired with the fuel runs: the last artisan pointer left party-sections.js, lane/cloud-retire-flame-skill;
+     re-read by lane/sig-flame, GitHub 47617974531) */
   ['the Stop line ignores a town pointer that is not a bury', 'src/shell/windows/inventory/bury.js', "  return words ? words.charAt(0).toUpperCase() + words.slice(1) : '';", "  return '';"],
   ['a party start re-reads nobody', 'src/session/party-intents.js', "    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));\n", ''],
   ['the start does not settle a fueling own character first', 'src/session/party-intents.js', '  for (const o of peers) await settleTownActivity(o);\n', ''],
@@ -2391,6 +2406,7 @@ const PURE_MUTANTS = [
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
+  ['a full bag\'s seat reads only Back in town (lane/bag-full-party)', 'src/shell/widgets/party-leave.js', "  if (why === 'bag_full') return t('party.seat_bag');\n", ''],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/party-end-lines.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
   ['a quiet line is never saved as told (AL-QA10 a)', 'src/shell/alerts.js', '    if (c.quiet) keepSeenByAll(cs, stored, ids);\n', ''],
@@ -2418,6 +2434,9 @@ const PURE_MUTANTS = [
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
   ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', '(RISKS[risk].breakOff === false ? RISK_KILLS : \'\')', 'RISK_KILLS'],
+  /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
+  ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Party came home · {member}’s bag is full',\n", ''],
+  ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', '(p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason))', 'p.leaveTogether === true'],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],
@@ -2471,7 +2490,7 @@ const PAGE_MUTANTS = [
   ['the Start\'s answer drops who the server left in town (UI-AWAY)', 'src/session/party-intents.js', '    return left.length ? Object.assign(out, { left }) : out;', '    return out;'],
   ['a confirm whose words left the screen still counts as given (UI-ASK)', 'src/shell/armed-ask.js', 'a.key === key && !!a.words && sc.msg === a.words && ', 'a.key === key && '],
   ['the button of a leader alone under the floor never reads Enter anyway (UI-ASK)', 'src/shell/windows/hunts.js', 'const armed = !!ask && askStands(sc, ask.key);', 'const armed = !!ask && ask.tell && askStands(sc, ask.key);'],
-  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot button')) prop(b, 'disabled', !!now);"],
+  ['Enter with party stays on while in flight', 'src/shell/windows/hunts.js', "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', sc.pending || !!now);", "for (const b of det.querySelectorAll('.hw-hd-foot > button')) prop(b, 'disabled', !!now);"],
   ['a member may press Start', 'src/shell/windows/hunts.js', '  if (off) prop(enter, \'disabled\', true);\n', ''],
   ['the strip tab is no menu target', 'src/app/character-strip.js', '  markPlayer(b, uid ? { id: uid, name: x.name, slot: x.slot } : null);', '  markPlayer(b, null);'],
   ['the invite toast cannot answer', 'src/shell/widgets/alerts.js', "  if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }", "  if (a.action === 'join') return;"],

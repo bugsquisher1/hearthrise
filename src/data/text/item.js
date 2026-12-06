@@ -25,6 +25,9 @@ export const ITEM_TEXT = Object.freeze({
   piece_found_for: '{standing} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
+  /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  sig_limit: 'Limit',
+  sig_one: 'One active per hero (first equipped)',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',
@@ -84,10 +87,8 @@ export const ITEM_TEXT = Object.freeze({
   worn_in: 'Worn in the {slot} slot',
   eat_heals: 'Eat to heal {heals} health',
   drink_restores: 'Drink to restore {mana} mana',
-  burn_trains: 'Great Hearth: trains {skill}',
-  burn_trains_level: 'Great Hearth: trains {skill} (requires {skill} {level})',
-  burn_flame: 'Great Hearth: {skill} XP burst, fire {flame} for Havora',
-  burn_flame_level: 'Great Hearth: {skill} XP burst, fire {flame} for Havora (requires {skill} {level})',
+  burn_remains: 'Great Hearth: Remains for the company flame',
+  burn_flame: 'Great Hearth: Inner Flame burst, fire {flame} for Havora',
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   train_open: 'Open in Training: {hours} h of 200% {skill} XP',

@@ -38,6 +38,7 @@
 import { huntBagOf } from './hunt-sections.js';
 import { SHOP_SOLD_KINDS } from '../data/supply-basics.js';
 import { IMBUE_RULES, IMBUE_SLOTS } from '../data/imbue-rules.js';
+import { BAG_NEAR_FULL_PM } from '../data/hunt-sessions.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -294,6 +295,13 @@ export function depotOf(cs) {
   if (!isObj(d) || count(d.used) === null || !count(d.cap)) return null;
   const n = isObj(d.next) && str(d.next.name, 40) && count(d.next.stacks) ? { name: d.next.name, stacks: d.next.stacks } : null;
   return { used: d.used, cap: d.cap, next: n, reserved: count(d.reserved) || 0 };
+}
+
+/** THE BAG'S ROOM (lane/bag-full-party): { used, cap, near } — the kinds the bag holds as the server counts them against `state.bank_cap`,
+    the cap, and whether it stands at BAG_NEAR_FULL_PM of it or over (a full bag ends the hero's hunt) — or null before both have come. */
+export function bagRoomOf(cs) {
+  const bag = bagOf(cs), cap = bagCapOf(cs);
+  return bag && cap ? { used: bag.length, cap, near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM } : null;
 }
 
 /** `state.bank_cap`: how many stacks the bag holds (hr_apply's and hr_bank_move's bag fuse), or null. */

@@ -146,11 +146,14 @@ const pageOf = (g) => { const h = hallOfHunt(g.hunt); return h && HUNT_GROUNDS[h
  * Glade summons the Brook Bear" (its link opens the creature's facts: dropPlaceOf). '' when no open ground has it (the catalogue keeps
  * rows for creatures no open ground spawns).
  */
+/** "Dropped by <names> at <place>": the one wording of a creature drop's source (dropWhereWords below; item-lore.js signatureSourceOf). */
+export const droppedByWords = (names, place) => 'Dropped by ' + listWords(names) + ' at ' + place;
+
 export function dropWhereWords(item) {
   const { standing, best } = dropsAt(item);
   if (standing.length) {
     const [first, ...more] = standing;
-    return 'Dropped by ' + listWords(first.names) + ' at ' + groundName(first.g) + (more.length ? ', and at ' + listWords(more.map((x) => groundName(x.g))) : '');
+    return droppedByWords(first.names, groundName(first.g)) + (more.length ? ', and at ' + listWords(more.map((x) => groundName(x.g))) : '');
   }
   if (!best) return '';
   return 'Only a harder hunt at ' + groundName(best.g) + ' summons the ' + MONSTERS[best.id].name;

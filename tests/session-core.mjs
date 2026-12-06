@@ -54,9 +54,10 @@
 //   HELLO-1 an idle settle answer ({accrued:false}) is never applied as the character: the full read follows
 //   HUNT-1 while the server holds a hunt open the character asks the hunter's settle every huntPollMs
 //          (attended): the track reaches the timeline; the envelope that says it ended stops the asking
-//   TOWN-1 while the Work window or the bag watches town work (a node or a bench the server holds) the
-//          viewed character asks one settle per townPollMs, never two in flight, never for an idle hero
-//          or a hunter; the answer replaces the bag (Tyler 2026-10-22: "the bag needs to update in real time")
+//   TOWN-1 the town re-read's clock (town-poll.js townAskDue, driven through its caller settleAwaySeat): one read per
+//          townPollMs since the later of the last ask and the last answer, never two in flight. (The fuel run's re-reads,
+//          watchTown and the spent bench of report #68, TOWN-2, left with the fuel runs and the old Inner Flame skill,
+//          lane/cloud-retire-flame-skill 2026-12-05: no town pointer is left to watch)
 //   HUNT-2 a pending leave is settled at once (away-owed time) and its envelope replaces the open hunt
 //   LEAVE-1 a pending leave's close is re-read a hair after the SERVER's leave_at (server clock), moving
 //          an armed poll earlier; the closing envelope ends the hunt and the re-reads stop
@@ -175,9 +176,7 @@ async function load(base) {
     SI: await import(u('src/app/sign-in.js')),
     CFG: await import(u('src/session/config.js')),
     TP: await import(u('src/session/town-poll.js')),
-    HSX: await import(u('src/session/hearth-sections.js')),
     PS: await import(u('src/session/party-sections.js')),
-    HB: await import(u('src/world/hearth-burn.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
     FS: await import(u('src/session/farm-sections.js')),
@@ -255,6 +254,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/farm-intents.js': { rule: 6 },
   'src/session/farm-tend.js': { rule: 1 },
   'src/session/hearth-intents.js': { rule: 1 },
+  /* lane/cloud-company-flame (1063-flame-temper.sql's verbs, lit by 1160): the Hearth panel's Burn and its stoke rule, each on the one rule */
+  'src/session/flame-intents.js': { rule: 2 },
   'src/session/hunt-after-intents.js': { rule: 1 },
   'src/session/loot-intents.js': { rule: 2 },
   'src/session/tally-intents.js': { rule: 4, read: 1 },
@@ -317,6 +318,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/recruit-intents.js', 'recruitCompany', 'hr_recruit_company', [['Wren', null, null], '00000000-0000-4000-8000-00000000c0de']],
   ['src/session/company-intents.js', 'setHeroPlan', 'hr_hero_plan_set', ['mill_cellar']],
   ['src/session/danger-intents.js', 'setRisk', 'hr_hunt_risk_set', ['steady']],
+  ['src/session/flame-intents.js', 'burnRemains', 'hr_flame_burn', ['bones', 1]],
+  ['src/session/flame-intents.js', 'setStoke', 'hr_flame_stoke_set', ['off']],
   ['src/session/room-risk.js', 'setRoomRisk', 'hr_hunt_room_risk_set', ['millrace_sewer_called', 'steady']],
   ['src/session/farm-intents.js', 'plantCrop', 'hr_farm_plant', [0, 'turnip']],
   ['src/session/farm-intents.js', 'waterPlot', 'hr_farm_water', [0]],
@@ -385,7 +388,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, HSX, PS, HB, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -1301,92 +1304,33 @@ async function rules(M) {
     if (!cs.record.data.hunt.ended) return 'the ended hunt did not replace the open one';
     return armed.length === 0 || 'an ended hunt kept re-reading';
   });
-  /* TOWN-1 (Tyler 2026-10-22, "the bag needs to update in real time, not when it's done"): the shell's display
-     tick calls watchTown while the Work window or the bag is open; a town pointer the server holds is re-read
-     once per townPollMs (just over the engine's 15 s town floor), and the answer replaces the bag. */
+  /* TOWN-1: the town re-read's clock (town-poll.js townAskDue), through its one caller left, settleAwaySeat (a party holding an away seat).
+     It was proven through the fuel run's watchTown (Tyler 2026-10-22, "the bag needs to update in real time"), which left with the fuel
+     runs and the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05). One read per townPollMs since the later of the last
+     ask and the last answer, and never two in flight. TOWN-2 (report #68, the spent bench settled unwatched) left with its subject. */
   await t('TOWN-1', async () => {
-    let clock = 1000;
-    const work = (v, inv) => env(v, { state: { gold: 1, active_kind: 'artisan', active_id: 'fuel_bones' }, inventory: inv });
-    const calls = [];
-    let release = null;
-    const srv = {
-      rpc: async (name) => { calls.push(name); return { ok: true, status: 200, body: work(1, { raw_shrimp: 40 }), closed: false }; },
-      accrue: async (b) => {
-        calls.push('accrue:' + b.slot);
-        await new Promise((r) => { release = r; });
-        return { ok: true, status: 200, body: Object.assign({ accrued: true }, work(2, { raw_shrimp: 28, shrimp: 12 })), closed: false };
-      },
-    };
-    const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, now: () => clock, ...timers });
-    await cs.load();
-    clock += CFG.SESSION_CONFIG.townPollMs - 1;
-    if (TP.watchTown(cs)) return 'it asked before townPollMs had passed since the last answer';
-    clock += 1;
-    if (!TP.watchTown(cs)) return 'a watched bench was not re-read after townPollMs';
-    await new Promise((r) => setImmediate(r));
-    clock += CFG.SESSION_CONFIG.townPollMs;
-    if (TP.watchTown(cs)) return 'a second ask went out while one was in flight';
-    if (!release) return 'the ask never reached the engine: ' + calls.join(',');
-    release();
-    for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r));
-    if (calls.join(',') !== 'hr_load,accrue:0') return 'the re-read did not ask the settle for the slot: ' + calls.join(',');
-    if (cs.read('inventory').shrimp !== 12 || cs.read('inventory').raw_shrimp !== 28) return 'the settle did not replace the bag: ' + JSON.stringify(cs.read('inventory'));
-    if (TP.watchTown(cs)) return 'it asked again at once after an answer';
-    const run = (k, id, hunt) => TP.townWorkRunning({ active_kind: k, active_id: id }, hunt || null);
-    if (run('idle', null) || run('combat', 'wolf')) return 'an idle hero or a fight is re-read as town work';
-    if (run('artisan', 'fuel_bones', { session_id: 'h1', ended: false })) return 'a hunter is re-read as town work (the hunt has its own re-read)';
-    if (!run('artisan', 'fuel_bones', { session_id: 'h1', ended: true }) || !run('artisan', 'fuel_bones')) return 'a fuel run after a hunt is not re-read';
-    /* the bench cut (09-crafting 4.17): no gathering node is town work, so a stale gather pointer is never polled */
-    if (run('gather', 'normal_tree')) return 'a gathering pointer is re-read as town work after the bench cut';
+    const away = { id: '11111111-0000-4000-8000-0000000000e1', hunt: 'millrace_sewer', max: 4, open: true, self: null, leader: null, self_seat: 0, leader_seat: 0,
+      members: [{ seat: 0, unit: null, hunting: false, name: 'Brannoc', level: 7, weapon: 'club', hp: 190, hp_max: 190, away: false, seat_ms: null },
+                { seat: 1, unit: null, hunting: false, name: 'Tavish', level: 7, weapon: 'bow', hp: 150, hp_max: 150, away: true, seat_ms: 150000 }] };
+    const POLL = CFG.SESSION_CONFIG.townPollMs;
+    let mono = 0, loads = 0, release = null;
+    const cs = { read: (k) => (k === 'party' ? away : k === 'now' ? '2026-12-05T20:00:00.000Z' : undefined), serverNow: () => Date.parse('2026-12-05T20:00:00.000Z'),
+      now: () => mono, receivedAt: 1000,
+      load: () => { loads++; return new Promise((r) => { release = r; }); } };
+    const settled = () => new Promise((r) => setImmediate(r));
+    mono = 1000 + POLL - 1;
+    if (TP.settleAwaySeat(cs)) return 'it asked before townPollMs had passed since the last answer';
+    mono = 1000 + POLL;
+    if (!TP.settleAwaySeat(cs)) return 'an away seat was not re-read after townPollMs';
+    await settled();
+    if (loads !== 1) return 'the ask never reached the read: ' + loads;
+    mono += POLL;
+    if (TP.settleAwaySeat(cs)) return 'a second ask went out while one was in flight';
+    release(true);
+    for (let i = 0; i < 4; i++) await settled();
+    if (!TP.settleAwaySeat(cs)) return 'with the read answered and townPollMs past the last ask, nothing was asked';
+    if (TP.townAskDue(false, false, null, null, 1e12)) return 'a re-read was due for nothing running';
     return true;
-  });
-  /* TOWN-2 (report #68, live v0.2.63: "Shows me still refueling the hearth when I don't have any items"): the engine
-     stops a bench only when a settle finds its input gone, and nothing settled an UNVIEWED hero with no window open, so
-     its record (the roster's "In town, fueling…", the bag line) and its body at the Hearth kept fueling with the fuel
-     spent. Every open character's spent bench is now settled once the server's own numbers say it is spent, and the
-     idle answer REPLACES the record: the roster and the World's throw both follow it. */
-  await t('TOWN-2', async () => {
-    let clock = 1000;
-    const T0 = Date.parse('2026-10-29T02:10:00.000Z');
-    const iso = (ms) => new Date(ms).toISOString();
-    const w = HSX.fuelRowOf('fuel_bones');
-    if (!w) return 'fuel_bones is not a Hearth fuel row';
-    const step = HSX.fuelEachMs(w);
-    const bones = Math.ceil((CFG.SESSION_CONFIG.townPollMs + 5000) / step);
-    const fueling = env(1, { now: iso(T0), inventory: { bones },
-      state: { gold: 1, active_kind: 'artisan', active_id: 'fuel_bones', accrued_to: iso(T0), active_since: iso(T0) } });
-    const calls = [];
-    const srv = {
-      rpc: async (name) => { calls.push(name); return { ok: true, status: 200, body: fueling, closed: false }; },
-      accrue: async (b) => {
-        calls.push('accrue:' + b.slot);
-        const now = T0 + (clock - 1000);
-        return { ok: true, status: 200, closed: false, body: Object.assign({ accrued: true }, env(2, { now: iso(now), inventory: {},
-          state: { gold: 1, active_kind: 'idle', active_id: null, accrued_to: iso(now), active_since: null } })) };
-      },
-    };
-    const cs = new C.CharacterSession({ slot: 2, uid: UID, server: srv, now: () => clock, ...timers });
-    await cs.load();
-    const spentAt = HSX.fuelSpentAtMs(cs);
-    if (!Number.isFinite(spentAt) || spentAt < T0 + bones * step) return 'the spent instant is not past the server\'s supply: ' + spentAt;
-    if (!/fueling/i.test(PS.assignmentOf(cs).text)) return 'the fixture is not fueling: ' + PS.assignmentOf(cs).text;
-    /* not yet spent by the server's own numbers (its watermark + its bag): nothing is asked, even past townPollMs */
-    clock = 1000 + (spentAt - T0) - 1;
-    if (TP.settleSpentBench(cs, HSX.fuelSpentAtMs(cs))) return 'a bench with fuel left was settled early';
-    clock = 1000 + (spentAt - T0) + 1;
-    if (!TP.settleSpentBench(cs, HSX.fuelSpentAtMs(cs))) return 'an unviewed bench past its spent instant was never settled (#68)';
-    for (let i = 0; i < 4; i++) await new Promise((r) => setImmediate(r));
-    if (calls.join(',') !== 'hr_load,accrue:2') return 'the settle did not reach the engine for the slot: ' + calls.join(',');
-    if (PS.assignmentOf(cs).kind !== 'idle') return 'the idle answer did not replace the record: ' + PS.assignmentOf(cs).text;
-    if (HSX.fuelSpentAtMs(cs) !== null || TP.settleSpentBench(cs, HSX.fuelSpentAtMs(cs))) return 'an idle hero is still settled as a bench';
-    /* THE WORLD (src/world/world-boot.js hearthState): the hero at its Hearth stand throws only while the server's record
-       says a bench runs; after the settle it stands idle */
-    const view = HB.createHearthView({ T: 32, ambient: [{ id: 'hearth_fire', x: 117, y: 48, lift: 86 }] }, { sprites: new Proxy({}, { get: (o, k) => ({ id: k }) }) });
-    const st = cs.read('state');
-    const at = { place: { x: 114, y: 49, gx: 114, gy: 49 }, units: [], walkers: [], me: { station: 'hearth', stand: 3, since: 1, x: 114, y: 49 },
-      active: st && st.active_kind === 'artisan' ? st.active_id : null, burn: null, flame: null, xp: 0, hero: { x: 114, y: 49 } };
-    const thrown = Array.from({ length: 30 }, (_, i) => view.frame(at, 20000 + i * 100).fx.length).reduce((a, n) => a + n, 0);
-    return thrown === 0 || 'the hero at the Hearth kept throwing after the server stopped the bench';
   });
   /* HUNT-1F (live v0.2.20, the http origin's blocked calls): an ask for the live start point that brings
      NO answer backs off like one that brings no start point; it never re-arms every liveAskMs forever. */
@@ -3400,13 +3344,10 @@ const MUTANTS = [
   ['a farm action never tells the account', 'src/session/farm-intents.js', "    if (typeof cs.onShared === 'function') cs.onShared('farm', cs.slot);\n", ''],
   ['the account ignores a farm change', 'src/session/account-session.js', "const SHARED_KINDS = new Set(['farm']);", "const SHARED_KINDS = new Set([]);"],
   ['an idle settle replaces the character','src/session/character-session.js', "if (ans.ok && ans.body && ans.body.accrued !== true) return this.load();", ""],
-  ['a watched bench waits until it is done', 'src/session/town-poll.js', '  if (!townAskDue(running, a.busy, a.at, cs.receivedAt, now)) return false;', '  return false;'],
-  ['an unwatched spent bench is never settled (#68)', 'src/session/town-poll.js', '  return askTown(cs, townWorkRunning(cs.read(\'state\'), cs.read(\'hunt\')));\n}\n\nfunction askTown', '  return false;\n}\n\nfunction askTown'],
-  ['a bench is settled before its supply is spent', 'src/session/town-poll.js', '  if (!Number.isFinite(serverNow) || serverNow < spentAtMs) return false;', '  if (!Number.isFinite(serverNow)) return false;'],
-  ['the spent instant ignores the server\'s supply', 'src/session/hearth-sections.js', '  return from + coverOf(cs, row) * fuelEachMs(row) + 2000;', '  return from + 2000;'],
+  /* (the fuel run's five re-read mutants, a watched bench, the spent bench of #68 and a hunter read as town work, retired with their
+     subject: lane/cloud-retire-flame-skill, 2026-12-05) */
   ['the town re-read asks every display tick', 'src/session/town-poll.js', '  return nowMs - since >= SESSION_CONFIG.townPollMs;', '  return true;'],
   ['two town re-reads in flight', 'src/session/town-poll.js', '  if (!running || busy) return false;', '  if (!running) return false;'],
-  ['a hunter is re-read as town work', 'src/session/town-poll.js', "  return !(hunt && typeof hunt === 'object' && typeof hunt.session_id === 'string' && hunt.ended !== true);", '  return true;'],
   /* lane/c-level-from-server: the 2026-11-10 bug itself, then each way back to it */
   ['the Level is worked out of Level XP on this build\'s curve (the 2026-11-10 bug)', 'src/session/character-sections.js',
     "export function levelOf(cs) {\n  const b = read(cs, 'level');\n",

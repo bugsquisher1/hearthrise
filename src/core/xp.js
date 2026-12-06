@@ -15,7 +15,7 @@
 // PURE ESM. No DOM, no window, no timers, no Math.random.
 // ============================================================
 
-import { LEVEL_CURVE, LEVEL_HOURS, RAMP_TOP, SKILL_CURVE, FLAME_SKILL_CURVE, refHealthOf } from '../data/core-model.js';
+import { LEVEL_CURVE, LEVEL_HOURS, RAMP_TOP, SKILL_CURVE, refHealthOf } from '../data/core-model.js';
 import { SKILLS_DEF } from '../data/skills.js';
 
 /* Threshold XP for level i+1. b215: the level-98 threshold (11,805,606)
@@ -68,7 +68,7 @@ export function xpPct(xp) {
      floor(pacePm x xpPerHealthHour x ceiling x n^2 x refHealth(n) / (1000 x (n + half) x (n + early)))
    (LEVEL_HOURS' levers: levelHoursOf(n) = ceiling x n^2 / ((n + half) x (n + early))), to SKILL_CURVE.top; through Level RAMP_TOP the
    smaller of that and floor(pacePm x xpPerHealthHour x firstS x 2^(n-1) x refHealth(n) / 3,600,000), the first Levels' ramp (n-2 from pauseAt).
-   INNER FLAME (FLAME_SKILL_CURVE): floor(base x s^2 x r^(s-1)), r = (1000 + g) / 1000, the power held as a fraction, to 2^53. */
+   (The old Inner Flame skill's geometric curve left with the skill, lane/cloud-retire-flame-skill 2026-12-05.) */
 function walkOf(next, top) {
   const total = [0];
   return function growTo(lv) {
@@ -94,16 +94,6 @@ export function timeStepOf(k) {
   };
 }
 const growTime = walkOf(timeStepOf(LEVEL_HOURS), S.top);
-let powNum = 1n;
-let powDen = 1n;
-const growFlame = walkOf((s) => {
-  const sl = BigInt(s);
-  const step = Number((BigInt(FLAME_SKILL_CURVE.base) * sl * sl * powNum) / powDen);
-  powNum *= BigInt(1000 + FLAME_SKILL_CURVE.growthPermille);
-  powDen *= 1000n;
-  return step;
-}, Infinity);
-const totalsOf = (skillId, lv) => (skillId === FLAME_SKILL_CURVE.skill ? growFlame(lv) : growTime(lv));
 
 /** Is `skillId` capped at MAX_LEVEL (gathering / crafting)? An unknown id is capped. */
 export function isCapped(skillId) {
@@ -117,7 +107,7 @@ export function skillCapOf(skillId) { return isCapped(skillId) ? MAX_LEVEL : nul
 export function skillXpForLevel(skillId, lv) {
   if (isCapped(skillId)) return xpForLevel(lv);
   const n = Math.max(1, Math.floor(Number(lv) || 1));
-  const t = totalsOf(skillId, n);
+  const t = growTime(n);
   return t[Math.min(n, t.length) - 1];
 }
 
@@ -127,8 +117,8 @@ export function skillLevelFromXp(skillId, xp) {
   const x = Math.max(0, Math.floor(Number(xp) || 0));
   /* grow the walk in doubling spans until it passes x (or stops), then the highest level whose total x reaches, by halving: a skill on the
      Level clock is as high as its Level, so a far hero's read stays a few dozen comparisons, never a walk from level 1 */
-  let n = 64, t = totalsOf(skillId, n);
-  while (t.length >= n && t[n - 1] <= x) { n *= 2; t = totalsOf(skillId, n); }
+  let n = 64, t = growTime(n);
+  while (t.length >= n && t[n - 1] <= x) { n *= 2; t = growTime(n); }
   let lo = 0, hi = t.length - 1;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (t[mid] <= x) lo = mid; else hi = mid - 1; }
   return lo + 1;

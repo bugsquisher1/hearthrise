@@ -75,9 +75,9 @@ export const FORMULA_IO = Object.freeze({
     { as: { landHit: 'fight.targets' }, skip: { living: 'a party heal or shell walks the living heroes', weakPm: 'the hit\'s weak share is passed on to hurt: C-ELEMENT-MON\'s', challengeFrom: 'a taunt row is handed to C-TARGET\'s challengeFrom' },
       note: 'effect is the one resolver of a cast, so it is also a home of the hit, the heal, the shell, the mark, the leech and the cast\'s power. Area and extra targets are the part it decides itself' }),
   'C-CLOCKS': f(['src/core/combat.js#COMBAT_BALANCE.tickMs', 'src/core/hunt/damage.js#slowed,slowPmOf'], ['+unit.slow'], ['clock.swing', ['clock.cast', 'lanes and cooldowns are rows of src/data/abilities.js ABILITIES and ABILITY_LANES']]),
-  'C-MANA': f(['src/core/hunt/abilities.js#regenMana'], ['+hero.maxMana', '+flame.rate'], ['hero.manaRegen', ['hero.manaCost', 'a cast\'s mana is its row\'s in src/data/abilities.js ABILITIES, spent in fire']],
+  'C-MANA': f(['src/core/hunt/abilities.js#regenMana'], ['+hero.maxMana', '+hero.regenRate'], ['hero.manaRegen', ['hero.manaCost', 'a cast\'s mana is its row\'s in src/data/abilities.js ABILITIES, spent in fire']],
     { skip: { readyAt: 'Still Mind (a Roads unit rule, dark behind TALENT_RULES.live): the time since the last cast gates a regen bonus; no live hero carries one' } }),
-  'C-REGEN': f(['src/core/hunt/pull-cycle.js#tickHeroes'], ['+hero.maxHp', '+flame.rate', '-heal.cut'], ['hero.regen'], { as: { hp: 'hero.regen', maxHp: 'hero.maxHp' } }),
+  'C-REGEN': f(['src/core/hunt/pull-cycle.js#tickHeroes'], ['+hero.maxHp', '+hero.regenRate', '-heal.cut'], ['hero.regen'], { as: { hp: 'hero.regen', maxHp: 'hero.maxHp' } }),
   // ── combat: the monster's blow and the hero's armor ──
   'C-MON-BLOW': f(['src/core/combat.js#monsterMaxHit,COMBAT_BALANCE.monsterAttackDamageScale,COMBAT_BALANCE.monsterDamageScaleByTier'], ['+mon.atk', ['+tier.dmg', 'the tier\'s dial multiplies atk before this is called (src/data/hunt-tiers.js atTier)']], ['mon.maxHit'], { as: { atk: 'mon.atk' } }),
   'C-MON-TOHIT': f(['src/core/combat.js#monsterAccuracy,monsterAim', RATIO], ['+mon.aim',
@@ -115,7 +115,7 @@ export const FORMULA_IO = Object.freeze({
   // ── progression ──
   'P01': f(['src/core/xp.js#levelCurveRowsOf,LEVEL_ROWS,levelCurveRows,totalIn,xpForLevelOn,charXpForLevel,charLevelFromXp'], [['@+hero.levelXp>hero.level', 'the total arrives as the argument'], ['!pace.contract', 'the curve was fit to the pace contract by hand']], ['level.cost', ['hero.level', 'charLevelFromXp returns the Level a total makes']]),
   'P02': f(['src/data/balance-sheet.js#contractXpPerH'], [['!levelXpPerH', 'the contract was written from measured Level XP an hour']], ['pace.contract']),
-  'P03': f(['src/core/xp.js#walkOf,timeStepOf,growTime,powNum,powDen,growFlame,totalsOf,isCapped,skillCapOf,skillXpForLevel,skillLevelFromXp'], ['@+hero.skillXp>hero.skill'], ['skill.cost', 'hero.skill'],
+  'P03': f(['src/core/xp.js#walkOf,timeStepOf,growTime,isCapped,skillCapOf,skillXpForLevel,skillLevelFromXp'], ['@+hero.skillXp>hero.skill'], ['skill.cost', 'hero.skill'],
     { as: { xp: 'hero.skillXp' }, skip: { MAX_LEVEL: 'a capped skill is handed to P04\'s table', xpForLevel: 'the same', levelFromXp: 'the same' } }),
   'P04': f(['src/core/xp.js#XP_TABLE,MAX_LEVEL,levelFromXp,xpForLevel,xpToNext,xpPct'], [], ['town.skill'], { as: { xp: 'town.skill' } }),
   'P05': f(['src/core/progression.js#grantXp'], [['+skill.xpRaw', 'the amount arrives as the argument'], '+perk.xp'], ['hero.skillXp'], { as: { skillLevelFromXp: 'hero.skillXp' } }),

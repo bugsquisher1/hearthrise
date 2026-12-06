@@ -41,6 +41,7 @@ import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';
 import { FIXTURES, measure } from './per-player-cost.mjs';
 import { isMain } from './_is-main.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { OUT_NAME as SHAPE_FILE } from '../tools/gen-hunt-sessions.mjs';
 
 const { loadEdge, pinDice, one, q, makeExec, groundsOf } = HARNESS;
@@ -232,6 +233,7 @@ async function cronArms(db) {
 
 async function runAll(patches) {
   const { db } = await bootReplay(patches ? { patches, upTo: STANDS_ON } : {});
+  await plantFuelRuns(db); // town_hour_bench's fuel run left with the old skill: the inert bench is planted (tests/_fuel-runs.mjs)
   await pinDice(db);
   const M = await loadEdge(HARNESS.ROOT);
   const red = []; const lines = [];

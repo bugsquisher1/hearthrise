@@ -69,7 +69,7 @@ import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '.
 import { AWAY_MIN_MS, awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
 import { workStampOf } from './away-work.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { workDoneOf, runningRunOf, jobDoneOf, titleNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
@@ -259,7 +259,6 @@ export function createAlertCenter(account, opts) {
   const sinceLoad = (opts && opts.clock) || (() => (typeof performance !== 'undefined' ? performance.now() : 0));
   const gearSeen = new Map();        // slot -> { session, ids: Set } the gear already in the open hunt's loot
   const heroUnit = new Map();        // slot -> { session, unit } the hero's unit the last read of its hunt named (display state)
-  const benchSeen = new Map();       // slot -> the first read this page saw of the fuel run running now (town-news.js runningRunOf)
   const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
   const alerts = [];                 // newest first
   const taken = new Set();           // the ids said first and taken back for another hero's line
@@ -463,11 +462,6 @@ export function createAlertCenter(account, opts) {
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
-    /* A fuel run this page watched that burned out, and the titles earned and not claimed (town-news.js, audit 2026-11-18 A17 A24). */
-    const done = workDoneOf(cs, benchSeen.get(cs.slot));
-    if (done) now.push(done);
-    const running = runningRunOf(cs);
-    if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
     const ended = jobDone(cs);
     if (ended) now.push(ended);
@@ -540,7 +534,6 @@ export function createAlertCenter(account, opts) {
     returning.delete(slot);
     gearSeen.delete(slot);
     heroUnit.delete(slot);
-    benchSeen.delete(slot);
     jobSeen.delete(slot);
     spells.forget(slot); talents.forget(slot);
     seen.delete(slot);

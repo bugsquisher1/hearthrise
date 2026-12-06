@@ -755,7 +755,7 @@ function surged(u, row, sc) {
 }
 
 /** Mana regenerates ABILITY_RULES.manaRegenPctPerMin of max a minute, in milli-mana (AB-13), times
-    the hero's Inner Flame regen rate (`regenPm`, permille: src/core/vitals.js regenPermille; 1000 unset). */
+    the hero's regen rate (`regenPm`, permille: src/core/vitals.js REGEN_BASE_PM; 1000 unset). */
 function regenMana(u, dtMs, atMs, inst) {
   if (!(int(u.maxMana) > 0)) return;
   let pm = int(u.regenPm) > 0 ? int(u.regenPm) : 1000;

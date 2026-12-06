@@ -20,18 +20,13 @@
   },
   {
    "file": "src/core/member.js",
-   "from": "function applyVitals(state, equipment, items) {\n  const v = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });",
-   "to": "function applyVitals(state, equipment, items, talents) {\n  const v0 = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });\n  const v = talents ? { ...v0, maxHp: Math.round(v0.maxHp * (1 + (talents.grit || 0) / 1000)), maxMana: Math.round(v0.maxMana * (1 + (talents.reserve || 0) / 1000)) } : v0;"
+   "from": "function applyVitals(state, equipment, items) {\n  const v = vitalsOf({ levelXp: state.levelXp, equipment, items });",
+   "to": "function applyVitals(state, equipment, items, talents) {\n  const v0 = vitalsOf({ levelXp: state.levelXp, equipment, items });\n  const v = talents ? { ...v0, maxHp: Math.round(v0.maxHp * (1 + (talents.grit || 0) / 1000)), maxMana: Math.round(v0.maxMana * (1 + (talents.reserve || 0) / 1000)) } : v0;"
   },
   {
    "file": "src/core/member.js",
    "from": "  applyVitals(state, equipment, items);",
    "to": "  applyVitals(state, equipment, items, mi.perks && mi.perks.talents);"
-  },
-  {
-   "file": "src/core/member.js",
-   "from": "applied > 0) applyVitals(state, equipment, items);",
-   "to": "applied > 0) applyVitals(state, equipment, items, mi.perks && mi.perks.talents);"
   },
   {
    "file": "src/core/member.js",

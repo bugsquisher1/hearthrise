@@ -130,14 +130,6 @@ export const COMBAT = [
     tests: [['tests/bands.mjs', 'BD-10 the supply gates keep their Level']], testReads: ['SUPPLY_GATES'],
     perturb: P('the kits carry the ammo and runes their skill may use (gear.mjs accessories)'),
     ev: 'MEASURED (the old party careers, skill-lines.json, read as measured)' }),
-  L('skill.flame-curve', 'skill-scaling', 'global', 'Inner Flame\'s curve', {
-    at: [at('src/data/core-model.js', 'export const FLAME_SKILL_CURVE = Object.freeze({ skill: \'inner_flame\', base: 15')],
-    def: 'XP from Inner Flame s to s+1 = floor(15 x s^2 x 1.04^(s-1)), the core rebuild\'s geometric curve, which every combat skill walked until stage 7; the Hearth fuel\'s XP is sized on it (FLAME_FUEL)',
-    range: 'base and growth above 0. The walk stops at 476 (2^53); the SQL twin hr_flame_skill_curve (tools/gen-skill-curve.mjs)',
-    touches: 'how fast Inner Flame rises at the Hearth, so the regeneration rate (vitals.js)', out: [], f: ['P03'],
-    tests: [['tests/bands.mjs', 'BD-2 Inner Flame is not on the Level clock']],
-    perturb: NP('outside-hunt', 'Inner Flame trains at the Hearth, never in a cell'),
-    ev: 'CONFIRMED (read); retires with the old skill\'s XP (21-flame-temper-imbue-loot.md build step 5)' }),
   L('skill.weapon-xp', 'skill-scaling', 'global', 'Melee and Ranged XP a point of damage', {
     at: [at('src/data/core-model.js', 'hitXpPerDamage: 1.5')],
     def: 'Melee or Ranged XP = damage dealt x 1.5',
@@ -279,7 +271,7 @@ export const COMBAT = [
     def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
     touches: 'Level pace on event weekends; Hearth fuel demand', out: [], f: ['P27'],
-    rows: rows('the fire\'s reference day and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/live-events.js#firstOf', 'count')]),
+    rows: rows('the fire\'s reference day, its bones-an-hour unit and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/hearthrise.js#BONES_PER_HOUR', 'count'), home('src/data/live-events.js#firstOf', 'count')]),
     perturb: NP('not-in-runs', 'no run schedules an event; the level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine'),
     ev: 'CONFIRMED (read on the baseline 861ae52e3)' }),
 
@@ -624,18 +616,12 @@ export const COMBAT = [
 
   /* ── 11. REGENERATION ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('regen.hp', 'regen', 'global', 'HP regeneration in and out of a fight', {
-    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60')],
-    def: '0.3% of max HP a second in a fight, 6% out of one, x the Inner Flame rate',
+    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60'),
+      at('src/core/vitals.js', 'export const REGEN_BASE_PM = 1019')],
+    def: '0.3% of max HP a second in a fight, 6% out of one, times every hero\'s base rate REGEN_BASE_PM 1019 permille (the old Inner Flame regen is retired; 1019 is its Level 1 rate, the one every band was measured on, lane/sig-flame)',
     range: 'permille a second, 0 or more',
     touches: 'downtime between pulls and food bought', out: [...SURVIVE, 'killsPerH'], f: ['C-REGEN'],
     perturb: K('regen'),
-    ev: 'CONFIRMED (read)' }),
-  L('regen.inner-flame', 'regen', 'global', 'Inner Flame regeneration rate', {
-    at: [at('src/data/core-model.js', 'export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 })')],
-    def: 'regen x (1 + P / (P + 50)), P the Inner Flame level: up to double',
-    range: 'k above 0. SQL twin hr_regen_permille',
-    touches: 'HP and mana regeneration of a hero with Inner Flame', out: SURVIVE, f: ['C-REGEN', 'P12'],
-    perturb: NP('harness-fixed', 'a cell\'s Inner Flame level is the harness\'s, not trained in the cell'),
     ev: 'CONFIRMED (read)' }),
   L('regen.fist-wraps', 'regen', 'exception-intentional', 'The fist wraps\' own heal', {
     at: [at('src/data/fists.js', 'selfHealPm: 8,')],

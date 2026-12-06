@@ -1102,6 +1102,8 @@ async function heroDoor(page, tag, fails) {
 
 /* ── PH-25 to PH-30 ── THE SMALL-PHONE PANEL ON v0.2.83 (2026-11-03). */
 const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
+/* PH-26 at 750x342: the numbers' least height, two of their one-line rows (hunt.css .ha-scroll in the phone query) */
+const DETAILS_SHORT_FLOOR = 34;
 /* A hero with no party: the server's party of one. */
 const aloneInHunt = (env) => { env.party = Object.assign({}, env.party, { members: [env.party.members[0]] }); };
 async function groundPage(page, tag, fails, floor) {
@@ -2570,12 +2572,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open(SMALLEST, HUNT);
       if (o.up) { await groundBackHunting(o.page, tag, fails); await done(o, tag); } else fails.push('PH-25 [' + tag + '] the hunt did not mount');
     }
-    for (const vp of run('details') ? SMALL_PHONES : []) { // PH-26
+    /* 750x342 (newcomer audit 2026-12-05, a phone with its browser bar): the list's grid row was 0 px and snapRows held it there, so Details showed
+       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen */
+    const SHORT_PHONE = { width: 750, height: 342 };
+    const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
+    for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
-      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, vp.width === 844 ? 88 : 72, true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
       const two = await open(vp, HUNT);
-      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, vp.width === 844 ? 60 : 45, false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
@@ -2857,7 +2863,7 @@ const MUTANTS = [
      over the World, the row pushes every sheet in town 50 px down */
   ['PH-25 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
   ['PH-25 a ground\'s page has no way back in the sheet\'s head','src/shell/windows/hunts.js', "renderHunts.inner = (ctx, body) => (ctx.isPhone() && body.querySelector('.is-paged') ? 'back' : null);", 'renderHunts.inner = () => null;'],
-  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; }", ".hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; }"],
+  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }", ".hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }"],
   ['PH-25 mid-hunt the way back is off', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
   ['PH-26 the switch\'s span widens the fold and the close', 'src/styles/hunt.css', '  .ha-analyzer .ha-scope { grid-area: 2 / 1 / 3 / -1; justify-self: end; margin-bottom: 0; }\n', '  .ha-analyzer .ha-scope { grid-area: 2 / 2 / 3 / 4; justify-self: end; margin-bottom: 0; }\n'],
   ['PH-26 the panel is too narrow for its tabs', 'src/styles/hunt.css', 'column-gap: 2px; width: min(376px, calc(100vw - 232px));', 'column-gap: 2px; width: 300px;'],

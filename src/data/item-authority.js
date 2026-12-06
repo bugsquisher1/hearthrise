@@ -48,7 +48,10 @@
 
 import { CROPS } from './gathering.js';
 import { jobFaces } from './trades.js';
-import { ARTISAN_RECIPES } from './recipes.js';
+/* NO BENCH ROW IS LEFT (lane/cloud-retire-flame-skill, 2026-12-05): the Great Hearth's fuel runs, the last artisan rows, retired
+   with the old Inner Flame skill (src/data/recipes.js is gone). Every artisan lane below therefore names no row and owns no id; the
+   seam stays so a lane added back is classified before it is trusted. */
+const ARTISAN_RECIPES = Object.freeze({});
 import { MONSTERS } from './monsters.js';
 import { BASE_DROP_IDS } from './base-drops.js';
 import { ITEMS } from './items.js';
@@ -96,7 +99,6 @@ export const ARTISAN_SETTLEMENT = Object.freeze({
   smithing:     'payable',
   crafting:     'payable',
   runecrafting: 'payable',
-  inner_flame:  'payable',   // fuels the Great Hearth for XP; outputs are null → contributes no id
   cooking:      COOKING_SETTLEMENT_ARM_ENABLED ? 'payable' : 'unmodeled',
 });
 

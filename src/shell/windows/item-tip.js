@@ -14,11 +14,11 @@ import { whole, gold, hoursWords } from '../../render/format.js';
 import { itemLevelOf } from '../../core/hunt/danger.js';
 import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { standingOf } from '../item-standing.js';
-import { traitRules } from '../piece-words.js';
+import { traitRules, pieceName } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords } from '../../data/armour-weights.js';
 import { ITEMS } from '../../data/items.js';
@@ -40,13 +40,16 @@ export function tipHtml(id, o) {
   const opt = o || {};
   /* a Rare or Signature piece's name in its frame's colour, its step named after the kind (src/shell/item-standing.js) */
   const std = standingOf(opt.piece || id);
-  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(itemName(id)) + '</b>'
+  /* (lane/cloud-signatures-drop) a Signature piece is named for its Signature, never its base (the found line names it so) */
+  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id)) + '</b>'
     + '<span class="hw-tip-kind">' + esc(kindWords(id, opt.piece)) + '</span>';
   const fl = flavourOf(id);
   if (fl) h += '<i class="hw-tip-flavour">' + esc(fl) + '</i>';
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
   const rule = signatureRuleOf(id, opt.piece);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
+  /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
   /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
      which Trait, so a player could not tell what the piece was for) */
   for (const tr of traitRules(opt.piece)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
@@ -95,7 +98,9 @@ export function tipHtml(id, o) {
   if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small>' + esc(wt.text) + '</p>';
   const need = needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
-  const src = sourcesOf(id, opt.offers);
+  /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
+  const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
+  const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>Comes from</small>' + esc(src.join('. ')) + '</p>';
   h += '<p class="hw-tip-line"><small>Used for</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an

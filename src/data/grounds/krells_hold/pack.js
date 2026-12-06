@@ -36,7 +36,7 @@
 // GOLD IS PRINTED, NEVER A TARGET (NO PROFIT MOLDS, Tyler 2026-11-13): the Lookout's 0.45 to-hit and the Dangerous dmgPm 1300 that
 // chased a food share are reverted. His 0.17 blow stays as a danger fix (close calls at the floor) and Deadly brings six, also danger.
 import { definePack, box } from '../shape.js';
-import map from './map.js';
+import map from './grid.js';
 import { SPECIAL_SAMPLE } from '../../special-attributes.js';
 
 /* KRELL'S TWO UNIQUE PIECES (Tyler 2026-11-14: "a pair of pally legs a tank shield ... just no weapon", "by unique i mean having a special

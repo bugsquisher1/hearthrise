@@ -17,7 +17,7 @@
 // piece is wearable the hour it drops. Each body drops one imbuement item. FITTED on the floor hour's kills (tests/hunt-core/drop-tables.mjs, a lone
 // tank in its full set, lane/d-morrow-grounds 2026-11-14).
 import { definePack, box } from '../shape.js';
-import map from './map.js';
+import map from './grid.js';
 
 const PK = 'troll_picker', TH = 'slate_thrower', ST = 'stable_troll', BR = 'troll_brewer', LL = 'the_landlord';
 

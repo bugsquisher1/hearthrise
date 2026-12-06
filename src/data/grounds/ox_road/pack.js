@@ -22,7 +22,7 @@
 // gloves and belts, Lord Krell the bodies and helms). The unique pieces (board section 9) wait on Carter's Rest's sample of five. Each body
 // drops one imbuement item.
 import { definePack, box } from '../shape.js';
-import map from './map.js';
+import map from './grid.js';
 
 const TM = 'dead_teamster', RN = 'coal_runner', OX = 'yoke_ox', DR = 'drover', WM = 'wagonmaster';
 

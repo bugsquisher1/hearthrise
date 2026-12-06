@@ -6,6 +6,7 @@
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
 // mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
+// mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
 //       amounts, the healing gap, the empty mana, and the heal rule that waited
@@ -57,6 +58,10 @@
 //   T8  ALWAYS SELL THESE (L03): after that sale, the junk it took with no plan is ONE press (the next gold one) setting the existing per-item plan
 //       Sell on each (one hr_loot_rule_set an item, twelve a press), done when the server's re-read plan says Sell; PLAYED on a session: the
 //       purse and the bag after the sale are the server's, and the next hunt's junk is the plan's sale
+//   T10 THE COMPANY'S ROWS (lane/bag-full-party, QA pass 18 P1-1): Equip, Sell, Always sell and Deposit fold in every other hero of the account home
+//       from the same party, one row each with the sums and each hero named, ONE press running each hero's own intent on its own session
+//   R1  A RARE FOUND IS TOLD (QA pass 18 P2-5): the card names this hero's Rares and, on the newest card, the crew's on the same ground, with what
+//       each Trait does; the away card says what they do too
 //   T9  NEXT BUY WALKS THE WHOLE SHELF (L03): after the Shop's gear, each shelf's next rung (rooms, the deed, a chest, the bag, the
 //       dummy, a hero slot, a refill after a hunt out of stamina), the cheapest the purse covers, else the nearest with
 //       "Need N more"; every price the server's; Show opens where it is bought
@@ -81,6 +86,7 @@ const RESIDUE = 'src/session/residue.js';
 const SUMMARIES = 'src/session/hunt-summaries.js';
 const TOWN = 'src/shell/back-in-town.js';
 const NEXT = 'src/shell/next-buy.js';
+const CHORES = 'src/shell/company-chores.js';
 const HLIST = 'src/shell/hunt-list.js';
 const clone = (o) => JSON.parse(JSON.stringify(o));
 
@@ -1142,6 +1148,79 @@ async function runTests(M) {
     eq(!left || (left.kind !== 'slot' && left.kind !== 'refill'), true, 'any other end: no refill and no hero slot');
   });
 
+  /* T10 THE COMPANY'S ROWS (lane/bag-full-party, QA pass 18 P1-1: personal loot filled each hero's bag from its own drops, the card offered only the
+     leader's Equip and Sell, and a recruit's bag filled unseen in about five days). The card's Equip, Sell, Always sell and Deposit fold in every
+     other hero of the account home from the same party: one row each, the counts and values summed, each hero named with its share; ONE press runs
+     each hero's own intent on its own session, the first refusal the answer. */
+  await t('T10 COMPANY: the end card sells, deposits and equips for every hero home from the party, one row and one press each', async () => {
+    const CC = M.CC;
+    const wbag = [{ id: 'rat_tail', qty: 10 }, { id: 'bat_wing', qty: 3 }, { id: 'troll_hide', qty: 2 }];
+    const brannoc = jsteps(), wren = jsteps({ bag: wbag, rules: { locked: new Set(), loot: { troll_hide: 'deposit' } } }), hollis = jsteps({ bag: [{ id: 'iron_ore', qty: 3 }] });
+    const list = [{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }, { slot: 2, name: 'Wren', town: wren }];
+    const all = CC.companyTown(list);
+    const sell = row(all, 'sell'), dep = row(all, 'deposit');
+    /* Brannoc 31 Rat Tail at 6 and 5 Goblin Ear at 3 (201), Wren 10 Rat Tail and 3 Bat Wing at 4 (72): 273, all junk, each named with its stacks */
+    eq(sell && [sell.title, sell.words, sell.count, sell.per.map((p) => p.slot)], ['Sell junk for 273 gp', 'Brannoc 2 · Wren 2', 4, [0, 2]], 'the company\'s sale');
+    eq(dep && [dep.title, dep.words, dep.per.map((p) => [p.slot, p.step.lines])], ['Deposit 2 stacks worth 27 gp', 'Brannoc 1 · Wren 1', [[0, [{ item: 'troll_hide', qty: 1 }]], [2, [{ item: 'troll_hide', qty: 2 }]]]], 'the company\'s Deposit');
+    eq([all.primary, all.steps.map((s) => s.id)], ['sell', brannoc.steps.map((s) => s.id)], 'the gold press and the rows\' order are the card\'s own');
+    /* one hero alone with a row: that hero's own words, named; the viewed hero alone: its own words, unchanged */
+    const onlyWren = CC.companyTown([{ slot: 0, name: 'Brannoc', town: hollis }, { slot: 2, name: 'Wren', town: wren }]);
+    eq(row(onlyWren, 'sell').words, 'Wren: Rat Tail and Bat Wing', 'a row only Wren has');
+    eq(row(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }, { slot: 1, name: 'Hollis', town: hollis }]), 'sell').words, 'Rat Tail and Goblin Ear', 'a row only the viewed hero has');
+    eq(CC.companyTown([{ slot: 0, name: 'Brannoc', town: brannoc }]), brannoc, 'a hero alone keeps its own card');
+    /* DONE STAYS for the company: pressed on this card and nothing left in any bag */
+    const did = new Map([['sell', 'Sell junk for 273 gp']]);
+    const after = CC.companyTown([{ slot: 0, name: 'Brannoc', town: jsteps({ bag: [], did }) }, { slot: 2, name: 'Wren', town: jsteps({ bag: [], did }) }]);
+    eq(row(after, 'sell') && [row(after, 'sell').done, row(after, 'sell').title], [true, 'Sell junk for 273 gp'], 'the company\'s row reads Done');
+    /* THE CREW: the account's other open heroes seated in the same party, home (a hero still hunting is not), slot order; none outside a party */
+    const PID = '00000000-0000-4000-8000-00000000b002';
+    const seat = (slot, hunting, party = PID) => ({ slot, read: (k) => (k === 'party' ? { id: party, self_seat: slot, members: [0, 1, 2, 3].map((s) => ({ seat: s, name: 'H' + s })) }
+      : k === 'hunt' ? { session_id: 's' + slot, hunt_id: 'hasks_ford', ended: !hunting } : undefined) });
+    const four = [seat(0, false), seat(3, false), seat(1, true), seat(2, false), seat(4, false, '00000000-0000-4000-8000-00000000b003')];
+    eq(CC.crewOf(four, four[0]).map((c) => c.slot), [2, 3], 'the crew home from the party');
+    eq(CC.crewOf(four, { slot: 9, read: () => undefined }), [], 'a hero in no party has no crew');
+    /* THE PRESS: each hero's own sale on its own session, the paid summed; the fresh junk is each hero's; a refusal stops the round */
+    const calls = [];
+    const hero = (slot, refuse) => ({ slot, edgeIntent: async (verb, args) => { calls.push([slot, verb, args.lines || args.equip]); return refuse ? { ok: false, error: 'item_not_sellable' } : { ok: true, paid: slot === 0 ? 201 : 72 }; } });
+    const b = hero(0), w = hero(2);
+    const sc = { pending: false, msg: '' };
+    const ctx = { peers: () => [b, w], account: null };
+    const r = await CC.companyPress(ctx, b, sc, () => {}, sell, () => []);
+    eq([r.ok, r.paid, sc.msg, Object.keys(r.fresh)], [true, 273, 'Sold for 273 gp', ['0', '2']], 'the company\'s sale answer');
+    eq(calls.map((c) => [c[0], c[1], c[2].map((l) => l.item)]), [[0, 'vendor_sell_many', ['rat_tail', 'goblin_ear']], [2, 'vendor_sell_many', ['rat_tail', 'bat_wing']]], 'ONE sale a hero, its own lines, on its own session');
+    calls.length = 0;
+    const r2 = await CC.companyPress({ peers: () => [b, hero(2, true)], account: null }, b, sc, () => {}, sell, () => []);
+    eq([r2.ok, r2.error, calls.length], [false, 'item_not_sellable', 2], 'a refusal is the answer');
+    /* the window folds the crew in and presses through it */
+    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8');
+    ok(win.includes('companyTown([cs, ...crewOf(ctx.peers(), cs)]') && win.includes('companyPress(ctx, cs, sc, repaint, s,'), 'the summary does not fold the crew in, or its press does not go through it');
+  });
+
+  /* R1 A RARE FOUND IS TOLD (QA pass 18 P2-5: a Trait piece sat as one icon in a "Rares" strip of the bag, its effect only in a title): the card names
+     this hero's Rares from its session, and on the newest card the crew's from theirs on the same ground, with what each Trait does; the away card too. */
+  await t('R1 RARES: the summary names every Rare the hunt found and what its Traits do', async () => {
+    const CC = M.CC;
+    const PW = await import(pathToFileURL(join(M.ROOT, 'src/shell/piece-words.js')).href);
+    const PID = '00000000-0000-4000-8000-00000000b004';
+    const piece = (n, slot, session) => ({ id: '00000000-0000-4000-8000-0000000000' + String(n).padStart(2, '0'), base: 'scholar_slippers', slot: 'boots', rarity: 'rare',
+      traits: [{ id: 'carters_flight', rank: 1 }], session, found_by: slot, at_ms: 1000 + n, ground: 'hasks_ford', depth: 9 });
+    const pieces = { pieces: [piece(1, 0, 'sB'), piece(2, 2, 'sW'), piece(3, 0, 'sOld'), piece(4, 3, 'sT')], sell_left: 5 };
+    const hero = (slot, sid, hunt, name) => ({ slot, read: (k) => (k === 'pieces' ? pieces : k === 'name' ? name
+      : k === 'party' ? { id: PID, self_seat: slot, members: [0, 1, 2, 3].map((s) => ({ seat: s, name: 'H' + s })) }
+        : k === 'hunt' ? { session_id: sid, hunt_id: hunt, ended: true } : undefined) });
+    const b = hero(0, 'sB', 'hasks_ford', 'Brannoc'), w = hero(2, 'sW', 'hasks_ford', 'Wren'), tm = hero(3, 'sT', 'wickstead', 'Tamsyn');
+    const card = { id: 'sB', hunt: 'hasks_ford' };
+    const told = CC.raresOf([b, w, tm], b, card, true);
+    eq(told.map((x) => [x.p.id.slice(-2), x.by]), [['01', ''], ['02', 'Wren']], 'this hero\'s Rare and Wren\'s on the same ground (never an older one, never another ground\'s)');
+    eq(CC.raresOf([b, w, tm], b, card, false).map((x) => x.p.id.slice(-2)), ['01'], 'an older card names only this hero\'s');
+    ok(PW.traitRules(told[0].p).map((r) => r.text).join('').length > 10, 'Carter\'s Flight I has no rule text: ' + JSON.stringify(PW.traitRules(told[0].p)));
+    const win = readFileSync(join(M.ROOT, 'src/shell/windows/hunt-summary.js'), 'utf8'), away = readFileSync(join(M.ROOT, 'src/shell/windows/away.js'), 'utf8');
+    ok(win.includes('<ul class="hsum-list hsum-rares"></ul>') && win.includes('rareLines(root.querySelector(\'.hsum-rares\'), ctx, rares);')
+      && win.includes("traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')") && win.includes('loot.length + finds.length + rares.length > 0'),
+    'the summary does not draw the Rares with their rules');
+    ok(away.includes("text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));"), 'the away card does not say what a Rare\'s Traits do');
+  });
+
   /* PT-1 (playtest 2026-12-01): the hunt's gain reads Profit (Balance read as the purse), from the text home, and the base XP row is short */
   await t('PT-1 the summary names the hunt gain Profit and keeps its labels in the text home', async () => {
     const W = await import(pathToFileURL(join(M.ROOT, 'src/render/player-text.js')).href);
@@ -1163,10 +1242,22 @@ async function load(base) {
     ROOT: base, TN: await import(u(TOWN)), UP: await import(u('src/shell/upgrade-plan.js')), NB: await import(u(NEXT)),
     END_ORDER: (await import(u('src/data/hunt-sessions.js'))).END_ORDER,
     HS: await import(u('src/session/hunt-sections.js')),
+    CC: await import(u(CHORES)),
   };
 }
 
 const MUTANTS = [
+  /* T10 the company's rows (lane/bag-full-party): the crew forgotten, a hunting hero swept in, the sum lost, one hero's press only, a refusal lost */
+  { test: 'T10', file: 'src/shell/windows/hunt-summary.js', from: 'companyTown([cs, ...crewOf(ctx.peers(), cs)]', to: 'companyTown([cs' },
+  { test: 'T10', file: CHORES, from: ' && !(huntOf(o) && !huntOf(o).ended)', to: '' },
+  { test: 'T10', file: CHORES, from: 'worth = open.reduce((n, p) => n + (Number(p.step.gold) || 0), 0);', to: 'worth = Number(open[0].step.gold) || 0;' },
+  { test: 'T10', file: CHORES, from: '  const per = s.per.map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);', to: '  const per = s.per.slice(0, 1).map((p) => ({ h: heroAt(p.slot), step: p.step })).filter((p) => p.h);' },
+  { test: 'T10', file: CHORES, from: "      if (!a || !(a.ok || a.moved > 0)) return a || { ok: false, error: 'network' };", to: '      if (!a) continue;' },
+  /* R1 the Rares told (lane/bag-full-party): the crew's finds dropped, another ground's counted, the rule text gone from the card or the away card */
+  { test: 'R1', file: CHORES, from: '  if (!newest) return own;', to: '  return own;' },
+  { test: 'R1', file: CHORES, from: 'h.huntId === cur.hunt && ', to: '' },
+  { test: 'R1', file: 'src/shell/windows/hunt-summary.js', from: "traitRules(x.p).map((r) => r.text).filter(Boolean).join(' · ')", to: "''" },
+  { test: 'R1', file: 'src/shell/windows/away.js', from: "text(el.querySelector('.hsum-rule'), traitRules(p).map((r) => r.text).filter(Boolean).join(' · '));", to: '' },
   /* QA pass 15: the press back into the party's running hunt says the seat's word */
   { test: 'A9', file: MODEL, from: "  return party && route && route.how === 'enter' ? rejoinWord(party) : 'controls.hunt_again';", to: "  return 'controls.hunt_again';" },
   { test: 'A9', file: 'src/shell/windows/hunt-summary.js', from: ': t(againWord(partyMembershipOf(cs), route)));', to: ": t('controls.hunt_again'));" },

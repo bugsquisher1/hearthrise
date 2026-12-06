@@ -255,18 +255,28 @@ export function patchPieceStrip(root, st, ctx) {
    hr_piece_wear) and Sell at the price the server sent (`sell`; ONE hr_piece_sell after a second press says the price: a Rare is never sold
    unasked). Off while a press is out, a hunt runs, the hero's Level is short, the store buys none or the day's sales are spent. And Carry
    over (carry.js): its panel under the line, for the piece. The rows shown. */
+/** Does piece `p` offer Carry over? A Signature never does: it is one named piece with its own rule and no Trait to move, and the
+    server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
+export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
+
+/** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
+export function pieceFitHtml(glyphs, p) {
+  /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
+  return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
+    + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
+    + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+    + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    + '</span></li>';
+}
+
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
   const list = sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : [];
   rows(line.querySelector('.hw-piece-fits'), list, {
     key: (p) => p.id,
-    /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
-    build: (p) => element(ctx.doc, '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span>'
-      + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
-      + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
-      + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
-      + '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button></span></li>'),
+    build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p));
       text(li.querySelector('.hw-fit-delta'), traitWords(p));

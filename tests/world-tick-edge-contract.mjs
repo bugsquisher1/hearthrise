@@ -158,10 +158,15 @@
 // ============================================================================
 
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan channel this guard drives is inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue and the shipped edge index (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeFuelRuns } from './_fuel-runs.mjs';
+import { FUEL_RUNS as SHIPPED_FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
 import { setGold } from './_gold.mjs';
 import {
   runTick, SEED_LABEL_EXPR, CHANNELS, UNDRIVEN_CHANNELS,
 } from '../supabase/functions/hr-accrue/tick.js';
+plantEdgeFuelRuns(SHIPPED_FUEL_RUNS);
 
 const problems = [];
 function judge(id, pass, good, bad) {
@@ -349,6 +354,7 @@ if (process.argv.slice(2).includes('--selftest')) {
 console.log('world-tick-edge-contract: the op:\'tick\' entry against the transport it deploys on');
 
 const { db, failures } = await bootReplay({});
+await plantFuelRuns(db);
 if (failures.length) {
   console.error('the schema replay did not complete:', failures);
   process.exit(2);

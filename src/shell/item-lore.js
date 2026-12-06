@@ -34,14 +34,15 @@ import { SHOP_OFFERS } from '../data/shops.js';
 import { SKILLS_DEF } from '../data/skills.js';
 import { ITEM_DESC } from '../data/item-descriptions.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
-import { kindOf, riteOf, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, isSuperRare } from './bag-model.js';
+import { kindOf, isRemains, cookOf, namedFuelOf, houseSpends, isStartKit, temperSpends, carrySpends, isSuperRare } from './bag-model.js';
 import { FLAMES } from '../data/hearth.js';
 import { SHOP_LISTED_OFFER_IDS } from '../data/supply-basics.js';
-import { dropWhereWords, dropPlaceOf, isRareItem } from './hunt-ground-facts.js';
+import { dropWhereWords, dropPlaceOf, isRareItem, droppedByWords } from './hunt-ground-facts.js';
 import { JEWEL_PIECES, JEWEL_PERKS, perksFor } from '../data/jewelry.js';
 import { t } from '../render/player-text.js';
 import { standingOf } from './item-standing.js';
-import { SIGNATURES } from '../data/signatures.js';
+import { SIGNATURES, SIGNATURE_DROPS } from '../data/signatures.js';
+import { CHESTS } from '../data/chests.js';
 import { baneIndex, baneMultFor, classOfMonster } from '../core/bane.js';
 import { resistProfile } from '../core/elements.js';
 import { groundOfHunt, monstersOn } from '../data/hunt-grounds.js';
@@ -124,6 +125,18 @@ export function kindWords(id, piece) {
 export function signatureRuleOf(id, piece) {
   const sid = Object.hasOwn(SIGNATURES, id) ? id : piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
   return sid ? SIGNATURES[sid].tip || '' : '';
+}
+
+/** WHERE A SIGNATURE PIECE COMES FROM: its own home, never its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade said
+    "Dropped by Barrow Pikeman", its base's, where its home is the Barrow Knight, muster_knight). "Dropped by Barrow Knight at The Muster Barrows", "The Hearth
+    Chest"; '' for no Signature or one that drops nowhere (src/data/signatures.js SIGNATURE_DROPS). */
+export function signatureSourceOf(piece) {
+  const sid = piece && typeof piece.signature === 'string' && Object.hasOwn(SIGNATURE_DROPS, piece.signature) && Object.hasOwn(SIGNATURES, piece.signature) ? piece.signature : null;
+  const d = sid ? SIGNATURE_DROPS[sid] : null, home = sid ? SIGNATURES[sid].home : null;
+  if (!d || !home) return '';
+  if (typeof d.chest === 'string') return CHESTS.great_hearth ? CHESTS.great_hearth.name : '';
+  const mon = home.kind === 'monster' ? MONSTERS[home.id] : null;
+  return mon ? droppedByWords([mon.name], huntName(d.ground)) : '';
 }
 
 /** Where it comes from, in plain words. */
@@ -282,16 +295,13 @@ export function usesOf(id) {
   if (k === 'ammo') out.push(ammoUse(id, it));
   if (k === 'food') out.push(t('item.eat_heals', { heals: it.heals }));
   if (k === 'drink') out.push(t('item.drink_restores', { mana: DRINK_ITEMS[id].mana }));
-  /* A Hearth fuel (bones and the family fuels): what the Great Hearth does with it, never "sell it" (ruling 2026-10-14,
-     Brannoc 10-22). Every output-less bench row is a fuel (src/data/hearth.js). */
-  const rite = riteOf(id);
-  if (rite) out.push(rite.recipe.req > 1 ? t('item.burn_trains_level', { skill: skillName(rite.skill), level: rite.recipe.req }) : t('item.burn_trains', { skill: skillName(rite.skill) }));
-  /* A named fuel: a burst of Inner Flame, and the square's fire takes its colour for everyone */
+  /* The company flame's Remains (bones and what is left of a monster): where they burn, never "sell it" (ruling 2026-10-14, Brannoc
+     10-22). The stoke rule and the Hearth panel's Burn spend them (src/data/inner-flame.js REMAINS; the fuel runs retired 2026-12-05). */
+  if (isRemains(id)) out.push(t('item.burn_remains'));
+  /* A named fuel: a burst of the company's Inner Flame (1155: no old skill XP, no Level asked), and the square's fire takes its
+     colour for everyone */
   const named = namedFuelOf(id);
-  if (named) {
-    const fire = { skill: skillName('inner_flame'), flame: FLAMES[named.flame].words };
-    out.push(named.req > 1 ? t('item.burn_flame_level', { ...fire, level: named.req }) : t('item.burn_flame', fire));
-  }
+  if (named) out.push(t('item.burn_flame', { flame: FLAMES[named.flame].words }));
   /* Raw food that cooks (playtest 10-22: Raw Wolf Meat read as 1 gp loot): its Cooking job, the bag's Cook opens it. */
   const cook = cookOf(id);
   if (cook) out.push(t('item.cook_it', { skill: skillName(cook.trade), level: cook.R }));

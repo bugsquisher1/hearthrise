@@ -407,11 +407,43 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134501,
+        "gzipBytes": 134568,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-06",
-        "why": "lane/playtest-fixes, the local-world play check's follow-ups on the same features: the item card's item Level for a tempered Level-0 piece and none on ammo (item-tip.js), one Reset ask for free and paid; sign-in moved a few bytes from the game-list chunk names"
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134707,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134693,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134694,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134695,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
       }
     ],
     "town": [
@@ -1401,19 +1433,51 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 836314,
+        "gzipBytes": 836914,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/playtest-fixes (fast-forward playtest 2026-12-06), +1.4 KB gzip to town, each fix's own code on the game half: the Talents auto-spend alert (shell/talent-news.js + its alert row and words), carry-over parts kept from Sell all junk (bag-model.js carryParts, from the rows), packed food's Put on the bar and ammo's Equip in the bag (inventory/state.js, actions.js) and Hunt prep's carry list (hunt-prep.js), the HUD food socket counting only what the bar names (vitals-hub.js), the item card's Item Level, Temper and imbue (item-tip.js, doll.js), the reset quote reader and intent (talent-sections.js, talent-intents.js) and the quiver pick (core/upgrade-pick.js). The Reset control itself is on the lazy Talents map. Sign-in unchanged"
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
       },
       {
         "modules": 19,
-        "gzipBytes": 836330,
+        "gzipBytes": 837175,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/playtest-fixes, the local-world play check's follow-ups on the same features: the item card's item Level for a tempered Level-0 piece and none on ammo (item-tip.js), one Reset ask for free and paid; sign-in moved a few bytes from the game-list chunk names"
+        "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832482,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832530,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/sig-flame with main's landmarks + anchor fixes: Signature card source line and Hearth note text (a few hundred bytes town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832531,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832618,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
       }
     ]
   }

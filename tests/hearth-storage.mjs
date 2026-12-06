@@ -7,7 +7,7 @@
 //   node tests/hearth-storage.mjs            the guard (the whole replayed chain, the shipped edge verb set-activity.js as hr_engine)
 //   node tests/hearth-storage.mjs --mutate   the proof: each planted defect turns the guard red
 //
-// mutant-anchors: supabase/functions/hr-accrue/envelope.js src/session/item-sections.js src/shell/windows/inventory/bury.js
+// mutant-anchors: supabase/functions/hr-accrue/envelope.js src/session/item-sections.js
 //   (the JS mutants patch a temporary copy of the edge, and of the client for HS-COUNT's; the SQL mutants are planted in live bodies read
 //   from the replayed chain)
 //
@@ -22,8 +22,11 @@
 //             a bag over its cap may still burn, and a window that frees a stack may fill it
 //   HS-ORDER  (SS-9's) the depot key before the purse, hero -> farm -> seed, hero -> farm -> plot -> day's sum -> company row, read from the
 //             installed bodies; (SS-5's) a harvest-and-replant with a Storage seed buys nothing
-//   HS-COUNT  (SS-4's bag half) the bag's Burn all counts the bag PLUS Storage, read by the real client readers off the server's own
-//             envelope: one fuel in the bag and five in Storage offer "Burn all 6", and nothing blocks it
+//   HS-COUNT  (SS-4's bag half) the client's held count (item-sections.js heldOf, the Work window's job inputs) is the bag PLUS Storage,
+//             read by the real client reader off the server's own envelope: one in the bag and five in Storage read 6
+// THE FUEL RUN THIS GUARD DRIVES LEFT THE GAME with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): hr_apply's
+// Storage take is inert machinery until its own retirement, so the run's rows are the fixture's (tests/_fuel-runs.mjs), planted in the
+// replayed catalogue and the loaded edge. The bag's "Burn all" left with it (bury_bag_only retired; HS-COUNT reads heldOf).
 // (skills-from-storage.mjs is retired with the bench: its other cases are OTW-TAKE (any line), farm-company FC-PLANT (the seed) and
 //   hunt-sessions-settle RESUME (the resume, Storage only); its Work window and the engine's bag-full stop left with the bench.)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 harness.
@@ -36,6 +39,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 
@@ -64,16 +68,15 @@ const JS_MUTANTS = {
   engine_bag_only: { why: 'the engine prices the run against the bag only: it makes nothing from Storage', file: FN + '/envelope.js',
     find: "  return from && from.includes('storage') && bank && typeof bank === 'object' && !Array.isArray(bank) ? bank : null;", repl: '  return null;' },
   /* the client's half (skills-from-storage.mjs SS-4's, moved here when the bench left): `client` copies the whole client tree */
-  client_bag_only: { why: 'the client counts the bag only: Burn all reads less than the server burns', file: 'src/session/item-sections.js', client: true,
+  client_bag_only: { why: 'the client counts the bag only: a job input reads less than the server takes', file: 'src/session/item-sections.js', client: true,
     find: '  if (drawsOnStorage(cs)) for (const r of bankOf(cs) || []) out[r.id] = (out[r.id] || 0) + r.qty;\n', repl: '' },
-  bury_bag_only: { why: 'Burn all counts the bag only (a stack in Storage reads "Burn")', file: 'src/shell/windows/inventory/bury.js', client: true,
-    find: 'export function buryQty(cs, id) { return heldOf(cs)[id] || 0; }', repl: "export function buryQty(cs, id) { return (cs.read('inventory') || {})[id] || 0; }" },
+  /* (bury_bag_only retired with the bag's "Burn all": lane/cloud-retire-flame-skill) */
 };
 const ALL = [...Object.keys(SQL_MUTANTS), ...Object.keys(JS_MUTANTS)];
 /* the arm each mutant must turn red */
 const RULE = { key_kept: 'HS-RACE', key_freed_for_all: 'HS-RACE', bag_only: 'HS-RACE', double_debit: 'HS-RACE', engine_bag_only: 'HS-RACE',
   no_bag_cap: 'HS-FULL', over_cap_stuck: 'HS-FULL', cap_counted_late: 'HS-FULL', after_purse: 'HS-ORDER', replant_buys: 'HS-ORDER',
-  client_bag_only: 'HS-COUNT', bury_bag_only: 'HS-COUNT' };
+  client_bag_only: 'HS-COUNT' };
 
 /* The edge, copied with the planted file: the working tree is never touched, and each copy is a fresh module graph. */
 const TEMP = [];
@@ -96,8 +99,10 @@ async function play(mutant) {
   const harness = (msg) => { const e = new Error('HARNESS: ' + msg); e.harness = true; return e; };
   const { db } = await bootReplay();
   try {
+    await plantFuelRuns(db);
     const m = mutant && SQL_MUTANTS[mutant];
     const base = mutant && JS_MUTANTS[mutant] ? tempEdge(JS_MUTANTS[mutant]) : ROOT;
+    await plantEdgeDir(join(base, FN));
     if (m && m.plant) await m.plant(db);
     else if (m) {
       const def = (await db.query('select pg_get_functiondef($1::regprocedure) d', [m.fn])).rows[0].d.replace(/\r/g, '');
@@ -251,21 +256,17 @@ async function play(mutant) {
         && Number(await one('select gold::text from public.account_wallet where user_id = $1', [A])) === 1000000, 'HS-ORDER harvest-and-replant with a Storage seed answered ' + String(JSON.stringify(h)).slice(0, 240));
     }
 
-    // ── HS-COUNT ── the bag's Burn all is the bag plus Storage: the real client readers over the server's own envelope
+    // ── HS-COUNT ── the client's held count is the bag plus Storage: the real client reader over the server's own envelope
     {
       /* the client tree: the plant's own copy for a client mutant, the repo's for every other (an edge copy holds no client) */
       const cbase = mutant && JS_MUTANTS[mutant] && JS_MUTANTS[mutant].client ? base : ROOT;
       const IS = await import(pathToFileURL(join(cbase, 'src/session/item-sections.js')).href);
-      const BU = await import(pathToFileURL(join(cbase, 'src/shell/windows/inventory/bury.js')).href);
       await put(A, IN, 1, 5); await pointer('idle', null);
       const env = await one('select public.hr_state_of($1::uuid, 0)', [A]);
       const cs = { read: (k) => (env ? env[k] : undefined) };
-      const e = BU.buryRecipeOf(IN);
-      if (!e) throw harness(IN + ' has no Hearth entry in the bag');
-      ok(IS.drawsOnStorage(cs) === true, 'HS-COUNT CONTROL: the envelope does not say a run draws on Storage: ' + JSON.stringify(env && env.skill_inputs));
-      const n = BU.buryQty(cs, IN);
-      ok(n === 6 && BU.buryLabel(e, n) === 'Burn all 6', `HS-COUNT Burn all counts ${n} ${IN} and reads ${JSON.stringify(BU.buryLabel(e, n))} (1 in the bag, 5 in Storage)`);
-      ok(BU.buryBlock(cs, e) === '', 'HS-COUNT Burn all is blocked with the fuel in the bag and Storage: ' + JSON.stringify(BU.buryBlock(cs, e)));
+      ok(IS.drawsOnStorage(cs) === true, 'HS-COUNT CONTROL: the envelope does not say town work draws on Storage: ' + JSON.stringify(env && env.skill_inputs));
+      const n = IS.heldOf(cs)[IN];
+      ok(n === 6, `HS-COUNT the client holds ${n} ${IN} (1 in the bag, 5 in Storage: want 6)`);
       await put(A, IN, 0, 0);
     }
   } finally { try { await db.close(); } catch { /* the replay owns its lifetime */ } }

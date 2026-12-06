@@ -20,7 +20,6 @@
 //                         attribute (a resistance, a bane: the engine's readers, so a new unique needs no code)
 //   baneKindName(cls)     a bane's monster kind as the Bestiary names it
 //   equipSlotFor(id, eq)  the slot an item would go into
-//   riteOf(id)            the Hearth fuel row that burns a whole stack (Burn all)
 //   cookOf(id)            the Cooking job that cooks a raw food (the bag's Cook: a link to its row in the Work window's Jobs list)
 //   namedFuelOf(id)       a named Hearth fuel's row (src/data/hearth.js): burnt alone, never sold in bulk
 //   upgradeNeeds(h, c)    what the House's next steps need, and what those are made from: Sell all loot keeps it
@@ -30,7 +29,7 @@ import { ITEMS } from '../data/items.js';
 import { FAMILY_SKILL } from '../data/skills.js';
 import { DRINK_ITEMS } from '../data/drinks.js';
 import { MONSTERS } from '../data/monsters.js';
-import { ARTISAN_RECIPES } from '../data/recipes.js';
+import { REMAINS } from '../data/inner-flame.js';
 import { NAMED_FUELS } from '../data/hearth.js';
 import { CHEST_OUTFITS } from '../data/chests.js';
 import { roleForWeapon, wornRoleKey, shootsItem } from '../data/hunt-roles.js';
@@ -79,14 +78,12 @@ function dropSet() {
 }
 
 let INPUTS = null;
-/* The one bench row left is a Hearth fuel (09-crafting 4.17, the bridge): what it burns, and nothing made. */
-const FUEL_ROWS = (ARTISAN_RECIPES.inner_flame || []).filter((r) => r && r.input && !r.output);
-/* Every item some job or Hearth fuel spends (bars, planks, blanks...), built once from the job recipes (src/core/trades.js jobRecipes,
-   the rows hr_trade_job_start sells) and the fuel rows. */
+/* Every item some job or the company flame spends (bars, planks, blanks, bones...), built once from the job recipes (src/core/trades.js
+   jobRecipes, the rows hr_trade_job_start sells) and the flame's Remains (src/data/inner-flame.js REMAINS: the stoke rule burns them). */
 function inputSet() {
   if (INPUTS) return INPUTS;
   INPUTS = new Set();
-  for (const r of FUEL_ROWS) INPUTS.add(r.input);
+  for (const id of REMAINS) INPUTS.add(id);
   for (const j of jobRecipes()) for (const id of Object.keys(j.inputs)) INPUTS.add(id);
   return INPUTS;
 }
@@ -250,18 +247,8 @@ export function view(items, o) {
   return rows.sort(sorts[o.sort] || sorts.type);
 }
 
-let RITES = null;
-/**
- * The recipe a skill spends this item on WITHOUT making anything (a recipe row with an `input` and no `output`:
- * Inner Flame's fuels, fuel_bones, fuel_lamp_jelly...), or null. From the recipe rows, so a new fuel needs no code.
- */
-export function riteOf(id) {
-  if (!RITES) {
-    RITES = new Map();
-    for (const [skill, rows] of Object.entries(ARTISAN_RECIPES)) for (const r of rows || []) if (r && r.input && !r.output && !RITES.has(r.input)) RITES.set(r.input, { skill, recipe: r, input: r.input, need: 1 });
-  }
-  return RITES.get(id) || null;
-}
+/** Is item `id` one of the company flame's Remains (src/data/inner-flame.js REMAINS)? Its tooltip says where it burns. */
+export const isRemains = (id) => REMAINS.includes(id);
 
 /** A named Hearth fuel's row ({ item, xp, req, flame, secs, chunk }: src/data/hearth.js NAMED_FUELS), or null. */
 export function namedFuelOf(id) { return NAMED_FUELS[id] ? Object.assign({ item: id }, NAMED_FUELS[id]) : null; }

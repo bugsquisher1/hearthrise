@@ -54,7 +54,7 @@ export default Object.freeze({
     { id: 'cw_puddle', x: 44, y: 17 }, { id: 'cw_tool_rack', x: 40, y: 11 }, { id: 'cw_copper_pots', x: 52, y: 14 },
     /* P3 the Mosslight Springs: the brook rises here, and the moss glows */
     { id: 'moss_puddle', x: 45, y: 3 }, { id: 'moss_puddle', x: 54, y: 6 }, { id: 'cw_puddle', x: 47, y: 6 }, { id: 'mushrooms', x: 42, y: 7 },
-    { id: 'mb_fern', x: 55, y: 3 }, { id: 'mb_reeds', x: 53, y: 2 }, { id: 'pebbles', x: 52, y: 8 }, { id: 'mg_standing_stones', x: 54, y: 7 },
+    { id: 'mb_fern', x: 55, y: 3 }, { id: 'mb_reeds', x: 53, y: 2 }, { id: 'pebbles', x: 52, y: 8 }, { id: 'mg_standing_stones', x: 54, y: 7 }, { id: 'mg_hunters_blind', x: 7, y: 2 },
     /* P4 Rook's Hide: the ruined spring-house the poachers camp in */
     { id: 'cracked_flagstone', x: 26, y: 4 }, { id: 'cracked_flagstone', x: 30, y: 4 }, { id: 'cracked_flagstone', x: 26, y: 8 }, { id: 'cracked_flagstone', x: 30, y: 8 },
     { id: 'corner_rubble', x: 25, y: 3 }, { id: 'corner_rubble', x: 31, y: 9 }, { id: 'cw_rubble', x: 32, y: 5 }, { id: 'barrel_broken', x: 23, y: 7 },
@@ -79,5 +79,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 33, to: 'town_common' }]),
   start: Object.freeze([1, 33]),
-  maskHash: '39b0355c',
+  maskHash: 'f9a9df44',
 });

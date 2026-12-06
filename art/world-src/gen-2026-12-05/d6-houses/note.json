@@ -1,0 +1,92 @@
+{
+ "calls": {
+  "house-tent": {
+   "job": "fb8fdc12-5e45-44c9-8705-81f9841d8d1c",
+   "description": "pixel art game building, a patched canvas tent on a small plot with a cooking fire ring of stones and a bedroll, the first home of a new settler, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "house-homestead": {
+   "job": "dda088ce-fbbd-48ad-b33c-0a4225238b4b",
+   "description": "pixel art game building, a small one-room timber homestead with a thatched roof, one door and one window, a woodpile beside it, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "house-farmstead": {
+   "job": "c9acc33e-f96f-4025-b410-64cca79fb6a2",
+   "description": "pixel art game building, a timber farmstead with a thatched roof and a lean-to barn attached, a small fenced vegetable patch, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "house-manor": {
+   "job": "8f69ab08-7a4d-4409-97e2-921b35c323e7",
+   "description": "pixel art game building, a two-storey stone and timber manor house with a slate roof, a chimney and a small walled front yard, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "house-keep": {
+   "job": "b09644d5-ff96-4054-b9ea-3e50598bf65c",
+   "description": "pixel art game building, a square stone keep tower three storeys high with a wooden door and arrow slits, a banner on the roof, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  },
+  "house-castle": {
+   "job": "1c37e237-873a-4c73-b10e-c4f0535af8b1",
+   "description": "pixel art game building, a small stone castle with a gatehouse, two round towers and crenellated walls, banners flying, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 96,
+    "height": 96
+   },
+   "style": "../../../art/world/common/smithy.png",
+   "balance_before": 2821,
+   "balance_after_submit": 2821,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 2761,
+ "lane": "batch 6: brief 47 row 5, the house tiers as one growing house (tent, homestead, farmstead, manor, keep, castle), generate-image-v2 96 px, style common/smithy, front-on words",
+ "picks": "column 0 of every tier (house-<tier>-0): thatch and timber growing into slate and grey stone, red banners on the keep and castle; column 1 is a coherent alternate set",
+ "read": "all 24 read; every tier is front-on and distinct"
+}

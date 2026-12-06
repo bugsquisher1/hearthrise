@@ -92,7 +92,7 @@ export const REGION_KITS = Object.freeze({
       coppercap_warrens: Object.freeze({ family: 'cave', signature: ids('cw_throne cw_helm_totem') }),
       /* mg_standing_stones (brief 41, 2026-12-05): the Springs' ring of mossed standing stones, footprint 4x2 at (54,7) against the
          south-east thicket, clear of the pack's tiles. The map row carries no comment: the map file ships in the edge payload. */
-      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones') }),
+      mosslight_glade: Object.freeze({ family: 'meadow', signature: ids('mg_standing_stones mg_hunters_blind') }),
       wickstead: Object.freeze({ family: 'meadow', signature: ids('wk_footbridge wk_old_barn') }),
       /* STAGED (src/data/grounds/unmarked_catacombs): the Wood Book on its lectern in the Keepers' Room, and the ossuary's bone wall */
       unmarked_catacombs: Object.freeze({ family: 'vault', signature: ids('uc_wood_book uc_ossuary_wall') }),

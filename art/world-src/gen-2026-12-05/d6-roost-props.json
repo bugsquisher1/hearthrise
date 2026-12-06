@@ -1,0 +1,38 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, seen from the front at a high angle, standing flat on one ground line, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d6-roost-props": {
+   "styles": [
+    "../../../art/world/forest/mb_fern.png",
+    "../../../art/world/ford/hf_toll_stone.png",
+    "../../../art/world/forest/mb_leaf_litter.png"
+   ],
+   "items": {
+    "wr_boulder": "a weathered grey crag boulder streaked with white droppings",
+    "wr_twig_nest": "a small empty nest of sticks and wool on the ground",
+    "wr_eggshells": "a few broken pale blue-grey eggshell pieces",
+    "wr_bone_pile": "a small pile of picked sheep bones",
+    "wr_scree": "a fan of loose grey scree stones",
+    "wr_dead_shrub": "a wind-bent dead mountain shrub",
+    "wr_claw_rock": "a flat rock with deep claw scratches",
+    "wr_fleece_tuft": "a torn tuft of stolen sheep fleece caught on a stone"
+   }
+  },
+  "d6-s4": {
+   "styles": [
+    "turnip",
+    "carrot",
+    "wheat",
+    "pumpkin"
+   ],
+   "items": {
+    "potato_half": "a half-grown potato plant, bushy green leaves, no crop showing yet, on a small patch of dark tilled farm soil seen from above",
+    "potato_ripe": "a ripe potato plant pulled up showing brown potatoes on its roots, on a small patch of dark tilled farm soil seen from above",
+    "emberfruit_half": "a half-grown emberfruit bush with small green unripe fruit, on a small patch of dark tilled farm soil seen from above",
+    "emberfruit_ripe": "a low bush heavy with glowing orange-red emberfruit, on a small patch of dark tilled farm soil seen from above",
+    "crown_shard": "a single jagged broken piece of a gold crown, one point and one red jewel, broken edges",
+    "brood_wyvern_head_light": "a big female wyvern head with dark green-black scales lit by a lighter green on the snout and crest, a bony crest, readable on a dark background"
+   }
+  }
+ }
+}

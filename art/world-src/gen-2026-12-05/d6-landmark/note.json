@@ -1,0 +1,21 @@
+{
+ "calls": {
+  "glade-blind": {
+   "job": "a40d802d-bbbf-4f6c-b6af-cc1343243f9e",
+   "description": "pixel art game map landmark, a hunter's raised blind on four wooden legs in a mossy forest glade, its walls of woven branches and moss, a short ladder up to it, front view, seen straight on from the south, high top-down, single color black outline, light from the upper left, no painted shadow, muted colours, nothing else appears in the frame",
+   "size": {
+    "width": 128,
+    "height": 128
+   },
+   "style": "../../../art/world/cottage/neighbour_cottage.png",
+   "balance_before": 2866,
+   "balance_after_submit": 2866,
+   "status": "completed",
+   "usage": 10,
+   "images": 4
+  }
+ },
+ "balance_after_all": 2856,
+ "lane": "batch 6 C1: a second signature for Mosslight Glade (region-kits: no signature yet, two free slots; the d2 stone ring is the first). Hask's Ford already holds two (hf_toll_stone, hf_ford_marker): skipped",
+ "pick": "glade-blind-1: a hunter's raised blind on four legs, woven branch walls, moss roof, ladder, front-on. Alternates 3 and 0; 2 reads as a house"
+}

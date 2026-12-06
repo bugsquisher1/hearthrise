@@ -1,0 +1,35 @@
+{
+  "id": "mg_hunters_blind",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "mg_hunters_blind.png",
+  "frame": [
+    128,
+    128
+  ],
+  "anchor_px": [
+    64,
+    127
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "a40d802d-bbbf-4f6c-b6af-cc1343243f9e",
+    "name": "S1 Hunter's Blind"
+  },
+  "notes": "Ported from PixelLab object a40d802d-bbbf-4f6c-b6af-cc1343243f9e (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

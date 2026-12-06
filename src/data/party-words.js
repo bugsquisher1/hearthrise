@@ -44,6 +44,8 @@ const CAME_HOME_BECAUSE = Object.freeze({
   /* the world's kills are the whole party's, so the line names the span, not a member */
   no_kills: 'Party came home · No kills: ' + NO_KILL_END_MIN + ' min',
   outgrown: 'Party came home · {member} outgrew the ground',
+  /* a full bag sends only that hero home (hunt-sessions.js ENDS_ALONE): the party comes home for it only from a boss room, one fight */
+  bag_full: 'Party came home · {member}’s bag is full',
   changed: 'Party came home · {member} moved to another hunt',
   server: 'Party came home · {member}’s hunt stopped by the server',
 });

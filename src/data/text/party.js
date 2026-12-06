@@ -29,7 +29,8 @@ export const PARTY_TEXT = Object.freeze({
   /* THE PARTY'S ONE RULE (1093-party-rule.sql, src/shell/widgets/party-leave.js): its label is away.line_falls, its picks away.line_hunt_on
      and away.line_all_home (the company card's own words). A seat that does not lead reads who picks it. */
   rule_read: 'If one comes home, {name} picks',
-  rule_tip: 'When a hero leaves, dies or runs out of stamina or supplies',
+  /* a death or a full bag sends only that hero home under either line (src/data/hunt-sessions.js ENDS_ALONE, lane/bag-full-party) */
+  rule_tip: 'When a hero leaves or runs out of stamina or supplies · A death or a full bag sends only that hero home',
   /* A SEAT'S OWN END while the party hunts on (the party view's members[].ended): its board row, and the line the rest read once */
   seat_left: 'Left the hunt',
   /* the party's leader removed it (1124-removed-by.sql: the server names that hero) */
@@ -40,6 +41,8 @@ export const PARTY_TEXT = Object.freeze({
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */
   seat_gold: 'Gold reserve reached',
   seat_home: 'Back in town',
+  /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
+  seat_bag: 'Bag full',
   seat_end_rest: '{member}: {why} · The rest hunt on',
   seat_end_alone: '{member}: {why} · {name} hunts on alone',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */

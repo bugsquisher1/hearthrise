@@ -11,6 +11,8 @@
 //   W2  the Hunts window draws rangeWords on every line and never disables Enter on it; the first press arms "Enter anyway" and sends
 //       nothing, the second goes (one confirm, never more), and only while the ask still stands on screen (QA pass 9 F1); a successful enter that the server answered below_range repeats the warning
 //   W3  CharacterSession hands the server's below_range back to the window
+//   W6  A BAG NEARLY FULL IS ASKED ABOUT (lane/bag-full-party, QA pass 18 P1-1): every way in names the going heroes whose bag stands at
+//       80 of 100 spaces or more (a leader's Start reads every own hero seated in its party), once; the hero's checklist says the bag too
 //   W5  no far-stance "few or no kills" line: NK-1 measured ~69 kills/h Steady, ~68 Careful at 27 Levels under (CONFLICTS 2026-12-01)
 //   (W4, the harder tier's note in plain words, retired with the tiers: lane/retire-tier-chain 2026-11-26, 12-targets 8.4 item 4)
 //   S1  NOTHING REFUSES A LEVEL: the newest hr_hunt_gate body (2027-02-24-risk-no-level-block.sql) never compares a Level with the floor, and the data has
@@ -417,6 +419,55 @@ async function run(base) {
   const pi = read('supabase/migrations/2026-10-25-party-invites.sql');
   ok('S1', pi.includes("'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt)") && pi.includes("'below_range', coalesce((v_r->>'below_range')::boolean, false)"),
     'hr_hunt_enter_for / hr_hunt_enter do not answer below_range');
+
+  /* W6 A BAG NEARLY FULL IS ASKED ABOUT (lane/bag-full-party, QA pass 18 P1-1: the four went in at 91, 90, 97 and 97 of 100 spaces unasked and the last
+     space ended the day). Every Enter, Hunt again and Carry on names this account's going heroes whose bag stands at the near-full line, with their
+     spaces, once: a leader's Start reads every own hero seated in its party, any other press the hero alone. The hero's checklist says it too. */
+  {
+    const IS = await import(pathToFileURL(join(base, 'src/session/item-sections.js')).href + '?t=' + Math.random());
+    const RD = await import(pathToFileURL(join(base, 'src/shell/readiness.js')).href + '?t=' + Math.random());
+    const PID = '00000000-0000-4000-8000-00000000b001';
+    const hero = (slot, name, used, party) => {
+      const inv = Object.fromEntries(Array.from({ length: used }, (_, i) => ['kind_' + i, 1]));
+      const sec = { name, inventory: inv, state: { bank_cap: 100 }, equipment: { weapon: 'bronze_sword' }, hunt_settings: { preset: 0, presets: [], slots: [] },
+        ...(party ? { party: { id: PID, self_seat: slot, members: party.map((n, i) => ({ seat: i, name: n })) } } : {}) };
+      return { slot, read: (k) => sec[k] };
+    };
+    const names = ['Brannoc', 'Hollis', 'Wren', 'Tamsyn'];
+    const four = [hero(0, 'Brannoc', 79, names), hero(1, 'Hollis', 90, names), hero(2, 'Wren', 97, names), hero(3, 'Tamsyn', 80, names)];
+    const room = IS.bagRoomOf(four[2]);
+    ok('W6', !!room && room.used === 97 && room.cap === 100 && room.near === true && IS.bagRoomOf(four[0]).near === false && IS.bagRoomOf(four[3]).near === true,
+      'the bag\'s room reads ' + JSON.stringify([IS.bagRoomOf(four[0]), room, IS.bagRoomOf(four[3])]) + ' (80 of 100 is the line)');
+    const p = HW.goingOwn(four, four[0], { id: PID, isLeader: true, me: 0, seats: [] }, false);
+    ok('W6', p.length === 4 && HW.goingOwn(four, four[0], { id: PID, isLeader: true }, true).length === 1 && HW.goingOwn(four, four[1], { id: PID, isLeader: false }, false).length === 1
+      && HW.goingOwn(four, four[0], null, false).length === 1, 'a leader\'s Start does not send its own seated heroes, or a lone press sends them: ' + p.length);
+    const full = HW.fullBagsOf(p);
+    ok('W6', full.map((b) => b.name + ' ' + b.used).join() === 'Hollis 90,Wren 97,Tamsyn 80', 'the bags at the line are ' + JSON.stringify(full));
+    const at = asks({ level: 20, full });
+    ok('W6', !!at && at.tell === false && at.words === 'Hollis: bag 90 of 100 · Wren: bag 97 of 100 · Tamsyn: bag 80 of 100 · Press again to go' && asks({ level: 20, full: [] }) === null,
+      'Enter with three bags at the line (no floor) asks ' + JSON.stringify(at));
+    const both = asks({ full });
+    ok('W6', !!both && !!asks({}) && both.key !== asks({}).key && both.words.startsWith('Hollis: bag 90 of 100') && both.words.endsWith(asks({}).words), 'the floor\'s ask loses the bags: ' + JSON.stringify(both));
+    const k98 = (asks({ level: 20, full: [{ name: 'Wren', used: 98, cap: 100 }] }) || {}).key, k97 = (asks({ level: 20, full: [{ name: 'Wren', used: 97, cap: 100 }] }) || {}).key;
+    ok('W6', !!k98 && !!k97 && k98 !== k97, 'a bag that filled further is not asked afresh');
+    const card = HW.goAskOf(Object.assign({}, four[0], { read: (k) => (k === 'level' ? { xp: 0, level: 40, into: 0, need: 100 } : four[0].read(k)) }), 'mosslight_glade', { heroes: p });
+    ok('W6', !!card && /Wren: bag 97 of 100/.test(card.words), 'the end card\'s Hunt again for the party is not asked about its bags: ' + JSON.stringify(card));
+    const group = HW.groupAskOf([{ slot: 2, name: 'Wren', level: 40, hunt: 'mosslight_glade', risk: 'steady', bag: room }]);
+    ok('W6', !!group && /^Wren: bag 97 of 100 · Press again to go$/.test(group.words), 'Carry on and Hunt again, all four do not ask about a bag at the line: ' + JSON.stringify(group));
+    const r = RD.readinessOf(four[2], null);
+    ok('W6', r.checks.some((c) => c.id === 'bag' && !c.ok && c.text === 'Bag: 97 of 100 spaces') && r.short.includes('bag nearly full') && !r.ready
+      && RD.readinessOf(four[0], null).checks.some((c) => c.id === 'bag' && c.ok), 'the checklist reads the bag ' + JSON.stringify(r.checks));
+    ok('W6', RD.readinessOf(hero(1, 'Hollis', 100, names), null).short.includes('bag full'), 'a full bag is not "bag full" on the checklist');
+    /* BEFORE YOU GO (hunt-go.js beforeLines; the 160-hour playtest: prep never said bag space): this hero's spaces always, each own hero the press
+       sends at the line beside it, short from the line */
+    const GO = await import(pathToFileURL(join(base, 'src/shell/hunt-go.js')).href + '?t=' + Math.random());
+    const bagLines = (cs, going) => (GO.beforeLines(cs, going ? { going } : undefined) || []).filter((l) => l.id.startsWith('bag')).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
+    ok('W6', bagLines(four[0], p) === 'Bag: 79 of 100 spaces | !Hollis’s bag: 90 of 100 spaces | !Wren’s bag: 97 of 100 spaces | !Tamsyn’s bag: 80 of 100 spaces'
+      && bagLines(four[2]) === '!Bag: 97 of 100 spaces', 'Before you go reads the bags ' + JSON.stringify([bagLines(four[0], p), bagLines(four[2])]));
+    ok('W6', read('src/shell/windows/hunts.js').includes('going: goingOwn(ctx.peers(), cs, party, '), 'the Hunts page does not hand Before you go the heroes Enter sends');
+    for (const f of ['src/shell/windows/hunts.js']) ok('W6', (read(f).match(/full: fullBagsOf\(goingOwn\(ctx\.peers\(\), cs, /g) || []).length === 2, f + ' does not hand both Enter asks the going heroes\' bags');
+    ok('W6', read('src/shell/windows/hunt-summary.js').includes('heroes: goingOwn(ctx.peers(), cs, party, rejoining)'), 'the end card\'s Hunt again does not hand its going heroes\' bags');
+  }
   return red;
 }
 
@@ -425,6 +476,13 @@ const CONTROLS = [
   ['a measured row a permille off is the same advice', 'src/shell/hunt-list.js', 'export const TIE_PM = 50;', 'export const TIE_PM = 51;'],
 ];
 const MUTANTS = [
+  /* W6 (lane/bag-full-party, QA pass 18 P1-1): the bags at the near-full line asked about before every way in */
+  ["Enter forgets the going heroes' bags", 'src/shell/go-ask.js', 'const ask = withBags(floorAskOf(o, lead), o.full, r.hunt);', 'const ask = floorAskOf(o, lead);'],
+  ['a bag reads near full only when full', 'src/session/item-sections.js', 'near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM }', 'near: bag.length >= cap }'],
+  ["a leader's Start reads only its own hero's bag", 'src/shell/go-ask.js', "  return [cs, ...peers.filter((o) => o && o !== cs && (partyMembershipOf(o) || {}).id === party.id)].sort((a, b) => a.slot - b.slot);", '  return [cs];'],
+  ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],
+  ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
+  ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt))', 'r.hunt === last.huntId)'],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */

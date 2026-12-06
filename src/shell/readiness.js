@@ -17,7 +17,7 @@
 // Salted Trout". Where the ground's floor is measured safe on the bar's store food it says nothing, as the page does.
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, analyzerOf, huntOf } from '../session/hunt-sections.js';
-import { carriedOf, equipmentOf, goldOf, nameOf } from '../session/item-sections.js';
+import { carriedOf, equipmentOf, goldOf, nameOf, bagRoomOf } from '../session/item-sections.js';
 import { heroVitalsOf } from '../session/character-sections.js';
 import { itemName } from './widgets/bits.js';
 import { whole, hoursWords } from '../render/format.js';
@@ -39,6 +39,13 @@ export function readinessOf(cs, ground = heroGroundOf(cs)) {
   const eq = equipmentOf(cs) || {};
   checks.push({ id: 'weapon', ok: !!eq.weapon, text: eq.weapon ? t('prep.ready_weapon', { item: itemName(eq.weapon) }) : t('prep.ready_no_weapon') });
   if (!eq.weapon) short.push(t('prep.ready_short_weapon'));
+  /* THE BAG'S ROOM (lane/bag-full-party, QA pass 18 P1-1: a recruit's bag filled unseen and its last space ended the hunt): the spaces it
+     holds, short from the near-full line (hunt-sessions.js BAG_NEAR_FULL_PM), as Enter's ask reads it (go-ask.js) */
+  const room = bagRoomOf(cs);
+  if (room) {
+    checks.push({ id: 'bag', ok: !room.near, text: t('prep.ready_bag', { used: whole(room.used), cap: whole(room.cap) }) });
+    if (room.near) short.push(t(room.used >= room.cap ? 'prep.ready_short_bag_full' : 'prep.ready_short_bag'));
+  }
 
   /* What the bar spends, the same words as Before you go (hunt-go.js supplyWords). Nobody has to buy first (Tyler 10-18), and
      an empty food or drink slot is a heads-up, never a blocker (designer 2026-10-29, Tyler's "0 food" report). */

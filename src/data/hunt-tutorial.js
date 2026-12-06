@@ -71,7 +71,7 @@
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
-import { END_ORDER, STAMINA_LOW_MIN } from './hunt-sessions.js';
+import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { nextUnlock } from './skill-unlocks.js';
 import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
@@ -199,8 +199,8 @@ const SPENDING_FOOD = Object.freeze({ kind: 'eating_fast', n: FOOD_LESSON_EATS, 
 /* "Cook more before it runs out" waits for food that WILL run out (QA pass 14: it came at the first meal, 149 of 150 left): the own food this hunt
    eats lasts under FOOD_LOW_MIN at the hunt's own rate, read over at least FOOD_LESSON_EATS meals (an hour is time to cook a batch in town). */
 const FOOD_LOW_MIN = 60;
-/* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100). */
-const BAG_NEAR_FULL = 0.8;
+/* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100: hunt-sessions.js BAG_NEAR_FULL_PM, the one line). */
+const BAG_NEAR_FULL = BAG_NEAR_FULL_PM / 1000;
 /* "Drink your own juice" waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
    lane/b-core-loop-20h, played: a sword hero carrying Turnip Juice drank ONE store juice in twelve hours, and the card
    sat over the town's What next line for two days; a Mage buys about 35 an hour, 10 is under twenty minutes of hers). */

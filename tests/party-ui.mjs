@@ -1126,8 +1126,10 @@ async function pureRules(M, base) {
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies') {
-      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+      /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
+      || M.PL.seatEndWords('bag_full') !== 'Bag full') {
+      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
     }
     /* THE TRANSITION, ALL COME HOME: Mira leaves, the server ends Tyler's hunt party_member_left, naming her */
     tsrv.env[0].party.leave_together = true;
@@ -1584,6 +1586,20 @@ async function pureRules(M, base) {
     if (why('party_member_left', 'Bramwell', 'left') !== 'Party came home · Bramwell left the hunt') return 'a plain leave reads ' + why('party_member_left', 'Bramwell', 'left');
     if (why('party_member_died', 'Bramwell', 'died') !== 'Party came home · Bramwell died') return 'a death reads ' + why('party_member_died', 'Bramwell', 'died');
     if (why('party_member_left', 'Bramwell', 'no_such_reason') !== 'Party came home · Bramwell left the hunt') return 'an unknown reason reads ' + why('party_member_left', 'Bramwell', 'no_such_reason');
+    /* a full bag brings the party home only from a boss room (lane/bag-full-party, ENDS_ALONE), and says so, never "left the hunt" */
+    if (why('party_member_left', 'Bramwell', 'bag_full') !== 'Party came home · Bramwell’s bag is full') return 'a full bag reads ' + why('party_member_left', 'Bramwell', 'bag_full');
+    /* ONE END, ONE LINE (party-end-lines.js onCard): an own hero home with a full bag or a death while the one on screen hunts on under
+       All come home is no "soon": the one on screen is not coming home with it, so its line is a toast, not the System tab's alone */
+    {
+      const PID = '11111111-0000-4000-8000-00000000000b';
+      const sec = (slot, hunt) => ({ slot, read: (k) => (k === 'party' ? { id: PID, hunt: 'meadowbrook_thicket', max: 4, open: true, self_seat: slot, leader_seat: 0, leave_together: true,
+        members: [{ seat: 0, name: 'Bramwell', level: 6, weapon: 'shield', hunting: true }, { seat: 1, name: 'Wrenna', level: 6, weapon: 'staff', hunting: !hunt.ended }] } : k === 'hunt' ? hunt : undefined) });
+      const viewed = sec(0, { session_id: 's0', hunt_id: 'meadowbrook_thicket', ended: false });
+      const home = (reason) => sec(1, { session_id: 's1', hunt_id: 'meadowbrook_thicket', ended: true, session: { end_reason: reason, ended_at: '2026-10-17T12:30:00Z' } });
+      const account = { viewed: 0, character: (n) => (n === 0 ? viewed : null) };
+      const got = ['stamina', 'bag_full', 'died'].map((r) => M.PEL.onCard(home(r), account));
+      if (got.join() !== 'soon,,') return 'with All come home the card is said to tell ' + JSON.stringify(got) + ' (stamina, a full bag, a death)';
+    }
     if (M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna') !== 'Party came home · Bramwell out of stamina') return 'the summary reads ' + M.SM.reasonWords({ reason: 'party_member_left', by: 'Bramwell', why: 'stamina' }, 'Wrenna');
     if (M.SM.endedSessionOf({ read: (k) => (k === 'hunt' ? { session_id: 's', ended: true, session: { id: 's', end_reason: 'party_member_left', end_by: 'Bramwell', end_by_why: 'stamina', ended_at: '2026-10-17T12:30:00Z' } } : null) }).why !== 'stamina') return 'the ended session drops end_by_why';
     /* (3) THE NOTICES: every kind's words; then one line, once, on the server's id. One notice in the centre at a time, since the mutant
@@ -2391,6 +2407,7 @@ const PURE_MUTANTS = [
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
+  ['a full bag\'s seat reads only Back in town (lane/bag-full-party)', 'src/shell/widgets/party-leave.js', "  if (why === 'bag_full') return t('party.seat_bag');\n", ''],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/party-end-lines.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
   ['a quiet line is never saved as told (AL-QA10 a)', 'src/shell/alerts.js', '    if (c.quiet) keepSeenByAll(cs, stored, ids);\n', ''],
@@ -2418,6 +2435,9 @@ const PURE_MUTANTS = [
   ['the member\'s alert forgets the Risk (PR-TRUTH, 12-targets 12)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: null });'],
   ['a stance the client does not know is handed on (PR-TRUTH)', 'src/session/party-sections.js', 'risk: STANCE_IDS.includes(n.risk) ? n.risk : null });', 'risk: n.risk });'],
   ['the Bold words on Steady (PR-TRUTH, 12-targets 12)', 'src/data/party-words.js', '(RISKS[risk].breakOff === false ? RISK_KILLS : \'\')', 'RISK_KILLS'],
+  /* lane/bag-full-party: the full bag's own words; an own hero's full bag or death is no "soon" for the one on screen under All come home */
+  ['a full bag that brought the party home reads as a leave (PR-TRUTH)', 'src/data/party-words.js', "  bag_full: 'Party came home · {member}’s bag is full',\n", ''],
+  ['a full bag or a death is said to come home with the hero on screen (PR-TRUTH)', 'src/shell/party-end-lines.js', '(p.leaveTogether === true && !ENDS_ALONE.includes(h.endReason))', 'p.leaveTogether === true'],
   ['a friend\'s stamina end reads as leaving (PR-TRUTH, panel 2026-11-01)', 'src/data/party-words.js', "typeof why === 'string' && Object.prototype.hasOwnProperty.call(CAME_HOME_BECAUSE, why) && CAME_HOME_BECAUSE[why])", 'false)'],
   ['the summary drops why the friend ended (PR-TRUTH)', 'src/hunt-view/summary-model.js', '|| cameHomeWords(reason, by, why, hero);', '|| cameHomeWords(reason, by, null, hero);'],
   ['a notice from the server never reaches the alerts (PR-TRUTH)', 'src/shell/alerts.js', 'for (const n of noticesOf(cs) || []) {', 'for (const n of []) {'],

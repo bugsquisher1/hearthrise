@@ -1304,10 +1304,11 @@ async function nodeRules(M) {
         r.frames(end.at + 6000);
         ok('LV-44', r.asks.length === 1 && r.link.confirming() === true, `a mate's one end was asked ${r.asks.length} times; the view asks ${r.link.confirming()}`);
       }
-      /* All come home: the mate's death ends the viewer's hunt too, the same ask */
+      /* All come home too: a mate's death sends only that hero home (lane/bag-full-party, hunt-sessions.js ENDS_ALONE; 12-targets 2.4), so the
+         viewer fights on after the same one ask */
       const h = play(pair(), 'meadowbrook_thicket'), a2 = h.till(30000);
       if (a2) h.frames(h.link.engine.end().at + 400);
-      ok('LV-44', !!a2 && a2.kind === 'end' && h.link.ended(), `a mate's death that brings everyone home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
+      ok('LV-44', !!a2 && a2.kind === 'end' && h.link.running() && !h.link.ended(), `a mate's death under All come home was asked ${JSON.stringify(a2)}; the prediction ${h.link.ended() ? 'ended' : 'runs on'}`);
     }
   }
 

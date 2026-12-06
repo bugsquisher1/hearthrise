@@ -1126,8 +1126,10 @@ async function pureRules(M, base) {
       const left = M.PP.stateWords(M.PS.partyMembershipOf(sec(0, 'left')).seats.find((x) => x.seat === 1));
       if (left !== 'Left the hunt') return 'a seat that left ' + hunt + ' reads ' + left;
     }
-    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies') {
-      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out'].map(M.PL.seatEndWords));
+    if (M.PL.seatEndWords('died') !== 'Died' || M.PL.seatEndWords('stamina') !== 'Out of stamina' || M.PL.seatEndWords('gold_out') !== 'Gold reserve reached' || M.PL.seatEndWords('heals_out') !== 'Out of supplies'
+      /* a full bag sends only that hero home (lane/bag-full-party): the rest read why, under either rule */
+      || M.PL.seatEndWords('bag_full') !== 'Bag full') {
+      return 'a seat\'s end reads ' + JSON.stringify(['died', 'stamina', 'gold_out', 'bag_full'].map(M.PL.seatEndWords));
     }
     /* THE TRANSITION, ALL COME HOME: Mira leaves, the server ends Tyler's hunt party_member_left, naming her */
     tsrv.env[0].party.leave_together = true;
@@ -2391,6 +2393,7 @@ const PURE_MUTANTS = [
   ['the rule set names a user', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }', '{ p_slot: cs.slot, p_on: on, p_user: account.userId, p_idem: newIdem() }'],
   ['the rule set re-reads only the asker', 'src/session/party-intents.js', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), peers));', '{ p_slot: cs.slot, p_on: on, p_idem: newIdem() }), [cs]));'],
   ['a section with no rule reads as on', 'src/session/party-sections.js', "    leaveTogether: typeof p.leave_together === 'boolean' ? p.leave_together : null,", '    leaveTogether: p.leave_together !== false,'],
+  ['a full bag\'s seat reads only Back in town (lane/bag-full-party)', 'src/shell/widgets/party-leave.js', "  if (why === 'bag_full') return t('party.seat_bag');\n", ''],
   ['a seat that came home reads as in town', 'src/shell/widgets/party-panel.js', '  if (m.ended) return seatEndWords(m.ended.why, m.ended.hunt);\n', ''],
   ['the rest are never told a seat came home', 'src/shell/party-end-lines.js', 'p ? p.seats.filter((s) => s.seat !== p.me && s.ended) : []', '[]'],
   ['a quiet line is never saved as told (AL-QA10 a)', 'src/shell/alerts.js', '    if (c.quiet) keepSeenByAll(cs, stored, ids);\n', ''],

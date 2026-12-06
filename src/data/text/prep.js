@@ -186,6 +186,10 @@ export const PREP_TEXT = Object.freeze({
   ready_weapon: 'Weapon: {item}',
   ready_no_weapon: 'Weapon: none',
   ready_short_weapon: 'no weapon',
+  /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
+  ready_bag: 'Bag: {used} of {cap} spaces',
+  ready_short_bag: 'bag nearly full',
+  ready_short_bag_full: 'bag full',
   ready_bar_later: 'Action bar: set when a hunt is picked',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',

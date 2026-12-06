@@ -40,6 +40,8 @@ export const PARTY_TEXT = Object.freeze({
   /* gold_out is the reserve reached, the summary's and the away card's one reason (QA pass 7) */
   seat_gold: 'Gold reserve reached',
   seat_home: 'Back in town',
+  /* a full bag is that hero's own end, never the party's (lane/bag-full-party): "Wren: Bag full · The rest hunt on" */
+  seat_bag: 'Bag full',
   seat_end_rest: '{member}: {why} · The rest hunt on',
   seat_end_alone: '{member}: {why} · {name} hunts on alone',
   /* THE INVITES OUT (R-27): a party of one that has asked is waiting, not alone */

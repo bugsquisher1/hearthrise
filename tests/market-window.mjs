@@ -201,7 +201,7 @@ async function runTests({ M, N, I, G, C, F, R, T, S, W, base }) {
   /* W13 ONE CLOSED LINE (the designer 2026-11-30, CONFLICTS.md F2): trade, named offers included, opens on day one; Havora's Weighhouse Works
      never gates it, so a closed Market never tells a Works story ("Opens at 250,000 gp"). Off is the server's switch alone. */
   const built = { project: 'weighhouse', total: 125000, goal: 250000, perDay: 78000, finished: false };
-  const closedLine = 'Trading paused for security review, listings safe';
+  const closedLine = 'Trading paused · Back soon · Listings safe';
   ok('W13', W.blockWords({ closed: true, works: built }) === closedLine && W.blockWords({ closed: true }) === closedLine && W.blockWords({ closed: false }) === '',
     'a closed Market reads ' + JSON.stringify(W.blockWords({ closed: true, works: built })) + ', not the one closed line');
 
@@ -211,7 +211,10 @@ async function runTests({ M, N, I, G, C, F, R, T, S, W, base }) {
   const e = (o) => B.emptyOf({ query: '', closed: false, forSale: null, ...o });
   const shut = e({ closed: true, works: built }) || {};
   ok('W14', shut.kind === 'closed' && !/Works|Opens at/.test(shut.body || ''), 'a closed Market promises a Works opening: ' + JSON.stringify(shut));
-  ok('W14', /security review/i.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  ok('W14', /Back soon/.test(shut.body || '') && !/Closed for now/.test(shut.head || ''), 'a switched-off Weighhouse gives no reason: ' + JSON.stringify(shut));
+  /* ...in the player's words, never the team's (newcomer audit 2026-12-05: "Security review before launch" on the Market) */
+  for (const [k, s] of [['market_closed_body', shut.body || ''], ['market_closed_head', shut.head || ''], ['market_paused_line', W.blockWords({ closed: true })]])
+    ok('W14', !/security|review|launch|audit/i.test(s), 'the closed Market tells the player a team note (shop.' + k + '): ' + JSON.stringify(s));
   const open = e({ forSale: [] });
   ok('W14', !!open && open.kind === 'open' && /List items from your bag/.test(open.body), 'an open, empty market reads ' + JSON.stringify(open));
   ok('W14', e({ forSale: ['coal'] }) === null && e({ forSale: null }) === null && e({ forSale: [], query: 'coal' }) === null, 'the empty page shows over a list, before the read or over a search');

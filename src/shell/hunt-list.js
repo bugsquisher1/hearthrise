@@ -32,7 +32,7 @@ import { SUPPLIES, healerWanted } from '../data/supplies.js';
 import { SESSION_LIMITS } from '../data/hunt-sessions.js';
 import { levelOf } from '../session/character-sections.js';
 import { partyMembershipOf } from '../session/party-sections.js';
-import { paysOf } from '../session/gold-estimate-sections.js';
+import { paysOf, estimateOf } from '../session/gold-estimate-sections.js';
 import { levelDeathShare, levelDeathLoss } from '../core/action-rules.js';
 import { whole, gold } from '../render/format.js';
 import { t } from '../render/player-text.js';
@@ -288,12 +288,24 @@ export function recommendation(levels, partySize = 1, rows = huntRows(), pays = 
   return { row: high(fit.filter(holds(lo, top)), 0) || high(fit.filter(holds(lo, lo)), 0) || high(fit.filter((r) => r.band[1] < lo), 1) || high(on.filter(holds(lo, lo)), 0) || on[0] || null, said: false };
 }
 
-/** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays }), all the server's. Null before its Level comes. */
+/* A LEVEL ABOUT TO COME (newcomer audit 2026-12-05: a hero 97% of the way to Level 5 was sent into the Mill Cellar, which ends its hunt at 5, for
+   a 15 s hunt): a hero this close to its next Level, at the Level XP an hour the server says the advised ground pays it, is advised as if there. */
+export const NEAR_LEVEL_S = 600;
+/** The Level the advice reads for a hero: `lv` (levelOf, the server's), or the next one where `est` (estimateOf, the server's Level XP an hour on
+    the ground first advised) fills what is left of this one within NEAR_LEVEL_S. Pure. */
+export function adviceLevel(lv, est) {
+  const left = lv.need - lv.into;
+  return est && est.xp > 0 && left > 0 && left * 3600 <= est.xp * NEAR_LEVEL_S ? lv.level + 1 : lv.level;
+}
+
+/** The advice for this hero, or its party: the recommendation with what it was read from ({ row, said, levels, pays }), all the server's. Null before its Level comes.
+    This hero's own Level is adviceLevel's: a Level it is minutes from counts as reached. */
 export function adviceOf(cs, rows = huntRows()) {
   const lv = levelOf(cs), p = partyMembershipOf(cs);
   if (!lv) return null;
-  const levels = [].concat(adviceLevels(lv.level, p)).filter(Number.isInteger), pays = paysOf(cs);
-  return { ...recommendation(levels, p ? p.seats.length : 1, rows, pays), levels, pays };
+  const pays = paysOf(cs), at = (level) => { const levels = [].concat(adviceLevels(level, p)).filter(Number.isInteger); return { ...recommendation(levels, p ? p.seats.length : 1, rows, pays), levels, pays }; };
+  const now = at(lv.level), soon = now.said ? adviceLevel(lv, estimateOf(cs, now.row.hunt)) : lv.level;
+  return soon === lv.level ? now : at(soon);
 }
 /** "Recommended: Wickstead · Est. 38,000 Level XP/h · 9,400 gold/h each": the advice with both its numbers (the server's, on Steady), '' where there is none to
     say or no number to say it by. `n`: the company's heroes. Pure. */

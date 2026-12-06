@@ -38,7 +38,7 @@ import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync, mkdirSync, re
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { paysFor } from './_ground-pays.mjs';
+import { paysFor, sectionFor } from './_ground-pays.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SELFTEST = process.argv.includes('--selftest');
@@ -296,6 +296,24 @@ async function run(base) {
     const said = IW.refusalText({ ok: false, error: 'not_ready', seats: [{ seat: 0, name: 'Wren', error: 'outgrown', hunt: 'mill_cellar' }] });
     ok('G9', said === 'Nobody went in. Wren has outgrown Mill Cellar.', 'the server\'s outgrown seat reads ' + JSON.stringify(said));
   }
+  /* G10 A LEVEL MINUTES AWAY COUNTS AS REACHED (newcomer audit 2026-12-05, played: a Level 4 hero 97% of the way to 5 was Recommended the Mill Cellar,
+     whose hunt ends at 5, and was in it 15 s). adviceOf reads the server's `level` block and `gold_estimate` section: within NEAR_LEVEL_S of the
+     next Level at the Level XP an hour the server says the advised ground pays, the hero is advised as at that Level */
+  {
+    const est = await sectionFor(base, { level: 4 });
+    const heroAt = (into, need) => ({ read: (k) => ({ level: { xp: 1000 + into, level: 4, into, need }, gold_estimate: est })[k] });
+    const cellarXp = est.grounds.mill_cellar && est.grounds.mill_cellar.xp;
+    ok('G10', Number.isInteger(cellarXp) && cellarXp > 0, 'CONTROL: the Level 4 estimate pays no Level XP in the Mill Cellar: ' + JSON.stringify(est.grounds.mill_cellar));
+    const need = cellarXp * 100;   // a Level whose rest is far more than ten minutes away
+    const far = HL.adviceOf(heroAt(0, need)), near = HL.adviceOf(heroAt(need - Math.floor(cellarXp / 12), need));
+    ok('G10', !!far && far.said && far.row.hunt === 'mill_cellar', 'CONTROL: a Level 4 hero hours from Level 5 is advised ' + JSON.stringify(far && far.row && far.row.hunt));
+    /* the server measures a Level 4 hero on the Cellar alone, so at 5 nothing is said by number: the window opens on the road's ground for 5, and no
+       line, tag or coach names the Cellar (advisedHunt reads `said`) */
+    ok('G10', !!near && !!near.row && near.row.hunt !== 'mill_cellar' && near.row.band[0] <= 5 && !(near.said && near.row.hunt === 'mill_cellar'),
+      'a Level 4 hero five minutes from Level 5 is advised ' + JSON.stringify(near && near.row && near.row.hunt) + ', the ground that ends its hunt at 5');
+    ok('G10', HL.adviceLevel({ level: 4, into: 90, need: 100 }, { xp: 60 }) === 5 && HL.adviceLevel({ level: 4, into: 0, need: 100 }, { xp: 60 }) === 4
+      && HL.adviceLevel({ level: 4, into: 99, need: 100 }, null) === 4, 'adviceLevel reads the ten minutes wrong');
+  }
   /* the party's Levels: each seat's, this hero's own at the server's Level (hunt-list.js adviceLevels, which the summary's Next ground reads too) */
   ok('G2', JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })) === '[7,12]' && HL.adviceLevels(7, null) === 7,
     'the advice\'s Levels are not every seat\'s: ' + JSON.stringify(HL.adviceLevels(7, { me: 0, seats: [{ seat: 0, level: 3 }, { seat: 1, level: 12 }] })));
@@ -483,6 +501,7 @@ const MUTANTS = [
   ['Carry on forgets the bags', 'src/shell/go-ask.js', "  if (!by.size) return withBags(null, full, 'go');", '  if (!by.size) return null;'],
   ['the checklist forgets the bag', 'src/shell/readiness.js', '  if (room) {', '  if (false) {'],
   ['Before you go forgets the bags', 'src/shell/hunt-go.js', '  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {', '  for (const h of []) {'],
+  ['a hero minutes from its next Level is sent to the ground that ends at it (G10, newcomer audit 2026-12-05)', 'src/shell/hunt-list.js', '  return soon === lv.level ? now : at(soon);', '  return now;'],
   ['Hunts opens on a last ground the company has outgrown (G5, QA pass 15)', 'src/shell/hunt-list.js', 'r.hunt === last.huntId && !(top !== null && Number.isInteger(r.endsAt) && top >= r.endsAt))', 'r.hunt === last.huntId)'],
   ['the death line shows on a safe stance (F4)', 'src/shell/hunt-list.js', "safe ? '' : die]", 'die]'],
   /* G9 (blind playthrough 2026-11-19, P1): an outgrown ground offered to a party with Enter on, its refusal blaming the wrong reason */

@@ -110,7 +110,7 @@ export const TALENTS_TEXT = Object.freeze({
   /* RESET (the map's band, src/shell/windows/talents/index.js; 1063 hr_talent_reset): its price is the server's quote; the ask names it */
   reset: 'Reset',
   reset_at: 'Reset · {price}',
-  reset_ask: 'Reset all for {price}?',
+  reset_ask: 'Reset all? {price}',
   reset_free: 'Free',
   reset_none: 'No resets left today',
   resetting: 'Resetting…',

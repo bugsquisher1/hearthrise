@@ -152,7 +152,7 @@ export function patchBody(body, ctx) {
   if (!rq || sc.resetArm !== rq.price) sc.resetArm = null;
   const price = rq ? (rq.price ? gold(rq.price) : t('talents.reset_free')) : '';
   const rb = root.querySelector('[data-hs-act="rd-reset"]');
-  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm !== null ? 'talents.reset_ask' : 'talents.reset_at', { price }));
+  text(rb, !tl || !tl.spent ? t('talents.reset') : !rq ? t('talents.reset_none') : t(sc.resetArm === null ? 'talents.reset_at' : 'talents.reset_ask', { price }));
   cls(rb, 'is-primary', sc.resetArm !== null);
   prop(rb, 'disabled', hunting || sc.pending || !rq);
   const sheet = root.querySelector('[data-hs-act="rd-sheet"]');

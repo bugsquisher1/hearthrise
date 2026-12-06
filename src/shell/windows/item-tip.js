@@ -56,11 +56,13 @@ export function tipHtml(id, o) {
   if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
   /* WHAT THE SMITH AND THE IMBUE GAVE (fast-forward playtest 2026-12-06 B: paid, then shown nowhere): a piece's item Level, a worn slot's
      with its seated Temper ranks (src/data/temper.js: +ilPerRank a rank on what the slot wears), the slot's Temper and its imbuement's hunted
-     time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them) */
-  const tp = opt.temper, base = tp && tp.itemLevel ? tp.itemLevel : ITEMS[id] && ITEMS[id].slot ? itemLevelOf(ITEMS[id]) : 0;
+     time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
+     Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
+  const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
+  const il = (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
   const tl = (k, v) => '<p class="hw-tip-line"><small>' + esc(t('item.' + k)) + '</small>' + esc(v) + '</p>';
-  if (base && (tp || !opt.piece)) h += tl('item_level', whole(base + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0)));
-  if (tp && tp.rank) h += tl('temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: tp.cap }));
+  if (gear && il && (tp || !opt.piece)) h += tl('item_level', whole(il));
+  if (tp && tp.rank) h += tl('temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: TEMPER_STEPS.ranks }));
   if (opt.imbue) h += tl('imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */

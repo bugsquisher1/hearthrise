@@ -1390,6 +1390,10 @@ async function playtestRules(base) {
   const il = Math.floor(Number(ITEMS.iron_helm && (ITEMS.iron_helm.iL || ITEMS.iron_helm.reqLv)));
   if (!worn.includes('|Item Level|23|') || !worn.includes('|Temper|3 of 5|') || !worn.includes('|Imbued|Fire Ward · 20 h left|')) fails.push('AW-84 a worn tempered, imbued helm\'s card reads ' + worn.slice(0, 300));
   if (!(il > 0) || !bag.includes('|Item Level|' + il + '|') || bag.includes('|Temper|')) fails.push('AW-84 a bag helm\'s card reads ' + bag.slice(0, 200));
+  /* a Level-0 piece with two ranks seated is Item Level 2 (the local-world play: the card said none); arrows are a supply, no item Level */
+  const leather = plain(tipHtml('leather_body', { worn: 'leather_body', temper: { rank: 2, cap: 1, seated: true, itemLevel: 0 } }));
+  if (!leather.includes('|Item Level|2|') || !leather.includes('|Temper|2 of 5|')) fails.push('AW-84 a tempered Level-0 body\'s card reads ' + leather.slice(0, 300));
+  if (plain(tipHtml('mithril_arrows', {})).includes('Item Level')) fails.push('AW-84 an arrow\'s card names an item Level');
   /* AW-85 */
   const { talentsSectionOf } = await imp('src/session/talent-sections.js');
   const sec = (o) => ({ live: true, level: 20, nodes: {}, auto: null, ...o });
@@ -1422,7 +1426,7 @@ const MUTANTS = [
   ['ff6: packed food offers Eat while the bar buys the store\'s', 'src/shell/windows/inventory/state.js', "foodToBar(st, id) ? ['bar', 'Put on the bar'] : ['eat', 'Eat']", "['eat', 'Eat']"],
   ['ff6: the HUD counts food no slot names', 'src/shell/widgets/vitals-hub.js', '    if (named && !named.has(l.id)) { if (!idle || l.qty > idle.qty) idle = l; continue; }\n', ''],
   ['ff6: the card hides the slot\'s Temper', 'src/shell/windows/item-tip.js', "  if (tp && tp.rank) h += tl(", "  if (false) h += tl("],
-  ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', 'whole(base + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0))', 'whole(base)'],
+  ['ff6: the card leaves Temper out of the item Level', 'src/shell/windows/item-tip.js', ' + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);', ' + 0;'],
   ['ff6: the section drops the reset quote', 'src/session/talent-sections.js', '    reset: resetOf(sec.reset),', '    reset: null,'],
   ['ff6: a press of the player\'s own is told as the rule\'s', 'src/shell/talent-news.js', ' || !now.auto || ', ' || '],
   /* QA pass 14 (AW-63b): a hero new to the party reads Rejoin */

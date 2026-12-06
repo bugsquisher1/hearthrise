@@ -404,6 +404,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134501,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes, the local-world play check's follow-ups on the same features: the item card's item Level for a tempered Level-0 piece and none on ammo (item-tip.js), one Reset ask for free and paid; sign-in moved a few bytes from the game-list chunk names"
       }
     ],
     "town": [
@@ -1390,6 +1398,22 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 836314,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes (fast-forward playtest 2026-12-06), +1.4 KB gzip to town, each fix's own code on the game half: the Talents auto-spend alert (shell/talent-news.js + its alert row and words), carry-over parts kept from Sell all junk (bag-model.js carryParts, from the rows), packed food's Put on the bar and ammo's Equip in the bag (inventory/state.js, actions.js) and Hunt prep's carry list (hunt-prep.js), the HUD food socket counting only what the bar names (vitals-hub.js), the item card's Item Level, Temper and imbue (item-tip.js, doll.js), the reset quote reader and intent (talent-sections.js, talent-intents.js) and the quiver pick (core/upgrade-pick.js). The Reset control itself is on the lazy Talents map. Sign-in unchanged"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 836330,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes, the local-world play check's follow-ups on the same features: the item card's item Level for a tempered Level-0 piece and none on ammo (item-tip.js), one Reset ask for free and paid; sign-in moved a few bytes from the game-list chunk names"
       }
     ]
   }

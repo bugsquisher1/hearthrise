@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-inventory.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-inventory.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/session/character-session.js src/shell/windows/float-menu.js src/shell/bag-model.js src/session/item-sections.js src/shell/windows/inventory/grid.js src/shell/windows/inventory/actions.js src/shell/windows/shop.js src/shell/windows/inventory/doll.js src/shell/windows/storage.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/data/refusal-words.js src/styles/windows.css src/shell/shell.js src/shell/windows/item-tip.js src/data/armour-weights.js src/data/how-to-play.js src/shell/windows/inventory/index.js src/shell/windows/inventory/elsewhere.js src/shell/windows/inventory/selection.js src/data/text/bag.js
+// mutant-anchors: src/session/character-session.js src/shell/windows/float-menu.js src/shell/bag-model.js src/session/item-sections.js src/shell/windows/inventory/grid.js src/shell/windows/inventory/actions.js src/shell/windows/shop.js src/shell/windows/inventory/doll.js src/shell/windows/storage.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/data/refusal-words.js src/styles/windows.css src/shell/shell.js src/shell/windows/item-tip.js src/data/armour-weights.js src/data/how-to-play.js src/shell/windows/inventory/index.js src/shell/windows/inventory/elsewhere.js src/shell/windows/inventory/selection.js src/data/text/bag.js src/shell/gear-gate.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -1041,6 +1041,10 @@ const MUTANTS = [
   ['AW-21 the tip\'s "vs" line and its list are two blocks again (a short screen\'s columns split them)', 'src/shell/windows/item-tip.js', "h += '<div class=\"hw-tip-vs\"><p class=\"hw-tip-cmp\">'", "h += '<p class=\"hw-tip-cmp\">'"],
   ['AW-34 an item tooltip outlives its window', 'src/shell/shell.js', '    hideTipIfGone(doc);\n', ''],
   ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots, items: slots.map((s) => plan.ops[s]) };\n', ''],
+  /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
+  ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', '  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);', '  return false;'],
+  ['AW-21 the bag offers a bow for the worn sword in a hunt', 'src/shell/gear-gate.js', "  if (wk1 !== wk0) return { error: 'hunt_weapon_type'", "  if (false) return { error: 'hunt_weapon_type'"],
+  ['AW-21 a piece put on in a hunt goes to the town equip', 'src/shell/windows/inventory/actions.js', '  if (huntGear(st.cs)) {\n    const ops = huntOps(', '  if (false) {\n    const ops = huntOps('],
   ['Equip upgrades sends one intent per piece', 'src/shell/widgets/upgrade-line.js', "    try { return await cs.edgeIntent('equip', { equip: Object.assign({}, plan.ops) }); } finally { sc.wearing = null; }", "    try { let r; for (const s of slots) r = await cs.edgeIntent('equip', { equip: { [s]: plan.ops[s] } }); return r; } finally { sc.wearing = null; }"],
   ['a level refusal reads as a bare refusal', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['the Shop never offers Equip upgrades', 'src/shell/windows/shop.js', "sc.wear = !!o && o.kind === 'gear';", 'sc.wear = false;'],

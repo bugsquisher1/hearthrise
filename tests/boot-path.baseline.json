@@ -1438,6 +1438,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832530,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/sig-flame with main's landmarks + anchor fixes: Signature card source line and Hearth note text (a few hundred bytes town)"
       }
     ]
   }

@@ -56,6 +56,7 @@
 //   SC-28 PASSING BY (QA 12-06 #7): a monster walking past a hero, fighting someone else, keeps its line (no S12 bow-out)
 //   SC-25 ITS OWN PACE (QA 12-06 #8): a server-track step rolls at the unit's measured pace, never a fixed tile time
 //   SC-26 FAR CORRECTION (QA 12-06 #6): a restart that moves a unit several tiles fades it out and in, never a slide through walls
+//   SC-29 A MONSTER'S SHOT (Tyler 12-06): a monster that shoots or casts throws a projectile when it strikes from range
 //   SC-14 A BLOW THAT DID NO HARM IS A SPARK, NOT A WORD (Tyler 2026-11-04): a miss, a dodge and a barrier's 0 on a
 //         hero draw the spark on the side the blow came from, a hero's miss the scuff on the monster, and none of them
 //         a float; one shows at a time on a unit under a full box's blows; 150 ms and gone; its toggle hides it
@@ -551,6 +552,21 @@ async function rules(M) {
     ok('SC-26', u2 && u2.alpha === 0 && end && end.x === 2 && end.alpha === 1,
       'a 6-tile correction must be unseen mid-way and stand on its tile after, got ' + JSON.stringify({ mid: u2 && [u2.x, u2.alpha], end: end && [end.x, end.alpha] }));
   }
+  { // SC-29 (Tyler 12-06): a monster that shoots (a Sewer Kobold, role shooter) throws its shot from range: something flies to its target
+    const clock = { t: C0 };
+    const body = envelope(7, S0);
+    body.hunt.pose.units.find((x) => x.u === 103).kind = 'kobold_tosher';
+    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 5, atMs: S0 - 1000 }]);
+    body.hunt_units = Object.assign({}, body.hunt_units || {}, { 103: ['kobold_tosher', 70, 70] });
+    body.hunt_events = [{ id: 'ks:1', type: 'dmg', atMs: S0 + 600, u: 103, t: 1, amount: 5, ability: 'basic', element: null }];
+    const cs = session(M, clock, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    clock.t = at(S0 + 600) + 60;
+    const g = v.at(clock.t);
+    const flying = g.fx.filter((e) => e.id === M.X.PROJECTILE.monster.shooter);
+    ok('SC-29', flying.length === 1, 'a kobold shooting from 4 tiles must throw its shot, got ' + JSON.stringify(g.fx.map((e) => e.id)));
+  }
   { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 341 (its diagonal from S0 - 100 at its 312 ms pace), the rat at 14,9 (due east)
     const glances = () => {
       const body = envelope(7, S0);
@@ -903,7 +919,7 @@ const MUTANTS = [
   ['a monster killed mid-step stands up again', 'src/hunt-view/scene.js', '      if (p.moving && !gone && !serverDead(u)) { dead.delete(u);', '      if (p.moving && !serverDead(u)) { dead.delete(u);'],
   ['an event plays twice', 'src/hunt-view/scene.js', '    if (!ev || keys.has(ev.key)) return false;\n', '    if (!ev) return false;\n'],
   ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
-  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / rollMs(a, i));', 'const f = (t - cur.atMs + 200) / rollMs(a, i);'],
+  ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs + 200) / roll;'],
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
   ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
@@ -933,7 +949,8 @@ const MUTANTS = [
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u))) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
   ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
-  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
+  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
+  ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'PROJECTILE.role[role] || shot || null;', 'PROJECTILE.role[role] || null;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],

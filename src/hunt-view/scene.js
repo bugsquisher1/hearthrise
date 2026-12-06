@@ -60,6 +60,7 @@ import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { HUNT_INDEX } from '../data/hunts.js';
+import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { levelOf, wornTitleOf } from '../session/character-sections.js';
 import { createSpellMarks } from './spell-marks.js';
 import { fxAlphaOf, ownerAlpha, ownerOf } from './fx-prefs.js';
@@ -232,11 +233,15 @@ export function createHuntScene(o) {
   function hit(ev, start) {
     const role = roleOf(ev.u);
     /* What flies before the hit lands: the ability's own row (null: it strikes where it stands), else the role's bolt. */
-    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || null;
+    const a = fixed(ev.u, start), b = fixed(ev.t, start);
+    /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
+    const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
+    const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
+    const shot = row && far ? PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
+    const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
-    const a = fixed(ev.u, start), b = fixed(ev.t, start);
     if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
     const id = HIT_FX.ability[ev.ability] || HIT_FX.element[ev.element] || (ev.dot ? null : HIT_FX.role[role]) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);

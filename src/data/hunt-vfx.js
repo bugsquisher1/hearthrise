@@ -92,6 +92,9 @@ const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', mage: 'fx_wa
 export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
+  /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its row's `role`, flown only when
+     the blow comes from beyond the next tile. No spear or thrown-rock art exists yet (an art need): the nearest shipped bolts. */
+  monster: Object.freeze({ shooter: 'fx_crossbow_bolt_projectile', caster: 'fx_wand_bolt' }),
   flightMs: 220,
   lift: CHEST,
 });

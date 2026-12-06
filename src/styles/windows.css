@@ -723,10 +723,12 @@
 .hw-jobs > .hw-jobs-why { margin: 0 0 4px; }
 /* ...a plain line while no job runs: the well is for the job at work */
 .hw-jobs > .hw-jobs-now:not(.is-on) { background: none; box-shadow: none; padding-left: 0; color: var(--ink-2); }
-/* ...and unsaid while no job has run (the day line over it says the work left), its room kept so a Start moves no row (QR-START) */
-.hw-jobs > .hw-jobs-now.is-idle { visibility: hidden; }
+/* ...which says the work day while no job has run: one line either way, so a Start moves no row (QR-START) */
+.hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
+.hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
 /* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js needOf) */
-.hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 440px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 248px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
+.hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
 .hw-jobs-cats.hw-cats { flex-direction: column; flex-wrap: nowrap; align-self: start; margin: 0; }
 .hw-jobs-cat.hw-cat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 36px; padding: 0 10px; text-align: left;
   font-size: var(--t-small); border-bottom: 0; border-left: 2px solid transparent; }
@@ -1071,7 +1073,6 @@
   .hs-win .hw-jpick { min-height: 40px; }
   /* the running job's line stays one line, so a Start or Stop moves no row (QR-START) */
   .hs-win .hw-jobs > .hw-jobs-now { height: 52px; box-sizing: border-box; margin-bottom: 4px; }
-  .hs-win .hw-jobs-now .hw-burying-q { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* a spent day: the bought work's question takes the sheet, the list (nothing starts) gives its room */
   .hs-win .hw-jobs.is-spent :is(.hw-jobs-listcol, .hw-jobs-cats, .hw-job-quote, .hw-job-inputs) { display: none; }
   .hs-win .hw-jobs.is-spent .hw-jobs-side { overflow-y: auto; min-height: 0; }

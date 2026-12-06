@@ -845,7 +845,7 @@ const MUTANTS = [
   ['AW-60 the Shop forgets the House', 'src/shell/windows/shop.js', 'const needs = upgradeNeeds(homeOf(st.cs), chestsOf(st.cs));', 'const needs = undefined;'],
   ['AW-60 the tooltip says nothing of a stack no one buys', 'src/shell/windows/item-tip.js', 'const sale = saleWords(id);', "const sale = '';"],
   ['AW-60n the Sell note runs on again (audit A14)', 'src/data/text/shop.js', "  spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',", "  spare_keeps: 'Keeps worn, higher-tier and Rare pieces',"],
-  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 700,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
+  ['AW-22T the band reads a long name again', 'src/data/shell-windows.js', "key: 'g', glyph: 'uiPickaxe', width: 760,", "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 700,"],
   ['AW-73 the phone card\'s cross lies on its words', 'src/styles/shell.css', '.hs-pointer:not(.is-min) > .hs-coach-close { position: relative; top: auto; right: auto;', '.hs-pointer:not(.is-min) > .hs-coach-close { position: static;'],
   ['jobs: a rune is one beside any count (AW-J2)', 'src/shell/widgets/bits.js', 'manyName(itemName(id))', 'itemName(id)'],
   ['AW-22 a long job name is cut', 'src/styles/windows.css', '.hw-work-top b { flex: 1 1 auto; min-width: 0; white-space: normal; }', '.hw-work-top b { flex: 1; min-width: 0; }'],

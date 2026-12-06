@@ -237,8 +237,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       inBody: r.top >= b.top - 1 && r.bottom <= b.bottom + 1 && r.height > 0, onTop: !!hit && m.contains(hit),
       pressedIn: p.top >= v.top - 1 && p.bottom <= v.bottom + 1 && !!under && pb.contains(under) };
   }, [win, line, pressed]);
-  const inViewRule = (tag, door, a) => {
-    if (a.room < 40) fails.push('IP-7 [' + tag + '] ' + door + ': HARNESS: this window does not scroll here: ' + JSON.stringify(a));
+  const inViewRule = (tag, door, a, scrolls = true) => {
+    if (scrolls && a.room < 40) fails.push('IP-7 [' + tag + '] ' + door + ': HARNESS: this window does not scroll here: ' + JSON.stringify(a));
     if (!a.text || !a.inBody || !a.onTop || !(a.px >= 12)) fails.push('IP-7 [' + tag + '] ' + door + ': the answer is off screen: ' + JSON.stringify(a));
     if (!a.pressedIn) fails.push('IP-7 [' + tag + '] ' + door + ': the answer moved the pressed row away: ' + JSON.stringify(a));
   };
@@ -394,7 +394,8 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       await press(page, JOB_START + ':not([disabled])');
       await answered(page, '.hw-trade > .hh-intent-msg');
       await sleep(50);
-      if (tag === '667x375') inViewRule(tag, 'a refused job Start', await readInView(page, 'skills-trade', '.hw-trade > .hh-intent-msg', startAt));
+      /* (the Jobs board's Start is in the picked job's card, outside the list that scrolls: the case needs no scroll, only the answer and the press in view) */
+      if (tag === '667x375') inViewRule(tag, 'a refused job Start', await readInView(page, 'skills-trade', '.hw-trade > .hh-intent-msg', startAt), false);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'answer-start-' + tag + '.png') });
       await ctx.close();
     }

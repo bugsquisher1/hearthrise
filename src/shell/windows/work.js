@@ -39,12 +39,12 @@ export function renderWork() {
   return '<div class="hw-trade"><div class="hw-trade-list">'
     + '<div class="hw-tabs" role="tablist">' + tab('jobs', t('work.jobs_head')) + tab('skills', t('wiki.tab_skills')) + '</div>'
     + '<div class="hw-pane" data-pane="jobs">'
-    /* THE WORK DAY (1059-company-trades.sql): today's town work left; nothing gates on it here, the server stops the work */
-    + '<p class="hs-note hw-work-day" role="status"></p>'
     /* the board (work-jobs.js): under the picked job's card, the bought work, the Hallmark, and the note that trade Levels are the
        company's (on this tab, where a trade's Level opens a job; the Skills tab fits a phone's sheet without it: AW-17) */
     + jobsPaneHtml('<section class="hw-hallmark" hidden>' + HALLMARK.html() + '</section>' + workBlocksPaneHtml(),
-      '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>')
+      '<p class="hs-note hw-work-company">' + esc(t('work.company_trades')) + '</p>',
+      /* THE WORK DAY (1059-company-trades.sql): today's town work left, in the job's line while no job runs; the server stops the work */
+      '<p class="hs-note hw-work-day" role="status"></p>')
     + '</div><div class="hw-pane hw-trade-ledger" data-pane="skills">' + tradeLedger() + '</div></div>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }

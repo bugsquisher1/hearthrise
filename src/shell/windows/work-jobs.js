@@ -142,12 +142,12 @@ export function farRow(r, level) {
 /** The pane's skeleton (inside the Work window). THE JOBS BOARD (lane/work-tab, Tyler 2026-12-06: "This scroll is terrible"): the
     categories (src/data/work-categories.js) as a rail, one compact line a job in the ONE list that scrolls, and the picked job's card
     beside it (its uses, the server's quote, the Amount and Start). `aside`: what stands under the card (the bought work, the Hallmark). */
-export function jobsPaneHtml(aside = '', railFoot = '') {
+export function jobsPaneHtml(aside = '', railFoot = '', dayHtml = '') {
   const cat = (c) => '<button type="button" class="hw-cat hw-jobs-cat" data-hs-act="tjob-cat" data-cat="' + esc(c.id) + '" aria-pressed="false">'
     + '<span class="hw-jobs-cat-name">' + esc(c.label) + '</span><small class="hw-jobs-cat-n"></small></button>';
   return '<div class="hw-jobs" hidden>'
     /* one box, always there: the running job's line, or the last one's result (QA pass 13: a Start pushed every row down by it) */
-    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
+    + '<div class="hw-burying hw-jobs-now" role="status">' + dayHtml + '<span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'

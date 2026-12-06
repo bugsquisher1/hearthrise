@@ -404,6 +404,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134568,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
       }
     ],
     "town": [
@@ -1390,6 +1398,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 836914,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
       }
     ]
   }

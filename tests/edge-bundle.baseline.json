@@ -953,6 +953,11 @@
         "bytes": 3836935,
         "on": "2026-12-06",
         "why": "lane/bag-full-party: a death joins ENDS_ALONE (the Coordinator's v0.3.1 audit; 12-targets 2.4), its rule written beside it in hunt-sessions.js and combat-sim.js"
+      },
+      {
+        "bytes": 3837895,
+        "on": "2026-12-06",
+        "why": "merge of lane/talents-ux (road follows the bar, alone gate) and lane/bag-full-party (ENDS_ALONE: a full bag or a death sends only that hero home); each raised alone, together +960 B. lane/props-off-edge moves map props out to cut it back"
       }
     ]
   }

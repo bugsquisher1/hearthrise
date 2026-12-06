@@ -82,6 +82,13 @@
 // 25-tile set (the sixteen moved on a 4x8 sheet among wall tiles and wall twins), a missing corner, twins the ring cannot
 // tell apart, a 64 px tile and a box off the sheet.
 //
+// EVERY SHEET FITS, EVERY CLIP IS REACHABLE (lane/atlas-split 2026-12-06). A set whose art outgrows one ATLAS_MAX sheet spills onto
+// pages (tools/world-art/pack.mjs packPages; art-budget.js MANIFEST `pages`, `page`). Every page is held like a sheet: its PNG is
+// there, indexed, its size and pixels are the manifest's and it is at most 2048 square ([atlas-size]); every frame rect of every clip
+// and every terrain tile lies inside the page its sprite names, on a page the manifest has ([reach]). --selftest packs a planted set too
+// big for one sheet (it must land on pages, each ≤ 2048, every unit whole on one page) and plants a page over the limit, a sprite on a
+// page that is not there, a rect off its page and a one-sheet set the build would page ([one-sheet]).
+//
 // THE STYLE AUDIT'S FIXES (lane/a-style-fix 2026-11-16). Rule [restyle] (tools/world-art/restyle.mjs): a sidecar may repaint
 // its locked pixels on the palette (a ramp stepped or clamped, a snapped colour mapped back, the rim given the world's line)
 // so a drawing in another hand meets the dominant style. --selftest runs the ops on a planted frame, proves every shipped
@@ -105,7 +112,8 @@ import { tmpdir } from 'node:os';
 import { decodePNG, encodePNG, encodeSheetPNG, pixelHash, cloneImage, createImage, blit, scaleNearest } from '../tools/world-art/png.mjs';
 import { validateSprite, validateMask, validateTerrain, validateAtlasSize, referenceFrames, bodyOf, MASK_PALETTE } from '../tools/world-art/validate.mjs';
 import { measureFrame } from '../tools/world-art/measure.mjs';
-import { ROOT, ART_DIR, OUT_DIR, checkAll, spriteFromAtlas, terrainFromAtlas } from '../tools/world-art/build.mjs';
+import { ROOT, ART_DIR, OUT_DIR, checkAll, spriteFromAtlas, terrainFromAtlas, pageImage, readPages, pageFindings } from '../tools/world-art/build.mjs';
+import { packPages } from '../tools/world-art/pack.mjs';
 import { CLASSES, MANIFEST_VERSION, FACINGS, READABLE } from '../src/data/world/art-budget.js';
 import { spawnFloorLuminance, frameRing, contrast } from '../tools/world-art/ring-contrast.mjs';
 import { PALETTE_ID, RAMPS } from '../tools/world-art/palette.mjs';
@@ -250,14 +258,14 @@ function liveMonsters(grounds = HUNT_GROUNDS, hunts = HUNT_INDEX) {
   }
   return out;
 }
-/** `sprites`: id → { set, sprite } (the shipped manifests); `atlasOf(set)`: the decoded atlas of a loaded set. */
+/** `sprites`: id → { set, sprite } (the shipped manifests); `atlasOf(set, sprite)`: the decoded sheet that sprite of a loaded set is on. */
 function liveFindings(monsters, sprites, atlasOf, worn = wornBy()) {
   const out = [];
   for (const [id, where] of monsters) {
     const at = [...where].join(', ');
     const got = sprites[worn(id)];
     if (!got) { out.push(`live: ${id} spawns on ${at} but no loaded atlas carries a sprite "${worn(id)}" (the renderer draws a brown stub box)`); continue; }
-    const [fw, fh] = got.sprite.frame, atlas = atlasOf(got.set);
+    const [fw, fh] = got.sprite.frame, atlas = atlasOf(got.set, got.sprite);
     /* nothing alive is a still frame (ART_DIRECTION section 6): a standing monster plays a loop of at least IDLE_POSES different drawings */
     const idle = got.sprite.anims.idle || { dirs: {} };
     for (const d of FACINGS) {
@@ -289,7 +297,7 @@ function twinFindings(monsters, sprites, atlasOf, worn = wornBy()) {
   for (const id of monsters.keys()) {
     const got = sprites[worn(id)];
     if (!got || !got.sprite.anims.idle) continue;
-    const [fw, fh] = got.sprite.frame, atlas = atlasOf(got.set);
+    const [fw, fh] = got.sprite.frame, atlas = atlasOf(got.set, got.sprite);
     if (!atlas) continue;
     const key = CARDINALS.map((d) => { const [[x, y]] = got.sprite.anims.idle.dirs[d]; let s = ''; for (let r = 0; r < fh; r++) s += Buffer.from(atlas.data.subarray(((y + r) * atlas.width + x) * 4, ((y + r) * atlas.width + x + fw) * 4)).toString('latin1'); return s; }).join('|');
     if (seen.has(key)) out.push(`twin: ${id} and ${seen.get(key)} are one drawing under two names`);
@@ -307,7 +315,7 @@ function ringFindings(monsters, sprites, atlasOf, floorOf, worn = wornBy(), kits
   for (const [id, where] of monsters) {
     const got = sprites[worn(id)];
     if (!got) continue;
-    const atlas = atlasOf(got.set);
+    const atlas = atlasOf(got.set, got.sprite);
     for (const g of where) {
       if (!held.has(g)) continue;
       const lf = floorOf(g);
@@ -325,7 +333,7 @@ function ringFindings(monsters, sprites, atlasOf, floorOf, worn = wornBy(), kits
 /** groundId → the median luminance of its map's painted floor under its spawn tiles, from the shipped atlases. */
 function floorsOf(atlases, maps = WORLD_MAPS) {
   const terrains = new Map();
-  for (const a of atlases) for (const [id, t] of Object.entries(a.manifest.terrain || {})) if (!terrains.has(id)) terrains.set(id, { t, img: a.atlas, T: a.manifest.T || 32 });
+  for (const a of atlases) for (const [id, t] of Object.entries(a.manifest.terrain || {})) if (!terrains.has(id)) terrains.set(id, { t, img: pageImage(a.atlas, t), T: a.manifest.T || 32 });
   const memo = new Map();
   return (g) => {
     if (!memo.has(g)) {
@@ -351,10 +359,10 @@ function aliasFindings(sprites, alias = HUNT_ART_ALIAS, worn = withWorn) {
 function loadAtlases(root = ROOT) {
   const dir = join(root, OUT_DIR);
   if (!existsSync(dir)) return [];
+  /* atlas: the set's decoded pages, page 1 first (pageImage picks a record's own); a page whose file is missing is undefined ([reach]) */
   return readdirSync(dir).filter((f) => /^atlas-.+\.json$/.test(f)).sort().map((f) => {
     const manifest = JSON.parse(readFileSync(join(dir, f), 'utf8'));
-    const atlas = decodePNG(readFileSync(join(dir, manifest.image)));
-    return { file: `${OUT_DIR}/${f}`, manifest, atlas };
+    return { file: `${OUT_DIR}/${f}`, manifest, atlas: readPages(root, manifest) };
   });
 }
 
@@ -454,6 +462,49 @@ function tallSet(stem = PRO_LOCKED) {
   return { meta: { ...meta, transition_size: 0.5, tileset_data: { ...meta.tileset_data, tiles, total_tiles: 25, terrain_types: ['lower', 'upper', 'transition'], spritesheet_grid: { cols: 4, rows: 8 } } }, sheet: tall };
 }
 
+/** EVERY SHEET of a set (its page 1 and its `pages`), against its decoded pages: the PNG is there, its size and pixels are the
+    manifest's, it is indexed colour and no bigger than ATLAS_MAX ([atlas-size]). Strings. `readBytes(file)` the committed bytes. */
+function sheetFindings(m, pages, readBytes = (f) => readFileSync(join(ROOT, OUT_DIR, f))) {
+  const out = [];
+  [m, ...(m.pages || [])].forEach((sheet, i) => {
+    const img = pages[i], at = i ? ` page ${i + 1} (${sheet.image})` : '';
+    if (!img) { out.push(`[reach]${at || ' page 1'}: ${OUT_DIR}/${sheet.image} is not in the tree`); return; }
+    if (img.width !== sheet.size[0] || img.height !== sheet.size[1]) out.push(`size${at} ${sheet.size} but the PNG is ${img.width}x${img.height}`);
+    if (pixelHash(img) !== sheet.pixels) out.push(`atlas pixels${at} do not match the manifest hash`);
+    const enc = encodingFinding(sheet.image, readBytes(sheet.image));
+    if (enc) out.push(enc);
+    for (const f of validateAtlasSize(sheet.image, img.width, img.height)) out.push(`[${f.rule}] ${f.detail}`);
+  });
+  return out;
+}
+
+/** [reach]: every frame rect of every clip, and every terrain tile, lies inside the page its record names, on a page the set has
+    (a record's `page` is 2 .. pages + 1, or absent for page 1). A rect off its sheet draws another sprite's pixels or nothing. Strings. */
+function reachFindings(m, pages) {
+  const out = [], n = 1 + (m.pages || []).length;
+  const sizeOf = (page) => (page === 1 ? m.size : m.pages[page - 2].size);
+  const within = (what, r, [w, h], list) => {
+    const page = r.page === undefined ? 1 : r.page;
+    if (!Number.isInteger(page) || page < 1 || page > n || (r.page !== undefined && page === 1)) { out.push(`[reach] ${what} is on page ${r.page}, but ${m.set} has ${n} page(s)`); return; }
+    const [W, H] = sizeOf(page);
+    for (const [x, y] of list) if (x < 0 || y < 0 || x + w > W || y + h > H) { out.push(`[reach] ${what} has a rect [${x}, ${y}] outside page ${page} (${W}x${H})`); return; }
+  };
+  for (const [id, s] of Object.entries(m.sprites || {})) for (const [anim, a] of Object.entries(s.anims)) for (const [d, list] of Object.entries(a.dirs)) within(`${id} ${anim}/${d}`, s, s.frame, list);
+  for (const [id, t] of Object.entries(m.terrain || {})) for (const [k, list] of Object.entries(t.tiles)) within(`terrain ${id} ${k}`, t, [m.T, m.T], list);
+  return out;
+}
+
+/** The pack onto pages, on planted frames: `units` of `count` distinct frames of w x h each. */
+function plantedUnits(units, count, w = 64, h = 64) {
+  return Array.from({ length: units }, (_, u) => ({ id: 'u' + u, frames: Array.from({ length: count }, (_, i) => {
+    const img = createImage(w, h);
+    const k = u * count + i;
+    for (let b = 0; b < 24; b++) if ((k >> b) & 1) img.data.set([200, 100, 50, 255], ((b >> 3) * w + (b & 7)) * 4);
+    img.data.set([1, 2, 3, 255], ((h - 1) * w + w - 1) * 4);
+    return { key: `u${u}:${i}`, img };
+  }) }));
+}
+
 function guard() {
   const fails = [];
   const atlases = loadAtlases();
@@ -464,11 +515,9 @@ function guard() {
     const mask = !!KEY_SETS[m.set];
     const wantPalette = mask ? MASK_PALETTE : PALETTE_ID;
     if (m.palette !== wantPalette) fails.push(`${file}: locked to palette ${m.palette}, ${mask ? 'a mask set is ' : 'the world palette is '}${wantPalette}`);
-    if (atlas.width !== m.size[0] || atlas.height !== m.size[1]) fails.push(`${file}: size ${m.size} but the PNG is ${atlas.width}x${atlas.height}`);
-    if (pixelHash(atlas) !== m.pixels) fails.push(`${file}: atlas pixels do not match the manifest hash`);
-    const enc = encodingFinding(file, readFileSync(join(ROOT, OUT_DIR, m.image)));
-    if (enc) fails.push(enc);
-    for (const f of validateAtlasSize(m.set, atlas.width, atlas.height)) fails.push(`${file}: [${f.rule}] ${f.detail}`);
+    for (const f of sheetFindings(m, atlas)) fails.push(`${file}: ${f}`);
+    for (const f of reachFindings(m, atlas)) fails.push(`${file}: ${f}`);
+    if (atlas.some((x) => !x)) continue;
     /* each set is held to ITS grid's budget (art/world/<set>/_set.json; the base grid without one) */
     const grid = setGrid(ROOT, m.set);
     if (m.T !== grid.T) fails.push(`${file}: manifest T ${m.T}, but set ${m.set} is drawn on the ${grid.id} grid (T ${grid.T})`);
@@ -489,7 +538,7 @@ function guard() {
   }
   for (const f of maskLinks(atlases)) fails.push(f);
   for (const f of heroSetLinks(atlases)) fails.push(f);
-  const atlasOf = (set) => (atlases.find((a) => a.manifest.set === set) || {}).atlas;
+  const atlasOf = (set, r) => pageImage((atlases.find((a) => a.manifest.set === set) || {}).atlas, r);
   for (const f of liveFindings(liveMonsters(), seen, atlasOf)) fails.push(f);
   for (const f of twinFindings(liveMonsters(), seen, atlasOf)) fails.push(f);
   for (const f of ringFindings(liveMonsters(), seen, atlasOf, floorsOf(atlases))) fails.push(f);
@@ -756,7 +805,7 @@ function selftest(atlases) {
   // THE LIVE-GROUND CONTRACT: each planted gap must be named by its own finding; the shipped sprites stay silent.
   const sprites = {};
   for (const { manifest: m } of atlases) for (const [id, sp] of Object.entries(m.sprites)) sprites[id] = { set: m.set, sprite: sp };
-  const atlasOf = (set) => (atlases.find((a) => a.manifest.set === set) || {}).atlas;
+  const atlasOf = (set, r) => pageImage((atlases.find((a) => a.manifest.set === set) || {}).atlas, r);
   const monsters = liveMonsters();
   const shipped = liveFindings(monsters, sprites, atlasOf);
   if (shipped.length) { console.error('world-assets --selftest: harness — a live-ground monster is already incomplete: ' + shipped.slice(0, 3).join('; ')); process.exit(2); }
@@ -777,7 +826,7 @@ function selftest(atlases) {
   liveCase('a corpse frame pointing outside its atlas', 'points outside atlas', monsters,
     without('slime', (sp) => ({ anims: { ...sp.anims, corpse: { ...sp.anims.corpse, dirs: { ...sp.anims.corpse.dirs, e: [[9999, 9999]] } } } })));
   liveCase('a corpse frame that is blank', 'is a blank frame', monsters,
-    without('hive_wasp', (sp) => { const [x, y] = sp.anims.corpse.dirs.s[0]; const a = atlasOf('mill'); let blank = null;
+    without('hive_wasp', (sp) => { const [x, y] = sp.anims.corpse.dirs.s[0]; const a = atlasOf('mill', sp); let blank = null;
       for (let yy = 0; yy + sp.frame[1] <= a.height && !blank; yy++) for (let xx = 0; xx + sp.frame[0] <= a.width && !blank; xx += 1) { let any = false;
         for (let r = 0; r < sp.frame[1] && !any; r++) for (let c = 0; c < sp.frame[0]; c++) if (a.data[((yy + r) * a.width + xx + c) * 4 + 3]) { any = true; break; }
         if (!any) blank = [xx, yy]; }
@@ -857,6 +906,42 @@ function selftest(atlases) {
     else { escaped++; console.log(`  ✗ shipped restyles: ${shippedN} declared, ${kept} built into their atlas, ${dropped} that drift when dropped`); } }
   const RESTYLE_MUTANTS = 4;   // the three above and the build's own refusal in the drift tree below
 
+  // PAGES: a planted set too big for one sheet lands on pages, each ≤ 2048, each unit whole on one page, every rect inside its page;
+  // a set that fits stays one sheet; then the guard's two rules each catch their planted defect on a real paged manifest.
+  { const big = plantedUnits(3, 400), one = plantedUnits(2, 60);
+    const paged = packPages(big), flat = packPages(one);
+    const fitsAll = paged.pages.every((pg) => pg.width <= 2048 && pg.height <= 2048);
+    const whole = big.every((u) => u.frames.every((f) => paged.pages[paged.pageOf.get(u.id) - 1].rects.has(f.key)));
+    const inside = paged.pages.every((pg) => [...pg.rects.values()].every(([x, y]) => x + 64 <= pg.width && y + 64 <= pg.height));
+    if (paged.pages.length > 1 && fitsAll && whole && inside && flat.pages.length === 1) console.log(`  ✓ 1,200 planted frames pack onto ${paged.pages.length} pages of at most 2048, each unit whole on one page; 120 stay on one sheet`);
+    else { escaped++; console.log(`  ✗ the page packer: ${paged.pages.length} pages, all fit ${fitsAll}, units whole ${whole}, rects inside ${inside}, a small set on ${flat.pages.length} sheet(s)`); } }
+  { const a = atlases.find((x) => (x.manifest.pages || []).length) || atlases.find((x) => !KEY_SETS[x.manifest.set] && Object.keys(x.manifest.sprites).length);
+    const m = a.manifest, id = Object.keys(m.sprites).find((k) => m.sprites[k].page) || Object.keys(m.sprites)[0];
+    const clean = sheetFindings(m, a.atlas).concat(reachFindings(m, a.atlas));
+    if (clean.length) { console.error('world-assets --selftest: harness — the shipped ' + m.set + ' is not clean: ' + clean.join('; ')); process.exit(2); }
+    const pageCase = (name, rule, fails) => {
+      if (fails.some((f) => f.includes(rule))) console.log(`  ✓ ${name}: caught by ${rule}`);
+      else { escaped++; console.log(`  ✗ ${name}: NOT caught by ${rule} (${fails.join('; ') || 'silent'})`); }
+    };
+    const n = 1 + (m.pages || []).length;
+    const moved = (over) => ({ ...m, sprites: { ...m.sprites, [id]: { ...m.sprites[id], ...over(m.sprites[id]) } } });
+    pageCase(`${m.set}/${id} on a page the set does not have`, '[reach]', reachFindings(moved(() => ({ page: n + 1 })), a.atlas));
+    /* a rect just past its OWN page's right edge: on page 1 of a paged set it would still lie inside that wider sheet */
+    const own = m.sprites[id].page ? m.pages[m.sprites[id].page - 2].size : m.size;
+    pageCase(`${m.set}/${id} with a frame past its own page's edge`, '[reach]', reachFindings(moved((s) => { const [an] = Object.keys(s.anims); const [d] = Object.keys(s.anims[an].dirs);
+      return { anims: { ...s.anims, [an]: { ...s.anims[an], dirs: { ...s.anims[an].dirs, [d]: [[own[0] - 1, 0]] } } } }; }), a.atlas));
+    /* the set's last sheet planted 4096 wide (its own size and hash, so only the limit is wrong) */
+    const wide = createImage(4096, 8), last = n - 1;
+    const wideM = last ? { ...m, pages: m.pages.map((x, i) => (i === last - 1 ? { ...x, size: [4096, 8], pixels: pixelHash(wide) } : x)) } : { ...m, size: [4096, 8], pixels: pixelHash(wide) };
+    pageCase(`${m.set}'s last sheet drawn 4096 wide`, '[atlas-size]', sheetFindings(wideM, a.atlas.map((x, i) => (i === last ? wide : x)), () => encodeSheetPNG(createImage(1, 1))));
+    pageCase(`${m.set} with its last sheet's file gone`, '[reach]', sheetFindings(m, a.atlas.map((x, i) => (i === last ? undefined : x))));
+    /* the build's own page rules: a hero set (atlas-sets.js ONE_SHEET_SETS: read as one image) that would spill is refused, a ground is not */
+    const two = [{ width: 2048, height: 2048 }, { width: 512, height: 256 }];
+    const hero = pageFindings(HERO_SETS[0], two).some((f) => f.rule === 'one-sheet'), ground = !pageFindings('glade', two).length;
+    if (hero && ground) console.log(`  ✓ ${HERO_SETS[0]} needing a second page: the build refuses it by [one-sheet]; a ground on two pages is not refused`);
+    else { escaped++; console.log(`  ✗ [one-sheet]: a hero set on two pages refused ${hero}, a ground on two pages allowed ${ground}`); } }
+  const PAGE_MUTANTS = 6;
+
   // The sheet encoding: the committed bytes pass, RGBA is red, and the encoder gives back every pixel, transparent ones
   // included, past 256 colours too (it falls back to RGBA there, so no sheet can lose a colour to a palette).
   const sheetBytes = readFileSync(join(ROOT, OUT_DIR, atlases[0].manifest.image));
@@ -901,7 +986,7 @@ function selftest(atlases) {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);
+  console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS + PAGE_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);
   process.exit(escaped ? 1 : 0);
 }
 

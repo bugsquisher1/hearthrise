@@ -1590,6 +1590,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808420,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "portrait-facing: per-sheet pixel hash in atlas image URLs so an art import can never serve a stale sheet (+0.2 KB)"
       }
     ]
   }

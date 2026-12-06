@@ -1,7 +1,7 @@
 {
  "about": "batch 6 B: the clip facings for the importer. pass = every frame holds its facing and nothing new appears (read at x2); a death may turn as it falls. Unlisted facings were not read: do not import them.",
- "count": 196,
- "pass": 168,
+ "count": 277,
+ "pass": 249,
  "rows": [
   {
    "set": "stead",
@@ -1693,7 +1693,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "morrowfolk",
@@ -1702,7 +1702,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "morrowfolk",
@@ -1711,7 +1711,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "morrowfolk",
@@ -1720,7 +1720,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "morrowfolk",
@@ -1729,7 +1729,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "oxroadfolk",
@@ -1738,7 +1738,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/coal_runner/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "oxroadfolk",
@@ -1747,7 +1747,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "oxroadfolk",
@@ -1756,7 +1756,7 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/drover/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
   },
   {
    "set": "oxroadfolk",
@@ -1765,7 +1765,736 @@
    "facing": "se",
    "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/death/south-east",
    "verdict": "pass",
-   "reason": "falls to its dead pose (x2); SW NE NW not read: hold them"
+   "reason": "falls to its dead pose (x2)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/slate_thrower/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/the_landlord/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_brewer/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/troll_picker/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/coal_runner/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/dead_teamster/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/drover/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "n",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/north/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "w",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "se",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/south-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/south-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/north-east/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "hit",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d6-hits/yoke_ox/north-west/script",
+   "verdict": "pass",
+   "reason": "scripted flinch: the still moved 1 px back on frames 1-2"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "slate_thrower",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/slate_thrower/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "stable_troll",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "the_landlord",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/the_landlord/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_brewer",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "morrowfolk",
+   "id": "troll_picker",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/troll_picker/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/coal_runner/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/coal_runner/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "coal_runner",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/coal_runner/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "dead_teamster",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/dead_teamster/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "drover",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/drover/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "death",
+   "facing": "sw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/death/south-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "death",
+   "facing": "ne",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/death/north-east",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
+  },
+  {
+   "set": "oxroadfolk",
+   "id": "yoke_ox",
+   "clip": "death",
+   "facing": "nw",
+   "source": "art/world-src/gen-2026-12-05/d5-sx/yoke_ox/death/north-west",
+   "verdict": "pass",
+   "reason": "falls to its dead pose and lies flat (read batch 6)"
   }
  ]
 }

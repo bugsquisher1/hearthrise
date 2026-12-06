@@ -22,6 +22,7 @@
 //             "Use carried runes" off carries none, a rune above the hero's Magic is never carried, and of two ticked the best it can cast
 //   RS-PACE   an ammo line keeps three times its own pace in hand (arrows shot this hunt, a whetstone worn last hunt), never a kind's
 //             ceiling; no record at all is one use a swing
+//   RS-YARD   the same low line and full Storage: a hunt tops up, a training yard (which spends no supplies) does not
 //   RS-DOOR   (--mutate) a door whose Storage Carry on withdrew itself is left alone (the migration's §7(e) holds it at apply)
 //
 //   node tests/hunt-restock-storage.mjs            the guard
@@ -322,10 +323,10 @@ export function paceRed(x) {
 /* ── THE GUARD ─────────────────────────────────────────────────────────────── */
 async function readAll(db, M, { both = true } = {}) {
   return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, two: await twoReading(db),
-    runes: await runesReading(db, M), pace: await paceReading(db) };
+    runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db) };
 }
 const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...twoRed(x.two), ...runesRed(x.runes),
-  ...paceRed(x.pace)];
+  ...paceRed(x.pace), ...yardRed(x.yard)];
 
 async function boot() {
   const { db } = await bootReplay({});
@@ -343,7 +344,7 @@ async function guard() {
     const s = (p) => { const w = p.windows.find((v) => v.store > 0); return `first store food at minute ${(w.t / MIN).toFixed(1)} after ${w.own} own`; };
     console.log(`✓ hunt restock from Storage: RS-START (set out with ${x.start.viewed.loaded}, Storage kept ${x.start.viewed.start.storage}, no store food both paths), `
       + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), RS-TWO (one stack, two hunts, a Withdraw), `
-      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill})`);
+      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD`);
   }
   return red.length ? 1 : 0;
 }
@@ -361,11 +362,13 @@ async function mutate() {
   const want = (name, red, arm) => { const ok = red.some((r) => r.startsWith(arm)); console.log((ok ? '  ✓ caught: ' : '  ✗ MISSED: ') + name); if (!ok) misses.push(name); };
   const clean = redOf(await readAll(db, M, { both: false }));
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
-  const APPLY = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', DOOR = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)';
+  const APPLY = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', DOOR = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)';
   const REST = 'public.hr_hunt_depot_restock(uuid)', TOP = 'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', ITEMS = 'public.hr_hunt_restock_items(uuid,integer,jsonb)';
   for (const [name, sig, from, to, arm, read] of [
     ['the settle never restocks (the bug: Storage reached a hunt only at its start)', APPLY,
-      'then perform public.hr_hunt_depot_restock(p_session); end if;', 'then null; end if;', 'RS-SETTLE', 'settle'],
+      '      perform public.hr_hunt_depot_restock((v_m->>\'session\')::uuid);\n', '      null;\n', 'RS-SETTLE', 'settle'],
+    ['a training yard keeps its supplies topped up (it spends none)', REST,
+      '  if exists (select 1 from public.hr_training_grounds t where t.hunt_id = v_s.hunt_id) then return 0; end if;\n', '', 'RS-YARD', 'yard'],
     ['the restock lands at once, inside the swings already shown (C-1)', REST,
       '  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);\n', '  v_at := v_s.settled_to;\n', 'RS-SETTLE', 'settle'],
     ['the restock debits no Storage (a dupe)', REST,
@@ -392,6 +395,7 @@ async function mutate() {
         else if (read === 'two') red = twoRed(await twoReading(db));
         else if (read === 'runes') red = runesRed(await runesReading(db, M));
         else if (read === 'pace') red = paceRed(await paceReading(db));
+        else if (read === 'yard') red = yardRed(await yardReading(db));
         else red = doorRed(await doorReading(db));
       } catch (e) {
         /* a planted body the database itself refuses (a CHECK, a constraint) fails the arm it runs in: the settle would refuse too */
@@ -404,6 +408,26 @@ async function mutate() {
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;
 }
+
+/* RS-YARD: a session on a training yard (hr_training_grounds) tops nothing up, however low its line and full its Storage */
+async function yardReading(db) {
+  return H.inTx(db, async () => {
+    await account(db, B, 1);
+    const yard = await one(db, 'select hunt_id from public.hr_training_grounds order by hunt_id limit 1');
+    if (!yard) throw harness('RS-YARD: no training ground in the catalogue');
+    await setStock(db, B, 0, { cooked_shrimp: 160 }, {});
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, '[{"item": "cooked_shrimp", "qty": 160}]'::jsonb, 0, null, $2::uuid)`, [HUNT, idem()]);
+    if (!e || e.ok !== true) throw harness('RS-YARD enter: ' + JSON.stringify(e));
+    const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [B]);
+    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
+    await db.query(`update public.hunt_bag set qty_left = 10 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
+    const hunt = Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid]));
+    await db.query('delete from public.hunt_bag_pending where session_id = $1', [sid]);
+    await db.query('update public.hunt_sessions set hunt_id = $2 where id = $1', [sid, yard]);
+    return { hunt, yard: Number(await one(db, 'select public.hr_hunt_depot_restock($1)', [sid])) };
+  });
+}
+const yardRed = (x) => (x.hunt === 1 && x.yard === 0 ? [] : [`RS-YARD a hunt topped up ${x.hunt} line(s) (want 1), a training yard ${x.yard} (want 0)`]);
 
 /* RS-DOOR (mutate only: the migration's §7(e) holds it at apply): a door whose Storage Carry on withdrew itself is left alone */
 async function doorReading(db) {

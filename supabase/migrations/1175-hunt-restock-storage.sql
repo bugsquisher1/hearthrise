@@ -4,9 +4,9 @@
 --   (lane/hunt-restock-storage, backend-architect, 2026-12-06; docs/design/redesign/02-architecture.md section 8b, lane 7).
 --
 -- STATUS: supabase/migration-notes/1175-hunt-restock-storage.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_hunt_apply_member
---   (1129-carry-horizon.sql's post image, PINNED in §0) and hr_hunt_enter_for (1127-storage-first.sql's post image, PINNED). Applied as ONE
---   transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_hunt_apply_instance
+--   (1071-trait-pieces.sql's image, PINNED in §0) and hr_hunt_enter_for (1127-storage-first.sql's post image, PINNED). Applied as ONE
+--   transaction by the apply tool; never begin/commit here. Ends with its CLAUDE.md §4 self-check (§7 below).
 -- PRE-EA SECURITY LIST (CLAUDE.md §2): docs/design/redesign/13-security-list.md S-81 (it moves items out of the account's Storage).
 --
 -- ── THE BUG (the 2026-12-06 blind play, 02-architecture.md 8b.1 finding 8) ────
@@ -28,7 +28,7 @@
 --                   session's own uses of the line over its hunted time; a line not spent yet reads the hero's newest hunt of 10 min or
 --                   more that spent it; no record at all reads one use a swing. (A whetstone wears one stone every fiftieth swing: the
 --                   kind's ceiling would hold 1,505 of them, every stone the account owns, in one hero's hunt.)
--- THE SETTLE'S RESTOCK (hr_hunt_depot_restock, called by hr_hunt_apply_member once the window has landed and the session is still open):
+-- THE SETTLE'S RESTOCK (hr_hunt_depot_restock, called by hr_hunt_apply_instance for every member once the window has landed):
 --   for every line this session HAS SPENT FROM (qty_loaded > qty_left: the engine itself proved the bar spends it, as the slot's Configure
 --   choices say: an own food the slot names, a TICKED rune, the worn or named ammo, the worn whetstone) whose in-hand is under its low mark
 --   and whose item the account's Storage holds: Storage -> a pending line (hunt_bag_pending, 1129) that LANDS AT THE SEED HORIZON
@@ -45,7 +45,7 @@
 -- THE BAR'S CHOICES ARE THE ENGINE'S: a store row is never an own item (hr_hunt_supplies holds none), an unticked rune ("Use carried runes"
 --   off) is never drawn, a switched-off slot draws nothing, "Leave the hunt" / "end on empty" now count Storage as carried (the hunt ends
 --   when the bag AND Storage are out), and the store still buys the row the slot names once Storage has none.
--- hr_hunt_apply_member (SPLICED, marker STORAGE-RESTOCK, one anchor): the restock, last, on an open session off a training yard.
+-- hr_hunt_apply_instance (SPLICED, marker STORAGE-RESTOCK, one anchor): (4d) the restock of every member, after its bill and its tally.
 -- hr_hunt_enter_for (SPLICED, marker STORAGE-RESTOCK, two anchors): the share a press decided before this door, then the top-up.
 -- REFUSAL CODES NEW: none. A top-up that finds the Storage key busy, no stock, no room or no line left is skipped: the store stands behind
 --   the line inside the hunt as ever, and the next settle tries again.
@@ -85,7 +85,7 @@
 --   (2) Units a top-up carried come home to the hero's BAG at the end, as 1127's draw and a press do (at most a fill's worth a line).
 --   (3) Carry on's ammo top-up reads the last hunt's loaded count, which now counts its top-ups: the next Carry on carries what the last
 --   hunt carried in all. (4) An item_qty slot condition on a Storage-fed item reads its line, which moves at the top-ups' landings.
--- REVERSIBLE: splice both bodies back (§0 pins their pre images: drop the STORAGE-RESTOCK lines), drop the six helpers.
+-- REVERSIBLE: splice both bodies back (§0 pins their pre images: drop the STORAGE-RESTOCK lines), drop the five helpers.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -100,7 +100,7 @@ begin
      or to_regprocedure('public.hr_hunt_settings_view(uuid,integer)') is null or to_regprocedure('public.hr_hunt_rune_spells()') is null then
     raise exception 'PRECONDITION: apply 1127-storage-first.sql, 1129-carry-horizon.sql and 1132-storage-share.sql first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)', '02d5643275169698d4da788ec631c493', 'fe779ec9fc828235eb02711ff19b382f'),
+    ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'ff7f7ec3fc64177b066aca9f7ece9170', 'f6a4f14217a066fc123bb9c6f3f4e79d'),
     ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '284e35fd449021f2c2a5122250fa039f', '9da301ec50b3bf2332893b51389dc99d')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
@@ -219,7 +219,7 @@ begin
   select distinct n.item from named n join public.hr_hunt_supplies q on q.item_id = n.item where n.item is not null;
 end $fn$;
 
--- ── §3 THE SETTLE'S RESTOCK (internal; hr_hunt_apply_member calls it under the instance and hero locks) ──
+-- ── §3 THE SETTLE'S RESTOCK (internal; hr_hunt_apply_instance calls it under the instance, character and purse locks) ──
 create or replace function public.hr_hunt_depot_restock(p_session uuid)
 returns int
 language plpgsql
@@ -241,6 +241,8 @@ declare
 begin
   select * into v_s from public.hunt_sessions s where s.id = p_session and s.ended_at is null;
   if not found then return 0; end if;
+  -- a training yard spends no supplies (2027-04-16-combat-training.sql): nothing to keep in hand there
+  if exists (select 1 from public.hr_training_grounds t where t.hunt_id = v_s.hunt_id) then return 0; end if;
   -- (1) THE COMMON SETTLE: no line this hunt has spent from has any of its item in the account's Storage (its at most bag_lines lines,
   --     each against Storage's primary key): nothing to do, nothing locked, nothing written.
   if not exists (select 1 from public.hunt_bag b
@@ -393,16 +395,19 @@ do $mig$
 declare v_r record; v_def text; v_n int;
 begin
   for v_r in select * from (values
-    -- (1) the settle: the restock, last, on an open session off a training yard
-    (1, 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)',
-     $a$  -- The debited (blessed) loss of the death travels back with the answer.
-  return coalesce(v_h, '{}'::jsonb) || case when v_nd > 0$a$,
-     $b$  -- STORAGE-RESTOCK (1175-hunt-restock-storage.sql): THE SETTLE'S RESTOCK, once the window has landed: an open hunt tops up each line it
-  -- is spending from the account's Storage before the store, landing at the seed horizon (hr_hunt_depot_restock: the Storage key tried,
-  -- never waited for). A training yard spends no supplies.
-  if v_h->>'ended' is null and not v_train then perform public.hr_hunt_depot_restock(p_session); end if;
-  -- The debited (blessed) loss of the death travels back with the answer.
-  return coalesce(v_h, '{}'::jsonb) || case when v_nd > 0$b$),
+    -- (1) the settle: every member's restock, once every member has landed, its bill is paid and its tally counted
+    (1, 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)',
+     $a$    -- PARTY-ISOLATION (2027-01-22-party-settle-isolation.sql): every member's half landed, so each committed seat's
+$a$,
+     $b$    -- (4d) STORAGE-RESTOCK (1175-hunt-restock-storage.sql): THE SETTLE'S RESTOCK, every member in (user_id, slot) order once the window
+    --      has landed: an open hunt off a training yard tops up each line it is spending from its account's Storage before the store, on a
+    --      pending line landing at the seed horizon (hr_hunt_depot_restock: the Storage key tried and Storage rows skipped when locked,
+    --      never waited for, under the character locks and purses above). An ended session restocks nothing.
+    for v_m in select e.value from jsonb_array_elements(p_members) e order by (e.value->>'user')::uuid, (e.value->>'slot')::int loop
+      perform public.hr_hunt_depot_restock((v_m->>'session')::uuid);
+    end loop;
+    -- PARTY-ISOLATION (2027-01-22-party-settle-isolation.sql): every member's half landed, so each committed seat's
+$b$),
     -- (2) the door: a local for the share a press decided before it
     (2, 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
      $a$  v_net  bytea;
@@ -464,11 +469,13 @@ declare
   v jsonb; v_s uuid; v_f text; v_r text; v_n int; v_src text; v_cons bigint; v_tick bigint; v_fill bigint; v_at timestamptz;
 begin
   -- (a)
-  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_member(uuid,uuid,integer,uuid,uuid,jsonb,jsonb,jsonb)'::regprocedure)
-       <> 'fe779ec9fc828235eb02711ff19b382f'
+  if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure)
+       <> 'f6a4f14217a066fc123bb9c6f3f4e79d'
      or (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure)
        <> '9da301ec50b3bf2332893b51389dc99d' then
-    raise exception 'hunt-restock-storage §7(a): a spliced body is not this file''s'; end if;
+    raise exception 'hunt-restock-storage §7(a): a spliced body is not this file''s (apply_instance %, enter_for %)',
+      (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure),
+      (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure); end if;
   foreach v_f in array array['public.hr_hunt_restock_need(uuid,integer,uuid,text)', 'public.hr_hunt_restock_items(uuid,integer,jsonb)',
                              'public.hr_hunt_depot_restock(uuid)', 'public.hr_hunt_depot_share_of(uuid,integer)',
                              'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)'] loop

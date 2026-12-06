@@ -94,7 +94,9 @@ begin
      or to_regclass('public.hr_hunt_lanes') is null or to_regclass('public.hunt_session_tally') is null then
     raise exception 'PRECONDITION: a helper or table this file reads is missing'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)');
-  if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', '284e35fd449021f2c2a5122250fa039f') then
+  -- ...or 1175-hunt-restock-storage.sql's (9da301ec: it splices this body after this file, so a retry of this file finds it; this file
+  -- lays its own image back and a retry of 1175 splices it again).
+  if v_md5 is null or v_md5 not in ('dc7e7616c6c4edc5a50da6c518625c08', '284e35fd449021f2c2a5122250fa039f', '9da301ec50b3bf2332893b51389dc99d') then
     raise exception 'PIN: hr_hunt_enter_for prosrc md5 is %, expected 2027-02-10-party-instance-reset.sql''s dc7e7616 or this file''s. Re-cut this file.', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])');
   if v_md5 is null or v_md5 not in ('283df2b4b99057f348e5b6664e2626ec', '5dc6fb3ad7c41b8494245496cef32707') then

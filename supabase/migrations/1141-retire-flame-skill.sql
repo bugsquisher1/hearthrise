@@ -22,8 +22,10 @@
 --   §3 THE GATES: the Owl's offer (Inner Flame 50) and the Honeybee's (Cooking 25, a skill the bench cut retired) sell with no skill
 --      asked, as src/data/shops.js and companion-unlocks.js now say (a gate on a skill no hero holds is a door nobody can open).
 --   §4 hr_hearth_named loses xp and req_lv: the burn reads neither since 1137-retire-old-flame-regen.sql.
---   §5 hr_lb_skills: the boards' skill list loses `inner_flame` (the client's honor roll lost its board: src/data/honor-roll.js).
---   §6 SELF-CHECK.
+--   §5 SELF-CHECK.
+-- NOT RESTATED: hr_lb_skills() keeps `inner_flame` (a fixed list 1079 and others pin): its board ranks nobody once no hero holds the
+--   skill, as Stonemason's and Bounty Hunter's do (2027-02-12-leaderboard-heroes.sql), and the client's honor roll offers no such board
+--   (src/data/honor-roll.js). Its list leaves with the artisan channel's retirement (owed below).
 -- KEPT, inert, OWED to the artisan channel's own retirement (HANDOFFS 2026-12-05 lane/cloud-retire-flame-skill): hr_apply's town-window
 -- path and its helpers (hr_hearth_fuel_of, hr_bench_makes, hr_hearth_errand, hr_resume_plan's artisan branch), the `bench_run` section,
 -- the world tick's channel machinery and hr_flame_skill_curve with hr_skill_level's flame branch (unreachable: hr_skills holds no
@@ -32,7 +34,7 @@
 
 -- §0 PRECONDITIONS
 do $pre$
-declare v_md5 text; v_src text;
+declare v_src text;
 begin
   if to_regclass('public.player_skills') is null or to_regclass('public.player_ledger') is null or to_regclass('public.player_state') is null
      or to_regclass('public.hr_unlock_offers') is null or to_regclass('public.hr_hearth_named') is null or to_regclass('public.hr_skills') is null then
@@ -51,10 +53,6 @@ begin
     raise exception 'retire-flame-skill §0: a function still reads hr_hearth_named.req_lv: %',
       (select string_agg(p.proname, ', ') from pg_proc p join pg_namespace n on n.oid = p.pronamespace
         where n.nspname = 'public' and position('hr_hearth_named' in p.prosrc) > 0 and position('req_lv' in p.prosrc) > 0); end if;
-  -- THE PIN: hr_lb_skills is 1079-one-town-work-cut.sql's image, or this file's own (a retried apply)
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_lb_skills()'::regprocedure;
-  if v_md5 is distinct from '5c264678ce96fe894bf8dedc9fd59725' and v_md5 is distinct from '7a0c90826b0c30b28db8f36bbd431b69' then
-    raise exception 'retire-flame-skill §0 PIN: hr_lb_skills is neither 1079-one-town-work-cut.sql''s image nor this file''s own (md5 %): re-derive', v_md5; end if;
 end $pre$;
 
 -- §1 THE SKILL ROWS, JOURNALLED (nothing converts). Keyed on the id, never on "hr_skills no longer has it": hr_skills still holds
@@ -95,42 +93,24 @@ update public.hr_unlock_offers set req_skill = null, req_skill_level = null
 alter table public.hr_hearth_named drop column if exists xp;
 alter table public.hr_hearth_named drop column if exists req_lv;
 
--- §5 THE BOARDS' SKILL LIST
-CREATE OR REPLACE FUNCTION public.hr_lb_skills()
- RETURNS text[]
- LANGUAGE sql
- IMMUTABLE
-AS $function$
-  select array[
-    -- RETIRE-FLAME-SKILL (1141-retire-flame-skill.sql): the old Inner Flame skill leaves (the flame is the company's, 02 2b)
-    'melee','ranged','magic','defense','stonemason','bountyHunter'
-  ]
-$function$;
-
--- §6 SELF-CHECK (CLAUDE.md §4): every property asserted by executing SQL; a failure raises and the apply rolls back whole.
+-- §5 SELF-CHECK (CLAUDE.md §4): every property asserted by executing SQL; a failure raises and the apply rolls back whole.
 do $chk$
-declare v_n bigint; v_md5 text;
+declare v_n bigint;
 begin
   -- (a) no hero holds the skill, and every account that did has its journal row
   if exists (select 1 from public.player_skills where skill_id = 'inner_flame') then
-    raise exception 'retire-flame-skill §6(a): a player_skills row of inner_flame is left'; end if;
+    raise exception 'retire-flame-skill §5(a): a player_skills row of inner_flame is left'; end if;
   -- (b) no pointer, errand or last-activity note names an artisan run
   select count(*) into v_n from public.player_state
    where active_kind = 'artisan' or errand_kind = 'artisan' or last_activity_kind = 'artisan';
-  if v_n <> 0 then raise exception 'retire-flame-skill §6(b): % hero(es) still name an artisan run', v_n; end if;
+  if v_n <> 0 then raise exception 'retire-flame-skill §5(b): % hero(es) still name an artisan run', v_n; end if;
   -- (c) the two offers ask no skill
   if exists (select 1 from public.hr_unlock_offers where offer_id in ('companion.owl', 'companion.honeybee')
               and (req_skill is not null or req_skill_level is not null)) then
-    raise exception 'retire-flame-skill §6(c): a companion offer still asks a skill'; end if;
+    raise exception 'retire-flame-skill §5(c): a companion offer still asks a skill'; end if;
   -- (d) the named fuels carry no old-skill column, and a burn still finds its row
   if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_hearth_named'
               and column_name in ('xp', 'req_lv')) then
-    raise exception 'retire-flame-skill §6(d): hr_hearth_named still has xp or req_lv'; end if;
-  -- (e) the boards' list is the six, and its body is this file's own (the §0 pin a retry reads)
-  if public.hr_lb_skills() is distinct from array['melee','ranged','magic','defense','stonemason','bountyHunter']::text[] then
-    raise exception 'retire-flame-skill §6(e): hr_lb_skills() is %', public.hr_lb_skills(); end if;
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = 'public.hr_lb_skills()'::regprocedure;
-  if v_md5 is distinct from '7a0c90826b0c30b28db8f36bbd431b69' then
-    raise exception 'retire-flame-skill §6(e): hr_lb_skills landed as md5 %, not this file''s pin', v_md5; end if;
+    raise exception 'retire-flame-skill §5(d): hr_hearth_named still has xp or req_lv'; end if;
   raise notice 'retire-flame-skill: the old skill is gone from every hero, no run is pointed at, the two companions ask nothing';
 end $chk$;

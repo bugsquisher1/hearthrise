@@ -41,6 +41,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { bootReplay, chainFiles, closeReplays, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill, 1141-1144): 1079's blocks run here at the chain end read the
+   hearth run (hr_hearth_fuel_of) and the Inner Flame row, inert machinery until its own retirement: the fixture rows are planted. */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { caseMiss, caseVerdict } from './_mutant-verdict.mjs';
 import { markSql, windowFrom } from './_tick-mark.mjs';
@@ -555,6 +558,7 @@ async function play(db, name, text, files = null) {
 async function main() {
   let db;
   try { ({ db } = await bootReplay()); } catch (e) { console.error('one-town-work-cut: HARNESS ' + String(e.message).split('\n')[0]); process.exit(2); }
+  await plantFuelRuns(db);
   try {
     if (!process.argv.includes('--mutate')) {
       let red = 0;

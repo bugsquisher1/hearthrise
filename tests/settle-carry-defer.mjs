@@ -81,7 +81,7 @@ import { recipeInputs } from '../src/core/artisan.js';
 /* The SAME derived index index.ts and set-activity.js pass (the A14 rule:
    one derivation, two callers). Importing it rather than rebuilding one here is
    the difference between testing the engine and testing a second catalogue. */
-import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
+import { FIXTURE_FUEL_RUNS as FUEL_RUNS } from './_fuel-runs.mjs';   // the retired runs as a fixture: the artisan path is inert machinery (lane/cloud-retire-flame-skill)
 import { readFileSync } from 'node:fs';
 
 let fails = 0;

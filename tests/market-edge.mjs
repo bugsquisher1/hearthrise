@@ -51,6 +51,9 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, LAST_PATCHED, ROOT, inventory } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the town run this guard settles is inert machinery until
+   its own retirement, driven by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir } from './_fuel-runs.mjs';
 import { runMutationProof } from './mutation-proof.mjs';
 
 const MIG = '2027-01-21-market-same-network.sql';
@@ -184,6 +187,7 @@ async function loadModules(edgePatches) {
     }
     for (const [file, text] of byFile) await writeFile(join(base, file), text, 'utf8');
   }
+  await plantEdgeDir(join(base, 'supabase', 'functions', 'hr-accrue'));
   const bust = `?t=${Date.now()}${Math.random()}`;
   const imp = (f) => import(pathToFileURL(join(base, f)).href + bust);
   return {
@@ -272,6 +276,7 @@ async function run(mutation) {
   let db;
   try {
     db = (await bootReplay(sqlPairs.length ? { patches: new Map([[MIG, sqlPairs]]), upTo: LAST_PATCHED } : {})).db;
+    await plantFuelRuns(db);
   } catch (e) {
     if (e.harness) throw e;
     ok(false, `the migration chain refused: ${String(e.message).split('\n')[0]}`);

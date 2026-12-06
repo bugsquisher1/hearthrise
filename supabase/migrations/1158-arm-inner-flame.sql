@@ -21,7 +21,7 @@
 --     roll as `luck_pm`, every window of one hunt at the same luck);
 --   the section `flame` (hr_flame_view: Level, points, height, room, luck, burn rate, stoke rule, fuel bands, the newest hunts);
 --   the verbs hr_flame_burn (Remains by hand, up to the room) and hr_flame_stoke_set (the stoke rule, refused hunt_open while a hero hunts);
---   a named fuel's burst (hr_hearth_burn, 1137).
+--   a named fuel's burst (hr_hearth_burn, 1153).
 -- No table, function, grant, policy, catalogue row or number moves. signatures and personal_loot are NOT touched.
 --
 -- ── CONCURRENCY AND IDEMPOTENCY ───────────────────────────────────────────────
@@ -30,7 +30,7 @@
 --   no claim and lands as before. The UPDATE matches only a row not already on, so a second apply writes nothing: the second apply is
 --   byte-identical. §1 compares every OTHER flag row before and after and refuses if one moved.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-70, with S-69 for 1137 and S-71 for 1139) ──
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-75, with S-74 for 1153 and S-76 for 1157) ──
 -- Lit: the settle re-proves every Remains claim against the member's own delta, its span, one seq order and the kill bound (1074, FS-4);
 --   the burn and the stoke rule are server-catalogue verbs on the caller's own account, keyed, rate-gated and journalled (hr_flame_burn's
 --   ledger row names units, band, top and both heights). The luck is bounded by the room (hr_flame_luck_pm of at most room + burst) and is
@@ -53,12 +53,12 @@ begin
     raise exception 'arm-inner-flame §0: the inner_flame row is missing (1063-flame-temper.sql first)'; end if;
   if not public.hr_flag_on('trait_drops') then
     raise exception 'arm-inner-flame §0: trait_drops is off, so the luck would feed no roll (1136-arm-traits.sql first)'; end if;
-  -- 1137 landed: the old skill's regen is gone and a named fuel asks no old Level and bursts the company flame
+  -- 1153 landed: the old skill's regen is gone and a named fuel asks no old Level and bursts the company flame
   if to_regprocedure('public.hr_regen_permille(integer)') is not null
      or position('flame_too_low' in (select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure)) > 0
      or position('hr_flame_burst_mpts' in (select prosrc from pg_proc where oid = 'public.hr_hearth_burn(integer,text,uuid)'::regprocedure)) = 0 then
     raise exception 'arm-inner-flame §0: the old Inner Flame skill still gives regen or gates a named fuel (1153-retire-old-flame-regen.sql first)'; end if;
-  -- 1139 landed: lit, the fire never takes what a thin purse's cover sells (else every such window is refused cover_over)
+  -- 1157 landed: lit, the fire never takes what a thin purse's cover sells (else every such window is refused cover_over)
   if position('FLAME-SPARES-COVER (1157-flame-spares-cover.sql)' in (select prosrc from pg_proc where oid = 'public.hr_flame_settle(uuid,text,jsonb)'::regprocedure)) = 0 then
     raise exception 'arm-inner-flame §0: the settle''s walk still burns what the cover sells (1157-flame-spares-cover.sql first)'; end if;
   if to_regprocedure('public.hr_flame_view(uuid,integer)') is null or to_regprocedure('public.hr_flame_burn(text,integer,integer,uuid)') is null

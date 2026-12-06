@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/cloud-retire-flame-skill, systems-engineer, 2026-12-05). Written by tools/gen-catalogues.mjs (1085 is APPLIED history; this file carries it whole): hr_skills loses inner_flame, hr_activities loses the 17 fuel_* artisan rows (the Great Hearth's fuel runs). No item row moves. ORDER: after 1141-retire-flame-skill.sql (which deletes every player_skills row of the skill and idles every pointer on a run). EDGE: none beyond 1141's."
+  "note": "STAGED, NOT APPLIED (lane/cloud-retire-flame-skill, systems-engineer, 2026-12-05). Written by tools/gen-catalogues.mjs (1085 is APPLIED history; this file carries it whole): hr_skills loses inner_flame, hr_activities loses the 17 fuel_* artisan rows (the Great Hearth's fuel runs). No item row moves. ORDER: after 1160-retire-flame-skill.sql (which deletes every player_skills row of the skill and idles every pointer on a run). EDGE: none beyond 1160's."
 }

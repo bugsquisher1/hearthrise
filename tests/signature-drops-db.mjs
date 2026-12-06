@@ -6,7 +6,7 @@
 //   node tests/signature-drops-db.mjs            the guard
 //   node tests/signature-drops-db.mjs --mutate   the proof: each planted SQL or edge defect turns its case red
 //
-// THE MEASURE: the replayed chain (PGlite) with its own switches, untouched (1139 lights `signatures`), the shipped world tick (browser
+// THE MEASURE: the replayed chain (PGlite) with its own switches, untouched (1156 lights `signatures`), the shipped world tick (browser
 // closed, the `fire` door) and the viewed hello (hunt viewed, the `viewed` door) through tools/settle-cost.mjs and the real engine, a Level
 // 60 four of steel on Muster Barrows on Steady, on an edge whose Signature hours are planted short (the server cannot re-prove an hour,
 // so the guard plants the rate and proves the bounds; tests/signature-drop.mjs measures the rate itself).
@@ -23,7 +23,7 @@
 //        sends); the untampered proposal then lands each piece once with one journal row, and the same proposal again lands nothing.
 //
 // mutant-anchors: supabase/migrations/1155-signature-drops.sql supabase/functions/hr-accrue/hunt-settle.js
-// ci-step: in-page-9 | Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1138)
+// ci-step: in-page-9 | Signatures drop - on its home both paths, landed once, the land's refusals through the real commit (1155)
 // ci-run: node tests/signature-drops-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/signature-drops-db.mjs --mutate
 import { isMain } from './_is-main.mjs';

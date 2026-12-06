@@ -16,7 +16,7 @@
 -- §1 hr_vitals_of RESTATED (2027-02-10-settle-plan-cache.generated.sql's plan-cached image less its `f` CTE): regen_pm is 1000 for every
 --    hero, the base rate; the old Inner Flame skill's row is no longer read. hr_regen_permille (its one caller was this body) is DROPPED, and
 --    with it hr_hunt_limits' flame_regen_max_permille and flame_regen_k (read by nothing else).
--- §2 hr_hearth_burn RESTATED (2027-04-19-key-under-lock.sql's image, its key-under-lock read kept) with three changes, each marked 1137:
+-- §2 hr_hearth_burn RESTATED (2027-04-19-key-under-lock.sql's image, its key-under-lock read kept) with three changes, each marked 1153:
 --    (a) no Inner Flame XP is credited (hr_apply moves the fuel alone) and no Inner Flame Level is asked (flame_too_low is gone: a named
 --        fuel burns for any hero who holds it); hr_hearth_named.xp and req_lv stay in the catalogue, unread, until the old skill's own
 --        retirement regenerates it (HANDOFFS 2026-12-05 lane/cloud-company-flame);
@@ -36,7 +36,7 @@
 --   burn's block rolls back the fuel, the burst and the flame row together. Every statement here is create or replace, drop if exists or
 --   a delete of two named rows: a second apply writes the same end state.
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-69) ─────
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list: 13-security-list.md S-74) ─────
 -- Removed: an XP credit (inner_flame) on a tradeable item's burn. Added (lit): a named fuel, a tradeable rare drop, raises drop luck by
 --   a bounded burst (at most burstPm of the room above the room, never compounding past room + burst), server catalogue only, journalled;
 --   gold can buy a burst through the market, as 02 2b rules. Regen: a value the server never bounded; it now reads no skill at all.
@@ -76,7 +76,7 @@ create or replace function public.hr_vitals_of(p_user uuid, p_slot integer)
  cost 100
  set search_path = public, pg_catalog
 as $plc$
--- PLAN-CACHE (2027-02-10-settle-plan-cache.generated.sql's shape, planned once per backend). RETIRE-OLD-FLAME-REGEN (1137): regen_pm is the
+-- PLAN-CACHE (2027-02-10-settle-plan-cache.generated.sql's shape, planned once per backend). RETIRE-OLD-FLAME-REGEN (1153): regen_pm is the
 -- base rate, 1000, for every hero (src/core/vitals.js REGEN_BASE_PM); no skill row is read.
 #variable_conflict use_column
 begin
@@ -149,7 +149,7 @@ begin
   -- THE HERO HOLDS ONE, IN ITS BAG (the item menu is the bag's)
   select qty into v_have from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = p_item;
   if coalesce(v_have, 0) < 1 then return public.hr_note_rejection('hearth_burn', p_slot, jsonb_build_object('ok', false, 'error', 'no_item')); end if;
-  -- 1137 (a): NO INNER FLAME LEVEL IS ASKED: the old skill retired (02 2b); a named fuel burns for any hero who holds it.
+  -- 1153 (a): NO INNER FLAME LEVEL IS ASKED: the old skill retired (02 2b); a named fuel burns for any hero who holds it.
   -- THE HERO'S DAY (the server's UTC day)
   select count(*) into v_n from public.hearth_flames f
    where f.user_id = v_uid and f.slot = p_slot and f.created_at >= public.hr_utc_day_start(now());
@@ -161,7 +161,7 @@ begin
     return public.hr_note_rejection('hearth_burn', p_slot, jsonb_build_object('ok', false, 'error', 'hearth_busy',
       'wait_s', ceil(extract(epoch from (v_start - now())) - v_rule.queue_s)::int)); end if;
   v_meta := jsonb_build_object('reason', 'hearth_named', 'flame', v_fuel.flame, 'secs', v_fuel.secs, 'from', v_start, 'map', v_map);
-  -- 1137 (b): THE COMPANY FLAME'S BURST, lit only: the row is taken after the hero and before hr_apply, the order hr_flame_burn takes them
+  -- 1153 (b): THE COMPANY FLAME'S BURST, lit only: the row is taken after the hero and before hr_apply, the order hr_flame_burn takes them
   if public.hr_flag_on('inner_flame') then
     insert into public.company_flame (user_id) values (v_uid) on conflict (user_id) do nothing;
     select * into v_fl from public.company_flame where user_id = v_uid for update;
@@ -170,7 +170,7 @@ begin
     v_meta := v_meta || jsonb_build_object('burst_mpts', v_h1 - v_fl.height_mpts, 'height_before', v_fl.height_mpts, 'height_after', v_h1);
   end if;
   begin
-    -- THE BURN: the item, journalled, exactly once on this key (1137 (a): no XP moves)
+    -- THE BURN: the item, journalled, exactly once on this key (1153 (a): no XP moves)
     v_a := public.hr_apply(v_uid, p_slot, v_ver, p_idem, jsonb_build_object(
              'items', jsonb_build_object(p_item, -1),
              'journal', jsonb_build_object('kind', 'craft', 'intent', v_verb, 'meta', v_meta)));
@@ -178,7 +178,7 @@ begin
       return public.hr_note_rejection('hearth_burn', p_slot, v_a || jsonb_build_object('ok', false)); end if;
     -- A KEY THIS CALL DID NOT DECIDE moves nothing more (never reached while the read above holds under the lock).
     if coalesce(v_a->>'replayed', 'false') = 'true' then return jsonb_build_object('ok', true, 'replayed', true); end if;
-    -- 1137 (b): the burst lands with the burn, inside this block, so a hearth_busy below rolls both back
+    -- 1153 (b): the burst lands with the burn, inside this block, so a hearth_busy below rolls both back
     if v_fl.user_id is not null and v_h1 <> v_fl.height_mpts then
       update public.company_flame set height_mpts = v_h1, updated_at = now() where user_id = v_uid;
     end if;
@@ -211,7 +211,7 @@ begin
     v_place := public.hr_town_place(v_uid, p_slot, v_map, 'hearth', 'visit');
     if v_place->>'ok' = 'true' then v_me := v_place->'me'; end if;
   end if;
-  -- 1137 (c): the hero as the burn left it (rule 11); burst_mpts is null while the flame is dark
+  -- 1153 (c): the hero as the burn left it (rule 11); burst_mpts is null while the flame is dark
   return jsonb_build_object('ok', true, 'version', v_a->'version', 'item', p_item,
     'flame', jsonb_build_object('flame', v_fuel.flame, 'from_ms', floor(extract(epoch from v_start) * 1000)::bigint,
                                 'until_ms', floor(extract(epoch from v_end) * 1000)::bigint),

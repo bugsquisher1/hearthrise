@@ -36,7 +36,7 @@ export const FAMILY_FUELS = Object.freeze(['lamp_jelly', 'dry_husk', 'pithwood']
 
 /* ── THE NAMED FUELS (the sample of five, one per live ground; Tyler 10-25: "awesome") ─────────────────
    { flame (a FLAMES key), secs (how long the square burns its colour), chunk (the world sprite thrown) }. Any hero who holds one may
-   burn it: no Level is asked and no XP is paid (the old skill's gate and burst left with it, 1137 and the retirement). Where each
+   burn it: no Level is asked and no XP is paid (the old skill's gate and burst left with it, 1153 and the retirement). Where each
    drops: src/data/monsters.js. */
 const named = (flame, secs, chunk) => Object.freeze({ flame, secs, chunk });
 export const NAMED_FUELS = Object.freeze({

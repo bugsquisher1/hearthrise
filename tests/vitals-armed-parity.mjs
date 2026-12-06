@@ -84,7 +84,7 @@ async function arms(db, V, { log = true } = {}) {
   const cfg = (set) => db.exec(`update public.hr_tick_config set ${set} where id;`);
   /* THE TOWN CHANNEL IS THE HEARTH'S (bench cut, 09-crafting.md 4.17): no gather activity survives the cut, and the town channel the
      tick still judges is `artisan` (a Great Hearth fuel run), whose windows journal as `craft` (both judges map it). */
-  /* (the fuel runs left the game with the old Inner Flame skill, 1142: the inert channel is judged on the fixture rows, tests/_fuel-runs.mjs) */
+  /* (the fuel runs left the game with the old Inner Flame skill, 1162: the inert channel is judged on the fixture rows, tests/_fuel-runs.mjs) */
   await plantFuelRuns(db);
   const gact = (await one("select activity_id from public.hr_activities where kind = 'artisan' and activity_id like 'fuel\\_%' order by activity_id limit 1"))?.activity_id;
   if (!gact) throw harness('no Great Hearth fuel run in hr_activities');

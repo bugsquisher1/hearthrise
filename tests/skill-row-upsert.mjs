@@ -68,10 +68,10 @@ const UID = '000000cd-0000-4000-a000-0000000000cd';
 /* The skill that actually produced the incident. Any catalogue skill would do
    — what matters is that the row is missing — but naming the real one keeps
    the guard readable next to hr_rejections. */
-const LATE_SKILL = 'ranged';   // the incident skill (stonemason) was cut in the 2026-10-14 demolition, and Inner Flame (which joined after heroes existed) left with its retirement (1141-1142): the catalogue's four are combat skills, so the late one is Ranged with its row deleted (SKILL-4 grants Magic beside it)
+const LATE_SKILL = 'ranged';   // the incident skill (stonemason) was cut in the 2026-10-14 demolition, and Inner Flame (which joined after heroes existed) left with its retirement (1160-1162): the catalogue's four are combat skills, so the late one is Ranged with its row deleted (SKILL-4 grants Magic beside it)
 /* A skill whose row is LEFT ALONE, so the "existing row" arm is graded against
    a row that got there the ordinary way. */
-const SEEDED_SKILL = 'defense';   // mining left hr_skills with the bench cut (1079), Inner Flame with its retirement (1141-1142): the combat skills stay
+const SEEDED_SKILL = 'defense';   // mining left hr_skills with the bench cut (1079), Inner Flame with its retirement (1160-1162): the combat skills stay
 const JUNK_SKILL = 'definitely_not_a_skill_zzz';
 
 export async function guard() {

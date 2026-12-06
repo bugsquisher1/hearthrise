@@ -5215,7 +5215,7 @@ const DB_ARMS = {
     const h = await hunter(db, M, { party: [{ ...STRONG }, GRIEFER] });
     const [A, B] = UIDS; const [sA, sB] = h.sids;
     await db.query("delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot = 'shield'", [A]);
-    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1140) Keep full would burn the Bones B lives on in the
+    /* (lane/cloud-company-flame) the race is the cover's: on the lit company flame (1158) Keep full would burn the Bones B lives on in the
        windows before it, so both companies stoke Off (a player's own choice), and the fire's share of a thin purse is the designer's
        (HANDOFFS 2026-12-05 lane/cloud-company-flame item 3) */
     for (const u of [A, B]) {

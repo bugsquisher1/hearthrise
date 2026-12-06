@@ -3,7 +3,7 @@
 //
 // The old Inner Flame skill and its everyday fuel runs (`fuel_<item>`, a town activity at the Great Hearth) left the game
 // together (09-crafting.md 4.13 row 3, 4.17; 21-flame-temper-imbue-loot.md section 1.8 step 5): src/data/recipes.js is gone,
-// hr_activities holds no `fuel_*` row (1142) and the edge's index is empty (supabase/functions/hr-accrue/catalogue.js
+// hr_activities holds no `fuel_*` row (1162) and the edge's index is empty (supabase/functions/hr-accrue/catalogue.js
 // FUEL_RUNS), so no client can start or be paid for one. tests/retired-flame-skill.mjs keeps it that way.
 //
 // THE MACHINERY STAYS INERT until its own retirement (HANDOFFS 2026-12-05, owed): src/core/artisan-sim.js, the edge's
@@ -49,7 +49,7 @@ export const FIXTURE_FUEL_RUNS = indexFuelRuns(FIXTURE_ARTISAN);
 
 /** The same rows planted in a REPLAYED test database (never production): the skill row, its 17 `hr_activities` rows and
     the town's hearth host, as the last catalogue held them, so the inert SQL town path still has a pointer to settle.
-    Idempotent: a chain cut before 1142 already holds them. */
+    Idempotent: a chain cut before 1162 already holds them. */
 export async function plantFuelRuns(db) {
   const rows = FIXTURE_ARTISAN[FUEL_SKILL].map((r) => ({ id: r.id, req: r.req }));
   await db.query("insert into public.hr_skills (skill_id, name, cat) values ($1, 'Inner Flame', 'combat') on conflict do nothing", [FUEL_SKILL]);

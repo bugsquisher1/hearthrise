@@ -3,8 +3,8 @@
 --
 -- STATUS: supabase/migration-notes/1160-retire-flame-skill.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base, so after 1158-arm-inner-flame.sql
---   (the company flame lit in the same release; its HOLD is a release's, not an order's), and BEFORE 1142-retire-flame-skill-items-catalogue
---   (hr_skills loses `inner_flame`, hr_activities the `fuel_*` runs), 1143 (the Hearth's named-fuel rows without xp and req_lv) and 1144
+--   (the company flame lit in the same release; its HOLD is a release's, not an order's), and BEFORE 1162-retire-flame-skill-items-catalogue
+--   (hr_skills loses `inner_flame`, hr_activities the `fuel_*` runs), 1163 (the Hearth's named-fuel rows without xp and req_lv) and 1164
 --   (the Hearth's stands host no run). EDGE: the edge carrying this lane (catalogue.js FUEL_RUNS empty: every artisan pointer is refused)
 --   deploys BEFORE the apply, as every release's does.
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -29,7 +29,7 @@
 -- KEPT, inert, OWED to the artisan channel's own retirement (HANDOFFS 2026-12-05 lane/cloud-retire-flame-skill): hr_apply's town-window
 -- path and its helpers (hr_hearth_fuel_of, hr_bench_makes, hr_hearth_errand, hr_resume_plan's artisan branch), the `bench_run` section,
 -- the world tick's channel machinery and hr_flame_skill_curve with hr_skill_level's flame branch (unreachable: hr_skills holds no
--- `inner_flame` after 1142, so the Level curve answers first). None can run: no artisan catalogue row is left to price.
+-- `inner_flame` after 1162, so the Level curve answers first). None can run: no artisan catalogue row is left to price.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- §0 PRECONDITIONS
@@ -56,7 +56,7 @@ begin
 end $pre$;
 
 -- §1 THE SKILL ROWS, JOURNALLED (nothing converts). Keyed on the id, never on "hr_skills no longer has it": hr_skills still holds
--- `inner_flame` when this file runs (1142 removes it), so that test would remove nothing and journal nothing. A retry finds nothing.
+-- `inner_flame` when this file runs (1162 removes it), so that test would remove nothing and journal nothing. A retry finds nothing.
 do $mig$
 declare r record; v_skills jsonb; v_slot int; v_accts int := 0;
 begin

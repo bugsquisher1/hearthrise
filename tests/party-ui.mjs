@@ -239,7 +239,7 @@ async function pureRules(M, base) {
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
 
   /* PI-TOWN (live v0.2.11, Andy: "no Stop line"): every town pointer the server holds (a training session: the Great Hearth's fuel
-     runs, the last artisan pointer, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill, and 1141 idles any) is named
+     runs, the last artisan pointer, retired with the old Inner Flame skill, lane/cloud-retire-flame-skill, and 1160 idles any) is named
      on the Inventory's Stop line and in the Characters window; nothing runs unseen. */
   await t('PI-TOWN', async () => {
     const at = (st) => ({ read: (k) => (k === 'state' ? st : null) });

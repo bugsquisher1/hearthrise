@@ -2,7 +2,7 @@
 -- supabase/migrations/1161-chest-signatures.sql — THE HEARTH CHEST FINDS ITS THREE SIGNATURES: a key of the Bronze lock may find #16
 --   Lamplighter's Robe, a key of the Gold lock #19 Lock-Keeper's Chain or #37 Lychgate Leggings, rolled on the server inside the open
 --   (lane/cloud-chest-signatures, systems as the designer, 2026-12-05; 20-v030-the-roads.md 1.3, 15-signature-candidates.md, the rule
---   src/core/chest-signatures.js, 13-security-list.md S-73).
+--   src/core/chest-signatures.js, 13-security-list.md S-78).
 --
 -- STATUS: supabase/migration-notes/1161-chest-signatures.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1159-chest-signatures-catalogue.generated.sql (hr_signature_chest_drops,
@@ -31,7 +31,7 @@
 -- The piece's unique kill key (the press key, the hero, the key index) is the second fence. A second apply finds both bodies at their own
 -- image (the marker) and restates the same text: byte-identical (tests/schema-drift.mjs).
 --
--- ── EXPLOIT SURFACE DELTA (ON THE PRE-EA SECURITY LIST: 13-security-list.md S-73) ──
+-- ── EXPLOIT SURFACE DELTA (ON THE PRE-EA SECURITY LIST: 13-security-list.md S-78) ──
 -- A Signature is tradeable value (the market's top). No client verb, argument, grant or readable table is added: the client still names a
 -- chest, a key, a count, the stokes and a press key, each checked as before. Which Signature, its base, its item Level and the dice come from
 -- the server's catalogue and the server's secret seed; nothing the client sends reaches them. The lock that rolls is the key row's own id, so

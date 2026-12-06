@@ -68,7 +68,7 @@ const one = async (db, sql, params) => { const r = await db.query(sql, params); 
 const exec = (db) => async (text, params) => { await db.exec('set role hr_engine'); try { return (await db.query(text, params)).rows; } finally { await db.exec('reset role'); } };
 
 /* the plan and held step (trait-pieces-db's), the switches, each account's fire and stoke rule, set before anyone enters */
-/* CHAIN: the chain's own switches, untouched (as production holds them once 1136 and 1140 are applied); false: both turned off */
+/* CHAIN: the chain's own switches, untouched (as production holds them once 1136 and 1158 are applied); false: both turned off */
 const CHAIN = null;
 const fixture = ({ lit = false, keep = 'full', start = START_MPTS, flags = [] }) => async ({ db, uids, asUser, one: q, idem: id }) => {
   for (const uid of uids) {

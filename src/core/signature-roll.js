@@ -5,7 +5,7 @@
 //
 // It runs only when its caller hands the engine a `signatureDrops` (combat-sim.js simulateHuntInstance ctx.signatureDrops), which the edge
 // builds only from the server's read with its `signatures` switch on (hunt-settle.js signatureDropsOf). With none, nothing here is called
-// and not one die is drawn. The server re-proves every piece it lands (1155-signature-drops.sql, its catalogue 1137).
+// and not one die is drawn. The server re-proves every piece it lands (1155-signature-drops.sql, its catalogue 1154).
 //
 // THE DESIGNER'S RULES (lane/cloud-signatures-drop):
 //   WHERE   a Signature rolls only on the kill of its home monster on its drop row's ground (SIGNATURE_DROPS[id].ground), an OPEN ground on

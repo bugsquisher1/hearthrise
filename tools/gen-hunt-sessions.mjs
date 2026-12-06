@@ -210,7 +210,7 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* THE OLD INNER FLAME'S REGEN, RETIRING (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): the two rows keep the
    values the data held (FLAME_REGEN, gone from src/data/core-model.js), so this tool still writes the APPLIED 1069 catalogue byte for byte
    (--check). Their one reader, hr_regen_permille through hr_vitals_of, is retired by 1153-retire-old-flame-regen.sql, which also deletes
-   the two rows. The next forward catalogue this tool writes comes after 1137 in the apply order: drop this object then, and the rows
+   the two rows. The next forward catalogue this tool writes comes after 1153 in the apply order: drop this object then, and the rows
    leave its full replace with it. */
 const RETIRING_LIMITS = Object.freeze({ flame_regen_max_permille: 1000, flame_regen_k: 50 });
 /* THE LEVEL CURVE'S OWN ROWS (lane/b-level-curve, 2026-10-27): the Level curve leaves hr_hunt_limits (level_quartic /

@@ -243,10 +243,7 @@ export const SIGNATURES = Object.freeze({
     home: { kind: 'monster', id: 'greened_pikeman' }, best: { seat: 'healer', ground: 'muster_barrows' },
     tip: 'Green Sickness: your next Greater Mend heals 30% more',
     reacts: [{ on: 'cast', of: 'green_sickness', do: 'boon', to: 'self', status: 'steeped' }] }),
-  /* UNDERTOW'S (lane/cloud-signatures-drop; 23-spell-audit.md item 4 and its table: #22 was Undertow's, "Undertow vs Sick", before batch 3
-     made it the alone rule, and both act only alone). The move is ruled cut into an alone rule on Green Sickness (23 item 4, owed: engine,
-     catalogue and bar); until it is, the live move keeps its Signature (CC-5), and the cut drops this tag (CC-6 holds a move to a live one) */
-  slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots', move: 'undertow',
+  slake_waders: sig({ id: 'slake_waders', n: 22, name: 'Slake Waders', slot: 'boots',
     home: { kind: 'monster', id: 'mudlark' }, best: { seat: 'melee_dps', ground: 'the_slake' },
     tip: 'While you hunt alone: each kill heals you for 4% of max health',
     reacts: [{ on: 'kill', alone: true, do: 'heal', to: 'self', pm: 40 }] }),

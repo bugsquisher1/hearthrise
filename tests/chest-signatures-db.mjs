@@ -2,12 +2,12 @@
 // ════════════════════════════════════════════════════════════════════════
 // tests/chest-signatures-db.mjs — THE HEARTH CHEST FINDS ITS THREE SIGNATURES ON THE SERVER'S DICE, ONCE A KEY, JOURNALLED, DARK WITH
 //   ITS SWITCH, AND NEVER #40 (1159-chest-signatures-catalogue.generated.sql, 1161-chest-signatures.sql; lane/cloud-chest-signatures,
-//   systems, 2026-12-05; 20-v030-the-roads.md 1.3, the rule src/core/chest-signatures.js, 13-security-list.md S-73). On the replayed chain.
+//   systems, 2026-12-05; 20-v030-the-roads.md 1.3, the rule src/core/chest-signatures.js, 13-security-list.md S-78). On the replayed chain.
 //
 //   node tests/chest-signatures-db.mjs            the guard
 //   node tests/chest-signatures-db.mjs --mutate   the proof: each planted SQL defect turns its arm red (--mutant=<part of a name>)
 //
-// THE MEASURE: the replayed chain (PGlite) with its own switches (1139 lights `signatures`), one probe hero a case in its own rolled-back
+// THE MEASURE: the replayed chain (PGlite) with its own switches (1156 lights `signatures`), one probe hero a case in its own rolled-back
 // transaction, the real verb (hr_chest_open) as that hero. The database's prng secret is random every replay, so each case reads the
 // hero's own stream first and picks the key indexes it needs (chest_luck.opens is the index the next key takes).
 //   CS-DATA     the server's rows are the data's (src/core/chest-signatures.js chestHomes: lock, Signature, slot, base, item Level, chance);
@@ -26,7 +26,7 @@
 //   CS-NEVER    Platinum and Silver keys at indexes a Gold key would find on: nothing, no roll recorded, never #40
 //
 // mutant-anchors: supabase/migrations/1161-chest-signatures.sql supabase/migrations/1159-chest-signatures-catalogue.generated.sql
-// ci-step: in-page-9 | Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1142)
+// ci-step: in-page-9 | Hearth Chest Signatures - the server's dice, once a key, journalled, dark, forged refused, never the Cloak (1161)
 // ci-run: node tests/chest-signatures-db.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/chest-signatures-db.mjs --mutate
 // Exit: 0 green · 1 red · 2 harness.

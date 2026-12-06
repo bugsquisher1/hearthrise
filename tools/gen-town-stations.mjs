@@ -43,7 +43,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lane/b-havora-polish, APPLIED 10-26; 2027-01-31: the Hearth's fuel stands host Inner Flame, which replaced Prayer,
    lane/b-inner-flame, APPLIED 10-27; 2027-02-09: the kitchen's stands at its cook fires first, lane/a-first-hour-leftovers;
    2027-02-23: a new hero's first stands beside the Great Hearth, lane/b-0284-return, APPLIED 11-03; 1086-bench-cut-town-stations: the bench cut's hosts out, 09-crafting 4.17, lane/bench-cut-assembled,
-   APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1144-retire-flame-skill-town-stations:
+   APPLIED 12-05: no gathering node or trade skill stands a hero anywhere, every station, stand and prop kept; 1164-retire-flame-skill-town-stations:
    the Hearth's fuel stands host nothing, the old Inner Flame skill and its fuel runs retired, lane/cloud-retire-flame-skill, STAGED). */
 export const OUT_FILE = '1164-retire-flame-skill-town-stations.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);

@@ -9,11 +9,11 @@
 -- lock finds, read by hr_chest_open only (1161-chest-signatures.sql): hr_signature_chest_drops (3 rows on 2 locks), rewritten
 -- whole. chance_ppm is the rule's (src/core/chest-signatures.js): a key's hours (the family's week over its opens: bronze 11.67 h, gold 11.67 h) over
 -- a Signature's 45 h, each row its own share of one draw a key. Signatures homed on a chest with no drop row never drop: hearth_masons_cloak.
--- ORDER: 1141 in its name, before 1161-chest-signatures.sql (its reader). Safe on either side of 1156-arm-signatures.sql: nothing
--- reads it until 1142. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
+-- ORDER: 1159 in its name, before 1161-chest-signatures.sql (its reader). Safe on either side of 1156-arm-signatures.sql: nothing
+-- reads it until 1161. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
 -- begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
--- SECURITY LIST as the bounds of S-73 (what a chest's Signature may be and how often, 13-security-list.md).
+-- SECURITY LIST as the bounds of S-78 (what a chest's Signature may be and how often, 13-security-list.md).
 -- REVERSIBLE: drop the table (after 1161-chest-signatures.sql's open is restated without it).
 -- ════════════════════════════════════════════════════════════════════════
 

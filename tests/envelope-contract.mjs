@@ -766,7 +766,7 @@ const DB_MUTANTS = [
   ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
-  /* (lane/cloud-company-flame) the lit `flame` section (1140): a renamed luck reads as none */
+  /* (lane/cloud-company-flame) the lit `flame` section (1158): a renamed luck reads as none */
   ['flame', 'public.hr_flame_view(uuid,integer)', "'luck_pm', public.hr_flame_luck_pm(v_h),", "'luckpm', public.hr_flame_luck_pm(v_h),"],
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],

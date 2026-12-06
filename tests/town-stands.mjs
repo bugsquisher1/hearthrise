@@ -216,7 +216,7 @@ async function rules(db) {
   const fw = fresh && (fresh.walkers || []).find((w) => w.id === V && w.slot === 0);
   if (!cw || cw.name !== 'Stand 6' || !fw || fw.name !== 'Renamed Six')
     fail('TS-2 a walker\'s look is not the minute-old one, then the new one: ' + JSON.stringify(cw && cw.name) + ' then ' + JSON.stringify(fw && fw.name));
-  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1141-1144) and the hosting machinery is inert until its own
+  /* the Great Hearth's fuel run: it retired with the old Inner Flame skill (1160-1164) and the hosting machinery is inert until its own
      retirement, so its catalogue rows and the Hearth's host are the fixture's (tests/_fuel-runs.mjs, planted above) */
   await work(db, V, 0, 'artisan', 'fuel_bones');
   const moved = await view(db, V, 0, W.x, W.y);      // its own pending change first: `me` is its new stand at once

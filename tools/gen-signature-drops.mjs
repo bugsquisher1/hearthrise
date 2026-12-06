@@ -207,10 +207,10 @@ export function buildChestSql(rows, d) {
 -- whole. chance_ppm is the rule's (src/core/chest-signatures.js): a key's hours (the family's week over its opens: ${kh}) over
 -- a Signature's ${H} h, each row its own share of one draw a key. Signatures homed on a chest with no drop row never drop: ${never.join(', ') || 'none'}.
 -- ORDER: ${OUT_CHEST_NAME.slice(0, 4)} in its name, before 1161-chest-signatures.sql (its reader). Safe on either side of 1156-arm-signatures.sql: nothing
--- reads it until 1142. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
+-- reads it until 1161. Idempotent: the table is made if missing and its rows rewritten whole, so a second apply is byte-identical. No
 -- begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. A catalogue table, RLS on, no policy, no grant to any client role. No value moves here. ON THE PRE-EA
--- SECURITY LIST as the bounds of S-73 (what a chest's Signature may be and how often, 13-security-list.md).
+-- SECURITY LIST as the bounds of S-78 (what a chest's Signature may be and how often, 13-security-list.md).
 -- REVERSIBLE: drop the table (after 1161-chest-signatures.sql's open is restated without it).
 -- ════════════════════════════════════════════════════════════════════════
 

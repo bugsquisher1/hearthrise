@@ -30,7 +30,7 @@
 --
 -- ── COST (100x players) ──────────────────────────────────────────────────────
 -- Per settle: each member's worn-Signature read (one indexed probe, as before but lit). A window that finds a Signature writes one row and
---   one journal row (1138's COST: ~8,500 a day at 100x).
+--   one journal row (1155's COST: ~8,500 a day at 100x).
 --
 -- REVERSIBILITY: a later file sets the row back to false. Pieces stay where they are; with the switch off no Signature drops or plays.
 -- ════════════════════════════════════════════════════════════════════════

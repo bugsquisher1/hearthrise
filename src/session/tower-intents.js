@@ -21,7 +21,7 @@
 //                                                                         a different one. Refuses no_key, week_limit { family, used, limit },
 //                                                                         chest_not_ready, in_hunt,
 //                                                                         bag_full, feature_off; ok answers { opens, haul, cinders_spent },
-//                                                                         each open naming the Signature its key found (1142) or none
+//                                                                         each open naming the Signature its key found (1161) or none
 //   saveStokes(account, cs, key, stokes)           hr_chest_stoke_default the hero's default stokes for one kind of key (moves no value)
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';

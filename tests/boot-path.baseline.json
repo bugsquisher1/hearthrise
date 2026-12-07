@@ -1686,6 +1686,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809070,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/ground-variety: the ground dressing rows (src/data/world/dressing: dress.js and twelve per-ground row files, about 3.4 KB gzip) are map data the map index lays among every hunt map's props at module load, so they sit in the town stage's static graph with the maps themselves; data rows, nothing an import() could carry without making WORLD_MAPS async"
       }
     ]
   }

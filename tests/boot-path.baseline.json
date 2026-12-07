@@ -1846,6 +1846,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/house-clarity merged (Upgrade House shows only the next size, room buttons say Upgrade Room / Build Room)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 829504,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/party-next-choice merged (every own hero's end card has the party press, Town/Home moves the party: src/app/party-move.js)"
       }
     ]
   }

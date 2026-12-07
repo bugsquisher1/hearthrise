@@ -27,13 +27,17 @@
 //                  server's to remove; a block made on this device hides that
 //                  player here at once too (`hidden`).
 //   hr_town_move   this character's OWN steered tile, goal tile and facing — at
-//                  most one per publishMinMs, re-sent every keepaliveMs while it
-//                  stands off its stand (_keepaliveDue), and one leave (null map)
-//                  on show(null) or destroy(). Nothing is published before the
+//                  most one per publishMinMs when it CHANGED, and one leave (null
+//                  map) on show(null) or destroy(). Nothing is published before the
 //                  server's stand is known (`me`): the hero starts there, never
 //                  on a tile of the client's choosing.
-//   hr_town_here   a PARKED character (not on screen, still in town) is present:
-//                  every keepaliveMs, no tile; the answer is its stand.
+//   hr_town_here   THE KEEPALIVE, ONE AN ACCOUNT (src/session/town-here.js): a PARKED
+//                  character (not on screen, still in town), and the viewed one
+//                  standing still where the server holds it while it stands off its
+//                  stand or nothing draws its town (_keepaliveDue), is present: every
+//                  keepaliveMs (keepaliveAwayMs behind a hidden page, held 90 s by the
+//                  server), no tile, every such hero of the account in ONE call; the
+//                  answer is each one's stand.
 //   hr_town_go     send the body to a counter or back to its work (go(station)).
 //   hearth()       the colour the Great Hearth's fire burns now (a named fuel,
 //                  2027-01-31-inner-flame.sql: hr_town_view `hearth`), on this
@@ -47,6 +51,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { TOWN_PRESENCE, TOWN_DIRS } from '../data/town-presence.js';
 import { dyeKeyOf, glowKeyOf } from '../data/outfits.js';
+import { TownHere } from './town-here.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAP_ID = /^[a-z0-9_]{1,40}$/;
@@ -146,6 +151,7 @@ export class TownPresence {
    * @param {{setTimer?: Function, clearTimer?: Function}} [o.timers]  interval timers (tests)
    * @param {() => number} [o.now]       ms clock
    * @param {object} [o.limits]          TOWN_PRESENCE
+   * @param {TownHere} [o.here]          the account's one keepalive (town-here.js); one of its own when made alone
    */
   constructor(o) {
     this._server = o.server;
@@ -181,7 +187,10 @@ export class TownPresence {
     this._listeners = new Set();
     this._dead = false;
     this._parked = false;     // not on screen, still standing in town (another character is viewed)
-    this._hereAt = -Infinity; // the last parked keepalive
+    this._hereAt = -Infinity; // the last keepalive (the account's: town-here.js sets it)
+    /* THE KEEPALIVE IS THE ACCOUNT'S (town-here.js): every hero due on a map in one hr_town_here */
+    this._herald = o.here || new TownHere({ server: o.server, now: this._now, limits: this.limits });
+    this._offHerald = this._herald.join(this);
     this._drawnAt = -Infinity;            // the last frame that asked for the people (walkers())
     this._readAskedAt = -Infinity;        // the last read asked
     this._heard = null;                   // what the last answer said (_quietAfter)
@@ -227,44 +236,79 @@ export class TownPresence {
        shows it is the client's guess (the map's start), never a tile to tell anyone */
     if (!this.me()) return false;
     this._want = place;
-    return this._flush(false);
+    return this._stamp();
   }
 
-  _flush(keepalive) {
+  /* THE VIEWED HERO TELLS THE SERVER ONE THING A TURN (a frame's publish, the poll's tick): a place the server does not hold yet
+     (_flush), else, standing where it holds it, that it is still there once a keepalive is due (the account's: here()). */
+  _stamp() {
+    if (this._flush()) return true;
+    if (this._keepaliveDue(this._now())) this.here();
+    return false;
+  }
+
+  /* A CHANGED PLACE IS PUBLISHED (hr_town_move), at most one per publishMinMs; one the server already holds is never sent again
+     here: standing still, the hero rides the account's keepalive (here()). A publish lost on the way leaves `_sent` behind `_want`,
+     so the next frame or tick sends it again. */
+  _flush() {
     const p = this._want;
-    if (!p || this._sending || !this._map) return false;
+    if (!p || this._sending || !this._map || samePlace(p, this._sent)) return false;
     const now = this._now();
-    const since = now - this._sentAt;
-    if (since < this.limits.publishMinMs) return false;
-    if (samePlace(p, this._sent) && !(keepalive || this._keepaliveDue(now))) return false;
+    if (now - this._sentAt < this.limits.publishMinMs) return false;
     this._sending = true;
     this._sentAt = now;
-    /* LOST ON THE WAY (no word from the server): asked again one poll on, inside the 30 s a steered tile lasts */
-    const lost = () => { this._sentAt = now - this.limits.keepaliveMs + this.limits.pollMs; };
     this._server.rpc('hr_town_move', { p_slot: this._slot, p_map: p.map, p_x: p.x, p_y: p.y, p_gx: p.gx, p_gy: p.gy, p_dir: p.dir })
       .then((ans) => {
-        if (!ans || !ans.ok) { lost(); return; }
+        if (!ans || !ans.ok) return;
         const b = ans.body;
         if (!b || b.ok !== true || b.off) return;
         this._out = true;
         /* left town (or closed) while this was in flight: the body it placed goes too */
         if (this._dead || this._map !== p.map) this._leave(); else this._sent = p;
-      }, lost)
+      }, () => {})
       .finally(() => { this._sending = false; });
     return true;
   }
 
-  /* DOES THE SERVER NEED TELLING THE HERO STILL STANDS HERE? A publish re-stamps two things (hr_town_bodies_at): the body's
-     presence and its steered tile. A read stamps the presence too (hr_town_view: "a read is a keepalive"), and when a steered
-     tile runs out the server answers the stand. So a hero ON ITS STAND in a town being read has nothing left to say (panel
-     10-31: 6 writes a minute from a player doing nothing). Off its stand, or in a town nobody reads (a hidden tab), it says so. */
+  /* DOES THE SERVER NEED TELLING THE HERO STILL STANDS HERE? A stamp (a publish or a keepalive) holds two things
+     (hr_town_bodies_at): the body's presence and its steered tile. A read stamps the presence too (hr_town_view: "a read is a
+     keepalive"), and when a steered tile runs out the server answers the stand. So a hero ON ITS STAND in a town being read has
+     nothing left to say (panel 10-31: 6 writes a minute from a player doing nothing). Off its stand, or in a town nobody reads (a
+     hidden tab), it says so once a beat (the account's: town-here.js pace), standing where the server holds it. */
   _keepaliveDue(now) {
-    const p = this._want;
-    if (!p || now - this._sentAt < this.limits.keepaliveMs) return false;
-    const me = this.me();
-    const onStand = !!me && p.x === me.at[0] && p.y === me.at[1] && p.gx === p.x && p.gy === p.y;
+    return !!this._want && samePlace(this._want, this._sent) && now - this._stampAt() >= this._herald.pace() && this._unread(now);
+  }
+
+  /* Off its stand, or its town not drawn: nothing else tells the server it is still there. */
+  _unread(now) {
+    const p = this._want, me = this.me();
+    const onStand = !!me && !!p && p.x === me.at[0] && p.y === me.at[1] && p.gx === p.x && p.gy === p.y;
     return !(onStand && this._drawn(now));
   }
+
+  /* The last time the server heard this hero stands here: a publish or a keepalive. */
+  _stampAt() { return Math.max(this._sentAt, this._hereAt); }
+
+  /** The slot this presence speaks for (the account's keepalive names it). */
+  get slot() { return this._slot; }
+
+  /* THE ACCOUNT'S KEEPALIVE ASKS (town-here.js): the map to stamp this hero on now, or null. `half`: how old its last stamp must be
+     to ride a beat another hero started (half the beat: the heroes fall into one); -Infinity when the page just went away. */
+  _hereMap(now, half) {
+    if (this._dead || !this._map || now - this._stampAt() < half) return null;
+    if (this._parked) return this._busy() ? null : this._map;
+    return this._want && samePlace(this._want, this._sent) && this._unread(now) ? this._map : null;
+  }
+
+  /* The keepalive's answer named this hero's stand. */
+  _heard(map, raw) {
+    if (this._dead || this._map !== map) return;
+    this._out = true;
+    this._noteMe(raw);
+  }
+
+  /* The keepalive brought no answer: asked again one poll on, inside the window a stamp lasts. */
+  _hereMissed(at, pace) { if (this._hereAt === at) this._hereAt = at - pace + this.limits.pollMs; }
 
   /* A frame asked for the people lately: this town is being read. */
   _drawn(now) { return now - this._drawnAt <= 2 * this.limits.pollMs; }
@@ -300,18 +344,11 @@ export class TownPresence {
     return true;
   }
 
-  /** A parked body is present (hr_town_here, no tile); the answer is its stand. */
+  /** This body is present (hr_town_here, no tile): the ACCOUNT's keepalive names it, with every hero of the account due on its map,
+      in one call (town-here.js); the answer is each one's stand (_heard). */
   here() {
-    const map = this._map;
-    if (!map || this._dead) return Promise.resolve(null);
-    this._hereAt = this._now();
-    return this._server.rpc('hr_town_here', { p_slot: this._slot, p_map: map }).then((ans) => {
-      const b = ans && ans.body;
-      if (!ans || !ans.ok || !b || b.ok !== true || b.off || this._dead || this._map !== map) return null;
-      this._out = true;
-      this._noteMe(b.me);
-      return this.me();
-    }, () => null);
+    if (!this._map || this._dead) return;
+    this._herald.ask();
   }
 
   /** Send the body to a station (a counter, the green), or back to its activity's place (null); the answer is its stand. */
@@ -358,10 +395,10 @@ export class TownPresence {
   _tick() {
     if (this._parked) {
       if (this._busy()) { this._leave(); return; }
-      if (this._now() - this._hereAt >= this.limits.keepaliveMs) this.here();
+      if (this._now() - this._stampAt() >= this._herald.pace()) this.here();
       return;
     }
-    if (this._keepaliveDue(this._now())) this._flush(true);
+    this._stamp();
     /* READ ONLY WHAT IS DRAWN (perf audit 10-23: 30 reads a minute with no town on screen): a frame asked lately */
     if (this._drawn(this._now()) && this._readDue()) this.read();
   }
@@ -495,6 +532,7 @@ export class TownPresence {
     if (this._timer !== null) this._clear(this._timer);
     this._timer = null;
     this._leave();
+    this._offHerald();
     this._dead = true;
     this._map = null;
     this._known = new Map();

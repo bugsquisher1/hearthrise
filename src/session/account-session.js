@@ -50,11 +50,17 @@
 //   townOf(slot)  that character's TownPresence (src/session/town-presence.js):
 //                 who else stands in its town and where, made when it opens,
 //                 left and destroyed when it closes
+//   ONE A BURST, NOT ONE A HERO (1181-presence-batch.sql): every open hero's display
+//                 residue leaves in one put (src/session/residue-put.js) and every
+//                 hero's town keepalive in one call (src/session/town-here.js),
+//                 slower behind a page hidden past awayAfterMs
 // ════════════════════════════════════════════════════════════════════════
 
 import { SESSION_CONFIG } from './config.js';
 import { CharacterSession } from './character-session.js';
 import { TownPresence } from './town-presence.js';
+import { ResiduePut } from './residue-put.js';
+import { TownHere } from './town-here.js';
 import { SCENE_MAPS } from '../data/world/maps/index.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
@@ -172,6 +178,9 @@ export class AccountSession {
     this._askAgain = 0; this._rosterWaits = false;   // the roster reads in a row that left a slot unknown; one more is waiting
     this._away = false;        // the page has been hidden longer than awayAfterMs
     this._awayTimer = null;
+    /* ONE A BURST, NOT ONE A HERO: the account's residue writer and its town keepalive (1181-presence-batch.sql) */
+    this._residue = new ResiduePut({ server: this.server, setTimer: this._timers.setTimer, clearTimer: this._timers.clearTimer, now: this._timers.now });
+    this._here = new TownHere({ server: this.server });   // on the TownPresences' own clock (Date.now)
   }
 
   /**
@@ -192,6 +201,8 @@ export class AccountSession {
     this._away = on;
     for (const cs of this._chars.values()) cs.setAway(on);
     if (this.social) this.social.setAway(on);
+    /* the town bodies stay (playing is standing in town, Tyler 10-19), held by the server between slower keepalives */
+    this._here.setAway(on);
   }
 
   /* A hero's record moved to a new server version: tell this login's other tabs the version (and the wallet's), once a version. */
@@ -406,7 +417,7 @@ export class AccountSession {
     if (!uid || this._ending) return { ok: false, reason: 'signed_out' };
     /* A PARTY NUDGE (2027-02-11-party-nudge.sql) on the hero's topic is no frame: it carries no state, only "read yourself". */
     const channel = this._channel ? (topic, onMsg, onStatus) => this._channel(topic, (m) => (m && m.t === 'nudge' ? this._nudged(slot) : onMsg(m)), onStatus) : null;
-    const cs = new CharacterSession({ slot, uid, server: this.server, intents: this.intents, channel,
+    const cs = new CharacterSession({ slot, uid, server: this.server, intents: this.intents, channel, residue: this._residue,
       setTimer: this._timers.setTimer, clearTimer: this._timers.clearTimer, now: this._timers.now, viewed: this.viewed === null || this.viewed === slot });
     /* The storage is the ACCOUNT's (2026-11-27-account-depot.sql): a move on one character re-reads the others. */
     cs.onShared = (kind, from) => this._sharedChanged(kind, from);
@@ -464,7 +475,7 @@ export class AccountSession {
        station, else the town's idle place; 2027-01-28-town-stands.sql), while it is not hunting. */
     this._towns.set(slot, new TownPresence({ server: this.server, slot, self: () => this.userId,
       hidden: (id) => !!(this.social && this.social.blocks && this.social.blocks.has(id)),
-      busy: () => huntOpenIn(cs.read('hunt')), town: SCENE_MAPS.town,
+      busy: () => huntOpenIn(cs.read('hunt')), town: SCENE_MAPS.town, here: this._here,
       timers: this._timers.setInterval ? { setTimer: this._timers.setInterval, clearTimer: this._timers.clearInterval } : null }));
     this._towns.get(slot).stand();
     if (this.viewed === null) this.viewed = slot;

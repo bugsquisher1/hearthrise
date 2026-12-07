@@ -252,7 +252,7 @@ async function stub(page, s, fonts) {
     if (name === 'hr_load' && s.unnamedSlot1 && body.p_slot === 1) return json({ ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] });
     if (name === 'hr_load') return json(named(s.next(), body.p_slot));
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, named(s.next(), body.slot)));
-    if (name === 'hr_put_client_state') { s.residue = Object.assign({}, s.residue, body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { s.residue = Object.assign({}, s.residue, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): a case's cards read (its seeded residue coach.read) are the account's now; marks join them as a union */
     if (name === 'hr_account_coach') {
       if (!s.coach) { const c = s.residue && s.residue.coach; s.coach = { read: c && Array.isArray(c.read) ? c.read.slice() : [], taught: [], v: 1 }; }

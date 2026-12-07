@@ -586,12 +586,14 @@ export function createAlertCenter(account, opts) {
     },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a
-        closed summary, a moved window) go now, on a fetch that outlives the page. `hidden`: only hidden, it may yet flicker back (flushResidue). */
+        closed summary, a moved window) go now, on a fetch that outlives the page. `hidden`: only hidden, it may yet flicker back (flushResidue).
+        Every hero is stamped first: the first flush carries the whole account's residue in one put (src/session/residue-put.js). */
     leaving({ hidden = false } = {}) {
       hiding = hidden;
       noteLeft(hidden ? 'hidden' : 'closed');
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
-      for (const cs of account.characters()) { stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }
+      for (const cs of account.characters()) stampAway(cs, true);
+      for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
       for (const cs of account.characters()) returning.add(cs.slot);
     },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },

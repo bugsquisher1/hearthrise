@@ -50,7 +50,7 @@ async function stub(page, s) {
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_put_client_state') { try { Object.assign(s.residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); } catch { /* kept */ } return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { try { Object.assign(s.residue, ...Object.values(JSON.parse(r.request().postData() || '{}').p_puts || {})); } catch { /* kept */ } return json({ ok: true }); }
     if (name === 'hr_account_coach') return json({ ok: true, read: [], taught: [], v: 0 });
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(s.env)), { version: ++s.version, ok: true, client_state: clone(s.residue) }));
     return json({ ok: true });

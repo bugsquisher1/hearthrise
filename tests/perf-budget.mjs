@@ -707,7 +707,7 @@ async function scenario(o) {
     await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
       const name = r.request().url().split('?')[0].split('/').pop();
       let args = null; try { args = r.request().postDataJSON(); } catch (e) { args = null; }
-      asked.push([Date.now(), name, name === 'hr_put_client_state' && !!(args && args.p_patch && args.p_patch.awaySeen)]);
+      asked.push([Date.now(), name, name === 'hr_put_client_states' && !!(args && args.p_puts && Object.values(args.p_puts).some((p) => p && p.awaySeen))]);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(srv.answer(name, args)) });
     });
     const cdp = o.browser === 'chromium' ? await ctx.newCDPSession(page) : null;

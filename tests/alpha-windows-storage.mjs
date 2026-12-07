@@ -338,7 +338,7 @@ async function checks(overrides, shots, opts) {
           await page.click(W + '.hw-cat[data-cat="material"]');
           await page.selectOption(W + '[data-hs-act="sort"]', 'count');
           await page.waitForTimeout(1900);
-          const views = sent(s, 'hr_put_client_state').map((c) => c.body.p_patch && c.body.p_patch.storeView).filter(Boolean);
+          const views = sent(s, 'hr_put_client_states').map((c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).storeView).filter(Boolean);
           const last = views[views.length - 1];
           if (!last || last.cat !== 'material' || last.sort !== 'count') fails.push('AW-23 the chip and sort were not put as storeView: ' + JSON.stringify(views));
           if (!(await reloadAndPlay(page))) fails.push('AW-23 the reload did not come back');

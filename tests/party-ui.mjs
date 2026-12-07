@@ -133,7 +133,7 @@ function fakeServer(o = {}) {
     st.calls.push([name, args]);
     if (st.onRpc) st.onRpc(name, args);
     if (name === 'hr_load') return { ok: true, status: 200, body: st.env[args.p_slot] ? next(args.p_slot) : { ok: false, error: 'no_character' }, closed: false };
-    if (name === 'hr_put_client_state') { st.residue[args.p_slot] = Object.assign(st.residue[args.p_slot] || {}, args.p_patch); return { ok: true, status: 200, body: { ok: true } }; }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(args.p_puts || {})) st.residue[slot] = Object.assign(st.residue[slot] || {}, p); return { ok: true, status: 200, body: { ok: true } }; }
     return { ok: true, status: 200, body: clone(st.reply) };
   };
   st.accrue = async (body) => { st.calls.push(['accrue', body]); return { ok: true, status: 200, body: Object.assign({ accrued: true }, next(body.slot)) }; };
@@ -1826,7 +1826,7 @@ async function stub(page, s) {
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     if (name === 'hr_load') return json(s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' });
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next(body.slot)));
-    if (name === 'hr_put_client_state') { Object.assign(s.residue[body.p_slot], body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     if (PARTY_RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, s.delayMs));
       return json(name === 'hr_hunt_party_start' && s.startReplies.length ? s.startReplies.shift() : name === 'hr_hunt_party_warn' && s.warnReplies.length ? s.warnReplies.shift()

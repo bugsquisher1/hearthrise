@@ -208,7 +208,7 @@ async function stub(page, s) {
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     if (name === 'hr_load') return json(s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' });
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next(body.slot)));
-    if (name === 'hr_put_client_state') { Object.assign(s.residue[body.p_slot], body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     return json({ ok: true });
   });
 }
@@ -499,8 +499,8 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
             if (card === 'forgotten') {
               await z.page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
               await z.page.waitForTimeout(400);
-              const puts = s7.calls.filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && Array.isArray(c.body.p_patch.huntSummaries));
-              if (!puts.length || puts[puts.length - 1].body.p_patch.huntSummaries.some((x) => x.id === s7.env[0].hunt.session_id)) fails.push('DP-7 [' + tag + '] CONTROL: the page left did not forget the summary\'s card');
+              const puts = s7.calls.filter((c) => c.name === 'hr_put_client_states').flatMap((c) => Object.values(c.body.p_puts || {})).filter((p) => Array.isArray(p.huntSummaries));
+              if (!puts.length || puts[puts.length - 1].huntSummaries.some((x) => x.id === s7.env[0].hunt.session_id)) fails.push('DP-7 [' + tag + '] CONTROL: the page left did not forget the summary\'s card');
               if ((await homeLine(z.page)) !== 1 || !(await z.page.evaluate((q) => !!document.querySelector(q), SUM))) fails.push('DP-7 [' + tag + '] CONTROL: the page come back to lost its summary or its line');
             }
             const reads = s7.calls.length;

@@ -397,7 +397,7 @@ async function runTests(M) {
     /* The put goes and the server echoes it, then a later copy has lost the card, so the record holds no card
        and only the recorder's own once-per-session rule can stop a second write. */
     await cs.flushResidue();
-    state = clone(calls.find((c) => c.name === 'hr_put_client_state').args.p_patch); v = 9;
+    state = clone(calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0]); v = 9;
     await cs.load();
     state = { huntSummaries: [] }; v = 10;
     await cs.load();
@@ -475,7 +475,7 @@ async function runTests(M) {
     eq(card && [card.lvFrom, card.lvTo, card.ups], [5, 8, [['melee', 3, 6]]], 'VIEWED: the card holds Level 5 to 8 and Melee 3 to 6');
     /* the page closed: the stamp is on the server (the put), a new page's first read is the ended hunt */
     await cs.flushResidue();
-    const put = calls.filter((c) => c.name === 'hr_put_client_state').map((c) => c.args.p_patch).find((p) => p.huntStart);
+    const put = calls.filter((c) => c.name === 'hr_put_client_states').map((c) => c.args.p_puts[0]).find((p) => p && p.huntStart);
     ok(put && put.huntStart.lv === 5, 'the stamp went to the server: ' + JSON.stringify(put && put.huntStart));
     const later = levelled(10, true, PAID, 8, 6); later.client_state = { huntStart: put.huntStart };
     const cs2 = sessionOn([], () => later);
@@ -650,7 +650,7 @@ async function runTests(M) {
     ok(await cs.load(), 'the re-read applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'the re-read dropped the card the put had not sent yet');
     ok(await cs.flushResidue(), 'the put goes');
-    ok(calls.some((c) => c.name === 'hr_put_client_state' && Array.isArray(c.args.p_patch.huntSummaries)), 'the put carries the card');
+    ok(calls.some((c) => c.name === 'hr_put_client_states' && Array.isArray(c.args.p_puts[0].huntSummaries)), 'the put carries the card');
   });
 
   /* HS-25 (in-page, flaky 2026-10-22): the debounced put went, and a re-read built BEFORE the server stored it
@@ -663,7 +663,7 @@ async function runTests(M) {
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');
     ok(await cs.flushResidue(), 'the put goes (nothing is pending after it)');
-    const put = calls.find((c) => c.name === 'hr_put_client_state').args.p_patch;
+    const put = calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0];
     v = 9;
     ok(await cs.load(), 'a re-read that predates the put applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'a re-read that crossed the put in flight dropped the card');

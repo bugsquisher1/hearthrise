@@ -397,7 +397,7 @@ async function pure(base) {
     const server = {
       rpc: async (name) => {
         if (name === 'hr_load') return answer({ ok: true, version: ++version, state: { gold: 1 }, client_state: clone(stored) });
-        if (name === 'hr_put_client_state') { puts++; return answer({ ok: true }); }
+        if (name === 'hr_put_client_states') { puts++; return answer({ ok: true }); }
         return answer({ ok: false, error: 'unknown' });
       },
       accrue: async () => ({ ok: false, status: 500, body: null, closed: false }),

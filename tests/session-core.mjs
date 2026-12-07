@@ -165,7 +165,7 @@ async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
   return {
     E: await import(u('src/session/envelope.js')),
-    R: await import(u('src/session/residue.js')),
+    R: await import(u('src/session/residue.js')), RP: await import(u('src/session/residue-put.js')),
     C: await import(u('src/session/character-session.js')),
     A: await import(u('src/session/account-session.js')), RO: await import(u('src/session/roster-read.js')),
     AC: await import(u('src/session/account-coach.js')),
@@ -220,7 +220,7 @@ function fakeServer(bySlot, o = {}) {
       calls.push([name, args]);
       if (o.closed) return { ok: false, status: 403, body: { code: 'hr_closed' }, closed: true };
       if (name === 'hr_load') return answer(bySlot[args.p_slot] || { ok: false, error: 'no_character' });
-      if (name === 'hr_put_client_state') return answer({ ok: true });
+      if (name === 'hr_put_client_states') return answer(o.putAnswer ? o.putAnswer(args) : { ok: true });
       if (name === 'hr_create_hero') return answer(args.p_name === 'Taken' ? { ok: false, error: 'name_taken' } : { ok: true, slot: args.p_slot, name: args.p_name, created: true });
       return answer({ ok: false, error: 'unknown' });
     },
@@ -395,7 +395,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -524,8 +524,8 @@ async function rules(M) {
     if (heardB !== 0 || heardA !== 1) return 'listeners are shared';
     if (a.record === b.record || a.read('state').gold !== 10 || b.read('state').gold !== 20) return 'records are shared';
     await a.flushResidue();
-    const puts = srv.calls.filter((c) => c[0] === 'hr_put_client_state');
-    return (puts.length === 1 && puts[0][1].p_slot === 0) || 'the residue put named the wrong slot';
+    const puts = srv.calls.filter((c) => c[0] === 'hr_put_client_states');
+    return (puts.length === 1 && Object.keys(puts[0][1].p_puts).join() === '0') || 'the residue put named the wrong slot: ' + JSON.stringify(puts.map((c) => c[1].p_puts));
   });
   /* RES-HIDE: a page being left sends what sits in the debounce; one only hidden, flickering, writes no oftener than the debounce did */
   await t('RES-HIDE', async () => {
@@ -534,7 +534,7 @@ async function rules(M) {
     let armed = 0;
     const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, channel: fakeHub().channel, setTimer: () => { armed++; return armed; }, clearTimer: () => {}, now: () => at });
     await cs.load();
-    const puts = () => srv.calls.filter((c) => c[0] === 'hr_put_client_state').length;
+    const puts = () => srv.calls.filter((c) => c[0] === 'hr_put_client_states').length;
     cs.setResidue('hudLayout', { desktop: { vitals: { visible: false } } });
     await cs.flushResidue({ keepalive: true, hidden: true });
     if (puts() !== 1) return 'hiding the page left the first write in the debounce';
@@ -569,23 +569,79 @@ async function rules(M) {
     let at = 1000;
     const cs = new C.CharacterSession({ slot: 0, uid: UID, server: link, channel: fakeHub().channel, setTimer: () => 1, clearTimer: () => {}, now: () => at });
     await cs.load();
-    const puts = () => sent.filter((s) => /hr_put_client_state/.test(s.url));
+    const puts = () => sent.filter((s) => /hr_put_client_states/.test(s.url));
     cs.setResidue('awaySeen', { s: 's-1', at: 5000, xp: 10 });
     const going = cs.flushResidue({ keepalive: true });
     /* nothing awaited: this is the handler's own turn */
     const now = puts();
-    if (now.length !== 1 || !now[0].keepalive || !now[0].body.p_patch.awaySeen) return 'the goodbye put was not on the wire when the handler returned: ' + JSON.stringify(now);
+    if (now.length !== 1 || !now[0].keepalive || !now[0].body.p_puts[0].awaySeen) return 'the goodbye put was not on the wire when the handler returned: ' + JSON.stringify(now);
     if (!(await going)) return 'the goodbye put was not answered ok';
     /* hidden inside the debounce: the stamp still goes (a phone's hidden tab may never run the timer) */
     at += 500;
     cs.setResidue('awaySeen', { s: 's-1', at: 6000, xp: 20 });
     cs.flushResidue({ keepalive: true, hidden: true });
     const hid = puts();
-    if (!(hid.length === 2 && hid[1].keepalive && hid[1].body.p_patch.awaySeen.at === 6000)) return 'a hidden page held the stamp back in the debounce: ' + JSON.stringify(hid);
+    if (!(hid.length === 2 && hid[1].keepalive && hid[1].body.p_puts[0].awaySeen.at === 6000)) return 'a hidden page held the stamp back in the debounce: ' + JSON.stringify(hid);
     /* an expired token is never sent: the goodbye then waits for a fresh one like any call */
     lasting = Object.assign({}, lasting, { expires_at: Math.floor(Date.now() / 1000) - 1 });
     await auth.refresh();
     return tokens.held() === null || 'an expired token was held: ' + tokens.held();
+  });
+  /* RES-ONE (1181-presence-batch.sql; hunt-wire 2026-12-07: a hide, a return or a stamp fired four puts, one a hero, 34% of the API
+     requests of a day): EVERY HERO'S RESIDUE OF A BURST IS ONE PUT. Three heroes of one account change their residue in one burst: one
+     hr_put_client_states names all three, after the ACCOUNT's debounce; a put that brought no answer hands every patch back and the next
+     put carries them all; a hero the server refused alone keeps its patch while the others go; a slot it names missing keeps nothing; a
+     page left stamps every hero, then its first goodbye carries the whole account in one keepalive put, in the caller's turn. */
+  await t('RES-ONE', async () => {
+    let putAnswer = null;
+    const srv = fakeServer({ 0: env(1, { account: { max_concurrent: 4 } }), 1: env(1, { account: { max_concurrent: 4 } }), 2: env(1, { account: { max_concurrent: 4 } }) }, { putAnswer: (a) => (putAnswer ? putAnswer(a) : { ok: true, bytes: {} }) });
+    const armed = [];
+    const tm = { setTimer: (fn, ms) => { armed.push({ fn, ms }); return armed.length; }, clearTimer: (h) => { if (armed[h - 1]) armed[h - 1].fn = null; } };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: fakeHub().channel, timers: tm });
+    for (const s of [0, 1, 2]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    const puts = () => srv.calls.filter((c) => c[0] === 'hr_put_client_states');
+    const settleTurn = () => new Promise((ok) => setTimeout(ok, 0));
+    const fire = async () => { const h = acc._residue._timer; const a = h ? armed[h - 1] : null; if (!a || !a.fn || a.ms !== CFG.SESSION_CONFIG.residueDebounceMs) return false; const fn = a.fn; a.fn = null; fn(); await settleTurn(); return true; };
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 70 + s * 10);
+    if (puts().length) return 'a put left inside the debounce';
+    if (!(await fire())) return 'the burst armed no put';
+    if (puts().length !== 1) return 'three heroes of one burst sent ' + puts().length + ' puts';
+    const one = puts()[0][1].p_puts;
+    if (Object.keys(one).sort().join() !== '0,1,2' || one[0].panelAlpha !== 70 || one[2].panelAlpha !== 90 || typeof puts()[0][1].p_idem !== 'string')
+      return 'the one put did not carry each hero its own patch under a key: ' + JSON.stringify(puts()[0][1]);
+    /* lost: every patch back, the next put carries them all */
+    putAnswer = () => ({ ok: false, error: 'boom' });
+    acc.character(0).setResidue('panelAlpha', 60); acc.character(1).setResidue('panelAlpha', 50);
+    if (await acc.character(1).flushResidue()) return 'a refused put answered ok';
+    putAnswer = null;
+    await acc.character(2).flushResidue();
+    const again = puts()[puts().length - 1][1].p_puts;
+    if (puts().length !== 3 || Object.keys(again).sort().join() !== '0,1' || again[0].panelAlpha !== 60) return 'a lost put did not hand its patches back to the next: ' + JSON.stringify(puts().map((c) => c[1].p_puts));
+    /* one hero refused alone keeps its patch; a missing slot keeps nothing */
+    putAnswer = () => ({ ok: true, bytes: {}, refused: { 1: 'state_too_large' }, missing: [2] });
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 40);
+    await acc.character(0).flushResidue();
+    putAnswer = null;
+    if (acc.character(0)._hasResidue() || !acc.character(1)._hasResidue() || acc.character(2)._hasResidue())
+      return 'after a put refusing one hero and missing another, the pending patches are ' + [0, 1, 2].map((s) => acc.character(s)._hasResidue());
+    await acc.character(1).flushResidue();
+    /* the goodbye: every hero stamped, then one keepalive put, on the wire before the handler's turn ends */
+    const before = puts().length;
+    for (const s of [0, 1, 2]) acc.character(s).setResidue('awaySeen', { s: 's-1', at: 7000 + s, xp: s });
+    for (const s of [0, 1, 2]) acc.character(s).flushResidue({ keepalive: true });
+    const bye = puts().slice(before);
+    if (bye.length !== 1 || Object.keys(bye[0][1].p_puts).sort().join() !== '0,1,2') return 'the goodbye of three heroes was ' + bye.length + ' put(s): ' + JSON.stringify(bye.map((c) => Object.keys(c[1].p_puts)));
+    await settleTurn();
+    return puts().length === before + 1 || 'the goodbye sent more puts after its turn';
+  });
+  /* RES-PACK: a goodbye the browser would refuse as one keepalive (over its 64 KB) leaves as several it takes, each hero whole. */
+  await t('RES-PACK', () => {
+    const big = (n) => ({ huntSummaries: 'x'.repeat(n) });
+    const puts = RP.packPuts([[0, big(30000)], [1, big(30000)], [2, big(100)], [3, big(70000)]], RP.KEEPALIVE_BUDGET);
+    const sizes = puts.map((p) => JSON.stringify(p).length);
+    if (puts.length < 3 || puts.flatMap((p) => Object.keys(p)).sort().join() !== '0,1,2,3') return 'the puts did not carry each hero once: ' + JSON.stringify(puts.map((p) => Object.keys(p)));
+    if (sizes.some((n, i) => n > RP.KEEPALIVE_BUDGET && Object.keys(puts[i]).length > 1)) return 'a put over the keepalive budget carries more than one hero: ' + sizes;
+    return RP.KEEPALIVE_BUDGET < 64000 || 'the keepalive budget is over the browser\'s 64 KB';
   });
   await t('ISO-2', async () => {
     const srv = fakeServer({ 0: env(1), 1: env(1) });
@@ -2504,12 +2560,12 @@ async function rules(M) {
     o.session.setResidue('coach', { read: ['old_card'] });
     delete bySlot[0];
     await o.session.load();
-    const puts = srv.calls.filter((c) => c[0] === 'hr_put_client_state').length;
+    const puts = srv.calls.filter((c) => c[0] === 'hr_put_client_states').length;
     if (gone.length !== 1 || gone[0] !== 0 || acc.character(0)) return 'the tab kept a hero the server no longer holds: ' + JSON.stringify([gone, !!acc.character(0)]);
     await o.session.flushResidue();
     bySlot[0] = env(1);
     const again = await acc.open(0);
-    return (again.ok && srv.calls.filter((c) => c[0] === 'hr_put_client_state').length === puts) || 'the old hero\'s pending residue went out after it was gone';
+    return (again.ok && srv.calls.filter((c) => c[0] === 'hr_put_client_states').length === puts) || 'the old hero\'s pending residue went out after it was gone';
   });
   await t('NET-1', async () => {
     const urls = [];
@@ -3149,11 +3205,17 @@ const MUTANTS = [
   ['a roster answer that is no hero is taken, not read', 'src/session/character-session.js', "held && this._take(held, 'load') ? this._heldFor(heldMs) : this._reads.load();", "held ? Promise.resolve(this._take(held, 'load')) : this._reads.load();"],
   ['a roster answer is spent more than once', 'src/session/account-session.js', '    this._rosterReads.delete(slot);\n', ''],
   ['[tick-span] a mid-hunt verb refused settle_first is not caught up', 'src/session/catch-up.js', '    if (!catchingUp(ans) || !o.hunting()) return ans;', '    return ans;'],
-  ['[RES-HIDE] a flickering page writes on every hide', 'src/session/character-session.js', "if (hidden && !('awaySeen' in this._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) return false;", ''],
+  ['[RES-HIDE] a flickering page writes on every hide', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) {", 'if (false) {'],
+  ['[RES-ONE] every hero puts alone', 'src/session/residue-put.js', 'const puts = keepalive ? packPuts(rows, KEEPALIVE_BUDGET) : [Object.fromEntries(rows)];', 'const puts = rows.map(([slot, p]) => ({ [slot]: p }));'],
+  ['[RES-ONE] a lost put drops its patches', 'src/session/residue-put.js', '      if (cs) cs._keepResidue(patch);\n', ''],
+  ['[RES-ONE] a hero refused alone loses its patch', 'src/session/residue-put.js', "if (ok && !Object.prototype.hasOwnProperty.call(refused, slot)) continue;", 'if (ok) continue;'],
+  ['[RES-ONE] each hero keeps its own debounce', 'src/session/character-session.js', '    this._residue = o.residue || new ResiduePut(', '    this._residue = new ResiduePut('],
+  ['[RES-ONE] the goodbye waits for the turn: the first hero leaves alone', 'src/session/residue-put.js', '    if (keepalive) return this._send({ keepalive, hidden }).catch(() => false);\n', ''],
+  ['[RES-PACK] a goodbye over the keepalive cap goes as one plain put', 'src/session/residue-put.js', '    if (!cur || size + n > budget) {', '    if (!cur) {'],
   ['[RES-BYE] a goodbye put waits for a token behind the pagehide handler', 'src/session/server.js', 'let jwt = keep && o.held ? held() : null;', 'let jwt = null;'],
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
-  ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/character-session.js', "if (hidden && !('awaySeen' in this._pending) && ", 'if (hidden && '],
-  ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/character-session.js', "if (hidden && !('awaySeen' in this._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) return false;", "if (!('awaySeen' in this._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) return false;"],
+  ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && ", 'if (hidden && '],
+  ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt", "if (!heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt"],
   ['[tick-span] the catch-up retry reuses the refused key', 'src/session/catch-up.js', "() => server.rpc(name, { ...args, p_idem: newIdem() }, opt)", '() => server.rpc(name, args)'],
   ['[tick-span] the catch-up retries without settling first', 'src/session/catch-up.js', '    try { await o.catchUp(); } catch (e) { /* the retry\'s own answer says what the server holds */ }\n', ''],
   ['[tick-span] an engine intent\'s catch-up retry reuses the refused key', 'src/session/catch-up.js', 'const next = { ...body, intentId: newIdem() }; return server.accrue(next);', 'return server.accrue(body);'],

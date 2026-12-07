@@ -228,7 +228,7 @@ async function stubServer(page, o) {
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
     if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
-    if (o.puts && url.endsWith('/rpc/hr_put_client_state')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
+    if (o.puts && url.endsWith('/rpc/hr_put_client_states')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
     if (o.heroes) {   // a stateful account: { slot: name } heroes; hr_create_hero adds one, named (or names an `unnamed` one)
@@ -797,7 +797,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await f.page.addInitScript(() => {
           const real = window.fetch;
           window.__kept = [];
-          window.fetch = (u, i) => { if (String(u).endsWith('/rpc/hr_put_client_state')) window.__kept.push(!!(i && i.keepalive)); return real(u, i); };
+          window.fetch = (u, i) => { if (String(u).endsWith('/rpc/hr_put_client_states')) window.__kept.push(!!(i && i.keepalive)); return real(u, i); };
           let hidden = false;
           Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get: () => hidden });
           window.__hide = (on) => { hidden = on; document.dispatchEvent(new Event('visibilitychange')); };
@@ -880,7 +880,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         if (!name) return false;
         let raw = ''; for await (const c of req) raw += c;
         const body = JSON.parse(raw || '{}');
-        if (name === 'hr_put_client_state') { puts.push(body.p_patch); Object.assign(residue, body.p_patch); }
+        if (name === 'hr_put_client_states') for (const p of Object.values(body.p_puts || {})) { puts.push(p); Object.assign(residue, p); }
         if (name === 'hr_account_coach') {
           puts.push({ coach: body });
           for (const k of ['read', 'taught']) for (const id of (body['p_' + k] || [])) if (!coach[k].includes(id)) { coach[k].push(id); coach.v++; }

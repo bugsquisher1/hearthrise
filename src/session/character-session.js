@@ -12,7 +12,8 @@
 //   connect()          subscribe to the push topic; on every join one `hello` (hr-accrue {slot}) re-reads the whole state (hunting:
 //                      the hunt re-read does), so a gap is closed; a frame is the whole character at a
 //                      commit (envelope.js E2): it replaces the record like a load, never asks the engine
-//   setResidue(f, v)   a display preference: the residue changes at once, one hr_put_client_state per burst
+//   setResidue(f, v)   a display preference: the residue changes at once; the ACCOUNT's writer puts every hero's in one
+//                      hr_put_client_states a burst (residue-put.js; a session made alone has a writer of its own)
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
 //   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
 //   enterHunt(h, b, p) the go-hunting INTENT (hr_hunt_enter), re-read the same way
@@ -37,6 +38,7 @@ import { applyEnvelope, frameEnvelope, frameOfDelta, refusalEnvelope, withResidu
 import { createTimeline } from '../hunt-view/timeline.js';
 import { LiveLink } from './live-link.js';
 import { RESIDUE_FIELDS, sanitizeResidueField, unconfirmedResidue } from './residue.js';
+import { ResiduePut } from './residue-put.js';
 import { SESSION_CONFIG } from './config.js';
 import { edgeBody, edgeRead, withReceipt } from './edge-intents.js';
 import { leaveAskOf, pendingLeaveAt, clockEndAt, leaveCountdown, heardOf, closeInMs } from './hunt-leave.js';
@@ -77,6 +79,7 @@ export class CharacterSession {
    * @param {(t: any) => void} [o.clearTimer]
    * @param {() => number} [o.now]   the display clock (ms) the timeline plays on ([o.clock]: the one a live catch-up slice is timed on)
    * @param {object} [o.intents]  the account's intent ledger (default: the server link's)
+   * @param {ResiduePut} [o.residue]  the account's residue writer (residue-put.js): every hero's residue in one put a burst
    */
   constructor(o) {
     if (!Number.isInteger(o.slot) || o.slot < 0 || o.slot > SESSION_CONFIG.maxSlot) throw new RangeError('bad slot ' + o.slot);
@@ -92,12 +95,14 @@ export class CharacterSession {
     this._status = 'idle';
     this._listeners = new Set();
     this._leave = null; this._attempt = 0; this._retry = null;
-    this._residueTimer = null;
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
-    this._pending = {}; this._sent = {}; this._putAt = -Infinity;   // residue to put; put and not yet seen back (residue.js unconfirmedResidue); the last put
+    this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
     this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity;   // the push's last whole envelope (a delta's base), the last whole-frame ask
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
+    /* THE RESIDUE LEAVES THROUGH THE ACCOUNT'S ONE WRITER (residue-put.js): every hero's patch of a burst in one put */
+    this._residue = o.residue || new ResiduePut({ server: o.server, setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
+    this._offResidue = this._residue.join(this);
     this._poll = new HuntPoll({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), fire: () => this._huntPoll() });
     this._pace = new AskPacer({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), second: () => this.liveLink.afterCommit() });
     this._reads = new ReadGate({ read: () => this._loadOnce(), setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
@@ -564,24 +569,31 @@ export class CharacterSession {
     this._record = withResidue(this._record, field, value);
     this._pending[field] = sanitizeResidueField(field, value);
     this._emit('residue');
-    if (this._residueTimer) this._clearTimer(this._residueTimer);
-    this._residueTimer = this._setTimer(() => this.flushResidue(), SESSION_CONFIG.residueDebounceMs);
+    this._residue.soon();
     return true;
   }
 
-  /** Send the pending residue now (one put). `keepalive`: the put outlives the page (it is being left). `hidden`: the page is
-      only hidden, and one flickering in and out of view writes no oftener than the debounce: inside it, the armed timer sends. EXCEPT a
-      last-seen stamp (`awaySeen`): a phone's hidden tab may never run that timer, and the stamp keeps its own pace (away-recap.js LEAVE_EVERY_MS). */
-  async flushResidue({ keepalive = false, hidden = false } = {}) {
-    if (hidden && !('awaySeen' in this._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) return false;
-    if (this._residueTimer) { this._clearTimer(this._residueTimer); this._residueTimer = null; }
-    const patch = this._pending;
-    if (this._closed || !Object.keys(patch).length) return false;
-    this._pending = {}; this._sent = Object.assign({}, this._sent, patch); this._putAt = this._now();
-    const ans = await this._server.rpc('hr_put_client_state', { p_slot: this.slot, p_patch: patch, p_idem: newIdem() }, { keepalive });
-    if (!ans.ok && !this._closed) this._pending = Object.assign(patch, this._pending);   // kept for the next put
-    return ans.ok;
+  /** Send the pending residue now: this hero's and every other hero's of the account, in ONE put (residue-put.js). `keepalive`: the
+      put outlives the page (it is being left) and leaves in the caller's own turn. `hidden`: the page is only hidden, and one flickering
+      in and out of view writes no oftener than the debounce: inside it, the armed timer sends. EXCEPT a last-seen stamp (`awaySeen`): a
+      phone's hidden tab may never run that timer, and the stamp keeps its own pace (away-recap.js LEAVE_EVERY_MS). False when nothing
+      was put, or a patch did not land (it is kept for the next put). */
+  flushResidue({ keepalive = false, hidden = false } = {}) {
+    if (this._closed) return Promise.resolve(false);
+    return this._residue.flush({ keepalive, hidden });
   }
+
+  /* THE WRITER'S SIDE (residue-put.js): this hero's pending patch, taken as a put leaves (then put and not yet seen back), handed back
+     under any newer change when it did not land. */
+  _hasResidue() { return !this._closed && Object.keys(this._pending).length > 0; }
+  _residueHas(field) { return field in this._pending; }
+  _takeResidue() {
+    if (!this._hasResidue()) return null;
+    const patch = this._pending;
+    this._pending = {}; this._sent = Object.assign({}, this._sent, patch);
+    return patch;
+  }
+  _keepResidue(patch) { if (!this._closed) this._pending = Object.assign(patch, this._pending); }
 
   /** Leave the topic, cancel every timer, forget the record and the listeners. */
   close() {
@@ -589,7 +601,7 @@ export class CharacterSession {
     this._closed = true;
     this._dropChannel();
     if (this._retry) { this._clearTimer(this._retry); this._retry = null; }
-    if (this._residueTimer) { this._clearTimer(this._residueTimer); this._residueTimer = null; }
+    this._offResidue();
     this._poll.stop(); this._pace.stop(); this._reads.stop();
     this._record = null;
     this._pending = {}; this._sent = {};

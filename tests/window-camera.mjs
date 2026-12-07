@@ -124,7 +124,7 @@ async function stub(page, residue, perSlot) {
     const body = JSON.parse(r.request().postData() || '{}');
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* perSlot (WC-9): the account's heroes, each with the residue the server holds for it: { slot: {...} }, kept by every put */
-    if (perSlot && name === 'hr_put_client_state') { Object.assign(perSlot[body.p_slot], body.p_patch); return json({ ok: true }); }
+    if (perSlot && name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(perSlot[slot], p); return json({ ok: true }); }
     if (name === 'hr_load') {
       if (perSlot && !perSlot[body.p_slot]) return json({ ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) });
       return json(Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + body.p_slot, client_state: perSlot[body.p_slot] } : residue ? { client_state: residue } : {}));
@@ -750,7 +750,7 @@ async function townZoom(browser, base) {
   {
     const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 });
     const puts = [];
-    page.on('request', (r) => { if (r.url().includes('hr_put_client_state')) { try { puts.push(JSON.parse(r.postData() || '{}').p_patch); } catch (e) { puts.push(null); } } });
+    page.on('request', (r) => { if (r.url().includes('hr_put_client_states')) { try { puts.push(...Object.values(JSON.parse(r.postData() || '{}').p_puts || {})); } catch (e) { puts.push(null); } } });
     if (!up) fails.push('WC-8 the town did not mount');
     else {
       if ((await zoomNow(page)) !== 2) fails.push('WC-8 the desktop town opens at x' + (await zoomNow(page)) + ', want x2');

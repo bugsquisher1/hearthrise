@@ -126,9 +126,9 @@ async function pure(base) {
     const inits = [];
     const link = M.S.createServerLink({ url: 'https://nezapsylztqbbwuwembx.supabase.co', publishableKey: 'anon', token: () => 'jwt',
       fetch: async (u, init) => { inits.push(init); return { ok: true, status: 200, json: async () => ({ ok: true }), text: async () => '{"ok":true}' }; } });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { awaySeen: { at: 1 } } }, { keepalive: true });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { awaySeen: { at: 1 } } });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { big: 'x'.repeat(70000) } }, { keepalive: true });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { awaySeen: { at: 1 } } } }, { keepalive: true });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { awaySeen: { at: 1 } } } });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { big: 'x'.repeat(70000) } } }, { keepalive: true });
     const kept = inits.map((i) => !!(i && i.keepalive));
     if (kept.join() !== 'true,false,false') fails.push('B-17 the stamp was not sent on a fetch that outlives the page: ' + JSON.stringify(kept) + ' (want a keepalive put, a plain one, and one over 64 KB plain)');
   }

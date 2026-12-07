@@ -115,7 +115,7 @@ async function stub(page, s) {
       await new Promise((ok) => setTimeout(ok, s.countMs || 0));
       return json({ ok: true, at: s.env.now, quote: { ok: true, count: body.p_count, fee: 0, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
     }
-    if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     /* THE ACCOUNT'S COACH (1039-account-coach.sql): what was read and taught, a union of card ids, as the server keeps it */
     if (name === 'hr_account_coach') {
       const add = (have, more) => have.concat((Array.isArray(more) ? more : []).filter((x) => !have.includes(x)));

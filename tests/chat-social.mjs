@@ -939,7 +939,7 @@ async function stub(page, s) {
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* The residue the page put comes back in the envelope (CW-7: a size survives a reload). */
     const kept = () => ({ client_state: Object.assign({}, FIXTURE.client_state, s.residue) });
-    if (name === 'hr_put_client_state') { s.residue = Object.assign({}, s.residue, body.p_patch); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { s.residue = Object.assign({}, s.residue, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     const now = () => (s.town ? inTown(env(s.seats)) : env(s.seats));
     if (name === 'hr_load') return json(Object.assign(now(), kept(), { version: ++s.version }));
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, now(), kept(), { version: ++s.version }));
@@ -1017,6 +1017,9 @@ async function combatTab(browser, base, vp) {
    desktop screen comes up with Chat open at its home, the caret left in the World (B opens the bag, nothing typed); Enter gives its field
    the caret and leaves it open; its X closes it as ONE pick (residue chatOpen off) and a reload keeps it shut; Enter opens it again and the
    next reload has it open. A phone's screen comes up with no sheet. */
+/* every hero's residue of one burst rides one put (src/session/residue-put.js): what a put asked, merged */
+const putOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {}));
+
 async function startOpen(browser, base) {
   const fails = [];
   const enter = async (page) => {
@@ -1037,7 +1040,7 @@ async function startOpen(browser, base) {
       field: a && a.classList ? a.classList.contains('hc-field') : false, typed: w ? w.querySelector('.hc-field').value : null,
       bag: !!document.querySelector('[data-hs-win="inventory"]:not(.is-leaving)') };
   });
-  const picks = (s) => s.calls.filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && c.body.p_patch.chatOpen).map((c) => c.body.p_patch.chatOpen.on);
+  const picks = (s) => s.calls.filter((c) => c.name === 'hr_put_client_states' && putOf(c).chatOpen).map((c) => putOf(c).chatOpen.on);
   /* A pick's put leaves one debounce after the pick (CharacterSession.setResidue, SESSION_CONFIG.residueDebounceMs: one put per burst)
      and lands when the stub has answered it. A fixed sleep of exactly the debounce raced the page's own timer and lost on a busy runner
      (next run 44930255616: "opening Chat again put the picks [false]", the true still in flight). So: wait for the n-th pick, up to the
@@ -1145,7 +1148,7 @@ async function asideInHunt(browser, base) {
       const look = () => page.evaluate(() => { const w = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'), b = w && w.getBoundingClientRect(), sh = document.querySelector('[data-hs-shell]').getBoundingClientRect();
         return { hunt: !!document.querySelector('[data-hs-widget="party"]') && !!document.querySelector('.ht-bar [data-hs-act="leave"]:not([hidden])'), chat: !!w && b.width > 0, home: !!w && w.classList.contains('is-home') && Math.round(b.left - sh.left) === 12,
           settings: !!document.querySelector('[data-hs-win="settings"]:not(.is-leaving)') }; });
-      const picks = () => s.calls.filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && c.body.p_patch.chatOpen).length;
+      const picks = () => s.calls.filter((c) => c.name === 'hr_put_client_states' && putOf(c).chatOpen).length;
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await enter();
       if (s.town) {
@@ -1773,7 +1776,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
         const g = c0.grip && await page.locator('[data-hs-win="chat"] .hs-grip').boundingBox();
         if (!g) fails.push('CW-7 [' + tag + '] the chat has no grip');
         else {
-          const puts0 = s.calls.filter((c) => c.name === 'hr_put_client_state').length;
+          const puts0 = s.calls.filter((c) => c.name === 'hr_put_client_states').length;
           await page.mouse.move(g.x + g.width / 2, g.y + g.height / 2);
           await page.mouse.down();
           /* 40 up: at 1440x900 the room between the Party panel and the action bar (170 px tall since 10-25) caps the chat at 336 px */
@@ -1782,7 +1785,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           await page.waitForTimeout(2200);
           const c1 = await chatBox();
           if (c1.w - c0.w !== 80 || c1.h - c0.h !== 40 || c1.left !== c0.left || c1.bottom !== c0.bottom) fails.push('CW-7 [' + tag + '] the grip did not grow the chat up and right: ' + JSON.stringify(c0) + ' -> ' + JSON.stringify(c1));
-          const puts = s.calls.filter((c) => c.name === 'hr_put_client_state').slice(puts0).filter((c) => c.body.p_patch && c.body.p_patch.winSize);
+          const puts = s.calls.filter((c) => c.name === 'hr_put_client_states').slice(puts0).map((c) => ({ body: { p_patch: putOf(c) } })).filter((c) => c.body.p_patch.winSize);
           const want = JSON.stringify({ chat: [400 + 80, 280 + 40] });
           if (puts.length !== 1 || JSON.stringify(puts[0].body.p_patch.winSize) !== want) fails.push('CW-7 [' + tag + '] the size was put as ' + JSON.stringify(puts.map((c) => c.body.p_patch)) + ', not ONE ' + want);
           await page.reload({ waitUntil: 'load' });

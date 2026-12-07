@@ -75,7 +75,7 @@ async function stub(page, { hunting = false, calls = [] } = {}) {
     const name = r.request().url().split('?')[0].split('/').pop();
     calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_put_client_state') { Object.assign(residue, JSON.parse(r.request().postData() || '{}').p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { Object.assign(residue, ...Object.values(JSON.parse(r.request().postData() || '{}').p_puts || {})); return json({ ok: true }); }
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(withServerLevel(clone(env)), { version: ++version, ok: true, client_state: clone(residue) }));
     return json({ ok: true });
   });

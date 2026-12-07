@@ -47,7 +47,7 @@
 .hs-online-by { display: none; position: absolute; left: 0; bottom: calc(100% + 2px); flex-direction: column; gap: 2px; padding: 4px 8px; background: var(--hud-fill); }
 .hs-online:hover .hs-online-by:not(:empty), .hs-online:focus .hs-online-by:not(:empty) { display: flex; }
 .hs-online:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
-/* its lines open upward over Chat's small plate (chat-peek.js stands on it), so the line hovered or focused stacks above its neighbour */
+/* its lines open up over Chat's plate */
 .hs-widget.is-online:is(:hover, :focus-within) { z-index: 3; }
 /* ── Chat, small (widgets/chat-peek.js, 8b.4): its last two lines on the world's fill, one press opens the window ── */
 .hs-peek { display: flex; align-items: flex-start; gap: 8px; box-sizing: border-box; width: 100%; max-width: 360px; margin: 0; padding: 4px 8px; border: 0; background: var(--hud-fill); color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }

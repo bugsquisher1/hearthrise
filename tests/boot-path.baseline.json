@@ -556,6 +556,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "lane/ux-first-screen-2: the return card as one results screen (src/shell/away-party.js: what ended, the table, can they hunt now, Tamsin's pay; away.js one press, Details), the tab left open (alerts.js attend, boot.js focus), the hunt page's Wear upgrades, Tamsin's Paid list"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135352,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/ux-first-screen-2: the online lines stack over Chat's small plate (shell.css), the tally pay's gold on its alert candidate and the Path's key gate reading ctx.peers (shell.js)"
       }
     ],
     "town": [

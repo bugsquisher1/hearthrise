@@ -46,6 +46,32 @@ import { skillBarHtml, patchSkillProgress } from '../windows/skills.js';
 import { t } from '../../render/player-text.js';
 import { LIVE_EVENTS } from '../../data/live-events.js';
 import { heroNow } from '../hud-predict.js';
+import { foldOpen, setFold } from '../hud-folds.js';
+
+/* THE HERO LINE (Tyler 2026-12-06: "make XP/hr and profit/hr more visually prominent"): the two numbers a hunter reads, large, over
+   everything else; the Session sections under them start folded (../hud-folds.js). Profit an hour is premium's row (rates.balance), so a
+   free hero's second number is coins and loot an hour, named so. Before the server's rate window both read a dash and say when. */
+const HERO_HTML = '<div class="ha-hero"><span class="ha-big"><b data-hero="xp"></b><small>' + esc(t('hud.an_hero_xp')) + '</small></span>'
+  + '<span class="ha-big"><b data-hero="profit"></b><small data-hero-label></small></span><p class="ha-hero-note"></p></div>';
+function patchHero(panel, v, premium) {
+  const ph = v.rated ? v.perHour : null;
+  const profit = ph ? (premium ? ph.balance : ph.goldAndLoot) : null;
+  text(panel.querySelector('[data-hero="xp"]'), ph ? whole(ph.levelXp) : '–');
+  text(panel.querySelector('[data-hero="profit"]'), ph ? gold(profit) : '–');
+  cls(panel.querySelector('[data-hero="profit"]'), 'is-loss', Number.isFinite(profit) && profit < 0);
+  text(panel.querySelector('[data-hero-label]'), t(premium ? 'hud.an_hero_profit' : 'hud.an_hero_loot'));
+  text(panel.querySelector('.ha-hero-note'), v.rated ? '' : t('hud.an_hero_later', { min: Math.round(ANALYZER_RATE_AFTER_MS / 60000) }));
+}
+/* The Session sections' folds: the player's pick, kept per character, else folded. */
+function patchFolds(panel, cs) {
+  for (const s of SECTIONS) {
+    if (s.tab !== 'session') continue;
+    const sec = panel.querySelector('[data-sec="' + s.id + '"]');
+    const open = foldOpen(cs, 'an.' + s.id);
+    cls(sec, 'is-folded', !open);
+    attr(sec.querySelector('.ha-fold'), 'aria-expanded', String(open));
+  }
+}
 
 /* A TRAINING SESSION (../training-now.js; lane/a-training-display): it showed "Monsters killed 0, Level XP 0, Gold 0". While one runs the
    panel shows the trained skill's level and its progress (the server's skill_levels), its XP an hour, the hour's fee and the gold paid
@@ -132,6 +158,7 @@ export function renderAnalyzer(ctx) {
   const body = '<p class="ha-wait">' + t('hud.an_wait') + '</p>'
     + '<div class="ha-main">'
     + '<p class="ha-ended" role="status">' + t('hud.an_ended') + '</p>'
+    + HERO_HTML
     + '<div class="ha-clocks"><span><small>' + t('hud.an_session') + '</small><b data-clock="session"></b></span><span data-premium><small>' + t('hud.an_next') + '</small><b data-clock="next"></b></span></div>'
     + scope
     + '<p class="ha-then"></p>'
@@ -273,7 +300,10 @@ renderAnalyzer.patch = function patchAnalyzer(el, ctx) {
     text(panel.querySelector('.ha-later'), RATE_LATER_PREMIUM);
   } else text(panel.querySelector('.ha-later'), RATE_LATER);
   /* THE HERO'S TOTALS RISE BETWEEN SAVES (../hud-predict.js): the saved figures plus what the prediction played since, display only */
-  patchView(panel, scope === 'party' ? a.party : heroNow(ctx.character, a.hero), ctx, premium);
+  const view = scope === 'party' ? a.party : heroNow(ctx.character, a.hero);
+  patchHero(panel, view, premium);
+  patchFolds(panel, ctx.character);
+  patchView(panel, view, ctx, premium);
   snapRows(panel);
 };
 
@@ -291,8 +321,11 @@ renderAnalyzer.act = function actAnalyzer(ctx, el, action, ev, btn) {
     for (const b of panel.querySelectorAll('.ha-tab')) attr(b, 'aria-selected', String(b === btn));
   } else if (action === 'fold') {
     const open = btn.getAttribute('aria-expanded') !== 'true';
+    const sec = btn.closest('.ha-sec');
+    /* a Session section's pick is kept (../hud-folds.js); the other tabs' folds are this view's scratch */
+    if (sec.getAttribute('data-tab') === 'session' && ctx.character) setFold(ctx.character, 'an.' + sec.getAttribute('data-sec'), open);
     attr(btn, 'aria-expanded', String(open));
-    cls(btn.closest('.ha-sec'), 'is-folded', !open);
+    cls(sec, 'is-folded', !open);
     snapRows(panel);
     return;
   } else return;

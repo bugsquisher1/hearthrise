@@ -122,6 +122,12 @@ Source: `art/world-src/gen-2026-12-05/` (the lane/art-gen-2026-12-05 branch). Im
   rune ore, the eight tempering salts, the five imbuements, the four ladder hatchets and the Duskwood codex. `twin-icons`, `ladder-icons`,
   `job-face-icons` and `named-piece-icons` no longer draw these ids (`withoutPicks`).
 - **The Charred Sabre** from the second round (`d8-s4/picks`); the other 45 second-round Signature candidates did not beat the shipped pick.
+- **33 flat ground story props** (lane/ground-variety, 2026-12-06) from `d3/picks.json`, as decals: the Sewer's 11 (`sw_*`, set `sewer`), Hask's Ford's 11
+  (`hf_*`, set `ford`) and the Muster Barrows' 11 (`mb_*`, set `muster`): `tools/world-art/import-ground-props-2026-12-06.mjs`, then `build.mjs --set`. They are
+  placed by the ground dressing rows (`src/data/world/dressing/<ground id>.js`, laid by `dress.js`, held by `tests/ground-dressing.mjs`) and listed in the
+  `greenhaven` and `barrow_march` kit props. HELD from d3: the tall pieces (Hask's banner, signpost, hook totem, stake, tent, rope post, the Muster's spear rack,
+  banner rags, candle stone, shield wall) and the glade's 12 stones: a standing prop is solid, moves a mask hash and needs the engine's class table, so each
+  waits for a brief that places it.
 HELD, with the reason (nothing here is deleted; all of it stays under `art/world-src/gen-2026-12-05/`):
 - the four unarmed outfits (`d7-outfits`) and the pony and rider (`d7-mount`): every outfit needs a server row (`hr_outfits`, a generated catalogue
   migration, the pre-EA Security list), an owner and a label from the designer, a hero set with its mask and weapon sets (ATLAS_MAX), and the mounts need the

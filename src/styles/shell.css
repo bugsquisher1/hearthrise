@@ -398,6 +398,19 @@
 .hs-help-keys { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 6px 0 0; padding: 0; list-style: none; font-size: var(--t-micro); color: var(--ink-3); line-height: 1.35; }
 .hs-help-keys li { white-space: nowrap; }
 .hs-help-keys kbd { font: inherit; font-weight: 700; color: var(--ink-2); }
+/* THE GLOSSARY (src/render/gloss.js, src/data/glossary.js; 02-architecture 8b.2 part 3). The ?'s list: each word in the brighter ink
+   and its tip beside it, read like a book's glossary, ruled apart by the gap and not by boxes. */
+.gl-list { margin: 8px 0 0; display: grid; gap: 6px; }
+.gl-entry { display: grid; grid-template-columns: minmax(6.5em, max-content) 1fr; gap: 0 10px; }
+.gl-entry dt { font-weight: 700; color: var(--ink); }
+.gl-entry dd { margin: 0; line-height: 1.35; }
+/* A word as a label: its own text with a dotted underline; its tip under it on a hover, a key's focus or a tap (aria-expanded). */
+.gl-word { position: relative; display: inline; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: help;
+  text-decoration: underline dotted var(--ink-3); text-underline-offset: 3px; }
+.gl-tip { position: absolute; left: 0; top: calc(100% + 4px); z-index: 30; width: max-content; max-width: 260px; padding: 6px 9px;
+  background: var(--bg-3); border: 1px solid var(--line-strong); border-radius: var(--r); color: var(--ink-2);
+  font-size: var(--t-micro); font-weight: 400; line-height: 1.35; text-align: left; white-space: normal; visibility: hidden; }
+.gl-word:hover > .gl-tip, .gl-word:focus-visible > .gl-tip, .gl-word[aria-expanded="true"] > .gl-tip { visibility: visible; }
 .hs-win-body { overflow: auto; padding: 10px 12px 12px; }
 /* A page (Monster facts in Hunts) takes its host's body's place; the host's own body waits, hidden. */
 .hs-shell .hs-win > .hs-win-body[hidden] { display: none; }

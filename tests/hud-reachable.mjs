@@ -260,7 +260,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           if (crossing(world[i][1], world[j][1])) fails.push('HR-1 ' + at + ': ' + world[i][0] + ' and ' + world[j][0] + ' overlap');
         }
         if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 1 || document.documentElement.scrollWidth > innerWidth + 1)) fails.push('HR-2 ' + at + ': the page itself scrolls');
-        const needed = ['.hp-m .hh-gauge.is-hp', '.hp-m .hh-gauge.is-mana', '.ha-analyzer .hs-wfold', '.ha-stats [data-stat="xp_h"], .ha-stats [data-stat="kills"]', '.hb-plaque .hh-step button'];
+        const needed = ['.hp-m .hh-gauge.is-hp', '.hp-m .hh-gauge.is-mana', '.ha-analyzer .hs-wfold', '.ha-hero [data-hero="xp"]', '.hb-plaque .hh-step button'];
         if (tag !== 'solo') needed.push('.hp-kick', '.hp-acts button');
         /* A player scrolls with a wheel: a board cut off by its room must move under one. */
         const cut = await page.evaluate(() => { const e = document.querySelector('.hp-party .hh-panel-body'); if (!e || e.scrollHeight <= e.clientHeight + 1) return null; const q = e.getBoundingClientRect(); return [q.left + q.width / 2, q.top + q.height / 2]; });
@@ -271,9 +271,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await scrollBack(page);
         }
         for (const sel of needed) {
-          /* Below the fold width the analyzer starts folded to its title (hud-widgets.js 'narrow', hunt-screen HS-28): its XP per
-             hour is one press on its plus away, and that press must open it into a panel whose stats are still in reach. */
-          if (sel.startsWith('.ha-stats') && await page.evaluate(() => !!document.querySelector('[data-hs-widget="analyzer"].is-folded'))) {
+          /* Below the fold width the analyzer starts folded to its title (hud-widgets.js 'narrow', hunt-screen HS-28): its XP per hour
+             (the hero line, hud-folds.js: the Session rows under it start folded) is one press on its plus away, and that press must open it into a panel whose stats are still in reach. */
+          if (sel.startsWith('.ha-') && await page.evaluate(() => !!document.querySelector('[data-hs-widget="analyzer"].is-folded'))) {
             await page.click('[data-hs-widget="analyzer"] .hs-wfold', { timeout: 3000 }).catch(() => null);
             if (!(await wait(page, () => !document.querySelector('[data-hs-widget="analyzer"].is-folded'), null, 3000))) fails.push('HR-2 ' + at + ': the folded analyzer\'s plus did not open it');
             await settle(page);

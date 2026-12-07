@@ -527,11 +527,19 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 134926,
+        "gzipBytes": 135105,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-07",
-        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+        "why": "the glossary (src/data/glossary.js, src/render/gloss.js, its words): every window's ? lists its game words, so the town draws them; the sign-in stage carries the text table's new surface"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135439,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "visual-set-1207: ground-variety + hud-hierarchy + hunt-atmosphere + ux-glossary merged onto v0.3.3"
       }
     ],
     "town": [
@@ -1697,35 +1705,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 807488,
+        "gzipBytes": 807757,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-07",
-        "why": "lane/hunt-equip (1175) re-measured on the merge with main's scene.js split (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js) and the verb and its reader (hunt-equip-intents/-sections.js), read by the Inventory the town stage loads"
+        "why": "the glossary (src/data/glossary.js, src/render/gloss.js, its words): every window's ? lists its game words, so the town draws them; the sign-in stage carries the text table's new surface"
       },
       {
         "modules": 19,
-        "gzipBytes": 810375,
+        "gzipBytes": 820134,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-07",
-        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 810488,
-        "files": 29,
-        "rounds": 3,
-        "on": "2026-12-07",
-        "why": "lane/movement-dials onto the release batch: the live engine's movement rules on the town path (roles.js stop to shoot and step off, movement.js one hero a tile and the follower wait, pull-cycle.js a pack on the way), +0.1 KB"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 810491,
-        "files": 29,
-        "rounds": 3,
-        "on": "2026-12-07",
-        "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+        "why": "visual-set-1207: ground-variety + hud-hierarchy + hunt-atmosphere + ux-glossary merged onto v0.3.3"
       }
     ]
   }

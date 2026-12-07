@@ -1,0 +1,60 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/data/text/glossary.js — THE GAME'S WORDS, EACH SAID ONCE (src/data/glossary.js names the rows; 02-architecture.md 8b.2 part 3).
+//
+// One pair a word, read by t('glossary.word_<id>') and t('glossary.tip_<id>'). The word is the label as the screen shows it. The tip is
+// one or two short sentences, the way a player would tell a friend: plain words, no semicolons or dashes, American spelling. A
+// number in a tip is a placeholder filled from its system's own row (glossary.js `vars`), so a retuned number never goes stale.
+// The same pair is the hover tip, the line in a window's ?, and the Book's page: a word is explained once.
+// ════════════════════════════════════════════════════════════════════════
+
+export const GLOSSARY_TEXT = Object.freeze({
+  /* hunting */
+  word_depth: 'Depth',
+  tip_depth: 'How deep your party is hunting. It climbs by itself while fights go well, and deeper pays more.',
+  word_risk: 'Risk',
+  tip_risk: 'How hard your party pushes before it backs off a Depth. Steady is set, and only Bold can die.',
+  word_stamina: 'Stamina',
+  tip_stamina: 'Your hunting time today, {free} hours or {premium} with Premium. When it runs out your heroes go to work in town.',
+  word_hunting_block: 'Hunting block',
+  tip_hunting_block: '{hours} more hours of stamina, bought with gold. Each one costs more than the last, up to {perDay} a day.',
+  word_target: 'Target',
+  tip_target: 'Which monster your hero hits first. Set the order in Hunt prep.',
+  word_distance: 'Distance',
+  tip_distance: 'How far your hero stays from its target. Turn Chase on and it runs right up instead.',
+  word_dps: 'DPS',
+  tip_dps: 'Damage per second. The party panel shows it for each hero.',
+  word_hps: 'HPS',
+  tip_hps: 'Healing per second. The party panel shows it for each hero.',
+  word_party: 'Party',
+  tip_party: 'Up to {size} heroes who hunt together. Some grounds are built for a party and hit too hard alone.',
+  word_blessing: 'Blessing',
+  tip_blessing: 'Cuts what a death costs you by {pct}%. It is free under Level {level}.',
+  word_rare: 'Rare',
+  tip_rare: 'A drop that hardly ever falls. Your Inner Flame makes them a little more likely.',
+
+  /* your hero */
+  word_level: 'Level',
+  tip_level: 'Your hero\'s main number. It only goes up by killing monsters, and it has no top.',
+  word_defense: 'Defense',
+  tip_defense: 'Makes monsters miss you more. It trains while you get hit wearing armor.',
+  word_roads: 'Talents',
+  tip_roads: 'You get 1 point each Level from Level {level}, spent on the Roads map. A fork lets you pick 1 of 3.',
+  word_vows: 'Vows',
+  tip_vows: 'A big bonus when its condition is met, with a small cost all the time. Your first Vow opens at Level {level}.',
+  word_temper: 'Temper',
+  tip_temper: 'Ranks the smith puts on a gear slot, each one +1 item Level. Swap the piece and the ranks stay on the slot.',
+
+  /* the hall and the town */
+  word_inner_flame: 'Inner Flame',
+  tip_inner_flame: 'Your company\'s luck, kept in the Great Hearth. Burn Remains to raise it, and a higher flame finds more Rares.',
+  word_remains: 'Remains',
+  tip_remains: 'Bones, claws and dust your heroes bring back. Burn them in the Great Hearth to feed your Inner Flame.',
+  word_stoke: 'Stoke',
+  tip_stoke: 'How full your heroes keep the flame by themselves. Remains no trade needs get burned up to that line.',
+  word_storage: 'Storage',
+  tip_storage: 'Your chest in town. Park stacks here to free up bag space.',
+  word_town_work: 'Town work',
+  tip_town_work: 'What your heroes do in town once their stamina runs out. A job makes goods and trains its skill.',
+  word_tally: 'Tally',
+  tip_tally: 'Tamsin\'s board of hunting tasks. Kill the count, then collect the gold.',
+});

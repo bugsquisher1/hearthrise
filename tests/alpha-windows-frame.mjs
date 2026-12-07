@@ -47,7 +47,7 @@
 //         middle of Leave hunt, Hunt details, Setup, stance and Target is the control itself, never a window (in a hunt a
 //         docked window starts under the hunt bar and ends above the action bar; a phone's sheet ends above the bar)
 //   AW-94 ONE WINDOW HEADER (UX flow audit 2026-11-11): at 1440 every keyed row of src/data/shell-windows.js opens wearing the same band
-//         (Back, title, ? where it has help, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
+//         (Back, title, ? where it has help or glossary words, key, Close); a creature on a ground's page opens Monster facts as a PAGE of Hunts with Back,
 //         and a link out of it opens a window whose Back says Back to Hunts and goes there; the bag stays open beside Storage, the Shop
 //         and Character; Hunts lies over Party and Gathering without closing them; two more gold plates planted in the Shop leave one gold
 //
@@ -59,6 +59,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ROOT, tradeJobsFixture } from './_client-harness.mjs';
 import { wait, reloadAndPlay, pushEnvelope, openWin, sent, pageRun, plain, mutate, shardPlan } from './_alpha-windows.mjs';
+import { wordsOf } from '../src/data/glossary.js';
 
 /* The town the playtest checks walk (its size and the mill hatch, from the map row itself). */
 const TOWN_ROW = (await import(pathToFileURL(join(ROOT, 'src/data/world/maps/town_common.js')).href)).default;
@@ -620,7 +621,7 @@ async function checks(overrides, shots, opts) {
             const kids = Array.from(h.children).map((c) => ['hs-back', 'hs-win-title', 'hs-help', 'hs-key', 'hs-close'].find((k) => c.classList.contains(k))).filter(Boolean);
             return { kids: kids.join(' '), name: h.querySelector('.hs-win-name').textContent, key: h.querySelector('.hs-key') ? h.querySelector('.hs-key').textContent : null, back: h.querySelector('.hs-back').textContent.trim() };
           }, r.id);
-          const want = 'hs-back hs-win-title' + (r.help ? ' hs-help' : '') + ' hs-key hs-close';
+          const want = 'hs-back hs-win-title' + (r.help || wordsOf(r.id).length ? ' hs-help' : '') + ' hs-key hs-close';
           if (!head || head.kids !== want || head.name !== (r.title || r.label) || head.back !== '‹ Back') fails.push('AW-94 ' + r.id + '\'s header reads ' + JSON.stringify(head) + ', want ' + want);
         }
         /* a creature on a ground's page opens its facts as a PAGE of Hunts, with Back */

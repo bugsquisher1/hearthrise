@@ -308,6 +308,7 @@ async function checks(overrides, shots, opts = {}) {
           const k = await off(I + '[data-hs-act="ring-unlock"]');
           if (k !== 'off: Need 25,000 gp' || spent()) fails.push('CP-SHORT the Key Ring with 3,200 gp reads ' + JSON.stringify(k) + ' and sent ' + spent());
         } else fails.push('CP-SHORT B did not open the bag');
+        await openWin(p, 'Enter', 'chat');   // a new account's Chat starts small (8b.4): Enter opens it
         await p.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         if (!(await wait(p, (q) => /Requires Level 10/.test((document.querySelector(q + '.hc-crier-msg') || {}).textContent || ''), T))) fails.push('CP-SHORT CONTROL: the Crier never says its Level');
         const bar = await p.evaluate((q) => { const d = document.querySelector(q + '.hc-crier-do'); return { shown: !!d && !d.hidden && d.getClientRects().length > 0, line: document.querySelector(q + '.hc-crier-msg').textContent }; }, T);
@@ -535,6 +536,7 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, '[data-hs-win="inventory"] .hw-tab[data-tab="ring"]', 'CP-GOLD');
           await asks('the Key Ring', '[data-hs-win="inventory"] [data-hs-act="ring-unlock"]', '[data-hs-win="inventory"] .hh-intent-msg', 25000, 'Unlock');
         } else fails.push('CP-GOLD B did not open the bag');
+        if (!(await page.$(T.trim()))) await openWin(page, 'Enter', 'chat');   // a new account's Chat starts small (8b.4)
         await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         await page.waitForTimeout(700);
         await page.fill(T + '.hc-field', 'Selling hides').catch(() => null);

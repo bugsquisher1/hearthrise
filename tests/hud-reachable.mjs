@@ -115,6 +115,8 @@ function partyOf4(env) {
 
 function scripted(prep) {
   const s = { env: clone(FIXTURE), version: 1 };
+  /* a player who has opened Chat before: these cases lay out round it (a new account's Chat starts small: tests/first-screen.mjs, chat-social CW-12) */
+  s.env.client_state = Object.assign({ chatOpen: { on: true, at: 1 } }, s.env.client_state);
   if (prep) prep(s.env);
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version }));

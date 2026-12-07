@@ -65,7 +65,8 @@ function scripted() {
   /* Like the real server, the residue a put stores comes back in every later envelope (client_state). */
   const s = { env: clone(FIXTURE), version: 1, calls: [], delayMs: 300, reply: { ok: true },
     /* every window answers its key here: these cases test the windows, not the Path's reveal (tests/path-reveal.mjs) */
-    residue: { showEveryWindow: { on: true, at: 1 } }, coach: { read: [], taught: [], v: 0 } };
+    /* ...and a player who has opened Chat before (a new account's Chat starts small: tests/first-screen.mjs, chat-social CW-12) */
+    residue: { showEveryWindow: { on: true, at: 1 }, chatOpen: { on: true, at: 1 } }, coach: { read: [], taught: [], v: 0 } };
   /* Like the real server, its clock moves between answers: the first read is a roster answer aged forward (account-session.js
      agedBy), and a later read stamped at the fixture's fixed `now` looks older, so _noteStorage drops every Storage change after it. */
   const said = s.env.now, born = Date.now();

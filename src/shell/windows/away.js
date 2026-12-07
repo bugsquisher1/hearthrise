@@ -190,7 +190,7 @@ export function renderAway() {
     + '<tfoot hidden><tr><th scope="row">' + t('away.col_party') + '</th><td class="is-num haway-t-lv"></td><td class="is-num haway-t-gold"></td></tr></tfoot></table>'
     + '<p class="haway-tally" hidden></p><p class="haway-find" hidden><span class="hsum-ico"></span><small>' + t('away.card_best') + '</small><b></b></p>'
     + '<p class="haway-next"></p>'
-    + '<div class="haway-acts haway-lead-acts" data-hs-lead><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
+    + '<div class="haway-acts haway-lead-acts"><button type="button" class="hh-tool is-primary haway-lead-go" data-hs-act="away-ok"></button></div>'
     + '<p class="hh-intent-msg haway-lead-msg" role="status" aria-live="polite"></p>'
     + '<details class="haway-each"><summary class="haway-each-head">' + t('away.card_details') + '</summary>'
     + '<p class="haway-party haway-bill" hidden></p>'

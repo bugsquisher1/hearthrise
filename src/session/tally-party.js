@@ -4,7 +4,9 @@
 // The `tally_party` section (supabase/migrations/1177-tally-party.sql hr_tally_party_view):
 //   { follow, asks: [{ id, task, hunt, from, reason, at }] }
 // follow  "Auto-accept the party leader's choices" for this hero (a server column, so it works with the browser closed)
-// asks    tasks another hero of this party took, offered to this hero; gone when answered, after 24 hours or when the party changes
+// asks    tasks another hero of this party took, offered to this hero; gone when answered, after 24 hours or when the party changes.
+//         A No thanks is remembered 24 hours (1182-tally-decline-remembered.sql): that task is not offered again, nor auto-taken
+// The alert card shows `follow` beside Take / No thanks (src/shell/widgets/alerts.js followBox), as the Tally window does.
 // The section is REPLACED by each envelope (CLAUDE.md §6). Null = the server sent none: the setting stays off (fail safe).
 //   answerAsk(account, cs, ask, take)   hr_tally_ask_answer: take or decline one card
 //   setFollow(account, cs, on)          hr_party_follow_set

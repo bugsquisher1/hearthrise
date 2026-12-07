@@ -255,14 +255,16 @@ async function mutate() {
   want('the words speak under a band', saidRed((g, L) => (Number.isInteger(L) ? storeFoodAt(L) : null), basicBar), 'SF-SAID');
   want('the Basic setup buys the first food', saidRed(groundFloor, (o) => basicBar({ ...o, level: undefined })), 'SF-SAID');
   want('a new food slot eats under 50%', saidRed(groundFloor, basicBar, 50), 'SF-SAID');
+  /* the view's bar is the one rule's since 1181-prep-bar-one-rule.sql (hr_hunt_place_bar, which the preset read calls too): its SQL mutants live there */
+  const BAR = 'public.hr_hunt_place_bar(uuid,integer,jsonb,text,text)';
   for (const [name, sig, from, to] of [
     ['the server asks for a fifth of the health', 'public.hr_start_food(integer)', '* 250 as need', '* 200 as need'],
     ['the server names the strongest food that heals enough', 'public.hr_start_food(integer)', 'else b.heals end', 'else -b.heals end'],
-    ['the view shows the Level 1 food', 'public.hr_hunt_settings_view(uuid,integer)', 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
-    ['the view writes every slot\'s item', 'public.hr_hunt_settings_view(uuid,integer)', `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
-    ['the view shows Turnip Juice to a hero that holds none', 'public.hr_hunt_settings_view(uuid,integer)',
+    ['the view shows the Level 1 food', BAR, 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
+    ['the view writes every slot\'s item', BAR, `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
+    ['the view shows Turnip Juice to a hero that holds none', BAR,
       "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) then", "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) and false then"],
-    ['the view drops the juice\'s place (every slot after it renumbered)', 'public.hr_hunt_settings_view(uuid,integer)',
+    ['the view drops the juice\'s place (every slot after it renumbered)', BAR,
       "from jsonb_array_elements(v_list) with ordinality x(e, n));", "from jsonb_array_elements(v_list) with ordinality x(e, n) where x.e->>'id' is distinct from 'd_drink_own');"],
   ]) { const back = await sqlSwap(db, sig, from, to); want(name, await sqlRed(db), 'SF-SQL'); await back(); }
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');

@@ -1766,6 +1766,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "round-4/5 scene rows on nine grounds and 78 round-5 kit ids (wall-hung and floor decals) in region-kits.js (lane/art-gen 2026-12-07)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 815297,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "the four property-rung home maps and home-stretch.js (Tyler 2026-12-07: a bigger home per upgrade), and the cottage atlas's yard pieces"
       }
     ]
   }

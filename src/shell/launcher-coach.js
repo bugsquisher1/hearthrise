@@ -33,6 +33,7 @@ import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
+import { pathShows } from '../session/path-sections.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -166,6 +167,8 @@ export function coachFactsOf(cs, account) {
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     /* the ground the Hunts window recommends this hero or its party, or null */
     advised: advisedHunt(cs),
+    /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
+    shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
   if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;

@@ -995,6 +995,9 @@ function onWay(r, f, caps) {
   return (r.when || []).every((w) => judge(w, f, { id: r.id }) === true);
 }
 
+/** Does the top bar show window `id` for these facts (`facts.shown`, path-sections.js pathShows)? No window, or no reader, is shown. */
+export const windowShown = (facts, id) => !id || !facts || typeof facts.shown !== 'function' || facts.shown(id) === true;
+
 /** The tutorial card this character is on, or null (finished, or out-levelled the chain's grounds). */
 export function currentCard(facts, rows = HUNT_TUTORIAL) {
   const past = facts.charLevel > guideCap(rows);
@@ -1004,6 +1007,8 @@ export function currentCard(facts, rows = HUNT_TUTORIAL) {
     if (r.done.kind === 'enter' && !r.party) openedIn = r.done.hunt;
     if (past && (!r.reactive || r.dayOne)) continue;
     if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;
+    /* NEVER A CARD FOR A WINDOW THE TOP BAR HIDES (lane/ux-reveal, path-sections.js): passed by until the Path shows it */
+    if (!windowShown(facts, coachWindow(r))) continue;
     if (!onWay(r, facts, caps)) continue;
     if (judge(r.done, facts, { openedIn, id: r.id }) !== false) continue;
     if (stated(r, facts)) return r;
@@ -1457,7 +1462,7 @@ export function nextGoal(facts) {
      crops ask for the harvest (any hero may take it) until they are taken; a field that is only growing says nothing. */
   const land = facts.land;
   const deed = deedLine(facts, offer);
-  if (deed) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
+  if (deed && windowShown(facts, 'house')) { lines.push(deed); ids.push('deed', String(facts.home.next.gold)); }
   /* AN HOUR'S GOAL WITH A PRESS (played 11-04: 28 hours and no task after the wolves): nothing held, and she pays for the grounds this hero walks. */
   /* ...only in town: every Take is off mid-hunt (QA pass 11 F8) */
   if (facts.tally && facts.tally.held === 0 && !facts.huntId) {
@@ -1465,7 +1470,7 @@ export function nextGoal(facts) {
     ids.push('tally');
   }
   /* THE TOWER, UNTIL ITS FIRST FLOOR (the server's best, while it offers the Tower): a party past its Level has a climb waiting every week */
-  if (facts.towerBest === 0 && facts.charLevel >= TOWER_LEVEL) {
+  if (facts.towerBest === 0 && windowShown(facts, 'tower') && facts.charLevel >= TOWER_LEVEL) {
     lines.push(t('coach.goal_tower'));
     ids.push('tower');
   }
@@ -1506,14 +1511,14 @@ export function nextGoal(facts) {
     if (party && solo && !fits) lines.push(partyHow(facts));
     ids.push(next, String(HUNT_INDEX[next].band[0]), ...(party && solo && !fits ? ['solo'] : []));
   }
-  if (land && land.ready) {
+  if (land && land.ready && windowShown(facts, 'farm')) {
     const ready = readyWords(land.ready);
     if (ready.words.length) {
       lines.push(t('coach.goal_harvest', { crops: listed(ready.words) }));
       ids.push('harvest', ...ready.ids);
     }
   }
-  if (land && land.planted === 0) {
+  if (land && land.planted === 0 && windowShown(facts, 'farm')) {
     lines.push(t('coach.goal_plant'));
     ids.push('farm');
   }

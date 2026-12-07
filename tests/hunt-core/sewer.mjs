@@ -1163,6 +1163,35 @@ const cases = {
     if (!said || /Not enough of today/.test(said.textContent) || !/2 h/.test(said.textContent)) return 'R-10: the day_ending line reads ' + JSON.stringify(said && said.textContent);
     return null;
   },
+  /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step): the Path hides windows until their row is reached
+     (path-sections.js). At every card of the played chain, with the Path's reveal read off the step's own facts, the card's window is shown;
+     and the cards that could beat the reveal (Bag nearly full before Level 5, the Farm and Work at Level 5) are passed by while it is hidden. */
+  'cards-follow-the-path': async (M) => {
+    const P = await import(pathToFileURL(join(ROOT, 'src/session/path-sections.js')).href + sourceQuery(ROOT));
+    const T = tutKit(M, 'tank');
+    const shownAt = (f) => {
+      const events = new Set(['start']);
+      if (f.visited instanceof Set && f.visited.size) events.add('first_leave');
+      if (f.inParty === true || f.partied === true) events.add('party_ready');
+      return (id) => P.windowShownFor(id, { level: f.charLevel || 1, events });
+    };
+    for (const s of walkChain(M, T)) {
+      const f = { ...s.facts, shown: shownAt(s.facts) };
+      const c = M.tut.currentCard(f);
+      const w = c && M.tut.coachWindow(c);
+      if (w && !f.shown(w)) return 'at Level ' + f.charLevel + ' the card ' + c.id + ' points at ' + w + ', which the Path still hides';
+    }
+    const steps = walkChain(M, T);
+    const early = steps.find((s) => s.facts.charLevel >= 2 && s.facts.charLevel < 5 && !s.facts.huntId);
+    if (!early) return 'the walk has no town step between Level 2 and 4';
+    const full = { ...early.facts, stacks: 100, bagCap: 100, hid: new Set(M.tut.HUNT_TUTORIAL.map((r) => r.id).filter((id) => id !== 'storage')) };
+    /* CONTROL: with every window shown the full bag does send this hero to Storage, so the pass below is the Path's doing */
+    if ((M.tut.currentCard(full) || {}).id !== 'storage') return 'CONTROL: a full bag at Level ' + full.charLevel + ' shows ' + (M.tut.currentCard(full) || {}).id + ', not Bag nearly full';
+    const hidden = M.tut.currentCard({ ...full, shown: shownAt(full) });
+    if (hidden && M.tut.coachWindow(hidden) === 'storage') return 'a Level ' + full.charLevel + ' hero is sent to Storage, which the Path hides until Level 5';
+    if (!(P.windowShownFor('storage', { level: 4, events: new Set(['start']) }) === false)) return 'CONTROL: the Path shows Storage at Level 4';
+    return null;
+  },
   'tutorial-reactive': async (M) => {
     /* THE CARDS THAT EXPLAIN WHAT JUST HAPPENED, each on its own server fact, each worded from the server's numbers. A
        reactive card placed before the chain interrupts it while its fact holds; a day-one card waits for the chain. */
@@ -2331,6 +2360,9 @@ const cases = {
 };
 
 const mutants = [
+  /* NEVER A CARD FOR A HIDDEN WINDOW (lane/ux-reveal + lane/ux-next-step) */
+  { name: 'a card points at a window the Path still hides', case: 'cards-follow-the-path',
+    edits: [['src/data/hunt-tutorial.js', '    if (!windowShown(facts, coachWindow(r))) continue;', '']] },
   /* THE PARTY POINTER WHERE THE RECRUITS ARRIVE (newcomer audit 2026-12-05) */
   { name: 'Hunt together points at a hero tab again, not at Bring all in Hunts', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "    'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }", "    'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }"]] },

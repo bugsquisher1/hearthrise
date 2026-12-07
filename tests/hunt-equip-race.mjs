@@ -153,18 +153,26 @@ async function race(w, actors, uid = UID) {
   return Promise.all(running);
 }
 
-/* A settle's read and engine on the settle connection, its commit left to race. */
-async function proposal(w, M, toMs, uid = UID) {
+/* A settle's read and engine on the settle connection, its commit left to race. A read that answers `nothing` (not due, below the floor)
+   or `no_hunt` is benign: `quiet` turns it into null instead of a harness error (the storm and the run-outs; a race's own window throws). */
+async function proposal(w, M, toMs, uid = UID, quiet = false) {
   await w.pin(toMs);
   const exec = H.makeExec(w.S);
   const plan = await M.HS.readHuntSettle({ exec, user: uid, slot: 0, grounds: H.groundsOf(M), atMs: toMs }, 'tick');
-  if (plan.answer) throw new Error('read answered ' + js(plan.answer));
+  if (plan.answer) {
+    if (quiet && (plan.answer.outcome === 'nothing' || plan.answer.reason === 'no_hunt')) return null;
+    throw new Error('read answered ' + js(plan.answer).slice(0, 300));
+  }
   const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
-  if (!p.out.accrued) throw new Error('propose answered ' + js(p.out).slice(0, 200));
+  if (!p.out.accrued) {
+    if (quiet) return null;
+    throw new Error('propose answered ' + js(p.out).slice(0, 200));
+  }
   return { toMs: plan.toMs, commit: (c) => M.HS.commitHuntSettle(H.makeExec(c), { ...p.commit, project: null }) };
 }
 const settle = async (w, M, toMs, uid = UID) => {
-  const p = await proposal(w, M, toMs, uid);
+  const p = await proposal(w, M, toMs, uid, true);
+  if (!p) return null;
   const res = await p.commit(w.S);
   if (!res || res.ok !== true) w.problems.push(`CONTROL: the settle to +${toMs - FROM} answered ${js(res).slice(0, 200)}`);
   return p;
@@ -342,8 +350,10 @@ const RACES = {
       else if (ok(r)) { if (!r.replayed) landed.set(key, ops); }
       else { const e = (r && r.error) || 'none'; refused[e] = (refused[e] || 0) + 1; }
     };
+    let settled = 0;
     for (let i = 1; i <= ROUNDS; i++) {
-      const p = await proposal(w, M, FROM + i * 10000);
+      const p = await proposal(w, M, FROM + i * 10000, UID, true);
+      if (p) settled++;
       const base = await worn(w);
       for (const r of (await w.db.query('select equip_slot, item_id from public.hunt_equip_pending where user_id = $1 order by id', [UID])).rows) base[r.equip_slot] = r.item_id;
       const opsFor = (s) => { const pair = PAIRS[s]; const k = pair.indexOf(base[s]); return { [s]: pair[(k + 1) % pair.length] }; };
@@ -351,7 +361,7 @@ const RACES = {
       const ka = idem(), kb = idem();
       /* a settle, two presses, a replay of the last round's key and a Storage move of the spare sword, all on the wire together, unparked */
       const [res, a, b, again, bank] = await Promise.all([
-        guard(p.commit(w.S)), guard(equip(w.A, opsA, ka)), guard(equip(w.B, opsB, kb)),
+        guard(p ? p.commit(w.S) : Promise.resolve({ ok: true, idle: true })), guard(equip(w.A, opsA, ka)), guard(equip(w.B, opsB, kb)),
         guard(lastKey ? equip(w.C, lastOps, lastKey) : Promise.resolve(null)),
         guard(i % 2 ? bankMove(w.gate, 'bronze_sword', 1, stored ? 'withdraw' : 'deposit') : Promise.resolve(null)),
       ]);
@@ -376,7 +386,8 @@ const RACES = {
     if (await isOpen(w, w.h.sid)) w.problems.push('E9: CONTROL: the Leave never closed the hunt');
     if (n.pending) w.problems.push(`E9: ${n.pending} pieces still on their way at home`);
     if (!(landed.size >= 6)) w.problems.push(`E9: CONTROL: only ${landed.size} presses landed, so few raced a settle`);
-    w.notes.push(`${ROUNDS} rounds: ${landed.size} presses landed, refused ${js(refused)}; at home wearing ${js(await worn(w))}`);
+    if (!(settled >= ROUNDS / 2)) w.problems.push(`E9: CONTROL: only ${settled} of ${ROUNDS} rounds had a window to settle`);
+    w.notes.push(`${ROUNDS} rounds (${settled} with a settle): ${landed.size} presses landed, refused ${js(refused)}; at home wearing ${js(await worn(w))}`);
     return w;
   },
 };

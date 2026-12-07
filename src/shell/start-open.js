@@ -4,7 +4,8 @@
 // Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". A catalogue row with
 // `startsOpen` (src/data/shell-windows.js: Chat) opens at its home as the shell mounts on desktop
 // (window-manager.js openAtStart) while its player switch (src/session/player-switch.js) is on, which it is
-// for a player who never closed it. The player's own close turns the switch off and their next open turns it
+// for a player who never closed it; a row with a small form (`peek`, 8b.4: Chat starts small) is off until the
+// player first opens it. The player's own close turns the switch off and their next open turns it
 // on again (window-manager.js keep), one pick { on, at } for every open hero, so a reload or another hero's
 // screen keeps it shut. Display state in the residue (CLAUDE.md §6): it gates and spends nothing.
 //
@@ -18,8 +19,9 @@ import { switchOn, setSwitch } from '../session/player-switch.js';
 import { serverNowOf } from '../session/hunt-sections.js';
 import { peersOf } from './settings-model.js';
 
-/* A startsOpen row's switch: its residue field, on until the player closes it. */
-const switchOf = (row) => ({ field: row.startsOpen, defaultOn: true });
+/* A startsOpen row's switch: its residue field, on until the player closes it; a row with a small form (`peek`: Chat, 8b.4) starts in it,
+   shut until the player opens it. */
+const switchOf = (row) => ({ field: row.startsOpen, defaultOn: !row.peek });
 
 /** Is this startsOpen row shut by the player's pick (any open hero's newest)? */
 export function startShut(ctx, row) {

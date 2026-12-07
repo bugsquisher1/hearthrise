@@ -394,7 +394,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
   /* When the hunt ends: the one select on the page (its change, not a click). */
-  if (action === 'after') {
+  if (action === 'after' || action === 'after-wear') {
     const sc0 = scratchOf(ctx.character);
     const again = () => renderHunts.patch(body, ctx);
     return actAfter(ctx, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', ctx.character));

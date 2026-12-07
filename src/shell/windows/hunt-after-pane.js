@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/windows/hunt-after-pane.js — THE HUNT PAGE'S ONE CONTROL: "WHEN THE HUNT ENDS".
+// src/shell/windows/hunt-after-pane.js — THE HUNT PAGE'S PLAN: "WHEN THE HUNT ENDS", AND THE COMPANY'S "WEAR UPGRADES".
 //
 // Tyler 2026-11-15: "an itinerary of sorts where a player picks a hunt and picks what they want to do when the hunt
 // finishes." One select under Before you go, and one line under it that says what the picked choice means (what a bench
@@ -7,18 +7,26 @@
 // are the server's (src/shell/hunt-after.js afterChoices); a change sends ONE hr_hunt_after_set and the answer's re-read
 // repaints it. Each hero has its own, in a party too. While a hunt runs the control is off and shows that hunt's own plan:
 // it was fixed when the hunt started.
+// WEAR UPGRADES (lane/c-company FB-6; Tyler 2026-12-07: a switch has no place on the return card): the company's standing line, the server's
+// (company-sections.js companyPlanOf), set for every hero by ONE hr_company_line_set (carry-on-intents.js setCompanyLine). It stands here
+// beside the other plan a hunt starts with; its sibling "If one comes home" is the Party panel's (widgets/party-leave.js).
 // This module draws and sends; it holds no state.
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, prop, element } from '../../render/paint.js';
+import { rows, text, prop, cls, attr, element } from '../../render/paint.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { afterChoices, afterPick, thenWords } from '../hunt-after.js';
 import { setHuntAfter } from '../../session/hunt-after-intents.js';
+import { companyPlanOf } from '../../session/company-sections.js';
+import { setCompanyLine } from '../../session/carry-on-intents.js';
 
 export function afterHtml() {
   return '<section class="hw-after" aria-label="' + esc(t('away.when_ends')) + '"><h4 class="hw-hd-h">' + esc(t('away.when_ends')) + '</h4>'
     + '<select class="hh-select hw-after-pick" data-hs-act="after" aria-label="' + esc(t('away.when_ends')) + '"></select>'
-    + '<p class="hw-after-note"></p></section>';
+    + '<p class="hw-after-note"></p>'
+    + '<div class="hw-after-wear" hidden><span class="hw-after-wear-name" title="' + esc(t('away.line_wear_tip')) + '">' + esc(t('away.line_wear')) + '</span>'
+    + ['on', 'off'].map((v) => '<button type="button" class="hh-seg" data-hs-act="after-wear" data-value="' + v + '" aria-pressed="false">' + esc(t('away.line_' + v)) + '</button>').join('')
+    + '</div></section>';
 }
 
 /** `v.off`: a press is in flight. `v.now`: a hunt is running (its plan is fixed). */
@@ -38,10 +46,23 @@ export function patchAfter(det, ctx, v) {
   if (pick.value !== c.picked) pick.value = c.picked;
   prop(pick, 'disabled', !!v.off || !!v.now);
   text(sec.querySelector('.hw-after-note'), v.now ? [thenWords(ctx.character), t('away.after_hunting')].filter(Boolean).join(' · ') : c.note);   // two labels, one stop between (QA pass 7: they ran together)
+  /* the company's Wear upgrades, as the server holds it; shown once the section has come, off while a press is out */
+  const co = companyPlanOf(ctx.character), wear = sec.querySelector('.hw-after-wear');
+  prop(wear, 'hidden', !co);
+  for (const b of wear.querySelectorAll('[data-hs-act="after-wear"]')) {
+    const on = !!co && (co.wearOn ? 'on' : 'off') === b.getAttribute('data-value');
+    cls(b, 'is-on', on);
+    attr(b, 'aria-pressed', on ? 'true' : 'false');
+    prop(b, 'disabled', !!v.off);
+  }
 }
 
-/** The control's change: the choice the data lists, sent as it is. `send(fn)` runs it as the window's one intent. */
+/** The controls' presses: the choice the data lists, sent as it is; Wear upgrades, ONE line for the company. `send(fn)` runs it as the window's one intent. */
 export function actAfter(ctx, action, ev, el, send) {
+  if (action === 'after-wear') {
+    if (ev.type === 'click') send(() => setCompanyLine(ctx.account, ctx.character, 'wear_upgrades', el.getAttribute('data-value')));
+    return true;
+  }
   if (action !== 'after') return false;
   if (ev.type !== 'change') return true;
   const p = afterPick(el.value);

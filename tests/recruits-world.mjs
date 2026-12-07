@@ -19,6 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { resolve as resolvePath } from 'node:path';
 import { openWorld } from '../tools/qa/local-world.mjs';
+import { pressAccount } from './_bar.mjs';
 
 const args = process.argv.slice(2);
 const shots = args.includes('--shots') ? resolvePath(args[args.indexOf('--shots') + 1]) : null;
@@ -86,7 +87,7 @@ try {
   await p.reload();
   const back = await p.page.waitForFunction(() => document.querySelectorAll('.char-tab[data-app="show"]').length === 4 || document.querySelectorAll('.char-row').length === 4, null, { timeout: 30000 }).then(() => true, () => false);
   step('RW-5 a reload brings the four heroes back', back, JSON.stringify(await p.page.evaluate(() => ({ tabs: document.querySelectorAll('.char-tab').length, rows: document.querySelectorAll('.char-row').length }))));
-  await p.page.evaluate(() => { const b = document.querySelector('.char-tool[data-app="characters"]'); if (b) b.click(); });
+  await pressAccount(p.page, 'characters').catch(() => null);
   const list = await p.page.waitForFunction(() => document.querySelectorAll('.char-row').length > 0, null, { timeout: 20000 }).then(
     () => p.page.evaluate(() => ({ rows: document.querySelectorAll('.char-row').length, empty: document.querySelectorAll('.char-row.is-empty').length })), () => null);
   step('RW-5 ...the characters screen lists four heroes and no empty slot', !!list && list.rows === 4 && list.empty === 0, JSON.stringify(list));

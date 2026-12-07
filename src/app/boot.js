@@ -459,6 +459,18 @@ function startApp(win) {
   /* A phone's tab may never run again once hidden, and a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
   doc.addEventListener('visibilitychange', () => { if (alerts && doc.hidden) alerts.leaving({ hidden: true }); });
   win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });
+  /* THE TAB LEFT OPEN (Tyler 2026-12-07: "I clicked back to the browser that was running my game... I don't know where to look"): the window's
+     focus gone with the page still showing is the player looking elsewhere, its focus back the return (alerts.js attend: a hunt that ended
+     meanwhile is the one card, as after a closed tab). Display only. */
+  let lookedAway = false;
+  win.addEventListener('blur', () => { if (!alerts) return; lookedAway = true; alerts.attend(false); });
+  /* ...back: every open hero read afresh first (one hr_load each: the heroes not on screen stream nothing), so the card tells the server's now */
+  win.addEventListener('focus', () => {
+    if (!alerts || !account || !lookedAway) return;
+    lookedAway = false;
+    const a = alerts;
+    Promise.all(account.characters().map((cs) => cs.load(null).catch(() => false))).then(() => { if (alerts === a) a.attend(true); });
+  });
 
   auth.onChange((ev) => {
     if (ev === 'recovery') showAuth('set-password');

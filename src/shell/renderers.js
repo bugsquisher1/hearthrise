@@ -38,6 +38,7 @@ import { renderPlanShare } from './windows/plan-share-door.js';
 import { renderDeath } from './windows/death.js';
 import { renderPlayCap } from './windows/play-cap.js';
 import { renderOnline } from './widgets/online.js';
+import { renderChatPeek } from './widgets/chat-peek.js';
 import { renderEventPlate } from './widgets/event-plate.js';
 import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
@@ -111,6 +112,7 @@ export const WIDGET_RENDERERS = Object.freeze({
   analyzer: renderAnalyzer,
   'action-bar': renderActionBar,
   online: renderOnline,
+  'chat-peek': renderChatPeek,
   events: renderEventPlate,
   tally: renderTallyHud,
 });

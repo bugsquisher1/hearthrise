@@ -47,6 +47,22 @@
 .hs-online-by { display: none; position: absolute; left: 0; bottom: calc(100% + 2px); flex-direction: column; gap: 2px; padding: 4px 8px; background: var(--hud-fill); }
 .hs-online:hover .hs-online-by:not(:empty), .hs-online:focus .hs-online-by:not(:empty) { display: flex; }
 .hs-online:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+/* its lines open up over Chat's plate */
+.hs-widget.is-online:is(:hover, :focus-within) { z-index: 3; }
+/* ── Chat, small (widgets/chat-peek.js, 8b.4): its last two lines on the world's fill, one press opens the window ── */
+.hs-peek { display: flex; align-items: flex-start; gap: 8px; box-sizing: border-box; width: 100%; max-width: 360px; margin: 0; padding: 4px 8px; border: 0; background: var(--hud-fill); color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
+.hs-peek[hidden] { display: none; }
+.hs-peek:hover { color: var(--ink); }
+.hs-peek:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hs-peek-ico { flex: none; display: inline-flex; padding-top: 1px; color: var(--gold-2); }
+.hs-peek-lines { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.hs-peek-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+.hs-peek-line b { margin-right: 4px; font-weight: 700; color: var(--gold-2); }
+.hs-peek-none { display: none; line-height: 1.4; }
+/* no line yet: the glyph and its word, the plate no wider than they are */
+.hs-peek.is-empty { width: auto; }
+.hs-peek.is-empty .hs-peek-lines { display: none; }
+.hs-peek.is-empty .hs-peek-none { display: inline; }
 
 /* ── Live events (widgets/event-plate.js): the online count's plate, one a live event, a gold lozenge before it ── */
 .hs-widget.is-events.is-quiet { display: none; }
@@ -297,6 +313,8 @@
 .hs-launch-item:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hs-launch-item.is-open { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold-2); }
 .hs-launch-item.is-open .hs-glyph { color: var(--gold-2); }
+/* the account's presses (Character list, Sign out: shell-windows.js MENU_ACCOUNT) stand under the Menu's windows, past one quiet rule */
+.hs-launch-item:not(.is-account) + .hs-launch-item.is-account { margin-top: 4px; border-top: 2px solid var(--steel-sep); }
 .hs-launch-label { min-width: 0; }
 .hs-launch-key { min-width: 24px; padding: 1px 5px; text-align: center; border: 1px solid var(--steel-btn); background: var(--fill-1);
   font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); line-height: 1.2; color: var(--ink-3); }
@@ -339,6 +357,9 @@
 .hs-win.is-floating { box-shadow: 0 14px 36px color-mix(in srgb, var(--world-shadow) 65%, transparent); }
 /* A modal row (Configure action): centred over the World, never docked, never moving the camera. */
 .hs-win.is-modal { left: 50%; top: 50%; right: auto; transform: translate(-50%, -50%); max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+/* THE RETURN IS THE MOMENT'S ONE READ (Tyler 2026-12-07: it must replace, not stack on, the coach's cards): while "While you were away" stands, the
+   coach's card waits outside it (its own ring inside the card stays) */
+:root:has(.hs-win[data-hs-win="away"]:not(.is-leaving)) .hs-pointer:not(.hs-win[data-hs-win="away"] .hs-pointer) { visibility: hidden; }
 /* Dragged by its head (desktop, Tyler 2026-10-27): then it sits at the manager's left/top, no longer centred. */
 .hs-win.is-modal.is-moved { transform: none; }
 .hs-win.is-modal.is-entering, .hs-win.is-modal.is-leaving { animation: none; }
@@ -602,6 +623,8 @@
   }
   .hs-launch-menu-h { grid-column: 1 / -1; padding: 6px 4px 8px; font-size: var(--t-small); }
   .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: var(--tap); padding: 0 6px; }
+  /* the account's two presses stand on a line of their own under the windows, no rule between (the sheet is two to a line) */
+  .hs-launch-item:not(.is-account) + .hs-launch-item.is-account { grid-column-start: 1; margin-top: 0; border-top: 0; }
   /* IN TOWN THE CARD STANDS AT THE LEFT (phone playtest 2026-10-31: under the first icon it lay on the hero's name): under
      the top bar (the place's name is in it since UI audit #10), clear of the hero at the centre and of the alerts at the right;
      the gold ring shows the icon, so no tip. A card about the bar keeps its own foot (below). */

@@ -580,6 +580,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-next-step merged (the next-step cards follow the Path, the Sewer card first)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135962,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/ux-first-screen-2 merged (Chat small, the account in Menu, one return card, Tamsin's pay told)"
       }
     ],
     "town": [
@@ -1798,6 +1806,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-next-step merged (the next-step cards follow the Path, the Sewer card first)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 827809,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/ux-first-screen-2 merged (Chat small, the account in Menu, one return card, Tamsin's pay told)"
       }
     ]
   }

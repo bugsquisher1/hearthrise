@@ -32,6 +32,14 @@ import { COMBAT_BALANCE, WEAKNESS_BONUS, playerCombatRolls, monsterAccuracy, mon
 import { TO_HIT } from '../data/to-hit.js';
 import { levelDeathLoss } from '../core/action-rules.js';
 import { residentsOf, raresOf, materialsOf } from './hunt-ground-facts.js';
+import { GLOSSARY } from '../data/glossary.js';
+
+/**
+ * The Words section (02-architecture 8b.2 part 3): one page a glossary row, [{ id, see }], in the glossary's order. The page's word
+ * and tip are the row's own (src/render/gloss.js), so the Book says exactly what a hover and a window's ? say; `see` is the page that
+ * says more ({ sec, id }) or null.
+ */
+export const wordPages = () => GLOSSARY.map((r) => ({ id: r.id, see: r.see }));
 
 /* The Levels each curve's table shows: the first hours, then the long climb. A capped skill stops at its cap. */
 const CURVE_LEVELS = Object.freeze([10, 25, 50, 99]);

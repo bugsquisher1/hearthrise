@@ -3294,6 +3294,15 @@ jobs:
           node tests/imports-resolve.mjs
           node tools/mutant-gate.mjs node tests/imports-resolve.mjs --selftest
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/glossary.mjs
+      - name: First hour - the glossary
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/glossary.mjs
+          node tools/mutant-gate.mjs node tests/glossary.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── in-page-40 ── PHONE TOUCH, SPLIT OUT OF in-page-24 2026-11-17 (lane/fix135-ci-budget). release/v0.2.135
   # (run 44118906758) took in-page-24 to 27.2 of its 30: setup 0.9 + Town stands 4.5 + Phone touch 4.0 plain +
   # 17.8 --mutate (clean control 4.0, then the mutants 13.8, each already on its own pages and stopping at its

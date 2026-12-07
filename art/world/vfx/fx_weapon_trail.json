@@ -1,0 +1,31 @@
+{
+  "id": "fx_weapon_trail",
+  "class": "vfx",
+  "style": "s1",
+  "material": "light",
+  "source": "fx_weapon_trail.png",
+  "frame": [
+    40,
+    36
+  ],
+  "anchor_px": [
+    20,
+    18
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "notes": "PixelLab vfx_workbench slash_arc, steel and bone ramp (effect e39cc82d). Imported by tools/world-art/import-hit-fx-2026-12-07.mjs: pixels unscaled."
+}

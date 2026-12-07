@@ -75,11 +75,15 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
-  element: Object.freeze({ ember: 'fx_flame_volley_puff', frost: 'fx_frost_lance_shatter', poison: 'fx_natures_wrath' }),
+  /* a spark per damage type (tools/world-art/import-hit-fx-2026-12-07.mjs, Tyler's visual program #3, 2026-12-07) */
+  element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison', necrotic: 'fx_hit_arcane', storm: 'fx_hit_arcane' }),
   role: Object.freeze({
-    tank: 'fx_melee_slash', melee_dps: 'fx_melee_slash', ranger: 'fx_crossbow_bolt_impact',
-    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_melee_slash',
+    tank: 'fx_weapon_trail', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
+    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
+  /* a critical blow with no ability effect of its own, and any blow a boss lands, read as their own sparks */
+  crit: 'fx_hit_crit',
+  boss: 'fx_boss_impact',
   lift: CHEST,
 });
 
@@ -120,6 +124,8 @@ export function effectIds() {
   add(LOOT_FX);
   out.add(GLANCE_FX.hero);
   out.add(GLANCE_FX.monster);
+  out.add(HIT_FX.crit);
+  out.add(HIT_FX.boss);
   for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);

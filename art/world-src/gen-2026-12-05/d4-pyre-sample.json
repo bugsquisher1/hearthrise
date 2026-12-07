@@ -1,0 +1,9 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, a burnt battlefield where the dead were burned on pyres, high top-down view, single color black outline, light from the upper left, no painted shadow, muted ash and charcoal colours, transparent background, nothing else appears in the frame",
+  "groups": { "d4-pyre-s": { "slots": 16, "styles": ["../../world/pyre/pf_burnt_pyre_small.png","../../world/pyre/ma_log_stack.png","../../world/pyre/ma_fire_rake.png"],
+    "items": {
+      "pf_shroud_bier": "a low wooden bier with a body wrapped in a grey linen shroud, unburned",
+      "pf_kindling_bundle": "a tied bundle of dry kindling sticks lying on its side",
+      "pf_charred_shield": "a round wooden shield half burned, black charred edge, lying flat",
+      "pf_iron_brazier_cold": "a cold iron fire basket on three legs full of grey ash",
+      "pf_ash_mound": "a low soft mound of grey ash with a few black charcoal lumps"
+    } } } }

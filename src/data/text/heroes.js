@@ -94,7 +94,7 @@ export const HEROES_TEXT = Object.freeze({
   /* two recruits typed one name (QA pass 11 A14: "Name taken" named neither) */
   recruits_same: 'Two recruits named {name} · Pick another name',
   create_name_hint: '3 to 20 characters',   // fits the phone's 200 px form (QA pass 14: "3 to 20 letters or num"); a refusal names the rule whole
-  create_go: 'Enter town',
+  create_go: 'Play',
   create_more: 'More below',
   /* {outfit} the starting outfit, {parts} the parts the colors change ("hood and tunic") */
   create_start: 'Starting outfit: {outfit}',
@@ -109,8 +109,8 @@ export const HEROES_TEXT = Object.freeze({
   name_blocked: 'Name not allowed, try another',
   create_failed: 'Hero not created, try again',
   creating: 'Creating hero…',
-  entering: 'Entering town…',
-  enter_failed: 'Hero created, press Enter town again',
+  entering: 'Starting…',
+  enter_failed: 'Hero created, press Play again',
   /* THE WEAPON PICK (GR-24, chapter 08 section 2.1): a card for each way to fight, none picked for the player */
   create_pick: 'How this hero fights',
   pick_needed: 'Pick how this hero fights first',

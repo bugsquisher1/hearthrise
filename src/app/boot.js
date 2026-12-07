@@ -346,7 +346,8 @@ function startApp(win) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        return play(slot, rosterSlots);
+        /* THE FIRST MINUTE (first-hunt.js): the hero just made opens in the Mill Cellar, fighting, its rat task taken */
+        return play(slot, rosterSlots, true);
       },
       back: () => showCharacters(),
     });
@@ -354,7 +355,7 @@ function startApp(win) {
 
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
-  async function play(slot, others = rosterSlots) {
+  async function play(slot, others = rosterSlots, first = false) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
@@ -366,6 +367,9 @@ function startApp(win) {
     }
     if (a !== account) return false;
     a.view(slot);
+    /* a refusal leaves the hero in town with the coach, as any refused press does; a call with no answer stops waiting (first-hunt.js FIRST_WAIT_MS) */
+    if (first) await G.firstHuntWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
+    if (a !== account) return false;
     const next = new Set(others);
     soon = next;
     await showGame();

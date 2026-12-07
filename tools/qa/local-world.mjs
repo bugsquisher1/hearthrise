@@ -880,16 +880,27 @@ async function play(world, { account, viewport = { width: 1280, height: 720 }, t
       return file;
     },
     /* the account's first hero (one hero first, Tyler RD-Q6 a: the rest come in the recruit press at Level 5, in All characters) */
-    async createHero(name, slot = 0, set = 'club') {
+    /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js, lane/first-minute): `{ hunt: true }` plays that, the first minute as a player meets it.
+       The default keeps the hero in town for the walks that start there: the page's two first-hunt calls are answered with a refusal
+       here (the server never sees them), so the game leaves the hero in town with the coach, its own refusal path. Harness only. */
+    async createHero(name, slot = 0, set = 'club', { hunt = false } = {}) {
+      const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+      const refuse = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
+      if (!hunt) await page.route(FIRST, refuse);
       await page.click('[data-app="create"][data-slot="' + slot + '"]');
       await page.fill('.hero-name', name);
       await page.click('.hero-way[data-hero-set="' + set + '"]');   // the pick at creation (GR-24): nothing is picked for the player
       await page.click('.hero-confirm');
       await page.waitForSelector('#panel-world[data-slot="' + slot + '"] .world-stage canvas');
       await page.waitForSelector('.hs-launchers');
+      if (!hunt) await page.unroute(FIRST, refuse);
     },
-    /** Hunts window -> the ground -> Enter (the same two presses a player makes). */
+    /** Hunts window -> the ground -> Enter (the same two presses a player makes). A hero just made is already in the Mill Cellar
+        (src/app/first-hunt.js, lane/first-minute): entering the hunt it is in presses nothing. */
     async enterHunt(huntId) {
+      const here = await page.waitForSelector('[data-hs-act="leave"]:not([hidden])', { timeout: 3000 }).then(() => true, () => false);
+      const { HUNT_INDEX } = await import('../../src/data/hunts.js');
+      if (here && (await page.evaluate(() => document.querySelector('.ht-name')?.textContent || '')) === (HUNT_INDEX[huntId] || {}).name) return;
       await page.click('[data-hs-open="hunts"]');
       await page.click('.hw-hunt[data-hunt="' + huntId + '"]');
       await page.click('.hw-hunt-enter');
@@ -913,9 +924,9 @@ async function smoke({ shots, viewport, touch, site }) {
     const p = await world.play({ account: 'smoke', viewport, touch, shots });
     step('fresh account: created and signed in from the real screens', /Create hero/.test(await p.text()), (await p.text()).slice(0, 120));
     await p.shot('characters');
-    await p.createHero('Smokey');
+    await p.createHero('Smokey', 0, 'club', { hunt: true });
     await p.shot('town');
-    step('hero created, in town', true);
+    step('hero created, landed hunting in the Mill Cellar with no press (lane/first-minute)', true);
     await p.enterHunt('mill_cellar');
     await p.shot('hunting');
     const sql = async (q) => (await world.db.query(q)).rows[0];

@@ -588,6 +588,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-first-screen-2 merged (Chat small, the account in Menu, one return card, Tamsin's pay told)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136171,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/first-minute merged (a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar)"
       }
     ],
     "town": [
@@ -1814,6 +1822,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-first-screen-2 merged (Chat small, the account in Menu, one return card, Tamsin's pay told)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 829205,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/first-minute merged (a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar)"
       }
     ]
   }

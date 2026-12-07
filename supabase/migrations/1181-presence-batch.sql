@@ -136,7 +136,9 @@ begin
   if octet_length(p_puts::text) > c_cap then return jsonb_build_object('ok', false, 'error', 'patch_too_large', 'cap', c_cap); end if;
   if (select count(*) from jsonb_object_keys(p_puts)) > c_most then return jsonb_build_object('ok', false, 'error', 'bad_slot'); end if;
   for r in select e.key, e.value from jsonb_each(p_puts) e loop
-    if r.key !~ '^(0|[1-9][0-9]?)$' or r.key::int > 32 then return jsonb_build_object('ok', false, 'error', 'bad_slot'); end if;
+    -- two tests, not one OR: SQL does not promise to stop before the cast of a key that is no number
+    if r.key !~ '^(0|[1-9][0-9]?)$' then return jsonb_build_object('ok', false, 'error', 'bad_slot'); end if;
+    if r.key::int > 32 then return jsonb_build_object('ok', false, 'error', 'bad_slot'); end if;
     if jsonb_typeof(r.value) <> 'object' then return jsonb_build_object('ok', false, 'error', 'bad_patch', 'slot', r.key::int); end if;
   end loop;
 
@@ -431,6 +433,8 @@ begin
       raise exception 'presence-batch §4(b): a missing hero answered % or filed a strip that did not happen', v2; end if;
     -- shapes refused before anything is read
     if public.hr_put_client_states('{"a": {}}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_slot'
+       or public.hr_put_client_states('{"33": {}}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_slot'
+       or public.hr_put_client_states('{"00": {}}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_slot'
        or public.hr_put_client_states('{"0": [1]}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_patch'
        or public.hr_put_client_states('[]'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_patch'
        or public.hr_put_client_states('{"0": {}}'::jsonb, null)->>'error' is distinct from 'missing_idem' then

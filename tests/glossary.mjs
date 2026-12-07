@@ -32,6 +32,7 @@ import { MONSTERS } from '../src/data/monsters.js';
 import { SLOT_ITEMS } from '../src/data/slot-ladders.js';
 import { CROPS } from '../src/data/gathering.js';
 import { CRIER } from '../src/data/chat-channels.js';
+import { ABILITIES } from '../src/data/abilities.js';
 import { wordPages, skillPages, groundPages, formulaPages } from '../src/shell/wiki-model.js';
 import { tipOf } from '../src/render/gloss.js';
 import { headHtml } from '../src/shell/window-head.js';
@@ -51,7 +52,7 @@ export function linesOf(coach = COACH_TEXT, path = THE_PATH) {
   return out.map((l) => l.replace(/\{[^}]*\}/g, ' '));
 }
 
-/** Every word of a proper name the data owns: windows, grounds, items, gear, crops, monsters, the Town Crier. Pure. */
+/** Every word of a proper name the data owns: windows, grounds, items, gear, crops, monsters, abilities, the Town Crier. Pure. */
 export function namesOf() {
   const names = new Set();
   const add = (s) => { for (const w of String(s || '').split(/[\s'’]+/)) if (w) names.add(w); };
@@ -61,6 +62,7 @@ export function namesOf() {
   for (const i of Object.values(SLOT_ITEMS)) add(i && (i.name || i.n));
   for (const c of Object.values(CROPS)) add(c && c.name);
   for (const m of Object.values(MONSTERS)) add(m && m.name);
+  for (const a of Object.values(ABILITIES)) add(a && a.n);
   add(CRIER.label);
   return names;
 }

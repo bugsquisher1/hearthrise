@@ -540,6 +540,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "visual-set-1207: ground-variety + hud-hierarchy + hunt-atmosphere + ux-glossary merged onto v0.3.3"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135504,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/camera-light merged onto visual-set-1207 (hunt-atmosphere shared; per-ground light rows for six grounds, the edge veil and its stub guard, world tones in tokens.css)"
       }
     ],
     "town": [
@@ -1718,6 +1726,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "visual-set-1207: ground-variety + hud-hierarchy + hunt-atmosphere + ux-glossary merged onto v0.3.3"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 821394,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/camera-light merged onto visual-set-1207 (hunt-atmosphere shared; per-ground light rows for six grounds, the edge veil and its stub guard, world tones in tokens.css)"
       }
     ]
   }

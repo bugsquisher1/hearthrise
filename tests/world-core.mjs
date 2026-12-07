@@ -28,6 +28,8 @@
 //      tiles, doors, roofs, reachability of walked maps, the wall kit, stations
 //      in plain view)
 //   P  8-way A* never cuts a corner
+//   HL a ground's light (data/world/hunt-light.js): rows name hunt maps and tokens, the rim steps darker outward,
+//      the veil past a map is ragged along its edge and climbs outward to solid, pools stop at deep rock
 //   W  the Wang vertex grid melts lone tiles and keeps plains whole; a fill
 //      floor is laid in its cycle order
 //   G  scene routing (every ground, the Tower's included, shows the map it is fought on; the Tower's seats and slots stand on its
@@ -89,6 +91,7 @@ async function load(base) {
     'src/world/core/plates.js', 'src/world/idle-banner.js', 'src/world/view-sheets.js', 'src/render/images.js', 'src/world/core/ground-variety.js', 'src/world/core/ground-rough.js', 'src/data/world/town/folk.js',
     'src/data/world/stations.js', 'src/render/mobile-query.js',
   ].map(imp));
+  const hl = await imp('src/world/core/hunt-light.js'), hlData = await imp('src/data/world/hunt-light.js');
   const manifests = {};
   /* every set on any grid (atlas-sets.js LOADED_SETS): the sandbox map lints against its own grid's art */
   for (const set of sets.LOADED_SETS) manifests[set] = JSON.parse(readFileSync(join(base, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -96,7 +99,7 @@ async function load(base) {
   const atlasReaders = readdirSync(join(base, 'src'), { recursive: true }).map((f) => String(f).replace(/\\/g, '/'))
     .filter((f) => f.endsWith('.js') && /import\s*\{[^}]*\bATLAS_SETS\b[^}]*\}\s*from/.test(readFileSync(join(base, 'src', f), 'utf8')));
   return { grid, zsort, roofs, shadows, camera, mapc, path, wang, route, compose, nullb, bookm, maps, terrain, hunts, budget, manifests, atlasReaders,
-    sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
+    hl, hlData, sceneSets, outfits, grounds, vfx, layouts, homeScene, atlasSets: sets, chunksM, canvasM, platesM, bannerM, viewSheets, imagesM, gv, rough, folk, stations, mobileQ,
     canvasSrc: readFileSync(join(base, 'src/world/render/canvas-backend.js'), 'utf8'),
     worldCss: readFileSync(join(ROOT, 'src/styles/world.css'), 'utf8'), tokensCss: readFileSync(join(ROOT, 'src/styles/tokens.css'), 'utf8') };
 }
@@ -1133,6 +1136,45 @@ async function check(M) {
     const town = compiled('town_common');
     ok('E6', !!(town.blend && town.blend.rough), 'the town\'s blend lost its rough rule (its edges are ruled straight again)');
   });
+  /* HL A GROUND'S LIGHT (lane/camera-light 2026-12-07, src/data/world/hunt-light.js): every row names a hunt map and a
+     --world-light-* token; the rim's bands step darker outward on whole px (each px its outermost band, the middle clear);
+     past a map the veil is 0 inside, climbs with distance, is ragged along the edge (not one ruled line), carries the
+     first tile on and is solid by its end; a torch's pool stops at deep rock. */
+  fam('HL', () => {
+    const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
+    for (const [id, r] of Object.entries(HUNT_LIGHT)) {
+      const row = rows[id];
+      ok('HL', row && row.kind === 'hunt', id + ': a light row names a hunt map');
+      if (r.ambient) ok('HL', new RegExp('--world-light-' + r.ambient + ':\\s*#[0-9a-f]{6};', 'i').test(M.tokensCss), id + ': ambient ' + r.ambient + ' has no --world-light token');
+      if (r.rim) ok('HL', r.rim.at.length === r.rim.n.length && r.rim.at.every((a, i) => i === 0 || a > r.rim.at[i - 1]), id + ': rim bands must step outward');
+      ok('HL', M.hl.lightOf(M.mapc.compileMap(row, tables)) === r, id + ': lightOf must answer its row');
+    }
+    ok('HL', M.hl.lightOf(M.mapc.compileMap(rows.town_common, tables)) === null, 'a walked map has no hunt light');
+    const rim = { at: [0.5, 0.9], n: [2, 5] }, W = 80, H = 40, px = new Array(W * H).fill(0);
+    for (const [x, y, w, n] of M.hl.rimSpans(W, H, 40, 20, 40, 20, rim)) for (let i = x; i < x + w; i++) px[y * W + i] = n;
+    ok('HL', px[20 * W + 40] === 0 && px[0] === 5 && px[20 * W + 8] === 2, 'rim: the middle clear, a corner its outer band, the side its inner band: ' + [px[20 * W + 40], px[0], px[20 * W + 8]]);
+    let mono = true;
+    for (let x = 1; x <= 40; x++) if (px[20 * W + x - 1] < px[20 * W + x]) mono = false;
+    ok('HL', mono, 'rim: darkness must only fall toward the middle');
+    const Wm = 20 * T, Hm = 10 * T, d = (X, Y) => M.hl.veilDensity(X, Y, Wm, Hm, T);
+    ok('HL', d(0, 0) === 0 && d(Wm - 1, Hm - 1) === 0, 'veil: nothing inside the map');
+    const run = [];
+    for (let y = 0; y < Hm; y++) run.push(d(-24, y));
+    ok('HL', new Set(run).size > 1, 'veil: its start must be ragged along the edge, got one step all down it: ' + run[0]);
+    let up = true;
+    for (let k = 1; k < 6 * T; k++) if (d(-k - 1, 40) < d(-k, 40)) up = false;
+    ok('HL', up && d(-6 * T, 40) === 16 && EDGE_VEIL.cap === 16, 'veil: it must climb outward to solid (no band of the edge repeats past it)');
+    let first = 0;
+    for (let k = 1; k <= T; k++) first += d(-k, 40);
+    ok('HL', first / T <= 3.2, 'veil: the first tile past the map must carry the ground on (mean ' + (first / T).toFixed(1) + ' of 16)');
+    /* the pools stop at deep rock: the Sewer's top rock row is cut, a floor cell never is */
+    const sewer = M.mapc.compileMap(rows.millrace_sewer, tables), runs = M.hl.rockRuns(sewer, M.terrain.MATERIALS);
+    const cut = new Set();
+    for (const [x, y, w] of runs) for (let i = x; i < x + w; i++) cut.add(i + ',' + y);
+    ok('HL', cut.has('0,0') && ![...cut].some((k) => { const [x, y] = k.split(',').map(Number); return sewer.mask[y * sewer.w + x] === 0; }),
+      'rock: the deep rock (0,0) must be cut and no floor cell: ' + runs.length + ' runs');
+  });
+
   return fails;
 }
 
@@ -1260,7 +1302,7 @@ const MUTANTS = [
   ['G4', 'the bleed badge floors at 11 px again', 'src/world/render/canvas-backend.js', [['const px = Math.max(Math.round(4.5 * zs), Math.round(12 * dpr));', 'const px = Math.max(Math.round(4.5 * zs), Math.round(11 * dpr));']]],
   ['G3', 'sprites drawn over the roofs', 'src/world/render/canvas-backend.js', [
     ['    for (const d of list.sprites) {\n      if (d.kind === \'unit\' && d.grey) blitUnit(g, d, view);\n      else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }\n    }\n', ''],
-    ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    if (list.atmos) pixels(g, list.atmos.air, view);\n    for (const d of list.sprites) blit(g, d, view);\n    light(g, list, view, fv);']]],
+    ['    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);', '    for (const d of list.sprites) blit(g, d, view);\n    g.globalAlpha = 1;\n    if (list.atmos) pixels(g, list.atmos.air, view);\n    light(g, list, view, fv);']]],
   ['N', 'the title is dropped from the plate', 'src/world/core/plates.js', [['const lines = p.title ? [p.text, p.title] : [p.text];', 'const lines = [p.text];']]],
   ['N', 'a two-line plate is placed as one line', 'src/world/core/plates.js', [['const tall = lines.length * px + (lines.length - 1) * PLATE_GAP;', 'const tall = px;']]],
   ['N', 'the title lies on the head art, under the anchor', 'src/world/core/plates.js', [['y: y - (lines.length - 1 - i) * (px + PLATE_GAP)', 'y: y + i * (px + PLATE_GAP)']]],
@@ -1268,6 +1310,9 @@ const MUTANTS = [
   ['N', 'a yielding plate towers like a hero\'s', 'src/world/core/plates.js', [['(p.yields ? YIELD_STEPS : PLATE_STEPS)', 'PLATE_STEPS']]],
   ['N', 'a yielding plate that is not clear draws over the crowd', 'src/world/core/plates.js', [['    if (p.yields && touches(y)) continue;\n', '']]],
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
+  ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'the pools ring the rock again (nothing cut)', 'src/world/core/hunt-light.js', [['    if (!m || !m.wall) return false;', '    return false;']]],
+  ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];
 

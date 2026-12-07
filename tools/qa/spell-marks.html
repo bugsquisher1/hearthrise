@@ -11,6 +11,7 @@
      r, len the shape's size (ring and blast 1, cone 2, line 4)
      fill   0..1, the windup's share (the scene steps it in eighths); anim=1 loops a 2 s windup instead
      alpha  the Danger marks slider, 0.5..1
+     at     x,y: the boss's tile (default the most open one), e.g. a map edge to read the edge veil
      w x h  the stage in CSS px (default the window), dpr the device pixel ratio
 -->
 <html><head><meta charset="utf-8"><title>spell marks</title>
@@ -62,6 +63,7 @@ for (let y = 0, best = -1; y < map.h; y++) for (let x = 0; x < map.w; x++) {
   for (let dy = -3; dy <= 3; dy++) for (let dx = -4; dx <= 4; dx++) if (open(x + dx, y + dy)) n++;
   if (n > best) { best = n; boss = [x, y]; }
 }
+if (q.get('at')) boss = q.get('at').split(',').map(Number);   // at=x,y: stand the boss there (a map edge, for the edge veil)
 const [bx, by] = boss;
 const heroes = [{ id: 'outfit_knight', x: bx - 1, y: by }, { id: 'outfit_ranger', x: bx - 3, y: by + 1 }, { id: 'outfit_sorcerer', x: bx - 4, y: by - 1 }];
 const units = [{ id: 'rat_king', x: bx, y: by, anim: 'idle', dir: 'w', frame: 0, unit: 103, plate: { text: 'Rat King', kind: 'foe' }, target: true, bar: 0.6, barKind: 'foe', aim: { x: bx - 1, y: by, self: true } },

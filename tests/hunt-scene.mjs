@@ -800,7 +800,7 @@ async function rules(M) {
     const boss = unitOf(f, 103), tank = f.hero && f.hero.unit === 1 ? f.hero : unitOf(f, 1), ranger = unitOf(f, 2);
     ok('SC-30', boss && boss.aim && boss.aim.self === true && tank && boss.aim.x === tank.x && boss.aim.y === tank.y,
       'the boss aim must point at the tank the engine names, marked as you: ' + JSON.stringify(boss && boss.aim));
-    ok('SC-30', !unitOf(f, 101).aim, 'a fallen monster aims at no one');
+    ok('SC-30', !(unitOf(f, 101) || {}).aim, 'a fallen monster aims at no one');
     const g = v.at(at(S0 + 900)), boss2 = unitOf(g, 103), ranger2 = unitOf(g, 2);
     ok('SC-30', boss2 && boss2.aim && boss2.aim.self === false && ranger2 && boss2.aim.x === ranger2.x && boss2.aim.y === ranger2.y,
       'when the engine turns the boss on the ranger, its aim follows, marked as another hero: ' + JSON.stringify(boss2 && boss2.aim));

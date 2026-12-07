@@ -1,0 +1,69 @@
+{
+ "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-yard-b": {
+   "slots": 16,
+   "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "items": {
+    "hm_chicken_coop": "a small wooden chicken coop with a ramp and two hens",
+    "hm_hay_wagon": "a small hay wagon loaded with hay",
+    "hm_woodshed": "a little open woodshed full of split logs",
+    "hm_scarecrow_garden": "a scarecrow in a vegetable patch",
+    "hm_milk_stand": "a wooden milk churn stand with two churns"
+   }
+  },
+  "d7-yard-c": {
+   "slots": 16,
+   "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "items": {
+    "hm_stone_fountain": "a round stone garden fountain with water",
+    "hm_garden_urn": "a tall stone garden urn with trailing flowers",
+    "hm_stone_bench": "a carved stone garden bench",
+    "hm_topiary": "a clipped round topiary bush in a stone pot",
+    "hm_garden_lantern": "an elegant iron garden lantern post"
+   }
+  },
+  "d7-yard-d": {
+   "slots": 16,
+   "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "items": {
+    "hm_gate_pillars": "two stone gate pillars with stone balls on top",
+    "hm_iron_gate": "a tall wrought iron double gate",
+    "hm_banner_pole": "a tall pole with a long red and gold house banner",
+    "hm_stone_brazier": "a stone brazier bowl with a fire",
+    "hm_guard_post": "a small wooden sentry box"
+   }
+  },
+  "d7-yard-e": {
+   "slots": 16,
+   "description": "a single small yard prop for a top-down pixel art game, the garden and yard of a countryside home, high top-down view, single color black outline, light from the upper left, no painted shadow, warm muted wood, stone, grass and brick colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "items": {
+    "hm_sundial": "a stone sundial on a pedestal",
+    "hm_dovecote": "a wooden dovecote on a pole with doves",
+    "hm_herb_beds": "a raised bed of green herbs edged with stone",
+    "hm_horse_post": "a stone hitching post with an iron ring",
+    "hm_rain_barrel": "a rain barrel under a little gutter spout"
+   }
+  }
+ }
+}

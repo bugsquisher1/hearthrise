@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d7-yard-a": {
+   "slots_n": 16,
+   "job": "aeba247f-b9a4-4b7c-a518-dfe051377f36",
+   "object": "593247ee-7373-43c1-9bcc-e7cd01525cff",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "ids": [
+    "hm_picket_fence",
+    "hm_yard_gate",
+    "hm_stone_well",
+    "hm_rose_arch",
+    "hm_water_pump"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1342,
+   "balance_after_submit": 1342,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1332
+}

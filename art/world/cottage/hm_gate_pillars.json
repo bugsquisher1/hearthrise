@@ -1,0 +1,35 @@
+{
+  "id": "hm_gate_pillars",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hm_gate_pillars.png",
+  "frame": [
+    43,
+    40
+  ],
+  "anchor_px": [
+    21,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "b5f5b1f3-c181-4815-bea9-1ac2accb3f50",
+    "name": "S1 hm_gate_pillars (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object b5f5b1f3-c181-4815-bea9-1ac2accb3f50 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

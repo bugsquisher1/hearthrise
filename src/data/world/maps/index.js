@@ -4,6 +4,10 @@
 import millCellar from './mill_cellar.js';
 import townCommon from './town_common.js';
 import homeCottage from './home_cottage.js';
+import homeHomestead from './home_homestead.js';
+import homeFarmstead from './home_farmstead.js';
+import homeManor from './home_manor.js';
+import homeKeep from './home_keep.js';
 import millraceSewer from './millrace_sewer.js';
 import meadowbrookThicket from './meadowbrook_thicket.js';
 import coppercapWarrens from './coppercap_warrens.js';
@@ -17,7 +21,7 @@ import { PACK_MAPS } from '../../grounds/maps.js';
 /* a ground pack's map follows its status (src/data/grounds): an open pack's is drawn, a staged one's is staged below. The pack
    carries its grid alone (it ships on the edge); the row that draws it comes through the client's own index, grounds/maps.js */
 const packMaps = (status) => GROUND_PACKS.filter((p) => p.status === status).map((p) => PACK_MAPS[p.id]);
-export const WORLD_MAPS = Object.freeze([millCellar, townCommon, homeCottage, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);
+export const WORLD_MAPS = Object.freeze([millCellar, townCommon, homeCottage, homeHomestead, homeFarmstead, homeManor, homeKeep, millraceSewer, meadowbrookThicket, coppercapWarrens, mosslightGlade, wickstead, burningTower, sandboxHd64, ...packMaps('open')]);
 
 /* STAGED MAPS: a staged hunt's map (src/data/hunts.js `staged`): its grid is authored and walked by the
    engine, its painted ground art is not done yet. No client draws it (src/world reads WORLD_MAPS only);

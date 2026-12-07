@@ -25,9 +25,9 @@ export default Object.freeze({
     /* the mill's stores along the north wall */
     { id: 'sack_stack', x: 4, y: 3 }, { id: 'sack_pile', x: 5, y: 3 }, { id: 'barrels', x: 7, y: 3 },
     { id: 'crates', x: 9, y: 3 }, { id: 'barrel_stack', x: 15, y: 3 }, { id: 'sack_tall', x: 16, y: 3 },
-    { id: 'flour_sack', x: 17, y: 3 }, { id: 'cart_wheel', x: 20, y: 3 }, { id: 'millstone', x: 19, y: 4 },
+    { id: 'flour_sack', x: 17, y: 3 }, { id: 'cart_wheel', x: 18, y: 3 }, { id: 'millstone', x: 19, y: 4 },
     { id: 'straw', x: 5, y: 4 }, { id: 'grain_spill', x: 9, y: 4 }, { id: 'grain_spill', x: 16, y: 4 },
-    { id: 'chest', x: 21, y: 3 }, { id: 'candle', x: 20, y: 4 },
+    { id: 'chest', x: 21, y: 4 }, { id: 'candle', x: 20, y: 4 },
     /* the west corner: the drain the rats come up from (the way down to the Sewer) */
     { id: 'floor_grate', x: 4, y: 8 }, { id: 'barrel_broken', x: 3, y: 6 }, { id: 'straw', x: 3, y: 9 },
     { id: 'bone_pile', x: 4, y: 10 }, { id: 'skull', x: 5, y: 11 }, { id: 'mushrooms', x: 3, y: 11 },
@@ -41,7 +41,7 @@ export default Object.freeze({
     /* SCENES (lane/art-gen 2026-12-07): the miller's stores along the south wall: the flour bin, the rat poison he keeps beside it, a spare
        cog, the sack hook, and his lantern in the far corner */
     { id: 'mc_flour_bin', x: 10, y: 11 }, { id: 'mc_poison_jars', x: 11, y: 11 }, { id: 'mc_spare_gear', x: 12, y: 11 }, { id: 'mc_sack_hook', x: 13, y: 11 },
-    { id: 'mc_millers_lantern', x: 20, y: 11 },
+    { id: 'mc_millers_lantern', x: 14, y: 11 },
     /* hung on the north wall (class hanging: no floor tile): his sacks, sieve, lantern, a trap with a warning and the grain tally */
     { id: 'mc_wall_sack_hooks', x: 5, y: 2 }, { id: 'mc_wall_sieve_rack', x: 8, y: 2 }, { id: 'mc_wall_lantern', x: 12, y: 2 },
     { id: 'mc_wall_rat_trap_note', x: 14, y: 2 }, { id: 'mc_wall_grain_tally', x: 19, y: 2 },
@@ -57,5 +57,5 @@ export default Object.freeze({
   /* The room the camera shows whole when the stage is big enough (tiles x, y, w, h):
      the floor from wall to wall, the north wall's face and the south wall. */
   frame: Object.freeze([3, 1, 19, 11]),
-  maskHash: '487218d2',
+  maskHash: '3e2e601a',
 });

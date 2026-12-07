@@ -897,6 +897,8 @@
     "node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest": "client-guards",
     "node tests/gold-estimate.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/gold-estimate.mjs --mutate": "client-guards",
+    "node tests/home-tiers.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/home-tiers.mjs --selftest": "client-guards",
     "node tests/hunt-event-names.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/hunt-event-names.mjs --mutate": "client-guards",
     "node tests/hunt-report.mjs": "client-guards",

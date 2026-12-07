@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-yard-b": {
+   "slots_n": 16,
+   "job": "ca666b6f-3039-4d9c-9dca-17813f55bb81",
+   "object": "39916566-0eca-4cbc-9c92-3c4643cde5b6",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "ids": [
+    "hm_chicken_coop",
+    "hm_hay_wagon",
+    "hm_woodshed",
+    "hm_scarecrow_garden",
+    "hm_milk_stand"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1332,
+   "balance_after_submit": 1332,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-yard-c": {
+   "slots_n": 16,
+   "job": "27de8b04-5fb6-43b0-b684-be408dc3c095",
+   "object": "279783c7-3eb7-4518-a1fc-d4d0660fb516",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "ids": [
+    "hm_stone_fountain",
+    "hm_garden_urn",
+    "hm_stone_bench",
+    "hm_topiary",
+    "hm_garden_lantern"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1332,
+   "balance_after_submit": 1332,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-yard-d": {
+   "slots_n": 16,
+   "job": "33a50ddf-ab96-4e58-8021-c65daee88d31",
+   "object": "b5f5b1f3-c181-4815-bea9-1ac2accb3f50",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "ids": [
+    "hm_gate_pillars",
+    "hm_iron_gate",
+    "hm_banner_pole",
+    "hm_stone_brazier",
+    "hm_guard_post"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1332,
+   "balance_after_submit": 1332,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-yard-e": {
+   "slots_n": 16,
+   "job": "60c7e258-6f44-4508-ad59-c00e99ddb677",
+   "object": "7b8c7e47-d8cc-410b-aae1-0194b5e471ec",
+   "styles": [
+    "../../world/cottage/barrel_planter.png",
+    "../../world/cottage/dummy.png",
+    "../../world/cottage/flower_bed.png"
+   ],
+   "ids": [
+    "hm_sundial",
+    "hm_dovecote",
+    "hm_herb_beds",
+    "hm_horse_post",
+    "hm_rain_barrel"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1332,
+   "balance_after_submit": 1332,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1292
+}

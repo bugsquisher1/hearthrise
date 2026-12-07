@@ -1,0 +1,35 @@
+{
+  "id": "hm_sundial",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "hm_sundial.png",
+  "frame": [
+    43,
+    38
+  ],
+  "anchor_px": [
+    21,
+    37
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "7b8c7e47-d8cc-410b-aae1-0194b5e471ec",
+    "name": "S1 hm_sundial (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 7b8c7e47-d8cc-410b-aae1-0194b5e471ec (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -3,9 +3,11 @@
 //
 // HOUSE_TEMPLATES: which home map a property rung shows (the server's
 // `property:` rung, HearthriseProperty.serverPropertyTier). The last row whose
-// `fromTier` is at or below the rung wins; an unknown rung shows the first. The
-// cottage stands in for every rung until a farmstead or manor map is drawn —
-// adding one is a map file plus a row here.
+// `fromTier` is at or below the rung wins; an unknown rung shows the first.
+// Each rung past the cottage has its own home (lane/art-gen 2026-12-07, Tyler
+// "upgrade the visual of the house when people do upgrades"): the cottage grown
+// by ./home-stretch.js, bigger every rung, its layout the cottage's moved with
+// the stretch so every piece keeps its painted cell.
 //
 // ROOM_LAYOUTS[map].rooms[roomId]: the furniture each rung of a room adds
 // (`rungs[k]` is what rung k+1 adds; a room at rung r shows rungs 1..r). Rung 0
@@ -26,11 +28,17 @@
 // Display data only. Whole tiles, the map row's coordinates.
 // ════════════════════════════════════════════════════════════════════════
 
+import { HOME_STRETCH, homeTile } from './home-stretch.js';
+
 const p = (id, x, y) => Object.freeze({ id, x, y });
 const room = (rungs) => Object.freeze({ rungs: Object.freeze(rungs.map((r) => Object.freeze(r))) });
 
 export const HOUSE_TEMPLATES = Object.freeze([
   Object.freeze({ id: 'cottage', map: 'home_cottage', fromTier: 0 }),
+  Object.freeze({ id: 'homestead', map: 'home_homestead', fromTier: 1 }),
+  Object.freeze({ id: 'farmstead', map: 'home_farmstead', fromTier: 2 }),
+  Object.freeze({ id: 'manor', map: 'home_manor', fromTier: 3 }),
+  Object.freeze({ id: 'keep', map: 'home_keep', fromTier: 4 }),
 ]);
 
 export const TROPHY_MOUNT_SPRITES = Object.freeze({ 1: 'shield_wall', 2: 'banner', 3: 'swords_wall', 4: 'trophy_wolf' });
@@ -44,7 +52,7 @@ const BOUGHT_WINDOWS = Object.freeze({ chest: 'storage', dummy: 'training' });
 /** The shell window a room's piece or signpost opens. */
 export const roomWindowOf = (room) => (Object.hasOwn(ROOM_WINDOWS, room) ? ROOM_WINDOWS[room] : Object.hasOwn(BOUGHT_WINDOWS, room) ? BOUGHT_WINDOWS[room] : 'house');
 
-export const ROOM_LAYOUTS = Object.freeze({
+const COTTAGE_LAYOUTS = Object.freeze({
   home_cottage: Object.freeze({
     building: 'cottage',
     bought: Object.freeze({ deed: p('signpost', 14, 8), chests: Object.freeze([p('crates', 3, 5), p('crates', 4, 8), p('crates', 5, 8), p('crates', 6, 8)]), dummy: p('dummy', 21, 7) }),
@@ -61,3 +69,17 @@ export const ROOM_LAYOUTS = Object.freeze({
     }),
   }),
 });
+
+/* A bigger home's layout is the cottage's, every piece and mount moved with the stretch (./home-stretch.js homeTile). */
+const moved = (spec, q) => { const [x, y] = homeTile(spec, q.x, q.y); return p(q.id, x, y); };
+function stretchedLayout(spec, c) {
+  return Object.freeze({
+    building: c.building,
+    bought: Object.freeze({ deed: moved(spec, c.bought.deed), chests: Object.freeze(c.bought.chests.map((q) => moved(spec, q))), dummy: moved(spec, c.bought.dummy) }),
+    trophyMounts: Object.freeze(c.trophyMounts.map(([x, y]) => Object.freeze(homeTile(spec, x, y)))),
+    rooms: Object.freeze(Object.fromEntries(Object.entries(c.rooms).map(([id, r]) => [id, room(r.rungs.map((rung) => rung.map((q) => moved(spec, q))))]))),
+  });
+}
+
+export const ROOM_LAYOUTS = Object.freeze(Object.assign({}, COTTAGE_LAYOUTS,
+  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout(spec, COTTAGE_LAYOUTS.home_cottage)]))));

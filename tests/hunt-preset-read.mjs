@@ -222,8 +222,10 @@ const MUTANTS = [
   { name: 'an unset option no longer reads the role default', fn: 'public.hr_hunt_preset_project(uuid,integer,integer)',
     find: "v_val := coalesce(nullif(v_opt->v_o.opt, 'null'::jsonb), v_o.dflt, v_rdef->v_o.opt);",
     repl: "v_val := coalesce(nullif(v_opt->v_o.opt, 'null'::jsonb), v_o.dflt);", want: /HPR-3/ },
+  /* (HPR-3 too since 1179-saved-bar-untouched.sql: a saved bar holding any move is never filled with the role's, so the two saved setups'
+     filled bar IS their stored array and only the unset number, whose `bar` must read null, shows the filled one: lane/release-batch-1206) */
   { name: '`bar` answers the filled bar, not the stored array', fn: 'public.hr_hunt_preset_project(uuid,integer,integer)',
-    find: "'bar', a.slots, 'options', a.options);", repl: "'bar', v_list, 'options', a.options);", want: /HPR-1|HPR-2/ },
+    find: "'bar', a.slots, 'options', a.options);", repl: "'bar', v_list, 'options', a.options);", want: /HPR-1|HPR-2|HPR-3/ },
   /* The clamp is held twice: hr_setup_name and player_hunt_presets' own CHECK (length 1..24). With only the function widened the table throws
      before a name lands, so the mutant plants the whole defect (both layers) and HPR-6 must be what catches the 25 characters. */
   { name: 'the name clamp widens to 32 (the function and the table)', fn: 'public.hr_setup_name(text)',

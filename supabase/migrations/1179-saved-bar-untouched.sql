@@ -18,10 +18,12 @@
 --
 -- ── WHAT MOVES ───────────────────────────────────────────────────────────────────────────────────────────────────────
 --   hr_hunt_settings_view   ONE SPLICE: the role defaults stand only when the stored bar holds no valid ability slot of any
---                           discipline (was: none of the worn one). Nothing else moves. Same signature, same grants (none to clients).
+--                           discipline (was: none of the worn one). Same signature, same grants (none to clients).
+--   hr_hunt_preset_project  THE SAME SPLICE in the preset read's mirror of the view (§1b, pinned on 1150-undertow-cut.sql's image; added
+--                           by lane/release-batch-1206 when tests/hunt-preset-read.mjs HPR-2 found the builder and the envelope apart).
 --   KNOWN, NOT CHANGED: a bar whose every move is EMPTIED still plays the role's moves (an empty ability lane is an untouched one).
 -- No player row, table, grant or catalogue moves. NOT on the pre-EA Security list: no value, price or purchase moves.
--- REVERSIBILITY: the splice with its find and replace swapped. No begin/commit. No cron.* write.
+-- REVERSIBILITY: each splice with its find and replace swapped (the view's and its preset-read mirror's, §1b). No begin/commit. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PIN ─────────────────────────────────────────────────────────────────────────────────────
@@ -55,6 +57,33 @@ begin
   if strpos(v_def, v_repl) > 0 then return; end if;   -- a second apply
   v_n := (length(v_def) - length(replace(v_def, v_find, ''))) / length(v_find);
   if v_n <> 1 then raise exception 'SAVED-BAR-UNTOUCHED splice: hr_hunt_settings_view holds its anchor % times, want 1', v_n; end if;
+  execute replace(v_def, v_find, v_repl);
+end $mig$;
+
+-- ── §1b THE SAME SPLICE IN THE PRESET READ'S MIRROR (lane/release-batch-1206) ─────────────────────────────────────────
+-- hr_hunt_preset_project (2027-04-13-hunt-preset-read.sql, restated by 1150-undertow-cut.sql) mirrors the view's bar rules for the Hunt
+-- prep builder; tests/hunt-preset-read.mjs HPR-2 holds the two to the same answer for the setup in use. With only the view spliced, a saved
+-- bar of another weapon's spells read the role's moves back through the builder and not through the envelope (HPR-2 red on the set).
+do $mig$
+declare
+  v_fn   constant text := 'public.hr_hunt_preset_project(uuid,integer,integer)';
+  v_find constant text := $a$  if not exists (select 1 from jsonb_array_elements(v_list) e join public.hr_hunt_abilities ab on ab.ability_id = e->'action'->>'id'
+                  where e->'action'->>'type' = 'ability' and v_disc = any (ab.disciplines)) then
+$a$;
+  v_repl constant text := $b$  -- SAVED-BAR-UNTOUCHED (1179-saved-bar-untouched.sql): the view's rule, mirrored: the role's moves stand only on a bar whose ability
+  -- lane holds no valid slot of ANY discipline (conditions.js placeBar).
+  if not exists (select 1 from jsonb_array_elements(v_list) e where jsonb_typeof(e) = 'object' and e->'action'->>'type' = 'ability') then
+$b$;
+  v_def  text := replace(pg_get_functiondef(v_fn::regprocedure), chr(13), '');
+  v_md5  text := md5(replace((select prosrc from pg_proc where oid = v_fn::regprocedure), chr(13), ''));
+  v_n    int;
+begin
+  if strpos(v_def, v_repl) > 0 then return; end if;   -- a second apply
+  -- PIN: 1150-undertow-cut.sql's image of the mirror (the chain end before this file)
+  if v_md5 <> '64dd24f92be7c03c6fc4f534764d244e' then
+    raise exception 'PIN: hr_hunt_preset_project is not 1150-undertow-cut.sql''s image (md5 %): another file moved the mirror; re-pin', v_md5; end if;
+  v_n := (length(v_def) - length(replace(v_def, v_find, ''))) / length(v_find);
+  if v_n <> 1 then raise exception 'SAVED-BAR-UNTOUCHED mirror splice: hr_hunt_preset_project holds its anchor % times, want 1', v_n; end if;
   execute replace(v_def, v_find, v_repl);
 end $mig$;
 
@@ -102,6 +131,9 @@ begin
     select string_agg(coalesce(e->'action'->>'id', '-'), ',' order by n) into v_ids from jsonb_array_elements(v->'slots') with ordinality x(e, n);
     if v_ids is distinct from 'fireball,-,salted_shrimp' then
       raise exception 'saved-bar-untouched §4(c): a saved bar read %, not fireball,-,salted_shrimp', v_ids; end if;
+    -- (d) THE MIRROR: the preset read's projector shows that saved bar exactly as the view does (tests/hunt-preset-read.mjs HPR-2)
+    if (public.hr_hunt_preset_project(c_u, 0, 0)->'slots') is distinct from (v->'slots') then
+      raise exception 'saved-bar-untouched §4(d): the preset read shows %, the view %', public.hr_hunt_preset_project(c_u, 0, 0)->'slots', v->'slots'; end if;
     raise exception 'saved-bar-untouched §4-rollback';
   exception when others then
     if sqlerrm <> 'saved-bar-untouched §4-rollback' then raise; end if;

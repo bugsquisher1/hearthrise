@@ -33,7 +33,10 @@
 //
 // THE BOOK, after every race, for the hero and item: backpack + Storage + hunt bag + on their way + eaten = what the hero began with;
 // journal's bag side - eaten = the hunt bag + on their way (tests/hunt-sessions-db.mjs B1; 1129-carry-horizon.sql's pending line); journal's inventory side = the backpack's move;
-// every carry's pair matched (one +qty, one -qty).
+// every carry's pair matched (one +qty, one -qty). STORAGE-RESTOCK (1176-hunt-restock-storage.sql): a settle tops a spent line up from
+// the account's Storage (a depot_restock pair: its bag side counts in the journal's bag side above), so the storm's Storage is what its
+// deposits put in less that journal's depot side. The top-up's own races are tests/hunt-restock-race.mjs.
+// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql
 //
 // CI: smoke.yml's pg17 job, plain + --mutate (.github/actions/postgres-17, since 2026-11-14). Never touches production or the
 // machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster. Env: HR_PG_PORT, HR_PG_DATA, HR_PG_BIN;
@@ -44,7 +47,7 @@
 //  Carry-in (2027-02-21-hunt-carry-in.sql) on real backends: two presses at once, a press against the settle that
 //  spends the line or ends the hunt, a Leave, a Storage move, a party settle, the storm. The book after every race:
 //  backpack + Storage + hunt bag + on their way + eaten = what the hero began with (1129-carry-horizon.sql: a carry waits on a pending line
-//  until its seed horizon). --mutate plants 4 defects in hr_hunt_restock and its landing.
+//  until its seed horizon). --mutate plants 5 defects in hr_hunt_restock and its landing, and one in the settle's restock from Storage.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -324,7 +327,12 @@ const RACES = {
     /* (a carry that had not landed when the hunt ended came home off its pending line: the journal's packs count every one) */
     if (n.packed !== want) w.problems.push(`R11: the hunt packed ${n.packed}, the landed keys say ${want}`);
     if (n.left_ !== 0 || n.pending !== 0) w.problems.push(`R11: ${n.left_ + n.pending} units still in an ended hunt`);
-    if (n.bank !== moved) w.problems.push(`R11: Storage holds ${n.bank}, the answers say ${moved}`);
+    /* STORAGE-RESTOCK (1176-hunt-restock-storage.sql): the settle now tops the spent line up from the account's Storage, so the deposits
+       land there and the settles' top-ups (one journalled depot_restock pair each, the depot side -n) take some into the hunt: Storage is
+       what the answers put in less what that journal took out, never what the answers alone say (the Security review of S-81) */
+    const restocked = -Number((await row(w.db, `select coalesce(sum(qty), 0)::bigint n from public.player_ledger
+      where user_id = $1 and intent = 'depot_restock' and meta->>'side' = 'depot' and item_id = $2`, [UID, SHRIMP])).n);
+    if (n.bank !== moved - restocked) w.problems.push(`R11: Storage holds ${n.bank}, the answers say ${moved} in and the restock journal ${restocked} out`);
     if (!(n.eaten > 0)) w.problems.push('R11: CONTROL: nothing was eaten, so no settle raced a press over stock');
     if (!(landed.size > 10)) w.problems.push(`R11: CONTROL: only ${landed.size} presses landed`);
     w.notes.push(`${ROUNDS} rounds: ${landed.size} presses landed, refused ${JSON.stringify(refused)}, Storage ${moved}; book ${JSON.stringify(n)}`);
@@ -433,6 +441,11 @@ const MUTANTS = [
   { name: 'a carry lands at the next commit, before its lands_at', plant: patchIn('public.hr_hunt_carry_land()', '  v_upto := new.settled_to;\n', '  v_upto := \'infinity\'::timestamptz;\n'),
     races: ['R6a'], want: /landed before its lands_at/ },
   { name: 'the press never takes the units out of the backpack', plant: patch('update public.player_inventory set qty = qty - p_qty where user_id = v_uid and slot = p_slot and item_id = p_item;', 'perform 1;'), races: ['R1'], want: /UNITS/ },
+  /* STORAGE-RESTOCK (1176-hunt-restock-storage.sql; the Security review of S-81): the storm's settles top the line up from the Storage its
+     deposits fill; a top-up whose Storage debit is never journalled (the depot side written as 0) leaves Storage short of what the
+     answers and the journal say */
+  { name: 'the settle\'s restock journals no Storage debit', plant: patchIn('public.hr_hunt_depot_restock(uuid)', 'v_r.item_id, -v_n,', 'v_r.item_id, 0,'),
+    races: ['R11'], want: /Storage holds/ },
 ];
 
 async function runOne(M, name) {

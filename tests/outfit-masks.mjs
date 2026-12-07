@@ -186,7 +186,10 @@ function repeat(t) {
   for (const n of [...new Set([...a.keys(), ...t.committed.keys()])].sort()) {
     const fresh = a.get(n), have = t.committed.get(n);
     if (!fresh || !have) { out.push(`OM-4 art/world/${n}: ${fresh ? 'a fresh run writes it but it is not committed' : 'committed but a fresh run does not write it'}`); continue; }
-    const same = n.endsWith('.png') ? pixelHash(decodePNG(fresh)) === pixelHash(decodePNG(have)) : fresh.equals(have);
+    /* a text file is read as git stores it: a CRLF checkout (core.autocrlf on Windows) is the same committed file, so its CRs are not a difference
+       (the bytes past that, a space or a digit, still are: the 'a committed sidecar edited by hand' mutant) */
+    const lf = (buf) => Buffer.from(buf.toString('latin1').replace(/\r\n/g, '\n'), 'latin1');
+    const same = n.endsWith('.png') ? pixelHash(decodePNG(fresh)) === pixelHash(decodePNG(have)) : fresh.equals(lf(have));
     if (!same) out.push(`OM-4 art/world/${n}: the committed file is not what a fresh run writes (run node tools/world-art/outfit-masks.mjs)`);
   }
   return out;

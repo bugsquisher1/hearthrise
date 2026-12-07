@@ -74,15 +74,21 @@ async function checks(overrides, shots, opts = {}) {
         await page.click(W + '.hw-tab[data-tab="sell"]');
         await page.waitForTimeout(400);
         for (const [what, at] of [['the sale of the first stack', 0], ['the sale of a stack scrolled to', 1]]) {
-          if (at) { await page.evaluate((q) => { const b = document.querySelector(q); b.scrollTop = Math.min(90, b.scrollHeight); }, body); await page.waitForTimeout(250); }
+          /* scrolled in the box that scrolls the list (the window body on a desk, the Sell pane on a phone), so the sticky question is pinned */
+          if (at) { await page.evaluate((q) => { let b = document.querySelector(q); while (b && !(b.scrollHeight > b.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(b).overflowY))) b = b.parentElement; if (b) b.scrollTop = Math.min(90, b.scrollHeight); }, list); await page.waitForTimeout(250); }
           await holds(page, 'QR-SELL', '[' + tag + '] ' + what, list, () => tap(page, list + ' [data-hs-act="sell"]:not([disabled])', at ? 3 : 0));
-          const r = await page.evaluate((q) => {
+          const r = await page.evaluate(([q, scrolled]) => {
             const box = (x) => { const e = document.querySelector(q + x); return e && e.getClientRects().length ? e.getBoundingClientRect() : null; };
             const c = box('[data-pane="sell"] .hw-confirm'), t = box('.hw-tabs'), b = box('.hs-win-body'), y = box('[data-hs-act="confirm-yes"]');
             if (!c || !y) return 'is not drawn';
             const hit = document.elementFromPoint(y.left + y.width / 2, y.top + y.height / 2);
-            return c.top < t.bottom - 3 ? 'stands ' + Math.round(t.bottom - c.top) + ' px under the tabs' : c.bottom > b.bottom + 1 ? 'ends under the window\'s foot' : !hit || !hit.closest('[data-hs-act="confirm-yes"]') ? 'has its Sell covered' : '';
-          }, W);
+            /* ...and, scrolled past, pinned flush to the top of what shows the list (the tabs on a desk, the Sell pane's top on a phone),
+               never floated down over the rows (the phone's sticky top read 40 px and the question hung 40 px into the list) */
+            let s = document.querySelector(q + '.hw-sell-list');
+            while (s && !(s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement;
+            const top = Math.max(t.bottom, s ? s.getBoundingClientRect().top : t.bottom), over = scrolled ? Math.round(c.top - top) : 0;
+            return c.top < t.bottom - 3 ? 'stands ' + Math.round(t.bottom - c.top) + ' px under the tabs' : c.bottom > b.bottom + 1 ? 'ends under the window\'s foot' : !hit || !hit.closest('[data-hs-act="confirm-yes"]') ? 'has its Sell covered' : over > 3 ? 'hangs ' + over + ' px below the top of the list it is pinned to' : '';
+          }, [W, at]);
           if (r) fails.push('QR-SELL [' + tag + '] the question of ' + what + ' ' + r);
           await shot(page, 'question-rows-sell-' + tag + at);
           await tap(page, W + '[data-hs-act="confirm-no"]');

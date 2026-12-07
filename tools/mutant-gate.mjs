@@ -924,7 +924,11 @@ async function selftest() {
     const ANALYZER = 'src/shell/widgets/analyzer.js';
     const want = list.filter((m) => m[1] === ANALYZER).map((m) => m[0]);
     const victim = list.find((m) => m[1] !== ANALYZER);
-    const edited = head.replace(JSON.stringify(victim[0]).slice(1, -1), `${victim[0]} (old)`);
+    /* the name as the source spells it (single-quoted entries escape their apostrophes: "Configure\'s heads ..." led the list on 12-07 and
+       the JSON spelling matched nothing, so the "edit" was no edit) */
+    const spelt = JSON.stringify(victim[0]).slice(1, -1).replace(/'/g, "\\'");
+    if (!head.includes(spelt)) throw new Error(`mutant-gate selftest: the victim ${JSON.stringify(victim[0])} is not found as the source spells it`);
+    const edited = head.replace(spelt, `${victim[0].replace(/'/g, "\\'")} (old)`);
     const harnessEdit = head.replace('function scripted() {', 'function scripted() {\n  const older = 1;');
     const runnerEdit = head.replace('async function main() {', 'async function main() {\n  const older = 1;');
     const commentEdit = head.replace('async function main() {', '// an older comment\nasync function main() {');

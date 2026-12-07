@@ -556,6 +556,10 @@ async function checks(overrides, shots, opts) {
         /* a shut job the server lists FIRST (the imbuements lead its list): the page shows what the hero can start before it */
         e.trade_jobs.recipes.unshift({ id: 'imbuement_fire_ward', name: 'Make Fire Ward', trade: 'artificing', kind: 'imbuement', band: 0, face: 'fire_ward', r_level: 1,
           inputs: { bones: 4 }, quote: { ok: false, error: 'band_locked' } });
+        /* ...and one in Cook Shrimp's own category, so the board's order is seen inside a category (the Work board rework split the lists by
+           category, and the imbuement above alone no longer shares a list with any job the hero can start) */
+        const cook = e.trade_jobs.recipes.find((r) => r.id === 'meal_b0');
+        e.trade_jobs.recipes.unshift(Object.assign({}, cook, { id: 'meal_b9', name: 'Cook Trout', r_level: 4, quote: { ok: false, error: 'rung_locked', level: 3, need: 4 } }));
       };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: town });
       let letQuotes = () => {};
@@ -601,8 +605,10 @@ async function checks(overrides, shots, opts) {
         if (!(await reloadAndPlay(page)) || !(await openWin(page, 'g', 'skills-trade'))) fails.push('AW-22 the reload did not come back');
         await wait(page, (w) => document.querySelectorAll(w + ' .hw-job').length > 0, W);
         await page.waitForTimeout(300);
-        /* AW-22T (UI audit 2026-11-18) the band's name stands on ONE line */
-        const titleLines = await page.evaluate((w) => { const h = document.querySelector(w + ' .hs-win-title'); return Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight)); }, W);
+        /* AW-22T (UI audit 2026-11-18) the band's name stands on ONE line, at the window's own width and at 380 px (a narrow sheet: at 1440 the
+           window is wide enough that "Gathering and crafting" fits one line, so the wide read alone let the long name back in) */
+        const titleLines = await page.evaluate((w) => { const win = document.querySelector(w), h = win.querySelector('.hs-win-title'), lines = () => Math.round(h.getBoundingClientRect().height / parseFloat(getComputedStyle(h).lineHeight));
+          const wide = lines(), was = win.style.width; win.style.width = '380px'; const narrow = lines(); win.style.width = was; return Math.max(wide, narrow); }, W);
         if (titleLines !== 1) fails.push('AW-22T the Work band takes ' + titleLines + ' lines');
         /* the window: the work day, the Jobs list, the trades; no gathering node and no bench row anywhere */
         const day = await say(W + ' .hw-work-day');
@@ -622,21 +628,24 @@ async function checks(overrides, shots, opts) {
         const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
           list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
           craft: document.querySelector(w + ' .hw-jobs-cat[data-cat="crafting"]').getAttribute('data-jobs') }), W);
-        if (order.cat !== 'cooking' || order.list.join() !== 'meal_b0' || order.craft !== 'imbuement_fire_ward') fails.push('AW-22 the Jobs board reads ' + JSON.stringify(order) + ', want what the hero can start first');
+        if (order.cat !== 'cooking' || order.list.join() !== 'meal_b0,meal_b9:shut' || order.craft !== 'imbuement_fire_ward') fails.push('AW-22 the Jobs board reads ' + JSON.stringify(order) + ', want what the hero can start first');
         /* A JOB'S NAME READS WHOLE (QA pass 10: "Cut Chalked E..." twelve times at 1440 px): the longest name and its Level, planted on the row, are cut nowhere, the Level beside or under it */
         const names = await page.evaluate((w) => {
           const li = document.querySelector(w + ' .hw-job[data-id="meal_b0"]'), n = li.querySelector('.hw-job-name'), l = li.querySelector('.hw-work-lv'), was = [n.textContent, l.textContent];
           n.textContent = 'Cut Chalked Rupture Runes'; l.textContent = 'Needs Runecutting 1';
           const g = document.createRange(); g.selectNodeContents(n);
           const a = g.getBoundingClientRect(), b = l.getBoundingClientRect(), s = li.querySelector('.hw-work-go').getBoundingClientRect(), c = n.getBoundingClientRect();
-          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: (a.right > s.left + 0.5 && a.bottom > s.top + 0.5) || (b.right > s.left + 0.5 && b.bottom > s.top + 0.5) };
+          /* ...nor crushed into a strip beside its Level (the Level held the line and the name broke into 4 lines of 86 px): two lines at most */
+          const cs = getComputedStyle(n), lines = Math.round(a.height / (parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2));
+          const out = { cut: n.scrollWidth > n.clientWidth + 1 || a.width > c.width + 1, over: a.left < b.right - 0.5 && b.left < a.right - 0.5 && a.top < b.bottom - 0.5 && b.top < a.bottom - 0.5, past: (a.right > s.left + 0.5 && a.bottom > s.top + 0.5) || (b.right > s.left + 0.5 && b.bottom > s.top + 0.5), crushed: lines > 2 ? lines : 0 };
           n.textContent = was[0]; l.textContent = was[1];
           return out; }, W);
-        if (names.cut || names.over || names.past) fails.push('AW-22 the longest job name is cut beside its Level or runs under Start (the card puts Start on its own line): ' + JSON.stringify(names));
+        if (names.cut || names.over || names.past || names.crushed) fails.push('AW-22 the longest job name is cut or crushed beside its Level or runs under Start (the card puts Start on its own line): ' + JSON.stringify(names));
         if (shots) await shot(page, 'work-1440x900-jobs');
         /* A ROW THE PURSE CAN'T PAY (item 4): the server's refusal, and an open quote over the purse now: Start can't be pressed by mouse, touch or
            keyboard, the row says the fee and what is missing, and nothing is sent whichever way it is pressed */
         s.env.state = Object.assign({}, s.env.state, { gold: 36, gold_v: 50 });
+        s.env.trade_jobs.recipes = s.env.trade_jobs.recipes.filter((r) => r.id !== 'meal_b9');   // the order's shut Cook Trout has done its work
         delete s.env.inventory.normal_log; if (s.env.bank) delete s.env.bank.normal_log;
         s.env.trade_jobs.recipes.push({ id: 'drink_b0', name: 'Press Turnip Juice', trade: 'cooking', kind: 'drink', band: 0, face: 'turnip_juice', r_level: 1, inputs: { turnip: 1 }, quote: { ok: false, error: 'insufficient_gold', fee: 113, count_cap: 40 } });
         s.env.trade_jobs.recipes.push({ id: 'bar_b0', name: 'Smelt Bronze Bars', trade: 'smithing', kind: 'bar', band: 0, face: 'bronze_bar', r_level: 1, inputs: { copper_ore: 1 }, quote: { ok: true, count: 4, fee: 400, ends_at: new Date(Date.parse(s.env.now) + 3600000).toISOString() } });
@@ -835,6 +844,30 @@ async function checks(overrides, shots, opts) {
           const m = await page.evaluate((w) => { const b = document.querySelector('[data-hs-win="' + w + '"] .hw-trade-list'); return { sh: b.scrollHeight, ch: b.clientHeight, n: b.querySelectorAll('.hw-trades .hw-skill').length }; }, id);
           if (m.sh > m.ch + 1 || m.n < 4) fails.push('AW-17 ' + id + ' at 922x423 scrolls (' + m.sh + ' > ' + m.ch + ') or lists ' + m.n + ' skills');
         }
+        /* ...A TAB GIVES BACK A REGION IT SITS IN (window-fit.js watch): the reworked Work board keeps its Jobs list and Skills in separate regions,
+           so its own tab never shares one; a region that holds its tabs and its rows is built here on the page's own window-fit, pressed in
+           (held, trimmed to a whole row), its tab pressed, the next pane's few rows drawn: the trim the player kept for the last pane is let go */
+        const gave = await page.evaluate(async () => {
+          /* the page's own module (its ?v=, so it is the instance the page runs; the resource list may be full before it is listed) */
+          const any = performance.getEntriesByType('resource').map((r) => r.name).find((n) => /\/src\/.*\.js\?v=/.test(n));
+          if (!any) return 'CONTROL: the page loaded no versioned module';
+          const src = new URL('src/shell/window-fit.js' + new URL(any).search, location.href).href;
+          const { trimEnds } = await import(src);
+          const frame = document.createElement('div'), region = document.createElement('div'), tab = document.createElement('button');
+          frame.style.cssText = 'position:fixed;left:0;top:0;width:300px;height:200px;display:flex;flex-direction:column;';
+          region.style.cssText = 'flex:1;min-height:0;overflow-y:auto;';
+          tab.setAttribute('role', 'tab'); tab.textContent = 'Skills'; tab.style.cssText = 'display:block;height:24px;';
+          const rows = (n) => { region.replaceChildren(tab); for (let k = 0; k < n; k++) { const r = document.createElement('div'); r.style.cssText = 'height:37px;'; r.textContent = 'row ' + k; region.append(r); } };
+          rows(12); frame.append(region); document.body.append(frame);
+          const tick = () => new Promise((ok) => requestAnimationFrame(() => setTimeout(ok, 30)));
+          trimEnds(frame); await tick();
+          if (!region.style.maxHeight) { frame.remove(); return 'CONTROL: the built region was not trimmed to a whole row, the case proves nothing'; }
+          region.lastElementChild.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          tab.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+          rows(2); trimEnds(frame); await tick();
+          const left = region.style.maxHeight; frame.remove();
+          return left ? 'the next pane kept the last pane\'s trim (' + left + ')' : ''; });
+        if (gave) fails.push('AW-17 ' + gave);
       } else fails.push('AW-17 the phone did not mount');
       await ctx.close();
     }

@@ -74,7 +74,8 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
+    /* every window answers its key: this file tests the Leaderboards window, not the Path's reveal (tests/path-reveal.mjs; the board opens at Mosslight) */
+    if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true, client_state: { showEveryWindow: { on: true, at: 1 } } }));
     if (name === 'hr_leaderboard') return json(s.refuse ? { ok: false, error: 'rate_limited' } : s.boards[body.p_board] || { ok: false, error: 'unknown_board' });
     return json({ ok: true });
   });

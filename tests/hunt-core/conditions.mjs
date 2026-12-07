@@ -1378,7 +1378,7 @@ const mutants = [
   { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
   { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
-    edits: [['src/core/hunt/conditions.js', "&& LANE_OF[s.action.type] === 'ability');", "&& LANE_OF[s.action.type] === 'ability' && (!allowed || allowed(s.action.id)));"]] },
+    edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

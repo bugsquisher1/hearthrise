@@ -356,7 +356,7 @@ const mutants = [
   { name: 'the starter bar forgets its own drink (the store\'s juice only)', case: 'starter-bar',
     edits: [['src/data/start-kit.js', "  startSlot('d_drink_own', 'turnip_juice', 'self_mana_pct', 30),\n", '']] },
   { name: 'every hero gets the starter food, not only a new one', case: 'starter-bar',
-    edits: [['src/core/hunt/conditions.js', '  const fresh = !list.some(keep);', '  const fresh = !list.some((s) => keep(s) && LANE_OF[s.action.type] === \'consume\');']] },
+    edits: [['src/core/hunt/conditions.js', '  const fresh = !list.some(keep);', '  const fresh = !has(\'consume\');']] },
   { name: 'an empty stack stops eating (the store never takes over)', case: 'never-stops-when-out',
     edits: [['src/core/action-rules.js', "    if (!storeAllowed(hs)) return { why: 'store_off' };", "    if (hs) return { why: 'store_off' };"]] },
   { name: 'a store use the purse cannot pay ends nothing', case: 'never-stops-when-out',

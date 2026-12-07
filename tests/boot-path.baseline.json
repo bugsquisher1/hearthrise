@@ -1622,6 +1622,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/configure-scroll (sticky heads, rune section only on own pick) onto main after portrait-facing"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808437,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "conditions.js placeBar: the role's moves only on a bar with no move of any weapon (lane/slot-edit-dup, Tyler's live P1: a swapped spell read as added)"
       }
     ]
   }

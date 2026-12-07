@@ -370,8 +370,7 @@ export function placeDefaults(list, defaults) {
 
 /**
  * The hero's bar as the engine runs it: every stored slot (normalised; null = an
- * empty tablet), then the role's moves when its ability lane holds none, then the start
- * bar when nothing is stored (placeDefaults). `allowed(abilityId)` filters abilities to the hero's
+ * empty tablet), then the role's moves on a bar with no move (placeDefaults). `allowed(abilityId)` filters abilities to the hero's
  * discipline (hunt-spawn.js); `role` names its ROLE_RULES row, `level` its start food. Answers
  * [{ rule, slot }] in priority order, `rule` the slot's STABLE id (above).
  */
@@ -383,13 +382,9 @@ export function heroSlots(stored, role, allowed, level = 1) {
 export function placeBar(stored, role, allowed, level = 1) {
   const keep = (s) => !!s && !slotProblem(s) && (s.action.type !== 'ability' || !allowed || allowed(s.action.id));
   let list = uniqueIds((Array.isArray(stored) ? stored : []).map((raw) => normalizeSlot(raw)), 'e');
+  const has = (lane) => list.some((s) => s && !slotProblem(s) && LANE_OF[s.action.type] === lane);
   const fresh = !list.some(keep);
-  /* THE ROLE'S MOVES stand only on a bar whose ability lane holds no valid slot of ANY discipline, as the server's view places
-     them (hr_hunt_settings_view, 1175-saved-bar-untouched.sql). Placed whenever the bar held no move of the worn discipline,
-     they came back in the first empty slot when a player swapped the last one for another weapon's or a borrowed spell
-     (Tyler, live 2026-12-06: Configure action's change read as a spell added, not the slot replaced). */
-  const anyMove = list.some((s) => !!s && !slotProblem(s) && LANE_OF[s.action.type] === 'ability');
-  if (!anyMove) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
+  if (!has('ability')) list = placeDefaults(list, (ROLE_RULES[role] || []).map(normalizeSlot).filter(keep));
   if (fresh) list = placeDefaults(list, startBarAt(level).map(normalizeSlot));
   const out = [];
   /* `at`: the slot's place on the bar (0-based), so an event can name "slot 2". A slot switched OFF still

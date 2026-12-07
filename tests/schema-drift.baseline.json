@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-07",
- "digest": "09566002825557a27e98f4a8809b75aff4a2fe6ceb746ef83887ee8d732aa553",
+ "digest": "b797866da6b4f4d1738007d5018327e09194b49b81e41819e6c5656a979ca404",
  "counts": {
   "relations": 402,
-  "functions": 1088,
+  "functions": 1090,
   "policies": 126,
   "indexes": 567,
   "triggers": 136,
@@ -513,6 +513,7 @@
    "hr_blessing_take(p_user uuid, p_slot integer, p_session uuid, p_dx jsonb, p_from timestamp with time zone)",
    "hr_blessings_view(p_user uuid, p_slot integer)",
    "hr_block_set(p_target text, p_on boolean)",
+   "hr_boot(p_slots integer[], p_view integer, p_roster boolean)",
    "hr_boss_call(p_slot integer, p_call text, p_fights integer, p_price bigint, p_idem uuid)",
    "hr_boss_call_closed()",
    "hr_boss_call_felled()",
@@ -821,6 +822,7 @@
    "hr_hero_plan_set(p_slot integer, p_hunt text, p_idem uuid)",
    "hr_hero_rename(p_slot integer, p_name text, p_price bigint, p_idem uuid)",
    "hr_hero_rename_quote(p_user uuid, p_slot integer)",
+   "hr_hero_seed(p_user uuid, p_slot integer)",
    "hr_hero_slots_of(p_user uuid)",
    "hr_home_view(p_user uuid, p_slot integer)",
    "hr_house_dummy_unlock(p_slot integer, p_skill text, p_price bigint, p_idem uuid)",

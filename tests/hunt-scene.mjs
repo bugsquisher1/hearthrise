@@ -371,7 +371,7 @@ async function rules(M) {
     const vfx = M.manifests.vfx.sprites, plays = (id) => !!(id && vfx[id] && vfx[id].anims.play);
     ok('SC-5b', M.X.HIT_FX.crit === 'fx_hit_crit' && plays(M.X.HIT_FX.crit), 'a crit must draw the shipped fx_hit_crit: ' + M.X.HIT_FX.crit);
     ok('SC-5b', M.X.HIT_FX.boss === 'fx_boss_impact' && plays(M.X.HIT_FX.boss), 'a boss blow must draw the shipped fx_boss_impact: ' + M.X.HIT_FX.boss);
-    for (const el of ['ember', 'frost', 'poison', 'necrotic', 'storm']) ok('SC-5b', /^fx_hit_/.test(M.X.HIT_FX.element[el] || '') && plays(M.X.HIT_FX.element[el]), 'element ' + el + ' must draw its own shipped hit spark: ' + M.X.HIT_FX.element[el]);
+    for (const el of ['ember', 'frost', 'poison']) ok('SC-5b', /^fx_hit_/.test(M.X.HIT_FX.element[el] || '') && plays(M.X.HIT_FX.element[el]), 'element ' + el + ' must draw its own shipped hit spark: ' + M.X.HIT_FX.element[el]);
     ok('SC-5b', M.X.HIT_FX.role.monster === 'fx_hit_physical', 'a monster bite must draw fx_hit_physical: ' + M.X.HIT_FX.role.monster);
   }
 

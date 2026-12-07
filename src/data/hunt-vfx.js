@@ -75,13 +75,13 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
-  /* a spark per damage type (tools/world-art/import-hit-fx-2026-12-07.mjs, Tyler's visual program #3, 2026-12-07) */
-  element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison', necrotic: 'fx_hit_arcane', storm: 'fx_hit_arcane' }),
+  /* a spark per damage type (import-hit-fx-2026-12-07.mjs) */
+  element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison' }),
   role: Object.freeze({
     tank: 'fx_weapon_trail', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
     mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
-  /* a critical blow with no ability effect of its own, and any blow a boss lands, read as their own sparks */
+  /* a crit with no ability effect, and a boss's blow */
   crit: 'fx_hit_crit',
   boss: 'fx_boss_impact',
   lift: CHEST,

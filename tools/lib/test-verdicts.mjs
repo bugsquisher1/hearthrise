@@ -34,8 +34,8 @@ import { isMain } from '../../tests/_is-main.mjs';
 export const STORE_VERSION = 1;
 const HERE = dirname(fileURLToPath(import.meta.url));
 /* RETENTION: a key holds one UTC day, so yesterday's files can never answer; they are swept on the next keep after 26 h. A key keeps
-   its 2 newest greens (a lane flipping between two states of a file). Measured 2026-12-07 (the report's figures): a few KB to ~100 KB a
-   green, so a day of six lanes is tens of MB under <git-common-dir>, gone the next day. */
+   its 2 newest greens (a lane flipping between two states of a file). Measured 2026-12-07: ~160 bytes a file read, 3 KB (17 reads) to
+   175 KB (1,109 reads) a green; a src/shell lane's 24 greens were 2.0 MB. A day of six lanes is tens of MB, gone the next day. */
 const KEEP = 2;
 const MAX_AGE_MS = 26 * 3600 * 1000;
 /* HR_* switches that change how a run is made, never what it answers */
@@ -127,6 +127,8 @@ export function readTraceDir(dir) {
 
 /* git's location queries read no content: where the common dir is decides where a cache lives, never a verdict */
 const GIT_WHERE = /^rev-parse(?:\s+--(?:git-common-dir|git-dir|show-toplevel|path-format=\w+|absolute-git-dir|is-inside-work-tree))+$/;
+/* programs that read nothing a verdict depends on: taskkill (Playwright closes Chromium on Windows with `taskkill /pid N /T /F`) */
+const QUIET = /^"?(?:[^"]*[\\/])?taskkill(?:\.exe)?"?(?:\s|$)/i;
 
 /**
  * A run's trace, judged: { reads: [[kind, stored, fp]], why: null | string, writes: [stored], browser: bool }. `fp(kind, abs)` reads the
@@ -136,14 +138,15 @@ export function judgeTrace({ lines, threads }, { root, traceDir, entry, fp = fin
   const skip = (abs) => ignore.some((d) => under(abs, d)) || CACHE_SEGMENT.test(abs);
   const reads = new Map();      // 'kind\tabs' → Set of read-time hashes
   const writes = new Set(), opaque = [], hosts = new Set();
-  let browser = false, cpuMs = 0;
+  let browser = false;
+  const cpu = new Map();        // pid → its CPU ms so far (the last tick is the most)
   for (const l of lines) {
     const [kind, a, b] = l.split('\t');
-    if (kind === 'c') { cpuMs += Number(a) || 0; continue; }
+    if (kind === 'c') { cpu.set(b, Math.max(cpu.get(b) || 0, Number(a) || 0)); continue; }
     if (kind === 'x') {
       const cmd = `${a} ${b || ''}`.trim();
       const git = /^"?(?:[^"]*[\\/])?git(?:\.exe)?"?\s+(.*)$/i.exec(cmd);
-      if (!(git && GIT_WHERE.test(git[1].trim()))) opaque.push(cmd);
+      if (!(git && GIT_WHERE.test(git[1].trim())) && !QUIET.test(cmd)) opaque.push(cmd);
       continue;
     }
     if (kind === 'n') { hosts.add(a); continue; }
@@ -157,6 +160,7 @@ export function judgeTrace({ lines, threads }, { root, traceDir, entry, fp = fin
     if (!reads.has(id)) reads.set(id, new Set());
     if (b && k !== 'p') reads.get(id).add(b);
   }
+  const cpuMs = [...cpu.values()].reduce((s, v) => s + v, 0);
   const out = { reads: [], why: null, writes: [...writes].map((w) => toStored(w, root)).sort(), browser, cpuMs };
   if (!threads) { out.why = 'no trace (the preload never ran)'; return out; }
   if (entry && !reads.has(`f\t${resolve(root, entry)}`) && ![...reads.keys()].some((k) => fold(k) === fold(`f\t${resolve(root, entry)}`))) {
@@ -250,6 +254,10 @@ const PLANT = {
   'tests/t-git.mjs': "import { spawnSync } from 'node:child_process';\nspawnSync('git', ['--version']);\n",
   'tests/t-write.mjs': "import { writeFileSync } from 'node:fs';\nwriteFileSync(new URL('../src/data/out.txt', import.meta.url), 'x');\n",
   'tests/t-red.mjs': 'process.exit(1);\n',
+  /* a worker pool's shape: a busy child working in chunks (a job, then the event loop), ended with kill() */
+  'tests/t-killed.mjs': "import { spawn } from 'node:child_process';\n"
+    + "const c = spawn(process.execPath, ['-e', 'const burn = () => { const t = Date.now(); while (Date.now() - t < 200); setImmediate(burn); }; burn();'], { stdio: 'ignore' });\n"
+    + 'setTimeout(() => { c.kill(); }, 4000);\n',
   'tests/t-optional.mjs': "import { readFile } from 'node:fs/promises';\ntry { await readFile(new URL('../src/data/opt.json', import.meta.url)); process.exit(1); } catch { /* absent is the green */ }\n",
   /* reads rows.json, says so, and waits for the go: the selftest plays a sibling test that rewrote rows.json around that read */
   'tests/t-wait.mjs': "import { readFileSync, writeFileSync, existsSync } from 'node:fs';\nimport { join } from 'node:path';\n"
@@ -332,8 +340,10 @@ async function selftest() {
     ok(a.status === 0 && a.kept && hit('tests/t-import.mjs'), 'a green is kept and found while nothing it read changed');
     ok(a.reads.some(([k, p]) => k === 'f' && p === '@/src/core/rule.js'), 'the trace holds a file two imports below the test (deep.js > rule.js)');
     const kid = run('tests/t-child.mjs');
-    ok(readTraceDir(kid.td).lines.filter((l) => /^c\t\d+$/.test(l)).length === 2 && kid.cpuMs > 0,
+    ok(new Set(readTraceDir(kid.td).lines.filter((l) => /^c\t\d+\t\d+$/.test(l)).map((l) => l.split('\t')[2])).size === 2 && kid.cpuMs > 0,
       'each node process (the test and its child) leaves its CPU time; the judge sums them (the pool\'s measure of the cores a test keeps busy)');
+    const busy = (preload) => run('tests/t-killed.mjs', { preload, dir: join(base, `cpu-${++tick}`) }).cpuMs;
+    ok(busy(REAL) >= 1000, 'a child its test KILLS (a worker pool\'s kill(): no exit handler runs) still leaves the CPU it spent, each second');
     for (const [name, [, , , said]] of Object.entries(STALE)) {
       rmSync(STORE, { recursive: true, force: true });
       ok(!stale(name), `STALE: ${said} is a run, never the kept green`);
@@ -368,6 +378,8 @@ async function selftest() {
     ok(/socket/.test(T(['n\texample.com']).why || ''), 'NEVER KEPT: a socket off this machine');
     ok(!T(['x\tgit\trev-parse --git-common-dir']).why && !T(['x\tgit rev-parse --path-format=absolute --git-common-dir\t']).why && /^started/.test(T(['x\tgit\trev-parse HEAD']).why || ''),
       'git\'s location queries (rev-parse --git-common-dir) read no content and are kept; rev-parse HEAD is not');
+    ok(!T(['x\ttaskkill\t/pid 41052 /T /F']).why && !T(['x\tC:\\Windows\\System32\\taskkill.exe\t/pid 7 /T /F']).why && /^started/.test(T(['x\ttaskkiller.exe\t/x']).why || ''),
+      'taskkill (how Playwright closes Chromium on Windows) reads nothing and is kept; a program merely named like it is not');
     ok(T([`f\t${join(root, 'node_modules', '@scope', 'pkg', 'lib', 'x.js')}\tabc`]).reads.some(([k, p]) => k === 'p' && p === '@/node_modules/@scope/pkg'),
       'a file inside an installed package reads as that package\'s name@version');
     ok(lookup(verdictKey(['tests/t-import.mjs'], { root, env: ENV }), { root, dir: STORE, env: { HR_VERDICT_CACHE: '0' } }) === null && hit('tests/t-import.mjs'),
@@ -386,6 +398,15 @@ async function selftest() {
       else if (name === 'moved') { const m = await sibling(preload); through = m.status === 0 && !m.why; }
       else through = stale(name, { preload, dir });
       caught(through, `${label} (the ${name} case lets it through)`);
+    }
+    /* the CPU tick: with only the exit line, a killed child's CPU is lost (the pool would run held-four's 8 workers in one slot) */
+    {
+      const from = 'setInterval(tick, 1000).unref();';
+      const n = tracerSrc.split(from).length - 1;
+      const mdir = join(base, `mut-${++tick}`); mkdirSync(mdir);
+      const preload = join(mdir, 'read-trace.mjs');
+      writeFileSync(preload, tracerSrc.replace(from, ''));
+      caught(n === 1 && busy(preload) < 1000, 'the CPU is read only at exit (a killed child\'s is lost)');
     }
     /* the judge's arms */
     for (const [label, judge, test] of [

@@ -13,7 +13,7 @@
 //   d <path>         a directory listing                                     r <path>   a tree copied whole (cp, cpSync)
 //   w <path>         a write, delete, rename or mkdir                        b <file>   a browser launched (Chromium reads only what node serves it)
 //   x <file> <args>  a program that is not node started (git, esbuild, a shell): what it reads is not seen here
-//   n <host>         a socket to a host that is not this machine             c <ms>     the process's CPU time, at its exit
+//   n <host>         a socket to a host that is not this machine             c <ms> <pid>  the process's CPU time so far (each second)
 // A node child is traced by the same NODE_OPTIONS, injected into an env a test passes explicitly. The verdict side (what counts,
 // what is ignored, the fingerprints) is tools/lib/test-verdicts.mjs. This file only records; it never changes what a call returns.
 import module from 'node:module';
@@ -176,9 +176,14 @@ function install(dir) {
     return orig.apply(this, a);
   });
 
-  /* the process's CPU time at its end (workers included: one line per process, from its main thread): the pool's measure of the cores
-     a test keeps busy */
-  if (threadId === 0) process.on('exit', () => { const u = process.cpuUsage(); put(`c\t${Math.round((u.user + u.system) / 1000)}`); });
+  /* the process's CPU time so far (threads included), each second and at its exit: the pool's measure of the cores a test keeps busy.
+     Each second, because a worker pool ends its workers with kill() (held-four.mjs), and a killed process runs no exit handler. A timer:
+     a worker that never returns to its event loop is read at its last turn (held-four's workers return after every job). */
+  if (threadId === 0) {
+    const tick = () => { const u = process.cpuUsage(); put(`c\t${Math.round((u.user + u.system) / 1000)}\t${process.pid}`); };
+    setInterval(tick, 1000).unref();
+    process.on('exit', tick);
+  }
 
   module.syncBuiltinESMExports();
 }

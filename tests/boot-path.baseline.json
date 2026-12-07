@@ -532,6 +532,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134988,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/ux-reveal: src/session/path-sections.js (the Path reveals the top bar) and the Show every window setting row"
       }
     ],
     "town": [
@@ -1726,6 +1734,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 811373,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/ux-reveal: src/session/path-sections.js (the Path reveals the top bar) and the Show every window setting row"
       }
     ]
   }

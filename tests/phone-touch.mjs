@@ -228,10 +228,10 @@ const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { ti
 
 function scripted(fixture, prep) {
   /* Like the real server, the residue a put stores comes back in every later envelope (client_state). */
-  const s = { env: clone(fixture), version: 1, calls: [], residue: {} };
+  const s = { env: clone(fixture), version: 1, calls: [], residue: { showEveryWindow: { on: true, at: 1 } } };   // every window shown: the reveal is tests/path-reveal.mjs
   if (prep) prep(s.env);
   /* a fixture's own residue is where the server keeps it: the store every later envelope echoes */
-  if (s.env.client_state) { s.residue = Object.assign({}, s.env.client_state); delete s.env.client_state; }
+  if (s.env.client_state) { s.residue = Object.assign({ showEveryWindow: { on: true, at: 1 } }, s.env.client_state); delete s.env.client_state; }
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version, client_state: clone(s.residue) }));
   return s;

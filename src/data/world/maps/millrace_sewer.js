@@ -58,7 +58,7 @@ export default Object.freeze({
     { id: 'sw_lantern_hook', x: 3, y: 7 }, { id: 'sw_rat_cage', x: 3, y: 8 }, { id: 'sw_ratcatcher_bedroll', x: 4, y: 9 }, { id: 'sw_rat_traps', x: 3, y: 10 },
     { id: 'sw_flusher_shovel', x: 27, y: 27 }, { id: 'sw_brick_pile', x: 26, y: 27 }, { id: 'sw_rusted_valve', x: 26, y: 30 }, { id: 'sw_tally_board', x: 27, y: 24 },
     { id: 'sw_smuggler_crates', x: 57, y: 19 }, { id: 'sw_mill_sacks_wet', x: 57, y: 20 }, { id: 'sw_eel_trap', x: 57, y: 27 },
-    { id: 'sw_candle_shrine', x: 56, y: 18 }, { id: 'sw_coin_purse', x: 57, y: 18 },
+    { id: 'sw_candle_shrine', x: 55, y: 18 }, { id: 'sw_coin_purse', x: 57, y: 18 },
     { id: 'sw_lost_boot', x: 47, y: 9 }, { id: 'sw_broken_ladder', x: 44, y: 10 },
     /* floor wear, clustered by the walls and the water (about 16% of the floor) */
     { id: 'moss_puddle', x: 25, y: 7 }, { id: 'sw_moss_mound', x: 30, y: 20 }, { id: 'moss_puddle', x: 30, y: 29 }, { id: 'moss_puddle', x: 36, y: 18 },
@@ -91,6 +91,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 21, to: 'mill_cellar' }]),
   start: Object.freeze([1, 21]),
-  /* cb4d8232 -> 78c6d6f4: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
-  maskHash: '78c6d6f4',
+  /* cb4d8232 -> 24ea95e2: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
+  maskHash: '24ea95e2',
 });

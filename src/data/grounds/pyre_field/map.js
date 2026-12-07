@@ -69,7 +69,7 @@ export default Object.freeze({
     /* P4 the Ash Heaps: a corner of the last fight before the burning, the dead's iron still where it fell, and the company's pay */
     { id: 'ma_charred_stake', x: 40, y: 24 }, { id: 'pf_charred_shield', x: 39, y: 25 }, { id: 'pf_helm_in_ash', x: 40, y: 25 },
     { id: 'pf_scorched_banner', x: 41, y: 25 }, { id: 'pf_ember_pile', x: 42, y: 25 }, { id: 'pf_burnt_stakes', x: 39, y: 26 },
-    { id: 'pf_sword_in_ash', x: 41, y: 26 }, { id: 'pf_pyre_collapsed', x: 42, y: 26 }, { id: 'coins_scattered', x: 43, y: 26 },
+    { id: 'pf_sword_in_ash', x: 40, y: 26 }, { id: 'pf_pyre_collapsed', x: 42, y: 26 }, { id: 'coins_scattered', x: 43, y: 26 },
     { id: 'bones', x: 55, y: 17 },
     /* P5 below the Great Pyre: the officers' stores, carried up with them on a cart */
     { id: 'pf_death_cart', x: 24, y: 24 }, { id: 'barrel_broken', x: 24, y: 26 }, { id: 'sack_pile', x: 26, y: 26 }, { id: 'pf_bone_ash_urn', x: 27, y: 23 },
@@ -93,6 +93,6 @@ export default Object.freeze({
   exits: Object.freeze([{ x: 29, y: 39, to: 'town_common' }]),
   start: Object.freeze([29, 38]),
   /* 0482efed -> e9cb2f66: bays cut into the pyre rows (header, lane/a-late-grounds-seams 2026-11-17) */
-  /* e9cb2f66 -> f6963948: the pockets' things gathered into scenes at the pocket edges (lane/art-gen 2026-12-07) */
-  maskHash: 'f6963948',
+  /* e9cb2f66 -> 4d5ecae2: the pockets' things gathered into scenes at the pocket edges (lane/art-gen 2026-12-07) */
+  maskHash: '4d5ecae2',
 });

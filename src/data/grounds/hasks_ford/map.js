@@ -11,7 +11,7 @@
 // ART: IMPORTED (lane/a-import-ford-art, 2026-11-10, from origin/lane/b-hasks-ford-art). The painted ground `hasks_ford_ground` and
 // this ground's two signature pieces (hf_toll_stone, hf_ford_marker) are the set `ford`; the 14 hf_ kit props and the four bodies
 // are the set `march` (src/data/world/region-kits.js barrow_march). The hf_ props stand on the tiles the art lane's grid gave
-// them, so the mask hash is the old lane's 0ebf56a5 again (the fixtures block a step; pull tiles and pack rings were checked
+// them, so the mask hash is the old lane's ef4e42c1 again (the fixtures block a step; pull tiles and pack rings were checked
 // clear of them on 10-29). The six oaks were gather nodes until the nodes were cut (2026-11-29);
 // they stand as scenery.
 //
@@ -58,6 +58,11 @@ export default Object.freeze({
     { id: 'hf_banded_shield', x: 53, y: 25 },
     /* scenery, once the gather nodes (cut 2026-11-29): six oaks at the clearings' edges, two a clearing */
     { id: 'alder', x: 17, y: 36 }, { id: 'alder', x: 5, y: 34 }, { id: 'alder', x: 54, y: 6 }, { id: 'alder', x: 7, y: 8 }, { id: 'alder', x: 42, y: 5 }, { id: 'alder', x: 6, y: 5 },
+    /* SCENES (lane/art-gen 2026-12-07): the toll post at the south end of the crossing, what the river washed onto the north bank, and
+       a marker cairn by the west bank */
+    { id: 'hf_ferry_bell', x: 26, y: 24 }, { id: 'hf_toll_table', x: 27, y: 24 }, { id: 'hf_rope_post', x: 35, y: 24 },
+    { id: 'hf_washed_cart', x: 22, y: 21 }, { id: 'hf_driftwood_pile', x: 23, y: 21 }, { id: 'hf_fish_weir', x: 36, y: 20 }, { id: 'hf_soldier_pack_bank', x: 24, y: 19 },
+    { id: 'hf_stone_cairn_marker', x: 4, y: 26 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[4, 29], [12, 29], [12, 31], [4, 31]]),
@@ -72,5 +77,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 30, to: 'town_common' }]),
   start: Object.freeze([1, 30]),
-  maskHash: '0ebf56a5',
+  maskHash: 'ef4e42c1',
 });

@@ -45,7 +45,7 @@ function build() {
   const trail = decodePNG(readFileSync(join(SRC, 'd4', 'vfx', 'hr-weapon-trail.png')));
   out.push({ id: 'fx_weapon_trail', img: strip(cells(trail, 40, 36, 3, 4)), w: 40, h: 36, n: 4, note: 'PixelLab vfx_workbench slash_arc, steel and bone ramp (effect e39cc82d).' });
   return out.map((s) => ({ ...s, sidecar: {
-    id: s.id, class: 'vfx', style: 's1', material: 'light', source: `${s.id}.png`, frame: [s.w, s.h],
+    id: s.id, class: 'vfx', style: 's1', drawn: 'tools/world-art/import-hit-fx-2026-12-07.mjs', material: 'light', source: `${s.id}.png`, frame: [s.w, s.h],
     anchor_px: [Math.floor(s.w / 2), Math.floor(s.h / 2)], footprint: [1, 1], blend: 'over',
     anims: [{ name: 'play', fps: FPS, loop: false, dirs: { s: s.n } }],
     notes: s.note + ' Imported by tools/world-art/import-hit-fx-2026-12-07.mjs: pixels unscaled.',

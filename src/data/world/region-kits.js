@@ -67,6 +67,11 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
+      sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
+      mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
+      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_cookfire cw_dice_crate cw_timber_prop cw_slag_heap
+      cw_broken_wheelbarrow cw_rope_coil cw_powder_keg cw_crate_stolen cw_bucket_chain cw_drying_hides
       barrel_broken bone_pile bread_loaf candle coins_scattered grain_spill hay_bale ladder loot_bag mushrooms pebbles sack_pile
       sack_stack skull straw support_post wasp_nest web
       barrel_stack barrels bones brazier collapsed_cart corner_rubble cracked_flagstone crates drowned_lantern exposed_dirt
@@ -168,6 +173,10 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
+      pf_ember_pile pf_helm_in_ash pf_iron_brazier_cold pf_kindling_bundle pf_kindling_heap pf_long_hook pf_pitch_pot pf_pyre_collapsed
+      pf_scorched_banner pf_shovel_ash pf_shroud_bier pf_shroud_pair pf_split_logs pf_sword_in_ash pf_torch_stand pf_urn_spilled pf_water_buckets
+      kh_armor_stand kh_kit_chest kh_whetstone_wheel kh_guard_stool_dice kh_stocks kh_hay_bales kh_water_trough kh_shot_stack kh_shield_stack kh_arrow_bundles
       hf_banded_shield hf_helm_heap hf_kerb_ring hf_palisade_broken hf_palisade_stake hf_pike_stakes hf_pikes_fallen hf_pyre_unlit
       hf_rowboat_sunk hf_standing_stone hf_standing_stone_leaning hf_stores_heap hf_tent_torn hf_wagon_tipped
       mu_bier_unburned mu_cairn mu_coffin_lid mu_crates mu_dead_hawthorn mu_drum_split mu_grave_goods mu_grave_open mu_horse_skull

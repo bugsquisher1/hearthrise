@@ -73,6 +73,12 @@ export default Object.freeze({
     { id: 'mb_leaf_litter', x: 55, y: 6 }, { id: 'mb_flowers', x: 9, y: 7 }, { id: 'mb_fern', x: 44, y: 10 }, { id: 'mb_fern', x: 49, y: 17 },
     { id: 'mb_fern', x: 38, y: 20 }, { id: 'mb_fern', x: 50, y: 20 }, { id: 'mb_flowers', x: 7, y: 21 }, { id: 'mb_flowers', x: 6, y: 34 },
     { id: 'mb_fern', x: 50, y: 36 }, { id: 'mb_flowers', x: 52, y: 37 },
+    /* SCENES (lane/art-gen 2026-12-07): a woodcutter's spot in the north-west clearing, a forager's camp in the south-west one (a
+       dead fire, a spilled basket, a deer the wolves left), and the wood's small things by the east brambles */
+    { id: 'mb_axe_stump', x: 4, y: 4 }, { id: 'mb_cut_log_pile', x: 6, y: 4 },
+    { id: 'mb_old_campfire', x: 17, y: 35 }, { id: 'mb_forager_basket', x: 18, y: 34 }, { id: 'mb_deer_bones', x: 14, y: 34 },
+    { id: 'mb_hunter_snare', x: 15, y: 36 }, { id: 'mb_mossy_boulder', x: 20, y: 34 },
+    { id: 'mb_berry_bush', x: 57, y: 18 }, { id: 'mb_mushroom_ring', x: 42, y: 17 }, { id: 'mb_bird_nest', x: 54, y: 8 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 17], [11, 17], [11, 21], [7, 21]]),
@@ -87,5 +93,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 19, to: 'town_common' }]),
   start: Object.freeze([1, 19]),
-  maskHash: 'd0ea731a',
+  /* d0ea731a -> 07f38b88: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
+  maskHash: '07f38b88',
 });

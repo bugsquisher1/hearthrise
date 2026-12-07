@@ -2,6 +2,7 @@
   "id": "fx_hit_physical",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-hit-fx-2026-12-07.mjs",
   "material": "light",
   "source": "fx_hit_physical.png",
   "frame": [

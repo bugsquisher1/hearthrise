@@ -2,6 +2,7 @@
   "id": "fx_boss_impact",
   "class": "vfx",
   "style": "s1",
+  "drawn": "tools/world-art/import-hit-fx-2026-12-07.mjs",
   "material": "light",
   "source": "fx_boss_impact.png",
   "frame": [

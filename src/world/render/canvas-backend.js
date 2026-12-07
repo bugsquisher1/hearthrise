@@ -22,6 +22,8 @@ import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
+import { EDGE_VEIL } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
@@ -33,7 +35,7 @@ const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the m
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
 const EDGE_DARK = 60;  // edgeIn: r + g + b at or under this is the art's black margin
 const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit is where the art begins
-const SHADE = [4, 8, 12];   // of 16 px darkened, by tiles past the map: never all 16, so the edge never reads as a flat black band
+const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, one flat step at its cap
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
@@ -71,7 +73,7 @@ export function createCanvasBackend(o) {
   const stubs = new Map();
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
   let map = null;
-  const shades = new Map();   // edgeFill's dither tiles, by density and tile size
+  const veils = new WeakMap();   // veilTile's tiles, by map then tile
   const edgeOf = new WeakMap();   // edgeIn: where each edge's art begins, per map
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
@@ -288,7 +290,8 @@ export function createCanvasBackend(o) {
   function shadows(g, list, view) {
     const sig = shadeSigOf(list, view);
     if (sig !== shadeSig) { shadeSig = sig; masks.shadow++; drawShadowMask(list, view); } else masks.kept++;
-    g.globalAlpha = parseFloat(tone('shadow-alpha')) || 0;
+    const lr = lightOf(map);   // a ground's own shadow strength (data/world/hunt-light.js), else the token's
+    g.globalAlpha = lr && lr.shadow != null ? lr.shadow : parseFloat(tone('shadow-alpha')) || 0;
     g.drawImage(shade.c, 0, 0);
     g.globalAlpha = 1;
   }
@@ -341,7 +344,7 @@ export function createCanvasBackend(o) {
   }
 
   function light(g, list, view, fv) {
-    const { kind, points, vignette } = list.lights;
+    const lr = lightOf(map), kind = (lr && lr.ambient) || list.lights.kind, { points } = list.lights, vignette = list.lights.vignette || !!(lr && lr.rim);
     if (kind !== 'day' || points.length) {
       let sig = view.ox + ',' + view.oy + ',' + view.w + ',' + view.h + '|' + kind + ':' + tone('light-' + kind);
       for (const p of points) sig += '|' + p.x + ',' + p.y + ',' + p.r + ',' + tone('light-' + p.tint);
@@ -355,10 +358,24 @@ export function createCanvasBackend(o) {
          here, so it is held on a whole one and its mask outlives the walk (a gradient per frame was a full-view raster) */
       const vw = fv.open.w, vh = fv.open.h;
       const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
-      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette');
-      if (sig !== rimSig) { rimSig = sig; masks.vignette++; drawVignette(view, vw, vh, cx, cy); } else masks.kept++;
+      const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (lr && lr.rim ? map.id + tone('void') : '');
+      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim); else drawVignette(view, vw, vh, cx, cy); } else masks.kept++;
       g.drawImage(rim.c, 0, 0);
     }
+  }
+
+  /* A GROUND'S RIM (core/hunt-light.js rimSpans): nested flat bands of --world-void, stepped on whole art px, no gradient or blur */
+  function drawRim(view, vw, vh, cx, cy, rimRow) {
+    sizeTo(rim.c, view.w, view.h);
+    const r = rim.g;
+    r.setTransform(1, 0, 0, 1, 0, 0);
+    r.clearRect(0, 0, view.w, view.h);
+    r.fillStyle = tone('void');
+    for (const [x, y, w, n] of rimSpans(view.w, view.h, cx, cy, vw / 2, vh / 2, rimRow)) {
+      r.globalAlpha = n / 16;
+      r.fillRect(x, y, w, 1);
+    }
+    r.globalAlpha = 1;
   }
 
   function drawVignette(view, vw, vh, cx, cy) {
@@ -603,7 +620,7 @@ export function createCanvasBackend(o) {
     for (const d of decals) blit(g, d, view);
   }
   /* THE GROUND PAST THE MAP (the centred hunt camera shows it): each tile repeats the map's outer EDGE_BAND tiles, folded so an
-     edge carries on, darkened by distance with an ordered --world-void dither capped short of solid (whole art px, no alpha). */
+     edge carries on, darkened by the ragged veil (veilTile), capped short of solid. */
   function edgeFill(g, view) {
     const mw = map.w, mh = map.h;
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);
@@ -621,7 +638,7 @@ export function createCanvasBackend(o) {
       const sx = fold(tx, mw, e.l, e.r) * T, sy = fold(ty, mh, e.t, e.b) * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
       const x = tx * T - view.ox, y = ty * T - view.oy;
       g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, x, y, T, T);
-      g.drawImage(shadeTile(Math.max(dx, dy)), x, y);
+      g.drawImage(veilTile(tx, ty, Math.max(dx, dy)), x, y);
     }
   }
   /* WHERE EACH EDGE'S ART BEGINS (tiles in from the left, right, top, bottom): a painted hunt's art often has a black margin
@@ -654,17 +671,26 @@ export function createCanvasBackend(o) {
     edgeOf.set(map, e);
     return e;
   }
-  /* a tile of --world-void in a 4 x 4 Bayer order, SHADE[d - 1] of 16 px set (the last for every tile further out) */
-  function shadeTile(d) {
-    const n = SHADE[Math.min(d, SHADE.length) - 1], key = n + '@' + T;
-    let c = shades.get(key);
+  /* THE RAGGED VEIL past the map (core/hunt-light.js veilDensity): stepped flat darkness of --world-void, each art px one of
+     the veil's steps (no dither mesh, no gradient), its start ragged along the edge. A tile within the veil is its own, built
+     once per map and kept; further out every tile is one flat step at the cap, so the ground past it still reads faintly */
+  function veilTile(tx, ty, d) {
+    if (d > EDGE_VEIL_TILES + 1) d = EDGE_VEIL_TILES + 1;
+    let byMap = veils.get(map);
+    if (!byMap) veils.set(map, (byMap = new Map()));
+    const key = d > EDGE_VEIL_TILES ? 'far@' + T : tx + ',' + ty + '@' + T;
+    let c = byMap.get(key);
     if (c) return c;
     c = doc.createElement('canvas');
     c.width = T; c.height = T;
-    const h = c.getContext('2d');
-    h.fillStyle = tone('void');
-    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) if (BAYER4[(y & 3) * 4 + (x & 3)] < n) h.fillRect(x, y, 1, 1);
-    shades.set(key, c);
+    const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData(T, T), px = img.data;
+    const [r, gr, b] = rgbOf(tone('void'));   // one pass of whole px, not a fill per px
+    for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
+      const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;
+      px[i] = r; px[i + 1] = gr; px[i + 2] = b; px[i + 3] = Math.round((255 * n) / 16);
+    }
+    h.putImageData(img, 0, 0);
+    byMap.set(key, c);
     return c;
   }
 

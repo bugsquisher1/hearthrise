@@ -354,6 +354,8 @@ body[data-theme="hearthlight"] {
   --world-light-cellar:  #8f8f8f;
   --world-light-indoor:  #f5f5f5;
   --world-light-day:     #ffffff;
+  /* a ground's own ambient (src/data/world/hunt-light.js): the Sewer's damp dark, a cool grey so its torches pool */
+  --world-light-sewer:   #5e6168;
   /* point lights, added (colour x strength, as the stills lit them) */
   --world-light-torch:   #ffa857;
   --world-light-brazier: #ff9947;

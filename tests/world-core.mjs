@@ -751,6 +751,21 @@ async function check(M) {
     cb.destroy();
     const kept = canvases.slice(paneFrom).filter((c) => c.width || c.height);
     ok('W5', canvases.length > paneFrom + 5 && kept.length === 0, 'a destroyed backend still holds ' + kept.length + ' canvas(es) with pixels of its ' + (canvases.length - paneFrom));
+    /* W5 ENTERING A GROUND IS ONE CUT (Tyler 2026-12-07, "jumping into the tower ... jumpy"): on a 1920x1080 World a hunt's auto
+       zoom is x3; its first frame is drawn at x3. It opened at the screen class's x2 and cut to x3 ZOOM_HOLD_MS later, under a fade. */
+    const wide = Object.assign({}, win, { innerWidth: 1920, innerHeight: 1080 });
+    const hb = M.canvasM.createCanvasBackend({ win: wide, doc, book, images, tables, css: tone });
+    const hbAt = canvases.length;
+    hb.mount({ appendChild() {}, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1920, height: 1080 }) });
+    canvases[hbAt].getBoundingClientRect = () => ({ left: 0, top: 0, width: 1920, height: 1080 });
+    const cellar = M.mapc.compileMap(rows.mill_cellar, tables);
+    hb.setMap(cellar);
+    const hs = { hero: { x: cellar.start[0], y: cellar.start[1] }, fight: [], t: 0 };
+    let hheld = 0;
+    while (!hb.ready(hs) && hheld < 10000) hheld++;
+    hb.sync(hs);
+    ok('W5', hb.snapshot().z === 3, 'a hunt entered on a 1920x1080 World must open at its auto zoom x3, not cut to it later (first frame at x' + hb.snapshot().z + ')');
+    hb.destroy();
     q.length = 0;
   });
 
@@ -1310,6 +1325,7 @@ const MUTANTS = [
   ['N', 'a yielding plate towers like a hero\'s', 'src/world/core/plates.js', [['(p.yields ? YIELD_STEPS : PLATE_STEPS)', 'PLATE_STEPS']]],
   ['N', 'a yielding plate that is not clear draws over the crowd', 'src/world/core/plates.js', [['    if (p.yields && touches(y)) continue;\n', '']]],
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
+  ['W5', 'a ground opens at x2 and cuts to its auto zoom later (the jumpy tower entry)', 'src/world/render/canvas-backend.js', [['        autoZoom(state, win.performance.now(), true);', '        void 0;']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
   ['HL', 'the pools ring the rock again (nothing cut)', 'src/world/core/hunt-light.js', [['    if (!m || !m.wall) return false;', '    return false;']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],

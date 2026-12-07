@@ -82,7 +82,7 @@ export function createCanvasBackend(o) {
   /* the viewer's zoom (camera.js zoomFor pick; null: the screen class's) */
   let zoomPick = null;
   /* the hunt's auto zoom (autoZoom): the step taken, the step wanted and since when, a fade under way; the eased follow's last frame */
-  let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0;
+  let autoPick = null, zoomWant = null, zoomWantAt = 0, zoomCut = false, followAt = 0, zoomSettled = true;
   const phoneMq = () => !!(win.matchMedia && win.matchMedia(MOBILE_QUERY).matches);
   let T = 32, CHUNK = 16 * T, zs = z;
   /* Ease after an inset change (camera.js easedCam); the FIRST inset is the start, never eased (hero switch). */
@@ -547,13 +547,16 @@ export function createCanvasBackend(o) {
   }
   /* THE HUNT'S AUTO ZOOM (camera.js autoHuntZoom) when the viewer has no pick and is not on a phone: a new step is taken
      only after it has been wanted for ZOOM_HOLD_MS, under a short fade of the World (a cut, never a scale between steps) */
-  function autoZoom(state, t0) {
+  function autoZoom(state, t0, settle) {
     const base = zoomFor(win.innerWidth, 1, GRIDS.base);   // the screen class's CSS px per art px
     /* a pick of anything but the screen class's step is the viewer's own (x1: the wide view): the auto zoom stands aside */
     if ((zoomPick !== null && zoomPick !== base) || phoneMq() || (map.grid && map.grid !== GRIDS.base)) { if (autoPick !== null) { autoPick = null; dirty = true; } zoomWant = null; return; }
     const ow = W / dpr - inset.left - inset.right, oh = H / dpr - inset.top - inset.bottom;
     const want = autoHuntZoom(ow, oh, state.hero, state.fight, base);
     if (want === (autoPick ?? base)) { zoomWant = null; return; }
+    /* ENTERING A GROUND (Tyler 2026-12-07, "jumping into the tower ... jumpy"): its first step is taken before its first frame,
+       so a ground opens at the zoom it keeps; it used to open at the screen class's step and cut ZOOM_HOLD_MS later */
+    if (settle) { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; return; }
     if (zoomWant !== want) { zoomWant = want; zoomWantAt = t0; return; }
     if (t0 - zoomWantAt < ZOOM_HOLD_MS || zoomCut) return;
     const cut = () => { autoPick = want === base ? null : want; zoomWant = null; dirty = true; lastCam = camFrom = null; };
@@ -799,6 +802,8 @@ export function createCanvasBackend(o) {
       last = null;
       repaint(); floorSig.forget(); floorGood = false;
       lastCam = camFrom = null;   // a new map never eases in from the old one
+      zoomSettled = false;        // ...and takes its auto zoom before its first frame (ready)
+      zoomWant = null;
     },
     /** Bin map `m`'s ground ahead of its first frame: at once, or in slices (`sl`, compose.js sliced) → a promise. */
     prepare(m, art, sl) { return ground.prepare(m, art || o, sl); },
@@ -820,6 +825,11 @@ export function createCanvasBackend(o) {
     },
     /** May the next sync draw? A new map's (or zoom's) view first bakes its ground, WARM_MS a frame; the frame after draws. So does a view over a chunk its sheet just filled. */
     ready(state) {
+      if (!zoomSettled && map && canvas && map.kind === 'hunt' && !state.qaFrame) {
+        zoomSettled = true;
+        if (dirty) measure();
+        autoZoom(state, win.performance.now(), true);
+      }
       if ((!hold && !ground.stale()) || !map || !canvas) return true;
       if (dirty) measure();
       const t0 = win.performance.now();

@@ -34,7 +34,8 @@
 // ════════════════════════════════════════════════════════════════════════
 import { summaryOf } from '../shell/command-model.js';
 import { rows, text, cls, attr, style, element } from '../render/paint.js';
-import { patchRoleGlyph } from '../shell/widgets/bits.js';
+import { patchRoleGlyph, glyphSvg } from '../shell/widgets/bits.js';
+import { stripUnits } from './party-unit.js';
 import { markPlayer, playerTargetOf } from '../shell/context-menu.js';
 import { t } from '../render/player-text.js';
 import { lowerFirst } from '../render/format.js';
@@ -59,7 +60,7 @@ const STRIP_HTML = '<ol class="char-tabs"></ol>'
 
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
   + '<span class="char-roleglyph" aria-hidden="true"></span>'
-  + '<span class="char-tab-main"><b class="char-tab-name"></b><small class="char-tab-doing"></small>'
+  + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small>'
   + '<span class="char-bars" aria-hidden="true"><i class="char-bar is-hp"><i></i></i><i class="char-bar is-mana"><i></i></i><i class="char-bar is-stamina"><i></i></i></span></span>'
   + '<span class="char-badge"></span></button></li>';
 
@@ -68,6 +69,14 @@ const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab
 const UNOPENED_HTML = '<li class="char-tab-row is-unopened"><button type="button" class="char-unopened" data-app="open-hero">'
   + '<span class="char-tab-main"><b class="char-tab-name"></b>'
   + '<span class="char-unopened-line"><b class="char-unopened-play"></b><small class="char-tab-doing"></small></span></span></button></li>';
+
+/* ONE PARTY, ONE UNIT (party-unit.js; Tyler's playtest 2026-12-07: "it's not obvious to me here that i'm in a party"): a unit is one hero
+   alone, or a party's heroes inside one frame headed "Party of N". Another player's seat stands in the frame as plainly not yours: no
+   press, no bars, a hollow foot. */
+const UNIT_HTML = '<li class="char-unit"><span class="char-unit-head" hidden></span><ol class="char-unit-heroes"></ol></li>';
+const ALLY_HTML = '<li class="char-tab-row is-ally"><span class="char-ally">'
+  + '<span class="char-roleglyph" aria-hidden="true"></span>'
+  + '<span class="char-tab-main"><span class="char-tab-title"><span class="char-lead" role="img" hidden></span><b class="char-tab-name"></b></span><small class="char-tab-doing"></small></span></span></li>';
 
 /* How long the strip's line stays up, and how far it keeps from the screen's edge. */
 const NOTE_MS = 7000;
@@ -95,6 +104,26 @@ function patchTab(li, x, viewed, glyphs, uid) {
   text(badge, x.alerts ? String(x.alerts) : '');
   cls(badge, 'is-on', x.alerts > 0);
   attr(b, 'aria-label', x.name + ', ' + x.doing.text + (x.alerts ? ', ' + x.alerts + (x.alerts === 1 ? ' alert' : ' alerts') : ''));
+}
+
+/** The leader's crown on a tab of a party (`lead`: this seat leads), drawn once, its words said to a reader too. */
+function patchLead(li, lead, glyphs) {
+  const c = li.querySelector('.char-lead');
+  if (!c) return;
+  if (lead && !c.firstChild) c.innerHTML = glyphSvg(glyphs, 'uiCrown');
+  c.hidden = !lead;
+  attr(c, 'aria-label', lead ? t('party.leader_mark') : null);
+  attr(c, 'title', lead ? t('party.leader_mark') : null);
+}
+
+/** Another player's hero in this account's party: the server's name, role and whether it hunts. Not a press: it is not yours. */
+function patchAlly(li, m, glyphs) {
+  patchRoleGlyph(li.querySelector('.char-roleglyph'), m.role, glyphs);
+  text(li.querySelector('.char-tab-name'), m.name);
+  const doing = m.hunting ? t('heroes.strip_ally_hunting') : t('heroes.strip_ally_town');
+  text(li.querySelector('.char-tab-doing'), m.level === null ? doing : t('heroes.strip_level_doing', { level: m.level, doing: lowerFirst(doing) }));
+  attr(li.querySelector('.char-ally'), 'title', t('heroes.strip_ally_title', { name: m.name }));
+  patchLead(li, m.leader, glyphs);
 }
 
 /** A not-open hero's name: the server's, else its slot's number. */
@@ -151,16 +180,32 @@ export function mountCharacterStrip(host, o) {
   function patch() {
     clearLaunchers();
     const viewed = o.account.viewed;
-    const all = o.account.characters().map((cs) => summaryOf(cs, o.alerts));
+    const heroes = o.account.characters().map((cs) => ({ cs, x: summaryOf(cs, o.alerts) }));
+    const all = heroes.map((h) => h.x);
     const soon = o.soon ? o.soon() : null;
     const unopened = o.account.notOpen().filter((x) => !(soon && soon.has(x.slot)));
     const limit = o.account.limit();
     const full = all.length >= limit;
-    const tabs = all.map((x) => ({ x, open: true })).concat(unopened.map((x) => ({ x, open: false }))).sort((a, b) => a.x.slot - b.x.slot);
-    rows(list, tabs, {
-      key: (r) => (r.open ? String(r.x.slot) : 'unopened-' + r.x.slot),
-      build: (r) => element(doc, r.open ? TAB_HTML : UNOPENED_HTML),
-      patch: (li, r) => (r.open ? patchTab(li, r.x, viewed, glyphs(), o.account.userId) : patchUnopened(li, r.x, limit, full)),
+    const g = glyphs();
+    rows(list, stripUnits(heroes, unopened, o.account.userId || null), {
+      key: (u) => u.key,
+      build: () => element(doc, UNIT_HTML),
+      patch: (unit, u) => {
+        cls(unit, 'is-party', !!u.party);
+        const head = unit.querySelector('.char-unit-head');
+        head.hidden = !u.party;
+        text(head, u.party ? t('heroes.strip_party', { count: u.party.size }) : '');
+        rows(unit.querySelector('.char-unit-heroes'), u.members, {
+          key: (m) => (m.kind === 'open' ? String(m.x.slot) : m.kind === 'unopened' ? 'unopened-' + m.x.slot : 'ally-' + m.seat),
+          build: (m) => element(doc, m.kind === 'open' ? TAB_HTML : m.kind === 'unopened' ? UNOPENED_HTML : ALLY_HTML),
+          patch: (li, m) => {
+            if (m.kind === 'ally') return patchAlly(li, m, g);
+            if (m.kind === 'unopened') return patchUnopened(li, m.x, limit, full);
+            patchTab(li, m.x, viewed, g, o.account.userId);
+            patchLead(li, !!u.party && m.leader, g);
+          },
+        });
+      },
     });
     fitDoing();
     const shown = all.find((x) => x.slot === viewed);

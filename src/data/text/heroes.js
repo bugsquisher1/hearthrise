@@ -77,6 +77,11 @@ export const HEROES_TEXT = Object.freeze({
   strip_full: { one: 'Heroes at once: 1 · Sign out to pick {name}',
     other: 'Heroes at once: {count} · Sign out to swap in {name}' },
   strip_open_failed: '{name} didn’t load, try again',
+  /* ONE PARTY, ONE UNIT (src/app/party-unit.js): the frame's head, and another player's hero standing in it */
+  strip_party: 'Party of {count}',
+  strip_ally_hunting: 'Hunting',
+  strip_ally_town: 'In town',
+  strip_ally_title: '{name} · Another player',
 
   /* THE STRIP'S TOOLS (src/app/character-strip.js) */
   strip_all: 'All characters',

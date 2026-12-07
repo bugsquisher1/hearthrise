@@ -235,6 +235,26 @@
 /* One tab per open character (src/app/character-strip.js): role, name, doing, three thin bars, the alert badge. */
 .char-tabs { display: flex; gap: 2px; margin: 0; padding: 0; list-style: none; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .char-tab-row { display: flex; min-width: 0; }
+/* ONE PARTY, ONE UNIT (character-strip.js, party-unit.js): a hero alone stands bare; a party's heroes stand inside one frame, headed
+   "Party of N", the leader's tab crowned. The frame is earned: it is the one container in the strip, and it says the heroes move as one. */
+.char-unit { display: flex; min-width: 0; }
+.char-unit-heroes { display: flex; gap: 2px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.char-unit.is-party { box-sizing: border-box; margin: 4px 0 2px; border: 1px solid var(--line-strong); background: var(--bg-0); }
+.char-unit-head {
+  display: flex; align-items: center; flex: none; box-sizing: border-box; max-width: 4.6em; padding: 0 8px;
+  border-right: 1px solid var(--line);
+  font-family: var(--f-label); font-size: var(--t-micro); line-height: 1.05; color: var(--gold-2); text-align: center; text-wrap: balance;
+}
+.char-unit-head[hidden] { display: none; }
+.char-unit.is-party .char-tab, .char-unit.is-party .char-unopened { padding-top: 0; padding-bottom: 0; }
+/* the leader's crown, before the leader's name */
+.char-tab-title { display: flex; align-items: center; gap: 3px; min-width: 0; }
+.char-lead { display: grid; place-items: center; flex: none; width: 14px; height: 14px; color: var(--gold-2); }
+.char-lead[hidden] { display: none; }
+.char-lead .hs-glyph { width: 14px; height: 14px; fill: currentColor; }
+/* another player's hero in the party: not a press, not yours (no bars, no badge, a hollow foot) */
+.char-ally { position: relative; display: flex; align-items: center; gap: 6px; min-width: 0; max-width: 200px; padding: 0 8px; font-size: 0.85rem; color: var(--ink-3); border-bottom: 2px dotted var(--line); cursor: default; }
+.char-ally .char-tab-name { font-weight: 400; }
 .char-tab {
   position: relative;
   display: flex; align-items: center; gap: 6px;
@@ -344,6 +364,12 @@
   .char-tab-row { flex: none; }
   /* the hero on screen first, and the one that gives up room: the others stay a thumb wide, all four in view */
   .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }
+  /* the unit holding the hero on screen leads too, and a party's frame stands inside the 40 px band */
+  .char-unit { flex: none; }
+  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }
+  .char-unit.is-party { margin: 0; }
+  .char-unit.is-party .char-tab, .char-unit.is-party .char-unopened, .char-unit.is-party .char-ally { height: 38px; }
+  .char-unit-head { padding: 0 6px; }
   .char-tab { height: 40px; min-width: var(--tap); max-width: 110px; padding: 0 6px; justify-content: center; }
   /* the hero on screen reads whole beside its badge (v0.2.141 gate: "Bre…" with room to spare); the others stay a thumb's glyph */
   .char-tab.is-shown { max-width: 180px; }

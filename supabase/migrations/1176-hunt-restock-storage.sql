@@ -591,7 +591,7 @@ declare
   c_a  constant uuid := '000000d7-0000-4000-a000-000000117501';
   k    constant text := '000000d7-0000-4000-b000-0000';
   v jsonb; v_s uuid; v_f text; v_r text; v_n int; v_src text; v_cons bigint; v_tick bigint; v_fill bigint; v_at timestamptz;
-  v_lever timestamptz; v_hour bigint; v_sword text; v_bow text;
+  v_lever timestamptz; v_ran interval; v_hour bigint; v_sword text; v_bow text;
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure)
@@ -675,15 +675,18 @@ begin
 
     -- (d) THE SETTLE'S RESTOCK: the line eaten down to 100
     update public.hunt_bag set qty_left = 100 where session_id = v_s and item_id = 'cooked_shrimp';
-    -- the clock (the Security review of S-81, row 5): this statement runs 250 ms before the restock decides, so its landing is the seed
-    -- horizon counted from now() (this statement's start) moved on by at least those 250 ms
+    -- the clock (the Security review of S-81, row 5): this statement has already run v_ran when the restock decides, so its landing is the
+    -- seed horizon counted from now() moved on by at least v_ran. MEASURED, never slept: a pg_sleep here never returned under
+    -- tests/utc-midnight-replay.mjs, whose clock moves a microsecond a read (lane/release-batch-1206; tests/hunt-restock-storage.mjs
+    -- RS-CLOCK proves the 300 ms case on the wall clock)
     v_lever := public.hr_hunt_lever_at(c_a, 0);
-    perform pg_sleep(0.25);
+    v_ran := clock_timestamp() - statement_timestamp();
+    if v_ran <= interval '0' then raise exception 'hunt-restock-storage §7(d)-harness: the clock did not move inside this statement'; end if;
     if public.hr_hunt_depot_restock(v_s) <> 1 then raise exception 'hunt-restock-storage §7(d): no top-up of a line under its low mark'; end if;
     v_at := (select p.lands_at from public.hunt_bag_pending p where p.session_id = v_s and p.item_id = 'cooked_shrimp');
     if (select sum(p.qty) from public.hunt_bag_pending p where p.session_id = v_s and p.item_id = 'cooked_shrimp') is distinct from (405 - v_fill)::numeric
        or exists (select 1 from public.account_bank where user_id = c_a and item_id = 'cooked_shrimp')
-       or v_at is null or v_at < now() + interval '32 seconds' or v_at < v_lever + interval '250 milliseconds'
+       or v_at is null or v_at < now() + interval '32 seconds' or v_at < v_lever + v_ran
        or (select carry_at from public.hunt_sessions where id = v_s) is distinct from v_at
        or (select jsonb_agg(jsonb_build_array(l.qty, l.meta->>'side', l.session_id is not null) order by l.qty) from public.player_ledger l
             where l.user_id = c_a and l.intent = 'depot_restock')

@@ -164,8 +164,9 @@
 //   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
 //         job's Start is whole in the sheet with no scroll; with the day spent the block's Buy is, above the first job; while a job runs a
 //         press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
-//   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear's
-//         why ("Leave the hunt...") stands whole in the sheet, on the picked line pinned to its foot
+//   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear
+//         the hunt's rules refuse (a bow for the worn sword, 1175-hunt-equip.sql) says why ("Only another sword while hunting") whole in the
+//         sheet, on the picked line pinned to its foot
 //   PH-45 A NEW BAR SAYS NO ALARM IN TOWN (844x390; QA pass 16: "Out of Turnip Juice" on a new hero's slot 5, "Food: ~4 gp" read as minus 4): in
 //         town an own drink with none in the bag and a store drink after it is drawn as ever (no strike), its words "No ... in bag"; out of own
 //         food the socket reads "Food: N gp" (no sign before the price)
@@ -1967,7 +1968,8 @@ async function keylessScreen(page, tag, touch, fails) {
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
   await page.waitForTimeout(400);
-  if (!(await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="iron_helm"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-44 [' + tag + '] CONTROL: no helm to pick'); return; }
+  /* a bow for the worn Iron Sword: another weapon type, which a hunt refuses (Tyler 2026-12-06; an armor upgrade would go on) */
+  if (!(await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="shortbow"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-44 [' + tag + '] CONTROL: no bow to pick'); return; }
   await page.waitForTimeout(400);
   const m = await page.evaluate(() => {
     const b = document.querySelector('[data-hs-win="inventory"] [data-hs-body]').getBoundingClientRect(), go = document.querySelector('.hw-pick.is-on .hw-primary');
@@ -1976,7 +1978,7 @@ async function huntBag(page, tag, fails) {
     return { off: !!go && go.disabled, words: why ? why.textContent : '', why: q && { top: Math.round(q.top), bottom: Math.round(q.bottom) },
       body: { top: Math.round(b.top), bottom: Math.round(Math.min(b.bottom, innerHeight)) } };
   });
-  if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the helm\'s Equip is not off in a hunt ' + JSON.stringify(m));
+  if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the bow\'s Equip is not off in a hunt ' + JSON.stringify(m));
   else if (!/hunt/i.test(m.words) || !m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
 }
 

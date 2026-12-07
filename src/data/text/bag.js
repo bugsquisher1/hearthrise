@@ -128,7 +128,7 @@ export const BAG_TEXT = Object.freeze({
   hunt_goes_on: 'Goes on in a few seconds',
   hunt_going_on: 'Going on: {item}',
   hunt_weapon_only: 'Only another {type} while hunting',
-  hunt_weapon_town: 'Take up a weapon in town',
+  hunt_weapon_town: 'Take up a weapon after the hunt',
   hunt_type_axe: 'pair of axes',
   hunt_role: 'Changes your role, swap in town',
   hunt_vitals_health: 'Lowers max health, swap in town',

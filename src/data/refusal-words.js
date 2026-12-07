@@ -171,8 +171,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_hunt: 'No monsters to pick here',
     bad_kind: 'Monster not on this hunt',
   }),
-  /* Putting on an upgrade in a hunt (1175-hunt-equip.sql hr_hunt_equip; Tyler 2026-12-06): the verb's own lines where they read better
-     than the shared one (the hunt's rules are shared: REFUSAL_WORDS, and the bag names the weapon type first, gear-gate.js huntSwapWords). */
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql): its own lines where they read better; the rules' are shared (below) */
   hunt_equip: Object.freeze({
     no_hunt: 'Not hunting',
     no_change: 'Already wearing that',
@@ -581,8 +580,7 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
-  /* An upgrade put on in a hunt (1175-hunt-equip.sql hr_hunt_equip; Tyler 2026-12-06). The bag's own lines name the weapon type
-     (src/shell/gear-gate.js huntSwapWords); these are the codes as the server sends them. */
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
   training_open: 'Stop training to change gear',
   hunt_weapon_type: 'Same weapon type only while hunting',
   hunt_role: 'Changes your role, swap in town',

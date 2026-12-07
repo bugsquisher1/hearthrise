@@ -2,8 +2,10 @@
 // "run locally only the guards the diff touches"). Run in a lane worktree.
 //
 //   node tools/guards-for.local.mjs              list the tests for the lane's own diff (its base below) + uncommitted changes
-//   node tools/guards-for.local.mjs --run        run them one at a time, print only reds (last lines) + a tally, then the
+//   node tools/guards-for.local.mjs --run        run them (4 at a time, below), print only reds (last lines) + a tally, then the
 //                                                proofs a RELEASE runs for this diff (no browser), and name the ones it skipped
+//   node tools/guards-for.local.mjs --run --jobs N     N slots (default min(4, cores/4)); --jobs 1 is the old one-at-a-time run
+//   node tools/guards-for.local.mjs --run --no-cache   run every test, even one whose every input is a green's (fresh greens are still kept)
 //   node tools/guards-for.local.mjs --run --proofs     every proof the diff touches, as before 2026-11-21 (the nightly's share too)
 //   node tools/guards-for.local.mjs --run --pages      with the page guards' proofs (one Chrome, a minute a mutant)
 //   node tools/guards-for.local.mjs --run --no-proofs  the plain tests only (a quick loop while editing)
@@ -31,6 +33,16 @@
 // (its base's merge base..HEAD), which the gate plans as a release push of that range: never wider than a release.
 // The proofs read COMMITTED files, as GitHub does: commit first.
 //
+// N AT A TIME, A GREEN REUSED (lane/guards-for-parallel, 2026-12-07; approved 2026-10-20). Lanes hit 50-minute caps running their
+// shortlists one by one under six lanes' load. The plain tests now run in a pool (tools/lib/test-pool.mjs: jobs slots, at most jobs/2
+// browsers and jobs/2 PGlite boots at once, a test that keeps k cores busy takes k slots, a test seen writing inside the repo runs
+// alone, a timed-out test dies with its whole tree), each traced (tools/lib/read-trace.mjs: every file, listing, copied tree and node
+// child it read). A green is kept with that read set (tools/lib/test-verdicts.mjs, <git-common-dir>/hr-verdicts/tests) and reused,
+// printed "cached", only while every byte of it is the same, on the same UTC day, Node and lockfile, by any lane on this PC. A red is
+// never kept; neither is a run that started a program the trace cannot see into (git, esbuild), opened a socket off the machine, wrote
+// in the repo, or read a file that moved while it ran. A red that ran beside a repo writer is re-run alone. The proofs keep their own
+// rules (preflight), untouched. HR_VERDICT_CACHE=0 turns off the trace and the store (the pool stays).
+//
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job client-guards, step "Guards-for and player-read - the local tools' own proofs"):
 //  BATCH 5 PROOF ARMS (2026-11-13, lane/a-audit-guards): two local tools whose selftests are offline fixtures
 //  (< 1 s each, measured locally). guards-for picks the tests a lane's diff loads; player-read lists the player
@@ -43,7 +55,7 @@ import { basename, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { changedFiles, guardSources, touchedBy, importsOf } from './lib/guard-deps.mjs';
 import { runPool, runNode, needsOf, defaultJobs } from './lib/test-pool.mjs';
-import { verdictKey, lookup, record, judgeTrace, readTraceDir, memoFp, enabled as cacheOn, readProfile, writeProfile } from './lib/test-verdicts.mjs';
+import { verdictKey, lookup, record, judgeTrace, readTraceDir, memoFp, enabled as cacheOn, readProfile, writeProfile, storeDir } from './lib/test-verdicts.mjs';
 import { tracedEnv } from './lib/read-trace.mjs';
 import { harnessGraph, harnessPicks, readHarness, isFixture } from './lib/harness-deps.mjs';
 import { importsOf as moduleImports } from '../tests/layering.mjs';
@@ -435,11 +447,11 @@ async function plainSelftest(ok, fails) {
   const go = async (impl, names, o = {}) => {
     calls = [];
     const lines = [];
-    const r = await impl.runPlain(names.map((n) => [n]), { root, jobs: 2, cache: 'on', where: 'lane/selftest', log: (l) => lines.push(l), start, ...o });
+    const r = await impl.runPlain(names.map((n) => [n]), { root, jobs: 2, cache: 'on', where: 'lane/selftest', log: (l) => lines.push(l), start, store: join(root, 'store'), ...o });
     return { ...r, lines: lines.join('\n'), ran: calls.map((c) => c.name).sort().join(','), calls };
   };
   const checks = async (impl) => {
-    rmSync(join(root, '.git'), { recursive: true, force: true });   // the store (no git here: <root>/.git/hr-verdicts)
+    rmSync(join(root, 'store'), { recursive: true, force: true });   // the store, pinned inside the planted repo (never a real one)
     const out = [];
     const first = await go(impl, ['tests/a.mjs', 'tests/b.mjs']);
     const again = await go(impl, ['tests/a.mjs', 'tests/b.mjs']);
@@ -460,10 +472,10 @@ async function plainSelftest(ok, fails) {
       'a red beside a test that wrote inside the repo is re-run alone, and that run is the verdict']);
     const wLater = await go(impl, ['tests/w.mjs', 'tests/r.mjs'], { cache: 'refresh' });
     out.push([!/↻/.test(wLater.lines) && wLater.red === 0, 'the writer is learned (the profile) and runs alone from then on']);
-    rmSync(join(root, '.git'), { recursive: true, force: true });
+    rmSync(join(root, 'store'), { recursive: true, force: true });
     const besideKeep = await go(impl, ['tests/w.mjs', 'tests/a.mjs'], { profile: {} });
     const besideAgain = await go(impl, ['tests/a.mjs'], { profile: {} });
-    out.push([/not kept .*tests\/a\.mjs \(ran beside tests\/w\.mjs/.test(besideKeep.summary.join('\n')) && besideAgain.ran === 'tests/a.mjs',
+    out.push([/not kept, so they run every time: .*tests\/a\.mjs \(ran beside tests\/w\.mjs/.test(besideKeep.summary.join('\n')) && besideAgain.ran === 'tests/a.mjs',
       'a green that ran beside a repo writer is not kept (it read a tree in motion)']);
     out.push([exitCode(0, 0) === 0 && exitCode(1, 0) === 1 && exitCode(0, 1) === 1 && exitCode(0, 2) === 1 && exitCode(0, 3) === 0, 'the exit is as before: a red test or proof run is 1; proofs left to GitHub are not red']);
     out.push([jobsArg(['--run', '--jobs', '3']) === 3 && jobsArg(['--jobs', '0']) === null && jobsArg(['--jobs', 'x']) === null && jobsArg([], 20) === 4 && jobsArg([], 4) === 1,
@@ -505,17 +517,17 @@ const isRepoWrite = (w) => w.startsWith('@/');
  * 'off' (no trace, no store: the run before 2026-12-07, N at a time). `start` is the process runner (the selftest's fake).
  * Resolves { red, summary: [lines] }; prints one line per test as it ends (cached ones first).
  */
-export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', log = console.log, start = runNode, timeoutMs = 15 * 60000, profile,
+export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', log = console.log, start = runNode, timeoutMs = 15 * 60000, profile, store = storeDir(root),
   rules: { rerunAlone = true, keepBeside = false } = {} } = {}) {
   const t0 = Date.now();
   const traced = cache !== 'off';
-  const known = profile || (traced ? readProfile(root) : {});
+  const known = profile || (traced ? readProfile(root, store) : {});
   const fp = memoFp();
   const items = [], hits = [];
   for (const argv of runs) {
     const name = argv.join(' ');
     const key = traced ? verdictKey(argv, { root }) : null;
-    const hit = cache === 'on' ? lookup(key, { root, fp }) : null;
+    const hit = cache === 'on' ? lookup(key, { root, fp, dir: store }) : null;
     if (hit) hits.push({ name, hit });
     else items.push({ name, argv, key, ...needsOf(argv[0], root, known) });
   }
@@ -530,7 +542,10 @@ export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', lo
     const t1 = Date.now();
     const r = await start(it.argv, { cwd: root, env: td ? tracedEnv(process.env, td) : process.env, timeoutMs });
     r.span = [t1, Date.now()];
-    if (td) r.judged = judgeTrace(readTraceDir(td), { root, traceDir: td, entry: it.argv[0] });
+    if (td) {
+      try { r.judged = judgeTrace(readTraceDir(td), { root, traceDir: td, entry: it.argv[0] }); }
+      catch (e) { r.judged = { reads: [], writes: [], why: `its trace could not be read (${e.code || e.message})` }; }
+    }
     return r;
   };
   let red = 0;
@@ -565,21 +580,22 @@ export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', lo
     for (const it of items) {
       const r = results.get(it.name), j = r.judged;
       const file = it.argv[0];
-      seen[file] = { ms: r.ms, at: Date.now(), ...(j?.browser ? { browser: true } : {}),
+      seen[file] = { ms: r.ms, at: Date.now(), ...(j?.cpuMs && r.ms ? { par: Math.round((j.cpuMs / r.ms) * 10) / 10 } : {}), ...(j?.browser ? { browser: true } : {}),
         ...(j?.reads.some(([k, p]) => k === 'p' && /@electric-sql[\\/]pglite$/.test(p)) ? { db: true } : {}),
         ...((j?.writes || []).some(isRepoWrite) ? { writesRepo: j.writes.find(isRepoWrite) } : {}) };
       if (r.status !== 0) continue;
       const why = j?.why || (!r.alone && !keepBeside && beside(it) ? `ran beside ${beside(it).name}, which wrote inside the repo` : null);
       if (why) { notKept.push(`${it.name} (${why})`); continue; }
-      if (record(it.key, { test: it.name, status: 0, ms: r.ms, reads: j.reads, where }, { root })) kept++;
+      if (record(it.key, { test: it.name, status: 0, ms: r.ms, reads: j.reads, where }, { root, dir: store })) kept++;
     }
-    writeProfile(seen, root);
+    writeProfile(seen, root, store);
     rmSync(traces, { recursive: true, force: true });
   }
   const spent = items.reduce((s, it) => s + (results.get(it.name).ms || 0), 0);
   summary.push(`  ${items.length} ran, ${jobs} at a time (${Math.round(spent / 1000)} s of test time in ${Math.round((Date.now() - t0) / 1000)} s)`
-    + (traced ? `; ${hits.length} reused from the cache (--no-cache runs them); ${kept} green(s) kept` : '; the cache is off (HR_VERDICT_CACHE=0)'));
-  if (notKept.length) summary.push(`  not kept (the cache cannot see all they read): ${notKept.slice(0, 6).join('; ')}${notKept.length > 6 ? `; +${notKept.length - 6} more` : ''}`);
+    + (cache === 'on' ? `; ${hits.length} reused (cached; --no-cache runs them); ${kept} green(s) kept`
+      : cache === 'refresh' ? `; none reused (--no-cache); ${kept} green(s) kept` : '; no cache (HR_VERDICT_CACHE=0)'));
+  if (notKept.length) summary.push(`  greens not kept, so they run every time: ${notKept.slice(0, 6).join('; ')}${notKept.length > 6 ? `; +${notKept.length - 6} more` : ''}`);
   return { red, summary, results, hits };
 }
 

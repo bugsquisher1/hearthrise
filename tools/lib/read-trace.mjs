@@ -13,7 +13,7 @@
 //   d <path>         a directory listing                                     r <path>   a tree copied whole (cp, cpSync)
 //   w <path>         a write, delete, rename or mkdir                        b <file>   a browser launched (Chromium reads only what node serves it)
 //   x <file> <args>  a program that is not node started (git, esbuild, a shell): what it reads is not seen here
-//   n <host>         a socket to a host that is not this machine
+//   n <host>         a socket to a host that is not this machine             c <ms>     the process's CPU time, at its exit
 // A node child is traced by the same NODE_OPTIONS, injected into an env a test passes explicitly. The verdict side (what counts,
 // what is ignored, the fingerprints) is tools/lib/test-verdicts.mjs. This file only records; it never changes what a call returns.
 import module from 'node:module';
@@ -175,6 +175,10 @@ function install(dir) {
     if (!isLoopback(host)) put(`n\t${host}`);
     return orig.apply(this, a);
   });
+
+  /* the process's CPU time at its end (workers included: one line per process, from its main thread): the pool's measure of the cores
+     a test keeps busy */
+  if (threadId === 0) process.on('exit', () => { const u = process.cpuUsage(); put(`c\t${Math.round((u.user + u.system) / 1000)}`); });
 
   module.syncBuiltinESMExports();
 }

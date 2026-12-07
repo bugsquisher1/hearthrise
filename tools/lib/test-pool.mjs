@@ -1,18 +1,19 @@
 // tools/lib/test-pool.mjs — A LANE'S TESTS, N AT A TIME, WITHOUT OVERSUBSCRIBING THE PC (lane/guards-for-parallel, 2026-12-07).
 //
 // tools/guards-for.local.mjs --run ran a lane's touched tests one at a time (spawnSync), and with six lanes on one PC a 25-test shortlist
-// hit the 50-minute caps. This runs them `jobs` at a time (default min(4, cores/4): a quarter of the PC, so four lanes fit), by what each
+// hit the 50-minute caps. This runs them in `jobs` slots (default min(4, cores/4): a quarter of the PC, so four lanes fit), by what each
 // test needs:
 //   browser  a test that drives Chromium (playwright, tests/_chrome.mjs): at most jobs/2 at once, each a browser and its renderers
 //   db       a test that boots PGlite (the replayed chain in WASM, one core and a large heap each): at most jobs/2 at once
-//   alone    a test that fans out over the PC's cores itself (cpus().length / availableParallelism workers), or one last seen writing inside
-//            the repo (a sibling reading that file would read the plant): it runs with nothing beside it
-//   plain    the rest
+//   weight   the cores a test keeps busy: its node processes' CPU time over its wall time on its last traced run (level-curve's eight
+//            workers measure ~4-8); a test never measured that sizes workers by cpus() / availableParallelism() in its own file takes
+//            every slot. A test takes min(weight, jobs) slots.
+//   alone    a test last seen writing inside the repo (a sibling reading that file would read the plant): nothing runs beside it
 // What a test needs is read from its source and the static closure of its relative imports, and from what its last traced run did
-// (tools/lib/test-verdicts.mjs profile: it started a browser, loaded PGlite, wrote inside the repo). The longest known run starts first.
+// (tools/lib/test-verdicts.mjs profile). The heaviest, then the longest known run start first.
 // A test that outlives its budget is killed with every process under it (Chromium included: spawnSync's timeout killed only node).
 //
-//   node tools/lib/test-pool.mjs --selftest    the caps, the alone rule, jobs=1 in order, a red never stops the pool, the tree kill
+//   node tools/lib/test-pool.mjs --selftest    the slots and caps, the alone rule, jobs=1 in order, a red never stops the pool, the tree kill
 //
 // ci-step: client-guards | Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
 // ci-run: node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
@@ -47,44 +48,49 @@ export function helperClosure(test, root, read = (p) => readFileSync(p, 'utf8'))
   visit(resolve(root, test));
   return seen;
 }
-/** { kind: 'browser' | 'db' | 'plain', alone: bool, why } from the closure's text and the profile's last run. */
+/** { kind: 'browser' | 'db' | 'plain', weight, alone, why, ms } from the closure's text and the profile's last run. */
 export function needsOf(test, root, profile = {}, read) {
-  const texts = [...helperClosure(test, root, read).values()].join('\n');
+  const closure = helperClosure(test, root, read);
+  const texts = [...closure.values()].join('\n');
+  const own = closure.get(resolve(root, test)) || '';
   const seen = profile[test] || {};
   const kind = seen.browser || BROWSER.test(texts) ? 'browser' : seen.db || DB.test(texts) ? 'db' : 'plain';
-  const wide = WIDE.test(texts);
-  const why = wide ? 'fans out over the cores itself' : seen.writesRepo ? `last run wrote inside the repo (${seen.writesRepo})` : '';
-  return { kind, alone: Boolean(why), why, ms: Number(seen.ms) || null };
+  /* measured, or (never measured) every slot for a test that sizes its own workers by the PC's cores */
+  const weight = Number(seen.par) > 0 ? Math.max(1, Math.round(Number(seen.par))) : WIDE.test(own) ? Infinity : 1;
+  const alone = Boolean(seen.writesRepo);
+  const why = alone ? `last run wrote inside the repo (${seen.writesRepo})` : weight > 1 ? `keeps ${weight === Infinity ? 'every' : weight} core(s) busy` : '';
+  return { kind, weight, alone, why, ms: Number(seen.ms) || null };
 }
 
-/** The order to start in: the alone tests first (each runs by itself, before the pool fills), then the longest known run first, the
-    never-measured before the measured (they may be long). Pure. */
-export function order(items) {
-  const rank = (it) => [it.alone ? 0 : 1, it.ms == null ? 0 : 1, -(it.ms || 0), it.name];
+const slots = (it, jobs) => Math.min(jobs, Math.max(1, it.weight || 1));
+/** The order to start in: the alone tests, then the heaviest (each fills the pool before the light ones do), then the longest known run,
+    the never-measured before the measured (they may be long). Pure. */
+export function order(items, jobs = Infinity) {
+  const rank = (it) => [it.alone ? 0 : 1, -slots(it, jobs), it.ms == null ? 0 : 1, -(it.ms || 0), it.name];
   return [...items].sort((a, b) => { const x = rank(a), y = rank(b); for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i] ? -1 : 1; return 0; });
 }
 
-/** Whether `it` may start beside `running` (a list of started items). Pure. */
+/** Whether `it` may start beside `running` (a list of started items): the slots, the class caps, the alone rule. Pure. */
 export function fits(it, running, { jobs, caps }) {
   if (running.some((r) => r.alone)) return false;
   if (it.alone) return running.length === 0;
-  if (running.length >= jobs) return false;
+  if (running.reduce((s, r) => s + slots(r, jobs), 0) + slots(it, jobs) > jobs) return false;
   const cap = caps[it.kind];
   return cap == null || running.filter((r) => r.kind === it.kind).length < cap;
 }
 
 /**
- * Runs `items` (each { name, kind, alone, ms }) through `start(item) → Promise<result>`, at most `jobs` at once within `caps`, in
+ * Runs `items` (each { name, kind, weight, alone, ms }) through `start(item) → Promise<result>`, in `jobs` slots within `caps`, in
  * order(); `onDone(item, result)` as each ends. Resolves to Map(name → result). A failed item never stops the pool.
  */
 export function runPool(items, { jobs, caps = capsFor(jobs), start, onDone = () => {}, byName = jobs === 1 }) {
   /* jobs=1 is the run before the pool: one at a time, in name order */
-  const queue = byName ? [...items].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) : order(items);
+  const queue = byName ? [...items].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) : order(items, jobs);
   const running = [];
   const results = new Map();
   return new Promise((resolveAll) => {
     const pump = () => {
-      for (let i = 0; i < queue.length && running.length < jobs;) {
+      for (let i = 0; i < queue.length;) {
         const it = queue[i];
         if (fits(it, running, { jobs, caps })) {
           queue.splice(i, 1);
@@ -95,7 +101,7 @@ export function runPool(items, { jobs, caps = capsFor(jobs), start, onDone = () 
             onDone(it, r);
             pump();
           });
-        } else if (it.alone) break;            // an alone test waits for the pool to drain; nothing jumps past it
+        } else if (it.alone || slots(it, jobs) >= jobs) break;   // it waits for the pool to drain; nothing jumps past it
         else i++;
       }
       if (!queue.length && !running.length) resolveAll(results);
@@ -145,13 +151,16 @@ export function runNode(argv, { cwd, env, timeoutMs = 15 * 60000 } = {}) {
 async function simulate(items, opts, impl) {
   const log = [];
   const running = new Set();
-  const peak = { all: 0, browser: 0, db: 0, aloneBeside: 0 };
-  const results = await impl.runPool(items, { ...opts, start: (it) => new Promise((r) => {
+  const truth = new Map(items.map((x) => [x.name, x]));     // what each test really needs, whatever the pool was told
+  const peak = { all: 0, slots: 0, browser: 0, db: 0, aloneBeside: 0 };
+  const results = await impl.runPool(items, { ...opts, start: (seen) => new Promise((r) => {
+    const it = truth.get(seen.name);
     running.add(it);
     log.push(it.name);
     peak.all = Math.max(peak.all, running.size);
+    peak.slots = Math.max(peak.slots, [...running].reduce((s, x) => s + Math.min(opts.jobs, x.weight || 1), 0));
     for (const k of ['browser', 'db']) peak[k] = Math.max(peak[k], [...running].filter((x) => x.kind === k).length);
-    if ([...running].some((x) => x.alone) && running.size > 1) peak.aloneBeside++;
+    if ([...running].some((x) => x.alone || Math.min(opts.jobs, x.weight || 1) >= opts.jobs) && running.size > 1) peak.aloneBeside++;
     setTimeout(() => { running.delete(it); r({ status: it.red ? 1 : 0, ms: it.dur }); }, it.dur);
   }) });
   return { log, peak, results };
@@ -162,15 +171,18 @@ async function selftest() {
   const ok = (c, m) => { console.log(`  ${c ? 'ok      ' : 'FAILED  '} ${m}`); if (!c) fails.push(m); };
   const mk = (name, kind = 'plain', dur = 5, extra = {}) => ({ name, kind, alone: false, ms: dur, dur, ...extra });
   const MIX = [mk('b1', 'browser', 8), mk('b2', 'browser', 8), mk('b3', 'browser', 8), mk('d1', 'db', 8), mk('d2', 'db', 8), mk('d3', 'db', 8),
-    mk('p1'), mk('p2'), mk('p3'), mk('p4'), mk('w1', 'plain', 6, { alone: true, red: true }), mk('w2', 'db', 6, { alone: true })];
+    mk('p1'), mk('p2'), mk('p3'), mk('p4'), mk('w1', 'plain', 6, { alone: true, red: true }), mk('w2', 'db', 6, { alone: true }),
+    mk('h3', 'plain', 7, { weight: 3 }), mk('hall', 'plain', 7, { weight: Infinity, ms: null })];
   const checks = async (impl) => {
     const four = await simulate(MIX, { jobs: 4, caps: impl.capsFor(4) }, impl);
     const one = await simulate([mk('a', 'plain', 1), mk('b', 'browser', 2), mk('c', 'db', 3)].map((x, i) => ({ ...x, name: `z${i}${x.name}` })), { jobs: 1, caps: impl.capsFor(1) }, impl);
     const lpt = await simulate([mk('s1', 'plain', 2), mk('s2', 'plain', 2), mk('long', 'plain', 9), mk('new', 'plain', 4, { ms: null })], { jobs: 2, caps: impl.capsFor(2) }, impl);
     return [
       [four.peak.all <= 4 && four.peak.all >= 3, `at most jobs (4) at once, and the pool fills (peak ${four.peak.all})`],
+      [four.peak.slots <= 4, `a test takes the cores it keeps busy: the slots in use never pass jobs (peak ${four.peak.slots}; h3 keeps 3 busy)`],
       [four.peak.browser <= 2 && four.peak.db <= 2, `at most jobs/2 browsers and jobs/2 PGlite boots at once (peaks ${four.peak.browser}, ${four.peak.db})`],
-      [four.peak.aloneBeside === 0 && four.log.slice(0, 2).sort().join() === 'w1,w2', 'an alone test (fans out over the cores, or wrote in the repo) runs with nothing beside it, first'],
+      [four.peak.aloneBeside === 0 && four.log.slice(0, 2).sort().join() === 'w1,w2' && four.log[2] === 'hall',
+        'an alone test (wrote in the repo) runs with nothing beside it, first; then one that fills every slot, by itself'],
       [four.results.size === MIX.length && four.results.get('w1')?.status === 1, 'every test runs once and a red never stops the pool'],
       [one.log.join() === 'z0a,z1b,z2c' && one.peak.all === 1, 'jobs=1 is the old run: one at a time, in name order'],
       [lpt.log[0] === 'new' && lpt.log[1] === 'long', 'the never-measured start first, then the longest known run'],
@@ -182,12 +194,16 @@ async function selftest() {
   /* the needs, read from source */
   const SRC = new Map([['/r/tests/page.mjs', "import { leaseBrowser } from './_x.mjs';\n"], ['/r/tests/_x.mjs', "import { chromium } from 'playwright';\n"],
     ['/r/tests/db.mjs', "import { boot } from '../tools/boot.mjs';\n"], ['/r/tools/boot.mjs', "import { PGlite } from '@electric-sql/pglite';\n"],
-    ['/r/tests/fan.mjs', "const W = Math.min(8, cpus().length);\n"], ['/r/tests/plain.mjs', "import { x } from '../src/core/x.js';\n"], ['/r/src/core/x.js', "import 'playwright';\n"]]);
+    ['/r/tests/fan.mjs', "const W = Math.min(8, cpus().length);\n"], ['/r/tests/plain.mjs', "import { x } from '../src/core/x.js';\n"], ['/r/src/core/x.js', "import 'playwright';\n"],
+    ['/r/tests/uses-fan.mjs', "import { W } from './fan.mjs';\n"]]);
   const rd = (p) => { const k = p.split(sep).join('/').replace(/^[A-Za-z]:/, ''); if (!SRC.has(k)) throw new Error('none'); return SRC.get(k); };
   const R = resolve('/r');
   ok(needsOf('tests/page.mjs', R, {}, rd).kind === 'browser', 'a test whose helper imports playwright is a browser test');
   ok(needsOf('tests/db.mjs', R, {}, rd).kind === 'db', 'a test whose tool boots PGlite is a db test');
-  ok(needsOf('tests/fan.mjs', R, {}, rd).alone, 'a test sizing workers by cpus() runs alone');
+  ok(needsOf('tests/fan.mjs', R, {}, rd).weight === Infinity && needsOf('tests/uses-fan.mjs', R, {}, rd).weight === 1,
+    'never measured: a test sizing its own workers by cpus() takes every slot; one importing such a file does not (it may never start them)');
+  ok(needsOf('tests/fan.mjs', R, { 'tests/fan.mjs': { par: 2.6 } }, rd).weight === 3 && needsOf('tests/uses-fan.mjs', R, { 'tests/uses-fan.mjs': { par: 0.9 } }, rd).weight === 1,
+    'measured: a test takes the cores its last run kept busy (CPU over wall)');
   ok(needsOf('tests/plain.mjs', R, {}, rd).kind === 'plain', 'src/ is not read for needs (a module is never a browser)');
   ok(needsOf('tests/plain.mjs', R, { 'tests/plain.mjs': { browser: true, writesRepo: '@/src/x.js' } }, rd).kind === 'browser'
     && needsOf('tests/plain.mjs', R, { 'tests/plain.mjs': { writesRepo: '@/src/x.js' } }, rd).alone, 'the profile\'s last run adds what the source does not say');
@@ -209,6 +225,7 @@ async function selftest() {
   for (const [label, impl] of [
     ['the caps are ignored', { ...real, capsFor: () => ({}) }],
     ['an alone test runs beside others', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, alone: false })), o) }],
+    ['a test\'s cores are ignored (every test one slot)', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, weight: 1 })), o) }],
     ['jobs is ignored', { ...real, runPool: (i, o) => runPool(i, { ...o, jobs: 99 }) }],
     ['the longest known run does not start first', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, ms: 1 })), o) }],
     ['a red stops the pool', { ...real, runPool: (i, o) => { let red = false;

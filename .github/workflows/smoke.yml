@@ -6067,6 +6067,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tools/lib/test-pool.mjs
+      - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
+      # tools/lib/test-verdicts.mjs
+      - name: Test verdicts - a reused green holds only while every byte the test read holds (guards-for's cache)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest
       # tools/mutant-gate.mjs
       - name: Nightly gate - a release builds only on swept code
         if: ${{ !cancelled() }}

@@ -133,9 +133,10 @@ export function judgeTrace({ lines, threads }, { root, traceDir, entry, fp = fin
   const skip = (abs) => ignore.some((d) => under(abs, d)) || CACHE_SEGMENT.test(abs);
   const reads = new Map();      // 'kind\tabs' → Set of read-time hashes
   const writes = new Set(), opaque = [], hosts = new Set();
-  let browser = false;
+  let browser = false, cpuMs = 0;
   for (const l of lines) {
     const [kind, a, b] = l.split('\t');
+    if (kind === 'c') { cpuMs += Number(a) || 0; continue; }
     if (kind === 'x') {
       const cmd = `${a} ${b || ''}`.trim();
       const git = /^"?(?:[^"]*[\\/])?git(?:\.exe)?"?\s+(.*)$/i.exec(cmd);
@@ -153,7 +154,7 @@ export function judgeTrace({ lines, threads }, { root, traceDir, entry, fp = fin
     if (!reads.has(id)) reads.set(id, new Set());
     if (b && k !== 'p') reads.get(id).add(b);
   }
-  const out = { reads: [], why: null, writes: [...writes].map((w) => toStored(w, root)).sort(), browser };
+  const out = { reads: [], why: null, writes: [...writes].map((w) => toStored(w, root)).sort(), browser, cpuMs };
   if (!threads) { out.why = 'no trace (the preload never ran)'; return out; }
   if (entry && !reads.has(`f\t${resolve(root, entry)}`) && ![...reads.keys()].some((k) => fold(k) === fold(`f\t${resolve(root, entry)}`))) {
     out.why = `the trace never read ${entry} (incomplete)`; return out;
@@ -299,7 +300,7 @@ async function selftest() {
     const r = spawnSync(process.execPath, [test], { cwd: root, env: envFor(td, preload), encoding: 'utf8' });
     const j = judged(test, td, judge, fp);
     const kept = !j.why && record(verdictKey([test], { root, env: ENV }), { test, status: r.status, ms: 1, reads: j.reads, where: 'selftest' }, { root, dir, env: ENV });
-    return { status: r.status, why: j.why, kept, reads: j.reads };
+    return { status: r.status, why: j.why, kept, reads: j.reads, cpuMs: j.cpuMs, td };
   };
   const hit = (test, { dir = STORE, fp = fingerprint } = {}) => lookup(verdictKey([test], { root, env: ENV }), { root, dir, fp, env: ENV }) !== null;
   const edit = (rel, text, fn) => {
@@ -327,6 +328,9 @@ async function selftest() {
     const a = run('tests/t-import.mjs');
     ok(a.status === 0 && a.kept && hit('tests/t-import.mjs'), 'a green is kept and found while nothing it read changed');
     ok(a.reads.some(([k, p]) => k === 'f' && p === '@/src/core/rule.js'), 'the trace holds a file two imports below the test (deep.js > rule.js)');
+    const kid = run('tests/t-child.mjs');
+    ok(readTraceDir(kid.td).lines.filter((l) => /^c\t\d+$/.test(l)).length === 2 && kid.cpuMs > 0,
+      'each node process (the test and its child) leaves its CPU time; the judge sums them (the pool\'s measure of the cores a test keeps busy)');
     for (const [name, [, , , said]] of Object.entries(STALE)) {
       rmSync(STORE, { recursive: true, force: true });
       ok(!stale(name), `STALE: ${said} is a run, never the kept green`);

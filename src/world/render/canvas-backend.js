@@ -22,7 +22,7 @@ import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
-import { lightOf, rimSpans, veilDensity } from '../core/hunt-light.js';
+import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
 import { EDGE_VEIL } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
@@ -35,7 +35,7 @@ const EDGE_BAND = 2;   // the map's outer tiles the edge fill repeats past the m
 const EDGE_SEEK = 6;   // edgeIn: how far in a black art margin may run before the edge gives up and repeats the edge itself
 const EDGE_DARK = 60;  // edgeIn: r + g + b at or under this is the art's black margin
 const EDGE_LIT = 0.5;  // edgeIn: a line of tiles with more than this share lit is where the art begins
-const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, one flat step at its cap
+const EDGE_VEIL_TILES = EDGE_VEIL.tiles;   // how far past the map the ragged veil runs (veilTile); past it, the void
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 const WARM_MS = 8;
 const ZOOM_HOLD_MS = 1500;   // the auto zoom takes a new step only once it has been wanted this long (autoZoom)
@@ -74,6 +74,7 @@ export function createCanvasBackend(o) {
   let host = null, canvas = null, ctx = null, ro = null, onResize = null;
   let map = null;
   const veils = new WeakMap();   // veilTile's tiles, by map then tile
+  const rocks = new WeakMap();   // rockRuns per map (the light's pools stop there)
   const edgeOf = new WeakMap();   // edgeIn: where each edge's art begins, per map
   const ground = createGroundChunks({ doc, tone, now: () => win.performance.now() });
   let hold = true, ring = [], aheadId = 0;   // hold: a new view's ground is not baked yet (ready())
@@ -341,6 +342,15 @@ export function createCanvasBackend(o) {
       }
     }
     l.globalAlpha = 1;
+    /* a pool stops at the rock: a wall tile with no floor beside it keeps the ambient (core/hunt-light.js rockRuns), so no
+       torch ring shows over the black rock above a wall */
+    if (map.kind === 'hunt' && points.length) {
+      let runs = rocks.get(map);
+      if (!runs) rocks.set(map, (runs = rockRuns(map, tables.materials || {})));
+      l.globalCompositeOperation = 'source-over';
+      l.fillStyle = tone('light-' + kind);
+      for (const [x, y, w] of runs) l.fillRect(x * T - view.ox, y * T - view.oy, w * T, T);
+    }
   }
 
   function light(g, list, view, fv) {
@@ -635,6 +645,7 @@ export function createCanvasBackend(o) {
     for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) {
       const dx = tx < 0 ? -tx : tx >= mw ? tx - mw + 1 : 0, dy = ty < 0 ? -ty : ty >= mh ? ty - mh + 1 : 0;
       if (!dx && !dy) continue;
+      if (Math.max(dx, dy) > EDGE_VEIL_TILES) continue;   // past the veil: the void groundOn laid (no repeated band of the edge)
       const sx = fold(tx, mw, e.l, e.r) * T, sy = fold(ty, mh, e.t, e.b) * T, cx = Math.floor(sx / CHUNK), cy = Math.floor(sy / CHUNK);
       const x = tx * T - view.ox, y = ty * T - view.oy;
       g.drawImage(ground.get(cx, cy), sx - cx * CHUNK, sy - cy * CHUNK, T, T, x, y, T, T);

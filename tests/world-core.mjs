@@ -29,7 +29,7 @@
 //      in plain view)
 //   P  8-way A* never cuts a corner
 //   HL a ground's light (data/world/hunt-light.js): rows name hunt maps and tokens, the rim steps darker outward,
-//      the veil past a map is ragged along its edge, climbs outward and is never solid
+//      the veil past a map is ragged along its edge and climbs outward to solid, pools stop at deep rock
 //   W  the Wang vertex grid melts lone tiles and keeps plains whole; a fill
 //      floor is laid in its cycle order
 //   G  scene routing (every ground, the Tower's included, shows the map it is fought on; the Tower's seats and slots stand on its
@@ -1138,7 +1138,8 @@ async function check(M) {
   });
   /* HL A GROUND'S LIGHT (lane/camera-light 2026-12-07, src/data/world/hunt-light.js): every row names a hunt map and a
      --world-light-* token; the rim's bands step darker outward on whole px (each px its outermost band, the middle clear);
-     past a map the veil is 0 inside, climbs with distance, is ragged along the edge (not one ruled line) and never solid. */
+     past a map the veil is 0 inside, climbs with distance, is ragged along the edge (not one ruled line), carries the
+     first tile on and is solid by its end; a torch's pool stops at deep rock. */
   fam('HL', () => {
     const { HUNT_LIGHT, EDGE_VEIL } = M.hlData;
     for (const [id, r] of Object.entries(HUNT_LIGHT)) {
@@ -1158,11 +1159,20 @@ async function check(M) {
     const Wm = 20 * T, Hm = 10 * T, d = (X, Y) => M.hl.veilDensity(X, Y, Wm, Hm, T);
     ok('HL', d(0, 0) === 0 && d(Wm - 1, Hm - 1) === 0, 'veil: nothing inside the map');
     const run = [];
-    for (let y = 0; y < Hm; y++) run.push(d(-6, y));
+    for (let y = 0; y < Hm; y++) run.push(d(-24, y));
     ok('HL', new Set(run).size > 1, 'veil: its start must be ragged along the edge, got one step all down it: ' + run[0]);
     let up = true;
     for (let k = 1; k < 6 * T; k++) if (d(-k - 1, 40) < d(-k, 40)) up = false;
-    ok('HL', up && d(-6 * T, 40) === EDGE_VEIL.cap && EDGE_VEIL.cap < 16, 'veil: it must climb outward to its cap, short of solid');
+    ok('HL', up && d(-6 * T, 40) === 16 && EDGE_VEIL.cap === 16, 'veil: it must climb outward to solid (no band of the edge repeats past it)');
+    let first = 0;
+    for (let k = 1; k <= T; k++) first += d(-k, 40);
+    ok('HL', first / T <= 3.2, 'veil: the first tile past the map must carry the ground on (mean ' + (first / T).toFixed(1) + ' of 16)');
+    /* the pools stop at deep rock: the Sewer's top rock row is cut, a floor cell never is */
+    const sewer = M.mapc.compileMap(rows.millrace_sewer, tables), runs = M.hl.rockRuns(sewer, M.terrain.MATERIALS);
+    const cut = new Set();
+    for (const [x, y, w] of runs) for (let i = x; i < x + w; i++) cut.add(i + ',' + y);
+    ok('HL', cut.has('0,0') && ![...cut].some((k) => { const [x, y] = k.split(',').map(Number); return sewer.mask[y * sewer.w + x] === 0; }),
+      'rock: the deep rock (0,0) must be cut and no floor cell: ' + runs.length + ' runs');
   });
 
   return fails;
@@ -1301,6 +1311,7 @@ const MUTANTS = [
   ['N', 'a yielding plate that is not clear draws over the crowd', 'src/world/core/plates.js', [['    if (p.yields && touches(y)) continue;\n', '']]],
   ['N', 'compose drops a unit\'s title', 'src/world/core/compose.js', [["title: u.plate.title || null, kind: u.plate.kind,", 'kind: u.plate.kind,']]],
   ['HL', 'the veil starts on one ruled line (no rag)', 'src/world/core/hunt-light.js', [['return d <= 0 ? 0 : d + (hash2(Math.floor(along / v.run), side) % (v.rag + 1));', 'return d <= 0 ? 0 : d;']]],
+  ['HL', 'the pools ring the rock again (nothing cut)', 'src/world/core/hunt-light.js', [['    if (!m || !m.wall) return false;', '    return false;']]],
   ['HL', 'the rim paints the inner band over the outer one', 'src/world/core/hunt-light.js', [['for (let k = 0; k < rim.at.length; k++) {', 'for (let k = rim.at.length - 1; k >= 0; k--) {']]],
   ['N', 'compose drops your own title', 'src/world/core/compose.js', [["title: state.title || null, kind: 'self'", "kind: 'self'"]]],
 ];

@@ -540,6 +540,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "lane/camera-light on main 55093c7: lane/hunt-atmosphere merged (hunt-atmos.js, combat-juice.js, 12 world tones in tokens.css) plus the ground light rows and edge veil (data/world/hunt-light.js, world/core/hunt-light.js, --world-light-sewer)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135083,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/camera-light round 2: five more ground light rows and tokens, the rock cut for the torch pools"
       }
     ],
     "town": [
@@ -1750,6 +1758,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "lane/camera-light: the edge veil's stub-canvas guard (+bytes on the town stage)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 815082,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/camera-light round 2: five more ground light rows and tokens, the rock cut for the torch pools"
       }
     ]
   }

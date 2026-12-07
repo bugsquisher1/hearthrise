@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-05 by the Coordinator (applied 2026-12-05 via tools/apply-migration.mjs, §4 passed; hr-accrue 5a486774c886 deployed first). Was: STAGED, NOT APPLIED (lane/traits-live, 2026-12-05). The Trait piece catalogue re-seeded from src/data (tools/gen-trait-pieces.mjs): the one change is hr_piece_rules' banned Very Rare pairs, file_breaker+rams_head (V7, 12-targets 8.12). Very Rares do not roll in v0.3.x (DROP_HOURS.rolls), so no live hunt reads it yet. ORDER: 1137 in its name, after 1136-arm-traits.sql. EDGE: none of its own (the lane's edge carries the same list in gear-steps.js)."
+}

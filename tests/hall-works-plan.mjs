@@ -428,8 +428,9 @@ const MUTANTS = [
   { name: 'the rule is never read', fn: AUTO, find: "    if not exists (select 1 from public.account_time_offers o where o.user_id = p_user and o.kind = 'works' and o.up_to >= 1) then",
     repl: '    if false then', want: /^WP-OFF / },
   { name: 'Not now is visited', fn: SWEEP, find: "       where o.kind = 'works' and o.up_to >= 1 and", repl: "       where o.kind = 'works' and o.up_to >= 0 and", want: /^WP-OFF / },
-  { name: 'Save turns nothing on', fn: ANSWER, find: '  insert into public.account_time_offers (user_id, kind, up_to) values (v_uid, v_kind, coalesce(p_up_to, 0));',
-    repl: '  insert into public.account_time_offers (user_id, kind, up_to) values (v_uid, v_kind, 0);', want: /^WP-(ON|CLIENT|TOP|KEY|WALL) |HARNESS/ },
+  /* (1174-block-card-again.sql: the first answer keeps its purse beside its count) */
+  { name: 'Save turns nothing on', fn: ANSWER, find: '    insert into public.account_time_offers (user_id, kind, up_to, purse) values (v_uid, v_kind, coalesce(p_up_to, 0), v_purse);',
+    repl: '    insert into public.account_time_offers (user_id, kind, up_to, purse) values (v_uid, v_kind, 0, v_purse);', want: /^WP-(ON|CLIENT|TOP|KEY|WALL) |HARNESS/ },
   { name: 'the works card answered before the block card', fn: ANSWER, find: "  if v_kind = 'works' and (not exists (select 1 from public.account_time_offers o where o.user_id = v_uid and o.kind = s.offer_kind)\n                           or ",
     repl: "  if v_kind = 'works' and (", want: /^WP-CARD / },
   { name: 'the works card before the hall is whole', fn: OFFER, find: '  if public.hr_hall_missing(p_user) > 0 then return null; end if;\n', repl: '', want: /^WP-CARD / },

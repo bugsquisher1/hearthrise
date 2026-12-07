@@ -130,14 +130,6 @@ export const COMBAT = [
     tests: [['tests/bands.mjs', 'BD-10 the supply gates keep their Level']], testReads: ['SUPPLY_GATES'],
     perturb: P('the kits carry the ammo and runes their skill may use (gear.mjs accessories)'),
     ev: 'MEASURED (the old party careers, skill-lines.json, read as measured)' }),
-  L('skill.flame-curve', 'skill-scaling', 'global', 'Inner Flame\'s curve', {
-    at: [at('src/data/core-model.js', 'export const FLAME_SKILL_CURVE = Object.freeze({ skill: \'inner_flame\', base: 15')],
-    def: 'XP from Inner Flame s to s+1 = floor(15 x s^2 x 1.04^(s-1)), the core rebuild\'s geometric curve, which every combat skill walked until stage 7; the Hearth fuel\'s XP is sized on it (FLAME_FUEL)',
-    range: 'base and growth above 0. The walk stops at 476 (2^53); the SQL twin hr_flame_skill_curve (tools/gen-skill-curve.mjs)',
-    touches: 'how fast Inner Flame rises at the Hearth, so the regeneration rate (vitals.js)', out: [], f: ['P03'],
-    tests: [['tests/bands.mjs', 'BD-2 Inner Flame is not on the Level clock']],
-    perturb: NP('outside-hunt', 'Inner Flame trains at the Hearth, never in a cell'),
-    ev: 'CONFIRMED (read); retires with the old skill\'s XP (21-flame-temper-imbue-loot.md build step 5)' }),
   L('skill.weapon-xp', 'skill-scaling', 'global', 'Melee and Ranged XP a point of damage', {
     at: [at('src/data/core-model.js', 'hitXpPerDamage: 1.5')],
     def: 'Melee or Ranged XP = damage dealt x 1.5',
@@ -279,7 +271,7 @@ export const COMBAT = [
     def: 'every 28 days for 72 hours (14 days after the anchor) Level XP a kill rises by floorPm + stepPm x marks: +10% on an empty fire, +3% a mark, +25% at five; the marks come from fuel burned at the Great Hearth against a goal of fuelPerActiveDay x weekly active accounts x days (at most 28); one account adds at most four shares a day',
     range: 'permille 1100..1250 (LIVE_EVENT_TYPES.xp_bonus.range). Design hypotheses (D-7, 2026-11-21); the fuel a reference account finds a day is a stand-in (FIRE_REFERENCE_DAY)',
     touches: 'Level pace on event weekends; Hearth fuel demand', out: [], f: ['P27'],
-    rows: rows('the fire\'s reference day and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/live-events.js#firstOf', 'count')]),
+    rows: rows('the fire\'s reference day, its bones-an-hour unit and the schedule helper', [home('src/data/hearthrise.js#FIRE_REFERENCE_DAY', 'count'), home('src/data/hearthrise.js#BONES_PER_HOUR', 'count'), home('src/data/live-events.js#firstOf', 'count')]),
     perturb: NP('not-in-runs', 'no run schedules an event; the level_xp cell variant (buff:caps) stands in for a timed Level XP bonus. The fire is read by SQL (1043-hearthrise.sql), never by the engine'),
     ev: 'CONFIRMED (read on the baseline 861ae52e3)' }),
 
@@ -345,6 +337,14 @@ export const COMBAT = [
     perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
     flags: [flag('ineffective', 'A spell never misses and never crits and takes no weakness, so accuracy, crit and the weapon weakness are worth less the more a hero casts', '44 X-SPELLS-SKIP-WEAKNESS, CONFIRMED')],
     ev: 'CONFIRMED (read)' }),
+  L('spell.alone', 'spells', 'content', 'The alone rule: a strike lands harder alone', {
+    rows: rows('aloneHitPm on ABILITIES rows', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'aloneHitPm')),
+    def: 'a row\'s hits land aloneHitPm permille of themselves while no other living hero shares its hunt (Green Sickness 2000: double), read at each cast (src/core/hunt/abilities.js aloneIn); never its status or its cast\'s power. Undertow, cast only alone, is cut into it (docs/design/redesign/23-spell-audit.md section 4)',
+    range: 'whole permille 1001..4000 on a non-party row that lands blows (abilities.js validate)',
+    touches: 'a lone hero\'s kill speed on the moves that carry it; no party moves', out: KILL, f: ['C-SPELL-HIT'],
+    tests: [['tests/hunt-core/silent-triggers.mjs', 'alone-rule'], ['tests/hunt-core/conditions.mjs', 'alone-rule-both-paths']], testReads: ['ABILITIES', 'alonePmOf'],
+    perturb: P('a patch on one row\'s line (no knob: the spell rows are content)'),
+    ev: 'MEASURED (tools/balance-program/redesign/spells/spell-run.mjs plan H1, Muster Barrows L60 Steady, 6 paired seeds x 8 h, lane/undertow-road: a lone Healer 128,439 Level XP a hero-hour against 129,328 with Undertow and 117,544 with neither)' }),
   L('spell.floor', 'spells', 'exception-intentional', 'Beginner\'s floor on a cast', {
     rows: rows('base on ABILITIES rows (17 per-row floors)', [ABIL_ROWS], field(ABIL, 'ABILITIES', 'base.*')),
     def: 'every cast lands max(its share of the blow, its old version-I number `base`). Past about Level 15 the share is always larger',
@@ -465,7 +465,7 @@ export const COMBAT = [
     ev: 'CONFIRMED (read; tests/hunt-core/abilities.mjs)' }),
   L('spell.default-bar', 'spells', 'archetype', 'When the default bar casts', {
     at: [at('src/data/rule-subjects.js', 'const SPARE_MANA = '), at('src/data/rule-subjects.js', 'const SICKNESS_WHEN = ')],
-    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#UNDERTOW_WHEN', 'count'), home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
+    rows: rows('the other default triggers', [home('src/data/rule-subjects.js#RAKING_WHEN', 'count'), home('src/data/rule-subjects.js#HOARFROST_WHEN', 'count')]),
     def: 'the default bar\'s triggers: cast spare spells at 70% mana, Sickness when the lowest ally is at 70% and mana at 78% ...',
     range: 'percent 0..100',
     touches: 'mana sustainability and damage of every cell (the cells play the default bar)', out: [...KILL, 'suppliesPerH'], f: ['C-MANA'],
@@ -616,18 +616,12 @@ export const COMBAT = [
 
   /* ── 11. REGENERATION ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('regen.hp', 'regen', 'global', 'HP regeneration in and out of a fight', {
-    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60')],
-    def: '0.3% of max HP a second in a fight, 6% out of one, x the Inner Flame rate',
+    at: [at('src/data/core-model.js', 'inFightRegenPermillePerS: 3'), at('src/data/hunt-tuning.js', 'oocRegenPermillePerS: 60'),
+      at('src/core/vitals.js', 'export const REGEN_BASE_PM = 1019')],
+    def: '0.3% of max HP a second in a fight, 6% out of one, times every hero\'s base rate REGEN_BASE_PM 1019 permille (the old Inner Flame regen is retired; 1019 is its Level 1 rate, the one every band was measured on, lane/sig-flame)',
     range: 'permille a second, 0 or more',
     touches: 'downtime between pulls and food bought', out: [...SURVIVE, 'killsPerH'], f: ['C-REGEN'],
     perturb: K('regen'),
-    ev: 'CONFIRMED (read)' }),
-  L('regen.inner-flame', 'regen', 'global', 'Inner Flame regeneration rate', {
-    at: [at('src/data/core-model.js', 'export const FLAME_REGEN = Object.freeze({ maxPermille: 1000, k: 50 })')],
-    def: 'regen x (1 + P / (P + 50)), P the Inner Flame level: up to double',
-    range: 'k above 0. SQL twin hr_regen_permille',
-    touches: 'HP and mana regeneration of a hero with Inner Flame', out: SURVIVE, f: ['C-REGEN', 'P12'],
-    perturb: NP('harness-fixed', 'a cell\'s Inner Flame level is the harness\'s, not trained in the cell'),
     ev: 'CONFIRMED (read)' }),
   L('regen.fist-wraps', 'regen', 'exception-intentional', 'The fist wraps\' own heal', {
     at: [at('src/data/fists.js', 'selfHealPm: 8,')],

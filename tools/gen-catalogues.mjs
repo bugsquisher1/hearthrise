@@ -201,7 +201,10 @@ const ROOT = normalize(join(fileURLToPath(new URL('.', import.meta.url)), '..'))
    feasts and trade tools (no row added), hr_activities the cut trades' rows, hr_skills the cut skills. Its grant-source check reads the kill
    bounds, which lose the cut's drops only at 1069-gear-phase-b-hunt-sessions-catalogue, and 1069 needs 1065's pieces first: so the cut is a
    forward file AFTER 1069, never 1065 re-rendered. ORDER: after 1069, 1079 and 1082 (hr_item_buffs without the cut foods). */
-const OUT = join(ROOT, 'supabase', 'migrations', '1085-bench-cut-items-catalogue.generated.sql');
+/* THE OLD INNER FLAME SKILL RETIRES (lane/cloud-retire-flame-skill, 2026-12-05; 09-crafting.md 4.13 row 3, 4.17): 1085 is APPLIED
+   history and this file carries it whole. hr_skills loses `inner_flame`, hr_activities the Great Hearth's `fuel_*` runs (the last artisan
+   rows). ORDER: after 1162-retire-flame-skill.sql, which deletes every player_skills row of the skill and idles every pointer on a run. */
+const OUT = join(ROOT, 'supabase', 'migrations', '1164-retire-flame-skill-items-catalogue.generated.sql');
 /* THE SECOND GENERATED FILE (2026-09-13). hr_item_buffs is emitted as its own
    migration rather than into OUT above, and that is a deliberate operational
    call: OUT is the FOURTH file in tests/schema-apply-order.json and is already
@@ -1631,8 +1634,11 @@ const { BASIC_SUPPLIES: RUNE_STORE } = await imp('src/data/supply-basics.js');
    WAVE 3'S ANSWERS (lane/moves-wave-3, 2026-11-23; docs/design/redesign/23-spell-audit.md section 4): 1029-spell-rule-rune-spells (STAGED) stays as written,
    applied before 1058-hunting-blocks-hunt-sessions-catalogue (whose hr_hunt_abilities moves: its self-check compares the two at its own place), so the
    forward file is a NEW one after 1058: Quarry Blow leaves, Stagger joins on the Earth family (the club's, its rework) and Gash on the Rupture family
-   (the axes'), both reading Melee; every other spell unchanged, the same create or replace. */
-const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1069-wave3-moves-rune-spells.generated.sql');
+   (the axes'), both reading Melee; every other spell unchanged, the same create or replace.
+   UNDERTOW CUT (lane/undertow-road, 2026-12-05; 23-spell-audit.md section 4, the alone rule): 1069-wave3-moves-rune-spells is APPLIED history; the
+   forward file comes after 1148-undertow-cut-hunt-sessions-catalogue (whose hr_hunt_abilities loses Undertow: its self-check compares the two at its
+   own place): Undertow leaves the Water family; every other spell unchanged, the same create or replace. */
+const OUT_RUNE_SPELLS = join(ROOT, 'supabase', 'migrations', '1149-undertow-cut-rune-spells.generated.sql');
 const runeSpells = {};
 for (const id of Object.keys(RUNE_ABILITIES).sort()) {
   const row = RUNE_ABILITIES[id];
@@ -1669,15 +1675,14 @@ const sqlRuneSpells = `-- ══════════════════
 -- WHAT THIS IS FOR. hr_hunt_rune_state (2027-02-21-hunt-carry-in.sql) and hr_hunt_rune_store_state + hr_hunt_slot_check
 -- (2027-03-08-rune-ladder-slots.sql), which hr_hunt_settings_view's \`usable\` reads: { ability: { skill,
 -- runes: { item: the level in that skill its version needs }, store: { store row: the level its version needs } } }.
--- Server-only. New in this file (lane/moves-wave-3, systems-engineer, 2026-11-23; docs/design/redesign/23-spell-audit.md wave 3):
--- Quarry Blow leaves (reworked into Stagger), Stagger joins on the Earth family (the club's) and Gash on the Rupture family (the
--- axes'), both reading MELEE (skill 'melee'), so a hammer's or an axes' slot naming one with a rune of its family (carried, or the
--- store's) is accepted and read usable. Carried from 1029-spell-rule-rune-spells.generated.sql (STAGED, applied first): every
--- other spell's runes and store rows, unchanged.
+-- Server-only. New in this file (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md
+-- section 4): Undertow leaves (cut into the alone rule, Green Sickness's), so a Healer's slot naming it is refused and a stored one reads
+-- empty. Carried from 1069-wave3-moves-rune-spells.generated.sql (APPLIED): every other spell's runes and store rows, unchanged (Quarry
+-- Blow out; Stagger on the Earth family and Gash on the Rupture family, both reading Melee).
 --
--- APPLY ORDER: after 1058-hunting-blocks-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities carries Stagger and Gash
---              and no Quarry Blow, and this file's self-check compares the two), before the hr-accrue deploy and the client
---              that offers the spells. SAFE TO RE-RUN (create or replace).
+-- APPLY ORDER: after 1148-undertow-cut-hunt-sessions-catalogue.generated.sql (its hr_hunt_abilities has no Undertow, and this file's
+--              self-check compares the two), before 1150-undertow-cut.sql, the hr-accrue deploy and the client. SAFE TO RE-RUN
+--              (create or replace).
 -- ══════════════════════════════════════════════════════════════
 
 create or replace function public.hr_hunt_rune_spells()

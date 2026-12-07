@@ -1,4 +1,4 @@
-// tests/hunt-core/trait-rules.mjs — A WORN TRAIT IN THE FIGHT: every one of the 40 rows plays its rule, dark for players (lane/traits-in-engine,
+// tests/hunt-core/trait-rules.mjs — A WORN TRAIT IN THE FIGHT: every one of the 40 rows plays its rule, live in v0.3.0 (lane/traits-in-engine,
 // systems, 2026-11-23; src/core/hunt/trait-rules.js, src/data/traits.js, 12-targets.md section 8, 19-power-ledger.md row 5). Run by run-all.mjs.
 //
 //   worn-list        the list the engine plays: an unknown id, a rank outside 1 to 3 and a Trait past its slot's pieces dropped; the key
@@ -16,9 +16,10 @@
 //   lab-kits         the Lab's Rare and Very Rare kits (tools/balance-program/trait-kits.mjs) are wearable: rank III, one a key, each slot
 //                    within the room the worn kit gives (no shield Trait beside a two-hander); lucky only the seat's own; the census covers
 //                    all 40 in wearable sets; a theory wears a party-wide key once a party
-//   dark             GEAR_STEPS.traitsLive is false and no src or server file but the engine's three readers names `wornTraits` (nothing
-//                    hands a hero a worn Trait); a hero with none writes no field and its rows come back untouched (the switch off plays
-//                    as before: engine-parity holds with no re-pin)
+//   live             (lane/traits-live, 2026-12-05) GEAR_STEPS.traitsLive is true (1136-arm-traits.sql lights the server's trait_pieces:
+//                    red if it goes back off) and no src or server file but the engine's three readers and the settle's read names
+//                    `wornTraits` (only the server's own read hands a hero a worn Trait); a hero with none writes no field and its rows
+//                    come back untouched (a hero who wears none plays as before: engine-parity holds with no re-pin)
 //
 // mutant-anchors: src/core/hunt/trait-rules.js src/core/hunt/amount.js src/core/hunt/damage.js src/core/hunt/abilities.js src/core/hunt/heal-rules.js src/core/hunt-spawn.js src/core/member.js src/core/combat-sim.js src/render/source-names.js src/hunt-view/combat-log.js src/data/gear-steps.js tools/balance-program/trait-kits.mjs supabase/functions/hr-accrue/hunt-settle.js supabase/functions/hr-accrue/accrue-hunt.js
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
@@ -233,9 +234,11 @@ const cases = {
     /* every Trait worn must hold at least once (each names its family) */
     const FAMILY = { defense: ['first_rank'], offense: ['early_start'], trade: ['hasks_bargain'], low: ['bottom_of_the_quiver'], 'move (area)': ['file_breaker'],
       'move (spell)': ['full_wick'], party: ['snuffed'], 'heal (on a target)': ['keepers_carry'], heal: ['full_cellar'] };
+    /* (Danger step 630: the healer's Keeper's Carry holds on a heal at an ally under half, and at step 570 such a heal came once in 15
+       minutes, then never once a ranged hero in range stood to shoot (lane/engine-movement); at 630 it holds 6 times) */
     const go = (kit, windowMs) => {
       const tr = {};
-      const r = P.run(G, 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }),
+      const r = P.run(G, 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 630 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 120 } } : {}),
         ...(kit ? { traits: (r2, i) => kit[i] } : {}),
@@ -301,8 +304,8 @@ const cases = {
     if (new Set(party).size !== party.length) return 'a party-wide key worn twice in one party';
     return null;
   },
-  dark: (M) => {
-    if (M.GS.GEAR_STEPS.traitsLive !== false) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': worn Traits are dark until wave 4';
+  live: (M) => {
+    if (M.GS.GEAR_STEPS.traitsLive !== true) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': worn Traits play in v0.3.0 (1136-arm-traits.sql)';
     /* (lane/t1-traits-drop) the settle's projection hands it, the server's own read only (hr_hunt_instance_read `worn_traits`, null while
        the server's `trait_pieces` switch is off: 1071-trait-pieces.sql, tests/trait-pieces-db.mjs), so the edge file joins the engine's readers */
     const allowed = new Set(['src/core/hunt/trait-rules.js', 'src/core/hunt-spawn.js', 'src/core/member.js', 'supabase/functions/hr-accrue/hunt-settle.js']);
@@ -317,7 +320,7 @@ const cases = {
     };
     const files = [...walk(join(M.root, 'src'), 'src', []), ...walk(join(M.root, 'supabase', 'functions'), 'supabase/functions', [])];
     if (files.length < 50) return 'CONTROL: ' + files.length + ' files read';
-    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait while Traits are dark';
+    for (const [rel, text] of files) if (!allowed.has(rel) && /\bwornTraits\b/.test(strip(text))) return rel + ' names wornTraits: it hands a hero a worn Trait the server\'s read did not';
     /* the settle hands only the read's own field, never a list of its own making */
     const settle = files.find(([rel]) => rel === 'supabase/functions/hr-accrue/hunt-settle.js');
     if (settle && /\bwornTraits\b/.test(strip(settle[1])) && !/_wornTraits: Array\.isArray\(m\.worn_traits\) && m\.worn_traits\.length \? m\.worn_traits : null,/.test(settle[1])) return 'hunt-settle.js hands worn Traits that are not the server read\'s worn_traits';
@@ -332,9 +335,68 @@ const cases = {
     if (Object.keys(M.TRR.traitsField(undefined)).length) return 'an event with no Trait got a tr field';
     return null;
   },
+  /* THE WIDER WHENS (lane/trait-buffs, designer 2026-12-05; the cloud balance run's round 2, V7 re-read): five Traits that held on no
+     Steady cell read a state the reference company meets. Each holds where the old rule failed and fails just past the new line; every
+     Trait's tooltip says the number its `when` reads */
+  'wider-whens': (M) => {
+    const T = M.GS.TRAITS, R3 = M.GS.GEAR_STEPS.traitSteps[2];
+    /* [id, channel, put the world in the state (on: true = the new line holds, the old one failed; false = just past the new line)] */
+    const PIN = [
+      ['last_file', 'defense', (s, on) => pctHp(s.w, on ? 60 : 75)],
+      ['scorched_grip', 'offense', (s, on) => pctHp(s.w, on ? 60 : 75)],
+      ['tarred_through', 'defense', (s, on) => { if (on) s.extra.push(monU('barrow_pikeman', { cast: { kind: 'group', x: 0, y: 0 } })); }],
+      ['long_rite', 'heal', (s, on) => { for (const u of s.party) pctHp(u, on ? 70 : 85); }],
+      ['carters_flight', 'defense', (s, on) => { for (const u of s.party) pctHp(u, on ? 70 : 80); }],
+    ];
+    for (const [id, ch, put] of PIN) {
+      const s = scene(M, id);
+      if (s.err) return s.err;
+      if (T[id].raises !== ch) return 'CONTROL: ' + id + ' raises ' + T[id].raises;
+      for (const on of [true, false]) {
+        s.set(false);
+        put(s, on);
+        const got = condOf(M, s, ch, [{ id, rank: RANK }]) - condOf(M, s, ch, []);
+        if (got !== (on ? R3 : 0)) return id + ' moved ' + ch + ' by ' + got + (on ? ' in the state its new line holds' : ' just past its new line') + ', not ' + (on ? R3 : 0) + ' (when ' + JSON.stringify(T[id].when) + ')';
+      }
+    }
+    /* the tooltip says the number the rule reads (round 2 moved five whens and left their tooltips on the old numbers) */
+    const PCT = new Set(['self_hp_pct', 'self_mana_pct', 'party_hp_pct', 'ally_hp_pct', 'ally_mana_pct', 'target_hp_pct']);
+    for (const [id, t] of Object.entries(T)) {
+      const w = t.when, tip = String(t.tip);
+      if (PCT.has(w.metric) && !tip.includes(' ' + w.value + '% ')) return id + '\'s tooltip "' + tip + '" never says ' + w.value + '%, the line its when reads';
+      if (w.metric === 'allies_below' && w.value > 0 && !(tip.includes(w.value + '+ ') && tip.includes(String(w.subject).slice(6) + '% '))) return id + '\'s tooltip "' + tip + '" is not ' + w.value + '+ under ' + String(w.subject).slice(6) + '%';
+      if (w.metric === 'enemy_casting' && !tip.includes(w.value === 1 ? 'an enemy is casting' : w.value + '+ enemies are casting')) return id + '\'s tooltip "' + tip + '" does not say ' + w.value + ' casting';
+    }
+    return null;
+  },
+  /* THE BOTH PATHS for the wider whens (CLAUDE.md section 4): on the real settle a Pyre Field four on Steady wearing the five (the tank Last
+     File, Tarred Through and Scorched Grip; the healer Long Rite and Carter's Flight) names each on at least HELD events (MEASURED on this
+     hunt: 375, 233, 171, 393 and 83; the old lines 9, 13, 12, 1 and 0), and settles the same in 10-minute windows (the browser closed)
+     and 100-second ones (the hunt viewed) */
+  'wider-settle': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const P = await loadPlay(M.root);
+    const four = ['tank', 'ranger', 'mage', 'healer'];
+    const KIT = [[{ id: 'last_file', rank: 3 }, { id: 'tarred_through', rank: 3 }, { id: 'scorched_grip', rank: 3 }], [], [],
+      [{ id: 'long_rite', rank: 3 }, { id: 'carters_flight', rank: 3 }]];
+    const go = (windowMs) => {
+      const tr = {};
+      const r = P.run('pyre_field', 80, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: 'steady', danger: 570 }),
+        equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
+        bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 120 } } : {}),
+        traits: (r2, i) => KIT[i],
+        onWindow: (out) => { for (const e of out.events || []) if (e && typeof e.tr === 'string') for (const id of e.tr.split(',')) tr[id] = (tr[id] || 0) + 1; } });
+      return { sig: JSON.stringify({ t: r.totals, x: r.heroXp, tr }), tr };
+    };
+    const closed = go(600000), viewed = go(100000), HELD = 40;
+    for (const id of KIT.flat().map((w) => w.id)) if (!((closed.tr[id] || 0) >= HELD)) return id + ' held on ' + (closed.tr[id] || 0) + ' events of the real settle (Pyre Field, Steady), under ' + HELD + '; held: ' + JSON.stringify(closed.tr);
+    if (closed.sig !== viewed.sig) return 'the wider whens settled in 10-minute and 100-second windows played two hunts';
+    return null;
+  },
 };
 
 const TR = 'src/core/hunt/trait-rules.js';
+const TD = 'src/data/traits.js';
 /* (every client tree: the log reads the shell's widgets, which read the DOM helpers) */
 const VIEW_TREES = readdirSync(join(ROOT, 'src')).filter((d) => !['core', 'data', 'render'].includes(d) && statSync(join(ROOT, 'src', d)).isDirectory()).map((d) => 'src/' + d);
 const mutants = [
@@ -362,12 +424,17 @@ const mutants = [
   { name: 'the log forgets the Traits', case: 'view-names', edits: [['src/hunt-view/combat-log.js', 'text: ev.tr ? traitsSaid(ev, text) : text });', 'text });']] },
   { name: 'a Lab kit ignores a slot\'s room', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', "      if (keys.has(t.key) || (used[t.slot] || 0) >= (room[t.slot] || 0)) continue;", '      if (keys.has(t.key)) continue;']] },
   { name: 'a Lab theory wears a party-wide key twice', case: 'lab-kits', edits: [['tools/balance-program/trait-kits.mjs', " || (isParty(id) && partyKeys.has(t.key))", '']] },
-  { name: 'Traits switched on', case: 'dark', edits: [['src/data/gear-steps.js', '  traitsLive: false,', '  traitsLive: true,']] },
-  { name: 'the settle hands a hero its worn Traits', case: 'dark', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
-  { name: 'a hero whose Traits went keeps its rules', case: 'dark', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
+  { name: 'Last File back on 40%', case: 'wider-whens', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Tarred Through needs two casters', case: 'wider-whens', edits: [[TD, "when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting'", "when: W('enemy_casting', 'gte', 2, 'any'), tip: '−{pct}% damage taken while an enemy is casting'"]] },
+  { name: 'Carter\'s Flight read past its line', case: 'wider-whens', edits: [[TD, "when: W('party_hp_pct', 'lt', 75)", "when: W('party_hp_pct', 'lt', 85)"]] },
+  { name: 'a tooltip left on the old number', case: 'wider-whens', edits: [[TD, "tip: '+{pct}% healing while the party is below 80% health'", "tip: '+{pct}% healing while the party is below 50% health'"]] },
+  { name: 'the settle on the old lines', case: 'wider-settle', edits: [[TD, "when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health'", "when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 70% health'"]] },
+  { name: 'Traits switched back off', case: 'live', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
+  { name: 'the settle hands a hero its worn Traits', case: 'live', edits: [['src/core/combat-sim.js', '  syncTraits(u, m.hero);', '  syncTraits(u, { wornTraits: m.hero.wornTraits });']] },
+  { name: 'a hero whose Traits went keeps its rules', case: 'live', edits: [[TR, '  else if (u.traitRules !== undefined) delete u.traitRules;', '  else if (u.traitRules !== undefined) void 0;']] },
   /* (lane/t1-traits-drop) the scan still bites past the settle's projection, and the projection hands the read's own field */
-  { name: 'another server file hands worn Traits', case: 'dark', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
-  { name: 'the settle hands worn Traits of its own making', case: 'dark', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '_wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,', "_wornTraits: [{ id: 'last_file', rank: 3 }],"]] },
+  { name: 'another server file hands worn Traits', case: 'live', edits: [['supabase/functions/hr-accrue/accrue-hunt.js', 'export function accrueHunt(inp) {', 'export const wornTraits = null;\nexport function accrueHunt(inp) {']] },
+  { name: 'the settle hands worn Traits of its own making', case: 'live', edits: [['supabase/functions/hr-accrue/hunt-settle.js', '_wornTraits: Array.isArray(m.worn_traits) && m.worn_traits.length ? m.worn_traits : null,', "_wornTraits: [{ id: 'last_file', rank: 3 }],"]] },
 ];
 
 /* the suite: cases on the repo, each mutant on a planted copy must be caught (h1's rule) */

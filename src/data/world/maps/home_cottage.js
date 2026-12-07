@@ -3,31 +3,17 @@
 // `node tests/world-core.mjs --hashes` after changing what blocks a step.
 // Only what every cottage has is placed here; what your rooms add (and the
 // signposts for rooms not built yet) comes from src/data/world/house-layouts.js.
+import grid from './home_cottage.grid.js';
 export default Object.freeze({
-  id: 'home_cottage',
+  id: grid.id,
   name: 'Your Home',
   kind: 'home',
   hunts: Object.freeze([]),
   outdoor: true,
   light: 'indoor',
   ground: 'cottage_ground',
-  legend: Object.freeze({ '.': 'grass', ':': 'cobble' }),
-  rows: Object.freeze([
-    '..............::.......',
-    '..............::.......',
-    '..............::.......',
-    '..............::.......',
-    '..............::.......',
-    '..............::.......',
-    '..............::.......',
-    '..............:::::::::',
-    '..............:::::::::',
-    '..............:::::::::',
-    '..............:::::::::',
-    ':::::::::::::::::::::::',
-    ':::::::::::::::::::::::',
-    ':::::::::::::::::::::::',
-  ]),
+  legend: grid.legend,
+  rows: grid.rows,
   faces: Object.freeze([]),
   objects: Object.freeze([
     { id: 'bed', x: 3, y: 2 }, { id: 'chest_iron', x: 3, y: 4 }, { id: 'wardrobe', x: 12, y: 2 },

@@ -73,8 +73,9 @@ export const FLAME_LEVELS = (() => {
   return Object.freeze(out);
 })();
 
-/* THE REMAINS: the goods the company flame burns, the bones and what is left of a monster, whichever ground drops them (the header) */
-const REMAINS = Object.freeze(['bones', 'big_bones', 'dragon_bones', 'bone_chips', 'grave_dust', 'razor_claw', 'vamp_dust', 'demon_shard',
+/* THE REMAINS: the goods the company flame burns, the bones and what is left of a monster, whichever ground drops them (the header).
+   A good on this list that no scale ground drops yet burns once one does: the list is its use (src/data/catalogue-coherence.js). */
+export const REMAINS = Object.freeze(['bones', 'big_bones', 'dragon_bones', 'bone_chips', 'grave_dust', 'razor_claw', 'vamp_dust', 'demon_shard',
   'wraith_veil', 'dragon_scale', 'lich_soul', 'ancient_claw', 'void_chitin']);
 
 /* THE FUEL ROWS: { item, band }, one a Remains good a scale ground drops, band the lowest such ground's entry Level (the header). */

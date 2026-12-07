@@ -113,14 +113,15 @@ const ARMS = {
     if (!mend || mend[4] !== 'gold_short') out.push('a slot that waited on the gold reserve and for a target reads ' + JSON.stringify(mend));
     const said = X.W.rulesLines(kept, null).map((l) => l.text);
     if (!said.includes('Mend never used (gold reserve reached)')) out.push('the reserve\'s slot reads ' + JSON.stringify(said));
-    /* QA pass 10 F14: a move above the hero's skill read "not enough mana" (the engine asks its mana first), a Solo only move in a party "condition never
-       met" (the engine never asks it): the move's own rule against the server's skills and party is the reason. Skill enough, alone, or a counted wait: the counters' */
-    const bar = [['r1', 'spring_tide', 0], ['r2', 'undertow', 1]];
+    /* QA pass 10 F14: a move above the hero's skill read "not enough mana" (the engine asks its mana first), a Party only move alone "condition never
+       met" (the engine never asks it): the move's own rule against the server's skills and party is the reason. Skill enough, in a party, or a counted
+       wait: the counters'. (The move alone only, Undertow, is cut: a lone hunt's Frost Slam is the party rule's case.) */
+    const bar = [['r1', 'spring_tide', 0], ['r2', 'frost_slam', 1]];
     const why = (o, waits = { r1: { mana: 9 } }) => X.W.rulesLines(X.HR.reportFacts(X.RS.reportFrom(Object.assign({}, SERVER, { bar, fired: {}, waits })), o), null).map((l) => l.text).join(' / ');
-    const low = { skills: { magic: { level: 8 } }, party: true }, high = { skills: { magic: { level: 20 } }, party: false };
-    if (why(low) !== 'Spring Tide never used (requires Magic 20) / Undertow never used (solo only)') out.push('F14 a locked and a solo move read ' + JSON.stringify(why(low)));
-    if (why(high) !== 'Spring Tide never used (not enough mana) / Undertow never used (condition never met)') out.push('F14 the same two, unlocked and alone, read ' + JSON.stringify(why(high)));
-    if (!/Undertow never used \(no target\)/.test(why(low, { r1: { mana: 9 }, r2: { no_target: 2 } }))) out.push('F14 a solo move the engine did ask reads ' + JSON.stringify(why(low, { r1: { mana: 9 }, r2: { no_target: 2 } })));
+    const low = { skills: { magic: { level: 8 }, melee: { level: 20 } }, party: false }, high = { skills: { magic: { level: 20 }, melee: { level: 20 } }, party: true };
+    if (why(low) !== 'Spring Tide never used (requires Magic 20) / Frost Slam never used (party only)') out.push('F14 a locked and a party move read ' + JSON.stringify(why(low)));
+    if (why(high) !== 'Spring Tide never used (not enough mana) / Frost Slam never used (condition never met)') out.push('F14 the same two, unlocked and in a party, read ' + JSON.stringify(why(high)));
+    if (!/Frost Slam never used \(no target\)/.test(why(low, { r1: { mana: 9 }, r2: { no_target: 2 } }))) out.push('F14 a party move the engine did ask reads ' + JSON.stringify(why(low, { r1: { mana: 9 }, r2: { no_target: 2 } })));
     if (!/Spring Tide never used \(not enough mana\)/.test(why({}))) out.push('F14 with no skills sent, Spring Tide reads ' + JSON.stringify(why({})));
     return out;
   },
@@ -340,7 +341,7 @@ const MUTANTS = [
   ['a slot that never fired reads its first wait, not its most frequent', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '(best === null || w[why] > w[best])', '(best === null)'],
   /* QA pass 6 */
   ['a locked move reads the mana it was asked first (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "return 'unlock';", "return '';"],
-  ['a solo move in a party reads "condition never met" (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  if (r.alone && o.party === true) return 'alone';\n", ''],
+  ['a party move alone reads "condition never met" (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  return o.party === false && partyOnly(r, o.role) ? 'party_only' : '';\n", "  return '';\n"],
   ['a wait the engine counted is thrown away (F14)', 'HR-FACTS', 'src/hunt-view/hunt-report.js', "  if (isObj(w)) return '';\n", ''],
   ['a blocking wait loses to a more frequent wait for a target', 'HR-FACTS', 'src/hunt-view/hunt-report.js', '  if (blocked) return blocked;\n', ''],
   ['the reserve reads "not enough gold"', 'HR-FACTS', 'src/data/text/report.js', "why_gold_short: 'gold reserve reached',", "why_gold_short: 'not enough gold',"],

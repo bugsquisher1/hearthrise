@@ -101,6 +101,9 @@ import { join } from 'node:path';
 import { SHIM_CRYPTO, SHIM_VAULT, SHIM_NET } from './world-tick-token-shims.mjs';
 import { HARNESS } from './hunt-sessions-settle.mjs';
 import { bootReplay } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); town_hour_bench drives the artisan channel, inert machinery
+   until its own retirement: the fixture rows are planted in the replayed catalogue (the edge's index by HARNESS.loadEdge; tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { isMain } from './_is-main.mjs';
 import { playedBar, PLAYED_OPTIONS } from '../tools/balance-sim/played.mjs';
 
@@ -709,7 +712,8 @@ export function concurrencyBand(measured, base, tabs) {
 }
 
 /* ── THE v0.3.0 SWITCHES (--lit; tools/beta-load.mjs --shape=lt lights the same list) ─────────────────────────────────── */
-/** The drop and flame switches v0.3.0 flips, dark on the chain until then (20-v030-the-roads.md section 4 Band 6 LT): personal loot's
+/** The drop and flame switches v0.3.0 flips (20-v030-the-roads.md section 4 Band 6 LT; the chain already lights trait_drops and
+    trait_pieces in 1136-arm-traits.sql and personal_loot in 1140-arm-personal-loot.sql, signatures and inner_flame stay dark): personal loot's
     pity (1063-flame-temper.sql), the Trait piece readers, Signatures and the settle's Trait roll (1071-trait-pieces.sql), and the Inner
     Flame (1063, walked in the settle by 1074-inner-flame-luck.sql). */
 export const V030_SWITCHES = Object.freeze(['personal_loot', 'trait_pieces', 'signatures', 'trait_drops', 'inner_flame']);
@@ -737,6 +741,7 @@ async function main() {
   const base = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null;
   const pinned = tripsPin(readFileSync(join(ROOT, 'supabase', 'functions', 'hr-accrue', 'index.ts'), 'utf8'));
   const { db } = await bootReplay();
+  await plantFuelRuns(db);
   await pinDice(db);
   const M = await loadEdge(ROOT);
   const onlyAt = argv.indexOf('--only');
@@ -880,18 +885,25 @@ async function main() {
     const st = concurrencyBand({ ledger_rows_a_hero_hour: blend('ledger_rows_a_hero_hour', 1), statements_a_hero_hour: blend('statements_a_hero_hour', 1.3) }, base, 0.5);
     arm('MUTANT band_statements: a third more statements at concurrency is red', st.red.some((x) => x.startsWith('statements')), st.red.join('; ') || 'NOT red');
     /* --lit IS NOT HOLLOW: it lights every v0.3.0 switch, a switch the chain lacks is a fault (never a silent dark run), and the lit
-       Krell four writes what the switches write (its pity and its fire: row writes a settle above the dark run's) */
+       Krell four writes what the switches write (its pity and its fire: row writes a settle above the DARK run's). The dark run is every
+       switch OFF, not the chain as it ships: the chain lights trait_drops and trait_pieces (1136-arm-traits.sql) and personal_loot
+       (1140-arm-personal-loot.sql), so the clean run already writes their rows (main 7489b59756: 107 lit, 108 chain, the dice's swing).
+       The chain's own switches are put back after, as it ships them. */
     if (!only || slowAt.includes(only)) {
-      const lit = await lightSwitches(db);
+      const shipped = (await db.query('select key from public.hr_flags where key = any ($1::text[]) and enabled', [[...V030_SWITCHES]])).rows.map((r) => r.key);
       try {
+        await db.query('update public.hr_flags set enabled = false where key = any ($1::text[])', [[...V030_SWITCHES]]);
+        const darkM = (await measureAll(db, M, { only: slowAt }))[slowAt];
+        const lit = await lightSwitches(db);
         arm('CONTROL: --lit lights every v0.3.0 switch', lit.join() === [...V030_SWITCHES].sort().join(), lit.join(', '));
         const litM = (await measureAll(db, M, { only: slowAt }))[slowAt];
-        arm('CONTROL: a lit Krell four writes its pity and its fire (row writes a settle above the dark run\'s)',
-          litM.row_writes_a_settle > cleanM[slowAt].row_writes_a_settle, `${litM.row_writes_a_settle} lit, ${cleanM[slowAt].row_writes_a_settle} dark`);
+        arm('CONTROL: a lit Krell four writes its pity and its fire (row writes a settle above the dark run\'s, every switch off)',
+          litM.row_writes_a_settle > darkM.row_writes_a_settle,
+          `${litM.row_writes_a_settle} lit, ${darkM.row_writes_a_settle} dark, ${cleanM[slowAt].row_writes_a_settle} as the chain ships (${shipped.sort().join(', ') || 'none'} on)`);
         let threw = null;
         try { await lightSwitches(db, [...V030_SWITCHES, 'no_such_switch']); } catch (e) { threw = e.message; }
         arm('MUTANT lit_missing: a switch the chain lacks is a fault, not a dark run', threw !== null && threw.includes('no_such_switch'), threw || 'NOT red');
-      } finally { await db.query('update public.hr_flags set enabled = false where key = any ($1::text[])', [[...V030_SWITCHES]]); }
+      } finally { await db.query('update public.hr_flags set enabled = (key = any ($2::text[])) where key = any ($1::text[])', [[...V030_SWITCHES], shipped]); }
     }
     return fails.length ? 1 : 0;
   }

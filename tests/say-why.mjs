@@ -18,13 +18,13 @@
 //        with the visible words that say why (not a title: phones have no hover),
 //        and those words must still be in its file. A new rule-disabled control
 //        with no entry is red; deleting its words is red.
-//   SW-3 THE WORDS ARE THE SERVER'S NUMBERS (pure). A fuel above the skill says
-//        "Big Bones: requires Inner Flame 15" from the catalogue and the server's
-//        level from the client's pre-check, and "Requires Inner Flame 15, now 11"
-//        from the engine's activity_locked (since the bench cut, 09-crafting 4.17,
-//        the Hearth's fuel runs are the bag's one town press).
-//   SW-4 ON SCREEN (play.html, stubbed server): the item menu's Burn all is off
-//        WITH its visible line; a Shop buy short of gold says how much more.
+//   SW-3 THE WORDS ARE THE SERVER'S NUMBERS (pure). The engine's activity_locked on a
+//        spawn-gated hunt reads its own words, never the fallback. (Its fuel arms, Big
+//        Bones above the old Inner Flame skill, left with the Hearth's fuel runs:
+//        lane/cloud-retire-flame-skill, 2026-12-05.)
+//   SW-4 ON SCREEN (play.html, stubbed server): the item menu offers no Burn all (no
+//        fuel run is left); the loot plan's Sell on a starting-kit item is off WITH its
+//        visible line; a Shop buy short of gold says how much more.
 //        `--shots <dir>` saves each at
 //        1440×900 and 844×390.
 //
@@ -209,6 +209,10 @@ export const REASONS = Object.freeze({
     { cond: 'sc.pending || !o.ready', words: "t('heroes.recruits_wait', { count, name, at: o.at })", where: 'a recruit\'s name field: off with the press, the line above the rows says the recruits come when the first hero reaches Level 5 (or Recruiting… while a press is out)' },
     { cond: 'sc.pending || !o || !o.ready', words: "t('heroes.recruits_wait', { count, name, at: o.at })", where: 'Recruit 3 heroes: the line above the rows says the recruits come when the first hero reaches Level 5; with no offer the press is hidden; Recruiting… while a press is out' },
   ],
+  /* lane/cloud-company-flame: the Hearth panel's Burn, off while the company flame is at its room */
+  'src/shell/windows/hearth.js': [
+    { cond: 'm.full', words: "text(full, m.full ? t('hearth.full') : '')", where: 'Burn while the fire is full: the "Flame is full" line under the height says why' },
+  ],
   'src/shell/windows/house-works-body.js': [
     { cond: '!v.canBuy', words: "text(box.querySelector('.hk-why'), v.why)", where: 'Buy on the hall works: the line under the list says why (short of the price, the daily limit); only the next work shows a Buy, and every work built reads "Every work built"' },
   ],
@@ -230,12 +234,16 @@ export const REASONS = Object.freeze({
   'src/shell/windows/boss-hall-pane.js': [
     { cond: '!open', words: "text(box.querySelector('.hw-call-line'), hallWords(said, hall))", where: 'Open the hall: the line above the press says why (out hunting, only the party leader can open it, no key in the bag), or how many keys the hero has' },
   ],
-  /* the Talents tab (lane/roads-sample, 1064-roads-sample.sql): Spend as suggested is off with no point to spend, and its line says so */
+  /* the Talents tab (lane/roads-sample, 1064-roads-sample.sql): Spend as suggested is the standing rule's ONE toggle since lane/talents-ux
+     (QA pass 18 P2-2), off while the hero hunts (the server's hunt_open) with its line beside it */
   'src/shell/windows/character/talents.js': [
-    { cond: 'noPoints || sc.pending', words: "t('talents.no_points')", where: 'Spend as suggested: the line beside it says No points while the server\'s section holds none to spend (the busy line says Spending… for a press)' },
+    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.hw-tl-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off: the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
   ],
-  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it (the band's Spend as
-     suggested is the standing rule's toggle since lane/r-ui-roads-2, off only while its press is out) */
+  /* the Roads map's band: the same toggle, the same rule and line (lane/talents-ux) */
+  'src/shell/windows/talents/index.js': [
+    { cond: 'hunting || sc.pending', words: "text(root.querySelector('.rdw-auto-why'), hunting ? t('talents.not_in_hunt') : '')", where: 'Spend as suggested: On / Off (the band): the line beside it says Not during a hunt while the hero hunts (the busy line says Spending… for a press)' },
+  ],
+  /* the Roads map (lane/r-ui-roads, src/shell/windows/talents/): a stone's Take, off with its line beside it */
   /* the Roads plan (lane/r-ui-roads-2): Plan route and Spend on plan, each off with its line beside it */
   'src/shell/windows/talents/road-plan.js': [
     { cond: '!p.nodes || !!p.why || pending', words: "text(root.querySelector('.rdw-plan-off'), show", where: 'Plan route (the node card): the line beside it says why (Requires a planned hunt, Borrowed moves full, No free vow slot) in the server words' },
@@ -312,10 +320,17 @@ export const REASONS = Object.freeze({
     { cond: 'purseShort(st.cs, ring.offer.gold)', words: "payWord(st.sc, 'ring', ring.offer.gold,", where: 'Unlock the Key Ring with a purse the server says is short: the press itself reads "Need 25,000 gp" (QA pass 16; intent-words.js payWord)' },
   ],
   'src/shell/windows/inventory/doll.js': [
-    { cond: '!worn || locked', words: 'GEAR_HUNT_WORDS.one', where: 'the slot line says a hunt is running' },
-    { cond: 'locked || short', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : '')", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28")' },
+    /* the yard turns every gear press off; in a hunt nothing comes off alone (Tyler 2026-12-06, gear-gate.js huntWearWhy) */
+    { cond: '!worn || !!offWhy', words: 'said ? sc.msg : offWhy', where: 'the slot line says why: the yard is running, or in a hunt gear comes off in town' },
+    { cond: 'locked || short || !!rule', words: "text(li.querySelector('.hw-fit-need'), short ? need.text : rule)", where: 'the fit row\'s need line ("Needs Level 30 — you\'re 28"), or in a hunt its rule ("Only another sword while hunting")' },
+    { cond: 'o.locked || short', words: 'short ? need.text : o.locked ? o.lockWhy : foundWords(p)', where: 'a Trait piece\'s fit row: its need line says the Level, or that Rares go on in town (a hunt) or the yard\'s words' },
     /* a Trait piece's Sell (1072-piece-verbs.sql): off when the store prices none or the account's sales today are spent */
     { cond: 'sc.pending || !!why', words: 'text(sellB, why ? why', where: 'a Trait piece\'s Sell: the button reads why it is off (the store does not buy it, no more sales today)' },
+  ],
+  /* lane/imbue-live: an imbuement row's Imbue (hr_imbue_apply): off mid-hunt, on a bare slot, under its band (the server's `wearable`) or short of
+     the fee, and the need line under its name says which */
+  'src/shell/windows/inventory/imbue-line.js': [
+    { cond: 'sc.pending || !!r.why', words: "text(li.querySelector('.hw-fit-need'), r.why)", where: 'an imbuement row\'s need line ("Leave the hunt to imbue", "Wear a piece here first", "Requires Level 60", "Not enough gold"), and data-off-why says it on a press' },
   ],
   'src/shell/windows/shop.js': [
     /* 1089-shop-seed-gate.sql: an offer the server holds shut (a seed's planting gates, the section's `needs`) */
@@ -335,6 +350,12 @@ export const REASONS = Object.freeze({
     { cond: '!canStam', words: "t(purse !== null && purse < q.price ? 'shop.block_quote_short' : 'shop.block_quote'", where: 'the stamina quote line: how much more gold the next block needs' },
     { cond: 'r.held || !next', words: "', need ' + gold(short) + ' more'", where: 'each blessing row: Owned, Needs I, or how much more gold' },
     { cond: '!shown || sc.pending || allShort', words: "!missing ? t('shop.bless_all_on', { count: b.tiers.length }) : !shown ? '' : sc.pending ? t('shop.bless_all_busy') : allShort ? t('shop.bless_all_short')", where: 'Bless all: the line under it says all are on, a purchase is under way, or the gold is short for the next one; with one missing it is hidden and that row\'s own button says why' },
+  ],
+  /* lane/temper-pane: a slot's Temper or Re-seat (hr_temper_rank, hr_temper_seat): off mid-hunt, on a kit nobody makes yet, short of the band's
+     salts (the why line under the row) or short of the quoted gold (the button reads "Need N gp") */
+  'src/shell/windows/temper-pane.js': [
+    { cond: 'sc.pending || !!r.why || short', words: "text(li.querySelector('.hw-temper-why'), r.why);", where: 'a Temper row\'s why line ("Leave the hunt to temper", "No Tempering Salts for this metal yet", "Need 1 more Fine Tempering Salts"), and data-off-why says it on a press' },
+    { cond: 'sc.pending || !!r.why || short', words: 'short ? needGoldWords(r.fee)', where: 'a Temper row\'s button short of the quoted gold reads "Need 3,929 gp"' },
   ],
   'src/shell/windows/time-rule-pane.js': [
     /* a bought block of town work (1071-work-blocks.sql): the quote line's words live in the text home (work.block_day_ending, block_used, block_quote_short) */
@@ -423,11 +444,9 @@ export const REASONS = Object.freeze({
     { cond: 'r.held || full || st.sc.pending || st.hunting', words: "t('tally.board_hunting')", where: 'the gold line under her board head says why every Take is off (hunting, three held, no weight yet), and data-off-why on the press' },
     { cond: 'order.indexOf(s) === 0', words: "t('tally.slot_first_why')", where: 'the first slot chip has nothing to go before; a press on it says so (data-off-why)' },
     { cond: '!tally', words: "t('tally.board_loading')", where: 'with no tally from the server the board says it is loading and every control stays off' },
+    { cond: '!party || sc.pending', words: "t('tally.board_loading')", where: 'the auto-accept box waits for the server\'s tally_party section, read in the same envelope as her board (1177-tally-party.sql)' },
   ],
-  'src/shell/windows/work.js': [
-    /* the Great Hearth's fuel run (09-crafting 4.17): its Stop shows only with the line that names the run */
-    { cond: 'sc.pending || !line', words: 'buryLine(cs)', where: 'the hearth line\'s Stop: the line beside it names the run the server holds; with none it is hidden, and a press in flight says so on the window\'s line' },
-  ],
+  /* (src/shell/windows/work.js's hearth line and its Stop left with the fuel runs, lane/cloud-retire-flame-skill 2026-12-05) */
   'src/shell/windows/party.js': [],
   'src/shell/windows/chat.js': [
     { cond: '!can', words: "placeholder", where: 'the field\'s placeholder says what the tab is for (a read-only tab has no send)' },
@@ -529,17 +548,8 @@ export function unsaidOff(files) {
 async function pure(base = ROOT) {
   const fails = [];
   const imp = (p) => import(pathToFileURL(join(base, p)).href);
-  const { buryRecipeOf, buryBlock, startBury } = await imp('src/shell/windows/inventory/bury.js');
-  const { runIntent, refusalText } = await imp('src/shell/intent-words.js');
+  const { refusalText } = await imp('src/shell/intent-words.js');
   const { refusalOf } = await imp('src/session/refusal.js');
-  const read = (lv, inv) => (k) => (k === 'skills' ? { inner_flame: { xp: 0, level: lv } } : k === 'inventory' ? inv : k === 'state' ? { active_kind: 'idle', active_id: null } : null);
-  const big = buryBlock({ read: read(11, { big_bones: 2 }) }, buryRecipeOf('big_bones'));
-  if (big !== 'Big Bones: requires Inner Flame 15, now 11') fails.push('SW-3 Burn all above the level reads ' + JSON.stringify(big));
-  /* The engine's own refusal of the same press (activity_locked), driven through the one start path (the bag's Burn all). */
-  const sc = { pending: false, msg: '' };
-  const cs = { read: read(11, { big_bones: 2 }), edgeIntent: async () => refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', kind: 'artisan', id: 'fuel_big_bones' } }) };
-  await startBury(cs, sc, 'big_bones', (fn, busy, done) => runIntent(sc, () => {}, fn, busy, done, cs), () => {});
-  if (sc.msg !== 'Requires Inner Flame 15, now 11') fails.push('SW-3 the engine\'s activity_locked on Burn all reads ' + JSON.stringify(sc.msg));
   const gate = refusalText(refusalOf({ ok: false, body: { ok: false, error: 'activity_locked', id: 'mosslight_glade', spawn_gate: true } }));
   if (!gate || /did not go through/.test(gate)) fails.push('SW-3 a spawn-gated hunt reads the fallback: ' + JSON.stringify(gate));
   return fails;
@@ -598,7 +608,7 @@ async function screens(overrides) {
         await page.keyboard.press(key);
         return wait(page, (x) => document.querySelector('[data-hs-win="' + x + '"] [data-hs-built]'), id, 3000);
       };
-      /* (a) Burn all in the item menu, above the server's Inner Flame: off, with its own visible line. */
+      /* (a) no fuel run is left (lane/cloud-retire-flame-skill, 2026-12-05): the big bones' item menu offers no Burn all. */
       if (!(await openWin('b', 'inventory'))) fails.push('SW-4 the bag did not open');
       else {
         const pocket = '[data-hs-win="inventory"] .hw-pocket[data-item="big_bones"]';
@@ -606,13 +616,9 @@ async function screens(overrides) {
         else {
           await page.click(pocket, { button: 'right' });
           await page.waitForTimeout(250);
-          const m = await page.evaluate(() => {
-            const b = document.querySelector('.hw-menu.is-on [data-hs-act="m-bury"]');
-            const why = document.querySelector('.hw-menu.is-on .hw-mi-why[data-why="m-bury"]');
-            return { label: b && b.textContent, off: !!b && b.disabled, why: why && why.textContent, shown: !!why && why.getBoundingClientRect().height > 0 };
-          });
-          if (m.label !== 'Burn all 2' || !m.off || m.why !== 'Big Bones: requires Inner Flame 15, now 2' || !m.shown) fails.push('SW-4 the item menu\'s Burn all reads ' + JSON.stringify(m));
-          await shot('burn-all');
+          const m = await page.evaluate(() => ({ menu: !!document.querySelector('.hw-menu.is-on'), burn: !!document.querySelector('.hw-menu.is-on [data-hs-act="m-bury"]') }));
+          if (!m.menu || m.burn) fails.push('SW-4 the big bones\' item menu ' + (m.menu ? 'still offers Burn all' : 'did not open'));
+          await shot('bones-menu');
           await page.keyboard.press('Escape');
         }
         /* (a2) the loot plan on a starting-kit item: Sell off, its reason on its own visible line under it. */
@@ -683,13 +689,12 @@ const MUTANTS = [
     "          + (short ? ', need ' + gold(short) + ' more' : ''));", "          + '');", true],
   ['a new rule-disabled control with no reason', 'src/shell/windows/services.js',
     "  prop(yes, 'disabled', sc.pending);\n  /* BLESSINGS */", "  prop(yes, 'disabled', sc.pending || purse === 0);\n  /* BLESSINGS */"],
-  ['the engine\'s activity_locked on a fuel run reads as a hunt\'s', 'src/shell/windows/inventory/bury.js',
-    "cs.edgeIntent('set_activity', { activity }).then(levelWords)", "cs.edgeIntent('set_activity', { activity })"],
   ['the menu\'s reason line is hidden (a title-only reason, on screen)', 'src/styles/windows.css',
     '.hw-mi-why { max-width: 280px;', '.hw-mi-why { display: none; max-width: 280px;', true],
-  ['the fuel run\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
-    "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => {",
-    "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => {"],
+  /* (re-anchored when the fuel runs left, lane/cloud-retire-flame-skill 2026-12-05: the bag line's Stop now stops a training session) */
+  ['the bag line\'s stop drops its refusal', 'src/shell/windows/inventory/bury.js',
+    "  return send(() => cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }), t('work.job_stopping'), () => t('work.job_stopped'));",
+    "  cs.edgeIntent('set_activity', { activity: { kind: 'idle' } }); return send(() => Promise.resolve({ ok: true }), t('work.job_stopping'), () => t('work.job_stopped'));"],
   ['a job row short of a material is off with no words', 'src/shell/windows/work-jobs.js', '  const short = v.job ? null : shortOf(r, v.held);', '  const short = null;'],
   ['every Start is off while a job runs, with no words (QA pass 10)', 'src/shell/windows/work-jobs.js', "(job ? t('work.jobs_one') : ", '('],
   ['a job row past the purse is off with no words', 'src/shell/windows/work-jobs.js', ' : poorOf(q, v.purse) ? feeShort(cs, q.fee) :', " : poorOf(q, v.purse) ? '' :"],

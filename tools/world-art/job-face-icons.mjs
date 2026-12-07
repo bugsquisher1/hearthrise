@@ -24,6 +24,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { decodePNG, encodePNG } from './png.mjs';
 import { dye, RAMPS } from './step-tier-icons.mjs';
 import { IMBUE_JOBS } from '../../src/data/trades.js';
@@ -55,7 +56,8 @@ for (const j of IMBUE_JOBS) {
   rows.push([j.face, j.part, () => RAMPS[IMBUE_RAMP[j.imbue]]]);
 }
 /** id -> () => the icon, for every good the job slice makes an item. */
-export const DRAW = Object.freeze(Object.fromEntries(rows.map(([id, src, ramp]) => [id, () => dye(src, ramp())])));
+/* 2026-12-06: an id import-item-icons-2026-12-05.mjs now finishes from a PixelLab pick (ITEM_PICK_IDS_D4B) is no longer drawn here (withoutPicks) */
+export const DRAW = withoutPicks(Object.fromEntries(rows.map(([id, src, ramp]) => [id, () => dye(src, ramp())])));
 
 if (isMain(import.meta.url)) {
   for (const [id, fn] of Object.entries(DRAW)) writeFileSync(join(DIR, id + '.png'), encodePNG(fn()));

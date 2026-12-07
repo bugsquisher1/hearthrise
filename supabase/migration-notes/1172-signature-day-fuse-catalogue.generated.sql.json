@@ -1,0 +1,3 @@
+{
+  "note": "APPLIED 2026-12-06 by the Coordinator (applied 2026-12-06 via tools/apply-migration.mjs, §4 passed; Security 2026-12-06 follow-ups R-1/R-3/R-4). Was: STAGED, NOT APPLIED (lane/sec-followups, backend-architect, 2026-12-06). Security 2026-12-06 SIG-FLAME R-3: hr_signature_rules, one generated row (tools/gen-signature-drops.mjs DAY_FUSE): day_fuse 32, the most Signatures the settle's land takes for one hero in one UTC day. Measured: the busiest hero lands 0.149 an hour (Level 99 lone sword, Muster Barrows); 24 hunted hours means 3.6 a day. A catalogue table, RLS on, no grant. ORDER: 1172 in its name, before 1173-signature-day-fuse.sql (its reader). EDGE: none."
+}

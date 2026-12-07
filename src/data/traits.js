@@ -31,10 +31,10 @@
 //   startMin a floor on the stock the hero STARTED THE HUNT with, for a Trait whose `when` reads running low (#36): a Trait that pays
 //            for few arrows left counts only when the hunt began with at least twice that many, so packing 50 arrows never keeps it on
 //
-// TRAITS ARE HIDDEN. Nothing rolls them, no drop table names them and no screen shows them until wave 4 (half-built features stay hidden).
-// The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a hero
-// handed one, and no server or client file hands one while GEAR_STEPS.traitsLive is false (tests/hunt-core/trait-rules.mjs dark); the Lab
-// and the tests do. tests/gear-steps.mjs GS-6 holds that only src/data/gear-steps.js imports this file (and re-exports it).
+// TRAITS ROLL IN v0.3.0 (lane/traits-live): the rows homed on an open ground roll as Rares (src/core/trait-roll.js); no drop table names
+// them. The engine PLAYS a worn Trait (src/core/hunt/trait-rules.js: each row a rule on a conditional step of the gear slice), but only on a
+// hero the server's read hands one (tests/hunt-core/trait-rules.mjs live); the Lab and the tests do too. tests/gear-steps.mjs GS-6 holds
+// that only src/data/gear-steps.js imports this file (and re-exports it).
 // THE VERY RARE PAIR RULE (12-targets section 8.1) is the roller's (wave 4): GEAR_STEPS.traitSlots, GEAR_STEPS.veryRareBanned and the
 // keys here are its data, and GS-5 proves every slot can roll a pair of two keys.
 //
@@ -43,6 +43,7 @@
 
 const W = (metric, op, value, subject) => Object.freeze(subject === undefined ? { metric, op, value } : { metric, op, value, subject });
 const on = (effect) => W('effect_missing', 'has_effect', effect, 'target');
+/** @param {{seat: string, source: string, [k: string]: any}} row */
 const T = ({ seat, ...o }) => Object.freeze({ scope: 'self', ...o, best: Object.freeze({ seat, ground: o.source }) });
 
 /* In the candidates doc's order (its numbers in the comments). */
@@ -60,14 +61,14 @@ export const TRAITS = Object.freeze({
     when: on('chill'), tip: 'Party: +{pct}% damage vs chilled targets' }),
   /* shield */
   last_file: T({ n: 6, name: 'Last File', slot: 'shield', raises: 'defense', key: 'low_hp', source: 'muster_barrows', seat: 'tank',
-    when: W('self_hp_pct', 'lt', 40), tip: '−{pct}% damage taken below 40% health' }),
+    when: W('self_hp_pct', 'lt', 70), tip: '−{pct}% damage taken below 70% health' }),
   bailey_stand: T({ n: 7, name: 'Bailey Stand', slot: 'shield', raises: 'defense', key: 'boss_guard', source: 'krells_hold', seat: 'tank',
     when: W('target_is_boss', 'eq', true), tip: '−{pct}% damage taken vs bosses' }),
   barred_door: T({ n: 8, name: 'Barred Door', slot: 'shield', raises: 'defense', key: 'party_hurt', source: 'carters_rest', seat: 'tank',
     when: W('allies_below', 'gte', 2, 'under_70'), tip: '−{pct}% damage taken while 2+ party members are below 70% health' }),
   /* body */
   tarred_through: T({ n: 9, name: 'Tarred Through', slot: 'body', raises: 'defense', key: 'casting', source: 'krells_hold', seat: 'tank',
-    when: W('enemy_casting', 'gte', 2, 'any'), tip: '−{pct}% damage taken while 2+ enemies are casting' }),
+    when: W('enemy_casting', 'gte', 1, 'any'), tip: '−{pct}% damage taken while an enemy is casting' }),
   first_rank: T({ n: 10, name: 'First Rank', slot: 'body', raises: 'defense', key: 'fresh', source: 'muster_barrows', seat: 'tank',
     when: W('target_hp_pct', 'gt', 70), tip: '−{pct}% damage taken while your target is above 70% health' }),
   pyre_tender: T({ n: 11, name: 'Pyre Tender', slot: 'body', raises: 'heal', key: 'mass_heal', source: 'pyre_field', seat: 'healer',
@@ -92,10 +93,10 @@ export const TRAITS = Object.freeze({
   ledge_footing: T({ n: 19, name: 'Ledge Footing', slot: 'boots', raises: 'offense', key: 'unhurt', source: 'wyvern_roost', seat: 'ranger',
     when: W('allies_below', 'eq', 0, 'under_90'), tip: '+{pct}% damage while no party member is below 90% health' }),
   carters_flight: T({ n: 20, name: 'Carter\'s Flight', slot: 'boots', raises: 'defense', key: 'retreat', source: 'hasks_ford', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 50), tip: '−{pct}% damage taken while the party is below 50% health' }),
+    when: W('party_hp_pct', 'lt', 75), tip: '−{pct}% damage taken while the party is below 75% health' }),
   /* gloves */
   scorched_grip: T({ n: 21, name: 'Scorched Grip', slot: 'gloves', raises: 'offense', key: 'desperate', source: 'pyre_field', seat: 'melee_dps',
-    when: W('self_hp_pct', 'lt', 50), tip: '+{pct}% damage below 50% health' }),
+    when: W('self_hp_pct', 'lt', 70), tip: '+{pct}% damage below 70% health' }),
   slate_hand: T({ n: 22, name: 'Slate Hand', slot: 'gloves', raises: 'offense', key: 'caster_hunt', source: 'carters_rest', seat: 'ranger',
     when: W('enemy_casting', 'gte', 1, 'any'), tip: '+{pct}% damage while an enemy is casting' }),
   behind_the_bar: T({ n: 23, name: 'Behind the Bar', slot: 'gloves', raises: 'heal', key: 'self_mend', source: 'carters_rest', seat: 'healer',
@@ -106,7 +107,7 @@ export const TRAITS = Object.freeze({
   numbed: T({ n: 25, name: 'Numbed', slot: 'belt', raises: 'defense', key: 'status_guard', source: 'the_slake', seat: 'tank',
     when: on('chill'), tip: '−{pct}% damage taken from chilled enemies' }),
   long_rite: T({ n: 26, name: 'Long Rite', slot: 'belt', raises: 'heal', key: 'mass_heal', source: 'muster_barrows', seat: 'healer',
-    when: W('party_hp_pct', 'lt', 50), tip: '+{pct}% healing while the party is below 50% health' }),
+    when: W('party_hp_pct', 'lt', 80), tip: '+{pct}% healing while the party is below 80% health' }),
   /* cape */
   captains_due: T({ n: 27, name: 'Captain\'s Due', slot: 'cape', raises: 'offense', key: 'boss', source: 'muster_barrows', seat: 'melee_dps',
     when: W('target_is_boss', 'eq', true), tip: '+{pct}% damage vs bosses',

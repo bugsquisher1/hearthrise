@@ -140,10 +140,15 @@ export const PREP_TEXT = Object.freeze({
 
   /* CARRY IN, while this hero hunts (src/shell/carry-in.js). */
   carry_head: 'Carry into this hunt',
-  carry_note: 'Uses carried supplies first, then the store',
+  /* what the hunt spends: only what a bar slot names (bar-assign.js; fast-forward playtest 2026-12-06: "carried first" read true over 400
+     Cooked Shark no slot named, and the hunt bought store Lobster) */
+  carry_note: 'Used only when a bar slot names it',
   carry_none: 'Nothing to carry in',
   carry_line: '{have} in backpack, {inHunt} in hunt',
   carry_press: 'Carry {n}',
+  not_on_bar: 'not on the bar',
+  put_on_bar: 'Put on the bar',
+  putting_on_bar: 'Putting it on the bar…',
   /* A FOOD OR DRINK THE BAR NAMES, NONE CARRIED, SOME IN STORAGE (QA pass 7: a job's goods land in Storage and a hunt packs the bag):
      Before you go says where it is (src/shell/hunt-go.js supplyWords) and offers to move it into this hero's bag (one Storage move, the
      Storage window's own word: bag.store_taking / store_took say the press) */
@@ -186,6 +191,12 @@ export const PREP_TEXT = Object.freeze({
   ready_weapon: 'Weapon: {item}',
   ready_no_weapon: 'Weapon: none',
   ready_short_weapon: 'no weapon',
+  /* the bag's spaces (src/shell/readiness.js; a full bag ends the hunt): short from 80 of 100 */
+  ready_bag: 'Bag: {used} of {cap} spaces',
+  ready_short_bag: 'bag nearly full',
+  ready_short_bag_full: 'bag full',
+  /* Before you go: an own hero the press sends whose bag is at the near-full line (src/shell/hunt-go.js beforeLines) */
+  go_bag_of: '{name}’s bag: {used} of {cap} spaces',
   ready_bar_later: 'Action bar: set when a hunt is picked',
   ready_stamina: 'Stamina: {left} left',
   ready_no_stamina: 'Stamina: none',

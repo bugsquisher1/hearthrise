@@ -64,7 +64,8 @@ import {
 } from '../src/core/goals.js';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
-import { FUEL_RUNS } from '../supabase/functions/hr-accrue/catalogue.js';
+/* the retired runs as a fixture (lane/cloud-retire-flame-skill): the engine's artisan path is inert machinery until its own retirement */
+import { FIXTURE_FUEL_RUNS as FUEL_RUNS, plantFuelRuns } from './_fuel-runs.mjs';
 import { MIN_ACTION_MS } from '../src/core/pacing.js';
 import { xpForLevel } from '../src/core/xp.js';
 import { huntAccrual } from './hunt-fixture.mjs';
@@ -118,6 +119,7 @@ async function boot(patches) {
      (tests/mutant-control.mjs runs it). */
   const { db } = await bootReplay(patches ? { patches, upTo: LAST_PATCHED } : {});
   OPEN_DBS.push(db);
+  await plantFuelRuns(db);
   await db.query('insert into auth.users (id) values ($1) on conflict do nothing', [USER]);
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [USER]);
   const r = await db.query('select public.hr_create_character(0) as r');

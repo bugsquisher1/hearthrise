@@ -44,7 +44,7 @@ import { dirname, join } from 'node:path';
 import { MONSTERS } from '../src/data/monsters.js';
 import { ITEMS } from '../src/data/items.js';
 import { CROPS } from '../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
+import { KIT_RECIPES, faceOf } from '../src/data/trades.js';
 import { ITEM_DESC } from '../src/data/item-descriptions.js';
 import { SHOP_OFFERS } from '../src/data/shops.js';
 import { CHAMPION_ITEMS, CHAMPION_BY_TIER } from '../src/data/champions.js';
@@ -90,7 +90,8 @@ const LOADOUT = Object.freeze({
   4: { level: 48, metal: 'mithril' }, 5: { level: 63, metal: 'rune' },
 });
 
-const allRecipes = () => Object.values(ARTISAN_RECIPES).flat();
+/* the town's makers are a company's trade jobs (each row makes its face); the bench and the Hearth's fuel runs, which made nothing, are gone */
+const allRecipes = () => KIT_RECIPES.map((r) => ({ id: r.id, output: r.face || faceOf(r.kind, r.band) }));
 
 function equipmentFor(tier) {
   const m = LOADOUT[tier].metal;

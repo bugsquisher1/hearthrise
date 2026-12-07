@@ -22,6 +22,8 @@
 //       press and on the card's own reader, while the shop's not_offered keeps the shop's line (lane/borrow-price-card)
 //   RW7 a boss's call and a keyed hall the server refuses `not_ready` name each seat and why (QA pass 11 B: "Party not ready, not charged" named
 //       nobody), through the real presses and the Hunts page's own words, the ground by its name; a seat with no name is still a member
+//   RW8 every refusal that asks for a home (a property tier by name, or a bigger home) says where to get it: "(House → Deed)"
+//       (Tyler 12-06: "wtf is the Hearthside Homestead"; the ladder is plain genre words, src/data/homestead-tiers.js)
 //
 //   node tests/refusal-words.mjs            run
 //   node tests/refusal-words.mjs --mutate   each planted defect must turn a claim red
@@ -76,7 +78,7 @@ async function load(root) {
   return { IW: await import(u('src/shell/intent-words.js')), RW: await import(u('src/data/refusal-words.js')), IL: await import(u('src/shell/item-lore.js')),
     CS: await import(u('src/session/character-session.js')), TI: await import(u('src/session/talent-intents.js')),
     RP: await import(u('src/shell/windows/talents/road-plan.js')), XP: await import(u('src/core/xp.js')), ITEMS: (await import(u('src/data/items.js'))).ITEMS, root,
-    BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')),
+    HT: await import(u('src/data/homestead-tiers.js')), BI: await import(u('src/session/boss-intents.js')), BC: await import(u('src/data/boss-calls.js')), BH: await import(u('src/data/boss-halls.js')), HU: await import(u('src/shell/windows/hunts.js')),
     CP: await import(u('src/shell/windows/boss-call-pane.js')), HP: await import(u('src/shell/windows/boss-hall-pane.js')) };
 }
 
@@ -179,6 +181,15 @@ const CLAIMS = {
     if (M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) }) !== 'Nobody went in. Tess is away.') out.push('RW7 the party start reads ' + JSON.stringify(M.IW.refusalText({ error: 'not_ready', seats: seats.slice(1, 2) })));
     return out;
   },
+  RW8: (M) => {
+    const out = [], names = M.HT.PROPERTY_TIERS.map((t) => t.name);
+    const asks = (w) => /^(Requires|Needs)\b/.test(w) && (names.some((n) => new RegExp('\\b' + n + '\\b').test(w)) || /\bhome\b/i.test(w));
+    const walk = (v, at) => { if (typeof v === 'string') { if (asks(v) && !v.includes('(House → Deed)')) out.push('RW8 ' + at + ' asks for a home without its source: ' + JSON.stringify(v)); }
+      else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, at + '.' + k); };
+    for (const [k, v] of Object.entries(M.RW)) walk(v, k);
+    if (!(M.RW.REFUSAL_VERB_WORDS.house_dummy.no_home || '').includes('(House → Deed)')) out.push('RW8 the dummy refusal lost its source');
+    return out;
+  },
 };
 
 async function run(root) {
@@ -189,6 +200,8 @@ async function run(root) {
 }
 
 const MUTANTS = [
+  ['RW8', 'the dummy asks for a home by name only (Tyler 12-06)', 'src/data/refusal-words.js', "no_home: 'Needs a House (House → Deed)'", "no_home: 'Requires the House'"],
+  ['RW8', 'a deed refusal drops its source', 'src/data/refusal-words.js', "prereq_property_tier: 'Needs a bigger home (House → Deed)'", "prereq_property_tier: 'Requires the next home'"],
   ['RW7', 'a boss room names nobody (QA pass 11 B)', 'src/shell/windows/hunts.js', "[said, seatsWhy(r)].filter(Boolean).join(' · ')", 'said'],
   ['RW7', 'the hall drops its seats', 'src/session/boss-intents.js', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: seatsOf(body || {}) });', 'return Object.assign(r, { verb: r.verb || HALL_VERB, seats: [] });'],
   ['RW7', 'any refusal names seats', 'src/shell/intent-words.js', "const seats = r && r.error === 'not_ready' && Array.isArray(r.seats) ? r.seats : [];", 'const seats = r && Array.isArray(r.seats) ? r.seats : [];'],

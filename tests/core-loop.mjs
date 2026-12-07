@@ -75,12 +75,12 @@
 //                                   (the Cellar ended at Level 5: outgrown)
 //
 //   LOOP-5, an L100 day (Combat 99, 12 h of stamina)
-//    1    a Combat-99 character     fixture levels + gold + a big bag, a gather     2
-//                                   set first (the activity a day resumes)
+//    1    a Combat-99 character     fixture levels + gold + a big bag, idle (no     2
+//                                   town pointer since the fuel run left)
 //    2    hunt until stamina ends   settleHunt over 13 h of clock: the hunt ends    3
 //                                   `stamina` after ~12 h of hunting
-//    3    the day resumes           back to the gather, a fresh presence anchor     4
-//    4    rest pays                 12 h later the gather pays and stamina is full  -
+//    3    the day resumes           back to idle, a fresh presence anchor           4
+//    4    rest                      12 h later stamina is full                      -
 //
 // Every verb's envelope is also compared with hr_load the moment it lands
 // (readBack): the browser never says one thing while the server says another.
@@ -1049,11 +1049,9 @@ async function loop5(S, M, tag, rows) {
                  on conflict (user_id, slot, item_id) do update set qty = player_inventory.qty + 1`, [p.uid, id]);
     }
     if (Object.keys(kit).length) await p.act(t, 'equip the kit', { verb: 'equip', equip: kit });
-    /* The activity the day resumes: the Great Hearth's fuel run, set before the hunt (the one set_activity town work the bench cut keeps,
-       1079/1085: gather left hr_activities), its pithwood in the bag. */
-    await S.q(`insert into public.player_inventory (user_id, slot, item_id, qty) values ($1,0,'pithwood',5000)
-               on conflict (user_id, slot, item_id) do update set qty = 5000`, [p.uid]);
-    await p.act(t, 'set_activity artisan:fuel_pithwood', { verb: 'set_activity', activity: { kind: 'artisan', id: 'fuel_pithwood', count: 5000 } });
+    /* No town pointer: the Great Hearth's fuel run left with the old Inner Flame skill (lane/cloud-retire-flame-skill), the
+       last set_activity town work, so the day starts and resumes idle (town work is a company job, 09-crafting.md 4.17). */
+    t.ok(p.env.state.active_kind === 'idle', `a fresh hero holds the pointer ${p.env.state.active_kind}:${p.env.state.active_id}, not idle`);
     t.note(`combat ${combatOf(p.env)}, ${p.env.state.gold} gold, 1500 sharks, kit ${Object.values(kit).join(',')}`);
   });
 
@@ -1069,22 +1067,23 @@ async function loop5(S, M, tag, rows) {
     t.note(`${top.id}: ${huntNote(day)}, fought ${(hunted / 3600000).toFixed(2)} h`);
   });
 
-  await step(3, 'the day resumes, with a fresh presence anchor', async (t) => {
+  await step(3, 'the day resumes idle, with a fresh presence anchor', async (t) => {
     const now = await S.load(p.uid);
-    t.ok(now.state.active_kind === 'artisan' && now.state.active_id === 'fuel_pithwood',
-      `after the stamina end the pointer is ${now.state.active_kind}:${now.state.active_id}, not artisan:fuel_pithwood`);
+    t.ok(now.state.active_kind === 'idle',
+      `after the stamina end the pointer is ${now.state.active_kind}:${now.state.active_id}, not idle (the pointer the hero left with)`);
     const a = (await S.q('select real_return_at from public.hr_return_anchor where user_id = $1 and slot = 0', [p.uid]))[0];
-    t.ok(a && new Date(a.real_return_at).getTime() >= new Date(now.state.active_since).getTime(),
-      `the automatic end stamped no presence anchor at the walk home (anchor ${a && a.real_return_at}, resumed from ${now.state.active_since})`);
+    const ended = day && day.session && day.session.ended_at;
+    t.ok(a && ended && new Date(a.real_return_at).getTime() >= new Date(ended).getTime() - 1000,
+      `the automatic end stamped no presence anchor at the walk home (anchor ${a && a.real_return_at}, the hunt ended ${ended})`);
     p.env = now;
   });
 
-  await step(4, 'twelve hours of rest pay, and the pool is full again', async (t) => {
-    const before = await p.settleAfter(t, 'twelve hours at the hearth', 12 * 60);
-    t.ok(inv(p.env, 'pithwood') < inv(before, 'pithwood'), 'twelve hours of the resumed hearth run burned no pithwood');
+  await step(4, 'twelve hours of rest, and the pool is full again', async (t) => {
+    await S.elapse(p.uid, 12 * 60 * MIN);
+    p.env = await readBack(S, p.uid, t, 'twelve hours of rest', null);
     const st = p.env.stamina || {};
     t.ok(num(st.ms) >= STAMINA_MAX_MS, `after twelve hours of rest the pool is ${st.ms} of ${STAMINA_MAX_MS}`);
-    t.note(`${inv(before, 'pithwood') - inv(p.env, 'pithwood')} pithwood burned, stamina ${(num(st.ms) / 3600000).toFixed(2)} h`);
+    t.note(`stamina ${(num(st.ms) / 3600000).toFixed(2)} h`);
   });
 }
 

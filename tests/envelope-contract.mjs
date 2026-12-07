@@ -290,12 +290,22 @@ function contract(R, cs, body, tl) {
   const kr = R.IS.keyRingOf(cs);
   need('key_ring', !!kr && kr.unlocked === false && !!kr.offer && kr.offer.offer === 'key_ring.0' && Number.isInteger(kr.offer.gold) && kr.offer.gold > 0
     && Array.isArray(kr.keys) && kr.keys.length === 0, 'keyRingOf yields ' + JSON.stringify(kr) + ' from ' + JSON.stringify(body.key_ring));
-  /* Temper on steps and imbuements (1063-flame-temper.sql; lane/tp-im-steps): both switches are off, so the server projects null and each
-     reader yields null (the smith stays silent, the Inventory shows no imbuement). The old `temper` rungs left the client with the rungs */
-  need('temper_steps', body.temper_steps === null && R.IS.temperStepsOf(cs) === null,
-    'temperStepsOf yields ' + JSON.stringify(R.IS.temperStepsOf(cs)) + ' from ' + JSON.stringify(body.temper_steps));
-  need('imbues', body.imbues === null && R.IS.imbuesOf(cs) === null,
-    'imbuesOf yields ' + JSON.stringify(R.IS.imbuesOf(cs)) + ' from ' + JSON.stringify(body.imbues));
+  /* Temper on steps (1063-flame-temper.sql, lit by 1142-temper-armed.sql): every Temper slot as the server holds it, the reader's rows the
+     server's; a Level 25 hero has no rank bought and none open (rank 1 opens at Level 40: src/data/temper.js rankEvery) */
+  const tp = R.IS.temperStepsOf(cs), tps = body.temper_steps;
+  need('temper_steps', !!tp && !!tps && !!tp.weapon && Object.keys(tp).length === Object.keys(tps).length
+    && Object.entries(tps).every(([k, v]) => !!tp[k] && tp[k].rank === v.rank && tp[k].cap === v.cap && tp[k].seated === (v.seated === true) && tp[k].nextAt === v.next_at)
+    && tp.weapon.rank === 0 && tp.weapon.cap === 0 && tp.weapon.nextAt === 40,
+    'temperStepsOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(tps));
+  /* Imbuements are ON (1136-imbue-live.sql, lane/imbue-live): the server projects the section and its readers yield it: nothing worn yet
+     (imbuesOf null), a fee for each imbuement whose slot wears a piece, each its band's own (src/core/imbue.js applyFee: the price
+     hr_imbue_apply re-quotes and the Imbue press shows), and the band lock at this hero's Level for every imbuement. Switched off again,
+     the section is null and this is red: the switch stays on. */
+  const im = R.IS.imbueSectionOf(cs);
+  need('imbues', !!body.imbues && !!im && R.IS.imbuesOf(cs) === null && Object.keys(im.worn).length === 0
+    && Object.keys(R.IR.IMBUE_RULES).every((id) => typeof im.wearable[id] === 'boolean') && Object.keys(im.fees).length > 0
+    && Object.entries(im.fees).every(([id, g]) => g === R.IMB.applyFee(R.IR.imbueBandOf(id))),
+    'imbueSectionOf yields ' + JSON.stringify(im) + ' from ' + JSON.stringify(body.imbues));
   // the Hallmark step (2027-03-14-jewelry-hallmark.sql): the offers for the Fine pieces held (none here), the account's count and the day's limit
   const hm = R.JW.hallmarkOf(cs);
   need('hallmark', !!hm && Array.isArray(hm.offers) && hm.offers.length === 0 && hm.today === 0 && hm.perDay >= 1,
@@ -409,17 +419,26 @@ function contract(R, cs, body, tl) {
   const tc = ta && ta.held.find((x) => x.task === 'cellar_giant_rats');
   need('tally', !!ta && ta.perDay === 3 && ta.heldMax === 3 && ta.weight === 'light' && ta.order.length === 6 && !!tc && tc.kills > 0 && tc.kills <= tc.target,
     'tallyOf yields ' + JSON.stringify(ta) + ' from ' + JSON.stringify(body.tally));
-  /* hunt_settle (the player door's own member answer, hunt-settle.js): the settle names no `found` while trait_drops is dark, so the drop
-     moment (piece-sections.js foundNowOf) reads none; and the dark `pieces` section reads nothing (piece-verbs-db and piece-client read both lit) */
+  /* hunt_settle (the player door's own member answer, hunt-settle.js): the settle names `found` only when a piece landed (trait_drops LIT
+     at the chain end by 1136-arm-traits.sql; the Mill Cellar rolls no Trait), so the drop moment (piece-sections.js foundNowOf) reads none; and the
+     LIT `pieces` section (1136) reads the account's list, empty for a fresh hero, with the day's sales (piece-verbs-db and piece-client read
+     a held piece) */
   const hsb = body.hunt_settle;
   need('hunt_settle', (hsb === null || hsb === undefined || (typeof hsb === 'object' && !('found' in hsb))) && R.PC.foundNowOf(cs).length === 0,
     'foundNowOf yields ' + JSON.stringify(R.PC.foundNowOf(cs)) + ' from ' + String(JSON.stringify(hsb)).slice(0, 200));
-  need('pieces', body.pieces === null && R.PC.piecesOf(cs) === null && R.PC.freePiecesOf(cs).length === 0,
-    'piecesOf yields ' + JSON.stringify(R.PC.piecesOf(cs)) + ' from ' + JSON.stringify(body.pieces));
-  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): the switch is off, so the server projects null and the
-     return card's reader yields no hunt (tests/flame-client.mjs reads the lit section through the same reader, tests/flame-settle-db.mjs the server) */
-  need('flame', body.flame === null && R.FL.flameOf(cs) === null && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
-    'flameOf yields ' + JSON.stringify(R.FL.flameOf(cs)) + ' from ' + JSON.stringify(body.flame));
+  const pc = R.PC.piecesOf(cs);
+  need('pieces', !!body.pieces && Array.isArray(body.pieces.pieces) && !!pc && pc.pieces.length === 0 && isNum(pc.sellLeft) && R.PC.freePiecesOf(cs).length === 0,
+    'piecesOf yields ' + JSON.stringify(pc) + ' from ' + JSON.stringify(body.pieces));
+  /* flame (1063-flame-temper.sql, restated by 1074-inner-flame-luck.sql with `hunts`): LIT at the chain end (1160-arm-inner-flame.sql), so
+     the reader yields the server's own numbers (Level, height, room, luck, burn rate, stoke rule, fuel bands) and the hero's hunts as the server
+     lists them, and no hunt the server did not list (tests/flame-client.mjs reads a planted section, tests/flame-settle-db.mjs the server) */
+  const fo = R.FL.flameOf(cs), fb = body.flame;
+  const fh = fb && Array.isArray(fb.hunts) && fb.hunts[0] ? R.FL.flameHuntOf(cs, fb.hunts[0].session) : null;
+  need('flame', !!fb && !!fo && fo.level === fb.level && fo.height === fb.height && fo.room === fb.room && fo.luckPm === fb.luck_pm
+    && fo.burnPpm === fb.burn_ppm && fo.keep === fb.stoke.keep && JSON.stringify(Object.keys(fo.fuel).sort()) === JSON.stringify(Object.keys(fb.fuel).sort())
+    && fo.hunts.length === fb.hunts.length && fb.hunts.length > 0 && !!fh && fh.units === fb.hunts[0].units
+    && R.FL.flameHuntOf(cs, '00000000-0000-4000-8000-000000000000') === null,
+    'flameOf yields ' + JSON.stringify(fo) + ' from ' + JSON.stringify(fb));
   /* trade_jobs (1073-k1-job-slice.sql): LIT at the chain end (1079-one-town-work-cut.sql's last statement), so every hero reads its company's
      trades, each the server's own XP and Level, and a hunter reads no job. Its quotes, last job and stock are hr_trade_job_quotes' (jobsContract). */
   const jobsSec = R.TJ.tradeJobsOf(cs), jobsRaw = (body.trade_jobs || {}).trades || {};
@@ -446,16 +465,33 @@ function sheetContract(R, cs, body) {
   const tt = R.CS.titlesOf(cs);
   need('titles', !!tt && tt.rows.length > 0 && tt.rows.every((r) => isNum(r.price) && isNum(r.kills) && isNum(r.have)),
     'titlesOf yields ' + JSON.stringify(tt) + ' from ' + JSON.stringify(body.titles));
-  /* talents (1064-roads-sample.sql): the Roads switch is off, so the server projects null and the reader yields null (the tab stays hidden) */
-  need('talents', body.talents === null && R.TL.talentsOf(cs, 'shield', 'party') === null,
-    'talentsOf yields ' + JSON.stringify(R.TL.talentsOf(cs, 'shield', 'party')) + ' from ' + JSON.stringify(body.talents));
-  /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: the switch is off, so no piece reads worn */
-  need('pieces', body.pieces === null && R.PC.piecesOf(cs) === null && R.PC.wornPieceOf(cs, 'body') === null,
+  /* talents (1064-roads-sample.sql; the switch is src/data/talents.js TALENT_RULES.live, read through the data the catalogue is generated
+     from). DARK: the server projects null and the reader yields null (the tab stays hidden). LIT (the arming file): the hero's Roads as the
+     server holds them, a point a Level from Level 2; this hero's Level was written with "Spend as suggested" on (the column's default), so
+     the standing rule placed every point, the reader says none left and names the next fork, and the section carries the engine's `walk`
+     (1141-talents-armed.sql) */
+  const tlr = R.TL.talentsOf(cs, 'shield', 'party'), tls = body.talents;
+  need('talents', R.TD.TALENT_RULES.live === true
+    ? !!tlr && !!tls && tls.live === true && tlr.level === tls.level && tlr.points === tls.level - 1 && tlr.spent === tls.spent
+      && tlr.left === tlr.points - tlr.spent && tlr.left === 0 && tlr.auto === 'party' && Object.prototype.hasOwnProperty.call(tls, 'walk')
+      && !!tlr.fork && tlr.fork.options.length === 3 && Object.keys(tlr.nodes).length === Object.keys(tls.nodes).length
+    : tls === null && tlr === null,
+    'talentsOf yields ' + JSON.stringify(tlr) + ' from ' + JSON.stringify(tls));
+  /* pieces (1071-trait-pieces.sql, 1072-piece-verbs.sql), the sheet's envelope too: lit (1136-arm-traits.sql), and a hero that holds no
+     piece reads none worn */
+  need('pieces', !!body.pieces && Array.isArray(body.pieces.pieces) && !!R.PC.piecesOf(cs) && R.PC.wornPieceOf(cs, 'body') === null,
     'piecesOf yields ' + JSON.stringify(R.PC.piecesOf(cs)) + ' from ' + JSON.stringify(body.pieces));
   /* weapon_glow (1101-weapon-glow.sql): a hero with none owned shows none and quotes the first gold tier at the server's price */
   const wg = R.WG.weaponGlowOf(cs);
   need('weapon_glow', !!wg && wg.owned.length === 0 && wg.shown === null && !!wg.next && isNum(wg.next.price) && wg.next.price > 0,
     'weaponGlowOf yields ' + JSON.stringify(wg) + ' from ' + JSON.stringify(body.weapon_glow));
+  /* tally_party (1177-tally-party.sql): a hero in no party reads its setting off and no card */
+  const tp = R.TP.tallyPartyOf(cs);
+  need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
+  /* hunt_equip (1175-hunt-equip.sql hr_hunt_equip_view): a hunter that put nothing on in its hunt has nothing on its way; the section is
+     projected (the key is there, null) and the reader yields none */
+  need('hunt_equip', 'hunt_equip' in body && body.hunt_equip === null && Array.isArray(R.HE.huntEquipOf(cs)) && R.HE.huntEquipOf(cs).length === 0,
+    'huntEquipOf yields ' + JSON.stringify(R.HE.huntEquipOf(cs)) + ' from ' + JSON.stringify(body.hunt_equip));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -467,8 +503,8 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'name', 'bag_rules', 'shop', 'hunt_presets', 'role', 'party_invites', 'party_notices', 'time_blocks', 'blessings',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
-  'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works']);
+  'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -532,9 +568,12 @@ async function readers(root) {
     GE: await import(u('src/session/gold-estimate-sections.js')), HW: await import(u('src/session/hall-works-sections.js')),
     RC: await import(u('src/session/recruit-sections.js')),
     TL: await import(u('src/session/talent-sections.js')),
+    TD: await import(u('src/data/talents.js')),
     WG: await import(u('src/session/weapon-glow-sections.js')),
+    TP: await import(u('src/session/tally-party.js')),
     HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
+    HE: await import(u('src/session/hunt-equip-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
     TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),
@@ -542,6 +581,7 @@ async function readers(root) {
     CFG: await import(u('src/session/config.js')), CSN: await import(u('src/session/character-session.js')),
     M: await import(u('src/data/monsters.js')), SHOP: await import(u('src/data/shops.js')),
     TC: await import(u('src/core/trades.js')),
+    IMB: await import(u('src/core/imbue.js')), IR: await import(u('src/data/imbue-rules.js')),
   };
 }
 
@@ -735,6 +775,8 @@ const DB_MUTANTS = [
   ['rename', 'public.hr_hero_rename_quote(uuid,integer)', "'price', r.base + r.per_level * v_lv,", "'cost', r.base + r.per_level * v_lv,"],
   ['tally', 'public.hr_tally_section(uuid,integer)', "'per_day', cfg.paid_per_day,", "'perday', cfg.paid_per_day,"],
   ['tally', 'public.hr_tally_count(uuid,integer,uuid,jsonb)', "coalesce((p_meta->'km'->>v_r.monster_id)::bigint, 0)", '0::bigint'],
+  /* (lane/cloud-company-flame) the lit `flame` section (1160): a renamed luck reads as none */
+  ['flame', 'public.hr_flame_view(uuid,integer)', "'luck_pm', public.hr_flame_luck_pm(v_h),", "'luckpm', public.hr_flame_luck_pm(v_h),"],
   /* lit since the one-town-work cut: the Skills window's trade lines and the Jobs list read the company's trades */
   ['trade_jobs', 'public.hr_trade_jobs_view(uuid,integer)', "'trades', (select coalesce(jsonb_object_agg(t.trade,", "'trade_levels', (select coalesce(jsonb_object_agg(t.trade,"],
   ['skill_inputs', 'public.hr_skill_inputs_view(uuid,integer)', "jsonb_build_object('from', jsonb_build_array('bag', 'storage'))", "jsonb_build_object('sources', jsonb_build_array('bag', 'storage'))"],
@@ -783,11 +825,14 @@ const DB_MUTANTS = [
   ['company', 'public.hr_company_view(uuid,integer)', "'wear_upgrades', coalesce(", "'wear', coalesce("],
   /* lane/c-recruits: the recruit pane, the Needs you row and the coach read whether the press is ready and the recruits' slots */
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'ready', v_lv >= r.at_level,", "    'is_ready', v_lv >= r.at_level,"],
-  ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:r.recruit_count]),", "    'free', to_jsonb(v_free[1:r.recruit_count]),"],
+  ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:v_need]),", "    'free', to_jsonb(v_free[1:v_need]),"],
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'job', public.hr_hunt_after_job(p_user, p_slot), 'now', v_now,", "'job', public.hr_hunt_after_job(p_user, p_slot), 'running', v_now,"],
   /* lane/watched-stamp: the away card judges a return from the mark's session and its Level XP */
   ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "  v_m := jsonb_build_object('s', v_s.id,", "  v_m := jsonb_build_object('session', v_s.id,"],
   ['watched', 'public.hr_hunt_watch_note(uuid,integer)', "                            'xp', v_xp, 'lv', public.hr_char_level(v_xp))", "                            'level_xp', v_xp, 'lv', public.hr_char_level(v_xp))"],
+  /* lane/imbue-live: the Imbue press reads the band lock, and the section goes dark when the switch does */
+  ['imbues', 'public.hr_imbues_view(uuid,integer)', "    'wearable', (select", "    'wears', (select"],
+  ['imbues', 'public.hr_imbues_view(uuid,integer)', "if not public.hr_flag_on('imbuements') then return null; end if;", "if true then return null; end if;"],
 ];
 const EDGE_MUTANTS = [
   ['hunt_track', 'src/core/hunt-track.js', '    hunt_track: pb.steps.map(', '    track: pb.steps.map('],

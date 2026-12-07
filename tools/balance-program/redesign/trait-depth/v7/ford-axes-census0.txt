@@ -1,0 +1,37 @@
+
+V1 on hasks_ford (6 seeds x 6 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady       599.8 +- 6.1      1.1   100   100    4.8    0.2     0.4     64.5      0     0  0 (0/0/0)                       2  {"hold":2120,"climb":193,"fall":3}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.0048x  sd 0.0246  n 6  window 2 h  seeds 0.9979 1.0177 1.0327 0.9733 1.0266 0.9809
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L52  coin 12480 +- 202  income 14592 +- 235  store 2969  kit share 0.2 (meal 174, drink 1421, charge 614, shot 760)  loot by band: common 509, uncommon 220, scarce 1382, other 0  n 6
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles axes, bow, mage, healer
+  base:steady       axes 0.678  bow 0.1  mage 0.106  healer 0.116
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       axes dps 15.4 land 67.57% hit 29.99 (5733/h) | bow dps 17.57 land 93.85% hit 51.8 (489.17/h) | mage dps 21.93 land 82.87% hit 24.68 (1090.67/h) | healer dps 9.79 land 89.33% hit 40.81 (718.17/h)
+                    fordsunk(brute) 118/h 29.8 s 442 | banded_pikeman(swarm) 278.9/h 24.1 s 326 | ledger_wight(caster) 85.6/h 36.4 s 1220 | bannerman(warder) 32.1/h 33.8 s 194
+                    broke off by: fall:banded_pikeman@0 2, fall:ledger_wight@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       axes dealt {"swarm":487,"brute":328,"caster":112,"warder":73} taken {"none":1000} | bow dealt {"swarm":448,"caster":276,"brute":216,"warder":59} taken {"none":1000} | mage dealt {"swarm":492,"caster":220,"brute":203,"warder":84} taken {"none":1000} | healer dealt {"swarm":388,"brute":358,"caster":182,"warder":72} taken {"none":1000}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 44.5 (depth 11)  free 128  spell 833  food 38  taken 24.94 pm/s
+
+the worn Traits (--traits census:0, lane/traits-in-engine): by seat, each Trait's hold share of its own channel's events (rank 3; party-wide ones on every hero they reach)
+  base:steady       axes    blows 222965, struck 139438, heals 2345 | keepers_carry 1, hasks_bargain 0.793, long_rite 0.516, slate_hand 0.317, tarred_through 0.3, lime_pit 0.29, scorched_grip 0.249, dunns_warning 0.244, file_breaker 0.219, slack_water 0.208, numbed 0.165, first_rank 0.136, carters_flight 0.048, soft_scale 0, empty_wagon 0, full_wick 0, captains_due 0, crag_shelter 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       bow     blows 116786, struck 16530, heals 0 | file_breaker 0.328, soft_scale 0.298, slate_hand 0.285, slack_water 0.28, lime_pit 0.242, hasks_bargain 0.227, tarred_through 0.206, numbed 0.191, first_rank 0.152, carters_flight 0.057, scorched_grip 0.011, full_wick 0.006, empty_wagon 0, keepers_carry 0, long_rite 0, captains_due 0, crag_shelter 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       mage    blows 129396, struck 32533, heals 0 | file_breaker 0.383, hasks_bargain 0.343, slate_hand 0.302, lime_pit 0.292, slack_water 0.29, soft_scale 0.286, tarred_through 0.242, numbed 0.182, first_rank 0.166, carters_flight 0.138, scorched_grip 0.107, crag_shelter 0.004, full_wick 0.002, empty_wagon 0, keepers_carry 0, long_rite 0, captains_due 0, dunns_warning 0, banded_oath 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+  base:steady       healer  blows 81313, struck 23103, heals 70683 | file_breaker 0.342, dunns_warning 0.293, slack_water 0.292, hasks_bargain 0.284, slate_hand 0.271, long_rite 0.233, tarred_through 0.187, numbed 0.175, lime_pit 0.152, first_rank 0.15, carters_flight 0.097, crag_shelter 0.033, keepers_carry 0.022, scorched_grip 0.013, full_wick 0.001, banded_oath 0.001, soft_scale 0, empty_wagon 0, captains_due 0, lookouts_promise 0, bottom_of_the_quiver 0, bolting_team 0
+
+wall 38 s

@@ -56,7 +56,8 @@ export const HONOR_BOARDS = Object.freeze([
   skill('ranged', 'Fighting'),
   skill('magic', 'Fighting'),
   skill('defense', 'Fighting'),
-  skill('inner_flame', 'Fighting'),
+  /* (the Inner Flame board left with the old skill, lane/cloud-retire-flame-skill 2026-12-05: the flame is the company's, its Level
+     no hero's skill) */
   /* (the gathering and crafting boards left with their skills, the bench cut 2026-11-28: a trade's Level is its company's, so a trade
      board ranks companies, the server's hr_lb_skills restatement) */
   Object.freeze({ id: 'gold_given', group: 'Town', label: 'Gold Given', reads: 'gold', glyph: 'uiCoinStack',

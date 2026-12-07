@@ -16,7 +16,7 @@ import { text, cls, attr, keyedChild, element } from '../../../render/paint.js';
 import { actionIconHtml } from '../../widgets/bits.js';
 import { actionName } from '../../action-facts.js';
 import { conditionWords, conditionTip, openSlotIn } from '../../bar-draft.js';
-import { resetConfigureView } from '../configure-action.js';
+import { resetConfigureView } from '../configure-action-door.js';
 import { dropPlan, SLOTS } from '../../prep-draft.js';
 import { whole } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';

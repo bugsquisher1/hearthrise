@@ -26,7 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execSync } from 'node:child_process';
 import { isMain } from '../../tests/_is-main.mjs';
 import { skillXpForLevel, skillLevelFromXp, timeStepOf } from '../../src/core/xp.js';
-import { LEVEL_PACE, LEVEL_HOURS, FLAME_SKILL_CURVE, SKILL_CURVE, COMBAT_XP_SKILLS, paceTargetsOf } from '../../src/data/core-model.js';
+import { LEVEL_PACE, LEVEL_HOURS, SKILL_CURVE, COMBAT_XP_SKILLS, paceTargetsOf } from '../../src/data/core-model.js';
+import { GEOMETRIC_CURVE, geometricWalk } from '../lib/geometric-curve.mjs';
 
 /* what a projection past a line's top reads (skillsAt): this tree's skill curve and its pace of record. The two curve functions by NAME,
    never `import * as` handed on whole: this file is reached from tools/gen-ref-hero.mjs (a catalogue generator, tests/dead-exports.mjs
@@ -39,10 +40,11 @@ const CTX = Object.freeze({ XP: Object.freeze({ skillXpForLevel, skillLevelFromX
    tree's curve makes (skillsAt below). */
 export const AS_MEASURED = Object.freeze({ ...CTX, asMeasured: true });
 
-/* THE CURVE A SNAPSHOT OR A RECORDING WAS MADE ON. Before stage 7 (2026-11-23) every combat skill walked the geometric curve Inner Flame
-   keeps (src/data/core-model.js FLAME_SKILL_CURVE): a snapshot or a recording that names no `curve` was made on it. A snapshot written on
-   the Level clock names 'time'. */
-const FLAME = FLAME_SKILL_CURVE.skill;
+/* THE CURVE A SNAPSHOT OR A RECORDING WAS MADE ON. Before stage 7 (2026-11-23) every combat skill walked the geometric curve the old Inner
+   Flame skill kept (history since that skill retired, 2026-12-05: tools/lib/geometric-curve.mjs): a snapshot or a recording that names no
+   `curve` was made on it. A snapshot written on the Level clock names 'time'. */
+const FLAME = GEOMETRIC_CURVE.skill;
+const GEO = geometricWalk(GEOMETRIC_CURVE);
 export const madeOn = (o) => (o && (o.curve === 'time' || o.skillCurve === 'time') ? 'time' : 'geometric');
 /* THE CLOCK A 'time' SNAPSHOT WAS MEASURED ON (lane/early-pace, 2026-11-29). --write stamps the levers (`levelHours`, core-model.js LEVEL_HOURS);
    a snapshot with no stamp was measured before the first Levels' ramp (LEVEL_HOURS.firstS, pauseAt), on the formula's three levers alone.
@@ -93,8 +95,8 @@ export function restateSkills(skills, curve = 'geometric', XP = CTX.XP, keep = '
   const out = { ...skills };
   for (const k of ['melee', 'ranged', 'magic', 'defense']) {
     if (!(k in skills)) continue;
-    const x = Math.max(0, Math.floor(Number(skills[k]) || 0)), lv = XP.skillLevelFromXp(FLAME, x);
-    const a = XP.skillXpForLevel(FLAME, lv), b = XP.skillXpForLevel(FLAME, lv + 1), A = XP.skillXpForLevel(k, lv), B = XP.skillXpForLevel(k, lv + 1);
+    const x = Math.max(0, Math.floor(Number(skills[k]) || 0)), lv = GEO.levelOf(x);
+    const a = GEO.xpFor(lv), b = GEO.xpFor(lv + 1), A = XP.skillXpForLevel(k, lv), B = XP.skillXpForLevel(k, lv + 1);
     out[k] = keep === 'toGo' ? Math.max(A, B - (b - x)) : A + (b > a ? Math.floor(((x - a) * (B - A)) / (b - a)) : 0);
   }
   return out;
@@ -171,15 +173,15 @@ export function loadLines(file = SNAPSHOT) {
 export function skillsAt(snap, line, style, level, ctx = CTX) {
   const L = Math.max(1, Math.round(level));
   if (line === 'level') return Object.fromEntries(SKILLS.map((k) => [k, L]));
-  if (madeOn(snap) === 'time' || ctx.asMeasured) return measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? measuredClock(ctx, snap) : onCurve(ctx, FLAME));
+  if (madeOn(snap) === 'time' || ctx.asMeasured) return measuredAt(snap, line, style, L, madeOn(snap) === 'time' ? measuredClock(ctx, snap) : onGeometric(ctx));
   /* A SNAPSHOT MEASURED ON THE OLD CURVE, READ ON THE LEVEL CLOCK (stage 7): the party career's main skill sits on the clock (the reference
      career, src/core/bands.js skillLevelPm: its own Level at skillPace 1000); a lone career's main skill keeps the share of the party career's
      main XP it earned (a hero alone takes every blow's XP: Level 26 alone held Melee 36 where a party seat held 31); every other skill keeps
      the share of its own main skill's XP; all at the line's top past it, restated on this tree's curve. So the harness plays the hero this
      curve makes of the measured careers, and the party seat's rating skill part is 0 on the line, as it was. Re-measure the careers (--run,
      --write) to retire it. */
-  const meas = onCurve(ctx, FLAME), at = Math.min(L, rowOf(snap, line, style).to), old = measuredAt(snap, line, style, at, meas);
-  const main = MAIN_OF[style] || 'melee', geo = (s) => ctx.XP.skillXpForLevel(FLAME, s), oldMain = Math.max(1, geo(old[main]));
+  const meas = onGeometric(ctx), at = Math.min(L, rowOf(snap, line, style).to), old = measuredAt(snap, line, style, at, meas);
+  const main = MAIN_OF[style] || 'melee', geo = (s) => GEO.xpFor(s), oldMain = Math.max(1, geo(old[main]));
   const party = line === 'party' || !(snap.lines.party && (snap.lines.party[style] || snap.lines.party[(snap.standIn || {})[style]])) ? null
     : measuredAt(snap, 'party', style, Math.min(at, rowOf(snap, 'party', style).to), meas);
   const share = party ? oldMain / Math.max(1, geo(party[main])) : 1;
@@ -201,7 +203,8 @@ function rowOf(snap, line, style) {
 }
 
 /* a context whose curve is `skill`'s for every skill (a snapshot measured on Inner Flame's curve, read where it was measured) */
-const onCurve = (ctx, skill) => ({ ...ctx, XP: { skillXpForLevel: (_, s) => ctx.XP.skillXpForLevel(skill, s), skillLevelFromXp: (_, x) => ctx.XP.skillLevelFromXp(skill, x) } });
+/* the geometric curve as a context's walk: a snapshot measured on it reads its levels there (GEO, the history above) */
+const onGeometric = (ctx) => ({ ...ctx, XP: { skillXpForLevel: (_, s) => GEO.xpFor(s), skillLevelFromXp: (_, x) => GEO.levelOf(x) } });
 
 /* the levels as the careers held them, projected past the line's top on `ctx`'s curve */
 function measuredAt(snap, line, style, L, ctx) {

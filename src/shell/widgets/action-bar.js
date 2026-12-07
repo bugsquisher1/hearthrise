@@ -43,7 +43,7 @@ import { openSlot, sendPlan, movePlan, swapPlan, insertPlan, serverBar, answerWi
 import { actionName, carried, hoverLines, conflictsOf } from '../action-facts.js';
 import { whyFacts, slotWhy } from '../slot-waits.js';
 import { suppliesSince, carriedNow, stockNow } from '../hud-predict.js';
-import { resetConfigureView } from '../windows/configure-action.js';
+import { resetConfigureView } from '../windows/configure-action-door.js';
 import { assignToBar, barKind } from '../bar-assign.js';
 import { DRAG_TYPE } from '../windows/inventory/actions.js';
 import { refusalWords } from '../intent-words.js';

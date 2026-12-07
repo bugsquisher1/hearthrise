@@ -380,6 +380,158 @@
         "rounds": 2,
         "on": "2026-12-05",
         "why": "set-reds-1206b: press-ack's one in-view rule for a question (lift over rows, scroll in the flow, roomOf shared with revealInWindow); the set's town stage already stood over its ceiling on lane/bench-cut-assembled"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134498,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "2026-12-05/06 redesign switch-ons: the Imbue block, carry-over panel, Temper pane, talent window/standing build, recruit offer and Trait tooltips reached the town stage (+8.3 KB gzip), sign-in +0.1 KB (whats-new 0.3.1 rows). Pages has refused every main push since 02fded367a, so live players ran a stale client against the new server. Follow-up: move the four panels to import() on open."
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134499,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/boot-path-cut: the switch-on panels (Temper, the Imbue block, Carry over, the Talents tab's card) moved behind import() on need; the town's game list now names other chunk hashes, so the published src/app/game-modules.js on the sign-in stage gzips 1 byte larger (134,499 vs 134,498), no code added to sign-in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134500,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134568,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134707,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134693,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134694,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134695,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134743,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134747,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/boot-path-cut-2 with phone-fixes: sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134777,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134851,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134908,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134911,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134912,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134924,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "merge of lane/camera-center (centered hunt camera, edge fill, dynamic framing and zoom) onto main"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134923,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134925,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134926,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
       }
     ],
     "town": [
@@ -1326,6 +1478,254 @@
         "rounds": 3,
         "on": "2026-12-05",
         "why": "set-reds-1206b: press-ack's one in-view rule for a question (lift over rows, scroll in the flow, roomOf shared with revealInWindow); the set's town stage already stood over its ceiling on lane/bench-cut-assembled"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 838284,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "2026-12-05/06 redesign switch-ons: the Imbue block, carry-over panel, Temper pane, talent window/standing build, recruit offer and Trait tooltips reached the town stage (+8.3 KB gzip), sign-in +0.1 KB (whats-new 0.3.1 rows). Pages has refused every main push since 02fded367a, so live players ran a stale client against the new server. Follow-up: move the four panels to import() on open."
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 838295,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/money-checks: the item card reads a piece's own server price (item-tip.js, a few bytes on the town stage); the switch-on panels' import() move is the lane that cuts this back"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834276,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834283,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/trait-buffs: five Trait tooltips name their new lines (src/data/traits.js on the town stage: 3 bytes shorter as written, a few bytes more after gzip)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834875,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/talents-ux: the one 'Spend as suggested: On/Off' control and the 'Spent as suggested' list on the Talents tab and map band (+0.6 KB town); sign-in a few bytes from the game-list chunk names"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 836914,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party: company chores on the end card (src/shell/company-chores.js), bag-space lines in prep and Before entering, the Enter ask, Rares-first summary (+2.0 KB town); sign-in +0.1 KB game-list chunk names"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837175,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/newcomer-polish: phone .ha-scroll min-height and the Risk row in the ground page foot (CSS every page loads), near-Level advice and the yard gate (+0.1 KB sign-in, +0.2 KB town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832482,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832530,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/sig-flame with main's landmarks + anchor fixes: Signature card source line and Hearth note text (a few hundred bytes town)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832531,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "v0.3.2 bump: the version string and build date in the stamped modules (a few bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 832618,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "art import: Wickstead barn + five farm props and three outfits' fall clips in the world art manifests (a few hundred bytes)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834026,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/playtest-fixes merged onto main e8ea639ef7 (+1.4 KB gzip town, the lane's own game-half code as measured on its base): the Talents auto-spend alert (shell/talent-news.js + its alert row and words), carry-over parts kept from Sell all junk (bag-model.js carryParts), packed food's Put on the bar and ammo's Equip in the bag (inventory/state.js, actions.js) and Hunt prep's carry list (hunt-prep.js), the HUD food socket counting only what the bar names (vitals-hub.js), the item card's Item Level, Temper and imbue (item-tip.js, doll.js), the reset quote reader and intent (talent-sections.js, talent-intents.js), the quiver pick (core/upgrade-pick.js); the Reset control itself is on the lazy Talents map"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 834080,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "lane/phone-fixes (fast-forward playtest 2026-12-06), re-run on the merge with main's art-batch raise: phone CSS in windows.css and character.css, the Shop's sheet scrolls its pane so its answer stands under the list, a picked item's line takes the bag foot's place, the Character tabs wrap (3 x 2 when six show) at --tap; about +50 B gzip to sign-in and town; every stylesheet loads with the page"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805470,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805492,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "art import f5606527: drakehide icons, the Glade hunter's blind and 51 creature flinch clips in the world art manifests (bytes of manifest)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 806058,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/next-buy (the Shop's goal line, 12-targets 26.5 SG-1: shop.js patchGoals, next-buy.js shopGoals, two shop text rows, .hw-goal-row rules) with main's art import f5606527 (world art manifests): both raises on one tree"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 806382,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/sec-s80 (S-80 GO) onto main; re-measured on the merged tree"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807497,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt-polish: fall-hold.js, float/prop offsets in compose and canvas-backend (+1.1 KB, all on the hunt view)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807851,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: hunt scene/timeline fixes QA 12-06 #2 #6 #7 #8 (mid-step swing, far-correction fade, engaged-only S12, track pace)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807959,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "view-movement: a monster's ranged shot draws a projectile (Tyler 12-06 kobolds), +0.1 KB"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808256,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809961,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill past the map, dynamic framing, auto whole-step zoom and eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810005,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810011,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "hunt camera: edge fill, dynamic framing, auto whole-step zoom, eased follow (lane/camera-center)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810183,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "merge of lane/camera-center (centered hunt camera, edge fill, dynamic framing and zoom) onto main"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805624,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 805628,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807488,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/hunt-equip (1175) re-measured on the merge with main's scene.js split (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js) and the verb and its reader (hunt-equip-intents/-sections.js), read by the Inventory the town stage loads"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810375,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810488,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/movement-dials onto the release batch: the live engine's movement rules on the town path (roles.js stop to shoot and step off, movement.js one hero a tile and the follower wait, pull-cycle.js a pack on the way), +0.1 KB"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810491,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
       }
     ]
   }

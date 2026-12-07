@@ -120,7 +120,7 @@ export const FARM_PLOTS = [[20, 82, 4], [25, 82, 3], [29, 81, 5], [35, 82, 3], [
 
 const ROWS = [
   /* HEARTH SQUARE (x106-129 y36-59): the fire, the field and flanks, the benches */
-  { id: 'hearth', district: 'hearth_square', kind: 'artisan', skill: 'inner_flame', opens: win('inventory'), props: HEARTH_PROPS,
+  { id: 'hearth', district: 'hearth_square', kind: 'artisan', opens: win('hearth'), props: HEARTH_PROPS,
     stands: [...F(112, 49, 11, 1), ...F(111, 50, 13, 1)], overflow: [], fallback: 'square_benches' },
   /* THE FIRST FRAME (designer 2026-11-03; blind panel: "all I saw was grey paving" at the 2x Tyler ruled, 10-26): a new hero appears on this station's first free
      stand, so the west flank beside the fire comes first, nearest the Hearth's corner: the fire on the right, Tamsin's board on the left, even at 1366x768
@@ -183,7 +183,7 @@ const ROWS = [
 const tiles = (list) => Object.freeze(list.map(([x, y]) => at(x, y)));
 /** Every station of Havora, in map tiles: `stands` is primary then overflow, `primary` how many are primary. */
 export const STATIONS = Object.freeze(ROWS.map((r) => Object.freeze({
-  id: r.id, map: TOWN_MAP, district: r.district, kind: r.kind, skill: r.skill || null, opens: r.opens,
+  id: r.id, map: TOWN_MAP, district: r.district, kind: r.kind, skill: null, opens: r.opens,
   props: Object.freeze(r.props.map(([id, x, y]) => { const [mx, my] = at(x, y); return Object.freeze({ id, x: mx, y: my }); })),
   stands: tiles(r.stands.concat(r.overflow)), primary: r.stands.length, fallback: r.fallback,
 })));
@@ -200,10 +200,11 @@ export const TAP_WINDOWS = Object.freeze(Array.from(new Set(Object.values(TAP_OP
 /* ACTIVITY → STATION. THE BENCH CUT (docs/design/redesign/09-crafting.md 4.17, 4.18): the eight trade skills and the gathering nodes
    are gone, and a trade is a JOB of the company's, worked from the Work window with no body at a station (trade_jobs). So no town
    activity stands a hero at the Westwood, the Mine, the Shore, the river bank, the farm, the Smithy, the Tavern's kitchen or the Rune
-   block: they keep their props and their taps (a tap opens the Work window, or the farm's), and host nothing. The one town run left
-   is the Great Hearth's fuel run (an artisan Inner Flame pointer, the cut's bridge until the company flame lights: 09 4.17). */
+   block: they keep their props and their taps (a tap opens the Work window, or the farm's), and host nothing. The Great Hearth's
+   fuel run, the cut's bridge (09 4.17), retired with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): the
+   Hearth keeps its stands for a named fuel's visit (hr_town_place 'visit') and hosts no town run. */
 export const ACTIVITY_STATIONS = Object.freeze({
-  artisan: Object.freeze({ inner_flame: 'hearth' }),
+  artisan: Object.freeze({}),
   training: 'training_yard',
   /* a hunt leaves from its map's way in: the cellar hatch, the sewer grate, else the gatehouse */
   hunt: Object.freeze({ mill_cellar: 'mill_hatch', millrace_sewer: 'sewer_grate' }),

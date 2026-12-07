@@ -11,7 +11,7 @@
 // ci-run: node tests/item-standing.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/item-standing.mjs --mutate
 //
-// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css
+// mutant-anchors: src/shell/item-standing.js src/shell/windows/item-tip.js src/shell/widgets/bits.js src/shell/windows/inventory/pockets.js src/shell/item-lore.js src/shell/share-card.js src/shell/windows/hunt-summary.js src/styles/hunt.css src/styles/summary.css src/render/source-names.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 // Plain gear is the floor; a Rare carries a Trait, a Signature is a named piece (06-comparison.md 2c). The step is the PIECE's (the
@@ -23,7 +23,9 @@
 //         with none; the bag and Storage pocket (pockets.js) gets it for a Signature and paints a plain steel piece by nothing (no
 //         rarity class, no pips); the tooltip's kind line names Rare only for a Rare; the share card frames and inks a Signature, not a
 //         plain find; a Signature's tooltip carries its one rule (src/data/signatures.js tip) and its "Used for" is its slot, never
-//         "Shop won't buy it" (visual read 2026-11-26)
+//         "Shop won't buy it" (visual read 2026-11-26); a Rare's tooltip names each Trait at its rank and what it does there, its
+//         percent the rank's (lane/traits-live, visual read 2026-12-05: the card said "Rare" and never which Trait); a Signature piece's
+//         card is named for its Signature, not its base, and every Signature's card says one plays a hero (lane/cloud-signatures-drop)
 //   IS-3  EVERY SURFACE GOES THROUGH IT: the bag and Storage pocket, the worn slots, the picked item and loot rows, the hunt summary's
 //         drop lines, the return card and the Tower chest's haul each call itemIconHtml; no other src/shell file writes an item's art
 //         path (PIXEL_DIR) into a page but the ones listed with why; nothing in src/shell or src/styles paints by the catalogue's rung
@@ -115,10 +117,33 @@ async function pure(base) {
     const uses = L.usesOf(id);
     if (uses.includes(TX.ITEM_TEXT.keep_only) || !uses.some((u) => /^Worn in the /.test(u))) out.push('IS-2 the Signature ' + id + ' is used for ' + JSON.stringify(uses));
   }
+  /* (lane/cloud-signatures-drop) a found Signature piece's card is named for its Signature, not its base (the found line names it so),
+     and every Signature's card says one plays a hero, the first equipped; a Rare and a plain piece say neither */
+  {
+    const belt = TIP.tipHtml('mithril_belt', { piece: { base: 'mithril_belt', slot: 'belt', rarity: 'signature', signature: 'cairn_belt', traits: [] } });
+    if (!belt.includes('>' + SG.SIGNATURES.cairn_belt.name + '</b>')) out.push('IS-2 a Signature piece\'s card is named ' + JSON.stringify((belt.match(/hw-tip-name[^>]*>([^<]*)</) || [])[1]));
+    const one = '<small>' + TX.ITEM_TEXT.sig_limit + '</small>' + TX.ITEM_TEXT.sig_one;
+    for (const [what, tip] of [['the Signature piece', belt], ...sigIds.map((id) => ['the Signature ' + id, TIP.tipHtml(id, {})])]) if (!tip.includes(one)) out.push('IS-2 ' + what + '\'s card never says one plays a hero');
+    if ([TIP.tipHtml('iron_sword', { piece: RARE }), TIP.tipHtml('steel_sword', {})].some((tip) => tip.includes(one))) out.push('IS-2 a Rare or a plain piece says one Signature plays a hero');
+  }
   const pieceRule = L.signatureRuleOf('iron_sword', { base: 'iron_sword', signature: sig });
   if (pieceRule !== SG.SIGNATURES[sig].tip) out.push('IS-2 a Signature piece\'s rule reads ' + JSON.stringify(pieceRule));
   if (L.signatureRuleOf('iron_sword', RARE) || /hw-tip-rule/.test(TIP.tipHtml('iron_sword', { piece: RARE })) || /hw-tip-rule/.test(TIP.tipHtml('steel_sword', {}))) {
     out.push('IS-2 a piece that is no Signature carries a Signature\'s rule');
+  }
+  /* (lane/traits-live, visual read 2026-12-05) a Rare's card names each Trait at its rank and what it does there: the row's tip with the
+     rank's shown percent, never a raw {pct}; a plain piece and a Signature carry no Trait line */
+  {
+    const two = { base: 'iron_sword', slot: 'weapon', rarity: 'rare', traits: [{ id: 'file_breaker', rank: 3 }, { id: 'hasks_bargain', rank: 2 }] };
+    const tip = TIP.tipHtml('iron_sword', { piece: two });
+    const lines = tip.match(/<p class="hw-tip-line hw-tip-trait"><small>[^<]*<\/small>[^<]*<\/p>/g) || [];
+    if (lines.length !== 2 || !lines[0].includes('<small>File Breaker III</small>+3.5% area damage when hitting 3+ enemies')
+      || !lines[1].includes('<small>Hask&#39;s Bargain II</small>+4.5% damage below 90% health, but +2.5% damage taken') || /\{(pct|gain)\}/.test(tip)) {
+      out.push('IS-2 a Rare\'s card names its Traits as ' + JSON.stringify(lines));
+    }
+    if (/hw-tip-trait/.test(TIP.tipHtml('steel_sword', {})) || /hw-tip-trait/.test(TIP.tipHtml(sig, {})) || /hw-tip-trait/.test(TIP.tipHtml('iron_sword', { piece: { base: 'iron_sword', signature: sig } }))) {
+      out.push('IS-2 a plain piece or a Signature carries a Trait line');
+    }
   }
   const sigCard = C.cardLayout(Object.assign(C.cardFacts({ kind: 'rare', item: sig }), { icon: 'assets/icons-bundle/pixel/items/' + sig + '.png' }));
   const plainCard = C.cardLayout(C.cardFacts({ kind: 'rare', item: 'steel_sword' }));
@@ -173,7 +198,12 @@ const MUTANTS = [
   ['the frame sits inside the icon', 'src/styles/hunt.css', 'inset: calc(-1 * var(--art-px));', 'inset: 0;'],
   ['the Signature frame at the Rare slice', 'src/styles/hunt.css', "std-frame-signature.png') 4 / var(--art-4)", "std-frame-signature.png') 3 / var(--art-3)"],
   ['the summary cuts a find\'s name again', 'src/styles/summary.css', '.hsum-loot .hsum-name b { white-space: normal; line-height: 1.2; }', ''],
+  ['a Signature piece\'s card names its base', 'src/shell/windows/item-tip.js', "esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id))", 'esc(itemName(id))'],
+  ['a Signature\'s card never says one plays a hero', 'src/shell/windows/item-tip.js', "  if (rule) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))", "  if (false) h += '<p class=\"hw-tip-line\"><small>' + esc(t('item.sig_limit'))"],
   ['a Signature\'s tooltip names no rule', 'src/shell/windows/item-tip.js', '  if (rule) h += \'<p class="hw-tip-line hw-tip-rule">', '  if (false) h += \'<p class="hw-tip-line hw-tip-rule">'],
+  ['a Rare\'s card names no Trait', 'src/shell/windows/item-tip.js', "  for (const tr of traitRules(opt.piece)) h +=", "  for (const tr of []) h +="],
+  ['a Trait\'s rule shows its rank I percent at every rank', 'src/render/source-names.js', "Math.min(shown.rank.length, Number.isInteger(rank) ? rank : 1) - 1)", "Math.min(shown.rank.length, 1) - 1)"],
+  ['a trade\'s gain is never filled in', 'src/render/source-names.js', ".replace('{gain}', String(shown.tradeGain[i]))", ''],
   ['a Signature reads as unsellable stock', 'src/shell/item-lore.js', '  if (!ITEMS[id] && Object.hasOwn(SIGNATURES, id)) {', '  if (false) {'],
   ['the frame is drawn over the icon', 'src/styles/hunt.css', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: relative; }', '.hh-std > .hh-std-art, .hh-std > .hs-glyph { position: static; }'],
 ];

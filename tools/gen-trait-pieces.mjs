@@ -41,7 +41,9 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1071-trait-pieces-catalogue.generated.sql';
+/* 1137 (lane/traits-live) is applied history. lane/personal-loot-live (2026-12-05) moved it to 1139: personal loot's pityBasePm moved to 341
+   (src/data/party.js, 21 section 9.4), so every ground's pity step (pityStep, the most one honest miss adds) shrinks with it. */
+export const OUT_NAME = '1139-pity-margin-trait-pieces-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -170,7 +172,7 @@ export function buildSql(r) {
 -- hr_piece_depths (${r.depthRows.length}), hr_piece_bases (${r.bases.length}), hr_piece_signatures (${r.signatures.length}), rewritten whole; hr_piece_depth_of(hunt, step) and
 -- hr_piece_top_rank(hunt, depth), internal (no client grant), the twins of drop-rate.js depthOf and trait-roll.js rankRoll's ceiling, pinned
 -- at ${r.pins.length} points (§3). A staged ground (the Catacombs' wings) is judged by the generator and left out until it opens.
--- ORDER: ${OUT_NAME.slice(0, 4)} in its name, before 1071-trait-pieces.sql (its reader). Idempotent: the tables are made if missing and their rows
+-- ORDER: ${OUT_NAME.slice(0, 4)} in its name, ${OUT_NAME.startsWith('1071-') ? 'before 1071-trait-pieces.sql (its reader)' : 'after every file on its base (a re-seed: its reader, 1071-trait-pieces.sql, is in place)'}. Idempotent: the tables are made if missing and their rows
 -- rewritten whole, the functions restated, so a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables, RLS on, no policy, no grant to any client role; two internal functions revoked from every
 -- client role. No value moves here. ON THE PRE-EA SECURITY LIST as the bounds of N-13 (what a found piece may be).

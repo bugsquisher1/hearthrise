@@ -32,6 +32,7 @@ import { summariesOf } from '../hunt-view/summary-recorder.js';
 import { deathXp, anySkill } from '../hunt-view/death-explain.js';
 import { monsterName } from './widgets/bits.js';
 import { t } from '../render/player-text.js';
+import { fallHoldLeft } from '../session/fall-hold.js';
 
 const seenOf = (cs) => {
   const r = cs && cs.record && cs.record.residue && cs.record.residue.alerts;
@@ -193,7 +194,7 @@ export function deathWords(cs, d) {
 export function followDeaths(ctx) {
   const cs = ctx.character;
   if (!cs || typeof cs.subscribe !== 'function') return () => {};
-  let showing = null;
+  let showing = null, timer = 0;
   const check = () => {
     /* AN END CARD NEVER COVERS A NEWER FIGHT (QA pass 15 B: an undismissed Defeated card from a Coppercap death came back on every reload and sat
        over the next boss fight): once the server's hunt section names a newer, running session, the card this follower opened yields (and is
@@ -204,6 +205,9 @@ export function followDeaths(ctx) {
     /* a death the away card tells (its cost, its Blessing, the way back) is that card's alone (QA pass 13: Defeated, then the card) */
     const told = !!d && !!ctx.alerts && ctx.alerts.list().some((a) => a.kind === 'away' && a.slot === cs.slot && !!a.facts && a.facts.deathSession === d.session);
     if (!d || told || ctx.wm.isOpen('death')) return;
+    /* THE FALL IS SEEN FIRST (session/fall-hold.js): on a hunt the screen was showing, the card waits for the hero's fall */
+    const wait = fallHoldLeft(cs, d.session, Date.now());
+    if (wait > 0) { if (!timer) timer = setTimeout(() => { timer = 0; check(); }, wait); return; }
     showing = d.session;
     ctx.wm.open('death');
   };
@@ -212,5 +216,5 @@ export function followDeaths(ctx) {
   });
   const offCs = cs.subscribe((s, why) => { if (why !== 'closed') check(); });
   check();
-  return () => { offWm(); offCs(); };
+  return () => { offWm(); offCs(); if (timer) clearTimeout(timer); };
 }

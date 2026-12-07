@@ -19,7 +19,7 @@
 // Display only: every number is a catalogue row or the server's projection.
 // ════════════════════════════════════════════════════════════════════════
 import { ATTACK_KINDS } from '../data/condition-metrics.js';
-import { ABILITIES, ABILITY_RULES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly } from '../data/abilities.js';
+import { ABILITIES, ABILITY_RULES, DISCIPLINE_IDS, DISCIPLINE_SKILL, abilitySkill, areaSpec, landsBlow, shells, partyOnly, alonePmOf } from '../data/abilities.js';
 import { aimsAtMonsters, runeSupplyOf } from '../core/hunt/conditions.js';
 import { CONSUMABLES, CONSUMABLE_RULES } from '../data/consumables.js';
 import { STATUSES, slowAt, slowScaleAt } from '../data/statuses.js';
@@ -152,29 +152,27 @@ export function rowNeed(a, ctx) {
   return null;
 }
 
-/* THE ALONE CALLOUT (Tyler 2026-11-09: "Make that callout clear to the player"): a spell marked `alone` (src/data/abilities.js)
-   casts only while no other living hero shares its hunt. Said on its card, its slot's tooltip and, in a party, on the slot (bar.alone).
-   Its mirror, a spell marked `party` (the tank's rune spells, Tyler 2026-11-19), casts only while another does: "Party only" on its
-   card and tooltip, and on the slot while the hero hunts alone (bar.party_only). A spell party only for some roles (Brand and Reave:
-   the tank, abilities.js partyOnly) says so to a hero playing one of them (`role`: the server's hunt_settings role), the engine's rule. */
-const GROUP_CODES = Object.freeze(['alone', 'party_only']);
+/* THE PARTY CALLOUT (Tyler 2026-11-09: "Make that callout clear to the player"): a spell marked `party` (the tank's rune spells, Tyler
+   2026-11-19) casts only while another living hero shares its hunt: "Party only" on its card and tooltip, and on the slot while the hero
+   hunts alone (bar.party_only). A spell party only for some roles (Brand and Reave: the tank, abilities.js partyOnly) says so to a hero
+   playing one of them (`role`: the server's hunt_settings role), the engine's rule. (No spell is alone only: Undertow's gate is cut, and
+   a strike that does more alone says so in its numbers, bar.effect_alone.) */
+const GROUP_CODES = Object.freeze(['party_only']);
 
 /**
- * WHY AN ALONE OR PARTY SPELL'S SLOT WAITS (the engine's own rule, src/core/hunt/abilities.js aloneIn): `alone` is false when another
- * hero shares the hunt, true when none does (slot-waits.js whyFacts: the running prediction's world, else the server's party), so an
- * alone spell greys in a party and a party spell greys alone. Null for any other slot, or while its rule holds. `role`: the hero's hunt role.
+ * WHY A PARTY SPELL'S SLOT WAITS (the engine's own rule, src/core/hunt/abilities.js aloneIn): `alone` is true when no other hero shares
+ * the hunt (slot-waits.js whyFacts: the running prediction's world, else the server's party), so a party spell greys alone. Null for any
+ * other slot, or while its rule holds. `role`: the hero's hunt role.
  */
 export function aloneReason(sl, alone, role) {
   const r = sl && !sl.empty && sl.action && sl.action.type === 'ability' ? ABILITIES[sl.action.id] : null;
-  if (r && r.alone && alone === false) return { code: 'alone', text: t('bar.alone'), glyph: 'uiPeople', strike: true };
   return r && partyOnly(r, role) && alone === true ? { code: 'party_only', text: t('bar.party_only'), glyph: 'uiPeople', strike: true } : null;
 }
 
-/** Configure action's line for a draft of an alone spell in a party of `party` heroes (bar.alone_party), or of a party spell
-    for a hero alone (bar.party_only_alone), else ''. `role`: the hero's hunt role (partyOnly). */
+/** Configure action's line for a draft of a party spell for a hero alone (bar.party_only_alone), else ''. `party`: the heroes in its
+    party. `role`: the hero's hunt role (partyOnly). */
 export function aloneNote(action, party, role) {
   const r = action && action.type === 'ability' ? ABILITIES[action.id] : null;
-  if (r && r.alone && party > 1) return t('bar.alone_party');
   return r && partyOnly(r, role) && !(party > 1) ? t('bar.party_only_alone') : '';
 }
 
@@ -238,7 +236,7 @@ function unlockLine(r) {
  * causes. A spell's mana and numbers are the version its slot casts at the hero's level (cast-facts.js castOf: the rune
  * it would spend, own first, then the store rune the slot names), and its cost line is the same cast's (costLine). `ctx` =
  * { bag, store, skills, set, worn }, all the server's; without them the numbers are version I's at level 1, as `version` says.
- * `alone` is an alone spell's callout (bar.alone) or a party spell's (bar.party_only), else null. `unlock` is the level a row waits for in its own skill
+ * `alone` is a party spell's callout (bar.party_only), else null. `unlock` is the level a row waits for in its own skill
  * ("Unlocks at Ranged 10."), else null.
  */
 export function factsOf(a, ctx) {
@@ -257,10 +255,12 @@ export function factsOf(a, ctx) {
     /* the answers to a wind-up (Stagger): it ends one, and the monster's next attack waits */
     if (r.interrupts === true) numbers.push(t('bar.effect_interrupt'));
     if (r.pushMs > 0) numbers.push(t('bar.effect_push', { secs: secs(r.pushMs) }));
+    /* the alone rule (abilities.js aloneHitPm): how much harder its hits land while the hero hunts alone */
+    if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));
     const effect = numbers.concat(r.status && STATUSES[r.status] ? [statusLine(STATUSES[r.status], k.version)] : []);
     /* (the universal self-heal needs no particular weapon) */
     return { type: targetLine(r), cost: costLine(a, ctx), cooldown: t('bar.cooldown', { secs: secs(r.cdMs) }), numbers, effect, unlock: unlockLine(r),
-      requires: r.universal ? t('bar.requires_any') : t('bar.requires', { weapons: weaponsFor(r) }), alone: r.alone ? t('bar.alone') : partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };
+      requires: r.universal ? t('bar.requires_any') : t('bar.requires', { weapons: weaponsFor(r) }), alone: partyOnly(r, ctx && ctx.set ? ctx.set.role : null) ? t('bar.party_only') : null };
   }
   const cost = costLine(a, ctx) || null;
   if (a.type === 'consume') {
@@ -277,14 +277,14 @@ export function factsOf(a, ctx) {
 /**
  * THE BAR HOVER (Tyler 2026-11-08: "all of this should be decided in the configure actions, and simplified when hovering
  * the skill on the bar"): short and read-only, a SUBSET of Configure action's facts (factsOf, the same cast), never other
- * numbers. [{ text, cls }] in order: why it can't fire (only when it can't), an alone spell's callout, the cost line, its numbers for this hero and
+ * numbers. [{ text, cls }] in order: why it can't fire (only when it can't), a party spell's callout, the cost line, its numbers for this hero and
  * version, its cooldown, one When line (only when it has conditions), and the slot that always fires first (only when one
  * does). `w` is the wire slot (wireSlot), `ctx` factsOf's, `why` slot-waits.js slotWhy's, `conflict` conflictsOf's entry.
  */
 export function hoverLines(w, ctx, why, conflict) {
   const f = factsOf(w.action, ctx);
   const line = (text, cls) => (text ? { text, cls: cls || '' } : null);
-  /* an alone (or party) spell says so before the hunt starts (Tyler 2026-11-09), once: where it can't fire the why line already says it */
+  /* a party spell says so before the hunt starts (Tyler 2026-11-09), once: where it can't fire the why line already says it */
   const alone = f.alone && !(why && GROUP_CODES.includes(why.code)) ? line(f.alone, 'is-why') : null;
   return [why ? line(why.text, why.quiet ? 'is-why' : 'is-warn is-why') : null, alone, line(f.cost)]
     .concat(f.numbers.map((n) => line(n)), [line(f.cooldown), w.conditions.length ? line(setupWords(w), 'is-setup') : null, conflict ? line(conflict.why, 'is-warn') : null])

@@ -15,7 +15,9 @@
 //        check); every window lands on both doors with nothing refused; the tank buys the Plain Ice Rune (Frost Slam cast) and the Plain Earth Rune
 //        (Shelter cast) and deals no damage as Frost Slam (it lands no blow); the two doors store the same world and the same tallies; the viewer's
 //        answers carry Frost Slam's casts with Chill landing on monsters and Shelter's shells on both heroes.
-//   TR-2 ALONE THE TANK CASTS NEITHER (party only): the same tank and bar, alone, browser closed: every window lands and it buys neither rune.
+//   TR-2 ALONE THE TANK CASTS NEITHER (party only): the same tank and bar, alone, browser closed: every window lands and it buys no Earth rune
+//        (Shelter); it buys Ice runes (Frost Slam) only when the build the Roads play holds Cold Footing (frost_slam.w1, "Frost Slam usable
+//        solo", on the suggested road since the switch went on, lane/undertow-road), and none when it does not.
 //   TR-3 ONLY THE TANK ROWS DIFFER: on the chain before the two files every table, constraint and function is read, the two files are applied,
 //        and all of it is read again. What moved is exactly: two abilities (the older rows' `ord` only), the world's shape with one new unit field
 //        (shieldBy, after the old ones in their order; every field at the slot the tank catalogue's own insert states) and its journalled
@@ -33,6 +35,7 @@ import { isMain } from './_is-main.mjs';
 import { bootReplay, manifest } from './schema-replay.mjs';
 import { prepare } from '../tools/settle-cost.mjs';
 import { ABILITIES, suggestedTrigger } from '../src/data/abilities.js';
+import { standingBuild, standingOf } from '../src/core/talents.js';
 import { SHAPE } from '../src/core/hunt/world-state.js';
 import { OUT_NAME as SHAPE_FILE } from '../tools/gen-hunt-sessions.mjs';
 import { readFileSync, mkdtempSync, cpSync, writeFileSync, rmSync } from 'node:fs';
@@ -100,7 +103,10 @@ async function door(db, which, heroes, edgeRoot) {
   const world = await one(db, 'select world::text from public.hunt_instances where id = $1', [run.instance]);
   const refusals = Number(await one(db, 'select coalesce(sum(n), 0) from public.hr_rejections where user_id = any($1::uuid[])', [run.users]));
   const answers = which === 'viewed' ? (await run.evidence()).answers : [];
-  return { landed, threw, refusedBars, seats, world, refusals, answers };
+  /* the tank's Roads as the settle hands them to the engine (1141 hr_talents_engine_of; null while the switch is off) and its Level */
+  const talents = await one(db, 'select public.hr_talents_engine_of($1::uuid, 0)', [run.users[0]]);
+  const level = Number(await one(db, 'select public.hr_level_of($1::uuid, 0)', [run.users[0]]));
+  return { landed, threw, refusedBars, seats, world, refusals, answers, talents, level };
 }
 
 const by = (s, id) => Number(((s.dealt || {}).byAbility || {})[id] || 0);
@@ -151,7 +157,15 @@ async function bothPaths(boot, o = {}) {
     if (lone.refusedBars.length) problems.push('TR-2 alone: the server refused the tank\'s bar: ' + lone.refusedBars.join('; '));
     if (lone.threw || lone.landed !== WINDOWS + 1) problems.push('TR-2 alone: window ' + (lone.landed + 1) + ' of ' + (WINDOWS + 1) + ' did not land: ' + lone.threw);
     const t = lone.seats[0] || { bought: {} };
-    if (t.bought.plain_ice_rune || t.bought.plain_earth_rune) problems.push('TR-2 alone: the tank cast a party-only spell (bought ' + short(t.bought) + ')');
+    /* THE ROADS (TALENT_RULES.live, lane/undertow-road): the lone tank plays the build its standing rule holds at its Level (src/core/talents.js
+       standingBuild, the engine's own walk); COLD FOOTING on it (frost_slam.w1, "Frost Slam usable solo") lets Frost Slam cast alone. No node
+       makes Shelter solo, so Shelter never casts alone; with no Cold Footing, neither does Frost Slam. */
+    const built = lone.talents ? standingBuild(lone.talents.nodes || {}, 'shield', standingOf(lone.talents.auto, lone.talents.walk), lone.level) : {};
+    const coldFooting = Object.prototype.hasOwnProperty.call(built, 'frost_slam.w1');
+    if (t.bought.plain_earth_rune) problems.push('TR-2 alone: the tank cast a party-only spell, Shelter (bought ' + short(t.bought) + ')');
+    if (!coldFooting && t.bought.plain_ice_rune) problems.push('TR-2 alone: the tank cast a party-only spell, Frost Slam, with no Cold Footing (bought ' + short(t.bought) + ')');
+    if (coldFooting && !(t.bought.plain_ice_rune > 0)) problems.push('TR-2 alone: the build holds Cold Footing and Frost Slam never cast alone (bought ' + short(t.bought) + ')');
+    console.log('  TR-2 alone: Talents ' + (lone.talents ? 'live, Level ' + lone.level + ', ' + Object.keys(built).length + ' nodes played, Cold Footing ' + (coldFooting ? 'held' : 'not held') : 'dark') + '; bought ' + short(t.bought, 120));
     if (!(t.kills > 0)) problems.push('TR-2 alone: CONTROL: the lone tank killed nothing');
   }
   return problems;
@@ -286,6 +300,8 @@ const MUTANTS = [
     '        if (!(a === u || dist2(a, u) <= row.radius * row.radius)) continue;\n', '        if (a !== u) continue;\n']],
   want: /TR-1 hunt viewed: \d+ Shelter cast\(s\), shells from the tank on 1 hero/ },
   { name: 'a party-only spell casts alone (the engine)', engine: [['src/core/hunt/abilities.js', "    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n", '']], want: /TR-2 alone: the tank cast a party-only spell/ },
+  /* Cold Footing's solo is never read (the Roads' modded row keeps `party`): the lone tank's build holds it and Frost Slam still waits */
+  { name: 'Cold Footing never lets Frost Slam cast alone (the engine)', engine: [['src/core/hunt/talent-rows.js', '  if (mod.solo && row.party === true) delete o.party;\n', '']], want: /TR-2 alone: the build holds Cold Footing and Frost Slam never cast alone/ },
 ];
 
 async function main() {
@@ -311,7 +327,7 @@ async function main() {
   const problems = [...await bothPaths(() => bootReplay()), ...await rowsOnly()];
   for (const p of problems) console.log('FAIL  ' + p);
   console.log(problems.length ? 'tank-runes-server: ' + problems.length + ' FAILED'
-    : 'tank-runes-server: green (Frost Slam and Shelter on both paths in a party and never alone, only the tank rows differ, refused before and accepted after, a second apply moves nothing)');
+    : 'tank-runes-server: green (Frost Slam and Shelter on both paths in a party, alone Shelter never and Frost Slam only on Cold Footing, only the tank rows differ, refused before and accepted after, a second apply moves nothing)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

@@ -32,7 +32,10 @@ const COMBAT = ['melee', 'ranged', 'magic', 'defense'];
     the server's default), dropEnded (true: a hero whose hunt ended is settled no more, as on the server), gold (the purse each hero starts
     with, default 50,000: a smaller one binds, the store buys stop at the floor), ground (a ground row played instead of the hunt's own: a what-if copy with other numbers), buffs (the server's buff rows),
     xpFrac (true: every hero carries the remainder map window to window as the server does, player_skills.xp_frac; absent: the
-    pre-carry per-grant floor, max(1, floor) a grant, which over-pays small grants: a training hour of 100 ms slices reads 36,000) }.
+    pre-carry per-grant floor, max(1, floor) a grant, which over-pays small grants: a training hour of 100 ms slices reads 36,000),
+    standing ((role, seat) -> { auto: 'party' | 'solo', walk? } | null: the Talents standing rule as the server's read hands it, the section's
+    `auto` and `walk`, with opts.roads the hero's build: the engine plays the rule's walk at every boundary, and at each window whose Level
+    rose the build moves to the walk the commit writes, src/core/talents.js standingBuild being the server's hr_talent_standing twin) }.
     The answer's `members` is each hero's state at the end (levelXp, skills, gold, hp, ended). */
 /** The trees loadPlay reads beyond src/core and src/data: a planted copy (h1.js plant) needs them too. */
 export const PLAY_TREES = Object.freeze(['supabase/functions/hr-accrue']);
@@ -61,6 +64,7 @@ export async function loadPlay(root) {
   const SPAWN = await import(u('src/core/hunt-spawn.js'));
   const { wornRoleKey } = await import(u('src/data/hunt-roles.js'));
   const XP = await import(u('src/core/xp.js'));
+  const TL = await import(u('src/core/talents.js'));
   const SB = await import(u('src/data/supply-basics.js'));
   const G = await import(u('src/data/hunt-grounds.js'));
   const { MONSTERS } = await import(u('src/data/monsters.js'));
@@ -117,7 +121,7 @@ export async function loadPlay(root) {
     const line = role === 'ranger' ? ['leather', 'studded', 'boarhide', 'snakeskin'] : ['apprentice', 'adept', 'scholar', 'warlock'];
     return { ...base, helmet: line[t] + '_helmet', body: line[t] + '_body', pants: line[t] + '_pants', boots: line[t] + '_boots' };
   };
-  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, borrowed, traits, signature) => {
+  const hero = (huntId, role, i, L, roles, fullSet, worn, bar, bag, session, options, start, leaveTogether, gold, roads, borrowed, traits, signature, standing) => {
     /* A hero at Level L with every combat skill at L (the designer's fit: skill ~ Level through L25), unless
        opts.start gives its own Level XP and skill XP (a career run carries them from one run to the next). */
     const st = (start && start(role, i, L)) || {};
@@ -125,6 +129,8 @@ export async function loadPlay(root) {
     /* opts.equipment: a worn set given whole (the start kit, start-kit.js START_EQUIPMENT), for every hero. */
     const equipment = typeof worn === 'function' ? worn(role, i, L) : worn ? { ...worn } : fullSet ? fullKit(L, role) : kit(L, role);
     const level0 = XP.charLevelFromXp(Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L));
+    /* THE BUILD AS THE SERVER HOLDS IT (hero_talents), moved by the standing rule's commit (run() below); the rule's own inputs */
+    const build = { nodes: roads ? roads(role, i) : null, rule: standing ? standing(role, i) : null };
     /* THE HERO AS THE SETTLE BUILDS IT at Level `lv` (hunt-settle.js heroSetup): run() builds it again at each window's start Level */
     const heroAt = (lv) => SPAWN.heroSetup({ weaponType: wornRoleKey(equipment, ITEMS), options: { ...(role === 'healer' ? { role: 'healer' } : {}), ...(options ? options(role, i, L) : {}) },
         bar: typeof bar === 'function' ? bar(role, i, L) : refBar(huntId), partyRoles: roles, leaveTogether: leaveTogether === true,
@@ -132,7 +138,9 @@ export async function loadPlay(root) {
         level: lv,
         /* opts.roads ((role, seat) -> { nodeId: value } | null): the hero's Roads build as hr_talents_view projects it and the settle hands
            it to heroSetup (hunt-settle.js memberInput `_talents`), at the hero's Level */
-        ...(roads ? { talents: roads(role, i) } : {}),
+        ...(roads ? { talents: build.nodes } : {}),
+        /* opts.standing: the section's `auto` and `walk` (hunt-settle.js memberInput `_talentAuto`, `_talentWalk`) */
+        ...(build.rule ? { talentAuto: build.rule.auto, talentWalk: build.rule.walk || null } : {}),
         /* opts.borrowed ((role, seat) -> [ability id | { move, penaltyPm }] | null): moves of another weapon on the hero's own borrow list
            (heroSetup `borrowed`, the engine's path a lent move plays: its native weapon's blow, src/core/borrow-blow.js, and 17 section 3's
            rules, talent-rows.js lend), with no build: at full power (a town move's V0) or at the price handed */
@@ -150,7 +158,7 @@ export async function loadPlay(root) {
         staminaMs: 12 * 3600000, staminaMaxMs: 12 * 3600000, basics, goldFloor: 0, supplySource: 'mine', onEmpty: 'switch', cover: {}, ...(typeof session === 'function' ? session(role, i, L) : session || {}) },
       skills, levelXp: Number.isInteger(st.levelXp) ? st.levelXp : XP.charXpForLevel(L), xpFrac: null, hp: 1e9, gold: Number.isInteger(gold) ? gold : 50000, equipment,
       inventory: {}, deathsTodayBefore: 0, deathsLifetimeBefore: 0, hearthfindReady: false, perks: null,
-      hero: heroAt(level0), heroAt, heroLevel: level0,
+      hero: heroAt(level0), heroAt, heroLevel: level0, build,
     };
   };
   const run = (huntId, L, roles, opts = {}) => {
@@ -160,7 +168,7 @@ export async function loadPlay(root) {
     const members = roles.map((r, i) => hero(huntId, r, i, Array.isArray(L) ? L[i] : L, roles, opts.fullSet === true, opts.equipment || null, opts.bar || null, opts.bag || null, opts.session || null, typeof opts.options === 'function' ? opts.options : null,
       typeof opts.start === 'function' ? opts.start : null, opts.leaveTogether === true, opts.gold, typeof opts.roads === 'function' ? opts.roads : null,
       typeof opts.borrowed === 'function' ? opts.borrowed : null, typeof opts.traits === 'function' ? opts.traits : null,
-      typeof opts.signature === 'function' ? opts.signature : null));
+      typeof opts.signature === 'function' ? opts.signature : null, typeof opts.standing === 'function' ? opts.standing : null));
     /* opts.prizeLeft: a keyed hall's daily prize as the server's read says it (hr_hunt_instance_read `prize_left`): true for every hero, or
        (role, seat) -> whether that hero has today's still to take. Absent: nobody has (the engine rolls only on an explicit true). */
     if (opts.prizeLeft !== undefined) members.forEach((m, i) => { m.prizeLeft = typeof opts.prizeLeft === 'function' ? opts.prizeLeft(roles[i], i) === true : opts.prizeLeft === true; });
@@ -217,7 +225,12 @@ export async function loadPlay(root) {
         secret, ground, grid, items: ITEMS, monsters, members: playing, ...(opts.sessionMode ? { sessionMode: opts.sessionMode } : {}),
         ...(opts.tower ? { towerFloor: towerTop === null ? opts.tower.floor : towerTop + 1 } : {}),
         /* opts.personalLoot: the instance's frozen personal loot rule, as the server's read hands it (src/core/hunt-rewards.js payPersonal) */
-        ...(opts.personalLoot === true ? { personalLoot: true } : {}) });
+        ...(opts.personalLoot === true ? { personalLoot: true } : {}),
+        /* opts.signatureDrops: the Signature roll as the server's read hands it (hunt-settle.js signatureDropsOf: { found }, a test's `hours` dial
+           beside it); one object over every window, so `found` holds the whole run's pieces (src/core/signature-roll.js) */
+        ...(opts.signatureDrops ? { signatureDrops: opts.signatureDrops } : {}),
+        /* opts.traitDrops: the Trait roll the same way (hunt-settle.js traitDropsOf: { luckPm, pity, found }, the Lab's dials beside it) */
+        ...(opts.traitDrops ? { traitDrops: opts.traitDrops } : {}) });
       const engineMs = performance.now() - t0;
       if (!out.accrued) continue;
       /* opts.onWindow(out, members, engineMs): an observer of each settled window's events and members (party-defense.mjs),
@@ -270,7 +283,14 @@ export async function loadPlay(root) {
         if (opts.holdLevel !== true) {
           for (const [k, v] of Object.entries(p.delta.xp || {})) m.skills = { ...m.skills, [k]: (m.skills[k] || 0) + v };
           if (m.xpFrac && p.delta.xp_frac) m.xpFrac = { ...m.xpFrac, ...p.delta.xp_frac };
+          const lv0 = XP.charLevelFromXp(m.levelXp);
           m.levelXp += p.delta.level_xp || 0;
+          /* THE STANDING RULE AT THE COMMIT (1069/1073 hr_talent_standing): a window whose Level rose writes the rule's walk of the build */
+          const lv1 = XP.charLevelFromXp(m.levelXp);
+          if (m.build && m.build.rule && m.build.nodes && lv1 > lv0) {
+            m.build.nodes = TL.standingBuild(m.build.nodes, m.hero.discipline || null, TL.standingOf(m.build.rule.auto, m.build.rule.walk || null), lv1);
+            m.heroLevel = null;
+          }
         }
         if (h.ended) m.ended = h.ended;
       }

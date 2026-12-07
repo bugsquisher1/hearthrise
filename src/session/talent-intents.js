@@ -3,8 +3,6 @@
 //
 // supabase/migrations/1064-roads-sample.sql (1069, 1073). A hero's Talent build lives on the server (hero_talents); the client reads the `talents`
 // section (src/session/talent-sections.js talentsOf) and sends intents naming a node and a pick, never a point count or a Level:
-//   spendSuggested(account, cs, plan)  ONE hr_talent_spend_suggested(p_slot, p_plan, p_idem): every point left along the server's
-//                                   suggested order for the worn weapon, never a vow
 //   spendTalent(account, cs, node, pick)  ONE hr_talent_spend(p_slot, p_node, p_pick, p_idem): one point on one node
 //   setTalentAuto(account, cs, plan)  ONE hr_talent_auto_set(p_slot, p_plan, p_idem) (1069-talent-standing-rule.sql): the standing rule
 //                                   "Spend as suggested", a plan word ('party' | 'solo') or null (off); turning it on spends every point
@@ -12,6 +10,7 @@
 //   saveBuild(account, cs, hunt, nodes)   ONE hr_talent_build_save(p_slot, p_hunt, p_nodes, p_idem): a saved build (a plan, past the
 //                                   hero's Level allowed) for one ground, checked whole by the server; nodes null deletes it. A pasted
 //                                   share code lands here (src/session/plan-share.js): it spends nothing
+//   resetTalents(account, cs, price)  ONE hr_talent_reset(p_slot, p_price, p_idem): every point back, at the section's quoted price
 //   spendPlan(account, cs, hunt)    ONE hr_talent_spend_plan(p_slot, p_hunt, p_idem) (1073-talents-plan-server.sql): "Spend on plan", every
 //                                   point the saved build for the hero's planned hunt can take now, in map order, walked by the server.
 //                                   `hunt` is the ground the screen shows the plan for, only compared (plan_changed when it moved)
@@ -49,13 +48,9 @@ async function press(cs, verb, send) {
   return { ok: true, spent: Number.isSafeInteger(b.spent) ? b.spent : null };
 }
 
-/** "Spend as suggested": every point left on the server's suggested road for plan `plan`. */
-export function spendSuggested(account, cs, plan) {
-  if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !PLANS.has(plan)) return Promise.resolve({ ok: false, error: 'bad_intent' });
-  return askVia(cs, 'talent_suggested', () => press(cs, 'talent_suggested', () => account.server.rpc('hr_talent_spend_suggested', { p_slot: cs.slot, p_plan: plan, p_idem: newIdem() })));
-}
-
-/** The standing rule: "Spend as suggested" for plan `plan` as each Level comes, or null to turn it off. */
+/** The standing rule: "Spend as suggested" for plan `plan` as each Level comes, or null to turn it off. Turning it on spends every point
+    left at once (1069 hr_talent_auto_set), so it is the one "Spend as suggested" control on every screen (lane/talents-ux, QA pass 18
+    P2-2: the Talents tab's one-shot press of the same name spent where the map's toggled). */
 export function setTalentAuto(account, cs, plan) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !(plan === null || PLANS.has(plan))) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'talent_auto', () => press(cs, 'talent_auto', () => account.server.rpc('hr_talent_auto_set', { p_slot: cs.slot, p_plan: plan, p_idem: newIdem() })));
@@ -73,6 +68,13 @@ export function saveBuild(account, cs, hunt, nodes) {
   if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !HUNT.test(String(hunt))
     || !(nodes === null || (isObj(nodes) && Object.keys(nodes).every((id) => NODE.test(id))))) return Promise.resolve({ ok: false, error: 'bad_intent' });
   return askVia(cs, 'talent_build', () => press(cs, 'talent_build', () => account.server.rpc('hr_talent_build_save', { p_slot: cs.slot, p_hunt: hunt, p_nodes: nodes, p_idem: newIdem() })));
+}
+
+/** RESET (1063-level-costs.sql, 1064 hr_talent_reset): every point back, at `price`, the section's quote (talent-sections.js resetOf) sent
+    back only to be compared (quote_changed when the server's price moved: the press re-reads, so the next ask shows the new one). */
+export function resetTalents(account, cs, price) {
+  if (!account || !account.server || !cs || cs.status === 'closed' || !Number.isInteger(cs.slot) || !Number.isSafeInteger(price) || price < 0) return Promise.resolve({ ok: false, error: 'bad_intent' });
+  return askVia(cs, 'talent_reset', () => press(cs, 'talent_reset', () => account.server.rpc('hr_talent_reset', { p_slot: cs.slot, p_price: price, p_idem: newIdem() })));
 }
 
 /** "Spend on plan": the server pays the saved build for ground `hunt` (the hero's planned hunt) as far as the points go, in one press. */

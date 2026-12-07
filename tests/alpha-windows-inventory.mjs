@@ -12,7 +12,7 @@
 //   node tests/alpha-windows-inventory.mjs --shard-plan   no browser: smoke.yml's shards cover every mutant once, each in budget
 //   node tests/alpha-windows-inventory.mjs --shots <dir>  also write the visual-gate screenshots (1440x900 and 922x423)
 //
-// mutant-anchors: src/session/character-session.js src/shell/windows/float-menu.js src/shell/bag-model.js src/session/item-sections.js src/shell/windows/inventory/grid.js src/shell/windows/inventory/actions.js src/shell/windows/shop.js src/shell/windows/inventory/doll.js src/shell/windows/storage.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/data/refusal-words.js src/styles/windows.css src/shell/shell.js src/shell/windows/item-tip.js src/data/armour-weights.js src/data/how-to-play.js src/shell/windows/inventory/index.js src/shell/windows/inventory/elsewhere.js src/shell/windows/inventory/selection.js src/data/text/bag.js
+// mutant-anchors: src/session/character-session.js src/shell/windows/float-menu.js src/shell/bag-model.js src/session/item-sections.js src/shell/windows/inventory/grid.js src/shell/windows/inventory/actions.js src/shell/windows/shop.js src/shell/windows/inventory/doll.js src/shell/windows/storage.js src/shell/upgrade-plan.js src/core/upgrade-pick.js src/shell/widgets/upgrade-line.js src/data/refusal-words.js src/styles/windows.css src/shell/shell.js src/shell/windows/item-tip.js src/data/armour-weights.js src/data/how-to-play.js src/shell/windows/inventory/index.js src/shell/windows/inventory/elsewhere.js src/shell/windows/inventory/selection.js src/data/text/bag.js src/shell/gear-gate.js
 // mutant-writes-tree: no — page mutants are served overrides (tests/_alpha-windows.mjs pageRun), pure ones planted into a temp copy of src (tickerMutant)
 //
 // One of the alpha windows' guards, split from tests/alpha-windows.mjs (2026-11-19, arch audit item 7): tests/_alpha-windows.mjs
@@ -57,7 +57,8 @@
 //         or a piece above the hero's skill), its slots and stacks marked until the answer, a
 //         refusal in words with nothing moved, the Shop's offer after a gear purchase, a reload agrees;
 //         the screen never offers what the server refuses (Tyler 2026-10-24): an unmet requirement
-//         (the server's numbers) or a running hunt turns Equip / Equip upgrades off with the reason
+//         (the server's numbers) turns Equip / Equip upgrades off with the reason; in a hunt (Tyler 2026-12-06) a piece goes on
+//         by the hunt's rules as ONE hr_hunt_equip, and one they refuse (another weapon type) is off with the rule
 //         beside it, and a refusal says why on the line pressed, in view; an item card's stat lines and compare carry a piece's own
 //         attribute (a resistance, a bane: the engine's numbers), and the card says what the piece does on the hero's ground
 //   AW-77 THE BAG'S SELECTION BEHAVES LIKE A FILE LIST (Tyler 2026-11-11: "I can hit ctrl+A to select all, but hitting
@@ -850,24 +851,30 @@ async function checks(overrides, shots, opts) {
       await ctx.close();
     }
 
-    { // AW-21 MID-HUNT (Tyler 2026-10-24): the engine refuses every equip while the hunt is open (equip.js hunt_open),
-      // so the Inventory never offers one: Equip and Equip upgrades are off and say why, a press sends nothing, and the
-      // engine's own refusal reads as what to do
-      /* Level 30: every piece in the bag is wearable by its Level (Tyler 2026-10-24), so only the hunt turns them off. */
+    { // AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunting hero puts on an upgrade from its bag by the hunt's rules. A weapon
+      // of another type stays off and says the rule (the worn Iron Sword: only another sword); an armor piece into an empty slot goes on
+      // as ONE hr_hunt_equip naming the slot and the piece (never the engine's town equip); Equip upgrades stays on
+      /* Level 30: every piece in the bag is wearable by its Level (Tyler 2026-10-24), so only the hunt's rules turn one off. */
       const hunting = (e) => { Object.assign(e.inventory, { steel_helm: 1, iron_helm: 1, iron_platebody: 1 }); e.state = Object.assign({}, e.state, { level_xp: LEVEL_30_XP }); };
       const { ctx, page, errors, s, up } = await open({ mutateEnv: hunting });
       if (up) {
         await openWin(page, 'b', 'inventory');
         await page.waitForTimeout(250);
+        const read = () => page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x);
+          return { equip: q('[data-hs-act="primary"]').disabled, why: q('.hw-pick-why').textContent, upg: q('[data-hs-act="equip-upgrades"]').disabled }; });
+        await page.click('.hw-pocket[data-item="shortbow"]');
+        await page.waitForTimeout(150);
+        const bow = await read();
+        if (!bow.equip || bow.why !== 'Only another sword while hunting') fails.push('AW-21 mid-hunt a bow for the worn sword reads ' + JSON.stringify(bow));
         await page.click('.hw-pocket[data-item="iron_helm"]');
         await page.waitForTimeout(150);
+        const helm = await read();
+        if (helm.equip || helm.why || helm.upg) fails.push('AW-21 mid-hunt a helm into the empty slot reads ' + JSON.stringify(helm));
         await page.keyboard.press('Enter');
-        await page.waitForTimeout(300);
-        const mid = await page.evaluate(() => { const q = (x) => document.querySelector('[data-hs-win="inventory"] ' + x);
-          return { equip: q('[data-hs-act="primary"]').disabled, why: q('.hw-pick-why').textContent,
-            upg: q('[data-hs-act="equip-upgrades"]').disabled, upgWhy: q('.hw-upgrade-why').textContent }; });
-        if (!mid.equip || mid.why !== 'Leave the hunt to change gear' || !mid.upg || mid.upgWhy !== 'Leave the hunt to equip' || sent(s, 'hr-accrue', 'equip').length)
-          fails.push('AW-21 mid-hunt the Inventory reads ' + JSON.stringify(mid) + ', ' + sent(s, 'hr-accrue', 'equip').length + ' equip(s) sent');
+        await page.waitForTimeout(600);
+        const asks = sent(s, 'hr_hunt_equip');
+        if (asks.length !== 1 || JSON.stringify(asks[0].body.p_ops) !== '{"helmet":"iron_helm"}' || asks[0].body.p_slot !== 0 || sent(s, 'hr-accrue', 'equip').length)
+          fails.push('AW-21 mid-hunt the helm sent ' + JSON.stringify(asks.map((a) => a.body)) + ' and ' + sent(s, 'hr-accrue', 'equip').length + ' town equip(s)');
       } else fails.push('AW-21 the hunting character did not mount');
       if (errors.length) fails.push('AW-21 mid-hunt console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -1034,6 +1041,10 @@ const MUTANTS = [
   ['AW-21 the tip\'s "vs" line and its list are two blocks again (a short screen\'s columns split them)', 'src/shell/windows/item-tip.js', "h += '<div class=\"hw-tip-vs\"><p class=\"hw-tip-cmp\">'", "h += '<p class=\"hw-tip-cmp\">'"],
   ['AW-34 an item tooltip outlives its window', 'src/shell/shell.js', '    hideTipIfGone(doc);\n', ''],
   ['Equip upgrades marks nothing in flight', 'src/shell/widgets/upgrade-line.js', '  sc.wearing = { slots, items: slots.map((s) => plan.ops[s]) };\n', ''],
+  /* AW-21 MID-HUNT (Tyler 2026-12-06, 1175-hunt-equip.sql): a hunt locks every piece again; the bag offers a weapon of another type */
+  ['AW-21 a hunt turns every piece off again', 'src/shell/gear-gate.js', '  return gearLocked(cs) && !trainingOf(huntOf(cs).huntId);', '  return false;'],
+  ['AW-21 the bag offers a bow for the worn sword in a hunt', 'src/shell/gear-gate.js', "  if (wk1 !== wk0) return { error: 'hunt_weapon_type'", "  if (false) return { error: 'hunt_weapon_type'"],
+  ['AW-21 a piece put on in a hunt goes to the town equip', 'src/shell/windows/inventory/actions.js', '  if (huntGear(st.cs)) {\n    const ops = huntOps(', '  if (false) {\n    const ops = huntOps('],
   ['Equip upgrades sends one intent per piece', 'src/shell/widgets/upgrade-line.js', "    try { return await cs.edgeIntent('equip', { equip: Object.assign({}, plan.ops) }); } finally { sc.wearing = null; }", "    try { let r; for (const s of slots) r = await cs.edgeIntent('equip', { equip: { [s]: plan.ops[s] } }); return r; } finally { sc.wearing = null; }"],
   ['a level refusal reads as a bare refusal', 'src/data/refusal-words.js', "  requirement_not_met: 'Requirement not met',\n", ''],
   ['the Shop never offers Equip upgrades', 'src/shell/windows/shop.js', "sc.wear = !!o && o.kind === 'gear';", 'sc.wear = false;'],

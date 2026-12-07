@@ -40,7 +40,7 @@ const BASES = {
   M: ['hammer', 'bow', 'mage', 'healer'],      // the matrix's mixed four (hammer in front)
   T: ['tank', 'axes', 'bow', 'healer'],        // a tank in front, the axes beside it (22's F1 base)
   S: ['sword', 'bow', 'mage', 'healer'],       // a sword alone in front
-  H1: ['healer'],                              // a lone healer (Undertow is alone only)
+  H1: ['healer'],                              // a lone healer (Green Sickness's alone rule; Undertow, alone only, is cut)
 };
 const AOE = (n) => [{ op: 'gte', value: n, metric: 'enemies_in_aoe' }];
 const storeRune = (family, tier) => (tier === 'chalked' ? `plain_${family}_rune` : `plain_${tier}_${family}_rune`);
@@ -80,7 +80,9 @@ const PLANS = {
   T2: [cellOf('T', 'T'), ko('T', 0, 'challenge'), cellOf('T~challenge_selfok@0', 'T', [[0, ['challenge']]], [[0, 'challenge_selfok']]),
     cellOf('T~challenge_backhit@0', 'T', [[0, ['challenge']]], [[0, 'challenge_backhit']])],
   S: [cellOf('S', 'S'), ko('S', 0, 'flame_strike'), ko('S', 0, 'power_strike'), ko('S', 0, 'turning_cut')],
-  H1: [cellOf('H1', 'H1'), ko('H1', 0, 'undertow')],
+  /* (lane/undertow-road, 2026-12-05: Undertow is cut, so the lone healer's own damage is Green Sickness under the alone rule; its knockout
+     is the alone rule's worth to a lone healer, against the H1.txt Undertow knockout of the audit) */
+  H1: [cellOf('H1', 'H1'), ko('H1', 0, 'green_sickness')],
   /* THE FIRST PASS (lane/moves-pass-1, 23 section 9): every base four and the lone healer, run before and after on the same seeds
      (compare.mjs pairs two runs' seeds); the tank's four also with the Challenge on its new suggested condition */
   P: [cellOf('T', 'T'), cellOf('M', 'M'), cellOf('S', 'S'), cellOf('H1', 'H1'),

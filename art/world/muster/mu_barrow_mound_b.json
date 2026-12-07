@@ -1,0 +1,35 @@
+{
+  "id": "mu_barrow_mound_b",
+  "class": "building",
+  "style": "s1",
+  "material": "native",
+  "source": "mu_barrow_mound_b.png",
+  "frame": [
+    128,
+    106
+  ],
+  "anchor_px": [
+    64,
+    105
+  ],
+  "footprint": [
+    4,
+    2
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_image_pro",
+    "object": "e10bf0e5-8618-4d54-b84f-a12ac432fdbe",
+    "name": "S1 Barrow Mound B"
+  },
+  "notes": "Ported from PixelLab object e10bf0e5-8618-4d54-b84f-a12ac432fdbe (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

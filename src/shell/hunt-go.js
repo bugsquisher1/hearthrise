@@ -24,7 +24,7 @@
 //                       PARTY_SPEC 10-19).
 // ════════════════════════════════════════════════════════════════════════
 import { settingsOf, staminaOf, huntOf, goldFloorOf } from '../session/hunt-sections.js';
-import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf } from '../session/item-sections.js';
+import { presetsOf, equipmentOf, goldOf, nameOf, carriedOf, skillsOf, blessingsOf, bankOf, bagRoomOf } from '../session/item-sections.js';
 import { partyMembershipOf, huntName } from '../session/party-sections.js';
 import { tallyOf, countsWords } from '../session/tally-sections.js';
 import { ITEMS } from '../data/items.js';
@@ -365,6 +365,15 @@ export function beforeLines(cs, o) {
     const m = Math.floor(st.shownMs / 60000);
     const left = (m >= 60 ? Math.floor(m / 60) + ' h ' : '') + (m % 60) + ' min';
     out.push({ id: 'stamina', text: st.shownMs < STAMINA_SAY_MS ? t('prep.go_stamina_low', { left }) : t('prep.go_stamina', { left }), short: false });
+  }
+  /* THE BAG'S ROOM (lane/bag-full-party; QA pass 18 P1-1 and the 160-hour playtest: prep named food, ammo, stamina and gold, never the bag, and
+     a full bag ends that hero's hunt): this hero's spaces, and each own hero the press sends (`o.going`, go-ask.js goingOwn) whose bag stands at
+     the near-full line (hunt-sessions.js BAG_NEAR_FULL_PM), short from there; Enter asks once about the same bags (go-ask.js) */
+  for (const h of o && Array.isArray(o.going) && o.going.length ? o.going : [cs]) {
+    const room = bagRoomOf(h);
+    if (!room || (h !== cs && !room.near)) continue;
+    const vars = { name: nameOf(h) || '', used: whole(room.used), cap: whole(room.cap) };
+    out.push({ id: h === cs ? 'bag' : 'bag:' + h.slot, text: h === cs ? t('prep.ready_bag', vars) : t('prep.go_bag_of', vars), short: room.near });
   }
   const gp = goldOf(cs);
   /* a purse already under the reserve buys nothing in the hunt (QA pass 8: Enter went ahead without a word) */

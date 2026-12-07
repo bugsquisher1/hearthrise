@@ -86,6 +86,8 @@ export const BAR_TEXT = Object.freeze({
   /* the answers to a wind-up (abilities.js interrupts, pushMs: Stagger) */
   effect_interrupt: 'Interrupts a wind-up',
   effect_push: 'Next attack {secs} s later',
+  /* THE ALONE RULE (abilities.js aloneHitPm: Green Sickness): its hits land harder while no other hero shares the hunt */
+  effect_alone: 'Hunting alone: +{pct}% damage',
   /* a spell that waits for a level in its own skill (abilities.js unlock), and its slot while the hero is under it */
   unlock: 'Unlocks at {skill} {level}',
   unlock_wait: 'Requires {skill} {level}, now {have}',
@@ -159,12 +161,9 @@ export const BAR_TEXT = Object.freeze({
   blocked_by: 'Never fires: slot {slot} ({action}) goes first',
   shared_cooldown: 'Shared cooldown: slot {slot} ({action})',
   holding: 'Holding the pack, nothing to Challenge',
-  /* A spell that casts only while its hero hunts alone (abilities.js `alone`, Undertow): its card, its tooltip, its greyed slot in a
-     party, and Configure action's line in a party (Tyler 2026-11-09: "Make that callout clear to the player"). */
-  alone: 'Solo only',
-  alone_party: 'Solo only (no effect in a party)',
-  /* Its mirror (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"): the card, the tooltip,
-     the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party. */
+  /* A spell that casts only in a party (abilities.js `party`, the tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only"):
+     the card, the tooltip, the greyed slot while the hero hunts alone, and Configure action's line for a hero with no party (Tyler
+     2026-11-09: "Make that callout clear to the player"). */
   party_only: 'Party only',
   party_only_alone: 'Party only (no effect solo)',
 

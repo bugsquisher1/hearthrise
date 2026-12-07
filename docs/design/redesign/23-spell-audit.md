@@ -159,6 +159,8 @@ The cost is real too: without the Challenge the four takes 83,000 more damage an
 
 **The alone rule.** Undertow casts only alone (`alone: true`) and every hero has a company from Level 5 (`recruits.js atLevel`). 22 already invents "strikes deal double damage while you hunt alone" for the wraps. Make that **one row field on any weapon's strikes** (`aloneHitPm` 2000) and give it to Green Sickness. Undertow's 7.5% for a lone healer comes back through Green Sickness. One rule, read the same everywhere, and the healer's road loses a move nobody in a party ever sees.
 
+**Built (lane/undertow-road, 2026-12-05).** Undertow is cut (the row, its default slot, its catalogue rows, its icon) and the `alone` gate with it: no move is alone only. Green Sickness carries `aloneHitPm` 2000, its hits only (the Sickness mark is fixed). MEASURED, `spell-run.mjs` plan H1 on one tree each side (Muster Barrows, Level 60, Steady, 6 paired seeds x 8 h): a lone healer with Undertow 129,328 ± 1,123 Level XP a hero-hour, with the alone rule 128,439 ± 1,039 (−0.7%, inside the noise) and a store bill 340 gold an hour lighter, with neither 117,544 (−9.1%). Green Sickness is now worth 20.8% ± 1.3% to a lone healer. A party plays what it played. A stored bar that names Undertow reads without it (`1150-undertow-cut.sql`).
+
 ---
 
 ## 5. Gaps

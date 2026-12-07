@@ -1,0 +1,37 @@
+
+V1 on hasks_ford (6 seeds x 10 h, held step read from hour 4; step 0 = the ground as built, one step = +0.35000000000000003% health and blow)
+levers: CLIMB {"cleanRun":2,"climbMax":8,"fallSteps":18,"deathSteps":120,"coolPulls":10} RISKS {"careful":{"fallPm":450,"cleanPm":650,"afterDeath":"careful"},"steady":{"fallPm":250,"cleanPm":450,"afterDeath":"careful"},"bold":{"fallPm":80,"cleanPm":300,"afterDeath":"steady","breakOff":false}} readyPm 800
+held = the time-weighted step while all four hunt (to the first death), from hour 4; fourH = those hours a seed
+cell              held (mean +- sd)  drift  +-10  +-20  chg/h falls/h reach h  pulls/h  deaths wipes near(death/warned/fellAfter)  fourH  whys
+base:steady       605.7 +- 3.7      1.2  96.4   100    4.5    0.2     2.1     73.1      0     0  0 (0/0/0)                       6  {"hold":3615,"climb":757,"fall":8}
+
+pay from a held start (hour 4 to the four's end), Level XP a hunted hero-hour as a multiple of the hours table
+  base:steady       1.0351x  sd 0.015  n 6  window 6 h  seeds 1.0288 1.0564 1.0253 1.0509 1.03 1.0191
+
+gold a hunted hero-hour over the whole hunt (coin; coin + loot at the store's price, no Rares; the store bill), mean +- sd over seeds
+  base:steady       L52  coin 12456 +- 193  income 14652 +- 260  store 2750  kit share 0.19 (meal 160, drink 1311, charge 541, shot 738)  loot by band: common 526, uncommon 239, scarce 1431, other 0  n 6
+
+power moves (paired seeds): the held step at the changed power minus at base
+
+the damage the four took, each seat's share over the hunt (lane/w2-roles-rows), styles hammer, bow, mage, healer
+  base:steady       hammer 0.672  bow 0.102  mage 0.107  healer 0.119
+
+the formula readers (lane/monster-formula): per seat dps (dealt a hunted second), landed % of the swings at it, damage a swing; per kind kills/h, first wound to death (s), damage it did a kill
+  base:steady       hammer dps 17.98 land 67.2% hit 29.23 (5426.17/h) | bow dps 16.87 land 93.17% hit 50.38 (479.67/h) | mage dps 20.94 land 82.93% hit 24.78 (1019.83/h) | healer dps 9.32 land 89.18% hit 40.01 (703/h)
+                    banded_pikeman(swarm) 290.8/h 21.6 s 286 | fordsunk(brute) 121.9/h 27.6 s 399 | bannerman(warder) 34/h 29.5 s 164 | ledger_wight(caster) 89.1/h 33.3 s 1108
+                    broke off by: fall:banded_pikeman@0 4, fall:ledger_wight@2 3, fall:fordsunk@0 1
+
+what an imbuement's condition touches (lane/designer-imbue-calls, 21 section 3.2): per seat, damage dealt by the struck monster's role and taken by the blow's element, thousandths
+  base:steady       hammer dealt {"swarm":500,"brute":306,"caster":120,"warder":75} taken {"none":1000} | bow dealt {"swarm":446,"caster":275,"brute":219,"warder":60} taken {"none":1000} | mage dealt {"swarm":481,"caster":230,"brute":206,"warder":84} taken {"none":1000} | healer dealt {"swarm":384,"brute":357,"caster":185,"warder":74} taken {"none":1000}
+
+held as absolute steps (src/core/bands.js: a Level of reference strength) and sustain on the reference (04 section 3: the share of the damage taken
+that regeneration, heal spells and food covered; taken a hero-second, permille of max HP)
+  base:steady       abs 46.4 (depth 12)  free 138  spell 824  food 38  taken 23.23 pm/s
+
+the worn Traits (--traits theory, lane/traits-in-engine): by seat, each Trait's hold share of its own channel's events (rank 3; party-wide ones on every hero they reach)
+  base:steady       hammer  blows 192726, struck 218754, heals 3419 | file_breaker 0.409, tarred_through 0.296, scorched_grip 0.265, slack_water 0.24, numbed 0.165, carters_flight 0.051
+  base:steady       bow     blows 188610, struck 26800, heals 0 | slack_water 0.303, tarred_through 0.197, numbed 0.188, snuffed 0.084, carters_flight 0.061, scorched_grip 0.012
+  base:steady       mage    blows 209037, struck 50775, heals 0 | file_breaker 0.387, slack_water 0.311, tarred_through 0.232, numbed 0.178, carters_flight 0.148, scorched_grip 0.099
+  base:steady       healer  blows 131434, struck 37614, heals 109742 | rams_head 0.396, slack_water 0.317, long_rite 0.235, tarred_through 0.18, carters_flight 0.1, scorched_grip 0.015
+
+wall 52 s

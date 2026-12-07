@@ -52,6 +52,43 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   offer_send: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),   // 1091: an offer between players is a listing
   offer_decline: Object.freeze({ ...MARKET_WORDS, gone: 'Offer gone' }),
   equip: Object.freeze({ hunt_open: 'Leave the hunt to change gear' }),
+  /* An imbuement onto a worn slot (hr_imbue_apply, 1078-imbue-fee-timer.sql; src/session/imbue-intents.js): the server's reasons, in its order.
+     A bag and Storage short of the made imbuement reads as the server's counts (intent-words.js insufficient_item). */
+  imbue_apply: Object.freeze({
+    not_open: 'Imbuements are not open yet',
+    bad_imbue: 'Not an imbuement',
+    wrong_slot: 'Goes on another slot',
+    hunt_open: 'Leave the hunt to imbue',
+    no_piece: 'Wear a piece here first',
+    band_locked: 'Requires a higher Level',
+    quote_changed: 'Price changed, check it again',
+    insufficient_item: 'None held',
+    insufficient_gold: 'Not enough gold',
+  }),
+  /* A Temper rank and a re-seat on a gear slot (hr_temper_rank, hr_temper_seat: 1071-tp-im-server.sql, 1130-lever-sweep.sql;
+     src/session/temper-intents.js): the server's reasons. A bag and Storage short of the band's salts reads as the server's counts
+     (intent-words.js insufficient_item). */
+  temper_rank: Object.freeze({
+    not_open: 'Tempering is not open yet',
+    hunt_open: 'Leave the hunt to temper',
+    no_piece: 'Wear a piece here first',
+    not_seated: 'Re-seat this slot first',
+    rank_max: 'Fully tempered',
+    rank_locked: 'Requires a higher Level',
+    kits_owed: 'No Tempering Salts for this metal yet',
+    quote_changed: 'Price changed, check it again',
+    insufficient_item: 'Not enough Tempering Salts',
+    insufficient_gold: 'Not enough gold',
+  }),
+  temper_seat: Object.freeze({
+    not_open: 'Tempering is not open yet',
+    hunt_open: 'Leave the hunt to re-seat',
+    no_piece: 'Wear a piece here first',
+    nothing_to_seat: 'Nothing to re-seat',
+    already_seated: 'Already seated',
+    quote_changed: 'Price changed, check it again',
+    insufficient_gold: 'Not enough gold',
+  }),
   /* The hall's works (1099-hall-work-buy.sql hr_hall_work_buy, src/session/hall-works-intents.js). */
   hall_work_buy: Object.freeze({
     hall_incomplete: 'Finish every deed and room first',
@@ -96,6 +133,8 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   talent_auto: TALENT_WORDS,
   talent_build: TALENT_WORDS,
   talent_plan: TALENT_WORDS,
+  /* Reset (1063-level-costs.sql hr_talent_reset): the price is the server's quote, re-read when it moved */
+  talent_reset: Object.freeze({ quote_changed: 'Price changed, check it again', reset_limit: 'No more resets today', insufficient_gold: 'Not enough gold' }),
   /* A kit-trade job (1073-k1-job-slice.sql hr_trade_job_start / hr_trade_job_end): the server's own reasons, in its order. */
   trade_job: Object.freeze({
     not_open: 'Jobs are not open yet',
@@ -132,6 +171,11 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_hunt: 'No monsters to pick here',
     bad_kind: 'Monster not on this hunt',
   }),
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql): its own lines where they read better; the rules' are shared (below) */
+  hunt_equip: Object.freeze({
+    no_hunt: 'Not hunting',
+    no_change: 'Already wearing that',
+  }),
   /* Carrying supplies into a running hunt (2027-02-21-hunt-carry-in.sql hr_hunt_restock). */
   hunt_restock: Object.freeze({
     no_hunt: 'Not hunting',
@@ -139,6 +183,20 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     too_many_lines: 'Max 10 supply kinds per hunt',
     unknown_supply: 'Only food, drinks, ammo and runes',
     bad_qty: 'Carry 1 to 100,000 at a time',
+  }),
+  /* the company flame's burn (src/session/flame-intents.js); a burn past the room takes nothing (21 section 1.5) */
+  flame_burn: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    flame_full: 'Flame is full · 0 burned',
+    none_held: 'None in bag',
+    bad_item: 'Not a Remains',
+    bad_count: 'Burn 1 to 100,000 at a time',
+  }),
+  /* the stoke rule is read by every hunt's settle, so it changes while no hero of the account hunts (Security C-2) */
+  flame_stoke: Object.freeze({
+    not_open: 'Inner Flame not lit yet',
+    hunt_open: 'Not while a hero is hunting',
+    bad_rule: 'Keep full, Keep 2/3 or Off only',
   }),
   /* A named fuel in the Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn): the Hearth is in Havora's square. */
   hearth_burn: Object.freeze({
@@ -212,7 +270,7 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
   }),
   house_dummy: Object.freeze({
     quote_changed: 'Price changed, check it and try again',
-    no_home: 'Requires the Hearthside Homestead',
+    no_home: 'Needs a House (House → Deed)',
     insufficient_gold: 'Not enough gold',
     dummy_max: 'Every skill unlocked',
     already_owned: 'Already unlocked',
@@ -273,6 +331,15 @@ export const REFUSAL_WORDS = Object.freeze({
   piece_escrowed: 'Listed for sale',
   not_sellable: 'The store does not buy this',
   sell_day_cap: 'No more sales to the store today',
+  /* Carry over (1144-carry-over.sql: hr_carry_over, hr_carry_quotes) */
+  signature: 'A Signature cannot be carried over',
+  no_trait: 'No Trait to carry over',
+  lower_tier: 'Lower tier than the piece',
+  not_plain: 'Already carries a Trait',
+  no_item_level: 'Cannot take a Trait',
+  no_base: 'None in bag or Storage',
+  short_parts: 'Not enough parts',
+  carry_day_cap: 'No more carry-overs today',
   equip_slot_needed: 'Pick a slot',
   owned: 'Already taken',
   not_reachable: 'Requires the node before it',
@@ -322,10 +389,11 @@ export const REFUSAL_WORDS = Object.freeze({
   trade_too_large: MARKET_WORDS.trade_too_large,
   /* The connection and the session. */
   rate_limited: 'Too many changes, try again',
-  /* The Great Hearth (2027-01-31-inner-flame.sql hr_hearth_burn; intent-words.js adds the numbers it sent) */
+  /* The Great Hearth (hr_hearth_burn, 1155-retire-old-flame-regen.sql: no Level asked; intent-words.js adds the numbers it sent) */
   not_a_fuel: 'Not a named fuel',
   no_item: 'Not in bag',
-  flame_too_low: 'Inner Flame too low',
+  /* The company flame (hr_flame_burn): the fire stands at its room, nothing burned (the Hearth panel's own line is REFUSAL_VERB_WORDS') */
+  flame_full: 'Flame is full',
   hearth_limit: 'Daily fuel limit reached',
   hearth_busy: 'Great Hearth busy, try again soon',
   /* What gold buys in town (2027-02-27-town-shows.sql, -town-crier.sql). Every one of these leaves the purse alone. */
@@ -406,12 +474,12 @@ export const REFUSAL_WORDS = Object.freeze({
   start_kit: 'Shop doesn\'t buy starting kit',
   /* The House window (2026-11-29-house-home.sql, hr_unlock_buy) and the storage chests (hr_storage_chest_build). */
   already_owned: 'Already owned',
-  prereq_property_tier: 'Requires the next home',
+  prereq_property_tier: 'Needs a bigger home (House → Deed)',
   prereq_item: 'Requires a plan',
   unlock_daily_cap: 'Daily building limit reached',
   already_built: 'Chest already built',
   needs_previous_chest: 'Build the previous chest first',
-  needs_property_tier: 'House too small for that chest',
+  needs_property_tier: 'Needs a bigger home (House → Deed)',
   unknown_chest: 'Unknown chest',
   version_conflict: 'Hero changed, check the price and try again',
   quote_changed: 'Prices changed, check the total and try again',
@@ -435,6 +503,12 @@ export const REFUSAL_WORDS = Object.freeze({
   unknown_equip_slot: 'Wrong slot',
   not_equippable: 'Can\'t be worn',
   wrong_slot: 'Wrong slot',
+  /* an imbuement whose good is no item yet (hr_imbue_apply; the verb's own lines are REFUSAL_VERB_WORDS.imbue_apply) */
+  imbue_owed: 'Not made yet',
+  /* Temper (hr_temper_rank, hr_temper_seat; the verbs' own lines are REFUSAL_VERB_WORDS.temper_*): these read anywhere */
+  rank_max: 'Fully tempered',
+  kits_owed: 'No Tempering Salts for this metal yet',
+  nothing_to_seat: 'Nothing to re-seat',
   two_handed: 'Two-handed weapon: unequip the off-hand first',
   would_confiscate: 'Hero busy, stop it first',
   /* Services. A bought hunting block (1058-hunting-blocks.sql hr_time_buy): stamina_full = a full day of blocks is already banked. */
@@ -506,6 +580,14 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
+  training_open: 'Stop training to change gear',
+  hunt_weapon_type: 'Same weapon type only while hunting',
+  hunt_role: 'Changes your role, swap in town',
+  hunt_vitals: 'Lowers max health or mana, swap in town',
+  hunt_ammo: 'Ammo stays as it is while hunting',
+  hunt_take_off: 'Take gear off in town',
+  equip_pending: 'Already going on',
   no_ground: 'Hunt not open yet',
   hunts_paused: 'Hunts paused, try again soon',
   no_stamina: 'No stamina left',
@@ -678,6 +760,7 @@ export const REFUSAL_WORDS = Object.freeze({
   already_held: 'Task already held',
   bad_order: 'Each slot once in the order',
   bad_weight: 'Pick heavy, medium or light',
+  ask_gone: 'Offer gone', // a party tally card answered, expired, or its party changed (1177-tally-party.sql)
   /* Older features a server body can still answer with. */
   on_cooldown: 'On cooldown',
   not_yet: 'Not yet, try again later',

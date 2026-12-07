@@ -331,6 +331,11 @@ async function makeServer(second = 'melee_dps') {
       t.xp += mis[i].levelXp - before[i].xp; t.gold += mis[i].gold - before[i].gold;
       for (const e of c.tl.hunt_events || []) if (e.type === 'kill' && e.u === before[i].unit) t.kills++;
     }
+    /* A DEATH SENDS ONLY THAT HERO HOME (lane/bag-full-party, hunt-sessions.js ENDS_ALONE): Bram walks home after the fallen tank, his own
+       Leave at the instant the server has settled to, so the scene's hunt still ends for the page and its town is judged */
+    if (S.killed && mis[0].unitId === null && mis[1].unitId !== null && !mis[1].huntSession.leaveAtMs) {
+      mis[1].huntSession = Object.assign({}, mis[1].huntSession, { leaveAtMs: srv.inst.settled_to_ms });
+    }
     if (mis.every((m) => m.unitId === null)) { S.ended = true; S.endedAt = shift(srv.inst.settled_to_ms); }
   };
   for (let t = T0 + TICK_MS; t <= back(Date.now()); t += TICK_MS) srv.commit(t);
@@ -374,7 +379,7 @@ async function makeServer(second = 'melee_dps') {
     Object.assign(h.instance, { id: srv.inst.id, kind: 'party', settled_to: iso(shift(srv.inst.settled_to_ms)) });
     if (S.ended) {
       h.ended = true;
-      Object.assign(h.session, { phase: 'ended', ended_at: iso(S.endedAt), end_reason: slot === 0 ? 'died' : 'party_member_died' });
+      Object.assign(h.session, { phase: 'ended', ended_at: iso(S.endedAt), end_reason: slot === 0 ? 'died' : 'left' });
       e.state.active_kind = 'idle'; e.state.active_id = null;
     }
     e.party = { id: PARTY, max: 2, hunt: HUNT, open: false, self: unit(slot), leader: unit(0), self_seat: slot, leader_seat: 0,

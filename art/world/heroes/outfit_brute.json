@@ -53,9 +53,43 @@
         "n": 5,
         "w": 5
       }
+    },
+    {
+      "name": "attack",
+      "fps": 10,
+      "loop": false,
+      "hit": 3,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "death",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "corpse",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1,
+        "e": 1,
+        "n": 1,
+        "w": 1
+      }
     }
   ],
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from prototypes/hunt-sim-assets/brute (PixelLab style-1, 2026-10-15) by tools/world-art/port-hunt-sim.mjs: eight facings, foot anchor moved onto the class anchor by whole pixels. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn.",
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from prototypes/hunt-sim-assets/brute (PixelLab style-1, 2026-10-15) by tools/world-art/port-hunt-sim.mjs: eight facings, foot anchor moved onto the class anchor by whole pixels. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (hit, attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn.",
   "pixellab": {
     "idle": {
       "tool": "animate_object",
@@ -119,6 +153,18 @@
         "e": "art/world-src/gen-2026-11-08b/outfit_brute-hit/hit/east lay 0 1 2 3 4",
         "n": "art/world-src/gen-2026-11-08b/outfit_brute-hit/hit/north lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-08b/outfit_brute-hit/hit/west lay 0 1 2 3 4"
+      },
+      "attack": {
+        "s": "art/world-src/gen-2026-12-05/b40-batch/brute-attack/south lay 0 1 3 4 6 8",
+        "e": "art/world-src/gen-2026-12-05/b40-batch/brute-attack/east lay 0 2 4 6 7 8",
+        "n": "art/world-src/gen-2026-12-05/b40-batch/brute-attack/north lay 0 2 4 6 7 8",
+        "w": "art/world-src/gen-2026-12-05/d3-attacks/brute/west/t1 lay 0 2 3 4 6 8"
+      },
+      "death": {
+        "s": "art/world-src/gen-2026-12-05/b40-batch/deaths/brute-death-south/south lay 0 2 4 6 7 8",
+        "e": "art/world-src/gen-2026-12-05/b40-batch/deaths/brute-death-east/east lay 0 2 4 6 7 8",
+        "n": "art/world-src/gen-2026-12-05/b40-batch/deaths/brute-death-north/north lay 0 2 4 6 7 8",
+        "w": "art/world-src/gen-2026-12-05/b40-batch/deaths/brute-death-west/west lay 0 2 4 6 7 8"
       }
     }
   }

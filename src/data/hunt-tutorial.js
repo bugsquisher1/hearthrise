@@ -25,7 +25,7 @@
 //                { skill, work } the skill and its recipe, { task } Tamsin's task
 //     hooks      the ring hooks the card's way needs that the client does not carry yet (lane 2 adds them); the
 //                card shows without them. Tokens: {store} (the store rune B5 names), {slot} (the card's bar slot),
-//                {other} (another hero's strip slot), {fuel} (the fuel stack the Hearth card names), {spell} (the rune spell "A spell costs runes" offers),
+//                {other} (another hero's strip slot), {spell} (the rune spell "A spell costs runes" offers),
 //                {shot} (the ammo stack "Nothing to shoot" names)
 //     inWindow   the words once the card shows INSIDE its window (it no longer says "open X")
 //     when       the facts the card needs to be on the hero's way (all of them); unmet = passed by
@@ -38,6 +38,7 @@
 //     knowledge  a lesson a second hero is not asked again (another hero on the account past KNOWN_LEVEL)
 //     gotIt      the card finishes on its Got it press (`read`); without it a `read` card is read on sight
 //     holdOpen   under the hunt bar it keeps its words: never folds to a bare title (the title alone says nothing: "Cash in")
+//     paced      it waits for its own moment on the hunt's clock (hunt_for), so a Got it on the card before never quiets it for the visit
 //     text       may name a bar slot as {slot:<item id>}: cardFor() writes the server's slot there; a card with
 //                a word builder (SAY) is stated from the facts, and one that cannot be stated truly is passed by
 //     done       a fact kind (FACTS), or { kind: 'any', of: [...] }
@@ -71,7 +72,7 @@
 import { WEIGHT_FOR_ROLE } from './hunt-roles.js';
 import { HUNT_INDEX } from './hunts.js';
 import { HUNT_GROUNDS, OPEN_GROUNDS } from './hunt-grounds.js';
-import { END_ORDER, STAMINA_LOW_MIN } from './hunt-sessions.js';
+import { END_ORDER, STAMINA_LOW_MIN, BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 import { nextUnlock } from './skill-unlocks.js';
 import { reachableSources } from './catalogue-coherence.js';
 import { SKILLS_DEF } from './skills.js';
@@ -90,7 +91,6 @@ import { CONSUMABLES } from './consumables.js';
 import { RUNE_FAMILIES } from './runes.js';
 import { ROLE_DEFAULTS, ACTION_SET_LIMITS } from './rule-subjects.js';
 import { START_EQUIPMENT, START_BAR } from './start-kit.js';
-import { HEARTH_FUELS } from './hearth.js';
 import { RECRUITS } from './recruits.js';
 import { manyName } from './plurals.js';
 import { DANGER_GROUNDS, DEPTHS } from './danger.js';
@@ -127,7 +127,8 @@ export const TUTORIAL_ANCHORS = Object.freeze({
   characters: anchor('the character strip\'s Character list (a phone: Heroes, then its sheet\'s), then Create hero on the characters screen', 'characters'),
   /* THE ROADS (lane/first-hour-rewrite): the Character window's Talents tab (shown only while the server sends the `talents` section), then Spend as suggested */
   talents: anchor('the Character window\'s Talents tab (src/shell/windows/character/talents.js), its icon, the Talents tab, then Spend as suggested', 'character', true, 'talents'),
-  strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab'),
+  /* ...shown inside All characters too, where the recruits arrive (recruits-pane.js), its ring on the strip's tab (newcomer audit 2026-12-05) */
+  strip: anchor('the character strip (src/app/character-strip.js), another hero\'s tab', 'characters'),
 });
 
 /** The window `card`'s controls live in (its card shows inside it while open), or null. */
@@ -148,7 +149,7 @@ export function coachIcon(card, open) {
   return a && a.icon && !open(a.window) ? a.window : null;
 }
 
-const MORE = ['ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen'];
+const MORE = ['ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
 /* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
@@ -199,8 +200,8 @@ const SPENDING_FOOD = Object.freeze({ kind: 'eating_fast', n: FOOD_LESSON_EATS, 
 /* "Cook more before it runs out" waits for food that WILL run out (QA pass 14: it came at the first meal, 149 of 150 left): the own food this hunt
    eats lasts under FOOD_LOW_MIN at the hunt's own rate, read over at least FOOD_LESSON_EATS meals (an hour is time to cook a batch in town). */
 const FOOD_LOW_MIN = 60;
-/* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100). */
-const BAG_NEAR_FULL = 0.8;
+/* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100: hunt-sessions.js BAG_NEAR_FULL_PM, the one line). */
+const BAG_NEAR_FULL = BAG_NEAR_FULL_PM / 1000;
 /* "Drink your own juice" waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
    lane/b-core-loop-20h, played: a sword hero carrying Turnip Juice drank ONE store juice in twelve hours, and the card
    sat over the town's What next line for two days; a Mage buys about 35 an hour, 10 is under twenty minutes of hers). */
@@ -209,17 +210,18 @@ const JUICE_BOUGHT = 10;
    8 -> 7 (designer 2026-10-28, lane/b-first-hour): on the 10-25 curve Level 8 is about two hours in, so the day-one goals
    sat unseen through a first evening; Level 7 is about 40 minutes, the Thicket's first half hour. */
 const DAY_ONE_LEVEL = 7;
-/* The fuel a hero carries before the Hearth card asks it to burn some: the Cellar's quarter hour leaves about a dozen
-   (9 Bones and 3 Lamp Jelly a fresh kit hero, forest-cave --play), the Thicket about 160 Bones an hour. */
-const FUEL_CARD_AT = 10;
-/* The everyday fuels a hero at Inner Flame 1 can burn (hearth.js HEARTH_FUELS: Bones and the family fuels). */
-const FIRST_FUELS = Object.freeze(HEARTH_FUELS.filter((x) => x.req <= 1).map((x) => x.item));
 /* A job's kit recipe row by its face (src/data/trades.js KIT_RECIPES): the lowest band's, the one a new hero works first. */
 const jobFor = (item) => KIT_RECIPES.filter((r) => faceOf(r.kind, r.band) === item).sort((a, b) => a.band - b.band)[0] || null;
 /* Eat on time: Configure action's − and + move an HP condition in 5% steps (configure-action.js nudge), and the card
    never asks a hero to eat below the designer's 50%. */
 const PCT_STEP = 5, EAT_FLOOR_PCT = 50;
 const IN_TOWN = { kind: 'in_town' }, HUNTING = { kind: 'hunting' };
+/* THE FIRST SEWER HUNT'S BEATS (lane/teach-first-hunt): in a party, in the Sewer, `s` seconds into the hunt by the server's clock */
+const SEWER = 'millrace_sewer';
+const SEWER_AT = (s) => [{ kind: 'in_party' }, { kind: 'hunt_for', hunt: SEWER, min: s * 1000 }];
+/* ...and the three that wait for the moment they matter (02-architecture 8b.5: six cards in four minutes read as a tour): in a party,
+   hunting, the first time the hero's Target or Distance leaves its role's default (the server's setting), or the party first falls back */
+const AT_MOMENT = (fact) => [{ kind: 'in_party' }, HUNTING, fact];
 /* WHAT THE FIRST TWO HUNTS DON'T NEED WAITS (panel 2026-11-01: eighteen cards before the second hunt, boredom peaking at "Decide
    once"): the Thicket is where a hero has time to read, and the second return is when a bag has something to decide about. */
 const THICKET_BEHIND = { kind: 'been', hunt: THICKET };
@@ -281,6 +283,8 @@ const NEXT_ACTION = Object.freeze({
   tamsin_pays: t('coach.next_tamsin_pays'),
   harvest_juice: t('coach.next_harvest_juice'),
   bless_paid: t('coach.next_bless_paid'),
+  /* the first Sewer hunt's lessons (lane/teach-first-hunt): what each asks of the player is to hunt on with the party */
+  ...Object.fromEntries(['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away'].map((id) => [id, t('coach.next_sewer')])),
 });
 
 export const HUNT_TUTORIAL = Object.freeze([
@@ -325,13 +329,38 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hunt_topbar', IN_TOWN, { holdOpen: true, when: [HUNTING, UNDER_THICKET, { kind: 'tally_counted', task: RATS.id }] }),
   /* ── Reactive cards that interrupt the chain (after the first-minute cards, so the shell's "passed" rule never
      replays one of those). Each starts on its own fact and explains what just happened. ── */
+  /* ── THE FIRST SEWER HUNT TEACHES THE GAME (Tyler 2026-12-06, played: "boring stand-and-watch"; lane/teach-first-hunt, the designer's beats).
+     The party's first hunt is where every hero's job, the Target, the Distance, the bars and the analyzer all mean something, so it is
+     taught there, one card at a time, each on the hunt's own clock (SEWER_AT: the server's hunt time) so a beat lands about once a minute
+     and the analyzer's waits for its per-hour numbers. Nothing pauses: the hunt is the server's, and on Steady the party falls back before a
+     death, so reading is safe. Each card is read once for the account (Got it), never a wall, and a card it cannot say truly is passed by
+     (SAY). Reactive, so they interrupt the chain only while the party hunts the Sewer; the chain's own cards wait behind them. ── */
+  step('sewer_party', t('coach.sewer_party_title'), t('coach.sewer_party_any'),
+    'world', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(0), hooks: ['[data-hs-widget="party"]'] }),
+  step('sewer_target', t('coach.sewer_target_title'), t('coach.sewer_target_any'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'target_changed' }), hooks: ['.hb-pl-row.is-target select'] }),
+  step('sewer_distance', t('coach.sewer_distance_title'), t('coach.sewer_distance'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'distance_changed' }), hooks: ['[data-coach-hook="distance"]'] }),
+  step('sewer_bar', t('coach.sewer_bar_title'), t('coach.sewer_bar'),
+    'action_bar', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(120) }),
+  step('sewer_bars', t('coach.sewer_bars_title'), t('coach.sewer_bars_any'),
+    'strip', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(180), hooks: ['.char-tab[data-slot="{other}"]'] }),
+  /* WHO THE MONSTERS GO AFTER (Tyler 2026-12-06: "mobs are always going after the healer, players need to understand WHY"): no threat meter
+     (targeting.js), a shooter on the farthest hero (shooters.js), so the healer at Distance 5 is the kobolds' mark. The options, on the real controls. */
+  step('sewer_aggro', t('coach.sewer_aggro_title'), t('coach.sewer_aggro'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: AT_MOMENT({ kind: 'fell_back' }), hooks: ['[data-coach-hook="distance"]'] }),
+  /* the per-hour rows wait 10 minutes (hud.an_later), so the card does too: it speaks once the numbers it names are on screen */
+  step('sewer_analyzer', t('coach.sewer_analyzer_title'), t('coach.sewer_analyzer'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
+  step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
+    'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
      in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
      section). Got it hides it: the Talents tab keeps the count, and a standing "Spend as suggested" rule is owed (20 section 3.3). */
   step('talent_point', t('coach.talent_point_title'), t('coach.talent_point'),
     'talents', orGotIt({ kind: 'talents_spent' }), { reactive: true, gotIt: true, when: [{ kind: 'level_at', at: 2 }, { kind: 'talents_left' }],
       inWindow: t('coach.talent_point_in'),
-      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-suggested"]:not([disabled])'] }),
+      hooks: ['[data-hs-win="character"] .hw-tab[data-tab="talents"]', '[data-hs-win="character"] [data-hs-act="tl-auto"]:not([disabled])'] }),
   /* THE DANGER SCALE, ONCE (02 package 3; 12-targets 2.6: the player sees only "Depth N of 20"): the first hunt on a ground the scale opens on */
   step('depth', 'Depth', t('coach.depth'),
     'hud_vitals', READ, { reactive: true, knowledge: true, gotIt: true, when: [HUNTING, { kind: 'on_scale' }] }),
@@ -397,15 +426,6 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('storage', 'Bag nearly full',
     'Deposit stacks in Storage',
     'storage', { kind: 'any', of: [READ, { kind: 'stored_stack' }] }, { reactive: true, gotIt: true, when: [{ kind: 'bag_full' }] }),
-  /* THE HEARTH, TAUGHT (designer 2026-10-28, lane/b-first-hour): Inner Flame was named only in a bracket of the Sell
-     card, so no hero was ever asked to fuel the Hearth. In town with a stack of fuel and no Inner Flame XP yet, the
-     card names the stack and rings it in the bag, then its Burn all. Finished by the server's Inner Flame XP. */
-  step('fuel_hearth', 'Feed the Hearth',
-    'Bag → Bones → Burn all',
-    'inventory', { kind: 'skill_xp', skill: 'inner_flame' }, { reactive: true, when: [IN_TOWN, { kind: 'fuel_held', n: FUEL_CARD_AT }],
-      inWindow: 'Press Bones, then Burn all',
-      /* while the walk and the burn run (no XP yet) the ring rests: pressing Burn all again only says it is running */
-      hooks: ['[data-hs-win="inventory"]:not(:has(.hw-burying.is-on)) .hw-pocket[data-item="{fuel}"]', '[data-hs-win="inventory"]:not(:has(.hw-burying.is-on)) .hw-pick[data-item="{fuel}"] [data-hs-act="primary"]'] }),
   /* DEFENSE THAT NEVER TRAINS (designer 2026-10-28): it rises only from blows taken in armor or behind a shield
      (Tyler 2026-10-18; core/vitals.js wearsArmour). The kit's Practice Shield trains it, but a hero who took up a staff,
      a bow, the hatchets or the club wears nothing that counts. In town with nothing worn that counts (its first-minute
@@ -656,6 +676,9 @@ function canShoot(f) {
   return ids.some((id) => !!id && shootsItem(f.role, ITEMS[id]) && (f.carried[id] > 0 || (Array.isArray(f.store) && f.store.some((r) => r && r.partner === id))));
 }
 const heroesOn = (f) => (Array.isArray(f.roster) ? f.roster.filter((h) => h && Number.isInteger(h.slot)) : null);
+/* The party's seats whose role a lesson can name (the server's seats: { name, role }), in seat order */
+const SEAT_ROLES = Object.freeze(['tank', 'melee_dps', 'ranger', 'mage', 'healer']);
+const sewerSeats = (f) => (Array.isArray(f.partySeats) ? f.partySeats.filter((s) => s && s.name && SEAT_ROLES.includes(s.role)) : []);
 /* The account's other heroes playing and outside this hero's party (the roster's names against the server's seat names), or null while
    either is unknown. A HUNTING HERO IS ONE OF THEM (QA pass 16 B: the recruits gathered on a recruit's tab and left the first hero, out
    hunting, alone): it is invited all the same and joins at the next Start (1051-company-start.sql, the planned seat), and once planned in
@@ -796,6 +819,8 @@ const FACTS = Object.freeze({
   carries: (p, f) => known(f.carried, (c) => c[p.item] >= (p.n || 1)),
   rune_unowned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) !== null : null),
   rune_owned: (p, f) => (Array.isArray(f.slots) && f.carried ? runeless(f) === null : null),
+  target_changed: (p, f) => (f.targetMode && ROLE_DEFAULTS[f.role] ? f.targetMode !== ROLE_DEFAULTS[f.role].tmode : null),
+  distance_changed: (p, f) => (Number.isInteger(f.distance) && ROLE_DEFAULTS[f.role] ? f.distance !== ROLE_DEFAULTS[f.role].dist : null),
   stance_changed: (p, f) => (f.stance && ROLE_DEFAULTS[f.role] ? f.stance !== ROLE_DEFAULTS[f.role].stance : null),
   /* this hunt, as the analyzer counts it */
   drank: (p, f) => known(used(f, 'drink'), (r) => r.length > 0),
@@ -816,8 +841,6 @@ const FACTS = Object.freeze({
   /* another card the player has read (Got it, or on screen long enough) */
   card_read: (p, f) => (f.read instanceof Set ? f.read.has(p.card) : null),
   unarmoured: (p, f) => known(f.armoured, (a) => a === false),
-  /* the bag holds at least `n` of the fuels Inner Flame 1 burns (Bones and the family fuels) */
-  fuel_held: (p, f) => known(f.bag, (b) => FIRST_FUELS.reduce((n, id) => n + (Number(b[id]) || 0), 0) >= p.n),
   upgrades: (p, f) => known(f.upgrades, (u) => u.length > 0),
   upgrades_none: (p, f) => known(f.upgrades, (u) => u.length === 0),
   bag_full: (p, f) => (f.stacks == null || !f.bagCap ? null : f.stacks >= Math.ceil(f.bagCap * BAG_NEAR_FULL)),
@@ -844,6 +867,10 @@ const FACTS = Object.freeze({
   heroes: (p, f) => known(heroesOn(f), (h) => h.length >= p.atLeast),
   own_hero_in_town: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.open === true && x.hunting === false)),
   partied: (p, f) => f.inParty === true || f.partied === true,
+  /* in a party of 2+ now (the server's seats) */
+  in_party: (p, f) => f.inParty === true,
+  /* hunting `hunt` for at least `min` ms of the server's hunt time (the analyzer's session clock) */
+  hunt_for: (p, f) => f.huntId === p.hunt && known(f.huntMs, (ms) => ms >= p.min),
   /* THE COMPANY IN ONE PARTY (lane/first-hour-rewrite, played 2026-11-23: after the first invite the card moved on and two recruits stood in
      town): an own hero the roster shows playing, in town and outside this hero's party (`partyNames`, the server's seats), or none left */
   own_hero_out: (p, f) => known(outsideParty(f), (o) => o.length > 0),
@@ -851,8 +878,9 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0),
-  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0),
+  /* a point to tell about: one left, or "Spend as suggested" on (lane/talents-ux, QA pass 18 P2-1); spent: none left with the rule off */
+  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || tl.auto === true),
+  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0 && tl.auto !== true),
   /* THE DANGER SCALE (the `danger` section; `falls` the newest hunt's report). A ground the scale opens on is a DANGER_GROUNDS row */
   /* no `danger` section is the tier path (danger-sections.js: null, none), so a hunt with none is off the scale */
   on_scale: (p, f) => !!f.huntId && !!scaleHunt(f),
@@ -866,9 +894,9 @@ const FACTS = Object.freeze({
   /* a press the shell recorded (Got it), or a reactive card on screen long enough to read */
   read: (p, f, c) => (f.read instanceof Set ? f.read.has(c.id) : null),
 });
-const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], skill_xp: ['skill'], trade_xp: ['trade'],
+const PARAMS = Object.freeze({ card_read: ['card'], tally_counted: ['task'], tally_idle: ['task'], tally_paid_for: ['task'], in_hunt: ['hunt'], hunt_for: ['hunt', 'min'], lesson_time: ['hunt'], enter: ['hunt'], been: ['hunt'], not_elsewhere: ['hunt'], unlock: ['hunt'], level_at: ['at'], skill_xp: ['skill'], trade_xp: ['trade'],
   tally_taken: ['task'], hunt_age: ['min', 'past'], pull: ['ground', 'pocket'], eaten_at_least: ['n'], eating_fast: ['n', 'perHour'], food_low: ['min', 'n'], heroes: ['atLeast'], drink_slot: ['item'],
-  carries: ['item'], wields: ['item'], kills: ['atLeast'], fuel_held: ['n'], bought_drinks: ['n'] });
+  carries: ['item'], wields: ['item'], kills: ['atLeast'], bought_drinks: ['n'] });
 
 /* One fact as true / false / null; `any` is true once one is, null when none is and one is unknown. */
 function judge(d, f, c) {
@@ -896,7 +924,7 @@ export function validate(rows = HUNT_TUTORIAL) {
     }
     if (!FACTS[d.kind]) return bad(where + ' kind ' + d.kind + ' is unknown');
     for (const k of PARAMS[d.kind] || []) if (d[k] === undefined) bad(where + ' ' + d.kind + ' needs ' + k);
-    if (['enter', 'been', 'not_elsewhere', 'unlock', 'lesson_time', 'in_hunt'].includes(d.kind) && !HUNT_INDEX[d.hunt]) bad('hunt ' + d.hunt + ' is not in hunts.js');
+    if (['enter', 'been', 'not_elsewhere', 'unlock', 'lesson_time', 'in_hunt', 'hunt_for'].includes(d.kind) && !HUNT_INDEX[d.hunt]) bad('hunt ' + d.hunt + ' is not in hunts.js');
     if (d.kind === 'hunt_age' && !HUNT_INDEX[d.past]) bad('hunt ' + d.past + ' is not in hunts.js');
     if (d.kind === 'kills' && d.atLeast !== 1) bad('kills: the server only tells the first kill (Level XP > 0), so atLeast must be 1');
     if (d.kind === 'ended' && !END_ORDER.includes(d.reason)) bad('end reason ' + d.reason + ' is not in END_ORDER');
@@ -1064,8 +1092,8 @@ const SAY = Object.freeze({
     /* the first rune spell the worn weapon casts that THIS hero can cast now, whose family the store sells, and an empty slot to put it in.
        CAST NOW (retention dive 2026-11-20, dead moment E: every sword-and-shield hero was told to slot Frost Slam, Melee 12 and party only):
        its unlock reached on the server's skills (underUnlock, unknown = locked) and its party rule met where the hero stands (partyOnly, the
-       engine's own reading; an `alone` row only alone). None: the card is passed by. */
-    const castsNow = (x) => !underUnlock(f, x) && (!partyOnly(x, f.role) || f.inParty === true) && (!x.alone || f.inParty !== true);
+       engine's own reading). None: the card is passed by. */
+    const castsNow = (x) => !underUnlock(f, x) && (!partyOnly(x, f.role) || f.inParty === true);
     const a = f.discipline ? Object.values(ABILITIES).find((x) => x.active && x.rune && x.disciplines.includes(f.discipline) && castsNow(x)) : null;
     const st = a && Array.isArray(f.store) ? f.store.find((r) => r && r.partner === a.rune) : null;
     /* the first empty slot: a gap in the bar the server shows, else the one after its last (20 slots, ACTION_SET_LIMITS) */
@@ -1116,7 +1144,10 @@ const SAY = Object.freeze({
   },
   /* unstated until the server's recruit press is ready (never a card on a guess): its count in the words */
   more_heroes: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.more_heroes', { count: f.recruits.count }) } : null),
-  talent_point: () => ({ text: t('coach.talent_point'), textIn: t('coach.talent_point_in') }),
+  /* with "Spend as suggested" on the point is already spent: the card says so and where to see it (lane/talents-ux, QA pass 18 P2-1) */
+  talent_point: (f) => (f.talents && f.talents.auto === true
+    ? { text: t('coach.talent_point_auto'), textIn: t('coach.talent_point_auto_in') }
+    : { text: t('coach.talent_point'), textIn: t('coach.talent_point_in') }),
   /* "Depth 4 of 20", the HUD's own words for the server's step (`depth`: src/session/danger-sections.js depthOf over the `danger` section) */
   depth: (f) => {
     const d = scaleHunt(f) && f.depth && Number.isInteger(f.depth.depth) ? f.depth : null;
@@ -1130,11 +1161,29 @@ const SAY = Object.freeze({
     const o = (outsideParty(f) || []).find((x) => x.name);
     return o ? { text: t('coach.party_own', { name: o.name }), other: o.slot } : null;
   },
-  fuel_hearth: (f) => {
-    /* the bag's biggest first-rung fuel stack: the one the card rings and names */
-    const top = f.bag ? FIRST_FUELS.map((id) => [id, Number(f.bag[id]) || 0]).sort((a, b) => b[1] - a[1])[0] : null;
-    if (!top || !(top[1] > 0) || !name(top[0])) return null;
-    return { text: t('coach.fuel_hearth', { fuel: name(top[0]) }), textIn: t('coach.fuel_hearth_in', { fuel: name(top[0]) }), fuel: top[0] };
+  /* THE FIRST SEWER HUNT (lane/teach-first-hunt): each beat names the party's own heroes from the server's seats, or is passed by */
+  sewer_party: (f) => {
+    const seats = sewerSeats(f);
+    if (!seats.length) return null;
+    const me = seats.find((s) => s.name === f.name);
+    const others = seats.filter((s) => s !== me).map((s) => t('coach.sewer_role_' + s.role, { name: s.name }));
+    const lead = me ? [t('coach.sewer_you_' + me.role)] : [];
+    return { text: t('coach.sewer_party', { roles: listed([...lead, ...others]) }) };
+  },
+  /* only for a hero that follows (the engine: a follower hits the monster the fight's leader is on) and only while a tank sits in the party */
+  sewer_target: (f) => {
+    const tank = sewerSeats(f).find((s) => s.role === 'tank' && s.name !== f.name);
+    return { text: tank && f.targetMode === 'follow' && f.role !== 'tank' ? t('coach.sewer_target', { tank: tank.name }) : t('coach.sewer_target_any') };
+  },
+  /* another hero's tab: the healer's first (the bar that matters most to a party), else any other seat on this account's strip */
+  sewer_bars: (f) => {
+    const hs = heroesOn(f) || [];
+    const seats = sewerSeats(f).filter((s) => s.name !== f.name).sort((a, b) => Number(b.role === 'healer') - Number(a.role === 'healer'));
+    for (const s of seats) {
+      const h = hs.find((x) => x.name === s.name && x.slot !== f.self);
+      if (h) return { text: t('coach.sewer_bars', { name: s.name }), other: h.slot };
+    }
+    return null;
   },
   harvest_juice: (f) => {
     const juice = jobFor('turnip_juice');
@@ -1193,7 +1242,7 @@ export function cardFor(card, facts) {
   const item = card.ring && card.ring.item;
   const barSlot = Number.isInteger(said.barSlot) ? said.barSlot : item && at(item) >= 0 ? at(item) : null;
   const hooks = (card.hooks || []).map((h) => h.replace('{store}', said.store || '').replace('{other}', said.other === undefined ? '' : String(said.other))
-    .replace('{slot}', barSlot === null ? '' : String(barSlot)).replace('{fuel}', said.fuel || '').replace('{spell}', said.spell || '').replace('{shot}', said.shot || ''));
+    .replace('{slot}', barSlot === null ? '' : String(barSlot)).replace('{spell}', said.spell || '').replace('{shot}', said.shot || ''));
   const textIn = said.textIn || card.inWindow || null;
   /* `said.anchor`: the words moved on to another surface (Klappa's Klub: from the bench to the bag), so the ring goes with them */
   return Object.freeze({ ...card, ...(said.title ? { title: said.title } : {}), ...(said.anchor ? { anchor: said.anchor } : {}), ...(said.ring ? { ring: Object.freeze(said.ring) } : {}), text: slotted(text), barSlot, goal: Number.isFinite(said.goal) ? said.goal : null, textIn: textIn && slotted(textIn), hooks: Object.freeze(hooks) });

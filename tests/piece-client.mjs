@@ -11,7 +11,7 @@
 // ci-run: node tests/piece-client.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate
 //
-// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js
+// mutant-anchors: src/session/piece-sections.js src/session/piece-intents.js src/shell/piece-words.js src/shell/windows/away.js src/shell/share-card.js src/core/upgrade-pick.js supabase/functions/hr-accrue/company-wear.js src/shell/widgets/upgrade-line.js src/session/item-sections.js src/shell/windows/item-tip.js src/shell/windows/inventory/doll.js src/session/tower-sections.js src/session/tower-intents.js src/shell/windows/tower-chest.js src/shell/widgets/bits.js
 // mutant-writes-tree: no — every mutant is planted into a temp copy of src (tests/_pure-guard.mjs planted)
 //
 //   PC-1  THE READERS (src/session/piece-sections.js): dark (no section) reads null and nothing; lit, a row reads as the server sent it, a
@@ -35,13 +35,23 @@
 //   PC-7  A SETUP SAYS ITS PIECE WAS SOLD (item-sections.js presetsOf, 1074-setup-pieces.sql): a setup's pieces read as the server sent them
 //         (a malformed id dropped) and its `gone` slots only among them; a setup with none reads neither; piece_gone and the Setups line's
 //         label have words
+//   PC-8  ONE PRICE FOR A PIECE (QA pass 18 P2-6: a Rare's card said "The shop pays 27 gp each", its Sell 15,109): the doll's card
+//         (doll.js dollTip through item-tip.js) for a free piece and for a worn one says the section's `sell`, the price the Sell press
+//         sends and hr_piece_sell pays, never the shop's bid on a plain stack of its base; a piece the store buys none of names no
+//         price; CONTROL: a plain stack still reads the shop's bid each
+//   PC-9  THE CHEST'S SIGNATURE IN THE BROWSER (1163-chest-signatures.sql): a key row reads the Signatures its lock finds as the server sent
+//         them (a malformed row dropped, none while dark); the open's answer names each key's Signature and its piece (a malformed name
+//         or a piece with no Signature reads none); a Signature's card names its own home (a chest piece the chest); the reveal rises the found piece's base (an outfit still leads), the loot leads with
+//         its name and "Signature", the key's tip lists each at the server's chance; a piece found at the chest says the chest, no depth
+//   PC-10 NO CARRY OVER ON A SIGNATURE (doll.js pieceFitHtml, carriesOver): its slot-line row offers Equip and Sell, never the Carry over
+//         the server refuses it; a Rare's row keeps all three
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { runPureGuard } from './_pure-guard.mjs';
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222', C = '33333333-3333-4333-8333-333333333333';
-const D = '44444444-4444-4444-8444-444444444444', E = '55555555-5555-4555-8555-555555555555';
+const D = '44444444-4444-4444-8444-444444444444', E = '55555555-5555-4555-8555-555555555555', F = '66666666-6666-4666-8666-666666666666';
 const NOW = 1_800_000_000_000;
 const row = (id, o) => Object.assign({ id, base: 'steel_platebody', slot: 'body', rarity: 'rare', traits: [{ id: 'first_rank', rank: 1 }], signature: null, il: 60,
   ground: 'muster_barrows', depth: 3, found_by: 0, session: 's1', at_ms: NOW - 60000, worn: null, escrow: null, sell: 26184 }, o);
@@ -182,6 +192,95 @@ async function pure(base) {
   if (!rare || JSON.stringify(rare.pieces) !== JSON.stringify({ body: A }) || JSON.stringify(rare.gone) !== '["body"]') out.push('PC-7 a setup with a sold piece reads ' + JSON.stringify(rare && { pieces: rare.pieces, gone: rare.gone }));
   if (!plain || Object.keys(plain.pieces).length || plain.gone.length) out.push('PC-7 a setup with no piece reads ' + JSON.stringify(plain && { pieces: plain.pieces, gone: plain.gone }));
   if (!RW.REFUSAL_WORDS.piece_gone || !TX.hasText('prep.piece_sold')) out.push('PC-7 piece_gone or the line\'s label has no words');
+
+  /* PC-8 */
+  const DL = await u('src/shell/windows/inventory/doll.js');
+  const shopCs = csOf({ pieces: { pieces: SECTION.pieces.concat([row(F, { sell: null })]), sell_left: 19 }, equipment: { body: 'steel_platebody' },
+    shop: { offers: [], bids: { steel_platebody: 27 } } });
+  const tipOf = (attrs, action) => {
+    const tip = { innerHTML: '', at: {}, className: '', style: {}, offsetWidth: 200, offsetHeight: 100, classList: { add() {}, remove() {}, contains: () => false },
+      getAttribute(k) { return this.at[k] ?? null; }, setAttribute(k, v) { this.at[k] = String(v); } };
+    const doc = { documentElement: { classList: { contains: () => false } }, querySelector: (s) => (s === '.hw-tip' ? tip : null), createElement: () => tip,
+      body: { appendChild() {} }, defaultView: { innerWidth: 1440, innerHeight: 900 } };
+    const el = { getAttribute: (k) => attrs[k] ?? null, getBoundingClientRect: () => ({ left: 600, right: 640, top: 100 }), contains: () => false, closest: () => null };
+    DL.dollTip({ doc }, { cs: shopCs, eq: { body: 'steel_platebody' }, sc: { slot: 'body' } }, el, action);
+    return (tip.innerHTML.match(/<small>Value<\/small>([^<]*)/) || [])[1] || null;
+  };
+  /* the slot line's row for a free piece (what a hover on it shows), the worn piece's slot, and a piece the store buys none of */
+  const freeTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': B }, 'fit-row');
+  if (freeTip !== 'The shop pays 39,276 gp') out.push('PC-8 a free piece\'s card says ' + JSON.stringify(freeTip) + ', its Sell sends 39,276 (the base\'s stack bid is 27)');
+  const wornTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': A, 'data-slot': 'body' }, 'slot');
+  if (wornTip !== 'The shop pays 26,184 gp') out.push('PC-8 a worn piece\'s card says ' + JSON.stringify(wornTip) + ', the server prices it 26,184');
+  const noneTip = tipOf({ 'data-item': 'steel_platebody', 'data-piece': F }, 'fit-row');
+  if (noneTip !== null) out.push('PC-8 a piece the store buys none of has a card saying ' + JSON.stringify(noneTip));
+  /* CONTROL: a plain stack of the base still reads the shop's bid on it */
+  const plainTip = tipOf({ 'data-item': 'steel_platebody' }, 'fit-row');
+  if (plainTip !== 'The shop pays 27 gp each') out.push('PC-8 (CONTROL) a plain stack\'s card says ' + JSON.stringify(plainTip));
+
+  /* PC-9 */
+  const TS = await u('src/session/tower-sections.js'), TI = await u('src/session/tower-intents.js'), TC = await u('src/shell/windows/tower-chest.js');
+  const keyRow = (o) => Object.assign({ key: 'gold', family: 'tower', item: 'tower_key_gold', name: 'Gold Key', from: 70, held: { bag: 1, storage: 0, ring: 0 },
+    base_pm: 45, chance_ppm: 45000, stokes_default: 0, stokes: [], inside: {}, ready: true, skill_plus: 3, outfits: [], gear: 'weapon' }, o);
+  const chest = TS.chestOf({ keys: [
+    keyRow({ signatures: [{ signature: 'lock_keepers_chain', slot: 'necklace', base: 'ember_necklace', ppm: 259259 },
+      { signature: 'lychgate_leggings', slot: 'pants', base: 'archmage_pants', ppm: 259259 }, { signature: 'Not A Name', slot: 'x', base: 'y', ppm: 1 },
+      { signature: 'lamplighters_robe', slot: 'body', base: 'adept_body', ppm: 2000000 }] }),
+    keyRow({ key: 'platinum', item: 'tower_key_platinum', name: 'Platinum Key', from: 100 })] });
+  const gk = chest && chest.keys.find((k) => k.key === 'gold'), pk = chest && chest.keys.find((k) => k.key === 'platinum');
+  if (!gk || gk.signatures.map((x) => x.signature + ':' + x.base + ':' + x.ppm).join() !== 'lock_keepers_chain:ember_necklace:259259,lychgate_leggings:archmage_pants:259259'
+      || !pk || pk.signatures.length !== 0) out.push('PC-9 the key rows read their Signatures as ' + JSON.stringify([gk && gk.signatures, pk && pk.signatures]));
+  const opened = [];
+  const keyAcct = (opens) => ({ server: { rpc: async (name, args) => { opened.push([name, args]); return { ok: true, body: { ok: true, opens, haul: { tower_cinders: 300 } } }; } } });
+  const hero = { slot: 0, status: 'ready', load: async () => true };
+  const r1 = await TI.openChest(keyAcct([{ n: 7, stokes: 0, chance_ppm: 45000, signature: 'lock_keepers_chain', piece: A },
+    { n: 8, stokes: 0, chance_ppm: 45000, signature: 'Not A Name', piece: B }, { n: 9, stokes: 0, chance_ppm: 45000, signature: null, piece: C }]), hero, 'great_hearth', 'gold', 3);
+  const o1 = r1 && r1.opens ? r1.opens.map((o) => [o.signature, o.piece]) : null;
+  if (!r1 || !r1.ok || JSON.stringify(o1) !== JSON.stringify([['lock_keepers_chain', A], [null, null], [null, null]])) out.push('PC-9 the open\'s answer reads ' + JSON.stringify(o1));
+  if (!opened[0] || Object.keys(opened[0][1]).sort().join() !== 'p_chest,p_count,p_idem,p_key,p_slot,p_stokes') out.push('PC-9 the open sent ' + JSON.stringify(opened[0]));
+  const rise = r1 && r1.opens ? TC.revealHtml(Object.assign({}, r1, { key: 'gold', metal: 'gold' })) : '';
+  if (!/ember_necklace\.png/.test(rise) || !/has-weapon/.test(rise)) out.push('PC-9 the reveal of a Signature rises ' + rise.slice(0, 200));
+  /* the loot leads with the Signature (after an outfit), its name and standing, in the Signature's frame (item-standing.js, as the bag) */
+  const loot = r1 && r1.opens ? TC.lootHtml(r1, gk, hero, undefined) : '';
+  const first = /<div class="tc-loot-item tt-found-row">(.*?)<\/div>/.exec(loot);
+  if (!first || !/>Lock-Keeper's Chain</.test(first[1]) && !/>Lock-Keeper&#39;s Chain</.test(first[1]) || !/>Signature</.test(first[1])
+      || !/data-std="signature"/.test(first[1]) || !/Hearth Cinders/.test(loot)) {
+    out.push('PC-9 the loot of a Signature reads ' + loot.slice(0, 300));
+  }
+  const coat = TC.revealHtml({ key: 'gold', metal: 'gold', haul: {}, opens: [{ signature: 'lock_keepers_chain', piece: A, bundle: null }, { bundle: 'sweeps_coat_bundle' }] });
+  if (!/sweeps_coat_bundle\.png/.test(coat)) out.push('PC-9 an outfit found beside a Signature no longer leads the reveal: ' + coat.slice(0, 200));
+  const named = TC.signatureShown('lychgate_leggings');
+  if (!named || named.name !== 'Lychgate Leggings' || named.base !== 'archmage_pants' || TC.signatureShown('hearth_masons_cloak') !== null) {
+    out.push('PC-9 a Signature the server names reads ' + JSON.stringify([named, TC.signatureShown('hearth_masons_cloak')]));
+  }
+  const where = PW.foundWords({ ground: 'great_hearth', depth: 1, il: 100 });
+  if (where !== 'Item Level 100 · The Hearth Chest') out.push('PC-9 a chest piece says it was found at ' + JSON.stringify(where));
+  if (!TX.hasText('tower.signature_chance')) out.push('PC-9 the key\'s tip has no words for a Signature\'s chance');
+  /* a Signature piece's card says where IT comes from, its home, not its base's drops (lane/sig-flame visual gate: the Barrow Knight's Blade
+     read "Dropped by Barrow Pikeman", the mithril sword's); a chest piece names the chest; a Rare keeps its base's line (CONTROL) */
+  const IT = await u('src/shell/windows/item-tip.js');
+  const fromOf = (html) => (html.match(/<small>Comes from<\/small>([^<]*)/) || [])[1] || null;
+  const blade = fromOf(IT.tipHtml('mithril_sword', { piece: { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [], il: 60, ground: 'muster_barrows', depth: 7 } }));
+  if (blade !== 'Dropped by Barrow Knight at The Muster Barrows') out.push('PC-9 a Signature\'s card says it comes from ' + JSON.stringify(blade));
+  const chain = fromOf(IT.tipHtml('ember_necklace', { piece: { id: B, base: 'ember_necklace', rarity: 'signature', signature: 'lock_keepers_chain', traits: [], il: 100, ground: 'great_hearth', depth: 1 } }));
+  if (chain !== 'The Hearth Chest') out.push('PC-9 a chest Signature\'s card says it comes from ' + JSON.stringify(chain));
+  const rareFrom = fromOf(IT.tipHtml('mithril_sword', { piece: { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }], il: 60, ground: 'muster_barrows', depth: 3 } }));
+  if (!rareFrom || /Barrow Knight /.test(rareFrom)) out.push('PC-9 (CONTROL) a Rare\'s card no longer reads its base\'s source: ' + JSON.stringify(rareFrom));
+  /* a Signature piece draws its own icon in its frame, never the chest glyph (lane/sig-flame visual gate: the Rares strip); a Rare its base's */
+  const BT = await u('src/shell/widgets/bits.js');
+  const sigIcon = BT.itemIconHtml({}, { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [] });
+  if (!/pixel\/items\/barrow_knights_blade\.png/.test(sigIcon) || !/is-signature/.test(sigIcon)) out.push('PC-9 a Signature piece draws ' + sigIcon.slice(0, 200));
+  const rareIcon = BT.itemIconHtml({}, { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }] });
+  if (!/pixel\/items\/mithril_sword\.png/.test(rareIcon)) out.push('PC-9 (CONTROL) a Rare piece draws ' + rareIcon.slice(0, 200));
+
+  /* PC-10 NO CARRY OVER ON A SIGNATURE (the Coordinator's fast-forward playtest, 2026-12-06: the slot line offered Carry over on a
+     Signature, which 1144-carry-over.sql refuses 'signature'): its fit row has Equip and Sell and no Carry over; a Rare's keeps all three */
+  const sigRow = DL.pieceFitHtml({}, { id: A, base: 'mithril_sword', rarity: 'signature', signature: 'barrow_knights_blade', traits: [] });
+  const rareRow = DL.pieceFitHtml({}, { id: C, base: 'mithril_sword', rarity: 'rare', signature: null, traits: [{ id: 'first_rank', rank: 2 }] });
+  if (/data-hs-act="carry-piece"/.test(sigRow) || !/data-hs-act="wear-piece"/.test(sigRow) || !/data-hs-act="sell-piece"/.test(sigRow)) {
+    out.push('PC-10 a Signature\'s fit row reads ' + sigRow.slice(0, 300));
+  }
+  if (!/data-hs-act="carry-piece"/.test(rareRow)) out.push('PC-10 (CONTROL) a Rare\'s fit row offers no Carry over: ' + rareRow.slice(0, 300));
+  if (DL.carriesOver({ id: B, rarity: 'rare', signature: 'barrow_knights_blade' })) out.push('PC-10 a piece naming a Signature offers Carry over');
   return out;
 }
 
@@ -207,10 +306,24 @@ const MUTANTS = [
   ['another hero reads its own old list', 'src/session/piece-sections.js', "accountSection(cs, 'pieces')", "cs.read('pieces')"],
   ['the account copy carries no pieces', 'src/session/item-sections.js', "pieces: isObj(read(cs, 'pieces')) ? read(cs, 'pieces') : null } : null;", 'pieces: null } : null;'],
   ['a setup never says its piece was sold', 'src/session/item-sections.js', "const gone = Array.isArray(r.gone) ? r.gone.filter((s) => typeof s === 'string' && s in pieces) : [];", 'const gone = [];'],
+  ['a piece\'s card prices its base\'s stack', 'src/shell/windows/item-tip.js', 'const bid = piece ? piece.sell : opt.bid;', 'const bid = opt.bid;'],
+  ['a Signature piece draws the chest glyph', 'src/shell/widgets/bits.js', 'const src = ITEMS[id] || Object.hasOwn(SIGNATURES, id) ? PIXEL_DIR', 'const src = ITEMS[id] ? PIXEL_DIR'],
+  ['a Signature\'s row offers Carry over', 'src/shell/windows/inventory/doll.js', "    + (carriesOver(p) ? '<button", "    + (true ? '<button"],
+  ['a piece naming a Signature carries over', 'src/shell/windows/inventory/doll.js', "p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);", "p.rarity !== 'signature';"],
+  ['a Signature\'s card says its base\'s source', 'src/shell/windows/item-tip.js', 'const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);', 'const src = sourcesOf(id, opt.offers);'],
+  ['the doll\'s card is handed no piece', 'src/shell/windows/inventory/doll.js', 'ground: heroGroundOf(st.cs), piece,', 'ground: heroGroundOf(st.cs), piece: null,'],
   ['a setup\'s pieces are any text', 'src/session/item-sections.js', "typeof id === 'string' && UUID.test(id)) pieces[slot] = id;", "typeof id === 'string') pieces[slot] = id;"],
+  ['a key row drops its Signatures', 'src/session/tower-sections.js', 'outfits: Object.freeze(outfits), signatures: Object.freeze(signatures),', 'outfits: Object.freeze(outfits), signatures: Object.freeze([]),'],
+  ['a key row takes any chance', 'src/session/tower-sections.js', '&& pos(s.ppm) !== null && s.ppm <= 1000000)', '&& pos(s.ppm) !== null)'],
+  ['the open forgets its Signature', 'src/session/tower-intents.js', '    signature: id(o.signature), piece:', '    signature: null, piece:'],
+  ['a piece with no Signature reads as one', 'src/session/tower-intents.js', "piece: id(o.signature) && typeof o.piece === 'string'", "piece: typeof o.piece === 'string'"],
+  ['the loot never lists a Signature', 'src/shell/windows/tower-chest.js', '  const sigs = r.opens.map((o) => signatureShown(o.signature)).filter(Boolean);', '  const sigs = [];'],
+  ['a Signature in the loot wears its base\'s plain frame', 'src/shell/windows/tower-chest.js', "true, { base: x.base, rarity: 'signature', signature: x.id, traits: [] })", 'true)'],
+  ['the reveal never rises a Signature', 'src/shell/windows/tower-chest.js', '  const up = bundle || (sig && sig.base) ||', '  const up = bundle ||'],
+  ['a chest piece says a ground and a depth', 'src/shell/piece-words.js', "const where = !p.ground ? '' : chestOf(p.ground) ? placeName(p.ground)", "const where = !p.ground ? ''"],
 ];
 
 process.exitCode = await runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/piece-client.mjs', pure, mutants: MUTANTS,
   /* the Start's wear lines are the edge's own file (PC-5 closed), its imports of src the planted copy's */
   copy: ['supabase/functions/hr-accrue'],
-  green: 'Trait pieces in the browser: the readers, the drop said once, the return card line, ids and the server\'s price only' });
+  green: 'Trait pieces in the browser: the readers, the drop said once, the return card line, ids and the server\'s price only, one price on the card and the Sell' });

@@ -21,9 +21,9 @@
 //   lock, loot plan        hr_item_lock, hr_loot_rule_set (Keep in bag / Deposit in
 //                          storage / Sell, or Don't pick up: loot-dispatch.js)
 //   Dispatch loot          ONE hr_loot_dispatch: the server runs every plan in town
-//   fuel (and stop)        the engine's `set_activity` on the item's Hearth fuel row (bury.js): the server burns the stack (or
-//                          one: "Burn") and pays; the hero walks to a fuel stand. A raw food's Cook is a link to its job
-//                          in the Work window (bury.js cookTarget; 09-crafting 4.17: no bench)
+//   stop                   the engine's `set_activity` idle on the town activity the line under the bag names (bury.js).
+//                          A raw food's Cook is a link to its job in the Work window (bury.js cookTarget; 09-crafting
+//                          4.17: no bench)
 //   a named fuel           hr_hearth_burn (bury.js burnNamed): one, alone, the square's colour
 // While one is in flight every action control is off; the counts change only
 // when the re-read envelope replaces the bag and the worn set.
@@ -50,15 +50,15 @@ import { itemName } from '../../widgets/bits.js';
 import { showTip, hideTip } from '../item-tip.js';
 import { openFloatMenu, closeFloatMenu } from '../float-menu.js';
 import { offerForSale } from '../market-door.js';
-import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey } from './state.js';
+import { stateOf, scratchOf, seenOf, confirmFor, setPref, eatBlock, handsKey, foodToBar } from './state.js';
 import { LOOT_CHOICES, planBlock, dispatchWords } from '../../loot-dispatch.js';
 import { dispatchLoot } from '../../../session/loot-intents.js';
 import { fitsSlot, dollTip, DRAG_WORN, pieceSlotOf } from './doll.js';
 import { askElsewhere } from './elsewhere.js';
 import { skillsOf, bagOf } from '../../../session/item-sections.js';
-import { buryRecipeOf, buryLabel, buryBlock, startBury, stopBury, buryQty, namedBlock, burnNamed, cookTarget } from './bury.js';
+import { stopBury, namedBlock, burnNamed, cookTarget } from './bury.js';
 import { equipUpgrades } from '../../widgets/upgrade-line.js';
-import { wearBlock } from '../../gear-gate.js';
+import { wearBlock, huntGear, huntBase, huntOps } from '../../gear-gate.js';
 import { levelOf } from '../../../session/character-sections.js';
 import { unlockRing } from './key-ring.js';
 import { bundleOutfitOf, bundleUseBlock, armBundle, useBundle } from './outfit-bundle.js';
@@ -68,6 +68,8 @@ import { heroGroundOf } from '../../widgets/first-target.js';
 import { armAsk, askStands, dropAsk, leaveAsks } from '../../armed-ask.js';
 import { freePiecesOf } from '../../../session/piece-sections.js';
 import { wearPiece, sellPiece } from '../../../session/piece-intents.js';
+import { huntEquip } from '../../../session/hunt-equip-intents.js';
+import { actImbue, actCarry } from './slot-doors.js';
 
 const heroLevel = (cs) => { const lv = levelOf(cs); return lv ? lv.level : null; };
 
@@ -148,8 +150,14 @@ async function equipAndTidy(cs, ops) {
 function wear(st, repaint, slot, id, at) {
   const sc = st.sc;
   if (sc.pending) return Promise.resolve({ ok: false, error: 'busy' });
-  const why = wearBlock(st.cs, id);
+  const why = wearBlock(st.cs, id, slot);
   if (why) { say(st, repaint, why, at); return Promise.resolve({ ok: false, error: 'blocked' }); }
+  /* IN A HUNT (Tyler 2026-12-06): ONE hr_hunt_equip by the hunt's rules (gear-gate.js); it goes on at the seed horizon, the bar unmoved */
+  if (huntGear(st.cs)) {
+    const ops = huntOps(slot, id, huntBase(st.cs));
+    sc.wearing = { slots: Object.keys(ops), items: id ? [id] : [] };
+    return send(st, repaint, () => huntEquip(st.account, st.cs, ops).finally(() => { sc.wearing = null; }), t('bag.equipping'), () => t('bag.hunt_goes_on'), at);
+  }
   const ops = equipOps(slot, id, st.eq, { bag: bagOf(st.cs), skills: skillsOf(st.cs) });
   /* The other hand comes off (two-handed): the first press says which, the second wears it (QA pass 3). */
   const dropped = handsDropped(slot, ops, st.eq);
@@ -176,7 +184,7 @@ const freePiece = (st, id) => freePiecesOf(st.cs).find((p) => p.id === id) || nu
 function wearPieceIn(st, repaint, slot, id) {
   const sc = st.sc, p = freePiece(st, id);
   if (sc.pending || !p) return;
-  const why = wearBlock(st.cs, p.base);
+  const why = huntGear(st.cs) ? t('bag.hunt_rares_town') : wearBlock(st.cs, p.base, slot);   // a Rare is the account's: town only
   if (why) { say(st, repaint, why, 'slot'); return; }
   sc.sellPiece = null;
   sc.wearing = { slots: [slot], items: [] };
@@ -193,20 +201,24 @@ function sellPieceAt(st, repaint, id) {
   send(st, repaint, () => sellPiece(st.account, st.cs, p), t('bag.selling'), () => t('bag.piece_sold', { gold: gold(p.sell) }), 'slot');
 }
 
+function doEat(st, id, repaint) {
+  const why = eatBlock(st.cs, id);
+  if (why) say(st, repaint, why, 'pick:' + id);
+  else send(st, repaint, () => st.cs.edgeIntent('eat', { item: id }), 'Eating…');
+}
+
 function doPrimary(st, id, repaint) {
   const cs = st.cs;
   const k = kindOf(id);
   if (k === 'gear') {
-    const slot = equipSlotFor(id, st.eq);
+    const slot = equipSlotFor(id, huntGear(cs) ? huntBase(cs) : st.eq);   // a hunt's pair slot counts the pieces on their way
     if (slot) wear(st, repaint, slot, id, 'pick:' + id);
-  } else if (k === 'food') {
-    const why = eatBlock(cs, id);
-    if (why) say(st, repaint, why, 'pick:' + id);
-    else send(st, repaint, () => cs.edgeIntent('eat', { item: id }), 'Eating…');
-  } else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
+  } else if (k === 'food' && !foodToBar(st, id)) doEat(st, id, repaint);
+  /* loading ammo is wearing it in the quiver (state.js primaryOf) */
+  else if (barKind(id) === 'ammo' && st.eq.ammo !== id) wear(st, repaint, 'ammo', id, 'pick:' + id);
+  else if (barKind(id) && st.bar && barIndexOf(cs, id) < 0) {
     send(st, repaint, () => assignToBar(cs, id), 'Putting it on the bar…');
-  } else if (buryRecipeOf(id)) doBury(st, id, repaint);
-  else if (namedFuelOf(id)) doNamed(st, id, repaint);
+  } else if (namedFuelOf(id)) doNamed(st, id, repaint);
   /* the strip's press is the one it shows (state.js primaryOf): Use while the bundle can be used, Sell once the server says it is owned */
   else if (bundleOutfitOf(id) && !bundleUseBlock(cs, id)) doBundle(st, id, repaint);
   /* a raw food a Cooking job takes: Cook opens that job's row in the Work window (Enter on the strip; a press follows the link itself) */
@@ -235,13 +247,6 @@ function doBundle(st, id, repaint, btn) {
   }
   dropAsk(st.sc);
   useBundle(st.account, st.cs, id, (fn, busy, done) => send(st, repaint, fn, busy, done, 'pick:' + id));
-}
-
-/* Burn the whole stack, or one (bury.js): refused here only for what the screen already knows (a hunt, the level, one running). */
-function doBury(st, id, repaint, count) {
-  const why = buryBlock(st.cs, buryRecipeOf(id));
-  if (why) { say(st, repaint, why); return; }
-  startBury(st.cs, st.sc, id, (fn, busy, done) => send(st, repaint, fn, busy, done), repaint, count);
 }
 
 /* Burn ONE named fuel in the Great Hearth (bury.js burnNamed): refused here only for what the screen already knows. */
@@ -336,15 +341,12 @@ function openMenu(ctx, body, st, id, at, repaint) {
   const item = (act, label, on, extra, why) => '<button type="button" role="menuitem" class="hw-mi" data-hs-act="' + act + '"' + (extra || '') + off(on) + '>' + esc(label) + '</button>'
     + (!on && why ? '<small class="hw-mi-why" data-why="' + act + '">' + esc(why) + '</small>' : '');
   let h = '<b class="hw-menu-title">' + esc(itemName(id)) + '</b>';
-  const block = k === 'gear' ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : itemName(id) + ' does not go in any slot.') : '';
-  if (k === 'gear') h += item('m-equip', t('controls.equip'), !block, '', block);
+  /* ammo a weapon looses loads into the quiver (state.js primaryOf) */
+  const loads = barKind(id) === 'ammo' && st.eq.ammo !== id;
+  const block = k === 'gear' || loads ? wearBlock(st.cs, id) || (equipSlotFor(id, st.eq) ? '' : itemName(id) + ' does not go in any slot.') : '';
+  if (k === 'gear' || loads) h += item('m-equip', t('controls.equip'), !block, '', block);
   const eatWhy = k === 'food' ? eatBlock(st.cs, id) : '';
   if (k === 'food') h += item('m-eat', 'Eat', !eatWhy, '', eatWhy);
-  const br = buryRecipeOf(id);
-  const brWhy = br ? buryBlock(st.cs, br) : '';
-  /* a fuel stack offers ONE ("Burn", a bench count of one) beside the whole stack ("Burn all N"; Tyler 10-25, the words 11-18) */
-  if (br && buryQty(st.cs, id) > br.need) h += item('m-fuel-one', 'Burn', !brWhy, '', brWhy);
-  if (br) h += item('m-bury', buryLabel(br, buryQty(st.cs, id), st.cs), !brWhy, '', brWhy);
   const nf = namedFuelOf(id);
   const nfWhy = nf ? namedBlock(st.cs, id) : '';
   if (nf) h += item('m-hearth', 'Burn', !nfWhy, '', nfWhy);
@@ -490,6 +492,8 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   if (action === 'unequip' && sc.slot && st.eq[sc.slot]) { wear(st, repaint, sc.slot, null, 'slot'); return true; }
   if (action === 'wear-piece' && sc.slot) { wearPieceIn(st, repaint, sc.slot, el.getAttribute('data-piece')); return true; }
   if (action === 'sell-piece' && sc.slot) { sellPieceAt(st, repaint, el.getAttribute('data-piece')); return true; }
+  if (action === 'imbue' && sc.slot) return actImbue(ctx, st, action, el, repaint);   // the slot's imbuement (imbue-line.js)
+  if (action.startsWith('carry-') && sc.slot) return actCarry(st, action, el, repaint, (fn, busy, done, at) => send(st, repaint, fn, busy, done, at));
   /* the Rares strip under the bag: a piece opens its slot's line, where its Equip and Sell are (doll.js patchPieceFits) */
   if (action === 'piece-open') {
     const s = pieceSlotOf(freePiece(st, el.getAttribute('data-piece')));
@@ -499,7 +503,7 @@ function onDoll(ctx, st, action, ev, el, repaint) {
   return false;
 }
 
-const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'sell-piece', 'piece-open']);
+const DOLL_ACTS = new Set(['slot', 'fit-row', 'wear', 'unequip', 'wear-piece', 'sell-piece', 'piece-open', 'imbue', 'carry-piece', 'carry-to']);
 
 function onPocket(ctx, body, st, action, ev, el, repaint) {
   const sc = st.sc;
@@ -570,7 +574,7 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
     case 'confirm-yes': doSell(st, repaint); return true;
     case 'confirm-no': sc.confirm = null; repaint(); return true;
     case 'bury-stop': doStopBury(st, repaint); return true;
-    case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade); return true;
+    case 'equip-upgrades': sc.menu = null; equipUpgrades(st.cs, sc, repaint, st.upgrade, st.account); return true;
     case 'ring-unlock': unlockRing(st, repaint); return true;
     case 'inv': closeMenu(ctx, st); return false;
     default: break;
@@ -578,9 +582,8 @@ export function actInventory(ctx, body, action, ev, el, repaint) {
   const id = sc.menu ? sc.menu.id : cur;
   if (!id) return false;
   switch (action) {
-    case 'm-equip': case 'm-eat': doPrimary(st, id, repaint); return true;
-    case 'm-bury': doBury(st, id, repaint); return true;
-    case 'm-fuel-one': doBury(st, id, repaint, 1); return true;
+    case 'm-equip': doPrimary(st, id, repaint); return true;
+    case 'm-eat': doEat(st, id, repaint); return true;
     case 'm-hearth': doNamed(st, id, repaint); return true;
     case 'm-cook': closeMenu(ctx, st); goCook(st, id); return true;
     case 'm-use': doBundle(st, id, repaint, el); return true;

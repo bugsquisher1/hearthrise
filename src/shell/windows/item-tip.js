@@ -10,37 +10,64 @@
 // numbers the window hands it from the envelope, and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../../utils/dom.js';
-import { whole, gold } from '../../render/format.js';
+import { whole, gold, hoursWords } from '../../render/format.js';
+import { itemLevelOf } from '../../core/hunt/danger.js';
+import { TEMPER_STEPS } from '../../data/temper.js';
 import { itemName } from '../widgets/bits.js';
-import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf } from '../item-lore.js';
+import { kindWords, sourcesOf, usesOf, flavourOf, needOf, saleWords, groundEdgeWords, possiblePerksOf, signatureRuleOf, signatureSourceOf } from '../item-lore.js';
 import { t } from '../../render/player-text.js';
 import { statLines, compare } from '../bag-model.js';
 import { standingOf } from '../item-standing.js';
+import { traitRules, pieceName } from '../piece-words.js';
 import { planWords } from '../loot-dispatch.js';
 import { pieceWords } from '../../data/armour-weights.js';
 import { ITEMS } from '../../data/items.js';
 import { JEWEL_PERKS, perkWords } from '../../data/jewelry.js';
+import { imbueOfItem, imbueEffect } from '../imbue-words.js';
+import { imbueBandOf } from '../../data/imbue-rules.js';
 
 const GAP = 10;
 
 /**
  * The tooltip's HTML for one item.
  * @param {string} id
- * @param {{qty?:number, bid?:number|null, worn?:string|null, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:object|null, equipment?:object|null}} o
+ * @param {{qty?:number, bid?:number|null, worn?:string|null, locked?:boolean, rule?:string|null, offers?:object[], skills?:object, level?:number|null, ground?:string|null, piece?:object|null, equipment?:object|null,
+ *   temper?:{itemLevel?:number, rank:number, seated?:boolean}|null, imbue?:{name:string, msLeft:number}|null}} o
  *   ground: the hunt id of the hero's ground (widgets/first-target.js heroGroundOf), for the line on what the piece does there
- *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it
+ *   piece: the bag's piece row when it holds one (src/shell/item-standing.js), for its step: a Rare or Signature names it. Its value
+ *     line is the piece's own `sell` (src/session/piece-sections.js), never `bid`, which prices a plain stack of its base
  */
 export function tipHtml(id, o) {
   const opt = o || {};
   /* a Rare or Signature piece's name in its frame's colour, its step named after the kind (src/shell/item-standing.js) */
   const std = standingOf(opt.piece || id);
-  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(itemName(id)) + '</b>'
+  /* (lane/cloud-signatures-drop) a Signature piece is named for its Signature, never its base (the found line names it so) */
+  let h = '<b class="hw-tip-name' + (std ? ' is-' + std : '') + '">' + esc(std === 'signature' && opt.piece ? pieceName(opt.piece) : itemName(id)) + '</b>'
     + '<span class="hw-tip-kind">' + esc(kindWords(id, opt.piece)) + '</span>';
   const fl = flavourOf(id);
   if (fl) h += '<i class="hw-tip-flavour">' + esc(fl) + '</i>';
   /* a Signature is its one fixed rule: the tooltip names it under the kind line (visual read 2026-11-26: it named none) */
   const rule = signatureRuleOf(id, opt.piece);
   if (rule) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.sig_rule')) + '</small>' + esc(rule) + '</p>';
+  /* (lane/cloud-signatures-drop) one Signature plays a hero, the first put on (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  if (rule) h += '<p class="hw-tip-line"><small>' + esc(t('item.sig_limit')) + '</small>' + esc(t('item.sig_one')) + '</p>';
+  /* a Rare's Traits, each at its rank with what it does there (visual read 2026-12-05, lane/traits-live: the card said "Rare" and never
+     which Trait, so a player could not tell what the piece was for) */
+  for (const tr of traitRules(opt.piece)) h += '<p class="hw-tip-line hw-tip-trait"><small>' + esc(tr.head) + '</small>' + esc(tr.text) + '</p>';
+  /* a made imbuement: what it does for THIS hero, its card's {pct} at its band (shell/imbue-words.js, 21 11.6.3) */
+  const imb = imbueOfItem(id);
+  const eff = imb ? imbueEffect(imb, imbueBandOf(imb), opt.level) : '';
+  if (eff) h += '<p class="hw-tip-line hw-tip-rule"><small>' + esc(t('item.imbue_effect')) + '</small>' + esc(eff) + '</p>';
+  /* WHAT THE SMITH AND THE IMBUE GAVE (fast-forward playtest 2026-12-06 B: paid, then shown nowhere): a piece's item Level, a worn slot's
+     with its seated Temper ranks (src/data/temper.js: +ilPerRank a rank on what the slot wears), the slot's Temper and its imbuement's hunted
+     time left, every number the server's (`temper`, `imbue`: item-sections.js temperStepsOf, imbuesOf for that slot; the doll hands them).
+     Gear only: ammo is a supply, its row's Level no item Level. A rank reads against the five a slot can hold. */
+  const tp = opt.temper, it = ITEMS[id], gear = !!it && !!it.slot && it.slot !== 'ammo';
+  const il = (tp && Number.isInteger(tp.itemLevel) ? tp.itemLevel : gear ? itemLevelOf(it) : 0) + (tp && tp.seated ? tp.rank * TEMPER_STEPS.ilPerRank : 0);
+  const tl = (k, v) => '<p class="hw-tip-line"><small>' + esc(t(k)) + '</small>' + esc(v) + '</p>';
+  if (gear && il && (tp || !opt.piece)) h += tl('item.item_level', whole(il));
+  if (tp && tp.rank) h += tl('item.temper', t(tp.seated ? 'item.temper_of' : 'item.temper_unseated', { rank: tp.rank, cap: TEMPER_STEPS.ranks }));
+  if (opt.imbue) h += tl('item.imbued', t('item.imbue_left', { name: opt.imbue.name, left: hoursWords(opt.imbue.msLeft) }));
   /* The ladder's numbers and the piece's own attribute (a resistance, a bane) in the engine's numbers, one list (designer re-read 2026-11-11:
      the Bramble Blade's tip said only +2/+2; its bane was a line of its own until lane/a-compare-lines put it with the stats and the compare). */
   const stats = statLines(id);
@@ -72,16 +99,22 @@ export function tipHtml(id, o) {
   if (wt) h += '<p class="hw-tip-line hw-tip-weight"><small>' + esc(wt.head) + '</small>' + esc(wt.text) + '</p>';
   const need = needOf(id, opt.skills, opt.level);
   if (need) h += '<p class="hw-tip-need' + (need.short ? ' is-short' : '') + '">' + esc(need.text) + '</p>';
-  const src = sourcesOf(id, opt.offers);
+  /* a Signature piece comes from its own home, not its base's drops (item-lore.js signatureSourceOf) */
+  const sigFrom = std === 'signature' ? signatureSourceOf(opt.piece) : '';
+  const src = sigFrom ? [sigFrom] : sourcesOf(id, opt.offers);
   if (src.length) h += '<p class="hw-tip-line"><small>Comes from</small>' + esc(src.join('. ')) + '</p>';
   h += '<p class="hw-tip-line"><small>Used for</small>' + esc(usesOf(id).join('. ')) + '</p>';
   /* The server's bid, for what the bag holds. No bid: the row says who won't buy it; the shop bids only on bag stacks, so an
-     item the bag doesn't hold (a Buy row) just has no value line. */
+     item the bag doesn't hold (a Buy row) just has no value line. A Trait piece is priced as ITSELF: the server's `sell`, what
+     hr_piece_sell pays and the doll's Sell press sends, never the bid on a plain stack of its base (QA pass 18 P2-6: a Rare's card
+     said the shop pays 27 gp while its Sell said 15,109). A piece the store buys none of has no value line. */
+  const piece = opt.piece && typeof opt.piece === 'object' ? opt.piece : null;
+  const bid = piece ? piece.sell : opt.bid;
   const sale = saleWords(id);
-  if (opt.bid !== undefined && opt.bid !== null) {
-    h += '<p class="hw-tip-line"><small>Value</small>' + esc('The shop pays ' + gold(opt.bid) + ' each' + (opt.qty > 1 ? ', ' + gold(opt.bid * opt.qty) + ' for ' + whole(opt.qty) : '')) + '</p>';
+  if (bid !== undefined && bid !== null) {
+    h += '<p class="hw-tip-line"><small>Value</small>' + esc('The shop pays ' + gold(bid) + (piece ? '' : ' each' + (opt.qty > 1 ? ', ' + gold(bid * opt.qty) + ' for ' + whole(opt.qty) : ''))) + '</p>';
   }
-  if (sale) h += '<p class="hw-tip-line"><small>' + (opt.bid === undefined || opt.bid === null ? 'Value' : 'Market') + '</small>' + esc(sale) + '</p>';
+  if (sale) h += '<p class="hw-tip-line"><small>' + (bid === undefined || bid === null ? 'Value' : 'Market') + '</small>' + esc(sale) + '</p>';
   if (opt.locked) h += '<p class="hw-tip-line"><small>Locked</small>Bulk sales never take it.</p>';
   if (opt.rule) h += '<p class="hw-tip-line"><small>' + (opt.rule === 'ignore' ? 'On pickup' : 'Loot plan') + '</small>' + esc(planWords(opt.rule)) + '</p>';
   return h;

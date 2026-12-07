@@ -37,7 +37,15 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1064-roads-sample-catalogue.generated.sql';
+/* ARMING (lane/arm-talents-temper, 2026-12-05): with TALENT_RULES.live true the next OUT_NAME is a NEW forward file (node tools/new-migration.mjs
+   <slug> --generated): 1064 is APPLIED history. A lit file carries a §0 that refuses a chain without 1141-talents-armed.sql (the settle's read)
+   and VERIFY(e), and applies after the hr-accrue that plays the standing rule (EDGE-ORDER: after). A dark file is 1064's bytes.
+   LIT (lane/undertow-road, 2026-12-05): 1151-talents-live-catalogue, after 1141 and the Undertow cut (1148-1150: every live move has its road).
+   THE ROAD FOLLOWS THE BAR (lane/talents-ux, 2026-12-05, QA pass 18 P2-4): 1154-talents-bar-road-catalogue, hr_talent_suggest walking the roads
+   of each weapon's default bar first (src/core/talents.js roadsFor and barMovesOf).
+   SPARE MANA LAST (lane/playtest-fixes, 2026-12-06, fast-forward playtest P1-3): 1168-talents-spare-road-catalogue, a bar move held back for
+   spare mana walked after the bar's others (a mage: Fireball first). */
+export const OUT_NAME = '1168-talents-spare-road-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const PLANS = Object.freeze(['party', 'solo']);
 
@@ -126,16 +134,31 @@ export function buildSql(r) {
 --                          from ${R.pointFrom}, vow slots at ${R.vowSlots.join(' / ')}, ${R.maxBorrowed} borrowed moves, ${R.savedMax} saved builds
 --   hr_talent_nodes        ${r.nodes.length} nodes (the whole map: the Great Hearth, seven countries, nine borders)
 --   hr_talent_options      ${r.options.length} options, each lent move with the Level it opens at
---   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow
+--   hr_talent_suggest      ${r.suggest.length} steps of "Spend as suggested" (${r.open.length} disciplines x ${PLANS.join(', ')}), never a vow; the roads of
+--                          the moves each weapon's default bar casts first, one held back for spare mana last of them (src/core/talents.js roadsFor), then the rest in map order
 --   hr_talent_open         ${r.open.length} open roads, hr_talent_disciplines ${r.disciplines.length} role keys
 -- HELD: ${r.held.length} rules the engine plays as nothing yet (src/core/talents.js heldRules; 0 steps, listed so a live switch is a decision):
 ${heldText}
--- ORDER: 1064 in its name, before 1064-roads-sample.sql. Idempotent: tables made if missing and their rows rewritten whole, so a second
+${R.live ? `-- ORDER: the sequence in its name (${OUT_NAME}); the tables' first copy is 1064-roads-sample-catalogue.generated.sql. LIT: after
+-- 1141-talents-armed.sql (the settle reads the build and the standing rule's inputs; §0 refuses a chain without it) and after the hr-accrue
+-- that plays the standing rule (src/core/talents.js standingBuild). Idempotent: tables made if missing and their rows rewritten whole, so a
+-- second apply is byte-identical. No begin/commit (CLAUDE.md §2).
+-- EXPLOIT SURFACE: none added here. Catalogue tables, RLS on, no policy, no grant to any client role.
+-- REVERSIBLE: drop the six tables (after 1064-roads-sample.sql's readers); or the switch off again: a regenerated file with live false.`
+    : `-- ORDER: 1064 in its name, before 1064-roads-sample.sql. Idempotent: tables made if missing and their rows rewritten whole, so a second
 -- apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added here. Catalogue tables, RLS on, no policy, no grant to any client role.
--- REVERSIBLE: drop the six tables (after 1064-roads-sample.sql's readers).
+-- REVERSIBLE: drop the six tables (after 1064-roads-sample.sql's readers).`}
 -- ════════════════════════════════════════════════════════════════════════
-
+${R.live ? `
+-- ── §0 A LIT SWITCH NEEDS A SETTLE THAT READS THE BUILD ─────────────────────
+do $mig$
+begin
+  if to_regprocedure('public.hr_talents_engine_of(uuid,integer)') is null
+     or position('public.hr_talents_engine_of(p_user, v_st.slot)' in (select prosrc from pg_proc where oid = to_regprocedure('public.hr_hunt_member_state(uuid,integer)'))) = 0 then
+    raise exception 'PRECONDITION: apply 1141-talents-armed.sql first: lit, the settle''s member read must hand the engine the build'; end if;
+end $mig$;
+` : ''}
 -- ── §1 THE TABLES ────────────────────────────────────────────────────────────
 create table if not exists public.hr_talent_rules (
   id               boolean primary key default true check (id),
@@ -231,7 +254,11 @@ begin
   if exists (select 1 from public.hr_talent_nodes n where n.kind = 'border'
               and not exists (select 1 from public.hr_talent_options o where o.node_id = n.id and o.borrow is not null and o.opens_at is not null)) then
     raise exception 'VERIFY(d): a border town lends nothing'; end if;
-  raise notice 'gen-talents: % nodes, % options, % suggested steps; all green', ${r.nodes.length}, ${r.options.length}, ${r.suggest.length};
+${R.live ? `  -- the switch is the generator's (src/data/talents.js TALENT_RULES.live)
+  if (select live from public.hr_talent_rules where id) is distinct from true then
+    raise exception 'VERIFY(e): the switch reads %, not on', (select live from public.hr_talent_rules where id); end if;
+  raise notice 'gen-talents: % nodes, % options, % suggested steps, switch on; all green', ${r.nodes.length}, ${r.options.length}, ${r.suggest.length};`
+    : `  raise notice 'gen-talents: % nodes, % options, % suggested steps; all green', ${r.nodes.length}, ${r.options.length}, ${r.suggest.length};`}
 end $mig$;
 `;
 }
@@ -257,6 +284,12 @@ async function selftest() {
   plant('a town that lends nothing', (d) => { d.T.borrowBand = (m, w) => (m === 'rend' || m === 'raking_shot' ? null : base.T.borrowBand(m, w)); });
   const sql = buildSql(rowsOf(base));
   for (const k of ['VERIFY(a)', 'VERIFY(b)', 'VERIFY(c)', 'VERIFY(d)', 'hr_talent_rules', 'hr_talent_suggest', 'hr_talent_disciplines']) if (!sql.includes(k)) bites.push('the file does not carry ' + k);
+  /* lane/arm-talents-temper: a lit file refuses a chain whose settle never reads the build (1141-talents-armed.sql) and checks its switch; a
+     dark one asks nothing (1064's bytes) */
+  const lit = buildSql({ ...rowsOf(base), rules: { ...rowsOf(base).rules, live: true } });
+  const dark = buildSql({ ...rowsOf(base), rules: { ...rowsOf(base).rules, live: false } });
+  if (!lit.includes('PRECONDITION: apply 1141-talents-armed.sql first') || !lit.includes('VERIFY(e)')) bites.push('a lit file does not refuse a settle that never reads the build, or does not check its switch');
+  if (dark.includes('hr_talents_engine_of')) bites.push('a dark file asks for the settle\'s read');
   if (bites.length) { console.error('gen-talents --selftest FAILED:\n  ' + bites.join('\n  ')); process.exit(1); }
   console.log('gen-talents --selftest: 8 refusals bite, the file carries its self-check');
 }

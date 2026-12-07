@@ -923,6 +923,51 @@
         "bytes": 3810446,
         "on": "2026-12-05",
         "why": "settle-window-parity (heroAtLevel re-places the bar at each window boundary's Level) on top of qa16-server's edge-side changes (+149 B)"
+      },
+      {
+        "bytes": 3810962,
+        "on": "2026-12-05",
+        "why": "lane/traits-live +516 B: Traits live for v0.3.0, Rares only (drop-hours.js rolls ['rare'] and its ruling note, trait-roll.js reads the swing's rolls, gear-steps.js traitsLive true and its note; the dark notes in combat-sim, hunt-rewards, hunt-spawn, trait-rules, traits.js re-read as live)"
+      },
+      {
+        "bytes": 3811194,
+        "on": "2026-12-05",
+        "why": "lane/traits-live +232 B: V7's banned Very Rare pair (gear-steps.js veryRareBanned file_breaker+rams_head) and its note"
+      },
+      {
+        "bytes": 3828849,
+        "on": "2026-12-05",
+        "why": "lane/early-prices-farm (Security B-3): catalogue.js vendorPriceOf caps a crop's sale by its seed (plotSaleBounds), so hr-accrue now vendors src/core/farm.js (REGROW_LIMITS, the plot bound) beside the cap itself (+17,655 B on main e89047d139)"
+      },
+      {
+        "bytes": 3836270,
+        "on": "2026-12-05",
+        "why": "lane/arm-talents-temper +7,421 B (merged over main 02fded367a): the Talents standing rule's twin in the engine (src/core/talents.js planSteps, standingBuild, standingOf; hunt-spawn.js, talent-rows.js, member.js, hunt-settle.js memberInput), so a Level's point plays from the swing it arrives on both doors (Security 2026-12-04 C-2 lighting note)"
+      },
+      {
+        "bytes": 3836433,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party (QA18 P1-1): ENDS_ALONE and BAG_NEAR_FULL_PM in hunt-sessions.js, read by combat-sim.js cascadeFrom so a full bag sends only that hero home"
+      },
+      {
+        "bytes": 3836935,
+        "on": "2026-12-06",
+        "why": "lane/bag-full-party: a death joins ENDS_ALONE (the Coordinator's v0.3.1 audit; 12-targets 2.4), its rule written beside it in hunt-sessions.js and combat-sim.js"
+      },
+      {
+        "bytes": 3837895,
+        "on": "2026-12-06",
+        "why": "merge of lane/talents-ux (road follows the bar, alone gate) and lane/bag-full-party (ENDS_ALONE: a full bag or a death sends only that hero home); each raised alone, together +960 B. lane/props-off-edge moves map props out to cut it back"
+      },
+      {
+        "bytes": 3737429,
+        "on": "2026-12-06",
+        "why": "cut locked in (100466 bytes)"
+      },
+      {
+        "bytes": 3748573,
+        "on": "2026-12-06",
+        "why": "lane/engine-movement: the movement rules (roles.js stop to shoot, stepAway, the clear way; movement.js heroHolds and the follower wait; pull-cycle.js packOnTheWay and the way in round the monsters) and their written rules, +11.1 KB"
       }
     ]
   }

@@ -14,7 +14,6 @@
 // apart from "the data itself has no open door" (UNREACHABLE's planned fates).
 // ════════════════════════════════════════════════════════════════════════
 import { SKILLS_DEF } from '../../../src/data/skills.js';
-import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
 import { CROPS } from '../../../src/data/gathering.js';
 import { ITEMS } from '../../../src/data/items.js';
 import { OPEN_GROUNDS } from '../../../src/data/hunt-grounds.js';
@@ -32,7 +31,7 @@ import { BOSS_CALLS } from '../../../src/data/boss-calls.js';
 import { TOWN_WORKS } from '../../../src/data/town-works.js';
 import { TROPHY_STAGES } from '../../../src/data/bestiary.js';
 import { NAMED_FUELS } from '../../../src/data/hearth.js';
-import { itemSources, itemUses, reachableSources, recipeInputs, UNREACHABLE } from '../../../src/data/catalogue-coherence.js';
+import { itemSources, itemUses, reachableSources, UNREACHABLE } from '../../../src/data/catalogue-coherence.js';
 import { KIT_RECIPES, IMBUE_JOBS, jobFaces, recipeLevel } from '../../../src/data/trades.js';
 /* the client's own job press, read as a namespace so the job rule goes dark by itself when it leaves (jobPressOf below) */
 import * as TRADE_INTENTS from '../../../src/session/trade-intents.js';
@@ -76,13 +75,9 @@ export function coverageMap() {
   const nodes = [];
   for (const [id, c] of Object.entries(CROPS)) nodes.push({ kind: 'crop', skill: 'farming', id, name: c.name, req: c.req || 1, prod: c.prod, seed: c.seed, hours: c.hours });
 
+  /* NO ARTISAN ROW IS LEFT (the bench cut, 09-crafting 4.17; the Great Hearth's fuel runs with the old Inner Flame skill, 2026-12-05):
+     town work is the company's jobs below. The list stays, empty, the report's shape (report.mjs reads any recipe a map carries) */
   const recipes = [];
-  for (const [skill, list] of Object.entries(ARTISAN_RECIPES)) {
-    for (const r of list || []) {
-      if (!r || !r.id) continue;
-      recipes.push({ skill, id: r.id, name: r.name || r.id, req: r.req || 1, inputs: recipeInputs(r), outputs: r.output ? [r.output] : [], gated: r.gated || null, ms: r.ms || 0 });
-    }
-  }
 
   /* THE COMPANY'S JOBS (09-crafting 4.17: town work is a company's jobs): every job of src/data/trades.js, a kit recipe or an imbuement,
      with its trade, band, the trade Level that opens it (recipeLevel), what it makes and what a set takes. Whether a hero may start one is

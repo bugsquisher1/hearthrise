@@ -69,11 +69,12 @@ import { summaryClosedFor, forgetUnreadSummary, pastToRead, recordPast } from '.
 import { AWAY_MIN_MS, awayRecapOf, awayRecapFrom, awayLineNow, awaySettled, stampAway as stampNow, markBack, backWithNoStamp } from './away-recap.js';
 import { workStampOf } from './away-work.js';
 import { askPastHunt } from '../session/past-hunt.js';
-import { workDoneOf, runningRunOf, jobDoneOf, titleNewsOf } from './town-news.js';
+import { jobDoneOf, titleNewsOf } from './town-news.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
+import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { gold } from '../render/format.js';
 import { levelOf } from '../session/character-sections.js';
@@ -82,6 +83,7 @@ import { trackOnce } from '../net/observability.js';
 import { trainingOf as trainedBy } from '../data/training.js';
 import { endedWords as trainingEndWords } from './training-words.js';
 import { spellWatch, movesOnBar } from './spell-news.js';
+import { talentWatch } from './talent-news.js';
 import { runRulesOf } from '../data/tower.js';
 
 const residueOf = (cs) => {
@@ -140,7 +142,7 @@ export function setAlertShown(cs, kind, on) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -154,6 +156,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
+  /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
+  out.push(...tallyAskLines(cs));
   const h = huntOf(cs);
   if (!h) return out;
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): its end is a label and its button opens Training (its own Start, never the
@@ -258,7 +262,6 @@ export function createAlertCenter(account, opts) {
   const sinceLoad = (opts && opts.clock) || (() => (typeof performance !== 'undefined' ? performance.now() : 0));
   const gearSeen = new Map();        // slot -> { session, ids: Set } the gear already in the open hunt's loot
   const heroUnit = new Map();        // slot -> { session, unit } the hero's unit the last read of its hunt named (display state)
-  const benchSeen = new Map();       // slot -> the first read this page saw of the fuel run running now (town-news.js runningRunOf)
   const jobSeen = new Map();         // slot -> the job this page last read running (trade-sections.js openJobOf)
   const alerts = [];                 // newest first
   const taken = new Set();           // the ids said first and taken back for another hero's line
@@ -307,7 +310,7 @@ export function createAlertCenter(account, opts) {
       }
     } finally { aligning = false; }
   }
-  const spells = spellWatch();
+  const spells = spellWatch(), talents = talentWatch();
 
   /* `c.also`: more ids the one line stands for (a prompt for several spells), recorded as seen with its own. */
   function fire(cs, c) {
@@ -462,11 +465,6 @@ export function createAlertCenter(account, opts) {
     const judged = returning.has(cs.slot);
     const away = judged ? awayRecapOf(cs) : null;
     if (away) { now.push(away); markBack(cs, away.session, away.at); } else if (judged) backWithNoStamp(cs);
-    /* A fuel run this page watched that burned out, and the titles earned and not claimed (town-news.js, audit 2026-11-18 A17 A24). */
-    const done = workDoneOf(cs, benchSeen.get(cs.slot));
-    if (done) now.push(done);
-    const running = runningRunOf(cs);
-    if (running) benchSeen.set(cs.slot, running); else benchSeen.delete(cs.slot);
     /* A job this page watched that ended on its own, with the server's result once it is read (one read, a job's end). */
     const ended = jobDone(cs);
     if (ended) now.push(ended);
@@ -477,6 +475,9 @@ export function createAlertCenter(account, opts) {
     /* A level-up in this record that unlocked moves (spell-news.js): one line for all of them, never on a load. */
     const spell = spells.news(cs, (id) => wasSeen(cs, id), who(cs));
     if (spell) now.push(spell);
+    /* points "Spend as suggested" placed at a level-up (talent-news.js), never on a load */
+    const tal = talents.news(cs, (id) => wasSeen(cs, id), who(cs));
+    if (tal) now.push(tal);
     /* Before it fires (its writes re-enter no scan of this hero): the card's id, so a young leave un-sees only it (cardUnread) */
     if (away && !seenOf(cs.slot).has(away.id)) youngAway.set(cs.slot, { at: Date.now(), id: alertSeenId(away.id) });
     firing.add(cs.slot);
@@ -510,7 +511,7 @@ export function createAlertCenter(account, opts) {
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || (a.kind === 'invite' && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;
@@ -536,9 +537,8 @@ export function createAlertCenter(account, opts) {
     returning.delete(slot);
     gearSeen.delete(slot);
     heroUnit.delete(slot);
-    benchSeen.delete(slot);
     jobSeen.delete(slot);
-    spells.forget(slot);
+    spells.forget(slot); talents.forget(slot);
     seen.delete(slot);
     for (let i = alerts.length - 1; i >= 0; i--) if (alerts[i].slot === slot) alerts.splice(i, 1);
     changed();

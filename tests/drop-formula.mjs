@@ -22,9 +22,12 @@
 //   DF-5  THE SETTLE, VIEWED OR CLOSED: a scale hunt handed a roll finds the same pieces for the same heroes in one window, 10 s windows
 //         and odd cuts (world and pity through JSON at every cut); and every other output (events, items, gold, world) is the hunt's
 //         without the roll, digit for digit: the roller draws on its own streams only
-//   DF-6  DARK: GEAR_STEPS.traitsLive is false and no src or server file but the roller and its two engine readers names `traitDrops`
-//         (nothing hands the settle a roll); a made piece (drop-hours.js made, data until the bench verb) is a cape or a jewel, a slot no
-//         scale ground drops, named by a part a scale ground does drop
+//   DF-6  LIVE, RARES ONLY (lane/traits-live, 2026-12-05): GEAR_STEPS.traitsLive is true (1136-arm-traits.sql lights the server's switches)
+//         and DROP_HOURS.rolls is the Rare alone (Very Rare is the next patch, 20 section 1.1); no src or server file but the roller and its
+//         two engine readers names `traitDrops`, and the edge hands one only on the server's switch, with none of the Lab's dials; the
+//         server's own roll on every open Trait ground, Very Rare hours planted fast, finds Rares, no Very Rare, and moves no Very Rare pity;
+//         a made piece (drop-hours.js made, data until the bench verb) is a cape or a jewel, a slot no scale ground drops, named by a part a
+//         scale ground does drop
 //   DF-7  NO RARE ON A BODY UNDER ITS GROUND'S TIER (12-targets 8.6.1): every Trait base a scale ground offers is its tier's piece or a later
 //         tier's (the wings' Hearth Chest hats and boots were key-tier bodies stamped 160); and NO NAMED PIECE IS A BASE (8.9 item 8): every
 //         base is a rung of the plain ladder (src/data/base-drops.js PLAIN_PIECES), which holds no twin, no ground's own piece, no cape,
@@ -57,6 +60,7 @@ async function load(root) {
   M.PACKS = (await imp('src/data/grounds/index.js')).GROUND_PACKS;
   M.LB = await imp('src/data/loot-bands.js');
   M.BD = await imp('src/data/base-drops.js');
+  M.HUNTS = await imp('src/data/hunts.js');
   M.SESSION_DEPTH = existsSync(join(root, 'src/session/danger-sections.js')) ? (await imp('src/session/danger-sections.js')).depthOf : null;
   /* the edge's gate (only where the planted tree carries the edge: DF-6's edge mutants plant it) */
   M.HS = existsSync(join(root, 'supabase/functions/hr-accrue/hunt-settle.js')) ? await imp('supabase/functions/hr-accrue/hunt-settle.js') : null;
@@ -68,7 +72,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol * Math.max(Math.abs(a), Math.
 /* ── DF-4's sampler: one hero's kills on a ground at a step, through the real roller ── */
 function sampler(M, groundId, step, o = {}) {
   const ground = M.grounds.HUNT_GROUNDS[groundId];
-  const tr = { luckPm: { h: o.luckPm || 0 }, pity: {}, found: [], ...(o.hours ? { hours: o.hours } : {}), ...(o.pityOn ? { pityOn: o.pityOn } : {}) };
+  const tr = { luckPm: { h: o.luckPm || 0 }, pity: {}, found: [], ...(o.hours ? { hours: o.hours } : {}), ...(o.pityOn ? { pityOn: o.pityOn } : {}), ...(o.rolls ? { rolls: o.rolls } : {}) };
   const rng = M.rng.createRng(M.rng.hashSeed('df4', groundId, step, o.seed || 1));
   const sw = M.TR.traitSwing(tr, ground, step, () => rng);
   return { tr, sw, rng, kill: (n = 1) => M.TR.rollKillFor(sw, 'h', 1, n, rng, undefined, undefined, o.worn) };
@@ -156,8 +160,10 @@ const CASES = {
       if (JSON.stringify(at60) !== JSON.stringify({ belt: ['mithril_belt'], weapon: ['mithril_sword'] })) return 'traitBasesOf at the base Level: ' + JSON.stringify(at60);
       if (JSON.stringify(at7.weapon) !== JSON.stringify(['mithril_sword', 'rune_sword'])) return 'traitBasesOf with no piece at the Level: ' + JSON.stringify(at7);
     }
-    /* shape, on fast hours (the Lab's dial) so thousands of pieces land */
+    /* shape, on fast hours (the Lab's dial) so thousands of pieces land; Very Rares on the Lab's `rolls` dial (no release rolls them yet,
+       DF-6), so the pair rule is still played */
     const seenBase = new Set();
+    let veryRares = 0;
     for (const gid of Object.keys(M.D.DANGER_GROUNDS)) {
       const g = M.grounds.HUNT_GROUNDS[gid];
       if (!g) continue;
@@ -165,7 +171,7 @@ const CASES = {
       const cells = M.TR.rollableCells(g);
       for (const [s, ids] of Object.entries(cells)) if (ids.length > G.traitRoll.cellMax) return gid + ' ' + s + ': ' + ids.length + ' Traits in a cell, over cellMax';
       for (const step of [row.floorStep, row.refStep, row.topStep]) {
-        const sm = sampler(M, gid, step, { hours: { rare: 0.01, very_rare: 0.02 }, luckPm: step === row.topStep ? 0 : 400 });
+        const sm = sampler(M, gid, step, { hours: { rare: 0.01, very_rare: 0.02 }, rolls: ['very_rare', 'rare'], luckPm: step === row.topStep ? 0 : 400 });
         for (let i = 0; i < 4000; i++) sm.kill(1);
         const depth = M.DR.depthOf(gid, step);
         if (Object.keys(cells).length && sm.tr.found.length < 200) return 'CONTROL: ' + gid + ' found ' + sm.tr.found.length + ' pieces';
@@ -176,6 +182,7 @@ const CASES = {
           if (!cells[pc.slot].includes(pc.traits[0].id)) return gid + ': its first Trait ' + pc.traits[0].id + ' is not of the (ground, slot) cell';
           if (pc.traits.length !== G.traitsByRarity[pc.rarity]) return gid + ': a ' + pc.rarity + ' with ' + pc.traits.length + ' Traits';
           if (pc.rarity === 'very_rare') {
+            veryRares += 1;
             const [a, b] = pc.traits.map((t) => T[t.id]);
             if (b.slot !== pc.slot || a.key === b.key || G.veryRareBanned.includes([pc.traits[0].id, pc.traits[1].id].sort().join('+'))) return gid + ': a Very Rare pair ' + pc.traits.map((t) => t.id).join('+') + ' breaks the pair rule';
           }
@@ -198,6 +205,7 @@ const CASES = {
         }
       }
     }
+    if (veryRares < 200) return 'CONTROL: only ' + veryRares + ' Very Rares on the Lab\'s rolls dial, so the pair rule was barely played';
     /* every base of Muster's weapon cell lands (the base is drawn, not the first in the list) */
     const mw = M.DR.traitBasesOf(M.grounds.HUNT_GROUNDS.muster_barrows, G.traitSlots, M.D.DANGER_GROUNDS.muster_barrows.gearLevel).weapon || [];
     if (mw.length < 2 || mw.some((b) => !seenBase.has('muster_barrows:weapon:' + b))) return 'Muster\'s weapon bases landed ' + mw.filter((b) => seenBase.has('muster_barrows:weapon:' + b)).length + ' of ' + mw.length;
@@ -352,9 +360,14 @@ const CASES = {
     return null;
   },
   'DF-6'(M) {
-    if (M.GS.GEAR_STEPS.traitsLive !== false) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': Traits are dark until wave 4';
+    /* LIVE (lane/traits-live, 2026-12-05): Traits roll in v0.3.0, on the server's switches (1136-arm-traits.sql lights trait_drops and
+       trait_pieces); the data's twin says so, and a release that turns them back off turns this red */
+    if (M.GS.GEAR_STEPS.traitsLive !== true) return 'GEAR_STEPS.traitsLive is ' + M.GS.GEAR_STEPS.traitsLive + ': Traits roll in v0.3.0 (1136-arm-traits.sql)';
+    /* RARES ONLY (designer, lane/traits-live; 20-v030-the-roads.md 1.1: Very Rare is the next patch): the roller rolls what DROP_HOURS.rolls
+       lists, and that is the Rare alone */
+    if (JSON.stringify(M.DH.DROP_HOURS.rolls) !== JSON.stringify(['rare'])) return 'DROP_HOURS.rolls is ' + JSON.stringify(M.DH.DROP_HOURS.rolls) + ': v0.3.0 rolls Rares only';
     /* (lane/t1-traits-drop) the settle hands the roll only when the server's read says its `trait_drops` switch is on (1071-trait-pieces.sql,
-       off at apply; tests/trait-pieces-db.mjs plays both), so the two edge files that build and pass it join the engine's readers */
+       lit by 1136; tests/trait-pieces-db.mjs plays both), so the two edge files that build and pass it join the engine's readers */
     const allowed = new Set(['src/core/trait-roll.js', 'src/core/combat-sim.js', 'src/core/hunt-rewards.js',
       'supabase/functions/hr-accrue/hunt-settle.js', 'supabase/functions/hr-accrue/accrue-hunt.js']);
     /* the generated preload list (tests/module-preload.mjs --write) names every module of the game half, the roller among them (combat-sim
@@ -376,7 +389,7 @@ const CASES = {
     for (const [rel, text] of files) {
       if (allowed.has(rel)) continue;
       const code = strip(text);
-      if (/\btraitDrops\b/.test(code)) return rel + ' names traitDrops: it hands the settle a Trait roll while Traits are dark';
+      if (/\btraitDrops\b/.test(code)) return rel + ' names traitDrops: it hands the settle a Trait roll the server\'s switch did not';
       if (rel !== PRELOAD_LIST && /trait-roll\.js/.test(code)) return rel + ' imports the Trait roller';
     }
     /* the edge's gate: a read whose instance does not say trait_drops true hands no roll, whatever its members carry */
@@ -386,6 +399,28 @@ const CASES = {
       const on = M.HS.traitDropsOf({ trait_drops: true }, ms);
       if (!on || on.pity['a:0'].rare !== 3 || on.luckPm['a:0'] !== 200 || on.found.length) return 'CONTROL: a lit read handed ' + JSON.stringify(on);
       if (M.HS.traitsFor(on, 'a:0') !== null) return 'a window that found nothing and moved no pity proposes traits';
+      /* the server's roll carries none of the Lab's what-if dials: the rarities, hours, pity and base rule are the data's */
+      for (const k of ['rolls', 'hours', 'pityOn', 'baseFit']) if (k in on) return 'the edge hands the roll its own `' + k + '`: ' + JSON.stringify(on[k]);
+    }
+    /* NO VERY RARE ROLLS WHILE IT IS OFF (designer, lane/traits-live): the server's own roll (the edge's traitDropsOf where the tree carries
+       it), on every open ground that rolls a Trait, with only the Lab's hours planted fast (a Very Rare every 0.001 h: if it rolled, nearly
+       every hit would be one). Rares land; no Very Rare; a Very Rare pity carried in never moves (no die drawn for it, none banked) */
+    {
+      const open = M.HUNTS.OPEN_HUNTS.map((h) => h.id).filter((id) => M.D.DANGER_GROUNDS[id] && M.D.DANGER_GROUNDS[id].maxRank >= 1
+        && M.grounds.HUNT_GROUNDS[id] && Object.keys(M.TR.rollableCells(M.grounds.HUNT_GROUNDS[id])).length);
+      if (open.length < 5) return 'CONTROL: ' + open.length + ' open grounds roll a Trait (' + open.join(', ') + ')';
+      for (const gid of open) {
+        const ms = [{ key: 'h', _drops: { pity: { rare: 0, very_rare: 5 }, luck_pm: 0 } }];
+        const server = M.HS ? M.HS.traitDropsOf({ trait_drops: true }, ms) : { luckPm: { h: 0 }, pity: { h: { rare: 0, very_rare: 5 } }, found: [] };
+        const drops = { ...server, hours: { rare: 0.1, very_rare: 0.001 } };
+        const rng = M.rng.createRng(M.rng.hashSeed('df6', gid));
+        const sw = M.TR.traitSwing(drops, M.grounds.HUNT_GROUNDS[gid], M.D.DANGER_GROUNDS[gid].refStep, () => rng);
+        for (let i = 0; i < 2000; i++) M.TR.rollKillFor(sw, 'h', 1, 1, rng);
+        if (drops.found.length < 20) return 'CONTROL: ' + gid + ' found ' + drops.found.length + ' Rares on fast hours';
+        const vr = drops.found.filter((p) => p.rarity !== 'rare');
+        if (vr.length) return gid + ': the server\'s roll found ' + vr.length + ' ' + vr[0].rarity + ' piece(s) (' + vr[0].traits.map((t) => t.id).join('+') + '): Very Rare is off in v0.3.0';
+        if (drops.pity.h.very_rare !== 5) return gid + ': a Very Rare pity of 5 came back ' + drops.pity.h.very_rare + ': a rarity that does not roll moved its pity';
+      }
     }
     /* the made piece (drop-hours.js made, the rule as data until the bench verb lands): its slots are the bench's, never a dropped slot, and
        its part names an item field the scale grounds' parts carry */
@@ -455,6 +490,12 @@ const MUTANTS = [
   { name: 'the edge hands a roll with the switch off', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', "  if (!inst || inst.trait_drops !== true) return null;\n", '']] },
   { name: 'the edge hands a roll on a truthy switch', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', "  if (!inst || inst.trait_drops !== true) return null;", '  if (!inst || !inst.trait_drops) return null;']] },
   { name: 'another edge file hands the settle a roll', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/tick.js', 'export function parseTickBytes(bytes) {', 'export const traitDrops = null;\nexport function parseTickBytes(bytes) {']] },
+  /* (lane/traits-live) live, Rares only: the switch back off, and every door a Very Rare could come back through */
+  { name: 'Traits switched back off', case: 'DF-6', edits: [['src/data/gear-steps.js', '  traitsLive: true,', '  traitsLive: false,']] },
+  { name: 'Very Rares roll in v0.3.0', case: 'DF-6', edits: [['src/data/drop-hours.js', "  rolls: Object.freeze(['rare']),", "  rolls: Object.freeze(['very_rare', 'rare']),"]] },
+  { name: 'the roller rolls every rarity it has hours for', case: 'DF-6', edits: [['src/core/trait-roll.js', '  for (const rarity of tr.rolls) {', "  for (const rarity of ['very_rare', 'rare']) {"]] },
+  { name: 'the edge hands the roll its own rarities', case: 'DF-6', also: ['supabase/functions/hr-accrue'], edits: [['supabase/functions/hr-accrue/hunt-settle.js', '  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)) };', "  return { luckPm, pity, found: [], start: JSON.parse(JSON.stringify(pity)), rolls: ['very_rare', 'rare'] };"]] },
+  { name: 'a rarity that does not roll banks pity', case: 'DF-6', edits: [['src/core/trait-roll.js', '    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;', "    if (!(tr.slots[rarity] && tr.slots[rarity].length)) continue;\n    if (rarity === 'rare' && pity.very_rare > 0) pity.very_rare += 1;"]] },
 ];
 
 async function main() {

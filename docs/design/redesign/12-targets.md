@@ -428,7 +428,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 - **Hask's Bargain** paid its cost in damage taken, so on a back-row hero who is rarely struck it was free offense. Below 90% health the trade lives where the blows land: the front pays it and gains on the same blows, and a hero who is never hit gets nothing from it. Its numbers are unchanged (net 3 / 6 / 8 steps).
 - **First Rank and Early Start** read the hero's own health, which a strong four keeps over 90% most of the hunt. Reading the target's health makes them the opening of each kill, alike for every seat. Over 90% was too narrow in packed pulls (2 to 6%: the area casts wear a target down before it is picked), so the line is 70%.
 - **Nothing was shrunk.** Every rank keeps its steps (4 / 7 / 10, shown +1.5 / 2.5 / 3.5%).
-- **V7 still owes the full check** on every scale ground and seat. Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
+- **V7 still owes the full check** on every scale ground and seat (read on the five open Trait grounds, 2026-12-05: 8.12). Watch next: a slot with no live Trait for a seat (the body for a mage, the boots for a tank) makes its least-dead Trait "dominant". The fix there is the pool's next batch, a live Trait for that seat, not a smaller number.
 - **Tests:** `tests/hunt-core/trait-rules.mjs` (a scene for the target's health; the real settle wears Hask's Bargain on the tank, where it holds), `tests/gear-steps.mjs` (tooltips).
 
 **Walk-through (a steel set on the Warrens, today's data only):**
@@ -464,7 +464,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 
 | Call | Ruling | Why |
 |---|---|---|
-| Which pity | **Personal loot's, the finds-owed model** (`src/core/personal-loot.js`, `PERSONAL_LOOT` grow 4000, base 438). The roller's missed-rolls model is retired from `trait-roll.js` | The missed-rolls model reads a count of kills at whatever the next kill's chance is, so misses banked where a kill's chance is small (a party of four, depth 1) are spent where it is big (alone, depth 20). MEASURED: that hero found 1.54x the Rares its hours state. Counting each miss as the find it was owed makes the same run 0.97x. A tradeable piece's supply must be its stated hours |
+| Which pity | **Personal loot's, the finds-owed model** (`src/core/personal-loot.js`, `PERSONAL_LOOT` grow 8000, base 341 since 2026-12-05; ruled at 4000 / 438, see the amendment below). The roller's missed-rolls model is retired from `trait-roll.js` | The missed-rolls model reads a count of kills at whatever the next kill's chance is, so misses banked where a kill's chance is small (a party of four, depth 1) are spent where it is big (alone, depth 20). MEASURED: that hero found 1.54x the Rares its hours state. Counting each miss as the find it was owed makes the same run 0.97x. A tradeable piece's supply must be its stated hours |
 | Pity or none | **Pity, on** (`GEAR_STEPS.pity`) | With none, 17% of heroes go a whole 70-hour week with no Rare and the unlucky 1% wait 4.6x the mean. Grow 4000 cuts the 1% to 2.9x (p90 1.94x, inside 21 L2's "under 2x") and keeps early luck (p10 0.20x the mean). A steeper curve buys little: at grow 20000 the p90 is still 1.83x and early finds drop to 9% of heroes in the first quarter. In band, kept |
 | Its unit | **A billionth of a find** (`PITY_UNIT` 1e9) | A Very Rare miss in a party of four at depth 1 is worth about a millionth of a find, so millionths rounded it by up to half and could round it to nothing on a fast ground. `gen-flame-temper` refuses a unit under 1e9 |
 | The base | **The kind the finder wears in that slot** (`GEAR_STEPS.traitRoll.baseFit` 'worn', `drop-rate.js kindOf`: armor class, weapon type with a caster's discipline, off-hand kind), among the ground's own bases at its item Level. Nothing worn there, or no base of that kind on the ground: any of them, uniformly | Uniform made two of three Rares a piece its finder cannot wear (a sword File Breaker for a mage), so each one forced the same sell-or-carry choice the player had already made by picking a wand. That is a repeated decision. Weighting by the drop rows is worse: Muster's rows drop a Maple Staff 50x as often as a Maple Bow, so about 1.4% of a bow hero's weapon Rares would be a bow or a crossbow (each row read at its own hours). The Trait stays the market's question: Muster rolls five Traits over four slots, so most heroes still find Traits they will sell |
@@ -482,6 +482,7 @@ The 8-cell dominance count can't tell a strong Trait from the only live Trait in
 | Kit spread (V10's proxy): Muster Trait slots holding a wearable piece after 200 h alone, p10 / p50 / p90 | | | 2 / 3 / 4 of 4 (hammer, mage), 1 / 2 / 3 of 3 (bow, healer). Uniform: 0 / 1 / 2 |
 
 - **V10, the luck ceiling, holds on both grounds by construction.** The whole best kit against none is +14.2 steps on Muster and +11.7 on the Ford (8.2, MEASURED), under `kitSpreadMax` 20. Muster rolls rank I only (4 steps a Trait), so its p90 kit against its p10 kit at 200 h is two Traits, 8 best-case steps. The ruled base fills kits sooner, so the unlucky hero is nearer the lucky one at any hour count.
+- **Amended 2026-12-05 (lane/personal-loot-live, 21 section 9.4): grow 8000, base 341, for margin.** At 4000 / 438 the played first-Rare cells read p90 1.87x to 2.02x the mean, one over L2's line. At 8000 / 341: 1.89x computed, 1.82x to 1.94x over 90 played cells on five grounds, the mean wait unchanged, bank and spend 0.98 to 1.00 of stated. Early luck stays (p10 0.23x). The server's pity step follows the base (Muster 175,109 Rare and 17,511 Very Rare parts a kill, `1139`).
 - **A first week runs a little short of the stated rate.** A fresh pity starts at 44% of the stated chance and rises, so a hero's first 70 hours hold 1.57 Rares, against 1.95 with no pity. The long-run rate is the stated one (the exact mean, computed: 1.0005 to 1.0011 of 1 / p). Accepted for the shorter tail.
 
 **Exploit review.** Pity: a window's pity may grow by at most its kills times the ground's pity step, the most one honest miss adds there (alone, at the ground's top depth, on a flame at its ceiling: `tools/gen-trait-pieces.mjs pityStep`, `hr_piece_grounds` 224,919 Rare and 22,492 Very Rare parts a kill on Muster). A forged pity past it refuses the settle (`pity_over`). No mode can bank pity, so no hunt plan beats the stated hours. The base: it changes which piece of the ground's own list, never how many pieces, their item Level or any gold, and the server still proves the base is the ground's. A hero who wears a kind to farm that kind's pieces fights in it. Market supply by kind now follows who hunts each ground, which is where its demand is.
@@ -647,7 +648,7 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 | 1 | Who rolls a kill: every hero in the party, those in range, or those who dealt damage | **As built: a hero rolls a kill when it is alive at the kill and, since its pull began, struck at a monster (landed or missed, or a tick it set) or healed or shielded a hero. When no living hero did, every living hero rolls.** Not "in range", not "dealt damage". Coin, XP and the kill counters stay every living hero's | MEASURED below: of 22,820 kills over 10 cells (seven grounds, Levels 10 to 100, three stances, two lineups) 4 had a living hero without a mark, all on one Bold seed that also had a death, so in play the rule is "alive at the kill", the XP rule, and nobody has to think about it. It is also 02 package 4 word for word: each hero rolls the kills it took part in. What the mark adds is the one case a shared world needs: a hero standing in a stranger's party doing nothing still gets its XP but finds nothing, so a party never carries a loot passenger. "Dealt damage" would cut the healer out of every pull it only healed, the seat a four can least do without. "In range" is a second geometry rule on top of a pull that already covers the pocket: a ranger at its range or a hero walking in from the last pocket would lose rolls for standing where its bar put it |
 | 2 | A guaranteed row (ch 1) rolled at 1 / n a hero: a four sees none in about a third of kills | **A guaranteed row is dealt, not rolled: exactly one unit a kill, to one of the kill's rollers, taking turns.** Row j of a kill's guaranteed rows goes to roller `(monster unit + swing + j) mod rollers`, the seat the coin's remainder starts at, so no die is drawn and the Rat King's Rat Tail and Bones go to two heroes. Every row under 1 keeps its roll at ch / n on each roller's own odds. Engine, Systems (HANDOFFS 2026-11-27 designer-p1-calls) | MEASURED below: at 1 / n a four's guaranteed row landed on nobody in 18 to 44% of kills (32% over all) and on two or more heroes in 16 to 42%. The mean is the same either way, so this is about trust, not rate: a boss that always drops its trophy (Grayjaw's Wolf Pelt, the Rat King's Rat Tail in his hall, the Brood Wyvern's Dragon Bones) and drops nothing reads as a bug, and `drops.js` already rules that a guarantee is never turned into a multi-roll. Not to the killer: the damage seat would take every trophy, and in a four of two accounts the healer's company would fuel its fire from nobody's bones. Not by a die: a die moves a stream to decide what turns decide evenly. Over a hunt each seat still holds 1 / n |
 | 3 | Inner Flame luck (1074): ordinary rows, or only the Rare and Trait rows | **Only the Trait roll reads the flame: the Rare and Very Rare chance and the top rank (21 1.2, D-4). No drop-table row does, whatever its band.** Remains, materials, plain gear, trophies, keys and named pieces roll at their own chance x depth / n. As built. The Hearth panel's line says what it lifts: "Rare and Very Rare pieces +N%" (client, HANDOFFS item 5) | COMPUTED from 21 1.2's formulas. Remains are the fire's fuel, so luck on them makes the fire feed itself: the height a company holds on its own drops rises from two thirds of the room to 82 to 90% (Flame Level 1: 12.5 to 15.4 points, Level 99: 25 to 33.6), and the part gold buys (RD-Q1 b) shrinks from about 6 points of Rare chance to 1.6 to 2.9. Every row's hours are its good's supply on the market (`drop-hours.js`, 8.6.1), and the fire can be bought, so luck on rows would let a lit company mint 20 to 36% more of every good it drops (own drops to a fire kept full), the flood 21 4.1 rules out. A named piece is its ground's answer, held to 15 to 60 hours at the reference with no fire (8.9 item 7), the same rail as a Signature (D-5). The chase the fire sizes is the Trait kit, and `kitSpreadMax` bounds it (8.6.1, V10) |
-| 4 | Frozen per hunt (read at start) or read live | **Frozen per hunt instance, as built:** set when the instance is made or moves to another ground, never a caller's value. A hero who joins a running instance rolls by its rule | One result online and offline (CLAUDE.md section 6): a watched hunt cuts its windows at other instants than a closed one, so a rule read each window would roll the window holding a switch flip by two rules on the two doors. The same reason froze the luck (8.9 item 4). A player feels nothing: the switch lights once, after the Security GO, a hunt running then finishes on the party roll, and its next start rolls personal |
+| 4 | Frozen per hunt (read at start) or read live | **Frozen per hunt instance, as built:** set when the instance is made or moves to another ground, never a caller's value. A hero who joins a running instance rolls by its rule | One result online and offline (CLAUDE.md section 6): a watched hunt cuts its windows at other instants than a closed one, so a rule read each window would roll the window holding a switch flip by two rules on the two doors. The same reason froze the luck (8.9 item 4). A player feels nothing: the switch lights once, after the Security GO (`1140-arm-personal-loot.sql`), a hunt running then finishes on the party roll, and its next start rolls personal |
 | 5 | Also open: a Rare sells to the store for 1.6 h of wage, over the 1 h `storeBudget`, 20 a day | **Stands as 8.7 ruled. No change.** The 1.6 h was the read at the stack floor (0.4 x V of 4 h). 8.7 gave pieces their own floor share, 250, so a Muster Rare at item Level 60 sells for one hour of wage (16,365), outside `storeBudget`; the 20 a day is a security fuse | A piece's supply is its drop table's hours, proven kill by kill, so that is the bound, not idle labor's budget. Personal loot moves who finds a piece, never how many, so 8.7's ledger reading (86.3% of minted sunk, gate 7's 85 to 90%) is unchanged |
 
 **MEASURED** (the real settle, `tests/hunt-core/fixtures/play-ground.mjs` with personal loot on, 4 hunted hours a cell, 2 seeds, full sets, every kill read in `payPersonal`; the probe is a scratch copy of the engine, not committed):
@@ -678,13 +679,91 @@ The calls are CONFLICTS 2026-11-27 personal loot (lane/p1-personal-loot, `1076-p
 | Step | What the four holds or can reach (the steps before, plus its kit) | Doable? |
 |---|---|---|
 | 1. A tank, a healer, a ranger and a mage at Level 60 enter Muster Barrows on Steady | Muster's band is 55 to 75 (`hunts.js`); its spawns are the Barrow Pikeman, the Cairn Wight and the Barrow Knight (`muster_knight`, rare spawn) | Yes |
-| 2. A pull begins. The tank strikes, the ranger and the mage shoot and cast, the healer heals the tank | `took-part.js`: each act marks its hero; the pull's start cleared every mark | Yes (dark: `personal_loot` off until the Security GO) |
+| 2. A pull begins. The tank strikes, the ranger and the mage shoot and cast, the healer heals the tank | `took-part.js`: each act marks its hero; the pull's start cleared every mark | Yes (lit by `1140-arm-personal-loot.sql`, 2026-12-05, after the Security GO of 2026-12-04) |
 | 3. The Barrow Knight falls with all four alive | All four are its rollers (`rollersOf`) | Yes |
 | 4. Its Big Bones (ch 1) go to one hero, the seat at `(the Knight's unit + swing) mod 4` | `monsters.js` `muster_knight` drops `big_bones` ch 1 | Owed: the dealt rule (Systems) |
 | 5. Each hero rolls the rest on its own stream at a quarter of each row, before depth: Bone Chips 0.1, Sergeant's Spur 0.02, each Scarce body 0.012, each Rare pair of gloves 0.000825. None of these reads the fire | The Knight's rows (`monsters.js`), x depth, / 4 | Yes |
 | 6. A Rare roll: the Trait roll, per roller, at its chance x depth x (1 + its company's fire) with its own pity | `trait-roll.js rollKillFor`, `personal-loot.js`, 1074's frozen luck | Dark: `trait_drops` off until wave 4 |
 | 7. Coin splits four ways, the remainder starting at the same seat as step 4 | `party-split.js splitEven` | Yes |
 | 8. The Big Bones burn on that hero's company fire by its stoke rule | `inner-flame.js` REMAINS holds `big_bones` | Yes, once 1074 lights |
+
+### 8.12 Traits on, Rares only, and V7 on the five open grounds, ruled (2026-12-05, designer and systems, lane/traits-live)
+
+**How it plays:** every hunt on Muster Barrows, Hask's Ford, the Slake, the Pyre Field and Krell's Hold can now find a Rare: a piece of the ground's tier with one Trait, at rank I (rank II on the Pyre Field and the Hold). Its card names the Trait and what it does. Two-Trait Very Rares come in a later patch.
+
+**Built, APPLIED 2026-12-05:** `1136-arm-traits.sql` lights `trait_drops` and `trait_pieces` (with a §4 self-check). `GEAR_STEPS.traitsLive` is true. `1137-trait-pieces-catalogue.generated.sql` re-seeds the piece catalogue with the banned pair below. EDGE FIRST: the live edge rolls `['very_rare', 'rare']`, this one `['rare']`.
+
+| # | Call | Ruling | Why |
+|---|---|---|---|
+| 1 | How v0.3.x ships Rares without Very Rares | **A data line: `DROP_HOURS.rolls` is `['rare']`.** A rarity not listed draws no die and moves no pity. Very Rare joins (`['very_rare', 'rare']`) in the patch that ships it. The Lab plays pairs through the what-if `drops.rolls`, which the server never hands (DF-6) | The roller already reads its rarities from this list, so the edge, the Lab and the tests read one line. Very Rares never arrive by a flip alone: their patch re-reads the pairs on every ground a second Trait can come from (the pair rule draws it from any ground, staged ones too) and moves the edge with the banned list anyway. A server switch would be a second gate the edge and SQL must agree on, and a state where one says on and the other off |
+| 2 | V7's pairs: File Breaker with Ram's Head is the best Very Rare weapon in 42% of cells (over `dominanceMaxPm` 40%) | **Banned** (`veryRareBanned`, and the server's `hr_piece_rules` through 1137) | The plan's own fix (8.1 step 4): a pair over the line goes on the list, never a smaller number. Nothing rolls it in v0.3.x either way. The Very Rare patch reads the pairs again with the staged grounds' Traits in the pool |
+| 3 | Gate 6 (20 section 5): File Breaker is the top Trait in 40% of cells, over 25%. It is in 52% of best kits, over 40% | **Keep File Breaker as it is (8.4 kept it). Traits ship. The gate's Trait half is owned by the pool's next batch**, not by a number | It is the only mage-sized Trait of the 15 that roll, and the one area Trait every back-row seat casts into formula pulls. MEASURED with `--what-if`: at half its hold share, Ram's Head (37%) and Slack Water (31%) take the top; with Ram's Head halved too, Slack Water takes 63%. No `when` change clears the gate on this pool, which is 8.4's case: "the fix there is the pool's next batch". The 11 staged-ground Traits and the 14 cape and jewelry Traits (the bench's made piece) are that batch. No Trait is always on and the best kit is under half a tier (below), so the cost is variety, not power |
+| 4 | Six Traits are never worth a step on a Steady reference cell: Last File, Tarred Through, Pyre Tender, Carter's Flight, Scorched Grip, Long Rite | **Keep. Read on Bold before the Very Rare patch** | Each reads a hurt state (low health, a hurt party, a fall back) or two casters, which Steady's fall back and these grounds' rosters rarely reach. They are the Bold hero's and the caster ground's Traits by design (8: "earns its place on Bold"). The Bold cells (`run.sh` RISK=bold) were cut from this lane for time |
+| 5 | Step 2: most live Traits average 57 to 89% of their best ground over the five | **Read, not fixed here.** The five open grounds ask much the same questions (formula pulls with packs, brutes and a few casters) | A Trait's `when` is a party state here more than a ground's question. The owner is the grounds' rosters (R10, monster roles), and the staged grounds, built on one weakness or a caster wing, are where step 2 bites |
+| 6 | Visual read: a Rare's card said "Rare" and never which Trait or what it does | **Fixed.** The card names each Trait at its rank with its rule (`source-names.js traitRule`, the row's `tip` at the rank's shown percent), a free piece's slot line shows the card on hover, and the Rares strip's words carry the rule | A player who can't read what a find does can't choose it ("Why does this matter?") |
+
+**MEASURED** (`tools/balance-program/redesign/trait-depth/v7/run.sh` and `v7.mjs`; evidence `v7.txt`, `v7.json`): the reference company (MID kits at each ground's `refLevel`, v1-climb's `base` cell, Steady) in the tank's four and the mixed four on all five grounds and the axes' four on Muster Barrows, Hask's Ford and the Slake: 52 cells, a seat of a four on a ground. The census: plain 6 seeds x 10 h, then the 40 at rank III in three wearable sets, 6 seeds x 6 h each from the plain hold less 20, each seat's hold share of every Trait (MEASURED); expected steps and the best kits by `trait-kits.mjs theoryKits` (COMPUTED). The v0.3.0 pool is the 15 that roll plus Captain's Due on the Barrow-King's Mantle, as Rares.
+
+| Reading | Line | v0.3.0 pool | The 40 as Rares (record) |
+|---|---|---|---|
+| On top of a cell's kit | at most 25% (gate 6) | File Breaker 40% (mage 13, bow 4, healer 4). Next: First Rank 13%, Snuffed 13%, Ram's Head 15% | Hask's Bargain 38% |
+| In the best kit | at most 40% (8.1 step 3) | Slack Water 96% (its slot's only live rival, Goaded, reads a hurt party), File Breaker 52% | Slate Hand 98%, Slack Water 94%, Lime Pit 67%, Hask's Bargain and Sour Vault 60%, File Breaker 48% |
+| Always on (8.4: over half the events) | none | none: the highest median hold is File Breaker's 33% (max 47%). Worrier holds 64% on the axes' own bleeding targets, the party pick it is made for (Sour Vault's case, 8.4) | |
+| Best on no cell | none | the six of ruling 4 | 16 of 40 |
+| Very Rare pairs | at most 40% | (none roll) | File Breaker + Ram's Head 42%: banned. Next: File Breaker + Soft Scale 25% |
+
+**The best v0.3.0 kit, played** (rank III, the same dice, `run.sh` open): +5.3, +1.8 and +6.3 steps on Muster (tank, mixed, axes), +0.5 (the tank's four pins the top), +6.0 and +5.5 on the Ford, +3.8 and +8.3 on the Slake, +3.2 and -0.3 on the Pyre Field, +3.5 and +5.2 on Krell's Hold, se 0.3 to 3.5. One tier moves a hold about 16 steps (3.1a), so the best kit of the release is under half a tier, at rank III. Players find rank I and II.
+
+**Walk-through (a Level 60 mage's first Rare on Muster Barrows, real data):**
+
+| Step | What the hero holds or can reach (the steps before, plus its kit) | Doable? |
+|---|---|---|
+| 1. A Level 60 four with a mage enters Muster Barrows on Steady | Muster's band is 55 to 75 (`hunts.js`), on the scale (`DANGER_GROUNDS`) | Yes |
+| 2. Each kill rolls the mage's own Rare chance, a miss adds to its pity | `trait-roll.js rollKillFor`, `DROP_HOURS.rolls` `['rare']`, the read's pity (`hr_trait_drops_of`), lit by 1136 | Yes, once 1136 is applied on the new edge |
+| 3. A weapon Rare lands: File Breaker I on a Maple Wand | Muster's weapon cell (File Breaker, Snuffed) and its bases of the finder's kind (`traitBasesOf`, 8.6.1) | Yes (TP-2: 27 Rares on both doors, no Very Rare) |
+| 4. The alert says "Rare for the hero: Maple Wand · File Breaker I", the bag's Rares strip shows it | `piece-words.js pieceNewsOf`, `doll.js` strip | Yes (visual read 2026-12-05) |
+| 5. Its card reads "File Breaker I: +1.5% area damage when hitting 3+ enemies" | `item-tip.js`, `source-names.js traitRule` | Yes (visual read, IS-2) |
+| 6. In town it puts the wand on (Equip), and File Breaker plays on its area casts | `hr_piece_wear` (1072), `hr_worn_traits_of`, `trait-rules.js` | Yes (1136 §4, TP-3) |
+| 7. It never finds a two-Trait piece | `DROP_HOURS.rolls`, DF-6 | Yes, until the Very Rare patch |
+
+**Exploit review.** No bound moves: the land re-proves every piece (S-24) and the sale its price and day count (S-26), now reachable (S-69 on the security list). The one new window is the deploy order: 1136 applied under the old edge would roll Very Rares until the edge is deployed, so the edge goes first. A Very Rare the server receives is still landed if well formed; the fence is the edge's data.
+
+**Tests:** `tests/drop-formula.mjs` DF-6 (live, Rares only: the server's own roll on every open Trait ground, Very Rare hours planted fast, finds no Very Rare and moves no Very Rare pity; 5 new mutants), `tests/hunt-core/trait-rules.mjs` `live`, `tests/trait-pieces-db.mjs` TP-2 as shipped (both doors; 3 new mutants), `tests/envelope-contract.mjs` (the lit `pieces` section), `tests/item-standing.mjs` IS-2 (the card's Trait lines; 3 new mutants), the 1136 and 1137 self-checks.
+
+### 8.13 The weak Traits read a state the reference company meets, ruled (2026-12-05, designer and systems, lane/trait-buffs)
+
+**How it plays.** A tank's Last File now cuts damage whenever the tank is below 70% health, not only in the last moments before a fall back. A healer's Long Rite helps whenever the party has taken a real hit. Each of these Traits now matters on an ordinary Steady hunt, not only on Bold.
+
+8.12 ruling 4 left six Traits worth no step on any Steady reference cell. The cloud balance run (`lane/cloud-balance-checks`, `trait-depth/v7/what-if-wider-whens/`) read two rounds of wider `when`s on its 40 cells. This lane sets five of them and re-reads V7 on the recorded 52 cells (census set 0, which holds all five, played again; sets 1 and 2 hold none of them and stand).
+
+| Trait | Rule | Tooltip at rank I | Why this line |
+|---|---|---|---|
+| Last File | own health below 70% | −1.5% damage taken below 70% health | 40% sat under Steady's fall back, so it never held (0 to 1% of hits). At 70% it holds on 32 to 38% of the tank's hits on four grounds |
+| Tarred Through | one enemy casting | −1.5% damage taken while an enemy is casting | The candidate's own rule (#9). Two casters at once is rare on every open ground (1 to 5%); one holds on 9 to 32% |
+| Scorched Grip | own health below 70% | +1.5% damage below 70% health | The front seat's Trait, read where the front seat lives: 17 to 41% on the front, under 20% behind it |
+| Long Rite | the party below 80% | +1.5% healing while the party is below 80% health | The sustained mass heal. 23 to 49% of the healer's heals on the Ford, the Slake and the Pyre Field, 3 to 7% on Muster and Krell's Hold |
+| Carter's Flight | the party below 75% | −1.5% damage taken while the party is below 75% health | Measured three ways: 70% held at most 28% (round 2), the cloud run's wider round 1 up to 79% (a resting state), 75% at most 43% (the Pyre Field's healer). 75% is the line that makes it a real retreat Trait and keeps it a condition |
+
+**Pyre Tender, ruled: its rule stays.** Neither a bigger number nor a different slot can place it, and a wider `when` is not the fix:
+- **The number.** On the 52 cells it is worth 0.08 steps at its best (the Pyre Field's healer) because two party members under half health holds on at most 1% of the healer's heals on Steady. A step needs about 12 times its rank III size, 120 steps against the gear slice's cap of 20 (`conditionalStepsMax`). No size inside the budget reaches one step.
+- **The slot.** It is the healer's only Trait worth anything on the body slot already, and the kit leaves it out by its KEY: it shares `mass_heal` with Long Rite (Tyler's twins, "they won't stack"), which is worth 4.65 steps on the same cell. Any slot it moves to keeps that key.
+- **So it is Long Rite's crisis twin.** Two heroes under half health is the moment a Bold party is about to lose someone, which Steady's fall back prevents. It stays the Bold Trait 8.12 ruling 4 named, and is read with the Bold cells before the Very Rare patch. If Bold shows it dominated by Long Rite there too, the fix is its question (a crisis Long Rite does not cover), not its size.
+
+**MEASURED** (`trait-depth/v7/run.sh` census set 0 on the 13 recorded fours, `v7.mjs --partial`; evidence `v7.txt`, `v7.json`):
+
+| Reading | Line | Before (8.12) | After |
+|---|---|---|---|
+| Always on (median hold over half) | none | none | none. The highest medians: Last File 36%, File Breaker 33%, Slack Water 26% |
+| Highest single hold, own seat | under half | Worrier 64% (axes on bleeders) | Last File 51% on one cell (Krell's Hold, the tank, the boss ground; 32 to 38% elsewhere). Long Rite is 92 to 94% on a front seat that wears it, whose only heals are its own while hurt; on the healer it is at most 49% |
+| On top (gate 6) | at most 25% | File Breaker 40% | File Breaker 38% (8.12 ruling 3 owns it). None of the five over 10% |
+| In the best kit | at most 40% | Slack Water 96%, File Breaker 52% | the same two, and Scorched Grip 46%: the only gloves Trait that rolls, so every kit that wears gloves takes it (8.4: the pool's question) |
+| Best on no cell | none | six | Bailey Stand (one shield cell) and Pyre Tender |
+
+**The best v0.3.0 kit, played again** (rank III, the same dice, `run.sh` open on the new census): Muster +14.2, +6.7 and +4.7 (tank, mixed, axes); the Ford +0.5, +5.5 and +5.8; the Slake +4.7 and +13.3; the Pyre Field +10.2 and +8.8; Krell's Hold +12.5 and +5.8 (se 0.5 to 3.9). Before: -0.3 to +8.3. The kit now buys up to about 14 steps on the hard grounds, still under one tier (about 16 steps, 3.1a; the gear slice's cap is 20), which is the band section 8 sets: a whole kit a tier up still beats a kit a tier down. Rank I and II, which players find first, are 40% and 70% of it.
+
+The pool reads wider: Tarred Through is in 35% of kits and beats First Rank on the body for the front seat in 18 of 23 cells, Carter's Flight in 33%, Long Rite in 15% (on top for 3 healers), Last File on top for 5 tanks.
+
+**Tests:** `tests/hunt-core/trait-rules.mjs` `wider-whens` (each of the five holds where its old line failed and fails just past its new line; every Trait's tooltip says the number its `when` reads; 4 mutants) and `wider-settle` (both paths: a Pyre Field four wearing the five names each on 40+ events of the real settle where the old lines made at most 13, and settles the same in 10-minute and 100-second windows; 1 mutant). No catalogue carries a `when` or a tooltip (`gen-trait-pieces`, `gen-carry-over`, `gen-flame-temper`, `gen-piece-value`, `gen-trades` all `--check` clean), so no migration. The edge's engine data moves (`traits.js`).
 
 ## 9. Sinks priced in wage hours, and the gold ledger (2026-11-26, designer, lane/sn-sinks; 20 lane SN and gate 7)
 
@@ -883,15 +962,15 @@ The same on the neighbors (a lone hammer, bow and staff in their Level's kit, 1 
 
 **How it plays:** the House window says which deed you own and what it opens. The Home tab is the cottage you live in, and what you build there (the Garden, the Cellar, the training dummy, the hall's works) is what changes in it.
 
-**Ruled: a look for each deed is not needed for the first build.** None of the ten directions or the first-build targets asks for one. A deed's use is beds, rooms, chests and works, and those already show. The loader is ready (`src/world/home-scene.js homeMapFor` reads the server's rung, `HOUSE_TEMPLATES` is one row a look), so a look is a map and a row later and nothing is lost by waiting. It is a real gap for the next patch: a Stonecross Manor is 150,000 gold and a Hearthrise Castle 2,500,000, and neither changes the picture.
+**Ruled: a look for each deed is not needed for the first build.** None of the ten directions or the first-build targets asks for one. A deed's use is beds, rooms, chests and works, and those already show. The loader is ready (`src/world/home-scene.js homeMapFor` reads the server's rung, `HOUSE_TEMPLATES` is one row a look), so a look is a map and a row later and nothing is lost by waiting. It is a real gap for the next patch: a Manor is 150,000 gold and a Castle 2,500,000, and neither changes the picture.
 
-**The smallest honest option, one client lane, no art:** (1) one `signpost` (a sprite the scene already draws) at the lane's gate, its plate the deed's name from the server's rung, no plate while the rung is unknown. (2) The first rung's name agrees with its picture: "Wanderer's Camp" becomes "Wanderer's Cottage" (`src/data/homestead-tiers.js`, the one place it stands). Do both or neither: a plate that says Camp over a walled cottage is worse than today.
+**The smallest honest option, one client lane, no art:** (1) one `signpost` (a sprite the scene already draws) at the lane's gate, its plate the deed's name from the server's rung, no plate while the rung is unknown. (2) The first rung's name agrees with its picture: "Wanderer's Camp" becomes "Cottage" (`src/data/homestead-tiers.js`, the one place it stands). Do both or neither: a plate that says Camp over a walled cottage is worse than today.
 
 **Never:** the 64x64 deed exteriors inside the painted interior. They are another perspective and another grid (the art rule: styles are never mixed), and a house standing inside a house reads as a bug.
 
-**Next patch, not now:** three looks, cottage (to the Farmstead), manor (Stonecross Manor) and castle (Ironvale Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
+**Next patch, not now:** three looks, cottage (to the Farmstead), manor (Manor) and castle (Keep up), as `58-review-home.md` section 3.2 E recommended: two maps and two rows, after the ground art.
 
-**Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the Hearthside Homestead (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads Hearthside Homestead. Nothing else on the screen is named by this change.
+**Walk-through (the sign):** step 1, a new account's Home tab: `home_cottage` draws (`maps/index.js SCENE_MAPS`), the server's `home.tier` is 0, so the plate reads the first rung's name. Step 2, buy the House (400 gold, 30 Normal Logs, 20 Copper Ore: `shops.js property.homestead`; logs and ore are the first Woodcutting and Mining jobs): the envelope's `home.tier` is 1 and the plate reads House. Nothing else on the screen is named by this change.
 
 ## 14. Where the Tower's first key stands (2026-12-02, designer, lane/qa9-far; QA pass 10 player A)
 
@@ -1006,7 +1085,7 @@ Krell's enrage alone meets Steady, but then every party wins on the food a step 
 
 ## 19. The Home, built (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F7)
 
-Section 13's smallest honest option is built: the signpost on the lane with the deed's name from the server's rung, and "Wanderer's Cottage". **Ruled: what was bought shows.** A chest is a thing in the house, so each built chest stands as a stack of crates by the wall (tap: Storage), and the dummy stands in the yard once a skill of it is bought (tap: Training). No art: `signpost`, `crates` and `dummy` are sprites the home's sheet already draws. Nothing stands before the server has said it (`home`, `depot`, `training`). The floor's look for each deed stays next patch's (section 13).
+Section 13's smallest honest option is built: the signpost on the lane with the deed's name from the server's rung, and "Cottage". **Ruled: what was bought shows.** A chest is a thing in the house, so each built chest stands as a stack of crates by the wall (tap: Storage), and the dummy stands in the yard once a skill of it is bought (tap: Training). No art: `signpost`, `crates` and `dummy` are sprites the home's sheet already draws. Nothing stands before the server has said it (`home`, `depot`, `training`). The floor's look for each deed stays next patch's (section 13).
 
 ## 20. The small words (2026-12-02, designer, lane/qa11-design; QA pass 11 player B F5, F6, F8)
 
@@ -1284,7 +1363,7 @@ The four (shield, bow, mage, staff, MID kit, Steady, the Level held, 2 seeds x 1
 
 ### 22.9 Gold with nowhere to go, the shield, and 80 hours of bronze (BUILT 2026-12-03, designer, lane/pace-20plus; QA pass 13 B)
 
-**How it plays:** at 20 the list sends your four to Mosslight Glade, at 32 the Warrens, and you never hunt bronze for three days because it pays a little more. Back in town with 34,000 gold at Level 8, the card reads "Next buy: Hearthside Homestead (400 gp) · Needs Copper Ore 20 and Normal Log 30". A tank at 12 in a Practice Shield reads "Next upgrade: Ironbound Shield (shield)", and Show opens the Glade.
+**How it plays:** at 20 the list sends your four to Mosslight Glade, at 32 the Warrens, and you never hunt bronze for three days because it pays a little more. Back in town with 34,000 gold at Level 8, the card reads "Next buy: House (400 gp) · Needs Copper Ore 20 and Normal Log 30". A tank at 12 in a Practice Shield reads "Next upgrade: Ironbound Shield (shield)", and Show opens the Glade.
 
 - **The road (the Recommended tag, Next ground, Needs you, the coach: one answer).** A ground a company has outgrown (its Level past the band's top) is recommended only where no ground further along pays 0.75 of the best (`NEXT_BAND_PM`, `src/shell/hunt-list.js`). MEASURED on the new rows: the four is sent to Wickstead or the Sewer to 19, the Glade 20 to 31 (0.76 to 0.88 of the best, 0.89 of its XP: 0.76 to 0.78 where it holds the Sewer's Depth 20 and the Glade is new), the Warrens 32, the Ford 45, the Slake 50, the Barrows 55, Pyre Field 70, Krell's Hold 85, and every lone way the Glade from 16 to 20 up to 44. The Barrows are recommended for the first time (0.41 of a reference hour before, 0.71 to 0.81 now). The pay it gives up is a quarter of an hour's at most, nearly all of it gold, and the next tier's gear is what it buys. "Better gear" stays the second question and now agrees with the first from 20. `tests/ground-advice.mjs` GA-ROAD. When the coin rows above are set it is a tenth.
 - **The sink was there and never offered.** The House holds 11.6M of gold (deeds 400, 25,000, 150,000, 600,000, 2,500,000; rooms 8.3M), bought hunting blocks about 55,000 and 82,000 a hero a day, and the Works after it. Two lines of one file hid it: "Next buy" answered with a drop ("Next upgrade: Iron Gauntlets, Mosslight", Levels 15 to 30) before it looked at anything gold buys, and it named no deed whose materials were not in hand, so an account with no Mining or Woodcutting job was never told of a House. Both are fixed in `src/shell/next-buy.js`: what gold buys now comes first, then the deed it covers with what it waits on, then the find, then a block.
@@ -1332,7 +1411,7 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 ### 23.1 Where gold sits in the first weeks
 
-**How it plays:** your first gold buys the Hearthside Homestead (26,000) once your first Mining and Woodcutting jobs bring its ore and logs. Each next room, chest and deed is a few hours to a day of your company's pay, so from Level 5 to 30 there is always a named thing to save for. Past that, when your purse holds 3 days of pay, the coach offers bought hunting time, and the Keep, the works and the glow wait further on.
+**How it plays:** your first gold buys the House (26,000) once your first Mining and Woodcutting jobs bring its ore and logs. Each next room, chest and deed is a few hours to a day of your company's pay, so from Level 5 to 30 there is always a named thing to save for. Past that, when your purse holds 3 days of pay, the coach offers bought hunting time, and the Keep, the works and the glow wait further on.
 
 **Found (QA pass 14 B):** 587,000 gold alone at Level 36 on day 8, a four 300,000 to 400,000 a day, and the House said 400. Its first rows were priced when the first grounds paid about 1/30 of the wage (the `homestead-tiers.js` header asked to read them again when those grounds joined the Danger scale). They have, so a Level 10 hour pays 13,400 and the whole first House cost 87,000: one morning of a four.
 
@@ -1371,7 +1450,7 @@ A SECOND company, SEEDED at 45 on a throwaway database (Level, skills and steel 
 
 ### 23.5 The Homestead deed is gold alone (QA pass 15 A; designer, lane/qa15-econ, 2026-12-04)
 
-**How it plays:** after the first party hunt the House reads "Hearthside Homestead · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
+**How it plays:** after the first party hunt the House reads "House · 26,000 gp · Buy". One press, and the Training dummy's next skill (150,000) is the next thing to save for. The night's jobs bring the logs and ore, and from day 2 the crates, then the Farmstead (ore, planks, a cooked meal and the Thicket's wolf pelts), open as their goods come in. The Garden waits for Farming's wheat.
 
 **Found (QA pass 15 A, build 4c883f4d7c):** a four held 486,449 gold on day 1 and 1,052,364 on day 3 with nothing bought. The deed asked for 20 Copper Ore and 30 Normal Log. Every room, chest and the dummy sat behind it, and a company hunts its first day before any hero works (a hero hunts or works, never both), so day 1 had nothing open. The 23.1 model bought the whole first House on day 1 because it never asked for the goods, and it left the dummy out.
 
@@ -1508,3 +1587,251 @@ Purse after the morning's buys. A block for the four is 219,000 to 232,000 (4 x 
 4. **Hunt together names the first hero while he hunts** (qa16-flow's flip of sewer D5, kept). A recruit idle in town has one useful press, and the plan is remembered (1051's pending seat). The first hero does not lead from mid-hunt: whoever invites leads, and the leader's Risk is the party's.
 
 Guards: `tests/hunt-core/sewer.mjs` coach-hold (new mutant: a held card's Got it kept quiet), tutorial-once TO-8 and TO-9, town-criers TC-7.
+
+## 25. The first bought block and the farm's sale (2026-12-05, designer, lane/early-prices-farm)
+
+Two money findings a new account meets: the code wiki's "the wage barely rises with Level, so a Level 1 hero's first bought hunting block is 51,724 gold, 16 times the starting purse", and Security part B's B-3 (the farm as an NPC-gold faucet). Each was verified first.
+
+### 25.1 The first bought block: in band, no dial moves
+
+**How it plays:** your heroes hunt their free day first. By the time a hero has spent it, the company's purse holds the day's first hunting block for every hero, and that block still costs about twice what its two hours bring back. From then the block card (9.3, 24.1) offers the hours once.
+
+**Verified.** The number is true: block 1 at Level 1 is 4 hours of wage(1), 51,724 gold, against a 3,200 purse. The yardstick is wrong. The purse is 0.25 h of wage by design (an hour of store kit, `start-kit.js`), a hero is Level 1 for under a minute (`levelHoursOf` 0.01 h), and a block adds nothing until the free 10 h day is spent. By then a new hero stands at Level 12 to 14 and has netted 77,000 (a mage alone) to 132,000 (a hammer alone), a four 427,000 (`first-weeks.mjs`, no buys), against a first block of about 54,000.
+
+**MEASURED on the real settle** (v0.3.0, `aa53dad54f`, before the Traits went live; `held-four.mjs` through the worker and `combat-sim`, one hour a cell, the given bar, Steady, the Level held; 78 cells, 0 deaths). Net gold a hero-hour, the better of the Sewer and the Thicket, from the hold (the Cellar from Depth 1), against the wage:
+
+| Level | four | hammer | bow | mage | healer | tank | wage |
+|---|---|---|---|---|---|---|---|
+| 1 (Cellar) | 5,309 | 6,454 | 4,638 | 4,240 | 3,900 | 4,120 | 12,931 |
+| 5 | 9,882 | 12,379 | 9,878 | 7,885 | 7,901 | 8,695 | 13,139 |
+| 10 | 11,311 | 15,229 | 11,092 | 11,069 | 9,183 | 8,389 | 13,404 |
+| 15 | 9,886 | 14,599 | 10,994 | 9,960 | 11,698 | 7,679 | 13,674 |
+
+From Depth 1 the first hour on a new ground nets 0.35 to 0.80 of the wage (the lone tank on the Thicket at 15 the least, 4,767). Block 1 is 52,556 at Level 5, 53,616 at 10, 54,696 at 15, 55,800 at 20: 4.7 to 5.6 hours of a four's head and 6.4 to 7.3 hours of the weakest hero alone.
+
+**Ruled: in band, no dial moves.** The dial that owns this band is the hunting block's own price, `TIME_BLOCKS.hunt.priceHourPm` (lever `econ.hunt-block`, 2.0 hours of wage a block hour, 04 section 11's band 1.5 to 2.5). The wage's flat slope is not the cause and is not touched: from the hold the Sewer and the Thicket pay 0.6 to 1.3 of it gross at Levels 5 to 15, so the wage tracks the early pay. Only the Cellar (Levels 1 to 4, its first 10 to 20 minutes) pays 0.37 to 0.55 of it.
+
+**The band (EL-FIRST, `tests/econ-levers.mjs`; `first-weeks.mjs firstBlockReading`):** a brand-new company of every shape, buying nothing from the starting purse, covers every hero's first hunting block within its free day (at most 10 hunted hours), and that block costs more than its own two hours earn at every Level 5 to 20 (Tyler 2026-11-22, "pretty pricey"). On the measured table it reads: the four 5.1 h (Level 11, x2.30), hammer 3.7 h (L10, x1.87), bow 4.7 h (L11, x2.35), mage 6.5 h (L12, x2.82), healer 5.1 h (L10, x2.41), tank 6.0 h (L10, x2.78). At 2.5 hours of wage the mage reads 8.3 h; at 3.0 it reads 10.2 h, off its first day (the mutant). At 1.0 the hammer's block earns back what it costs (the second mutant).
+
+**Every other price on the curve a Level 1 to 20 hero meets** (hours of the weakest lone shape's net at its Level / of a four's head): starting purse 3,200 (0.8 / 0.6); work block 1 at 10, 13,404 (1.6 / 1.2); first paid Talent reset at 10, 6,702 (0.8 / 0.6); Blessing free under 30; store kit 9 to 28% of a Cellar hour's gross and 4 to 13% of a Sewer hour's; bag rungs 3,000 to 6,900 (0.4 to 0.9); key ring 25,000 (3.0 / 2.2); plot tiers 510 to 25,000 by Farming; the crier, powder and round 1,000 to 5,000; the yard hour at skill 10, 1,300; companions 5,000 to 25,000; the Homestead 26,000 (3.1 / 2.3); rooms and chests 900 to 80,000 (the first House is one morning of a four, 23.1); the dummy's first skill 150,000 and the Farmstead 270,000 (a day of a four, two to four alone: 23.1's Day row); the Manor 440,000 (Week); a 12 h training item 250,000 (steep by its own ruling). Recruits are a free grant. None is out of its stage, so no other price moves.
+
+### 25.2 No plot mints NPC gold (Security part B, B-3)
+
+**How it plays:** your farm feeds your presses and your House. Press your crops into drinks for your heroes' bars, and keep Wheat, Pumpkins, Goldenroot and Moonbloom for the Garden. The trader still takes surplus Wheat, Potatoes, Goldenroot and Moonbloom, but no harvest ever sells for more than its seed cost.
+
+**Verified.** A Carrot's bid was its Pull job's work (1 gold, `jobCapped`), and a plot grows the same goods for a 15-gold seed and no work hour: 2 to 4 tries a harvest plus the companion's, 83 Carrots a try, a harvest every 3 h watered. 317 gold net a harvest, about 1,800 gold an hour on 17 watered plots, outside S-33's work-hour bound (Security's probe; the arithmetic on the shipped rows agrees). Every crop but the Turnip (already 0) sold its best seed for more than the seed: Tomato 1,880 gold for a 45 seed, Emberfruit 1,980 for 240, Moonbloom 510 for 420. Pressed drinks counted their crop at the Pull work too, so the farm to press to vendor road leaked the same way.
+
+**Ruled: the cap, not "no bid".** A crop sells for at most floor(the seed's shop price / the most goods one seed grows), where the most is its harvests (one, or 1 + the vine's regrow limit) x (the roll's top + the most the server's perk stack adds) x the Farming job's set of the crop (`src/core/farm.js plotSaleBounds`, `catalogue.js vendorPriceOf`). A press counts its crop at that price. Why the cap: it is the plot's twin of the job cap already in the sale (a good sells for no more than its inputs and its work; a plot's input is its seed and its work is none), it holds for every crop and perk a later batch adds, and it lands at 0 exactly where the faucet was (every pressed crop) while Wheat, Potato and Moonbloom stay sellable surplus. "No bid for raw crops" would have left Potato, which nothing else uses, a crop the trader refuses while the bag says Sell.
+
+**Why the farm stays worth doing.** A plot's tries are Pull work the company never spends: 17 watered Carrot plots grow about 23 tries an hour, 1.6 work-hours of Pull an hour, the input of the drinks a mage burns, which the store would sell per use. Wheat, Pumpkins, Goldenroot and Moonbloom are the Garden's rungs. Farming XP a try does not move (1123).
+
+**MEASURED, before / after:**
+
+| | Before | After |
+|---|---|---|
+| 17 watered Carrot plots at the trader | about 1,800 g an hour | 0 (Carrot bid 0) |
+| The best seed of any crop, sold raw or pressed | up to 42x its seed (Tomato: 1,880 for 45; Carrot 28x) | at most its seed (Potato and Moonbloom exactly, at the top roll with the companion) |
+| Crop bids | carrot 1, wheat 10, potato 13, tomato 2, pumpkin 3, goldenroot 4, emberfruit 6, moonbloom 170 | 0, 3, 6, 0, 0, 1, 0, 140 |
+| Pressed drinks | carrot juice 2, tomato juice 4, cider 6, tea 8, cordial 12 | 1, 2, 3, 5, 6 (the press's own work) |
+| A new hero's Cellar hour (the Giant Rat drops Wheat) | | 0.5 to 2.5% less gold (real settle, same seeds); the Sewer unchanged |
+
+**Built and staged:** `1138-plot-sale-hunt-sessions-catalogue.generated.sql` (1069 carried whole, 13 bids, its own self-check NO PLOT MINTS NPC GOLD on the server's catalogues) and the hr-accrue deploy right after it (Security list S-71). Guard: `tests/vendor-shop-arbitrage.mjs` THE PLOT LOOP, red on the base tree with 13 violations, `--selftest` M14 to M18.
+
+**Checked with the Coordinator's cloud run** (2026-12-05: the leak at 1,796 gold an hour; its suggestion, no bid for Carrot, Tomato, Pumpkin, Goldenroot and Emberfruit as for the Turnip, with the juices' bids halving). The cap gives that, except Goldenroot keeps 1 gold (its best seed sells 108 gold of roots for a 135 seed, so it mints nothing). **The juice side effect is intended:** a pressed drink's bid now counts its crop at the seed's cap, so carrot juice 2 to 1, tomato juice 4 to 2, cider 6 to 3, tea 8 to 5, cordial 12 to 6, which is the press's own floor work and no more. What a drink costs at the store per use (`hr_hunt_basic_supplies`, the crafted partners' list) does not move: 1138 changes only `hr_hunt_vendor_value`.
+
+**Named, for other owners:** (1) Potato has no consumer but the trader (no press, no House row). It was approved for cutting if it found none (Tyler, 2026-11-21, cut 9): the content lane's call. (2) The market's listable rule (`hr_market_items`) refuses an item with no vendor row (`no_shop_price`). The Turnip already reads it; after 1138 the Carrot, Tomato, Pumpkin and Emberfruit do too. Trading is paused in v0.3.0, so nothing plays it, but when it opens the rule must key on the market's own floor (13-market 2.7), not on the trader buying the item, or the farm's surplus cannot reach other players.
+
+### 25.3 The store floor's daily budget: enforce it before Early Access
+
+**How it plays:** the store buys your town goods at its floor price, up to one hour of your top hero's pay a day for the account. Past that it says "The store buys no more today" and your goods wait for your own bars, the House or another player.
+
+**Found (the Coordinator's cloud run, confirmed here):** `storeBudget` (`src/data/trades.js` `TRADE_LEVERS.store.budgetHours`, 1 h of wage an account a day; generated as `hr_trade_levers.store_budget_pm`) is a number nothing reads at a sale. 09 4.6 and 5.5 ruled that the floor exists only inside it ("the floor can exist without becoming an inflation engine, as long as it has the budget"), and 8.7 and 12-targets row 5 lean on it ("storeBudget bounds idle labor").
+
+**COMPUTED on this tree** (`vendorPriceOf` over every job recipe: a set's goods at the trader less its inputs' sale, over the set's own work): the best jobs (bars, drinks) pay 0.10 h of wage a work-hour at the floor, the median job 0.003, 57 of 127 jobs nothing (the whole-gold floor). A four selling its whole free work day (8 h a hero) at the best jobs mints 3.2 h of wage a day, 3.2x the budget and about 8% on top of its hunting. The reference company is not hurt (it uses its goods, worth 1.5 V at the store against the floor's 0.4 V). A light company is: at 2 h hunted a hero it has about 6.4 h of idle work a hero, about 2.6 h of wage a day at the floor against 8 h of hunting minted (BEHAVIOR ASSUMED), which would take it well under 9.5's 0.85 floor. A hero alone tops out at 0.8 h, inside the budget.
+
+**Ruled: yes, enforce it, as its own money lane before the Early Access build** (not this lane's files; it does not block 1138). The spec:
+- The store floor buys at most `storeBudget` hours of wage, at the account's top hero's Level, of goods a town job makes (a face of `jobRecipes`, crops included) each server day, account-wide. Premium does not raise it (09 5.3, "No new gold from the store").
+- It binds the Sell tab (`vendor_sell`, `vendor_sell_many`) and every SQL door that sells a bag or Storage stack. A hunt's own loot at Dispatch stays outside: it is the hunted hour's pay, already priced in the wage. Gear pieces stay outside (8.7). The lane must prove no road moves town goods into a hunt's loot to dodge it.
+- Counted from the append-only ledger (the day's floor sales of job faces), under the account's lock, the house pattern of `2026-10-25-stamina-refill.sql`. Past it the sale is refused `store_budget` with the gold left today, and a mixed Sell-all sells up to it.
+- 09 4.6's falling bid as the store's stock rises is unbuilt too; the budget alone closes the faucet, so the falling bid waits.
+- Guard: a light company selling its idle work day reads inside COMPANY_BAND on the gold ledger (`sinks/ledger.mjs`), and a sale one gold past the budget is refused on the replayed chain.
+
+## 26. What gold buys from Level 1 to 40 (2026-12-06, designer, lane/economy-l15; a newcomer audit and a 160-hour playtest)
+
+**How it plays:** your first gold buys the Homestead and your bags' first rungs. From Level 10 your four saves for the training dummy's skills, the Farmstead and each room your night's jobs bring the goods for. Once the purse holds most of a day's pay the coach offers extra hunting time. Something open always costs more than the purse holds, so you pick what matters. Gear is the road's: the Glade's iron and the Warrens' steel drop, and gold never skips them. Gold starts buying gear power at 40 (Temper) and 45 (imbuements, carry-over).
+
+**Asked.** "Gold stops mattering on day one: one run had 506k gold at Level 15, and the shop's most expensive item is 1,500." A new four nets about 427,000 by Level 12 to 14 (25.1), on the curve. With Talents, Traits, carry-over, Temper, imbuements, Signatures and the company flame live, what is there to spend on at Level 10 to 25?
+
+### 26.1 None of the seven reaches Level 10 to 25, by their own gates, and that is right
+
+| System | Where gold first meets it | Its price there |
+|---|---|---|
+| Talent reset | every Level | a hero's first is free, then 0.5 h of wage (6,702 at 10), doubling that day. A decision, never a goal |
+| Traits | Hask's Ford (45), the first ground with a Trait pool | nothing to own one. The store buys a Rare you won't wear (8.7) |
+| Carry-over | 45, with the first Rare | 52,882 for a rank II move onto item Level 40, plus parts and work |
+| Temper | rank 1 at 40 (`rankEvery`) | 19,649 gold and 18 kits a hero for a whole kit |
+| Imbuements | 45 (Fire Ward's part drops on the Ford) | 6,166 a fee at band 45, plus parts, Remains and work |
+| Signatures | Hask's Ford (45) and the grounds past it, and the Hearth Chests' Gold lock | no gold |
+| The company flame | from the first hunt | it burns the company's own Remains. Its gold side is the stoke rule's market orders for Remains (21 section 1), and Trading is paused |
+
+Gear power for gold starts where Steel is worn (`temper.js`: Bronze is never tempered) and where the parts drop. Moving any of them under 40 would sell the gear steps the road's drops are the chase for (Tyler 2026-11-18: paying for power lives in Temper and its kin, never a core tier behind gold). So the Temper and imbuement fees are not this stage's dial.
+
+### 26.2 Every sink a player meets, Level 1 to 40
+
+The server's price at the Level (`tools/balance-program/redesign/sinks/stages.mjs` and the price functions it reads). The wage is 12,931 at Level 1, 13,404 at 10, 13,674 at 15, 14,231 at 25 and 15,109 at 40.
+
+| Sink | Opens | Price | What it buys |
+|---|---|---|---|
+| The Shop's Buy tab (gear, tools, seeds) | 1 | 8 to 1,500 | the starting band (23.8 (1): never a piece far behind the hero) |
+| Bag rungs, each hero | 1 | 3,000 rising to 37,000, 142,200 for all ten | 20 more stacks a rung |
+| Key Ring, each hero | 1 | 25,000 | keys off the bag |
+| Homestead deed | 1 | 26,000, gold alone | the House, 4 plots, the dummy's home |
+| Garden 1-3, Millrace Crate, Thicketwood Chest | 1 | 13,000 to 78,000, with wheat, pumpkins, logs or planks | plots, Storage |
+| Weapon glow, each hero | 1 | Ember 150 h of the hero's wage (2.05M at 15, 2.27M at 40), then Steel at 300 h | a look |
+| Companions | their skill gates | 5,000 to 25,000 | a companion |
+| Farm plot tiers, a plot | Farming 5, 15, 25, 45 | 510, 5,000, 25,000, 100,000 | bigger harvests |
+| Town shows, crier, titles, colors, rename | 1 to 10 | 1,000 to 40,000 | looks and lines |
+| Training yard, an hour | 10 | 300 + 100 a skill level (1,300 at 10, 3,300 at 30) | 30,000 skill XP |
+| House dummy, a skill | 10, with the Homestead | 150,000, 250,000, 400,000, 600,000, gold alone | that skill trained at home with no fee |
+| Arms Master's training items | 10 | 250,000 (12 h), 450,000 (24 h) | double skill XP for its hours |
+| Farmstead, Cellar 1-3, Ironbanded Strongbox | 10 | 80,000 to 400,000, with goods | plots, longer food and draughts, Storage |
+| Bought hunting block, each hero, 2 a day | the first day | 4 then 6 h of wage: 53,616 and 80,424 at 10, 60,436 and 90,654 at 40 | 2 h of hunting |
+| Bought town work, 4 a day | the first day | 1.0, 1.5, 2.25, 3.375 h of wage | 2 h of work |
+| Blessing | 30 (free under it) | 1 h of wage, 14,518 at 30 | half of one death |
+| Manor, Garden 4, Cellar 4, Stonecross Vault | 30 | 230,000 to 460,000, with goods | a deed, plots, Storage |
+| Temper, imbuements, carry-over | 40 and 45 | 26.1 | gear power |
+
+### 26.3 Earned and spent, measured
+
+**The hour** (`stages.mjs`; MEASURED: `ground-pay.js` through `gold-estimate.js payPm`, the given bar, Steady, from its hold, the road's ground). Gross / the store's bill / net, gold a hero-hour. The store's bill is the only gold an hour spends.
+
+| Level | The four, a head | A melee alone | A mage alone |
+|---|---|---|---|
+| 1 | 7,759 / 1,422 / 6,336 | 8,534 / 776 / 7,759 | 6,595 / 1,293 / 5,302 |
+| 10 | 13,270 / 1,608 / 11,661 | 15,817 / 1,474 / 14,342 | 11,930 / 2,413 / 9,517 |
+| 15 | 12,402 / 1,504 / 10,898 | 15,930 / 1,367 / 14,563 | 9,982 / 2,803 / 7,179 |
+| 25 | 11,200 / 1,452 / 9,748 | 10,289 / 2,049 / 8,240 | 10,574 / 2,505 / 8,069 |
+| 40 | 10,214 / 2,976 / 7,237 | 12,420 / 1,163 / 11,256 | 8,023 / 3,082 / 4,941 |
+
+**The days, by stage** (10 h a hero a day; ASSUMED: a row is bought the day it opens and leaves the purse 2 h of wage a hero, cheapest first; a goods row waits for the nights its trades take, `first-weeks.mjs goodsNights`; the block card from the morning after it is offered, the server's sweep keeping its 20 h reserve; Temper rank 1 the day 40 comes; "bags" is each hero's ten rungs and its Key Ring). Net minted, then spent, then the purse at the stage's end in days of net pay. **Before and after this lane are the same: no price moved.**
+
+| Company | Level 1-9 | Level 10-24 | Level 25-40 |
+|---|---|---|---|
+| Four, takes what each stage offers, card at 1 a day | 1 day: 427k, spent 251k (deed 26k, bags 225k), purse 0.4 d | 4 days: 1.64M, spent 1.46M (House 614k, dummy 400k, bags 444k), 0.9 d | 8 days: 2.71M, spent 2.54M (House 1.77M, dummy 400k, blocks 295k, Temper 79k), 1.8 d |
+| Melee alone, the same | 132k, spent 102k, 0.2 d | 484k, spent 345k (House 130k, dummy 150k, bags 65k), 1.8 d | 1.21M, spent 1.13M (House 858k, dummy 250k, Temper 20k), 2.3 d |
+| Mage alone, the same | 77k, spent 40k, 0.5 d | 298k, spent 257k (House 130k, bags 127k), 1.0 d | 712k, spent 498k (House 78k, dummy 400k, Temper 20k), 5.5 d, saving for the dummy's third skill |
+| Four, buys nothing (the audit's run) | 427k, purse 1.0 d | 1.64M, purse 5.3 d | 2.64M, purse 16.3 d |
+| Melee and mage alone, buy nothing | 1.0 d | 6.4 and 4.6 d | 16.3 and 20.4 d |
+
+The card at 2 a day reads the same as at 1: the House takes the purse every evening, so the morning's sweep seldom clears its reserve. Two more shapes, read on the same model: a four that skips the dummy holds at most 1.2 days with nothing open (Levels 40 to 42, the House bought out at 37), and a four that runs no town job, so no goods row ever opens, 2.7 days at Levels 25 to 40 on the card at 1 a day (its second block, the training items and the glow stay open).
+
+**Reading.** A company that buys what its stage offers spends 70 to 94% of its net from Level 10 to 40 on progress and capacity, and its purse holds at most 1.8 days of pay (the four) or 5.5 (a mage alone, saving for an open rung). What is open costs more than the stage earns: at Level 10 to 24 a four's goals come to about 3.5M (the dummy 1.4M, four heroes' bags and Key Rings 0.67M, the House's first rows 1.39M with their goods) against 1.64M earned, before blocks and the glow. The audit's 506k at Level 15 is the run that bought nothing. The model's four that buys nothing holds 427k at the end of day 1 (Level 14) and 860k at the end of day 2 (Level 18). The model offers it the block card on day 1 (408k at Level 14), and Back in town names a shelf buy the purse covers (`next-buy.js`) from its first return. The Shop's Buy tab, which that run read as the ceiling, sells the starting band and names none of the goals.
+
+### 26.4 Ruled: in band, no price moves
+
+Every stage from Level 1 to 40 has goals that cost more than the stage earns, so a player has to choose (Tyler 2026-11-18: "I want people to make choices on what is important to them"). No price gives the audit's run a goal: it bought nothing at 26,000 and would buy nothing at 52,000, and a dearer House or bag only taxes the player who wants it (24.1's reason). What that run lacked is the goal on the screen it opened. EL-FIRST and gate 7 are untouched, since no lever moved.
+
+**Why not the dials the brief named.** The store's basics (the kit per use) are a cost on every hour, never a goal, and EL-KIT holds them at 0.2 to 0.3 of pay. House, bag and plot prices: dearer only, and the House is already a day's pay a row for a four (23.1). The block price owns EL-FIRST and gate 7's ledger, and a dearer block is no new goal. Temper and imbuement fees: gated at 40 and 45 (26.1).
+
+**The band (EL-STAGE, `tests/econ-levers.mjs`; `stages.mjs stageReading`).** The four and each role alone, buying the House, the dummy and the bags as they open and taking the block card at 1 a day, hold at most `STAGE_IDLE_MAX` 1 day of net pay with nothing open to buy, on every day from Level 10 to 40. Today 0.00 for every shape. Its mutants: the House at a tenth of its price (the four 2.43) and the dummy off sale (the four 1.20). EL-WEEK stays green on both, because the block card comes inside week one, so both are EL-STAGE's own catches. A lane that moves a House, dummy, bag or block price re-reads it in the same pass.
+
+### 26.5 Specs for other owners
+
+- **SG-1, the Shop names the goal (client; the Coordinator places it).** The Shop's Buy tab opens with one line above the gear: the account's next buy from `src/shell/next-buy.js` (`nextBuy`, the same answer as Back in town: the room, deed, chest, bag rung or dummy skill the purse covers, else the nearest with what it needs), and the next bought hunting block while the purse holds it, each with a Show press to where it's bought. "Next for your gold: Training dummy, Melee (150,000 gp)". Labels, never sentences. Display only: every price is the server's section.
+- **SG-2, the block card comes back (backend and client; named in 22.9 (1) and 24.1, now ruled).** An account that answered Not now or Up to 1 a day is offered the card again when its purse first holds twice what it held at that answer, at most once in 7 server days, never on by default. `hr_time_offer_of` reads the purse and time of the last answer (`account_time_offers` keeps both), and `hr_time_offer_answer` accepts the new answer as the account's rule. The card reads as it does. On the pre-EA Security list beside the block rule (it offers a standing purchase rule; it moves no gold itself).
+- **BUILT (lane/next-buy, 2026-12-06).** SG-1: the Buy tab opens with "For your gold" over the gear (`next-buy.js shopGoals`: `nextBuy`'s shelf for gold, never a find, and "Hunting block (price)" while the server sells one and the purse holds it), each row a Show link; its words are Back in town's ("Next buy: House dummy skill (150,000 gp)"), one answer in both places. `tests/hunt-summary.mjs` T11, `tests/alpha-windows-return.mjs` AW-111. SG-2: STAGED as `1174-block-card-again.sql` (Security list S-80), the two numbers (2x, 7 server days) in `hr_time_offer_of`; it also skips an account whose every hero already runs the top choice, and a choice keeps each hero's own price ceiling. `tests/time-offer-card.mjs` OC-AGAIN.
+
+### 26.6 Found, for the next balance lane (Level 40 to 60)
+
+The four on the card at 1 a day, past the House's 30-step rows (`stages.mjs --to 60`): with nothing open it holds 0.7 to 2.7 days of pay at Levels 47 to 61. The House waits for the Keep at 55, Temper rank 2 waits for 80, and rank 1 is 20,000 a hero. Imbuements, carry-over and Traits from 45 are not in `stages.mjs` (the ledger reads them at 4.5%, 1.1% and the piece sales of what it mints by day 180, 9.2). Add them to the model and read Levels 40 to 60. The candidate dials are the Keep's step (55), Temper's `rankEvery` (40, band 30 to 50) and its `hoursPm` (band 2 to 4 h a piece).
+
+**Not done here.** No play run: the model is `first-weeks.mjs`'s, read against play through day 7 in 24.1. The flame's gold side waits for Trading, and no migration or edge change came from this lane.
+
+## 27. Threat: who the monsters go after (2026-12-06, designer, lane/threat-design; Tyler: "certain skills are powerful but generate a lot of threat, instead of it being distance from the mob")
+
+**How it plays.** Every monster remembers who has hurt it and who has kept its enemies alive. It goes after whoever it hates most. Your biggest hits and your biggest heals make the most hate. The tank's Challenge makes a lot of it at once and the tank's whole kit keeps adding more. Hit too hard too early and the pack turns on you. Heal a lot in a bad pull and it turns on your healer. A glance at the hunt tells you who is close to pulling.
+
+### 27.1 Measured first: the healer is almost never the target
+
+Real engine (`tests/hunt-core/fixtures/play-ground.mjs`, the settle the world tick runs, browser closed), a party of tank, melee, bow and Healer every seat at the Level, three seeds of 30 minutes each (1.5 h a ground). Share of monster swings and spell hits that landed on each hero:
+
+| Ground, Level | Swings | Tank | Melee | Bow | Healer | Deaths |
+|---|---|---|---|---|---|---|
+| Millrace Sewer, 15 | 3,482 | 93.4% | 4.0% | 1.3% | 1.3% | 0 |
+| Mosslight Glade, 22 | 1,608 | 98.9% | 0.4% | 0.4% | 0.4% | 0 |
+| Coppercap Warrens, 40 | 3,530 | 89.0% | 5.8% | 2.6% | 2.6% | 0 |
+| Krell's Hold, 90 | 1,330 | 99.1% | 0.8% | 0.1% | 0.1% | 0 |
+
+Why. The tank auto-casts Challenge whenever an engaged monster is off him, and it holds 8 s (`CHALLENGE.holdMs`), so the pack is pinned. A peel (`peel` in `hunt-roles.js`, the Healer's 180 permille) only fires on a monster queued with no free tile beside the tank, which is rare. Bow and Healer take the SAME count on every ground, so their hits are area spells and shooters' opening shots, not choices. The farthest-hero rule (`shooters.js aimOf`) picks whoever stands back at the pull, which is a seat accident, not a decision. Today nobody's play changes who gets hit. The tank's job is a button that is always pressed, and a DPS or Healer has no reason to hold back.
+
+### 27.2 The rules (five)
+
+1. **Each monster keeps a threat table**, one number per hero that has done anything to it or its pack. A monster attacks the hero at the top of its table.
+2. **Threat comes from what you do.** Damage dealt to the monster adds threat equal to the damage times the ability's threat weight. A heal adds threat to every monster engaged with the party, split across them, equal to the HP restored times the heal's weight. A buff or shield on an ally counts like a heal of its shield size.
+3. **A monster switches only when a new hero passes the current one by 10% (in melee range) or 30% (from range).** This is the classic overtake margin. It stops ping-pong and gives a lead to whoever is close.
+4. **Challenge sets the tank to the top plus 10% and forces the monster on him for 3 s.** Hold Fast keeps its rule (the lock stays while it runs) but it no longer needs to be an always-on button, because the tank's own hits carry a high weight.
+5. **Threat fades.** Every table loses 2% a second of its top value from heroes the monster cannot reach, and a hero who dies or leaves is wiped from it. A fresh pack starts empty, so the first hit at a pull matters.
+
+### 27.3 What it replaces (not layered on top)
+
+- **Gone:** the peel dice (`peel` permille on every role), "a monster keeps its target until that target falls" (TG-05/06), the leader-pull default, and the shooter's farthest-hero aim (`shooters.js aimOf`). A shooter reads the same table as everyone else. It still stands back and shoots, but now at whoever it hates.
+- **Kept:** the Target setting (who a HERO hits), surround slots, a shooter standing off, leashes, Hold Fast's lock, the one-holder-a-lap rule for two tanks (the leader's pick gets the tank weight, the second tank a reduced one).
+- **The opening:** the puller gets a small flat threat on every monster in the pack (one basic hit's worth), so a pack still walks to whoever pulled. The tank pulls, so the tank starts on top.
+
+### 27.4 Threat by ability family (weights are data, `src/data/abilities.js` gains a `threat` permille, default 1000)
+
+| Family | Weight | Why |
+|---|---|---|
+| Basic attack, any role | 1000 | the baseline |
+| Tank attacks (shield bash, taunting hits) | 3000 to 4000 | the tank holds by fighting, not by a timer |
+| Big hits and burst spells (a DPS's top cooldowns) | 1500 to 2500 | the "powerful but loud" lever Tyler asked for |
+| Damage over time, area spells | 600 to 800 a target | spreads thin, a safe opener |
+| Heals | 500 of HP restored, split across engaged monsters | a big heal in a big pull is loud |
+| Overheal | 0 | no threat for wasted healing |
+| Shields and buffs on allies | 500 of the shield | same as a heal |
+| Challenge | sets top + 10%, 3 s forced | the save button |
+| Shed skills (Fade, a feign, Careful stance) | removes 30% to 50% of your threat | a DPS or Healer's out |
+| Stances: Bold | x1.25 on everything you make | Bold already means risk |
+| Stances: Careful | x0.75 | the safe stance is also quieter |
+
+### 27.5 What each role decides
+
+- **Tank.** When to spend Challenge (it is now a save, on a cooldown that matters), which monster to hit first in a mixed pack, whether to hold a second pack or let it run to the Healer. A bar rule like "Challenge when a monster is off me" still works, so the idle default stays safe.
+- **Healer.** Big heal now or small heals often. Healing a tank who is about to die is loud. A healer who overheals is wasting mana, not threat. Their shed skill is their emergency.
+- **DPS.** Open with the big hit or wait for the tank to build a lead. Spend the burst at the end of a pull when the monster is nearly dead. Bold for speed, Careful for safety. This is a real choice every hero makes ONCE in their bar rules and keeps (first principle: a rule like "use Big Hit when my threat is under 70% of the tank's" is saved and copied, never repeated by hand).
+- **New bar condition:** `self_threat_pct` (my threat as a share of the top on my target), next to `self_hp_pct`. This is the only new rule subject.
+
+### 27.6 The readable meter (one glance, Charcoal & Gold)
+
+- On the hunt, each monster's health bar gets a thin gold line under it naming who it is on (the target hero's small portrait), as it does today.
+- The viewed hero gets ONE threat bar on their own frame: their threat on their current target as a share of the top. Charcoal empty, gold filling. It turns the warning token at 90% and the danger token when they hold it. A tank's bar reads the other way (how far ahead they are). Label: "Threat". Nothing else.
+- No per-monster table on screen. The Art Director owns the look. This is a hand-off note, not a mock.
+
+### 27.7 Browser closed
+
+The threat table lives on each monster unit in the instance (`PERSISTED.unit`, one compact list of [hero id, threat] pairs, at most the party's size). It is computed inside the one server settle by `src/core/combat-sim.js`, at 100 ms steps, the same path viewed or not. Nothing on the client authors it. The client draws the meter from the envelope's unit state. Integers only, no random draws, so it stays deterministic and the window-cut parity test (TICK-1) still holds.
+
+### 27.8 Talents, Roads and Traits
+
+- **Talents:** a tank branch node "+25% threat from attacks", a Healer node "heals make 20% less threat", a DPS node "your big hits make 15% less threat while you are under 50% of the top". All are `threat` multipliers in data rows, no code per node.
+- **Roads:** a guardian Road leans on threat (Challenge cooldown shorter), a striker Road on shedding (a free Fade after a kill).
+- **Traits:** gear rolls a small "threat +/- x%" trait, one per piece at most. A tank wants plus, everyone else minus.
+
+### 27.9 Risks
+
+- **The idle default must stay safe.** An unattended party with stock bars must not wipe more than today. Mitigation: the stock tank bar spends Challenge on a monster that leaves him, and the stock DPS bar holds burst until the tank leads by 30%.
+- **Cost per hero.** A table per monster adds writes to the settle. Cap it at party size, store integers, and measure with `tests/per-player-cost.mjs` (the baseline only shrinks, so this needs a written raise or a saving elsewhere).
+- **Solo hunts.** A party of one has no one to pass. The table still exists and does nothing. Fine.
+- **Healers become a target.** That is the point, but Healer deaths in the first 20 levels would be a bad first week. The Sewer and Thicket use low weights (data on the ground row) until Level 15.
+- **Boss calls and shooters** that were tuned to hit the back row now hit whoever leads. Their hit numbers were tuned for that and need a re-read.
+
+### 27.10 Balance plan (bands to re-measure, on the current set)
+
+- Party deaths an hour per ground, every tier (the risk band, `risk-table.mjs`).
+- Healer and DPS share of swings taken: the target is 70% to 85% on the tank in a played party, 5% to 15% on the Healer. Today it is 89% to 99% and 0.1% to 2.6%.
+- Kills an hour and Level XP an hour for parties (`party-advice-table.mjs`): a DPS that waits loses some speed, so read the level-hours band.
+- Supply cost an hour (Healers heal more when damage spreads), the sink bands in section 9.
+- Settle cost (`per-player-cost.mjs`).
+- Dials that own these bands: the threat weights, the overtake margins (10% / 30%), the fade rate, and Challenge's cooldown.
+
+**Not done here.** No engine or client code. The measurement script was a one-off read of the real settle (four grounds, three seeds, 30 minutes each, party of four, events tallied by target). It is not a guard.

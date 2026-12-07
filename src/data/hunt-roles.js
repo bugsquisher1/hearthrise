@@ -131,9 +131,8 @@ export const disciplineOf = (k) => (ROLE_KEYS[k] ? ROLE_KEYS[k].discipline : nul
    within `radius` tiles (Chebyshev, "on screen") that is not on the tank is pulled
    onto him and HELD there `holdMs` (no other tank's Challenge takes it meanwhile),
    at most once per the `challenge` ability's cdMs (src/data/abilities.js, the one
-   cooldown). No player input. The hold EQUALS the cooldown (designer 2026-10-21): a
-   lone tank's pack is never free between two Challenges (a 6 s hold left it 2 s in
-   every 8 to turn on the Healer). With two or more tanks ONE holds a lap
+   cooldown). No player input. The hold OUTLASTS the cooldown (10 s over 8 s, lane/challenge-hold 2026-12-06:
+   measured in tools/balance-sim/challenge-table.mjs header). With two or more tanks ONE holds a lap
    (src/core/hunt/targeting.js holderTank: designer 2026-10-21, Option A); the others
    take only what is on a hero that is not a tank.
    holderMinHpPm: A TANK MUCH WEAKER THAN THE PARTY'S STRONGEST NEVER HOLDS (designer
@@ -146,7 +145,7 @@ export const disciplineOf = (k) => (ROLE_KEYS[k] ? ROLE_KEYS[k].discipline : nul
    no floor an L11 (827) and an L13 (894) holding died; L15 and up lived. At 900 every
    pair lived. The weaker tank still takes the overflow off the casters, and joins the
    rotation once the party's shared XP levels it close enough. */
-export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 8000, holderMinHpPm: 900 });
+export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });
 
 /* THE RANGED SPOT (spec §3.1 #10, §5 #4, ASSUMED). A spot is valid while its
    distance d from the hero's own target is in [want - bandBelow, want + bandAbove]
@@ -158,10 +157,13 @@ export const SPOT = Object.freeze({
   weightOffDistance: 2, weightWalk: 0.35, weightRoomPerMonster: 0.15, roomCap: 6,
 });
 
-/* KITING (spec §3.2 #5, #8, #9; RO-10..12). A kiter looks for a retreat tile within
-   `searchRadius`; a tile must lie at least `awayMin` farther from the pack centre than
-   the hero stands now, and at least min(dist, `minGap`) from every monster. */
-export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });
+/* KITING (spec §3.2 #5, #8, #9; RO-10..12; STOP TO SHOOT, src/core/hunt/roles.js keepDistance). A kiter stands and shoots
+   until a monster comes nearer than min(dist, `minGap`) (one beside it); then it steps off to a tile within `searchRadius`
+   moves, at least min(dist, `minGap`) from every monster, `awayMin` farther from the pack centre than it stands when it can.
+   Score (lower is better): the walk, `shortPenalty` a tile short of dist + 1, `noSightPenalty` with no monster in sight,
+   `deadEndPenalty` for a tile with nowhere to step off to next (QA 2026-12-06: a lone shooter backed into the Sewer's
+   corridor mouth and was held there by the pack). */
+export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });
 
 /* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). */
 export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2 });

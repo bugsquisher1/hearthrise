@@ -19,17 +19,15 @@
 // So the derivation lives here, once, and every caller imports the SAME OBJECT.
 // A14 still forces both player paths to pass it.
 //
-// ⚠ NOTHING IS COPIED. The fuel runs are src/data/recipes.js's `inner_flame`
-//   rows (built from src/data/hearth.js HEARTH_FUELS), the same rows
-//   tools/gen-catalogues.mjs generates `hr_activities` from — which is what the
-//   database re-validates an activity id against. The drift guard between them
-//   is `gen-catalogues --check`, wired into tests/run-smoke.mjs as a preflight.
+// ⚠ NOTHING IS COPIED. Every index here is derived from src/data, the same
+//   rows tools/gen-catalogues.mjs generates the SQL catalogues from. The drift
+//   guard between them is `gen-catalogues --check`, wired into
+//   tests/run-smoke.mjs as a preflight.
 //
 // PURE ESM. No DOM, no window, no timers, no Math.random, no fetch.
 // ============================================================================
 
-import { EQUIP_SLOTS, expandItemSlot } from '../../../src/data/gathering.js';
-import { ARTISAN_RECIPES } from '../../../src/data/recipes.js';
+import { EQUIP_SLOTS, expandItemSlot, CROPS } from '../../../src/data/gathering.js';
 import { indexFuelRuns } from '../../../src/core/artisan-sim.js';
 import { SHOP_OFFERS, SUPPLY_PRICE_LIST } from '../../../src/data/shops.js';
 import { SHOP_LISTED_OFFER_IDS } from '../../../src/data/supply-basics.js';
@@ -42,22 +40,27 @@ import { catalogueGet } from './intents.js';
 import { cheapestShopUnitPrice } from '../../../src/core/shop-buyback.js';
 import { VENDOR_GEAR_TYPES, gearSaleRate } from '../../../src/data/loot-bands.js';
 import { dialedSale, SALE_FIT_PM, LOWER_TWIN } from '../../../src/data/loot-sale.js';
-import { jobSaleBounds } from '../../../src/core/trades.js';
+import { jobSaleBounds, jobRecipes } from '../../../src/core/trades.js';
+import { plotSaleBounds } from '../../../src/core/farm.js';
+import { ROOM_PERKS } from '../../../src/data/perks.js';
+import { COMPANIONS } from '../../../src/data/companions.js';
 
 /**
- * `{ [recipeId]: { skill, recipe } }` over the Great Hearth's fuel runs: the ONE
- * artisan index the engine prices, the activity intent accepts and the tick
- * settles (09-crafting.md 4.17, the bridge: the bench left with the one-town-
- * work cut). `indexFuelRuns` (src/core/artisan-sim.js) takes a `fuel_<item>`
- * row of the `inner_flame` bench that makes nothing and nothing else, so a
- * bench row src/data still held could not become payable by being authored.
+ * `{ [recipeId]: { skill, recipe } }`: the ONE artisan index the engine prices,
+ * the activity intent accepts and the tick settles. EMPTY since the old Inner
+ * Flame skill retired with its fuel runs (lane/cloud-retire-flame-skill,
+ * 2026-12-05; 09-crafting.md 4.13 row 3, 4.17): no artisan activity is payable,
+ * so the engine, the intent and the tick refuse every one. The machinery that
+ * reads it stays until its own retirement (HANDOFFS 2026-12-05, owed).
+ * `indexFuelRuns` (src/core/artisan-sim.js) still takes only a `fuel_<item>` row
+ * that makes nothing, so a row could not become payable by being authored.
  *
  * NULL-PROTOTYPE (see `indexFuelRuns`): `active_id` is bounded by
  * /^[a-z0-9_]{1,64}$/ at the request layer, which matches `__proto__` and
  * `constructor`; with no prototype a lookup followed by `recipe.inputs` cannot
  * walk past a truthiness check.
  */
-export const FUEL_RUNS = indexFuelRuns(ARTISAN_RECIPES);
+export const FUEL_RUNS = indexFuelRuns({});
 
 /* ════════════════════════════════════════════════════════════════════════
    THE EQUIP CATALOGUE (b366) — the SAME two derivations
@@ -317,13 +320,38 @@ function jobCapped(items, id, sale, path) {
   let cap = sale;
   for (const r of rows) {
     let bound = r.workBid;
-    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : jobCapped(items, input, bookSaleOf(items, input), below));
+    for (const [input, n] of r.inputs) bound += n * (below.has(input) ? 0 : saleOf(items, input, below));
     /* ONE SET LANDS `out` GOODS (a meal-line set is an hour of uses, src/core/trades.js setGoods): they share its inputs and work, so one
        good sells for at most its share, in whole gold (QA pass 7 item 5: 146 Cooked Shrimp a set at 2 gp each would have paid 292 gp for
        a 113 gp fee and one shrimp) */
     cap = Math.min(cap, Math.floor(bound / Math.max(1, r.out || 1)));
   }
   return cap;
+}
+
+/* ── A PLOT'S CROP SELLS FOR NO MORE THAN ITS SEED (the pre-EA Security review, part B, B-3; lane/early-prices-farm, the designer, 2026-12-05;
+   12-targets 25.2) ── A plot grows goods from a seed and no work hour, so a crop priced at its Pull job's work (jobCapped) was an NPC-gold
+   faucet outside S-33's work-hour bound: 17 watered Carrot plots sold about 1,800 gold an hour. The plot's twin of the job cap: one crop sells
+   for at most floor(the seed's shop price / the most goods one seed grows) (src/core/farm.js plotSaleBounds: a vine's every harvest, the roll's
+   top, the most the perk stack adds, a try's set), so the best roll on the best-perked plot sells for at most its seed. A pressed crop (a try
+   is 22 to 146 goods) sells for nothing and feeds the presses; Wheat, Potato and Moonbloom keep a bid under their seed. A press prices its crop
+   inputs through the same cap (saleOf), so a seed's harvest pressed and sold pays its press's floor work and no more. Computed once. */
+let PLOT_SALE = null;
+const plotSale = () => {
+  if (PLOT_SALE) return PLOT_SALE;
+  const sets = Object.create(null);
+  for (const r of jobRecipes()) if (r.trade === 'farming') sets[r.face] = Math.max(sets[r.face] || 1, r.out || 1);
+  return (PLOT_SALE = plotSaleBounds({ crops: CROPS, perTryOf: (face) => sets[face] || 1, gardenRungs: ROOM_PERKS.garden, companions: COMPANIONS }));
+};
+/** `sale` capped by the seed that grows `id` (a crop's produce); every other id passes. */
+function plotCapped(id, sale) {
+  const b = sale > 0 ? catalogueGet(plotSale(), id) : undefined;
+  if (!b) return sale;
+  return Math.min(sale, Math.floor((catalogueGet(SHOP_UNIT_PRICE, b.seed) || 0) / b.goods));
+}
+/** One good's sale: its book's bid, capped by every job that makes it and, for a crop, by the seed that grows it; `path` as jobCapped's. */
+function saleOf(items, id, path) {
+  return plotCapped(id, jobCapped(items, id, bookSaleOf(items, id), path));
 }
 
 /**
@@ -336,7 +364,7 @@ function jobCapped(items, id, sale, path) {
  *               audit. Same rule computeAccrual follows.
  */
 export function vendorPriceOf(items, id) {
-  return jobCapped(items, id, bookSaleOf(items, id), null);
+  return saleOf(items, id, null);
 }
 
 /** The bid from the item's own row (book, raw rate, gear rate, income dial, sale ladder, shop buy-back), before the job cap. */

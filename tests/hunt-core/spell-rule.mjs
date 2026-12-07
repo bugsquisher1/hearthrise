@@ -8,7 +8,8 @@
 //
 //   hits-share-the-blow       every live row that lands a blow (but the bow's, which needs shots: rows-are-shares holds them to the rule's
 //                             form), fired through the real castAbilities on its own graven rune from a hero of max hit 20 and 80 at a
-//                             neutral, defence-0 dummy: every hit inside the typed band, and the bigger blow lands about four times the cast
+//                             neutral, defence-0 dummy: every hit inside the typed band (times the alone rule, aloneHitPm, for a lone caster; a
+//                             row under it is cast beside an ally too, at its step alone), and the bigger blow lands about four times the cast
 //   heals-and-shells          Greater Mend, Circle of Renewal and Protective Ward from a Healer of max hit 20 and 80, and Mend from heroes of
 //                             max hit 5 and 80 at 1000 max HP: each lands the typed number (Mend the same 110 at either blow)
 //   bleed-shares-the-blow     Rend's bleed stack, landed by the engine at each rune tier from axes of max hit 30 and 90, ticks its 1-3
@@ -86,9 +87,16 @@ const cases = {
         const step = row.rune ? STEP[4] : 1000;
         if (got.casts.some((c) => (row.rune ? c.version !== 5 || c.power !== step : false))) return row.id + ': cast ' + JSON.stringify(got.casts[0]) + ', want version V at ' + step;
         const t = topOf(maxHit, row.hitPm), b = row.base || [1, 1];
-        const lo = Math.floor((Math.max(Math.ceil(t / 2), b[0]) * step) / 1000), hi = Math.floor((Math.max(t, b[1]) * step) / 1000);
+        /* (the caster hunts alone here: a row under the alone rule, abilities.js aloneHitPm, lands that much harder; beside an ally, its step alone) */
+        const band = (mult) => [Math.floor((Math.max(Math.ceil(t / 2), b[0]) * mult) / 1000), Math.floor((Math.max(t, b[1]) * mult) / 1000)];
+        const [lo, hi] = band(Math.floor((step * M.AD.alonePmOf(row, true)) / 1000));
         const out = got.dmg.filter((n) => n < Math.max(1, lo) || n > hi);
         if (out.length) return row.id + ' at max hit ' + maxHit + ': hits ' + JSON.stringify(out.slice(0, 5)) + ' outside the rule\'s ' + lo + '..' + hi;
+        if (Number.isInteger(row.aloneHitPm)) {
+          const [plo, phi] = band(step), beside = play(M, row.id, maxHit, { ally: true }).dmg;
+          const off = beside.filter((n) => n < Math.max(1, plo) || n > phi);
+          if (!beside.length || off.length) return row.id + ' at max hit ' + maxHit + ' beside an ally: hits ' + JSON.stringify((off.length ? off : beside).slice(0, 5)) + ', want the rule\'s ' + plo + '..' + phi;
+        }
         avg.push(got.dmg.reduce((a, n) => a + n, 0) / got.dmg.length);
       }
       const k = avg[1] / avg[0];

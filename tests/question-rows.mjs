@@ -121,8 +121,9 @@ async function checks(overrides, shots, opts = {}) {
         s.onCall = null;
         s.env.work_day = { cap_ms: 36000000, today_ms: 36000000, left_ms: 0, premium: false };
         await pushEnvelope(page, s);
-        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs');
-          return !!b && !!j && !b.hidden && !!(b.compareDocumentPosition(j) & 4); }, W, 3000);
+        const over = await wait(page, (w) => { const b = document.querySelector(w + '.hw-work-blocks'), j = document.querySelector(w + '.hw-jobs-detail');
+          /* the Jobs board (work-jobs.js): the bought hours over the picked job's card */
+          return !!b && !!j && !b.hidden && b.getClientRects().length > 0 && b.getBoundingClientRect().bottom <= j.getBoundingClientRect().top + 1; }, W, 3000);
         if (!over) fails.push('QR-ASK [' + tag + '] CONTROL: on a spent day the bought hours do not stand over the jobs');
         else {
           await page.waitForTimeout(300);
@@ -158,15 +159,15 @@ async function checks(overrides, shots, opts = {}) {
 const MUTANTS = [
   ['QR-SELL the sale\'s question pushes the rows', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute;', '.hw-none-such { position: absolute;'],
   ['QR-SELL the sale\'s question stays at the list\'s top', 'src/styles/windows.css', '.hw-sell-ask { position: sticky; top: 32px;', '.hw-sell-ask { position: relative; top: 0;'],
-  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 40px; }\n', '  .hw-sell-ask { top: 20px; }\n'],
+  ['QR-SELL a phone\'s question lies under its tabs', 'src/styles/windows.css', '  .hw-sell-ask { top: 0; }\n', '  .hw-sell-ask { top: 40px; }\n'],
   ['QR-ASK the stamina question pushes the Blessings', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-work-blocks) >'],
   ['QR-ASK the work block\'s question pushes the jobs', 'src/styles/windows.css', ':is(.hw-sell-ask, .hw-services, .hw-work-blocks) >', ':is(.hw-sell-ask, .hw-services) >'],
   ['QR-ASK a question drawn over the rows opens cut at the fold', 'src/shell/press-ack.js', "    if (lift > 0) c.style.setProperty('translate', '0 ' + -Math.ceil(lift) + 'px');\n", ''],
   ['QR-ASK a question drawn over the rows scrolls them', 'src/shell/press-ack.js', "  if (c.ownerDocument.defaultView.getComputedStyle(c).position === 'absolute') {", '  if (false) {'],
-  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', '  if (!v.job) patchParts(quote, short ?', '  patchParts(quote, short ?'],
+  ['QR-START the quotes go as the job starts', 'src/shell/windows/work-jobs.js', "style(quote, 'visibility', v.job ? 'hidden' : '');", "style(quote, 'visibility', '');"],
   ['QR-START the running line has no room of its own', 'src/styles/windows.css', '.hw-jobs-now { display: flex; min-height: 52px; }', ''],
   ['QR-START the why comes and goes', 'src/shell/windows/work-jobs.js', "|| '\\u00a0');", "|| '');"],
-  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
+  ['QR-START the bought hours stand over the jobs', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
   ['QR-ENTER Tamsin\'s board stays over the hunt', 'src/shell/windows/hunts.js', " ctx.wm.close('tally'); });", ' });'],
 ];
 

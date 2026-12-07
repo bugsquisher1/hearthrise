@@ -15,9 +15,10 @@
 //   ignored             a slot ignoring the monster its hero fights says that, not a condition that holds.
 //   order               a strike beats a wait; a marked wait beats mana; mana beats a wait the player can read.
 //   configure-note      the line Configure action shows: the lone monster, the lone hero, and silence where nothing surprises.
-//   alone-only          UNDERTOW (Tyler 2026-11-09: "can only be used when not in a party. Make that callout clear to the player"): beside a
-//                       living partner the engine casts it 0 times and the slot greys with "Only when you hunt alone."; the partner dead,
-//                       it fires and says nothing; its card and its Configure action line say the words; no other ability carries them.
+//   alone-rule          THE ALONE RULE (23-spell-audit.md section 4: Undertow, alone only, cut into Green Sickness's aloneHitPm): on the same
+//                       dice its first cast lands double alone and single beside a living partner, double again once the partner falls; it
+//                       fires in a party and its slot never greys for the company; its card says "Hunting alone: +100% damage" and no other
+//                       move's does; the mirror stays: a lone tank's Frost Slam greys "Party only" and Configure action says so.
 //
 //   node tests/hunt-core/silent-triggers.mjs [--mutate]   cases + mutants (each mutant must turn its case red)
 //   node tests/hunt-core/silent-triggers.mjs --no-mutate  cases only
@@ -228,36 +229,45 @@ const cases = {
     const set = { discipline: 'shield', role: 'tank', store: [], slots: [] };
     return M.W.slotWhy(slotOf('challenge', []), facts({ set, holding: true })).code === 'holding' ? null : 'a tank holding the pack does not read Holding';
   },
-  'alone-only': (M) => {
-    const WORDS = 'Solo only';
-    const alone = Object.values(M.AD.ABILITIES).filter((r) => r.alone).map((r) => r.id);
-    if (alone.join() !== 'undertow') return 'the alone spells are ' + JSON.stringify(alone) + ', want Undertow alone: re-judge this case';
-    const row = M.AD.ABILITIES.undertow;
-    if (!row.disciplines.includes('restoration') || row.mana !== M.AD.ABILITIES.mend.mana || !M.AD.landsBlow(row) || row.target !== 'enemy') return 'Undertow is not the Healer’s single-target strike at a Mend’s mana: ' + JSON.stringify(row);
-    const sl = slotOf('undertow', []);
-    const facts = (alone) => ({ set: { discipline: 'restoration', role: 'healer', store: [], slots: [] }, bag: [{ id: 'chalked_water_rune', qty: 5 }], hero: { mana: 500 }, worn: null, skills: null, pack: null, party: alone ? 1 : 2, alone, holding: false, test: null });
-    /* THE ENGINE: beside a living partner it never fires; with the partner dead it does (read at each cast). */
-    const duo = fight(M, 'healer', [sl], { mons: [[13, 3]], duo: true });
-    if (M.abilities.aloneIn(duo.inst.world, duo.me)) return 'a Healer beside a living partner reads alone';
-    const party = casts(M, duo, 60000);
-    if (party.undertow) return 'the engine cast Undertow ' + party.undertow + ' times beside a living partner';
+  'alone-rule': (M) => {
+    /* THE ROWS: Green Sickness alone carries the alone rule (re-judge this case when another strike does), and no row is alone only */
+    const rule = Object.values(M.AD.ABILITIES).filter((r) => Number.isInteger(r.aloneHitPm)).map((r) => r.id + '=' + r.aloneHitPm);
+    if (rule.join() !== 'green_sickness=2000') return 'the alone-rule rows are ' + JSON.stringify(rule) + ', want Green Sickness at 2000: re-judge this case';
+    if (Object.values(M.AD.ABILITIES).some((r) => r.alone !== undefined) || M.AD.ABILITIES.undertow) return 'a row is still alone only (the gate Undertow carried, cut)';
+    const sl = slotOf('green_sickness', []);
+    const facts = (alone) => ({ set: { discipline: 'restoration', role: 'healer', store: [], slots: [] }, bag: [{ id: 'chalked_poison_rune', qty: 5 }], hero: { mana: 500 }, worn: null, skills: null, pack: null, party: alone ? 1 : 2, alone, holding: false, test: null });
+    /* THE ENGINE: the first cast's hits, the same dice, alone, beside a living partner, and beside a partner who died (read at each cast) */
+    const hits = (o) => {
+      const f = fight(M, 'healer', [sl], { mons: [[13, 3]], monHp: 1000000, ...o });
+      if (o && o.fallen) f.inst.world.units[1].alive = false;
+      const sc = subStep(0); sc.rng = M.rng.createRng(11);
+      M.abilities.castAbilities(f.inst, sc);
+      const got = sc.events.filter((e) => e.type === 'dmg' && e.ability === 'green_sickness').map((e) => e.amount);
+      return { f, cast: sc.events.some((e) => e.type === 'cast' && e.ability === 'green_sickness'), sum: got.reduce((a, b) => a + b, 0), n: got.length };
+    };
+    const lone = hits({}), duo = hits({ duo: true }), left = hits({ duo: true, fallen: true });
+    if (M.abilities.aloneIn(duo.f.inst.world, duo.f.me)) return 'CONTROL: a Healer beside a living partner reads alone';
+    if (!M.abilities.aloneIn(left.f.inst.world, left.f.me)) return 'a Healer whose partner fell does not read alone';
+    if (!lone.cast || !duo.cast || !left.cast) return 'Green Sickness did not fire (alone ' + lone.cast + ', in a party ' + duo.cast + ', partner fallen ' + left.cast + '): the alone rule never gates the slot';
+    if (!(duo.n > 0 && duo.sum > 0)) return 'CONTROL: Green Sickness landed no hit in a party';
+    if (lone.sum !== 2 * duo.sum) return 'alone its hits land ' + lone.sum + ', beside a living partner ' + duo.sum + ': want double';
+    if (left.sum !== lone.sum) return 'the partner dead its hits land ' + left.sum + ', want the lone ' + lone.sum;
+    /* THE SLOT never greys for the company it keeps: in a party it fires and says nothing about being alone */
     const said = M.W.slotWhy(sl, facts(false));
-    if (!said || said.code !== 'alone' || !said.strike || said.text !== WORDS) return 'in a party the slot reads ' + JSON.stringify(said);
-    const left = fight(M, 'healer', [sl], { mons: [[13, 3]], duo: true });
-    left.inst.world.units[1].alive = false;
-    if (!M.abilities.aloneIn(left.inst.world, left.me)) return 'a Healer whose partner died does not read alone';
-    if (!casts(M, left, 100).undertow) return 'the partner dead, Undertow did not fire';
-    if (M.W.slotWhy(sl, facts(true)) !== null) return 'alone, the slot still reads ' + JSON.stringify(M.W.slotWhy(sl, facts(true)));
-    /* THE WORDS before the hunt: its card (the bar's tooltip and Configure action's), and Configure action's line in a party only. */
-    if (M.F.factsOf({ type: 'ability', id: 'undertow' }).alone !== WORDS) return 'its card reads ' + JSON.stringify(M.F.factsOf({ type: 'ability', id: 'undertow' }).alone);
-    /* (a PARTY spell's card says its own mirror, Party only: the tank rune spells, tests/hunt-core/abilities.mjs tank-rune-words) */
-    const stray = Object.keys(M.AD.ABILITIES).filter((id) => id !== 'undertow' && M.F.factsOf({ type: 'ability', id }).alone === WORDS);
-    if (stray.length) return 'a spell that casts in a party says it does not: ' + stray.join(', ');
-    const draft = { action: { type: 'ability', id: 'undertow' }, conditions: [], join: 'and' };
-    /* Meaning, not wording: the callout leads with the card's words and says it has no effect in a party (label voice, src/data/text/bar.js alone_party). */
-    const inParty = M.W.setupNote(draft, 2);
-    if (typeof inParty !== 'string' || !inParty.startsWith(WORDS) || !/\b(no effect|does nothing) in a party\b/.test(inParty)) return 'Configure action in a party reads ' + JSON.stringify(inParty);
-    return M.W.setupNote(draft, 1) === '' ? null : 'Configure action alone reads ' + JSON.stringify(M.W.setupNote(draft, 1));
+    if (said && (said.code === 'alone' || said.strike)) return 'in a party the slot reads ' + JSON.stringify(said);
+    /* THE WORDS: its card says the rule in its numbers (the bar's tooltip and Configure action's), and nothing about the company it casts in */
+    const card = M.F.factsOf({ type: 'ability', id: 'green_sickness' });
+    if (!card.numbers.includes('Hunting alone: +100% damage') || card.alone !== null) return 'its card reads ' + JSON.stringify(card.numbers) + ' / ' + JSON.stringify(card.alone);
+    const stray = Object.keys(M.AD.ABILITIES).filter((id) => id !== 'green_sickness' && M.F.factsOf({ type: 'ability', id }).numbers.some((n) => /alone/i.test(n)));
+    if (stray.length) return 'a move with no alone rule says it has one: ' + stray.join(', ');
+    const draft = { action: { type: 'ability', id: 'green_sickness' }, conditions: [], join: 'and' };
+    if (M.W.setupNote(draft, 2) !== '' || M.W.setupNote(draft, 1) !== '') return 'Configure action notes Green Sickness: ' + JSON.stringify([M.W.setupNote(draft, 2), M.W.setupNote(draft, 1)]);
+    /* THE MIRROR STAYS: a party spell (Frost Slam) greys alone and Configure action says so for a hero with no party */
+    const tank = { set: { discipline: 'shield', role: 'tank', store: [], slots: [] }, bag: [{ id: 'chalked_ice_rune', qty: 5 }], hero: { mana: 500 }, worn: null, skills: null, pack: null, party: 1, alone: true, holding: false, test: null };
+    const slam = M.W.slotWhy(slotOf('frost_slam', []), tank);
+    if (!slam || slam.code !== 'party_only' || !slam.strike) return 'a lone tank\'s Frost Slam reads ' + JSON.stringify(slam);
+    const note = M.W.setupNote({ action: { type: 'ability', id: 'frost_slam' }, conditions: [], join: 'and' }, 1, 'tank');
+    return /^Party only\b/.test(note) ? null : 'Configure action for a lone tank\'s Frost Slam reads ' + JSON.stringify(note);
   },
   'configure-note': (M) => {
     const draft = (id) => ({ action: { type: 'ability', id }, conditions: M.conditions.suggestedConditions({ type: 'ability', id }), join: 'and' });
@@ -313,15 +323,19 @@ const MUTANTS = [
     edits: [['src/shell/slot-waits.js', "  return { code: 'wait_until', text: 'Waiting until ' + conditionWords(c) + '.', glyph: 'uiHourglass', strike: false, quiet: true, rest: true };\n", '  return null;\n']] },
   { name: 'the Mage\'s default fires on one (re-judge: a default the display no longer has to explain)', case: 'lone-monster',
     edits: [['src/data/abilities.js', '  areaMin: 2,\n', '  areaMin: 1,\n']] },
-  { name: '[alone] the engine casts Undertow in a party', case: 'alone-only',
-    edits: [['src/core/hunt/abilities.js', '    && (solo || !(ABILITIES[r.slot.action.id] && ABILITIES[r.slot.action.id].alone)));', '    && (solo || true));']] },
-  { name: '[alone] a dead partner still counts as company', case: 'alone-only',
+  { name: '[alone] the engine never reads the alone rule (a lone Healer\'s Green Sickness lands single)', case: 'alone-rule',
+    edits: [['src/core/hunt/abilities.js', '  if (Number.isInteger(row.aloneHitPm)) v.alonePm = alonePmOf(row, aloneIn(inst.world, u));\n', '']] },
+  { name: '[alone] the alone rule ignores the company (a party lands double too)', case: 'alone-rule',
+    edits: [['src/data/abilities.js', '(solo === true && row && Number.isInteger(row.aloneHitPm)', '(row && Number.isInteger(row.aloneHitPm)']] },
+  { name: '[alone] a dead partner still counts as company', case: 'alone-rule',
     edits: [['src/core/hunt/abilities.js', "!world.units.some((o) => o !== hero && isAlly(hero, o) && o.alive === true);", "!world.units.some((o) => o !== hero && isAlly(hero, o));"]] },
-  { name: '[alone] the slot in a party says nothing', case: 'alone-only',
+  { name: '[alone] the alone gate comes back (Green Sickness never fires in a party)', case: 'alone-rule',
+    edits: [['src/core/hunt/abilities.js', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role))\n  );', '    && (!solo || !partyOnly(ABILITIES[r.slot.action.id], hero.role)) && (solo || r.slot.action.id !== \'green_sickness\')\n  );']] },
+  { name: '[alone] the card loses the rule', case: 'alone-rule',
+    edits: [['src/shell/action-facts.js', "    if (Number.isInteger(r.aloneHitPm)) numbers.push(t('bar.effect_alone', { pct: (alonePmOf(r, true) - 1000) / 10 }));\n", '']] },
+  { name: '[party] a lone tank\'s party spell says nothing', case: 'alone-rule',
     edits: [['src/shell/slot-waits.js', '  if (a) return a;\n', '']] },
-  { name: '[alone] the card loses the callout', case: 'alone-only',
-    edits: [['src/shell/action-facts.js', "alone: r.alone ? t('bar.alone') : partyOnly(", "alone: false ? t('bar.alone') : partyOnly("]] },
-  { name: '[alone] Configure action says nothing in a party', case: 'alone-only',
+  { name: '[party] Configure action says nothing to a lone tank', case: 'alone-rule',
     edits: [['src/shell/slot-waits.js', '  if (alone) return alone;\n', '']] },
   { name: 'an ability whose target rule stops finding a target, and no words say so', case: 'every-suggestion',
     edits: [['src/core/hunt/abilities.js', "    case 'mark': {\n", "    case 'mark': return null;\n    case 'mark_old': {\n"]] },

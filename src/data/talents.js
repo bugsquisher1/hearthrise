@@ -43,9 +43,9 @@
 // offense and defense (19 row 2: "An unspent point is -1/3"), never ramped. Every other number here is a STARTING VALUE for the Lab
 // (in band is enough), shown at full size (Level 200).
 //
-// ALL BEHIND ONE SWITCH: TALENT_RULES.live (false). The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
+// ALL BEHIND ONE SWITCH: TALENT_RULES.live. The server's catalogue (tools/gen-talents.mjs) carries it: while it is false
 // hr_talents_view projects nothing (so no settle reads a node and no hero pays an idle point) and every Talents verb refuses
-// talents_closed. Arming is this flag and a regenerated catalogue, one row.
+// talents_closed. Arming is this flag and a regenerated catalogue, one row; the settle's read is 1141-talents-armed.sql.
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
@@ -59,8 +59,8 @@ const isStatus = (id) => typeof id === 'string' && Object.prototype.hasOwnProper
 
 /* THE RULES (17 section 2). `opensAt` and `pointLevels` are the Path's (src/data/the-path.js FB11_TALENTS). */
 export const TALENT_RULES = Object.freeze({
-  /* THE SWITCH: off until the sample plays on the dummy with every suggested node live (17 section 12) and Security reviews the verbs */
-  live: false,
+  /* THE SWITCH: on (C-2 closed by 1130 and 1141; every live move has its road, CC-5). Its catalogue: tools/gen-talents.mjs OUT_NAME */
+  live: true,
   /* 1 point every Level, from Level 2 (17 section 2): points(L) = max(0, L - pointFrom + 1) */
   pointFrom: 2,
   opensAt: 2,
@@ -226,7 +226,7 @@ const HEARTH_NODES = [
 const S = 'shield';
 const SHIELD_NODES = [
   ...road(S, 'challenge', 'hearth',
-    [opt('long_hold', 'Long Hold', 'Taunt holds 12 s (from 8 s) · +4 s cooldown', [mod('challenge', { holdMs: 4000, cdMs: 4000 })], 'party'),
+    [opt('long_hold', 'Long Hold', 'Taunt holds 14 s (from 10 s)', [mod('challenge', { holdMs: 4000 })], 'party'),
       opt('hard_challenge', 'Hard Challenge', '−6% damage taken while you hold a taunt · Casts when solo',
         /* "taunted enemy" RULED (the designer, lane/tuning-pass 2026-11-23, 29-tuning-pass.md): every blow at the hero while it holds a taunt, and the
            text says so. A holding tank's blows are its held monsters' in nearly every pull, the ledger is per hero, and a per-attacker step would

@@ -56,14 +56,16 @@ export const START_GOLD_LINE = 'You start with ' + START_CURRENCY.gold.toLocaleS
    100 until C1 reads (PLAYED once: 251 gold spent on runes and drinks against 146 earned), and {purse} the account kit's gold. */
 const SLOW_ALONE = 'Best in a party. Slow alone.';
 /** @param {string} set @param {string} name @param {string} does @param {string} uses @param {{ tag?: string, mark?: string, cost?: string }} [more] */
-const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
+/* `uses` is null where the way spends nothing of its own: every hero eats food, so "Uses food" on every card set nothing apart (Tyler's
+   playtest 2026-12-06; tests/hero-creation.mjs H-C8). It names only what a way alone spends: arrows, mana and drinks. */
+const pick = (set, name, does, uses, more = {}) => Object.freeze({ set, name, does, uses: uses || null, tag: more.tag || null, mark: more.mark || null, cost: more.cost || null });
 export const STARTER_PICKS = Object.freeze([
-  pick('tank', 'Sword and shield', 'Holds monsters off the party', 'Uses food', { tag: SLOW_ALONE }),
+  pick('tank', 'Sword and shield', 'Holds monsters off the party', null, { tag: SLOW_ALONE }),
   /* the two up-close ways read apart (audit 2026-11-29 R-20: both cards said "Hits hardest, up close", and the Hatchets card named runes, which
      fuel spells only: src/data/hunt-roles.js SHOT_SKILL). Their own disciplines (src/data/abilities.js): two axes bleed, the club crushes. */
-  pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', 'Uses food'),
-  pick('club', 'Club', 'Up close, heavy crushing blows', 'Uses food', { mark: 'Good first hero' }),
-  pick('ranger', 'Bow and crossbow', 'Shoots from range', 'Free Bronze Arrows, uses food'),
+  pick('dual_axes', 'Hatchets', 'Up close, blows that bleed', null),
+  pick('club', 'Club', 'Up close, heavy crushing blows', null, { mark: 'Good first hero' }),
+  pick('ranger', 'Bow and crossbow', 'Shoots from range', 'Free Bronze Arrows'),
   /* the old line's "costs about 100 gold more than it earns" was a stub never measured on the wage (kit 0.2 to 0.3 of pay, 12-targets); no
      number is said until one is measured */
   pick('mage', 'Wand and spellbook', 'Casts spells', 'Uses mana and drinks', {
@@ -77,14 +79,14 @@ export const STARTER_PICKS = Object.freeze([
 
 export const HOW_YOU_FIGHT = Object.freeze([
   style('hold', 'tank', ['practice_sword', 'practice_shield'], 'Sword and shield',
-    'Holds monsters off the party', 'Uses food'),
+    'Holds monsters off the party', null),
   /* Each name says the weapons the hero holds, by their item names (fresh-account play 11-13: this said "Two axes or a hammer"
      while the bag tip said "Hatchets or a club" over Practice Hatchets and a Practice Club). Ruling 4 (10-24) names the crush
      family Hammer; the starter item is still a Club, so the item's name wins here until the item is renamed. */
   style('hit', 'melee_dps', ['practice_hatchets', 'practice_club'], 'Hatchets or a club',
-    'Hits hardest, up close', 'Uses food'),
+    'Hits hardest, up close', null),
   style('shoot', 'ranger', ['practice_bow', 'practice_crossbow'], 'Bow or crossbow',
-    'Shoots from range', 'Free Bronze Arrows, uses food'),
+    'Shoots from range', 'Free Bronze Arrows'),
   style('cast', 'mage', ['practice_wand', 'practice_spellbook'], 'Wand and spellbook',
     'Casts spells', 'Uses mana and drinks'),
   style('heal', 'healer', ['practice_staff'], 'Staff',
@@ -108,7 +110,8 @@ export const HELP_NOTES = Object.freeze([
     + 'Risk: Careful, Steady or Bold, set once a ground\nSteady: the default\nBold: deeper and better pay, the only Risk that can die'),
   /* THE ROADS (17-talent-tree.md; the Talents tab while the server offers it) */
   note('talents', 'Talents',
-    'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nCharacter → Talents → Spend as suggested\nA fork: pick one of its options, or keep the suggested one'),
+    'A Talent point every Level from ' + TALENT_RULES.opensAt + '\nSpend as suggested: On spends each point as it comes, the bar\'s moves first\n'
+    + 'Character → Talents: what is spent, and the switch\nA fork: pick one of its options, or keep the suggested one'),
   note('weapon', 'Weapons and styles',
     'No classes: the weapon sets the style\nSword and shield: hold monsters\nHatchets or a club: hit hard up close\nBow or crossbow: shoot from range\nWand and spellbook: cast spells\nStaff: heal\nSwitch: equip another weapon from the bag'),
   note('supplies', 'Food and drink',
@@ -152,7 +155,7 @@ export function validate() {
       const plays = roleForWeapon(roleKeyOf(it, off));
       if (it.slot === 'weapon' && plays !== r.role) out.push(r.id + ': ' + w + ' plays ' + plays + ', not ' + r.role);
     }
-    if (!r.name || !r.does || !r.uses) out.push(r.id + ': a style needs a name, what it does and what it uses');
+    if (!r.name || !r.does) out.push(r.id + ': a style needs a name and what it does');
   }
   for (const role of Object.keys(HUNT_ROLES)) if (!roles.has(role)) out.push('role ' + role + ' has no how-you-fight row');
   /* Every starter weapon the kit hands out is explained by some row. */
@@ -160,12 +163,12 @@ export function validate() {
   /* the pick: one card for each starter set and no other, every pre-filled pick a card, and one healer among them */
   const picks = STARTER_PICKS.map((r) => r.set);
   if (picks.slice().sort().join() !== Object.keys(STARTER_SETS).sort().join()) out.push('the weapon pick cards are not the STARTER_SETS rows: ' + picks.join(', '));
-  for (const r of STARTER_PICKS) if (!r.name || !r.does || !r.uses) out.push('pick ' + r.set + ': a card needs a name, what it does and what it uses');
+  for (const r of STARTER_PICKS) if (!r.name || !r.does) out.push('pick ' + r.set + ': a card needs a name and what it does');
   /* audit 2026-11-29 R-20: each card reads as its own way (no two say the same), runes only on a card whose weapon casts (a rune fuels spells
      only), and the starting gold on no card (it is every way's: START_GOLD_LINE, said once) */
   const said = new Map();
   for (const r of STARTER_PICKS) {
-    const line = r.does + ' · ' + r.uses;
+    const line = r.uses ? r.does + ' · ' + r.uses : r.does;
     if (said.has(line)) out.push('pick ' + r.set + ' reads the same as ' + said.get(line) + ': ' + line);
     said.set(line, r.set);
     const casts = (STARTER_SETS[r.set] || []).some((id) => ITEMS[id] && ITEMS[id].weaponType === 'magic');

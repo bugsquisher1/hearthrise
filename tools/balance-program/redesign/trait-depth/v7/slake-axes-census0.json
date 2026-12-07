@@ -1,0 +1,944 @@
+{
+ "ground": "the_slake",
+ "levels": [
+  57,
+  60,
+  70
+ ],
+ "seeds": 6,
+ "hours": 6,
+ "settleFromH": 4,
+ "levers": {
+  "DANGER": {
+   "powerStep": 0.0035,
+   "pullStep": 0.00175,
+   "pullMax": 8,
+   "respawnMs": 15000,
+   "stepMax": 4000,
+   "readyPm": 800,
+   "startMargin": 20,
+   "woundsMs": 60000
+  },
+  "CLIMB": {
+   "cleanRun": 2,
+   "climbMax": 8,
+   "fallSteps": 18,
+   "deathSteps": 120,
+   "coolPulls": 10
+  },
+  "RISKS": {
+   "careful": {
+    "fallPm": 450,
+    "cleanPm": 650,
+    "afterDeath": "careful"
+   },
+   "steady": {
+    "fallPm": 250,
+    "cleanPm": 450,
+    "afterDeath": "careful"
+   },
+   "bold": {
+    "fallPm": 80,
+    "cleanPm": 300,
+    "afterDeath": "steady",
+    "breakOff": false
+   }
+  }
+ },
+ "cells": {
+  "base:steady": {
+   "id": "base:steady",
+   "variant": "base",
+   "risk": "steady",
+   "L": 57,
+   "start": 78,
+   "traitsBySeat": [
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "soft_scale",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "empty_wagon",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "keepers_carry",
+      "rank": 3
+     },
+     {
+      "id": "full_wick",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "slate_hand",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     },
+     {
+      "id": "crag_shelter",
+      "rank": 3
+     },
+     {
+      "id": "lime_pit",
+      "rank": 3
+     },
+     {
+      "id": "dunns_warning",
+      "rank": 3
+     },
+     {
+      "id": "banded_oath",
+      "rank": 3
+     },
+     {
+      "id": "lookouts_promise",
+      "rank": 3
+     },
+     {
+      "id": "bottom_of_the_quiver",
+      "rank": 3
+     },
+     {
+      "id": "hasks_bargain",
+      "rank": 3
+     },
+     {
+      "id": "bolting_team",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "soft_scale",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "empty_wagon",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "keepers_carry",
+      "rank": 3
+     },
+     {
+      "id": "full_wick",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "slate_hand",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     },
+     {
+      "id": "crag_shelter",
+      "rank": 3
+     },
+     {
+      "id": "lime_pit",
+      "rank": 3
+     },
+     {
+      "id": "dunns_warning",
+      "rank": 3
+     },
+     {
+      "id": "banded_oath",
+      "rank": 3
+     },
+     {
+      "id": "lookouts_promise",
+      "rank": 3
+     },
+     {
+      "id": "bottom_of_the_quiver",
+      "rank": 3
+     },
+     {
+      "id": "hasks_bargain",
+      "rank": 3
+     },
+     {
+      "id": "bolting_team",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "soft_scale",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "empty_wagon",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "keepers_carry",
+      "rank": 3
+     },
+     {
+      "id": "full_wick",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "slate_hand",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     },
+     {
+      "id": "crag_shelter",
+      "rank": 3
+     },
+     {
+      "id": "lime_pit",
+      "rank": 3
+     },
+     {
+      "id": "dunns_warning",
+      "rank": 3
+     },
+     {
+      "id": "banded_oath",
+      "rank": 3
+     },
+     {
+      "id": "lookouts_promise",
+      "rank": 3
+     },
+     {
+      "id": "bottom_of_the_quiver",
+      "rank": 3
+     },
+     {
+      "id": "hasks_bargain",
+      "rank": 3
+     },
+     {
+      "id": "bolting_team",
+      "rank": 3
+     }
+    ],
+    [
+     {
+      "id": "file_breaker",
+      "rank": 3
+     },
+     {
+      "id": "soft_scale",
+      "rank": 3
+     },
+     {
+      "id": "tarred_through",
+      "rank": 3
+     },
+     {
+      "id": "first_rank",
+      "rank": 3
+     },
+     {
+      "id": "empty_wagon",
+      "rank": 3
+     },
+     {
+      "id": "slack_water",
+      "rank": 3
+     },
+     {
+      "id": "keepers_carry",
+      "rank": 3
+     },
+     {
+      "id": "full_wick",
+      "rank": 3
+     },
+     {
+      "id": "carters_flight",
+      "rank": 3
+     },
+     {
+      "id": "scorched_grip",
+      "rank": 3
+     },
+     {
+      "id": "slate_hand",
+      "rank": 3
+     },
+     {
+      "id": "numbed",
+      "rank": 3
+     },
+     {
+      "id": "long_rite",
+      "rank": 3
+     },
+     {
+      "id": "captains_due",
+      "rank": 3
+     },
+     {
+      "id": "crag_shelter",
+      "rank": 3
+     },
+     {
+      "id": "lime_pit",
+      "rank": 3
+     },
+     {
+      "id": "dunns_warning",
+      "rank": 3
+     },
+     {
+      "id": "banded_oath",
+      "rank": 3
+     },
+     {
+      "id": "lookouts_promise",
+      "rank": 3
+     },
+     {
+      "id": "bottom_of_the_quiver",
+      "rank": 3
+     },
+     {
+      "id": "hasks_bargain",
+      "rank": 3
+     },
+     {
+      "id": "bolting_team",
+      "rank": 3
+     }
+    ]
+   ],
+   "seedsRead": 6,
+   "payX": {
+    "mean": 1.0301,
+    "sd": 0.0197,
+    "n": 6,
+    "perSeed": [
+     1.019,
+     1.0132,
+     1.0204,
+     1.0181,
+     1.0605,
+     1.0494
+    ],
+    "exact": [
+     1.01904,
+     1.01324,
+     1.02042,
+     1.01813,
+     1.06046,
+     1.04936
+    ],
+    "fromH": 4,
+    "windowH": 2
+   },
+   "held": {
+    "mean": 108.2,
+    "sd": 4.4,
+    "se": 1.8,
+    "perSeed": [
+     105,
+     105,
+     105,
+     106,
+     115,
+     113
+    ]
+   },
+   "drift": -3.4,
+   "within10": 82.3,
+   "within20": 100,
+   "changesPerH": 5.5,
+   "fallsPerH": 0.3,
+   "reachH": 0.6,
+   "pullsPerH": 60.2,
+   "killsPerH": 479,
+   "xpPerHeroH": 260128,
+   "gold": {
+    "coinPerHeroH": {
+     "mean": 15637,
+     "sd": 189,
+     "n": 6
+    },
+    "incomePerHeroH": {
+     "mean": 16600,
+     "sd": 206,
+     "n": 6
+    },
+    "storePerHeroH": {
+     "mean": 3167,
+     "sd": 11,
+     "n": 6
+    },
+    "commonPerHeroH": {
+     "mean": 206,
+     "sd": 5,
+     "n": 6
+    },
+    "uncommonPerHeroH": {
+     "mean": 137,
+     "sd": 9,
+     "n": 6
+    },
+    "scarcePerHeroH": {
+     "mean": 620,
+     "sd": 54,
+     "n": 6
+    },
+    "otherPerHeroH": {
+     "mean": 0,
+     "sd": 0,
+     "n": 6
+    }
+   },
+   "kit": {
+    "meal": 246,
+    "drink": 1462,
+    "charge": 626,
+    "shot": 833
+   },
+   "kitIds": {
+    "plain_rupture_rune": 53.3,
+    "salted_lobster": 16.4,
+    "plain_mithril_arrows": 416.3,
+    "plain_fire_rune": 31.3,
+    "thin_carrot_juice": 146.2,
+    "plain_scored_fire_rune": 30.7,
+    "plain_scored_ice_rune": 81.8,
+    "plain_earth_rune": 11.3,
+    "plain_scored_poison_rune": 30.2,
+    "plain_scored_earth_rune": 35.5,
+    "plain_water_rune": 174.1
+   },
+   "deaths": 0,
+   "wipes": 0,
+   "seedsWithADeath": 0,
+   "huntedH": 6,
+   "fourH": 2,
+   "firstDeathH": [],
+   "nearWipes": 0,
+   "nearWithDeath": 0,
+   "nearWarned": 0,
+   "nearFellAfter": 0,
+   "whys": {
+    "hold": 1888,
+    "climb": 265,
+    "fall": 8
+   },
+   "takenShare": [
+    {
+     "style": "axes",
+     "mean": 0.645
+    },
+    {
+     "style": "bow",
+     "mean": 0.208
+    },
+    {
+     "style": "mage",
+     "mean": 0.06
+    },
+    {
+     "style": "healer",
+     "mean": 0.087
+    }
+   ],
+   "causes": {
+    "fall:color_sergeant@0": 2,
+    "fall:bargeman@1": 4,
+    "fall:bargeman@0": 2
+   },
+   "seats": [
+    {
+     "style": "axes",
+     "dps": 16.1,
+     "landedPct": 66.77,
+     "dmgPerSwing": 36.04,
+     "swingsPerH": 5237.17,
+     "takenPerH": 188741.5,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "turning_cut": 366.6,
+      "rend": 426.2,
+      "mend": 84.1
+     },
+     "dealtByRole": {
+      "swarm": 467,
+      "brute": 450,
+      "stalker": 83
+     },
+     "takenByElement": {
+      "none": 860,
+      "frost": 140
+     }
+    },
+    {
+     "style": "bow",
+     "dps": 20.85,
+     "landedPct": 82.53,
+     "dmgPerSwing": 28.73,
+     "swingsPerH": 2115.83,
+     "takenPerH": 60800.83,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "flame_volley": 250.1,
+      "hunters_mark": 282.9,
+      "raking_shot": 280.4,
+      "precision_shot": 428.3
+     },
+     "dealtByRole": {
+      "stalker": 448,
+      "swarm": 314,
+      "brute": 238
+     },
+     "takenByElement": {
+      "none": 570,
+      "frost": 430
+     }
+    },
+    {
+     "style": "mage",
+     "dps": 22.36,
+     "landedPct": 100,
+     "dmgPerSwing": 68.26,
+     "swingsPerH": 256.5,
+     "takenPerH": 17508.83,
+     "healOutPerH": 0,
+     "castsPerH": {
+      "fireball": 245.7,
+      "hoarfrost": 186.2,
+      "frost_lance": 468,
+      "arcane_barrier": 90.5
+     },
+     "dealtByRole": {
+      "swarm": 380,
+      "brute": 318,
+      "stalker": 302
+     },
+     "takenByElement": {
+      "frost": 1000
+     }
+    },
+    {
+     "style": "healer",
+     "dps": 10.79,
+     "landedPct": 100,
+     "dmgPerSwing": 99.2,
+     "swingsPerH": 256.67,
+     "takenPerH": 25483.33,
+     "healOutPerH": 216387.33,
+     "castsPerH": {
+      "green_sickness": 241.4,
+      "protective_ward": 283.9,
+      "greater_mend": 1095.9,
+      "spring_tide": 56.9,
+      "circle_of_renewal": 240.1,
+      "mend": 0.6
+     },
+     "dealtByRole": {
+      "brute": 438,
+      "swarm": 366,
+      "stalker": 195
+     },
+     "takenByElement": {
+      "frost": 998,
+      "none": 2
+     }
+    }
+   ],
+   "kinds": {
+    "greened_pikeman": {
+     "role": "swarm",
+     "killsPerH": 219.7,
+     "ttkS": 24.7,
+     "takenPerKill": 408
+    },
+    "bargeman": {
+     "role": "brute",
+     "killsPerH": 119.6,
+     "ttkS": 34.1,
+     "takenPerKill": 1206
+    },
+    "mudlark": {
+     "role": "stalker",
+     "killsPerH": 109.7,
+     "ttkS": 46.6,
+     "takenPerKill": 316
+    },
+    "color_sergeant": {
+     "role": "brute",
+     "killsPerH": 29.8,
+     "ttkS": 45.2,
+     "takenPerKill": 807
+    }
+   },
+   "traits": [
+    {
+     "style": "axes",
+     "worn": [
+      "file_breaker 3",
+      "soft_scale 3",
+      "tarred_through 3",
+      "first_rank 3",
+      "empty_wagon 3",
+      "slack_water 3",
+      "keepers_carry 3",
+      "full_wick 3",
+      "carters_flight 3",
+      "scorched_grip 3",
+      "slate_hand 3",
+      "numbed 3",
+      "long_rite 3",
+      "captains_due 3",
+      "crag_shelter 3",
+      "lime_pit 3",
+      "dunns_warning 3",
+      "banded_oath 3",
+      "lookouts_promise 3",
+      "bottom_of_the_quiver 3",
+      "hasks_bargain 3",
+      "bolting_team 3"
+     ],
+     "events": {
+      "offense": 242913,
+      "defense": 125870,
+      "heal": 3025
+     },
+     "share": {
+      "file_breaker": 0.187,
+      "soft_scale": 0,
+      "tarred_through": 0.194,
+      "first_rank": 0.174,
+      "empty_wagon": 0,
+      "slack_water": 0.161,
+      "keepers_carry": 1,
+      "full_wick": 0,
+      "carters_flight": 0.147,
+      "scorched_grip": 0.272,
+      "slate_hand": 0.215,
+      "numbed": 0.137,
+      "long_rite": 0.84,
+      "captains_due": 0,
+      "crag_shelter": 0,
+      "lime_pit": 0.297,
+      "dunns_warning": 0.156,
+      "banded_oath": 0.001,
+      "lookouts_promise": 0,
+      "bottom_of_the_quiver": 0,
+      "hasks_bargain": 0.792,
+      "bolting_team": 0
+     }
+    },
+    {
+     "style": "bow",
+     "worn": [
+      "file_breaker 3",
+      "soft_scale 3",
+      "tarred_through 3",
+      "first_rank 3",
+      "empty_wagon 3",
+      "slack_water 3",
+      "keepers_carry 3",
+      "full_wick 3",
+      "carters_flight 3",
+      "scorched_grip 3",
+      "slate_hand 3",
+      "numbed 3",
+      "long_rite 3",
+      "captains_due 3",
+      "crag_shelter 3",
+      "lime_pit 3",
+      "dunns_warning 3",
+      "banded_oath 3",
+      "lookouts_promise 3",
+      "bottom_of_the_quiver 3",
+      "hasks_bargain 3",
+      "bolting_team 3"
+     ],
+     "events": {
+      "offense": 126968,
+      "defense": 62869,
+      "heal": 0
+     },
+     "share": {
+      "file_breaker": 0.29,
+      "soft_scale": 0.286,
+      "tarred_through": 0.183,
+      "first_rank": 0.156,
+      "empty_wagon": 0,
+      "slack_water": 0.249,
+      "keepers_carry": 0,
+      "full_wick": 0.005,
+      "carters_flight": 0.118,
+      "scorched_grip": 0.148,
+      "slate_hand": 0.184,
+      "numbed": 0.138,
+      "long_rite": 0,
+      "captains_due": 0,
+      "crag_shelter": 0,
+      "lime_pit": 0.238,
+      "dunns_warning": 0,
+      "banded_oath": 0.001,
+      "lookouts_promise": 0,
+      "bottom_of_the_quiver": 0,
+      "hasks_bargain": 0.515,
+      "bolting_team": 0
+     }
+    },
+    {
+     "style": "mage",
+     "worn": [
+      "file_breaker 3",
+      "soft_scale 3",
+      "tarred_through 3",
+      "first_rank 3",
+      "empty_wagon 3",
+      "slack_water 3",
+      "keepers_carry 3",
+      "full_wick 3",
+      "carters_flight 3",
+      "scorched_grip 3",
+      "slate_hand 3",
+      "numbed 3",
+      "long_rite 3",
+      "captains_due 3",
+      "crag_shelter 3",
+      "lime_pit 3",
+      "dunns_warning 3",
+      "banded_oath 3",
+      "lookouts_promise 3",
+      "bottom_of_the_quiver 3",
+      "hasks_bargain 3",
+      "bolting_team 3"
+     ],
+     "events": {
+      "offense": 127286,
+      "defense": 9235,
+      "heal": 0
+     },
+     "share": {
+      "file_breaker": 0.399,
+      "soft_scale": 0.268,
+      "tarred_through": 0.139,
+      "first_rank": 0.227,
+      "empty_wagon": 0,
+      "slack_water": 0.269,
+      "keepers_carry": 0,
+      "full_wick": 0.002,
+      "carters_flight": 0.198,
+      "scorched_grip": 0.018,
+      "slate_hand": 0.18,
+      "numbed": 0.191,
+      "long_rite": 0,
+      "captains_due": 0,
+      "crag_shelter": 0,
+      "lime_pit": 0.27,
+      "dunns_warning": 0,
+      "banded_oath": 0.011,
+      "lookouts_promise": 0,
+      "bottom_of_the_quiver": 0,
+      "hasks_bargain": 0.323,
+      "bolting_team": 0
+     }
+    },
+    {
+     "style": "healer",
+     "worn": [
+      "file_breaker 3",
+      "soft_scale 3",
+      "tarred_through 3",
+      "first_rank 3",
+      "empty_wagon 3",
+      "slack_water 3",
+      "keepers_carry 3",
+      "full_wick 3",
+      "carters_flight 3",
+      "scorched_grip 3",
+      "slate_hand 3",
+      "numbed 3",
+      "long_rite 3",
+      "captains_due 3",
+      "crag_shelter 3",
+      "lime_pit 3",
+      "dunns_warning 3",
+      "banded_oath 3",
+      "lookouts_promise 3",
+      "bottom_of_the_quiver 3",
+      "hasks_bargain 3",
+      "bolting_team 3"
+     ],
+     "events": {
+      "offense": 83727,
+      "defense": 9248,
+      "heal": 77737
+     },
+     "share": {
+      "file_breaker": 0.334,
+      "soft_scale": 0,
+      "tarred_through": 0.139,
+      "first_rank": 0.156,
+      "empty_wagon": 0,
+      "slack_water": 0.258,
+      "keepers_carry": 0.031,
+      "full_wick": 0.001,
+      "carters_flight": 0.268,
+      "scorched_grip": 0.021,
+      "slate_hand": 0.179,
+      "numbed": 0.191,
+      "long_rite": 0.334,
+      "captains_due": 0,
+      "crag_shelter": 0.037,
+      "lime_pit": 0.185,
+      "dunns_warning": 0.187,
+      "banded_oath": 0.014,
+      "lookouts_promise": 0,
+      "bottom_of_the_quiver": 0,
+      "hasks_bargain": 0.313,
+      "bolting_team": 0
+     }
+    }
+   ],
+   "abs": {
+    "level": 47.3,
+    "depth": 12
+   },
+   "sustain": {
+    "freePm": 118,
+    "spellPm": 837,
+    "foodPm": 45,
+    "takenPmS": 26.75
+   }
+  }
+ },
+ "wallS": 45,
+ "candidate": "C0",
+ "moves": {
+  "levels:careful": null,
+  "weapon:careful": null,
+  "armor:careful": null,
+  "back:careful": null,
+  "up:careful": null,
+  "high:careful": null,
+  "skill:careful": null,
+  "levels:steady": null,
+  "weapon:steady": null,
+  "armor:steady": null,
+  "back:steady": null,
+  "up:steady": null,
+  "high:steady": null,
+  "skill:steady": null,
+  "levels:bold": null,
+  "weapon:bold": null,
+  "armor:bold": null,
+  "back:bold": null,
+  "up:bold": null,
+  "high:bold": null,
+  "skill:bold": null
+ }
+}

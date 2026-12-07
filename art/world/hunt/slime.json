@@ -51,6 +51,7 @@
       "dirs": {
         "s": 6,
         "e": 6,
+        "n": 6,
         "w": 6,
         "se": 6,
         "sw": 6,
@@ -170,6 +171,7 @@
       "attack": {
         "s": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/south lay 0 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/east lay 0 0 1 2 3 4",
+        "n": "art/world-src/gen-2026-12-05/d7-a/slime/attack/north lay 0 1 2 3 4 5",
         "w": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/west lay 0 1 2 3 4 5",
         "se": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/south-east lay 0 1 2 3 4 5",
         "sw": "art/world-src/gen-2026-11-09b/b3-first-fights/slime/attack/south-west lay 0 0 1 2 3 4",

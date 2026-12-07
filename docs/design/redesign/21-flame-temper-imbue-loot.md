@@ -411,7 +411,7 @@ Step 1 is above Muster's band (70 to 80 against 57 to 75), so a Muster company u
 
 | Lever | Start | Band |
 |---|---|---|
-| `pityStepPm` | Set so the 90th percentile hours to a first Rare is under 2x the mean | Read by the Lab (L2) |
+| `pityStepPm` | Set so the 90th percentile hours to a first Rare is under 2x the mean | Read by the Lab (L2): `PERSONAL_LOOT` grow 8000, base 341, p90 1.89x (9.4) |
 | `ch / n` | A rule, not a lever | |
 
 ### 4.3 Data shape
@@ -444,9 +444,9 @@ No new client verb. The settle credits each hero's bag with its own drops (`hr_h
 
 | # | Proves | Pass | Command | Today |
 |---|---|---|---|---|
-| L1 | No flood | Drops an hour a head within 5% between a party of 4 and the same heroes apart, at the same held depth | `node tools/balance-program/redesign/v1-climb.mjs --risks steady --seeds 8 --hours 12 --loot personal` and a lone-hero cell | OWED: `--loot personal` and a per-hero drop column |
-| L2 | Pity | p90 hours to a first Rare under 2x the mean, per hero | Same, 40 seeds, `--report first-rare` | OWED |
-| L3 | Viewed equals closed | The same drops to the same heroes over one span and N windows | `tests/hunt-core/` party loot parity (the existing rare-roll rotation test, re-aimed) | OWED: the test |
+| L1 | No flood | Drops an hour a head within 5% between a party of 4 and the same heroes apart, at the same held depth | `node tools/balance-program/redesign/drops/no-flood.mjs --ground <g> --level <L> --hours 6 --seeds 3` | PASS 2026-12-05: -1.6% to +3.4% on five grounds (9.4) |
+| L2 | Pity | p90 hours to a first Rare under 2x the mean, per hero | `pity-curve.mjs`; `first-trait.mjs --ground <g> --samples 2000` | PASS 2026-12-05 at grow 8000 / base 341: 1.89x computed, 1.82x to 1.94x over 90 played cells (9.4) |
+| L3 | Viewed equals closed | The same drops to the same heroes over one span and N windows | `tests/personal-loot-db.mjs` PLD-0 and PLD-2, `tests/personal-loot-play.mjs` | PASS: one bag and one journal a seat on both doors, a four and a lone hero (9.2, 9.4) |
 
 ### 4.8 Engine pieces
 
@@ -617,6 +617,30 @@ Off (the switch as applied), every hunt plays its party roll byte for byte: `tes
 
 MEASURED, one seed, `tests/personal-loot-play.mjs` PLP-4: a Level 60 four in steel on Muster Barrows on Steady, 10 minutes, 87 kills. Personal loot hands the seats 26 / 42 / 41 / 31 units (140), the party roll 42 / 34 / 35 / 39 (150). Every seat finds something, and the watched cut (twenty 30 s windows) and the closed one (one 10-minute window) store the same bags. The "no flood" verdict is Lab run L1 (section 4.7), still owed: this is one sample, not a rate. The calls the spec left open are CONFLICTS 2026-11-27 personal loot, the designer's to re-rule.
 
+### 9.4 Lit, with the pity set for margin (2026-12-05, backend architect, `lane/personal-loot-live`; STAGED `1138`, `1139`, `1140`)
+
+**How it plays:** from the release on, every hunt rolls personal loot. Each hero that fights a pull rolls its own drops and keeps what it finds. A hunt already running when the switch lights finishes on the party roll it started with; its next hunt rolls personal. A long dry spell for a Rare ends a little sooner than before, and the average wait is the same.
+
+| Piece | Where | Test |
+|---|---|---|
+| The pity dials, for margin under L2's 2x: grow 8000, base 341 (were 4000 / 438). The base is the integral that keeps the long-run rate the stated one at that grow | `src/data/party.js` PERSONAL_LOOT; server twin `hr_loot_rules` in `1138-pity-margin-flame-temper-catalogue.generated.sql` (1069 re-issued whole as a forward file, only the row and the pins move) | `tests/personal-loot.mjs` PL-2 to PL-4 (the old base and the old growth each planted back, caught) |
+| The server's pity bound follows the base: the most one honest miss adds on each open ground, Muster 224,919 to 175,109 Rare parts a kill | `hr_piece_grounds` in `1139-pity-margin-trait-pieces-catalogue.generated.sql` (1137 re-issued) | `tools/gen-trait-pieces.mjs --selftest` (the step is the top honest miss) |
+| The switch, lit with a §4 self-check: a fresh hunt freezes true and the read hands it; a hunt made dark keeps its party roll once lit, a restart keeps it, a move to another ground re-reads the switch | `1140-arm-personal-loot.sql` | `tests/personal-loot-db.mjs` PLD-0: the chain as applied, a four and a lone hero, browser closed and hunt viewed each, one bag and one journal a seat on both doors; red if the switch is set back off (mutant) |
+
+**Order:** the edge first (it carries the dials), then 1138, 1139, 1140. 1139 shrinks the pity bound, so under the old edge an honest lone miss at a ground's top depth on a full flame could pass it and be refused `pity_over`; under the new edge the old bound is only looser. No client change: the screens already read each seat's own bag and a Rare's finder from the settle.
+
+**Readings** (MEASURED on this lane's tree, evidence in `tools/balance-program/redesign/drops/l1-live/`):
+
+| Run | Pass | Reading |
+|---|---|---|
+| L1 no flood (`no-flood.mjs`, the real settle, full sets, Steady, 3 seeds x 6 h a ground, the four's roll yield against the same heroes apart at one depth) | within 5% | Muster -1.0%, Hask's Ford +0.1%, the Slake -1.5%, the Pyre Field -1.6%, Krell's Hold +3.4% (one sigma 1.4 to 2.1%). The same as `lane/cloud-balance-checks` read: L1 counts drop rows, which the pity never touches |
+| L2 pity, computed (`pity-curve.mjs`) | p90 under 2x the mean | 1.89x (was 1.94x), mean 1.001 of the stated wait, p10 0.23x (was 0.20x) |
+| L2 pity, played (`first-trait.mjs`, the real roller, 2000 heroes a cell, depth 1 / reference / depth 20, party 1 and 4, flame 0 / +20% / +36%: 90 cells) | p90 under 2x the mean, every cell | 1.82x to 1.94x, mean 1.89x. The same cells at 4000 / 438 read 1.87x to 2.02x (one cell over the line). Mean hours to a first Rare unchanged (Krell's Hold reference alone 40.0 to 39.8 h) |
+| Bank and spend (`hero-week.mjs` bank, Muster, 10 h a four at depth 1 then 10 h alone at depth 20, x20) | finds the stated | 0.98, 1.00, 0.99 of stated (4000 / 438: 0.98, 1.01, 0.99). The tool's stated count now reads `DROP_HOURS.rolls` (it still counted Very Rares, which no hero rolls since 1136, so both dials read 0.90) |
+| A fresh hero's first 70-hour week, Muster | | 1.44 to 1.48 Rares (4000 / 438: 1.46 to 1.51). A fresh pity starts at 34% of the stated chance, not 44%, so a first week holds about 1.5% fewer Rares; accepted as 12-targets 8.6.1 accepted the same effect |
+
+**Known, no action:** a hero already carrying pity when the edge deploys keeps its stored finds owed, read on the new curve, so its next find comes a little sooner once. Current heroes do not carry into v0.3.0 (Tyler 2026-11-28).
+
 
 ## 10. The worn imbuements in the settle (2026-11-27, backend architect, `lane/worn-imbues`; STAGED in `1077-worn-imbues.sql`, dark)
 
@@ -763,3 +787,58 @@ What is left: each imbuement's own I1 read (2 ± 1 held on its best cell) wants 
 | 5 | Apply it to the helmet in town | Step 4 and 6,290 gold | `applyFee(50)` is 6,290 (D-19); `hr_imbue_apply`, `hunt_open` while hunting | Staged (dark) |
 | 6 | Hunt Krell's Hold at Level 97 | Step 5 | `imbueStepsAt(50, 97)` / 2 is 0.849, so it heals 17 permille (D-21) and the card reads 1.7% | Yes (lane/imbue-d21-d22) |
 | 7 | Reach Level 200 | Step 6 | c is 0.592, so 12 permille, 1.2%. A higher band Leech comes from the Catacombs' Leech Jaw when that ground opens | Yes for the 12 (lane/imbue-d21-d22); `unmarked_catacombs` is `status: 'staged'` |
+
+## 11.7 Imbuements on: the Imbue press, the I1 reads and the Mana Leech's coin bar (2026-12-05, systems engineer as the designer's stand-in, `lane/imbue-live`; STAGED in `1136-imbue-live.sql`)
+
+### 11.7.1 How it plays
+
+- Open the Inventory and press the weapon, body or helmet slot. Under the piece you wear, the slot says which imbuement it carries and how many hunted hours it has left, then lists each imbuement of that kind you hold, in the bag or in Storage.
+- Each row says what it does for this hero at its band (the card's own number: `+1.8% damage vs Brutes` at Level 60), its 20 hours and how many you hold, and `Imbue · 6,813 gp`. One press puts it on, in town. If the slot already carries one, the first press asks `Replace Brute Edge for 6,813 gp?` and the second does it.
+- While the hero hunts, Imbue is off and says `Leave the hunt to imbue`. A made imbuement's card says the slot it goes on and its effect for this hero.
+
+### 11.7.2 What is built
+
+| Piece | Where | Test |
+|---|---|---|
+| The press: the worn slot's imbuement, each one held (bag plus Storage) with its effect, what it replaces and the server's fee; held off mid-hunt, on a bare slot, under the band (the server's `wearable`) and short of gold, each with its words | `src/shell/windows/inventory/imbue-line.js` (in the slot line, `doll.js`), `src/session/imbue-intents.js` (ONE `hr_imbue_apply`, the answer's envelope taken: rule 11), `src/session/item-sections.js imbueSectionOf` | `tests/imbue-apply.mjs` IA-1 to IA-3 (both doors, 9 mutants); `tests/session-core.mjs` REFUSE-ASKVIA; `tests/client-intent-surface.mjs` |
+| The cards' `{pct}` (11.6.3): a firing row's `fire` x c steps as the blow it changes, a Leech `leechOf(...).pm / 10`, a conversion `sharePm / 10` x c; under its band, the Level it is worn from | `src/shell/imbue-words.js`; the slot line, the item card (`item-tip.js`), `item-lore.js` (its kind and use) | IA-1 (`+1.8% damage vs Brutes` at Level 60) |
+| The refusal words | `src/data/refusal-words.js` `REFUSAL_VERB_WORDS.imbue_apply`, `imbue_owed` | `tests/refusal-words.mjs`, IA-3 |
+| The switch, lit by the first apply only; a self-check that plays the lit section, an apply from the bag and from Storage, the worn set in the hunt, hunt_open and the timer | `supabase/migrations/1136-imbue-live.sql` | its §4 (mutation-checked by hand: an unlit switch is refused); `tests/envelope-contract.mjs` `imbues` (red if the switch goes back off, 2 mutants) |
+| The I1 reads | `tools/balance-program/redesign/imbue/run.sh` (the i1 steps), `sum.mjs`, candidates `im-i1-*` | |
+
+### 11.7.3 Readings
+
+All on this tree (main through 1135 plus this lane), v1-climb's `base` cell, the mixed four (hammer, bow, mage, healer), MID kits, Steady, 8 h, paced from hour 4, 36 seeds each against a fresh plain four on the same dice; each imbuement alone at its part's band on every seat (the Mana Leech on the mage alone). The bar is 3.8's: held +2 ± 1 on its best cell; pace steps beside it (I3's unit).
+
+| Reading | Held delta (se) | Pace steps (se) | Verdict | Kind |
+|---|---|---|---|---|
+| Brute Edge, Muster Barrows L60 | +0.9 (1.8) | +3.6 (1.7) | 0.1 under the bar, inside 2 se: not placed outside, so no dial moves (D-23: no size is refit to a noisy read) | MEASURED |
+| Fire Edge, Muster Barrows L60 | +1.8 (1.9) | +4.2 (1.9) | IN | MEASURED |
+| Fire Ward, Krell's Hold L97 | +2.2 (1.7) | +3.7 (2.3) | IN | MEASURED |
+| Life Leech, Krell's Hold L97 | +2.0 (1.5) | +3.6 (2.1) | IN | MEASURED |
+| Mana Leech on the mage, Pyre Field L80 (10 permille, 9 at the band's curve) | −2.4 (1.2) | −2.3 (1.5) | its rated room in the consumable slice crowds the mage's meal and it writes no steps (D-11), so the four holds lower | MEASURED |
+| Mana Leech's coin bar, as built | | | the mage's drink bill falls 100 gp an hour (Thin Carrot Juice 145.2 to 142.7 a hero-hour); it costs 351 gp an hour (goods 604 plus the fee 6,417 at band 55, over 20 h); the bar is 702: FAILS, 0.28x its price | MEASURED |
+| The same at the top of its band (30 permille, `im-i1-mana-leech-pm30`) | | | falls 272 gp an hour: FAILS, 0.77x its price. With the fee at its band floor as well (0.2 h, 3,209) the bar is 381: still FAILS | MEASURED (the fee floor COMPUTED) |
+
+### 11.7.4 Open: the Mana Leech (stopped and reported, no dial set)
+
+No dial inside its band reaches the Mana Leech's coin bar. The owning dial (`leech.pm`, 5 to 30) at its top pays back 0.77x what the imbuement costs against a bar of 2x, and the fee at its floor does not close the rest. It also costs the four 2.4 held steps, because a worn imbuement takes its rated room on every channel (D-11) while a Mana Leech writes no steps. As built it is a dead buy: its card reads `Mana Leech 0.9%` honestly, and a player who buys it loses gold and depth. The other four are in band. The designer's call, before 1136 is applied or right after: keep it as an honest weak choice, size it past its band (about 80 permille pays twice its price on these numbers), give mana its own room so it stops crowding the meal, or cut the row from v0.3.0 (its part, the Urn Shard, then files as Junk by itself: D-13).
+
+## 12. The Temper pane (2026-12-05, systems engineer, `lane/temper-pane`; client only, no server change)
+
+### 12.1 How it plays
+
+- The smith's crier sends a hero from Level 40 to Services at the Shop, and its link brings the Temper section into view. While the server's `temper_steps` switch is off the section is not drawn at all.
+- Each worn piece is a row: `Weapon · Temper 0 / 5 · Item Level 40`, then `Next: Temper 1 · +1 item Level` and `Needs 3 Fine Tempering Salts (3 held)`, and the press `Temper for 3,929 gp`, every number the server's quote. The first press asks `Temper Weapon to 1? · 3 Fine Tempering Salts · 3,929 gp · Gold left: 46,071 gp`, the second tempers it, and the row moves only with the server's answer.
+- A slot wearing a higher tier reads `Not seated` and offers `Re-seat for 2,979 gp`. A rank the hero's Level does not open yet reads `Next rank at Level 80`. Short of salts the row says `Need 2 more Fine Tempering Salts` and links `Made with Smithing 21`. While hunting the press is off and says `Leave the hunt to temper`.
+
+### 12.2 What is built
+
+| Piece | Where | Test |
+|---|---|---|
+| The section: rows from `temper_steps` (its `quote` read too), the press asked once then ONE `hr_temper_rank` or `hr_temper_seat` at the quoted price, the answer's envelope taken (rule 11); hidden while the section is null | `src/shell/windows/temper-pane.js` (in `services.js`), `src/session/temper-intents.js`, `src/session/item-sections.js temperStepsOf` | `tests/temper-pane.mjs` TP-0 to TP-3 (both doors, 12 mutants); `tests/session-core.mjs` REFUSE-ASKVIA; `tests/client-intent-surface.mjs` |
+| The refusal words | `src/data/refusal-words.js` `REFUSAL_VERB_WORDS.temper_rank`, `temper_seat` | `tests/refusal-words.mjs`, TP-0, TP-3 |
+| The smith's link at the section | `src/data/town-criers.js` (`find`), `src/shell/town-criers.js crierTarget` | `tests/town-criers.mjs` |
+| Played on the real page | `tests/temper-pane-world.mjs` (a manual walk: dark, lit, ask, buy, short of salts, reload) | |
+
+The switch itself is `lane/arm-talents-temper`'s (`1142-temper-armed.sql`). The plan's `Re-seat Temper` rule and the gear slot tooltip's Temper line (2.6) are still owed.

@@ -40,7 +40,8 @@
 //              1108-carry-on-keeps-the-leader.sql (each restates hr_carry_on after it), then 1111-party-home-together.sql (which splices
 //              1051's hr_company_line_set), 1120-carry-on-company-home.sql (which restates 1051's plan), 1127-storage-first.sql (which
 //              restates 1120's plan with the bar's Storage draw) and 1132-storage-share.sql (which restates 1127's plan with one split for the
-//              press, and 1024's hr_carry_on_plan), moves no body and no baseline row
+//              press, and 1024's hr_carry_on_plan), then every later file of the chain that restates a watched body (applyReplay:
+//              1152-talents-plan-cache.sql's hr_hero_ground_of), moves no body and no baseline row
 // THE COMPANY (lane/c-company FB-6, 1051-company-start.sql; designer D-2, D-11; S-14 a; RD-Q6 a: a company is 1 to 4 heroes):
 //   CO-FOUR    FOUR HUNTS FROM ONE PRESS, THE HUNT VIEWED: the real client's away card (src/shell/carry-on.js followCarry, pressCarry) reads the
 //              server's plan for the four of CO-CLOSED and sends ONE hr_carry_on; the four hunts open (the party's two as one instance) and
@@ -103,7 +104,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
-import { bootReplay } from './schema-replay.mjs';
+import { bootReplay, chainFiles } from './schema-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { splitOracle } from './storage-first.mjs';
 
@@ -633,23 +634,43 @@ async function wordsArm() {
 }
 
 /* ── CO-APPLY ──────────────────────────────────────────────────────────── */
+/* The bodies CO-APPLY watches: the press, its plan and every helper the company's files write. */
+const APPLY_WATCHED = ['hr_carry_on', 'hr_carry_on_plan', 'hr_carry_on_plan_of', 'hr_carry_on_scope_ok', 'hr_carry_on_wear_ok', 'hr_company_line_set',
+  'hr_company_falls_of', 'hr_party_leave_together_of',
+  'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set', 'hr_party_seat_own', 'hr_company_view', 'hr_company_seat_pending', 'hr_carry_on_home_with',
+  'hr_party_lead_of', 'hr_role_rank', 'hr_hero_ground_of', 'hr_tally_take_on_entry', 'hr_company_wear_apply'];
+/* The named owners, then 1130-lever-sweep.sql (it restates hr_company_line_set and hr_party_leave_together_of: the line held to the seed
+   horizon) and 1132-storage-share.sql after them. */
+const APPLY_OWNERS = [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql'];
+/** The replay: the owners, then every file the chain applies AFTER them that restates a watched body (`create or replace function
+    public.<watched>(`), in the chain's order, as a retry of the staged tail lays it again over theirs. A hand-kept list went stale the day
+    1152-talents-plan-cache.sql restated 1051's hr_hero_ground_of in PL/pgSQL (CO-APPLY red on main 7489b59756: the replay's 1051 put the
+    SQL body back and nothing laid 1152's again). An owner the chain does not apply is a harness fault, never a shorter replay. */
+export async function applyReplay(owners = APPLY_OWNERS) {
+  const chain = (await chainFiles()).map(([f]) => f);
+  const at = owners.map((f) => chain.indexOf(f));
+  if (at.some((i) => i < 0)) throw new Error('CO-APPLY HARNESS: not in the chain: ' + owners.filter((f, i) => at[i] < 0).join(', '));
+  const restates = new RegExp(`create\\s+(?:or\\s+replace\\s+)?function\\s+public\\.(?:${APPLY_WATCHED.join('|')})\\s*\\(`, 'i');
+  const later = chain.slice(Math.max(...at) + 1).filter((f) => restates.test(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8')));
+  return [...owners, ...later];
+}
 async function applyArm(db) {
+  const files = await applyReplay();
   return H.inTx(db, async () => {
     const snap = async () => JSON.stringify([
       await q(db, `select p.oid::regprocedure::text as f, md5(replace(prosrc, chr(13), '')) as m, coalesce(p.proacl::text, '') as acl from pg_proc p
-                    where p.proname in ('hr_carry_on', 'hr_carry_on_plan', 'hr_carry_on_plan_of', 'hr_carry_on_scope_ok', 'hr_carry_on_wear_ok', 'hr_company_line_set',
-                      'hr_company_falls_of', 'hr_party_leave_together_of',
-                      'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set', 'hr_party_seat_own', 'hr_company_view', 'hr_company_seat_pending', 'hr_carry_on_home_with',
-                      'hr_party_lead_of', 'hr_role_rank', 'hr_hero_ground_of', 'hr_tally_take_on_entry', 'hr_company_wear_apply') order by 1`),
+                    where p.proname = any ($1::text[]) order by 1`, [APPLY_WATCHED]),
       await q(db, `select proname, identity_args, grantee, note from public.hr_client_rpc_baseline
                     where proname like 'hr_carry_on%' or proname in ('hr_company_line_set', 'hr_hero_plan_set', 'hr_ground_setup_set', 'hr_party_lead_set') order by 1`)]);
     const before = await snap();
     if (!before.includes('hr_carry_on_plan_of') || !before.includes('hr_company_line_set')) return ['CO-APPLY CONTROL: the functions are not in the chain'];
-    /* ...and 1130-lever-sweep.sql after them: it restates hr_company_line_set and hr_party_leave_together_of (the line held to the seed
-       horizon), so a retry of the staged tail lays it again over theirs, as the chain does */
-    try { for (const f of [...FILES, '1130-lever-sweep.sql', '1132-storage-share.sql']) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
+    try { for (const f of files) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n')); }
     catch (e) { return ['CO-APPLY the second apply RAISED: ' + String(e.message).split('\n')[0]]; }
-    return (await snap()) === before ? [] : ['CO-APPLY the second apply moved a body or a baseline row'];
+    const after = await snap();
+    if (after === before) return [];
+    const [b, a] = [JSON.parse(before)[0], JSON.parse(after)[0]];
+    const moved = a.filter((r) => !b.some((x) => x.f === r.f && x.m === r.m && x.acl === r.acl)).map((r) => r.f);
+    return ['CO-APPLY the second apply moved a body or a baseline row: ' + (moved.join(', ') || 'a baseline row') + ' (replayed ' + files.join(', ') + ')'];
   });
 }
 
@@ -1688,6 +1709,13 @@ const MUTANTS = [
     find: 'then ps.party_leave_together_was else ps.party_leave_together end', replace: 'then null::boolean else null::boolean end' },
   { name: 'a member\'s own line is its rule (the per-hero box)', arm: 'apart', want: /^CO-APART a member line/, fn: 'public.hr_party_leave_together_of(uuid,integer,uuid)',
     find: 'join public.player_state ps on ps.user_id = p.leader_user and ps.slot = p.leader_slot', replace: 'join public.player_state ps on ps.user_id = p_user and ps.slot = p_slot' },
+  /* CO-APPLY: a watched body that is not its last writer's image (the retry lays the file's back over it) */
+  { name: 'a watched body off its last writer (1152\'s hr_hero_ground_of)', arm: 'apply', want: /^CO-APPLY the second apply moved a body.*hr_hero_ground_of/,
+    fn: 'public.hr_hero_ground_of(uuid,integer)',
+    find: '        and not exists (select 1 from public.hr_training_grounds g where g.hunt_id = h.hunt_id)', replace: '        and true' },
+  /* CO-APPLY: the replay a hand-kept list again (main 7489b59756's red: 1051 laid back, 1152 not) */
+  { name: 'the replay stops at the named owners (a later restater not laid again)', arm: 'apply', want: /^CO-APPLY the second apply moved a body.*hr_hero_ground_of/,
+    src: ['tests/carry-on.mjs', '\n  return [...owners, ...later];\n}', '\n  void later; return [...owners];\n}'] },
   { name: 'the end card sends no slots (the whole account)', arm: 'viewed', want: /^CO-VIEWED the press sent/, src: ['src/shell/carry-on.js',
     'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, slots, jobs, wearFor(ctx, plan))', 'await runIntent(sc, repaint, () => carryOn(ctx.account, cs, plan.gold, null, jobs, wearFor(ctx, plan))'] },
   /* since lane/c-next-reds (rule 11) the press takes each touched hero's carried envelope, reading only when one is missing */
@@ -1707,7 +1735,7 @@ const MUTANTS = [
   { name: 'a guest\'s open hunt is guessed', arm: 'words', want: /^CO-WORDS a guest\'s open hunt/, src: ['src/shell/go-ask.js', 'c && !p?.anyHunting ?', 'c ?'] },
   /* qa11-fixes' report: the ask read each hero's own Risk while the line read the leader's */
   { name: 'the ask reads each hero\'s own Risk', arm: 'words', want: /^CO-WORDS the ask of a Bold/, src: ['src/shell/go-ask.js',
-    'risk: leadPlays(account, slot, hunt, joins)?.risk };', 'risk: cs ? riskOn(cs, hunt) : null };'] },
+    'risk: leadPlays(account, slot, hunt, joins)?.risk,', 'risk: cs ? riskOn(cs, hunt) : null,'] },
   { name: 'the ask forgets a pending seat\'s partner', arm: 'words', want: /^CO-WORDS a pending seat/, src: ['src/shell/go-ask.js',
     'goerOf(account, h.slot, h.hunt, h.joins)', 'goerOf(account, h.slot, h.hunt)'] },
   { name: 'one ground on two Risks is one warning', arm: 'words', want: /^CO-WORDS two solo heroes/, src: ['src/shell/go-ask.js',

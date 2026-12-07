@@ -54,6 +54,12 @@ const SKILL_DELTA = Number(arg('skill-delta', -10));
    Trait it wore and its share of the damage taken */
 const TRAITS_KIND = arg('traits');
 const CENSUS = arg('trait-census') ? arg('trait-census').split(',') : [];
+/* --trait-pool open|<id,id,...> --per-piece 1 (lane/traits-live, V7): a theory placed only from these Traits (open: the ones that roll in this
+   tree, trait-kits.mjs openPool) and with this many Traits a piece (1: a kit of Rares, as a release without Very Rares rolls) */
+const POOL_ARG = arg('trait-pool'), PER_PIECE = arg('per-piece') === null ? null : Number(arg('per-piece'));
+if (PER_PIECE !== null && !(PER_PIECE === 1 || PER_PIECE === 2)) { console.error('v1-climb: --per-piece is 1 or 2'); process.exit(2); }
+const TRAIT_POOL = POOL_ARG === null ? null : POOL_ARG === 'open'
+  ? (await (await import(pathToFileURL(join(ROOT, 'tools/balance-program/trait-kits.mjs')).href)).openPool(ROOT)).ids : POOL_ARG.split(',');
 /* --signatures a,b,c,d (lane/signatures-sample): the Signature each seat plays, seat by seat (src/data/signatures.js ids, '-' for none), played
    by the engine (src/core/hunt/signature-rules.js, dark in the game); paired against the same four with none on the same dice */
 const SIGS = arg('signatures') ? arg('signatures').split(',').map((x) => (x === '-' ? null : x)) : null;
@@ -199,7 +205,7 @@ for (const v of variants) for (const risk of v.risks) {
   const b = buildCell(D, K, { L: v.L, gear: KIT, styles: STYLES, tier: 'normal', ground: GROUND, ...(v.step ? { step: v.step } : {}), ...(v.skillDelta ? { skillDelta: v.skillDelta } : {}), ...(EXCLUDE ? { exclude: EXCLUDE } : {}) });
   const start = startOf(id, v);
   if (TRAITS_KIND === 'theory' && !census) throw new Error('v1-climb: --traits theory reads its census (--trait-census a.json,...)');
-  const traitsBySeat = TRAITS_KIND ? await K.traitPlans(TRAITS_KIND, b.plans, census || {}) : null;
+  const traitsBySeat = TRAITS_KIND ? await K.traitPlans(TRAITS_KIND, b.plans, { ...(census || {}), pool: TRAIT_POOL || undefined, perPiece: PER_PIECE || undefined }) : null;
   const cell = { ...b.cell, options: { risk, danger: start }, hours: HOURS, seeds: 1, trace: true, ...(HOLD_LEVEL ? { holdLevel: true } : {}),
     ...(AS_LEVEL ? { startBySeat: asLevel(b.cell), gearBySeat: pinnedKits(b.cell, v.L) } : {}), ...(traitsBySeat ? { traitsBySeat } : {}),
     ...(SIGS ? { signatureBySeat: SIGS } : {}), ...(ADD_MOVES ? { addMovesBySeat: ADD_MOVES } : {}),

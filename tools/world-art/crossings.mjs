@@ -27,17 +27,19 @@ export const FOOT = Object.freeze({ half: 6, rise: 6 });   // 13 px wide, 7 px t
 const WET_SHARE = 0.5;
 const WATER_ODDS = 20;
 
+/* the decoded sheet a record is on: `atlas` is one image, or a paged set's pages, page 1 first (build.mjs pageImage) */
+const pageOf = (atlas, r) => (Array.isArray(atlas) ? atlas[((r && r.page) || 1) - 1] : atlas);
 const rgb = (img, x, y) => { const i = (y * img.width + x) * 4; return img.data[i + 3] ? (img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2] : -1; };
 
 /**
- * @param {{ maps: object[], atlases: { manifest: object, atlas: { width: number, height: number, data: Uint8Array } }[], materials: object }} d
+ * @param {{ maps: object[], atlases: { manifest: object, atlas: object | object[] }[], materials: object }} d
  * @returns {{ rule: 'wet', id: string, x: number, y: number, detail: string }[]}
  */
 export function wetFootFindings({ maps, atlases, materials }) {
   const sprites = new Map(), terrains = new Map();
   for (const a of atlases) {
-    for (const [id, s] of Object.entries(a.manifest.sprites || {})) if (!sprites.has(id)) sprites.set(id, { s, img: a.atlas });
-    for (const [id, t] of Object.entries(a.manifest.terrain || {})) if (!terrains.has(id)) terrains.set(id, { t, img: a.atlas, T: a.manifest.T || 32 });
+    for (const [id, s] of Object.entries(a.manifest.sprites || {})) if (!sprites.has(id)) sprites.set(id, { s, img: pageOf(a.atlas, s) });
+    for (const [id, t] of Object.entries(a.manifest.terrain || {})) if (!terrains.has(id)) terrains.set(id, { t, img: pageOf(a.atlas, t), T: a.manifest.T || 32 });
   }
   const out = [];
   for (const map of maps) {

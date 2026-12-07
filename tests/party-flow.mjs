@@ -98,6 +98,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { bootReplay, inventory, ROOT } from './schema-replay.mjs';
 import { isMain } from './_is-main.mjs';
+import { plantFuelRuns } from './_fuel-runs.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
 
@@ -785,8 +786,11 @@ const ARMS = {
   },
 
   /* LIVE v0.2.11 "busy in town": a member at town work does not hold the start back; its activity yields. The town run the bench cut
-     keeps is the Great Hearth's fuel run (09-crafting.md 4.17: no gather activity survives). */
+     keeps is the Great Hearth's fuel run (09-crafting.md 4.17: no gather activity survives). The fuel runs left with the old Inner
+     Flame skill (lane/cloud-retire-flame-skill): the artisan pointer is inert machinery until its own retirement, so the fixture rows
+     are planted here (tests/_fuel-runs.mjs). */
   'PF-TOWN': async (db) => {
+    await plantFuelRuns(db);
     const { hunt } = await world(db);
     const p = [];
     await invite(db, A, 'Flow B');

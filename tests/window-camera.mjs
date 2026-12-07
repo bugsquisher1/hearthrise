@@ -46,13 +46,14 @@
 //         seat 1, not the leader; tyler, seat 3): town -> hunt -> switch hero -> town -> hunt ->
 //         switch back. In every hunt the camera follows the viewed hero's unit, which stands
 //         within one tile of the middle of the World the party panel, analyzer, hunt bar and
-//         action bar leave uncovered, unless an edge stops the camera there (that part at the
-//         room's edge, the canvas at the art's: NO VOID outranks the middle since the UI audit's
-//         N10, 2026-11-18); the hero's ring (its tile and the tiles touching it) is never under a
-//         panel; and the canvas shows the void past the map only as far as that ring needs
-//   WC-11 NO BLACK BAND IN A HUNT (the UI audit's N10): the Mill Cellar at 1440x900, 1280x800 and
-//         922x423, its start tile all art edge to edge, its patrol's east corner the void only as
-//         far as the hero's ring needs; the WC-7 rules on both
+//         action bar leave uncovered (the dead zone), at every edge of the room and the art
+//         (Coordinator 2026-12-06); the hero's ring (its tile and the tiles touching it) is
+//         never under a panel
+//   WC-11 THE HERO CENTRED, AND STILL NO BLACK BAND (the UI audit's N10, rewritten 2026-12-06): the
+//         Mill Cellar at 1440x900, 1280x800 and 922x423, on its start tile and its patrol's east
+//         corner (which must show World past the art's east edge): the WC-7 rules, and every strip
+//         of canvas past the map's art carries the art's edge on, read off the pixels (the tile past
+//         each edge at least 80% as bright as the tile inside it), never a dark band
 //   WC-12 THE GREAT HEARTH ON A NEW HERO'S FIRST FRAME (the UI audit's town camera): on hearth_square's
 //         first stand, at 1440x900 the camera looks up the Hearth until its top shows or the hero
 //         stands one tile over the action bar; at 1920x1080 its whole top shows
@@ -295,16 +296,13 @@ function framed(v, tag) {
     /* uncovered: what the panels' own boxes leave and the camera's strips leave, both (a strip the shell never sent, or one
        wider than its panel, the phone's coach card, still counts) */
     const clo = v.canvas[i], chi = v.canvas[i + 2], a = v.inset[i ? 'top' : 'left'], b = v.inset[i ? 'bottom' : 'right'];
-    const lo = Math.max(v.open[i], clo + a), hi = Math.min(v.open[i + 2], chi - b), rlo = v.room[i], rhi = v.room[i + 2], alo = v.art[i], ahi = v.art[i + 2];
+    const lo = Math.max(v.open[i], clo + a), hi = Math.min(v.open[i + 2], chi - b);
     const p = v.p[i], off = p - (lo + hi) / 2;
     /* the camera was told what the panels cover (measured where it arrives, the backend: 2026-10-22 it had {0,0,0,0}) */
     if (a < v.open[i] - clo - 2 || b < chi - v.open[i + 2] - 2) out.push(tag + ': the camera\'s strips on ' + ax + ' (' + [a, b].map(Math.round) + ') are short of the panels\' (' + [v.open[i] - clo, chi - v.open[i + 2]].map(Math.round) + ')');
-    const atEdge = off > 0 ? Math.abs(chi - b - rhi) <= 2 || Math.abs(chi - ahi) <= 2 || hi - p <= ring + 2
-      : Math.abs(clo + a - rlo) <= 2 || Math.abs(clo - alo) <= 2 || p - lo <= ring + 2;
-    if (Math.abs(off) > v.tile && !atEdge && rhi - rlo > chi - clo - a - b) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ', no edge stops the camera (uncovered ' + [lo, hi].map(Math.round) + ', room ' + [rlo, rhi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
+    /* the dead zone: the lean toward the fight (camera.js FIGHT_LEAN_MAX_TILES, 2) and a quarter tile of the eased follow, at every edge of the room and the art */
+    if (Math.abs(off) > DEAD_ZONE_TILES * v.tile) out.push(tag + ' stands ' + (off / v.tile).toFixed(1) + ' tiles off the middle of the uncovered World on ' + ax + ' (uncovered ' + [lo, hi].map(Math.round) + ', canvas ' + [clo, chi].map(Math.round) + ')');
     if (p - lo < ring - 2 || hi - p < ring - 2) out.push(tag + ': the hero\'s ring is under a panel on ' + ax + ' (hero ' + Math.round(p) + ', uncovered ' + [lo, hi].map(Math.round) + ')');
-    const voidLo = Math.max(0, alo - clo), voidHi = Math.max(0, chi - ahi), needLo = Math.max(0, alo + a + ring - p), needHi = Math.max(0, p + ring + b - ahi);
-    if (ahi - alo >= chi - clo && (voidLo > needLo + 2 || voidHi > needHi + 2)) out.push(tag + ': the World shows the void past the map on ' + ax + ' (' + [voidLo, voidHi].map(Math.round) + ' px; the hero\'s ring needs ' + [needLo, needHi].map(Math.round) + ')');
   }
   return out;
 }
@@ -415,6 +413,29 @@ function cellarEnv(at) {
   e.party = Object.assign({}, e.party, { members: [e.party.members[0]] });
   return e;
 }
+/* WC-11: the tile past each edge of the map's art (where the canvas shows a whole tile past it, CSS `past`: left, top,
+   right, bottom) beside the tile just inside it, as [side, {outside, inside}]: their mean r + g + b off the World canvas,
+   along the art's span on the canvas (never a corner). */
+const EDGE_CARRIES = 0.8;
+const DEAD_ZONE_TILES = 2.25;   // framed(): how far off the middle of the uncovered World the viewed hero may stand
+const edgePixels = (page, v, past) => page.evaluate(([canvasBox, artBox, past, tile]) => {
+  const cv = document.querySelector('#panel-world canvas'), g = cv.getContext('2d'), r = cv.getBoundingClientRect(), k = cv.width / r.width;
+  const [cl, ct, cr, cb] = canvasBox, [al, at, ar, ab] = artBox;
+  const sx0 = Math.max(cl, al), sx1 = Math.min(cr, ar), sy0 = Math.max(ct, at), sy1 = Math.min(cb, ab);
+  const mean = (x0, y0, x1, y1) => {
+    const px = Math.round((x0 - r.left) * k), py = Math.round((y0 - r.top) * k), w = Math.round((x1 - x0) * k), h = Math.round((y1 - y0) * k);
+    if (w < 2 || h < 2) return 0;
+    const d = g.getImageData(px, py, w, h).data;
+    let s = 0;
+    for (let i = 0; i < d.length; i += 4) s += d[i] + d[i + 1] + d[i + 2];
+    return s / (d.length / 4);
+  };
+  const sides = [['left', past[0], () => [mean(al - tile, sy0, al, sy1), mean(al, sy0, al + tile, sy1)]],
+    ['top', past[1], () => [mean(sx0, at - tile, sx1, at), mean(sx0, at, sx1, at + tile)]],
+    ['right', past[2], () => [mean(ar, sy0, ar + tile, sy1), mean(ar - tile, sy0, ar, sy1)]],
+    ['bottom', past[3], () => [mean(sx0, ab, sx1, ab + tile), mean(sx0, ab - tile, sx1, ab)]]];
+  return sides.filter(([, p]) => p >= tile).map(([side, , f]) => { const [outside, inside] = f(); return [side, { outside, inside }]; });
+}, [v.canvas, v.art, past, v.tile]);
 async function huntVoid(browser, base) {
   const fails = [];
   /* each spot on its own mount: the hunt scene walks a moved unit tile by tile (it never jumps one), so a pushed pose is not where the hero stands */
@@ -428,7 +449,12 @@ async function huntVoid(browser, base) {
       const v = await huntView(page, at, CELLAR);
       fails.push(...framed(v, 'WC-11 [' + tag + '] ' + spot));
       const past = [v.art[0] - v.canvas[0], v.art[1] - v.canvas[1], v.canvas[2] - v.art[2], v.canvas[3] - v.art[3]].map((d) => Math.max(0, Math.round(d)));
-      if (at === CELLAR.start && past.some((d) => d > 2)) fails.push('WC-11 [' + tag + '] the black band: on the start tile the canvas shows the void past the cellar\'s art (left, top, right, bottom px: ' + past.join(', ') + ')');
+      if (at === CELLAR_EAST && !(past[2] > v.tile)) fails.push('WC-11 [' + tag + '] HARNESS: the east corner shows no World past the art\'s east edge (' + past.join(', ') + '), so the edge fill goes unread');
+      /* the edge carries on past the art: the tile just past each edge is at least EDGE_CARRIES as bright as the tile just inside it
+         (the old void was 60% of the cellar's dark rock, a forest's a fraction), so no seam and no black band */
+      for (const [side, band] of await edgePixels(page, v, past)) {
+        if (band.inside > 0 && band.outside / band.inside < EDGE_CARRIES) fails.push('WC-11 [' + tag + '] ' + spot + ': past the art\'s ' + side + ' edge is a dark band, ' + Math.round(100 * band.outside / band.inside) + '% as bright as the edge inside it');
+      }
     } finally {
       if (errors.length) fails.push('WC-11 [' + tag + '] ' + spot + ' console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
@@ -880,9 +906,10 @@ const MUTANTS = [
   ['a name is not a target (WC-4)', 'src/world/render/canvas-backend.js', '      const hits = named.concat(', '      const hits = [].concat('],
   ['the bitmap takes the stage\'s border box again: 2 px over, art columns lost (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    const r = host.getBoundingClientRect();\n    W = Math.max(1, Math.round(r.width * dpr));\n    H = Math.max(1, Math.round(r.height * dpr));'],
   ['the bitmap takes the stage\'s rounded client box: a row off at a fractional DPR (WC-10)', 'src/world/render/canvas-backend.js', '    const r = canvas.getBoundingClientRect();\n    W = Math.max(1, Math.round((r.left + r.width) * dpr) - Math.round(r.left * dpr));\n    H = Math.max(1, Math.round((r.top + r.height) * dpr) - Math.round(r.top * dpr));', '    W = Math.max(1, Math.round(host.clientWidth * dpr));\n    H = Math.max(1, Math.round(host.clientHeight * dpr));'],
-  ['the hunt camera holds the hero only a tile in again: the foe beside it under the analyzer (WC-7, WC-11)', 'src/world/core/camera.js', 'const margin = hunt ? HUNT_KEEP_TILES * T : T;', 'const margin = T;'],
-  ['the hunt room clamps only the uncovered World again: the black band under the panels (WC-11, N10)', 'src/world/core/camera.js', '    if (art[1] - art[0] >= v) c = Math.min(art[1] - u - b, Math.max(art[0] + a, c));', '    if (false) c = 0;'],
-  ['the void outranks the hero: its ring under the analyzer at the art\'s edge (WC-11)', 'src/world/core/camera.js', '    return hold(c) - a;', '    return c - a;'],
+  /* ("the hunt camera holds the hero only a tile in" left 2026-12-06: the hunt hero is the middle of the uncovered World, so the margin binds only to a keep-only cover) */
+  ['the hunt camera stops at the art\'s edge again: the healer by the analyzer (WC-11, the old N10 clamp)', 'src/world/core/camera.js', '    return hold(t - u / 2) - a;', '    return hold(art[1] - art[0] >= v ? Math.min(art[1] - u - b, Math.max(art[0] + a, t - u / 2)) : t - u / 2) - a;'],
+  ['past the map is flat void again: the black band (WC-11, N10)', 'src/world/render/canvas-backend.js', '    edgeFill(g, view);\n', ''],
+  ['past the map darkens to solid void a tile out: the black band (WC-11)', 'src/world/render/canvas-backend.js', 'const SHADE = [4, 8, 12];', 'const SHADE = [16, 16, 16];'],
   ['the town frames no showpiece: a new hero never sees the Hearth\'s top (WC-12)', 'src/world/core/camera.js', '{ show: showAt(map, o.keep, vh - inset.top - inset.bottom) }', '{ show: null }'],
   ['a pane mounted mid-hunt never hears the HUD inset (WC-7)', 'src/shell/shell.js', 'insetListeners.add(fn); fn(insetNow());', 'insetListeners.add(fn);'],
   ['the town never takes the viewer\'s zoom (WC-8)', 'src/world/world-boot.js', '    backend.setZoom(zoom.zoomOf(sc.kind));\n    zoom.show(sc.kind);', '    backend.setZoom(null);\n    zoom.show(sc.kind);'],
@@ -892,7 +919,7 @@ const MUTANTS = [
   ['the oldest pick wins (WC-9)', 'src/world/town-zoom.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
 ];
 
 async function main() {

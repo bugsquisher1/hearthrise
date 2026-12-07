@@ -150,7 +150,7 @@ async function huntsPure(imp) {
      instance), put back after. What a row must read is the roller's own chance (drops.js rollDropTable, on a die that reports its chance and never
      lands) at the multiplier the settle hands it (hunt-rewards.js payKill: weakness(row).dropMult, combat.js weaknessInfo, the monster's own). */
   {
-    const { materialsOf } = await imp('src/shell/hunt-ground-facts.js');
+    const { lootOf } = await imp('src/shell/hunt-ground-facts.js');
     const MV = (await import(pathToFileURL(join(ROOT, 'src/data/monsters.js')).href + sourceQuery(ROOT))).MONSTERS;
     const { rollDropTable } = await imp('src/core/drops.js');
     const { weaknessInfo } = await imp('src/core/combat.js');
@@ -171,9 +171,11 @@ async function huntsPure(imp) {
       const rares = raresOf('millrace_sewer').filter((x) => x.carrier.id === KING);
       if (!rares.length) fails.push('AW-25 CONTROL: the Rat King carries no Rare, so the bonus check reads no Rare line');
       if (rares.some((x) => !near(x.chance, his.find((r) => r.d.id === x.id).c))) fails.push('AW-25 a monster\'s own drop bonus is not in its Rare odds: ' + rares.map((x) => x.name + ' ' + x.chance).join(' | '));
-      /* the materials only it drops here, one at least under the roller's 95% cap, where a bonus shows (today its Lamp Jelly; its Slime Gel sits at the cap either way) */
-      const mats = materialsOf('millrace_sewer').filter((e) => e.carriers.length === 1 && e.carriers[0] === MV[SLIME].name);
-      if (!mats.some((e) => mine.find((r) => r.d.id === e.id).c < 0.95)) fails.push('AW-25 CONTROL: the Sump Slime alone drops no material under the cap here, so the bonus check reads no Materials line');
+      /* the drops only it drops here, one at least under the roller's 95% cap, where a bonus shows (today its Lamp Jelly, sold loot since the
+         fuel runs retired, lane/cloud-retire-flame-skill 2026-12-05; its Slime Gel sits at the cap either way). Read through lootOf, which
+         tallies on the one dropTally the Materials list does: the bonus is the tally's, the filter only picks the rows. */
+      const mats = lootOf('millrace_sewer').filter((e) => e.carriers.length === 1 && e.carriers[0] === MV[SLIME].name);
+      if (!mats.some((e) => mine.find((r) => r.d.id === e.id).c < 0.95)) fails.push('AW-25 CONTROL: the Sump Slime alone drops nothing under the cap here, so the bonus check reads no Materials line');
       if (mats.some((e) =>!near(e.chance, (pts[SLIME] / all) * mine.find((r) => r.d.id === e.id).c))) fails.push('AW-25 a monster\'s own drop bonus is not in the Materials odds: ' + mats.map((e) => e.name + ' ' + e.chance).join(' | '));
     } finally {
       if (had === undefined) delete MV[SLIME].dropBonus; else MV[SLIME].dropBonus = had;
@@ -504,12 +506,13 @@ async function checks(overrides, shots, opts) {
     /* mutant-rules-start */
     if (runs('AW-7', 'AW-8', 'AW-96')) { // AW-7 no supplies in the Shop; AW-8 hunt prep
       /* The fixture's server still offers food, drink and ammo (the pre-2026-11-02 section): the client must drop them. */
-      /* The hero is BURYING when Use is pressed (Andy live 10-21: "burying locks an action"), so in town:
+      /* The hero is TRAINING when Use is pressed (Andy live 10-21: "burying locks an action"; re-aimed from a fuel run, which left with
+         the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05: training is the town activity a hunt setup yields), so in town:
          the fixture's hunt has ended (Use is town-only since presets C4; tests/preset-names.mjs holds that rule).
          The Shop lists the outfitter's gear above the tools (designer 2026-10-22, 2026-11-24-shop-outfitter.sql). */
       const tools = (e) => { e.shop = Object.assign({}, e.shop, { offers: e.shop.offers.concat([{ offer: 'supply.bronze_axe', item: 'bronze_axe', kind: 'tool', price: 120 },
         { offer: 'supply.leather_gloves', item: 'leather_gloves', kind: 'gear', price: 160 }]) });
-        e.state = Object.assign({}, e.state, { active_kind: 'artisan', active_id: 'fuel_bones' });
+        e.state = Object.assign({}, e.state, { active_kind: 'training', active_id: 'yard' });
         e.hunt = Object.assign({}, e.hunt, { ended: true }); };
       const { ctx, page, s, errors, up } = await open({ mutateEnv: tools });
       if (up) {
@@ -547,16 +550,16 @@ async function checks(overrides, shots, opts) {
         await page.waitForTimeout(150);
         if (shots) await shot(page, 'alpha-1440x900-hunt-prep');
         await page.click('[data-hs-act="apply"][data-preset="0"]');
-        /* Use is TWO round trips here (stop the bury, then the apply): wait for the apply itself, not a fixed 600 ms
+        /* Use is TWO round trips here (stop the training, then the apply): wait for the apply itself, not a fixed 600 ms
            (a loaded box answered the first after it and read "Use sent []"); then let any second, wrong one land. */
         for (let i = 0; i < 40 && !sent(s, 'hr_hunt_preset_apply').length; i++) await page.waitForTimeout(100);
         await page.waitForTimeout(300);
         const ap = sent(s, 'hr_hunt_preset_apply');
         if (ap.length !== 1 || ap[0].body.p_preset !== 0) fails.push('AW-8 Use sent ' + JSON.stringify(ap.map((c) => c.body)));
-        /* A running bury yields: ONE set_activity idle (the engine pays the bones buried so far) BEFORE the apply. */
+        /* A training session yields: ONE set_activity idle (the engine pays the time trained so far) BEFORE the apply. */
         const order = s.calls.map((c, i) => [i, c]).filter(([, c]) => c.name === 'hr_hunt_preset_apply' || (c.name === 'hr-accrue' && c.body.verb === 'set_activity'));
         if (order.length !== 2 || order[0][1].name !== 'hr-accrue' || JSON.stringify(order[0][1].body.activity) !== '{"kind":"idle"}')
-          fails.push('AW-8 a burying hero\'s Use did not stop the bury first: ' + JSON.stringify(order.map(([, c]) => c.name + ':' + JSON.stringify(c.body.activity || c.body.p_preset))));
+          fails.push('AW-8 a training hero\'s Use did not stop the training first: ' + JSON.stringify(order.map(([, c]) => c.name + ':' + JSON.stringify(c.body.activity || c.body.p_preset))));
         if (shots) {
           await openWin(page, 'b', 'inventory');
           await page.fill('[data-hs-win="inventory"] .hw-q', 'rat');
@@ -589,7 +592,9 @@ async function checks(overrides, shots, opts) {
         const P = '[data-hs-win="hunt-prep"] ';
         const row = () => page.evaluate((w) => {
           const b = document.querySelector(w + '[data-hs-act="carry"][data-item="cooked_shrimp"]'), li = b && b.closest('li');
-          return li ? { press: b.textContent, label: b.getAttribute('aria-label'), small: li.querySelector('small').textContent, head: !!document.querySelector(w + '.hw-carry-head.is-on') } : null;
+          /* the fixture's bar names Cooked Trout, not the shrimp: the row says so and offers Put on the bar (fast-forward playtest 2026-12-06) */
+          const put = li && li.querySelector('[data-hs-act="carry-bar"]');
+          return li ? { press: b.textContent, label: b.getAttribute('aria-label'), small: li.querySelector('small').textContent, head: !!document.querySelector(w + '.hw-carry-head.is-on'), onBar: !!put && !put.hidden } : null;
         }, P);
         const carry = async (n) => {
           await page.click(P + '[data-hs-act="carry"][data-item="cooked_shrimp"]');
@@ -602,7 +607,7 @@ async function checks(overrides, shots, opts) {
         if (!(await openWin(page, 'p', 'hunt-prep'))) fails.push('AW-65 P did not open Hunt prep while hunting');
         await page.waitForTimeout(200);
         const r0 = await row();
-        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in backpack, 0 in hunt' || !r0.head)
+        if (!r0 || r0.press !== 'Carry 40' || r0.label !== 'Carry 40 into this hunt' || r0.small !== '40 in backpack, 0 in hunt, not on the bar' || !r0.onBar || !r0.head)
           fails.push('AW-65 a hunting hero\'s Hunt prep offers ' + JSON.stringify(r0) + ' ' + errors.slice(0, 2).join(' | '));
         if (!(await carry(25))) fails.push('AW-65 Carry did not ask how many');
         for (let i = 0; i < 40 && !/^Carried/.test(await said()); i++) await page.waitForTimeout(100);
@@ -610,7 +615,7 @@ async function checks(overrides, shots, opts) {
         if (c.length !== 1 || c[0].body.p_slot !== 0 || c[0].body.p_item !== 'cooked_shrimp' || c[0].body.p_qty !== 25 || !/^[0-9a-f-]{36}$/.test(c[0].body.p_idem)
             || Object.keys(c[0].body).sort().join() !== 'p_idem,p_item,p_qty,p_slot') fails.push('AW-65 Carry 25 sent ' + JSON.stringify(c.map((x) => x.body)));
         const r1 = await row();
-        if (!r1 || r1.small !== '15 in backpack, 25 in hunt' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
+        if (!r1 || r1.small !== '15 in backpack, 25 in hunt, not on the bar' || r1.press !== 'Carry 15') fails.push('AW-65 after the server moved 25, Hunt prep reads ' + JSON.stringify(r1));
         if ((await said()) !== 'Carried 25 Cooked Shrimp into this hunt.') fails.push('AW-65 the answer reads ' + JSON.stringify(await said()));
         /* the hunt is still catching up: the hunter's own settle (paced: catch-up.js's rule), then ONE more ask under a NEW
            key (the first wrote nothing), and the line is the second answer's */
@@ -623,7 +628,7 @@ async function checks(overrides, shots, opts) {
         if (asks.length !== 2 || asks[0].body.p_idem === asks[1].body.p_idem || asks.some((x) => x.body.p_qty !== 5))
           fails.push('AW-65 a carry refused settle_first sent ' + JSON.stringify(asks.map((x) => x.body)));
         const r2 = await row();
-        if (!r2 || r2.small !== '10 in backpack, 30 in hunt') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
+        if (!r2 || r2.small !== '10 in backpack, 30 in hunt, not on the bar') fails.push('AW-65 after the retried carry, Hunt prep reads ' + JSON.stringify(r2));
         if (shots) await shot(page, 'alpha-1440x900-hunt-prep-carry');
       } else fails.push('AW-65 the screen did not mount');
       await ctx.close();
@@ -855,10 +860,12 @@ async function checks(overrides, shots, opts) {
         if (!offered || offered.hidden || offered.off || offered.options.join('|') !== 'Wait in town|Train Melee at the yard|Train Ranged at the yard|Train Magic at the yard|Train Defense at the yard'
           || offered.value !== 'wait' || !/^Waits in town \(no job to resume\)$/.test(offered.note)) fails.push('AW-35 When the hunt ends reads ' + JSON.stringify(offered));
         /* the server's choice is the picked one, with what it costs */
-        s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: { kind: 'artisan', id: 'fuel_bones' }, now: null, last: null };   // the one job a pointer still runs: a fuel run (09-crafting 4.17)
+        /* no job to go back to: the fuel run was the one job a pointer ran (09-crafting 4.17), and it left with the old Inner Flame skill
+           (lane/cloud-retire-flame-skill, 2026-12-05) */
+        s.env.hunt_after = { choice: 'train', skill: 'melee', grace_s: 60, job: null, now: null, last: null };
         await pushEnvelope(page, s);
         const picked = await afterOf();
-        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Go back to fueling the Great Hearth with Bones'
+        if (!picked || picked.value !== 'train:melee' || picked.options[0] !== 'Wait in town'
           || picked.note !== '122 gp/h, paid hourly in advance · up to 12 h · Out of gold: waits in town') fails.push('AW-35 a hero that picked the yard reads ' + JSON.stringify(picked));
         if (shots) { await page.evaluate((w) => document.querySelector(w + '.hw-after').scrollIntoView({ block: 'center' }), W); await page.waitForTimeout(150); await shot(page, 'alpha-1440x900-hunt-after'); }
         /* a change sends ONE ask: the choice and the skill, nothing else */

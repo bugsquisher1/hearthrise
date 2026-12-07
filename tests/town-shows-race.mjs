@@ -38,6 +38,9 @@ import { fileURLToPath } from 'node:url';
 import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 import { ownHeroSlots } from './_slots.mjs';
 import { TOWN_WORKS } from '../src/data/town-works.js';
+/* The old Inner Flame skill and its fuel runs retired (lane/cloud-retire-flame-skill, 1162-1166): a named burn asks no skill (1155), and
+   R14's errand is the artisan channel's pointer, inert machinery until its own retirement, so the fixture rows are planted (tests/_fuel-runs.mjs). */
+import { plantFuelRuns } from './_fuel-runs.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -97,12 +100,13 @@ const MUTANTS = {
   named_under_the_chest: { race: 'R12', why: 'a named flame booked while the chest burns starts under it', fn: AFTER_BURST,
     find: '  if v_end is not null and new.starts_at < v_end then\n', repl: '  if false then\n' },
   burn_holds_the_key: { race: 'R4', why: 'the burn holds the Hearth\'s key over its charge, against a powder holding its row and waiting on the key', fn: BURN,
-    find: "    -- THE BURN: the item and the XP, journalled, exactly once on this key\n", repl: "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n" },
+    find: "    -- THE BURN: the item, journalled, exactly once on this key (1155 (a): no XP moves)\n", repl: "    perform pg_advisory_xact_lock(hashtextextended('hr:hearth:' || v_map, 0));\n" },
 };
 
 async function world(plant) {
   const { db, name } = await bootPg({ template: TEMPLATE, log: (s) => console.log(s) });
   if (TEMPLATE) for (const f of LANE_FILES) await db.exec(readFileSync(join(ROOT, 'supabase', 'migrations', f), 'utf8').replace(/\r\n/g, '\n'));
+  await plantFuelRuns(db);
   if (plant) {
     const def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [plant.fn])).rows[0].d).split(String.fromCharCode(13)).join('');
     if (def.split(plant.find).length !== 2) throw Object.assign(new Error('mutant anchor not found once: ' + plant.find.slice(0, 80)), { harness: true });
@@ -266,7 +270,6 @@ const RACES = {
     for (const first of ['powder', 'named']) {
       await clearTown(w);
       const u = await account(w, 2);
-      await w.db.query("insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 1, 'inner_flame', 50000000) on conflict (user_id, slot, skill_id) do update set xp = excluded.xp", [u]);
       await w.db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, 'den_knot', 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [u]);
       /* the powder holds the purse and waits on the Hearth's key; the named fuel holds that key and, if it took a purse too, would wait on this one: a deadlock */
       await holdKey(w, 'hr:hearth:' + MAP);
@@ -466,7 +469,6 @@ const RACES = {
       await clearTown(w);
       const u = await account(w, 2);
       await keyed(w, u, 0, 2);
-      await w.db.query("insert into public.player_skills (user_id, slot, skill_id, xp) values ($1, 1, 'inner_flame', 50000000) on conflict (user_id, slot, skill_id) do update set xp = excluded.xp", [u]);
       await w.db.query("insert into public.player_inventory (user_id, slot, item_id, qty) values ($1, 1, 'den_knot', 2) on conflict (user_id, slot, item_id) do update set qty = excluded.qty", [u]);
       const secs = Number((await w.db.query("select secs from public.hr_hearth_named where item_id = 'den_knot'")).rows[0].secs);
       await holdKey(w, 'hr:hearth:' + MAP);

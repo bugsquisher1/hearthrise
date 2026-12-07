@@ -51,7 +51,7 @@
 // book value is twice its dropper's Level). The ground's named fuel, Pyre Ash (the board's), waits on a pack field for NAMED_FUELS
 // (src/data/hearth.js): no row.
 import { definePack, box } from '../shape.js';
-import map from './map.js';
+import map from './grid.js';
 
 const CP = 'charred_pikeman', ST = 'stoker', LU = 'lurcher', PW = 'pyre_wraith', PV = 'provost';
 /* the pyres burned them once: fire does 25% less, frost full, poison still little (the class's 50) */

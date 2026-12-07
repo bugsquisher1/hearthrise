@@ -1,0 +1,81 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tools/world-art/import-item-icons-2026-12-05.mjs — ITEM ICONS REDRAWN: 31 on 12-05 (the art direction pass's icon outliers, brief 48): the rings
+// and earrings and the cerecloth, eelskin and samite sets, whose shipped icons read as twins of one another in the Bag. The batch's 6 wands
+// and 8 bows are NOT imported: ladder-icons.mjs and step-tier-icons.mjs re-dye the crossbows and the step wands from them, and those came
+// out worse (red stocks, a wand that reads as a wrench). Their picks wait in b-icons/picks for the Art Director.
+//
+//   node tools/world-art/import-item-icons-2026-12-05.mjs           write assets/icons-bundle/pixel/items/<id>.png for every id
+//   node tools/world-art/import-item-icons-2026-12-05.mjs --check   exit 1 when a written icon differs from a fresh one; write nothing
+//
+// EACH ICON IS A PIXELLAB PICK (art/world-src/gen-2026-12-05/b-icons/picks/<id>.png; the calls, the gens and every candidate in
+// b-icons/note.json), finished exactly as the drop icons are (import-drop-icons-2026-11-17.mjs `finish`). An id with no pick is an error.
+// ════════════════════════════════════════════════════════════════════════
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { encodePNG } from './png.mjs';
+import { iconOf } from './import-drop-icons-2026-11-17.mjs';
+import { isMain } from '../../tests/_is-main.mjs';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const OUT = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
+export const PICKS = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'b-icons', 'picks');
+
+/** The ids, by family. */
+export const ITEM_PICK_IDS = Object.freeze([
+  /* rings and earrings */ 'copper_ring', 'cobalt_ring', 'cobalt_earrings', 'wolfram_ring', 'wolfram_earrings', 'ember_ring', 'ember_earrings',
+  'dawn_ring', 'dawn_earrings', 'dragon_gem_earrings', 'spellstone_ring',
+  /* cerecloth */ 'cerecloth_helmet', 'cerecloth_body', 'cerecloth_cloak', 'cerecloth_gloves', 'cerecloth_belt', 'cerecloth_pants', 'cerecloth_boots',
+  /* eelskin */ 'eelskin_helmet', 'eelskin_body', 'eelskin_gloves', 'eelskin_belt', 'eelskin_pants', 'eelskin_boots',
+  /* samite */ 'samite_helmet', 'samite_body', 'samite_cloak', 'samite_gloves', 'samite_belt', 'samite_pants', 'samite_boots',
+]);
+
+/** Batch 4 (2026-12-06, d4-icons/picks): 29 step-tier pieces (the cobalt set, the cobalt and wolfram weapons, shields, jewels, the step bows, staves, codices
+    and cloaks) that shipped as re-dyes of a lower tier, each now its own drawing; step-tier-icons.mjs leaves these ids out. Held on the read: the drakehide set (drawn red, the hide is green);
+    the wolfram armour (drawn teal) is batch 5's remap below. The batch's other 38 picks (salts, ladder hatchets and crossbows, job-face materials, named pieces) wait in d4-icons/picks: twin-icons, ladder-icons,
+    job-face-icons and named-piece-icons draw every one of their ids, and pixel-icons' drawn selftest stands on them. */
+export const PICKS_D4 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd4-icons', 'picks');
+export const ITEM_PICK_IDS_D4 = Object.freeze(`archmage_cloak cobalt_belt cobalt_boots cobalt_gauntlets cobalt_hatchets cobalt_helm cobalt_necklace cobalt_platebody cobalt_platelegs cobalt_shield cobalt_sword cobalt_warhammer dawn_necklace dawn_shield duskweave_cloak ember_necklace juniper_bow juniper_codex juniper_crossbow juniper_staff rowan_bow rowan_codex rowan_crossbow rowan_staff wolfram_hatchets wolfram_necklace wolfram_shield wolfram_sword wolfram_warhammer`.split(/\s+/));
+/** Batch 5 (d5-remap): the wolfram armour, the batch 4 picks moved by script onto the gray wolfram ramp. The drakehide set's remap was refused (flat, one
+    bright green); batch 6 re-rolled it. */
+export const PICKS_D5 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd5-remap');
+export const ITEM_PICK_IDS_D5 = Object.freeze(['wolfram_belt', 'wolfram_boots', 'wolfram_gauntlets', 'wolfram_helm', 'wolfram_platebody', 'wolfram_platelegs']);
+const D5 = new Set(ITEM_PICK_IDS_D5);
+/** Batch 6 (d6-icons/picks): the drakehide set re-rolled, small scales shaded from forest green to leaf green. */
+export const PICKS_D6 = join(ROOT, 'art', 'world-src', 'gen-2026-12-05', 'd6-icons', 'picks');
+export const ITEM_PICK_IDS_D6 = Object.freeze(['drakehide_belt', 'drakehide_body', 'drakehide_boots', 'drakehide_gloves', 'drakehide_helmet', 'drakehide_pants']);
+const D6 = new Set(ITEM_PICK_IDS_D6);
+/** Batch 4's other picks (2026-12-06, read at x5 against the placeholders the drawing tools made of them): the named pieces, the job goods' bars, ores and
+    tempering salts, the five imbuements, the ladder's hatchets, the Duskwood codex (the Duskwood wand stays drawn: the step wands are re-dyed from it, and a crescent staff re-dyed reads as a wrench). Each replaces a re-dye (twin-icons, ladder-icons,
+    job-face-icons and named-piece-icons stop drawing these ids: withoutPicks). Held on the read, still drawn by script: the crossbows (the Oak one
+    reads as a bow), the Crown Shard (a whole crown), the Kingsgrate, the bronze-rimmed shield, the Emberforged Whetstone (a bar, not a stone). */
+export const ITEM_PICK_IDS_D4B = Object.freeze(`burnt_crag_leg_plates limewashed_plate keepers_leg_plates paupers_shroud watchmans_sword dunns_mallet
+  cobalt_bar wolfram_bar cobalt_ore wolfram_ore rune_ore
+  temper_salts fine_temper_salts mithril_temper_salts rune_temper_salts ember_temper_salts dawn_temper_salts cobalt_temper_salts wolfram_temper_salts
+  imbue_brute_edge imbue_fire_edge imbue_fire_ward imbue_life_leech imbue_mana_leech
+  iron_hatchets dawn_hatchets ember_hatchets rune_hatchets duskwood_codex`.split(/\s+/));
+const PICKED = new Set([...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]);
+/** A drawing tool's table without the ids a pick replaced (it no longer draws them, so its `drawn` rule holds nothing of them). Frozen. */
+export const withoutPicks = (draw) => Object.freeze(Object.fromEntries(Object.entries(draw).filter(([id]) => !PICKED.has(id))));
+const D4 = new Set([...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B]);
+
+/** One item's icon from its pick, finished and checked. */
+export const itemPick = (id) => iconOf(id, D6.has(id) ? PICKS_D6 : D5.has(id) ? PICKS_D5 : D4.has(id) ? PICKS_D4 : PICKS);
+
+function main() {
+  const check = process.argv.includes('--check');
+  let stale = 0;
+  for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]) {
+    const png = encodePNG(itemPick(id)), file = join(OUT, id + '.png');
+    if (check) { const cur = existsSync(file) ? readFileSync(file) : null; if (!cur || !cur.equals(png)) { console.error('stale: ' + id + '.png'); stale++; } }
+    else writeFileSync(file, png);
+  }
+  const tail = ' (' + (ITEM_PICK_IDS.length + ITEM_PICK_IDS_D4.length + ITEM_PICK_IDS_D4B.length + ITEM_PICK_IDS_D5.length + ITEM_PICK_IDS_D6.length) + ' item icons)';
+  if (check) { console.log((stale ? 'import-item-icons --check: ' + stale + ' stale' : 'import-item-icons --check: fresh') + tail); process.exit(stale ? 1 : 0); }
+  console.log('import-item-icons: wrote' + tail);
+}
+
+if (isMain(import.meta.url)) {
+  try { main(); } catch (e) { console.error('import-item-icons: ' + (e && e.message || e)); process.exit(2); }
+}

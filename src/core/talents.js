@@ -27,6 +27,8 @@
 
 import { TALENT_RULES, TALENT_NODES, NODE_INDEX, BORROW_BANDS, BORROW_OPEN, BORROW_VALUES, COUNTRY_ROADS, HEARTH, MOD_WHOLE, MOD_NUMBERS, MOD_FLAGS, MOD_WORDS, UNIT_FIELDS, PICK_KINDS } from '../data/talents.js';
 import { ABILITIES, heals, abilitySkill } from '../data/abilities.js';
+import { ROLE_RULES } from '../data/rule-subjects.js';
+import { ROLE_KEYS } from '../data/hunt-roles.js';
 import { POWER_LEDGER, ramp } from '../data/power-ledger.js';
 import { HUNT_TUNING } from '../data/hunt-tuning.js';
 
@@ -166,26 +168,40 @@ export function suggestedPick(node, plan) {
 const ROAD_ORDER = ['r1', 'r2', 'r3', 'x1', 'w1', 'r4', 'r5', 'x2', 'w2'];
 const roadNodes = (move) => ROAD_ORDER.map((s) => move + '.' + s).filter((id) => own(NODE_INDEX, id));
 
-/** The roads a hero of discipline `discipline` walks: its own country's, then the roads in other countries of moves its weapon casts too
-    (17 section 1: a shared move lives where its weapons meet, so a Shield hero walks Power Strike's road in Sword; section 13 Level 29), each
-    country's in its map order, then the Great Hearth's. */
+/** The moves a bar left empty casts for `discipline` (its role's ROLE_RULES rows it holds); `spare`: only those held for spare mana. */
+export function barMovesOf(discipline, spare) {
+  const key = Object.keys(ROLE_KEYS).find((k) => ROLE_KEYS[k] && ROLE_KEYS[k].discipline === discipline);
+  const role = key ? ROLE_KEYS[key].roles[0] : null;
+  if (!role || !own(ROLE_RULES, role)) return [];
+  return ROLE_RULES[role].filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte')).map((s) => s.action.id)
+    .filter((id) => own(ABILITIES, id) && (ABILITIES[id].universal || ABILITIES[id].disciplines.includes(discipline)));
+}
+
+/** The roads a hero of `discipline` walks (17 section 1): its country's, then other countries' roads of moves its weapon casts, in map
+    order, then the Great Hearth's; its bar's moves first, one held back for spare mana last of those (playtest 2026-12-06). */
 export function roadsFor(discipline) {
   const shared = Object.keys(COUNTRY_ROADS).filter((c) => c !== discipline && c !== HEARTH)
     .flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));
-  return [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared, ...COUNTRY_ROADS[HEARTH]];
+  const bar = barMovesOf(discipline), late = barMovesOf(discipline, true);
+  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);
+  return [...(own(COUNTRY_ROADS, discipline) ? COUNTRY_ROADS[discipline] : NONE), ...shared].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);
 }
 
 /**
- * THE SUGGESTED ORDER for a hero of `discipline` on plan `plan`: [[nodeId, pick]] over its country's roads in map order and then Mend's,
- * every crossroads at its suggested pick, NEVER a vow (R8: the vow goes on the return card) and never a borrow (a choice). Past it every
- * point goes to the open road of the first road (its main move).
+ * THE SUGGESTED ORDER for a hero of `discipline` on plan `plan`: [[nodeId, pick]] over its roads, every crossroads at its suggested pick,
+ * NEVER a vow (R8) and never a borrow. Past it every point goes to the open road of the first road. A road whose first stone leaves a road
+ * not walked yet comes after the way to it (that road's stones to its crossroads I).
  */
 export function suggestedOrder(discipline, plan) {
-  const out = [];
-  for (const m of roadsFor(discipline)) for (const id of roadNodes(m)) {
-    const n = NODE_INDEX[id];
-    out.push([id, PICK_KINDS.includes(n.kind) ? suggestedPick(n, plan) : true]);
-  }
+  const out = [], seen = new Set();
+  const push = (id) => { if (seen.has(id) || !own(NODE_INDEX, id)) return; seen.add(id); const n = NODE_INDEX[id]; out.push([id, PICK_KINDS.includes(n.kind) ? suggestedPick(n, plan) : true]); };
+  const wayTo = (m, depth) => {
+    const r1 = NODE_INDEX[m + '.r1'], from = r1 && r1.after.length === 1 ? r1.after[0] : null, p = from && !seen.has(from) && own(NODE_INDEX, from) ? NODE_INDEX[from] : null;
+    if (!p || p.kind !== 'crossroads' || typeof p.move !== 'string' || depth > 8) return;
+    wayTo(p.move, depth + 1);
+    for (const id of roadNodes(p.move)) { push(id); if (id === from) break; }
+  };
+  for (const m of roadsFor(discipline)) { wayTo(m, 0); for (const id of roadNodes(m)) push(id); }
   return out;
 }
 /** The open road the suggested rule spends into once the order is walked: its first road's. */
@@ -208,6 +224,80 @@ export function spendAlong(nodes, order, open, level) {
 /** "SPEND AS SUGGESTED": every point a hero of `discipline` at Level `level` has left, on plan `plan` (never a vow). */
 export function spendSuggested(nodes, discipline, plan, level) {
   return spendAlong(nodes, suggestedOrder(discipline, plan), suggestedOpen(discipline), level);
+}
+
+/* ── THE STANDING RULE, AS THE ENGINE PLAYS IT (lane/arm-talents-temper, 2026-12-05; Security 2026-12-04 part C, the C-2 lighting note) ──
+   The server's rule (1069, 1073 hr_talent_standing): when a Level rises with "Spend as suggested" on (player_state.talent_auto), every
+   point left goes to the saved plan for the ground walked (hr_talent_plan_steps, never a vow), then the suggested road and the open road
+   (hr_talent_walk), written by the commit crediting the Level. The windows cut that instant apart, so the engine plays the walk itself:
+   at every boundary the build is standingBuild of the window's build at the Level NOW (combat-sim.js syncUnit, hunt-spawn.js heroAtLevel),
+   and a point plays from the swing it arrives. Every input is held while hunting (1141-talents-armed.sql): the commit writes what played. */
+
+/**
+ * hr_talent_plan_steps' TWIN (1073-talents-plan-server.sql), line for line: each point to the FIRST planned node in map order (the
+ * catalogue's seq is TALENT_NODES' order) that the spend's own check takes; held = an open road at its planned count, any other node
+ * owned at any pick; `vows` false walks past a vow; a crossroads bought while a hybrid waits on `needs_crossroads` walks back to it.
+ * `draft` is the saved build as the server holds it (raw: a number on an open road, a pick id, true). Answers { built, spent, steps, why }.
+ */
+export function planSteps(nodesIn, draft, level, vows) {
+  let built = normalize(nodesIn);
+  const out = { built, spent: 0, steps: [], why: null };
+  if (!draft || typeof draft !== 'object' || Array.isArray(draft)) return out;
+  const plan = TALENT_NODES.filter((n) => n.kind !== 'start' && own(draft, n.id));
+  const pts = pointsAt(level);
+  let spent = pointsSpent(built), i = 0, back = null, whyAt = null;
+  while (i < plan.length) {
+    const n = plan[i], want = draft[n.id];
+    if (n.kind === 'open') {
+      if (typeof want !== 'number' || (Number.isInteger(built[n.id]) ? built[n.id] : 0) >= want) { i++; continue; }
+    } else if (own(built, n.id)) { i++; continue; }
+    if (n.kind === 'vow' && !vows) { i++; continue; }
+    if (spent >= pts) { out.why = 'no_points'; break; }
+    const pick = PICK_KINDS.includes(n.kind) && typeof want === 'string' ? want : null;
+    const why = spendProblem(built, n.id, pick, level);
+    if (why === null) {
+      built = spend(built, n.id, pick);
+      out.spent++; spent++;
+      out.steps.push([n.id, pick]);
+      if (n.kind === 'crossroads' && back !== null) {
+        if (whyAt !== null && whyAt >= back) { out.why = null; whyAt = null; }
+        i = back; back = null;
+      } else if (n.kind !== 'open') i++;
+    } else {
+      if (whyAt === null) { out.why = why; whyAt = i; }
+      if (why === 'needs_crossroads' && back === null) back = i;
+      i++;
+    }
+  }
+  out.built = built;
+  return out;
+}
+
+const STANDING_PLANS = Object.freeze(['party', 'solo']);
+const STANDING = new WeakMap();
+/**
+ * THE BUILD THE STANDING RULE HOLDS at Level `level`: `nodes` with `standing.walk` (the saved build for the ground the rule walks, or null)
+ * walked first, then the suggested road of `discipline` on `standing.plan`, exactly as hr_talent_standing writes it at the commit that
+ * credits the Level (no discipline: the plan alone, as hr_talent_walk spends nothing without one). No standing (the setting off): `nodes`
+ * itself. Memoized per standing object and Level (a settle asks every swing).
+ */
+export function standingBuild(nodesIn, discipline, standing, level) {
+  if (!standing || !STANDING_PLANS.includes(standing.plan)) return nodesIn;
+  const L = Math.max(1, Math.floor(Number(level) || 1));
+  let memo = STANDING.get(standing);
+  if (!memo || memo.nodes !== nodesIn || memo.discipline !== discipline) STANDING.set(standing, (memo = { nodes: nodesIn, discipline, at: new Map() }));
+  const hit = memo.at.get(L);
+  if (hit) return hit;
+  let b = planSteps(nodesIn, standing.walk || null, L, false).built;
+  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);
+  const out = Object.freeze(b);
+  if (memo.at.size < 512) memo.at.set(L, out);
+  return out;
+}
+/** The standing rule a settle hands the engine (hunt-settle.js memberInput: the `talents` section's `auto` and `walk`), or null when off. */
+export function standingOf(auto, walk) {
+  if (!STANDING_PLANS.includes(auto)) return null;
+  return Object.freeze({ plan: auto, walk: walk && typeof walk === 'object' && !Array.isArray(walk) ? walk : null });
 }
 
 /** THE NEXT FORK on the suggested road: the first crossroads (or hybrid) of the order the build does not own, with its cost in points from

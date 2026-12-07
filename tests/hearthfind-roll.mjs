@@ -27,7 +27,7 @@
 //           site is how the live tick and the away replay come to disagree.
 //   MINT-1..4  THE MINT GUARD. No hearthfind trophy is tradeable, vendorable, a
 //           priced currency, or reachable from any OTHER faucet — no drop table,
-//           no recipe output, no shop, no Quartermaster offer, no start kit. A
+//           no trade job output, no shop, no Quartermaster offer, no start kit. A
 //           hearthfind is minted through hr_apply's hearthfind arm or not at all.
 //
 // ── THE MUTATION PROOF (run: node tests/hearthfind-roll.mjs --selftest) ──────
@@ -62,7 +62,7 @@ import { huntSpan } from './hunt-fixture.mjs';
 import { mulberry32, rngFrom } from '../src/core/rng.js';
 import { ITEMS } from '../src/data/items.js';
 import { MONSTERS } from '../src/data/monsters.js';
-import { ARTISAN_RECIPES } from '../src/data/recipes.js';
+import { KIT_RECIPES, faceOf } from '../src/data/trades.js';
 import { START_INVENTORY } from '../src/data/start-kit.js';
 
 let failed = 0;
@@ -397,9 +397,9 @@ async function runAll(mut) {
     for (const [mid, m] of Object.entries(V.monsters)) {
       for (const d of (m.drops || [])) if (V.ids.includes(d.id)) faucets.push(`monster drop ${mid}`);
     }
-    for (const list of Object.values(ARTISAN_RECIPES)) {
-      for (const r of list) if (V.ids.includes(r.out || r.id)) faucets.push(`recipe ${r.id}`);
-    }
+    /* the town's makers are a company's trade jobs (the bench and the Hearth's fuel runs, which made nothing, are gone):
+       each job row makes its face */
+    for (const r of KIT_RECIPES) if (V.ids.includes(r.face || faceOf(r.kind, r.band))) faucets.push(`trade job ${r.id}`);
     for (const id of Object.keys(START_INVENTORY)) if (V.ids.includes(id)) faucets.push(`start kit ${id}`);
     ok(faucets.length === 0,
       `a hearthfind trophy is reachable from ${faucets.length} other faucet(s): ${faucets.join(', ')}. `

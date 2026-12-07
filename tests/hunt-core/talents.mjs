@@ -3,7 +3,11 @@
 //
 //   map-valid        src/data/talents.js validates against the live moves; every road is 5 stones and 2 crossroads; the map is a tree
 //   path-rules       src/core/talents.js spendProblem: reachability, picks, points, the vow Level and slots, a hybrid's two crossroads
-//   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 28; never a vow; the solo plan's own pick
+//   walk-through     17 section 13: the suggested Shield road at Levels 5, 9, 11, 19, 20, 37; never a vow; the solo plan's own pick
+//   road-follows-bar QA pass 18 P2-4: every weapon's suggested road walks the roads of the bar the engine gives it before any other
+//                    (lane/talents-ux), and its open road is a bar move's
+//   road-spare-last  fast-forward playtest P1-3: a bar move held back for spare mana (Frost Lance, Hoarfrost) is walked after the bar's
+//                    others and is never the open road; a mage's points go to Fireball first (lane/playtest-fixes)
 //   ramp-and-caps    numbers x ramp(L), tiles whole; the build slice's clamp (14 x ramp) on the net, a vow's cost never clamped
 //   vow-weapon       a vow counts only on its own weapon
 //   idle-points      19 row 2: an unspent point, or a rank on a move never cast, costs a third of a step, never ramped
@@ -15,6 +19,11 @@
 //                    target rule and its conditions' lowest ally), no native unlock; a borrow handed whole (with its price) and a build's alike
 //   borrow-both-paths  a borrowed Greater Mend on the real settle (heroSetup -> member -> syncUnit), 10-minute and 100-second windows agree,
 //                    and a handed price reaches the boundary
+//   standing-walk    the standing rule's walk (src/core/talents.js standingBuild, hr_talent_standing's twin): off it is the build, on the
+//                    plan first then the road, never a vow, no road with no discipline, and walking at a then b is walking at b
+//   standing-both-paths  the rule on the real settle: a tank levels mid-span, 10-minute and 100-second windows play one hunt; a banked
+//                    tank with the rule on plays as one on the road (lane/arm-talents-temper; Security 2026-12-04 C-2's lighting note);
+//                    a lone club hero crossing Level 11 spends on the bar's Power Strike, watched and closed alike (lane/talents-ux)
 //   no-build-no-change a hero with no build writes no field and reads the shared rows (the switch off plays as before)
 //
 // mutant-anchors: src/core/talents.js src/core/hunt/talent-rows.js src/core/hunt/abilities.js src/core/hunt/targeting.js src/core/hunt/auras.js src/core/member.js src/core/hunt/cast-targets.js src/core/hunt/conditions.js src/core/hunt-spawn.js
@@ -99,21 +108,81 @@ const cases = {
     if (at(5)['challenge.x1'] !== 'long_hold' || T.pointsSpent(at(5)) !== 4) return 'Level 5: crossroads I is not Long Hold: ' + JSON.stringify(at(5));
     if (at(5, 'solo')['challenge.x1'] !== 'hard_challenge') return 'the solo plan did not take Hard Challenge';
     if (at(9)['challenge.x2'] !== 'mended') return 'Level 9: crossroads II is not Mended';
-    if (!at(11)['frost_slam.r1']) return 'Level 11: Frost Slam\'s road did not start';
-    const b28 = at(28);
-    if (!b28['shelter.w2'] || T.pointsSpent(b28) !== 27) return 'Level 28: the Shield country is not whole';
+    /* THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4): the tank's bar casts Challenge and Power Strike, so Power Strike's road
+       comes before Frost Slam's (17 section 13, re-walked) */
+    if (!at(11)['power_strike.r1'] || at(11)['frost_slam.r1']) return 'Level 11: Power Strike\'s road did not start first: ' + JSON.stringify(at(11));
+    const b19 = at(19);
+    if (!b19['power_strike.w2'] || T.pointsSpent(b19) !== 18 || Object.keys(b19).some((k) => k.startsWith('frost_slam.'))) return 'Level 19: the bar\'s two roads are not whole first';
+    if (!at(20)['frost_slam.r1']) return 'Level 20: Frost Slam\'s road did not start';
+    const b37 = at(37);
+    if (!b37['shelter.w2'] || T.pointsSpent(b37) !== 36) return 'Level 37: the Shield country is not whole';
     for (const L of [30, 50, 200, 400]) if (Object.keys(at(L)).some((k) => k.startsWith('vow.'))) return 'the suggested rule took a vow at Level ' + L;
     if (T.pointsSpent(at(400)) !== T.pointsAt(400) || !(at(400)['challenge.open'] > 0)) return 'past the map the points did not go to the open road';
     const f = T.nextFork({}, 'shield', 'party');
     if (!f || f.id !== 'challenge.x1' || f.cost !== 4 || !f.options.find((o) => o.id === 'long_hold').suggested) return 'the next fork: ' + JSON.stringify(f);
     return null;
   },
+  /* THE ROAD FOLLOWS THE BAR (lane/talents-ux, QA pass 18 P2-4: Brannoc's club points went down Stagger's road and Hollis's shield ones
+     down Frost Slam's and Shelter's while their bars cast neither). For every weapon, "Spend as suggested" puts no point on a road off the
+     bar it is given (the bar the engine places for a hero whose bar holds no ability: hunt-spawn.js heroSetup, the server's default set)
+     until every road of that bar is whole, the way to a bar road (the stones up to the crossroads I it leaves) excepted; and the open road
+     it fills forever is a bar move's. */
+  'road-follows-bar': (M) => {
+    const T = M.T;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const key = Object.keys(M.roleData.ROLE_KEYS).find((k) => M.roleData.ROLE_KEYS[k].discipline === d);
+      const role = M.roleData.ROLE_KEYS[key].roles[0];
+      const placed = M.spawn.heroSetup({ weaponType: key, options: role === 'healer' ? { role: 'healer' } : {}, bar: [], partyRoles: [] }).slots;
+      const bar = placed.map((r) => r.slot.action).filter((a) => a.type === 'ability').map((a) => a.id).filter((m) => M.TD.NODE_INDEX[m + '.x2']);
+      if (!bar.length) return 'CONTROL: ' + d + ' has no bar move with a road';
+      if (bar.join() !== M.T.barMovesOf(d).filter((m) => M.TD.NODE_INDEX[m + '.x2']).join()) return d + ': the road reads the bar ' + M.T.barMovesOf(d).join(', ') + ' but the engine places ' + bar.join(', ');
+      const order = T.suggestedOrder(d, 'party');
+      const moveOf = (id) => (M.TD.NODE_INDEX[id] || {}).move;
+      /* the way to a bar road: the road its first stone leaves, up to that road's crossroads I */
+      const way = new Set();
+      for (const m of bar) {
+        let from = (M.TD.NODE_INDEX[m + '.r1'] || { after: [] }).after[0];
+        while (from && M.TD.NODE_INDEX[from] && M.TD.NODE_INDEX[from].kind === 'crossroads') {
+          const p = M.TD.NODE_INDEX[from].move;
+          for (const s of ['r1', 'r2', 'r3', 'x1']) way.add(p + '.' + s);
+          from = (M.TD.NODE_INDEX[p + '.r1'] || { after: [] }).after[0];
+        }
+      }
+      const lastBar = Math.max(...bar.map((m) => order.findIndex(([id]) => id === m + '.w2')));
+      if (lastBar < 0) return d + ': a bar road is never walked whole';
+      const off = order.slice(0, lastBar).find(([id]) => !bar.includes(moveOf(id)) && !way.has(id));
+      if (off) return d + ' (bar ' + bar.join(', ') + '): "Spend as suggested" buys ' + off[0] + ' before the bar\'s roads are whole';
+      if (!bar.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is no bar move\'s';
+    }
+    return null;
+  },
+  /* SPARE MANA LAST (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3: "Spend as suggested" walked a mage into Frost Lance and
+     Hoarfrost, which the default bar holds back for spare mana: about one cast an hour at Level 10-30 against Fireball's 300, measured on the
+     real settle). A bar move whose default slot waits on spare mana (a self_mana_pct gte trigger) is walked after the bar's other roads, the
+     way to them excepted, and is never the open road; the mage's points go to Fireball first. */
+  'road-spare-last': (M) => {
+    const T = M.T;
+    for (const d of M.AB.DISCIPLINE_IDS) {
+      const late = T.barMovesOf(d, true), first = T.barMovesOf(d).filter((m) => !late.includes(m) && M.TD.NODE_INDEX[m + '.w2']);
+      const order = T.suggestedOrder(d, 'party').map(([id]) => id);
+      const lastFirst = Math.max(-1, ...first.map((m) => order.indexOf(m + '.w2')));
+      for (const m of late) {
+        const early = ['w1', 'r4', 'r5', 'x2', 'w2'].map((s) => m + '.' + s).find((id) => order.indexOf(id) >= 0 && order.indexOf(id) < lastFirst);
+        if (early) return d + ': "Spend as suggested" buys ' + early + ' (held for spare mana) before the bar\'s other roads are whole';
+      }
+      if (late.includes(T.suggestedOpen(d).replace(/\.open$/, ''))) return d + ': the open road ' + T.suggestedOpen(d) + ' is a move held for spare mana';
+    }
+    const mage = T.spendSuggested({}, 'destruction', 'party', 14);
+    if (!mage['fireball.w2'] || mage['frost_lance.w1'] || T.suggestedOpen('destruction') !== 'fireball.open') return 'a Level 14 mage\'s suggested build: ' + Object.keys(mage).join(', ');
+    if (!T.barMovesOf('destruction', true).includes('frost_lance')) return 'CONTROL: the mage\'s default Frost Lance no longer waits on spare mana (rule-subjects.js SPARE_MANA): re-read this rule';
+    return null;
+  },
   'ramp-and-caps': (M) => {
     const T = M.T;
     const base = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true };
     const g100 = T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 100);
-    if (g100.mods.challenge.cdMs !== 2000 || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
-    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.cdMs !== 4000) return 'past 200 a number is not whole';
+    if (g100.mods.challenge.cdMs !== undefined || g100.mods.challenge.holdMs !== 2000) return 'Long Hold at Level 100 (ramp 0.5): ' + JSON.stringify(g100.mods.challenge);
+    if (T.grantsOf({ ...base, 'challenge.x1': 'long_hold' }, 'shield', 400).mods.challenge.holdMs !== 4000) return 'past 200 a number is not whole';
     const w = T.grantsOf({ ...base, 'challenge.x1': 'long_hold', 'challenge.w1': true }, 'shield', 20);
     if (w.mods.challenge.tauntRadius !== 1) return 'a tile is a rule, whole from Level 1: ' + JSON.stringify(w.mods.challenge);
     /* the clamp: Hard Challenge (+17) and Last Stand (+18) on defense, Last Stand's -8 on offense */
@@ -304,18 +373,18 @@ const cases = {
   },
   'engine-rows': (M) => {
     const T = M.T;
-    /* the tank's build: Long Hold and the reach waystone at Level 200 (cooldown 12 s, hold 12 s, reach 7) */
-    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true };
+    /* the tank's build: Long Hold, the reach waystone and Echoing Challenge at Level 200 (hold 14 s, reach 7, cooldown 12 s: the built row) */
+    const b = { 'challenge.r1': true, 'challenge.r2': true, 'challenge.r3': true, 'challenge.x1': 'long_hold', 'challenge.w1': true, 'challenge.r4': true, 'challenge.r5': true, 'challenge.x2': 'echoing_challenge' };
     const k = H(M, 1, 11, 3, 'tank'); const r = H(M, 2, 16, 5, 'ranger');
     const far = E(M, 3, 0, 11 + M.roleData.CHALLENGE.radius + 1, 3, 2);
     const inst = fight(M, [k, r, far], { leader: 1 });
     M.TR.syncTalents(k, { talents: b, discipline: 'shield' }, 200);
-    if (k.tauntHoldMs !== 12000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
+    if (k.tauntHoldMs !== M.roleData.CHALLENGE.holdMs + 4000 || k.tauntRadius !== 7) return 'the boundary did not write the hold and reach: ' + k.tauntHoldMs + ' ' + k.tauntRadius;
     inst.heroes = { 1: barOf(M, ['challenge']) };
     const sc = sc2(M, 1);
     M.targeting.chooseTargets(inst, sc); M.abilities.castAbilities(inst, sc);
     if (far.target !== 1) return 'a monster one tile past the old reach was not taken';
-    if (far.holdMs !== 12000) return 'the taunt held ' + far.holdMs + ' ms, not 12000';
+    if (far.holdMs !== k.tauntHoldMs) return 'the taunt held ' + far.holdMs + ' ms, not ' + k.tauntHoldMs;
     if (k.cds.challenge !== 12000) return 'the cast took the shared cooldown: ' + k.cds.challenge;
     /* the conditional row: Hard Challenge's defense holds only while a monster is held on the tank */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x1': 'hard_challenge' }, discipline: 'shield' }, 200);
@@ -325,7 +394,7 @@ const cases = {
     if (M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunted_less')) return 'the row held with no taunt';
     /* "for 4 s after a cast": the clock on the instance */
     M.TR.syncTalents(k, { talents: { ...b, 'challenge.x2': 'mended', 'challenge.r4': true, 'challenge.r5': true, 'challenge.w2': true }, discipline: 'shield' }, 200);
-    k.cds = { challenge: 12000 };
+    k.cds = { challenge: 8000 };
     inst.atMs = 3900;
     if (!M.AU.auraRowsOn(inst, k).some((x) => x.key === 'taunt_brace')) return 'the brace did not hold 3.9 s after the cast';
     inst.atMs = 4100;
@@ -442,6 +511,75 @@ const cases = {
     if (sig(go([{ move: 'greater_mend', penaltyPm: 500 }], 600000)) === sig(closed)) return 'a borrow at -50% played as one at full power';
     return null;
   },
+  /* THE STANDING RULE AS THE ENGINE PLAYS IT (lane/arm-talents-temper; src/core/talents.js standingBuild, the twin of 1069/1073
+     hr_talent_standing): off it is the build; on, the saved plan's nodes first in map order (never a vow), then the suggested road and the
+     open road, every point placed; walking at one Level then another is walking at the second (so a commit's cut never moves the build) */
+  'standing-walk': (M) => {
+    const T = M.T;
+    const key = (b) => Object.keys(b).sort().map((k) => k + '=' + b[k]).join(',');
+    const st = (plan, walk) => T.standingOf(plan, walk || null);
+    if (T.standingOf(null) !== null || T.standingOf('both') !== null || !T.standingOf('solo')) return 'a standing rule from a word that is no plan';
+    const b0 = { 'challenge.r1': true };
+    if (key(T.standingBuild(b0, 'shield', null, 30)) !== key(b0)) return 'the rule off moved the build';
+    /* AN EXISTING HERO, every point banked: the rule places every one along the road, as Spend as suggested would */
+    const road = T.spendSuggested({}, 'shield', 'party', 30);
+    if (key(T.standingBuild({}, 'shield', st('party'), 30)) !== key(road) || T.pointsSpent(road) !== T.pointsAt(30)) return 'a banked hero\'s points are not the road\'s';
+    /* one hero's rule asked at each boundary (the memo): every Level its own walk */
+    const banked = {}, rule = st('party');
+    for (const L of [30, 31, 45, 31]) if (T.pointsSpent(T.standingBuild(banked, 'shield', rule, L)) !== T.pointsAt(L)) return 'the rule asked again at Level ' + L + ' answered another Level\'s walk';
+    /* THE PLAN FIRST (1073 hr_talent_plan_steps): its nodes in map order, then the road with what is left; a planned vow is walked past */
+    const walk = { 'mend.r1': true, 'mend.r2': true, 'mend.r3': true, 'vow.last_stand': true };
+    const p = T.standingBuild({}, 'shield', st('party', walk), 5);
+    if (!(p['mend.r1'] && p['mend.r2'] && p['mend.r3']) || p['vow.last_stand'] || T.pointsSpent(p) !== 4 || !p['challenge.r1']) return 'the plan then the road at Level 5 is ' + key(p);
+    const ps = T.planSteps({}, walk, 3, false);
+    if (ps.spent !== 2 || ps.why !== 'no_points' || ps.steps.map((s) => s[0]).join() !== 'mend.r1,mend.r2') return 'the plan\'s steps at Level 3: ' + JSON.stringify(ps);
+    if (T.planSteps({}, walk, 60, true).built['vow.last_stand'] !== undefined) return 'a vow taken before its Level';
+    /* NO DISCIPLINE: the plan alone (hr_talent_walk spends nothing without one) */
+    if (T.pointsSpent(T.standingBuild({}, null, st('party', walk), 20)) !== 3) return 'a hero with no discipline walked a road';
+    /* COMPOSABLE: a commit at Level a then one at Level b leaves the build one commit at b leaves, from a banked, a hand-made and a planned start */
+    for (const [b, w] of [[{}, null], [{ 'challenge.r1': true, 'challenge.r2': true, 'mend.r1': true }, null], [{}, walk], [{ 'mend.r1': true }, { 'shelter.r1': true, 'shelter.r2': true }]]) {
+      for (const [a, z] of [[3, 4], [12, 19], [31, 60], [2, 120]]) {
+        const s = st('party', w);
+        if (key(T.standingBuild(T.standingBuild(b, 'shield', s, a), 'shield', s, z)) !== key(T.standingBuild(b, 'shield', s, z))) {
+          return 'walking at ' + a + ' then ' + z + ' is not walking at ' + z + ' (from ' + key(b) + ')';
+        }
+      }
+    }
+    return null;
+  },
+  /* THE STANDING RULE, BOTH PATHS (Security 2026-12-04 part C, C-2's lighting note; CLAUDE.md §4): the commit that credits a Level writes the
+     rule's walk at the WINDOW'S END, which the tick's long windows and the viewed door's short ones place apart. A tank two thousand XP
+     short of Level 61 with the rule on levels inside the span: 10-minute and 100-second windows play one hunt. A banked tank with the rule on
+     plays as one already on the road (an existing hero is never weaker for the points it holds), and the rule off plays its idle points */
+  'standing-both-paths': async (M) => {
+    const { loadPlay } = await import(pathToFileURL(join(M.root, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const XP = await import(pathToFileURL(join(M.root, 'src/core/xp.js')).href + V);
+    const P = await loadPlay(M.root);
+    const four = ['tank', 'ranger', 'mage', 'healer'];
+    const near = XP.charXpForLevel(61) - 2000;
+    const go = (rule, windowMs, build) => P.run('muster_barrows', 60, four, { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 570 }), start: (r, i) => (i === 0 ? { levelXp: near } : {}),
+      roads: (r, i) => (i === 0 ? (build || {}) : null), ...(rule ? { standing: (r, i) => (i === 0 ? rule : null) } : {}) });
+    const sig = (r) => JSON.stringify({ t: r.totals, x: r.heroXp, m: r.members.map((m) => m.levelXp) });
+    const closed = go({ auto: 'party' }, 600000), viewed = go({ auto: 'party' }, 100000);
+    if (!(XP.charLevelFromXp(closed.members[0].levelXp) >= 61)) return 'CONTROL: the tank never reached Level 61 inside the span';
+    if (sig(closed) !== sig(viewed)) return 'a Level\'s point under the standing rule played from two instants: 10-minute and 100-second windows played two hunts';
+    if (sig(go({ auto: 'party' }, 600000, M.T.spendSuggested({}, 'shield', 'party', 60))) !== sig(closed)) return 'a banked tank with the rule on played otherwise than one already on the road';
+    if (sig(go(null, 600000)) === sig(closed)) return 'CONTROL: the rule off played as the rule on (its idle points cost nothing)';
+    /* THE ROAD FOLLOWS THE BAR, BOTH PATHS (lane/talents-ux, QA pass 18 P2-4): a lone club hero crossing Level 11 under the rule, its tenth
+       point the bar's Power Strike (no longer Stagger's), played the same watched and closed, and as one handed that build */
+    const lone = (rule, windowMs, build, at) => P.run('wickstead', 10, ['melee_dps'], { spanMs: 900000, windowMs, secret: '-4611686018427387904',
+      options: () => ({ risk: 'steady', danger: 0 }), start: () => ({ levelXp: at }), roads: () => build || {}, ...(rule ? { standing: () => rule } : {}) });
+    const cross = XP.charXpForLevel(11) - 300;
+    const cClosed = lone({ auto: 'party' }, 600000, null, cross), cViewed = lone({ auto: 'party' }, 100000, null, cross);
+    if (!(XP.charLevelFromXp(cClosed.members[0].levelXp) >= 11)) return 'CONTROL: the club hero never reached Level 11 inside the span';
+    if (sig(cClosed) !== sig(cViewed)) return 'the club hero\'s Level 11 point under the rule played two hunts watched and closed';
+    const at11 = XP.charXpForLevel(11);
+    const road11 = M.T.spendSuggested({}, 'club', 'party', 11);
+    if (!road11['power_strike.r1'] || road11['stagger.r1']) return 'the club\'s tenth point is not Power Strike\'s first stone: ' + JSON.stringify(road11);
+    if (sig(lone({ auto: 'party' }, 600000, null, at11)) !== sig(lone(null, 600000, road11, at11))) return 'a banked club hero with the rule on played otherwise than one handed the bar\'s road';
+    return null;
+  },
   'no-build-no-change': (M) => {
     const k = H(M, 1, 11, 3, 'tank');
     M.TR.syncTalents(k, { talents: { 'challenge.r1': true }, discipline: 'shield' }, 60);
@@ -481,6 +619,16 @@ const mutants = [
   { name: 'a reaction on a move that lands no blow', case: 'every-node-lands', edits: [['src/data/talents.js', "{ of: 'turning_cut', pm: 10, to: 'self' }", "{ of: 'challenge', pm: 10, to: 'self' }"]] },
   { name: 'a status a road lays is hidden from the bar', case: 'bar-can-test', edits: [['src/data/statuses.js', "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', durationMs", "sapped: Object.freeze({ id: 'sapped', name: 'Sapped', key: 'monster_deals_less', hidden: true, durationMs"]] },
   { name: 'a wave-3 road left off the map', case: 'whole-map', edits: [['src/data/talents.js', "  club: Object.freeze(['turning_cut', 'stagger']),", "  club: Object.freeze(['turning_cut']),"]] },
+  /* lane/talents-ux (QA pass 18 P2-4): the road in map order again, Frost Slam's and Stagger's before the bar's Power Strike */
+  { name: 'the suggested road walks the map, not the bar', case: 'road-follows-bar',
+    edits: [[T, '].sort((a, b) => rank(a) - rank(b)).concat(COUNTRY_ROADS[HEARTH]);', '].concat(COUNTRY_ROADS[HEARTH]);']] },
+  /* lane/playtest-fixes (fast-forward playtest P1-3): a move held for spare mana walked with the bar's others, Frost Lance first again */
+  { name: 'a spare-mana move is walked with the bar\'s others', case: 'road-spare-last',
+    edits: [[T, '  const rank = (m) => (bar.includes(m) ? +late.includes(m) : 2);', '  const rank = (m) => (bar.includes(m) ? 0 : 2);']] },
+  { name: 'the spare-mana read takes every bar move', case: 'road-spare-last',
+    edits: [[T, ".filter((s) => !spare || s.conditions.some((c) => c.metric === 'self_mana_pct' && c.op === 'gte'))", ".filter(() => true)"]] },
+  { name: 'the bar read is another weapon\'s', case: 'road-follows-bar',
+    edits: [[T, '  const role = key ? ROLE_KEYS[key].roles[0] : null;', "  const role = key ? 'tank' : null;"]] },
   { name: 'a shared road is never walked', case: 'whole-map', edits: [[T, ".flatMap((c) => COUNTRY_ROADS[c].filter((m) => own(ABILITIES, m) && ABILITIES[m].disciplines.includes(discipline)));", ".flatMap(() => []);"]] },
   { name: 'the cast path reads the shared rows', case: 'engine-rows', edits: [['src/core/hunt/abilities.js', '  const ABILITIES = rowsFor(hero);\n', '']] },
   { name: 'the Challenge holds its old time', case: 'engine-rows', edits: [['src/core/hunt/targeting.js', 'row.holdPm) / 1000 / STEP) * STEP) : tauntHold(k);', 'row.holdPm) / 1000 / STEP) * STEP) : CHALLENGE.holdMs;']] },
@@ -504,6 +652,17 @@ const mutants = [
   { name: 'heroSetup drops a handed price', case: 'borrow-rules', edits: [['src/core/hunt-spawn.js', '&& Number.isInteger(b.penaltyPm) && b.penaltyPm > 0 && b.penaltyPm < 1000) lentPm[b.move] = b.penaltyPm;', '&& false) lentPm[b.move] = b.penaltyPm;']] },
   { name: 'the member drops a handed price', case: 'borrow-both-paths', edits: [['src/core/member.js', "        ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),\n", '']] },
   { name: 'the member drops the borrow list', case: 'borrow-both-paths', edits: [['src/core/member.js', '        ...(Array.isArray(h.borrowed) && h.borrowed.length ? { borrowed: h.borrowed } : {}),\n', '']] },
+  /* lane/arm-talents-temper: the standing rule as the engine plays it (the twin of hr_talent_standing), and its both paths */
+  { name: 'the engine plays the window\'s build, not the rule\'s walk (C-2 lighting note)', case: 'standing-both-paths',
+    edits: [[TR, '  const g = grantsOf(standingBuild(hero.talents, hero.discipline, hero.standing || null, level), hero.discipline, level);', '  const g = grantsOf(hero.talents, hero.discipline, level);']] },
+  { name: 'heroSetup drops the standing rule', case: 'standing-both-paths', edits: [['src/core/hunt-spawn.js', '  const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;', '  const standing = null;']] },
+  { name: 'the member drops the standing rule', case: 'standing-both-paths',
+    edits: [['src/core/member.js', "        ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),\n", '']] },
+  { name: 'the rule walks the road before the plan', case: 'standing-walk', edits: [[T, "  let b = planSteps(nodesIn, standing.walk || null, L, false).built;\n  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);",
+    "  let b = discipline ? spendSuggested(nodesIn, discipline, standing.plan, L) : normalize(nodesIn);\n  b = planSteps(b, standing.walk || null, L, false).built;"]] },
+  { name: 'the plan takes a vow', case: 'standing-walk', edits: [[T, "    if (n.kind === 'vow' && !vows) { i++; continue; }\n", '']] },
+  { name: 'the rule walks a road with no discipline', case: 'standing-walk', edits: [[T, '  if (discipline) b = spendSuggested(b, discipline, standing.plan, L);', '  b = spendSuggested(b, discipline, standing.plan, L);']] },
+  { name: 'the memo forgets the Level', case: 'standing-walk', edits: [[T, '  const hit = memo.at.get(L);', '  const hit = memo.at.values().next().value;']] },
 ];
 
 /* the suite: cases on the repo, each mutant on a planted copy must be caught (h1/h2's rule) */

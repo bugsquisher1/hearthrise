@@ -52,6 +52,8 @@ export const ALLOW = Object.freeze({
 const SB3_HINT = Object.freeze({
   hr_char_xp_for_level: 'tools/gen-level-curve.mjs writes it: the next curve file must emit it as plpgsql'
     + ' (2027-02-11-settle-plan-cache-2.generated.sql\'s form)',
+  hr_temper_rank_cap: 'tools/gen-flame-temper.mjs writes it: its next forward file must emit it as plpgsql (1142-temper-armed.sql\'s form)',
+  hr_imbue_fee: 'tools/gen-flame-temper.mjs writes it: its next forward file must emit it as plpgsql (1142-temper-armed.sql\'s form)',
 });
 
 /** One measurement: the viewed door's counters over WINDOWS settles, and the hot SQL functions. */
@@ -129,14 +131,18 @@ const RESTATED_AFTER = Object.freeze({ hr_hunt_view: '2027-02-18-party-truth.sql
   hr_hunt_analyzer_basic: '1053-hunt-report.sql',
   /* ONE Blessing (lane/level-costs): the view and its price read hr_level_costs; the plan cache's pre-images read hr_blessing_tiers
      and hr_blessing_rule, which 1063-level-costs.sql drops */
-  hr_blessings_view: '1063-level-costs.sql', hr_blessing_price: '1063-level-costs-catalogue.generated.sql' });
+  hr_blessings_view: '1063-level-costs.sql', hr_blessing_price: '1063-level-costs-catalogue.generated.sql',
+  /* every hero regenerates at the base (lane/cloud-company-flame, 02 2b): the plan cache's pre-image reads the old Inner Flame Level's regen */
+  hr_vitals_of: '1155-retire-old-flame-regen.sql' });
 /* Bodies a LATER file DROPPED with the system they served (the approved cuts, Tyler 2026-11-20, plan L10: the old dungeons'
    cooldown read and the gem rows' entitlement read; R11's no-party-finder the finder's seek read). No settle calls them at the
    chain end, and their SQL pre-images read tables that file drops too, so there is nothing to restore and nothing to compare:
    SB-4 plants the other pre-images. */
 const CUT_AFTER = Object.freeze({ hr_dungeon_cooldowns: '1032-approved-cuts.sql', hr_gem_unlocks_of: '1032-approved-cuts.sql',
   /* its pre-image reads party_seekers, which 1059-no-party-finder drops with the finder */
-  hr_party_seek_view: '1059-no-party-finder.sql' });
+  hr_party_seek_view: '1059-no-party-finder.sql',
+  /* the old Inner Flame skill's regen curve, dropped with its one caller's read (hr_vitals_of above) */
+  hr_regen_permille: '1155-retire-old-flame-regen.sql' });
 /** The pre-image DDL the lane's files carry (their pg_temp copies), renamed back to the public functions they were. */
 export function preImages() {
   const out = [];

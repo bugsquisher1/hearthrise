@@ -28,6 +28,10 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/inner-flame.js#decay', why: 'units: 60 minutes x a million parts (decayPpm is the lever)' },
   { at: 'src/core/imbue.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (IMBUE.hours is the lever)' },
   { at: 'src/data/party.js#PITY_UNIT', why: 'a unit: hero_pity holds billionths of a find owed (the one pity, 12-targets 8.6.1)' },
+  { at: 'src/core/talents.js#suggestedOrder', why: 'a recursion guard: the way to a road walks at most 8 roads back (no Roads tree is that deep); it shapes no pick and no number a hero plays' },
+  { at: 'src/core/chest-signatures.js#WEEK_DAYS', why: 'a unit: the days in a week (a Tower key family\'s week of the free hunting day; the hunting day is STAMINA_MAX_MS, its own lever)' },
+  { at: 'src/core/chest-signatures.js#HOUR_MS', why: 'a unit: the milliseconds in an hour (a key\'s worth in hunted hours)' },
+  { at: 'src/core/chest-signatures.js#chestHomes', why: 'a unit: a Hearth Chest Signature\'s chance in parts per million (the rate is DROP_HOURS.rarity.signature.everyHours over a key\'s hours, lever gear.signatures)' },
   { at: 'src/core/temper-steps.js#rankQuote', why: 'units: milli-hours x permille (TEMPER_STEPS is the lever)' },
   { at: 'src/core/temper-steps.js#seatPrice', why: 'units: milli-hours x permille (TEMPER_STEPS.carryPm is the lever)' },
   /* validators and audit bands: quoted as ranges */
@@ -90,7 +94,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/work-day.js#*', why:'calendar arithmetic of the work day (ms a UTC day, ms a minute, the YYYY-MM-DD fields, a window\'s days scanned): the hours are the levers (econ.work-day, econ.work-premium)' },
   /* player choice bounds and history */
   { at: 'src/data/hunt-sessions.js#SESSION_LIMITS', why: 'the hours a player may set a hunt to (1..24) and the bag lines shown' },
-  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
+  { at: 'src/data/hunt-sessions.js#STAMINA_LOW_MIN', why: 'a low-stamina warning' }, { at: 'src/data/hunt-sessions.js#BAG_NEAR_FULL_PM', why: 'a nearly-full bag warning (Enter\'s ask, the checklist, the crier): moves no outcome' }, { at: 'src/data/hunt-sessions.js#SESSIONS_KEPT', why: 'hunt history kept' },
   { at: 'src/data/hunt-sessions.js#ANALYZER_RATE_AFTER_MS', why: 'when the analyzer shows a rate' }, { at: 'src/data/hunt-sessions.js#NO_FIGHT_END_MIN', why: 'a stall stop (a hunt with no fight for 10 minutes ends): a safety rule, and the matrix\'s TOOL RED' }, { at: 'src/data/hunt-sessions.js#NO_KILL_END_MIN', why: 'a stall stop (a hunt with no kill for 90 minutes ends): a safety rule, set over the longest gap between kills at every floor (tools/balance-program/redesign/kill-gaps.mjs)' },
   { at: 'src/data/hunt-sessions.js#VALUE_HEADROOM', why: 'a server bound\'s headroom on a hunt\'s value' },
   { at: 'src/data/hunt-after.js#*', why: 'what a hero does after a hunt: the player\'s job counts and a grace' },
@@ -103,6 +107,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/core/hunt/talent-rows.js#scaled', why: 'a unit conversion (two permilles in millionths)' }, { at: 'src/core/hunt/talent-rows.js#moddedRow', why: 'a unit conversion (two permilles in millionths)' },
   { at: 'src/core/talents.js#borrowBand', why: 'rounding (an epsilon under a whole openRound)' }, { at: 'src/core/talents.js#grantsOf', why: 'a memo bound (2048 grants kept): a cache size, no outcome reads it' },
   { at: 'src/core/hunt/talent-rows.js#lentModsOf', why: 'a memo bound (256 borrow lists kept a grant): a cache size, no outcome reads it (lane/e5-borrowing)' },
+  { at: 'src/core/talents.js#standingBuild', why: 'a memo bound (512 Levels of the standing rule\'s build kept a standing): a cache size, no outcome reads it (lane/arm-talents-temper)' },
   { at: 'src/data/talents.js#road', why: 'a road\'s rank stones numbered 1 to 5 (17 section 2\'s shape): ids, no value' },
   { at: 'src/data/trades.js#KIT_BATCH_MAX', why: 'a content process bound: at most 20 named kit recipes a batch, each batch on its own (CLAUDE.md section 10; 09 4.13), no outcome reads it' },
   { at: 'src/data/trades.js#KIT_BATCHES', why:'content rows: each named recipe band is which metal it is, a row, never a size (the Temper kits a band, Iron to Dawnsteel; its work and price are derived, src/core/trades.js)' },

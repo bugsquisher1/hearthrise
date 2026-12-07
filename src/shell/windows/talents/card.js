@@ -12,6 +12,9 @@
 import { NODE_INDEX, PICK_KINDS, TALENT_RULES } from '../../../data/talents.js';
 import { ABILITIES } from '../../../data/abilities.js';
 import { optionsOf, spendProblem, borrowBand } from '../../../core/talents.js';
+import { spentByRoad } from '../../../session/talent-sections.js';
+import { settingsOf } from '../../../session/hunt-sections.js';
+import { movesOnBar } from '../../spell-news.js';
 import { rows, text, prop, cls, attr, element } from '../../../render/paint.js';
 import { whole, sepHtml } from '../../../render/format.js';
 import { t } from '../../../render/player-text.js';
@@ -28,7 +31,11 @@ export function cardHtml() {
   return '<aside class="rdw-card" aria-live="polite">'
     /* NOTHING PICKED (visual read 2026-11-26: the desktop column held three rows over 450 px of floor): the points, the next suggested
        stone and its rule, the plan, and the map's key */
-    + '<div class="rdw-none"><p class="rdw-row"><span></span><b class="rdw-none-points"></b></p><p class="rdw-row"><span></span><b class="rdw-none-fork"></b></p>'
+    + '<div class="rdw-none"><p class="rdw-row"><span></span><b class="rdw-none-points"></b></p>'
+    /* WHERE THE POINTS WENT (lane/talents-ux, QA pass 18 P2-1: "Points 0" said nothing of the rule that spent them): each road the server's
+       build holds points on, its points and picks, headed Spent as suggested while the rule is on */
+    + '<div class="rdw-spent"><h4 class="hs-sub"></h4><ul></ul></div>'
+    + '<p class="rdw-row"><span></span><b class="rdw-none-fork"></b></p>'
     + '<p class="rdw-none-tip"></p>'
     + '<button type="button" class="hh-tool is-link rdw-none-show" data-hs-act="rd-show"></button>'
     /* the plan (./road-plan.js): the server's saved build for the hero's hunt */
@@ -86,8 +93,21 @@ export function patchCard(root, ctx, v) {
   attr(none, 'hidden', n ? '' : null); attr(box, 'hidden', n ? null : '');
   text(root.querySelector('.hh-intent-msg'), v.msg || '');
   if (!n) {
-    const ps = none.querySelectorAll('.rdw-row');
+    const ps = none.querySelectorAll(':scope > .rdw-row');
     text(ps[0].querySelector('span'), t('talents.points_label')); text(ps[0].querySelector('b'), whole(tl ? tl.left : 0));
+    const spent = tl ? spentByRoad(tl.nodes) : [];
+    const set = ctx.character ? settingsOf(ctx.character) : null, bar = set ? movesOnBar(set) : null;
+    const sp = none.querySelector('.rdw-spent');
+    attr(sp, 'hidden', spent.length ? null : '');
+    text(sp.querySelector('h4'), t(tl && tl.auto ? 'talents.spent_auto' : 'talents.spent_label'));
+    rows(sp.querySelector('ul'), spent, {
+      key: (r) => r.move || r.node,
+      build: () => element(ctx.doc, '<li class="rdw-row"><span></span><b></b></li>'),
+      patch: (li, r) => {
+        text(li.querySelector('span'), r.move ? (ABILITIES[r.move] ? ABILITIES[r.move].n : r.move) : r.name || '');
+        text(li.querySelector('b'), [t('talents.n_points', { count: r.points })].concat(r.picks, r.move && bar && !bar.has(r.move) ? [t('talents.not_on_bar')] : []).join(' · '));
+      },
+    });
     const f = v.fork && NODE_INDEX[v.fork];
     text(ps[1].querySelector('span'), t('talents.next_label')); text(ps[1].querySelector('b'), f ? nameOf(f) : '');
     attr(ps[1], 'hidden', f ? null : '');

@@ -13,6 +13,8 @@
 //   watchmans_sword        the Dawnsteel sword in duskweave's night blue (the Watch's night rounds)
 //   dunns_mallet           the Dawnsteel warhammer in rowan red (a Keeper's wooden mallet)
 // A placeholder, so the drop row's reveal has a legal icon to show; bespoke art replaces it here, never in the PNG.
+// 2026-12-06: ALL SIX are now PixelLab picks (art/world-src/gen-2026-12-05/d4-icons/picks, import-item-icons-2026-12-05.mjs ITEM_PICK_IDS_D4B), so
+// this table draws none of them; the rows stay as the record of the story each placeholder told.
 // pixel-icons.mjs's `drawn` rule holds each file to what this draws: edit this script and rerun it, never the PNG.
 //
 //   node tools/world-art/named-piece-icons.mjs     write the six PNGs into assets/icons-bundle/pixel/items/
@@ -21,6 +23,7 @@ import { writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isMain } from '../../tests/_is-main.mjs';
+import { withoutPicks } from './import-item-icons-2026-12-05.mjs';
 import { encodePNG } from './png.mjs';
 import { dye, RAMPS } from './step-tier-icons.mjs';
 
@@ -37,7 +40,8 @@ const ROWS = Object.freeze({
   dunns_mallet: ['dawn_warhammer', 'rowan'],
 });
 /** id -> () => the icon. */
-export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ROWS).map(([id, [src, ramp]]) => {
+/* 2026-12-06: an id import-item-icons-2026-12-05.mjs now finishes from a PixelLab pick (ITEM_PICK_IDS_D4B) is no longer drawn here (withoutPicks) */
+export const DRAW = withoutPicks(Object.fromEntries(Object.entries(ROWS).map(([id, [src, ramp]]) => {
   if (!RAMPS[ramp]) throw new Error('named-piece-icons: ' + id + ' names no ramp ' + ramp);
   return [id, () => dye(src, RAMPS[ramp])];
 })));

@@ -72,7 +72,6 @@ async function load(root) {
   M.cond = await imp('src/core/hunt/conditions.js');
   M.vit = await imp('src/core/vitals.js');
   M.gathering = await imp('src/data/gathering.js');
-  M.recipes = await imp('src/data/recipes.js');
   M.trades = await imp('src/data/trades.js');
   M.tally = await imp('src/data/tally-tasks.js');
   M.items = await imp('src/data/items.js');
@@ -378,7 +377,7 @@ const cases = {
          it): the Glade (16) is named from 11, so at 10 the party for the advised ground leads and no gear line is said */
       ['two heroes, the Glade six Levels up', 10, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Find a party for Wickstead'],
       ['two heroes, the Glade unwalked', 11, { gold: 15000, visited: new Set([THICKET, WICK]) }, 'Better gear: Mosslight Glade, Level 16'],
-      ['the Glade walked, 41k: the hero, never the Farmstead', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Fieldworth Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Next goal: a third hero slot, 50,000 gp'],
+      ['the Glade walked, 41k: the hero, never the Farmstead', 17, { gold: 41172, visited: new Set([THICKET, WICK, GLADE, WARRENS]), home: { owned: true, next: { name: 'Farmstead', gold: 2500, items: [{ id: 'normal_log', qty: 40 }] } } }, 'Next goal: a third hero slot, 50,000 gp'],
       ['the purse is there', 18, { gold: 50000, visited: new Set([THICKET, WICK, GLADE]) }, 'Buy a third hero slot for 50,000 gp'],
       /* an empty slot with the purse for the next one: the recruits, never a sale (lane/c-hollow-proofs: at 15,000 gp the purse was too short for any
          offer, so the mutant that sells a slot past an empty one escaped once its plant could load) */
@@ -1218,6 +1217,9 @@ const cases = {
     const two = { roster: [{ slot: 0, level: 9, name: 'Corliss', open: true, hunting: false }, { slot: 2, level: 1, name: 'Bree', open: true, hunting: false }], slotsOwned: 2, playLimit: 4 };
     const pair = say(R({ ...town, ...two }));
     if (!pair || pair.id !== 'party_own' || pair.text !== 'Right-click Bree\'s tab → Invite to party' || !pair.hooks.includes('.char-tab[data-slot="2"]')) return 'the party card reads ' + JSON.stringify(pair && { text: pair.text, hooks: pair.hooks });
+    /* ...and it stands inside All characters, where the recruits arrive "No party" (newcomer audit 2026-12-05, played: with that window open after the
+       recruit press no card was up at all, so nothing said where a party is made); its ring stays on the strip's tab, which that window leaves in view */
+    if (M.tut.coachWindow(pair) !== 'characters') return 'Hunt together does not show inside All characters, where the recruits arrive: ' + M.tut.coachWindow(pair);
     if ((say(R({ ...town, ...two, partied: true })) || {}).id === 'party_own') return 'a hero who has hunted in a party is asked to make one';
     const up = say(R({ ...town, upgrades: ['bronze_platebody'] }));
     if (!up || up.id !== 'equip_upgrades' || up.text !== 'Bag → Equip upgrades') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
@@ -1257,7 +1259,7 @@ const cases = {
     const total = M.wage.blessingPrice(31);
     if (paid.id !== 'bless_paid' || paid.text !== 'Shop → Services → Bless' || !(total > 0)) return 'at Level 31 the Blessing card reads ' + JSON.stringify(paid.text) + ' (' + paid.id + ')';
     /* the day-one cards wait for the chain: Level 9, a task held, in town: Tamsin's card, not the house */
-    const homeNext = { owned: false, next: { name: 'Hearthside Homestead', gold: 400, items: [{ id: 'normal_log', qty: 30 }, { id: 'copper_ore', qty: 20 }] } };
+    const homeNext = { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }, { id: 'copper_ore', qty: 20 }] } };
     const L9 = (f) => ({ ...f, levelXp: M.xp.charXpForLevel(9), charLevel: 9 });
     if ((say(R(L9({ ...inThicket, huntId: null, home: homeNext, bag: { normal_log: 3 } }), 'loot_rules', 'cook_catch')) || {}).id !== 'tamsin_pays') return 'a day-one card jumped the chain';
     const after = L9({ ...town, presets: 1 });
@@ -1303,18 +1305,14 @@ const cases = {
     const L7 = { ...town, presets: 1, levelXp: M.xp.charXpForLevel(7), charLevel: 7, endReason: 'stamina' };
     if ((say(R({ ...L7, home: homeNext, bag: { normal_log: 3 } })) || {}).id !== 'home') return 'at Level 7 past the chain the house card is not up: ' + (say(R({ ...L7, home: homeNext, bag: { normal_log: 3 } })) || {}).id;
     if ((say(R({ ...L7, levelXp: M.xp.charXpForLevel(6), charLevel: 6, home: homeNext, bag: { normal_log: 3 } })) || {}).id === 'home') return 'the house card came before Level 7';
-    /* The Hearth: back from the Cellar with the quarter hour's fuel (forest-cave --play: 9 Bones and 3 Lamp Jelly), the
-       card interrupts the chain, names the biggest stack and rings it, then the bag's Burn all; Inner Flame XP ends it. */
+    /* THE HEARTH CARD LEFT with the old Inner Flame skill (lane/cloud-retire-flame-skill, 2026-12-05): back from the Cellar with a
+       stack of fuel, no card asks a hero to stand at the fire and burn it (the company flame takes Remains while heroes hunt). */
     const back = walkChain(M, T).find((s) => s.id === 'sell_loot').facts;
-    const fuel = say({ ...back, bag: { ...back.bag, bones: 9, lamp_jelly: 3 }, carried: { ...back.carried, bones: 9, lamp_jelly: 3 } });
-    if (!fuel || fuel.id !== 'fuel_hearth' || fuel.text !== 'Bag → Bones → Burn all'
-      || !fuel.hooks.includes('[data-hs-win="inventory"]:not(:has(.hw-burying.is-on)) .hw-pocket[data-item="bones"]') || fuel.textIn !== 'Press Bones, then Burn all') return 'the Hearth card reads ' + JSON.stringify(fuel && { id: fuel.id, text: fuel.text, hooks: fuel.hooks, textIn: fuel.textIn });
-    /* the biggest first-rung stack is the one named and ringed */
-    const jelly = say({ ...back, bag: { ...back.bag, bones: 2, lamp_jelly: 11 }, carried: { ...back.carried, bones: 2, lamp_jelly: 11 } });
-    if (!jelly || jelly.text !== 'Bag → Lamp Jelly → Burn all' || !jelly.hooks.some((h) => h.includes('data-item="lamp_jelly"'))) return 'the Hearth card names the smaller stack: ' + JSON.stringify(jelly && jelly.text);
-    if ((say({ ...back, bag: { ...back.bag, bones: 9 } }) || {}).id === 'fuel_hearth') return 'the Hearth card asked with 9 fuel';
-    if ((say({ ...back, bag: { ...back.bag, bones: 12 }, skillXp: { ...back.skillXp, inner_flame: 16 } }) || {}).id === 'fuel_hearth') return 'the Hearth card is up after the hero fuelled';
-    if ((say({ ...back, huntId: 'mill_cellar', bag: { ...back.bag, bones: 40 } }) || {}).id === 'fuel_hearth') return 'the Hearth card is up in a hunt';
+    if (M.tut.HUNT_TUTORIAL.some((r) => r.id === 'fuel_hearth')) return 'the Feed the Hearth card is back in the chain';
+    for (const bag of [{ bones: 9, lamp_jelly: 3 }, { bones: 40 }]) {
+      const c = say({ ...back, bag: { ...back.bag, ...bag }, carried: { ...back.carried, ...bag } });
+      if (c && (c.id === 'fuel_hearth' || /Burn all|Feed the Hearth/.test(c.text + ' ' + (c.title || '')))) return 'back with fuel the coach asks for a burn: ' + JSON.stringify({ id: c.id, text: c.text });
+    }
     /* Defense that never trains: in town after a hunt wearing nothing that counts; armor or a shield worn ends it */
     const bare = say(R({ ...town, armoured: false }));
     if (!bare || bare.id !== 'no_defense' || !bare.text.includes('Leather Gloves')) return 'unarmoured in town the card is ' + JSON.stringify(bare && { id: bare.id, text: bare.text });
@@ -1404,7 +1402,7 @@ const cases = {
     const towerOf = (sec) => tsb.tutorialFactsOf({ read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(10) }, level: srvLevel(M, M.xp.charXpForLevel(10)), tower: sec })[k], slot: 0 }).towerBest;
     if (towerOf(towerSec) !== 0 || towerOf({ ...towerSec, best_floor: 23 }) !== 23 || towerOf(undefined) !== null) return 'through the envelope the Tower reads ' + JSON.stringify([towerOf(towerSec), towerOf(undefined)]);
     /* WHAT GOLD BUYS (blind panel 11-03, 15k and "nothing says what's next"): once the purse can pay for the next hero, one read naming what exists at the server's prices, ahead of the House's own card; the House opens from it */
-    const DEED = { name: 'Hearthside Homestead', gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] };
+    const DEED = { name: 'House', gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] };
     const CHEST = { name: 'Millrace Crate', gold: 1500, items: [{ id: 'normal_log', qty: 40 }] };
     const rich = (lv, gold, more, ...read) => ({ ...atL(lv, 'weighhouse', 'roll_of_honor', ...read), gold, slotCost: 15000, slotsOwned: 2, home: { owned: false, next: DEED }, chest: CHEST, ...more });
     const purse = say(rich(M.tut.ROLL_LEVEL, 15000));
@@ -2066,7 +2064,7 @@ const cases = {
   'qa16-coach': async (M) => {
     const T = tutKit(M, 'tank');
     const roster = [0, 1, 2, 3].map((slot) => ({ slot, level: 8, name: 'H' + slot }));
-    const home = { owned: true, next: { name: 'Fieldworth Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
+    const home = { owned: true, next: { name: 'Farmstead', gold: 270000, items: [{ id: 'copper_ore', qty: 25 }] } };
     const morning = tutAt(M, T, 22, { visited: new Set(['mill_cellar', 'millrace_sewer', 'meadowbrook_thicket']), land: { ready: { turnip: 5 }, planted: 5 }, home, gold: 600000,
       tally: tallyFact([['sewer_rat_king', 0, false, 1]], []), inParty: true, roster, slotsOwned: 4 });
     const g = M.tut.nextGoal(morning);
@@ -2111,17 +2109,18 @@ const cases = {
     const RATS = 'cellar_giant_rats';
     const town = (more) => tutAt(M, T, 3, { visited: new Set(['mill_cellar']), read: new Set(['styles']), bag: { ...M.kit.START_INVENTORY, bones: 12 },
       tally: tallyFact([], [RATS]), land: { ready: {}, empty: 2 }, ...(more || {}) });
-    if (id(M.tut.currentCard(town())) !== 'fuel_hearth') return 'in town with 12 Bones the coach is on ' + id(M.tut.currentCard(town())) + ', want Feed the Hearth';
-    const after = M.tut.currentCard(town({ hid: new Set(['fuel_hearth']) }));
-    if (id(after) !== 'plant_land') return 'Feed the Hearth hidden with Got it, the coach is on ' + id(after) + ', want Plant your land';
+    /* (re-aimed from Feed the Hearth, which left with the old Inner Flame skill, lane/cloud-retire-flame-skill 2026-12-05) */
+    if (id(M.tut.currentCard(town())) !== 'plant_land') return 'in town with 12 Bones the coach is on ' + id(M.tut.currentCard(town())) + ', want Plant your land';
+    const after = M.tut.currentCard(town({ hid: new Set(['plant_land']) }));
+    if (id(after) !== 'back_down') return 'Plant your land hidden with Got it, the coach is on ' + id(after) + ', want Back down';
     /* the shell's own readers carry the hidden set: residue coach.hid -> coachFactsOf -> the chain's facts */
-    const cs = { slot: 0, read: () => undefined, record: { data: {}, residue: residueOf({ coach: { hid: ['fuel_hearth'], hidIn: 'none:town' } }) }, setResidue: () => true };
+    const cs = { slot: 0, read: () => undefined, record: { data: {}, residue: residueOf({ coach: { hid: ['plant_land'], hidIn: 'none:town' } }) }, setResidue: () => true };
     const sh = L.coachFactsOf(cs, null);
-    if (!(sh.hid instanceof Set) || !sh.hid.has('fuel_hearth')) return 'the shell hands the chain no hidden cards: ' + JSON.stringify(sh.hid && [...sh.hid]);
+    if (!(sh.hid instanceof Set) || !sh.hid.has('plant_land')) return 'the shell hands the chain no hidden cards: ' + JSON.stringify(sh.hid && [...sh.hid]);
     /* a hero the facts can read (an empty envelope answers no facts at all, and `f &&` made this line vacuous: lane/c-hollow-proofs found its
        mutant escaping once the plant could load) */
     const f = tutorialFactsOf({ slot: 0, read: (k) => ({ state: { level_xp: M.xp.charXpForLevel(5) }, level: srvLevel(M, M.xp.charXpForLevel(5)) })[k] }, sh);
-    if (!f || !(f.hid instanceof Set && f.hid.has('fuel_hearth'))) return 'the coach\'s facts drop the hidden cards: ' + JSON.stringify(f && f.hid && [...f.hid]);
+    if (!f || !(f.hid instanceof Set && f.hid.has('plant_land'))) return 'the coach\'s facts drop the hidden cards: ' + JSON.stringify(f && f.hid && [...f.hid]);
     /* GOT IT MEANS LATER, NOT NEVER (retention dive 2026-11-20, R5: Got it at Level 1 hid "Cash in" and "Into the Thicket" for good): a hide
        holds for the visit it was pressed on. Pressed in hunt s1, it holds in s1; back in town from s1, or in the next hunt, the card shows again. */
     const hunt = (session, ended) => ({ session_id: session, hunt_id: 'mill_cellar', ended, session: {}, hero: {}, pose: { units: [] } });
@@ -2314,6 +2313,9 @@ const cases = {
 };
 
 const mutants = [
+  /* THE PARTY POINTER WHERE THE RECRUITS ARRIVE (newcomer audit 2026-12-05) */
+  { name: 'Hunt together stays out of All characters, where the recruits arrive', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab', 'characters'),", "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab'),"]] },
   /* THE SPELL OFFER IS ONE THE HERO CAN CAST NOW (retention dive 2026-11-20, dead moment E) */
   { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
@@ -2539,15 +2541,10 @@ const mutants = [
   { name: 'the own-juice card asks a hero who hardly drinks (core-loop 10-31)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),", "when: [{ kind: 'carries', item: 'turnip_juice' }] }),"]] },
   /* ("What next hides a made piece's bench level" and "a weapon recipe back on the bench" retired with the bench cut, 2026-11-28: no bench
-     row is left to plant, and the gear line has no "made in" words to hide) */
+     row is left to plant, and the gear line has no "made in" words to hide. The three Hearth card mutants, its fuel count, its ringed
+     stack and its Inner Flame end, retired with the card and the skill, lane/cloud-retire-flame-skill 2026-12-05) */
   { name: 'the day-one goals wait for Level 8 again (about two hours in)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', 'const DAY_ONE_LEVEL = 7;', 'const DAY_ONE_LEVEL = 8;']] },
-  { name: 'the Hearth card waits for more fuel than the Cellar leaves', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', 'const FUEL_CARD_AT = 10;', 'const FUEL_CARD_AT = 13;']] },
-  { name: 'the Hearth card rings no bag stack', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', ".replace('{fuel}', said.fuel || '')", '']] },
-  { name: 'the Hearth card never ends (no Inner Flame XP seen)', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "'inventory', { kind: 'skill_xp', skill: 'inner_flame' }", "'inventory', { kind: 'skill_xp', skill: 'smithing' }"]] },
   { name: 'the Defense card never sees a hero with nothing worn that counts', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', 'unarmoured: (p, f) => known(f.armoured, (a) => a === false),', 'unarmoured: (p, f) => known(f.armoured, (a) => a === null),']] },
   { name: 'the envelope says every hero wears armor (the worn set unread)', case: 'tutorial-reactive',

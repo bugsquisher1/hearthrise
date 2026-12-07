@@ -14,14 +14,14 @@ import { renderBossBar } from './widgets/boss-bar.js';
 import { renderPartyPanel } from './widgets/party-panel.js';
 import { renderAnalyzer } from './widgets/analyzer.js';
 import { renderActionBar } from './widgets/action-bar.js';
-import { renderConfigureAction } from './windows/configure-action.js';
+import { renderConfigureAction } from './windows/configure-action-door.js';
 import { renderChat } from './windows/chat.js';
 import { renderFriends } from './windows/friends-door.js';
 import { renderClan } from './windows/clan-door.js';
 import { renderInspect } from './windows/inspect-door.js';
 import { renderSettings } from './windows/settings-door.js';
 import { renderInventory } from './windows/inventory/index.js';
-import { renderWork } from './windows/work.js';
+import { renderWork } from './windows/work-door.js';
 import { renderCharacter } from './windows/character/index.js';
 import { renderHunts } from './windows/hunts.js';
 import { renderStorage } from './windows/storage.js';
@@ -43,6 +43,7 @@ import { renderHouse } from './windows/house-door.js';
 import { renderFarm } from './windows/farm.js';
 import { renderTally } from './windows/tally.js';
 import { renderHonor } from './windows/honor-door.js';
+import { renderHearth } from './windows/hearth-door.js';
 import { renderHavora } from './windows/havora-door.js';
 import { renderTallyHud } from './widgets/tally-hud.js';
 import { renderMonster } from './windows/monster.js';
@@ -59,6 +60,8 @@ import { renderTalents } from './windows/talents.js';
 import '../data/world/motion.js';
 import '../data/world/monster-names.js';
 import '../data/gold-sinks.js';
+/* the Tower's rules the World draws a climb by (src/hunt-view/tower-look.js) and Configure action's warning reads (pull-cycle.js) */
+import '../core/hunt/tower.js';
 
 export const WINDOW_RENDERERS = Object.freeze({
   hunts: renderHunts,
@@ -71,6 +74,7 @@ export const WINDOW_RENDERERS = Object.freeze({
   farm: renderFarm,
   tally: renderTally,
   honor: renderHonor,
+  hearth: renderHearth,
   havora: renderHavora,
   house: renderHouse,
   training: renderTraining,

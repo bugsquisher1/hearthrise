@@ -47,13 +47,10 @@
 //     takes the hero's own target first, never a monster still holding that status (src/core/hunt/abilities.js
 //     targetFor). A `party` row heals or shields every living hero in its
 //     radius, never both; a party shield never lowers a bigger shell already standing.
-//   alone: true = cast only while no other living hero shares the caster's world (Tyler 2026-11-09:
-//     "a new spell that can only be used when not in a party"), read at each cast as the kill XP
-//     reads the living heroes (src/core/hunt/abilities.js aloneIn); a death or a leave changes the
-//     next cast. Otherwise the slot falls through to the next, as a slot that cannot act does.
-//   party: true = its mirror, cast only while another living hero shares the caster's world (the
-//     tank's rune spells, Tyler 2026-11-19: "Tank spells should be party only I think"). Never with
-//     `alone`; the bar and Configure action say "Party only", as an alone row says "Solo only".
+//   aloneHitPm: THE ALONE RULE (23-spell-audit.md section 4): permille its hits land while no other living hero shares
+//     the caster's world (src/core/hunt/abilities.js aloneIn, read each cast). It never gates the slot.
+//   party: true = cast only while another living hero shares the caster's world (the tank's rune spells, Tyler 2026-11-19:
+//     "Tank spells should be party only I think"); the bar and Configure action say "Party only".
 //     Or a LIST of hunt roles (hunt-roles.js HUNT_ROLES): party only for a caster playing one of them, any
 //     other caster's at any time (Brand and Reave: ['tank'], the designer 2026-11-20, whole-game audit §6:
 //     "with a shield worn they are party only, the same rule as Frost Slam and Shelter"; a sword alone casts
@@ -307,21 +304,16 @@ export const ABILITIES = Object.freeze([
     versions: [120, 144, 173, 207, 249] }),
   /* GREEN SICKNESS (was Nature's Wrath; Tyler 2026-10-23: a POISON rune spell, its element poison): Restoration's
      lower-power area spell, and every monster it hits takes more from every blow for a while (statuses.js sickness,
-     Bible §17: a fixed, non-stacking vulnerability that no rune tier raises). */
+     Bible §17: a fixed, non-stacking vulnerability that no rune tier raises). Its hits land double alone (aloneHitPm), in place of
+     Undertow, cut (23 section 4). */
   ab({ id: 'green_sickness', n: 'Green Sickness', disciplines: ['restoration'], lane: 'offense', cdMs: 10000, mana: 20, rune: 'chalked_poison_rune',
-    target: 'area', hitPm: 400, base: [3, 6], element: 'poison', status: 'sickness', magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
+    target: 'area', hitPm: 400, base: [3, 6], element: 'poison', status: 'sickness', aloneHitPm: 2000, magicXpMult: 1600, versions: [20, 24, 29, 35, 41] }),
   /* PROTECTIVE WARD (Bible §17: Restoration's friend shield; roadmap p22; the name is the Bible's, the designer's to
      keep): an EARTH rune spell that shields the ally its conditions name (else the lowest wounded one in reach)
      while that ally holds no shield. Its shell is a share of the staff's blow sized to today's Level 60 (0.85 of a monster's
      largest blow on a Graven rune), on the support lane with every shield (roadmap p12). */
   ab({ id: 'protective_ward', n: 'Protective Ward', disciplines: ['restoration'], lane: 'support', cdMs: 12000, mana: 25, rune: 'chalked_earth_rune',
     target: 'ally', shieldPm: 1910, base: 30, whenBelowPct: 80, magicXpMult: 1600, versions: [25, 30, 36, 43, 52] }),
-  /* UNDERTOW (Tyler 2026-11-09: "Give the healer a little more damage by giving it a new spell that can only be used when
-     not in a party"): the Healer's own strike, a WATER rune spell (the spring that closes wounds drags a foe under), on one
-     target, cast only while the Healer hunts alone (`alone`). A lone Healer killed slowest of every way to fight (0.46-0.48
-     of the pace of record at the Thicket's and Wickstead's floors); a party never sees it fire. About a Mend's mana. */
-  ab({ id: 'undertow', n: 'Undertow', disciplines: ['restoration'], lane: 'offense', cdMs: 20000, mana: 15, rune: 'chalked_water_rune', alone: true,
-    target: 'enemy', hitPm: 890, base: [8, 13], magicXpMult: 1600, versions: [15, 18, 22, 26, 31] }),
   /* THE FIST LINE'S TWO STRIKES (itemization plan §7, phase 1; src/data/fists.js: HIDDEN, in this table only while the sample is
      live). One target each, no area. Each comes in fire, ice and poison (FIST_ELEMENTS): the element is the player's choice, the
      row its bar slots, and it lands half a weakness's bonus (weakPm 500). Both name MAGIC as their own skill (`skill`): their
@@ -446,9 +438,11 @@ export const DISCIPLINE_SKILL = Object.freeze(Object.fromEntries(DISCIPLINE_IDS.
     roles for a caster playing one of them (Brand and Reave: the tank). The engine's gate (src/core/hunt/abilities.js firstUsable, the
     unit's role) and the bar's words (src/shell/action-facts.js, the server's hunt_settings role) read this one rule. */
 export const partyOnly = (row, role) => !!row && (row.party === true || (Array.isArray(row.party) && row.party.includes(role)));
-/** May a caster of role `role` cast `row` now, alone in the world (`solo`) or not: a party-only row never alone, an `alone` row never in a party
+/** May a caster of role `role` cast `row` now, alone in the world (`solo`) or not: a party-only row never alone
     (a reaction's out-of-turn cast, src/core/hunt/abilities.js castNow; the bar's own test is firstUsable's filter). */
-export const castsNow = (row, role, solo) => !!row && !(solo && partyOnly(row, role)) && !(!solo && row.alone === true);
+export const castsNow = (row, role, solo) => !!row && !(solo && partyOnly(row, role));
+/** The alone rule's permille for a cast of `row` (aloneHitPm) while its caster hunts alone (`solo`), else 1000. */
+export const alonePmOf = (row, solo) => (solo === true && row && Number.isInteger(row.aloneHitPm) ? row.aloneHitPm : 1000);
 /** The ability ids discipline `d` may hold, in data order (its own rows and every universal row). */
 export const disciplineAbilities = (d) => Object.values(ABILITIES).filter((a) => a.disciplines.includes(d)).map((a) => a.id);
 /** The skill `row`'s unlock, versions and output level on: its own `skill` when it names one (a universal row always does), else
@@ -565,13 +559,15 @@ export function validate(rows = ABILITIES) {
        hit or a kill, each only on a row that lands blows (a status-only shape, a heal or a shield has none to return from). */
     if (r.leechPm !== undefined && !(Number.isInteger(r.leechPm) && r.leechPm > 0 && r.leechPm <= 1000 && DAMAGING.includes(r.target) && landsBlow(r))) bad('leechPm is a whole permille 1..1000 on a row that lands blows');
     for (const k of ['manaPerHit', 'manaPerKill']) if (r[k] !== undefined && !(Number.isInteger(r[k]) && r[k] > 0 && DAMAGING.includes(r.target) && landsBlow(r))) bad(k + ' is a whole number of mana >= 1 on a row that lands blows');
-    /* Alone-only is a strike's rule: a row everyone holds (the self-heal) or one that helps a friend would never help one. */
-    if (r.alone !== undefined && (r.alone !== true || r.universal || !['enemy', 'area'].includes(r.target))) bad('alone is true on a damaging, non-universal row, or absent');
-    /* Party-only is the mirror (the tank's rune spells): never on a row everyone holds, never beside `alone` (it could never fire). A
-       list names the hunt roles it binds, each once (hunt-roles.js validate holds each to a role one of the row's disciplines plays). */
+    if (r.alone !== undefined) bad('alone is retired: a strike that does more alone carries aloneHitPm');
+    /* (never on a party-only row: it is never alone when it casts) */
+    if (r.aloneHitPm !== undefined && !(Number.isInteger(r.aloneHitPm) && r.aloneHitPm > 1000 && r.aloneHitPm <= 4000 && landsBlow(r) && !r.universal && r.party === undefined)) {
+      bad('aloneHitPm is a whole permille 1001..4000 on a non-universal, non-party row that lands blows');
+    }
+    /* Party-only is never on a row everyone holds. A list names the hunt roles it binds, each once (hunt-roles.js validate holds each to
+       a role one of the row's disciplines plays). */
     const partyList = Array.isArray(r.party) && r.party.length >= 1 && r.party.every((x) => typeof x === 'string' && /^[a-z_]{1,32}$/.test(x)) && new Set(r.party).size === r.party.length;
     if (r.party !== undefined && ((r.party !== true && !partyList) || r.universal)) bad('party is true or a list of hunt roles on a non-universal row, or absent');
-    if (r.party !== undefined && r.alone === true) bad('a row is alone or party only, never both');
     /* AN AURA MOVE (lane/e2-e3-statuses, E3): names its auras.js row, lands nothing itself and costs nothing (it is never cast) */
     if (r.target === 'aura' && !(typeof r.aura === 'string' && Object.prototype.hasOwnProperty.call(AURAS, r.aura))) bad('an aura move names its auras.js row (aura)');
     if (r.aura !== undefined && r.target !== 'aura') bad('only an aura move names an aura');

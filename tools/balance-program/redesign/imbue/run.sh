@@ -36,3 +36,16 @@ run k-fire krells_hold 97 "$KSEEDS" --candidate im-krell-fire
 run k-curve krells_hold 97 "$KSEEDS" --candidate im-krell-curve
 run m-plain muster_barrows 60 "$SEEDS"
 run m-fire muster_barrows 60 "$SEEDS" --candidate im-muster-fire
+# I1, EACH IMBUEMENT ALONE ON ITS BEST GROUND (lane/imbue-live, 21 section 3.8 I1 and 11.6.4 "What is left"), every step on KSEEDS (36)
+# seeds against its own fresh plain four on the same dice: the Edges on Muster Barrows L60 (Brute Edge, Fire Edge), the Ward and the Life
+# Leech on Krell's Hold L97, the Mana Leech on Pyre Field L80 on the mage alone (its bar is coin: the mage's drink bill, D-18).
+run i1-k-plain krells_hold 97 "$KSEEDS"
+run i1-fire-ward krells_hold 97 "$KSEEDS" --candidate im-i1-fire-ward
+run i1-life-leech krells_hold 97 "$KSEEDS" --candidate im-i1-life-leech
+run i1-m-plain muster_barrows 60 "$KSEEDS"
+run i1-brute-edge muster_barrows 60 "$KSEEDS" --candidate im-i1-brute-edge
+run i1-fire-edge muster_barrows 60 "$KSEEDS" --candidate im-i1-fire-edge
+run i1-p-plain pyre_field 80 "$KSEEDS"
+run i1-mana-leech pyre_field 80 "$KSEEDS" --candidate im-i1-mana-leech
+# ...and at the top of its permille band (30, 21 D-18), the owning dial: can any in-band setting reach the coin bar
+run i1-mana-leech-pm30 pyre_field 80 "$KSEEDS" --candidate im-i1-mana-leech-pm30

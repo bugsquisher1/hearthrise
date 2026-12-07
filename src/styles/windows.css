@@ -48,6 +48,11 @@
 /* A long name wraps rather than clips beside the count and the price (667 wide, a wide fallback font). */
 .hw-shop .hw-line-name b { white-space: normal; line-height: 1.15; }
 .hw-shop .hw-line-name small { font-size: clamp(var(--t-micro), var(--t-micro) + (100vw - 1024px) / 170, var(--t-small)); }
+/* The Buy tab's goal rows (12-targets 26.5 SG-1, shop.js patchGoals): a Shop line's shape under their own class, so the gear, tool and
+   seed lists' rows stay the Shop's offers alone; the next buy and the hunting block, each with its Show. */
+.hw-goal-row { display: flex; align-items: center; gap: 8px; min-height: round(down, clamp(52px, 52px + (100vw - 1024px) / 64, 56px), 2px); padding: 2px 0; border-top: 2px solid var(--steel-sep); }
+.hw-goal-row .hw-ico { width: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); height: max(round(down, clamp(40px, 40px + (100vw - 1024px) / 64, 44px), 2px), calc(var(--icon-1) + 4px)); background: var(--bg-1); box-shadow: var(--hw-well); }
+.hw-goal-row .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 /* The one primary: the gold plate (shell.css, Forged Steel). Here only when it shows. */
 /* The Game Master window (windows/game-master-body.js): plain rows under Forged Steel section heads. */
 .gm-part { margin-bottom: 12px; }
@@ -101,6 +106,10 @@
 .hw-services, .hw-work-blocks { position: relative; }
 .hw-sell-ask { position: sticky; top: 32px; z-index: 1; height: 0; }
 :is(.hw-sell-ask, .hw-services, .hw-work-blocks) > .hw-confirm:not(.hw-bless-confirm) { position: absolute; inset-inline: 0; z-index: 1; margin: 0; }
+/* Temper under Services (temper-pane.js): a row's lines wrap; why its press is off reads in the cost colour, where the salts are made under it. */
+.hw-temper-row .hw-line-name small { white-space: normal; }
+.hw-temper-row .hw-temper-why { color: var(--red); }
+:is(.hw-temper-next, .hw-temper-cost, .hw-temper-why, .hw-temper-where):empty { display: none; }
 .hw-confirm-q, .hw-plancopy-q { margin: 0; font-weight: 700; color: var(--ink); white-space: pre-line; }
 .hw-confirm-note { margin: 2px 0 0; font-size: var(--t-micro); color: var(--ink-2); white-space: pre-line; }
 .hw-confirm-note:empty { display: none; }
@@ -368,6 +377,24 @@
 .hw-fit-delta .is-loss { color: var(--red); }
 .hw-fit-need { font-size: var(--t-micro); color: var(--red); }
 .hw-fit-need:empty { display: none; }
+/* the slot's imbuement (inventory/imbue-line.js): what it wears on one line under the piece, then each one held in the fits' own shape */
+.hw-imb { display: none; margin: 2px 0 4px; }
+.hw-imb.is-on { display: block; }
+.hw-imb-now { display: flex; align-items: baseline; gap: 8px; margin: 2px 2px 4px; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+.hw-imb-now small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-2); }
+.hw-imb-note { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-imb-note:empty { display: none; }
+.hw-imb .hw-fit > button { flex: none; white-space: nowrap; }
+/* Carry over under the slot line's pieces (inventory/carry.js): the piece's Traits, what it destroys and the work, then one row a base */
+/* a piece's row and a base's row keep the name readable: the presses stand together, at the right, and drop under the name when the
+   column is narrow (three presses beside a 36 px icon left the name a word a line) */
+.hw-piece-fits .hw-fit, .hw-carry-to .hw-fit { flex-wrap: wrap; row-gap: 4px; padding: 4px 0; }
+.hw-piece-fits .hw-fit-name, .hw-carry-to .hw-fit-name { flex: 1 1 170px; }
+.hw-fit-acts { display: flex; gap: 6px; margin-left: auto; }
+.hw-carry { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line-soft); }
+.hw-carry[hidden] { display: none; }
+.hw-carry-head { margin: 0 2px 2px; font-size: var(--t-small); font-weight: 700; color: var(--ink); }
+.hw-carry-sub { margin: 0 2px 4px; font-size: var(--t-micro); color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── Storage (src/shell/windows/storage.js): the same pockets, TWO CONTAINERS SIDE BY SIDE (UI audit 2026-11-18 #4) ──
    The search and the kinds over both; the storage's head and well at the left, the bag's at the right, the wells starting on one line
@@ -507,9 +534,18 @@
 .hw-tiers { display: none; align-items: center; gap: 8px; }
 .hw-tiers.is-on { display: flex; }
 .hw-tiers .hh-seg { min-height: 36px; padding: 0 12px; }
-/* THE RISK on a Danger scale ground (company-pane.js stanceHtml): its name beside the pick, and its two lines as quiet as the tier's note. */
-.hw-stance { margin: 4px 0 0; }
-.hw-stance-note, .hw-stance-depth, .hw-stance-gold { margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
+/* THE RISK on a Danger scale ground (company-pane.js stanceHtml), BESIDE ENTER (hunts.js: the page's foot; newcomer audit 2026-12-05, under Packs
+   it sat below the page's fold): its name and the pick on Enter's own row, then its line and the depth beside it, and what Bold costs, as quiet as
+   the tier's note. Its parts are the foot's own items (contents), and the hour's estimate stays off the foot (the window's head says the advised
+   ground's), so the page keeps its room (AW-93 at 1024x768; a phone keeps the pick, its line and Bold's: the phone query) */
+.hw-stance { display: contents; }
+.hw-stance[hidden] { display: none; }
+.hw-stance > * { flex: 1 0 100%; order: 2; margin: 0; }
+.hw-hd-foot .hw-stance > :is(h4, .hw-tiers) { flex: none; order: 0; margin: 0; }
+.hw-stance-note, .hw-stance-depth, .hw-stance-gold { font-size: var(--t-micro); color: var(--ink-2); }
+.hw-stance > :is(.hw-stance-note, .hw-stance-depth) { flex: 0 1 auto; }
+.hw-stance-note { margin-right: 16px; }
+.hw-hd-foot .hw-stance-gold { display: none; }
 .hw-stance-note:empty, .hw-stance-depth:empty, .hw-stance-gold:empty { display: none; }
 .hw-hunt-pack { margin: 8px 0 0; font-size: var(--t-micro); color: var(--ink-2); }
 .hw-hunt-pack:empty { display: none; }
@@ -592,12 +628,12 @@
 }
 /* A keyed hall (boss-hall-pane.js): the door first, then what wins under it, a step apart from the press. */
 .hw-hall-bars { margin-top: var(--gap); }
-.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
+.hw-hd-foot { flex: none; margin-top: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 18px 8px; border-top: 2px solid var(--steel-sep); background: var(--bg-1); }
 .hw-hd-foot .hh-intent-msg { flex: 1; min-width: 0; margin: 0; }
 .hw-enter-why { flex: 1; min-width: 0; margin: 0; font-size: var(--t-small); color: var(--ink); }
 .hw-enter-why:empty { display: none; }
 /* A message or a block reason takes its own row above the buttons, never squeezed to a word a line beside them (play pass 11-28). */
-.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; }
+.hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }
 .hw-hd-foot [data-hs-act="leave-party"] { flex: none; }
 .hw-hd-foot [data-hs-act="leave-party"][hidden] { display: none; }
 .hw-hd-foot .hw-primary { flex: none; margin-left: auto; min-height: 44px; padding: 0 16px 0 20px; font-size: var(--t-body); letter-spacing: .1em; }
@@ -646,7 +682,6 @@
 .hw-trade { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .hw-trade-list { min-height: 0; overflow-y: auto; }
 .hs-win .hw-trade > .hh-intent-msg:not(:empty) { position: static; flex: none; }
-.hw-trade .hw-work-now { margin: 0 0 8px; }
 /* a trade whose XP is not inside the Level the server says draws no bar (skills.js tradeProgress): the XP alone, the row's shape kept */
 .hw-skill.is-nobar .hw-skill-bar { visibility: hidden; }
 /* A count the server's engine has done and not yet paid reads as pending, never as a control (the hunt analyzer's skill line): italic in a
@@ -820,8 +855,12 @@
   .hw-store-well { min-height: 0; overflow: visible; }
   .hw-store > .hw-store-do { margin-top: 6px; padding-top: 0; border-top: 0; }
   .hw-store > .hw-store-bankhead { margin-top: 14px; }
-  .hw-shop > .hw-tabs { top: -8px; margin-top: -8px; padding-top: 8px; }   /* the sheet's body padding */
-  .hw-sell-ask { top: 40px; }
+  /* THE ANSWER UNDER THE LIST, NEVER OVER A ROW (fast-forward playtest 2026-12-06, 750x342: "Paid 8 gp." stuck to the sheet's foot lay over
+     the next Buy): the tabs and the purse stand, the shown pane scrolls between them and the answer, as Work's Jobs list does. */
+  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }
+  .hw-shop { flex: 1; min-height: 0; display: flex; flex-flow: column; }
+  .hw-shop > .hw-pane { min-height: 0; overflow-y: auto; }
+  .hw-sell-ask { top: 0; }
   /* A Shop row on the half-wide sheet: the icon and name on one line, the count and the price under them (the name had 23 px and read "C…"). */
   .hw-shop .hw-line { flex-wrap: wrap; justify-content: flex-end; }
   .hw-shop .hw-line-name { flex: 1 1 calc(100% - 52px); }
@@ -859,8 +898,10 @@
   [data-hs-win="inventory"] .hw-inv-foot > .hw-capacity { flex-basis: 100%; }
   /* ...and that foot sticks to the sheet's bottom edge (phone audit 2026-11-29 PH1: Dispatch loot stood at y 495 on a 423 px screen, under
      the bag): the gold and Dispatch loot in reach as the sheet opens, the bag scrolling under them. In a hunt the sheet ends above the bar,
-     too short to give a picked item's Equip room beside a stuck foot, and Dispatch loot works in town only, so there it scrolls with the bag. */
-  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
+     too short to give a picked item's Equip room beside a stuck foot, and Dispatch loot works in town only, so there it scrolls with the bag.
+     A picked item's line takes the foot's place (fast-forward playtest 2026-12-06, 750x342: the two stuck on one edge, Dispatch loot on top
+     took Equip's press); the foot waits at the bag's end. */
+  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }
   [data-hs-win="inventory"] .hw-inv-head > .hw-tabs { margin-bottom: 8px; }
   [data-hs-win="inventory"] .hw-inv-head > .hw-find { margin-bottom: 6px; }
   .hw-tab { min-height: 36px; }
@@ -908,10 +949,18 @@
   .hw-hd-name { font-size: var(--t-h2); }
   /* A refusal gets the foot's width, on its own line over the press (panel 2026-11-01: one word per line in 45 px): the rule
      outside this query does it at every size since the play pass of 11-28, so the sheet keeps only its own padding. */
-  .hw-hd-foot { flex-wrap: wrap; gap: 8px; padding: 6px 12px 8px; }
+  .hw-hd-foot { flex-wrap: wrap; gap: 4px 8px; padding: 6px 12px 8px; }
   /* THE CREATURES IN VIEW AS THE PAGE OPENS (QA pass 11, 844x390: an "Enemies" with none under it): the two presses share a line, the ground's
      players and who hunts it another, and a creature's words stand beside it */
   .hw-hd-foot .hw-primary { padding: 0 12px; letter-spacing: .05em; }
+  /* the Risk row beside Enter keeps the pick, its line and what Bold costs on Enter's row: its head (the group still named for a reader, as the
+     hall's row) and the depth give the ground's page its room (PH-25, PH-40) */
+  .hw-hd-foot .hw-stance-depth, .hw-hd-foot .hw-stance > h4 { display: none; }
+  .hw-hd-foot .hw-tiers .hh-seg { padding: 0 4px; }
+  /* ...the pick and Enter share the first row, Set as next hunt the next, the lines under them */
+  .hw-hd-foot .hw-plan-here { order: 1; }
+  /* ...and on Bold what a death takes stands for its line ("Can die"), one line, so a keyed hall's press stays in view (PH-32) */
+  .hw-stance:has(.hw-stance-die:not([hidden])) .hw-stance-note { display: none; }
   .hw-hd-head { display: flex; flex-wrap: wrap; column-gap: 12px; }
   .hw-hd-head > :not(.hw-hd-who, .hw-hd-near), .hw-hd-near:has(li) { flex: 1 0 100%; }
   .hw-hd-head > .hw-hd-near { margin: 0; }

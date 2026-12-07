@@ -151,12 +151,15 @@ const UNSHADED = Object.freeze([...UNLIFTED, 'water']);
    darker greens, so a grassy floor can dim without leaving the vegetation family */
 const SHADES_INTO = Object.freeze({ moss: 'leaf' });
 const lumHex = (h) => { const [r, g, b] = hexRgb(h); return 0.2126 * LIN[r] + 0.7152 * LIN[g] + 0.0722 * LIN[b]; };
+/* `steps` is a number (every shadeable ramp) or { ramp: steps } (only those ramps: Wickstead's flagstone floor, the brightest
+   thing on its screen, steps its stone down and leaves its grass; lane/hunt-polish 12-06) */
 export function shadeGround(img, steps) {
   const at = {};
   for (const [name, ramp] of Object.entries(RAMPS)) {
+    const n = typeof steps === 'number' ? steps : (steps && Number.isInteger(steps[name]) ? steps[name] : 0);
     const into = SHADES_INTO[name] ? RAMPS[SHADES_INTO[name]].filter((c) => lumHex(c) < lumHex(ramp[0])) : [];
     const chain = [...into, ...ramp];
-    ramp.forEach((c, k) => { at[c] = UNSHADED.includes(name) ? c : chain[Math.max(0, into.length + k - steps)]; });
+    ramp.forEach((c, k) => { at[c] = UNSHADED.includes(name) ? c : chain[Math.max(0, into.length + k - n)]; });
   }
   const out = createImage(img.width, img.height);
   out.data.set(img.data);

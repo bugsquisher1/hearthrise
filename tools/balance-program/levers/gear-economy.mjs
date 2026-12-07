@@ -105,15 +105,15 @@ export const GEAR_ECONOMY = [
     range: 'rank 1 to rank 3 under a third of a tier; the cap at least rank 3 and at most a tier; shares inside (0, 1000) (GS-3)',
     touches: 'how much a Rare is worth over a plain piece, and how far a lucky kit can run from an unlucky one', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the Trait budget']], testReads: ['GEAR_STEPS'],
-    perturb: NP('not-built', 'no roller or fight reads Traits until wave 4 (V7 sizes them on the engine)'),
+    perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: the Lab plays them with v1-climb --traits (trait-depth/v7, V7)'),
     ev: 'STATED (04 section 10: 6 steps of spread on a 20-step tier)' }),
   L('gear.traits', 'equipment', 'content', 'Traits: the rule, its condition and its source', {
     rows: rows('the 40 Traits (when values, slot, source, key; lane/traits-20)', [home(TR + '#TRAITS', 'keys')]),
     def: 'each Trait raises offense, defense or heal by its rank\'s steps while its `when` (a bar condition) holds; it rolls on its source ground',
     range: 'a `when` value inside its condition\'s picker (GS-4); never the always-true condition',
-    touches: 'which hero wants which Rare on which ground (hidden until wave 4)', out: [...KILL, ...SURVIVE], f: [],
+    touches: 'which hero wants which Rare on which ground (live in v0.3.0: the 15 of the open grounds)', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-4 and GS-5 the rows']], testReads: ['TRAITS'],
-    perturb: NP('not-built', 'hidden: nothing rolls or plays them'),
+    perturb: NP('not-in-runs', 'live in v0.3.0, the 15 of the open grounds roll as Rares (1136-arm-traits.sql); the matrix cells wear none: v1-climb --traits plays them'),
     ev: 'STATED (Tyler picked all 40 of 14-trait-candidates.md, 2026-11-22)' }),
   L('gear.signatures', 'equipment', 'content', 'Signatures: each named piece\'s one rule, as reaction rows', {
     rows: rows('the Signatures (a reaction row each: its line, size, clock, boon time and strength, cap, reach and cut, its count of moments `every`; a rune it saves every `saves.every` casts; a stack cap raised by `stackPlus.n`; lane/signatures-sample, lane/signatures-batch-2, lane/signatures-batch-3; lane/signatures-batch-4: the cost of a cast `costs` (its `every`, `aboveHpPm`, `belowManaPm`, `ms`, `clockMs`), an aura `aura` (its `takenPm`, `regenPm` or `healPm`, its reach `r` and line `belowPm`), a saved shot `saves.every`, the clock of a fall-back save `save.clockMs`; lane/signatures-batch-5: a count floor `min`, the reach to the moment hero `within`, a standing raise on one family of casts `raise.pm`)', [home('src/data/signatures.js#SIGNATURES', 'keys')]),
@@ -131,7 +131,7 @@ export const GEAR_ECONOMY = [
     range: 'each rung inside its band (rare 30 to 60, very rare 300 to 600, signature 30 to 60: DF-3); depth x1 to x3; top rank 400 to 600 of 1000 capped 650 to 900 (21 section 1.2)',
     touches: 'hours to a first Trait piece (p10 / p50 / p90), the Trait pieces in the market, the flame\'s worth', out: [], f: [],
     tests: [['tests/drop-formula.mjs', 'DF-3 the ladder, DF-4 the roller, DF-5 the settle']], testReads: ['DROP_HOURS'],
-    perturb: NP('not-built', 'dark: GEAR_STEPS.traitsLive false, nothing hands the settle a roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
+    perturb: NP('not-in-runs', 'live in v0.3.0, Rares only (DROP_HOURS.rolls; 1136-arm-traits.sql): the matrix cells hand the settle no roll (tools/balance-program/redesign/drops/first-trait.mjs reads the roller alone)'),
     ev: 'STATED (09-crafting 5.6 and 13-market 3.2: 40 and 400; 15: 30 to 60; 12-targets 3.3: x1 to x3; 21 D-4: the top rank)' }),
   L('gear.trait-trade', 'equipment', 'global', 'A trade Trait\'s gain, and the percents a Trait card shows', {
     at: [at(GS, 'tradeSteps: Object.freeze([7, 13, 18]),'), at(GS, 'shownPct: Object.freeze({ rank: Object.freeze([1.5, 2.5, 3.5]), tradeGain: Object.freeze([2.5, 4.5, 6.5]) }),')],
@@ -139,7 +139,7 @@ export const GEAR_ECONOMY = [
     range: 'gain over its cost, net at most one rank, rank 3 gain at most conditionalStepsMax; a shown percent within 0.25 of its steps at powerStep (GS-3)',
     touches: 'how much a risk/reward Trait pays against what it costs, and what the card says', out: [...KILL, ...SURVIVE], f: [],
     tests: [['tests/gear-steps.mjs', 'GS-3 the trade and the shown percents']], testReads: ['GEAR_STEPS'],
-    perturb: NP('not-built', 'hidden: nothing rolls or plays Traits until wave 4'),
+    perturb: NP('not-in-runs', 'live in v0.3.0 (1136-arm-traits.sql); the matrix cells wear no Trait: v1-climb --traits plays the trade'),
     ev: 'STATED (the Coordinator 2026-11-22: +2.5 / 4.5 / 6.5% gain, clean percents on the card)' }),
   L('gear.ground-tier', 'equipment', 'archetype', 'The base tier a scale ground drops', {
     at: [at('src/data/danger.js', "gearLevel: tierLevel(3), ladderTier: 4, traits: traitPool('muster_barrows'),")],
@@ -263,13 +263,13 @@ export const GEAR_ECONOMY = [
     perturb: NP('not-built', 'the verb waits for trait_pieces (wave 4)'),
     ev: 'STATED (21 section 2.3)' }),
   L('loot.pity', 'rare-drops', 'global', 'Personal loot pity: growth and the base share', {
-    at: [at('src/data/party.js', '  pityGrowPm: 4000,'), at('src/data/party.js', '  pityBasePm: 438,')],
+    at: [at('src/data/party.js', '  pityGrowPm: 8000,'), at('src/data/party.js', '  pityBasePm: 341,')],
     def: 'a hero rolls at p0 x (1 + grow x x), x the sum of p0 over its misses since its last find, p0 = p x base; base is the mean of exp(-x - grow x^2 / 2), so the long-run rate is the stated one',
     range: 'grow so the 90th percentile of rolls to a find is under 2x the mean (L2); base follows grow',
     touches: 'how even the Rares a hero finds are', out: GOLD, f: [],
     tests: [['tests/personal-loot.mjs', 'PL-1 to PL-5: no flood, the stated rate, p90 under 2x, the integral, both paths']], testReads: ['PERSONAL_LOOT'],
-    perturb: NP('not-built', 'the roller is lane/drop-formula\'s; the switch personal_loot is off'),
-    ev: 'COMPUTED (the integral; L2 owed)' }),
+    perturb: NP('not-in-runs', 'lit by 1140-arm-personal-loot.sql; the matrix reads no Trait find: first-trait.mjs, hero-week.mjs and pity-curve.mjs play it'),
+    ev: 'MEASURED (21 section 9.4, lane/personal-loot-live 2026-12-05: L2 p90 / mean 1.89 computed and 1.82 to 1.94 over 90 first-trait cells on five grounds, 4000 / 438 read 1.87 to 2.02; bank and spend 0.98 to 1.00 of stated)' }),
 
   /* ── 16. IMBUEMENT EFFECTS ─────────────────────────────────────────────────────────────────────────────────────────────────── */
   L('imbue.parts', 'imbuements', 'content', 'Imbuement parts', {
@@ -403,7 +403,7 @@ export const GEAR_ECONOMY = [
     ev: 'CONFIRMED (read)' }),
   L('party.positioning', 'party', 'archetype', 'Where heroes stand and how they move', {
     at: [at('src/data/rule-subjects.js', 'export const HERO_DISTANCE = '), at('src/data/hunt-roles.js', 'export const KITE = ')],
-    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count')]),
+    rows: rows('the role AI\'s geometry', [home('src/data/rule-subjects.js#ROLE_DEFAULTS', 'count'), home('src/data/hunt-roles.js#SPOT', 'count'), home('src/data/hunt-roles.js#SURROUND', 'count'), home('src/data/hunt-roles.js#OPEN_GROUND', 'count'), home('src/data/hunt-roles.js#AI_REPATH_MS', 'count'), home('src/core/hunt/roles.js#BOX_ROOM', 'count'), home('src/core/hunt/roles.js#ROOM_MAX', 'count'), home('src/core/hunt/roles.js#tankPos', 'count'), home('src/core/hunt/roles.js#plantOpen', 'count'), home('src/core/hunt/roles.js#inBand', 'count'), home('src/core/hunt/roles.js#rangedPos', 'count')]),
     def: 'a back hero keeps 3 (ranger), 5 (healer) or 6 (mage) tiles behind, 1..8 allowed; a kiter looks 5 tiles for a spot; the tank holds a room\'s box; repaths every 0.5 to 1.5 s',
     range: 'tiles and ms; HERO_DISTANCE 1..8',
     touches: 'who a pack and a shooter reach, so who takes damage', out: SURVIVE, f: ['C-TARGET', 'E12'],
@@ -785,12 +785,12 @@ export const GEAR_ECONOMY = [
     perturb: NP('harness-fixed', 'a cell carries no companion'),
     flags: [flag('contradictory', 'Added after the +20% permanent cap, on its own curve', '44 P-X27, HYPOTHESIS')],
     ev: 'CONFIRMED (read)' }),
-  L('econ.hearth', 'economy', 'content', 'The Hearth: fuels and burns', {
-    at: [at('src/data/hearth.js', 'export const HEARTH_FUELS'), at('src/data/core-model.js', 'export const FLAME_FUEL = ')],
-    rows: rows('fuel values and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
-    def: 'burning bones and named fuels trains Inner Flame (15.6 XP a bone, recipe XP 40 x 0.39)',
+  L('econ.hearth', 'economy', 'content', 'The Hearth: named fuels and their burn', {
+    at: [at('src/data/hearth.js', 'export const NAMED_FUELS'), at('src/data/hearth.js', 'export const HEARTH_RULE = ')],
+    rows: rows('named fuel burns and the burn rule', [home('src/data/hearth.js#NAMED_FUELS', 'keys'), home('src/data/hearth.js#HEARTH_RULE', 'count')]),
+    def: 'a named fuel colours the Great Hearth for its seconds (60 to 90), at most 20 a day a hero, a 600 s queue; it bursts a lit company flame. No skill trains there since the old Inner Flame skill retired (2026-12-05)',
     range: 'whole',
-    touches: 'Inner Flame, so regeneration', out: [], f: ['P12'],
+    touches: 'the Hearth\'s fire colour and a company flame\'s burst', out: [], f: ['P12'],
     perturb: NP('outside-hunt'),
     ev: 'CONFIRMED (read)' }),
   L('econ.clans', 'economy', 'global', 'Founding a clan', {

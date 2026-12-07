@@ -14,10 +14,6 @@ export const WORK_TEXT = Object.freeze({
   works_give_all: 'Give all {gold}',
   works_give_needed: 'Give the {gold} it still needs',
   works_give_left_today: 'Give the {gold} left today',
-  /* The bag's line for a run of fuel (windows/inventory/bury.js buryLine): a counted run says what it has to go, never the stock behind it
-     ("Fueling the Great Hearth with Bones: 1 to go" for one Bone fed, live v0.2.135 read "2,529 Bones left"). */
-  run_to_go: '{n} to go',
-  now_left: '{n} left',
   /* THE COMPANY'S TRADES AND THE HERO'S WORK DAY (1059-company-trades.sql; Tyler 2026-11-22): the ledger's Levels are the company's,
      and each hero's town work stops for the day at its cap (the `work_day` section, as of the server's last settle). */
   company_trades: 'Trade Levels shared by all heroes',
@@ -44,11 +40,6 @@ export const WORK_TEXT = Object.freeze({
   rule_setting: 'Saving…',
   rule_on: 'Buys up to {n} a day',
   rule_off_done: 'Daily buying off',
-  /* A RUN OF FUEL THAT ENDED IN VIEW (src/shell/town-news.js): a counted run's burned count, the server's, then the skill's level as a label */
-  done_fuel: '{name}: {count} {item} burned in the Great Hearth',
-  /* ...a run until the stack was gone: the server keeps no count of it */
-  done_fuel_out: '{name}: {item} burned up in the Great Hearth',
-  done_level: '{skill} {level}',
   /* A skill ledger's unlock line (src/shell/windows/skills.js unlockLine, the Character sheet's combat skills too): the first thing
      the next level opens, and how many more it opens (all of them, with their kinds, are the line's tooltip). */
   skill_next: 'Lv {level}: {name}',
@@ -91,6 +82,9 @@ export const WORK_TEXT = Object.freeze({
   job_quote_kit_free: 'Makes about {made} {item} ({hunt} of hunting) · {hours}',
   /* the shut rows past each trade's next unlock, and the rows whose ground is far above every hero, folded (QA passes 8 and 9) */
   jobs_more: '{n} more jobs to unlock',
+  /* a job's line in the Jobs list (work-jobs.js pickWords): the running job's, and an open job that costs nothing */
+  jobs_working: 'Working',
+  jobs_free: 'Free',
   /* the time counts the blocks the standing work rule will buy (1109 rule_ms) */
   job_quote_rule: 'With daily blocks',
   /* the time left fits no try of this job (1109 work_cap need_ms) */
@@ -143,7 +137,6 @@ export const WORK_TEXT = Object.freeze({
   /* a member's start held by the party leader's job (QA pass 8): whose job it is and the way out */
   block_leader: 'Party leader {who} is working: {name} · Leave party to go alone',
   block_hunt: 'Leave the hunt first',
-  block_fuel: 'Stop fueling the Great Hearth first',
   block_busy: 'Stop the town work first',
   /* A JOB THAT ENDED ON ITS OWN, told once (src/shell/town-news.js, the server's result), and the away card's line (src/shell/away-work.js) */
   done_job: '{who}: {name} done · {made} {item} in Storage · +{xp} {trade} XP',
@@ -153,4 +146,12 @@ export const WORK_TEXT = Object.freeze({
   away_job_left: '{left} left',
   away_job_done: 'Job done',
   job_show: 'Show job',
+  /* a job's 'Why do this?' (src/shell/windows/work-why.js): the plain reason, then the numbers */
+  why_head: 'Why do this?',
+  why_cost: 'Your cost: {cost} per 100',
+  why_cost_free: 'Your cost: no gold, just work time',
+  why_shop: 'Shop price: {price} per 100',
+  why_bid: 'The shop pays {price} per 100',
+  why_feeds: 'Used for: {list}',
+  why_hunt: '100 covers about {hunt} of hunting',
 });

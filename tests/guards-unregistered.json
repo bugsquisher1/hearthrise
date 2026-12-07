@@ -79,6 +79,26 @@
         "runner": "by hand: node tests/bag-expand-world.mjs --shots DIR"
       }
     },
+    "temper-pane-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Shop's Services with the temper_steps switch dark, then planted on, a Level 40 hero's rank asked and bought, the slots short of salts, a reload. Slow by nature; the rules are mutation-proven in CI by tests/temper-pane.mjs.",
+      "owner": "systems-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/temper-pane-world.mjs --shots DIR"
+      }
+    },
+    "slot-doors-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the town boots without the Imbue block or the Carry over panel, then each comes through its door (src/shell/windows/inventory/slot-doors.js) when a slot line asks. Slow by nature; that they stay off the boot path is held in CI by tests/module-preload.mjs MP-7 and tools/build-site.mjs SITE-10.",
+      "owner": "systems-engineer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/slot-doors-world.mjs --shots DIR"
+      }
+    },
     "hero-colors-world.mjs": {
       "reason": "a manual walk of the real game on tools/qa/local-world.mjs: creation, the Outfit tab, a paid save, a second account seeing it, a reload, a stale price, the cap, a hunting hero. Slow by nature; the rules are mutation-proven in CI by tests/hero-colors.mjs.",
       "owner": "systems-engineer",
@@ -196,6 +216,16 @@
         "asserts": true,
         "selftest": false,
         "runner": "by hand: node tests/day-skip-world.mjs --shots DIR"
+      }
+    },
+    "work-board-world.mjs": {
+      "reason": "A MANUAL WALK, like `node tools/qa/local-world.mjs smoke`: a fresh account opens the Work window on the real play.html and hr-accrue engine over the replayed chain, picks a category and a job and starts it, and measures the Jobs board at 1280x720 and 922x423 (one scroll region, Start in view, scroll kept through the envelope). WB-DATA plants its own category gap.",
+      "owner": "art-director",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": true,
+        "runner": "by hand: node tests/work-board-world.mjs --shots DIR"
       }
     }
   },

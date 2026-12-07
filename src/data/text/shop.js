@@ -18,7 +18,8 @@ export const SHOP_TEXT = Object.freeze({
   def_heavy: 'Absorb',
   def_medium: 'Dodge',
   def_light: 'Ward',
-  /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off. */
+  /* Built but switched off (audit 2026-11-29b B-07: no reason was given): trading stays off until the pre-launch security review signs it off.
+     The player is told it is coming and that their listings are safe, never the team's review (newcomer audit 2026-12-05, CLAUDE.md §10). */
   /* A paid Blessing asks first (audit 2026-11-29b B-10), the price the server quotes now. Bless all names the next tier's price only:
      each later tier is priced by the server as it is bought. */
   bless_confirm_label: 'Confirm the Blessing',
@@ -26,7 +27,7 @@ export const SHOP_TEXT = Object.freeze({
   market_buy_confirm: 'Confirm: {count} for {price}',
   market_buy_ask: 'Buy {count} {name} for {price}?',
   market_buy_ask_left: 'Buy {count} {name} for {price}? Left after: {left}',
-  market_paused_line: 'Trading paused for security review, listings safe',
+  market_paused_line: 'Trading paused · Back soon · Listings safe',
   bless_ask: 'Buy {name} for {price}? · Used up on death',
   bless_all_ask: 'Bless all? {cost} · Used up on death',
   /* {cost}: free is said as the row says it (QA pass 10 F4: "Next costs 0 gp" under "Bless for free") */
@@ -35,7 +36,7 @@ export const SHOP_TEXT = Object.freeze({
   bless_cost_free: 'Free',
   bless_cost_next_free: 'Next is free · Each priced when bought',
   market_closed_head: 'Trading paused',
-  market_closed_body: 'Security review before launch · Listings safe (take them back in My listings)',
+  market_closed_body: 'Back soon · Listings safe (take them back in My listings)',
   /* Open, with nothing for sale: what goes here and how to put something up. */
   market_empty_head: 'The scales are empty',
   market_empty_body: 'No listings yet · List items from your bag or Storage',
@@ -87,6 +88,33 @@ export const SHOP_TEXT = Object.freeze({
   block_quote_short: '+{hours} for {price} · Need {short} more · Blocks today: {n} of {max}',
   block_full: 'Full day of stamina banked',
   block_used: 'All {max} blocks bought today · Resets 00:00 UTC',
+  /* THE BUY TAB'S GOAL LINE (12-targets 26.5 SG-1; src/shell/next-buy.js shopGoals): its head over the next buy, and the next hunting block
+     while the purse holds it ({price}: the server's quote) */
+  goal_head: 'For your gold',
+  goal_block: 'Hunting block ({price})',
+  /* Temper in the Services tab (src/shell/windows/temper-pane.js; 21-flame-temper-imbue-loot.md 2.6, the `temper_steps` section): each worn
+     slot's rank, the next one's price as the server quotes it (the band's salts and a fee), and a re-seat on a higher tier. */
+  temper_head: 'Temper',
+  temper_note: 'Each rank: +1 item Level on the slot · Kept on a swap or sale',
+  temper_none: 'Wear gear to temper it',
+  temper_opens: 'Opens at Level {level}',
+  temper_status: '{slot} · Temper {rank} / {max} · Item Level {level}',
+  temper_status_plus: '{slot} · Temper {rank} / {max} · Item Level {level} (+{rank})',
+  temper_status_unseated: '{slot} · Temper {rank} / {max} · Not seated',
+  temper_next: 'Next: Temper {next} · +1 item Level',
+  temper_needs: 'Needs {kits} {kit} ({held} held)',
+  temper_next_at: 'Next rank at Level {level}',
+  temper_full: 'Fully tempered',
+  temper_seat_next: 'Re-seat: Temper {rank} counts again',
+  temper_kits_short: 'Need {more} more {kit}',
+  temper_press: 'Temper for {gold}',
+  temper_seat_press: 'Re-seat for {gold}',
+  temper_ask: 'Temper {slot} to {next}? · {kits} {kit} · {gold} · Gold left: {left}',
+  temper_seat_ask: 'Re-seat {slot} for {gold}? · Gold left: {left}',
+  temper_busy: 'Tempering…',
+  temper_seat_busy: 'Re-seating…',
+  temper_done: '{slot} tempered to {rank}',
+  temper_seat_done: '{slot} re-seated',
   /* the Sell tab's note, one label a part, each naming its sale (audit 2026-11-18 A14: two parts ran on with no stop between them) */
   spare_keeps: 'Sell spare gear: keeps worn, higher-tier and Rare pieces',
   sale_cap: 'Max {n} per sale',

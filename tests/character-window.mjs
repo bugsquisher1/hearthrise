@@ -155,7 +155,8 @@ async function openWin(page, key, id) {
     await page.waitForTimeout(160);
   }
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
+  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
 }
 
 /* The visible number lines of the Character tab: { label: value }. */
@@ -261,9 +262,10 @@ async function checks(overrides, shots) {
         /* CW-6b (Tyler 10-19: "Oak Wand (staff)"): a wand reads (wand), a staff (staff), a spellbook (spellbook). Gear is
            worn by the hero's LEVEL since 2026-10-24, so the Magic line names its runes (a supply keeps its skill) and the
            weapons are read off the Level unlocks the coach names ("What next": src/data/hunt-tutorial.js), each role's own. */
-        /* CW-6c Inner Flame's line says what it gives now, the Regeneration line's own number (lane/b-first-hour) */
+        /* CW-6c the old Inner Flame skill claims no recovery (1155-retire-old-flame-regen.sql: the regen reads no skill), even with the
+           sheet's Regeneration above the base (lane/cloud-company-flame; it read "Recovery +1.9%" from this sheet) */
         const flameNext = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Inner Flame/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').textContent : ''; });
-        if (!flameNext.startsWith('Recovery +1.9%')) fails.push('CW-6c the Inner Flame line does not say its recovery: ' + JSON.stringify(flameNext));
+        if (/Recovery/.test(flameNext)) fails.push('CW-6c the Inner Flame line still claims a recovery: ' + JSON.stringify(flameNext));
         /* the unlock line names one thing; every one, with its kind, is its tooltip (CW-10) */
         const magic = await page.evaluate(() => { const li = Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-skill')).find((x) => /^\s*Magic/.test(x.textContent)); return li ? li.querySelector('.hw-skill-next').getAttribute('title') || '' : ''; });
         if (!/\(rune for staves\)/.test(magic) || /\((wand|staff|spellbook)\)/.test(magic)) fails.push('CW-6 the Magic line does not name its runes alone: ' + JSON.stringify(magic));

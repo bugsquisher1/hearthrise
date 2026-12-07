@@ -8,11 +8,13 @@
 //
 // supabase/migrations/2027-02-10-playtest-open.sql is STAGED in
 // tests/schema-apply-order.json `excluded` (an exposure-widening operator
-// switch: a rebuilt database comes back CLOSED). So this guard replays the chain
-// with the game CLOSED, as production is today (keepClosed), and applies the
-// file itself, twice, inside one transaction per scenario that is rolled back.
+// switch). Since 1135-open-signups.sql (Tyler 2026-12-05) the chain lands OPEN,
+// so this guard replays it (keepClosed: no harness open), re-closes the game the
+// way an operator would, and applies the file itself, twice, inside one
+// transaction per scenario that is rolled back.
 //
-//   O-ORDER   the file is in `excluded`, not `order`, and the replayed chain lands CLOSED.
+//   O-ORDER   the file is in `excluded`, not `order`.
+//   O-LANDS   the replayed chain lands OPEN (1135); the scenario then re-closes it.
 //   O-CLOSED  before the flip a brand-new account (GoTrue's hook + insert, the profile
 //             trigger) is refused `hr_closed` by hr_load as `authenticated` (the control).
 //   O-APPLY   the file applies (its §2 self-check passes) and the flag reads open.
@@ -159,13 +161,21 @@ async function scenario(db, sql) {
   };
   await db.exec('begin');
   try {
-    /* O-CLOSED: the control. The chain lands closed and a new account meets the closed door. */
-    const flag0 = await one(db, "select enabled from public.hr_flags where key = 'closed_mode'");
+    /* O-LANDS: 1135-open-signups.sql (Tyler 2026-12-05, applied) is in the chain, so the replay lands OPEN. This file is the
+       operator's switch for a game that has been CLOSED again (1135: "the flag can be set back on to close again"), so the
+       scenario first runs that re-close, inside this rolled-back transaction, and proves the file opens it from there. */
+    const landed = await one(db, "select enabled from public.hr_flags where key = 'closed_mode'");
+    arm('O-LANDS', landed === false, 'the replayed chain lands OPEN (1135-open-signups.sql), and the scenario re-closes it to start',
+      `the replayed chain landed closed_mode ${landed}, want false (1135-open-signups.sql)`);
+    await db.query("update public.hr_flags set enabled = true where key = 'closed_mode'");
+
+    /* O-CLOSED: the control. Closed again, a new account meets the closed door. */
+    const flag0 =await one(db, "select enabled from public.hr_flags where key = 'closed_mode'");
     const a = U(1);
     const su = await signUp(db, a, IP(0), 0);
     const pre = await as(db, a, IP(0), 'select public.hr_load(0)');
     arm('O-CLOSED', flag0 === true && !su.hook?.error && su.profile === 1 && closedRefusal(pre),
-      'the replayed chain is CLOSED and a brand-new account (codeless sign-up admitted by the hook, profile written) '
+      'closed again, a brand-new account (codeless sign-up admitted by the hook, profile written) '
       + 'is refused `hr_closed` by hr_load',
       `the control did not hold: flag ${flag0}, sign-up ${js(su)}, hr_load ${js(pre).slice(0, 160)}`);
 

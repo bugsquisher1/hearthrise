@@ -21,8 +21,8 @@
 // (action-rules.js deathXpLoss) and its hunt ends `died` at its next boundary;
 // it walks home with full HP, as every end does (endMember). No knockout, no
 // falls, no resume. THE PARTY'S ONE RULE
-// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, died,
-// out of stamina or supplies ...) and the party says All come home (each
+// (1093-party-rule.sql): when a member's hunt ends for its OWN reason (left, out
+// of stamina or supplies ...; never a death or a full bag outside a boss room, ENDS_ALONE) and the party says All come home (each
 // hero.leaveTogether, the server's one value a party: its leader's line), every
 // other member standing in the world ends at its own next boundary,
 // `party_member_died` or `party_member_left`, paid for every swing up to it and
@@ -46,6 +46,7 @@
 
 import { COMBAT_BALANCE } from './combat.js';
 import { endReasonAt, deathXpLoss, modeDeathShare, staminaStep } from './action-rules.js';
+import { ENDS_ALONE } from '../data/hunt-sessions.js';
 import { createRng } from './rng.js';
 import { charLevelFromXp } from './xp.js';
 import { densityFor, partyPick } from '../data/hunt-grounds.js';
@@ -225,16 +226,15 @@ function die(m, f, out, share) {
   out.events.push(makeEvent('death', f.atMs, { monster: f.monster, xpLost }));
 }
 
-/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another
-   member's) is never a trigger, so two ticked heroes never send each other home in a loop; nor is any end of a
-   member the leader removed (a kick sends nobody home, Coordinator ruling 2026-10-23: hs.kicked, the server's
-   read). The cascade reaches each OTHER member standing in the world, or walking in and arriving by `at` (it
-   ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own at this
-   instant (`own`), once (the first trigger names the reason). The flagged member ends at its own next
-   boundary through END_ORDER. */
+/* THE PARTY'S ONE RULE (1093-party-rule.sql): `m`'s hunt ends `why` at the instant `at`. A cascaded end (another member's) is never a
+   trigger, so two ticked heroes never send each other home in a loop; nor is any end of a member the leader removed (a kick sends nobody
+   home, Coordinator ruling 2026-10-23: hs.kicked, the server's read), nor an end that is the hero's own (ENDS_ALONE: a full bag, a
+   death; lane/bag-full-party), except in a boss room (`room`: one fight). The cascade reaches each OTHER member standing in the world, or walking
+   in and arriving by `at` (it ends on arrival, before it joins), whose rule says All come home, that has not died and has no end of its own
+   at this instant (`own`), once (the first trigger names the reason). The flagged member ends at its next boundary through END_ORDER. */
 const CASCADE = Object.freeze(['party_member_died', 'party_member_left']);
-function cascadeFrom(m, why, members, own, at) {
-  if (!why || CASCADE.includes(why) || m.hs.kicked === true) return;
+function cascadeFrom(m, why, members, own, at, room) {
+  if (!why || CASCADE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;
   for (const o of members) {
     if (o === m || o.left || o.hs.died || o.hs.partyEnd || (own && own.has(o))) continue;
     if (o.unitId === null && !(o.hs.nextSwingAtMs <= at)) continue;
@@ -302,10 +302,10 @@ function lootStreams(ctx, sw) {
  *        against that monster (a basic swing's accuracy and weapon weakness), shotRolls?(row, ammo) (the same with
  *        the item a shot spent in the ammo slot: damage.js blow), fx, buffsAt?(atMs) (re-measures the timed
  *        buff queue the member's bonus reads, at each of its boundaries) }
- * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
+ * @param {{toMs: number, tickMs?: number, seed: (domain: string, index: number) => number, ground: any, grid: any, monsters?: any, items?: any, hearthfind?: any, xpMultOf?: any, sessionMode?: string, towerFloor?: number, traitDrops?: any, signatureDrops?: any, flameDrops?: any, personalLoot?: boolean}} ctx
  *        { toMs, tickMs (COMBAT_BALANCE.tickMs), seed(domain, index), ground, grid, monsters?, items? (the server's item catalogue: an attack item's footprint),
  *        hearthfind? (an indexed Hearthfind table; the catalogue's when absent), xpMultOf?(unitId),
- *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: DARK, nothing hands one while GEAR_STEPS.traitsLive is false),
+ *        traitDrops? (the server's Trait roll, src/core/trait-roll.js traitSwing: handed only on the server's trait_drops switch),
  *        personalLoot? (true: PERSONAL LOOT, each hero that took part in a kill rolls its own drops on its own stream, hunt-rewards.js
  *        payPersonal; the instance's own frozen rule, hr_hunt_instance_read `personal_loot`; absent, the party's one roll as before),
  *        flameDrops? (the Inner Flame's note of every Remains a hero picks up and when, hunt-settle.js flameDropsOf: handed only when
@@ -422,7 +422,7 @@ export function simulateHuntInstance(inst, ctx) {
       const why = endReasonAt(m.hs, atMs);
       if (why && !CASCADE.includes(why)) own.set(m, why);
     }
-    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs);
+    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs, !!room);
     // (1) Each member at this boundary: the end checks, then a paid interval.
     const here = [];
     for (const m of members) {
@@ -517,9 +517,9 @@ export function simulateHuntInstance(inst, ctx) {
       /* The rewards' own events (a party's rare roll) follow the swing's, on the server-only `r` stream. */
       /* A KEYED HALL'S BOSS pays his rows as the hall's DAILY PRIZE (boss-halls.js; hunt-rewards.js payPrize): the room names him. */
       const deaths = rewardSwing(byUnit, r.events, world, { rng: createRng(seedOf(ctx, 'r', sw)), monsters: play.monsters || ctx.monsters, tier: scale, ground: ctx.ground, hearthfind: ctx.hearthfind, call,
-        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e),
-        /* THE TRAIT ROLL (src/core/trait-roll.js), DARK: only on the scale and only when the server hands one (ctx.traitDrops; none while
-           GEAR_STEPS.traitsLive is false). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
+        ...(fullPay ? {} : { pay }), ...(room && room.kind === 'hall' ? { prize: room.monster } : {}), ...(train ? { train } : {}), emit: (e) => worldEvents.push(e), ...(ctx.signatureDrops && !train ? { signatureDrops: ctx.signatureDrops, sigStep: scale ? world.danger : null, sigStreamOf: (u) => createRng(seedOf(ctx, 'n:' + u, sw)) } : {}),
+        /* THE TRAIT ROLL (src/core/trait-roll.js): only on the scale and only when the server hands one (ctx.traitDrops, on its
+           trait_drops switch). Each hero's own stream for the swing, seed domain t:<unit> (action-rules.js SEED_DOMAIN) */
         ...(ctx.traitDrops && scale && !train ? { traitDrops: traitSwing(ctx.traitDrops, ctx.ground, world.danger, (u) => createRng(seedOf(ctx, 't:' + u, sw))) } : {}),
         /* PERSONAL LOOT (hunt-rewards.js payPersonal; the instance's frozen personal_loot, handed only by the server's read): each roller's
            own stream for the swing, seed domain l:<unit>, made the first time that hero rolls in it */
@@ -535,7 +535,7 @@ export function simulateHuntInstance(inst, ctx) {
         const o = out.get(m.key);
         if (!m.hs.died) o.deaths += 1;
         die(m, f, o, deathShare);
-        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs);
+        cascadeFrom(m, 'died', members, null, m.hs.nextSwingAtMs, !!room);
       }
       for (const [id, m] of byUnit) {
         const u = world.units.find((x) => x.id === id);
@@ -574,7 +574,7 @@ export function simulateHuntInstance(inst, ctx) {
     const why = endReasonAt(m.hs, m.hs.nextSwingAtMs);
     if (why && !CASCADE.includes(why)) ownNext.set(m, why);
   }
-  for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs);
+  for (const [m, why] of stamped) cascadeFrom(m, why, members, ownNext, m.hs.nextSwingAtMs, !!room);
   for (const m of members) {
     if (m.left || !(stamped.has(m) || m.hs.partyEnd)) continue;
     const next = m.hs.nextSwingAtMs;

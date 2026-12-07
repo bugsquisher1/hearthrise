@@ -88,6 +88,15 @@ export const TALLY_TEXT = Object.freeze({
   slot_gloves: 'Hands',
   slot_belt: 'Waist',
 
+  /* IN A PARTY (1177-tally-party.sql): the setting at her foot, and the card another hero's take raises. {who} took {task}; {why} the
+     reason this hero can't take it yet, in the refusal's own words. */
+  follow: 'Auto-accept the party leader\'s choices',
+  follow_on: 'Taking the leader\'s tasks',
+  follow_off: 'Asking about the leader\'s tasks',
+  ask: '{who} took {task}. Take it too?',
+  ask_why: '{who} took {task}. Take it too? ({why})',
+  ask_someone: 'Your party',
+
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',
   paid_for: { one: 'Tamsin paid for {count} task', other: 'Tamsin paid for {count} tasks' },

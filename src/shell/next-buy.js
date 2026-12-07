@@ -228,11 +228,12 @@ const SHELF = Object.freeze([roomRows, deedRows, chestRows, bagRows, dummyRows, 
  *   5. none covered: the nearest, the cheapest of them all, its words saying how much more it needs (the server's price less the server's purse)
  * @param {{ purse: number|null, equipment: object, skills: object|null, level: number|null, prefer?: string|null, chosen?: string|null, shop: {offers:{item:string,kind:string,price:number}[]}|null,
  *           dummy: object|null, home: object|null, bag: {id:string,qty:number}[]|null, bank: {id:string,qty:number}[]|null,
- *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null }} o
+ *           chests?: object|null, bagGrow?: object|null, refill?: object|null, pieces?: object|null, finds?: boolean }} o
  *        `equipment`: the worn set with the bag's own Equip upgrades already on (so a piece the bag holds is never bought);
  *        `chosen`: the weight picked at Tamsin's and `prefer`: preferredWeight's, as upgradePlan reads them; `chests`: home-sections.js chestsOf;
  *        `bagGrow`: item-sections.js bagExpandOf; `refill`: huntBlockOf, given only after a hunt out of stamina; `pieces`: the Trait pieces
- *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep
+ *        worn (piece-sections.js wornPiecesOf), so the Shop never names a plain piece over a Rare the steps keep; `finds: false` skips step 4
+ *        (the Shop's goal line names only what gold buys, shopGoals)
  * @returns {{ kind: string, title: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }|null}  `icon` an item's, else `glyph` (data/glyphs.js);
  *        `short`: the gold still needed, on a buy the purse does not cover yet
  */
@@ -248,19 +249,52 @@ export function nextBuy(o) {
   });
   fronts.sort((a, b) => (a.row.gold - b.row.gold) || (a.rank - b.rank));
   const covered = fronts.filter((f) => f.row.gold <= o.purse).map((f) => f.row);
-  const buy = covered.find((r) => !r.waits && r.kind !== 'refill') || covered.find((r) => r.waits) || findPiece(o) || findOffhand(o) || covered[0];
+  const buy = covered.find((r) => !r.waits && r.kind !== 'refill') || covered.find((r) => r.waits) || (o.finds === false ? null : findPiece(o) || findOffhand(o)) || covered[0];
   if (buy) return buy;
   if (!fronts.length) return null;
   const near = fronts[0].row, short = near.gold - o.purse;
   return Object.assign({}, near, { short, words: [near.words, t('summary.buy_need', { short: gold(short) })].filter(Boolean).join(' · ') });
 }
 
-/** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */
-export function nextBuyOf(cs, plan) {
+/* What nextBuy reads, from what the server sent (`plan`: the bag's own Equip upgrades, upgrade-line.js upgradeOf, put on first). */
+function inputsOf(cs, plan) {
   const eq = equipmentOf(cs) || {};
   const lv = levelOf(cs), tally = tallyOf(cs), s = settingsOf(cs), tr = trainingOf(cs), h = huntOf(cs);
-  return nextBuy({ purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
+  return { purse: goldOf(cs), equipment: Object.assign({}, eq, plan && plan.ops ? plan.ops : {}), skills: skillsOf(cs), level: lv ? lv.level : null,
     chosen: tally ? tally.weight : null, prefer: preferredWeight(tally ? tally.weight : null, eq, s ? s.role : null), shop: shopOf(cs), dummy: tr ? tr.dummy : null,
     home: homeOf(cs), bag: bagOf(cs), bank: bankOf(cs), chests: chestsOf(cs), bagGrow: bagExpandOf(cs), pieces: wornPiecesOf(cs),
-    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null });
+    refill: h && h.ended && h.endReason === 'stamina' ? huntBlockOf(cs) : null };
+}
+
+/** This character's next buy, from what the server sent. `plan`: the bag's own Equip upgrades (upgrade-line.js upgradeOf), put on first. */
+export function nextBuyOf(cs, plan) {
+  return nextBuy(inputsOf(cs, plan));
+}
+
+/* ── THE SHOP NAMES THE GOAL (12-targets 26.5 SG-1, the economy ruling of 2026-12-06; 26.3: the Buy tab "sells the starting band and names
+   none of the goals") ── The Buy tab opens with what the purse is for, above the gear, at most two rows, each with a Show press to where
+   it is bought:
+     buy    nextBuy's answer for GOLD: the same shelf and order as Back in town (a Shop piece, the room, deed, chest, bag rung or dummy skill
+            the purse covers, else the nearest with "Need N more"), never a find (a drop is not bought) and never the refill (its own row)
+     block  the next bought hunting block, only while the server sells one now and the purse holds its price
+   Labels, never sentences. DISPLAY ONLY: every price, rung and gate is the server's section; the press opens the window where the buy is
+   made (goto.js targetOf) and sends nothing, and the server prices it again there. */
+
+/**
+ * The Shop's goal rows, pure over the server's sections: nextBuy's inputs plus `block` (item-sections.js huntBlockOf). [] with no purse read.
+ * @returns {{ kind: string, title: string, words: string, icon: string|null, glyph?: string, place: object, short?: number }[]}
+ */
+export function shopGoals(o) {
+  if (!o || !Number.isSafeInteger(o.purse) || o.purse <= 0) return [];
+  const buy = nextBuy(Object.assign({}, o, { refill: null, finds: false }));
+  const q = o.block;
+  const block = q && q.available === true && Number.isSafeInteger(q.price) && q.price > 0 && q.price <= o.purse
+    ? { kind: 'block', title: t('shop.goal_block', { price: gold(q.price) }), words: t('summary.buy_refill_words', { time: hoursWords(q.blockMs) }),
+      icon: null, glyph: 'uiHourglass', place: { kind: 'services' } } : null;
+  return [buy, block].filter(Boolean);
+}
+
+/** This character's Shop goal rows, from what the server sent. `plan` as nextBuyOf's. */
+export function shopGoalsOf(cs, plan) {
+  return shopGoals(Object.assign(inputsOf(cs, plan), { block: huntBlockOf(cs) }));
 }

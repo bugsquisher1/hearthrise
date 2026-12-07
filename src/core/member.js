@@ -183,7 +183,7 @@ export function loadoutOf(equipment, items) {
 
 /* A member's vitals at its state NOW (src/core/vitals.js), into the state the engine reads. */
 function applyVitals(state, equipment, items) {
-  const v = vitalsOf({ levelXp: state.levelXp, skills: state.skills, equipment, items });
+  const v = vitalsOf({ levelXp: state.levelXp, equipment, items });
   state.playerMaxHp = Math.max(state.playerMaxHp || 0, v.maxHp);
   state.playerMaxMana = Math.max(state.playerMaxMana || 0, v.maxMana);
   state.regenPm = v.regenPm;
@@ -255,15 +255,14 @@ export function memberSide(mi, ctx) {
     return bagCap - used;
   };
   const fx = {
-    /* SKILL XP through the SHARED grant (perks, the carried remainder). A
-       Inner Flame level raises the regen rate from the next swing. */
+    /* SKILL XP through the SHARED grant (perks, the carried remainder). No skill moves a vital (the old Inner Flame regen is
+       retired, src/core/vitals.js), so a grant never re-reads them. */
     addXp(skillId, amt) {
       const before = Number(state.skills[skillId]) || 0;
       grantXp(state, skillId, amt, { bonus, authored: false });
       const applied = (Number(state.skills[skillId]) || 0) - before;
       if (applied > 0) xpGained[skillId] = (xpGained[skillId] || 0) + applied;
       hs.tally.xp[skillId] = (hs.tally.xp[skillId] || 0) + (Number(amt) || 0);
-      if (skillId === 'inner_flame' && applied > 0) applyVitals(state, equipment, items);
     },
     /* TRAINING'S FIXED RATE (src/core/hunt/training.js trainingTick; Tyler 2026-11-14, the same rate for every hero): skill XP through
        the same carry, with no XP perk, buff or pace dial, so an hour of training pays exactly src/data/training.js xpPerHour. */
@@ -429,6 +428,8 @@ export function memberSide(mi, ctx) {
         /* a borrow handed whole with its price (heroSetup `lentPm`, the Lab's seam): only on a hero handed one */
         ...(h.lentPm && typeof h.lentPm === 'object' ? { lentPm: h.lentPm } : {}),
         ...(h.talents && typeof h.talents === 'object' ? { talents: h.talents, discipline: h.discipline } : {}),
+        /* THE STANDING RULE the build plays through (src/core/talents.js standingBuild; hunt-spawn.js heroSetup `standing`): only while it is on */
+        ...(h.talents && typeof h.talents === 'object' && h.standing && typeof h.standing === 'object' ? { standing: h.standing } : {}),
         /* THE LEVEL ITS BAR WAS PLACED AT and its source (hunt-spawn.js heroAtLevel), only on a hero a Level decides */
         ...(Number.isInteger(h.barLevel) && h.barSource && typeof h.barSource === 'object' ? { barLevel: h.barLevel, barSource: h.barSource } : {}),
         /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js; hunt-spawn.js heroSetup): DARK, only on a hero handed them */

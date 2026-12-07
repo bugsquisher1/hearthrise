@@ -74,11 +74,16 @@ declare
     'clan_withdrawals', 'clan_work_labour', 'clan_work_orders', 'clans',
     'display_names', 'game_events', 'game_saves', 'hearth_flames', 'hearthfind_log', 'hearthfind_ordinal', 'hero_play_net',
     'hero_tally', 'hero_tally_claims', 'hero_tally_given', 'hero_tally_tasks',
+    /* Tamsin's tally in a party (1177-tally-party.sql): each hero's "Auto-accept the party leader's choices" and the cards its party
+       offered it (a card names the hero that took the task); both key on player_state, so they go in the same TRUNCATE */
+    'hero_party_follow', 'hero_tally_asks',
     'hr_character_sheets', 'hr_combat_xp_credit_log', 'hr_discord_gift_claims', 'hr_import_marker', 'hr_kill_credit_log',
     'hr_rate_counters', 'hr_rejections', 'hr_return_anchor',
     'hr_tick_enrolment', 'hr_tick_horizon_log', 'hr_tick_ownership', 'hr_tick_probe', 'hr_tick_shadow', 'hr_world_notices',
     /* a carry waiting for its horizon (1129-carry-horizon.sql, Security C-1): a wiped hero's pending carries go with its bag */
     'hunt_bag_pending',
+    /* a piece put on in a hunt, waiting for its horizon (1175-hunt-equip.sql): a wiped hero's pending pieces go with its bag */
+    'hunt_equip_pending',
     'hunt_bag', 'hunt_bests', 'hunt_density', 'hunt_instances', 'hunt_parties', 'hunt_party_invites', 'hunt_party_members',
     'hunt_session_events', 'hunt_session_tally', 'hunt_sessions', 'hunt_tick_lease',
     /* the last viewed ask's numbers of a hero's hunt (1060-watched-stamp.sql): its away card's baseline, gone with the hunts it marks */
@@ -222,7 +227,12 @@ declare
     /* the Trait-piece catalogue (1071-trait-pieces-catalogue.generated.sql): the rules, the Traits, each ground's ranks, depths and bases */
     'hr_piece_rules', 'hr_piece_traits', 'hr_piece_fixed', 'hr_piece_grounds', 'hr_piece_depths', 'hr_piece_bases', 'hr_piece_signatures',
     /* the store's price for a Trait piece (1072-piece-verbs-catalogue.generated.sql) */
-    'hr_piece_value_rules', 'hr_piece_value_hours'];
+    'hr_piece_value_rules', 'hr_piece_value_hours',
+    /* carry-over's tier rule, slots and each home ground's parts (1143-carry-over-catalogue.generated.sql) */
+    'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
+    /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
+       (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
+    'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

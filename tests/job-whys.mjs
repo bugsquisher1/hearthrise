@@ -1,0 +1,95 @@
+#!/usr/bin/env node
+// ════════════════════════════════════════════════════════════════════════
+// tests/job-whys.mjs — EVERY TOWN JOB SAYS WHY, IN PLAIN WORDS, WITH THE SERVER'S NUMBERS (lane/work-tab, Tyler 2026-12-06).
+//
+//   node tests/job-whys.mjs              the guard
+//   node tests/job-whys.mjs --selftest   the proof: each planted fault must turn its arm red
+//
+//   JW-ROWS   every job the server can run (src/core/trades.js jobRecipes, the catalogue hr_trade_recipes is generated from) has a row in
+//             src/data/job-whys.js, and no row names a kind no job has
+//   JW-VOICE  each row is one or two plain sentences: no semicolon, em dash or colon, none of the hype words, under 160 characters
+//   JW-FACTS  the card's numbers are the server's: the cost per 100 is the quote's fee over the goods it makes, the shop's price and bid
+//             come from the envelope (pricesOf: the store's price a use, the shop's bid), "Used for" names the jobs that take the goods, and the fold folds at the third finished job
+//   JW-NUMS   no row names a count or a duration (a digit, an hour, a minute, a batch's reach): the card computes those (work-why.js)
+//   JW-WORDS  every trade sits in exactly one category of src/data/work-categories.js, ids unique, every row labelled
+// mutant-anchors: none — every --selftest plant transforms an in-memory copy of the rows or the inputs, never a file
+// ci-step: client-guards | Job whys - every town job says why, plainly, with the server's numbers
+// ci-run: node tests/job-whys.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/job-whys.mjs --selftest
+// ════════════════════════════════════════════════════════════════════════
+import { JOB_WHYS, jobWhyKey } from '../src/data/job-whys.js';
+import { jobRecipes } from '../src/core/trades.js';
+import { WORK_CATEGORIES } from '../src/data/work-categories.js';
+import { TRADES } from '../src/data/trades.js';
+
+/** The faults in the category rows: [] when every trade sits in exactly one category and every id is unique. */
+function categoryFaults(cats = WORK_CATEGORIES, trades = TRADES) {
+  const out = [], seen = new Map(), ids = new Set();
+  for (const c of cats) {
+    if (!/^[a-z]+$/.test(c.id) || ids.has(c.id)) out.push('bad or repeated id ' + c.id);
+    ids.add(c.id);
+    if (typeof c.label !== 'string' || !c.label) out.push(c.id + ' has no label');
+    for (const t of c.trades) {
+      if (!trades[t]) out.push(c.id + ' names no trade ' + t);
+      if (seen.has(t)) out.push(t + ' sits in ' + seen.get(t) + ' and ' + c.id);
+      seen.set(t, c.id);
+    }
+  }
+  for (const t of Object.keys(trades)) if (!seen.has(t)) out.push(t + ' sits in no category');
+  return out;
+}
+const NUMS = /[0-9]|(^|[^a-z])(one|two|three|four|five|ten|dozen|hundred|hours?|minutes?|days?)([^a-z]|$)/i;
+import { whyFacts, whyOpen, countDone } from '../src/shell/windows/work-why.js';
+
+const HYPE = /\b(unlock|potential|seamless|elevate|journey|empower|unleash|embark|delve|realm|harness|epic|ultimate|game-?changer|level up your)\b/i;
+
+function check(whys = JOB_WHYS, recipes = jobRecipes(), facts = whyFacts, cats = WORK_CATEGORIES) {
+  const fails = [];
+  const keys = new Set(recipes.map((r) => jobWhyKey(r)));
+  for (const k of keys) if (!whys[k]) fails.push('JW-ROWS no why for the ' + k + ' jobs');
+  for (const k of Object.keys(whys)) if (!keys.has(k)) fails.push('JW-ROWS a why for ' + k + ', which no job is');
+  for (const [k, s] of Object.entries(whys)) {
+    if (/[;:—–]/.test(s)) fails.push('JW-VOICE ' + k + ' has a semicolon, colon or dash');
+    if (HYPE.test(s)) fails.push('JW-VOICE ' + k + ' uses a hype word: ' + s.match(HYPE)[0]);
+    if (NUMS.test(s)) fails.push('JW-NUMS ' + k + ' names a count or duration (' + s.match(NUMS)[0] + '): the card computes those');
+    if (s.length > 160 || (s.match(/[.!?](\s|$)/g) || []).length > 2) fails.push('JW-VOICE ' + k + ' runs long');
+  }
+  /* JW-FACTS on a planted session */
+  const cs = { record: { residue: {} } };
+  const sec = { shop: { offers: [], bids: { cooked_shrimp: 1 } }, hunt_settings: { store: [{ id: 'cooked_shrimp', kind: 'heal', heals: 10, price: 3 }] } };
+  cs.read = (n) => sec[n];
+  const meal = { id: 'meal_b0', kind: 'meal', face: 'cooked_shrimp', inputs: { shrimp: 146 }, quote: { ok: true, made: 292, fee: 226 } };
+  const fish = { id: 'fish_b0', kind: 'fish', face: 'shrimp', name: 'Catch Shrimp', inputs: {}, quote: { ok: true, made: 100, fee: 0 } };
+  const all = [meal, Object.assign({}, meal, { name: 'Cook Shrimp' }), fish];
+  const f = facts(cs, meal, all, 146).join(' | ');
+  if (!/Your cost: 77 gp per 100/.test(f)) fails.push('JW-FACTS the cost per 100 is not the quote\'s fee over its goods: ' + f);
+  if (!/Shop price: 300 gp per 100/.test(f) || !/The shop pays 100 gp per 100/.test(f)) fails.push('JW-FACTS the shop\'s numbers are not the section\'s: ' + f);
+  const g = facts(cs, fish, all, null).join(' | ');
+  if (!/Used for: Cook Shrimp/.test(g) || !/no gold/.test(g)) fails.push('JW-FACTS a raw good does not say what takes it, or its cost: ' + g);
+  /* the fold: open until three finished, each finished job counted once */
+  let put = null;
+  const ses = { record: { residue: {} }, setResidue: (k, v) => { put = v; ses.record.residue[k] = v; } };
+  for (const id of ['a', 'a', 'b', 'c']) countDone(ses, { id, recipe: 'meal_b0' }, all);
+  if (!put || put.n.meal !== 3 || whyOpen(ses, meal) || !whyOpen(ses, fish)) fails.push('JW-FACTS the fold does not close at the third finished job: ' + JSON.stringify(put));
+  for (const x of categoryFaults(cats)) fails.push('JW-WORDS ' + x);
+  return fails;
+}
+
+if (process.argv.includes('--selftest')) {
+  const plants = [
+    ['a job with no why', () => check(Object.fromEntries(Object.entries(JOB_WHYS).filter(([k]) => k !== 'meal')))],
+    ['a stray why', () => check(Object.assign({}, JOB_WHYS, { nothing: 'A row.' }))],
+    ['a semicolon', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food; it is good.' }))],
+    ['a hype word', () => check(Object.assign({}, JOB_WHYS, { meal: 'Unlock your potential with food.' }))],
+    ['a fixed duration in a row', () => check(Object.assign({}, JOB_WHYS, { meal: 'Food keeps you going. A batch covers about an hour of hunting.' }))],
+    ['a trade in no category', () => check(JOB_WHYS, jobRecipes(), whyFacts, WORK_CATEGORIES.slice(1))],
+    ['a cost from the wrong number', () => check(JOB_WHYS, jobRecipes(), (cs, r, a, p) => whyFacts(cs, Object.assign({}, r, { quote: r.quote && Object.assign({}, r.quote, { made: r.quote.made * 2 }) }), a, p))],
+  ];
+  let bad = 0;
+  for (const [name, run] of plants) { const red = run().length > 0; console.log((red ? '  caught  ' : '  MISSED  ') + name); if (!red) bad++; }
+  process.exit(bad ? 1 : 0);
+}
+const fails = check();
+for (const f of fails) console.log('  ✗ ' + f);
+console.log(fails.length ? 'job-whys: ' + fails.length + ' RED' : 'job-whys: green');
+process.exit(fails.length ? 1 : 0);

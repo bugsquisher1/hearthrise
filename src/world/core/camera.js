@@ -24,8 +24,8 @@
 // so a docked panel never covers the hero. The art still draws under it, and a
 // panel is shorter than its strip, so the strip's art shows around it: the
 // whole view stays on the map's art wherever the hero allows (NO VOID, in town
-// and in a hunt). In a hunt the viewed hero is at the middle of that part
-// unless that would show the void (frameView).
+// on a walked map). In a hunt the viewed hero is always at the middle of that
+// part; past the map the backend draws the ground's own edge (frameView).
 //
 // A KEEP-ONLY COVER (game designer 2026-12-03: the hero is never drawn under
 // Chat at its home). The inset's `keep` strips (Chat at its home, on a walked
@@ -145,12 +145,11 @@ function axis(t, k, v, a, b, lo, hi, m, whole, art, show, ka = 0, kb = 0) {
   else c = shown(t - u / 2, u, k, show, hold);
   if (span <= u && (ea || eb)) c = hold(c);   // a small room centred, slid only as far as keeps the hero clear of a keep-only cover
   if (art) {
-    /* A HUNT (frameView): the uncovered part on the hero and inside the room; then NO VOID on the
-       map's art, which outranks the middle; then the hero, which outranks everything (it is never
-       under a panel: only a hero within a panel's width of the art's edge pulls the void in). */
-    if (span > u) c = Math.min(hi - u, Math.max(lo, c));
-    if (art[1] - art[0] >= v) c = Math.min(art[1] - u - b, Math.max(art[0] + a, c));
-    return hold(c) - a;
+    /* A HUNT (frameView; Coordinator 2026-12-06, Tyler's "weird angle": the healer stood at the analyzer's edge where the
+       art's edge stopped the camera): the viewed hero is the middle of the uncovered part, at every edge. No room or art
+       clamp: past the map the backend draws the ground's own edge (canvas-backend.js edgeFill), never flat void. Only a
+       keep-only cover (a phone's sheet) may slide it. */
+    return hold(t - u / 2) - a;
   }
   if (span > u) {
     c = hold(c);
@@ -180,6 +179,58 @@ export function follow(target, view, world, inset, keep, margin, o = {}) {
     x: axis(target.x, keep ? keep.x : null, view.w, i.left, i.right, x0, x0 + world.w, margin || 0, whole, A && [A.x, A.x + A.w], S && S.x, K.left, K.right),
     y: axis(target.y, keep ? keep.y : null, view.h, i.top, i.bottom, y0, y0 + world.h, margin || 0, whole, A && [A.y, A.y + A.h], S && S.y, K.top, K.bottom),
   };
+}
+
+/* DYNAMIC FRAMING (Tyler's #1 visual priority, 2026-12-06: the camera frames the action, not a dot in the middle).
+   THE FIGHT is every standing monster within FIGHT_RADIUS_TILES (render/fight-framing.js) of the viewed hero (hunt-view/scene.js). The camera looks
+   from the hero FIGHT_LEAN of the way toward the fight's middle, at most FIGHT_LEAN_MAX_TILES on an axis: a pull
+   coming in shows the side it comes from, and the hero never leaves the soft dead zone round the middle. */
+export const FIGHT_LEAN = 0.4;
+export const FIGHT_LEAN_MAX_TILES = 2;
+
+/** Where a hunt camera looks (tiles): the hero leaned toward the fight's middle (fight: [{x, y}] tiles), or the hero. */
+export function fightLook(hero, fight) {
+  if (!hero || !fight || !fight.length) return hero;
+  let sx = 0, sy = 0;
+  for (const p of fight) { sx += p.x; sy += p.y; }
+  const lean = (d) => Math.max(-FIGHT_LEAN_MAX_TILES, Math.min(FIGHT_LEAN_MAX_TILES, d * FIGHT_LEAN));
+  return { x: hero.x + lean(sx / fight.length - hero.x), y: hero.y + lean(sy / fight.length - hero.y) };
+}
+
+/* THE HUNT'S AUTO ZOOM (no pick): whole steps only (ART_DIRECTION: integer scales, never smooth). x3 is the close-up,
+   taken only when the World the panels leave shows at least AUTO_CLOSE_TILES there (a 1920x1080 hunt, not a 1280x720 one) AND the fight with AUTO_PAD_TILES
+   round it fits; otherwise the screen class's x2. A phone never closes in (its World is ~6 tiles tall at x3). */
+export const AUTO_CLOSE = 3;
+export const AUTO_CLOSE_TILES = [13, 7];
+export const AUTO_PAD_TILES = 3;
+
+/**
+ * The CSS px per base art px a hunt draws at with no pick: AUTO_CLOSE or `base`, for an uncovered World `ow` x `oh`
+ * CSS px, the hero and its fight (tiles). Pure; the backend holds a change a moment and fades across it.
+ */
+export function autoHuntZoom(ow, oh, hero, fight, base) {
+  const tile = 32 * AUTO_CLOSE;   // CSS px per base tile at the close-up
+  const cw = ow / tile, ch = oh / tile;
+  if (cw < AUTO_CLOSE_TILES[0] || ch < AUTO_CLOSE_TILES[1]) return base;
+  if (!hero) return base;
+  let x0 = hero.x, x1 = hero.x, y0 = hero.y, y1 = hero.y;
+  for (const p of fight || []) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  return x1 - x0 + 1 + 2 * AUTO_PAD_TILES <= cw && y1 - y0 + 1 + 2 * AUTO_PAD_TILES <= ch ? AUTO_CLOSE : base;
+}
+
+/* THE EASED FOLLOW: a hunt camera closes on where frameView puts it with this time constant (ms), so a lean that turns
+   (a new pull, a foe that dies) glides; a target further than FOLLOW_SNAP_TILES (a hero switch, a new map) is cut to. */
+export const FOLLOW_TAU_MS = 160;
+export const FOLLOW_SNAP_TILES = 8;
+
+/** The camera `dt` ms on from `from` toward `to` (art px), tile T: eased, or `to` at once when far, unknown or dt is not a number. */
+export function followCam(from, to, dt, T) {
+  if (!from || !Number.isFinite(dt) || dt <= 0) return to;
+  if (Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) > FOLLOW_SNAP_TILES * T) return to;
+  const k = 1 - Math.exp(-Math.min(dt, 250) / FOLLOW_TAU_MS);
+  const x = from.x + (to.x - from.x) * k, y = from.y + (to.y - from.y) * k;
+  /* settled within a tenth of an art px: exactly there, so a held frame stops repainting */
+  return Math.abs(to.x - x) < 0.1 && Math.abs(to.y - y) < 0.1 ? to : { x, y };
 }
 
 /* A hunt's fight is never under a panel: the viewed hero's tile and the eight touching it stay inside the uncovered
@@ -248,13 +299,11 @@ export function alignOf(z) {
  *
  * A HUNT ROOM (map kind 'hunt') IS FRAMED ON THE VIEWED HERO (Tyler 2026-10-22,
  * "this is ridiculous": the hero stood at the analyzer's edge with most of the
- * World empty cave wall): the hero sits at the middle of the uncovered part, which
- * stays inside the room. NO VOID ON THE ART outranks the middle (Tyler's UI audit
- * 2026-11-18, N10: a black band showed under and below the short panels, the
- * first hunt on 95% of its floor at 1440x900): the whole view stays on the map's
- * art, so near the art's edge the hero moves toward that panel rather than the
- * void showing. The hero's fight (its tile and the ring round it) is never under
- * a panel, which outranks both: only there does the void come back.
+ * World empty cave wall): the hero sits at the middle of the uncovered part at
+ * every edge (Coordinator 2026-12-06: the art clamp pushed the hero toward the
+ * analyzer). There is still no black band (the UI audit's N10): past the map the
+ * backend draws the ground's own edge, darkened by distance (canvas-backend.js
+ * edgeFill).
  * @param {{inset?: any, keep?: any, from?: any, sinceMs?: number}} [o]
  */
 export function frameView(look, vw, vh, map, z, T, o = {}) {
@@ -268,6 +317,11 @@ export function frameView(look, vw, vh, map, z, T, o = {}) {
   const margin = hunt ? HUNT_KEEP_TILES * T : T;
   /* o.from / o.sinceMs: where the camera stood when the inset last changed, and how long ago (easedCam). */
   const cam = easedCam(o.from, follow(target, { w: vw, h: vh }, bounds, inset, mid(o.keep), margin, rule), o.sinceMs);
+  return viewAt(cam, vw, vh, z, T, inset);
+}
+
+/** frameView's frame for a camera already chosen (`cam`, art px): the backend's eased follow re-plans its blit here. */
+export function viewAt(cam, vw, vh, z, T, inset) {
   const plan = blitPlan(cam, z, T), q = alignOf(z);
   const open = { x: cam.x + inset.left, y: cam.y + inset.top, w: Math.max(1, vw - inset.left - inset.right), h: Math.max(1, vh - inset.top - inset.bottom) };
   return { cam, plan, open, view: { ox: plan.ox, oy: plan.oy, w: Math.ceil((Math.ceil(vw) + 2 * T + q) / q) * q, h: Math.ceil((Math.ceil(vh) + 2 * T + q) / q) * q } };

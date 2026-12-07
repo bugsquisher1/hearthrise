@@ -5,6 +5,58 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.3 — 2026-12-07 (A Friendlier First Hunt)
+
+**Your first party hunt teaches as you go.** The Sewer explains your party, your action bar and the hunt analyzer the first time you need them.
+
+**Editing a bar slot edits it.** Changing a spell in a slot no longer adds a second copy.
+
+**Tamsin's tally works for parties.** When one hero takes a task, the rest of the party is asked too. You can choose to auto-accept your leader's picks.
+
+**Swap gear mid-hunt.** Armor and jewelry upgrades can go on during a hunt. Weapons swap only for the same weapon type.
+
+**Supplies.** Crafted ammo and food in Storage get used before the store buys more.
+
+**Smaller fixes.** Challenge holds longer. Turnip Juice stays off the starting bar until you can use it. Houses have plain names. Heroes move and pull more sensibly in fights.
+
+## v0.3.2 — 2026-12-06 (Signatures and the Flame)
+
+**Signatures.** 23 named pieces now drop: from their home monsters on the Roads' grounds, from Lord Krell's daily prize, and from the Hearth Chest. Each card says where it drops.
+
+**The company flame.** Your Hearth's flame now raises your Trait luck. Open the Hearth to stoke it. It burns Remains your trades don't need, and never Bones or Grave Dust.
+
+**Inner Flame retired.** The old skill is gone. Every hero now recovers health at its old Level 1 rate.
+
+**Full bags.** A full bag or a death on Bold sends only that hero home. The rest keep hunting, one Risk safer after a death. Each hero's bag space shows before you enter.
+
+**Talents.** One "Spend as suggested" switch, and a list of what it spent. The suggested road now follows the moves on your bar.
+
+**Healers.** Green Sickness now casts when your mana is at 40% or more, so the alone bonus really fires.
+
+**Easier start.** Risk sits next to Enter. Recruits point you to forming a party. A hero minutes from its next Level is sent to the next ground.
+
+**Traits.** Five weak Traits now trigger much more often, and every tooltip states its number.
+
+## v0.3.1 — 2026-12-06 (The Roads Open)
+
+**Talents.** Every weapon has its own country of talents. Your hero earns 1 point every Level from Level 2, and a suggested road spends them for you until you pick your own.
+
+**Traits.** Rare gear now drops with a Trait on the grounds from Level 45 up. Hover a Rare in your bag to see what its Trait does.
+
+**Carry over.** Move a Rare's Trait onto a better base from the gear slot in your bag.
+
+**Temper.** From Level 40, temper your worn gear under Services at the Shop, with salts your company smiths.
+
+**Imbue.** Put a made imbuement on your worn weapon, body or helmet for twenty hours of hunting.
+
+**Your own loot.** In a party, each hero rolls its own drops.
+
+**Recruits.** Any company with fewer than four heroes can now recruit up to four.
+
+**Healers.** Undertow is gone. Green Sickness hits twice as hard while your healer hunts alone.
+
+**The farm.** Raw crops no longer sell for more than their seed.
+
 ## v0.3.0 — 2026-12-05 (Risk, Recruits and Your Company)
 
 **A big update.** Your heroes came with you, but hunts, gear and prices work differently now, so look over each hero before you hunt.

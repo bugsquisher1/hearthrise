@@ -72,6 +72,7 @@
   "the gold to keep shows a client default while unset (HS-27)": "HS-27",
   "the gold to keep shows the typed value before the server confirms": "HS-12",
   "the heal warning reads the whole ground whatever the party size": "HS-23",
+  "the hub counts food no bar slot names (HS-18)": "HS-18",
   "the hub counts the bag mid-hunt, not the hunt bag (HS-18, Brannoc 10-22)": "HS-18",
   "the hub keeps an ended hunt’s in-fight regen": "HS-18",
   "the hub keeps the first level it drew": "HS-18",

@@ -123,7 +123,8 @@ function recruitFact(cs) {
 /* The Roads as the coach reads them: { points, left }, or null while the server sends no `talents` section (the switch off). */
 function talentFacts(cs) {
   const tl = talentsOf(cs, null);
-  return tl ? { points: tl.points, left: tl.left } : null;
+  /* `auto`: "Spend as suggested" is on (the server's setting), so the point was spent for the hero (the card says so) */
+  return tl ? { points: tl.points, left: tl.left, auto: tl.auto !== null } : null;
 }
 
 /* The open hunt's depth ({ depth, of }) when the `danger` section says it plays the scale, else null. */
@@ -210,6 +211,8 @@ export function tutorialFactsOf(cs, sh) {
     slots: st ? st.slots.map(shownSlot) : null,
     stored: st ? st.storedBar.map(storedSlot) : null,
     discipline: st ? st.discipline : null, role: st ? st.role : null, stance: st ? st.stance : null,
+    /* the Target and Distance the server holds (the first Sewer hunt's lessons name them, lane/teach-first-hunt) */
+    targetMode: st ? st.targetMode : null, distance: st ? st.distance : null,
     store: st ? st.store : null,
     carried: qtyMap(carriedOf(cs)), bag: qtyMap(bag), stacks: bag ? bag.length : null, bagCap: bagCapOf(cs),
     bankStacks: bank ? bank.length : null,
@@ -241,6 +244,8 @@ export function tutorialFactsOf(cs, sh) {
     inParty: !!party && party.seats.length >= 2,
     /* the names on this hero's party seats, the server's ([] in no party): who of the account is still outside it */
     partyNames: party ? party.seats.map((s) => s.name).filter(Boolean) : [],
+    /* who sits in this party and the role each plays, the server's seats (the first Sewer hunt's "Your party" names them) */
+    partySeats: party ? party.seats.filter((s) => !!s.name).map((s) => ({ name: s.name, role: s.role })) : [],
     /* THE REDESIGN'S FIRST HOUR (lane/first-hour-rewrite): the Roads' points (null while the switch is off), the Danger scale's section
        (null while the server sends none), the running hunt's depth as the HUD says it, and the newest hunt's fall backs a hero lived through */
     talents: talentFacts(cs),

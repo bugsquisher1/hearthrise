@@ -19,7 +19,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { ITEMS } from '../../../data/items.js';
 import { EQUIP_SLOT_META, expandItemSlot } from '../../../data/gathering.js';
-import { bagOf, skillsOf, shopOf, equipmentOf } from '../../../session/item-sections.js';
+import { bagOf, skillsOf, shopOf, equipmentOf, temperStepsOf, imbuesOf } from '../../../session/item-sections.js';
 import { wornWeights, weightSentence, WEIGHT_ORDER } from '../../../data/armour-weights.js';
 import { rows, text, cls, attr, prop, element } from '../../../render/paint.js';
 import { escapeHtml as esc } from '../../../utils/dom.js';
@@ -27,7 +27,8 @@ import { glyphSvg } from '../../launcher.js';
 import { itemIconHtml, itemName } from '../../widgets/bits.js';
 import { compare, sortFits } from '../../bag-model.js';
 import { needOf } from '../../item-lore.js';
-import { gearLocked, GEAR_HUNT_WORDS } from '../../gear-gate.js';
+import { gearLocked, huntGear, huntWearWhy, GEAR_HUNT_WORDS } from '../../gear-gate.js';
+import { huntEquipOf } from '../../../session/hunt-equip-sections.js';
 import { busyWords } from '../../training-words.js';
 import { whyLine } from '../../widgets/why-line.js';
 import { levelOf } from '../../../session/character-sections.js';
@@ -36,8 +37,10 @@ import { showTip } from '../item-tip.js';
 import { t } from '../../../render/player-text.js';
 import { heroGroundOf } from '../../widgets/first-target.js';
 import { wornPieceOf, freePiecesOf, piecesOf } from '../../../session/piece-sections.js';
-import { pieceName, traitWords, foundWords, standingWord } from '../../piece-words.js';
+import { pieceName, traitWords, traitRules, foundWords, standingWord } from '../../piece-words.js';
 import { gold } from '../../../render/format.js';
+/* the Imbue block and the Carry over panel load when a line can show them (slot-doors.js) */
+import { carryLineHtml, patchCarry, imbueLineHtml, patchImbueLine } from './slot-doors.js';
 
 /* Body order, row by row: [slot, label, empty glyph]. */
 export const DOLL = Object.freeze([
@@ -121,9 +124,12 @@ export function slotLineHtml() {
   return '<div class="hw-slotline"><h3 class="hw-slothead"></h3>'
     + '<div class="hw-worn"><span class="hw-ico"></span><span class="hw-worn-name"></span><button type="button" class="hh-tool" data-hs-act="unequip">' + t('controls.unequip') + '</button></div>'
     + '<p class="hw-why hw-slot-why" role="status" aria-live="polite"></p>'
+    /* the imbuement the slot wears and the ones the account holds for it, each with Imbue (imbue-line.js; dark until the server sends
+       `imbues`), under the line its answers and its replace question are said on, so the question stands right over the press */
+    + imbueLineHtml()
     + '<ul class="hw-fits"></ul><p class="hh-empty hw-nofit">Nothing in bag fits here</p>'
     /* the account's free Trait pieces that fit this slot (the server's `pieces` section): Wear, or Sell at the store's price */
-    + '<ul class="hw-fits hw-piece-fits"></ul></div>';
+    + '<ul class="hw-fits hw-piece-fits"></ul>' + carryLineHtml() + '</div>';
 }
 
 /* Bag stacks that fit an equip slot, best first by the change against what is worn (bag-model.js sortFits: a weapon by its gain in the
@@ -139,6 +145,7 @@ export function fitsFor(slot, bag, eq, level) {
 /** Patch the worn slots from the server's `equipment`. */
 export function patchDoll(root, st, ctx) {
   const { eq, sc } = st;
+  const going = new Map(huntEquipOf(st.cs).map((p) => [p.slot, p.item]));
   for (const b of root.querySelectorAll('.hw-doll .hw-slot')) {
     const s = b.getAttribute('data-slot');
     const id = eq[s] || '';
@@ -152,11 +159,15 @@ export function patchDoll(root, st, ctx) {
     }
     cls(b, 'is-empty', !id);
     cls(b, 'is-open', sc.slot === s);
-    /* The slot an equip is changing, from the press to the server's envelope (actions.js wear). */
-    const busy = !!sc.wearing && sc.wearing.slots.includes(s);
+    /* The slot an equip is changing, from the press to the server's envelope (actions.js wear), or, in a hunt, until the piece the
+       server holds on its way goes on (the `hunt_equip` section: it left the bag at the press and goes on at the seed horizon). */
+    const coming = going.get(s);
+    const busy = (!!sc.wearing && sc.wearing.slots.includes(s)) || coming !== undefined;
     cls(b, 'is-wearing', busy);
     attr(b, 'aria-busy', busy ? 'true' : null);
-    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) + ', ' + standingWord(piece) : id ? itemName(id) : 'empty'));
+    attr(b, 'aria-label', SLOT_LABEL.get(s) + ': ' + (piece ? pieceName(piece) + ', ' + standingWord(piece) : id ? itemName(id) : 'empty')
+      + (coming ? '. ' + t('bag.hunt_going_on', { item: itemName(coming) }) : ''));
+    attr(b, 'title', coming ? t('bag.hunt_going_on', { item: itemName(coming) }) : SLOT_LABEL.get(s));
   }
 }
 
@@ -177,15 +188,19 @@ export function patchSlotLine(root, st, ctx) {
   }
   /* a worn piece reads as itself: its name and its Traits (Unequip frees it to the account's pieces, never a plain copy: 1072) */
   text(wr.querySelector('.hw-worn-name'), wornPiece ? pieceName(wornPiece) + (traitWords(wornPiece) ? ' · ' + traitWords(wornPiece) : '') : worn ? itemName(worn) : '');
-  /* A running hunt turns every gear press here off (gear-gate.js: the engine refuses it), and the line says why: the hunt's words
-     (GEAR_HUNT_WORDS.one), or the yard's while the hero trains (training-words.js busyWords, post-140 audit C7); else the line holds
-     its last press's answer. */
-  const locked = gearLocked(st.cs);
-  const lockWhy = locked ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '';
-  prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || locked);
-  attr(wr.querySelector('button'), 'data-off-why', locked ? lockWhy : null);
+  /* The Training Yard turns every gear press here off (gear-gate.js: the server refuses it), and the line says why (training-words.js
+     busyWords, post-140 audit C7). IN A HUNT (Tyler 2026-12-06) each press stands by the hunt's rules (gear-gate.js huntWearWhy: armor
+     freely, the weapon only for one of its type, nothing off alone): an off one says its rule; a Rare goes on in town. Else the line
+     holds its last press's answer. */
+  const busyAll = gearLocked(st.cs);
+  const hunt = huntGear(st.cs);
+  const locked = busyAll && !hunt;
+  const lockWhy = busyAll ? (hunt ? t('bag.hunt_rares_town') : busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear')) : '';
+  const offWhy = locked ? lockWhy : hunt && worn ? huntWearWhy(st.cs, sc.slot, null) : '';
+  prop(wr.querySelector('button'), 'disabled', sc.pending || !worn || !!offWhy);
+  attr(wr.querySelector('button'), 'data-off-why', offWhy || null);
   const said = sc.msgAt === 'slot' && !!sc.msg;
-  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : lockWhy, said);
+  whyLine(line.querySelector('.hw-slot-why'), said ? sc.msg : offWhy, said);
   const skills = skillsOf(st.cs);
   const lv = levelOf(st.cs);
   const fits = fitsFor(sc.slot, bagOf(st.cs) || [], eq, lv ? lv.level : null);
@@ -204,14 +219,19 @@ export function patchSlotLine(root, st, ctx) {
       /* a requirement the server's numbers say is unmet: the row says it, and its Equip is off */
       const need = needOf(f.id, skills, lv ? lv.level : null);
       const short = !!need && need.short;
-      text(li.querySelector('.hw-fit-need'), short ? need.text : '');
+      /* in a hunt, the hunt's rule for this piece in this slot (another weapon type, a role change, less max health or mana) */
+      const rule = hunt ? huntWearWhy(st.cs, sc.slot, f.id) : '';
+      text(li.querySelector('.hw-fit-need'), short ? need.text : rule);
       text(li.querySelector('button'), equipWord(sc, sc.slot, f.id));
-      prop(li.querySelector('button'), 'disabled', sc.pending || locked || short);
-      attr(li.querySelector('button'), 'data-off-why', short ? need.text : locked ? lockWhy : null);
+      prop(li.querySelector('button'), 'disabled', sc.pending || locked || short || !!rule);
+      attr(li.querySelector('button'), 'data-off-why', short ? need.text : locked ? lockWhy : rule || null);
     },
   });
-  const pieces = patchPieceFits(line, st, ctx, { locked, lockWhy, skills, level: lv ? lv.level : null });
-  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces);
+  /* a Trait piece is the account's, not the bag's: in a hunt it waits for town (hr_piece_wear), as Carry over does */
+  const pieces = patchPieceFits(line, st, ctx, { locked: busyAll, lockWhy, skills, level: lv ? lv.level : null });
+  patchCarry(line, st, ctx, { locked: busyAll, lockWhy: busyAll ? busyWords(st.cs, GEAR_HUNT_WORDS.one, 'training.busy_gear') : '', pieces });
+  cls(line.querySelector('.hw-nofit'), 'is-on', !fits.length && !pieces.length);
+  patchImbueLine(line, st, ctx);
 }
 
 /** The equip slot a piece's base goes in first (a ring's: the first ring), or null. */
@@ -235,7 +255,8 @@ export function patchPieceStrip(root, st, ctx) {
     build: (p) => element(ctx.doc, '<button type="button" class="hw-slot" data-hs-act="piece-open" data-piece="' + esc(p.id) + '"><span class="hw-ico">'
       + itemIconHtml(ctx.glyphs, p) + '</span></button>'),
     patch: (el, p) => {
-      const words = standingWord(p) + ' ' + pieceName(p) + (traitWords(p) ? ' · ' + traitWords(p) : '');
+      /* the name, then each Trait with what it does (traitRules): the strip is icons only, so its words carry the rule */
+      const words = [standingWord(p) + ' ' + pieceName(p), ...traitRules(p).map((r) => r.head + ': ' + r.text)].join(' · ');
       attr(el, 'title', words);
       attr(el, 'aria-label', words);
       cls(el, 'is-open', !!st.sc.slot && st.sc.slot === pieceSlotOf(p));
@@ -245,23 +266,37 @@ export function patchPieceStrip(root, st, ctx) {
 
 /* THE PIECES THAT FIT THE OPEN SLOT (1072-piece-verbs.sql): every free Trait piece of the account whose base goes here, each with Equip (ONE
    hr_piece_wear) and Sell at the price the server sent (`sell`; ONE hr_piece_sell after a second press says the price: a Rare is never sold
-   unasked). Off while a press is out, a hunt runs, the hero's Level is short, the store buys none or the day's sales are spent. How many rows. */
+   unasked). Off while a press is out, a hunt runs, the hero's Level is short, the store buys none or the day's sales are spent. And Carry
+   over (carry.js): its panel under the line, for the piece. The rows shown. */
+/** Does piece `p` offer Carry over? A Signature never does: it is one named piece with its own rule and no Trait to move, and the
+    server refuses it (1144-carry-over.sql hr_carry_piece_refusal 'signature'), so the row offers no press it would refuse. Pure. */
+export const carriesOver = (p) => !!p && p.rarity !== 'signature' && !(typeof p.signature === 'string' && p.signature);
+
+/** A free piece's fit row: its icon in its frame, the name and lines the patch fills, Equip, Sell and (not on a Signature) Carry over. Pure. */
+export function pieceFitHtml(glyphs, p) {
+  /* fit-row: a hover shows the piece's card, its Traits' rules with it (dollTip); a press on the row itself does nothing */
+  return '<li class="hw-fit" data-hs-act="fit-row" data-item="' + esc(p.base) + '" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(glyphs, p) + '</span>'
+    + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
+    + '<span class="hw-fit-acts"><button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
+    + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button>'
+    + (carriesOver(p) ? '<button type="button" class="hh-tool" data-hs-act="carry-piece" data-piece="' + esc(p.id) + '">' + t('bag.carry') + '</button>' : '')
+    + '</span></li>';
+}
+
 function patchPieceFits(line, st, ctx, o) {
   const { sc } = st;
   const sec = piecesOf(st.cs);
   const list = sec ? freePiecesOf(st.cs).filter((p) => fitsSlot(p.base, sc.slot)) : [];
   rows(line.querySelector('.hw-piece-fits'), list, {
     key: (p) => p.id,
-    build: (p) => element(ctx.doc, '<li class="hw-fit" data-piece="' + esc(p.id) + '"><span class="hw-ico">' + itemIconHtml(ctx.glyphs, p) + '</span>'
-      + '<span class="hw-fit-name"><b></b><small class="hw-fit-delta"></small><small class="hw-fit-need"></small></span>'
-      + '<button type="button" class="hh-tool" data-hs-act="wear-piece" data-piece="' + esc(p.id) + '">' + t('controls.equip') + '</button>'
-      + '<button type="button" class="hh-tool" data-hs-act="sell-piece" data-piece="' + esc(p.id) + '"></button></li>'),
+    build: (p) => element(ctx.doc, pieceFitHtml(ctx.glyphs, p)),
     patch: (li, p) => {
       text(li.querySelector('b'), standingWord(p) + ' ' + pieceName(p));
       text(li.querySelector('.hw-fit-delta'), traitWords(p));
       const need = needOf(p.base, o.skills, o.level);
       const short = !!need && need.short;
-      text(li.querySelector('.hw-fit-need'), short ? need.text : foundWords(p));
+      /* the Level it asks, or (a hunt, the yard) that it goes on in town, or where it was found */
+      text(li.querySelector('.hw-fit-need'), short ? need.text : o.locked ? o.lockWhy : foundWords(p));
       const wearB = li.querySelector('[data-hs-act="wear-piece"]');
       prop(wearB, 'disabled', sc.pending || o.locked || short);
       attr(wearB, 'data-off-why', short ? need.text : o.locked ? o.lockWhy : null);
@@ -273,9 +308,13 @@ function patchPieceFits(line, st, ctx, o) {
       cls(sellB, 'is-primary', asking && !why);
       prop(sellB, 'disabled', sc.pending || !!why);
       attr(sellB, 'data-off-why', why);
+      const carryB = li.querySelector('[data-hs-act="carry-piece"]');
+      attr(carryB, 'aria-pressed', sc.carry === p.id ? 'true' : 'false');
+      /* Carry over opens the panel in a hunt too: its rows read the server's prices and stay off, each saying the hunt (carry.js) */
+      prop(carryB, 'disabled', sc.pending);
     },
   });
-  return list.length;
+  return list;
 }
 
 /** The compare tooltip for a worn slot or a fitting stack. */
@@ -286,7 +325,10 @@ export function dollTip(ctx, st, el, action) {
   const shop = shopOf(st.cs);
   const lv = levelOf(st.cs);
   /* a worn Trait piece's tip names its step (item-tip.js `piece`): the server's row, read while its base is the slot's */
-  const piece = action === 'slot' && el.getAttribute('data-piece') ? wornPieceOf(st.cs, slot) : null;
+  const pid = el.getAttribute('data-piece');
+  const piece = !pid ? null : action === 'slot' ? wornPieceOf(st.cs, slot) : (freePiecesOf(st.cs).find((p) => p.id === pid) || null);
   showTip(ctx.doc, el, id, { worn: action === 'slot' ? id : (st.eq[slot] || null), skills: skillsOf(st.cs), level: lv ? lv.level : null, equipment: st.eq,
-    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece });
+    bid: shop ? (shop.bids.has(id) ? shop.bids.get(id) : null) : undefined, ground: heroGroundOf(st.cs), piece,
+    /* a worn slot's Temper and imbuement, the server's (item-tip.js) */
+    ...(action === 'slot' ? { temper: (temperStepsOf(st.cs) || {})[slot] || null, imbue: (imbuesOf(st.cs) || {})[slot] || null } : {}) });
 }

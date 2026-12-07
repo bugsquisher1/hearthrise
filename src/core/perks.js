@@ -17,7 +17,7 @@
 //
 //   (b) COMBAT ACCRUAL ALREADY UNDER-PAYS, silently, today. A Trophy Room at
 //       L5 plus a Watchtower is +7% combatXP; a Great Library plus the
-//       Hearthrise Castle capstone is +7% allXP. Every away night the engine
+//       Castle capstone is +7% allXP. Every away night the engine
 //       has ever priced paid none of it.
 //
 // ── WHY IT IS PURE, AND WHY BOTH SIDES RUN IT ────────────────────────
@@ -64,12 +64,12 @@ export { ROOM_PERKS, ROOM_PERK_KEYS };
    holds a `plots` field at zero on every key.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* The property capstone: owning the Hearthrise Castle, the last tier. It paid
+/* The property capstone: owning the Castle, the last tier. It paid
    +2% allXP until Master Design Reference §9 (2026-10-14): a home never grants
    XP. It pays nothing; the seam stays so a ruled non-XP capstone has a home. */
 export const CAPSTONE_PERKS = Object.freeze({});
 
-/* Tier index of the Hearthrise Castle in src/features/homestead.js TIERS
+/* Tier index of the Castle in src/features/homestead.js TIERS
    (camp 0 · homestead 1 · farmstead 2 · manor 3 · keep 4 · CASTLE 5), and the
    same number src/data/shops.js grants: `property:castle` → amount 5.
    Named rather than inlined because `isCastle()` on the client is

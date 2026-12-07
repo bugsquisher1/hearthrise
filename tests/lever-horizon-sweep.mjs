@@ -13,7 +13,9 @@
 //
 // mutant-anchors: none — --selftest plants each defect as a body restated inside a rolled-back transaction on the replay (the bar's hold
 //   trigger loses its horizon; hr_imbue_apply and hr_item_lock lose their hunt_open refusal; hr_party_leave_together_set writes the
-//   column directly; a NEW client verb writes the leader's line unguarded); no tracked file is patched
+//   column directly; a NEW client verb writes the leader's line unguarded; the commit side: hr_flame_stoke_set loses its hunt_open refusal,
+//   a NEW verb raises the company fire, a NEW verb writes the task board; hr_talent_build_save saves the walked ground's build mid-hunt,
+//   1141-talents-armed.sql); no tracked file is patched
 //
 // ── WHY ────────────────────────────────────────────────────────────────────
 // A settle plays its window from the window's START with the inputs it reads as they stand when it runs, and the browser holds the next
@@ -23,9 +25,16 @@
 // of the same column (E-2: the company line). Each was found by reading verbs one by one. This guard finds them by what they WRITE.
 //
 // ── HOW (derived, never a list of verb names) ──────────────────────────────
-//   THE SETTLE'S READS  the functions the edge's settle names (hunt-settle.js HUNT_READ_SQL and HUNT_APPLY_SQL, parsed), closed over every
-//                       call and every trigger their writes fire, plus hr_talents_view (the build the engine reads); for each, the columns
-//                       of each table it reads that its body names. That is the set of (table, column) a settle reads.
+//   THE SETTLE'S READS  two sides, each the functions the edge's settle names, parsed from hunt-settle.js; for each function, the columns of
+//                       each table it reads that its body names. That is the set of (table, column) a settle reads.
+//                       THE READ  HUNT_READ_SQL's functions (its rate door aside) plus hr_talents_view (the build the engine reads), closed
+//                                 over every call: what the engine plays the window from.
+//                       THE COMMIT  HUNT_APPLY_SQL's functions, closed over every call AND every trigger their writes fire (the commit's
+//                                 writes are real: a landing's triggers, a session a swap opens, a hunt's close), less the ANSWERS below
+//                                 (what the commit answers or announces, built after every member landed). Security 2026-12-06 R-5 (F-9):
+//                                 rooted at the read alone this guard never saw the company fire the commit's walk reads.
+//                       A column the read reads is judged as the read's; one only the commit reads, as the commit's (an ACCEPTED row
+//                       with `side: 'apply'` rules a commit-only read and never excuses a read).
 //   THE CLIENT WRITES   every verb `authenticated` may call (hr_client_rpc_baseline), closed over its calls and the triggers its writes
 //                       fire (an UPDATE trigger only on its own columns); each `update ... set`, `insert (...)`, `on conflict ... set` and
 //                       `delete`'s columns.
@@ -68,16 +77,55 @@ export const ACCEPTED = Object.freeze([
   { col: 'hunt_party_members.*', verbs: ['hr_hunt_party_invite_own', 'hr_hunt_party_kick'], why: 'the seats, as hunt_parties above' },
   { col: 'player_item_rules.*', verbs: ['hr_hunt_preset_apply'],
     why: 'a setup writes each rule\'s restock count only: locked and loot_rule pass through hr_item_rule_put as the row holds them' },
-  { col: 'trait_pieces.*', verbs: ['hr_piece_sell'], why: 'a sale refuses a worn piece (piece_worn), and a settle reads only worn pieces (hr_worn_traits_of)' },
+  { col: 'trait_pieces.*', verbs: ['hr_chest_open', 'hr_piece_sell'],
+    why: 'a settle reads only worn pieces (hr_worn_traits_of): a sale refuses a worn piece (piece_worn), and a Chest\'s Signature lands unworn (1163, worn_slot null); wearing it is hr_piece_wear, which answers hunt_open' },
   { col: 'player_training_gear.*', verbs: ['hr_training_gear_open', 'hr_training_gear_switch'],
     why: 'training gear plays only on a yard, where nobody dies (hr_hunt_close_at closes a yard at the press); its item hours are server-banked and spent once' },
-  { col: 'hero_talent_builds.*', verbs: ['hr_talent_build_save'],
-    why: 'DARK (Talents off): a saved plan moves no point until a spend, and every spend answers hunt_open; the standing rule\'s commit-time walk of a plan is the lighting check Security part C named' },
   { col: 'hero_talents.*', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'a GM hero never hunts (the GM wall trigger, Security part C S-21); a recruited hero is new, with no hunt' },
   { col: 'player_state.level_xp', verbs: ['hr_gm_grant_level', 'hr_recruit_company'], why: 'as hero_talents above' },
   ...['player_state.*', 'player_equipment.*', 'player_skills.*'].map((col) => ({ col, verbs: ['hr_create_character', 'hr_create_hero', 'hr_recruit_company'],
     why: 'a hero these verbs create is new: it has no hunt open, so no settle reads it yet' })),
+  /* ── THE COMMIT'S READS (side 'apply', Security 2026-12-06 R-5): columns only hr_hunt_apply_instance's closure reads. None is played by the
+     engine: the window was rolled by the read, so a write here can move what the commit LANDS or does after the fight, never the fight. ── */
+  { col: 'company_flame.*', side: 'apply', verbs: ['hr_flame_burn', 'hr_hearth_burn'],
+    why: 'the company fire, read by the commit\'s walk only (hr_flame_settle: where the window\'s Remains burn; a fuller fire burns fewer) and by a session a swap opens, which freezes its own luck at its insert as an Enter does (hr_flame_session_freeze). Luck is read from hunt_flame alone, frozen per hunt: a hand burn or a named burst mid-hunt moves the fire, never the running hunt\'s luck, an end or a roll (Security 2026-12-06 SF-3). The stoke rule answers hunt_open (hr_flame_stoke_set)' },
+  ...['hero_tally', 'hero_tally_tasks', 'hero_tally_claims', 'hero_tally_given'].map((t) => ({ col: t + '.*', side: 'apply',
+    verbs: ['hr_tally_accept', 'hr_tally_set', 'hr_tally_collect', 'hr_tally_drop', 'hr_tally_ask_answer'],
+    why: 'the task board: hr_tally_count credits the window\'s kills (meta.km) to the tasks open on that ground as they stand at the commit, and hr_tally_claim pays a finished one under its day cap. A task taken mid-window counts at most that window\'s kills from its start (one settle window, about 2 min); it pays only on completion, journalled. Nothing the engine plays reads it. A party card\'s Take (hr_tally_ask_answer, 1177) and a follow take for another hero are hr_tally_take, which answers tally_in_town while that hero hunts (Security S-82)' })),
+  { col: 'hr_faction_companies.*', side: 'apply', verbs: ['hr_faction_join', 'hr_faction_swap_cancel', 'hr_faction_swap_finish', 'hr_faction_swap_start'],
+    why: 'the company\'s side, read by hr_faction_credit to file the window\'s standing time: a join or swap mid-window files at most that window\'s minutes to the new side, under the hero\'s day cap and the swap\'s room. Standing time, never a fight input' },
+  { col: 'account_bank.*', side: 'apply',
+    why: 'Storage, read at the commit only for what follows the fight: the yard\'s training gear hours (hr_training_gear_take; a yard, where nobody dies), the Tower key mint\'s family cap (hr_chest_family_held), a town job\'s count (hr_bench_makes) and a delta\'s take (hr_materials_take, which no settle delta carries). The bag\'s class (S-58 R2)' },
+  { col: 'player_key_ring.*', side: 'apply',
+    why: 'the key ring, read only by the Tower key mint\'s family cap (hr_tower_key_mint -> hr_chest_family_held): a key moved or opened mid-climb decides only whether a landing\'s key mints, never the climb' },
+  ...['account_play_net', 'hero_play_net'].map((t) => ({ col: t + '.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_load', 'hr_recruit_company'],
+    why: 'the network play cap, read (hr_play_cap_guard) only when the commit moves a hero off idle (the after-hunt plan\'s yard); its writers stamp the network a start is counted against. Never a fight input' })),
+  { col: 'player_hunt_active.*', side: 'apply', verbs: ['hr_hunt_preset_apply'],
+    why: 'the active setup\'s gear set, read only by the piece-follows-setup trigger (hr_setup_piece_follow) when a worn Trait piece\'s row is rewritten, which no settle\'s landing does (a settle\'s pieces land unworn through hr_trait_pieces_land); the setup a hunt plays is held at the horizon (hr_hunt_setup_hold)' },
+  { col: 'player_intents.*', side: 'apply',
+    why: 'idempotency keys: the commit reads only its own members\' intent ids and the prize\'s key; a client verb\'s row is its own key, another id' },
+  ...['after_choice', 'after_skill'].map((c) => ({ col: 'player_state.' + c, side: 'apply', verbs: ['hr_hunt_after_set'],
+    why: 'the hero\'s pick for its NEXT hunt: the running hunt\'s choice is frozen on its session at Enter (hr_hunt_after_freeze; a change of ground carries the old session\'s), and hr_hunt_resume reads the session\'s' })),
+  ...['work_day', 'work_ms'].map((c) => ({ col: 'player_state.' + c, side: 'apply', verbs: ['hr_trade_job_end'],
+    why: 'the town work day, folded by hr_apply for a town accrual; its writer is a job\'s close, and a hunting hero holds no job (hr_trade_job_busy keeps a hero with a job out of a hunt, hr_trade_job_start answers busy while it hunts)' })),
+  { col: 'player_state.updated_at', side: 'apply', why: 'the row\'s stamp: the commit\'s bodies set it (updated_at = now()) and the word matches other tables\'; no decision reads it' },
+  { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_job_end'],
+    why: 'read only by the guard hr_trade_job_busy when the commit moves a hero off idle (the after-hunt plan): a hero holding a job is kept out of a new activity, after the fight' },
+  { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb' },
 ]);
+
+/* THE COMMIT'S ANSWERS: functions the commit reaches that only build what it answers or announces once every member has landed. Their reads
+   cannot shape the window, so the commit side does not descend into them (each with why). */
+export const ANSWERS = Object.freeze({
+  hr_state_of: 'the envelope the commit answers with (rule 11), built after the landing',
+  hr_hunt_view: 'the session section of the answer',
+  hr_frame_send: 'the frames pushed to each member\'s viewer from the committed state (a push failure never fails the settle)',
+  hr_world_notice_rare: 'a world chat line for a rare drop already landed (a trigger on hunt_session_events)',
+  hr_boss_call_felled: 'a system chat line for a boss already felled (a trigger on hunt_sessions)',
+  hr_frame_wanted: 'is the hero open in a client (a frame or a nudge goes only then): whom to tell, never what lands',
+  hr_hero_nudge: '"read yourself" pushed to a hero\'s other screens after a write landed (a hunt\'s close, a party seat\'s gear); a courtesy whose failure is no nudge',
+  hr_rate_over: 'the rate door\'s rejection-log sampler (hr_apply\'s rate_limited path weighs a sampled log row), never a window\'s input',
+});
 
 /* THE VALUE DOOR: hr_apply applies whatever delta its caller builds (gold, items, XP, gear, buffs, the journal), so its writes are its
    caller's, not its own: the sweep does not descend into it (every column it can write would read as written by all of its ~80 callers).
@@ -154,15 +202,29 @@ export async function modelOf(db, root) {
   };
   const roots = [...new Set([...sqlFns(HS.HUNT_READ_SQL).filter((f) => !DOOR.includes(f)), 'hr_talents_view'])];
   const settleFns = closure(roots, false);
-  const R = new Map();
-  for (const f of settleFns) for (const [t, cs] of reads.get(f)) {
-    if (!R.has(t)) R.set(t, new Set());
-    for (const c of cs) R.get(t).add(c);
+  const readsOf = (fns) => {
+    const out = new Map();
+    for (const f of fns) for (const [t, cs] of reads.get(f)) {
+      if (!out.has(t)) out.set(t, new Set());
+      for (const c of cs) out.get(t).add(c);
+    }
+    return out;
+  };
+  const R = readsOf(settleFns);
+  /* THE COMMIT (R-5): every call and fired trigger, the answers left out (not descended, not read) */
+  const applyRoots = [...new Set(sqlFns(HS.HUNT_APPLY_SQL))];
+  if (!applyRoots.length) throw new Error('lever-horizon-sweep: HUNT_APPLY_SQL names no public function (the commit side has no root)');
+  const applyFns = new Set([...closure(applyRoots, true, Object.keys(ANSWERS))].filter((f) => !Object.hasOwn(ANSWERS, f)));
+  const A = new Map();
+  for (const [t, cs] of readsOf(applyFns)) {
+    const only = [...cs].filter((c) => !(R.get(t) && R.get(t).has(c)));
+    if (only.length) A.set(t, new Set(only));
   }
-  return { src, calls, reads, writes, trg, fires, closure, roots, settleFns, R, cols };
+  return { src, calls, reads, writes, trg, fires, closure, roots, settleFns, R, applyRoots, applyFns, A, cols };
 }
 
-const acceptedFor = (verb, t, c) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb)));
+const acceptedFor = (verb, t, c, side) => ACCEPTED.find((a) => (a.col === t + '.' + c || a.col === t + '.*') && (!a.verbs || a.verbs.includes(verb))
+  && (!a.side || a.side === side));
 
 /** The verdict over the chain in `db`: { rows: [{ verb, col, by, how }], red: [strings], stale: [cols] }. */
 export async function sweep(db, root) {
@@ -176,20 +238,21 @@ export async function sweep(db, root) {
   for (const verb of verbs) {
     const fns = M.closure([verb], true, VALUE_DOORS);
     for (const f of fns) for (const w of (VALUE_DOORS.includes(f) ? [] : M.writes.get(f) || [])) {
-      const rc = M.R.get(w.t);
-      if (!rc) continue;
+      const rc = M.R.get(w.t), ac = M.A.get(w.t);
+      if (!rc && !ac) continue;
       for (const c of w.cols) {
-        if (!rc.has(c)) continue;
+        const side = rc && rc.has(c) ? 'read' : ac && ac.has(c) ? 'apply' : null;
+        if (!side) continue;
         let how = null;
         if (refuses(verb)) how = 'REFUSES';
         else if (heldTable(w.t) || heldWriter(f)) how = 'HOLDS';
-        else { const a = acceptedFor(verb, w.t, c); if (a) { how = 'ACCEPTED'; used.add(a.col); } }
-        rows.push({ verb, col: w.t + '.' + c, by: f, how });
-        if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads, with no hunt refusal, no horizon hold and no ACCEPTED reason`);
+        else { const a = acceptedFor(verb, w.t, c, side); if (a) { how = 'ACCEPTED'; used.add(a.col + (a.side ? '@' + a.side : '')); } }
+        rows.push({ verb, col: w.t + '.' + c, by: f, how, side });
+        if (!how) red.push(`${verb} writes ${w.t}.${c} (in ${f}), which a settle reads (${side === 'read' ? 'the read' : 'the commit'}), with no hunt refusal, no horizon hold and no ACCEPTED reason`);
       }
     }
   }
-  const stale = ACCEPTED.filter((a) => !used.has(a.col)).map((a) => a.col);
+  const stale = ACCEPTED.filter((a) => !used.has(a.col + (a.side ? '@' + a.side : ''))).map((a) => a.col + (a.side ? ' (' + a.side + ')' : ''));
   return { rows, red: [...new Set(red)], stale, model: M };
 }
 
@@ -223,6 +286,8 @@ export async function play(db) {
       ['hr_talent_spend_suggested', `select public.hr_talent_spend_suggested(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_auto_set', `select public.hr_talent_auto_set(0, 'solo', $1::uuid)`, () => [key()]],
       ['hr_talent_reset', 'select public.hr_talent_reset(0, 0, $1::uuid)', () => [key()]],
+      /* 1141-talents-armed.sql: the saved build the standing rule walks while the hero hunts (the hunted ground's) is saved in town only */
+      ['hr_talent_build_save', `select public.hr_talent_build_save(0, $1, '{"mend.r1": true}'::jsonb, $2::uuid)`, () => [ground, key()]],
       ['hr_item_lock', 'select public.hr_item_lock(0, $1, true, $2::uuid)', () => [item, key()]],
       ['hr_item_lock_many', 'select public.hr_item_lock_many(0, $1::jsonb, true, $2::uuid)', () => [JSON.stringify([item]), key()]],
       ['hr_loot_plan_copy', 'select public.hr_loot_plan_copy(0, 1, $1::uuid)', () => [key()]],
@@ -253,6 +318,7 @@ export async function play(db) {
     if (!e || e.ok !== true) return [...problems, `HARNESS: hr_hunt_enter answered ${JSON.stringify(e).slice(0, 200)}`];
     const image = () => one(`select md5(concat_ws('|', (select jsonb_agg(t order by t.equip_slot) from public.hero_temper t where t.user_id = $1),
         (select jsonb_agg(t) from public.hero_talents t where t.user_id = $1), (select talent_auto from public.player_state where user_id = $1 and slot = 0),
+        (select jsonb_agg(b.nodes order by b.hunt_id) from public.hero_talent_builds b where b.user_id = $1),
         (select jsonb_agg(r order by r.item_id) from public.player_item_rules r where r.user_id = $1),
         (select companion_equipped from public.player_state where user_id = $1 and slot = 0), (select stoke::text from public.company_flame where user_id = $1)))`, [U]);
     const before = await image();
@@ -268,9 +334,12 @@ export async function play(db) {
   return problems;
 }
 
-const PLAY_VERBS = 13;
+const PLAY_VERBS = 14;
 /* the play's plants (each restated over the whole chain, put back after) */
 const PLAY_PLANTS = [
+  { name: 'hr_talent_build_save saves the walked ground\'s build mid-hunt again (1141: the standing rule\'s plan, held for the hunt)',
+    fn: 'public.hr_talent_build_save(integer,text,jsonb,uuid)',
+    find: "    v_r := public.hr_hunt_open_refusal('talent_build', v_uid, p_slot);\n    if v_r is not null then return v_r; end if;\n", replace: '' },
   { name: 'hr_temper_rank answers an open hunt again (C-2, dark)', fn: 'public.hr_temper_rank(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_hunt_open_refusal(c_verb, v_uid, p_slot);\n  if v_r is not null then return v_r; end if;\n', replace: '' },
   { name: 'hr_flame_stoke_set records its key no more (C-4: a late retry overwrites the newer rule)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
@@ -298,6 +367,24 @@ const PLANTS = [
         return jsonb_build_object('ok', true); end $f$;
       grant execute on function public.hr_zz_sweep_probe_line(int, boolean) to authenticated;
       insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_line', 'p_slot integer, p_on boolean', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
+  /* THE COMMIT'S READS (Security 2026-12-06 R-5): each is read only by hr_hunt_apply_instance's closure, so the read-rooted sweep stayed green
+     on it; `side: 'apply'` requires every red line to name the commit */
+  { side: 'apply', name: 'hr_flame_stoke_set loses its hunt_open refusal (the stoke rule the commit\'s walk reads, S-74)', fn: 'public.hr_flame_stoke_set(jsonb,integer,uuid)',
+    find: "  if v_s is not null then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'hunt_open', 'session', v_s)); end if;\n", replace: '' },
+  { side: 'apply', name: 'a NEW client verb raises the company fire with no refusal (found by the commit\'s read of company_flame, not its name)', sql: `
+      create function public.hr_zz_sweep_probe_fire(p_slot int) returns jsonb language plpgsql security definer
+        set search_path = public, pg_catalog as $f$ begin
+        update public.company_flame set height_mpts = height_mpts + 1000 where user_id = auth.uid();
+        return jsonb_build_object('ok', true); end $f$;
+      grant execute on function public.hr_zz_sweep_probe_fire(int) to authenticated;
+      insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_fire', 'p_slot integer', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
+  { side: 'apply', name: 'the task board\'s accept goes to a verb no ACCEPTED row names (a renamed hr_tally_accept: the rows are scoped by verb)', sql: `
+      create function public.hr_zz_sweep_probe_task(p_slot int, p_task text) returns jsonb language plpgsql security definer
+        set search_path = public, pg_catalog as $f$ begin
+        update public.hero_tally_tasks set kills = 0 where user_id = auth.uid() and slot = p_slot and task_id = p_task;
+        return jsonb_build_object('ok', true); end $f$;
+      grant execute on function public.hr_zz_sweep_probe_task(int, text) to authenticated;
+      insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values ('hr_zz_sweep_probe_task', 'p_slot integer, p_task text', 'authenticated', 'lever-horizon-sweep --selftest plant');` },
 ];
 
 async function main() {
@@ -321,7 +408,9 @@ async function main() {
             await db.exec(def.replace(p.find, () => p.replace));
           }
           const v = await sweep(db, ROOT);
-          if (v.red.length || v.stale.length) console.log(`✓ red on: ${p.name}\n    ${(v.red[0] || 'stale ' + v.stale[0]).slice(0, 220)}`);
+          if (p.side === 'apply' && (!v.red.length || v.red.some((r) => !r.includes('(the commit)')))) {
+            console.error(`✗ plant "${p.name}": want red on the commit's reads alone, got ${v.red.length} red: ${(v.red.find((r) => !r.includes('(the commit)')) || 'none').slice(0, 200)}`); bad++;
+          } else if (v.red.length || v.stale.length) console.log(`✓ red on: ${p.name}\n    ${(v.red[0] || 'stale ' + v.stale[0]).slice(0, 220)}`);
           else { console.error(`✗ stayed GREEN on: ${p.name}`); bad++; }
         } finally { await db.query('rollback'); }
       }
@@ -346,7 +435,8 @@ async function main() {
       const by = new Map();
       for (const r of v.rows) { const k = r.col + '  ' + (r.how || 'RED'); if (!by.has(k)) by.set(k, new Set()); by.get(k).add(r.verb); }
       for (const [k, vs] of [...by].sort()) console.log(k.padEnd(60), [...vs].sort().join(' '));
-      console.log(`roots: ${v.model.roots.join(' ')}; ${v.model.settleFns.size} settle functions`);
+      console.log(`read roots: ${v.model.roots.join(' ')}; ${v.model.settleFns.size} settle functions`);
+      console.log(`commit roots: ${v.model.applyRoots.join(' ')}; ${v.model.applyFns.size} functions (answers not descended: ${Object.keys(ANSWERS).join(' ')})`);
     }
     for (const r of v.red) console.error('✗ ' + r);
     for (const c of v.stale) console.error(`✗ ACCEPTED row ${c} is stale: no client verb writes it any more (drop the row)`);

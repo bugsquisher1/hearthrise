@@ -38,7 +38,7 @@ function rowHtml(r, open) {
  * @param {string} o.failed          why a press opened nothing, or ''
  */
 export function characterListHtml(o) {
-  const unsure = o.roster.some((r) => r.unknown), shown = rowsShown(o.roster);
+  const unsure = o.roster.some((r) => r.unknown), shown = rowsShown(o.roster, o.stated);
   const play = !unsure && shown.some((r) => r.exists) ? playLineOf(o.stated, o.limit, shown) : '';
   const rows = shown.map((r) => rowHtml(r, o.open)).join('');
   return '<h1 class="auth-title">' + t('slots.title') + '</h1>' + line(t('slots.signed_in', { email: esc(o.email) })) + (play ? line(play) : '')

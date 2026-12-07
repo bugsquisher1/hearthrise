@@ -38,6 +38,7 @@
 import { huntBagOf } from './hunt-sections.js';
 import { SHOP_SOLD_KINDS } from '../data/supply-basics.js';
 import { IMBUE_RULES, IMBUE_SLOTS } from '../data/imbue-rules.js';
+import { BAG_NEAR_FULL_PM } from '../data/hunt-sessions.js';
 
 const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 const ID = /^[a-z0-9_]{1,64}$/;
@@ -296,6 +297,13 @@ export function depotOf(cs) {
   return { used: d.used, cap: d.cap, next: n, reserved: count(d.reserved) || 0 };
 }
 
+/** THE BAG'S ROOM (lane/bag-full-party): { used, cap, near } — the kinds the bag holds as the server counts them against `state.bank_cap`,
+    the cap, and whether it stands at BAG_NEAR_FULL_PM of it or over (a full bag ends the hero's hunt) — or null before both have come. */
+export function bagRoomOf(cs) {
+  const bag = bagOf(cs), cap = bagCapOf(cs);
+  return bag && cap ? { used: bag.length, cap, near: bag.length * 1000 >= cap * BAG_NEAR_FULL_PM } : null;
+}
+
 /** `state.bank_cap`: how many stacks the bag holds (hr_apply's and hr_bank_move's bag fuse), or null. */
 export function bagCapOf(cs) {
   const st = read(cs, 'state');
@@ -335,6 +343,9 @@ export function buffsOf(cs) {
  * slot's Temper as the server holds it, { equip_slot: { rank, cap, seated, itemLevel, nextAt } }: the ranks bought, the most this hero's
  * Level opens, whether they count on what the slot wears, the worn piece's item Level (null with nothing worn) and the Level the next
  * rank opens at. A row that is no count is dropped. Null with none.
+ * `quote` is the server's price for the slot's next press (1071-tp-im-server.sql hr_temper_steps_view), or null when there is none:
+ * { rank, fee, kits, kit, kitsOwed } for the next rank (hr_temper_rank re-quotes it), { seat, tier } for a re-seat (hr_temper_seat). A
+ * kit the server did not say is buyable reads kitsOwed (the press stays off: CLAUDE.md §6, failing safe).
  */
 export function temperStepsOf(cs) {
   const s = read(cs, 'temper_steps');
@@ -342,9 +353,16 @@ export function temperStepsOf(cs) {
   const out = {};
   for (const [slot, v] of Object.entries(s)) {
     if (!/^[a-z0-9]{1,16}$/.test(slot) || !isObj(v) || count(v.rank) === null || count(v.cap) === null) continue;
-    out[slot] = { rank: v.rank, cap: v.cap, seated: v.seated === true, itemLevel: count(v.item_level), nextAt: count(v.next_at) };
+    out[slot] = { rank: v.rank, cap: v.cap, seated: v.seated === true, itemLevel: count(v.item_level), nextAt: count(v.next_at), quote: temperQuoteOf(v.quote) };
   }
   return Object.keys(out).length ? out : null;
+}
+function temperQuoteOf(q) {
+  if (!isObj(q)) return null;
+  if (count(q.seat) !== null && count(q.tier) !== null) return { seat: q.seat, tier: q.tier };
+  if (count(q.fee) === null || !count(q.kits) || !count(q.rank)) return null;
+  const kit = str(q.kit) && ID.test(q.kit) ? q.kit : null;
+  return { rank: q.rank, fee: q.fee, kits: q.kits, kit, kitsOwed: !kit || q.kits_owed !== false };
 }
 
 /** @type {Set<string>} */
@@ -355,15 +373,29 @@ const IMBUE_SLOT_SET = new Set(Object.values(IMBUE_SLOTS));
  * timer that is no count are dropped. Null with none: the Inventory then shows nothing for it. The timer is the server's.
  */
 export function imbuesOf(cs) {
+  const s = imbueSectionOf(cs);
+  return s && Object.keys(s.worn).length ? s.worn : null;
+}
+
+const knownImbue = (id) => Object.prototype.hasOwnProperty.call(IMBUE_RULES, id);
+/**
+ * The whole `imbues` section (hr_imbues_view, restated by 1078-imbue-fee-timer.sql; null while the `imbuements` switch is off): { worn, fees,
+ * wearable }. `worn` is imbuesOf's ({} with none). `fees` { imbue: gold } is the price hr_imbue_apply re-quotes and burns, listed only where
+ * the imbuement's slot wears a piece (the verb answers no_piece elsewhere). `wearable` { imbue: bool } is the band lock at this hero's Level
+ * on the server (hr_imbue_wearable). An unknown imbuement or a value that is no count or flag is dropped: an Imbue press with no fee or no
+ * `true` here stays off (CLAUDE.md §6: the gate reads the server's value, failing safe).
+ */
+export function imbueSectionOf(cs) {
   const s = read(cs, 'imbues');
-  const w = isObj(s) && isObj(s.worn) ? s.worn : null;
-  if (!w) return null;
-  const out = {};
-  for (const [slot, v] of Object.entries(w)) {
-    if (!IMBUE_SLOT_SET.has(slot) || !isObj(v) || !Object.prototype.hasOwnProperty.call(IMBUE_RULES, v.imbue) || count(v.ms_left) === null || count(v.band) === null) continue;
-    out[slot] = { id: v.imbue, name: IMBUE_RULES[v.imbue].name, band: v.band, quality: str(v.quality, 16) ? v.quality : 'plain', msLeft: v.ms_left };
+  if (!isObj(s)) return null;
+  const worn = {}, fees = {}, wearable = {};
+  for (const [slot, v] of Object.entries(isObj(s.worn) ? s.worn : {})) {
+    if (!IMBUE_SLOT_SET.has(slot) || !isObj(v) || !knownImbue(v.imbue) || count(v.ms_left) === null || count(v.band) === null) continue;
+    worn[slot] = { id: v.imbue, name: IMBUE_RULES[v.imbue].name, band: v.band, quality: str(v.quality, 16) ? v.quality : 'plain', msLeft: v.ms_left };
   }
-  return Object.keys(out).length ? out : null;
+  for (const [id, g] of Object.entries(isObj(s.fees) ? s.fees : {})) if (knownImbue(id) && count(g) !== null) fees[id] = g;
+  for (const [id, b] of Object.entries(isObj(s.wearable) ? s.wearable : {})) if (knownImbue(id) && typeof b === 'boolean') wearable[id] = b;
+  return { worn, fees, wearable };
 }
 
 const WHY = Object.freeze(['stamina_full', 'block_limit']);

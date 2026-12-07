@@ -23,6 +23,7 @@ import { decodePNG, encodePNG } from './png.mjs';
 import { ITEMS } from '../../src/data/items.js';
 import { GEAR_LADDERS, STEP_MATERIALS } from '../../src/data/gear-tiers.js';
 import { STEP_TRAIT_PIECES } from '../../src/data/slot-ladders.js';
+import { ITEM_PICK_IDS, ITEM_PICK_IDS_D4, ITEM_PICK_IDS_D4B, ITEM_PICK_IDS_D5, ITEM_PICK_IDS_D6 } from './import-item-icons-2026-12-05.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DIR = join(ROOT, 'assets', 'icons-bundle', 'pixel', 'items');
@@ -94,6 +95,8 @@ function sourceOf(id, it) {
    with homes that had none (shields.js) and the step jewels and cloaks (slot-ladders.js STEP_TRAIT_PIECES) */
 const ADDED = new Set([...GEAR_LADDERS.flatMap((l) => l.ids.slice(7)), ...STEP_TRAIT_PIECES,
   ...STEP_MATERIALS.map((m) => m.id + '_shield')].filter((id) => id && ITEMS[id]));
+/* a piece the Art Director replaced with a PixelLab pick (import-item-icons-2026-12-05.mjs) is no longer drawn here */
+for (const id of [...ITEM_PICK_IDS, ...ITEM_PICK_IDS_D4, ...ITEM_PICK_IDS_D4B, ...ITEM_PICK_IDS_D5, ...ITEM_PICK_IDS_D6]) ADDED.delete(id);
 /** id -> () => the icon, for every piece the lane adds. Throws on a piece with no source or a word with no ramp. */
 export const DRAW = Object.freeze(Object.fromEntries(Object.entries(ITEMS).filter(([id]) => ADDED.has(id)).map(([id, it]) => {
   const s = sourceOf(id, it);

@@ -137,7 +137,7 @@ import {
   CODED_SOURCES, CODED_USES, ENGINE_SKILL_CONSUMERS, AWAITING_ROSTER,
   reachableSources, plannedDoors, UNREACHABLE, UNREACHABLE_FATES, UNREACHABLE_CEILING, VENDOR_TRASH, deepestBandOf,
   // The SAME data identities the module reads (see its re-export note).
-  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS, ARTISAN_RECIPES,
+  ITEMS, SKILLS_DEF, SHOP_OFFERS, SHOP_LISTED_OFFER_IDS, MONSTERS,
 } from '../src/data/catalogue-coherence.js';
 
 import { jobFaces, STREAM_FACES, IMBUE_JOBS, KIT_FACES } from '../src/data/trades.js';
@@ -322,11 +322,12 @@ export function protectedFails({ items = ITEMS, monsters = MONSTERS, reach = rea
   return out;
 }
 
-/* C17. Every work row's good: the jobs', and the artisan table's (the hearth's fuel runs, which make none). */
+/* C17. Every work row's good: the jobs' (the last artisan rows, the hearth's fuel runs, made none and retired with the old Inner Flame
+   skill, 2026-12-05). */
 const WORN = { weapon: 1, armor: 1, jewelry: 1, offhand: 1 };
-export function madeGearFails({ jobs = jobFaces(), artisan = ARTISAN_RECIPES, items = ITEMS } = {}) {
+export function madeGearFails({ jobs = jobFaces(), items = ITEMS } = {}) {
   const out = [];
-  const rows = jobs.map((j) => ({ id: j.id, output: j.output })).concat(Object.values(artisan).flat().map((r) => ({ id: r.id, output: r.output })));
+  const rows = jobs.map((j) => ({ id: j.id, output: j.output }));
   if (jobs.length < 100) out.push(`C17 only ${jobs.length} jobs: nothing to judge`);
   for (const r of rows) {
     const it = r.output ? items[r.output] : null;
@@ -427,7 +428,9 @@ export const PENDING_SOURCE = Object.freeze({
      Rare row on its home monster, staged with its ground, src/data/catalogue-coherence.js UNREACHABLE.staged.) */
 });
 export const PENDING_CONSUMER = Object.freeze({
-  /* (prayer's row left with the skill, 2026-10-27: Inner Flame's regen rate is an ENGINE_SKILL_CONSUMERS row) */
+  /* (prayer's row left with the skill, 2026-10-27) */
+  /* (inner_flame's row left with the skill, its XP and its fuel runs, lane/cloud-retire-flame-skill 2026-12-05: 02-architecture.md 2b,
+     09-crafting.md 4.13 row 3) */
 });
 
 const EQUIP_TYPES = { weapon: 1, armor: 1, jewelry: 1, ammo: 1 };
@@ -995,7 +998,7 @@ async function mutate() {
   });
   /* C12d — a price asks only what its own gate reaches (the bench cut's walk-through: 09-crafting 4.18 call 6) */
   const cost = (id, item) => () => { const o = offerOf(id), was = o.cost; o.cost = [...was, { kind: 'item', id: item, amount: 1 }]; return { restore: () => { o.cost = was; } }; };
-  run('the Farmstead asks for Oak Logs again (band 1 at a band 0 gate)', 'C12d the Fieldworth Farmstead\'s deed asks for oak_log', cost('property.farmstead', 'oak_log'));
+  run('the Farmstead asks for Oak Logs again (band 1 at a band 0 gate)', 'C12d the Farmstead\'s deed asks for oak_log', cost('property.farmstead', 'oak_log'));
   run('the first Kitchen asks for Iron Bars again', 'C12d Kitchen — Hearthstone asks for iron_bar', cost('room.kitchen.1', 'iron_bar'));
   run('a room\'s second rung asks two bands past its gate', 'C12d Kitchen — Iron Stove asks for willow_plank', cost('room.kitchen.2', 'willow_plank'));
   run('a chest asks past its gate', 'C12d the Millrace Crate asks for oak_plank', () => { CHESTS_PLANT = STORAGE_CHESTS.map((c, i) => (i ? c : { ...c, cost: { ...c.cost, oak_plank: 1 } })); return { restore: () => { CHESTS_PLANT = null; } }; });

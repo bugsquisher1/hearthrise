@@ -24,6 +24,12 @@
 //               of every role, buying the House as it opens (a row's town goods from the first night's work), never hold over half a day of
 //               their net pay idle in their first 7 days (23.5: always a named row to save for), and the same company never buying the
 //               dummy at most a day (24.1: the block card comes first; a row's goods wait for the nights their trades take)
+//   EL-FIRST    the first bought block (first-weeks.mjs firstBlockReading, 12-targets 25.1; lane/early-prices-farm, 2026-12-05): a brand-new
+//               company of every shape, buying nothing from the starting purse, covers every hero's first hunting block within its free
+//               day (10 h hunted), and that block costs more than its own two hours earn at every Level 5 to 20 (Tyler 2026-11-22: pricey)
+//   EL-STAGE    every stage has a goal (tools/balance-program/redesign/sinks/stages.mjs, 12-targets 26; lane/economy-l15, 2026-12-06): the
+//               four and a hero alone of every role, buying the House, the dummy and the bag as they open and the block card at 1 a day,
+//               never hold over STAGE_IDLE_MAX days of net pay with nothing open to buy on any day from Level 10 to 40
 //
 //   node tests/econ-levers.mjs            the guard
 //   node tests/econ-levers.mjs --mutate   each arm driven red by a defect planted on in-memory copies (no tracked file is patched)
@@ -49,7 +55,10 @@ import { KIT_RECIPES, faceOf, recipeLevel } from '../src/data/trades.js';
 import { RUNE_TIERS, isRune, runeTierOf, versionLevel } from '../src/data/runes.js';
 import { SHOP_BUYBACK_RATE } from '../supabase/functions/hr-accrue/catalogue.js';
 import { referenceReading, companyReading, SINK_BAND, COMPANY_BAND, KEPT_READING, PRICING } from '../tools/balance-program/redesign/sinks/ledger.mjs';
-import { weekReading, PURSE_DAYS_MAX, NO_DUMMY_DAYS_MAX, WEEK_DAYS } from '../tools/balance-program/redesign/sinks/first-weeks.mjs';
+import { weekReading, PURSE_DAYS_MAX, NO_DUMMY_DAYS_MAX, WEEK_DAYS, firstBlockReading, FIRST_FROM, FIRST_TO, DAY_H } from '../tools/balance-program/redesign/sinks/first-weeks.mjs';
+import { TIME_BLOCKS } from '../src/data/time-blocks.js';
+import { stageReading, STAGE_IDLE_MAX, STAGE_FROM, STAGE_TO } from '../tools/balance-program/redesign/sinks/stages.mjs';
+import { houseRows } from '../tools/balance-program/redesign/sinks/first-weeks.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /* the kept reading since the tuning pass (lane/tuning-pass, 2026-11-23, 29-tuning-pass.md): Muster Barrows on its monster formula, the
@@ -74,7 +83,7 @@ function expectedPrice(b, kit) {
 }
 
 /** Every arm's failures for the given rows, levers and report (the guard passes the shipped ones; --mutate passes planted copies). */
-export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, week = null, ledgerReads = KEPT_READING } = {}) {
+export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, kit = STORE_KIT, pay = PAY, wageOf = wage, buyback = SHOP_BUYBACK_RATE, useAt = storeUsePrice, report, sinks = null, companies = null, week = null, first = null, stage = null, ledgerReads = KEPT_READING } = {}) {
   const fails = [];
   const f = (arm, msg) => fails.push(arm + ' ' + msg);
   for (const b of basics) {
@@ -127,6 +136,15 @@ export function check({ basics = BASIC_SUPPLIES, runePrices = STORE_RUNE_PRICE, 
     const most = / no dummy$/.test(k) ? NO_DUMMY_DAYS_MAX : PURSE_DAYS_MAX;
     if (!(x <= most)) f('EL-WEEK', 'the ' + k + ' company holds ' + x.toFixed(1) + ' days of its pay idle in its first ' + WEEK_DAYS + ' days, 23.5 and 24.1 say ' + most + ' at most');
   }
+  /* 12-targets 25.1: the first bought hunting block is a real goal a new company reaches inside its first free day, and stays pricey */
+  for (const [k, r] of Object.entries(first || firstBlockReading())) {
+    if (!(r.hours <= DAY_H)) f('EL-FIRST', 'a new ' + k + ' company covers every hero\'s first hunting block after ' + (Number.isFinite(r.hours) ? r.hours.toFixed(1) + ' hunted hours' : 'never') + ', past its free day of ' + DAY_H + ' h');
+    if (!(r.cost > 1)) f('EL-FIRST', 'the ' + k + '\'s first hunting block costs ' + r.cost.toFixed(2) + ' of what its own two hours earn at some Level ' + FIRST_FROM + ' to ' + FIRST_TO + ': a block must cost more than it earns back (Tyler 2026-11-22)');
+  }
+  /* 12-targets 26: from Level 10 to 40 a company that buys what its stage offers always has something open to buy */
+  for (const [k, x] of Object.entries(stage || stageReading())) {
+    if (!(x <= STAGE_IDLE_MAX)) f('EL-STAGE', 'the ' + k + ' company holds ' + x.toFixed(2) + ' days of its net pay with nothing open to buy at some Level ' + STAGE_FROM + ' to ' + STAGE_TO + ', 26 says ' + STAGE_IDLE_MAX + ' at most');
+  }
   return fails;
 }
 
@@ -155,6 +173,12 @@ function mutate(report) {
     ['EL-WEEK', 'the block card back at 3 days of pay (QA pass 16 B: 1.51M on day 7, the dummy unbought, no card all week)', () => ({ week: weekReading(undefined, undefined, { offerDays: 3 }) })],
     ['EL-WEEK', 'the Homestead deed asking for ore and logs again (QA pass 15: 1,052,364 gold on day 3, the whole House behind a job not yet run)', () => ({ week: weekReading(undefined, () => true) })],
     ['EL-SINK', 'the ledger reading another kept report', () => ({ ledgerReads: 'tools/balance-program/redesign/econ/after-muster-L60.json' })],
+    ['EL-FIRST', 'the hunting block at 3.0 hours of wage an hour (a lone mage covers its first block on day 2)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 3000 } }) })],
+    ['EL-FIRST', 'the hunting block at 1.0 hour of wage an hour (a block that earns back what it costs)', () => ({ first: firstBlockReading({ row: { ...TIME_BLOCKS.hunt, priceHourPm: 1000 } }) })],
+    /* 12-targets 26: the stage band reads the House, the dummy and the bag as the goals of Levels 10 to 40. Both are its own catches: EL-WEEK
+       stays green on each (the block card is offered inside week one, so its purse counts as saving) */
+    ['EL-STAGE', 'the House\'s rows at a tenth of their price (the four buys it out by Level 25 and sits on its pay)', () => ({ stage: stageReading({ rows: houseRows().map((r) => (/^dummy /.test(r.what) ? r : { ...r, gold: Math.round(r.gold / 10) })) }) })],
+    ['EL-STAGE', 'the house dummy off sale (the four\'s gold-alone goal from Level 30 gone)', () => ({ stage: stageReading({ rows: houseRows().filter((r) => !/^dummy /.test(r.what)) }) })],
     ['EL-STANCE', 'Careful measured with no pay floor (0.32x)', () => ({ report: { ...report, cells: { ...report.cells, 'base:careful': { ...report.cells['base:careful'], payX: { mean: 0.32 } } } } })],
   ];
   let missed = 0;

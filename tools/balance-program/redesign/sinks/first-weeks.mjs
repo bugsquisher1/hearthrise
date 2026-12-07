@@ -43,8 +43,9 @@ const ROOT = resolve(HERE, '..', '..', '..', '..');
 const imp = (p) => import(pathToFileURL(join(ROOT, p)).href);
 
 const { wage, wageListPrice } = await imp('src/data/wage.js');
-const { levelStep } = await imp('src/core/wage.js');
+const { levelStep, blockPriceOf } = await imp('src/core/wage.js');
 const { levelHoursOf } = await imp('src/data/core-model.js');
+const { START_CURRENCY } = await imp('src/data/start-kit.js');
 const { payPm } = await imp('src/core/gold-estimate.js');
 const { GROUND_PAY } = await imp('src/data/ground-pay.js');
 const { PROPERTY_TIERS, ROOM_RUNGS, HELD_HOME_ROOMS, STORAGE_CHESTS } = await imp('src/data/homestead-tiers.js');
@@ -55,7 +56,7 @@ const { jobRecipes, tradeLevel } = await imp('src/core/trades.js');
 const { TRADE_LEVERS } = await imp('src/data/trades.js');
 const { CROPS } = await imp('src/data/gathering.js');
 const { WORK_DAY } = await imp('src/data/work-day.js');
-const { STANDING } = await imp('src/data/time-blocks.js');
+const { STANDING, TIME_BLOCKS } = await imp('src/data/time-blocks.js');
 
 /* WHEN A ROW'S GOODS CAN BE MADE (QA pass 16 player B, 12-targets 24.1: the model opened every goods row on day 2, so Willow Logs and Steel
    Bars "came" the first night and the four always had a row to save for, while play waited days on them and the purse piled up). A good is
@@ -198,6 +199,39 @@ export function weekReading(price, deedGoods, opts = {}) {
   return o;
 }
 
+/* THE FIRST BOUGHT BLOCK (lane/early-prices-farm, the designer, 2026-12-05; 12-targets 25.1, guarded by tests/econ-levers.mjs EL-FIRST).
+   "A Level 1 hero's first block is 51,724 gold, 16 times the starting purse" is true and is the wrong yardstick: a new hero has its whole free
+   day (DAY_H) before a block can add anything, and the block is priced at the Level it has reached when it wants one. So the band reads a
+   brand-new company that buys nothing: from the account's starting purse, the hours it hunts until its purse covers the day's first hunting
+   block for EVERY hero at the Level it stands at (`hours`: at most DAY_H, so the first block is reached inside the first free day), and the
+   first block over the two hours it adds earn back at every Level FIRST_FROM to FIRST_TO (`cost`: over 1, so it stays "pretty pricey",
+   Tyler 2026-11-22, even for the best-paid shape). Pay is the measured hour hourOf reads (ground-pay.js, the given bar, from its hold). */
+export const FIRST_FROM = 5, FIRST_TO = 20;
+/** `{ shape: { hours, L, cost } }` for `row` (a TIME_BLOCKS row, the hunting block by default): Infinity when the purse never covers it. */
+export function firstBlockReading({ row = TIME_BLOCKS.hunt } = {}) {
+  const o = {};
+  for (const shape of Object.keys(SHAPES)) {
+    const heroes = SHAPES[shape].size;
+    let purse = START_CURRENCY.gold, t = 0, hours = Infinity, at = null;
+    /* Level by Level: the hour is one rate inside a Level, so the purse crosses a Level's price at one instant, or not inside it */
+    for (let L = 1; L <= 4 * FIRST_TO && hours === Infinity; L++) {
+      const h = hourOf(shape, L), w = wage(levelStep(L));
+      const per = h ? levelHoursOf(L) / Math.max(0.05, h.xp / 1000) : levelHoursOf(L);
+      const rate = heroes * w * (h ? h.net : 800) / 1000, want = heroes * blockPriceOf(row, L, 1);
+      if (purse >= want) { hours = t; at = L; break; }
+      if (rate > 0 && purse + rate * per >= want) { hours = t + (want - purse) / rate; at = L; break; }
+      purse += rate * per; t += per;
+    }
+    let cost = Infinity;
+    for (let L = FIRST_FROM; L <= FIRST_TO; L++) {
+      const h = hourOf(shape, L);
+      if (h && h.net > 0) cost = Math.min(cost, blockPriceOf(row, L, 1) / ((row.blockMin / 60) * wage(levelStep(L)) * h.net / 1000));
+    }
+    o[shape] = { hours, L: at, cost };
+  }
+  return o;
+}
+
 if (isMain(import.meta.url)) {
   const argv = process.argv.slice(2);
   const at = argv.indexOf('--days');
@@ -219,4 +253,7 @@ if (isMain(import.meta.url)) {
   }
   const w = weekReading();
   console.log('\nTHE BAND: most idle purse over days 1 to ' + WEEK_DAYS + ', days of net pay: ' + Object.entries(w).map(([s, v]) => `${s} ${v.toFixed(1)}`).join(', '));
+  const fb = firstBlockReading();
+  console.log(`THE FIRST BLOCK (EL-FIRST): hours hunted until the purse covers every hero's first hunting block (at most ${DAY_H}), and the least first block over the two hours it adds earn at Levels ${FIRST_FROM}-${FIRST_TO} (over 1): `
+    + Object.entries(fb).map(([s, v]) => `${s} ${v.hours.toFixed(1)} h at L${v.L}, x${v.cost.toFixed(2)}`).join(', '));
 }

@@ -182,7 +182,7 @@ function prereqOf(o) {
   }
   if (ns === 'property') {
     /* THE SPINE. Tier k requires tier k-1, and that is the ONLY thing standing
-       between a rich player and buying Hearthrise Castle from a bedroll: each
+       between a rich player and buying Castle from a bedroll: each
        property tier is its own unlock id with a ONE-RUNG ladder, so
        hr_unlocks' rung check is vacuous here by construction. Stated as an
        edge, in a table, rather than as a special case in the RPC. */

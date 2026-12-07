@@ -14,7 +14,7 @@ import { spawnPack, pullLeader, PHASE } from './hunt/pull-cycle.js';
 import { pickLeader, settingsOf } from './hunt/roles.js';
 import { placeBar, heroStopRules, stopRulesProblem } from './hunt/conditions.js';
 import { isHero } from './hunt/sides.js';
-import { normalize, grantsOf } from './talents.js';
+import { normalize, grantsOf, standingBuild, standingOf } from './talents.js';
 import { wornTraitsOf } from './hunt/trait-rules.js';
 import { wornSignatureOf } from './hunt/signature-rules.js';
 import { wornImbuesOf } from './imbue.js';
@@ -42,6 +42,10 @@ export function huntFor(activeId) {
  * { move, penaltyPm } to price it; the edge's settle never hands one, hr-accrue/hunt-settle.js). They join its discipline's for the bar,
  * each reads its native weapon's blow, and each plays 17 section 3's rules (heals on Mend's clock, Magic at Mend's rate, native reach).
  *
+ * THE STANDING RULE (src/core/talents.js standingBuild; `talentAuto`, `talentWalk`: the `talents` section's `auto` and `walk`, hunt-settle.js
+ * memberInput): with "Spend as suggested" on, the build the engine plays at a Level is the rule's walk of `talents` at that Level, the walk
+ * the commit that credits the Level writes (1069/1073 hr_talent_standing), so a Level's point plays from the swing it arrives.
+ *
  * @param o { weaponType (the role key), options (player_action_sets.options), bar (the stored slots), lead (leads its party), borrowed,
  *            hold (the party's hold seat: hunt_parties.hold_seat, null = take turns),
  *            leaveTogether (the party's one rule, All come home: 1093-party-rule.sql),
@@ -55,12 +59,14 @@ export function heroSetup(o) {
   const row = HUNT_ROLES[role];
   /* THE ROADS (src/core/talents.js): the build the server projected (hr_talents_view `nodes`, none while the switch is off) */
   const talents = o.talents && typeof o.talents === 'object' ? normalize(o.talents) : null;
-  const { slots, fresh, borrowed, lentPm, discipline } = placedAt(o, role, talents);
-  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }]. DARK: nothing
-     hands one while GEAR_STEPS.traitsLive is false (tests/hunt-core/trait-rules.mjs dark); the Lab and the tests do */
+  /* THE STANDING RULE the server writes at each Level (src/core/talents.js standingOf): none with no build or the setting off */
+  const standing = talents ? standingOf(o.talentAuto, o.talentWalk) : null;
+  const { slots, fresh, borrowed, lentPm, discipline } = placedAt(o, role, talents, standing);
+  /* THE TRAITS IT WEARS (src/core/hunt/trait-rules.js): the server's projection of its worn pieces' Traits, [{ id, rank }], handed only by
+     the server's read (tests/hunt-core/trait-rules.mjs live); the Lab and the tests hand them too */
   const worn = wornTraitsOf(o.wornTraits);
-  /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection. DARK: nothing hands one while
-     SIGNATURE_RULES.live is false (tests/hunt-core/signature-rules.mjs dark) */
+  /* THE SIGNATURE IT PLAYS (src/core/hunt/signature-rules.js): the first it equipped, the server's projection, handed only by the server's
+     read (tests/hunt-core/signature-rules.mjs live); the Lab and the tests hand one too */
   const sg = wornSignatureOf(o.wornSignature);
   /* THE IMBUEMENTS IT WEARS (src/core/imbue.js): the server's projection of hero_worn_imbue, [{ id, band, msLeft }], one a kind, each to
      readAtMs + msLeft. DARK: nothing hands one while the `imbuements` switch is off; the Lab and the tests do (no readAtMs: the span) */
@@ -83,6 +89,8 @@ export function heroSetup(o) {
       bar: Array.isArray(o.bar) ? o.bar : [], ...(Array.isArray(o.borrowed) && o.borrowed.length ? { borrowed: o.borrowed } : {}) } } : {}),
     /* the build and the weapon's discipline the settle grants it on at every boundary (combat-sim.js syncUnit); absent with no build */
     ...(talents ? { talents: Object.freeze(talents), discipline } : {}),
+    /* the standing rule the engine plays the build through at every boundary (talent-rows.js syncTalents); absent while it is off */
+    ...(standing ? { standing } : {}),
     /* the Traits as the engine plays them (unknown ids and ranks dropped, the key rule applied); absent with none */
     ...(worn ? { wornTraits: worn } : {}),
     /* the Signature as the engine plays it (an unknown id dropped, one a hero); absent with none */
@@ -116,10 +124,11 @@ export function heroSetup(o) {
 
 /* THE PART OF A HERO ITS LEVEL DECIDES (`o.level`): the build's lent moves, the handed ones, and the bar they allow, whose start bar buys
    that Level's store food (conditions.js placeBar `fresh`) */
-function placedAt(o, role, talents) {
+function placedAt(o, role, talents, standing) {
   const native = disciplineAbilities(disciplineOf(o.weaponType || 'neutral'));
   const discipline = disciplineOf(o.weaponType || 'neutral');
-  const lent = talents ? grantsOf(talents, discipline, o.level).borrowed : [];
+  /* the build the standing rule holds at this Level (the build itself with the rule off): a planned town's move lends from its Level */
+  const lent = talents ? grantsOf(standingBuild(talents, discipline, standing, o.level), discipline, o.level).borrowed : [];
   /* a borrow handed whole: an id, or { move, penaltyPm } (its price, permille off what it lands, 1..999) */
   const handed = Array.isArray(o.borrowed) ? o.borrowed : [];
   const handedId = (b) => (typeof b === 'string' ? b : b && typeof b === 'object' && typeof b.move === 'string' ? b.move : null);
@@ -141,7 +150,7 @@ function placedAt(o, role, talents) {
 export function heroAtLevel(hero, level) {
   const src = hero && hero.barSource;
   if (!src || !Number.isInteger(level) || level < 1 || level === hero.barLevel) return false;
-  const at = placedAt(Object.assign({}, src, { level }), hero.role, hero.talents || null);
+  const at = placedAt(Object.assign({}, src, { level }), hero.role, hero.talents || null, hero.standing || null);
   hero.slots = at.slots;
   if (at.borrowed.length) hero.borrowed = at.borrowed; else delete hero.borrowed;
   if (Object.keys(at.lentPm).length) hero.lentPm = Object.freeze(at.lentPm); else delete hero.lentPm;

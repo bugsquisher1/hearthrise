@@ -14,10 +14,20 @@ export const ITEM_TEXT = Object.freeze({
   rarity_signature: 'Signature',
   /* a Trait piece's facts (piece-words.js) */
   piece_item_level: 'Item Level {level}',
+  /* a card's item Level, a worn slot's Temper and imbuement (src/shell/windows/item-tip.js; fast-forward playtest 2026-12-06 B) */
+  item_level: 'Item Level',
+  temper: 'Temper',
+  temper_of: '{rank} of {cap}',
+  temper_unseated: '{rank} of {cap} · Not seated',
+  imbued: 'Imbued',
+  imbue_left: '{name} · {left} left',
   piece_found_depth: '{ground}, depth {depth}',
   piece_found_for: '{standing} for {hero}: {name}',
   /* the tooltip's head over a Signature's one fixed rule (src/data/signatures.js tip) */
   sig_rule: 'Effect',
+  /* ...and the line under it: one Signature plays a hero, the first equipped (SIGNATURE_RULES.perHero, hr_worn_signature_of) */
+  sig_limit: 'Limit',
+  sig_one: 'One active per hero (first equipped)',
   type_weapon: 'Weapon',
   type_armor: 'Armor',
   type_jewelry: 'Jewelry',
@@ -36,6 +46,9 @@ export const ITEM_TEXT = Object.freeze({
   kind_food: 'Food that heals {heals} health',
   kind_junk: 'Junk',
   kind_material: 'Material',
+  /* a made imbuement (src/data/items.js tag 'imbue'; 21-flame-temper-imbue-loot.md 3.6): the slot it goes on, what it does for this hero */
+  kind_imbue: 'Imbuement, {slot}',
+  imbue_effect: 'Effect',
   kind_rare: 'Rare',
 
   /* A piece's resistance, one stat line a kind (src/shell/bag-model.js statLines): {element} is the monster page's own word for it
@@ -74,16 +87,16 @@ export const ITEM_TEXT = Object.freeze({
   worn_in: 'Worn in the {slot} slot',
   eat_heals: 'Eat to heal {heals} health',
   drink_restores: 'Drink to restore {mana} mana',
-  burn_trains: 'Great Hearth: trains {skill}',
-  burn_trains_level: 'Great Hearth: trains {skill} (requires {skill} {level})',
-  burn_flame: 'Great Hearth: {skill} XP burst, fire {flame} for Havora',
-  burn_flame_level: 'Great Hearth: {skill} XP burst, fire {flame} for Havora (requires {skill} {level})',
+  burn_remains: 'Great Hearth: Remains for the company flame',
+  burn_flame: 'Great Hearth: Inner Flame burst, fire {flame} for Havora',
   cook_it: 'Cookable (requires {skill} {level})',
   plant_it: 'Plant it on the Farm',
   train_open: 'Open in Training: {hours} h of 200% {skill} XP',
   outfit_unlocks: 'Unlocks the {outfit} outfit for this hero',
   house_asks: 'Used to build the House',
   temper_asks: 'Used to temper gear',
+  carry_asks: 'Used to carry Traits over',
+  imbue_use: 'Imbues the {slot} slot in town · {hours} hunted hours',
   /* The bag's picked line: what spends it and where to get more, each a link to its window (src/shell/goto.js). */
   way_used_in: 'Used in {place}',
   place_house: 'the House',

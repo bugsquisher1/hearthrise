@@ -52,6 +52,40 @@
         "e": 5,
         "w": 5
       }
+    },
+    {
+      "name": "death",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "attack",
+      "fps": 10,
+      "loop": false,
+      "hit": 3,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "corpse",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1,
+        "e": 1,
+        "n": 1,
+        "w": 1
+      }
     }
   ],
   "pixellab": {
@@ -130,8 +164,20 @@
         "s": "art/world-src/gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/hit/south lay 0 1 2 3 4",
         "e": "art/world-src/gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/hit/east lay 0 1 2 3 4",
         "w": "art/world-src/gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/hit/west lay 0 1 2 3 4"
+      },
+      "attack": {
+        "s": "art/world-src/gen-2026-12-05/d4-attacks/emberkeeper/south/script lay 0 2 3 4 5 8",
+        "e": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/east/t2 lay 0 2 3 4 6 7",
+        "n": "art/world-src/gen-2026-12-05/d5-attacks/emberkeeper/north/script lay 0 2 3 4 5 8",
+        "w": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/west/t1 lay 0 2 3 4 6 8"
+      },
+      "death": {
+        "s": "art/world-src/gen-2026-12-05/d2-b40/emberkeeper-death/south lay 0 2 4 6 7 8",
+        "e": "art/world-src/gen-2026-12-05/d2-b40/emberkeeper-death/east lay 0 2 4 6 7 8",
+        "n": "art/world-src/gen-2026-12-05/d2-b40/emberkeeper-death/north lay 0 2 4 6 7 8",
+        "w": "art/world-src/gen-2026-12-05/d2-b40/emberkeeper-death/west lay 0 2 4 6 7 8"
       }
     }
   },
-  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object 3c9e676d-4fb7-4bdd-afdd-572b2ca27f73 (style 1, 64 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, iron, steel, cloth, blood, torch ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
+  "notes": "Idle from a v3 clip on its own still (port-pixellab.mjs idle): a ping-pong from the still through two of the 8 frames, whole-pixel registered, in the colours of the still. Ported from PixelLab object 3c9e676d-4fb7-4bdd-afdd-572b2ca27f73 (style 1, 64 px canvas, 8 rotations and a v3 walk) by tools/world-art/port-pixellab.mjs: pixels unscaled, each facing seated on the class anchor by whole pixels. Snapped to the shadow, stone, iron, steel, cloth, blood, torch ramps before the lock (lock.mjs snapTo): its hue is its identity. Combat clips (hit) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (hit, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn. Combat clips (hit, attack, death) laid from reviewed raw frames by tools/world-art/import-clips.mjs (hunt-clips.mjs): registered on the idle still by whole pixels, falls seated on the anchor row, never scaled or redrawn."
 }

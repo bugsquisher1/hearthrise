@@ -20,9 +20,9 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
-// mutant-rule-functions: huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
+// mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
 //
 // QA's phone playtest (2026-10-24) scored mobile 4/10. play.html with supabase-js and the REST paths stubbed
@@ -164,11 +164,17 @@
 //   PH-42 THE WORK SHEET'S FIRST PRESS (844x390, 667x375, touch; QA pass 14: the bought hours stood over every job): with work left the first
 //         job's Start is whole in the sheet with no scroll; with the day spent the block's Buy is, above the first job; while a job runs a
 //         press on an off Start puts its why on the window's line (QA pass 14: "Job started" stood over it)
-//   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear's
-//         why ("Leave the hunt...") stands whole in the sheet, on the picked line pinned to its foot
+//   PH-44 AN OFF EQUIP SAYS WHY IN A HUNT (844x390, 922x423; QA pass 16: Equip greyed mid-hunt with no reason shown): a picked piece of gear
+//         the hunt's rules refuse (a bow for the worn sword, 1175-hunt-equip.sql) says why ("Only another sword while hunting") whole in the
+//         sheet, on the picked line pinned to its foot
 //   PH-45 A NEW BAR SAYS NO ALARM IN TOWN (844x390; QA pass 16: "Out of Turnip Juice" on a new hero's slot 5, "Food: ~4 gp" read as minus 4): in
 //         town an own drink with none in the bag and a store drink after it is drawn as ever (no strike), its words "No ... in bag"; out of own
 //         food the socket reads "Food: N gp" (no sign before the price)
+//   The fast-forward playtest (2026-12-06, in town at 750x342, 667x375 and 844x390):
+//   PH-46 A PICKED ITEM'S EQUIP TAKES THE PRESS: its line pinned to the sheet's foot is on top (the bag's foot stuck on it and took the press for
+//         Dispatch loot), and Dispatch loot is in reach at the bag's end
+//   PH-47 THE SHOP'S ANSWER COVERS NO BUY: wherever the list is scrolled, "Paid 8 gp." lies over no Buy the list shows
+//   PH-48 THE CHARACTER SHEET'S TABS: all six (Faction and Talents offered) whole inside the sheet, each taking its press, each --tap tall
 // ════════════════════════════════════════════════════════════════════════
 import { chromium } from 'playwright';
 import { leaseBrowser } from './_chrome.mjs';
@@ -1102,6 +1108,8 @@ async function heroDoor(page, tag, fails) {
 
 /* ── PH-25 to PH-30 ── THE SMALL-PHONE PANEL ON v0.2.83 (2026-11-03). */
 const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
+/* PH-26 at 750x342: the numbers' least height, two of their one-line rows (hunt.css .ha-scroll in the phone query) */
+const DETAILS_SHORT_FLOOR = 34;
 /* A hero with no party: the server's party of one. */
 const aloneInHunt = (env) => { env.party = Object.assign({}, env.party, { members: [env.party.members[0]] }); };
 async function groundPage(page, tag, fails, floor) {
@@ -1960,7 +1968,8 @@ async function keylessScreen(page, tag, touch, fails) {
 async function huntBag(page, tag, fails) {
   if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-44 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
   await page.waitForTimeout(400);
-  if (!(await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="iron_helm"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-44 [' + tag + '] CONTROL: no helm to pick'); return; }
+  /* a bow for the worn Iron Sword: another weapon type, which a hunt refuses (Tyler 2026-12-06; an armor upgrade would go on) */
+  if (!(await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="shortbow"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-44 [' + tag + '] CONTROL: no bow to pick'); return; }
   await page.waitForTimeout(400);
   const m = await page.evaluate(() => {
     const b = document.querySelector('[data-hs-win="inventory"] [data-hs-body]').getBoundingClientRect(), go = document.querySelector('.hw-pick.is-on .hw-primary');
@@ -1969,8 +1978,76 @@ async function huntBag(page, tag, fails) {
     return { off: !!go && go.disabled, words: why ? why.textContent : '', why: q && { top: Math.round(q.top), bottom: Math.round(q.bottom) },
       body: { top: Math.round(b.top), bottom: Math.round(Math.min(b.bottom, innerHeight)) } };
   });
-  if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the helm\'s Equip is not off in a hunt ' + JSON.stringify(m));
+  if (!m.off) fails.push('PH-44 [' + tag + '] CONTROL: the bow\'s Equip is not off in a hunt ' + JSON.stringify(m));
   else if (!/hunt/i.test(m.words) || !m.why || m.why.top < m.body.top - 1 || m.why.bottom > m.body.bottom + 1) fails.push('PH-44 [' + tag + '] the off Equip\'s why is not in the sheet: ' + JSON.stringify(m));
+}
+
+/* ── PH-46 / 47 / 48 ── The fast-forward playtest's phone faults (2026-12-06, 750x342 and 667x375), in town. */
+/* PH-46: a picked piece in town: its Equip (on the line pinned to the sheet's foot) takes the press; the bag's foot with Dispatch loot is in reach
+   at the bag's end. (The foot and the picked line stuck to one edge, the foot on top: Equip's press went to Dispatch loot.) */
+async function townPick(page, tag, fails) {
+  if (!(await openKey(page, 'b', 'inventory'))) { fails.push('PH-46 [' + tag + '] CONTROL: B did not open the Inventory'); return; }
+  await page.waitForTimeout(400);
+  if (!(await page.click('[data-hs-win="inventory"] .hw-pocket[data-item="iron_helm"]', { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-46 [' + tag + '] CONTROL: no helm to pick'); return; }
+  await page.waitForTimeout(400);
+  const eq = await page.evaluate(() => { const b = document.querySelector('.hw-pick.is-on .hw-primary'); if (!b) return { none: true };
+    const r = window.__r(b), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    return { on: window.__onScreen(r), hits: window.__hits(b), under: t && !(t === b || b.contains(t)) ? (t.closest('[data-hs-act]') || t).getAttribute('data-hs-act') || t.className : null, top: Math.round(r.top) }; });
+  if (eq.none) fails.push('PH-46 [' + tag + '] CONTROL: the picked helm shows no Equip');
+  else if (!eq.on || !eq.hits) fails.push('PH-46 [' + tag + '] the picked item\'s Equip does not take the press: ' + JSON.stringify(eq));
+  await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hs-win-body'); b.scrollTop = b.scrollHeight; });
+  await page.waitForTimeout(150);
+  const go = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="inventory"] .hw-inv-foot [data-hs-act="dispatch"]');
+    return !b || !b.getClientRects().length ? 'none' : window.__onScreen(window.__r(b)) && window.__hits(b) ? 'ok' : JSON.stringify(window.__r(b)); });
+  if (go !== 'ok') fails.push('PH-46 [' + tag + '] with an item picked, Dispatch loot is not in reach at the bag\'s end: ' + go);
+}
+/* PH-47: the Shop's answer to a Buy ("Paid 8 gp.") lies over no Buy the list shows, wherever the list is scrolled. Each Buy is judged by the part
+   of it its own scroll box shows (a row the box clips is not on show). */
+const COVERED_BUYS = () => {
+  const msg = document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg');
+  if (!msg || !msg.textContent || !msg.getClientRects().length) return null;
+  const m = msg.getBoundingClientRect(), out = [];
+  for (const b of document.querySelectorAll('[data-hs-win="shop"] [data-hs-act="buy"]')) {
+    if (!b.getClientRects().length) continue;
+    let box = b.parentElement;
+    while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+    const r = b.getBoundingClientRect(), k = box ? box.getBoundingClientRect() : { top: 0, bottom: innerHeight };
+    const top = Math.max(r.top, k.top), bottom = Math.min(r.bottom, k.bottom);
+    if (bottom - top > 0.5 && top < m.bottom - 0.5 && m.top < bottom - 0.5 && r.left < m.right - 0.5 && m.left < r.right - 0.5) out.push(b.getAttribute('data-offer') + ' ' + Math.round(top) + '..' + Math.round(bottom) + ' under ' + Math.round(m.top) + '..' + Math.round(m.bottom));
+  }
+  return out;
+};
+async function shopAnswer(page, tag, fails) {
+  if (!(await openKey(page, 'v', 'shop'))) { fails.push('PH-47 [' + tag + '] CONTROL: V did not open the Shop'); return; }
+  await page.waitForTimeout(400);
+  const buy = '[data-hs-win="shop"] [data-hs-act="buy"]:not([disabled])';
+  if (!(await page.click(buy, { timeout: 2500 }).then(() => true, () => false))) { fails.push('PH-47 [' + tag + '] CONTROL: no Buy to press'); return; }
+  if (!(await wait(page, () => { const m = document.querySelector('[data-hs-win="shop"] .hw-shop > .hh-intent-msg'); return m && m.textContent.trim(); }, null, 4000))) { fails.push('PH-47 [' + tag + '] CONTROL: the Buy got no answer on the Shop\'s line'); return; }
+  /* the list from its top to its end, a step at a time, the answer standing */
+  const seen = [];
+  for (let i = 0; i < 80; i++) {
+    const c = await page.evaluate(COVERED_BUYS);
+    if (c === null) { fails.push('PH-47 [' + tag + '] CONTROL: the answer left the line while the list scrolled'); return; }
+    for (const x of c) if (seen.length < 3) seen.push(x);
+    const more = await page.evaluate(() => { const b = document.querySelector('[data-hs-win="shop"] [data-hs-act="buy"]');
+      let box = b.parentElement; while (box && !(box.scrollHeight > box.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+      if (!box) return false; const at = box.scrollTop; box.scrollTop = at + 24; return box.scrollTop > at; });
+    if (!more) break;
+    await page.waitForTimeout(30);
+  }
+  if (seen.length) fails.push('PH-47 [' + tag + '] the Shop\'s answer lies over a Buy on show: ' + seen.join('; '));
+}
+/* PH-48: every tab of the Character sheet the server offers (Faction and Talents too) whole inside the sheet, a thumb tall, taking its press. */
+async function characterTabs(page, tag, fails) {
+  await page.click('.hs-launch[data-hs-open="character"]', { timeout: 2500 }).catch(() => null);
+  if (!(await wait(page, () => document.querySelectorAll('[data-hs-win="character"] .hw-cs > .hw-tabs .hw-tab:not([hidden])').length, null, 4000))) { fails.push('PH-48 [' + tag + '] CONTROL: the Character sheet did not open'); return; }
+  await page.waitForTimeout(300);
+  const f = await page.evaluate(() => { const w = window.__r('[data-hs-win="character"]'); const tap = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tap'));
+    return Array.from(document.querySelectorAll('[data-hs-win="character"] .hw-cs > .hw-tabs .hw-tab')).filter((e) => e.getClientRects().length).map((e) => {
+      const r = window.__r(e); return { t: e.textContent, whole: r.left >= w.left - 0.5 && r.right <= w.right + 0.5 && window.__onScreen(r), hits: window.__hits(e), h: Math.round(r.height), tap }; }); });
+  if (f.length !== 6) fails.push('PH-48 [' + tag + '] CONTROL: ' + f.length + ' tabs (want all six: ' + f.map((x) => x.t).join(', ') + ')');
+  const bad = f.filter((x) => !x.whole || !x.hits || !(x.h >= x.tap - 0.5));
+  if (bad.length) fails.push('PH-48 [' + tag + '] Character tabs cut, covered or under --tap tall: ' + JSON.stringify(bad));
 }
 
 /* ── PH-45 ── A new hero's bar in town: its own drink waits quietly behind the store's, and the food socket's price has no sign before it. */
@@ -2001,7 +2078,7 @@ async function workFirstPress(page, tag, spent, fails) {
   const m = await page.evaluate((w) => {
     const box = (e) => { if (!e) return null; const r = e.getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(r.bottom) }; };
     const list = document.querySelector(w + ' .hw-trade-list');
-    return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-rows .hw-job .hw-work-go')),
+    return { H: innerHeight, scroll: list.scrollTop, list: box(list), start: box(document.querySelector(w + ' .hw-jobs-detail .hw-job .hw-work-go')),
       buy: box(document.querySelector(w + ' [data-hs-act="wblock-ask"]')), day: document.querySelector(w + ' .hw-work-day').textContent,
       win: box(document.querySelector(w)), coach: box(document.querySelector(w + ' .hs-win-coach')), msg: box(document.querySelector(w + ' .hh-intent-msg')), body: box(document.querySelector(w + ' .hs-win-body')) };
   }, W);
@@ -2018,7 +2095,7 @@ const workRunning = (env) => {
 };
 async function workOffPress(page, tag, fails) {
   await pressBar(page, 'skills-trade', { tap: true }).catch(() => null);
-  const GO = '[data-hs-win="skills-trade"] .hw-jobs-rows .hw-job .hw-work-go';
+  const GO = '[data-hs-win="skills-trade"] .hw-jobs-detail .hw-job .hw-work-go';
   if (!(await wait(page, (q) => { const b = document.querySelector(q); return !!b && b.disabled; }, GO, 6000))) { fails.push('PH-42 [' + tag + '] CONTROL: no Start off while a job runs'); return; }
   await page.tap(GO, { force: true }).catch(() => null);
   await page.waitForTimeout(400);
@@ -2434,6 +2511,19 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       await shot(o.page, 'hunt-bag-' + tag);
       await done(o, tag);
     }
+    /* PH-46..48 in town: a long bag, the Shop's gear and tools, and the server offering the Faction and Talents tabs */
+    const townFull = (env) => { longBag(env); env.hunt = null; env.state = Object.assign({}, env.state, { active_kind: null, active_id: null });
+      env.factions = { standing: {}, pieces: [], can_join: true }; env.talents = { live: true, nodes: {} }; };
+    for (const vp of run('phonefix') ? [{ width: 750, height: 342 }, { width: 667, height: 375 }, { width: 844, height: 390 }] : []) {
+      const tag = tagOf(vp);
+      for (const [step, name] of [[townPick, 'town-pick'], [shopAnswer, 'shop-answer'], [characterTabs, 'character-tabs']]) {
+        const o = await open(vp, ALPHA, townFull);
+        if (!o.up) { fails.push('PH-46 [' + tag + '] the town did not mount'); await o.ctx.close(); continue; }
+        await step(o.page, tag, fails);
+        await shot(o.page, name + '-' + tag);
+        await done(o, tag);
+      }
+    }
     if (run('townbar')) { // PH-45: a new hero out of own food, its own juice none, the store's drink after it
       const o = await open({ width: 844, height: 390 }, ALPHA, (env) => {
         townOnly(env); newHero(env);
@@ -2570,12 +2660,16 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
       const o = await open(SMALLEST, HUNT);
       if (o.up) { await groundBackHunting(o.page, tag, fails); await done(o, tag); } else fails.push('PH-25 [' + tag + '] the hunt did not mount');
     }
-    for (const vp of run('details') ? SMALL_PHONES : []) { // PH-26
+    /* 750x342 (newcomer audit 2026-12-05, a phone with its browser bar): the list's grid row was 0 px and snapRows held it there, so Details showed
+       its tabs over one row of numbers or none; it keeps two rows (DETAILS_SHORT_FLOOR) however short the screen */
+    const SHORT_PHONE = { width: 750, height: 342 };
+    const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
+    for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
       const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
-      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, vp.width === 844 ? 88 : 72, true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
       const two = await open(vp, HUNT);
-      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, vp.width === 844 ? 60 : 45, false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
+      if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
       const tag = tagOf(vp);
@@ -2703,7 +2797,7 @@ async function moreShots(open, shot) {
 
 /* The pages each rule reads: a mutant named for a rule runs those alone, or the pages its own fifth field names
    (PH-5's hunt bar and analyzer tabs are measured on the hunt pages, its Shop, tooltip and Equip in town). */
-const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'] });
+const BLOCKS_OF = Object.freeze({ 'PH-1': ['configure'], 'PH-2': ['hunt'], 'PH-3': ['portrait'], 'PH-4': ['town'], 'PH-5': ['town'], 'PH-6': ['coach'], 'PH-7': ['bar'], 'PH-8': ['desk'], 'PH-9': ['stamina'], 'PH-10': ['fight'], 'PH-11': ['strip'], 'PH-12': ['strip'], 'PH-13': ['slots'], 'PH-14': ['meaning'], 'PH-15': ['stack'], 'PH-16': ['waits'], 'PH-17': ['door'], 'PH-18': ['coachsheet'], 'PH-19': ['apart'], 'PH-20': ['partyacts'], 'PH-21': ['tapped'], 'PH-22': ['doors'], 'PH-23': ['market'], 'PH-24': ['partyphone'], 'PH-25': ['ground'], 'PH-26': ['details'], 'PH-27': ['cards', 'coach'], 'PH-28': ['doors'], 'PH-29': ['partyfold'], 'PH-30': ['bar'], 'PH-31': ['doors'], 'PH-32': ['hall'], 'PH-33': ['barsheet'], 'PH-34': ['huntlist'], 'PH-35': ['barsheet'], 'PH-36': ['four', 'longfour'], 'PH-40': ['huntsfull'], 'PH-37': ['barwords'], 'PH-38': ['seats'], 'PH-39': ['comesback'], 'PH-41': ['keyless'], 'PH-42': ['workfold'], 'PH-43': ['placeholders', 'doors'], 'PH-44': ['huntbag'], 'PH-45': ['townbar'], 'PH-46': ['phonefix'], 'PH-47': ['phonefix'], 'PH-48': ['phonefix'] });
 /* Each planted defect undoes one fix; each must turn a rule red. */
 const MUTANTS = [
   ['PH-36 a badge takes its room from the tabs', 'src/styles/app.css', '.char-tab > .char-badge { position: absolute;', '.char-tab > .char-badge { position: static;'],
@@ -2857,7 +2951,7 @@ const MUTANTS = [
      over the World, the row pushes every sheet in town 50 px down */
   ['PH-25 the place\'s row is back over the World', 'src/app/world-pane.js', '  if (placeSlot) placeSlot.replaceChildren(chrome);\n', ''],
   ['PH-25 a ground\'s page has no way back in the sheet\'s head','src/shell/windows/hunts.js', "renderHunts.inner = (ctx, body) => (ctx.isPhone() && body.querySelector('.is-paged') ? 'back' : null);", 'renderHunts.inner = () => null;'],
-  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; }", ".hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; }"],
+  ['PH-25 the line beside Enter stands in a column', 'src/styles/windows.css', ".hw-hd-foot .hh-intent-msg:not(:empty), .hw-hd-foot .hw-enter-why:not(:empty) { flex: 1 0 100%; order: -1; }", ".hw-hd-foot .hh-intent-msg:not(:empty) { flex: 1 0 100%; order: -1; }"],
   ['PH-25 mid-hunt the way back is off', 'src/shell/window-head.js', "  attr(back, 'hidden', !(inner || to));", "  attr(back, 'hidden', true);"],
   ['PH-26 the switch\'s span widens the fold and the close', 'src/styles/hunt.css', '  .ha-analyzer .ha-scope { grid-area: 2 / 1 / 3 / -1; justify-self: end; margin-bottom: 0; }\n', '  .ha-analyzer .ha-scope { grid-area: 2 / 2 / 3 / 4; justify-self: end; margin-bottom: 0; }\n'],
   ['PH-26 the panel is too narrow for its tabs', 'src/styles/hunt.css', 'column-gap: 2px; width: min(376px, calc(100vw - 232px));', 'column-gap: 2px; width: 300px;'],
@@ -2899,12 +2993,12 @@ const MUTANTS = [
   ['PH-33 the hub and the fight panel stay beside a town sheet', 'src/styles/hunt.css', '  #panel-world:not([data-scene="hunt"]):has(.hs-win:not(.is-modal):not(.is-leaving)) :is(.hb-hub, .hb-plaque) { display: none; }\n', ''],
   ['PH-34 the phone list rests part-way into a line', 'src/styles/windows.css', '  .hw-hunt-list { flex: 1 1 auto; scroll-snap-type: y mandatory; }', '  .hw-hunt-list { flex: 1 1 auto; }'],
   ['PH-34 the phone lines keep the desktop\'s height', 'src/styles/windows.css', '  .hw-hunt-main { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 0 8px; line-height: 1.15; }\n', ''],
-  ['PH-35 the foot of the bag runs under the fold of a phone', 'src/styles/windows.css', '  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }\n', ''],
+  ['PH-35 the foot of the bag runs under the fold of a phone', 'src/styles/windows.css', '  #panel-world:not([data-scene="hunt"]) [data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky; bottom: -10px; z-index: 1; margin: 8px -10px -10px; padding: 6px 10px 8px; background: var(--bg-1); }\n', ''],
   ['PH-41 a phone with a hover shows a key under every window in the Town sheet', 'src/styles/shell.css', '  .hs-launch-key, .hs-keytip::before { display: none; }\n', ''],
   ['PH-41 Settings lists the Controls page on a phone', 'src/shell/settings-model.js', "  if (row.type === 'hotkey' && keylessOn(ctx)) return false;\n", ''],
   ['PH-41 a phone\'s help line names its shortcut','src/shell/window-head.js', 'headHtml(row, ctx.glyphs, keylessOn(ctx))', "headHtml(row, ctx.glyphs, ctx.doc.documentElement.classList.contains('is-touch'))"],
-  ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", 'above = dayEl'],
-  ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "above = day && leftMs <= 0 ? dayEl : root.querySelector('.hw-work-company')", "above = root.querySelector('.hw-work-company')"],
+  ['PH-42 the bought hours stand over every job', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', true);"],
+  ['PH-42 a spent day keeps the block at the list\'s foot', 'src/shell/windows/work.js', "cls(root.querySelector('.hw-jobs'), 'is-spent', !!day && leftMs <= 0);", "cls(root.querySelector('.hw-jobs'), 'is-spent', false);"],
   ['PH-42 a press on an off Start leaves the old answer on the line', 'src/shell/windows/work.js', "renderWork.events = Object.freeze(['pointerdown']);\n", ''],
   ['PH-43 the chat box gives its placeholder no room', 'src/styles/hunt.css', '.hc-field { flex: 1 1 200px;', '.hc-field { flex: 1;'],
   ['PH-43 the hero name hint runs past its box', 'src/data/text/heroes.js', "create_name_hint: '3 to 20 characters',", "create_name_hint: '3 to 20 letters or numbers',"],
@@ -2913,6 +3007,11 @@ const MUTANTS = [
   ['PH-44 the off Equip\'s why stands under the pinned line', 'src/shell/windows/inventory/grid.js', "'</button>'\n    /* why its press is off", "'</button></div>'\n    /* why its press is off"],
   ['PH-45 a new hero\'s own juice is struck in town', 'src/shell/action-facts.js', "      if (!hero && !packed && laterOfKind(sl, set)) return", "      if (false) return"],
   ['PH-45 the town\'s food price wears a sign', 'src/shell/widgets/vitals-hub.js', "t('hud.food_store', { price: gold(store.price) })", "(huntBagOf(cs) ? '' : '~') + t('hud.food_store', { price: gold(store.price) })"],
+  /* the fast-forward playtest */
+  ['PH-46 the bag\'s foot stays stuck over a picked item\'s Equip', 'src/styles/windows.css', '[data-hs-win="inventory"] .hw-inv:not(:has(.hw-pick.is-on)) > .hw-inv-foot { position: sticky;', '[data-hs-win="inventory"] .hw-inv > .hw-inv-foot { position: sticky;'],
+  ['PH-47 the Shop\'s answer sticks over the list on a phone', 'src/styles/windows.css', '  [data-hs-win="shop"] .hs-win-body { display: flex; flex-flow: column; overflow: hidden; }\n', ''],
+  ['PH-48 six Character tabs keep one row', 'src/styles/character.css', '  .hw-cs > .hw-tabs { flex-wrap: wrap; }\n  .hw-cs > .hw-tabs:not(:has(> .hw-tab[hidden])) { display: grid; grid-template-columns: repeat(3, 1fr); }\n', ''],
+  ['PH-48 the Character tabs are 40 px', 'src/styles/character.css', '.hw-tab { min-height: var(--tap);', '.hw-tab {'],
 ];
 
 async function main() {

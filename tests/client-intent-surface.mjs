@@ -106,6 +106,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_bank_move_many: 'move many whole stacks between the bag and the home storage in one call, value-neutral, all or nothing (storage-intents.js moveStorageMany)',
   /* Tyler 2026-11-02 "Yes, add a press" (2027-02-21-hunt-carry-in.sql): an item id and a count; catalogue, stock and the open hunt are the server’s. */
   hr_hunt_restock: 'carry a hunt supply from this hero\'s bag into its running hunt, value-neutral, one key moves once (carry-intents.js carryIntoHunt)',
+  hr_hunt_equip: 'a hunting hero puts on pieces from its own bag (slot -> item id), armor freely and the weapon only for one of its type; value-neutral, goes on at the seed horizon, one key moves once (hunt-equip.js huntEquip; 1175-hunt-equip.sql)',
   /* The alpha windows (2026-10-18; CONFLICTS.md): staged for the server lane, refused as http_404 until it lands. */
   hr_item_lock: 'lock or unlock an item so no bulk sale can name it (CharacterSession.lockItem)',
   hr_item_lock_many: 'lock or unlock many items in one call, all or nothing; moves no value (storage-intents.js lockItems)',
@@ -164,6 +165,15 @@ export const CLIENT_RPCS = Object.freeze({
   /* THE TRAIT PIECES (1072-piece-verbs.sql; src/session/piece-intents.js): a piece is a row the server owns, named by its id */
   hr_piece_wear: 'one of the account\'s Trait pieces onto this hero in town; the server re-proves the piece and the slot (piece-intents.js wearPiece)',
   hr_piece_sell: 'the store buys one free Trait piece at the price the pieces section showed; refuses quote_changed (piece-intents.js sellPiece)',
+  /* IMBUEMENTS (1078-imbue-fee-timer.sql, lit by 1136-imbue-live.sql; src/session/imbue-intents.js): a catalogue id, its kind's slot and the fee
+     the `imbues` section showed; the server reads the band, takes the good from the bag then Storage and re-quotes the fee */
+  hr_imbue_apply: 'one made imbuement onto this hero\'s slot in town at the fee the imbues section showed; refuses quote_changed, hunt_open, band_locked (imbue-intents.js applyImbue)',
+  /* CARRY-OVER (1144-carry-over.sql; src/session/carry-over.js): the read names a piece, the press a piece, a base and the fee the read showed */
+  hr_carry_quotes: 'read-only: this hero\'s carry-over quote for one of the account\'s pieces, every base in bag or Storage that fits it (carry-over.js askCarry)',
+  hr_carry_over: 'every Trait of a free piece onto a plain base at the fee the read showed; the server re-prices under the lock, refuses quote_changed (carry-over.js carryOver)',
+  /* lane/temper-pane: the Temper section under the Shop's Services (21 section 2.6), each at the price the temper_steps section quoted */
+  hr_temper_rank: 'the next Temper rank on this hero\'s worn slot in town at the fee the temper_steps section quoted (the band\'s salts from the bag then Storage); refuses quote_changed, hunt_open, kits_owed (temper-intents.js rankTemper)',
+  hr_temper_seat: 'a slot\'s Temper ranks re-seated on the worn tier in town at the seat price the temper_steps section quoted; refuses quote_changed, hunt_open (temper-intents.js seatTemper)',
   /* The factions (2027-04-22-faction-standing.sql, behind the `factions` switch 2027-04-23-faction-section.sql): a slot, a side or a piece
      id and a fresh key, never a number; the server reads the Krell count, standing, swap time and cooldown itself. Moves no value. */
   hr_faction_join: 'join a side once, after the server counted this hero\'s Krell kill (faction-intents.js joinFaction)',
@@ -196,10 +206,14 @@ export const CLIENT_RPCS = Object.freeze({
   /* Tend the field (1017-tend-the-field.sql): a slot, a crop id or null, the bill's gold AS THE SERVER SENT IT (compared, never charged as given) and a key; never a plot. */
   /* THE ROADS (1064-roads-sample.sql; src/session/talent-intents.js): a node id and a pick, or a plan word; never a point count or a Level */
   hr_talent_spend: 'one Talent point on one Roads node, a node id and an option id or none; the server checks path, pick, points and slots against its catalogue (talent-intents.js spendTalent)',
-  hr_talent_spend_suggested: 'every Talent point left on the server\'s suggested road for the worn weapon, a plan word; never a vow (talent-intents.js spendSuggested)',
+  /* (hr_talent_spend_suggested, the Talents tab's one-shot press, left the client with lane/talents-ux: hr_talent_auto_set is the one
+     "Spend as suggested" control, and turning it on spends every point left; QA pass 18 P2-2) */
   hr_talent_build_save: 'a saved build (a plan, past the Level allowed) for one ground: a ground id and node ids with their picks, checked whole against the server catalogue; spends nothing. A pasted share code lands here (talent-intents.js saveBuild, plan-share.js)',
   /* 1069-talent-standing-rule.sql: the standing rule, a setting */
   hr_talent_auto_set: 'the hero\'s "Spend as suggested" setting, a plan word or null (off); on spends every point left, the saved plan for the planned hunt first (1073), then the server\'s suggested road, never a vow (talent-intents.js setTalentAuto)',
+  /* 1063-level-costs.sql / 1064-roads-sample.sql: the Reset (lane/playtest-fixes, fast-forward playtest 2026-12-06 P1-3); granted since 1064, called
+     by the client now; MONEY (a gold sink), on the pre-EA Security list as S-8 */
+  hr_talent_reset: 'every Talent point back at the price the section\'s `reset` quote names (0 for a free one): the price only compared under the hero\'s lock (quote_changed), the day\'s cap and the gold the server\'s; journalled (talent-intents.js resetTalents)',
   /* 1073-talents-plan-server.sql: Spend on plan, one press the server walks */
   hr_talent_spend_plan: 'Spend on plan: every Talent point the saved build for the hero\'s planned hunt can take now, walked by the server in map order; a ground id only compared with the server\'s (plan_changed), never a node, count or Level (talent-intents.js spendPlan)',
   hr_farm_tend: 'harvest every ready plot, plant it again and water the field in one press at the farm_tend bill’s gold; the server plans, compares and refuses quote_changed (farm-tend.js tendField)',
@@ -215,9 +229,16 @@ export const CLIENT_RPCS = Object.freeze({
   hr_tally_accept: 'take a kill task by id at her board in town, with the armour weight the first time; no count, no price (tally-intents.js takeTask)',
   /* The Great Hearth (2027-01-31-inner-flame.sql): a slot, a catalogue id and a key; the XP, colour, time and clamps are the server’s. */
   hr_hearth_burn: 'burn ONE named fuel from the bag in the Great Hearth by its catalogue id and a fresh key; never an amount, an XP figure or a colour (hearth-intents.js burnNamedFuel)',
+  /* THE COMPANY FLAME (1063-flame-temper.sql, 1130-lever-sweep.sql; src/session/flame-intents.js, the Hearth panel): the server prices, rooms and journals every unit */
+  hr_flame_burn: 'burn up to a count of one Remains from the bag onto the account fire by its catalogue id and a fresh key; never a height, a worth or a luck (flame-intents.js burnRemains)',
+  hr_flame_stoke_set: 'set the stoke rule (Keep full, Keep 2/3, Off) the server clamps to its catalogue; refused while a hero hunts (flame-intents.js setStoke)',
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',
+  /* Tamsin's tally in a party (1177-tally-party.sql; Security S-82, lane/sec-tally 2026-12-06): this hero's own card and its own setting.
+     Never a task, a count, a party, a leader or another hero: the server reads the task off the card the caller's hero holds. */
+  hr_tally_ask_answer: 'Take or No thanks on one of this hero\'s own party tally cards, by the card\'s id, with a fresh key; the task is the card\'s (tally-party.js answerAsk)',
+  hr_party_follow_set: 'this hero\'s "Auto-accept the party leader\'s choices" on or off, with a fresh key; only the caller\'s own hero (tally-party.js setFollow)',
   /* The social side (2026-10-25-chat-channels.sql, 2026-10-25-social.sql): a slot, a channel KIND, a body,
      a target (a user id or a claimed name) and a yes/no — never a name, level, zone or role of the sender. */
   hr_chat_send: 'post a line to global / party / clan, one line a key; the server names the sender and the channel, and holds Global’s slow mode (ChatStore.send; 1041-social-clans.sql)',

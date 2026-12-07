@@ -172,7 +172,8 @@ import { PREMIUM_LOGIN_REWARD } from '../src/data/premium.js';
 import { WORLD_VERSION, SHAPE, FIELDS as WORLD_FIELDS } from '../src/core/hunt/world-state.js';
 import { vendorPriceOf } from '../supabase/functions/hr-accrue/catalogue.js';
 import { COMBAT_BALANCE } from '../src/core/combat.js';
-import { FLAME_SKILL_CURVE, VITALS, ARMOUR_SLOTS, COMBAT_XP, FLAME_REGEN } from '../src/data/core-model.js';
+import { VITALS, ARMOUR_SLOTS, COMBAT_XP } from '../src/data/core-model.js';
+import { GEOMETRIC_CURVE } from './lib/geometric-curve.mjs';
 import { isMain } from '../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -206,6 +207,12 @@ export const WORLD_FIELDS_READ = Object.freeze({
    -> flame_regen_* (hr_hunt_limits; read by hr_regen_permille, restated in 2027-01-31-inner-flame.sql) and the Hearth's
    fuels in the loot's vendor values land in ONE forward file, the same full replace, applied after
    2027-01-31-items-catalogue.generated.sql (hr_items first) and before 2027-01-31-inner-flame.sql. */
+/* THE OLD INNER FLAME'S REGEN, RETIRING (lane/cloud-company-flame; 02-architecture.md 2b, 21 section 1.8 step 5): the two rows keep the
+   values the data held (FLAME_REGEN, gone from src/data/core-model.js), so this tool still writes the APPLIED 1069 catalogue byte for byte
+   (--check). Their one reader, hr_regen_permille through hr_vitals_of, is retired by 1155-retire-old-flame-regen.sql, which also deletes
+   the two rows. The next forward catalogue this tool writes comes after 1155 in the apply order: drop this object then, and the rows
+   leave its full replace with it. */
+const RETIRING_LIMITS = Object.freeze({ flame_regen_max_permille: 1000, flame_regen_k: 50 });
 /* THE LEVEL CURVE'S OWN ROWS (lane/b-level-curve, 2026-10-27): the Level curve leaves hr_hunt_limits (level_quartic /
    level_cubic / level_linear) for its own table, hr_level_curve (tools/gen-level-curve.mjs). The next forward file sits ON
    TOP of Inner Flame's 2027-01-31 one (every table as it has them) but for those three rows, applied right AFTER
@@ -416,7 +423,16 @@ export const WORLD_FIELDS_READ = Object.freeze({
 /* ...AND lane/qa11-br1 FOLDED INTO it (BR-1, 12-targets 15.2, 2026-12-03; still STAGED): END_ORDER's fell_back (right after died: a boss room on
    Careful or Steady turned the party back) in hr_hunt_end_reasons and hunt_sessions.end_reason's CHECK; the called rows' kill bounds move with
    their rows. 1117-boss-room-risk.sql, after this file, proves the end. The world's shape does not move. */
-export const OUT_NAME = '1069-gear-phase-b-hunt-sessions-catalogue.generated.sql';
+/* 1138-plot-sale-hunt-sessions-catalogue (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets
+   25.2): 1069 is APPLIED history and this forward file carries it whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached
+   0): a crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds through catalogue.js
+   vendorPriceOf), so no plot mints NPC gold, and a pressed drink no longer counts its crop at the Pull job's work. No ground, spawn, kill bound,
+   limit, end reason or world shape moves. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price). */
+/* 1148-undertow-cut-hunt-sessions-catalogue (lane/undertow-road, the game designer with systems, 2026-12-05; 23-spell-audit.md section 4: Undertow
+   cut into the alone rule): 1138 is APPLIED history and this forward file carries it whole. Only hr_hunt_abilities moves: undertow leaves (a slot
+   naming it is refused by hr_hunt_slot_check, so a stored bar reads without it: 1150-undertow-cut.sql proves it). Green Sickness's alone rule
+   (abilities.js aloneHitPm) is the engine's alone and no column here. EDGE: the hr-accrue carrying the same src/core and src/data after 1150. */
+export const OUT_NAME = '1148-undertow-cut-hunt-sessions-catalogue.generated.sql';
 export const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 const ID = /^[a-z0-9_]{1,64}$/;
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -674,12 +690,14 @@ export function catalogueRows(src = {}) {
        (hr_skill_level, hr_vitals_of), and the combat XP rates the value bound prices.
        One source; tests/core-curves.mjs pins the SQL twins to src/core/xp.js and
        src/core/vitals.js. The Level curve has its own rows (hr_level_curve,
-       tools/gen-level-curve.mjs) since lane/b-level-curve. */
-    skill_base: FLAME_SKILL_CURVE.base, skill_growth_permille: FLAME_SKILL_CURVE.growthPermille,
+       tools/gen-level-curve.mjs) since lane/b-level-curve. The skill_* pair is the old geometric curve's levers, RETIRING: history since
+       the old Inner Flame skill retired (lane/cloud-retire-flame-skill 2026-12-05; tools/lib/geometric-curve.mjs), kept so the APPLIED
+       1069 renders byte for byte; hr_skill_level reads its own tables since 1069, and the next forward catalogue drops the pair. */
+    skill_base: GEOMETRIC_CURVE.base, skill_growth_permille: GEOMETRIC_CURVE.growthPermille,
     hp_base: VITALS.hpBase, hp_per_level: VITALS.hpPerLevel, mana_base: VITALS.manaBase, mana_per_level: VITALS.manaPerLevel,
     heavy_hp_permille: VITALS.heavyHpPermille, light_mana_permille: VITALS.lightManaPermille, armour_slots: ARMOUR_SLOTS.length,
     in_fight_regen_permille_s: VITALS.inFightRegenPermillePerS,
-    flame_regen_max_permille: FLAME_REGEN.maxPermille, flame_regen_k: FLAME_REGEN.k,
+    ...RETIRING_LIMITS,
     hit_xp_permille: Math.round(COMBAT_XP.hitXpPerDamage * 1000),
     defense_xp_level_permille: COMBAT_XP.defenseXpPerLevelPermille, block_mult: S.blockMult,
     /* THE LEAST WINDUP OF A MONSTER'S SPELL (monster-spells.js SPELL_BOUNDS): what the Defense bound leans on (below). */
@@ -1203,6 +1221,17 @@ export function render(src) {
 --   ${r.vendor.length} vendor values, ${r.basics.length} store supplies paid per use, ${r.targets.length} target modes,
 --   ${r.lanes.length} lanes, ${r.abilities.length} abilities, ${r.setOptions.length} action-set options, ${r.grounds.length} hunt grounds
 --
+-- NEW IN THIS FILE (lane/undertow-road, the game designer with systems, 2026-12-05; docs/design/redesign/23-spell-audit.md section 4: Undertow cut
+--   into the alone rule). It carries 1138-plot-sale-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_abilities moves: undertow leaves, so a
+--   slot naming it is refused bad_action (hr_hunt_slot_check) and a stored bar reads without it. No ground, spawn, kill bound, limit, bid, end
+--   reason or world shape moves. ORDER: the sequence in its name, before 1149-undertow-cut-rune-spells (its self-check compares hr_hunt_abilities'
+--   rune rows) and 1150-undertow-cut. EDGE: the hr-accrue carrying the same src/core and src/data right after 1150.
+-- CARRIED FROM 1138-plot-sale-hunt-sessions-catalogue (lane/early-prices-farm, the game designer, 2026-12-05; the pre-EA Security review part B, B-3; 12-targets 25.2). It carries
+--   1069-gear-phase-b-hunt-sessions-catalogue (APPLIED) whole. Only hr_hunt_vendor_value moves (and hr_hunt_cover_items where a bid reached 0): a
+--   crop sells for at most its seed's shop price over the most goods one seed grows (src/core/farm.js plotSaleBounds: a vine's every harvest x
+--   the roll's top plus the perk stack's most x a try's set), so the best roll on the best-perked plot sells for at most its seed and no plot mints
+--   NPC gold; a pressed drink counts its crop at that price, not at the Pull job's work. No ground, spawn, kill bound, limit, end reason or world
+--   shape moves. ORDER: the sequence in its name. EDGE: the hr-accrue carrying the same catalogue.js right after the apply (the Sell tab's price).
 -- FOLDED IN (lane/qa11-br1, systems-engineer, 2026-12-03; 12-targets 15.2 BR-1): END_ORDER's fell_back, right after died, in hr_hunt_end_reasons
 --   and hunt_sessions.end_reason's CHECK. 1117-boss-room-risk.sql, after this file, proves the end.
 -- FOLDED IN (lane/no-kills, systems-engineer, 2026-11-29; the game designer's B-08): END_ORDER's no_kills, right after no_fight, in
@@ -2234,6 +2263,18 @@ ${[...new Set(r.drops.map((d) => d.item))].filter((id) => S_BID(id) > 0).map((id
   ) d (item_id)
    where not exists (select 1 from public.hr_hunt_vendor_value v where v.item_id = d.item_id and v.unit >= 1) order by 1 limit 1;
   if v_t is not null then raise exception 'a ground drops % and the shop lost its bid', v_t; end if;` : ''}
+  -- NO PLOT MINTS NPC GOLD (1138-plot-sale; the pre-EA Security review part B, B-3): for every crop the server grows, the vendor's bid for its
+  -- produce x the most goods one seed grows (its harvests, 1 + regrow_limit for a vine, x (yield_max + the best Garden rung's and the best
+  -- companion's farmYield, hr_farm_yield_perk) x the Farming job's set, hr_trade_recipes.out, one where no job presses it) is at most what the
+  -- seed costs at the Shop (hr_shop_supply_offers). Read from the server's own catalogues, never the generator's numbers.
+  select c.crop_id into v_t from public.hr_crops c join public.hr_hunt_vendor_value v on v.item_id = c.prod_item
+   where v.unit::numeric * (1 + case when c.regrows then greatest(0, coalesce(c.regrow_limit, 0)) else 0 end)
+         * (c.yield_max + coalesce((select max(p.farm_yield) from public.hr_farm_yield_perk p where p.perk_key like 'garden:%'), 0)
+                        + coalesce((select max(p.farm_yield) from public.hr_farm_yield_perk p where p.perk_key like 'companion:%'), 0))
+         * coalesce((select max(t.out) from public.hr_trade_recipes t where t.trade = 'farming' and t.face = c.prod_item), 1)
+       > coalesce((select o.price from public.hr_shop_supply_offers o where o.item_id = c.seed_item), 0)
+   order by 1 limit 1;
+  if v_t is not null then raise exception 'a % plot sells to the vendor for more than its seed costs (Security B-3)', v_t; end if;
   -- The Magic-XP bound covers the biggest store drink at one drink a consumable lane (else a settle that
   -- drank the basics it bought is refused as over-bound).
   if public.hr_hunt_limit('drink_mana_per_min_max')

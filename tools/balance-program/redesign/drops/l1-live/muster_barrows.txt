@@ -1,0 +1,9 @@
+L1 no flood: muster_barrows, Level 60, steady, 3 seeds x 6 h (the real settle, full sets)
+  arm              kills  kills/head-h  units/head-h  value/head-h  units/kill  value/kill  mean step  drop dial  rolled units  yield  falls
+  fourPersonal      4128          57.3          93.6          1925       1.633        33.6      673.3      1.630          5678  0.977      0
+  fourParty         4128          57.3          95.9          1948       1.673        34.0      673.3      1.630          5845  1.005      0
+  alone             2771          38.5          58.8           900       1.528        23.4      650.5      1.398          3552  0.987      0
+  the switch (same fights): personal against the party roll, units a head an hour -2.4%, value -1.2%
+  four against apart, at one depth (the roll's yield): -1.0% (counting noise about +-2.1%, one sigma); the party roll against apart 1.9%
+  four against apart, as played (a head an hour, each at the step it held): units 59.2%, value 113.9%, kills 49.0%
+  seats, units a seat (personal): 575/565/589/548  580/553/555/570  568/556/556/526   (party roll): 582/604/554/553  577/554/600/599  538/573/590/584

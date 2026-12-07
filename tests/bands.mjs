@@ -72,7 +72,9 @@ if (process.argv.includes('--mutate')) {
   const { plant } = await imp('tests/hunt-core/fixtures/h1.js');
   /* BD-9 reads the band pins and the measured companies: every pin's evidence and the depth-budget runs ride into the plant */
   const evidence = Object.values(JSON.parse(readFileSync(join(ROOT, 'tests', 'danger-band-pins.json'), 'utf8')).grounds).flatMap((p) => p.evidence || []);
-  const ALSO = [...new Set(['src/session', 'tools/balance-sim', 'tests/bands.mjs', 'tests/sustain.mjs', 'tests/_is-main.mjs', 'tools/balance-program/redesign/foundations',
+  /* tools/lib/geometric-curve.mjs: tools/balance-sim/skill-lines.mjs reads the one geometric walk since the old skill's curve left core-model
+     (lane/cloud-retire-flame-skill); the clean plant went red without it (lane/sig-flame, GitHub 47617974531) */
+  const ALSO = [...new Set(['src/session', 'tools/balance-sim', 'tools/lib/geometric-curve.mjs', 'tests/bands.mjs', 'tests/sustain.mjs', 'tests/_is-main.mjs', 'tools/balance-program/redesign/foundations',
     'tests/danger-band-pins.json', 'tools/balance-program/redesign/depth-budget', ...evidence])];
   const MUT = [
     ['tests/bands.mjs', 'a ground inside one tier reads the next tier\'s strong four (29 7.5)', [['src/core/bands.js', 'strong: own ? g.gearLevel : Math.max(', 'strong: false ? g.gearLevel : Math.max(']]],
@@ -94,8 +96,10 @@ if (process.argv.includes('--mutate')) {
   /* (lane/monster-roles-ford-wings) a middle at the pay's grain, not its hold's: after the scale-grounds re-cut the Flooded Wing holds on its
      anchor (507.8 to 510), so the plant drops the Bone Wing's refHeld (585 for a hold of 586.5) and its middle falls back to refStep 590;
      (lane/refhero-recut) on the clock's REF_HERO the Bone Wing holds its refStep and the Flooded Wing carries one again (475 for a hold of 474;
-     lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free) */
-  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 550, refKillsHead: 125, refHeld: 505, coinPm: 3700,', 'topStep: 550, refKillsHead: 125, coinPm: 3700,']]],
+     lane/front-seat: 475 for a hold of 476.7 on refStep 480; lane/designer-bd9: 476.2, its top 500 measured free; lane/movement-dials re-cut
+     the Flooded Wing to hold on its anchor (refStep 470, no refHeld) and Carter's Rest to carry one (155 on refStep 160), so the plant drops
+     Carter's Rest's: lane/release-batch-1206) */
+  ['tests/bands.mjs', 'the reading\'s middle at the pay\'s grain', [['src/data/danger.js', 'topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100,', 'topStep: 205, refKillsHead: 140, coinPm: 2100,']]],
   ['tests/bands.mjs', 'depth floors, not half up', [['src/core/bands.js', '(DEPTHS - 1) + span * den) / (2 * span * den));', '(DEPTHS - 1)) / (2 * span * den));']]],
   ['tests/bands.mjs', 'the top wears the base', [['src/core/bands.js', 'Math.min(g.gearLevel + T * BAND_ABS.topTiersAhead, wearableTierLevel(top))', 'g.gearLevel']]],
   /* lane/scale-early-grounds: the strong four wears what its top Level can wear, at the Level its hunt still plays */
@@ -162,8 +166,8 @@ for (const skill of CLOCK) {
   for (let v = -3; v <= 320; v++) { const x = B.skillLevelPm(skill, v); ok(x >= last, 'BD-2 ' + skill + ' falls at ' + v); last = x; }
   ok(B.skillLevelPm(skill, 0) === 1000 && B.skillLevelPm(skill, -7) === 1000, 'BD-2 ' + skill + ' under 1 is not Level 1');
 }
-ok(B.skillLevelPm(CM.FLAME_SKILL_CURVE.skill, 50) === null && B.skillLevelPm('mining', 50) === null && B.skillLevelPm('melee', 'x') === null,
-  'BD-2 Inner Flame, a capped skill or a value that is not a number reads a Level');
+ok(B.skillLevelPm('inner_flame', 50) === null && B.skillLevelPm('mining', 50) === null && B.skillLevelPm('melee', 'x') === null,
+  'BD-2 a retired skill, a capped skill or a value that is not a number reads a Level');
 
 /* BD-3 */
 ok(B.ratingPm({ levelPm: 60000 }) === 60000, 'BD-3 every part at Level 60 does not rate 60');

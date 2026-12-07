@@ -52,6 +52,40 @@
         "n": 5,
         "w": 5
       }
+    },
+    {
+      "name": "attack",
+      "fps": 10,
+      "loop": false,
+      "hit": 3,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "death",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6,
+        "e": 6,
+        "n": 6,
+        "w": 6
+      }
+    },
+    {
+      "name": "corpse",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1,
+        "e": 1,
+        "n": 1,
+        "w": 1
+      }
     }
   ],
   "notes": "Weapon key of outfit_brute (the weapon glow): the pixels of the weapon the hero holds, painted src/data/outfits.js WEAPON_KEY in every frame. Authored per facing in tools/world-art/weapon-masks.mjs from art/world/heroes/outfit_brute.png; free, no generation."

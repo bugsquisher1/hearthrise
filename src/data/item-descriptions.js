@@ -166,9 +166,9 @@ export const ITEM_DESC = {
   'bone_chips': 'Broken bits of bone. Smiths grind them up, or you can burn them in the Great Hearth',
   'bones': 'Fuel for the Great Hearth in Havora. Burning bones there raises your Inner Flame and lets the dead finally rest',
   /* THE GREAT HEARTH'S FUELS (src/data/hearth.js): what each is for, then where it comes from */
-  'lamp_jelly': 'Fuel for the Great Hearth, burned like bones. A slime has no skeleton, but its jelly burns like lamp oil',
-  'dry_husk': 'Fuel for the Great Hearth, burned like bones. It\'s the papery shell a spider or a wasp sheds, and it\'s dry as kindling',
-  'pithwood': 'Fuel for the Great Hearth, burned like bones. It\'s the soft wood from inside a Walking Vine',
+  'lamp_jelly': 'A slime has no skeleton. This is what it leaves behind, and it smells like lamp oil',
+  'dry_husk': 'The papery shell a spider or a wasp sheds. It\'s dry as kindling',
+  'pithwood': 'The soft wood from inside a Walking Vine',
   'queens_comb': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns honey-gold. It\'s wax from the Mill Cellar hive',
   'den_knot': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns deep amber. It\'s pine resin from the Dire Gray\'s den',
   'rat_kings_knot': 'Burn it in the Great Hearth for a burst of Inner Flame, and Havora\'s fire turns marsh-gas blue. It\'s the Rat King\'s knotted tails',

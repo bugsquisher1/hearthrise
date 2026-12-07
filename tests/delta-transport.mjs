@@ -130,6 +130,9 @@ import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { createServer } from 'node:net';
 import { bootReplay, ROOT } from './schema-replay.mjs';
+/* The fuel runs left with the old skill (lane/cloud-retire-flame-skill); the artisan path is inert machinery until its own
+   retirement, driven here by the fixture rows planted in the replayed catalogue and the loaded edge (tests/_fuel-runs.mjs). */
+import { plantFuelRuns, plantEdgeDir, FIXTURE_FUEL_RUNS } from './_fuel-runs.mjs';
 import { isMain as isEntryModule } from './_is-main.mjs';
 
 const MIG = (f) => join(ROOT, 'supabase', 'migrations', f);
@@ -651,6 +654,7 @@ async function run(mutate) {
   try {
     ({ db } = await bootReplay());
     await db.exec(FIXTURE);
+    await plantFuelRuns(db);
 
     /* A `dropFn` mutation models a database ONE MIGRATION BEHIND the payload —
        the real production configuration the 42883 ladder in
@@ -766,6 +770,7 @@ async function run(mutate) {
 
     // ── T3. END TO END, over the wire, through the real module bytes. ─────
     {
+      await plantEdgeDir(importDir);
       const { runSetActivity } = await import(
         pathToFileURL(join(importDir, 'set-activity.js')).href + `?t=${Date.now()}${Math.random()}`);
 
@@ -931,8 +936,7 @@ async function run(mutate) {
       const CORE = (rel) => pathToFileURL(join(importDir, '..', '..', '..', rel)).href + bust;
       const { computeAccrual } = await import(
         pathToFileURL(join(importDir, 'accrual.js')).href + bust);
-      const { FUEL_RUNS } = await import(
-        pathToFileURL(join(importDir, 'catalogue.js')).href + bust);
+      const FUEL_RUNS = FIXTURE_FUEL_RUNS;   // the retired runs: the edge's own index is empty
       const { ITEMS } = await import(CORE('src/data/items.js'));
       const { MONSTERS } = await import(CORE('src/data/monsters.js'));
       const { PACE, MIN_ACTION_MS } = await import(CORE('src/core/pacing.js'));

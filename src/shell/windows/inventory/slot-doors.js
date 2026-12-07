@@ -1,0 +1,85 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/shell/windows/inventory/slot-doors.js — THE SLOT LINE'S IMBUE BLOCK AND CARRY OVER PANEL, LOADED WHEN A LINE CAN SHOW THEM
+// (lane/boot-path-cut, the town's boot path, tools/build-site.mjs SITE-10).
+//
+// The Imbue block (./imbue-line.js) and the Carry over panel (./carry.js) stand in the open slot's line (doll.js) only while the server
+// offers them, so a first town never carries their code. Same names and arguments as the two modules':
+//   Imbue      asked for the first time a line opens on a slot an imbuement sits on while the server sends `imbues`
+//   Carry over asked for the first time a line shows a free Trait piece (its Carry over press), drawn once a press opens it
+// Until a panel has come its place says so (../../body-loader.js, asked again after a lost fetch). Every number, gate and press is the
+// panel's own, unchanged: nothing here reads a price, holds a press or decides what is on.
+// ════════════════════════════════════════════════════════════════════════
+import { prop, text } from '../../../render/paint.js';
+import { bodyLoader } from '../../body-loader.js';
+import { imbueSectionOf } from '../../../session/item-sections.js';
+import { IMBUE_RULES } from '../../../data/imbue-rules.js';
+import { imbueSlotOf } from '../../imbue-words.js';
+
+/* each at this module's own stamp (the site build writes one on every import), so the panel's imports are the page's own instances */
+const imbue = bodyLoader(new URL('./imbue-line.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+const carry = bodyLoader(new URL('./carry.js', import.meta.url).href + new URL(import.meta.url).search, 'controls.loading');
+
+/* A panel's place in the line, hidden while it shows nothing. */
+const place = (name) => '<div class="' + name + '" hidden><p class="hh-empty is-on" role="status"></p></div>';
+/** The Imbue block's place (doll.js slotLineHtml). */
+export const imbueLineHtml = () => place('hw-imb-host');
+/** The Carry over panel's place (doll.js slotLineHtml). */
+export const carryLineHtml = () => place('hw-carry-host');
+
+const repaintOf = (ctx) => () => { if (typeof ctx.refresh === 'function') ctx.refresh('inventory'); };
+
+/* The place drawn by its panel once that has come: the host to patch, or null. `want` asks for the panel, `on` shows its place. */
+function drawn(line, ctx, host, want, on, door, html) {
+  const el = line.querySelector('.' + host);
+  if (want && !door.body) door.load(repaintOf(ctx));
+  prop(el, 'hidden', !on);
+  if (!on) return null;
+  if (!door.body) { text(el.firstElementChild, door.words()); return null; }
+  if (!el.hasAttribute('data-panel')) { el.innerHTML = door.body[html](); el.setAttribute('data-panel', ''); }
+  return el;
+}
+
+/* the open slot holds an imbuement's kind (an Edge on the weapon, a Ward on the body, a Leech on the helmet) while the server sends `imbues` */
+const imbueOffered = (st) => !!st.sc.slot && imbueSectionOf(st.cs) !== null && Object.keys(IMBUE_RULES).some((id) => imbueSlotOf(id) === st.sc.slot);
+
+/** The Imbue block (imbue-line.js patchImbueLine), once it has come. */
+export function patchImbueLine(line, st, ctx) {
+  const on = imbueOffered(st);
+  if (drawn(line, ctx, 'hw-imb-host', on, on, imbue, 'imbueLineHtml')) imbue.body.patchImbueLine(line, st, ctx);
+}
+
+/** The block's press (imbue-line.js actImbue); its buttons are drawn only once it has come. */
+export function actImbue(ctx, st, action, el, repaint) {
+  if (action !== 'imbue') return false;
+  return imbue.body ? imbue.body.actImbue(ctx, st, action, el, repaint) : true;
+}
+
+/* A piece's Carry over pressed before the panel came: the press, played once it comes (or the line painted again, saying it was lost).
+   Whichever ask brought the panel plays it: one load is out at a time (body-loader.js), and its `then` is the one that runs. */
+let owed = null;
+const carryCame = (ctx) => () => { const o = owed; owed = null; if (o) o(); else if (ctx) repaintOf(ctx)(); };
+
+/** The Carry over panel (carry.js patchCarry): asked for once the line shows a free piece, drawn while a press holds it open. */
+export function patchCarry(line, st, ctx, o) {
+  const el = line.querySelector('.hw-carry-host');
+  if ((o.pieces.length > 0 || !!st.sc.carry) && !carry.body) carry.load(carryCame(ctx));
+  const on = !!st.sc.carry || owed !== null;
+  prop(el, 'hidden', !on);
+  if (!on) return;
+  if (!carry.body) { text(el.firstElementChild, carry.words()); return; }
+  if (!el.hasAttribute('data-panel')) { el.innerHTML = carry.body.carryLineHtml(); el.setAttribute('data-panel', ''); }
+  carry.body.patchCarry(line, st, ctx, o);
+}
+
+/** The panel's presses (carry.js actCarry). A piece's Carry over pressed before the panel has come opens it when it comes. */
+export function actCarry(st, action, el, repaint, send) {
+  if (carry.body) return carry.body.actCarry(st, action, el, repaint, send);
+  if (action === 'carry-piece') {
+    const piece = el.getAttribute('data-piece');
+    const pressed = { getAttribute: (k) => (k === 'data-piece' ? piece : null) };
+    owed = () => (carry.body ? carry.body.actCarry(st, action, pressed, repaint, send) : repaint());
+    carry.load(carryCame(null));
+    repaint();
+  }
+  return true;
+}

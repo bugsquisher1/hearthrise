@@ -140,6 +140,10 @@ export function checkLaterFiles(files) {
 const U = '00000000-0000-4000-8000-0000000f5e11';
 const O = '00000000-0000-4000-8000-0000000f5e12';
 async function executed(db) {
+  /* the town hero below sits on a fuel run, which left the catalogue with the old Inner Flame skill (1162-1164): the fixture's rows,
+     planted into this replay only, as the other artisan-channel guards do (tests/_fuel-runs.mjs; lane/sig-flame, GitHub 47617974531) */
+  const { plantFuelRuns } = await import('./_fuel-runs.mjs');
+  await plantFuelRuns(db);
   const q = async (s, p) => (await db.query(s, p)).rows;
   const one = async (s, p) => (await q(s, p))[0];
   const frames = async (u) => Number((await one(

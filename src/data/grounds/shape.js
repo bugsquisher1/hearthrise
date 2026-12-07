@@ -44,7 +44,7 @@ export const addRows = (...rows) => Object.freeze(rows.map(([monster, x, y]) => 
                move folds it (tools/pack/fold.mjs), so a pack never re-issues a whole catalogue.
      hunt      a src/data/hunts.js row without its id, its `region` one of REGIONS and `standingFor` (when present) one of STANDING_SIDES
      ground    a src/data/hunt-grounds.js row without its id and hunt
-     map       the map row (src/data/world/maps' shape); ground.map names it
+     map       the map's grid { id, legend, rows } (./<id>/grid.js); ground.map names it. Its map row is the client's (./maps.js)
      monsters  { id: row }: the pack's NEW monsters, src/data/monsters.js rows (the numbers by `tools/pack.mjs propose --write`)
      roster    { monster: role }: each placed monster's role (src/data/balance-sheet.js GROUND_ROSTER's row)
      items     { id: row }: the pack's NEW items, src/data/items.js rows; itemText { id: 'its line' } (item-descriptions.js)

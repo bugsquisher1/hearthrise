@@ -16,7 +16,7 @@
 //         than `reach` 45° steps round, else none. Never the south clip for a missing north, never a facing the clip lacks.
 //   HC-2  NO CLIP ON A FACING THE SPRITE LACKS: every unit drawn in a one-shot clip at every instant of a fight draws a facing
 //         that clip has, exactly (no book fallback reached); the rat facing north (no flinch drawn there or one step round)
-//         gives the 1 art px recoil instead, and the rat king facing south (its swing is owed there) swings in a drawn neighbour.
+//         gives the 1 art px recoil instead, and the rat king facing south swings in its own drawn south (its swing came with batch 7, 2026-12-06; a neighbour stood in until then).
 //   HC-3  NO CLIP WITHOUT ITS EVENT: with no events nobody swings, flinches or falls; a blow's swing shows its `hit` frame at
 //         the blow's own instant, winds up only while the blow is queued, and ends with its frames; a blow a rebase drops
 //         takes its wind-up with it; a status tick and a heal on a friend move nobody, a follow-through swings nobody; a
@@ -131,7 +131,7 @@ async function rules(M) {
     }
     ok('HC-2', !bad, 'a one-shot drew a facing its clip does not have: ' + JSON.stringify(bad));
     ok('HC-2', !ratHit && recoiled, 'the rat facing north must recoil, never flinch in a clip it lacks: ' + JSON.stringify({ ratHit, recoiled }));
-    ok('HC-2', kingSwing === 'se' || kingSwing === 'sw', 'the rat king swinging south swings in a drawn neighbour (its south is owed), got ' + kingSwing);
+    ok('HC-2', kingSwing === 's', 'the rat king swinging south swings in its own drawn south (batch 7, 2026-12-06: d7-a; before it a neighbour stood in), got ' + kingSwing);
   }
 
   { // HC-3: the timeline drives every clip

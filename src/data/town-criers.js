@@ -18,7 +18,7 @@
 //             the link under a line opens that station's screen unless the
 //             line says otherwise
 //   everyMs   the least time between two of THIS crier's lines
-//   lines     [{ id, when, at?, tab?, tabOf? }]
+//   lines     [{ id, when, at?, tab?, tabOf?, find? }]
 //     id      the text row: t('criers.say_<id>') is the line, t('criers.go_<id>')
 //             the link's words (src/data/text/criers.js)
 //     when    the fact that makes it a tip (CRIER_FACTS): the line is said only
@@ -26,6 +26,7 @@
 //     at      a station id the link opens instead of the crier's stand
 //     tab     the tab of that window the link opens on
 //     tabOf   the fact's field whose value is the tab (Tamsin's open task: its ground)
+//     find    the row of that window the link brings into view and rings (src/shell/goto.js seekRow: its data-hs-find)
 //
 // CRIER_CLOCK: firstMs after a hero is first seen standing in town, everyMs
 // between any two lines, tickMs how often the clock looks. CRIER_FACTS names
@@ -33,6 +34,8 @@
 //
 // PURE ESM. Data only.
 // ════════════════════════════════════════════════════════════════════════
+
+import { BAG_NEAR_FULL_PM } from './hunt-sessions.js';
 
 const MIN = 60 * 1000;
 
@@ -46,8 +49,8 @@ export const CRIER_CLOCK = Object.freeze({ firstMs: 40 * 1000, everyMs: 2 * MIN,
  *    no_task         no task is held on Tamsin's tally, and she paid none in the last day
  *    task_open       a task is held and not done; the fact carries { label, count, ground, hunt } for the line's words */
 export const CRIER_FACTS = Object.freeze(['unhunted', 'no_blessing', 'bag_filling', 'untempered', 'no_task', 'task_open']);
-/* The share of the bag's stacks, permille, from which a bag counts as filling (the coach's "Bag nearly full" reads 80 of 100 too: hunt-tutorial.js). */
-export const CRIER_BAG_FULL_PM = 800;
+/* The share of the bag's stacks, permille, from which a bag counts as filling: the one near-full line (hunt-sessions.js BAG_NEAR_FULL_PM). */
+export const CRIER_BAG_FULL_PM = BAG_NEAR_FULL_PM;
 
 const line = (id, when, more) => Object.freeze(Object.assign({ id, when }, more || {}));
 const crier = (id, name, stand, everyMs, lines) => Object.freeze({ id, name, stand, everyMs, lines: Object.freeze(lines) });
@@ -60,7 +63,7 @@ export const TOWN_CRIERS = Object.freeze([
   ]),
   /* the smith works the forges and tempers your gear slots (Temper on steps, src/data/temper.js): silent while the temper_steps switch is off */
   crier('smith', 'Garrick the Smith', 'smithy_forges', 6 * MIN, [
-    line('temper', 'untempered', { at: 'shop', tab: 'services' }),
+    line('temper', 'untempered', { at: 'shop', tab: 'services', find: 'temper' }),
   ]),
   crier('tamsin', 'Tamsin Reeve', 'tally', 5 * MIN, [
     line('board', 'no_task'),

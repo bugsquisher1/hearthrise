@@ -206,7 +206,8 @@ export function markCoachHid(cs, card) {
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
    kept quiet for the visit (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, or on the next visit. */
-const quietOn = (cs, card) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
+/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
+const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;
@@ -536,7 +537,9 @@ export function ringPlan(card, at) {
       /* a finished job: its Collect (job_due) */
       if (g.collect === true) return [inWin('skills-trade', '[data-hs-act="tjob-collect"]:not([disabled])')];
       return typeof g.job !== 'string' ? [] : [inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"] [data-hs-act="work-go"]:not([disabled])'),
-        inWin('skills-trade', '.hw-work-row[data-id="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
+        inWin('skills-trade', '.hw-jobs-line[data-id="' + g.job + '"]:not(.is-picked)'),
+        /* the Jobs board (work-jobs.js): the job's category while another shows, then its line in the list */
+        inWin('skills-trade', '.hw-jobs-cat[aria-pressed="false"][data-jobs~="' + g.job + '"]'), inWin('skills-trade', '.hw-tab[data-tab="jobs"][aria-selected="false"]')];
     case 'tally':
       /* Her window asks for the weight that suits on a first visit (tally.js suggestedWeight), so Take is rung while it can fire; off (the server has not said the role), the picker,
          or the Change press over her board that opens it while it is folded (the picker sits behind Change since the 11-11 ledger) */

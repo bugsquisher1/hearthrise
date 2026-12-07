@@ -92,9 +92,9 @@
 //         back: cleared on the answer, the reason on a refusal, a plain line on the timeout
 //   HS-20 every struck or waiting slot says why (glyph + the tooltip's first line), one slot a reason
 //   HS-26 A DOCKED WINDOW NEVER COVERS THE ANALYZER (r11), at 1920x1080, 1440x900 and 922x423:
-//         with Gathering and crafting docked, then the Character window, the analyzer's box crosses
-//         no docked window; where the row has room right of the fight (1920 with Gathering) it moves
-//         beside the dock instead of hiding; docking never moves the camera on a desktop. The chat
+//         with the Shop docked, then Work (760, over the dock), then the Character window, the analyzer's box
+//         crosses no docked window; where the row has room right of the fight (1920 with the 480 Shop) it
+//         moves beside the dock instead of hiding; hidden, it is back the moment the windows close; docking never moves the camera on a desktop. The chat
 //         is no docked window (Tyler 10-22: home bottom-left): on a desktop it opens in the World's
 //         left half, low, and never over the action bar
 //   HS-22 THE PHONE BAR (922x423; the height also at 844x390 and 667x375), in a hunt and in town: at most 100 px tall, the alerts dock
@@ -1342,7 +1342,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           await page.keyboard.press('Escape');
           await wait(page, () => !document.querySelector('[data-hs-win="chat"]:not(.is-leaving)'));
         }
-        for (const [key, id] of [['g', 'skills-trade'], ['c', 'character']]) {
+        /* (the 1920 "moves beside" case was Gathering, 440 wide; the Work board is 760 and lies over the dock, so no row beside it clears the
+           fight at 1920 and the analyzer rightly waits hidden: the Shop, 480, is the narrow docked window that leaves the room) */
+        for (const [key, id] of [['v', 'shop'], ['g', 'skills-trade'], ['c', 'character']]) {
           await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
           await page.keyboard.press(key);
           await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"]:not(.is-entering)'), id);
@@ -1351,9 +1353,15 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           for (const end = Date.now() + LOAD_MS; ;) { r = await cover(); if ((r.n && !r.hits.length) || Date.now() > end) break; await sleep(100); }
           if (!r.n) fails.push('HS-26 at ' + tag + ' no window docked after ' + key);
           if (r.hits.length) fails.push('HS-26 at ' + tag + ' the docked ' + r.hits.join(', ') + ' covers the analyzer');
-          if (vp.width >= 1920 && id === 'skills-trade' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with Gathering docked instead of moving beside it');
+          if (vp.width >= 1920 && id === 'shop' && !r.shown) fails.push('HS-26 at ' + tag + ' the analyzer hid with the Shop docked instead of moving beside it');
           if (shots) await page.screenshot({ path: join(shots, 'hunt-' + tag + '-docked-' + id + '.png') });
         }
+        /* ...and a hidden analyzer waits only while the dock is wide: every window closed, it is drawn again */
+        for (let k = 0; k < 4; k++) { await page.evaluate(() => { const c = document.querySelector('.hs-win:not(.is-leaving):not(.is-floating):not(.is-modal) .hs-close'); if (c) c.click(); }); await sleep(250); }
+        let back;
+        for (const end = Date.now() + LOAD_MS; ;) { back = await cover(); if ((!back.n && back.shown) || Date.now() > end) break; await sleep(100); }
+        if (back.n) fails.push('HS-26 at ' + tag + ' CONTROL: Escape left ' + back.n + ' window(s) docked');
+        else if (!back.shown) fails.push('HS-26 at ' + tag + ' the analyzer stays hidden with every window closed');
         const insets = await page.evaluate(() => window.__insets);
         /* Desktop only: the phone sheet hides the top bar's ground name (hunt.css), which moved the inset before r11 too. */
         if (!phone && insets.length) fails.push('HS-26 at ' + tag + ' docking a window moved the camera inset: ' + insets.slice(0, 2).join(' -> '));

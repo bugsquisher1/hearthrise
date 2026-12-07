@@ -74,7 +74,11 @@ async function fixture(db, M) {
     create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void
       language sql as $f$ insert into realtime.bench_frames (topic, event, payload) values (topic, event, payload) $f$;
     update public.hr_tick_config set frame_push = true, enabled = true where id;
-    update public.hr_hunt_config set enabled = true where id;`);
+    update public.hr_hunt_config set enabled = true where id;
+    do $g$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config'
+      and column_name = 'frame_glance_s') then update public.hr_tick_config set frame_glance_s = 0 where id; end if; end $g$;`);
+  /* GLANCES OFF (1181-frame-slim.sql's dial at 0): an off-screen hero's settle frame would go as a glance ahead of this dial; this guard
+     proves the frame_own_s hold alone (tests/frame-glance.mjs proves the glances). A chain cut before 1181 (a mutant's) has no dial. */
   /* the watched settle's frames and cost are read on the Sewer's rows as written (its LEVEL control is one kill short of a Level), so its own
      database takes the Sewer off the scale (tests/_off-scale.mjs; the re-aim onto the scale is named debt, CONFLICTS 2026-11-26) */
   await offScale(db, [HUNT]);

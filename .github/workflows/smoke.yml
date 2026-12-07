@@ -2734,6 +2734,12 @@ jobs:
         run: |
           node tests/frame-delta.mjs
           node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
+      # tests/frame-glance.mjs
+      - name: Frame glances - an off-screen hero's strip is the server's, at a glance's cost; viewed, tick and closed (1181)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/frame-glance.mjs
+          node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate
       # tests/personal-loot-db.mjs
       - name: Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
         if: ${{ !cancelled() }}

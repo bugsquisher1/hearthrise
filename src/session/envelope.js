@@ -33,6 +33,10 @@
 //      server's stacks and gold, never the ones it sent the refused press on.
 //      One that carries none (a shape, a rate limit, no character) is no news.
 //   E8 a DELTA frame is made whole on the last frame's own copy, or not at all (frameOfDelta).
+//   E9 a GLANCE (a hero no screen shows, at a settle: 1181-frame-slim.sql) is a few sections at a newer version, judged apart
+//      (glanceOf) and kept BESIDE the record by the session (glance.js), never in it: the record is a whole envelope or nothing.
+//   The residue is the client's own: a frame that names no `client_state` keeps the record's (so the server may stop echoing it:
+//      1181-frame-slim.sql's note; an old page would lose its residue, the recording opt-out with it, so that strip waits).
 // ════════════════════════════════════════════════════════════════════════
 
 import { residueOf } from './residue.js';
@@ -71,7 +75,8 @@ export function applyEnvelope(current, env) {
   if (current && env.version < current.version) return keep('stale');
   const data = {};
   for (const k of Object.keys(env)) if (!META.includes(k) && !TIMELINE_KEYS.includes(k) && k !== 'client_state') data[k] = copy(env[k]);
-  return { applied: true, verdict: 'replaced', record: record(env.version, data, residueOf(env.client_state)) };
+  const residue = 'client_state' in env || !current ? residueOf(env.client_state) : current.residue;
+  return { applied: true, verdict: 'replaced', record: record(env.version, data, residue) };
 }
 
 /**
@@ -111,6 +116,27 @@ export function frameOfDelta(held, msg) {
   if (!isObj(msg) || msg.t !== 'delta' || !isVersion(msg.frame) || !isVersion(msg.base) || msg.base >= msg.frame || !isObj(msg.env)) return null;
   if (!isObj(held) || held.version !== msg.base) return null;
   return { t: 'state', frame: msg.frame, env: Object.assign({}, held, msg.env) };
+}
+
+/** The sections a glance restates (1181-frame-slim.sql hr_frame_glance_of): what the strip's bars and its doing line read. */
+export const GLANCE_KEYS = Object.freeze(['state', 'level', 'stamina', 'hunt']);
+
+/**
+ * E9 A GLANCE ({t:'glance', frame, env}; 1181-frame-slim.sql hr_frame_glance) is a few sections of the hero at `frame`, pushed at a
+ * settle to a hero no screen shows instead of its whole character. It never touches the record. Fresh only when well formed (its env
+ * stamped with its own version, ok, a `state` object), after the first load, and strictly newer than the record and than `held`, the
+ * glance the session already keeps. Returns { verdict, glance: { frame, env } | null }, the env a frozen copy. Pure.
+ * @param {object|null} current  the record
+ * @param {object|null} held     the glance kept, or null
+ * @param {object} msg           the broadcast payload
+ */
+export function glanceOf(current, held, msg) {
+  if (!isObj(msg) || msg.t !== 'glance' || !isVersion(msg.frame) || !isObj(msg.env) || msg.env.version !== msg.frame
+    || msg.env.ok !== true || !isObj(msg.env.state)) return { verdict: 'malformed', glance: null };
+  if (!current) return { verdict: 'not_loaded', glance: null };
+  if (msg.frame <= current.version) return { verdict: 'stale', glance: null };
+  if (held && msg.frame <= held.frame) return { verdict: 'duplicate', glance: null };
+  return { verdict: 'fresh', glance: Object.freeze({ frame: msg.frame, env: copy(msg.env) }) };
 }
 
 /** The record with one residue field replaced (display state only; the version does not move). */

@@ -639,3 +639,23 @@ A nudge is that push with no state in it: "read yourself".
 rule). That requester shares the topic with every other client of the same hero, so a hunt a phone settled to its
 end, or started, never reached the PC tab. A state-free nudge has nothing to echo: the requester reads once more, and
 every other client reads for the first time.
+
+## 14. The glance (`1181-frame-slim.sql`, lane/frame-slim 2026-12-07)
+
+Every settle that committed pushed every open member its whole character (a fresh `hr_state_of` and a 13-20 KB delta),
+though three of a four-hero party's heroes sit on no screen: their tab shows a strip of bars and a doing line.
+
+| Item | Value |
+|---|---|
+| Shown | `character_presence.viewed_at`, stamped by `hr_social_poll` for its `p_slot` (the hero the client shows) while the page is shown (`p_slot` among `p_slots`), 20 s floor, server clock; `hr_frame_viewed` = presence and viewed_at both within 75 s |
+| Payload | `{ t: 'glance', frame: <version>, env: { ok, version, now, state{slot,gold,gold_v,active_kind,active_id}, level, stamina, hunt{session_id,hunt_id,ended,hero{unit,level,hp,hp_max,mana,mana_max}}, [bank] } }`, the envelope's own section shapes (`hr_frame_glance_of`); `bank` only when the account Storage differs from `hr_frame_memo.acct_sum` |
+| When | at the instance commit point only (`hr_frame_own_held` (G), `hr_hunt_apply_instance` unedited), for a seat that is not the asker, open in a client, NOT shown, still hunting, whose topic holds a whole copy younger than `hr_tick_config.frame_glance_s` (600), in a window with no news for any seat of its instance (rare drop, death, end, dry supply, low stamina, Level: `hr_frame_news`). Otherwise the whole frame goes, as before. Every other sender (`hr_apply`'s commit hook, the nudge) is unchanged |
+| Never | written into the record (a subset at a newer version is a record that claims a version it does not hold); the memo's version, keys, sums or at move for a glance, so the next whole frame is a delta on the copy the client holds |
+| Kill switch | `update public.hr_tick_config set frame_glance_s = 0 where id;` (every settle frame whole again) |
+| Also | the `time_blocks` hunting quote drops `at` / `ms` (the pool at its instant is the `stamina` section's). Whole frames still carry `client_state`: stripping it would reset an old page's residue, which holds the session-recording opt-out (`replay-pref.js`, default on). The client keeps the record's residue when a frame names none (`envelope.js`, ENV-3), so the strip is a later one-line file once no old client is left |
+| Client | `envelope.js` E9 `glanceOf` (well formed, after the first load, newer than the record and the glance held); `glance.js`: the session keeps it beside the record, the strip and the command centre read it (`stripView`), the account takes its purse and Storage (raise-only), a SHOWN hero that gets one reads itself whole; `boot.js` showPane waits for `whenCurrent()` (the whole state when a glance is newer) before any window draws or gates on a hero |
+
+**Error taxonomy.** No new client-visible error. Any failure of the glance path (switch, transport, gate, a raise)
+answers "not held" and the whole frame goes; the client refuses a glance as `malformed`, `not_loaded`, `stale` or
+`duplicate` and changes nothing. Guards: `tests/frame-glance.mjs` (the engine run, viewed, tick and closed, with every glance
+read through the client against the server's projection), `tests/session-core.mjs` GLANCE-1..4.

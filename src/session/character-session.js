@@ -11,7 +11,8 @@
 //   load() / resync()  hr_load(p_slot) — the full read; REPLACES the record; single-flight, bounded (read-gate.js)
 //   connect()          subscribe to the push topic; on every join one `hello` (hr-accrue {slot}) re-reads the whole state (hunting:
 //                      the hunt re-read does), so a gap is closed; a frame is the whole character at a
-//                      commit (envelope.js E2): it replaces the record like a load, never asks the engine
+//                      commit (envelope.js E2): it replaces the record like a load, never asks the engine; a GLANCE (a hero off
+//                      screen, 1181) is kept beside the record for the strip (`glance`), and `whenCurrent()` reads past it (glance.js)
 //   setResidue(f, v)   a display preference: the residue changes at once, one hr_put_client_state per burst
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
 //   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
@@ -50,6 +51,7 @@ import { afterRefusal } from './quoted-ask.js';
 import { catchUpLink, newIdem } from './catch-up.js';
 import { envelopeOf } from './time-intents.js';
 import { pageAway, backHello } from './page-away.js';
+import { heldGlance, takeGlance, whenCurrent } from './glance.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
@@ -96,7 +98,7 @@ export class CharacterSession {
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {}; this._putAt = -Infinity;   // residue to put; put and not yet seen back (residue.js unconfirmedResidue); the last put
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
-    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity;   // the push's last whole envelope (a delta's base), the last whole-frame ask
+    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._glance = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the newest glance
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     this._poll = new HuntPoll({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), fire: () => this._huntPoll() });
     this._pace = new AskPacer({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), second: () => this.liveLink.afterCommit() });
@@ -124,6 +126,9 @@ export class CharacterSession {
   get status() { return this._status; }
   /** A top-level key of the server's last word (frozen), or undefined. */
   read(key) { return this._record ? this._record.data[key] : undefined; }
+  /** The newest glance newer than the record ({ frame, env }: the strip's sections, glance.js), or null; whenCurrent: past it, before a screen shows the hero. */
+  get glance() { return heldGlance(this); }
+  whenCurrent() { return whenCurrent(this); }
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
   notePurse() { if (!this._closed) this._emit('purse'); }   // a newer ACCOUNT purse, read by another hero (goldOf)
   noteStorage() { if (!this._closed) this._emit('storage'); }   // a newer ACCOUNT Storage, read by another hero (bankOf)
@@ -155,7 +160,6 @@ export class CharacterSession {
 
   /** The SERVER's clock now (ms), measured from its answers (timeline.js T3), or null before one came. */
   serverNow() { return this.timeline.serverNowAt(this._now()); }
-
   /** The SERVER's clock by its latest answer, unsmoothed (timeline.js T3b): what a stamp pairs with that answer's numbers. */
   serverClock() { return typeof this.timeline.serverClockAt === 'function' ? this.timeline.serverClockAt(this._now()) : this.serverNow(); }
 
@@ -185,12 +189,9 @@ export class CharacterSession {
 
   /** The page went away, or came back (AccountSession.setPageHidden; page-away.js). */
   setAway(on) { pageAway(this, on === true); }
-
   /** A PENDING LEAVE's server instant (ms): leave_at, else the leave's own answer (hunt-leave.js), or null. */
   leaveAt() { return this._huntOpen() ? pendingLeaveAt(this.read('hunt'), this._leaveAsk) : null; }
-
   _clockEnd() { return this._viewed || this._away ? this.leaveAt() : clockEndAt(this.leaveAt(), this.read('stamina')); }
-
   /** The pending leave as the hunt bar shows it (hunt-leave.js leaveCountdown), or null when none pends; `at` a client instant (one paint's). */
   leaveCountdown(at0) { const at = this.leaveAt(); return at === null ? null : leaveCountdown(at, Number.isFinite(at0) ? this.timeline.serverNowAt(at0) : this.serverNow(),
     heardOf(this.timeline, [this.receivedAt, this._answeredAt], this._asking ? this._askedAt : null)); }
@@ -246,10 +247,8 @@ export class CharacterSession {
 
   /** The frame loop's step: run the live engine to the server's clock now (the viewed character). */
   liveAdvance(clientNow) { return this.liveLink.advance(clientNow); }
-
   /** What the live view did: verdicts of the server's commits and every restart (live-link.js stats). */
   liveStats() { return Object.assign({}, this.liveLink.stats); }
-
   /** Units the last reseed found alive (the scene revives a corpse the prediction made), once. */
   takeReseeded() { return this.liveLink.takeReseeded(); }
 
@@ -511,6 +510,7 @@ export class CharacterSession {
       the engine (the account's accrue budget is shared): a version gap is closed by the frame itself. */
   onFrame(msg) {
     if (this._closed) return false;
+    if (msg && msg.t === 'glance') return takeGlance(this, msg);   // beside the record, never in it (envelope.js E9)
     /* A DELTA is whole only on the push's own last copy (envelope.js E8); on no copy it changes nothing and asks for a whole frame. */
     const whole = msg && msg.t === 'delta' ? frameOfDelta(this._chain, msg) : msg;
     if (whole === null) { this.lastVerdict = 'no_base'; this._rebase(); return false; }

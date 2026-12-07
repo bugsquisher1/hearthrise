@@ -59,6 +59,7 @@ import { SCENE_MAPS } from '../data/world/maps/index.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
+import { stripView, glanceStorage } from './glance.js';
 import { backOnline } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf } from './roster-read.js';
 import { lastClimbOf } from './tower-sections.js';
@@ -235,7 +236,7 @@ export class AccountSession {
      re-render with it (their own envelopes still hold the older copy until their next answer). Every answer is this
      account's own (its link carries only this login's token), so a version is only ever compared with its own wallet's. */
   _notePurse(cs) {
-    const next = newerPurse(this._purse, purseOf(cs));
+    const next = newerPurse(this._purse, newerPurse(purseOf(cs), purseOf(stripView(cs))));   // a glance states the purse too (glance.js)
     /* Raise-only by VERSION, never by identity: two heroes re-rendering each other stop at once. */
     if (!next || (this._purse && next.v <= this._purse.v)) return;
     this._purse = next;
@@ -245,11 +246,13 @@ export class AccountSession {
   /* A hero's NEW answer (a `bank` this account has not seen: each envelope brings its own copy) stated the Storage at
      the server instant of the last one or later: keep it, and let every OTHER open hero re-render with it (a skill on
      one hero spends what another's window shows). Never rolled back to an earlier instant; a re-render is no answer. */
-  _noteStorage(cs) {
+  _noteStorage(cs, glance) {
     const next = storageOf(cs);
     if (!next || this._seenBanks.has(next.bank)) return;
     this._seenBanks.add(next.bank);
     if (this._storage && next.at < this._storage.at) return;
+    /* a GLANCE carries the Storage alone (1181-frame-slim.sql, when it moved): the depot and the pieces stay the newest a whole answer gave */
+    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces });
     this._storage = next;
     for (const other of this._chars.values()) if (other !== cs && typeof other.noteStorage === 'function') other.noteStorage();
   }
@@ -415,7 +418,7 @@ export class AccountSession {
     cs.subscribe((s) => this._notePurse(s));
     /* ...and so is the Storage: every hero reads the newest copy any of them was told (item-sections.js bankOf). */
     cs.accountStorage = () => this._storage;
-    cs.subscribe((s) => this._noteStorage(s));
+    cs.subscribe((s, why) => (why === 'glance' ? this._noteStorage(glanceStorage(s), true) : this._noteStorage(s)));
     cs.subscribe((s) => this._tellTabs(s));
     cs.subscribe((s) => this._partyPeers.note(s));
     /* ...and so is what the coach has taught (account-coach.js): read once a login, shared by every hero. (The heroes still to come are the

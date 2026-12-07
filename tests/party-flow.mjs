@@ -135,7 +135,8 @@ const TRUTH = '2027-02-18-party-truth.sql';
 const PENDING = '1106-party-pending-start.sql';
 /* 1181-boot-one-read.sql restates hr_hunt_party_start last (1127's away-seat rule, verbatim, and the caller's envelopes): its mutants plant there. */
 const AWAY = '1181-boot-one-read.sql';
-const STOREFIRST = '1127-storage-first.sql';   // writes hr_hunt_enter_for last (qa15-server), where PF-RESTART's reset lives now
+/* hr_hunt_enter_for: 1127-storage-first.sql writes it last whole and 1176-hunt-restock-storage.sql SPLICES it (the top-up after the draw): PF-RESTART's
+   reset mutant is the fn form, planted in the live body (PF-PLANT refused the file plant once 1176 spliced it). */
 /* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
@@ -1381,7 +1382,7 @@ MUTANTS.push(
     repl: '  if false then' },
   { arm: 'PF-BLOCK', file: INV, why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
-  { arm: 'PF-RESTART', file: STOREFIRST, why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
+  { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',

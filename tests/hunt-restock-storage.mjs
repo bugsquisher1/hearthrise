@@ -34,7 +34,9 @@
 // ci-step: in-page-9 | Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
 // ci-run: node tests/hunt-restock-storage.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
-// mutant-anchors: none — every mutant is a live SQL body on a booted replay, never a file
+// mutant-anchors: supabase/migrations/1176-hunt-restock-storage.sql
+//   (every mutant patches a live SQL body on a booted replay, never a file, but each anchor is text that file writes into the body: an
+//   edit there must re-prove these mutants; the Security review of S-81)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';

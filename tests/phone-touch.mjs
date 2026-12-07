@@ -1109,6 +1109,9 @@ async function heroDoor(page, tag, fails) {
 const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
 /* PH-26 at 750x342: the numbers' least height, two of their one-line rows (hunt.css .ha-scroll in the phone query) */
 const DETAILS_SHORT_FLOOR = 34;
+/* The analyzer's Session sections opened, as a player reading them has (residue hudFolds, src/shell/hud-folds.js): they start folded under
+   the hero line, and PH-26 measures the room the numbers get when they show. */
+const foldsOpen = (env) => { env.client_state = Object.assign({}, env.client_state, { hudFolds: { 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true } }); };
 /* A hero with no party: the server's party of one. */
 const aloneInHunt = (env) => { env.party = Object.assign({}, env.party, { members: [env.party.members[0]] }); };
 async function groundPage(page, tag, fails, floor) {
@@ -2664,9 +2667,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
     for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
+      const o = await open(vp, HUNT, (env) => { aloneInHunt(env); foldsOpen(env); }, { crew: 1 });
       if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
-      const two = await open(vp, HUNT);
+      const two = await open(vp, HUNT, foldsOpen);
       if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27

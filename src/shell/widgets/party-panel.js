@@ -47,6 +47,7 @@ import { gaugeHtml, patchGauge, panelHtml } from './bits.js';
 import { turnWords, holdView, holdHtml, patchHold, holdAct } from './party-hold.js';
 import { ruleHtml, ruleView, patchRule, ruleAct, seatEndWords } from './party-leave.js';
 import { foldButtonHtml } from '../widget-move.js';
+import { foldOpen, setFold } from '../hud-folds.js';
 import { t } from '../../render/player-text.js';
 
 function memberHtml(glyphs) {
@@ -261,7 +262,10 @@ renderPartyPanel.patch = function patchPartyPanel(el, ctx) {
   });
   const expand = el.querySelector('[data-hs-act="expand"]');
   prop(expand, 'hidden', !r.anyHunting);
-  if (!r.anyHunting) { attr(expand, 'aria-pressed', 'false'); cls(el.querySelector('.hp-party'), 'is-expanded', false); }
+  /* DPS and HPS are the secondary rows: folded until pressed, and the press kept per character (../hud-folds.js) */
+  const stats = r.anyHunting && foldOpen(ctx.character, 'pp.stats');
+  attr(expand, 'aria-pressed', String(stats));
+  cls(el.querySelector('.hp-party'), 'is-expanded', stats);
   const leave = el.querySelector('[data-hs-act="leave"]');
   const disband = el.querySelector('[data-hs-act="disband"]');
   prop(leave, 'hidden', !r.inParty);
@@ -279,6 +283,7 @@ renderPartyPanel.act = function actPartyPanel(ctx, el, action, ev, btn) {
   if (ev.type !== 'click') return;
   if (action === 'expand') {
     const on = btn.getAttribute('aria-pressed') !== 'true';
+    if (ctx.character) setFold(ctx.character, 'pp.stats', on);
     attr(btn, 'aria-pressed', String(on));
     cls(el.querySelector('.hp-party'), 'is-expanded', on);
     return;

@@ -73,7 +73,7 @@ export function ruleRed(at) {
 const SUPPLY_IDS = ['d_food', 'd_food_store', 'd_drink_own', 'd_drink'];
 const supplyOrder = (list) => (list || []).map((r) => (r && r.slot) || r).filter((s) => s && SUPPLY_IDS.includes(s.id)).map((s) => s.id + '=' + s.action.id).join(',');
 const supplyWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink_own=turnip_juice,d_drink=thin_turnip_juice`;
-/* WHAT A FRESH HERO IS SHOWN (Tyler 2026-12-06: "Why is Turnip juice a default on the bar if it can't be used yet?"; 1175-starter-bar-usable.sql):
+/* WHAT A FRESH HERO IS SHOWN (Tyler 2026-12-06: "Why is Turnip juice a default on the bar if it can't be used yet?"; 1180-starter-bar-usable.sql):
    holding no juice, the juice's place is empty, so the view names only what the kit holds and the store sells; the engine runs all four */
 const shownWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink=thin_turnip_juice`;
 

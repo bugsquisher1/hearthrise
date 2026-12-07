@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/tally-party.js — TAMSIN'S TALLY IN A PARTY: THE CARDS AND THE SETTING, READ SAFELY, AND THEIR TWO VERBS.
 //
-// The `tally_party` section (supabase/migrations/1175-tally-party.sql hr_tally_party_view):
+// The `tally_party` section (supabase/migrations/1177-tally-party.sql hr_tally_party_view):
 //   { follow, asks: [{ id, task, hunt, from, reason, at }] }
 // follow  "Auto-accept the party leader's choices" for this hero (a server column, so it works with the browser closed)
 // asks    tasks another hero of this party took, offered to this hero; gone when answered, after 24 hours or when the party changes

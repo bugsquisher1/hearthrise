@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/tally-party-race.mjs — TAMSIN'S TALLY IN A PARTY ON REAL BACKENDS: A REMOVAL, AN ANSWER AND A SECOND TAKER AT THE LEADER'S TAKE
-//   (Security review of 1175, lane/sec-tally, 2026-12-06; supabase/migrations/1175-tally-party.sql SEC-TALLY,
+//   (Security review of 1177, reviewed as 1175, lane/sec-tally, 2026-12-06; supabase/migrations/1177-tally-party.sql SEC-TALLY,
 //   docs/design/redesign/13-security-list.md S-82).
 //
 //   HR_PG_PORT=<free port> HR_PG_DATA=<scratch dir> node tests/tally-party-race.mjs [--mutate] [--only=R1,R2]
@@ -14,7 +14,7 @@
 //   R1 REMOVED B is removed (the crown's Remove, from a second tab) while A's take is between reading the seats and taking for B (the
 //              gate: an expired card of B's that A's sweep must delete first). The removal waits for the take (A holds the party's row),
 //              or B holds nothing. Never both: a removed hero written by its old leader. (B's own Leave already queued behind the take
-//              before 1175's change, by accident: its "left" notice to A's hero waits on that hero's lock. A Remove, a Disband and the
+//              before 1177's change, by accident: its "left" notice to A's hero waits on that hero's lock. A Remove, a Disband and the
 //              company Start's own-hero move write no notice to the taker, so only the party's row orders them.)
 //   R2 ANSWER  B presses Take on its card for the task (C offered it) while A, the crown, takes the same task (the gate: B's card row).
 //              Both presses answer: no deadlock aborts the follower's press (the follower's backend is set to look for a deadlock
@@ -27,12 +27,12 @@
 // THE BUCKET. Every 'hunt' press of an account upserts its rate row (hr_rpc_gate -> hr_rate_ok) and holds it to commit, so R3's two
 //   presses of ONE account also queue there, by accident. Its control takes the bucket out: the hero's lock alone must hold, and the
 //   concurrency mutant takes the bucket out with the defect it plants.
-// mutant-anchors: supabase/migrations/1175-tally-party.sql
+// mutant-anchors: supabase/migrations/1177-tally-party.sql
 // ci-step: pg17 | Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
 // ci-run: node tests/tally-party-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
 // Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster. HR_PG_TEMPLATE = an
-// existing chain database to clone, 1175 applied over it, instead of the build of the whole chain.
+// existing chain database to clone, 1177 applied over it, instead of the build of the whole chain.
 // Exit: 0 green (--mutate: every mutant caught, every control green) · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -46,7 +46,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const TEMPLATE = process.env.HR_PG_TEMPLATE || undefined;
-const LANE_FILES = ['1175-tally-party.sql'];
+const LANE_FILES = ['1177-tally-party.sql'];
 const CELLAR = 'cellar_giant_rats';
 const ASK_PARTY = 'public.hr_tally_ask_party(uuid,integer,text)';
 const ANSWER = 'public.hr_tally_ask_answer(integer,uuid,boolean,uuid)';

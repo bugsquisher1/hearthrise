@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/tally-party.mjs — TAMSIN'S TALLY IN A PARTY (supabase/migrations/1175-tally-party.sql, Tyler 2026-12-06).
+// tests/tally-party.mjs — TAMSIN'S TALLY IN A PARTY (supabase/migrations/1177-tally-party.sql, Tyler 2026-12-06).
 // ci-step: economy-selftests-3 | Tamsin's tally in a party - a take asks the party, auto-accept takes the leader's with the browser closed
 // ci-run: node tests/tally-party.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-party.mjs --selftest

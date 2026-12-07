@@ -235,7 +235,7 @@ export const CLIENT_RPCS = Object.freeze({
   hr_tally_drop: 'give up a held kill task by id; its count is lost (tally-intents.js dropTask)',
   hr_tally_set: 'keep a task, the armour weight she picks for or her slot order, ids only (tally-intents.js setTally)',
   hr_tally_collect: 'in town, be paid for done kill tasks; the server decides what is due, its gold and her pick (tally-intents.js collectTally)',
-  /* Tamsin's tally in a party (1175-tally-party.sql; Security S-82, lane/sec-tally 2026-12-06): this hero's own card and its own setting.
+  /* Tamsin's tally in a party (1177-tally-party.sql; Security S-82, lane/sec-tally 2026-12-06): this hero's own card and its own setting.
      Never a task, a count, a party, a leader or another hero: the server reads the task off the card the caller's hero holds. */
   hr_tally_ask_answer: 'Take or No thanks on one of this hero\'s own party tally cards, by the card\'s id, with a fresh key; the task is the card\'s (tally-party.js answerAsk)',
   hr_party_follow_set: 'this hero\'s "Auto-accept the party leader\'s choices" on or off, with a fresh key; only the caller\'s own hero (tally-party.js setFollow)',

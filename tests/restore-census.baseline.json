@@ -834,7 +834,7 @@
   "hr_character_sheets": "Derived, display-only: every row is recomputed by the hr-accrue sheet verb from the character's skills, gear, style, buffs and perks (which ARE restored), and is shown only while its input fingerprint matches. Losing every row costs one recompute each, never a value.",
   "hr_world_notices": "The rare-drop notice journal (2026-11-14-rare-broadcast.sql). It records that a System chat line was posted for a drop, never the drop itself: the item is in player_inventory and the ledger, both on the manifest. Losing it re-opens one day of the notice cap and loses who-was-announced history, nothing a player owns.",
   "party_notices": "Display notices, not progress: who declined, removed, closed or left, an hour at most (2027-02-18-party-truth.sql). Player-scoped by user_id, but they hold no value and no gate reads them. Losing every row costs an unread line.",
-  "hero_tally_asks": "Offers, not progress: a tally task another hero of the party took, offered to this hero for 24 hours at most (1175-tally-party.sql). Player-scoped by user_id, but it holds no value and no gate reads it (the take re-checks everything). Losing every row costs an unanswered card; the task stays on her board.",
+  "hero_tally_asks": "Offers, not progress: a tally task another hero of the party took, offered to this hero for 24 hours at most (1177-tally-party.sql). Player-scoped by user_id, but it holds no value and no gate reads it (the take re-checks everything). Losing every row costs an unanswered card; the task stays on her board.",
   "party_seekers": "A finder listing, not progress: one row per character, every row expires 30 minutes after it is written (and sooner on a join, a hunt start or sign-out), grants nothing on its own (an invite is a separate verb with its own checks). Losing every row costs each seeker one press.",
   "account_play_net": "Anti-abuse stamp, not value: the play cap's record of which network an account last called from (a salted hash). A lost row costs a player nothing; the next hr_load writes it again.",
   "hero_play_net": "Anti-abuse stamp, not value: the network a playing hero started from (a salted hash), read only to count heroes per network. A lost row costs a player nothing; it lets that hero go uncounted per network until it starts again.",
@@ -1128,7 +1128,7 @@
   "hero_party_follow": {
    "class": "restore_only",
    "wiped_at_cutover": false,
-   "note": "PLAYER VALUE (a choice; 1175-tally-party.sql): a hero's \"Auto-accept the party leader's choices\", one row a hero that set it; no row is off. Written only by hr_party_follow_set for the caller's own hero; RLS on, no client privilege. A rebuild returns it EMPTY: every hero reads off, so its party's takes come to it as cards to answer instead of landing; nothing is owed or lost.",
+   "note": "PLAYER VALUE (a choice; 1177-tally-party.sql): a hero's \"Auto-accept the party leader's choices\", one row a hero that set it; no row is off. Written only by hr_party_follow_set for the caller's own hero; RLS on, no client privilege. A rebuild returns it EMPTY: every hero reads off, so its party's takes come to it as cards to answer instead of landing; nothing is owed or lost.",
    "replay": 0
   },
   "hero_pity": {
@@ -1171,7 +1171,7 @@
   "hero_tally_asks": {
    "class": "operational",
    "wiped_at_cutover": true,
-   "note": "Ephemeral (1175-tally-party.sql): a card, a tally task another hero of this hero's party took, offered to it; one per hero and task, live 24 hours while both heroes sit in that party. Written only inside hr_tally_accept / hr_tally_ask_answer (hr_tally_ask_party); RLS on, no client privilege. Ships EMPTY. Losing every row costs an unanswered offer: the task stays on Tamsin's board."
+   "note": "Ephemeral (1177-tally-party.sql): a card, a tally task another hero of this hero's party took, offered to it; one per hero and task, live 24 hours while both heroes sit in that party. Written only inside hr_tally_accept / hr_tally_ask_answer (hr_tally_ask_party); RLS on, no client privilege. Ships EMPTY. Losing every row costs an unanswered offer: the task stays on Tamsin's board."
   },
   "hero_tally_claims": {
    "class": "restore_only",

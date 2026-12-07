@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (lane/teach-first-hunt, game designer, 2026-12-06). hr_hunt_settings_view: the starter Turnip Juice slot (d_drink_own, 1125) shows as an empty place while the account holds no Turnip Juice (bag, open hunt bag, Storage), so a fresh hero's bar shows nothing it cannot use (Tyler's playtest note); the place is kept so every slot keeps the engine's number, and juice anywhere brings it back (the 1127/1132 Storage draw reads this view). No value moves. ORDER: 1175 in its name (after every file on this lane's base). EDGE: none (the engine is unchanged)."
-}

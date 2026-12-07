@@ -259,7 +259,7 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/hunt-after-intents.js': { rule: 1 },
   'src/session/loot-intents.js': { rule: 2 },
   'src/session/tally-intents.js': { rule: 4, read: 1 },
-  /* lane/tally-party (1175-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
+  /* lane/tally-party (1177-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
   'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },

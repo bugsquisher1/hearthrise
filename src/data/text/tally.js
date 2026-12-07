@@ -88,7 +88,7 @@ export const TALLY_TEXT = Object.freeze({
   slot_gloves: 'Hands',
   slot_belt: 'Waist',
 
-  /* IN A PARTY (1175-tally-party.sql): the setting at her foot, and the card another hero's take raises. {who} took {task}; {why} the
+  /* IN A PARTY (1177-tally-party.sql): the setting at her foot, and the card another hero's take raises. {who} took {task}; {why} the
      reason this hero can't take it yet, in the refusal's own words. */
   follow: 'Auto-accept the party leader\'s choices',
   follow_on: 'Taking the leader\'s tasks',

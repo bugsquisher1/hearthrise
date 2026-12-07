@@ -161,7 +161,7 @@ export function renderTally(ctx) {
     + '<div class="ht-pick-open" hidden><div class="ht-weights" role="group">'
     + TALLY_RULES.weights.map((w) => '<button type="button" class="hh-seg" data-hs-act="weight" data-weight="' + w + '" aria-pressed="false" title="' + esc(weightSentence(w)) + '"></button>').join('')
     + '</div><p class="ht-weight-words"></p><p class="ht-order-how"></p><ol class="ht-slots"></ol><p class="ht-rule"></p></div>'
-    /* IN A PARTY (1175-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed) */
+    /* IN A PARTY (1177-tally-party.sql): the leader's takes taken for this hero, a server column (it works with the browser closed) */
     + '<label class="ht-keep ht-follow"><input type="checkbox" data-hs-act="follow"><span></span></label></div>';
 }
 

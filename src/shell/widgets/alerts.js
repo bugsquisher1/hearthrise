@@ -176,7 +176,7 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if ((action !== 'alert-do' && action !== 'alert-no') || a.pending) return;
   /* A party invite: Join / No thanks, that character's one answer. */
   if (a.action === 'join') { if (a.invite) await settle(ctx, el, a, (cs) => cs.answerInvite(a.invite, action === 'alert-do')); return; }
-  /* A tally task the party took (1175-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
+  /* A tally task the party took (1177-tally-party.sql): Take / No thanks, that hero's one answer; the card goes once the server said yes. */
   if (a.action === 'tallytake') { if (a.ask) await settle(ctx, el, a, (cs) => answerAsk(ctx.account, cs, a.ask, action === 'alert-do')); return; }
   /* A clan's invite: Accept is the ACCOUNT's join (no hero's intent), the server's to decide (the clan may be full, or the invite withdrawn);
      Decline is the account's no (hr_clan_invite_decline, 1129-clan-review-d.sql: that clan can't ask again for a while). A refusal reads in

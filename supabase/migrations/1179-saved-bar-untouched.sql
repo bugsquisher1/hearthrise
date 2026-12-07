@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1175-saved-bar-untouched.sql — A SPELL SWAPPED STAYS SWAPPED: the role's default moves stand only on a bar
+-- supabase/migrations/1179-saved-bar-untouched.sql — A SPELL SWAPPED STAYS SWAPPED: the role's default moves stand only on a bar
 --   whose ability lane is empty (lane/slot-edit-dup, systems-engineer, 2026-12-06; Tyler's P1 from live the same day).
 --
--- STATUS: supabase/migration-notes/1175-saved-bar-untouched.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1179-saved-bar-untouched.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_hunt_settings_view
 --   as 1125-drink-own-first.sql left it (PINNED in §0).
 -- Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -32,7 +32,7 @@ begin
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_settings_view(uuid,integer)');
   -- 1125-drink-own-first.sql's image (the chain end), or this file's own (a second apply: §1 then finds its marker and does nothing)
   if v_md5 is null or (v_md5 <> 'f97c9df84fc5752e1918987e7e6be736'
-     and (select position('SAVED-BAR-UNTOUCHED (1175-saved-bar-untouched.sql)' in prosrc) from pg_proc
+     and (select position('SAVED-BAR-UNTOUCHED (1179-saved-bar-untouched.sql)' in prosrc) from pg_proc
            where oid = 'public.hr_hunt_settings_view(uuid,integer)'::regprocedure) = 0) then
     raise exception 'PIN: hr_hunt_settings_view is neither 1125-drink-own-first.sql''s image nor this file''s own: md5 % - another file moved it; re-pin', v_md5; end if;
 end $mig$;
@@ -44,7 +44,7 @@ declare
   v_find constant text := $a$  if not exists (select 1 from jsonb_array_elements(v_list) e join public.hr_hunt_abilities ab on ab.ability_id = e->'action'->>'id'
                   where e->'action'->>'type' = 'ability' and v_disc = any (ab.disciplines)) then
 $a$;
-  v_repl constant text := $b$  -- SAVED-BAR-UNTOUCHED (1175-saved-bar-untouched.sql): the role's moves stand only on a bar whose ability lane holds no
+  v_repl constant text := $b$  -- SAVED-BAR-UNTOUCHED (1179-saved-bar-untouched.sql): the role's moves stand only on a bar whose ability lane holds no
   -- valid slot of ANY discipline, as the engine places them (conditions.js placeBar). Placed whenever a bar held no move of the
   -- worn discipline, they came back in the first empty slot when a player swapped the last one for another weapon's spell.
   if not exists (select 1 from jsonb_array_elements(v_list) e where jsonb_typeof(e) = 'object' and e->'action'->>'type' = 'ability') then

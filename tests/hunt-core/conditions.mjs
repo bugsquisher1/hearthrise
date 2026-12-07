@@ -67,9 +67,10 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
    then the Roads' four bar tests (lane/bar-metrics, 2026-11-22), then wave 3's "my target is winding up" and its moves (lane/moves-wave-3,
    2026-11-23), then Undertow cut from the last moves (lane/undertow-road, 2026-12-05): the last full replace of the rows. */
 const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
-/* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), then its literal spliced to
-   drink the account's own Turnip Juice before the store's (QA pass 14, lane/qa14-server): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
-const VIEW_MIGRATION = 'supabase/migrations/1125-drink-own-first.sql';
+/* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
+   drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
+   by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
+const VIEW_MIGRATION = 'supabase/migrations/1180-starter-bar-usable.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
@@ -499,7 +500,7 @@ const cases = {
     return JSON.stringify(start) === JSON.stringify([c('ally_hp_pct', 'lt', M.AD.ABILITIES.greater_mend.whenBelowPct, 'lowest')]) ? null : 'a new Greater Mend slot starts with ' + JSON.stringify(start);
   },
   /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
-     slot, read as a spell added; 1175-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
+     slot, read as a spell added; 1179-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
   'saved-bar-untouched': (M) => {
     const sword = (id) => M.AD.ABILITIES[id] && (M.AD.ABILITIES[id].universal || M.AD.ABILITIES[id].disciplines.includes('sword'));
     const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
@@ -1262,8 +1263,7 @@ const cases = {
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
-    /* the chain end's settings view (2027-03-08-rune-ladder-slots.sql restates it, 1125-drink-own-first.sql splices its literal: the splice's
-       find comes first in that file and its replace last, so the last block is the one that lands) */
+    /* the chain end's settings view (1180-starter-bar-usable.sql restates it whole, one ⟦starter-bar⟧ block; the last block is the one that lands) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
     let bar = null;
     try { bar = sb ? JSON.parse(sb[1].replace(/''/g, "'")) : null; } catch { bar = null; }

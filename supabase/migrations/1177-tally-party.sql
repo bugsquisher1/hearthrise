@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1175-tally-party.sql — TAMSIN'S TALLY IS PARTY-FRIENDLY: A TASK ONE HERO TAKES IS OFFERED TO THE REST OF ITS PARTY,
+-- supabase/migrations/1177-tally-party.sql — TAMSIN'S TALLY IS PARTY-FRIENDLY: A TASK ONE HERO TAKES IS OFFERED TO THE REST OF ITS PARTY,
 --   AND A HERO SET TO "AUTO-ACCEPT THE PARTY LEADER'S CHOICES" TAKES THE LEADER'S AT ONCE, BROWSER CLOSED (lane/tally-party,
 --   game-designer, 2026-12-06; Tyler's ruling 2026-12-06).
 --
--- STATUS: supabase/migration-notes/1175-tally-party.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1177-tally-party.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1133-tally-outgrown.sql, whose hr_tally_accept it restates whole
 --   (§0 pins it). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
 --
@@ -75,7 +75,7 @@ begin
      or to_regclass('public.hunt_party_members') is null or to_regclass('public.hr_client_rpc_baseline') is null then
     raise exception 'PRECONDITION: apply 1133-tally-outgrown.sql and 1051-company-start.sql first'; end if;
   select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure('public.hr_tally_accept(integer,text,text,uuid)');
-  if v_src is null or (md5(v_src) <> '1d67029069141231de491953376bd273' and strpos(v_src, 'TALLY-PARTY (1175') = 0) then
+  if v_src is null or (md5(v_src) <> '1d67029069141231de491953376bd273' and strpos(v_src, 'TALLY-PARTY (1177') = 0) then
     raise exception 'PIN: hr_tally_accept is not 1133''s image (1d670290) or this file''s. Re-cut this file.'; end if;
 end $mig$;
 
@@ -110,16 +110,16 @@ begin
   end loop;
 end $t$;
 comment on table public.hero_party_follow is
-  '1175-tally-party.sql: per hero, "Auto-accept the party leader''s choices". Written only by hr_party_follow_set; read inside the leader''s verb, browser closed.';
+  '1177-tally-party.sql: per hero, "Auto-accept the party leader''s choices". Written only by hr_party_follow_set; read inside the leader''s verb, browser closed.';
 comment on table public.hero_tally_asks is
-  '1175-tally-party.sql: a tally task another hero of this party took, offered to this hero. Gone when answered, after 24 hours, or when the party changes.';
+  '1177-tally-party.sql: a tally task another hero of this party took, offered to this hero. Gone when answered, after 24 hours, or when the party changes.';
 
 -- ── §2 THE HELPERS (internal) ────────────────────────────────────────────────
 create or replace function public.hr_tally_blocker(p_user uuid, p_slot integer, p_task text, p_weight text, p_hunting boolean)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare v_t public.hr_tally_tasks%rowtype; v_cfg public.hr_tally_config%rowtype; v_place int; v_w text;
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): why this hero cannot take this task now, or null. The take's one rule (hr_tally_take, the card).
+  -- TALLY-PARTY (1177-tally-party.sql): why this hero cannot take this task now, or null. The take's one rule (hr_tally_take, the card).
   if not exists (select 1 from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot) then
     return jsonb_build_object('ok', false, 'error', 'no_character'); end if;
   if p_hunting then return jsonb_build_object('ok', false, 'error', 'tally_in_town'); end if;
@@ -145,7 +145,7 @@ returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_s public.hunt_sessions%rowtype; v_t public.hr_tally_tasks%rowtype; v_cfg public.hr_tally_config%rowtype;
         v_w text; v_place int; v_err jsonb;
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): one take, for the caller (p_wait) or for another hero of its party (never waits on its lock).
+  -- TALLY-PARTY (1177-tally-party.sql): one take, for the caller (p_wait) or for another hero of its party (never waits on its lock).
   -- SEC-TALLY (Security 2026-12-06): p_by names who caused a take that is not the hero's own board press (the crown it follows:
   -- by_user, by_slot, party; the hero whose card it answered: from_user, from_slot, party). It rides in the journal row.
   if not p_wait then
@@ -177,7 +177,7 @@ end $fn$;
 create or replace function public.hr_tally_ask_live(p_party uuid, p_user uuid, p_slot integer, p_from_user uuid, p_from_slot integer, p_at timestamptz)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): a card stands 24 hours, while both heroes are still in that open party.
+  -- TALLY-PARTY (1177-tally-party.sql): a card stands 24 hours, while both heroes are still in that open party.
   -- PLAN-CACHE (SEC-TALLY, tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (every
   -- envelope reads the section, a settle's four heroes included).
   return p_at > now() - interval '24 hours'
@@ -190,7 +190,7 @@ create or replace function public.hr_tally_ask_party(p_user uuid, p_slot integer
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
 declare v_party uuid; v_is_lead boolean := false; v_m record; v_r jsonb; v_why text; v_by jsonb;
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): every other hero of the taker's party is asked; the leader's take is taken at once by a hero
+  -- TALLY-PARTY (1177-tally-party.sql): every other hero of the taker's party is asked; the leader's take is taken at once by a hero
   -- set to follow it. A hero holding the task already is not asked. A courtesy over a take already made: a failure here asks nothing
   -- more, never undoes the take.
   -- SEC-TALLY (Security 2026-12-06): THE LEADER IS THE PARTY'S CROWN, hunt_parties.leader_user / leader_slot: the seat every party window
@@ -236,7 +236,7 @@ end $fn$;
 create or replace function public.hr_tally_party_view(p_user uuid, p_slot integer)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): the setting and the live cards, newest first.
+  -- TALLY-PARTY (1177-tally-party.sql): the setting and the live cards, newest first.
   -- SEC-TALLY (Security 2026-12-06): never a card for a task the hero holds now (the Start's entry take, a crossing take): its Take could
   -- only be refused already_held, the browser saying one thing while the server says another (CLAUDE.md section 6).
   -- PLAN-CACHE (tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (a section every
@@ -268,7 +268,7 @@ do $$ begin
   end if;
 end $$;
 insert into public.hr_state_sections (key, fn, note) values
-  ('tally_party', 'hr_tally_party_view', '1175-tally-party.sql: Tamsin''s tally in a party: "Auto-accept the party leader''s choices" and the tasks another hero of this party took, offered to this hero')
+  ('tally_party', 'hr_tally_party_view', '1177-tally-party.sql: Tamsin''s tally in a party: "Auto-accept the party leader''s choices" and the tasks another hero of this party took, offered to this hero')
   on conflict (key) do update set fn = excluded.fn, note = excluded.note;
 
 -- ── §3a THE TAKE (RESTATED WHOLE: 1133-tally-outgrown.sql's verb, the take moved into hr_tally_take + TALLY-PARTY) ──
@@ -279,7 +279,7 @@ declare
 begin
   -- TALLY (2026-12-23-tally-tasks.sql): take a task at her board, in town.
   -- TALLY-OUTGROWN (1133-tally-outgrown.sql): never on a ground the hero has outgrown (the door's rule, in hr_tally_blocker).
-  -- TALLY-PARTY (1175-tally-party.sql): the take is hr_tally_take; then the rest of the hero's party is asked (hr_tally_ask_party).
+  -- TALLY-PARTY (1177-tally-party.sql): the take is hr_tally_take; then the rest of the hero's party is asked (hr_tally_ask_party).
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection('tally_accept', p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -309,7 +309,7 @@ declare
   c_verb constant text := 'tally_ask';
   v_uid uuid := auth.uid(); v_verb text; v_r jsonb; v_a public.hero_tally_asks%rowtype;
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): take or decline a task another hero of this party took. Only this hero's own card.
+  -- TALLY-PARTY (1177-tally-party.sql): take or decline a task another hero of this party took. Only this hero's own card.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -352,7 +352,7 @@ create or replace function public.hr_party_follow_set(p_slot integer, p_on boole
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $fn$
 declare c_verb constant text := 'party_follow_set'; v_uid uuid := auth.uid(); v_verb text; v_r jsonb;
 begin
-  -- TALLY-PARTY (1175-tally-party.sql): "Auto-accept the party leader's choices", this hero only.
+  -- TALLY-PARTY (1177-tally-party.sql): "Auto-accept the party leader's choices", this hero only.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_slot is null or p_slot < 0 or p_slot > 5 then
     return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'bad_slot')); end if;
@@ -385,9 +385,9 @@ end $$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_tally_ask_answer', 'hr_party_follow_set');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_tally_ask_answer', 'p_slot integer, p_ask uuid, p_take boolean, p_idem uuid', 'authenticated',
-   'added 1175-tally-party.sql (lane/tally-party): this hero takes or declines a tally task its party offered; refuses ask_gone and the take''s refusals; moves no value'),
+   'added 1177-tally-party.sql (lane/tally-party): this hero takes or declines a tally task its party offered; refuses ask_gone and the take''s refusals; moves no value'),
   ('hr_party_follow_set', 'p_slot integer, p_on boolean, p_idem uuid', 'authenticated',
-   'added 1175-tally-party.sql (lane/tally-party): this hero''s "Auto-accept the party leader''s choices"; moves no value');
+   'added 1177-tally-party.sql (lane/tally-party): this hero''s "Auto-accept the party leader''s choices"; moves no value');
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the verb carries this file's marker; the helpers run for no client role; the two verbs and the take are authenticated,
@@ -407,7 +407,7 @@ declare
   v jsonb; v_u uuid; v_party uuid; v_task2 text; v_ask uuid; v_r text;
 begin
   -- (a)
-  if strpos((select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_tally_accept(integer,text,text,uuid)'::regprocedure), 'TALLY-PARTY (1175') = 0 then
+  if strpos((select replace(prosrc, chr(13), '') from pg_proc where oid = 'public.hr_tally_accept(integer,text,text,uuid)'::regprocedure), 'TALLY-PARTY (1177') = 0 then
     raise exception 'tally-party §4(a): hr_tally_accept is not this file''s body'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
     if exists (select 1 from pg_roles where rolname = v_r) and (has_function_privilege(v_r, 'public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', 'execute')

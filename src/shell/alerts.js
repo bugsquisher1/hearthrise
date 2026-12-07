@@ -156,7 +156,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
-  /* A tally task another hero of this party took (1175-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
+  /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
   out.push(...tallyAskLines(cs));
   const h = huntOf(cs);
   if (!h) return out;

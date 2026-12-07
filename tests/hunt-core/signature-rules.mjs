@@ -1609,7 +1609,7 @@ const cases = {
           { action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' },
           ...P.refBar('muster_barrows'),
           /* (and the ranger plays its own default set, Hunter's Mark first, whose marks the Collar reads: written here since a bar holding any
-             move no longer gets the role's set placed, 1175-saved-bar-untouched.sql; the same slots in the same places as before) */
+             move no longer gets the role's set placed, 1179-saved-bar-untouched.sql; the same slots in the same places as before) */
           ...M.RS.ROLE_RULES.ranger.map((s) => JSON.parse(JSON.stringify(s)))],
         onWindow: (out) => { for (const e of out.events || []) {
           if (e.type === 'status_on' && e.status === 'emboldened') seen.boon++;

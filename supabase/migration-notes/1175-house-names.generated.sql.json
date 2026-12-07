@@ -1,3 +1,0 @@
-{
-  "note": "STAGED, NOT APPLIED (lane/house-names, game-designer, 2026-12-06; Tyler 12-06 \"wtf is the Hearthside Homestead\"). Written by tools/gen-unlock-offers.mjs --new house-names (--check). One move in hr_unlock_offers: the five property rows' display names become plain genre words (House, Farmstead, Manor, Keep, Castle; the tier-0 Cottage is not sold). Prices, materials, tiers and ids are byte-identical to 1011. No back-compat needed. ORDER: after 1011. EDGE: no edge change."
-}

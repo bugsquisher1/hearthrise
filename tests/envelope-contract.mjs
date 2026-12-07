@@ -485,7 +485,7 @@ function sheetContract(R, cs, body) {
   const wg = R.WG.weaponGlowOf(cs);
   need('weapon_glow', !!wg && wg.owned.length === 0 && wg.shown === null && !!wg.next && isNum(wg.next.price) && wg.next.price > 0,
     'weaponGlowOf yields ' + JSON.stringify(wg) + ' from ' + JSON.stringify(body.weapon_glow));
-  /* tally_party (1175-tally-party.sql): a hero in no party reads its setting off and no card */
+  /* tally_party (1177-tally-party.sql): a hero in no party reads its setting off and no card */
   const tp = R.TP.tallyPartyOf(cs);
   need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
   /* hunt_equip (1175-hunt-equip.sql hr_hunt_equip_view): a hunter that put nothing on in its hunt has nothing on its way; the section is

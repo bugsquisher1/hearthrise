@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/shell/tally-asks.js — THE PARTY'S TALLY CARDS AS ALERT LINES (supabase/migrations/1175-tally-party.sql).
+// src/shell/tally-asks.js — THE PARTY'S TALLY CARDS AS ALERT LINES (supabase/migrations/1177-tally-party.sql).
 //
 // One Take / No thanks line for each card the server lists for this hero (the `tally_party` section's asks), in the alert centre's
 // candidate shape (src/shell/alerts.js). A card goes when the server stops listing it: answered anywhere, after 24 hours, when the

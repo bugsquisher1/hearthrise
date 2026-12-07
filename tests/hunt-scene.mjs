@@ -959,7 +959,7 @@ const MUTANTS = [
   ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
   ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'PROJECTILE.role[role] || shot || null;', 'PROJECTILE.role[role] || null;'],
   ['a kobold throws the stand-in bolt, not its spear (SC-29, Tyler 12-07)', 'src/hunt-view/scene.js', 'const shot = row && far ? own || PROJECTILE', 'const shot = row && far ? PROJECTILE'],
-  ['every shooter throws the kobold\'s spear (SC-29)', 'src/hunt-view/scene.js', "const own = ev.ability === 'basic' ? PROJECTILE.monsterKind[kindOf(ev.u)] : null;", 'const own = PROJECTILE.monsterKind.kobold_tosher;'],
+  ['every shooter throws the kobold\'s spear (SC-29)', 'src/hunt-view/scene.js', "const own = ev.ability === 'basic' && Object.hasOwn(PROJECTILE.monsterKind, kindOf(ev.u)) ? PROJECTILE.monsterKind[kindOf(ev.u)] : null;", 'const own = PROJECTILE.monsterKind.kobold_tosher;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],

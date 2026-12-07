@@ -103,7 +103,7 @@ const cases = {
 
 const MUTANTS = [
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', cases: ['tank-way-in'],
-    edits: [[PC, '  setGoal(inst, k, g[0], g[1], (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)));', '  setGoal(inst, k, g[0], g[1]);']] },
+    edits: [[PC, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  setGoal(inst, k, g[0], g[1]);']] },
   { name: 'a kiter pulls from its distance + 1 (Tyler 12-07: the Sewer\'s shooters)', cases: ['bow-pulls-from-range'],
     edits: [[PC, '  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;', '  return cheb(m, k) <= k.dist + 1;']] },
 ];

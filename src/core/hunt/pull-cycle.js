@@ -34,7 +34,7 @@ import { monsterMaxHit } from '../combat.js';
 import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js';
 import { cheb, dist2, freeNear, los, tileKey, walkable } from './grid.js';
 import { inArea, resetPack, healPack, isAdd } from './leash.js';
-import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, goToNearest } from './movement.js';
+import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, goToNearest, wayRound } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
@@ -349,8 +349,8 @@ function travel(inst, sc, k) {
   const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
     || [mons[0].x, mons[0].y];
   /* THE WAY IN GOES ROUND THE MONSTERS STANDING (Tyler 2026-12-07 "the tank zigzags"): planned through them he walked into one, stood the
-     blocked wait and side-stepped (19 of 28 Thicket pulls). With none round, the goal has no path and moveAll plans the plain way. */
-  setGoal(inst, k, g[0], g[1], (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)));
+     blocked wait and side-stepped (19 of 28 Thicket pulls). Never a longer detour than that side-step's (movement.js wayRound). */
+  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);
   k.aiMs = AI_REPATH_MS.travel;
 }
 

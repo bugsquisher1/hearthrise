@@ -400,6 +400,20 @@ const cases = {
     if (at[7] !== 0) return 'at 7 (a gap in the ring) the leader pulled ' + at[7] + ' tile(s) from the pull tile, want 0 (walked in)';
     return waited[7] === 0 ? null : 'at 7 the leader walked into a monster on his way in and stood ' + waited[7] + ' ms blocked (the zigzag\'s side-step), want never';
   },
+  /* THE WAY ROUND IS NEVER A WALK ROUND THE MAP (movement.js wayRound): two rats of the pack stand in the door between the rooms, the
+     only other way the corridor loop, 14 steps longer. The leader walks the plain way to the door and pulls there (walled); he never
+     takes the corridor round (the Flooded Wing's vault closing its corridor sent him round the whole map: 8% of its pay). */
+  'way-round-bounded': (M) => {
+    const ground = groundRow({ start: [[5, 3]], route: [0], pockets: [{ room: [7, 1, 18, 6], spawns: [{ monster: 'rat', x: 9, y: 3 }, { monster: 'rat', x: 9, y: 4 }, { monster: 'rat', x: 15, y: 3 }] }] });
+    const inst = partyWorld(M, [Object.assign({ role: 'tank' }, strong)], ground);
+    const k = inst.world.units[0];
+    const sc = sc2(M, 3);
+    let corridor = false;
+    run(M, inst, 400, sc, () => { if (k.y >= 7) corridor = true; return !sc.events.some((e) => e.type === 'pull'); });
+    if (!sc.events.some((e) => e.type === 'pull')) return 'no pull in 40 s';
+    if (corridor) return 'the leader walked round the corridor loop to reach the pack, a 14-step detour';
+    return k.x <= 8 ? null : 'the leader pulled from ' + k.x + ',' + k.y + ', not at the door';
+  },
   /* A FULL BOX THAT CLOSES A CORRIDOR (lane/monster-roles-ford-wings, 2026-11-23): the Catacombs' Flooded Vault rings its pull tile
      in a three-wide corridor at the plank bridge's mouth, so its far edge is a walk round the whole map. The leader coming over the
      bridge pulls from the ring's near edge inside the pack area; he never walks out of it for a roomier edge (he did, the party
@@ -488,7 +502,9 @@ const mutants = [
   { name: 'a kiter pulls from its range through a wall', case: 'kiter-pulls-from-range',
     edits: [[P, '  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;', '  return row && !row.melee ? dist2(k, m) <= row.range * row.range : cheb(m, k) <= k.dist + 1;']] },
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', case: 'full-box-pull',
-    edits: [[P, '  setGoal(inst, k, g[0], g[1], (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)));\n', '']] },
+    edits: [[P, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  setGoal(inst, k, g[0], g[1]);']] },
+  { name: 'the way in goes round the whole map (no bound on the detour)', case: 'way-round-bounded',
+    edits: [[P, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  wayRound(inst, k, g[0], g[1], 1e9);']] },
   { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
   { name: 'the hold pick never takes force (Tyler 2026-10-22)', case: 'hold-pick-turns-at-the-lap', edits: [[P, ' w.runs += 1; w.hold = w.holdNext; w.leader', ' w.runs += 1; w.leader']] },
   { name: 'the hold pick takes force mid-pull', case: 'hold-pick-turns-at-the-lap', edits: [[P, '  w.routeIdx += 1;\n', '  w.routeIdx += 1; w.hold = w.holdNext;\n']] },

@@ -106,6 +106,16 @@ export function reachWithin(inst, u, steps, veto) {
   return bfsWithin(inst.grid, u.x, u.y, steps, (x, y) => blocks(inst, u, x, y) || !leashAllows(inst, u, x, y) || (veto ? veto(x, y) : false));
 }
 
+/** THE WAY ROUND (pull-cycle.js travel): aim `u` at (gx, gy) round every monster standing when that is at most `slack` steps longer than
+    the plain way, else the plain way (a pack closing a corridor is met, never walked round the map). The same goal keeps its path (MV-01). */
+export function wayRound(inst, u, gx, gy, slack) {
+  if (u.goal && u.goal[0] === gx && u.goal[1] === gy && (u.path.length || (u.x === gx && u.y === gy))) return;
+  const plain = plan(inst, u, gx, gy) || [];
+  const round = plan(inst, u, gx, gy, (x, y) => blocks(inst, u, x, y));
+  u.goal = [gx, gy];
+  u.path = round && round.length <= plain.length + slack ? round : plain;
+}
+
 /** Aim `u` at (gx, gy). The same goal keeps its path (MV-01); no path = stand. `avoid(x, y)` (optional) refuses more tiles on the
     way (roles.js: a ranged hero's walk keeps off the tiles beside a monster). */
 export function setGoal(inst, u, gx, gy, avoid = null) {

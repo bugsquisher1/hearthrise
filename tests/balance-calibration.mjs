@@ -179,6 +179,17 @@ export const DECLARED_SHIFTS = Object.freeze([
      metric (nothing declared). */
   Object.freeze({ after: '2026-12-06', grounds: Object.freeze(['krells_hold']), why: 'how heroes move in a fight: a ranged hero in range stops to shoot (lane/engine-movement)',
     mult: Object.freeze({ takenPerH: 0.97, storePerH: 1.01 }) }),
+  /* (9) THE WAY IN GOES ROUND, A KITER PULLS FROM ITS SHOT (lane/combat-fixes-1207, Tyler's playtest 2026-12-07; src/core/hunt pull-cycle.js
+     travel and kiterPulls, movement.js wayRound): the leader walks to a pack round the monsters standing, never into one on his line and a
+     side-step round it, so the party meets the pack without the pause. MEASURED by this guard's own replay (2 h x 2 seeds, the recorded kits,
+     calibrate.mjs run) on origin/main 55093c7cf4 against the lane, sim over sim, each hunt on its own as (7) split them: kills, Level XP, coin
+     and dealt x1.008 to x1.020 on both hunts and both profiles; taken x1.041 and x1.044 on the recorded heroes (BC-3), x0.975 and x1.004 on the
+     played profile (BC-4), so each hunt's own inside its pair (the first x1.041, the second x1.01: one value over both left the second's played
+     taken under 25%); store x1.018 and x0.936. The Warrens' lone hero read x0.992 to x1.008 on every metric (nothing declared). */
+  Object.freeze({ after: '2026-12-07', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:1']), why: 'the way in goes round the monsters standing; a kiter pulls from its shot (lane/combat-fixes-1207)',
+    mult: Object.freeze({ killsPerH: 1.014, levelXpPerH: 1.015, coinPerH: 1.02, dealtPerH: 1.015, takenPerH: 1.041, storePerH: 1.018 }) }),
+  Object.freeze({ after: '2026-12-07', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'the way in goes round the monsters standing; a kiter pulls from its shot (lane/combat-fixes-1207)',
+    mult: Object.freeze({ killsPerH: 1.014, levelXpPerH: 1.015, coinPerH: 1.02, dealtPerH: 1.015, takenPerH: 1.01, storePerH: 0.936 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

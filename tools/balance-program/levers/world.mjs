@@ -224,6 +224,13 @@ export const WORLD = [
     touches: 'kills an hour, regeneration between fights', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
     perturb: P(),
     ev: 'CONFIRMED (read)' }),
+  L('spawn.pack-on-the-way', 'spawn', 'global', 'A pack on the way is pulled', {
+    at: [at('src/data/hunt-tuning.js', 'passNotice: 5')],
+    def: 'a living pack of a route pocket still ahead in the lap, with a monster within 5 tiles of the walking leader and in his sight while he stands inside its area, is pulled there; cleared, the route goes on (src/core/hunt/pull-cycle.js packOnTheWay, Tyler 2026-12-06)',
+    range: 'whole tiles, 1 or more',
+    touches: 'pulls an hour on the grounds whose walk crosses a pocket (MEASURED lane/engine-movement: the Sewer, Carter\'s Rest, Hask\'s Ford, Muster Barrows and the Catacomb wings, +0 to +11%)', out: ['killsPerH', 'levelXpPerH'], f: ['E12'],
+    perturb: P(),
+    ev: 'MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)' }),
 
   /* THE DANGER SCALE (lane/v1-climb: probe V1, V1.1 and wave 1; 02 package 3, 04 sections 1, 5, 7 to 9). One integer step in place of the
      three tiers, a climb and a fall back read off each pull's lowest HP, pulls on readiness, pay by depth from the hours table. It plays only

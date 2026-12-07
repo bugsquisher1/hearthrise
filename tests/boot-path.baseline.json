@@ -1710,6 +1710,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810488,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/movement-dials onto the release batch: the live engine's movement rules on the town path (roles.js stop to shoot and step off, movement.js one hero a tile and the follower wait, pull-cycle.js a pack on the way), +0.1 KB"
       }
     ]
   }

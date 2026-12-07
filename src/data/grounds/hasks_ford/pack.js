@@ -146,7 +146,7 @@ export default definePack({
          party (the role's wind-up). The first Caster on an open ground (20-v030 C2) */
       role: 'caster',
       drops: [{ id: 'bones', everyHours: 0.0545, ch: 0.468, band: 'common' }, { id: 'grave_dust', everyHours: 0.091, ch: 0.281, band: 'common' }, { id: 'ledger_leaf', everyHours: 0.341, ch: 0.0749, band: 'uncommon' },
-        { id: 'steel_platebody', everyHours: 0.545, ch: 0.0468, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.545, ch: 0.0468, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.545, ch: 0.0468, band: 'scarce' }],
+        { id: 'steel_platebody', everyHours: 0.56, ch: 0.0456, band: 'scarce' }, { id: 'boarhide_body', everyHours: 0.56, ch: 0.0456, band: 'scarce' }, { id: 'scholar_body', everyHours: 0.56, ch: 0.0456, band: 'scarce' }],
       hp: 71, atk: 40, aim: 83, evasion: 22, def: 2, xp: 601, gp: [10, 32], formula: true },
     bannerman: {
       name: 'Bannerman', icon: '🚩', tier: 4, level: 56, cls: 'undead', family: 'Undead', speed: 3000,

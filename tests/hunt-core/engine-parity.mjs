@@ -309,6 +309,18 @@ const SEED = '-4611686018427387904';
    (02-architecture.md 2b, 1155-retire-old-flame-regen.sql) and every hero recovers at src/core/vitals.js REGEN_BASE_PM 1019, the rate the
    old skill's Level 1 gave every untrained hero, so every pin above holds as main left it (exit 0, 14 mutants caught). The cloud branch had
    the base at 1000 and moved warrens-4's kills 245 -> 240; that dial left two bands (level-curve C7, lineup-v4 V4-1) and is not shipped. */
+/* RE-PINNED 2026-12-06 (lane/engine-movement, the combat-movement QA and Tyler's "the party walked right past the swarm of bats"), A RULE
+   MEANT TO MOVE THEM: all five from settle 1, world, timeline and tally (kills warrens-4 256 -> 256, glade-4 559 -> 536, glade-1-kite
+   148 -> 145, sewer-2 111 -> 111, muster-steps-4 171 -> 188). Causes, all in src/core/hunt: a ranged hero in range stops to shoot and a
+   kiter steps off only a monster in melee, to a claimed tile it walks to the end, never back past its chaser (roles.js keepDistance,
+   stepAway, rangedPos); no hero stops on a tile another holds (movement.js standable); a follower nearer the leader than its trail tile
+   waits (movement.js followTrail); a living pack of a pocket still ahead in the lap that sees the walking leader is pulled there
+   (pull-cycle.js packOnTheWay: Muster's pikemen, +17 kills). */
+/* RE-PINNED 2026-12-07 (lane/release-batch-1206, the two rule changes MEANT to move a hunt, together for the first time): only
+   muster-steps-4 moved, from settle 1 (kills 188 on lane/movement-dials alone, 170 on lane/challenge-hold alone, 185 together); the other
+   four held each lane's pin. Causes: the tank's Challenge holds 10 s over its 8 s cooldown (src/data/hunt-roles.js CHALLENGE.holdMs,
+   lane/challenge-hold) on Muster's pulled packs, now walked to by packOnTheWay and the new stand and kite rules (lane/movement-dials).
+   lane/slot-edit-dup's placeBar rule moves no pinned hero (each runs an untouched bar). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
@@ -521,9 +533,12 @@ const mutants = [
   /* the optimizations, each broken (lane/r-engine-profile): every one must move the pin, or the pin does not hold it */
   { name: 'a ranged hero\'s spot search forgets the monsters beside a tile (roles.js besideNear)', only: ['glade-4'],
     edits: [['src/core/hunt/roles.js', 'const near = mons.filter((m) => cheb(m, c) <= r + 1);', 'const near = [];']] },
-  { name: 'a spot search reads no other hero\'s claimed spot (movement.js claimsOf)', only: ['warrens-4', 'glade-4'],
-    edits: [['src/core/hunt/movement.js', "if (v !== hero && v.alive && isHero(v) && v.spot) out.push(v.spot);", "if (v !== hero && v.alive && isHero(v) && v.spot) out.length = 0;"]] },
-  { name: 'the band asked first is a step closer than the spot rule\'s (roles.js onBand)', only: ['glade-4'],
+  /* (since lane/engine-movement the list also holds the tile each other hero stands on or walks to, and a claimed spot is nearly always
+     one of those, so dropping the spots alone moves no pinned hunt: the mutant drops the whole list a spot search reads) */
+  { name: 'a spot search reads no other hero\'s claimed spot or tile (movement.js claimsOf)', only: ['warrens-4', 'glade-4', 'muster-steps-4'],
+    edits: [['src/core/hunt/movement.js', "  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n  return out;", "  for (const v of inst.world.units) if (v !== hero && v.alive && isHero(v)) out.push(heldTile(v));\n  return [];"]] },
+  /* (glade-4 and the others: since lane/engine-movement a ranged hero in range stands, so it searches a spot less often) */
+  { name: 'the band asked first is a step closer than the spot rule\'s (roles.js onBand)', only: ['glade-4', 'warrens-4', 'muster-steps-4'],
     edits: [['src/core/hunt/roles.js', 'const onBand = (x, y) => inBand((x - tgt.x) * (x - tgt.x) + (y - tgt.y) * (y - tgt.y), want);',
       'const onBand = (x, y) => inBand((x - tgt.x) * (x - tgt.x) + (y - tgt.y) * (y - tgt.y), want - 1);']] },
   { name: 'A* breaks a tie by the newest entry (grid.js heap)', only: ['warrens-4', 'glade-4'],

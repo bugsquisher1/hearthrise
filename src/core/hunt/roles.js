@@ -10,8 +10,13 @@
 //              while a full box walks in); else steps toward the nearest (RO-01)
 //   Melee DPS  a free slot by the tank's target; never pulls or holds (RO-03)
 //   ranged     a claimed spot at its distance from its OWN target (RO-04..08)
-//   kiters     chase off AND distance > 1 (RO-09): keep the gap, retreat away
+//   kiters     chase off AND distance > 1 (RO-09): step off a monster in melee, away
 //              from the pack, close in when nothing is in range (RO-10..13)
+//   STOP TO SHOOT (Coordinator 2026-12-06, the combat-movement QA: Tyler, "some of the movements of the characters in combat don't
+//              make sense"): a ranged hero in range of its target stands and shoots. It moves only to regain its range or to step
+//              off a monster in melee with it, walks that move to its end (its claimed spot) unless the spot goes bad, and stops
+//              again. A pinning monster still holds it where it was caught (the close, below)
+//   ONE HERO A TILE: the tile a hero chooses to stop on is no other hero's (movement.js standable); heroes still walk through heroes
 //   a MARK     (a monster's spell winding up, marks.js; the area-spells design: "melee hold, ranged step off"): a
 //              ranged hero or a caster never picks a marked tile to stand on and steps off one it stands on or walks to,
 //              if it can (stepOff); every Melee hero, the tank too, holds its tile and takes it. A group strike marks no
@@ -29,7 +34,7 @@ import { HUNT_ROLES, ROLE_ORDER, SPOT, KITE, SURROUND, AI_REPATH_MS, OPEN_GROUND
 import { ROLE_DEFAULTS, HERO_DISTANCE, DEFAULT_TARGET_MODE } from '../../data/rule-subjects.js';
 import { walkable, cheb, dist2, los, ringFree, tileKey } from './grid.js';
 import { inArea } from './leash.js';
-import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin } from './movement.js';
+import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { anyMark, markedAt } from './marks.js';
 import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
@@ -307,7 +312,9 @@ function meleePos(inst, h, mons) {
  */
 function closeIn(inst, h, tgt) {
   if (!tgt) return;
-  if (cheb(h, tgt) <= 1 && atRest(h)) { clearGoal(h); return; }
+  /* beside it on a tile of its own, it stands; a tile another hero holds it leaves at its next re-aim (QA 2026-12-06 #4: the Melee DPS
+     stood on the tank's tile, the two drawn as one sprite) */
+  if (cheb(h, tgt) <= 1 && atRest(h) && !heroHolds(inst, h, h.x, h.y)) { clearGoal(h); return; }
   if (h.aiMs > 0) return;
   h.aiMs = AI_REPATH_MS.melee;
   const beside = (list) => (x, y) => list.some((m) => cheb(m, { x, y }) <= 1 && (m.x !== x || m.y !== y) && standable(inst, h, m.pocket, x, y));
@@ -355,11 +362,18 @@ function rangedPos(inst, h, mons, marked) {
   if (!h.chase) { clearGoal(h); return; }
   const tgt = unitById(inst, h.target);
   if (!tgt) return;
+  const want = h.dist;
+  const living = foesOf(inst, sideOf(h));
+  /* STOP TO SHOOT: not walking to a spot, its target in range and no farther than its band's far edge, no monster beside it, no
+     mark under it and the tile its own, it stands there and claims the tile. A target come nearer moves it no more (only a monster
+     beside it does): its band is where it walks to, never a reason to walk (QA 2026-12-06 #5: a follower backed off at every pull and
+     walked back as the pack ran to the tank). */
+  const far = want * 10 + SPOT.bandAboveTenths;
+  if (!walkingToSpot(h) && inRange(inst, h, tgt) && 100 * dist2(h, tgt) <= far * far && !living.some((m) => cheb(m, h) <= 1)
+    && !(marked && marked(h.x, h.y)) && !heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
   const nearMon = mons.some((m) => cheb(m, h) <= 1);
   if (h.aiMs > 0 && !nearMon) return;
   h.aiMs = AI_REPATH_MS.ranged;
-  const want = h.dist;
-  const living = foesOf(inst, sideOf(h));
   const beside = besideNear(living, tgt, SPOT.searchRadius);
   const valid = (x, y) => inBand(dist2({ x, y }, tgt), want) && los(inst.grid, { x, y }, tgt) && !beside(x, y)
     && !(marked && marked(x, y));
@@ -383,13 +397,19 @@ function rangedPos(inst, h, mons, marked) {
   chooseSpot(inst, h, { pocket: tgt.pocket, best, bestScore, curScore, hysteresis: SPOT.hysteresis, valid });
 }
 
+/* WALKING TO ITS SPOT: a ranged hero part way through a move it chose (STOP TO SHOOT, the header): it walks the move to its end. */
+const walkingToSpot = (h) => !!h.spot && (h.spot[0] !== h.x || h.spot[1] !== h.y) && h.path.length > 0;
+
 /**
- * KEEP THE DISTANCE (spec §3.2 #5, #7-9; RO-10..13). Nothing in range and every
- * monster at least `dist` away (leashed monsters cannot come out): close in to the
- * nearest standable tile from which one is in range, still `dist` short of it.
- * Far enough and standing: hold and shoot. Otherwise retreat to the nearest tile
- * that restores the gap, AWAY from the pack centre (never through it), never next
- * to a monster, inside the pack area (candidateTiles is the hard filter).
+ * KEEP THE DISTANCE, STOP TO SHOOT (spec §3.2 #5, #7-9; RO-10..13; the Coordinator's rule 2026-12-06, the header). A kiter moves only
+ * to step off a monster in melee with it or to regain its range, walks the move to its end (its claimed spot), and stops:
+ *   a move it chose      walked to the end while its spot stays good (standable, unmarked, beside no monster) and its next step keeps
+ *                        clear (`clear`, below); out of melee and out of range it walks on to regain its range (QA 2026-12-06 #3: a
+ *                        shooter stepped into the pack charging it)
+ *   in melee             a monster nearer than min(dist, KITE.minGap), one beside it: it STEPS OFF (stepAway)
+ *   its target in range  it stands and shoots; a monster walking at it is no reason to move until it is in melee
+ *   out of range         (leashed monsters cannot come out) it closes in to the nearest standable tile from which the nearest
+ *                        monster is in range and every monster at least min(dist, KITE.minGap) away, `dist` if it can, inside the area
  */
 function keepDistance(inst, h, mons, marked) {
   const row = roleOf(h);
@@ -397,39 +417,104 @@ function keepDistance(inst, h, mons, marked) {
   const pocket = mons[0].pocket;
   const gap = (x, y) => Math.min(...mons.map((m) => cheb(m, { x, y })));
   const minGap = Math.min(want, KITE.minGap);
-  if (gap(h.x, h.y) >= want && !mons.some((m) => inRange(inst, h, m))) {
-    if (h.aiMs > 0 && h.path.length) return;
-    h.aiMs = AI_REPATH_MS.kite;
-    const n = nearestTo(mons, h);
-    let best = null; let bd = Infinity;
-    for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {
-      const p = { x, y };
-      if ((marked && marked(x, y)) || gap(x, y) < minGap || dist2(p, n) > row.range * row.range || !los(inst.grid, p, n)) continue;
-      const d = dist2(p, h) + (gap(x, y) >= want ? 0 : 1000);
-      if (d < bd) { bd = d; best = [x, y]; }
-    }
-    if (best) setGoal(inst, h, best[0], best[1]);
+  const inMelee = (x, y) => gap(x, y) < minGap;
+  const tgt = unitById(inst, h.target);
+  const shooting = !!tgt && inRange(inst, h, tgt);
+  const here = gap(h.x, h.y);
+  /* A TILE ITS WAY KEEPS CLEAR ON: out of every monster's melee; or, its first step out of a melee it is in, beside the monster on it
+     still (a flank in a narrow way) but into no other's. Its way never runs beside a monster after that, so it never walks back past the
+     one chasing it (QA 2026-12-06 #1: along a two-wide corridor the way back runs beside it) */
+  const clear = (x, y) => mons.every((m) => {
+    const c = cheb(m, { x, y });
+    return c >= minGap || (c > 0 && cheb(m, h) < minGap && cheb(h, { x, y }) <= 1);
+  });
+  if (walkingToSpot(h)) {
+    const [sx, sy] = h.spot; const [nx, ny] = h.path[0];
+    const steps = clear(nx, ny) || (here >= minGap && !shooting);
+    if (steps && standable(inst, h, pocket, sx, sy) && !inMelee(sx, sy) && !(marked && marked(sx, sy))) return;
+    h.spot = null; clearGoal(h);
+  }
+  if (here < minGap) {
+    /* (cornered a moment ago: it looks again at the re-aim, not every sub-step) */
+    if (h.aiMs > 0 && !h.path.length) return;
+    stepAway(inst, h, mons, marked, gap, minGap, clear);
     return;
   }
-  if (gap(h.x, h.y) >= want && !h.path.length) return;
-  if (h.goal && h.path.length && gap(h.goal[0], h.goal[1]) >= want) return;
+  if (shooting) {
+    /* (on a mark it leaves the walk off it to stepOff) */
+    if (marked && marked(h.x, h.y)) return;
+    h.aiMs = 0;
+    if (!heroHolds(inst, h, h.x, h.y)) { h.spot = [h.x, h.y]; clearGoal(h); return; }
+    /* another hero holds its tile: the nearest tile of its own it shoots from */
+    const at = goToNearest(inst, h, (x, y) => standable(inst, h, pocket, x, y) && !inMelee(x, y) && !(marked && marked(x, y))
+      && dist2({ x, y }, tgt) <= row.range * row.range && los(inst.grid, { x, y }, tgt), (x, y) => inMelee(x, y));
+    h.spot = at && h.goal ? [at[0], at[1]] : null;
+    return;
+  }
+  if (h.aiMs > 0 && h.path.length) return;
+  h.aiMs = AI_REPATH_MS.kite;
+  const n = nearestTo(mons, h);
+  let best = null; let bd = Infinity;
+  for (const [x, y] of candidateTiles(inst, h, pocket, n.x, n.y, want)) {
+    const p = { x, y };
+    if ((marked && marked(x, y)) || gap(x, y) < minGap || dist2(p, n) > row.range * row.range || !los(inst.grid, p, n)) continue;
+    const d = dist2(p, h) + (gap(x, y) >= want ? 0 : 1000);
+    if (d < bd) { bd = d; best = [x, y]; }
+  }
+  if (!best) return;
+  h.spot = best;
+  /* the way there keeps off the tiles beside a monster when it can */
+  setGoal(inst, h, best[0], best[1], inMelee);
+  if (!h.path.length) setGoal(inst, h, best[0], best[1]);
+}
+
+/*
+ * STEP OFF (keepDistance, in melee): to the tile within KITE.searchRadius moves it can reach on a clear way (keepDistance `clear`),
+ * never toward a monster beside it, standable, unmarked and out of melee, AWAY from the pack centre (KITE.awayMin) when it can (else
+ * along a wall), that best restores its distance (`dist` + 1, KITE.shortPenalty a tile short), sees a monster (KITE.noSightPenalty) and
+ * leads on (KITE.deadEndPenalty), nearest first. It claims the tile (its spot) and walks there. With no such tile (a dead end, the area's
+ * edge, a monster on each side) it stands and fights where it is: it never runs back past the monster chasing it (QA 2026-12-06 #1: a lone
+ * shooter shuttled up and down a corridor past its chaser, re-aiming every sub-step, and at every dead end the best tile flipped to the
+ * far side, through the monster).
+ */
+const LOOK = 2;
+function stepAway(inst, h, mons, marked, gap, minGap, clear) {
+  const want = h.dist;
+  const pocket = mons[0].pocket;
+  const off = (x, y) => !clear(x, y);
   const [cx, cy] = meanOf(mons);
   /* Math.sqrt, never Math.hypot: the spec leaves hypot's last bit to each JS engine (V8 differs from the rounded root
      on a third of integer pairs), and this comparison must come out the same on the edge and in any browser. */
   const fromMean = (x, y) => Math.sqrt((x - cx) * (x - cx) + (y - cy) * (y - cy));
   const here = fromMean(h.x, h.y);
-  let best = null; let bs = Infinity;
-  for (const [x, y] of candidateTiles(inst, h, pocket, h.x, h.y, KITE.searchRadius)) {
-    if (fromMean(x, y) - here <= KITE.awayMin) continue;
-    if (marked && marked(x, y)) continue;
+  /* never toward a monster in melee with it: a tile on its far side is past it */
+  const on = mons.filter((m) => cheb(m, h) < minGap);
+  /* the tiles it can reach, LOOK moves past the search: a tile with none of them beyond it (farther from where it stands, within LOOK) is
+     a dead end, a corridor mouth or the area's edge, where the next step off has nowhere to go (KITE.deadEndPenalty) */
+  const reach = reachWithin(inst, h, KITE.searchRadius + LOOK, off);
+  const moves = new Map(reach.tiles.map(([x, y, n]) => [tileKey(inst.grid, x, y), n]));
+  const leadsOn = (x, y, n) => {
+    for (let dy = -LOOK; dy <= LOOK; dy++) for (let dx = -LOOK; dx <= LOOK; dx++) if ((moves.get(tileKey(inst.grid, x + dx, y + dy)) || 0) > n) return true;
+    return false;
+  };
+  /* away from the pack centre when it can; else (its back to a wall or a corner) along it, away from the monsters on it */
+  let best = null; let bs = Infinity; let away = false;
+  for (const [x, y, n] of reach.tiles) {
+    if (n > KITE.searchRadius) break;
+    const out = fromMean(x, y) - here > KITE.awayMin;
+    if (away && !out) continue;
+    if (on.some((m) => (x - h.x) * (m.x - h.x) + (y - h.y) * (m.y - h.y) > 0)) continue;
     const g = gap(x, y);
-    if (g < minGap) continue;
+    if (g < minGap || (marked && marked(x, y)) || !standable(inst, h, pocket, x, y)) continue;
     const p = { x, y };
     const s = Math.sqrt(dist2(p, h)) + (g >= want + 1 ? 0 : (want + 1 - g) * KITE.shortPenalty)
-      + (mons.some((m) => los(inst.grid, p, m)) ? 0 : KITE.noSightPenalty);
-    if (s < bs) { bs = s; best = [x, y]; }
+      + (mons.some((m) => los(inst.grid, p, m)) ? 0 : KITE.noSightPenalty) + (leadsOn(x, y, n) ? 0 : KITE.deadEndPenalty);
+    if (s < bs || (out && !away)) { bs = s; best = [x, y]; away = out; }
   }
-  if (best && (best[0] !== h.x || best[1] !== h.y)) setGoal(inst, h, best[0], best[1]);
+  if (!best) { h.spot = [h.x, h.y]; clearGoal(h); h.aiMs = AI_REPATH_MS.kite; return; }
+  h.spot = best;
+  setGoal(inst, h, best[0], best[1], off);
+  if (!h.path.length) h.path = reach.pathTo(best[0], best[1]) || [];
 }
 
 /*

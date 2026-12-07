@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "0cd090c624e9f21e",
+ "authored": "b0b6f3392f82d80f",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -63,7 +63,7 @@
   "dead": "nothing on the hunt path reads it: a perturbation changes no outcome"
  },
  "counts": {
-  "levers": 245,
+  "levers": 246,
   "byCategory": {
    "base-damage": 14,
    "skill-scaling": 10,
@@ -77,7 +77,7 @@
    "leech": 2,
    "regen": 6,
    "monster-stats": 36,
-   "spawn": 9,
+   "spawn": 10,
    "monster-rewards": 20,
    "rare-drops": 8,
    "equipment": 25,
@@ -87,7 +87,7 @@
    "party": 6
   },
   "byClass": {
-   "global": 136,
+   "global": 137,
    "archetype": 30,
    "content": 52,
    "exception-intentional": 18,
@@ -96,7 +96,7 @@
   "byPerturb": {
    "knob": 27,
    "not-playable:dead": 8,
-   "patch": 79,
+   "patch": 80,
    "not-playable:player-policy": 2,
    "not-playable:outside-hunt": 39,
    "not-playable:harness-fixed": 5,
@@ -107,7 +107,7 @@
   },
   "byTest": {
    "asserted": 140,
-   "mentioned only": 86,
+   "mentioned only": 87,
    "none": 19
   },
   "flags": {
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 741,
-  "typed": 21596,
+  "bindings": 744,
+  "typed": 21607,
   "files": 260,
-  "lever": 302,
-  "notLever": 439,
+  "lever": 303,
+  "notLever": 441,
   "unclaimed": 0
  },
  "problems": [],
@@ -1208,7 +1208,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -1272,9 +1272,9 @@
      "tests/delta-transport.mjs",
      "tests/hunt-core/drop-tables.mjs",
      "tests/hunt-core/first-week-bands.mjs",
-     "tests/level-curve.mjs"
+     "tests/hunt-restock-storage.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 13,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -2565,7 +2565,7 @@
      "tests/hunt-core/roles.mjs",
      "tests/hunt-core/sewer.mjs"
     ],
-    "mentionCount": 15,
+    "mentionCount": 16,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6254,7 +6254,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 116,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6640,7 +6640,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7258,6 +7258,59 @@
    },
    "flags": [],
    "evidence": "CONFIRMED (read)"
+  },
+  {
+   "id": "spawn.pack-on-the-way",
+   "category": "spawn",
+   "name": "A pack on the way is pulled",
+   "sites": [
+    {
+     "file": "src/data/hunt-tuning.js",
+     "line": 48,
+     "text": "passNotice: 5,",
+     "binding": "HUNT_TUNING"
+    }
+   ],
+   "definition": "a living pack of a route pocket still ahead in the lap, with a monster within 5 tiles of the walking leader and in his sight while he stands inside its area, is pulled there; cleared, the route goes on (src/core/hunt/pull-cycle.js packOnTheWay, Tyler 2026-12-06)",
+   "range": "whole tiles, 1 or more",
+   "touches": "pulls an hour on the grounds whose walk crosses a pocket (MEASURED lane/engine-movement: the Sewer, Carter's Rest, Hask's Ford, Muster Barrows and the Catacomb wings, +0 to +11%)",
+   "outcomes": [
+    "killsPerH",
+    "levelXpPerH"
+   ],
+   "formulas": [
+    "E12"
+   ],
+   "reach": {
+    "feeds": 1,
+    "closure": 78
+   },
+   "class": "global",
+   "change": "data: a row or constant in src/data (its generated SQL catalogue, if any, is re-run by its generator)",
+   "tests": {
+    "asserts": [],
+    "mentions": [
+     "tests/accrual-engine.mjs",
+     "tests/hunt-core/danger.mjs",
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/first-week-bands.mjs",
+     "tests/hunt-core/grid.mjs",
+     "tests/hunt-core/leash.mjs",
+     "tests/hunt-core/pull-cycle.mjs",
+     "tests/hunt-core/world-state.mjs"
+    ],
+    "mentionCount": 10,
+    "verdict": "mentioned only"
+   },
+   "perturb": {
+    "kind": "patch",
+    "from": [
+     "src/data/hunt-tuning.js: passNotice: 5,"
+    ],
+    "existingPatches": []
+   },
+   "flags": [],
+   "evidence": "MEASURED (lane/engine-movement, play-ground 30 min a ground, 2026-12-06)"
   },
   {
    "id": "danger.power-step",
@@ -8133,7 +8186,7 @@
     {
      "file": "src/data/danger.js",
      "line": 279,
-     "text": "carters_rest: ground({ refStep: 60, floorStep: 0, topStep: 100, refKillsHead: 145, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
+     "text": "carters_rest: ground({ refStep: 160, floorStep: 25, topStep: 205, refKillsHead: 140, refHeld: 155, coinPm: 2100, formulaStep: 120, gearLevel: tierLevel(5), ladderTier: 6, traits: traitPool('carters_rest'), entryLevel: 110, refLevel: 117, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     },
     {
@@ -8151,7 +8204,7 @@
     {
      "file": "src/data/danger.js",
      "line": 283,
-     "text": "catacomb_flooded_wing: ground({ refStep: 500, floorStep: 385, topStep: 550, refKillsHead: 125, refHeld: 505, coinPm: 3700, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
+     "text": "catacomb_flooded_wing: ground({ refStep: 470, floorStep: 385, topStep: 495, refKillsHead: 140, coinPm: 3800, formulaStep: 500, gearLevel: tierLevel(8), named: 'catacomb', traits: traitPool('catacomb_flooded_wing'), entryLevel: 150, refLevel: 160, monsters: 'formula' }),",
      "binding": "DANGER_GROUNDS"
     }
    ],
@@ -8526,19 +8579,19 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 94,
+     "line": 95,
      "text": "shooter: Object.freeze({ name: 'Shooter', reach: 'back', range: 5, targets: 'Targets: back row (ranged)', answer: 'Countered by: Challenge, back-row armor',",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 96,
+     "line": 97,
      "text": "caster: Object.freeze({ name: 'Caster', reach: 'back', range: 4, splash: Object.freeze({ r: 1, pm: 500 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 102,
+     "line": 103,
      "text": "stalker: Object.freeze({ name: 'Stalker', reach: 'weakest', range: 0, heldPm: 500, maxHitPm: 400, targets: 'Targets: lowest max health', answer: 'Countered by: Challenge, healing',",
      "binding": "MONSTER_ROLES"
     }
@@ -8615,7 +8668,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 119,
+     "line": 120,
      "text": "export const CLOSE = Object.freeze({ slipsAlone: Object.freeze(['ranger']) });",
      "binding": "MONSTER_ROLES"
     }
@@ -8693,37 +8746,37 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 92,
+     "line": 93,
      "text": "armor: 0.5, secondsToKill: 6, pressure: 0.03, windupShare: 0.28, windupSize: 0.13,",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 95,
+     "line": 96,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.012, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 98,
+     "line": 99,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.02, windupShare: 0.6, windupSize: 0.11,",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 101,
+     "line": 102,
      "text": "armor: 0.1, secondsToKill: 2.5, pressure: 0.024, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 103,
+     "line": 104,
      "text": "armor: 0.05, secondsToKill: 3.5, pressure: 0.011, windupShare: 0, windupSize: 0 }),",
      "binding": "MONSTER_ROLES"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 111,
+     "line": 112,
      "text": "armor: 0.35, secondsToKill: 5, pressure: 0.014, windupShare: 0, windupSize: 0,",
      "binding": "MONSTER_ROLES"
     }
@@ -8802,7 +8855,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 112,
+     "line": 113,
      "text": "mend: Object.freeze({ seconds: 0.6, everyS: 8, spell: windup({ n: 'Rally', shape: 'mend', range: 4, windupMs: 1600 }) }) }),",
      "binding": "MONSTER_ROLES"
     }
@@ -8933,7 +8986,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 155,
+     "line": 156,
      "text": "encounterPerHero: 2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -8998,13 +9051,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 157,
+     "line": 158,
      "text": "pull: Object.freeze({ killMult: 1 }),",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 158,
+     "line": 159,
      "text": "boss: Object.freeze({ killMult: 8 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -9064,7 +9117,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 160,
+     "line": 161,
      "text": "windupScale: Object.freeze({ size: 1, every: 1 }),",
      "binding": "MONSTER_FORMULA"
     }
@@ -9127,7 +9180,7 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 161,
+     "line": 162,
      "text": "blowCap: 0.2,",
      "binding": "MONSTER_FORMULA"
     }
@@ -9190,13 +9243,13 @@
    "sites": [
     {
      "file": "src/data/monster-roles.js",
-     "line": 163,
+     "line": 164,
      "text": "hit: 0.7, heroHit: 0.85, defPerLevel: 0.08, takePm: 450, fightShare: 0.6,",
      "binding": "MONSTER_FORMULA"
     },
     {
      "file": "src/data/monster-roles.js",
-     "line": 164,
+     "line": 165,
      "text": "dps: Object.freeze([[52, 14.1], [60, 27], [175, 26]].map((r) => Object.freeze(r))),",
      "binding": "MONSTER_FORMULA"
     }
@@ -10135,7 +10188,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10205,7 +10258,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10226,7 +10279,7 @@
       "uncommon"
      ],
      "rows": 226,
-     "distinct": 75,
+     "distinct": 77,
      "low": 0.06,
      "high": 1
     }
@@ -10319,7 +10372,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10438,7 +10491,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 114,
+    "mentionCount": 115,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10461,7 +10514,7 @@
       "trophy"
      ],
      "rows": 319,
-     "distinct": 96,
+     "distinct": 94,
      "low": 0.0005,
      "high": 0.05
     }
@@ -10795,7 +10848,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 72,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11404,7 +11457,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 126,
+    "mentionCount": 127,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11502,7 +11555,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 126,
+    "mentionCount": 127,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13826,7 +13879,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 126,
+    "mentionCount": 127,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14129,7 +14182,7 @@
    "sites": [
     {
      "file": "src/data/hunt-tuning.js",
-     "line": 56,
+     "line": 60,
      "text": "partyShareRangePm: 667,",
      "binding": "HUNT_TUNING"
     }
@@ -14240,7 +14293,7 @@
      "tests/hunt-core/monster-roles.mjs",
      "tests/hunt-core/party-defense.mjs"
     ],
-    "mentionCount": 17,
+    "mentionCount": 18,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14273,8 +14326,8 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 163,
-     "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });",
+     "line": 166,
+     "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });",
      "binding": "KITE"
     }
    ],
@@ -14319,7 +14372,7 @@
     "note": "the cells play each way's default distance; a player may set another (player policy)",
     "from": [
      "src/data/rule-subjects.js: export const HERO_DISTANCE = Object.freeze({ min: 1, max: 8 });",
-     "src/data/hunt-roles.js: export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });"
+     "src/data/hunt-roles.js: export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });"
     ],
     "existingPatches": []
    },
@@ -14335,7 +14388,8 @@
      "src/core/hunt/roles.js#ROOM_MAX",
      "src/core/hunt/roles.js#tankPos",
      "src/core/hunt/roles.js#plantOpen",
-     "src/core/hunt/roles.js#inBand"
+     "src/core/hunt/roles.js#inBand",
+     "src/core/hunt/roles.js#rangedPos"
     ]
    },
    "flags": [],
@@ -14378,7 +14432,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 70,
+    "mentionCount": 72,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -16506,10 +16560,10 @@
      "tests/craft-wages.mjs",
      "tests/perk-channel.mjs",
      "tests/qa11-words.mjs",
-     "tests/room-identity-perks.mjs",
-     "tests/room-purpose.mjs"
+     "tests/refusal-words.mjs",
+     "tests/room-identity-perks.mjs"
     ],
-    "mentionCount": 11,
+    "mentionCount": 12,
     "verdict": "asserted"
    },
    "perturb": {
@@ -18727,6 +18781,14 @@
    "typed": 2,
    "bindings": 1
   },
+  "src/core/hunt/roles.js#rangedPos": {
+   "pin": "count",
+   "keys": [
+    "·"
+   ],
+   "typed": 1,
+   "bindings": 1
+  },
   "src/data/start-kit.js#ACCOUNT_KIT": {
    "pin": "open",
    "bindings": 1
@@ -19497,13 +19559,14 @@
     "liveSeeds",
     "oocRegenPermillePerS",
     "partyShareRangePm",
+    "passNotice",
     "pathNodeCap",
     "regroupMs",
     "regroupRadius",
     "trailLen",
     "worldMaxBytes"
    ],
-   "typed": 14,
+   "typed": 15,
    "bindings": 1
   },
   "src/core/vitals.js#REGEN_BASE_PM": {
@@ -19841,7 +19904,7 @@
     "windupShare",
     "windupSize"
    ],
-   "typed": 34,
+   "typed": 35,
    "bindings": 1
   },
   "src/data/monster-spells.js#MEND_CAP": {
@@ -20667,11 +20730,12 @@
    "pin": "count",
    "keys": [
     "awayMin",
+    "deadEndPenalty",
     "noSightPenalty",
     "searchRadius",
     "shortPenalty"
    ],
-   "typed": 4,
+   "typed": 5,
    "bindings": 1
   },
   "src/data/loot-bands.js#VENDOR_GEAR_RATES": {

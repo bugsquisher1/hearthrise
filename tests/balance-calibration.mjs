@@ -171,6 +171,14 @@ export const DECLARED_SHIFTS = Object.freeze([
     mult: Object.freeze({ killsPerH: 1, levelXpPerH: 1, coinPerH: 0.9963, dealtPerH: 1, takenPerH: 0.8663, healedPerH: 1, storePerH: 0.8655 }) }),
   Object.freeze({ after: '2026-11-27', grounds: Object.freeze(['krells_hold']), hunts: Object.freeze(['krells_hold:deadly:4:2']), why: 'every band re-cut on the clock\'s REF_HERO (12-targets 8.5 item 2)',
     mult: Object.freeze({ killsPerH: 1, levelXpPerH: 1.0006, coinPerH: 1.0097, dealtPerH: 1.0006, takenPerH: 0.9353, healedPerH: 1, storePerH: 0.9894 }) }),
+  /* (8) HOW HEROES MOVE IN A FIGHT (lane/engine-movement, 2026-12-06: the combat-movement QA and Tyler's walked-past bats; src/core/hunt roles.js,
+     movement.js, pull-cycle.js): a ranged hero in range stops to shoot, so the back row walks less into a brute's reach. MEASURED by
+     calibration-shift.mjs (2 h x 2 seeds, origin/main 3cc2d51aa against the lane, sim over sim): Krell's fours kill, earn and deal x0.999 to
+     x1.002; taken x0.980 and x1.000 on the harness hero, x0.957 and x0.947 on the played profile (BC-4), so x0.97 here, between the two
+     as (5) and (6) set theirs; store x1.038 and x0.998 on the harness, x1.000 played, so x1.01. The Warrens' lone hero read x1.000 on every
+     metric (nothing declared). */
+  Object.freeze({ after: '2026-12-06', grounds: Object.freeze(['krells_hold']), why: 'how heroes move in a fight: a ranged hero in range stops to shoot (lane/engine-movement)',
+    mult: Object.freeze({ takenPerH: 0.97, storePerH: 1.01 }) }),
 ]);
 
 const judgedOf = (fx) => fx.samples.filter((s) => s.kit === 'held' && s.hours >= 1);

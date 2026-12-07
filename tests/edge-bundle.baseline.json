@@ -963,6 +963,11 @@
         "bytes": 3737429,
         "on": "2026-12-06",
         "why": "cut locked in (100466 bytes)"
+      },
+      {
+        "bytes": 3748573,
+        "on": "2026-12-06",
+        "why": "lane/engine-movement: the movement rules (roles.js stop to shoot, stepAway, the clear way; movement.js heroHolds and the follower wait; pull-cycle.js packOnTheWay and the way in round the monsters) and their written rules, +11.1 KB"
       }
     ]
   }

@@ -28,7 +28,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { loadCore, plant, makeReport, ROOT, hero, mon, world, groundRow, gridOf, spanFixture, runSpan, member, T0 } from './fixtures/h1.js';
+import { loadCore, plant, makeReport, ROOT, hero, mon, world, groundRow, EAST_ROOM_START, gridOf, spanFixture, runSpan, member, T0 } from './fixtures/h1.js';
 import { sourceQuery } from '../../tools/lib/version-stamp.mjs';
 import { caughtBy, missWhy } from '../_mutant-verdict.mjs';
 
@@ -407,7 +407,9 @@ const cases = {
 
   'span-closed-kinds': (M) => withSpells(M, [{ ...MEND, cdMs: 4000 }], () => withRows(M, {
     rat: { hp: 120 }, slime: { hp: 160, spells: ['t_mend'] }, hive_wasp: { hp: 160, range: 3 } }, () => {
-    const ground = groundRow({ pockets: [
+    /* (set down in the east room's south-west corner: from the corridor start the walk to P0 passes P2's rat, which the party pulls
+       first since lane/engine-movement, and the fight this case reads is P0's) */
+    const ground = groundRow({ start: EAST_ROOM_START().start, pockets: [
       { room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 14, y: 3 }, { monster: 'slime', x: 15, y: 4 }, { monster: 'hive_wasp', x: 17, y: 1 }, { monster: 'rat', x: 15, y: 2 }] },
       { room: [1, 1, 8, 6], spawns: [{ monster: 'slime', x: 4, y: 3 }, { monster: 'rat', x: 5, y: 3 }] },
       { room: [1, 8, 18, 8], spawns: [{ monster: 'rat', x: 9, y: 8 }] },

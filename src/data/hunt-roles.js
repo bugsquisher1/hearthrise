@@ -157,10 +157,13 @@ export const SPOT = Object.freeze({
   weightOffDistance: 2, weightWalk: 0.35, weightRoomPerMonster: 0.15, roomCap: 6,
 });
 
-/* KITING (spec §3.2 #5, #8, #9; RO-10..12). A kiter looks for a retreat tile within
-   `searchRadius`; a tile must lie at least `awayMin` farther from the pack centre than
-   the hero stands now, and at least min(dist, `minGap`) from every monster. */
-export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });
+/* KITING (spec §3.2 #5, #8, #9; RO-10..12; STOP TO SHOOT, src/core/hunt/roles.js keepDistance). A kiter stands and shoots
+   until a monster comes nearer than min(dist, `minGap`) (one beside it); then it steps off to a tile within `searchRadius`
+   moves, at least min(dist, `minGap`) from every monster, `awayMin` farther from the pack centre than it stands when it can.
+   Score (lower is better): the walk, `shortPenalty` a tile short of dist + 1, `noSightPenalty` with no monster in sight,
+   `deadEndPenalty` for a tile with nowhere to step off to next (QA 2026-12-06: a lone shooter backed into the Sewer's
+   corridor mouth and was held there by the pack). */
+export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4, deadEndPenalty: 4 });
 
 /* How often a monster re-picks its surround slot, and the ring extras queue on (RO-02). */
 export const SURROUND = Object.freeze({ repathMs: 500, queueRing: 2 });

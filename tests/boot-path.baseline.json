@@ -564,6 +564,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-reveal merged (the Path reveals the top bar, a calm action bar, welcome back totals)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135603,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/prep-bar-tally merged (Hunt prep's bar reads the envelope's one rule, the tally card's box)"
       }
     ],
     "town": [
@@ -1766,6 +1774,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/ux-reveal merged (the Path reveals the top bar, a calm action bar, welcome back totals)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 824227,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/prep-bar-tally merged (Hunt prep's bar reads the envelope's one rule, the tally card's box)"
       }
     ]
   }

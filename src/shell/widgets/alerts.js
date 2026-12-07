@@ -27,6 +27,11 @@
 //   Accept / Decline             a clan's invite (1127-clan-nudge.sql): the account's ordinary join
 //                                verb, or its no (hr_clan_invite_decline, 1129-clan-review-d.sql),
 //                                the same way; the server decides it afresh
+//   Take / No thanks             a party tally card (1177-tally-party.sql), that hero's one answer; a No
+//                                thanks is remembered 24 hours (1182-tally-decline-remembered.sql). The
+//                                card also carries that hero's "Auto-accept the party leader's choices"
+//                                box (hr_party_follow_set): the server's column, shown as the server
+//                                sends it (followBox); the card stays for its own answer
 // ════════════════════════════════════════════════════════════════════════
 import { ALERTS_SHOWN, ALERT_INDEX } from '../../data/alerts.js';
 import { rows, text, cls, prop, element } from '../../render/paint.js';
@@ -39,7 +44,7 @@ import { asksFirst, askUp, dropAsk, holdAsks } from '../armed-ask.js';
 import { goAskOf } from '../go-ask.js';
 import { partyMembershipOf } from '../../session/party-sections.js';
 import { partyPeersOf } from '../../session/party-intents.js';
-import { answerAsk } from '../../session/tally-party.js';
+import { answerAsk, setFollow, tallyPartyOf } from '../../session/tally-party.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
 
@@ -96,9 +101,22 @@ const toSummary = (ctx, a) => {
   return a.action === 'restart' ? !!partyMembershipOf(cs) : !!h && h.ended;
 };
 
+/**
+ * A party tally card's "Auto-accept the party leader's choices" (1177-tally-party.sql hero_party_follow): the hero's own server column,
+ * read from the `tally_party` section the hero holds now (never a copy kept on the line), so the box says what the server says.
+ * Shown only on a tally card whose hero has the section. Pure: { shown, checked, label }.
+ */
+export function followBox(ctx, a) {
+  const cs = a && a.action === 'tallytake' && ctx && typeof ctx.peers === 'function' ? ctx.peers().find((p) => p.slot === a.slot) : null;
+  const party = cs ? tallyPartyOf(cs) : null;
+  return { shown: !!party, checked: !!party && party.follow, label: party ? t('tally.follow') : '' };
+}
+
 function alertRow(ctx) {
   return element(ctx.doc, '<li class="hw-alert"><span class="hw-alert-glyph" aria-hidden="true"></span>'
-    + '<p class="hw-alert-text"></p><button type="button" class="hh-tool hw-alert-do" data-hs-act="alert-do"></button>'
+    + '<p class="hw-alert-text"></p>'
+    + '<label class="hw-alert-follow" hidden><input type="checkbox" data-hs-act="alert-follow"><span></span></label>'
+    + '<button type="button" class="hh-tool hw-alert-do" data-hs-act="alert-do"></button>'
     + '<button type="button" class="hh-tool hw-alert-no" data-hs-act="alert-no" hidden></button>'
     + '<button type="button" class="hh-tool hw-alert-share" data-hs-act="alert-share" hidden></button>'
     + '<button type="button" class="hs-close hw-alert-x" data-hs-act="alert-x" aria-label="Dismiss">' + glyphSvg(ctx.glyphs, 'uiClose') + '</button></li>');
@@ -117,7 +135,7 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       const li = alertRow(ctx);
       li.querySelector('.hw-alert-glyph').innerHTML = glyphSvg(ctx.glyphs, a.glyph);
       li.setAttribute('data-kind', a.kind);
-      for (const b of li.querySelectorAll('button')) b.setAttribute('data-alert', a.key);
+      for (const b of li.querySelectorAll('button, input')) b.setAttribute('data-alert', a.key);
       return li;
     },
     patch: (li, a) => {
@@ -134,6 +152,11 @@ renderAlerts.patch = function patchAlerts(el, ctx) {
       prop(share, 'hidden', !cardFacts(a) || !a.share);
       text(share, a.share || '');
       prop(share, 'disabled', a.pending);
+      const fb = followBox(ctx, a), follow = li.querySelector('.hw-alert-follow'), box = follow.querySelector('input');
+      prop(follow, 'hidden', !fb.shown);
+      text(follow.querySelector('span'), fb.label);
+      prop(box, 'checked', fb.checked);
+      prop(box, 'disabled', a.pending);
     },
   });
 };
@@ -170,6 +193,20 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
     renderAlerts.patch(el, ctx);
     const r = await shareCard(ctx.doc, facts);
     ctx.alerts.mark(a.key, false, SHARE_WORDS[r.ok ? r.how : r.error] || SHARE_WORDS.card_failed);
+    renderAlerts.patch(el, ctx);
+    return;
+  }
+  /* A tally card's "Auto-accept the party leader's choices": that hero's setting, the server's to keep (hr_party_follow_set). The box is read
+     before the repaint puts back the server's value; the line's controls are off until the answer, whose envelope says the new value. The card
+     stays for its own Take or No thanks; a refusal says why on the line. */
+  if (action === 'alert-follow') {
+    const on = !!btn.checked, cs = ctx.peers().find((p) => p.slot === a.slot);
+    if (!cs || !followBox(ctx, a).shown || a.pending) return;
+    ctx.alerts.mark(a.key, true, '');
+    renderAlerts.patch(el, ctx);
+    let r;
+    try { r = await setFollow(ctx.account, cs, on); } catch (e) { r = { ok: false, error: 'network' }; }
+    ctx.alerts.mark(a.key, false, r.ok ? '' : refusalWords(r.error));
     renderAlerts.patch(el, ctx);
     return;
   }

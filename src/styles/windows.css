@@ -1087,6 +1087,9 @@
 .hw-alert-share { flex: none; }
 .hw-alert-x { flex: none; }
 .hw-alert-x .hs-glyph { width: 14px; height: 14px; }
+/* A party tally card's "Auto-accept the party leader's choices" (the hero's own setting, beside Take and No thanks). */
+.hw-alert-follow { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
@@ -1094,7 +1097,8 @@
   .hw-alert { font-size: var(--t-micro); padding: 0 0 0 10px; background: var(--bg-2); }
   .hw-alert-list > .hw-alert:not(:first-child) { display: none; }
   .hw-alerts-more:not(:empty) { display: block; }
-  .hw-alert-do, .hw-alert-no, .hw-alert-share { min-height: 40px; }
+  .hw-alert-do, .hw-alert-no, .hw-alert-share, .hw-alert-follow { min-height: 40px; }
+  .hw-alert-follow input { width: 20px; height: 20px; margin: 0; }
   .hw-alert-x { width: 40px; height: 40px; }
   /* The analyzer is the player's ask, as a window is (hunt.css): the alert waits till it closes, the strip's count says so. */
   .app:has(.hs-widget.is-analyzer) .hs-widget.is-alerts { visibility: hidden; }

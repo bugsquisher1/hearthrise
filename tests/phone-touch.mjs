@@ -189,6 +189,7 @@ import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows, rowIcon } from './_bar.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const HUNT = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -249,6 +250,8 @@ async function stub(page, s, fonts) {
     /* PH-36: a fixture with a name a slot */
     const named = (e, slot) => { if (e.stub_names) { e.name = e.stub_names[slot] || e.name; delete e.stub_names; } return e; };
     /* one hero first (Tyler RD-Q6 a): no empty slot shows beside a hero, so the creation step's door here is a hero the server holds unnamed */
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.unnamedSlot1 && slot === 1 ? { ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] } : named(s.next(), slot))));
     if (name === 'hr_load' && s.unnamedSlot1 && body.p_slot === 1) return json({ ok: false, error: 'needs_name', slot: 1, hero_slots: [0, 1] });
     if (name === 'hr_load') return json(named(s.next(), body.p_slot));
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, named(s.next(), body.slot)));

@@ -132,6 +132,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, rowIcon } from './_bar.mjs';
 import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
 
@@ -227,7 +228,7 @@ async function stubServer(page, o) {
     const url = r.request().url();
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
-    if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
+    if (o.loadDown && (url.endsWith('/rpc/hr_load') || url.endsWith('/rpc/hr_boot'))) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
     if (o.puts && url.endsWith('/rpc/hr_put_client_state')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
@@ -244,8 +245,14 @@ async function stubServer(page, o) {
       const slots = o.slots || [0, 1];
       if (o.asked) o.asked.push(name + ':' + slot);   // B-9: what a press on a hero not open asked the server
       const account = { max_concurrent: o.maxConcurrent || 4, hero_slots_max: 4, hero_slot_offer: null };
+      /* the start read (hr_boot, 1181-boot-one-read.sql): each owned slot's hr_load answer below, in one */
+      if (name === 'hr_boot') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => heroBody(at))) });
       if (name === 'hr_load' || name === 'hr-accrue') {
-        const b = o.heroes[slot] ? envelope(slot, 1, { name: o.heroes[slot], hero_slots: slots, account,
+        const b = heroBody(slot);
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, b) : b) });
+      }
+      function heroBody(slot) {
+        return o.heroes[slot] ? envelope(slot, 1, { name: o.heroes[slot], hero_slots: slots, account,
           /* THE ACCOUNT PURSE (one per account): every hero states it; a lagging hero states an older version. */
           state: { active_kind: 'idle', gold: o.purse !== undefined ? (o.lag && o.lag[slot] ? o.lag[slot].gold : o.purse) : 0,
             gold_v: o.purse !== undefined ? (o.lag && o.lag[slot] ? o.lag[slot].v : o.goldV) : 0, level_xp: LEVEL_10_XP },
@@ -258,11 +265,12 @@ async function stubServer(page, o) {
           /* B-9: a hero the server holds with no claimed name (hr_load needs_name): the roster lists it, its press names it */
           : o.unnamed && o.unnamed[slot] ? { ok: false, error: 'needs_name', slot, hero_slots: slots, account }
           : { ok: false, error: 'no_character', hero_slots: slots };
-        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, b) : b) });
       }
     }
     /* B-22: what the hero wears ({ worn, base, owned }, the `outfit` section), when a case names it */
     const worn = o.outfit ? { outfit: o.outfit } : undefined;
+    /* the start read (hr_boot, 1181-boot-one-read.sql): each slot's hr_load answer below, in one */
+    if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });

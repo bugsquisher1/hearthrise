@@ -80,6 +80,7 @@ import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { barWindows } from './_bar.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* Level totals on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
@@ -120,6 +121,8 @@ async function stub(page, s) {
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(withServerLevel(b)) });
     /* A read restates the record at the server's version (a sheet put moves no version). */
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(clone(s.env), { version: s.version, client_state: clone(s.residue) }))({ p_slot: slot })));
     if (name === 'hr_load') return json(Object.assign(clone(s.env), { version: s.version, client_state: clone(s.residue) }));
     if (name === 'hr-accrue') {
       /* The sheet verb answers at the SAME version (the put moves no version) and, here, still stale. */

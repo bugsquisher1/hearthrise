@@ -105,6 +105,7 @@ import { register } from 'node:module';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -132,6 +133,8 @@ function fakeServer(o = {}) {
   st.rpc = async (name, args) => {
     st.calls.push([name, args]);
     if (st.onRpc) st.onRpc(name, args);
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return { ok: true, status: 200, body: bootAnswer(args, (slot) => (st.env[slot] ? next(slot) : { ok: false, error: 'no_character' })), closed: false };
     if (name === 'hr_load') return { ok: true, status: 200, body: st.env[args.p_slot] ? next(args.p_slot) : { ok: false, error: 'no_character' }, closed: false };
     if (name === 'hr_put_client_state') { st.residue[args.p_slot] = Object.assign(st.residue[args.p_slot] || {}, args.p_patch); return { ok: true, status: 200, body: { ok: true } }; }
     return { ok: true, status: 200, body: clone(st.reply) };

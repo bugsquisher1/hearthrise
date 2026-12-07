@@ -141,7 +141,10 @@ const ARMS = {
     if (JSON.stringify(ans && ans.hero_slots) !== JSON.stringify(owned) || JSON.stringify(owned) !== '[0,1,2,3]') p.push(`the empty answer names slots ${JSON.stringify(ans && ans.hero_slots)}, the server owns ${JSON.stringify(owned)} (all four from the start, Tyler 2026-11-21)`);
     if (!ans || !ans.account || ans.account.max_concurrent !== cap || cap !== SESSION_CONFIG.maxConcurrentCharacters) p.push(`the empty answer names the limit ${JSON.stringify(ans && ans.account)}, the cap is ${cap}`);
     const server = { rpc: async (name, args) => ({ ok: true, status: 200, closed: false,
-      body: name === 'hr_load' ? await as(db, E, IP_X, 'select public.hr_load($1)', [args.p_slot]) : { ok: false, error: 'not_in_this_test' } }) };
+      body: name === 'hr_load' ? await as(db, E, IP_X, 'select public.hr_load($1)', [args.p_slot])
+        /* the roster is ONE read, the replay's own hr_boot (1181-boot-one-read.sql) */
+        : name === 'hr_boot' ? await as(db, E, IP_X, 'select public.hr_boot($1::int[], $2, $3)', [args.p_slots, args.p_view, args.p_roster])
+        : { ok: false, error: 'not_in_this_test' } }) };
     const acc = new AccountSession({ auth: { userId: () => E, token: () => 'jwt' }, server, tab: null, timers: {} });
     const rows = await acc.roster();
     if (JSON.stringify(rows.map((r) => [r.slot, r.exists, r.unnamed])) !== '[[0,false,false],[1,false,false],[2,false,false],[3,false,false]]') p.push('the roster of an empty account read ' + JSON.stringify(rows));

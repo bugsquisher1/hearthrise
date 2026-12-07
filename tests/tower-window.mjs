@@ -96,6 +96,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { mutantShard, controlArgv } from './_mutant-shard.mjs';
 import { menuLines, pressBar } from './_bar.mjs';
 import { TOWER_ART, SCALE } from '../src/data/tower-art.js';
+import { bootAnswer } from './_boot-answer.mjs';
 /* the reveal's frame lays the chest's frame centred on its foot (tools/world-art/tower-art.mjs): CSS px from the reveal's left to the chest's */
 const REVEAL_IN = (TOWER_ART.CHEST_AT.x - TOWER_ART.REVEAL_AT.x) * SCALE;
 
@@ -143,13 +144,16 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load' || name === 'hr-accrue') {
+    const loadEnv = () => {
       const env = Object.assign(clone(s.env), { version: ++s.version, ok: true, hunt_server_now_ms: Date.now(), client_state: clone(s.residue) });
       if (s.tower) env.tower = clone(s.tower); else delete env.tower;
       /* THE DOOR'S LEVEL (2027-05-05-entry-gates.sql): open by default (the hero at the Level), `gates: null` sends none, TW-10 its own */
       if (s.gates === null) delete env.entry_gates; else env.entry_gates = clone(s.gates || OPEN_GATES);
-      return json(env);
-    }
+      return env;
+    };
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, () => loadEnv()));
+    if (name === 'hr_load' || name === 'hr-accrue') return json(loadEnv());
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
     if (/^hr_(tower|chest)_/.test(name)) return json(s.answer ? s.answer(name, body) : { ok: true });
     return json({ ok: true });

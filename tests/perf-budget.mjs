@@ -57,6 +57,7 @@ import { STATIONS } from '../src/data/world/stations.js';
 import { scopedMutants, planShards, checkShards } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { pressBar } from './_bar.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIVE = JSON.parse(readFileSync(join(ROOT, 'tests/fixtures/hunt-envelope-live.json'), 'utf8'));
@@ -391,6 +392,8 @@ async function makeServer(second = 'melee_dps') {
   };
   const answer = (name, args) => {
     const slot = Number.isInteger(args && (args.p_slot ?? args.slot)) ? (args.p_slot ?? args.slot) : 0;
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return bootAnswer(args, (s) => env(s));
     if (name === 'hr_load') return env(slot);
     if (name === 'hr-accrue') {
       const e = env(slot);

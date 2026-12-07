@@ -92,6 +92,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BUILD_SRC = await readFile(join(ROOT, 'src/build-info.js'), 'utf8');
 const VERSION = /version:\s*'([^']+)'/.exec(BUILD_SRC)[1];
@@ -208,6 +209,10 @@ async function page(browser, base, o) {
   await pg.route('https://nezapsylztqbbwuwembx.supabase.co/**', (r) => {
     const name = r.request().url().split('?')[0].split('/').pop();
     /* a brand-new account: slot 0 is not named yet, so no hero exists (the roster the characters screen reads) */
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') { v++; const fresh = { ok: false, error: 'needs_name', hero_slots: [0, 1], account: { max_concurrent: 4 } };
+      const b0 = o.fresh ? fresh : o.hunt && o.left ? huntBody(v, o.left) : envelope(v);
+      return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => (slot === 0 ? (o.residue && b0.ok ? Object.assign({}, b0, { client_state: o.residue }) : b0) : o.fresh ? fresh : envelope(v)))) }); }
     if (o.fresh && name === 'hr_load') return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'needs_name', hero_slots: [0, 1], account: { max_concurrent: 4 } }) });
     if (name === 'hr_hunt_leave') { o.left = true; return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (name === 'hr_load' || name === 'hr-accrue') {

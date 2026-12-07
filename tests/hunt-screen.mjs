@@ -153,6 +153,7 @@ import { scopeMutants, gateScope, planShards, checkShards } from '../tools/lib/m
 import { judge, report, exitOf, cleanControl, guardLines } from './_mutant-verdict.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 /* Level totals on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const { charXpForLevel, skillXpForLevel } = await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href);
 /* The Risk picker's words, never typed: HS-14 reads them from the text table (src/data/text/hunts.js). */
@@ -308,6 +309,8 @@ async function stub(page, s) {
     const name = url.split('?')[0].split('/').pop();
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => s.next())({ p_slot: slot })));
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') {
       if (s.holdAccrue) await hold(page, r, s, 'accrue');

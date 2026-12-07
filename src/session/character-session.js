@@ -10,13 +10,8 @@
 //
 //   load() / resync()  hr_load(p_slot) — the full read; REPLACES the record; single-flight, bounded (read-gate.js)
 //   connect()          subscribe to the push topic; on every join one `hello` (hr-accrue {slot}) re-reads the whole state (hunting:
-//                      the hunt re-read does), so a gap is closed; a frame is the whole character at a
-//                      commit (envelope.js E2): it replaces the record like a load, never asks the engine
-//   adopt(pre, first)  a topic the ACCOUNT joined before this hero's first read (a reload: account-session.js _prejoin), its frames
-//                      held till now; joined before that read left, the join asks nothing (no hello, no rebase)
-//   seed(env)          that read set the push's base to `env` (hr_boot `seeded`, 1181 hr_hero_seed): the next frame is a delta on it
-//   holdFrames / releaseFrames   frames wait while the account reads this hero (back from a hidden page: ONE hr_boot for all)
-//   take(env)          a write's own envelope for this hero (a party's Start: `envelopes`), applied like a load, never re-read
+//                      the hunt re-read does), so a gap is closed, unless the join came before the read (join-read.js); a frame is the
+//                      whole character at a commit (envelope.js E2): it replaces the record like a load, never asks the engine
 //   setResidue(f, v)   a display preference: the residue changes at once, one hr_put_client_state per burst
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
 //   (a ground's Risk on the Danger scale is danger-intents.js setRisk, read from danger-sections.js)
@@ -58,6 +53,7 @@ import { pageAway, backHello } from './page-away.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
+import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
 
 export const FRAME_EVENT = 'frame';
 
@@ -68,8 +64,6 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const ITEM = /^[a-z0-9_]{1,64}$/;
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 const LOOT_RULES = Object.freeze(['keep', 'deposit', 'sell', 'ignore']);
-/* The most frames held for one read (holdFrames): a few a hero a tick; past it the oldest are dropped (a later one restates them). */
-const HELD_MAX = 32;
 export { frameTopic };   // the push channel's topic rule lives in frame-channel.js
 
 export class CharacterSession {
@@ -103,8 +97,8 @@ export class CharacterSession {
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {}; this._putAt = -Infinity;   // residue to put; put and not yet seen back (residue.js unconfirmedResidue); the last put
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
-    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity;   // the push's last whole envelope (a delta's base), the last whole-frame ask
-    this._seededV = null; this._held = null; this._joining = null; this._joinLanded = false;   // the last seeded read's version (seed); frames held for the account's read; a join the account waits on, and whether it landed (page-away.js)
+    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._seededV = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the seeded read's version (join-read.js)
+    this._held = null; this._joining = null; this._joinLanded = false;   // join-read.js: frames held for the account's read, a join it waits on
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     this._poll = new HuntPoll({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), fire: () => this._huntPoll() });
     this._pace = new AskPacer({ setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now(), second: () => this.liveLink.afterCommit() });
@@ -191,8 +185,7 @@ export class CharacterSession {
     if (this._viewed) backHello(this);
   }
 
-  /** The page went away, or came back (AccountSession.setPageHidden; page-away.js). `batched`: back, and the account reads this hero in
-      its one read after every join (a Promise of whether the join landed, or null: caught up at once). */
+  /** The page went away, or came back (AccountSession.setPageHidden; page-away.js; `batched`: the account reads it, page-away.js back). */
   setAway(on, batched) { return pageAway(this, on === true, batched === true); }
 
   /** A PENDING LEAVE's server instant (ms): leave_at, else the leave's own answer (hunt-leave.js), or null. */
@@ -520,11 +513,7 @@ export class CharacterSession {
       the engine (the account's accrue budget is shared): a version gap is closed by the frame itself. */
   onFrame(msg) {
     if (this._closed) return false;
-    /* the account's read for this hero is in flight (holdFrames): its frames wait for that answer, then go in order */
-    if (this._held) { if (this._held.length < HELD_MAX) this._held.push(msg); return false; }
-    /* FRAMED BEFORE THE SEEDED READ (1181-boot-one-read.sql hr_hero_seed: a frame at or under the seed's version was framed before it):
-       not news, and never the push's base again (the server's memo is the seed's copy) */
-    if (this._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= this._seededV) { this.lastVerdict = 'before_seed'; return false; }
+    if (frameWaits(this, msg)) return false;   // the account's read is out, or it was framed before the seeded read (join-read.js)
     /* A DELTA is whole only on the push's own last copy (envelope.js E8); on no copy it changes nothing and asks for a whole frame. */
     const whole = msg && msg.t === 'delta' ? frameOfDelta(this._chain, msg) : msg;
     if (whole === null) { this.lastVerdict = 'no_base'; this._rebase(); return false; }
@@ -534,46 +523,7 @@ export class CharacterSession {
     return f.env !== null && this._take(f.env, FRAME_EVENT);
   }
 
-  /** THE PUSH'S BASE IS THIS ANSWER (1181-boot-one-read.sql hr_hero_seed): the server set this hero's push memo to exactly `env`, the
-      whole envelope a boot read handed (hr_boot `seeded`), so the next frame is a delta against it (envelope.js E8) and a frame at or
-      under its version is no news (onFrame). `env` is the server's own object, never an aged copy. */
-  seed(env) {
-    if (this._closed || !env || typeof env !== 'object' || !Number.isSafeInteger(env.version)) return false;
-    this._chain = env; this._seededV = env.version;
-    return true;
-  }
-
-  /** The account reads this hero now (AccountSession: a return from a hidden page): its frames wait for that answer (releaseFrames),
-      so a frame framed on the read's copy is never judged against the copy this tab held before it. */
-  holdFrames() { if (!this._closed && !this._held) this._held = []; }
-  releaseFrames() { const held = this._held || []; this._held = null; for (const m of held) this.onFrame(m); }
-
-  /** A whole envelope a write answered with for THIS hero (rule 11: a party's Start, `envelopes` by slot): applied like a load. True when
-      it is the record now or the record already holds a newer version; false when it is no envelope (the caller reads). */
-  take(env) {
-    if (this._closed || !this._take(env, 'load')) return !this._closed && this.lastVerdict === 'stale';
-    return true;
-  }
-
-  /** A push topic the ACCOUNT joined for this hero before its first read (AccountSession boot: account-session.js _prejoin). The frames
-      that came meanwhile go in now, in order, on the record that read gave. `first`: the join landed before that read left, so no frame
-      was missed and the join asks nothing; else it is a join like any other (_onChannel: a rebase, and in town one hello). */
-  adopt(pre, first) {
-    if (this._closed || this._leave || !pre || typeof pre.leave !== 'function') return false;
-    if (pre.failed) { try { pre.leave(); } catch (e) { /* already gone */ } return this.connect(); }
-    this._leave = pre.leave;
-    pre.target = this;
-    for (const m of pre.frames.splice(0)) this.onFrame(m);
-    if (pre.joined && first !== true) this._onChannel('SUBSCRIBED');
-    return true;
-  }
-
-  /** Ask the server to push this hero's next frame whole (hr_frame_rebase), at most once a frameRebaseMs. Nothing waits on it. */
-  _rebase() {
-    if (this._closed || !this._server.rpc || this._now() - this._rebasedAt < SESSION_CONFIG.frameRebaseMs) return;
-    this._rebasedAt = this._now();
-    Promise.resolve().then(() => this._server.rpc('hr_frame_rebase', { p_slot: this.slot })).catch(() => { /* the next delta asks again */ });
-  }
+  _rebase() { askWholeFrame(this); }   // hr_frame_rebase, at most once a frameRebaseMs; nothing waits on it (join-read.js)
 
   /** Join the character's push topic (and re-join after a drop, with backoff). */
   connect() {
@@ -595,10 +545,7 @@ export class CharacterSession {
 
   _onChannel(st) {
     if (this._closed) return;
-    /* A JOIN THE ACCOUNT WAITS ON (page-away.js: back from a hidden page): the account's one read after every join is this hero's
-       catch-up and its push's base (1181 hr_hero_seed), so the join itself asks nothing */
-    const joining = this._joining;
-    if (joining) { this._joining = null; joining(st === 'SUBSCRIBED'); if (st === 'SUBSCRIBED') { this._attempt = 0; this._joinLanded = true; return; } }
+    if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
     if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
     if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }   // hunting: the armed re-read restates
     if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
@@ -639,8 +586,7 @@ export class CharacterSession {
   close() {
     if (this._closed) return;
     this._closed = true;
-    this._held = null;
-    if (this._joining) { const joining = this._joining; this._joining = null; joining(false); }
+    dropJoin(this);
     this._dropChannel();
     if (this._retry) { this._clearTimer(this._retry); this._retry = null; }
     if (this._residueTimer) { this._clearTimer(this._residueTimer); this._residueTimer = null; }

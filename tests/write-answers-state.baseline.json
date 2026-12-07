@@ -36,7 +36,6 @@
   "hr_hunt_party_invite_player(p_slot integer, p_target uuid, p_target_slot integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_party_kick(p_slot integer, p_seat integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_party_leave(p_slot integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
-  "hr_hunt_party_start(p_slot integer, p_hunt text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_party_warn(p_slot integer, p_hunt text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_preset_delete(p_slot integer, p_preset integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_hunt_preset_rename(p_slot integer, p_preset integer, p_name text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

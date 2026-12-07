@@ -895,9 +895,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(Object.assign({ ok: true }, coach)));
           return true;
         }
-        const hero = name === 'hr_load' || name === 'hr-accrue';
-        const answer = hero ? withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
-          equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } })) : { ok: true };
+        const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
+        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
+          equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
+        /* the start read (hr_boot, 1181-boot-one-read.sql): the same hero, in one */
+        const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, answer) : answer));
         return true;
       };

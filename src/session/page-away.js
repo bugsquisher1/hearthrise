@@ -6,10 +6,12 @@
 // is still asked: character-session.js _armHuntPoll). Back: the channel again and ONE catch-up, whose answer REPLACES what the
 // screen holds (CLAUDE.md §6): a hunter's settle (a start point for the viewed one's live view: its ease is live-link.js's), an
 // unviewed hunter's plain read; anyone else's is the one the channel's join asks (character-session.js _onChannel). Unless the
-// ACCOUNT batches the return (AccountSession._back, 1181-boot-one-read.sql): every hero but a viewed hunter joins first with its frames
-// held, and ONE read after the joins is every one's catch-up and its push's base (no hr_load each, no rebase each, no whole frame after).
+// ACCOUNT batches the return (back, 1181-boot-one-read.sql): every hero but a viewed hunter joins first with its frames held, and ONE
+// read after the joins (hr_boot) is every one's catch-up and its push's base (no hr_load each, no rebase each, no whole frame after).
 // Old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden. Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
+import { bootOf } from './boot-read.js';
+import { seed, holdFrames, releaseFrames, takeWhole } from './join-read.js';
 
 /**
  * A view back on screen (a hero switched to, a page shown again) asks its ONE settle. One that brought nothing (over budget, refused, lost)
@@ -48,23 +50,47 @@ export function pageAway(cs, away, batched) {
   if (batched === true) {
     cs._joinLanded = false;
     const landed = new Promise((done) => { cs._joining = done; });
-    cs.holdFrames();
+    holdFrames(cs);
     if (cs.connect()) return landed;
     cs._joining = null;
-    cs.releaseFrames();
+    releaseFrames(cs);
   }
   catchUp(cs, cs.connect());
   return null;
 }
 
-/** THE ACCOUNT'S ONE READ CAME for a batched hero (AccountSession._back): `body` is the hero (hr_boot's answer for it) and, `seeded`, its
+/**
+ * BACK ON SCREEN, ONE READ for the account's heroes (AccountSession.setPageHidden): every hero but a viewed hunter (`viewedHunter`: its own
+ * settle is its catch-up and its live start point) joins first with its frames held; then ONE hr_boot for every hero whose join landed in
+ * joinWaitMs, each answer that hero and its push's base (seeded). A hero whose join did not land, or whose read did not come, catches up
+ * by itself. @param {any} account  the AccountSession @param {(cs: any) => boolean} viewedHunter
+ */
+export async function back(account, viewedHunter) {
+  const joins = [];
+  for (const cs of account._chars.values()) {
+    const p = cs.setAway(false, !viewedHunter(cs));
+    if (p) joins.push([cs, p]);
+  }
+  if (!joins.length) return;
+  const set = account._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));
+  const bound = new Promise((done) => set(() => done(false), account.config.joinWaitMs));
+  const landed = [];
+  for (const [cs, ok] of await Promise.all(joins.map(([cs, p]) => Promise.race([p, bound]).then((ok) => [cs, ok === true])))) {
+    if (ok && !account._away && !account._ending) landed.push(cs); else backAlone(cs);
+  }
+  if (!landed.length) return;
+  const boot = bootOf(await account.server.rpc('hr_boot', { p_slots: landed.map((cs) => cs.slot), p_view: null, p_roster: false }), account.config);
+  for (const cs of landed) backRead(cs, boot ? boot.answerOf(cs.slot).body : null, !!boot && boot.seeded.has(cs.slot));
+}
+
+/** THE ACCOUNT'S ONE READ CAME for a batched hero (back): `body` is the hero (hr_boot's answer for it) and, `seeded`, its
     push's base (CharacterSession.seed); the frames held since its join go in after it. No body (the read did not come, the hero is gone):
     it catches up by itself, its join already landed (so in town one hello now). @param {any} cs @param {any} body @param {boolean} seeded */
 export function backRead(cs, body, seeded) {
   if (cs._closed) return false;
-  if (!(body && body.ok === true && cs.take(body))) { cs.releaseFrames(); catchUp(cs, false); return false; }
-  if (seeded) cs.seed(body);   // the server's memo is this copy, whatever the record holds
-  cs.releaseFrames();
+  if (!(body && body.ok === true && takeWhole(cs, body))) { releaseFrames(cs); catchUp(cs, false); return false; }
+  if (seeded) seed(cs, body);   // the server's memo is this copy, whatever the record holds
+  releaseFrames(cs);
   cs._armHuntPoll();
   return true;
 }
@@ -74,7 +100,7 @@ export function backRead(cs, body, seeded) {
 export function backAlone(cs) {
   const pending = !!cs._joining;
   cs._joining = null;
-  cs.releaseFrames();
+  releaseFrames(cs);
   /* landed after the wait (it asked nothing then): the join's own asks, now */
   if (!pending && cs._joinLanded) { cs._joinLanded = false; cs._rebase(); catchUp(cs, false); } else catchUp(cs, true);
 }

@@ -367,8 +367,14 @@ const RACES = {
       ]);
       if (!res || res.ok !== true) w.problems.push(`E9 round ${i}: the settle answered ${js(res).slice(0, 240)}`);
       note(a, ka, opsA); note(b, kb, opsB);
+      /* the last round's key again: a key that LANDED answers replayed and moves nothing; a REFUSED key was never consumed (1175: a refusal
+         writes nothing), so it may land now as a fresh press, and is counted as one */
       if (lastKey && again && again.threw) w.problems.push(`E9: a replay threw ${again.threw}`);
-      if (lastKey && ok(again) && !landed.has(lastKey)) w.problems.push('E9: a replay of a refused key moved a piece');
+      else if (lastKey && again && landed.has(lastKey) && ok(again) && again.replayed !== true) w.problems.push('E9: ONE KEY MOVED TWICE: a landed key moved a piece again');
+      else if (lastKey && again && !landed.has(lastKey) && ok(again)) {
+        if (again.replayed === true) w.problems.push('E9: a refused key answered replayed');
+        else landed.set(lastKey, lastOps);
+      }
       if (bank && bank.threw) w.problems.push(`E9: a Storage move threw ${bank.threw}`);
       if (ok(bank)) stored = stored ? 0 : 1;
       lastKey = ka; lastOps = opsA;

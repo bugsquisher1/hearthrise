@@ -112,6 +112,21 @@ export const CAST_FX = Object.freeze({
   maxMs: 700,
 });
 
+/* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
+   does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
+export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
+
+/* WHAT FLIES OFF A LANDED BLOW: `n` single pixels thrown from the chest, out `reach` art px over `lifeMs` and falling `drop`,
+   in the palette tone (--world-chip-*) of the blow's element, else of who was struck (a monster bleeds, a hero's armor sparks). */
+export const IMPACT_CHIPS = row({
+  element: Object.freeze({ ember: 'ember', frost: 'frost', poison: 'venom' }),
+  monster: 'blood', hero: 'spark', n: 5, reach: 7, drop: 3, lifeMs: 240,
+});
+
+/* A MONSTER'S AIM (Tyler 12-06): a small pointer over each standing monster toward the hero the engine says it attacks,
+   `--world-plate-self` when that is you, `--world-plate-peer` for anyone else; `lift` art px over its bar or head. */
+export const AIM_MARK = row({ lift: 5 });
+
 /** Every effect sprite id this table names (the world-assets guard requires each in the vfx set). */
 export function effectIds() {
   const out = new Set();

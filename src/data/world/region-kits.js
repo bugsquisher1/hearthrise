@@ -67,6 +67,7 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
       mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
@@ -173,6 +174,7 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
       pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
       pf_ember_pile pf_helm_in_ash pf_iron_brazier_cold pf_kindling_bundle pf_kindling_heap pf_long_hook pf_pitch_pot pf_pyre_collapsed
       pf_scorched_banner pf_shovel_ash pf_shroud_bier pf_shroud_pair pf_split_logs pf_sword_in_ash pf_torch_stand pf_urn_spilled pf_water_buckets

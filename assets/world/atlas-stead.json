@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead.png",
   "size": [2048,1256],
-  "pixels": "4995be5d46f20e43d36c59055c41ae3bf0c9cd2c371b74c2c73efefd3b326c4b",
+  "pixels": "f0cc51a414f0c7d282f5e9164620663c064bd5ebab1bafa92652aa4d2b05ed88",
   "sprites": {
     "barn_spider": {
       "class": "vermin",
@@ -422,6 +422,106 @@
         }
       }
     },
+    "wk_beehives": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [24,27],
+      "shadow": {
+        "kind": "cast",
+        "height": 33,
+        "base": [24,27]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[627,1205]]
+          }
+        }
+      }
+    },
+    "wk_cabbage_cart": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,33],
+      "anchor": [19,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 26,
+      "contact": [3,10],
+      "shadow": {
+        "kind": "cast",
+        "height": 26,
+        "base": [3,10]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1136,1205]]
+          }
+        }
+      }
+    },
+    "wk_duck_puddle": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,33],
+      "anchor": [19,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 22,
+      "contact": [3,28],
+      "shadow": {
+        "kind": "cast",
+        "height": 22,
+        "base": [3,28]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1175,1205]]
+          }
+        }
+      }
+    },
+    "wk_feed_trough": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,32],
+      "anchor": [19,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [4,14],
+      "shadow": {
+        "kind": "cast",
+        "height": 25,
+        "base": [4,14]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1214,1205]]
+          }
+        }
+      }
+    },
     "wk_fence_run": {
       "class": "bulky",
       "layer": "prop",
@@ -444,7 +544,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[902,1205]]
+            "s": [[1292,1205]]
+          }
+        }
+      }
+    },
+    "wk_firewood_block": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [21,32],
+      "shadow": {
+        "kind": "cast",
+        "height": 34,
+        "base": [21,32]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[666,1205]]
           }
         }
       }
@@ -465,7 +590,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[666,1205]]
+            "s": [[861,1205]]
+          }
+        }
+      }
+    },
+    "wk_grain_sledge": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,37],
+      "anchor": [19,36],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [3,18],
+      "shadow": {
+        "kind": "cast",
+        "height": 34,
+        "base": [3,18]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[588,1205]]
           }
         }
       }
@@ -492,7 +642,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[863,1205]]
+            "s": [[1253,1205]]
           }
         }
       }
@@ -517,7 +667,57 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[588,1205]]
+            "s": [[705,1205]]
+          }
+        }
+      }
+    },
+    "wk_hoe_rake": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [6,26],
+      "shadow": {
+        "kind": "cast",
+        "height": 31,
+        "base": [6,26]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[744,1205]]
+          }
+        }
+      }
+    },
+    "wk_milk_churns": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,36],
+      "anchor": [19,35],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [25,27],
+      "shadow": {
+        "kind": "cast",
+        "height": 33,
+        "base": [25,27]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[783,1205]]
           }
         }
       }
@@ -543,6 +743,31 @@
         }
       }
     },
+    "wk_pumpkin_pile": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,34],
+      "anchor": [19,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [5,33],
+      "shadow": {
+        "kind": "cast",
+        "height": 27,
+        "base": [5,33]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1019,1205]]
+          }
+        }
+      }
+    },
     "wk_scarecrow": {
       "class": "fixture",
       "layer": "prop",
@@ -563,7 +788,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[627,1205]]
+            "s": [[822,1205]]
+          }
+        }
+      }
+    },
+    "wk_wash_tub": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [38,34],
+      "anchor": [19,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [10,27],
+      "shadow": {
+        "kind": "cast",
+        "height": 31,
+        "base": [10,27]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1058,1205]]
           }
         }
       }
@@ -588,7 +838,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[824,1205]]
+            "s": [[1097,1205]]
           }
         }
       }

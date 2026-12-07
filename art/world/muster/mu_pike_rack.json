@@ -1,0 +1,35 @@
+{
+  "id": "mu_pike_rack",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "mu_pike_rack.png",
+  "frame": [
+    56,
+    49
+  ],
+  "anchor_px": [
+    28,
+    48
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "40d40b9c-e1b4-40bf-b7db-1f7e66ba44cc",
+    "name": "S1 mu_pike_rack (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 40d40b9c-e1b4-40bf-b7db-1f7e66ba44cc (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

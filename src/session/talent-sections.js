@@ -108,6 +108,7 @@ export function totalsOf(nodesIn, discipline, level) {
     return { when: w, offense: sumOf(rows, 'offense'), defense: sumOf(rows, 'defense') };
   }).filter((r) => r.offense || r.defense);
   const moves = Object.entries(g.mods).map(([move, m]) => {
+    /** @type {{ move: string, [field: string]: string | number }} the move and each number its picks change */
     const o = { move };
     for (const f of MOVE_FIELDS) if (Number.isInteger(m[f]) && m[f] !== 0) o[f] = m[f];
     if (m.penaltyPm) o.penaltyPm = m.penaltyPm;

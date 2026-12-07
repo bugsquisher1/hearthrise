@@ -48,7 +48,8 @@
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, healFxOf } from '../data/hunt-vfx.js';
+import { STANCE, SKILL_MOTION, ENGAGED_MS } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
@@ -59,7 +60,7 @@ import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
 import { ownerAlpha, ownerOf } from './fx-prefs.js';
-import { createClipHook, struckBy } from './clip-hook.js';
+import { createClipHook, struckBy, isSkill } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
@@ -96,11 +97,11 @@ export function createHuntScene(o) {
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside];
+  const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t) });
-  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
@@ -189,7 +190,9 @@ export function createHuntScene(o) {
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
     if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
-    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element]
+    /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
+    const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
+    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
       || (ev.dot ? null : (ev.crit ? HIT_FX.crit : HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
     const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });
@@ -228,7 +231,13 @@ export function createHuntScene(o) {
       /* (a status_tick floats nothing: its own `dmg` or `heal` carries what landed and on whom, a Mending tick's never a damage number) */
       case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, hit(ev, start)); break;
       case 'miss': glance(ev, start); break;
-      case 'heal': if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start); break;
+      case 'heal': {
+        if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start);
+        /* sized to the heal (HEAL_FX): a tick or a bite of food is a ring under the feet, only a big heal bursts */
+        const h = ev.amount > 0 && Number.isInteger(ev.t) ? healFxOf(ev) : null;
+        if (h) addFx(h.fx, start, at(ev.t), h.lift, undefined, ev.t, Number.isInteger(ev.u) ? ev.u : ev.t);
+        break;
+      }
       case 'cast': {
         const r = CAST_FX.ability[ev.ability] || CAST_FX.role[roleOf(ev.u)];
         if (r) addFx(r.fx, start, at(ev.u), r.lift, Math.min(CAST_FX.maxMs, r.lifeMs || CAST_FX.maxMs), undefined, ev.u);
@@ -352,6 +361,16 @@ export function createHuntScene(o) {
       if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
     }
     let { dir, diag } = facingOf(hx, hy);
+    /* S13 HOW A HERO STANDS IN A FIGHT (hunt-motion.js): an aim-only shooter looses only on the facings its clip raises
+       the bow on, turned to the side its foe is on; a guard holder holds its guard frame while engaged and not swinging. */
+    const stance = hero ? STANCE[id] || null : null;
+    if (stance && stance.aim && (act || (!p.moving && hook.next(u)))) {
+      /* the cardinal nearest its foe when the clip raises the bow there, else the side the foe is on */
+      const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;
+      const side = card && stance.aim.includes(card) ? card : hx > 0 ? 'e' : hx < 0 ? 'w' : aimed.get(u) || 'e';
+      aimed.set(u, side);
+      if (stance.aim.includes(side)) { dir = side; diag = null; }
+    }
     let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
@@ -390,10 +409,21 @@ export function createHuntScene(o) {
     let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
       const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
-      shot = swing && swing.anim === 'attack' ? swing : null;
+      shot = swing && (swing.anim === 'attack' || swing.anim === 'skill') ? swing : null;
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
+    else if (!shot && !under && !p.moving && stance && stance.guard) {
+      const g = stance.guard[dir], was = hook.last(u);
+      const engaged = !!hook.next(u) || (!!was && now >= was.at && now - was.at < ENGAGED_MS);
+      /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2).
+         A sprite with a drawn `guard` clip raises its shield through it after a blow and holds the last frame. */
+      const gn = !diag && clips.guard && clips.guard.dirs && clips.guard.dirs[dir] ? book.frames(id, 'guard', dir) : 0;
+      if (engaged && gn > 0) {
+        const fps = clips.guard.fps || 10;
+        anim = 'guard'; frame = was && now >= was.at ? Math.min(gn - 1, Math.floor(((now - was.at) * fps) / 1000)) : gn - 1;
+      } else if (engaged && !diag && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; }
+    }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
     if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse

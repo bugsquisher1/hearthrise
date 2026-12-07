@@ -505,8 +505,32 @@ async function rules(M) {
       return Array.from(seen);
     };
     const near = await walkedOn(S0 + 3000), far = await walkedOn(S0 + 7000);
-    ok('SC-18', near.length === 1 && near[0] === 'idle:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
-    ok('SC-18', far.length === 1 && far[0] === 'idle:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+    /* (S13: an engaged knight holds its shield up, its drawn guard clip (lane/combat-anim-art), where it once breathed its idle) */
+    ok('SC-18', near.length === 1 && near[0] === 'guard:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
+    ok('SC-18', far.length === 1 && far[0] === 'guard:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+  }
+
+  { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
+    const body = envelope(7, S0);
+    body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 105, side: 'monster', kind: 'rat', x: 8, y: 11, hp: 30, hp_max: 30 }]);
+    body.hunt_track = body.hunt_track.concat([{ u: 105, x: 8, y: 11, atMs: S0 - 1000 }]);
+    body.hunt_events = body.hunt_events.concat([
+      { id: 'h:1', type: 'heal', atMs: S0 + 1000, u: 2, t: 2, amount: 3, ability: 'mending' },
+      { id: 'h:2', type: 'heal', atMs: S0 + 3000, u: 2, t: 2, amount: 40, ability: 'greater_mend' },
+      { id: 'h:3', type: 'heal', atMs: S0 + 5000, u: 2, t: 2, amount: 4, item: 'bread' },
+      { id: 'r:1', type: 'dmg', atMs: S0 + 7000, u: 2, t: 105, amount: 6, ability: 'basic', element: null }]);
+    const cs = session(M, { t: C0 }, [body]);
+    await cs.load();
+    const v = viewer(M, cs);
+    const fxIn = (a, b) => { const s = new Set(); for (let t = a; t <= b; t += 50) for (const e of v.at(at(t)).fx) if (/heal/.test(e.id)) s.add(e.id); return Array.from(s); };
+    const tick = fxIn(S0 + 1000, S0 + 1400), big = fxIn(S0 + 3000, S0 + 3400), food = fxIn(S0 + 5000, S0 + 5400);
+    ok('SC-30', tick.length === 1 && tick[0] === 'fx_heal_glyph', 'a Mending tick is a ring under the feet, drew ' + JSON.stringify(tick));
+    ok('SC-30', big.includes('fx_nature_heal_motes') && !big.includes('fx_heal_glyph'), 'a Greater Mend bursts, drew ' + JSON.stringify(big));
+    ok('SC-30', food.length === 1 && food[0] === 'fx_heal_glyph', 'a bite of food is a ring under the feet, drew ' + JSON.stringify(food));
+    const faced = new Set();
+    for (let t = S0 + 6750; t <= S0 + 7150; t += 50) { const h = unitOf(v.at(at(t)), 2); if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag); }
+    /* lane/combat-anim-art: the south clip raises the bow at the shoulder now, so it faces its foe straight on */
+    ok('SC-30', faced.size === 1 && faced.has('s/null'), 'the ranger shoots the rat straight south of it facing south (bow at the shoulder), drew ' + JSON.stringify(Array.from(faced)));
   }
 
   { // SC-7: a hidden type never shows
@@ -992,6 +1016,10 @@ const MUTANTS = [
   ['a hero the live view knows first has left (SC-20)', 'src/hunt-view/hero-roster.js', 'if (!m.seated || !listed.has(u)) here.add(u);', 'if (!m.seated) here.add(u);'],
   ['an unnamed hero reads Hero (SC-20)', 'src/hunt-view/scene.js', "(m && m.name) || (u === read.viewed ? 'Hero' : null), title:", "(m && m.name) || 'Hero', title:"],
   ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
+  ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
+  ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
+  ['the archer turns side-on to a foe straight below (SC-30)', 'src/hunt-view/scene.js', "const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;", 'const card = null;'],
+  ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene.js', "anim = 'guard'; frame =", 'frame ='],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
   ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],
   ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor(((now + u * 37) * idle.fps) / 1000) + u : 0;'],
@@ -1001,7 +1029,7 @@ const MUTANTS = [
   ['an effect starts when it is delivered', 'src/hunt-view/scene.js', 'const start = tl.clientAt(ev.atMs) ?? now;', 'const start = now;'],
   ['playback runs ahead of the track', 'src/hunt-view/timeline.js', 'const f = Math.min(1, (t - cur.atMs) / roll);', 'const f = (t - cur.atMs + 200) / roll;'],
   ['an event type left unmapped', 'src/data/hunt-vfx.js', '  eat: null, drink: null,', '  drink: null,'],
-  ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "heal: row({ fx: 'fx_nature_heal_motes'", "heal: row({ fx: 'fx_heal_glow'"],
+  ['an effect the atlas lacks', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph'", "minor: row({ fx: 'fx_heal_glow'"],
   ['monster names are drawn with the switch off (SC-19)', 'src/hunt-view/scene.js', '        else if (read.names) {', '        else if (true) {'],
   ['a blow mid-step is drawn from the walker back (SC-27)', 'src/hunt-view/scene.js', 'const act = swing && (!p.moving', 'const act = swing && !p.moving && (!p.moving'],
   ['a monster passing a hero bows out sideways (SC-28)', 'src/hunt-view/scene.js', '      if (p.moving && foe !== h.unit) continue;', ''],

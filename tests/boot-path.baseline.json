@@ -532,6 +532,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134954,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/frame-slim (1181-frame-slim.sql): the glance beside the record, the feature's own code on the boot path (the strip renders at boot and a settle frame can be a glance from the first save): src/session/glance.js (new: the strip's view of an off-screen hero, its purse and Storage, whenCurrent), envelope.js E9 glanceOf and the residue keep, the character and account session wiring, command-model's strip reader; sign-in moves by boot.js showPane's wait for the whole state alone (a few bytes); nothing here is a lazy candidate, every hero's strip reads it"
       }
     ],
     "town": [
@@ -1726,6 +1734,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 811065,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/frame-slim (1181-frame-slim.sql): the glance beside the record, the feature's own code on the boot path (the strip renders at boot and a settle frame can be a glance from the first save): src/session/glance.js (new: the strip's view of an off-screen hero, its purse and Storage, whenCurrent), envelope.js E9 glanceOf and the residue keep, the character and account session wiring, command-model's strip reader; sign-in moves by boot.js showPane's wait for the whole state alone (a few bytes); nothing here is a lazy candidate, every hero's strip reads it"
       }
     ]
   }

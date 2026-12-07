@@ -588,7 +588,7 @@ async function mutate() {
   const clean = await all();
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   const DRAW = 'public.hr_hunt_storage_draw(uuid,integer,jsonb,integer)', PLAN = 'public.hr_carry_on_plan_of(uuid,integer[])', SPLIT = 'public.hr_hunt_draw_split(uuid,jsonb,jsonb)';
-  for (const [name, sig, from, to, arm] of [
+  for (const [name, sig, from, to, arm, also] of [
     ['the door draws nothing (the old door)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
       '      p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->\'bag\';\n', '', 'SF1-DOORS'],
     ['the door draws before the predicate (a refused start moves Storage)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
@@ -609,7 +609,11 @@ async function mutate() {
       '    if v_party is not null and not exists (select 1 from public.hunt_sessions h', '    if false and not exists (select 1 from public.hunt_sessions h', 'SF2-PARTY'],
     ['this transaction\'s seats told apart on the raw clock (PostgreSQL 17, run 47459296289: all 146 to the first seat)', DRAW,
       'and h.entered_at < date_trunc(\'milliseconds\', now())) then', 'and h.entered_at < now()) then', 'SF2-PARTY'],
-    ['a later door splits Storage\'s leftover, not the kept split', DRAW, '  if v_acct ? p_slot::text then\n', '  if false then\n', 'SF2-PARTY'],
+    /* (planted with 1176's start top-up off: that layer tops a later door up to its fill mark from what no other seat holds back, so on
+       the live chain this rule's bug was put right one call later and the mutant escaped; switched off, the arm proves the draw's own
+       rule still holds underneath it, measured 2026-12-07: Ysolde carries 0 and Storage keeps 110, as on main. lane/release-batch-1206) */
+    ['a later door splits Storage\'s leftover, not the kept split', DRAW, '  if v_acct ? p_slot::text then\n', '  if false then\n', 'SF2-PARTY',
+      [['public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '']]],
     ['Carry on tops food up to the last hunt\'s line (QA 16: all of Pellam\'s shrimp to Brannoc)', PLAN,
       '        continue when v_b.meal or v_b.stored <= 0;\n', '        continue when v_b.stored <= 0;\n', 'SF2-CARRY'],
     ['the card\'s split is not the press\'s (each door draws past it)', PLAN, '  perform set_config(\'hr.depot_share\', (v_g || jsonb_build_object(p_uid::text,',
@@ -623,8 +627,21 @@ async function mutate() {
     ['a drink slot turned off still draws (the healer\'s drink to a bar that drinks none)', 'public.hr_hunt_draw_items(jsonb)',
       ' and coalesce(s.e->>\'enabled\', \'true\') <> \'false\'', '', 'SF2-PARTY'],
   ]) {
+    if (also) {
+      /* ITS CONTROL: the layer switched off alone keeps the arm green, so the red below is the mutant's, not the switch's */
+      const ctl = [];
+      try {
+        for (const [s, f, t] of also) ctl.push(await sqlSwap(db, s, f, t));
+        const red = (await all()).filter((r) => r.startsWith(arm));
+        if (red.length) { console.log('  ✗ MISSED (its control is red): ' + name + ': ' + red[0]); misses.push(name); continue; }
+      } finally { for (const b of ctl.reverse()) await b(); }
+    }
     const back = await sqlSwap(db, sig, from, to);
-    try { want(name, await all(), arm); } finally { await back(); }
+    const backs = [];
+    try {
+      for (const [s, f, t] of also || []) backs.push(await sqlSwap(db, s, f, t));
+      want(name, await all(), arm);
+    } finally { for (const b of backs.reverse()) await b(); await back(); }
   }
   /* SF1-BOTH and SF2-BOTH: the readings planted */
   const p = await playBoth(x0.doors.bag);

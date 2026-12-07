@@ -78,7 +78,7 @@ export default Object.freeze({
     { id: 'mb_axe_stump', x: 4, y: 4 }, { id: 'mb_cut_log_pile', x: 6, y: 4 },
     { id: 'mb_old_campfire', x: 17, y: 35 }, { id: 'mb_forager_basket', x: 18, y: 34 }, { id: 'mb_deer_bones', x: 14, y: 34 },
     { id: 'mb_hunter_snare', x: 15, y: 36 }, { id: 'mb_mossy_boulder', x: 20, y: 34 },
-    { id: 'mb_berry_bush', x: 57, y: 18 }, { id: 'mb_mushroom_ring', x: 42, y: 17 }, { id: 'mb_bird_nest', x: 54, y: 8 },
+    { id: 'mb_berry_bush', x: 57, y: 18 }, { id: 'mb_mushroom_ring', x: 41, y: 16 }, { id: 'mb_bird_nest', x: 54, y: 8 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 17], [11, 17], [11, 21], [7, 21]]),

@@ -59,7 +59,7 @@ function spanOf(book, id, clip, name) {
 }
 
 /**
- * @param {{book: object, timeline: object, foes: (u: number, t: number) => boolean}} o
+ * @param {{book: object, timeline: object, foes: (u: number, t: number) => boolean, motion?: (u: number) => (string|null)}} o
  *   book      the world's sprite book (core/book.js): clips, fps, frame counts
  *   timeline  the character's timeline (clientAt, upcoming, positionAt)
  *   foes      are units u and t on opposite sides (a cast at t is a blow)

@@ -41,7 +41,7 @@ export function weightOf(amount, hpMax) {
 
 /**
  * The chips of one landed blow, or null (a status tick throws none).
- * @param {{element?: string, dot?: boolean}} ev
+ * @param {{element?: string, dot?: boolean, key?: string, id?: string}} ev
  * @param {boolean} onHero  the struck unit is a hero
  * @returns {{tone: string, n: number, seed: number}|null}
  */

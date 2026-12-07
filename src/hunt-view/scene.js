@@ -534,6 +534,7 @@ export function createHuntScene(o) {
       const p = tl.positionAt(e.follow, now);
       return p ? { x: p.x, y: p.y } : null;   // not drawn this frame: its track's place
     };
+    /** @type {any[]} the shield, then each blow's effect or chip sprays (two shapes the backend draws apart) */
     const effects = shields;
     for (const e of fx) {
       if (now < e.start) continue;

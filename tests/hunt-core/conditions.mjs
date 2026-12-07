@@ -9,6 +9,7 @@
 //   join              and / or
 //   ally-subject      a heal slot on "the tank below 80%" heals the tank, never the lower mage; 85% = no heal
 //   consume-slot      an explicit eat slot replaces the eat-at default; a kind slot falls back when its item is gone
+//   saved-bar-untouched a bar whose moves are all another weapon's keeps its empty slot: the role's moves stand only on an empty ability lane
 //   attack-item       an area shot hits its whole footprint for ONE unit; an empty stack falls back to the next slot
 //   metrics-misc      target_is_boss, item_qty, effect_missing
 //   stop-rule         a stop rule ends the hunt `rule` only after holding forMs; a break resets the hold
@@ -496,6 +497,17 @@ const cases = {
     if (cast(M.cond.heroSlots([], 'mage').filter((r) => r.slot.action.id === 'arcane_barrier')) !== '') return 'the default Arcane Barrier fired at 95% HP';
     const start = M.cond.suggestedConditions({ type: 'ability', id: 'greater_mend' });
     return JSON.stringify(start) === JSON.stringify([c('ally_hp_pct', 'lt', M.AD.ABILITIES.greater_mend.whenBelowPct, 'lowest')]) ? null : 'a new Greater Mend slot starts with ' + JSON.stringify(start);
+  },
+  /* A SAVED BAR IS NEVER TOUCHED (Tyler, live 2026-12-06: a sword's last own move changed in Configure action came back in the next empty
+     slot, read as a spell added; 1175-saved-bar-untouched.sql is the view's half). The role's moves stand on a bar never saved, and only there. */
+  'saved-bar-untouched': (M) => {
+    const sword = (id) => M.AD.ABILITIES[id] && (M.AD.ABILITIES[id].universal || M.AD.ABILITIES[id].disciplines.includes('sword'));
+    const ids = (list) => M.cond.heroSlots(list, 'melee_dps', sword).map((r) => r.slot.action.id);
+    if (!ids([]).includes('power_strike')) return 'a bar never saved lost the role\'s moves: ' + ids([]).join();
+    const saved = [ab('fireball'), null, { action: { type: 'consume', id: 'salted_shrimp' }, conditions: [], join: 'and' }];
+    const got = ids(saved);
+    return got.some((id) => ['power_strike', 'turning_cut', 'rend'].includes(id))
+      ? 'a saved bar with no move of its weapon got the role\'s moves back in its empty slot: ' + got.join() : null;
   },
   /* ON / OFF AND IGNORED MONSTERS (Tyler 2026-10-19 Configure action; c23): a slot switched Off never fires (and still holds
      its lane: no role default stands in); a slot never fires while its hero fights a monster it ignores, never takes one as
@@ -1365,6 +1377,8 @@ const mutants = [
   /* QA pass 18 P2-8: the old 78% gate, which a Healer healing itself never reached */
   { name: '[alone rule] the Healer\'s default Green Sickness waits on 78% mana again (a lone Healer never casts it)', case: 'alone-rule-fires',
     edits: [['src/data/rule-subjects.js', "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 40 }]);", "subject: 'lowest' }, { metric: 'self_mana_pct', op: 'gte', value: 78 }]);"]] },
+  { name: 'a saved bar whose moves are all another weapon\'s gets the role\'s moves back in its empty slot (live 2026-12-06)', case: 'saved-bar-untouched',
+    edits: [['src/core/hunt/conditions.js', 'list.some((s) => s && !slotProblem(s) && LANE_OF', 'list.some((s) => keep(s) && LANE_OF']] },
   { name: 'the tank\'s default set holds Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',
     edits: [['src/data/rule-subjects.js', "  tank: Object.freeze([slot('challenge'), slot('power_strike')]),", "  tank: Object.freeze([slot('challenge'), NO_STORE('flame_strike'), slot('power_strike')]),"], NO_STORE_ROW] },
   { name: 'a sword alone casts Flame Strike again, with no store rune (struck from minute one)', case: 'starter-bar-fires',

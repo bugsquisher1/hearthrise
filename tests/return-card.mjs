@@ -15,7 +15,7 @@
 //   RC-7  the table: a hero a row (name, Level before and after, gold), the party's total for two or more; the best find is the dearest
 //   RC-8  can they hunt now and for how long: still hunting (the stamina the first runs out of), every hero out (when the last is full: Rest),
 //         every hero able (for how long), some of each
-//   RC-9  the one press: Carry on while the plan sends a hero, Rest while every hero is out of stamina, else the first hero's own next move
+//   RC-9  the one press: Rest while every hero is out of stamina, else Carry on while the plan sends a hero, else the first hero's own next move
 //   RC-10 TAMSIN PAID WHILE AWAY (Tyler 2026-12-07: four Rat King tallies paid, tally_pay 4,700 gp each, and nothing told him): the pays at or after
 //         each hero's stamp are one line for the party, the tasks once and the gold summed; an older pay and a pay told twice are not counted
 //   RC-11 her pay to several heroes at once is ONE toast for the party with the gold summed (src/data/alerts.js `merge`)
@@ -144,7 +144,8 @@ const hero = (slot, o = {}) => {
 /* RC-9 */
 {
   const list = [line(0, 'Hale', {}), line(1, 'Yeva', {})];
-  check('RC-9', leadOf(list, true, { rest: true }).act === 'away-carry', 'Carry on while the plan sends a hero');
+  check('RC-9', leadOf(list, true, { rest: false }).act === 'away-carry', 'Carry on while the plan sends a hero who can hunt');
+  check('RC-9', leadOf(list, true, { rest: true }).act === 'away-ok', 'Rest while every hero is out of stamina, whatever the plan would send for minutes');
   const rest = leadOf(list, false, { rest: true });
   check('RC-9', rest.act === 'away-ok' && rest.label === 'Rest', 'Rest while every hero is out of stamina');
   const go = leadOf(list, false, { rest: false });

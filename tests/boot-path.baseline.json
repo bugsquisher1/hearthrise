@@ -548,6 +548,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "lane/ux-first-screen-2: Chat small on the first screen (src/shell/widgets/chat-peek.js, its HUD row and CSS), the Menu's Character list and Sign out (launcher.js, shell-windows.js MENU_ACCOUNT), the welcome back card's party lines (src/shell/away-party.js: store bill, one Talent line, the fold)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135335,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/ux-first-screen-2: the return card as one results screen (src/shell/away-party.js: what ended, the table, can they hunt now, Tamsin's pay; away.js one press, Details), the tab left open (alerts.js attend, boot.js focus), the hunt page's Wear upgrades, Tamsin's Paid list"
       }
     ],
     "town": [
@@ -1758,6 +1766,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "lane/ux-first-screen-2: Chat small on the first screen (src/shell/widgets/chat-peek.js, its HUD row and CSS), the Menu's Character list and Sign out (launcher.js, shell-windows.js MENU_ACCOUNT), the welcome back card's party lines (src/shell/away-party.js: store bill, one Talent line, the fold)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 814379,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/ux-first-screen-2: the return card as one results screen (src/shell/away-party.js: what ended, the table, can they hunt now, Tamsin's pay; away.js one press, Details), the tab left open (alerts.js attend, boot.js focus), the hunt page's Wear upgrades, Tamsin's Paid list"
       }
     ]
   }

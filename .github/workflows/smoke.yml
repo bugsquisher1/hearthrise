@@ -6045,7 +6045,7 @@ jobs:
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
       # tests/return-card.mjs
-      - name: Return card - the party's store bill, one Talent line, the heroes folded
+      - name: Return card - one results screen, one press, the party's lines once
         if: ${{ !cancelled() }}
         run: |
           node tests/return-card.mjs

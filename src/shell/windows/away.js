@@ -208,7 +208,7 @@ function heroRow(ctx) {
     + '<div class="haway-acts"><button type="button" class="hh-tool" data-hs-act="away-go"></button>'
     + '<button type="button" class="hh-tool" data-hs-act="away-bless" hidden></button></div>'
     /* stamina short: the loops that use none, each a press (awayBlockOf `rest`) */
-    + '<div class="haway-rest" hidden><p class="haway-rest-head"></p><div class="haway-acts haway-rest-go"></div></div>'
+    + '<div class="haway-rest" hidden><div class="haway-acts haway-rest-go"></div></div>'
     + '<p class="hh-intent-msg haway-msg" role="status" aria-live="polite"></p></li>');
 }
 
@@ -217,13 +217,14 @@ const levelCell = (r) => (r.from === null || r.to === null ? '' : r.from === r.t
 const goldCell = (v) => (v === null ? '' : (v < 0 ? '−' : '+') + gold(Math.abs(v)));
 
 /**
- * THE CARD'S ONE PRESS (Tyler 2026-12-07: "ONE primary next action"): Carry on while the server's plan sends a hero; Rest (the card read, the
- * heroes rest in town) while every hero is out of stamina; else the first line's own next move (Hunt again, the next ground, its summary).
+ * THE CARD'S ONE PRESS (Tyler 2026-12-07: "ONE primary next action"): Rest (the card read, the heroes rest in town) while every hero is out of
+ * stamina, whatever a plan would send for minutes; else Carry on while the server's plan sends a hero; else the first line's own next move
+ * (Hunt again, the next ground, its summary).
  * Pure: { act, a?, label? }.
  */
 export function leadOf(list, carry, next) {
-  if (carry) return { act: 'away-carry' };
   if (next && next.rest) return { act: 'away-ok', label: t('away.lead_rest') };
+  if (carry) return { act: 'away-carry' };
   return list.length ? { act: 'away-go', a: list[0] } : { act: 'away-ok', label: t('away.card_ok') };
 }
 
@@ -327,7 +328,7 @@ renderAway.patch = function patchAway(body, ctx) {
       prop(bless, 'hidden', !b.bless);
       const rest = li.querySelector('.haway-rest');
       prop(rest, 'hidden', !b.rest);
-      text(rest.querySelector('.haway-rest-head'), b.rest ? b.rest.head : '');
+      /* the loops that use no stamina are presses alone: the sentence that explained them is the hunt summary's (Tyler 2026-12-07: no mechanic explained on a results card) */
       rows(rest.querySelector('.haway-rest-go'), b.rest ? b.rest.loops : [], {
         key: (l) => l.go,
         build: () => { const btn = element(ctx.doc, '<button type="button" class="hh-tool" data-hs-act="away-free"></button>'); btn.setAttribute('data-alert', a.key); return btn; },

@@ -115,7 +115,8 @@ const openWins = (page) => page.evaluate(() => Array.from(document.querySelector
    start and Esc passes it by (window-manager.js onEscape), so it stays: the loop ends when it is all that is left. */
 async function closeAll(page) {
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });   // a caret in Chat's field would take the next key
-  for (let i = 0; i < 5 && (await openWins(page)).some((w) => w !== 'chat'); i++) {
+  /* every window, Chat too: a new account's Chat starts small (8b.4), so an open one is the player's own, which Esc closes (window-manager.js) */
+  for (let i = 0; i < 5 && (await openWins(page)).length; i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(170);

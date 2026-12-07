@@ -149,9 +149,8 @@
 .haway-best-name b { font-size: var(--t-small); font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .haway-why { margin: 0 2px 2px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 .haway-when { margin: 0 2px 2px; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
-.haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-rest-head:empty, .haway-acts:not(:has(> :not([hidden]))) { display: none; }
+.haway [hidden], .haway > :empty, .haway-hero > p:empty:not(.hh-intent-msg), .haway-acts:not(:has(> :not([hidden]))) { display: none; }
 .haway-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 6px 2px 0; }
-.haway-rest-head { margin: 8px 2px 0; font-size: var(--t-micro); line-height: 1.4; color: var(--ink-2); }
 /* in the card's flow under their press, never stuck over it (QA pass 11 B); the press brings its answer into view (away.js showAnswer) */
 .haway .hh-intent-msg:not(:empty) { position: static; }
 /* in view while a long card scrolls (QA pass 10), as the summary's foot is */

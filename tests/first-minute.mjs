@@ -73,7 +73,7 @@ const csOf = (sec, extra = {}) => Object.assign({ slot: 0, status: 'open', read:
   const a = at(1, 0, 100), b = at(3, 50, 100), c = at(5, 0, 100);
   check('FM-3 four Level steps to the Level 5 end', a && a.pips === 4 && a.on === 0 && a.end === 'Lv 5', a);
   check('FM-3 Level 3 half way fills two and a half', b && Math.abs(b.on - 2.5) < 1e-9, b);
-  check('FM-3 Level 5 is the end, full', c && c.on === 4, c);
+  check('FM-3 at the Level 5 end the strip goes', c === null, c);
   check('FM-3 no Level read, no strip', groundSteps(csOf({}), FIRST_HUNT) === null, null);
   check('FM-3 a scale ground with no danger read, no strip', groundSteps(csOf({}), 'meadowbrook_thicket') === null, null);
 }

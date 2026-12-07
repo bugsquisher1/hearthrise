@@ -168,7 +168,8 @@ export function groundSteps(cs, hunt) {
   const g = HUNT_GROUNDS[hunt], ends = g && Number.isInteger(g.endsAtLevel) ? g.endsAtLevel : null;
   if (ends) {
     const lv = levelOf(cs);
-    if (!lv) return null;
+    /* past its end (a hero hunting on at the Level, a party's higher seat) there is no line left to show */
+    if (!lv || lv.level >= ends) return null;
     const pips = ends - 1, on = Math.max(0, Math.min(pips, lv.level - 1 + (lv.level < ends ? lv.into / lv.need : 0)));
     return { pips, on, end: t('hud.steps_level', { n: ends }), words: t('hud.steps_level_aria', { n: ends, at: lv.level }) };
   }

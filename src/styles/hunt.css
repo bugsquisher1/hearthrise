@@ -67,12 +67,14 @@
 .ht-clock, .ht-fee { font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); font-size: var(--t-micro); white-space: nowrap; padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--steel-sep); }
 /* THE SEATS TO COME (party-panel.js recruitRows): dim until the Level, then lit */
 .hp-recruits { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.hp-recruits[hidden] { display: none; }
 .hp-recruit { display: flex; align-items: center; gap: 6px; font-size: var(--t-micro); color: var(--ink-2); opacity: .7; }
 .hp-recruit .hp-portrait { width: 16px; height: 16px; border: 1px dashed var(--steel-sep); }
 .hp-recruit.is-ready { opacity: 1; color: var(--gold-2); }
 /* THE FIRST MINUTE (hunt-topbar.js): the held task in one line, and the ground's steps to its end as pips with the end marked */
 .ht-task { font-size: var(--t-micro); color: var(--ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
 .ht-steps { display: inline-flex; align-items: center; gap: 4px; }
+.ht-steps[hidden] { display: none; }
 .ht-pips { display: inline-flex; gap: 2px; }
 .ht-pips > i { display: block; width: 8px; height: 8px; background: var(--steel-sep); }
 .ht-pips > i.is-on { background: var(--gold); }

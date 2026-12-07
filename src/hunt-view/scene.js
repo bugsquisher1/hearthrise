@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/hunt-view/scene.js — THE LIVE HUNT, ONE FRAME AT A TIME (parity VW-*, FX-*).
 //
-// PURE (but liveSceneOf, which keeps each character's one scene: S5). The character's timeline (timeline.js: the server's track and events)
+// PURE (each character's one scene is kept by liveSceneOf: S5, live-scene.js). The character's timeline (timeline.js: the server's track and events)
 // plus the snapshot sections (hunt, party: REPLACED by every envelope) go in;
 // out comes the state src/world/core/compose.js draws: the viewed hero, every
 // other unit, the floating numbers, the effects and the bleed badges.
@@ -19,7 +19,7 @@
 //   S3 numbers are the server's: HP and mana bars read the snapshot sections,
 //      never a tally of the events; a float is only ever the event's own number.
 //   S4 bounded: at most MAX_FX effects and MAX_FLOATS floats live at once.
-//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf): the scene remembers what it
+//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf, live-scene.js): the scene remembers what it
 //      has played (deaths, bleed stacks, effects), and a World pane is remounted on
 //      every switch of the viewed character, so the scene is the character's, never
 //      the pane's (Andy 10-21: "tab away to another character while monsters are
@@ -49,12 +49,12 @@
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, healFxOf } from '../data/hunt-vfx.js';
-import { STANCE, SKILL_MOTION, ENGAGED_MS } from '../data/hunt-motion.js';
+import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
 import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
-import { idleFrame, facingOf } from './scene-pose.js';
+import { idleFrame, facingOf, aimSide, guardPose } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
@@ -65,6 +65,7 @@ import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
 import { aimsOf, weightOf, chipsOf, spin, deathFx } from './combat-juice.js';
+import { liveScenes } from './live-scene.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
@@ -361,13 +362,10 @@ export function createHuntScene(o) {
       if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
     }
     let { dir, diag } = facingOf(hx, hy);
-    /* S13 HOW A HERO STANDS IN A FIGHT (hunt-motion.js): an aim-only shooter looses only on the facings its clip raises
-       the bow on, turned to the side its foe is on; a guard holder holds its guard frame while engaged and not swinging. */
+    /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */
     const stance = hero ? STANCE[id] || null : null;
     if (stance && stance.aim && (act || (!p.moving && hook.next(u)))) {
-      /* the cardinal nearest its foe when the clip raises the bow there, else the side the foe is on */
-      const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;
-      const side = card && stance.aim.includes(card) ? card : hx > 0 ? 'e' : hx < 0 ? 'w' : aimed.get(u) || 'e';
+      const side = aimSide(stance.aim, hx, hy, aimed.get(u));
       aimed.set(u, side);
       if (stance.aim.includes(side)) { dir = side; diag = null; }
     }
@@ -414,15 +412,9 @@ export function createHuntScene(o) {
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     else if (!shot && !under && !p.moving && stance && stance.guard) {
-      const g = stance.guard[dir], was = hook.last(u);
-      const engaged = !!hook.next(u) || (!!was && now >= was.at && now - was.at < ENGAGED_MS);
-      /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2).
-         A sprite with a drawn `guard` clip raises its shield through it after a blow and holds the last frame. */
-      const gn = !diag && clips.guard && clips.guard.dirs && clips.guard.dirs[dir] ? book.frames(id, 'guard', dir) : 0;
-      if (engaged && gn > 0) {
-        const fps = clips.guard.fps || 10;
-        anim = 'guard'; frame = was && now >= was.at ? Math.min(gn - 1, Math.floor(((now - was.at) * fps) / 1000)) : gn - 1;
-      } else if (engaged && !diag && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; }
+      /* a guard holder holds its guard frame while engaged and not swinging */
+      const pose = guardPose(stance.guard, { dir, diag, clips, frames: (a, d) => book.frames(id, a, d), next: hook.next(u), was: hook.last(u), now });
+      if (pose) ({ anim, frame } = pose);
     }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
@@ -600,30 +592,5 @@ export function createHuntScene(o) {
   };
 }
 
-/* S5: CharacterSession -> { key, scene, off }. Weak: a closed character takes its scene with it. */
-const SCENES = new WeakMap();
-
-/**
- * THE CHARACTER'S ONE LIVE SCENE for the hunt `key` names (its map and session): made on the first
- * view, subscribed to the character's timeline from then on, and handed to every World pane that shows
- * the character, so a switch away and back keeps every death, bleed stack and effect it played (S5).
- * A new key (another hunt) replaces it.
- * @param {object} cs  a CharacterSession
- * @param {{key: string, book: object, peers?: () => object[]}} o
- */
-export function liveSceneOf(cs, o) {
-  const had = SCENES.get(cs);
-  if (had && had.key === o.key) return had.scene;
-  endLiveScene(cs);
-  const scene = createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) });
-  SCENES.set(cs, { key: o.key, scene, off: cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now())) });
-  return scene;
-}
-
-/** The character's hunt is over (or shows no live scene): its scene stops listening and is forgotten. */
-export function endLiveScene(cs) {
-  const had = cs && SCENES.get(cs);
-  if (!had) return;
-  had.off();
-  SCENES.delete(cs);
-}
+/* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
+export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) }));

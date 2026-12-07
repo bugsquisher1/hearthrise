@@ -12,8 +12,16 @@ assembled 2026-12-07 by the backend-architect lane. Order derived by `node tools
 | 3 | origin/lane/art-gen-2026-12-05 (c154340e49) | none | none: map props are in `map.js`, the edge ships only `*.grid.js`, and no grid moved |
 | 4 | origin/lane/ux-reveal (a9a3513de1) | none | none |
 | 5 | origin/lane/prep-bar-tally (8f5153ee6e) | 1181-prep-bar-one-rule.sql, 1182-tally-decline-remembered.sql (S-84) | none |
+| 6 | origin/lane/ux-next-step (561b726f21) | none | none |
+| 7 | origin/lane/ux-first-screen-2 (c71937f85f, on ux-reveal) | none | none |
+| 8 | origin/lane/first-minute (d4414862a7) | none | none |
+| 9 | origin/lane/house-clarity (abee48822b) | none | none |
+| 10 | origin/lane/party-next-choice (e8e78e3762) | none | none |
+| 11 | origin/lane/combat-anim-art (e57b237492, contains lane/combat-actions) | none | none (hunt-view and data the edge does not ship) |
 
-No renumbering: 1181 and 1182 are one and two past main's 1180.
+Items 6-11 added on the Coordinator's word (a new player starts tomorrow). The art-gen lane is pinned at c154340e49: its later
+Manor/Keep home-map commits (dde95f96b4..a9b4c5ed10) are held and in none of the merged branches (`git branch -r --contains dde95f96b4`).
+No renumbering: 1181 and 1182 are one and two past main's 1180; items 6-11 add no migration.
 
 ## Conflicts and how each was resolved
 
@@ -26,7 +34,18 @@ No renumbering: 1181 and 1182 are one and two past main's 1180.
 | `assets/world/atlas-{ford,muster,sewer,vfx}.*` | rebuilt by `node tools/world-art/build.mjs --set <s>`; `build.mjs --check` exit 0, 47 sets |
 | `src/app/game-modules.js` | `node tests/module-preload.mjs --write` |
 | `tests/boot-path.baseline.json` (every merge) | the set's rows kept, then `node tools/build-site.mjs --boot-path-raise "<lane>"`: one row per merged lane |
-| `.github/workflows/smoke.yml`, `tests/ci-shape.baseline.json` (auto-merged) | `node tests/ci-shape.mjs` exit 0 on the merged tree |
+| `.github/workflows/smoke.yml`, `tests/ci-shape.baseline.json` | first-minute and ux-first-screen-2 each added a step in one place: both kept, then `node tests/ci-shape.mjs --write` (exit 0) |
+| `src/data/hunt-vfx.js` (combat-anim-art) | union again: art-gen's sparks, crit and boss plus combat-anim's `skill` trails and `HEAL_FX`/`healFxOf`; `effectIds()` lists every table |
+| `src/hunt-view/scene.js` (combat-anim-art) | imports union; one hit-effect rule: ability row, a boss's blow, element, a skill's trail, then crit or role |
+
+## Reds the merges caused, fixed here
+
+| Red | Cause | Fix |
+|---|---|---|
+| `tests/honor-window.mjs` HP-1 (exit 1) | ux-reveal's Path hides Leaderboards until Mosslight; the fixture hero is under it | the stub serves `showEveryWindow`, as the other window suites do; `--mutate` 11/11 |
+| `tests/client-module-size.mjs` MS-1 scene.js 629, launcher-coach.js 607 | combat-anim-art (+30) on the atmosphere/art-gen lines; ux-next-step (+7) | split by job: `scene-pose.js` aimSide/guardPose (S13), `live-scene.js` liveScenes (S5, scene.js still exports liveSceneOf so world-boot's import and its layering entry stand), `coach-rest.js` restsNow/readMs (re-exported by launcher-coach.js); five mutants retargeted to the new files |
+| `tests/mutant-anchors.mjs` tally-window "keeps its box" | first-minute added `inBar` to tally-hud.js's quiet rule | anchor follows the line |
+| `tests/hunt-carry-race.mjs` R11 (pg17, flaky) | the test's expectation (below) | test-only fix |
 
 ## S-84 check (13-security-list.md row S-84 against the landed 1182)
 
@@ -45,7 +64,7 @@ engine role; `hr_tally_ask_answer` is `authenticated` only (as 1177).
 
 ## Edge point
 
-None. `node tools/pack-edge.mjs --hash` on this branch (exit 0):
+None. `node tools/pack-edge.mjs --hash` on this branch, re-measured after items 6-11 (exit 0):
 - hr-accrue `d2ff721d132b8cd8bbb094abe5cc5006e120d082669d056f65237d7e4e3bff8e` (equal to the live payload: no deploy is needed;
   a deploy would be a no-op)
 - bug-report-bridge `33ffcdc01151a90db9020abbb52fcf19e097fe365f4fcc286b7f3d273ca74b0d`

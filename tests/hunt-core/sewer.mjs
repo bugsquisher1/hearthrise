@@ -2502,7 +2502,7 @@ const mutants = [
       ['src/shell/launcher-coach.js', "have.getAttribute('data-coach') !== key", "have.getAttribute('data-tutorial') !== key"],
       ['src/shell/launcher-coach.js', "have.getAttribute('data-coach') === key", "have.getAttribute('data-tutorial') === key"]] },
   { name: 'Cash in folds to its bare title in a hunt', case: 'coach-rests-in-a-hunt',
-    edits: [['src/shell/launcher-coach.js', '  if (card.holdOpen) return false;\n', '']] },
+    edits: [['src/shell/coach-rest.js', '  if (card.holdOpen) return false;\n', '']] },
   { name: 'the coach never rests in a hunt', case: 'coach-rests-in-a-hunt',
     edits: [['src/shell/launcher-coach.js', "return card ? coachHtml(cs, card, false, !!hunting && restsNow(ctx, card), keylessOn(ctx)) : '';", "return card ? coachHtml(cs, card) : '';"]] },
   { name: 'the first hunt\'s lessons wall Cash in again', case: 'first-hour-never-walls',

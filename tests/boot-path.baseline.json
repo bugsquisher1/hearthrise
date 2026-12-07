@@ -596,6 +596,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/first-minute merged (a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136172,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/house-clarity merged (Upgrade House shows only the next size, room buttons say Upgrade Room / Build Room)"
       }
     ],
     "town": [
@@ -1830,6 +1838,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/first-minute merged (a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 829239,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/house-clarity merged (Upgrade House shows only the next size, room buttons say Upgrade Room / Build Room)"
       }
     ]
   }

@@ -9,6 +9,7 @@
 //            workers measure ~4-8); a test never measured that sizes workers by cpus() / availableParallelism() in its own file takes
 //            every slot. A test takes min(weight, jobs) slots.
 //   alone    a test last seen writing inside the repo (a sibling reading that file would read the plant): nothing runs beside it
+//   memory   no test starts beside a running one while the PC has under MIN_FREE_MB free (six lanes run out of memory before cores)
 // What a test needs is read from its source and the static closure of its relative imports, and from what its last traced run did
 // (tools/lib/test-verdicts.mjs profile). The heaviest, then the longest known run start first.
 // A test that outlives its budget is killed with every process under it (Chromium included: spawnSync's timeout killed only node).
@@ -18,13 +19,18 @@
 // ci-step: client-guards | Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
 // ci-run: node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
 import { spawn, spawnSync } from 'node:child_process';
-import { availableParallelism } from 'node:os';
+import { availableParallelism, freemem } from 'node:os';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname, resolve, relative, sep } from 'node:path';
 import { isMain } from '../../tests/_is-main.mjs';
 
 export const defaultJobs = (cores = availableParallelism()) => Math.max(1, Math.min(4, Math.floor(cores / 4)));
 export const capsFor = (jobs) => ({ browser: Math.max(1, Math.floor(jobs / 2)), db: Math.max(1, Math.floor(jobs / 2)) });
+/* MEMORY, not cores, is what six lanes run out of first: one src/shell lane's shortlist peaked at 2.2 GB one at a time and 4.8 GB four at
+   a time (2026-12-07), on a 31 GB PC with ~6 GB free. No test starts beside another while less than this is free; Windows pages, it never
+   refuses, and a paging PC slows every lane at once. */
+export const MIN_FREE_MB = 2048;
+const roomy = () => freemem() / 1048576 >= MIN_FREE_MB;
 
 // ── what a test needs ──────────────────────────────────────────────────────────────────────────────
 const BROWSER = /from\s*['"]playwright(?:-core)?['"]|import\(\s*['"]playwright(?:-core)?['"]|_chrome\.mjs['"]|\bleaseBrowser\(|\bchromium\.launch/;
@@ -83,7 +89,7 @@ export function fits(it, running, { jobs, caps }) {
  * Runs `items` (each { name, kind, weight, alone, ms }) through `start(item) → Promise<result>`, in `jobs` slots within `caps`, in
  * order(); `onDone(item, result)` as each ends. Resolves to Map(name → result). A failed item never stops the pool.
  */
-export function runPool(items, { jobs, caps = capsFor(jobs), start, onDone = () => {}, byName = jobs === 1 }) {
+export function runPool(items, { jobs, caps = capsFor(jobs), start, onDone = () => {}, byName = jobs === 1, roomFor = roomy }) {
   /* jobs=1 is the run before the pool: one at a time, in name order */
   const queue = byName ? [...items].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)) : order(items, jobs);
   const running = [];
@@ -92,6 +98,7 @@ export function runPool(items, { jobs, caps = capsFor(jobs), start, onDone = () 
     const pump = () => {
       for (let i = 0; i < queue.length;) {
         const it = queue[i];
+        if (running.length && !roomFor()) break;   // the PC is short of memory: what runs ends first (one test may always run)
         if (fits(it, running, { jobs, caps })) {
           queue.splice(i, 1);
           running.push(it);
@@ -153,7 +160,7 @@ async function simulate(items, opts, impl) {
   const running = new Set();
   const truth = new Map(items.map((x) => [x.name, x]));     // what each test really needs, whatever the pool was told
   const peak = { all: 0, slots: 0, browser: 0, db: 0, aloneBeside: 0 };
-  const results = await impl.runPool(items, { ...opts, start: (seen) => new Promise((r) => {
+  const results = await impl.runPool(items, { roomFor: () => true, ...opts, start: (seen) => new Promise((r) => {
     const it = truth.get(seen.name);
     running.add(it);
     log.push(it.name);
@@ -177,7 +184,9 @@ async function selftest() {
     const four = await simulate(MIX, { jobs: 4, caps: impl.capsFor(4) }, impl);
     const one = await simulate([mk('a', 'plain', 1), mk('b', 'browser', 2), mk('c', 'db', 3)].map((x, i) => ({ ...x, name: `z${i}${x.name}` })), { jobs: 1, caps: impl.capsFor(1) }, impl);
     const lpt = await simulate([mk('s1', 'plain', 2), mk('s2', 'plain', 2), mk('long', 'plain', 9), mk('new', 'plain', 4, { ms: null })], { jobs: 2, caps: impl.capsFor(2) }, impl);
+    const short = await simulate([mk('m1'), mk('m2'), mk('m3')], { jobs: 4, caps: impl.capsFor(4), roomFor: () => false }, impl);
     return [
+      [short.peak.all === 1 && short.results.size === 3, 'short of memory (under MIN_FREE_MB free), nothing starts beside a running test, and the run still ends'],
       [four.peak.all <= 4 && four.peak.all >= 3, `at most jobs (4) at once, and the pool fills (peak ${four.peak.all})`],
       [four.peak.slots <= 4, `a test takes the cores it keeps busy: the slots in use never pass jobs (peak ${four.peak.slots}; h3 keeps 3 busy)`],
       [four.peak.browser <= 2 && four.peak.db <= 2, `at most jobs/2 browsers and jobs/2 PGlite boots at once (peaks ${four.peak.browser}, ${four.peak.db})`],
@@ -227,6 +236,7 @@ async function selftest() {
     ['an alone test runs beside others', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, alone: false })), o) }],
     ['a test\'s cores are ignored (every test one slot)', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, weight: 1 })), o) }],
     ['jobs is ignored', { ...real, runPool: (i, o) => runPool(i, { ...o, jobs: 99 }) }],
+    ['free memory is ignored', { ...real, runPool: (i, o) => runPool(i, { ...o, roomFor: () => true }) }],
     ['the longest known run does not start first', { ...real, runPool: (i, o) => runPool(i.map((x) => ({ ...x, ms: 1 })), o) }],
     ['a red stops the pool', { ...real, runPool: (i, o) => { let red = false;
       return runPool(i, { ...o, start: (it) => (red ? { skipped: true } : o.start(it).then((r) => { red ||= r.status !== 0; return r; })) })

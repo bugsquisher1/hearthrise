@@ -1742,6 +1742,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "storytelling scene rows on four ground maps and 51 new kit ids in region-kits.js (lane/art-gen 2026-12-07)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 811796,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "round-2 edge scenes on four grounds and 43 round-3 kit ids in region-kits.js (lane/art-gen 2026-12-07)"
       }
     ]
   }

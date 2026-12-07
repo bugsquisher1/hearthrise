@@ -1,0 +1,35 @@
+{
+  "id": "uc_iron_gate_fallen",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "uc_iron_gate_fallen.png",
+  "frame": [
+    52,
+    52
+  ],
+  "anchor_px": [
+    26,
+    51
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "f53618ef-4152-4cef-8c79-e4fa8e452d00",
+    "name": "S1 uc_iron_gate_fallen (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object f53618ef-4152-4cef-8c79-e4fa8e452d00 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

@@ -54,7 +54,16 @@ export default Object.freeze({
     {"id":"mh_sacks","x":2,"y":18},
     {"id":"mh_chopping_block","x":6,"y":18},
     {"id":"mh_vigil_bedrolls","x":4,"y":17},
-    {"id":"mh_yoke_dropped","x":8,"y":22}
+    {"id":"mh_yoke_dropped","x":8,"y":22},
+    /* SCENES (lane/art-gen 2026-12-07): the drovers' camp at the turnout, what the stopped train shed along the road's south verge, the
+       sign and the axle by the broken bridge, and the coal runners' things up the hill path */
+    { id: 'ox_drover_camp', x: 5, y: 26 }, { id: 'ox_feed_sacks', x: 4, y: 27 }, { id: 'ox_watch_brazier', x: 6, y: 27 }, { id: 'ox_mile_stone', x: 3, y: 25 },
+    { id: 'ox_spilled_ore', x: 11, y: 23 }, { id: 'ox_yoke_broken', x: 12, y: 23 }, { id: 'ox_wheel_chocks', x: 20, y: 23 },
+    { id: 'ox_tarp_crates', x: 24, y: 23 }, { id: 'ox_dropped_harness', x: 26, y: 23 }, { id: 'ox_spare_wheel', x: 30, y: 21 },
+    { id: 'ox_drovers_sign', x: 43, y: 24 }, { id: 'ox_wagon_axle', x: 44, y: 25 },
+    { id: 'ox_coal_runners_sled', x: 40, y: 3 }, { id: 'ox_ore_basket_pile', x: 41, y: 3 }, { id: 'ox_wayside_shrine', x: 25, y: 1 },
+    { id: 'ox_carved_waymark', x: 27, y: 1 }, { id: 'ox_rock_with_moss', x: 15, y: 3 }, { id: 'ox_drover_whip_lantern', x: 13, y: 2 },
+    { id: 'ox_tumbled_load', x: 33, y: 23 }, { id: 'ox_broken_crate_planks', x: 34, y: 23 },
   ],
   "buildings": [],
   "path": [[1,20],[3,20],[3,22],[1,22]],
@@ -62,5 +71,5 @@ export default Object.freeze({
   "stations": {},
   "exits": [{"x":0,"y":21,"to":"town_common"}],
   "start": [1,21],
-  "maskHash": "32faf315"
+  "maskHash": "8ce174d3"
 });

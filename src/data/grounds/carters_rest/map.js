@@ -71,7 +71,14 @@ export default Object.freeze({
     {"id":"mh_ore_dropped","x":27,"y":15},
     {"id":"mh_sack_spilt","x":24,"y":17},
     {"id":"mh_kegs","x":37,"y":25},
-    {"id":"mh_kegs","x":38,"y":26}
+    {"id":"mh_kegs","x":38,"y":26},
+    /* SCENES (lane/art-gen 2026-12-07): the inn yard along the road's south edge: the stable end (kegs, the mounting block, hay and hops,
+       the yard table, the lantern), and the kitchen and cellar end (woodpile, trough, a spare coach wheel, scraps, the cask, the mash
+       tub and the bottle crate) */
+    { id: 'cr_ale_kegs_yard', x: 5, y: 40 }, { id: 'cr_mounting_block', x: 8, y: 40 }, { id: 'cr_stable_hay_fork', x: 11, y: 40 },
+    { id: 'cr_hop_sacks', x: 12, y: 40 }, { id: 'cr_bench_table_yard', x: 16, y: 40 }, { id: 'cr_lantern_post_inn', x: 20, y: 40 },
+    { id: 'cr_woodpile_axe', x: 40, y: 40 }, { id: 'cr_horse_trough', x: 43, y: 40 }, { id: 'cr_coach_wheel', x: 45, y: 40 },
+    { id: 'cr_kitchen_scraps', x: 50, y: 40 }, { id: 'cr_cellar_cask', x: 54, y: 40 }, { id: 'cr_brew_mash_tub', x: 56, y: 40 }, { id: 'cr_bottle_crate', x: 57, y: 40 },
   ],
   "buildings": [],
   "path": [[26,38],[30,38],[30,39],[26,39]],
@@ -79,5 +86,5 @@ export default Object.freeze({
   "stations": {},
   "exits": [{"x":0,"y":38,"to":"town_common"}],
   "start": [28,38],
-  "maskHash": "b089f66e"
+  "maskHash": "32923555"
 });

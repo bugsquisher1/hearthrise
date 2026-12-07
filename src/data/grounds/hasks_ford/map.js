@@ -11,7 +11,7 @@
 // ART: IMPORTED (lane/a-import-ford-art, 2026-11-10, from origin/lane/b-hasks-ford-art). The painted ground `hasks_ford_ground` and
 // this ground's two signature pieces (hf_toll_stone, hf_ford_marker) are the set `ford`; the 14 hf_ kit props and the four bodies
 // are the set `march` (src/data/world/region-kits.js barrow_march). The hf_ props stand on the tiles the art lane's grid gave
-// them, so the mask hash is the old lane's 784610bf again (the fixtures block a step; pull tiles and pack rings were checked
+// them, so the mask hash is the old lane's d398e788 again (the fixtures block a step; pull tiles and pack rings were checked
 // clear of them on 10-29). The six oaks were gather nodes until the nodes were cut (2026-11-29);
 // they stand as scenery.
 //
@@ -63,6 +63,7 @@ export default Object.freeze({
     { id: 'hf_ferry_bell', x: 26, y: 24 }, { id: 'hf_toll_table', x: 27, y: 24 }, { id: 'hf_rope_post', x: 35, y: 24 },
     { id: 'hf_washed_cart', x: 23, y: 19 }, { id: 'hf_driftwood_pile', x: 23, y: 20 }, { id: 'hf_fish_weir', x: 36, y: 20 }, { id: 'hf_soldier_pack_bank', x: 25, y: 19 },
     { id: 'hf_stone_cairn_marker', x: 4, y: 26 },
+    { id: 'hf_oar_rack', x: 28, y: 24 }, { id: 'hf_patched_coracle', x: 35, y: 19 }, { id: 'hf_eel_bucket', x: 34, y: 19 }, { id: 'hf_mud_boots', x: 33, y: 20 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[4, 29], [12, 29], [12, 31], [4, 31]]),
@@ -77,5 +78,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 30, to: 'town_common' }]),
   start: Object.freeze([1, 30]),
-  maskHash: '784610bf',
+  maskHash: 'd398e788',
 });

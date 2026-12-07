@@ -27,7 +27,7 @@ export default Object.freeze({
     { id: 'crates', x: 9, y: 3 }, { id: 'barrel_stack', x: 15, y: 3 }, { id: 'sack_tall', x: 16, y: 3 },
     { id: 'flour_sack', x: 17, y: 3 }, { id: 'cart_wheel', x: 20, y: 3 }, { id: 'millstone', x: 19, y: 4 },
     { id: 'straw', x: 5, y: 4 }, { id: 'grain_spill', x: 9, y: 4 }, { id: 'grain_spill', x: 16, y: 4 },
-    { id: 'chest', x: 21, y: 4 }, { id: 'candle', x: 20, y: 4 },
+    { id: 'chest', x: 21, y: 3 }, { id: 'candle', x: 20, y: 4 },
     /* the west corner: the drain the rats come up from (the way down to the Sewer) */
     { id: 'floor_grate', x: 4, y: 8 }, { id: 'barrel_broken', x: 3, y: 6 }, { id: 'straw', x: 3, y: 9 },
     { id: 'bone_pile', x: 4, y: 10 }, { id: 'skull', x: 5, y: 11 }, { id: 'mushrooms', x: 3, y: 11 },
@@ -54,5 +54,5 @@ export default Object.freeze({
   /* The room the camera shows whole when the stage is big enough (tiles x, y, w, h):
      the floor from wall to wall, the north wall's face and the south wall. */
   frame: Object.freeze([3, 1, 19, 11]),
-  maskHash: '54d9987a',
+  maskHash: '487218d2',
 });

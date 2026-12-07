@@ -26,6 +26,8 @@
 //   DR-5  IT GATHERS WHERE LITTER GATHERS (a fixture map): an `edge`, `wallrow`, `shore`, `corner`, `lane`, `open` or `wall` row lays
 //         only on cells that are so, a `box` and a `near` row only inside them, and a scatter is CLUSTERED (its pieces' mean nearest
 //         neighbour is well under a uniform scatter's)
+//   DR-7  OPEN GROUND STAYS BARE AND PROPS GATHER: laid pieces a hundred walkable cells at most MAX_PER_100 (6 outdoors, 12 indoors), at most
+//         MAX_ISOLATED of them standing alone, no one sprite over MAX_ONE_KIND of a big ground's pieces, none spaced like a grid (Clark-Evans)
 //   DR-6  RUNS AND STORIES: a `line` row lays a straight run, an `at` row exactly its tiles, a `beneath` row one piece under each object
 // ═════════════════════════════════════════════════════════════════
 import { runPureGuard, ROOT } from './_pure-guard.mjs';
@@ -34,7 +36,12 @@ import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
 
 const MAX_SHARE = 0.25;
-const MIN_PIECES_PER_100 = 5;
+const MIN_PIECES_PER_100 = 1;
+const MAX_PER_100 = { outdoor: 6, indoor: 12 };   /* laid pieces a hundred walkable cells: open ground is left bare */
+const MAX_ISOLATED = 0.2;                         /* of the laid pieces, the share with no other piece within 3 tiles */
+const MAX_ONE_KIND = 0.4;                         /* of the laid pieces, the share one sprite may be (a field of one prop) */
+const MAX_SPACING = 1.15;                         /* Clark-Evans R of the laid pieces: over 1 spreads more evenly than chance */
+const BIG = 40;                                   /* the last two rules read grounds with this many pieces or more */
 const MIN_KINDS = 3;
 const OPEN = ['decal', 'hanging', 'small', 'loot', 'wallcap'];
 
@@ -72,6 +79,22 @@ async function pure(base) {
     if (!rules) out.push('DR-2 ' + row.id + ' has no dressing rows');
     else if (per100 < MIN_PIECES_PER_100 || new Set(own.map((o) => o.id)).size < MIN_KINDS) {
       out.push('DR-2 ' + row.id + ': ' + own.length + ' pieces of ' + new Set(own.map((o) => o.id)).size + ' kinds on ' + walk.size + ' walkable cells (want ' + MIN_PIECES_PER_100 + ' a hundred, ' + MIN_KINDS + '+ kinds)');
+    }
+    /* DR-7 */
+    if (laid.length) {
+      const dens = laid.length / walk.size, cap = row.outdoor ? MAX_PER_100.outdoor : MAX_PER_100.indoor;
+      if (100 * dens > cap) out.push('DR-7 ' + row.id + ': ' + (100 * dens).toFixed(1) + ' laid pieces a hundred walkable cells (at most ' + cap + ': leave the open ground bare)');
+      const near3 = (a) => laid.some((b) => b !== a && Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)) <= 3);
+      const iso = laid.filter((a) => !near3(a)).length / laid.length;
+      if (iso > MAX_ISOLATED) out.push('DR-7 ' + row.id + ': ' + (100 * iso).toFixed(0) + '% of its laid pieces stand alone (at most ' + 100 * MAX_ISOLATED + '%: props gather in clusters)');
+      if (laid.length >= BIG) {
+        const kinds = {}; for (const o of laid) kinds[o.id] = (kinds[o.id] || 0) + 1;
+        const top = Math.max(...Object.values(kinds)) / laid.length;
+        if (top > MAX_ONE_KIND) out.push('DR-7 ' + row.id + ': one sprite is ' + (100 * top).toFixed(0) + '% of its laid pieces (at most ' + 100 * MAX_ONE_KIND + '%: no field of one prop)');
+        const nn = laid.map((a) => Math.min(...laid.filter((b) => b !== a).map((b) => Math.hypot(a.x - b.x, a.y - b.y)))).reduce((a, b) => a + b, 0) / laid.length;
+        const R = nn / (0.5 / Math.sqrt(dens));
+        if (R > MAX_SPACING) out.push('DR-7 ' + row.id + ': its laid pieces are spaced like a grid, R ' + R.toFixed(2) + ' (at most ' + MAX_SPACING + ')');
+      }
     }
     /* DR-3 (the row shown is the dressed one: every piece of it, authored or laid, is checked for the laid ones only) */
     const authored = new Set(authoredRow.objects.map((o) => o.x + ',' + o.y));
@@ -147,6 +170,8 @@ async function pure(base) {
 }
 
 const MUTANTS = [
+  ['Pyre Field strewn like confetti', 'src/data/world/dressing/pyre_field.js', 'export default Object.freeze([', "export default Object.freeze([\n  { ids: ['bones', 'skull'], where: 'floor', clusters: 150, per: [1, 1], spread: 1, gap: 4, seed: 99 },"],
+  ['Pyre Field props scattered one by one', 'src/data/world/dressing/pyre_field.js', 'export default Object.freeze([', "export default Object.freeze([\n  { ids: ['bones', 'skull'], where: 'floor', clusters: 30, per: [1, 1], spread: 1, gap: 11, seed: 98 },"],
   ['an edge row lays anywhere', 'src/data/world/dressing/dress.js', "edge: (x, y) => floor(x, y) && N4.some(([dx, dy]) => wallish(x + dx, y + dy)),", 'edge: (x, y) => floor(x, y),'],
   ['a shore row lays away from the water', 'src/data/world/dressing/dress.js', 'shore: (x, y) => floor(x, y) && N4.some(([dx, dy]) => flat(x + dx, y + dy)),', 'shore: (x, y) => floor(x, y),'],
   ['a lane row lays in the open', 'src/data/world/dressing/dress.js', 'lane: (x, y) => floor(x, y) &&', 'lane: (x, y) => floor(x, y) || false &&'],

@@ -1726,6 +1726,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810521,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "house window: Upgrade House / Upgrade Room / Build Room labels and the largest-house line (lane/house-clarity)"
       }
     ]
   }

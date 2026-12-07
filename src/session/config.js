@@ -42,7 +42,7 @@ export const SESSION_CONFIG = Object.freeze({
       (hunt-settle.js HUNT_SETTLE_MIN_MS, 15 s) so each ask pays a window; the world tick only flushes a
       session owed 90 s or more, so without this an attended hunt shows nothing for a minute and a half. */
   huntPollMs: 16000,
-  /** The roster's own hr_load answer is a hero's first read while it is this fresh (account-session.js _open): a reload
+  /** The roster's own answer for a hero (hr_boot) is its first read while it is this fresh (account-session.js _open): a reload
       opens at once on what it just read, a character list left standing reads again. */
   rosterReadFreshMs: 10000,
   /** How long a start read (a reload) or a return's read (a page shown again) waits for the heroes' push topics to join before it

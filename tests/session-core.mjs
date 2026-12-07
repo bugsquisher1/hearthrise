@@ -259,6 +259,8 @@ const ASKVIA_SITES = Object.freeze({
   'src/session/hunt-after-intents.js': { rule: 1 },
   'src/session/loot-intents.js': { rule: 2 },
   'src/session/tally-intents.js': { rule: 4, read: 1 },
+  /* lane/tally-party (1175-tally-party.sql): a party tally card's Take or No thanks and the follow setting, one askVia each on the one rule */
+  'src/session/tally-party.js': { rule: 2 },
   'src/session/target-intents.js': { rule: 1 },
   'src/session/town-intents.js': { rule: 2, read: 2 },
   'src/session/home-intents.js': { rule: 1 },
@@ -364,6 +366,8 @@ const ASKVIA_RULE_CALLS = Object.freeze([
   ['src/session/talent-intents.js', 'spendPlan', 'hr_talent_spend_plan', ['muster_barrows']],
   ['src/session/talent-intents.js', 'resetTalents', 'hr_talent_reset', [1200]],
   /* lane B1 (1071-work-blocks.sql): the standing block rule's two settings */
+  ['src/session/tally-party.js', 'answerAsk', 'hr_tally_ask_answer', ['11111111-1111-4111-8111-111111111111', true]],
+  ['src/session/tally-party.js', 'setFollow', 'hr_party_follow_set', [true]],
   ['src/session/time-intents.js', 'setTimeRule', 'hr_time_auto_set', ['work', 2]],
   ['src/session/time-intents.js', 'answerTimeOffer', 'hr_time_offer_answer', [1, 'hunt']],
   /* the hall's works (1099-hall-work-buy.sql, 1102-hall-works-plan.sql): the next work at the price the player saw */

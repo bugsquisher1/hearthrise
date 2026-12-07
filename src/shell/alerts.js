@@ -74,6 +74,7 @@ import { openJobOf } from '../session/trade-sections.js';
 import { askLastJob } from '../session/job-quotes.js';
 import { pieceNewsOf } from './piece-words.js';
 import { tallyOf, pickWords } from '../session/tally-sections.js';
+import { tallyAskLines } from './tally-asks.js';
 import { tallyTask } from '../data/tally-tasks.js';
 import { gold } from '../render/format.js';
 import { levelOf } from '../session/character-sections.js';
@@ -141,7 +142,7 @@ export function setAlertShown(cs, kind, on) {
  */
 function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   const log = card !== '';
-  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
+  /** @typedef {{id: string, kind: string, text: string, session: string|null, invite?: string, ask?: string, item?: string, quiet?: boolean, own?: boolean, rest?: boolean, log?: boolean, party?: string, seat?: number|string|null}} Candidate */
   /** @type {Candidate[]} */
   const out = (invitesOf(cs) || []).map((i) => ({ id: 'invite:' + i.id, kind: 'invite', session: null, invite: i.id,
     text: i.from + ' invites ' + who(cs) + ' to their party.' }));
@@ -155,6 +156,8 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
     out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
+  /* A tally task another hero of this party took (1175-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
+  out.push(...tallyAskLines(cs));
   const h = huntOf(cs);
   if (!h) return out;
   /* A TRAINING SESSION is no hunt (Tyler 2026-11-16): its end is a label and its button opens Training (its own Start, never the
@@ -508,7 +511,7 @@ export function createAlertCenter(account, opts) {
       if (seatBack(cs, a.id, open) || (a.id.startsWith('partyend:') && !now.some((c) => c.id === a.id))) { alerts.splice(i, 1); any = true; continue; }
       if (said.has(a.id) && said.get(a.id) !== a.text) { a.text = said.get(a.id); any = true; }
       /* (an invite the server no longer lists, answered elsewhere, expired or its party gone, leaves the lines) */
-      if (stale || seenEnd || added || (a.kind === 'invite' && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
+      if (stale || seenEnd || added || ((a.kind === 'invite' || a.kind === 'tallyask') && !now.some((c) => c.id === a.id)) || (open && RETIRE.has(a.kind) && a.session && a.session !== open)) { alerts.splice(i, 1); any = true; continue; }
       /* "While you were away": what the hunt is doing now is the record's, never the moment the card came up (CLAUDE.md §6). */
       if (a.kind === 'away') { askPast(cs, a); askJob(cs, a); }
       const line = a.kind === 'away' ? awayLineNow(cs, a) : a.text;

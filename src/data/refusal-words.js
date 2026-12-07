@@ -747,6 +747,7 @@ export const REFUSAL_WORDS = Object.freeze({
   already_held: 'Task already held',
   bad_order: 'Each slot once in the order',
   bad_weight: 'Pick heavy, medium or light',
+  ask_gone: 'Offer gone', // a party tally card answered, expired, or its party changed (1175-tally-party.sql)
   /* Older features a server body can still answer with. */
   on_cooldown: 'On cooldown',
   not_yet: 'Not yet, try again later',

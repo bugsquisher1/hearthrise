@@ -1904,7 +1904,9 @@ async function worldRun(shots) {
     await q('update public.player_inventory set qty = 4 where user_id = $1 and item_id = $2', [uid, FOOD]);
     const p2 = await world.play({ account: 'carry', viewport: { width: 1440, height: 900 }, shots });
     if (await p2.page.$('[data-app="play"][data-slot="0"]')) await p2.page.click('[data-app="play"][data-slot="0"]');
-    const live = await p2.page.waitForSelector('[data-hs-win="away"] .haway-carry:not([hidden]) [data-hs-act="away-carry"]:not([disabled])', { timeout: 90000 }).then(() => true, () => false);
+    /* Carry on is the card's one press (Tyler 2026-12-07); its plan stands under Details, opened as a player reads it */
+    const live = await p2.page.waitForSelector('[data-hs-win="away"] .haway-lead-go[data-hs-act="away-carry"]:not([disabled])', { timeout: 90000 }).then(() => true, () => false);
+    await p2.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); if (d) d.open = true; });
     const shot = await p2.shot('return-card');
     const text = await p2.page.evaluate(() => document.querySelector('.haway-carry')?.innerText.replace(/\s+/g, ' ') || '');
     console.log('  return card: ' + text + (shot ? '  (' + shot + ')' : ''));

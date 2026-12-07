@@ -355,6 +355,9 @@
 .hs-win.is-floating { box-shadow: 0 14px 36px color-mix(in srgb, var(--world-shadow) 65%, transparent); }
 /* A modal row (Configure action): centred over the World, never docked, never moving the camera. */
 .hs-win.is-modal { left: 50%; top: 50%; right: auto; transform: translate(-50%, -50%); max-width: calc(100% - 16px); max-height: calc(100% - 16px); }
+/* THE RETURN IS THE MOMENT'S ONE READ (Tyler 2026-12-07: it must replace, not stack on, the coach's cards): while "While you were away" stands, the
+   coach's card waits outside it (its own ring inside the card stays) */
+:root:has(.hs-win[data-hs-win="away"]:not(.is-leaving)) .hs-pointer:not(.hs-win[data-hs-win="away"] .hs-pointer) { visibility: hidden; }
 /* Dragged by its head (desktop, Tyler 2026-10-27): then it sits at the manager's left/top, no longer centred. */
 .hs-win.is-modal.is-moved { transform: none; }
 .hs-win.is-modal.is-entering, .hs-win.is-modal.is-leaving { animation: none; }
@@ -605,6 +608,8 @@
   }
   .hs-launch-menu-h { grid-column: 1 / -1; padding: 6px 4px 8px; font-size: var(--t-small); }
   .hs-launch-item { grid-template-columns: 20px 1fr; gap: 8px; min-height: var(--tap); padding: 0 6px; }
+  /* the account's two presses stand on a line of their own under the windows, no rule between (the sheet is two to a line) */
+  .hs-launch-item:not(.is-account) + .hs-launch-item.is-account { grid-column-start: 1; margin-top: 0; border-top: 0; }
   /* IN TOWN THE CARD STANDS AT THE LEFT (phone playtest 2026-10-31: under the first icon it lay on the hero's name): under
      the top bar (the place's name is in it since UI audit #10), clear of the hero at the centre and of the alerts at the right;
      the gold ring shows the icon, so no tip. A card about the bar keeps its own foot (below). */

@@ -153,7 +153,7 @@ function candidatesOf(cs, viewed, ownSeat, told, home, card, warned) {
   }
   /* Tamsin's payments (the server's claims of the last day, `tally.recent`): one line each, ever. */
   for (const p of (tallyOf(cs) || { recent: [] }).recent) {
-    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item,
+    out.push({ id: 'tally:' + p.claim, kind: 'tally', session: null, item: p.item, gold: p.gold,
       text: 'Tamsin paid ' + who(cs) + ' ' + gold(p.gold) + ' and ' + pickWords(p, itemNameFor) + ' for ' + (tallyTask(p.task) || { label: 'a tally' }).label + '.' });
   }
   /* A tally task another hero of this party took (1177-tally-party.sql): one card each, waiting for Take or No thanks (tally-asks.js). */
@@ -277,7 +277,7 @@ export function createAlertCenter(account, opts) {
   /* A RELOAD DURING A SLOW FIRST LOAD ATE THE AWAY CARD (played 2026-11-04: reloaded 0.6 s and 2 s after Play, the next load said nothing). The card isn't read
      until it has been up AWAY_READ_MS, and a hero not judged yet has told nothing: leaving then keeps the absence for the next load. Display state only. */
   const youngAway = new Map();
-  let hiding = false;
+  let hiding = false, idle = false;   // idle: the page shows but the player looks elsewhere (attend): no stamp is renewed, nothing is judged
   const cardUp = (cs) => alerts.some((a) => a.kind === 'away' && a.slot === cs.slot);
   const cardYoung = (cs) => { const y = youngAway.get(cs.slot); return !!y && Date.now() - y.at < (atRest(cs) && cardUp(cs) ? AWAY_KEPT_MS : AWAY_READ_MS); };
   function cardUnread(cs) {
@@ -484,7 +484,7 @@ export function createAlertCenter(account, opts) {
     try { for (const c of now) any = fire(cs, c) || any; } finally { firing.delete(cs.slot); }
     /* A town job's return waits for the settle that pays it; the stamp waits with it. */
     if (judged && awaySettled(cs)) returning.delete(cs.slot);
-    if (!returning.has(cs.slot) && stampAway(cs) === true) stampAll(cs);
+    if (!returning.has(cs.slot) && !idle && stampAway(cs) === true) stampAll(cs);
     /* A NEW HUNT RETIRES THE LAST ONE'S LINES (Brannoc 10-22: "has ended · Start again" stayed up into the next
        hunt): once the server says another session is open, an ended, death or low line of an older one goes. */
     const h = huntOf(cs);
@@ -576,14 +576,10 @@ export function createAlertCenter(account, opts) {
       return true;
     },
     /** Mark an alert's next action in flight (its button goes off) or answered. */
-    mark(key, pending, msg) {
-      const a = alerts.find((x) => x.key === key);
-      if (!a) return false;
-      a.pending = !!pending;
-      a.msg = msg || '';
-      changed();
-      return true;
-    },
+    mark(key, pending, msg) { const a = alerts.find((x) => x.key === key); if (!a) return false; a.pending = !!pending; a.msg = msg || ''; changed(); return true; },
+    /** THE PLAYER LOOKED AWAY OR BACK WITH THE PAGE SHOWING (src/app/boot.js: the window's blur and focus; Tyler 2026-12-07, the tab left open): away,
+        no stamp is renewed, so the absence keeps its start; back, every open hero is judged as on a return, and a hunt that ended meanwhile is the card. */
+    attend(here) { if (here === !idle) return; idle = !here; if (here) for (const cs of account.characters()) if (watching.has(cs.slot)) { returning.add(cs.slot); scan(cs); } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a
         closed summary, a moved window) go now, on a fetch that outlives the page. `hidden`: only hidden, it may yet flicker back (flushResidue). */
@@ -591,7 +587,7 @@ export function createAlertCenter(account, opts) {
       hiding = hidden;
       noteLeft(hidden ? 'hidden' : 'closed');
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
-      for (const cs of account.characters()) { stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }
+      for (const cs of account.characters()) { if (!idle) stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }   // looked away first: the absence began then
       for (const cs of account.characters()) returning.add(cs.slot);
     },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },

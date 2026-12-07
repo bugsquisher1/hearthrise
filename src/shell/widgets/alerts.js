@@ -42,6 +42,7 @@ import { partyPeersOf } from '../../session/party-intents.js';
 import { answerAsk } from '../../session/tally-party.js';
 import { lateImport } from '../../utils/late-import.js';
 import { t } from '../../render/player-text.js';
+import { gold } from '../../render/format.js';
 
 /* THE CLAN'S INTENTS load with the Clan window (on need: the town's boot path, SITE-10). An invite's Accept asks for them by URL when it is
    pressed, the same module the window then shares (tools/lib/site-delivery.mjs RUNTIME_MODULES; lane/signin-weight). */
@@ -68,16 +69,21 @@ const askOf = (ctx, a) => {
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
 function shownAlerts(ctx) {
-  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`) */
+  /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
+     WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
+     moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
+  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
   for (const a of all) {
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     const merge = kind && kind.merge, row = merge && one.get(a.kind);
-    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot] } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
+    if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
     row.keys.push(a.key);
     if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
-    if (row.slots.length > 1) row.text = t(merge, { count: row.slots.length });
+    /* a line that carries the server's gold (Tamsin's pay) says the merged lines' sum */
+    row.sum += Number.isSafeInteger(a.gold) ? a.gold : 0;
+    if (row.slots.length > 1) row.text = t(merge, { count: row.slots.length, gold: gold(row.sum) });
     row.pending = row.pending || a.pending;
   }
   return out.slice(0, ALERTS_SHOWN);

@@ -146,8 +146,8 @@ export const SHELL_WINDOWS = Object.freeze([
      character strip's "All characters", so it takes no launcher icon). */
   Object.freeze({ id: 'hunt-party', label: 'Party', key: 'y', group: 'social', glyph: 'uiBanner', width: 440, object: 'plain' }),
   Object.freeze({ id: 'characters', label: 'All characters', key: 'o', glyph: 'navProfile', width: 460, object: 'ledger', launcher: false }),
-  /* UI audit 2026-11-18 #2: the return is ONE card, docked where the summary docks (src/shell/windows/away.js opens it from the alert centre's away lines) */
-  Object.freeze({ id: 'away', label: 'While you were away', key: null, noShortcut: true, glyph: 'uiHourglass', width: 420, object: 'ledger', launcher: false }),
+  /* UI audit 2026-11-18 #2, Tyler 2026-12-07: the return is ONE centred card (src/shell/windows/away.js opens it from the alert centre's away lines) */
+  Object.freeze({ id: 'away', label: 'While you were away', key: null, noShortcut: true, glyph: 'uiHourglass', width: 460, object: 'ledger', launcher: false, modal: true }),
   /* No `rise` on this card or the away card (v0.2.141 gate and QA pass 10: at 1440x900 each lay over the action bar): the result leads and the presses' foot is sticky, so the card reads
      from the top and its presses stay in view while it scrolls above the bar; on a short World (UI audit 2026-11-18 #1: 404 px of a 1,194 px
      card) it rises as any window does (window-fit.js, DOCK_ROOM_PX) */

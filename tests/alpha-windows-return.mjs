@@ -768,10 +768,11 @@ async function checks(overrides, shots, opts) {
           document.body.append(host);
           const body = host.querySelector('[data-hs-body]');
           body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
+          body.querySelector('.haway-each').open = true;   // the heroes' own presses stand under Details (Tyler 2026-12-07: one press leads)
           const off = AW.renderAway.follow(ctx, () => AW.renderAway.patch(body, ctx));
           await new Promise((ok) => setTimeout(ok, 120));
           const foot = body.querySelector('.haway-foot'), out = [];
-          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-carry-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
+          for (const [what, q, m] of [['Carry on', '[data-hs-act="away-carry"]', '.haway-lead-msg'], ['Hunt again', '.haway-hero:last-child [data-hs-act="away-go"]', '.haway-hero:last-child .haway-msg']]) {
             const b = body.querySelector(q);
             /* it peeks: its lower half is under the foot */
             body.scrollTop += b.getBoundingClientRect().top + 20 - foot.getBoundingClientRect().top;

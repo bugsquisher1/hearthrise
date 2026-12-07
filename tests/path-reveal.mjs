@@ -10,7 +10,7 @@
 //   PR-4  every launcher window is either opened by a Path row or deliberately always shown, so a new window can't be left out
 //   PR-5  Settings Show every window shows them all, and its residue field is allowlisted
 //   PR-6  a hidden window's key does nothing (the window manager's keyable)
-//   PR-7  the welcome back totals: one line for two or more heroes that hunted, none for one
+//   PR-7  the welcome back totals: the party's row under the table for two or more heroes that hunted, none for one
 //
 //   node tests/path-reveal.mjs
 // mutant-anchors: none — plain test, no --mutate
@@ -22,7 +22,7 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
-import { awayTotalsOf } from '../src/shell/away-party.js';
+import { resultsOf } from '../src/shell/away-party.js';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };
@@ -93,11 +93,11 @@ const shownSet = (heroes) => { const s = pathShows(heroes); return new Set(launc
 }
 /* PR-7 */
 {
-  const line = (name, lvFrom, lvTo, gold, kills) => ({ facts: { name, lvFrom, lvTo, gold, kills } });
-  const two = awayTotalsOf([line('A', 5, 9, 12000, 400), line('B', 5, 8, 3000, 350)]);
-  check('PR-7', two === '2 heroes hunted · +7 Levels · +15,000 gp · 750 kills', 'two heroes give one totals line (' + two + ')');
-  check('PR-7', awayTotalsOf([line('A', 5, 9, 12000, 400)]) === '', 'one hero gives none (its block is the total)');
-  check('PR-7', awayTotalsOf([line('A', 5, 9, 12000, 400), { work: true, facts: { kills: 9 } }]) === '', 'a work line is no hunt');
+  const line = (slot, name, lvFrom, lvTo, gold, kills) => ({ slot, key: 'k' + slot, facts: { name, lvFrom, lvTo, gold, kills } });
+  const two = resultsOf([line(0, 'A', 5, 9, 12000, 400), line(1, 'B', 5, 8, 3000, 350)]);
+  check('PR-7', JSON.stringify(two.total) === '{"levels":7,"gold":15000}' && two.rows.length === 2, 'two heroes give the party row (' + JSON.stringify(two.total) + ')');
+  check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400)]).total === null, 'one hero gives none (its row is the total)');
+  check('PR-7', resultsOf([line(0, 'A', 5, 9, 12000, 400), { slot: 1, work: true, facts: { kills: 9 } }]).total === null, 'a work line is no hunt');
 }
 
 if (fails) { console.log('path-reveal: ' + fails + ' red'); process.exit(1); }

@@ -100,6 +100,11 @@ export const TALLY_TEXT = Object.freeze({
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',
   paid_for: { one: 'Tamsin paid for {count} task', other: 'Tamsin paid for {count} tasks' },
+  /* the toast of her pay to two or more heroes at once, one line for the party (src/data/alerts.js merge): {count} heroes, {gold} the sum */
+  paid_heroes: 'Tamsin paid {count} heroes for their tallies · {gold}',
+  /* HER BOARD'S PAID LIST (windows/tally.js): what she paid this hero over the last day, a task a row: {task}, {gold}, {pick} */
+  head_paid: 'Paid',
+  paid_row: '{task} · {gold} and {pick}',
   taking: 'Taking it…',
   giving_up: 'Giving it up…',
   saving: 'Saving…',

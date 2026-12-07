@@ -87,7 +87,7 @@ export function fitDocked(layer, bars, gap, hunt = null) {
   for (const w of layer.querySelectorAll('.hs-win.is-modal')) trimEnds(w);
 }
 
-/* What a docked window must show above the bar or rise over it: all of it, or where a block of it leads (data-hs-lead: the away card's Carry on, its one
+/* What a docked window must show above the bar or rise over it: all of it, or where a block of it leads (data-hs-lead: the away card's one press, its one
    gold press) down to that block over the sticky foot, the rest to scroll (QA pass 11, 1280x720: the card lay over the action bar in town). */
 function needOf(w) {
   const lead = w.querySelector('[data-hs-lead]');

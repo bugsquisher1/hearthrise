@@ -45,7 +45,8 @@ export const ALERT_KINDS = Object.freeze([
   /* A friend's stamina running low, and the leader about to take the party somewhere above this hero's level. */
   Object.freeze({ id: 'partywarn', label: 'Party warnings', glyph: 'uiWarn', action: 'party', button: 'Open your party', fadeMs: 120000 }),
   /* Tamsin paid a tally (2026-12-23-tally-tasks.sql): her gold and her pick, once per payment the server made. */
-  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
+  /* ...ONE LINE FOR THE PARTY (Tyler 2026-12-07: four heroes paid for the Rat King and nothing told him): its lines stand as one, the gold summed */
+  Object.freeze({ id: 'tally', label: 'Tamsin pays for a task', glyph: 'navBounty', action: 'bag', button: 'Open your inventory', fadeMs: 60000, merge: 'tally.paid_heroes' }),
   /* Another hero of this party took a tally task (1177-tally-party.sql tally_party.asks): Take / No thanks, this hero's one answer. It waits. */
   Object.freeze({ id: 'tallyask', label: 'Party tally offers', glyph: 'navBounty', action: 'tallytake', button: 'Take', decline: 'No thanks' }),
   /* The Weighhouse (market design 2026-10-24): a sale, or goods back in Storage, batched per minute (src/shell/market-watch.js). */

@@ -210,7 +210,7 @@ const MUTANTS = [
     /^death: .*not the town/, 'scenario', 2],
   ['the still town reads every 2 s, never settling to its idle read', 'src/data/town-presence.js', '  idlePollMs: 6000,', '  idlePollMs: 2000,', /^asks: .*still town/, 'scenario', 4],
   ['the page does not say goodbye (its heroes\' stamps stay where they were when it is hidden)', 'src/shell/alerts.js',
-    'for (const cs of account.characters()) { stampAway(cs, true);', 'for (const cs of []) { stampAway(cs, true);', /^asks: .*on the way out/, 'scenario', 4],
+    'for (const cs of account.characters()) { if (!idle) stampAway(cs, true);', 'for (const cs of []) { if (!idle) stampAway(cs, true);', /^asks: .*on the way out/, 'scenario', 4],
   ['a hidden tab goes on asking (old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden)', 'src/app/boot.js',
     "  doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });\n", '', /^hidden/, 'scenario', 4, 40000],
   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',

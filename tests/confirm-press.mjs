@@ -639,7 +639,7 @@ async function checks(overrides, shots, opts = {}) {
           const ago = () => body.querySelector('.haway-hero [data-hs-act="away-go"]');
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-hero .haway-msg').textContent, sent.length];
+          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-lead-msg').textContent, sent.length];   // the first hero's press is the card's one press: its question stands under it
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
           out.awaySent = sent.splice(0);
@@ -650,7 +650,7 @@ async function checks(overrides, shots, opts = {}) {
           const carry = () => body.querySelector('[data-hs-act="away-carry"]');
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.carry = [carry().textContent, body.querySelector('.haway-carry-msg').textContent, sent.slice()];
+          out.carry = [carry().textContent, body.querySelector('.haway-lead-msg').textContent, sent.slice()];
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 80));
           out.carrySent = sent.splice(0);

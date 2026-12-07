@@ -306,12 +306,11 @@
 .char-place .world-scenes { order: -1; margin-left: 0; gap: 4px; }
 .char-place .world-scene { min-height: 34px; min-width: 64px; padding: 0 12px; }
 .app.is-game:has(#panel-world[data-scene="hunt"] .ht-bar) .char-place { display: none; }
-/* A TIGHT STRIP (character-strip.js fitDoing): the heroes' names take the room of the place's name and of two of the account's presses */
-.char-strip.is-tight .world-title, .char-strip.is-tight .char-tool:not(.is-all) { display: none; }
+/* A TIGHT STRIP (character-strip.js fitDoing): the heroes' names take the room of the place's name */
+.char-strip.is-tight .world-title { display: none; }
 .char-strip.is-tight .char-bars { width: auto; }
 .char-strip.is-tight .char-tab { padding: 2px 6px 1px; }
 .char-strip.is-tight .world-scene { min-width: 0; padding: 0 8px; }
-.app:has(.char-strip.is-tight) .hw-account { display: block; }
 /* ...and where that is not enough, a name stands over two lines in the line's room, the viewed hero's whole before any other's */
 .char-strip.is-names .char-tab { gap: 4px; padding-inline: 4px; }
 .is-names .char-tab > .char-badge { right: calc(100% - 29px); }
@@ -327,7 +326,7 @@
 .game #panel-world { flex: 1; min-height: 0; padding: 8px; }
 /* THE STRIP ON A PHONE (phone playtest 2026-10-31: the tabs squashed to 12 px, and at 667 px the icon row lay over All
    characters, Characters and Sign out). One row 40 px tall, the icon row's own height, its foot where the World already
-   started: first "Heroes", the All characters sheet that also holds Character list and Sign out, with the count of
+   started: first "Heroes", the All characters sheet (Character list and Sign out are the Menu's), with the count of
    alerts waiting; then the tabs, thumb-wide and viewed one first, panning under the thumb. Where the icon row leaves no
    room for a tab (the container query: the strip's padding already clears the row) Heroes is the way to them. */
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
@@ -335,7 +334,7 @@
   .game #panel-world { padding-top: 2px; }
   .char-strip-tools { order: -1; height: 40px; margin-left: 0; }
   .char-tool { position: relative; height: 40px; padding: 0 4px; font-size: var(--t-micro); font-weight: 700; color: var(--ink-2); }
-  .char-tool:not(.is-all), .char-tool-wide { display: none; }
+  .char-tool-wide { display: none; }
   .char-tool.is-all { box-sizing: border-box; width: 58px; padding: 0; } /* the row gives back 60 px (shell.css), whichever font the word lands in */
   .char-tool-short { display: inline; }
   .char-tool .char-all-badge.is-on { display: block; position: absolute; top: 0; right: 0; min-width: 16px; height: 16px; padding: 0 3px; line-height: 16px; }

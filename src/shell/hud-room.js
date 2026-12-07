@@ -45,6 +45,9 @@ const COACH_TIP_IN = 18;
    open beside it, so the bar could not rise over the plates): while one is open the plates clear it, as they clear a window. Its size is watched
    (shell.js), so opening and closing one is a pass. A tooltip is not one: a plate never jumps for a hover. */
 export const BAR_PANELS = '.hb-buy, .hb-drop';
+/* THE SCREEN'S PLATES at the bottom left (src/data/hud-widgets.js): the players-online line and Chat, small (8b.4). Each slides clear of a docked
+   window, is a floor to the coach's card in its column, and the alerts stand clear of it. */
+const PLATES = Object.freeze(['online', 'chat-peek']);
 
 /**
  * THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (game designer 2026-12-03, CONFLICTS.md): what stays docked frames the hero, what you
@@ -279,8 +282,8 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
       const bars = barsAtHome().filter((q) => q.left < left + cw && q.left + q.width > left);
       /* whatever else stands in the column is the card's floor: a window, Chat at its home among them, a panel the player moved there, the players-online line. The card never
          lies on or behind one, and the game never moves Chat for it (D-1 1.3 rule 5): with no room over Chat the card is a strip under the hunt bar (is-coach-tight, shell.css). */
-      const online = screenHud.querySelector('[data-hs-widget="online"]:not(.is-under-dock)');
-      const wins = shown.filter((e) => !inCol(e)).concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')), online && online.offsetWidth ? [online] : []).map(rel)
+      const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]:not(.is-under-dock)')).filter((e) => e && e.offsetWidth && e.offsetHeight);
+      const wins = shown.filter((e) => !inCol(e)).concat(Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')), plates).map(rel)
         .filter((q) => q.left < left + cw && q.left + q.width > left && q.top + q.height > top);
       const floor = Math.min(bars.length ? Math.min(...bars.map((q) => q.top)) : worldHud.clientHeight, ...wins.map((q) => q.top)) - gap;
       if (floor - top >= COACH_MIN_ROOM) at = { x: Math.round(left - hb.left), y: Math.round(top - hb.top), h: Math.floor(floor - top) };
@@ -322,14 +325,15 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
   /* The screen's plates, after the World's panels have settled. */
   function clearPlates() {
     const alerts = screenHud.querySelector('[data-hs-widget="alerts"]');
-    const online = screenHud.querySelector('[data-hs-widget="online"]');
+    const plates = PLATES.map((id) => screenHud.querySelector('[data-hs-widget="' + id + '"]')).filter(Boolean);
     if (isPhone()) { if (alerts) { setRoom(alerts, null); alerts.removeAttribute('data-shown'); } return; }
     const rel = relTo(screenHud), width = screenHud.clientWidth;
     const way = inTheWay();
-    if (online) {
-      const q = rel(online), left = slideClear(q, way, width, gap);
-      online.classList.toggle('is-under-dock', left === null);
-      if (left !== null) { online.style.left = left + 'px'; way.push(Object.assign(q, { left })); }
+    for (const plate of plates) {
+      if (!plate.offsetHeight) { plate.classList.remove('is-under-dock'); continue; }   // Chat, small, while its window is open: no box
+      const q = rel(plate), left = slideClear(q, way, width, gap);
+      plate.classList.toggle('is-under-dock', left === null);
+      if (left !== null) { plate.style.left = left + 'px'; way.push(Object.assign(q, { left })); }
     }
     const lines = alerts ? Array.from(alerts.querySelectorAll('.hw-alerts:not(.is-empty) .hw-alert')) : [];
     if (alerts) coachYields(alerts);

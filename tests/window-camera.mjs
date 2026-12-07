@@ -79,6 +79,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { ROOT, UID, serve, SDK_STUB } from './_client-harness.mjs';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { pressAccount } from './_bar.mjs';
 import WARRENS from '../src/data/world/maps/coppercap_warrens.js';
 import CELLAR from '../src/data/world/maps/mill_cellar.js';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
@@ -338,7 +339,7 @@ async function huntCamera(browser, base) {
     };
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
     await show('[data-app="play"][data-slot="0"]', 0);
-    await page.click('[data-app="characters"]');
+    await pressAccount(page, 'characters');
     await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]'));
     await show('[data-app="play"][data-slot="1"]', 1);
     if (!(await show('.char-tab[data-slot="0"]', 0)) || !(await wait(page, () => window.__world.stats().kind === 'town'))) { fails.push('WC-7 Wrenna\'s town did not mount'); return fails; }

@@ -13,6 +13,7 @@ import { pathShows } from '../session/path-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing } from './launcher-coach.js';
+import { t } from '../render/player-text.js';
 
 /** The chip text for a row's shortcut key: 'b' -> 'B', 'enter' -> 'Enter'. */
 export function keyLabel(key) {
@@ -60,6 +61,9 @@ const itemHtml = (ctx, r, on, ringed) => {
 /* A line of the row's `menuTabs` (src/data/shell-windows.js): its window opened on that tab (launcher-menu.js actMenu), under the window's own line. */
 const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class="hs-launch-item" data-hs-act="launch-pick" data-hs-open="' + esc(r.id) + '" data-hs-tab="' + esc(m.tab) + '">'
   + glyphSvg(ctx.glyphs, m.glyph) + '<span class="hs-launch-label">' + esc(m.label) + '</span></button>';
+/* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
+const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
+  + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(p.text)) + '</span></button>';
 function groupHtml(ctx, e, open, ring, menu) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
@@ -69,7 +73,8 @@ function groupHtml(ctx, e, open, ring, menu) {
     + ' aria-haspopup="menu" aria-expanded="' + shown + '" aria-label="' + esc(g.label) + '" data-tip="' + esc(g.label) + '" data-key=""'
     + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + '</button>'
     + (shown ? '<div class="hs-launch-menu" role="menu" aria-label="' + esc(g.label) + '"><p class="hs-launch-menu-h" aria-hidden="true">' + esc(g.label) + '</p>'
-      + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('') + '</div>' : '')
+      + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('')
+      + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
     + '</span>';
 }
 

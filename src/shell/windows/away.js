@@ -48,6 +48,7 @@ import { flameHuntOf } from '../../session/flame-sections.js';
 import { workName, loadWorksBody, lastWork } from './house-works.js';
 import { asksFirst, askUp, holdAsks } from '../armed-ask.js';
 import { goAskOf, groupAskOf, goerOf } from '../go-ask.js';
+import { awayTotalsOf, storeBillOf, awayTalentOf } from '../away-party.js';
 
 /* THE INNER FLAME'S LINE (21 section 1.5): what the hunt burned on the company's fire and the Rare chance it rolled at, both the server's
    (the `flame` section's hunt, flame-sections.js); '' when the switch is off, the section does not list the hunt, or neither moved. */
@@ -87,7 +88,7 @@ const restartable = (hunt) => !!hunt && !roomOfHunt(hunt) && !trainedBy(hunt) &&
    ground (audit 2026-11-19 L2: "Go to Meadowbrook Thicket", the summary foot's own press), else the Hunt summary */
 const outgrownOf = (cs) => { const h = cs && huntOf(cs); return !!h && h.ended && h.endReason === 'outgrown'; };
 /* the window a press opens, a hero's own or a Needs you row's; `train`, `work` and `farm` are the stamina-free loops too (../after-hunt.js staminaFreeOf) */
-const OPENS = { bag: 'inventory', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters' };
+const OPENS = { bag: 'inventory', work: 'skills-trade', farm: 'farm', train: 'training', summary: 'hunt-summary', ground: 'hunts', bless: 'shop', prep: 'hunt-prep', recruits: 'characters', talents: 'talents' };
 /**
  * One hero's block as it reads now: the result (a hunt's, two server answers), the best find, the line under it, and its press.
  * `go`: 'again' (the server's restart), 'train' (the Training window), 'summary' (that hero's Hunt summary) or 'show' / 'bag' (that hero).
@@ -178,27 +179,13 @@ function blessOf(cs, f) {
   return row && blessingsMissing(cs) === true ? deathWords(cs, { session: f.deathSession, row }).bless : '';
 }
 
-/**
- * THE WELCOME BACK TOTALS (lane/ux-reveal, 02-architecture.md 8b.2 item 5): one line for the whole party, what the server did while the
- * player was away, summed from the hero lines' own facts (each a difference of two server answers, ../away-recap.js): the Levels gained,
- * the gold the purse kept and the kills. Only when two or more heroes hunted (one hero's block already is the total); '' otherwise. Pure.
- */
-export function awayTotalsOf(list) {
-  const told = (list || []).filter((a) => a && !a.work && a.facts && a.facts.idle !== true);
-  const facts = told.map((a) => a.facts).filter((f) => Number.isSafeInteger(f.kills) && f.kills > 0);
-  if (facts.length < 2) return '';
-  const levels = facts.reduce((n, f) => n + (Number.isSafeInteger(f.lvFrom) && Number.isSafeInteger(f.lvTo) ? Math.max(0, f.lvTo - f.lvFrom) : 0), 0);
-  const net = facts.reduce((n, f) => n + (Number.isSafeInteger(f.gold) ? f.gold : 0), 0);
-  const kills = facts.reduce((n, f) => n + f.kills, 0);
-  return [t('away.card_totals', { heroes: facts.length }),
-    levels > 0 ? t('away.card_totals_levels', { count: levels }) : '',
-    net !== 0 ? t('away.card_totals_gold', { gold: (net < 0 ? '−' : '+') + gold(Math.abs(net)) }) : '',
-    t('away.card_totals_kills', { count: kills, n: whole(kills) })].filter(Boolean).join(' · ');
-}
-
-/** The skeleton (built once): how long the player was away, the heroes, OK. */
+/** The skeleton (built once): how long the player was away, the party's lines (../away-party.js: the totals, the store bill, one Talent
+    line), what needs the player, Carry on, the heroes (folded under the totals once two or more hunted: 8b.2 item 5), OK. */
 export function renderAway() {
-  return '<div class="haway"><p class="haway-gone"></p><p class="haway-totals" hidden></p>' + renderNeeds() + renderCarry() + '<ol class="haway-heroes"></ol>'
+  return '<div class="haway"><p class="haway-gone"></p><p class="haway-totals" hidden></p><p class="haway-party haway-bill" hidden></p>'
+    + '<p class="haway-party haway-talent" hidden><span></span><button type="button" class="hh-tool is-link" data-hs-act="away-talents">' + t('away.card_talent_open') + '</button></p>'
+    + renderNeeds() + renderCarry()
+    + '<details class="haway-each" open><summary class="haway-each-head">' + t('away.card_details') + '</summary><ol class="haway-heroes"></ol></details>'
     /* THE FIRST HERO'S PRESS IN THE FOOT TOO (v0.2.141 visual gate, 922x423: with a yard session open the sheet stops above the action bar,
        275 px tall, and Open Training lay under the sticky OK): the same press as the hero's row (its alert, its go), shown in the foot on a
        phone only (summary.css), where the row's own one is hidden, so the one gold press is in view as the card opens */
@@ -244,6 +231,19 @@ renderAway.patch = function patchAway(body, ctx) {
   const totals = awayTotalsOf(list), tot = root.querySelector('.haway-totals');
   text(tot, totals);
   prop(tot, 'hidden', !totals);
+  /* the party's lines under the totals: the store bill, one Talent line for every hero (never a line a hero) */
+  const bill = storeBillOf(list), billEl = root.querySelector('.haway-bill');
+  text(billEl, bill);
+  prop(billEl, 'hidden', !bill);
+  const talent = awayTalentOf(list, (a) => heroOf(ctx, a)), tal = root.querySelector('.haway-talent');
+  text(tal.querySelector('span'), talent ? talent.text : '');
+  attr(tal.querySelector('button'), 'data-slot', talent ? String(talent.slot) : null);
+  prop(tal, 'hidden', !talent);
+  /* THE HEROES FOLD UNDER THE TOTALS (8b.2 item 5: "Totals, up to three rows that need you, Carry on"): shut once the card has a totals
+     line, the player's own open kept while it stands; one hero's block is the card, never folded */
+  const each = root.querySelector('.haway-each'), fold = !!totals;
+  if (each.getAttribute('data-fold') !== String(fold)) { attr(each, 'data-fold', String(fold)); prop(each, 'open', !fold); }
+  cls(root, 'is-folded', fold);
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);
@@ -392,6 +392,8 @@ renderAway.act = function actAway(ctx, body, action, ev, el) {
     openFor(ctx, Number(el.getAttribute('data-slot')), go, el);
     return true;
   }
+  /* the party's Talent line (../away-party.js awayTalentOf): the Talents of the hero it names first */
+  if (action === 'away-talents') { openFor(ctx, Number(el.getAttribute('data-slot')), 'talents', el); return true; }
   /* away-free: a stamina-free loop's press (its own act: a phone hides the first hero's row copy of away-go, summary.css) */
   if (action !== 'away-go' && action !== 'away-summary' && action !== 'away-bless' && action !== 'away-free') return false;
   const a = linesOf(ctx).find((x) => x.key === el.getAttribute('data-alert'));

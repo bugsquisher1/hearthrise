@@ -67,10 +67,18 @@ import { TOWN_NAME } from './world/town/plan.js';
    under a group's icon, in the order listed here: the places in town, the people, and the system menu. Every window keeps its key,
    so a group costs a key player nothing and a mouse player one press. A phone shows the same groups, each menu a slide-out sheet.
    A group's icon stands in the row where its first member's would. */
+/* THE ACCOUNT'S PRESSES (02-architecture.md 8b.4, lane/ux-first-screen-2: "Character list and Sign out move into Menu. They sat beside the
+   hero's name as links"): the Menu's last lines on every screen, each the app's own press (`app`: its data-app, src/app/boot.js), never a
+   window. `text` names the player text row of its label. */
+export const MENU_ACCOUNT = Object.freeze([
+  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),
+  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),
+]);
+
 export const LAUNCHER_GROUPS = Object.freeze([
   Object.freeze({ id: 'town', label: 'Town', glyph: 'uiCastle' }),
   Object.freeze({ id: 'social', label: 'Social', glyph: 'uiPeople' }),
-  Object.freeze({ id: 'menu', label: 'Menu', glyph: 'navMore' }),
+  Object.freeze({ id: 'menu', label: 'Menu', glyph: 'navMore', account: MENU_ACCOUNT }),
 ]);
 
 export const SHELL_WINDOWS = Object.freeze([
@@ -156,13 +164,15 @@ export const SHELL_WINDOWS = Object.freeze([
      Character window's Faction tab offers it again). Shown only while the server sends the `factions` section (its switch). */
   Object.freeze({ id: 'faction-join', label: 'Choose a side', key: null, noShortcut: true, section: 'factions', glyph: 'uiFlame', width: 640, object: 'ledger', launcher: false, modal: true }),
   /* Tyler 2026-10-22: "Chat window: resizable, opens by default at the bottom-left". It opens floating there (never docked) as the
-     shell mounts on desktop (`startsOpen`, lane/a-chat-opens: a new account found only the online count there) until the player closes
-     it, and the player resizes it (both kept in the residue). Enter on it open starts a line rather than closing it (`typing`).
+     shell mounts on desktop (`startsOpen`, lane/a-chat-opens: a new account found only the online count there) once the player has opened
+     it, until they close it, and the player resizes it (both kept in the residue). CHAT STARTS SMALL (02-architecture.md 8b.4, lane/ux-first-
+     screen-2: full size it covered a quarter of the town with "No messages yet"): `peek` is its small form, the HUD widget of its last two
+     lines (src/shell/widgets/chat-peek.js), which a new account starts with; a press on it opens the window. Enter on it open starts a line rather than closing it (`typing`).
      `besideCoach`: the coach's card stays up while it is open (played 2026-11-10: Chat is the window a new player leaves open, and with it open
      the screen said nothing at the minute the designer would have quit). It sits in the far corner from the card; a phone's sheet takes the
      right half and the card the left. */
   Object.freeze({ id: 'chat', label: 'Chat', key: 'enter', group: 'social', glyph: 'uiChat', width: 400, height: 280, home: 'bl', resizable: true, object: 'plain', besideCoach: true,
-    startsOpen: 'chatOpen', typing: true, share: 0.281 }),
+    startsOpen: 'chatOpen', peek: 'chat-peek', typing: true, share: 0.281 }),
   /* The social side (2026-10-18): friends, and a read-only look at another player's worn gear
      (opened from the player menu, so it takes no launcher icon). */
   Object.freeze({ id: 'friends', label: 'Friends', key: 'n', group: 'social', glyph: 'navProfile', width: 380, object: 'ledger' }),

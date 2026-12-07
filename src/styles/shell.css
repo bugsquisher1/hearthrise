@@ -47,6 +47,20 @@
 .hs-online-by { display: none; position: absolute; left: 0; bottom: calc(100% + 2px); flex-direction: column; gap: 2px; padding: 4px 8px; background: var(--hud-fill); }
 .hs-online:hover .hs-online-by:not(:empty), .hs-online:focus .hs-online-by:not(:empty) { display: flex; }
 .hs-online:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+/* ── Chat, small (widgets/chat-peek.js, 8b.4): its last two lines on the world's fill, one press opens the window ── */
+.hs-peek { display: flex; align-items: flex-start; gap: 8px; box-sizing: border-box; width: 100%; max-width: 360px; margin: 0; padding: 4px 8px; border: 0; background: var(--hud-fill); color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
+.hs-peek[hidden] { display: none; }
+.hs-peek:hover { color: var(--ink); }
+.hs-peek:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
+.hs-peek-ico { flex: none; display: inline-flex; padding-top: 1px; color: var(--gold-2); }
+.hs-peek-lines { flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.hs-peek-line { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+.hs-peek-line b { margin-right: 4px; font-weight: 700; color: var(--gold-2); }
+.hs-peek-none { display: none; line-height: 1.4; }
+/* no line yet: the glyph and its word, the plate no wider than they are */
+.hs-peek.is-empty { width: auto; }
+.hs-peek.is-empty .hs-peek-lines { display: none; }
+.hs-peek.is-empty .hs-peek-none { display: inline; }
 
 /* ── Live events (widgets/event-plate.js): the online count's plate, one a live event, a gold lozenge before it ── */
 .hs-widget.is-events.is-quiet { display: none; }
@@ -297,6 +311,8 @@
 .hs-launch-item:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: -2px; }
 .hs-launch-item.is-open { box-shadow: inset 4px 0 0 var(--gold); color: var(--gold-2); }
 .hs-launch-item.is-open .hs-glyph { color: var(--gold-2); }
+/* the account's presses (Character list, Sign out: shell-windows.js MENU_ACCOUNT) stand under the Menu's windows, past one quiet rule */
+.hs-launch-item:not(.is-account) + .hs-launch-item.is-account { margin-top: 4px; border-top: 2px solid var(--steel-sep); }
 .hs-launch-label { min-width: 0; }
 .hs-launch-key { min-width: 24px; padding: 1px 5px; text-align: center; border: 1px solid var(--steel-btn); background: var(--fill-1);
   font-family: var(--f-label); font-weight: 700; font-size: var(--t-micro); line-height: 1.2; color: var(--ink-3); }

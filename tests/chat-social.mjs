@@ -121,10 +121,11 @@
 //         it, it stays, the second Esc closes it (Settings stays shut), and back in town it stands at its home again
 //   CW-9  [page] A LOG OPENS AT ITS FOOT (2026-10-24: Chat at 1440x900 opened on its oldest lines): with more
 //         lines than the chat shows, the open log is scrolled to its newest line after the dock has sized it
-//   CW-12 [page] CHAT OPENS BY DEFAULT (Tyler 2026-10-22): a fresh hero's desktop screen comes up with Chat at its
-//         home and the caret in the World (B opens the bag); Esc passes it by (Settings opens, Chat stays); Enter
-//         gives its field the caret, it stays open; its X is
-//         ONE residue pick (chatOpen off) a reload keeps; Enter opens it again and a reload keeps that; a phone: no sheet
+//   CW-12 [page] CHAT STARTS SMALL (8b.4, lane/ux-first-screen-2; Tyler 2026-10-22 opened it by default): a new account's desktop screen
+//         comes up with Chat's plate of its last lines, no window; the plate's press opens it at its home with the caret (ONE pick on);
+//         a reload has it open at its home and the caret in the World (B opens the bag); Esc passes it by (Settings opens, Chat stays);
+//         Enter gives its field the caret, it stays open; its X is ONE residue pick (chatOpen off) a reload keeps (the plate again);
+//         Enter opens it again and a reload keeps that; a phone: no sheet, no plate
 //   CW-4  [page] the right-click menu on a name opens at page level with Inspect,
 //         Message, Add friend, Invite to party, Block (no Trade); a press on it never reaches the World;
 //         Inspect shows the worn items; zero console errors throughout
@@ -930,6 +931,9 @@ function env(seats = 2) {
 }
 
 async function stub(page, s) {
+  /* CHAT STARTS SMALL on a new account (8b.4, lane/ux-first-screen-2): the page rules below play a player who has opened Chat before, its pick
+     on in the residue; `s.fresh` plays a new account (CW-12), whose Chat is its small form until the player opens it */
+  if (!s.fresh && !s.residue) s.residue = { chatOpen: { on: true, at: 1 } };
   await page.route('**/src/vendor/supabase-js-*.js*', (r) => r.fulfill({ contentType: 'text/javascript', body: SDK_STUB }));
   await pinFonts(page);
   await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
@@ -1013,10 +1017,12 @@ async function combatTab(browser, base, vp) {
   } finally { await ctx.close(); }
 }
 
-/* CW-12 CHAT OPENS BY DEFAULT (Tyler 2026-10-22; lane/a-chat-opens: a new account found only "— online" in that corner). A fresh hero's
-   desktop screen comes up with Chat open at its home, the caret left in the World (B opens the bag, nothing typed); Enter gives its field
-   the caret and leaves it open; its X closes it as ONE pick (residue chatOpen off) and a reload keeps it shut; Enter opens it again and the
-   next reload has it open. A phone's screen comes up with no sheet. */
+/* CW-12 CHAT STARTS SMALL, AND OPENS BY THE PLAYER'S PICK (Tyler 2026-10-22, lane/a-chat-opens: a new account found only "— online" in that
+   corner; 02-architecture.md 8b.4, lane/ux-first-screen-2: full size it covered a quarter of the town with "No messages yet"). A new account's
+   desktop screen comes up with Chat small (its plate of the last lines at the bottom left, no window); a press on the plate opens it at its home
+   with the caret in its field, ONE pick (on), and the plate goes. A reload then comes up with Chat open at its home, the caret left in the World
+   (B opens the bag, nothing typed); Enter gives its field the caret and leaves it open; its X closes it as ONE pick (off) and a reload keeps it
+   small; Enter opens it again and the next reload has it open. A phone's screen comes up with no sheet and no plate. */
 async function startOpen(browser, base) {
   const fails = [];
   const enter = async (page) => {
@@ -1053,14 +1059,28 @@ async function startOpen(browser, base) {
     const ctx = await browser.newContext({ viewport: vp });
     const page = await ctx.newPage();
     try {
-      const s = { calls: [], version: 1, town: true };   // a fresh hero stands in town: in a hunt Chat waits for the player (CW-8d)
+      const s = { calls: [], version: 1, town: true, fresh: true };   // a new account's hero stands in town: in a hunt Chat waits for the player (CW-8d)
       await stub(page, s);
       await page.goto(base + '/play.html', { waitUntil: 'load' });
       await enter(page);
+      const plate = () => page.evaluate(() => { const b = document.querySelector('[data-hs-widget="chat-peek"] .hs-peek'); return !!b && !b.hidden && b.getClientRects().length > 0 ? b.innerText : null; });
       const fresh = await look(page);
-      if (phone) { if (fresh.open) fails.push('CW-12 [' + tag + '] a phone came up with the chat sheet over the World'); continue; }
-      if (!fresh.open || !fresh.home) { fails.push('CW-12 [' + tag + '] a fresh hero came up without Chat open at its home: ' + JSON.stringify(fresh)); continue; }
-      if (fresh.caret) fails.push('CW-12 [' + tag + '] Chat open at start took the caret from the World');
+      if (phone) { if (fresh.open || (await plate()) !== null) fails.push('CW-12 [' + tag + '] a phone came up with the chat sheet or its plate over the World'); continue; }
+      const small = await plate();
+      if (fresh.open || small === null) { fails.push('CW-12 [' + tag + '] a new account came up with Chat ' + (fresh.open ? 'open, not small' : 'gone, its plate missing') + ': ' + JSON.stringify(fresh)); continue; }
+      if (!/welcome back/.test(small)) fails.push('CW-12 [' + tag + '] Chat small does not say its last line: ' + JSON.stringify(small));
+      /* the plate's press opens the window at its home, with the caret, as the player's ONE pick; the plate goes */
+      await page.click('[data-hs-widget="chat-peek"] .hs-peek');
+      if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000))) fails.push('CW-12 [' + tag + '] the plate\'s press did not open Chat with the caret');
+      const pressed = await look(page);
+      if (!pressed.home || (await plate()) !== null) fails.push('CW-12 [' + tag + '] opened from its plate, Chat is not at its home or the plate stayed: ' + JSON.stringify(pressed));
+      const first = await picksBy(page, s, 1);
+      if (JSON.stringify(first) !== '[true]') fails.push('CW-12 [' + tag + '] opening Chat from its plate put the picks ' + JSON.stringify(first) + ', not ONE on');
+      await page.reload({ waitUntil: 'load' });
+      await enter(page);
+      const back = await look(page);
+      if (!back.open || !back.home) { fails.push('CW-12 [' + tag + '] opened by the player, a reload did not bring Chat back at its home: ' + JSON.stringify(back)); continue; }
+      if (back.caret) fails.push('CW-12 [' + tag + '] Chat open at start took the caret from the World');
       /* a slot's tip (or menu) opens up into Chat's column and rises over it (hunt.css: Chat at home is not a window the bar stays under) */
       const tip = await page.evaluate(async () => {
         const slot = document.querySelector('.hb-slot:not(.is-empty)');
@@ -1092,7 +1112,7 @@ async function startOpen(browser, base) {
       const esc = await wait(page, () => document.querySelector('[data-hs-win="settings"]:not(.is-leaving)'), null, 3000);
       await page.keyboard.press('Escape');
       await page.waitForTimeout(300);
-      if (!esc || !(await look(page)).open || picks(s).length) fails.push('CW-12 [' + tag + '] Esc with only Chat open must open Settings and leave Chat (and its pick) alone: ' + JSON.stringify({ settings: esc, chat: (await look(page)).open, picks: picks(s) }));
+      if (!esc || !(await look(page)).open || picks(s).length !== 1) fails.push('CW-12 [' + tag + '] Esc with only Chat open must open Settings and leave Chat (and its pick) alone: ' + JSON.stringify({ settings: esc, chat: (await look(page)).open, picks: picks(s) }));
       await page.mouse.click(vp.width / 2, 120);
       await page.keyboard.press('Enter');
       await page.waitForTimeout(300);
@@ -1101,16 +1121,16 @@ async function startOpen(browser, base) {
       await page.keyboard.press('Escape');
       await page.click('[data-hs-win="chat"] [data-hs-close="chat"]');
       if (!await wait(page, () => !document.querySelector('[data-hs-win="chat"]'), null, 3000)) fails.push('CW-12 [' + tag + '] its X did not close Chat');
-      const shut = await picksBy(page, s, 1);
-      if (JSON.stringify(shut) !== '[false]') fails.push('CW-12 [' + tag + '] closing Chat put the picks ' + JSON.stringify(shut) + ', not ONE off');
+      const shut = await picksBy(page, s, 2);
+      if (JSON.stringify(shut) !== '[true,false]') fails.push('CW-12 [' + tag + '] closing Chat put the picks ' + JSON.stringify(shut) + ', not ONE off');
       await page.reload({ waitUntil: 'load' });
       await enter(page);
-      if ((await look(page)).open) fails.push('CW-12 [' + tag + '] after the player closed it a reload opened Chat again');
+      if ((await look(page)).open || (await plate()) === null) fails.push('CW-12 [' + tag + '] after the player closed it a reload opened Chat again, or left no plate');
       await page.mouse.click(vp.width / 2, 120);
       await page.keyboard.press('Enter');
       if (!await wait(page, () => document.querySelector('[data-hs-win="chat"]:not(.is-leaving) .hc-field') === document.activeElement, null, 3000)) fails.push('CW-12 [' + tag + '] Enter did not open Chat with the caret');
-      const again = await picksBy(page, s, 2);
-      if (JSON.stringify(again) !== '[false,true]') fails.push('CW-12 [' + tag + '] opening Chat again put the picks ' + JSON.stringify(again));
+      const again = await picksBy(page, s, 3);
+      if (JSON.stringify(again) !== '[true,false,true]') fails.push('CW-12 [' + tag + '] opening Chat again put the picks ' + JSON.stringify(again));
       await page.reload({ waitUntil: 'load' });
       await enter(page);
       if (!(await look(page)).open) fails.push('CW-12 [' + tag + '] opened again by the player, a reload did not bring Chat back');
@@ -1975,6 +1995,8 @@ const PAGE_MUTANTS = [
   ['a blocked row keeps its first name (FR-2)', 'src/shell/windows/block-list.js', "patch: (el, p) => { text(el.querySelector('b'), p.name);", "patch: (el, p) => { if (!el.querySelector('b').textContent) text(el.querySelector('b'), p.name);"],
   ['a held chat line keeps its old name (CW-10)', 'src/social/chat-store.js', 'if (this._ids.has(l.id)) return this._rename(l);', 'if (this._ids.has(l.id)) return false;'],
   ['a drawn line never repaints its name (CW-10)', 'src/shell/windows/chat.js', 'build: (l) => lineEl(ctx, l), patch: patchName });', 'build: (l) => lineEl(ctx, l), patch: () => {} });'],
+  ['Chat starts full on a new account (CW-12)', 'src/shell/start-open.js', 'defaultOn: !row.peek', 'defaultOn: true'],
+  ['the plate of Chat stands over its open window (CW-12)', 'src/shell/widgets/chat-peek.js', "prop(b, 'hidden', ctx.wm.isOpen('chat'));", "prop(b, 'hidden', false);"],
   ['Chat never opens at start (CW-12)', 'src/shell/shell.js', '  wm.openAtStart((row) => startShut(ctx, row) || aside.waits(row));', '  void startShut;'],
   ['Chat open at start takes the caret (CW-12)', 'src/shell/windows/chat.js', "if (ctx.wm.takeCaret('chat') && can", 'if (can'],
   ['Enter closes the open Chat (CW-12)', 'src/shell/window-manager.js', 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', 'return toggle(r.id);'],

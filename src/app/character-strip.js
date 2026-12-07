@@ -45,17 +45,14 @@ export function stripTargetOf(e) {
   return tab ? playerTargetOf(tab) : null;
 }
 
-/* A phone has room for one word beside the icon row at its narrowest (app.css): "Heroes", carrying the alert count, and
-   the sheet it opens holds Character list and Sign out (src/shell/windows/characters.js, playtest 2026-10-31).
+/* A phone has room for one word beside the icon row at its narrowest (app.css): "Heroes", carrying the alert count.
    ONE TOP BAR (UI audit 2026-11-18 #10, UI-10): the place slot after the tabs takes the World pane's place name and Town / Home
-   switch (src/app/world-pane.js), and the desktop's character screen press says "Character list", the phone sheet's word for it
-   (it sat beside "All characters" as "Characters", two names a player could not tell apart), so the coach names one control on both. */
+   switch (src/app/world-pane.js). Character list and Sign out stand in the Menu on every screen (02-architecture.md 8b.4, lane/ux-first-screen-2:
+   they sat beside the hero's name as links; src/data/shell-windows.js MENU_ACCOUNT), so the strip holds the heroes and All characters. */
 const STRIP_HTML = '<ol class="char-tabs"></ol>'
   + '<span class="char-place"></span>'
   + '<span class="char-strip-tools">'
-  + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button>'
-  + '<button type="button" class="char-tool" data-app="characters">' + t('heroes.character_list') + '</button>'
-  + '<button type="button" class="char-tool" data-app="sign-out">' + t('controls.sign_out') + '</button></span>';
+  + '<button type="button" class="char-tool is-all" data-app="all" aria-label="' + t('heroes.strip_all') + '" title="' + t('heroes.strip_all_title') + '"><span class="char-tool-now"></span><span class="char-tool-wide">' + t('heroes.strip_all') + '</span><span class="char-tool-short">' + t('heroes.strip_all_short') + '</span><span class="char-badge char-all-badge"></span></button></span>';
 
 const TAB_HTML = '<li class="char-tab-row"><button type="button" class="char-tab" data-app="show">'
   + '<span class="char-roleglyph" aria-hidden="true"></span>'
@@ -173,7 +170,7 @@ export function mountCharacterStrip(host, o) {
   /* EVERY TAB'S LINE READS WHOLE, OR EVERY TAB SAYS ITS SHORT WORD (QA pass 9): the whole lines are tried, and when one would be cut the tabs
      say Hunting, Working, In town (one rule for the row, so two heroes doing the same read the same). A HERO'S NAME OUTRANKS WORDS FOUND
      ELSEWHERE (QA pass 10: four heroes at 1024 px were four icons): where the short words do not fit either, the strip is tight (app.css
-     .is-tight: the place's name goes, its switch lights it, and Character list and Sign out stand in All characters, as on a phone). Where the
+     .is-tight: the place's name goes, its switch lights it; Character list and Sign out are the Menu's on every screen). Where the
      names still do not (QA pass 11: "Wen... / In to..." at 1024 px, the hero on screen cut the most), the names outrank the short words too
      (.is-names): each stands over two lines in the line's room, the viewed hero's whole before any other's. Judged again only when what decides it moves (the lines and names, and the room), so a still strip writes nothing. The room moves after a patch
      too (a hunt takes the place away, the launchers come), hence the observer. */

@@ -120,7 +120,12 @@
    card's. The hero's name is a name (Cinzel, gold); what it did is plain text under the figures. */
 .haway-gone { margin: 0 2px 6px; font-size: var(--t-h2); font-weight: 800; line-height: 1.15; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
 .haway-totals { margin: -2px 2px 8px; font-size: var(--t-body); font-weight: 700; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; }
+/* the party's lines under the totals (away-party.js): the store bill and one Talent line with its press, plain text on the card */
+.haway-party { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: -4px 2px 8px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); font-variant-numeric: lining-nums tabular-nums; }
+/* the heroes fold under the totals (8b.2 item 5); with one hero the block is the card and the fold's head goes */
 .haway-heroes { margin: 0; padding: 0; list-style: none; }
+.haway-each-head { margin: 2px 2px 6px; font-family: var(--f-label); font-size: var(--t-small); color: var(--ink-2); cursor: pointer; }
+.haway:not(.is-folded) .haway-each-head { display: none; }
 .haway-hero { padding: 10px 0 12px; border-top: 2px solid var(--steel-rule); }
 .haway-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0 2px 8px; }
 .haway-name { margin: 0; font-family: var(--f-display); font-weight: 700; font-size: var(--t-lead); letter-spacing: .05em; color: var(--gold-2); }
@@ -167,6 +172,8 @@
 .haway-need { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-size: var(--t-small); line-height: 1.4; color: var(--ink); }
 /* the first hero's press in the foot is a phone's (away.js renderAway): on a desktop the hero's own row holds it */
 .haway-foot > .haway-foot-go { display: none; }
+/* ...and while the heroes are folded, the foot holds it on a desktop too, so the card's one gold press is in view */
+.haway.is-folded .haway-foot > .haway-foot-go:not([hidden]) { display: revert; }
 
 /* The death popup (src/shell/windows/death.js): a centred modal read top to bottom, the cost set apart, the
    answers in the foot with OK on the right. Its key (X) is not capped in the title band: beside the close it

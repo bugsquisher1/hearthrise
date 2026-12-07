@@ -52,6 +52,18 @@ export const AWAY_TEXT = Object.freeze({
   card_totals_levels: { one: '+{count} Level', other: '+{count} Levels' },
   card_totals_gold: '{gold}',
   card_totals_kills: { one: '{n} kill', other: '{n} kills' },
+  /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
+     supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}). */
+  card_bill: 'Store supplies: {gold}',
+  card_bill_most: '{name} {gold}',
+  /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
+  card_talent: 'Talents: {what}',
+  card_talent_auto: { one: 'spent as suggested for {count} hero', other: 'spent as suggested for {count} heroes' },
+  card_talent_auto_one: 'spent as suggested for {name}',
+  card_talent_left: { one: '{n} point to spend', other: '{n} points to spend' },
+  card_talent_open: 'Open Talents',
+  /* the fold the heroes' own blocks stand in once the card has a totals line */
+  card_details: 'Details',
   card_best: 'Best find',
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',

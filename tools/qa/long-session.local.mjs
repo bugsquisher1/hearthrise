@@ -217,7 +217,8 @@ try {
   await seen('.char-tab[data-app="show"][data-slot="0"]');
   for (let s = 1; s < O.heroes; s++) {
     if (await p.page.locator('.char-tab[data-app="show"][data-slot="' + s + '"]').count()) continue;   // a reload reopens the heroes already open (sessionStorage hr-open)
-    await p.page.click('[data-app="characters"]');
+    await p.page.click('.hs-launchers [data-hs-group="menu"]');   // Character list is the Menu's (src/data/shell-windows.js MENU_ACCOUNT)
+    await p.page.click('.hs-launch-menu [data-app="characters"]');
     await seen('[data-app="play"][data-slot="' + s + '"]');
     await p.page.click('[data-app="play"][data-slot="' + s + '"]');
     await seen('.char-tab[data-app="show"][data-slot="' + s + '"]');

@@ -22,7 +22,7 @@ import { SHELL_WINDOWS } from '../src/data/shell-windows.js';
 import { SHOW_EVERY_WINDOW } from '../src/data/the-path.js';
 import { RESIDUE_FIELDS } from '../src/session/residue.js';
 import { createWindowManager } from '../src/shell/window-manager.js';
-import { awayTotalsOf } from '../src/shell/windows/away.js';
+import { awayTotalsOf } from '../src/shell/away-party.js';
 
 let fails = 0;
 const check = (id, ok, msg) => { if (!ok) { fails++; console.log('  ✗ ' + id + ' ' + msg); } else console.log('  ✓ ' + id + ' ' + msg); };

@@ -5913,6 +5913,11 @@ jobs:
         run: |
           node tests/client-boot-pure.mjs
           node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      # tests/first-screen.mjs
+      - name: First screen - Chat small, Character list and Sign out in the Menu
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-screen.mjs
       # tests/flame-client.mjs
       - name: Inner Flame in the browser - the flame section's reader and the return card's line
         if: ${{ !cancelled() }}
@@ -6039,6 +6044,11 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/return-card.mjs
+      - name: Return card - the party's store bill, one Talent line, the heroes folded
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-card.mjs
       # tests/shop-window-pure.mjs
       - name: Shop window rules that need no browser (the server's seed gates on a Buy row, a refused press clears Paid)
         if: ${{ !cancelled() }}

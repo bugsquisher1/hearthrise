@@ -117,6 +117,8 @@ export const TALENTS_TEXT = Object.freeze({
   reset_done: Object.freeze({ one: '{count} point back', other: '{count} points back' }),
   /* the alert when Spend as suggested placed points (src/shell/talent-news.js): {hero}, {count}, {roads} the moves' names */
   auto_spent: Object.freeze({ one: '{hero}: {count} Talent point spent as suggested ({roads})', other: '{hero}: {count} Talent points spent as suggested ({roads})' }),
+  /* ...the same lines of two or more heroes stand as one (src/data/alerts.js `merge`): {count} the heroes */
+  auto_spent_heroes: 'Talent points spent as suggested for {count} heroes',
   /* why the toggle is off while the hero hunts (the server answers hunt_open: src/data/refusal-words.js) */
   not_in_hunt: 'Not during a hunt',
   /* WHAT IS SPENT (lane/talents-ux, P2-1: at Level 5 "Points: 0" and a fork picked, and nothing said where the points went): each road

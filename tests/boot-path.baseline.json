@@ -540,6 +540,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "lane/ux-reveal: src/session/path-sections.js (the Path reveals the top bar) and the Show every window setting row"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135171,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/ux-first-screen-2: Chat small on the first screen (src/shell/widgets/chat-peek.js, its HUD row and CSS), the Menu's Character list and Sign out (launcher.js, shell-windows.js MENU_ACCOUNT), the welcome back card's party lines (src/shell/away-party.js: store bill, one Talent line, the fold)"
       }
     ],
     "town": [
@@ -1742,6 +1750,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "lane/ux-reveal: src/session/path-sections.js (the Path reveals the top bar) and the Show every window setting row"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 812884,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/ux-first-screen-2: Chat small on the first screen (src/shell/widgets/chat-peek.js, its HUD row and CSS), the Menu's Character list and Sign out (launcher.js, shell-windows.js MENU_ACCOUNT), the welcome back card's party lines (src/shell/away-party.js: store bill, one Talent line, the fold)"
       }
     ]
   }

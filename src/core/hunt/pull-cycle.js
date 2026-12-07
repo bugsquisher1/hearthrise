@@ -34,11 +34,11 @@ import { monsterMaxHit } from '../combat.js';
 import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js';
 import { cheb, dist2, freeNear, los, tileKey, walkable } from './grid.js';
 import { inArea, resetPack, healPack, isAdd } from './leash.js';
-import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest } from './movement.js';
+import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, goToNearest } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
-import { holderTank, turnTanks, pickInForce } from './targeting.js';
+import { holderTank, turnTanks, pickInForce, roleOf, inRange } from './targeting.js';
 import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
@@ -315,8 +315,8 @@ function packOnTheWay(inst, k, p) {
   return -1;
 }
 
-/* TRAVEL (PC-03..06): walk to the pack centre; pull inside its area within pullDist of the
-   centre (or on arriving); a kiting leader pulls from its distance + 1 instead. A pack on the way is pulled first (packOnTheWay). */
+/* TRAVEL (PC-03..06): walk to the pack centre round the monsters standing; pull inside its area within pullDist of the centre (or on
+   arriving, or walled); a kiting leader pulls from its weapon's range instead (kiterPulls). A pack on the way is pulled first. */
 function travel(inst, sc, k) {
   const w = inst.world;
   const p = pocketNow(inst);
@@ -333,14 +333,12 @@ function travel(inst, sc, k) {
   }
   const c = { x: mons.reduce((a, m) => a + m.x, 0) / mons.length, y: mons.reduce((a, m) => a + m.y, 0) / mons.length };
   const here = inArea(inst, p, k.x, k.y);
-  if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
+  if (here && kites(k) && mons.some((m) => kiterPulls(inst, k, m))) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);
-  /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A full box
-     (density 8) rings the pull tile, so its centre is never reached; a melee leader pulls from the ring's edge
-     (a kiter keeps its range rule above). A ring with a gap is walked round as before. */
+  /* WALLED OFF: the pack stands on the leader's next step, which his way round (below) takes only when none goes round: a full box
+     (density 8) rings the pull tile, so a melee leader pulls from the ring's edge. A ring with a gap is walked in through the gap. */
   const step = k.path && k.path[0];
-  const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1])
-    && !!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1]);
+  const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1]);
   if (here && (dist2(k, c) <= inst.ground.pullDist * inst.ground.pullDist || arrived || walled)) {
     if (walled && !arrived && roomierEdge(inst, k, p, Math.round(c.x), Math.round(c.y))) return;
     startPull(inst, sc, k, p);
@@ -350,8 +348,17 @@ function travel(inst, sc, k) {
   occupancy(inst);
   const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
     || [mons[0].x, mons[0].y];
-  setGoal(inst, k, g[0], g[1]);
+  /* THE WAY IN GOES ROUND THE MONSTERS STANDING (Tyler 2026-12-07 "the tank zigzags"): planned through them he walked into one, stood the
+     blocked wait and side-stepped (19 of 28 Thicket pulls). With none round, the goal has no path and moveAll plans the plain way. */
+  setGoal(inst, k, g[0], g[1], (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)));
   k.aiMs = AI_REPATH_MS.travel;
+}
+
+/* A KITER PULLS FROM ITS WEAPON'S RANGE (designer ruling 1, 2026-12-06; Tyler 2026-12-07): once a monster of the pack is in its shot
+   (targeting.js inRange), not at its distance + 1. A kiter that fights beside its target keeps its distance + 1. */
+function kiterPulls(inst, k, m) {
+  const row = roleOf(k);
+  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;
 }
 
 /* A WALLED PULL ON SHORT GROUND (Andy #64, v0.2.45 at the Warrens: "tank would have wanted to stand 1 sqm above"). A full
@@ -368,6 +375,7 @@ function travel(inst, sc, k) {
 function roomierEdge(inst, k, p, cx, cy) {
   const here = roomAt(inst, p, k.x, k.y);
   if (here >= ROOM_MAX) return false;
+  occupancy(inst);
   const byRoom = new Map();
   for (let y = cy - 2; y <= cy + 2; y++) {
     for (let x = cx - 2; x <= cx + 2; x++) {

@@ -182,7 +182,9 @@ export function createHuntScene(o) {
     /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
     const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
     const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
-    const shot = row && far ? PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
+    /* (its own weapon, a Kobold's spear, flies with its own blow; a spell it throws keeps its role's shot) */
+    const own = ev.ability === 'basic' ? PROJECTILE.monsterKind[kindOf(ev.u)] : null;
+    const shot = row && far ? own || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
     const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;

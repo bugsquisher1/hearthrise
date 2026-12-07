@@ -93,8 +93,10 @@ export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
   /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its row's `role`, flown only when
-     the blow comes from beyond the next tile. No spear or thrown-rock art exists yet (an art need): the nearest shipped bolts. */
+     the blow comes from beyond the next tile. A monster whose weapon is its own (monsterKind) throws that instead: the Sewer
+     Kobold's spear (tools/world-art/thrown-spear.mjs, Tyler 12-07). A shooter with no row of its own shoots the bolt. */
   monster: Object.freeze({ shooter: 'fx_crossbow_bolt_projectile', caster: 'fx_wand_bolt' }),
+  monsterKind: Object.freeze({ kobold_tosher: 'fx_thrown_spear' }),
   flightMs: 220,
   lift: CHEST,
 });
@@ -120,7 +122,7 @@ export function effectIds() {
   add(LOOT_FX);
   out.add(GLANCE_FX.hero);
   out.add(GLANCE_FX.monster);
-  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
+  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.monsterKind]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

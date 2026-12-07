@@ -968,6 +968,11 @@
         "bytes": 3748573,
         "on": "2026-12-06",
         "why": "lane/engine-movement: the movement rules (roles.js stop to shoot, stepAway, the clear way; movement.js heroHolds and the follower wait; pull-cycle.js packOnTheWay and the way in round the monsters) and their written rules, +11.1 KB"
+      },
+      {
+        "bytes": 3748806,
+        "on": "2026-12-07",
+        "why": "lane/combat-fixes-1207: pull-cycle.js kiterPulls (a kiting leader pulls from its weapon's range, targeting.js inRange) and the way in planned round the monsters standing; +233 B after movement.js reachable() retired and the comments cut"
       }
     ]
   }

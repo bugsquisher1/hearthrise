@@ -552,20 +552,27 @@ async function rules(M) {
     ok('SC-26', u2 && u2.alpha === 0 && end && end.x === 2 && end.alpha === 1,
       'a 6-tile correction must be unseen mid-way and stand on its tile after, got ' + JSON.stringify({ mid: u2 && [u2.x, u2.alpha], end: end && [end.x, end.alpha] }));
   }
-  { // SC-29 (Tyler 12-06): a monster that shoots (a Sewer Kobold, role shooter) throws its shot from range: something flies to its target
-    const clock = { t: C0 };
-    const body = envelope(7, S0);
-    body.hunt.pose.units.find((x) => x.u === 103).kind = 'kobold_tosher';
-    body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 5, atMs: S0 - 1000 }]);
-    body.hunt_units = Object.assign({}, body.hunt_units || {}, { 103: ['kobold_tosher', 70, 70] });
-    body.hunt_events = [{ id: 'ks:1', type: 'dmg', atMs: S0 + 600, u: 103, t: 1, amount: 5, ability: 'basic', element: null }];
-    const cs = session(M, clock, [body]);
-    await cs.load();
-    const v = viewer(M, cs);
-    clock.t = at(S0 + 600) + 60;
-    const g = v.at(clock.t);
-    const flying = g.fx.filter((e) => e.id === M.X.PROJECTILE.monster.shooter);
-    ok('SC-29', flying.length === 1, 'a kobold shooting from 4 tiles must throw its shot, got ' + JSON.stringify(g.fx.map((e) => e.id)));
+  { // SC-29 (Tyler 12-06/07): a monster that shoots throws its shot from range: something flies to its target, and a Sewer Kobold's
+    // blow (role shooter, a spear in its hand) throws its spear, not the crossbow bolt another shooter shoots (the Warrens' Goblin Skulker)
+    const flown = async (kind, hp) => {
+      const clock = { t: C0 };
+      const body = envelope(7, S0);
+      body.hunt.pose.units.find((x) => x.u === 103).kind = kind;
+      body.hunt_track = body.hunt_track.filter((x) => x.u !== 103).concat([{ u: 103, x: 13, y: 5, atMs: S0 - 1000 }]);
+      body.hunt_units = Object.assign({}, body.hunt_units || {}, { 103: [kind, hp, hp] });
+      body.hunt_events = [{ id: 'ks:1', type: 'dmg', atMs: S0 + 600, u: 103, t: 1, amount: 5, ability: 'basic', element: null }];
+      const cs = session(M, clock, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      clock.t = at(S0 + 600) + 60;
+      return v.at(clock.t).fx.map((e) => e.id);
+    };
+    const spear = M.X.PROJECTILE.monsterKind.kobold_tosher, bolt = M.X.PROJECTILE.monster.shooter;
+    const kobold = await flown('kobold_tosher', 70);
+    const skulker = await flown('goblin_skulker', 135);
+    ok('SC-29', !!spear && spear !== bolt && kobold.filter((id) => id === spear).length === 1 && !kobold.includes(bolt),
+      'a kobold throwing from 4 tiles must throw its spear (' + spear + '), got ' + JSON.stringify(kobold));
+    ok('SC-29', skulker.filter((id) => id === bolt).length === 1, 'a shooter with no weapon of its own must still shoot the bolt, got ' + JSON.stringify(skulker));
   }
   { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 341 (its diagonal from S0 - 100 at its 312 ms pace), the rat at 14,9 (due east)
     const glances = () => {
@@ -951,6 +958,8 @@ const MUTANTS = [
   ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
   ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
   ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'PROJECTILE.role[role] || shot || null;', 'PROJECTILE.role[role] || null;'],
+  ['a kobold throws the stand-in bolt, not its spear (SC-29, Tyler 12-07)', 'src/hunt-view/scene.js', 'const shot = row && far ? own || PROJECTILE', 'const shot = row && far ? PROJECTILE'],
+  ['every shooter throws the kobold\'s spear (SC-29)', 'src/hunt-view/scene.js', "const own = ev.ability === 'basic' ? PROJECTILE.monsterKind[kindOf(ev.u)] : null;", 'const own = PROJECTILE.monsterKind.kobold_tosher;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],

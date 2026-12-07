@@ -82,11 +82,6 @@ function plan(inst, u, gx, gy, avoid) {
   return astar(inst.grid, u.x, u.y, gx, gy, veto, HUNT_TUNING.pathNodeCap);
 }
 
-/** Is there a way to (gx, gy) for `u` round every monster standing now (occupancy fresh)? */
-export function reachable(inst, u, gx, gy) {
-  return !!plan(inst, u, gx, gy, (x, y) => blocks(inst, u, x, y));
-}
-
 /**
  * Aim `u` at the NEAREST tile `goal(x, y)` accepts that it can reach round every
  * monster standing now (occupancy fresh; grid.bfsTo). Answers that tile (its own

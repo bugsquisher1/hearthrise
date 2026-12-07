@@ -1,0 +1,31 @@
+{
+  "id": "fx_thrown_spear",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/thrown-spear.mjs",
+  "material": "light",
+  "source": "fx_thrown_spear.png",
+  "frame": [
+    19,
+    5
+  ],
+  "anchor_px": [
+    14,
+    2
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": true,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "A spear a Sewer Kobold throws, flown from the thrower to its target. Drawn by tools/world-art/thrown-spear.mjs: hard pixels, palette colours, no generation."
+}

@@ -148,8 +148,14 @@ export function startRed(x) {
 const DEPOSIT_AT = 4 * MIN;
 const DEPOSIT = 20;
 const OWN0 = 20;
+/* THE READING'S OWN DICE (lane/release-batch-1206): the pinned uuid counter outlives each reading's rolled-back transaction, so the session
+   ids, and with them the swings, were whatever RS-START left. With lane/movement-dials's movement rules RS-START's leftover made the closed
+   hunt eat all 20 of its own before the minute-4 deposit (a store buy the rule allows: Storage held nothing yet); read alone it ate 11.
+   Each path now starts from one counter (the house pattern: CARRY-HORIZON's SEED), so the verdict is the rule's, not the order's. */
+const SETTLE_SEED = 1000;
 export async function settleReading(db, M) {
   const play = (stepMs) => H.inTx(db, async () => {
+    await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SETTLE_SEED]);
     const clock = pinNow(db);
     await clock(T0);
     const h = await H.hunter(db, M, { fromMs: T0, level: 24, row: ghouls, inv: { cooked_shrimp: OWN0 }, bag: [{ item: 'cooked_shrimp', qty: OWN0 }], gold: 100000 });

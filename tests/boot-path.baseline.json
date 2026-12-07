@@ -1774,6 +1774,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "the four property-rung home maps and home-stretch.js (Tyler 2026-12-07: a bigger home per upgrade), and the cottage atlas's yard pieces"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 815333,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "the Manor and Keep home maps rewritten as their own painted homes (rows and objects); small rounding over the last raise"
       }
     ]
   }

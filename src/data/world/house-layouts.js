@@ -71,15 +71,23 @@ const COTTAGE_LAYOUTS = Object.freeze({
 });
 
 /* A bigger home's layout is the cottage's, every piece and mount moved with the stretch (./home-stretch.js homeTile). */
-const moved = (spec, q) => { const [x, y] = homeTile(spec, q.x, q.y); return p(q.id, x, y); };
+const moved = (spec, q) => { const [x, y] = spec.tile(q.x, q.y); return p(q.id, x, y); };
 function stretchedLayout(spec, c) {
   return Object.freeze({
-    building: c.building,
+    building: spec.building || c.building,
     bought: Object.freeze({ deed: moved(spec, c.bought.deed), chests: Object.freeze(c.bought.chests.map((q) => moved(spec, q))), dummy: moved(spec, c.bought.dummy) }),
-    trophyMounts: Object.freeze(c.trophyMounts.map(([x, y]) => Object.freeze(homeTile(spec, x, y)))),
+    trophyMounts: Object.freeze(c.trophyMounts.map(([x, y]) => Object.freeze(spec.tile(x, y)))),
     rooms: Object.freeze(Object.fromEntries(Object.entries(c.rooms).map(([id, r]) => [id, room(r.rungs.map((rung) => rung.map((q) => moved(spec, q))))]))),
   });
 }
 
+/* A PAINTED HOME (the Manor, the Keep: their own grounds) moves the cottage's layout by its own rule: the indoor rooms keep their tiles in
+   the home's first wing (laid out the cottage's size from the same corner), the yard's rooms move by the home's yard offset. */
+const PAINTED_TILES = Object.freeze({
+  home_manor: { building: 'manor_wing', tile: (x, y) => (x < 14 ? [x, y] : [x + 13, y]) },
+  home_keep: { building: 'keep_wing', tile: (x, y) => (x < 14 ? [x + 2, y + 4] : [x + 17, y + 4]) },
+});
+
 export const ROOM_LAYOUTS = Object.freeze(Object.assign({}, COTTAGE_LAYOUTS,
-  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout(spec, COTTAGE_LAYOUTS.home_cottage)]))));
+  Object.fromEntries(HOME_STRETCH.map((spec) => ['home_' + spec.tier, stretchedLayout({ tile: (x, y) => homeTile(spec, x, y) }, COTTAGE_LAYOUTS.home_cottage)])),
+  Object.fromEntries(Object.entries(PAINTED_TILES).map(([map, spec]) => [map, stretchedLayout(spec, COTTAGE_LAYOUTS.home_cottage)]))));

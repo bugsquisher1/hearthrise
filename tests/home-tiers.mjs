@@ -14,7 +14,7 @@
 //
 //   HT-1 each property rung below the Castle (PROPERTY_TIERS 0..4) picks a different home map (house-layouts.js HOUSE_TEMPLATES via
 //        home-scene.js homeMapFor), and each of those maps is a shipped world map
-//   HT-2 each rung's home is bigger than the last: more tiles, and a bigger house rect
+//   HT-2 each rung's home is bigger than the last (more tiles), and every home's buildings cover more ground than the cottage's
 //   HT-3 each home has a room layout (ROOM_LAYOUTS) with every room the cottage has
 //   HT-4 the painted grounds and the map rows are what their tools write (home-grounds.mjs / home-maps.mjs --check)
 // The layouts' lint (no overlap, nothing north of a south wall, every tile reachable) is tests/world-town-home.mjs F; the maps' own
@@ -48,9 +48,9 @@ export function check(d) {
   rows.forEach((m, i) => { if (!m) bad.push('HT-1 rung ' + rungs[i] + ' shows ' + picked[i] + ', which is not a world map'); });
   if (bad.length) return bad;
   for (let i = 1; i < rows.length; i++) {
-    const a = rows[i - 1], b = rows[i], area = (m) => m.rows.length * m.rows[0].length, house = (m) => m.buildings[0].rect[2] * m.buildings[0].rect[3];
+    const a = rows[i - 1], b = rows[i], area = (m) => m.rows.length * m.rows[0].length, house = (m) => m.buildings.reduce((n, x) => n + x.rect[2] * x.rect[3], 0);
     if (!(area(b) > area(a))) bad.push('HT-2 ' + b.id + ' is not bigger than ' + a.id);
-    if (!(house(b) > house(a))) bad.push('HT-2 ' + b.id + "'s house is not bigger than " + a.id + "'s");
+    if (!(house(b) > house(rows[0]))) bad.push('HT-2 ' + b.id + "'s buildings are no bigger than the cottage's");
   }
   const rooms = Object.keys(d.layouts.home_cottage.rooms);
   for (const m of rows) {

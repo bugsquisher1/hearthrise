@@ -51,7 +51,8 @@ export async function homeRow(spec, cottage) {
   const b0 = cottage.buildings[0].rect, inRect = (c, r) => c >= b0[0] && c < b0[0] + b0[2] && r >= b0[1] && r < b0[1] + b0[3];
   /* the house's floor is planks, not grass: cobble (walked the same) so the tree rule does not ask for a tree indoors */
   const rows = H.map((r) => W.map((c) => (inRect(c, r) ? ':' : cottage.rows[r][c])).join(''));
-  const objs = cottage.objects.map((o) => { const [x, y] = t(o.x, o.y); return { id: o.id, x, y }; })
+  /* the neighbour's cottage is the cottage's lane: a bigger home owns its grounds, so it is not carried over */
+  const objs = cottage.objects.filter((o) => o.id !== 'neighbour_cottage').map((o) => { const [x, y] = t(o.x, o.y); return { id: o.id, x, y }; })
     .concat(EXTRA[spec.tier].map(([id, x, y]) => ({ id, x, y })));
   const b = cottage.buildings[0];
   const [bx, by] = t(b.rect[0], b.rect[1]), bx2 = stretched(b.rect[0] + b.rect[2] - 1, spec.cols), by2 = stretched(b.rect[1] + b.rect[3] - 1, spec.rows);

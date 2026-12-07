@@ -32,13 +32,13 @@ export default Object.freeze({
   faces: Object.freeze([]),
   objects: Object.freeze([
     { id: 'bed', x: 4, y: 2 }, { id: 'chest_iron', x: 4, y: 4 }, { id: 'wardrobe', x: 16, y: 2 }, { id: 'rug', x: 11, y: 5 },
-    { id: 'table', x: 12, y: 9 }, { id: 'chair_side', x: 11, y: 9 }, { id: 'neighbour_cottage', x: 21, y: 2 }, { id: 'hedge', x: 18, y: 8 },
-    { id: 'bush', x: 19, y: 8 }, { id: 'lamppost', x: 18, y: 12 }, { id: 'oak', x: 27, y: 12 }, { id: 'pine', x: 0, y: 8 },
-    { id: 'bush', x: 2, y: 15 }, { id: 'hedge', x: 0, y: 13 }, { id: 'pine', x: 0, y: 1 }, { id: 'pine', x: 16, y: 14 },
-    { id: 'pine', x: 29, y: 2 }, { id: 'pine', x: 16, y: 0 }, { id: 'hm_stone_well', x: 27, y: 3 }, { id: 'hm_picket_fence', x: 25, y: 7 },
-    { id: 'hm_picket_fence', x: 26, y: 7 }, { id: 'hm_yard_gate', x: 27, y: 7 }, { id: 'hm_picket_fence', x: 28, y: 7 }, { id: 'hm_rain_barrel', x: 18, y: 6 },
-    { id: 'hm_herb_beds', x: 19, y: 4 }, { id: 'bookshelf', x: 8, y: 2 }, { id: 'candelabra', x: 14, y: 7 }, { id: 'barrel_planter', x: 22, y: 6 },
-    { id: 'pine', x: 0, y: 3 }, { id: 'pine', x: 1, y: 9 }, { id: 'pine', x: 24, y: 6 },
+    { id: 'table', x: 12, y: 9 }, { id: 'chair_side', x: 11, y: 9 }, { id: 'hedge', x: 18, y: 8 }, { id: 'bush', x: 19, y: 8 },
+    { id: 'lamppost', x: 18, y: 12 }, { id: 'oak', x: 27, y: 12 }, { id: 'pine', x: 0, y: 8 }, { id: 'bush', x: 2, y: 15 },
+    { id: 'hedge', x: 0, y: 13 }, { id: 'pine', x: 0, y: 1 }, { id: 'pine', x: 16, y: 14 }, { id: 'pine', x: 29, y: 2 },
+    { id: 'pine', x: 16, y: 0 }, { id: 'hm_stone_well', x: 27, y: 3 }, { id: 'hm_picket_fence', x: 25, y: 7 }, { id: 'hm_picket_fence', x: 26, y: 7 },
+    { id: 'hm_yard_gate', x: 27, y: 7 }, { id: 'hm_picket_fence', x: 28, y: 7 }, { id: 'hm_rain_barrel', x: 18, y: 6 }, { id: 'hm_herb_beds', x: 19, y: 4 },
+    { id: 'bookshelf', x: 8, y: 2 }, { id: 'candelabra', x: 14, y: 7 }, { id: 'barrel_planter', x: 22, y: 6 }, { id: 'pine', x: 0, y: 3 },
+    { id: 'pine', x: 1, y: 9 }, { id: 'pine', x: 24, y: 6 },
   ]),
   buildings: Object.freeze([
     { id: 'cottage', rect: [3, 1, 15, 12], wall: null, floor: null, doors: [[12, 12]], windows: [], chimney: null, painted: true },
@@ -48,5 +48,5 @@ export default Object.freeze({
   stations: Object.freeze({ idle: [11, 4] }),
   exits: Object.freeze([{ x: 29, y: 14, to: 'town_common' }]),
   start: Object.freeze([7, 9]),
-  maskHash: '1fc42e69',
+  maskHash: '472ad8b0',
 });

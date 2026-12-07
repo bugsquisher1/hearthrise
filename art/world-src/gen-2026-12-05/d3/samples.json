@@ -1,0 +1,42 @@
+{ "description": "a single small game sprite, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d3-proj": { "styles": ["iron_bolts", "styles/p-litter.png", "styles/ab-power_strike.png"], "description": "a single small thrown projectile sprite for a top-down pixel art game, drawn flying from lower left to upper right, 32 px, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame", "items": {
+    "thrown_spear": "a short crude wooden throwing spear with a chipped stone point and a bound grip, flying",
+    "thrown_rock": "a fist-sized grey rough rock tumbling through the air, two short pale motion streaks behind it" } },
+  "d3-hit": { "styles": ["styles/ab-power_strike.png", "styles/ab-rend.png", "styles/ab-spring_tide.png"], "description": "a single small combat hit spark effect for a top-down pixel art game, a short sharp burst of a few bold shapes radiating from the centre, few colours, no character, no weapon, transparent background, nothing else appears in the frame", "items": {
+    "hit_physical": "a white and pale yellow star-shaped impact flash with short sharp rays",
+    "hit_fire": "an orange and yellow burst of fire sparks and small flame tongues",
+    "hit_frost": "a pale blue and white burst of ice shards",
+    "hit_poison": "a sickly green splash of droplets with small bubbles",
+    "hit_holy": "a gold and white cross-shaped burst of light rays",
+    "hit_arcane": "a violet and pink ring burst of small rune sparks",
+    "hit_water": "a blue water splash with round droplets" } },
+  "d3-death": { "styles": ["styles/ab-power_strike.png", "styles/p-litter.png", "styles/ab-spring_tide.png"], "description": "a single death burst effect for a top-down pixel art game, 48 px, a creature has just vanished leaving this burst, no creature, transparent background, nothing else appears in the frame", "items": {
+    "death_dust": "a round puff of grey-brown dust cloud with small pebbles flying out",
+    "death_bones": "a burst of small white bones and a skull flying outward with grey dust",
+    "death_slime": "a flat green slime splat with droplets thrown outward",
+    "death_ember": "a burst of orange embers and dark smoke curls",
+    "death_wisp": "a pale blue-white ghost wisp rising out of a ring of mist" } },
+  "d3-ford-props": { "slots": 16, "styles": ["styles/p-toll.png", "styles/p-log.png", "styles/p-litter.png"], "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame", "items": {
+    "hf_broken_cart": "a broken wooden cart on its side, one wheel snapped off, spilled sacks",
+    "hf_cart_wheel": "a single broken wooden cart wheel lying flat, two spokes missing",
+    "hf_hask_banner": "a torn red and black bandit banner on a leaning pole, a crude white hook sign painted on it",
+    "hf_spilled_crates": "two smashed wooden crates with straw and a dropped lantern" } },
+  "d3-muster-props": { "slots": 16, "styles": ["styles/p-step.png", "styles/p-litter.png", "styles/p-toll.png"], "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame", "items": {
+    "mb_grave_urn": "a cracked clay burial urn with grey ash spilling out",
+    "mb_barrow_sword": "an old rusted sword stuck point down in a small grass mound",
+    "mb_offering_bowl": "a stone offering bowl with old coins and a dried flower",
+    "mb_shield_cairn": "a small cairn of stones with a round rotted wooden shield leaning on it" } },
+  "d3-sewer-props": { "slots": 16, "styles": ["styles/p-litter.png", "styles/p-step.png", "styles/p-log.png"], "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grimy colours, transparent background, nothing else appears in the frame", "items": {
+    "sw_broken_grate": "a rusted iron drain grate pulled loose and bent",
+    "sw_rubble": "a small heap of fallen wet bricks and mortar",
+    "sw_rotten_barrel": "a rotten split barrel leaking dark sludge",
+    "sw_bone_pile": "a small pile of rat-gnawed bones and rags" } },
+  "d3-glade-props": { "slots": 16, "styles": ["styles/p-fern.png", "styles/p-step.png", "styles/p-reeds.png"], "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame", "items": {
+    "gl_standing_stone": "a tall mossy grey standing stone with a faint carved spiral",
+    "gl_fallen_stone": "a toppled standing stone lying in ferns, moss on top",
+    "gl_stone_ring": "three small mossy stones set in a ring around a patch of pale flowers",
+    "gl_offering_stone": "a flat mossy stone with a few berries and a carved antler token left on it" } },
+  "d3-crops": { "styles": ["turnip", "carrot", "wheat", "pumpkin"], "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame", "items": {
+    "carrot_ripe": "a ripe carrot plant on a small patch of dark tilled soil, a tall bushy tuft of bright green feathery fronds, the top of one fat bright orange carrot root poking out of the soil under the fronds, the orange root long and pointed, no round red root",
+    "wheat_ripe": "a ripe wheat clump on a small patch of dark tilled soil, a dense bunch of tall thin golden stalks standing upright, each topped by a heavy golden grain ear with whiskers, bent slightly, no stump, no log" } } } }

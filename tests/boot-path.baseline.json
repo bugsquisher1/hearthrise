@@ -524,14 +524,6 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
-      },
-      {
-        "modules": 10,
-        "gzipBytes": 134926,
-        "files": 20,
-        "rounds": 2,
-        "on": "2026-12-07",
-        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
       }
     ],
     "town": [
@@ -1697,35 +1689,27 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 807488,
+        "gzipBytes": 809070,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-07",
-        "why": "lane/hunt-equip (1175) re-measured on the merge with main's scene.js split (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js) and the verb and its reader (hunt-equip-intents/-sections.js), read by the Inventory the town stage loads"
+        "why": "lane/ground-variety: the ground dressing rows (src/data/world/dressing: dress.js and twelve per-ground row files, about 3.4 KB gzip) are map data the map index lays among every hunt map's props at module load, so they sit in the town stage's static graph with the maps themselves; data rows, nothing an import() could carry without making WORLD_MAPS async"
       },
       {
         "modules": 19,
-        "gzipBytes": 810375,
+        "gzipBytes": 809100,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-07",
-        "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+        "why": "lane/ground-variety, second pass: the dressing rows re-tuned (fewer clusters, the same rows), a few bytes over the first pin of this lane; same data, same reason"
       },
       {
         "modules": 19,
-        "gzipBytes": 810488,
+        "gzipBytes": 813965,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-07",
-        "why": "lane/movement-dials onto the release batch: the live engine's movement rules on the town path (roles.js stop to shoot and step off, movement.js one hero a tile and the follower wait, pull-cycle.js a pack on the way), +0.1 KB"
-      },
-      {
-        "modules": 19,
-        "gzipBytes": 810491,
-        "files": 29,
-        "rounds": 3,
-        "on": "2026-12-07",
-        "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+        "why": "visual-set-1207: ground-variety merged onto v0.3.3"
       }
     ]
   }

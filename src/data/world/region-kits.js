@@ -74,6 +74,11 @@ export const REGION_KITS = Object.freeze({
       cart_wheel chest chopping_block flour_sack sack_tall turnip_crate
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
+      herbs_hanging cw_copper_vein_spent
+      square_decal_chips_a square_decal_chips_b square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b
+      square_decal_puddle_a square_decal_puddle_b square_decal_soot square_decal_tuft_a square_decal_tuft_b
+      sw_bone_pile sw_broken_grate sw_cracked_wall sw_drowned_cart sw_fallen_sign sw_ladder_broken sw_rat_trap sw_rotten_barrel sw_rubble
+      sw_sack_pile sw_sludge_puddle
       mb_fallen_log mb_fern mb_flowers mb_hollow_oak mb_leaf_litter mb_reeds mb_stepping_stones
       mb_stepping_stones_1 mb_stepping_stones_2 mb_stepping_stones_3 mb_stepping_stones_4 mb_stepping_stones_5 mb_stepping_stones_6
       cw_coal_seam cw_copper_pots cw_copper_vein cw_gold_seam cw_iron_vein cw_mine_cart cw_ore_stain cw_plank_bridge cw_plank_bridge_wide cw_puddle
@@ -176,6 +181,12 @@ export const REGION_KITS = Object.freeze({
       mb_fallen_log mb_reeds mb_stepping_stones westwood_ash alder alder_stump
       mr_drowned_pikes mr_eel_trap mr_green_harness mr_greened_shield mr_mooring_post mr_silt_ripples mr_silt_ripples_b mr_silt_stain mr_silt_stain_small
       mr_stake_net_post mr_rope_coil mr_drowned_cart
+      corner_rubble cracked_flagstone exposed_dirt pebbles cw_puddle cw_rubble cw_ore_stain mb_fern mb_leaf_litter
+      square_decal_leaves_a square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b square_decal_tuft_a square_decal_tuft_b
+      hf_arrow_cart_side hf_barrel_raft hf_broken_cart hf_cart_axle hf_cart_wheel hf_dropped_goods hf_hask_campfire hf_looted_trunk hf_spilled_crates
+      hf_sunk_cart hf_toll_chest
+      mb_barrow_sword mb_bronze_mask mb_dug_grave mb_grave_goods_pile mb_grave_torque mb_grave_urn mb_helm_on_spear mb_horn_cup mb_offering_bowl
+      mb_ring_of_spears mb_shield_cairn
       ma_fire_rake ma_log_stack ma_ash_barrow ma_charred_stake ma_burnt_ash
       kh_high_seat kh_lectern kh_hall_table kh_hall_table_runner kh_banner_stand kh_colors_upside_down kh_pell kh_weapon_rack
       kh_woodpile kh_well kh_coffin_open kh_chapel_bench kh_toll_box kh_brazier kh_candle_stand kh_banner_hung
@@ -255,7 +266,7 @@ export const REGION_KITS = Object.freeze({
     }),
     /* the flue's own seven (art/world/tower, PixelLab 2026-11-16: art/world-src/gen-2026-11-16/01-note.json "props"), the Stokers' ash barrow and rake,
        and the Hold's brazier: a sweep's room, all on the one palette */
-    props: ids('tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier'),
+    props: ids('tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung'),
     units: ids(''),
     sets: ids('tower'),
     grounds: Object.freeze({ burning_tower: Object.freeze({ family: 'flue', signature: ids('') }) }),

@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-muster.png",
   "size": [2048,1516],
-  "pixels": "702b131d3bb108b527585ceac1be5d73074579dd16b6dd0e81a3c8dd57677adc",
+  "pixels": "33a48bebc8e489e1ca9b71d41d222f62fbe38379203973556a540120aee6909b",
   "sprites": {
     "barrow_knight": {
       "class": "brute",
@@ -363,6 +363,237 @@
         }
       }
     },
+    "mb_barrow_sword": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,34],
+      "anchor": [13,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [2,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[205,1478]]
+          }
+        }
+      }
+    },
+    "mb_bronze_mask": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,28],
+      "anchor": [15,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [8,22],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[475,1478]]
+          }
+        }
+      }
+    },
+    "mb_dug_grave": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,35],
+      "anchor": [17,34],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [7,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[106,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_goods_pile": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [36,28],
+      "anchor": [18,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [5,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[438,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_torque": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,33],
+      "anchor": [14,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [1,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[329,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_urn": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,34],
+      "anchor": [14,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [6,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[176,1478]]
+          }
+        }
+      }
+    },
+    "mb_helm_on_spear": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [24,34],
+      "anchor": [12,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [1,20],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[232,1478]]
+          }
+        }
+      }
+    },
+    "mb_horn_cup": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,33],
+      "anchor": [17,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [19,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[294,1478]]
+          }
+        }
+      }
+    },
+    "mb_offering_bowl": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,31],
+      "anchor": [14,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [4,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[409,1478]]
+          }
+        }
+      }
+    },
+    "mb_ring_of_spears": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,34],
+      "anchor": [17,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [5,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[141,1478]]
+          }
+        }
+      }
+    },
+    "mb_shield_cairn": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [36,33],
+      "anchor": [18,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [7,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[257,1478]]
+          }
+        }
+      }
+    },
     "mu_barrow_door": {
       "class": "wreck",
       "layer": "prop",
@@ -623,7 +854,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[106,1478]]
+            "s": [[358,1478]]
           }
         }
       }
@@ -692,7 +923,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[157,1478]]
+            "s": [[506,1478]]
           }
         }
       }

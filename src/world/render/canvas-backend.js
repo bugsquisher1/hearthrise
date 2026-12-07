@@ -571,10 +571,8 @@ export function createCanvasBackend(o) {
     edgeFill(g, view);
     for (const d of decals) blit(g, d, view);
   }
-  /* THE GROUND'S OWN EDGE PAST THE MAP (Coordinator 2026-12-06: the hunt camera keeps the viewed hero in the middle, so a
-     hero near the map's edge shows what lies past it). Never flat void: every tile past the map repeats the map's own
-     outer EDGE_BAND tiles (folded back and forth, so a wall, rock or dark water edge carries on), then a world-aligned
-     ordered dither in --world-void darkens it by distance, capped short of solid (whole art px, no alpha, no smoothing). */
+  /* THE GROUND PAST THE MAP (the centred hunt camera shows it): each tile repeats the map's outer EDGE_BAND tiles, folded so an
+     edge carries on, darkened by distance with an ordered --world-void dither capped short of solid (whole art px, no alpha). */
   function edgeFill(g, view) {
     const mw = map.w, mh = map.h;
     const tx0 = Math.floor(view.ox / T), ty0 = Math.floor(view.oy / T), tx1 = Math.ceil((view.ox + view.w) / T), ty1 = Math.ceil((view.oy + view.h) / T);

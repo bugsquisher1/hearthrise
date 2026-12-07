@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // ci-step: client-guards | Portrait frame - every creature portrait is its first idle frame facing front, standing, on its own sheet
 // ci-run: node tests/portrait-frame.mjs
+// ci-run: node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate
 // ════════════════════════════════════════════════════════════════════════
 // tests/portrait-frame.mjs — EVERY CREATURE PORTRAIT STANDS AND FACES FRONT (lane/portrait-facing 2026-12-06).
 //
@@ -20,6 +21,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { isMain } from './_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const at = (p) => import(pathToFileURL(join(ROOT, p)).href);
@@ -94,8 +96,7 @@ const MUTANTS = [
   ['the image URL drops the pixel hash', { sheetQuery: (v) => '?v=' + v }],
 ];
 
-const isMain = process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
-if (isMain) {
+if (isMain(import.meta.url)) {
   if (process.argv.includes('--mutate')) {
     let missed = 0;
     for (const [name, o] of MUTANTS) {

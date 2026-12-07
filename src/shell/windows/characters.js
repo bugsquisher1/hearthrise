@@ -35,7 +35,7 @@ import { glyphSvg } from '../launcher.js';
 import { entriesFor } from '../context-menu.js';
 import { menuProvidersOf } from '../menu-providers.js';
 import { t } from '../../render/player-text.js';
-import { rowOffered } from '../launcher.js';
+import { launcherRows } from '../launcher.js';
 import { recruitsHtml, patchRecruits, actRecruits } from './recruits-pane.js';
 import { holdAsks } from '../armed-ask.js';
 
@@ -52,7 +52,7 @@ const RENAME_WHY = Object.freeze({ hunt_open: 'heroes.rename_hunting', renamed_t
    and Characters and Sign out, which no longer fit beside the row. */
 const iconNames = (ctx, rows) => rows.map((r) => '<li><button type="button" class="hw-icon-name" data-hs-open="' + esc(r.id) + '">'
   + glyphSvg(ctx.glyphs, r.glyph) + '<span>' + esc(r.label) + '</span></button></li>').join('');
-const iconRows = (ctx) => ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character));
+const iconRows = (ctx) => launcherRows(ctx);
 const iconListHtml = (ctx) => '<div class="hw-phone-only"><h3 class="hw-ledger-head is-on">' + esc(t('heroes.icons_head')) + '</h3><ul class="hw-icon-names">'
   + iconNames(ctx, iconRows(ctx)) + '</ul></div>';
 const ACCOUNT_HTML = '<div class="hw-phone-only hw-account"><button type="button" class="hh-tool is-link" data-app="characters">' + esc(t('heroes.character_list')) + '</button>'

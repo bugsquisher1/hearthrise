@@ -50,6 +50,7 @@ import { IDLE_MOTION } from './world/motion.js';
 import { MONSTER_NAMES } from './world/monster-names.js';
 import { FX_ALPHA } from './fx-alpha.js';
 import { TIPS } from './tips.js';
+import { SHOW_EVERY_WINDOW } from './the-path.js';
 
 export const SETTING_TYPES = Object.freeze(['toggle', 'choice', 'slider', 'hotkey', 'action', 'note']);
 export const SETTING_SCOPES = Object.freeze(['residue', 'server']);
@@ -122,6 +123,15 @@ const LOOK_ROWS = [row({
   type: 'toggle',
   default: MONSTER_NAMES.defaultOn,
   bind: Object.freeze({ store: 'switch', field: MONSTER_NAMES.field, sw: MONSTER_NAMES }),
+}), row({
+  /* SHOW EVERY WINDOW (02-architecture.md 8b.2 item 2, src/data/the-path.js): the player's switch, kept for every hero; on, the top bar hides nothing */
+  id: 'ui.showEveryWindow',
+  category: 'interface',
+  label: SHOW_EVERY_WINDOW.label,
+  help: 'List every window in the top bar, even ones you have not reached yet',
+  type: 'toggle',
+  default: SHOW_EVERY_WINDOW.defaultOn,
+  bind: Object.freeze({ store: 'switch', field: SHOW_EVERY_WINDOW.field, sw: SHOW_EVERY_WINDOW }),
 })];
 
 /* ── Effects (Tyler 2026-11-08: "settings/opacity sliders for on screen effects"; src/data/fx-alpha.js): one slider per

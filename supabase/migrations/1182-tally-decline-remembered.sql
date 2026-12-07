@@ -22,8 +22,19 @@
 --                      card (as before) and a tombstone 24 hours old; a tombstone does not die with the party (the No is about the task,
 --                      so a new party's take of it within the day is not offered either). Every SEC-TALLY rule unchanged.
 -- hr_tally_party_view  RESTATED: lists no tombstone.
--- Unchanged: hr_tally_take deletes the hero's row for the task when it takes it (a tombstone too: held, the No is moot); hr_tally_ask_live,
--- hr_tally_accept, hr_party_follow_set, the section's shape, the refusal codes.
+-- hr_tally_take        RESTATED (SEC-S84, below): a take for ANOTHER hero (p_wait false: the crown's follow take) re-reads the No under
+--                      that hero's lock and answers `declined` (an internal code: no client ever reads it). A take of the hero's own
+--                      still deletes its row for the task (a tombstone too: held, the No is moot).
+-- Unchanged: hr_tally_ask_live, hr_tally_accept, hr_party_follow_set, the section's shape, every client refusal code.
+--
+-- ── SEC-S84 (Security review of S-84, 2026-12-07: GO-WITH-CHANGES, landed here while STAGED) ─────────────────
+--   THE RE-ASK NEVER WRITES OVER A NO. The card upsert in hr_tally_ask_party updates a row only `where a.declined_at is null`: a No that
+--     commits after this ask read no tombstone holds the card's row lock, the upsert waits on it and then reads the committed No and
+--     leaves it (before, `declined_at = null` erased it and re-listed the card). Raced on PostgreSQL 17: tests/tally-party-race.mjs R5.
+--   THE FOLLOW TAKE RE-READS THE NO UNDER THE FOLLOWER'S LOCK. The ask's tombstone read runs before the follower's lock is tried, so a No
+--     that committed between the two was taken over by the crown's take. hr_tally_take now reads it after hr_hunt_lock and answers
+--     `declined`; the ask then neither takes nor asks (tests/tally-party.mjs TP-12 plants the No at the take's door).
+--   THE NO IS ABOUT THE TASK, NOT THE PARTY: B's No in one party holds when B hops to another whose crown takes the task (TP-11).
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
 -- The decline writes the card it already holds FOR UPDATE under the hero's lock (the house order, unchanged). The ask loop reads the
@@ -42,8 +53,8 @@
 -- lookup a member a take; one more predicate in the section. Nothing per tick.
 --
 -- EDGE: none. CLIENT: the card's "Auto-accept the party leader's choices" box (src/shell/widgets/alerts.js) reads the same section.
--- REVERSIBLE: `delete from public.hero_tally_asks where declined_at is not null`, restate the three bodies from 1177-tally-party.sql
---   (md5 770155cd, bdcee420, 4d24b1fe), then drop the column. No begin/commit. No cron.* write.
+-- REVERSIBLE: `delete from public.hero_tally_asks where declined_at is not null`, restate the four bodies from 1177-tally-party.sql
+--   (md5 770155cd, bdcee420, 4d24b1fe, d0560ab6), then drop the column. No begin/commit. No cron.* write.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -54,9 +65,10 @@ begin
      or to_regprocedure('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)') is null then
     raise exception 'PRECONDITION: apply 1177-tally-party.sql first'; end if;
   for v in select * from (values
-      ('public.hr_tally_ask_party(uuid,integer,text)', '770155cd0cb41ba39c764ffa6b1fcb85', 'b49b2f6230a7978195aa3ee1efc83cb8'),
+      ('public.hr_tally_ask_party(uuid,integer,text)', '770155cd0cb41ba39c764ffa6b1fcb85', '0db28ef8353d7d99543d01bb52e9b5c5'),
       ('public.hr_tally_ask_answer(integer,uuid,boolean,uuid)', 'bdcee420f0492102ff537aaa462160aa', '13e03622d03fb34183ec40a0a8c28f76'),
-      ('public.hr_tally_party_view(uuid,integer)', '4d24b1fefaabf7b504c5b8003d48e606', '0fffb382285d3ec7ffa3e4a8bb187b20')) x(fn, was, own) loop
+      ('public.hr_tally_party_view(uuid,integer)', '4d24b1fefaabf7b504c5b8003d48e606', '0fffb382285d3ec7ffa3e4a8bb187b20'),
+      ('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', 'd0560ab6151d28b26a8432b983c0ca29', '4d2a38eb11f00eacbc9f1614094ac2d2')) x(fn, was, own) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v.fn);
     if v_md5 is null or v_md5 not in (v.was, v.own) then
       raise exception 'PIN: % is neither 1177-tally-party.sql''s image (%) nor this file''s own: md5 % - another file moved it; re-derive this restatement',
@@ -158,16 +170,20 @@ begin
       if v_is_lead and exists (select 1 from public.hero_party_follow f where f.user_id = v_m.user_id and f.slot = v_m.slot and f.leader_choices) then
         v_r := public.hr_tally_take(v_m.user_id, v_m.slot, p_task, null, false, 'follow', v_by);
         continue when coalesce(v_r->>'ok', '') = 'true';
+        -- SEC-S84: the follower said No after the read above; its take re-read it under the follower's lock
+        continue when v_r->>'error' = 'declined';
       else
         v_r := public.hr_tally_blocker(v_m.user_id, v_m.slot, p_task, null,
           exists (select 1 from public.hunt_sessions h where h.user_id = v_m.user_id and h.slot = v_m.slot and h.ended_at is null));
       end if;
       v_why := nullif(v_r->>'error', 'busy');
+      -- SEC-S84: a card's row is written over only while it is a card; a No that commits while this ask is in flight holds the row's lock,
+      -- and the upsert, once it has waited, reads that No and leaves it (tests/tally-party-race.mjs R5)
       insert into public.hero_tally_asks as a (user_id, slot, task_id, party_id, from_user, from_slot, reason)
         values (v_m.user_id, v_m.slot, p_task, v_party, p_user, p_slot, v_why)
         on conflict (user_id, slot, task_id) do update
-          set party_id = excluded.party_id, from_user = excluded.from_user, from_slot = excluded.from_slot, reason = excluded.reason, at = now(),
-              declined_at = null;
+          set party_id = excluded.party_id, from_user = excluded.from_user, from_slot = excluded.from_slot, reason = excluded.reason, at = now()
+          where a.declined_at is null;
     exception when others then
       raise warning 'hr_tally_ask_party: % / % not asked (%)', v_m.user_id, v_m.slot, sqlerrm;
     end;
@@ -196,13 +212,56 @@ begin
          order by a.at desc, a.id limit 6) x), '[]'::jsonb));
 end $fn$;
 
+-- ── §2d THE TAKE (RESTATED WHOLE: 1177's helper, a take for another hero re-reads its No under its lock) ──
+create or replace function public.hr_tally_take(p_user uuid, p_slot integer, p_task text, p_weight text, p_wait boolean, p_via text,
+                                                p_by jsonb)
+returns jsonb language plpgsql set search_path = public, pg_catalog as $fn$
+declare v_s public.hunt_sessions%rowtype; v_t public.hr_tally_tasks%rowtype; v_cfg public.hr_tally_config%rowtype;
+        v_w text; v_place int; v_err jsonb;
+begin
+  -- TALLY-PARTY (1177-tally-party.sql): one take, for the caller (p_wait) or for another hero of its party (never waits on its lock).
+  -- SEC-TALLY (Security 2026-12-06): p_by names who caused a take that is not the hero's own board press (the crown it follows:
+  -- by_user, by_slot, party; the hero whose card it answered: from_user, from_slot, party). It rides in the journal row.
+  -- SEC-S84 (1182-tally-decline-remembered.sql, Security 2026-12-07): a take for ANOTHER hero reads that hero's No again under its lock;
+  -- the ask's own read ran before the lock was tried, so a No that committed in between was taken over. `declined` is internal.
+  if not p_wait then
+    if not pg_try_advisory_xact_lock(hashtextextended(p_user::text || ':' || p_slot::text, 0)) then
+      return jsonb_build_object('ok', false, 'error', 'busy'); end if;
+    perform 1 from public.player_state where user_id = p_user and slot = p_slot for update skip locked;
+    if not found then return jsonb_build_object('ok', false, 'error', 'busy'); end if;
+  end if;
+  v_s := public.hr_hunt_lock(p_user, p_slot);
+  if not p_wait and exists (select 1 from public.hero_tally_asks d where d.user_id = p_user and d.slot = p_slot and d.task_id = p_task
+                              and d.declined_at > now() - interval '24 hours') then
+    return jsonb_build_object('ok', false, 'error', 'declined'); end if;
+  v_err := public.hr_tally_blocker(p_user, p_slot, p_task, p_weight, v_s.id is not null);
+  if v_err is not null then return v_err; end if;
+  select * into v_t from public.hr_tally_tasks where task_id = p_task;
+  select * into v_cfg from public.hr_tally_config where only_row;
+  select h.weight into v_w from public.hero_tally h where h.user_id = p_user and h.slot = p_slot;
+  if p_weight is not null and p_weight is distinct from v_w then
+    insert into public.hero_tally as h (user_id, slot, weight) values (p_user, p_slot, p_weight)
+      on conflict (user_id, slot) do update set weight = excluded.weight, updated_at = now();
+  end if;
+  select min(g) into v_place from generate_series(1, v_cfg.held_max) g
+   where not exists (select 1 from public.hero_tally_tasks x where x.user_id = p_user and x.slot = p_slot and x.place = g);
+  insert into public.hero_tally_tasks (user_id, slot, place, task_id, target) values (p_user, p_slot, v_place, p_task, v_t.target);
+  perform public.hr_tally_journal(p_user, p_slot, 'tally_accept:' || p_task, jsonb_build_object('task', p_task, 'place', v_place,
+    'target', v_t.target, 'weight', coalesce(p_weight, v_w)) || case when p_via is null then '{}'::jsonb else jsonb_build_object('via', p_via) end
+    || coalesce(p_by, '{}'::jsonb));
+  delete from public.hero_tally_asks a where a.user_id = p_user and a.slot = p_slot and a.task_id = p_task;
+  return jsonb_build_object('ok', true, 'task', p_task, 'place', v_place);
+end $fn$;
+
 -- ── §3 THE GRANTS (as 1177 set them; CREATE OR REPLACE keeps them, re-stated so this file stands alone) ──
+revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text, jsonb) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_ask_party(uuid, integer, text) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_party_view(uuid, integer) from public, anon, authenticated, service_role;
 revoke execute on function public.hr_tally_ask_answer(integer, uuid, boolean, uuid) from public, anon, service_role;
 grant  execute on function public.hr_tally_ask_answer(integer, uuid, boolean, uuid) to authenticated;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'hr_engine') then
+    revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text, jsonb) from hr_engine;
     revoke all on function public.hr_tally_ask_party(uuid, integer, text) from hr_engine;
     revoke all on function public.hr_tally_party_view(uuid, integer) from hr_engine;
     revoke all on function public.hr_tally_ask_answer(integer, uuid, boolean, uuid) from hr_engine;
@@ -216,6 +275,7 @@ end $$;
 -- (c) A, the crown, takes that task from its own card: B, who follows the crown, neither holds it nor is asked (its No outranks its Yes)
 -- (d) C drops it and takes it again: B is not asked
 -- (e) the tombstone 25 hours old: C drops it and takes it again: B is asked once more (a live card), its old No swept
+-- (f) SEC-S84: a No set after the ask read none: the take for B re-reads it under B's lock and answers declined, taking nothing
 do $chk$
 declare
   c_a constant uuid := '000000d7-0000-4000-a000-0000001182a1';
@@ -227,13 +287,15 @@ begin
   if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hero_tally_asks'
                   and column_name = 'declined_at' and data_type = 'timestamp with time zone' and is_nullable = 'YES') then
     raise exception 'tally-decline §4(a): hero_tally_asks.declined_at is missing or not a nullable timestamptz'; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_ask_party(uuid,integer,text)'::regprocedure) is distinct from 'b49b2f6230a7978195aa3ee1efc83cb8'
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_ask_party(uuid,integer,text)'::regprocedure) is distinct from '0db28ef8353d7d99543d01bb52e9b5c5'
      or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_ask_answer(integer,uuid,boolean,uuid)'::regprocedure) is distinct from '13e03622d03fb34183ec40a0a8c28f76'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_party_view(uuid,integer)'::regprocedure) is distinct from '0fffb382285d3ec7ffa3e4a8bb187b20' then
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_party_view(uuid,integer)'::regprocedure) is distinct from '0fffb382285d3ec7ffa3e4a8bb187b20'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)'::regprocedure) is distinct from '4d2a38eb11f00eacbc9f1614094ac2d2' then
     raise exception 'tally-decline §4(a): a restated body did not land on this file''s image'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_r) and (has_function_privilege(v_r, 'public.hr_tally_ask_party(uuid,integer,text)', 'execute')
-       or has_function_privilege(v_r, 'public.hr_tally_party_view(uuid,integer)', 'execute')) then
+       or has_function_privilege(v_r, 'public.hr_tally_party_view(uuid,integer)', 'execute')
+       or has_function_privilege(v_r, 'public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)', 'execute')) then
       raise exception 'tally-decline §4(a): an internal helper is executable by %', v_r; end if;
   end loop;
   if has_function_privilege('anon', 'public.hr_tally_ask_answer(integer,uuid,boolean,uuid)', 'execute')
@@ -311,6 +373,11 @@ begin
     if jsonb_array_length(public.hr_tally_party_view(c_b, 0)->'asks') <> 1
        or exists (select 1 from public.hero_tally_asks where user_id = c_b and declined_at is not null) then
       raise exception 'tally-decline §4(e): a No thanks 25 hours old still stands (%)', public.hr_tally_party_view(c_b, 0); end if;
+    -- (f) SEC-S84: a No that lands after the ask read none: the crown's take for B re-reads it under B's lock and takes nothing
+    update public.hero_tally_asks set declined_at = now() where user_id = c_b and task_id = v_task;
+    v := public.hr_tally_take(c_b, 0, v_task, null, false, 'follow', jsonb_build_object('by_user', c_a, 'by_slot', 0, 'party', v_party));
+    if v->>'error' is distinct from 'declined' or exists (select 1 from public.hero_tally_tasks where user_id = c_b and task_id = v_task) then
+      raise exception 'tally-decline §4(f): a take for B over its No answered %', v; end if;
     raise exception using errcode = 'P0001', message = 'tally-decline §4 ok';
   exception when raise_exception then
     if sqlerrm <> 'tally-decline §4 ok' then raise; end if;

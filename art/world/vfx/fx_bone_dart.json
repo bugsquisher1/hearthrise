@@ -1,0 +1,31 @@
+{
+  "id": "fx_bone_dart",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-vfx-2026-12-06.mjs",
+  "material": "light",
+  "source": "fx_bone_dart.png",
+  "frame": [
+    26,
+    27
+  ],
+  "anchor_px": [
+    13,
+    13
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": true,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "A thrown shot, flown from the thrower to its target (hunt-vfx.js PROJECTILE). PixelLab picks bone_dart (art/world-src/gen-2026-12-05/d3/picks.json), imported by tools/world-art/import-vfx-2026-12-06.mjs."
+}

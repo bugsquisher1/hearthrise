@@ -131,6 +131,8 @@ async function load(base) {
     XP: await u('src/core/xp.js'),
     MK: await u('src/core/hunt/marks.js'),
     AT: await u('src/world/core/hunt-atmos.js'),
+    CJ: await u('src/hunt-view/combat-juice.js'),
+    MON: await u('src/data/monsters.js'),
     ATD: await u('src/data/world/hunt-atmos.js'),
     HG: await u('src/core/hunt-ground.js'),
     SD: await u('src/data/settings.js'),
@@ -570,7 +572,7 @@ async function rules(M) {
     const v = viewer(M, cs);
     clock.t = at(S0 + 600) + 60;
     const g = v.at(clock.t);
-    const flying = g.fx.filter((e) => e.id === M.X.PROJECTILE.monster.shooter);
+    const flying = g.fx.filter((e) => e.id === M.X.PROJECTILE.kind.kobold_tosher);
     ok('SC-29', flying.length === 1, 'a kobold shooting from 4 tiles must throw its shot, got ' + JSON.stringify(g.fx.map((e) => e.id)));
   }
   { // SC-14: a blow that did no harm: the tank stands at 13,9 from S0 + 341 (its diagonal from S0 - 100 at its 312 ms pace), the rat at 14,9 (due east)
@@ -812,6 +814,14 @@ async function rules(M) {
       'the canvas list must hold the boss aim (yours) and the chips: ' + JSON.stringify({ aims: list.aims, chips: list.chips.length }));
   }
 
+  { // SC-30 (art): a thrown shot turns by the way its art points, a round one never turns; a death bursts by kind, else family
+    const sp = M.CJ.spin('fx_thrown_spear', 0), rock = M.CJ.spin('fx_thrown_rock', 1.2), bolt = M.CJ.spin('fx_crossbow_bolt_projectile', 0.5);
+    ok('SC-30', Math.abs(sp - Math.PI / 4) < 1e-9 && rock === 0 && bolt === 0.5, 'a spear drawn up-right flies east turned by its heading, a rock upright: ' + JSON.stringify([sp, rock, bolt]));
+    ok('SC-30', M.CJ.deathFx(M.MON.MONSTERS.slime, 'slime') === 'fx_death_slime' && M.CJ.deathFx(M.MON.MONSTERS.skeleton, 'skeleton') === 'fx_death_wisp'
+      && M.CJ.deathFx(M.MON.MONSTERS.rat, 'rat') === null, 'a death bursts by its kind, else its family, else the poof');
+    for (const id of Object.keys(M.X.PROJECTILE.heading)) ok('SC-30', M.X.effectIds().includes(id), 'a turned shot ' + id + ' must be one the table plays');
+  }
+
   { // SC-31: A GROUND'S AIR (src/data/world/hunt-atmos.js, src/world/core/hunt-atmos.js): drawn from its row and its map's own lights, display only
     const A = M.AT, D = M.ATD;
     const sewer = M.MC.compileMap(M.MAPS.WORLD_MAPS.find((m) => m.id === 'millrace_sewer'), M.tables);
@@ -1039,6 +1049,8 @@ const MUTANTS = [
   ['a ring draws a box round its caster (SC-16)', 'src/world/core/mark-shapes.js', '    if (!has(hx, hy) && has(hx - 1, hy)', '    if (false && has(hx - 1, hy)'],
   ['the group ring never closes in (SC-16)', 'src/world/core/mark-shapes.js', '(MARK_LOOK.ringFrom - MARK_LOOK.ringTo) * m.fill', '0'],
   ['a monster aims at its own guess (SC-30)', 'src/hunt-view/scene.js', '(u) => target.get(u) ?? (read.units.get(u) || {}).target', '() => 1'],
+  ['a spear flies unturned (SC-30)', 'src/hunt-view/combat-juice.js', 'return h === null ? 0 : angle - h;', 'return angle;'],
+  ['a death burst ignores the family (SC-30)', 'src/hunt-view/combat-juice.js', '|| (row && DEATH_FX.family[row.family])', ''],
   ['every blow prints plain (SC-30)', 'src/hunt-view/combat-juice.js', 'amount >= HIT_WEIGHT.heavyShare * hpMax', 'false'],
   ['the telegraph never fills from the middle (SC-16)', 'src/world/core/mark-shapes.js', '<= m.fill + 1e-9', '<= -1'],
   ['the halos ignore the map\'s lights (SC-31)', 'src/world/core/hunt-atmos.js', 'lights.filter((l) => r.flicker.tints.includes(l.tint))', 'lights.slice(0, 1)'],

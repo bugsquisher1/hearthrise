@@ -63,7 +63,7 @@ import { createClipHook, struckBy } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
-import { aimsOf, weightOf, chipsOf } from './combat-juice.js';
+import { aimsOf, weightOf, chipsOf, spin, deathFx } from './combat-juice.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
@@ -183,7 +183,7 @@ export function createHuntScene(o) {
     /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
     const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
     const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
-    const shot = row && far ? PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
+    const shot = row && far ? PROJECTILE.kind[kindOf(ev.u)] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
     const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
@@ -271,7 +271,7 @@ export function createHuntScene(o) {
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];
-      if (Number.isInteger(who)) addFx(r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
+      if (Number.isInteger(who)) addFx(ev.type === 'kill' ? deathFx(MONSTERS[kindOf(who)], kindOf(who)) || r.fx : r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
     }
     return true;
   }
@@ -519,7 +519,7 @@ export function createHuntScene(o) {
       if (e.chip) { const p = age < e.show && where(e); if (p) effects.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
       if (e.tx !== undefined) {
         const k = Math.min(1, age / e.life);
-        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: Math.atan2(e.ty - e.y, e.tx - e.x), alpha });
+        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });
         continue;
       }
       const p = where(e);

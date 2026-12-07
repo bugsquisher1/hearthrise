@@ -8,9 +8,11 @@
 //   weightOf  a damage number's weight: `heavy` when the blow took at least HIT_WEIGHT.heavyShare of the target's max HP
 //             (the engine names no crit; a heavy blow is drawn the way ART_DIRECTION §11 draws a crit: gold, 1.35x, a pop)
 //   chipsOf   the chips a landed blow throws (IMPACT_CHIPS): their tone by the blow's element, else who was struck
+//   spin      a shot's turn on screen: its flight's angle less the way its art points (PROJECTILE.heading); a round shot is never turned
+//   deathFx   a monster's death burst (DEATH_FX) by its kind, else its family; null keeps EVENT_FX.kill's poof
 // Nothing here writes engine state or reads a client value another player could see.
 // ════════════════════════════════════════════════════════════════════════
-import { HIT_WEIGHT, IMPACT_CHIPS } from '../data/hunt-vfx.js';
+import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX } from '../data/hunt-vfx.js';
 
 /**
  * @param {{unit: number, x: number, y: number, under?: boolean}[]} drawn  the units this frame draws (the viewed hero among them)
@@ -50,4 +52,16 @@ export function chipsOf(ev, onHero) {
   let seed = 0;
   for (const c of String(ev.key || ev.id || '')) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
   return { tone, n: IMPACT_CHIPS.n, seed };
+}
+
+/** The angle to draw shot `id` at, flying at `angle` radians. */
+export function spin(id, angle) {
+  if (!Object.hasOwn(PROJECTILE.heading, id)) return angle;
+  const h = PROJECTILE.heading[id];
+  return h === null ? 0 : angle - h;
+}
+
+/** A monster's death burst by its kind, else its row's family, else null. */
+export function deathFx(row, kind) {
+  return (kind && DEATH_FX.kind[kind]) || (row && DEATH_FX.family[row.family]) || null;
 }

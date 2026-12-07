@@ -1,0 +1,31 @@
+{
+  "id": "fx_hit_frost",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-vfx-2026-12-06.mjs",
+  "material": "light",
+  "source": "fx_hit_frost.png",
+  "frame": [
+    18,
+    18
+  ],
+  "anchor_px": [
+    9,
+    9
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 3
+      }
+    }
+  ],
+  "notes": "PixelLab picks hit_frost_f1, hit_frost_f2, hit_frost_f3 (art/world-src/gen-2026-12-05/d3/picks.json), imported by tools/world-art/import-vfx-2026-12-06.mjs."
+}

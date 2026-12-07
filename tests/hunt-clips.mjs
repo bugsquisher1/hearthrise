@@ -37,6 +37,7 @@ async function load(base) {
   const M = {
     T: await u('src/hunt-view/timeline.js'), S: await u('src/hunt-view/scene.js'), H: await u('src/hunt-view/clip-hook.js'),
     F: await u('src/world/core/facing.js'), B: await u('src/world/core/book.js'), SETS: await u('src/data/world/atlas-sets.js'),
+    MO: await u('src/data/hunt-motion.js'),
   };
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -150,6 +151,17 @@ async function rules(M) {
     ok('HC-3', first && first.anim === 'attack' && first.frame === 0 && drawn(first) === 'w', 'the swing winds up from frame 0, toward the knight (west): ' + JSON.stringify(first && [first.anim, first.frame, drawn(first)]));
     ok('HC-3', onBlow && onBlow.anim === 'attack' && onBlow.frame === atk.hit, 'the swing shows its hit frame at the blow\'s own instant: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame, atk.hit]));
     ok('HC-3', done && done.anim !== 'attack', 'the swing ends with its frames: ' + JSON.stringify(done && done.anim));
+  { // HC-5 (H5): a skill blow plays its role's held wind-up (hunt-motion.js SKILL_MOTION), its blow frame still on the event
+    const T = S0 + 2000;
+    const seq = M.MO.SKILL_MOTION.tank, katk = M.book.sprite('outfit_knight').anims.attack;
+    const lead = (seq.indexOf(katk.hit) * 1000) / katk.fps;
+    const f = fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability: 'power_strike', element: null }]);
+    const k = (now) => unit(f.at(now), 1);
+    const start = k(T - lead + 5), onBlow = k(T + 1);
+    ok('HC-5', lead > (katk.hit * 1000) / katk.fps && start && start.anim === 'attack' && start.frame === seq[0],
+      'a skill winds up longer than a basic swing, from its first frame: ' + JSON.stringify(start && [start.anim, start.frame, lead]));
+    ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
+  }
     const knight = k(T + 1);
     ok('HC-3', knight && knight.anim === 'hit' && knight.frame === 0 && M.book.sprite('outfit_knight').anims.hit.dirs[drawn(knight)],
       'the knight flinches from the blow\'s instant in a facing its flinch has: ' + JSON.stringify(knight && [knight.anim, knight.frame, drawn(knight)]));
@@ -192,7 +204,9 @@ const MUTANTS = [
   ['a clip may turn its unit any distance (HC-2)', 'src/hunt-view/clip-hook.js', '  reach: 1, ', '  reach: 4, '],
   ['the reach is not held (HC-1)', 'src/world/core/facing.js', 'for (let k = 1; k <= Math.min(4, reach); k++) {', 'for (let k = 1; k <= 4; k++) {'],
   ['a dropped blow keeps its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', '    look(now) {\n      ahead = new Map();', '    look(now) {\n      ahead = ahead || new Map();'],
-  ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, (hit * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],
+  ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],
   ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],
   ['a swing counts its frames from the blow, not its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', 'const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);', 'const i = Math.max(0, Math.floor(((now - act.at) * act.w.fps) / 1000));'],

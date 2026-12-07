@@ -19,6 +19,9 @@
 //      a full box's blows never restart a clip mid-frame.
 //   H4 A FUNCTION OF THE CLOCK: each clip's frame is (now - its start) x fps, its start fixed
 //      by its event's instant, so 30 fps and 144 fps draw the same frame at the same instant.
+//   H5 A SKILL READS AS SPECIAL: a blow with an ability (not 'basic') or a cast plays its role's own frame
+//      order (src/data/hunt-motion.js SKILL_MOTION: a held wind-up, a held strike), its blow frame still
+//      on the event's instant; a basic blow plays the clip straight.
 // ════════════════════════════════════════════════════════════════════════
 import { clipFacing, asDirDiag } from '../world/core/facing.js';
 
@@ -45,6 +48,9 @@ export function struckBy(ev) {
   return ev && ev.type === 'dmg' && Number.isInteger(ev.t) && ev.amount > 0 && !ev.dot ? ev.t : null;
 }
 
+/** Is blow `ev` a skill (H5): a named ability, or a cast. */
+export const isSkill = (ev) => !!ev && (ev.type === 'cast' || (typeof ev.ability === 'string' && ev.ability !== 'basic'));
+
 /* How long a one-shot clip runs (ms) on its longest facing, and where its blow lands. */
 function spanOf(book, id, clip, name) {
   let n = 0;
@@ -57,6 +63,7 @@ function spanOf(book, id, clip, name) {
  *   book      the world's sprite book (core/book.js): clips, fps, frame counts
  *   timeline  the character's timeline (clientAt, upcoming, positionAt)
  *   foes      are units u and t on opposite sides (a cast at t is a blow)
+ *   motion    (u) => unit u's skill frame order (H5), or null: it swings every blow straight
  */
 export function createClipHook(o) {
   const { book } = o, tl = o.timeline;
@@ -69,20 +76,25 @@ export function createClipHook(o) {
   const clipOf = (id, name) => { const s = book.sprite(id); const c = s && s.anims && s.anims[name]; return c && c.fps > 0 ? c : null; };
   /* sprite id -> its swing's { lead, span, fps } (or null): read once from the book, not per unit per frame */
   const swings = new Map();
-  function swingOf(id) {
-    if (swings.has(id)) return swings.get(id);
+  function swingOf(id, seq) {
+    const key = seq ? id + '|' + seq.join(',') : id;
+    if (swings.has(key)) return swings.get(key);
     const c = clipOf(id, 'attack');
     const hit = c && Number.isInteger(c.hit) ? c.hit : CLIP_RULES.hitFrame;
-    const lead = c ? Math.min(CLIP_RULES.leadCapMs, (hit * 1000) / c.fps) : 0;
-    const v = c ? { lead, span: spanOf(book, id, c, 'attack'), fps: c.fps } : null;
-    swings.set(id, v);
+    /* H5: a skill's order lands its blow on the first place the clip's blow frame shows */
+    const k = seq ? seq.indexOf(hit) : -1;
+    const use = k >= 0 ? seq : null;
+    const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;
+    const v = c ? { lead, span: use ? (use.length * 1000) / c.fps : spanOf(book, id, c, 'attack'), fps: c.fps, seq: use } : null;
+    swings.set(key, v);
     return v;
   }
   /* A swing's clip window [start, end) for sprite `id`: its wind-up ends on the blow. */
-  function windowOf(id, at) {
-    const s = swingOf(id);
-    return s ? { start: at - s.lead, end: at - s.lead + s.span, fps: s.fps } : null;
+  function windowOf(id, x) {
+    const s = swingOf(id, x.seq || null);
+    return s ? { start: x.at - s.lead, end: x.at - s.lead + s.span, fps: s.fps, seq: s.seq } : null;
   }
+  const seqOf = (u, ev) => (isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null);
 
   return {
     /** Event `ev` played at client time `at` (scene.js onEvent, in event order): a blow is a swing, and any act on another unit is what it faces. */
@@ -90,7 +102,7 @@ export function createClipHook(o) {
       if (!ev || !Number.isInteger(ev.u) || !Number.isInteger(ev.t) || ev.u === ev.t) return;
       if (ev.type === 'dmg' || ev.type === 'miss' || ev.type === 'cast') faced.set(ev.u, { t: ev.t, at });
       const u = swingerOf(ev, o.foes);
-      if (u !== null) swung.set(u, { t: ev.t, at });
+      if (u !== null) swung.set(u, { t: ev.t, at, seq: seqOf(u, ev) });
     },
     /** A blow landed on `u` at client time `at`, coming from (dx, dy) (whole art px away from the blow). */
     hit(u, at, dx, dy) { struck.set(u, { at, dx, dy }); },
@@ -104,7 +116,7 @@ export function createClipHook(o) {
         const at = u === null ? null : tl.clientAt(ev.atMs);
         if (at === null) continue;
         if (!ahead.has(u)) ahead.set(u, []);
-        ahead.get(u).push({ t: ev.t, at });
+        ahead.get(u).push({ t: ev.t, at, seq: seqOf(u, ev) });
       }
       for (const ev of tl.upcoming(now, CLIP_RULES.aimMs)) {
         const u = swingerOf(ev, o.foes);
@@ -124,7 +136,7 @@ export function createClipHook(o) {
       for (const x of ahead.get(u) || []) list.push(x);
       let best = null;
       for (const x of list) {
-        const w = windowOf(id, x.at);
+        const w = windowOf(id, x);
         if (w && now >= w.start && now < w.end && (!best || w.start < best.w.start)) best = { t: x.t, at: x.at, w };
       }
       return best;
@@ -146,7 +158,8 @@ export function createClipHook(o) {
         const face = c && clipFacing(c.dirs, f.dir, f.diag, CLIP_RULES.reach, f.hx, f.hy);
         if (face) {
           const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);
-          if (i >= 0 && i < book.frames(id, 'attack', face)) return Object.assign({ anim: 'attack', frame: i }, asDirDiag(face));
+          const seq = act.w.seq, k = seq ? (i >= 0 && i < seq.length ? seq[i] : -1) : i;
+          if (k >= 0 && k < book.frames(id, 'attack', face)) return Object.assign({ anim: 'attack', frame: k }, asDirDiag(face));
         }
       }
       const h = struck.get(u);

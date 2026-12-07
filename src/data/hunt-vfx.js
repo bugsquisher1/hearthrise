@@ -38,7 +38,7 @@ export const EVENT_FX = Object.freeze({
   status_tick: null,
   kill: row({ fx: 'fx_monster_death_poof', at: 't', lift: 0.3, monsterOnly: true }),
   cast: null,  // CAST_FX, below
-  heal: row({ fx: 'fx_nature_heal_motes', at: 't', lift: FEET }),
+  heal: null,  // HEAL_FX, below: sized to the heal
   shield: row({ fx: 'fx_arcane_barrier', at: 't', lift: CHEST, lifeMs: 600 }),
   mark: row({ fx: 'fx_hunters_mark', at: 't', lift: HEAD, lifeMs: ABILITIES.hunters_mark.durMs }),
   challenge: row({ fx: 'fx_challenge_taunt', at: 'u', lift: FEET }),
@@ -76,6 +76,9 @@ export const HIT_FX = Object.freeze({
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
   element: Object.freeze({ ember: 'fx_flame_volley_puff', frost: 'fx_frost_lance_shatter', poison: 'fx_natures_wrath' }),
+  /* A SKILL BLOW with no row of its own above (Tyler 12-07: "skills should read as special"): its role's signature
+     trail, the dual hatchets' cross-slash; a basic swing keeps the role's plain one below. */
+  skill: Object.freeze({ melee_dps: 'fx_x_slash', tank: 'fx_power_strike' }),
   role: Object.freeze({
     tank: 'fx_melee_slash', melee_dps: 'fx_melee_slash', ranger: 'fx_crossbow_bolt_impact',
     mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_melee_slash',
@@ -112,6 +115,32 @@ export const CAST_FX = Object.freeze({
   maxMs: 700,
 });
 
+/* A HEAL SIZED TO THE HEAL (Tyler 2026-12-07: "the healing animation might be a bit overdone; maybe minor healers
+   shouldn't have such a big animation, perhaps just something under their feet"). The frequent small ones stay on the
+   ground so the big ones read. A heal's tier is its ability's row, else its source's (an item: food or drink), else
+   `minor` (a Mending or regen tick, a leech, a monster's mend). A surge (`crit`) plays one tier up.
+     minor  fx_heal_glyph: a ring under the feet, 250 ms (tools/world-art/heal-glyphs.mjs)
+     mid    fx_heal_rise: the ring and two motes lifting, 500 ms
+     big    fx_nature_heal_motes: the full burst, kept for the big heals only */
+export const HEAL_FX = Object.freeze({
+  tiers: Object.freeze({
+    minor: row({ fx: 'fx_heal_glyph', lift: FEET }),
+    mid: row({ fx: 'fx_heal_rise', lift: FEET }),
+    big: row({ fx: 'fx_nature_heal_motes', lift: FEET }),
+  }),
+  order: Object.freeze(['minor', 'mid', 'big']),
+  ability: Object.freeze({ mend: 'mid', circle_of_renewal: 'mid', greater_mend: 'big', spring_tide: 'big' }),
+  item: 'minor',
+  fallback: 'minor',
+});
+
+/** The heal row heal event `ev` plays (HEAL_FX). */
+export function healFxOf(ev) {
+  const base = (ev && Object.hasOwn(HEAL_FX.ability, ev.ability) && HEAL_FX.ability[ev.ability]) || (ev && ev.item ? HEAL_FX.item : HEAL_FX.fallback);
+  const i = Math.min(HEAL_FX.order.length - 1, HEAL_FX.order.indexOf(base) + (ev && ev.crit ? 1 : 0));
+  return HEAL_FX.tiers[HEAL_FX.order[i]];
+}
+
 /** Every effect sprite id this table names (the world-assets guard requires each in the vfx set). */
 export function effectIds() {
   const out = new Set();
@@ -120,7 +149,8 @@ export function effectIds() {
   add(LOOT_FX);
   out.add(GLANCE_FX.hero);
   out.add(GLANCE_FX.monster);
-  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
+  Object.values(HEAL_FX.tiers).forEach(add);
+  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.skill, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

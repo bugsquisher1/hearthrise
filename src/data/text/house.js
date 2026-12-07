@@ -32,8 +32,9 @@ export const HOUSE_TEXT = Object.freeze({
 
   /* The window's frame. */
   cost_aria: 'Cost',
-  deed_head: 'The deed',
-  deed_aria: 'The property',
+  deed_head: 'Upgrade House',
+  deed_aria: 'Next house size',
+  deed_max: 'Largest house owned',
   rooms_head: 'Rooms',
   chests_head: 'Storage chests',
   confirm_aria: 'Confirm the purchase',
@@ -48,9 +49,11 @@ export const HOUSE_TEXT = Object.freeze({
   deed_yours_home: 'Owned, current home',
   deed_opens: 'Opens {rooms}',
   deed_opens_room: 'the {room}',
-  deed_next_home: 'Next home',
+  deed_next_home: 'Next size',
   deed_after: 'After the {tier}',
-  upgrade: 'Upgrade',
+  upgrade_house: 'Upgrade House',
+  upgrade_room: 'Upgrade Room',
+  build_room: 'Build Room',
   build: 'Build',
 
   /* A room. */

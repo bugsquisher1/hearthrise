@@ -112,7 +112,9 @@ export const COACH_TEXT = Object.freeze({
   /* a line's mouse press, and what it is on a touch screen (src/shell/key-words.js) */
   press_mouse: 'Right-click',
   press_touch: 'Hold',
-  party_own: 'Right-click {name}\'s tab → Invite to party',
+  /* Hunt together (hunt-tutorial.js party_own): the ground page's one press. {bring} is "Bring all" or "Bring {name}" */
+  party_own: 'Hunts → {bring}',
+  party_own_at: 'Hunts → {ground} → {bring}',
   harvest_ready: 'Farm → Harvest, then press Turnip Juice',
   harvest_cook: 'Work → Jobs → {recipe}',
   juice_slot: 'Put {item} in an empty slot',

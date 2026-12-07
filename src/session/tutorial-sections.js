@@ -87,6 +87,8 @@ function shellFacts(sh) {
     back: typeof o.back === 'string' ? o.back : null,
     /* the ground the Hunts window recommends this hero or its party (src/shell/hunt-list.js advisedHunt), or null */
     advised: typeof o.advised === 'string' && ID.test(o.advised) ? o.advised : null,
+    /* which windows the Path shows the account now (path-sections.js pathShows), or null: a card whose window is hidden is passed by */
+    shown: typeof o.shown === 'function' ? o.shown : null,
   };
 }
 
@@ -276,7 +278,7 @@ export function pointerCardOf(cs, sh) {
     defenseXp: sk && sk.defense ? sk.defense.xp : null, land: landOf(cs), inParty: f.inParty,
     gold: f.gold, slotsOwned: f.slotsOwned, home: f.home,
     roster: f.roster, visited: f.visited, staminaMs: f.staminaMs, refill: huntBlockOf(cs), tally: f.tally, recruits: f.recruits,
-    training: trainingRunOf(cs), advised: f.advised });
+    training: trainingRunOf(cs), advised: f.advised, shown: f.shown });
 }
 
 /* The running training session as the server's `training` section states it: its run's skill, and that skill's level and hours to the next

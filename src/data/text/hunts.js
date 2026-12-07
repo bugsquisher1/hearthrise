@@ -164,6 +164,10 @@ export const HUNTS_TEXT = Object.freeze({
   /* @sentence: how a second hero joins; the Characters screen is a step a label can't name */
   party_others: 'Bring other heroes from Characters',
   party_bring: 'Bring {name}',
+  /* every hero of this account in town and in no party, in one press (hunt-detail.js, party-intents.js bringOwnHeroes) */
+  party_bring_all: 'Bring all',
+  bringing_all: 'Bringing your heroes…',
+  joined_all: '{names} joined the party',
   go_on_now: 'on now',
   go_puts_on: 'Enter equips {setup} first',
   /* THE DANGER SCALE ON A GROUND'S PAGE (src/shell/windows/company-pane.js, 1056-danger-scale.sql). {depth} of {of}: the depth bar's notch. */

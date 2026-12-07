@@ -33,6 +33,7 @@ import { companyPlanOf } from '../session/company-sections.js';
 import { PARTY } from '../data/party.js';
 import { offerCardHtml, actTimeOffer, offerShown } from './time-offer-card.js';
 import { keylessOn, withoutKeys } from './key-words.js';
+import { pathShows } from '../session/path-sections.js';
 
 /**
  * THE TUTORIAL POINTER (Tyler 10-18: "I'm confused right away"). One line under the icon row: the
@@ -166,6 +167,8 @@ export function coachFactsOf(cs, account) {
     back: (cs.record && cs.record.residue && cs.record.residue.coach && cs.record.residue.coach.back) || null,
     /* the ground the Hunts window recommends this hero or its party, or null */
     advised: advisedHunt(cs),
+    /* the windows the Path shows the account (lane/ux-reveal): no card points at a window the top bar does not show yet */
+    shown: pathShows(open.length ? (open.includes(cs) ? open : open.concat(cs)) : [cs]),
   };
   if (cs.record) FACTS.set(cs, { record: cs.record, account, coach: coachKey(cs), open: open.map((c) => ({ cs: c, record: c.record })), sh });
   return sh;
@@ -510,6 +513,10 @@ export function ringPlan(card, at) {
     case 'hunt_picker': {
       /* the ground the card enters, or the one its words name (ring.hunt: the first Risk pick); a card naming none rings nothing in the window */
       const hunt = (card.done && card.done.hunt) || g.hunt || null;
+      /* a card whose press is on the ground's page and is not Enter (Hunt together's Bring all): that press first, else the ground's line */
+      if (card.hooksFirst) {
+        return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
+      }
       if (!hunt) return [];
       /* as every hunt card, Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone
          showing ANOTHER ground's page, the way back to the list (a card's tier press, ring.tier, left with the tiers: lane/retire-tier-chain) */

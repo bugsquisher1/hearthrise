@@ -40,6 +40,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { bootPg, attachPg } from '../tools/pg-replay.mjs';
 import { charXpForLevel } from '../src/core/xp.js';
+import { answerVerdict, caseMiss, harnessFail } from './_mutant-verdict.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
@@ -211,7 +212,7 @@ const RACES = {
     const bb = await blocked(w, w.P2, pb);
     await w.gate.exec('commit');
     const r = await both(pa, pb);
-    if (!ba) out.push('the race never opened: the crown\'s take did not park on the gate');
+    if (!ba) out.push('HARNESS the race never opened: the crown\'s take did not park on the gate');
     if (r.problems.length) return out.concat(r.problems);
     if (!r.a || r.a.ok !== true) out.push('the crown\'s take answered ' + js(r.a));
     if (!r.b || r.b.ok !== true) out.push('the Remove answered ' + js(r.b));
@@ -237,7 +238,7 @@ const RACES = {
     const ba = await blocked(w, w.P1, pa);
     await w.gate.exec('commit');
     const r = await both(pb, pa);
-    if (!ba || !bb) out.push('the race never opened: ' + js({ crown: ba, follower: bb }));
+    if (!ba || !bb) out.push('HARNESS the race never opened: ' + js({ crown: ba, follower: bb }));
     if (r.problems.length) return out.concat(r.problems);
     if (!r.b || r.b.ok !== true) out.push('the crown\'s take answered ' + js(r.b));
     if (!r.a || (r.a.ok !== true && r.a.error !== 'ask_gone')) out.push('the follower\'s Take answered ' + js(r.a));
@@ -257,7 +258,7 @@ const RACES = {
     const b2 = await blocked(w, w.P2, p2);
     await w.gate.exec('commit');
     const r = await both(p1, p2);
-    if (!b1 || !b2) out.push('the race never opened: ' + js({ take: b1, decline: b2 }));
+    if (!b1 || !b2) out.push('HARNESS the race never opened: ' + js({ take: b1, decline: b2 }));
     if (r.problems.length) return out.concat(r.problems);
     const landed = [r.a, r.b].filter((x) => x && x.ok === true);
     const gone = [r.a, r.b].filter((x) => x && x.error === 'ask_gone');
@@ -285,7 +286,7 @@ const RACES = {
     const bc = await blocked(w, w.P2, pc);
     await w.gate.exec('commit');
     const r = await both(pa, pc);
-    if (!ba || !bc) out.push('the race never opened: ' + js({ crown: ba, guest: bc }));
+    if (!ba || !bc) out.push('HARNESS the race never opened: ' + js({ crown: ba, guest: bc }));
     if (r.problems.length) return out.concat(r.problems);
     if (!r.a || r.a.ok !== true) out.push('the crown\'s take answered ' + js(r.a));
     if (!r.b || r.b.ok !== true) out.push('the guest\'s take answered ' + js(r.b));
@@ -300,20 +301,21 @@ const RACES = {
 
 async function runRace(id, plant) {
   const w = await world(plant);
-  try { return await RACES[id](w); } catch (e) { if (e.harness) throw e; return ['threw: ' + String(e && e.stack || e).slice(0, 500)]; } finally { await w.close(); }
+  try { return await RACES[id](w); } catch (e) { if (e.harness) throw e; return [harnessFail('the race', e)]; } finally { await w.close(); }
 }
+const harnessed = (p) => p.some((x) => answerVerdict([x]).kind === 'harness');
 
 async function main() {
   if (!MUTATE) {
-    let red = 0, n = 0;
+    let red = 0, n = 0, harness = 0;
     for (const id of Object.keys(RACES)) {
       if (ONLY.length && !ONLY.includes(id)) continue;
       n++;
       const p = await runRace(id, null);
-      if (p.length) { red++; for (const m of p) console.error(`✗ ${id}: ${m}`); } else console.log(`✓ ${id}`);
+      if (p.length) { red++; if (harnessed(p)) harness++; for (const m of p) console.error(`✗ ${id}: ${m}`); } else console.log(`✓ ${id}`);
     }
-    console.log(red ? `tally-party-race: ${red} of ${n} race(s) red` : `tally-party-race: all ${n} races green`);
-    process.exit(red ? 1 : 0);
+    console.log(red ? `tally-party-race: ${red} of ${n} race(s) red (${harness} HARNESS)` : `tally-party-race: all ${n} races green`);
+    process.exit(harness ? 2 : red ? 1 : 0);
   }
   let missed = 0;
   for (const [id, m] of Object.entries(CONTROLS)) {
@@ -322,11 +324,12 @@ async function main() {
     if (p.length) { console.error(`✗ the control ${id} went RED: ${p.join('; ').slice(0, 300)}`); missed++; }
     else console.log(`✓ control ${id}: ${m.why}`);
   }
+  /* judged by tests/_mutant-verdict.mjs: a catch is the race's own red line; a throw, or a race that never opened, is HARNESS */
   for (const [id, m] of Object.entries(MUTANTS)) {
     if (ONLY.length && !ONLY.includes(id)) continue;
     const p = await runRace(m.race, m);
-    if (p.length) console.log(`✓ ${m.race} goes red on ${id}: ${m.why} (${p[0].slice(0, 140)})`);
-    else { console.error(`✗ ${m.race} stayed GREEN on ${id}: ${m.why}`); missed++; }
+    const miss = caseMiss(id + ': ' + m.why, m.race, harnessed(p) ? answerVerdict(p.filter((x) => answerVerdict([x]).kind === 'harness')) : answerVerdict(p, m.race));
+    if (miss) { console.error('✗ ' + miss); missed++; } else console.log(`✓ ${m.race} goes red on ${id}: ${m.why} (${p[0].slice(0, 140)})`);
   }
   console.log(missed ? `tally-party-race --mutate: ${missed} survived or red` : `tally-party-race --mutate: all ${Object.keys(MUTANTS).length} caught, ${Object.keys(CONTROLS).length} controls green`);
   process.exit(missed ? 1 : 0);

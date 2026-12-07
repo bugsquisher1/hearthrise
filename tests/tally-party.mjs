@@ -33,6 +33,7 @@ import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { isMain } from './_is-main.mjs';
+import { caseMiss, caseVerdict, harnessFail } from './_mutant-verdict.mjs';
 
 const CELLAR = 'cellar_giant_rats';
 const idem = () => crypto.randomUUID();
@@ -281,22 +282,24 @@ async function main() {
   const pick = (process.argv.find((a) => a.startsWith('--mutate=')) || '').slice(9);
   const selftest = process.argv.includes('--selftest') || process.argv.includes('--mutate') || !!pick;
   if (!selftest) {
-    let bad = 0;
+    let bad = 0, harness = 0;
     for (const id of Object.keys(ARMS)) {
-      let p;
-      try { p = await runArm(db, M, X, id, null); } catch (e) { p = ['threw: ' + String(e && e.stack || e).slice(0, 500)]; }
-      if (p.length) { bad++; for (const m of p) console.error(`✗ ${id}: ${m}`); } else console.log(`✓ ${id}`);
+      try {
+        const p = await runArm(db, M, X, id, null);
+        if (p.length) { bad++; for (const m of p) console.error(`✗ ${id}: ${m}`); } else console.log(`✓ ${id}`);
+      } catch (e) { harness++; console.error(`✗ ${id}: ${harnessFail('the arm', e)}`); }
     }
-    console.log(bad ? `tally-party: ${bad} arm(s) red` : `tally-party: all ${Object.keys(ARMS).length} arms green`);
-    process.exit(bad ? 1 : 0);
+    console.log(bad || harness ? `tally-party: ${bad} arm(s) red, ${harness} HARNESS` : `tally-party: all ${Object.keys(ARMS).length} arms green`);
+    process.exit(harness ? 2 : bad ? 1 : 0);
   }
   if (pick && !MUTANTS[pick]) { console.error('unknown mutant ' + pick); process.exit(2); }
   let missed = 0;
   const ids = pick ? [pick] : Object.keys(MUTANTS);
   for (const id of ids) {
     const m = MUTANTS[id];
-    let p;
-    try {
+    /* judged by tests/_mutant-verdict.mjs: a catch is the arm's own red line; a throw or a CONTROL line (the arm never measured) is HARNESS */
+    const v = await caseVerdict(async () => {
+      let p;
       if (m.js) {
         const dir = mkdtempSync(join(tmpdir(), 'hr-tp-'));
         try {
@@ -311,14 +314,12 @@ async function main() {
           p = await runArm(db, M, { ...X, R: await reader(dir) }, m.arm, null);
         } finally { rmSync(dir, { recursive: true, force: true }); }
       } else p = await runArm(db, M, X, m.arm, m);
-    } catch (e) {
-      if (e && e.harness) { console.error(`✗ ${id}: harness: ${e.message}`); missed++; continue; }
-      p = ['threw: ' + String(e && e.message || e).slice(0, 200)];
-    }
-    if (p.length) console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
-    else { console.error(`✗ ${m.arm} stayed GREEN on ${id}: ${m.why}`); missed++; }
+      return p.map((x) => (/^CONTROL:/.test(x) ? 'HARNESS ' + x : x));
+    }, m.arm);
+    const miss = caseMiss(id + ': ' + m.why, m.arm, v);
+    if (miss) { console.error('✗ ' + miss); missed++; } else console.log(`✓ ${m.arm} goes red on ${id}: ${m.why}`);
   }
-  console.log(missed ? `tally-party --selftest: ${missed} of ${ids.length} mutant(s) survived` : `tally-party --selftest: all ${ids.length} mutants killed`);
+  console.log(missed ? `tally-party --selftest: ${missed} of ${ids.length} mutant(s) not caught` : `tally-party --selftest: all ${ids.length} mutants killed`);
   process.exit(missed ? 1 : 0);
 }
 

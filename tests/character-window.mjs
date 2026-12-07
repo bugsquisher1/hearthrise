@@ -155,7 +155,8 @@ async function openWin(page, key, id) {
     await page.waitForTimeout(160);
   }
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
+  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
 }
 
 /* The visible number lines of the Character tab: { label: value }. */

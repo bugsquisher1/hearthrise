@@ -508,6 +508,22 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/camera-center (centered hunt camera, edge fill, dynamic framing and zoom) onto main"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134923,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134925,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/hunt-equip (1175) re-measured on the merge with main's Work tab (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js), the verb and its reader (hunt-equip-intents/-sections.js) read by the Inventory the town stage loads, and their words (text/bag.js) on the sign-in stage"
       }
     ],
     "town": [
@@ -1657,11 +1673,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 811979,
+        "gzipBytes": 805624,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-06",
-        "why": "lane/hunt-equip (1175), re-measured on the merge with main's camera-center: an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js), its verb and reader (hunt-equip-intents/-sections.js) and their words, all read by the Inventory the town stage loads"
+        "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807488,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/hunt-equip (1175) re-measured on the merge with main's Work tab (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js), the verb and its reader (hunt-equip-intents/-sections.js) read by the Inventory the town stage loads, and their words (text/bag.js) on the sign-in stage"
       }
     ]
   }

@@ -182,10 +182,9 @@ export function follow(target, view, world, inset, keep, margin, o = {}) {
 }
 
 /* DYNAMIC FRAMING (Tyler's #1 visual priority, 2026-12-06: the camera frames the action, not a dot in the middle).
-   THE FIGHT is every standing monster within FIGHT_RADIUS_TILES of the viewed hero (hunt-view/scene.js). The camera looks
+   THE FIGHT is every standing monster within FIGHT_RADIUS_TILES (render/fight-framing.js) of the viewed hero (hunt-view/scene.js). The camera looks
    from the hero FIGHT_LEAN of the way toward the fight's middle, at most FIGHT_LEAN_MAX_TILES on an axis: a pull
    coming in shows the side it comes from, and the hero never leaves the soft dead zone round the middle. */
-export const FIGHT_RADIUS_TILES = 7;
 export const FIGHT_LEAN = 0.4;
 export const FIGHT_LEAN_MAX_TILES = 2;
 

@@ -34,6 +34,8 @@ import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
 import { runIntent, refusalWords, sayOff } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
 import { tradeUnlockLine } from './skills.js';
+import { WORK_CATEGORIES, workCategoryOf } from '../../data/work-categories.js';
+import { whyHtml, whyOpen, patchWhy, countDone } from './work-why.js';
 
 /* the panes that have asked for their quotes since they were built: a new pane is a window just opened */
 const OPENED = new WeakSet();
@@ -137,23 +139,67 @@ export function farRow(r, level) {
   return !!fit && fit.tone === 'far';
 }
 
-/** The pane's skeleton (inside the Work window, under the bought work). */
-export function jobsPaneHtml() {
+/** The pane's skeleton (inside the Work window). THE JOBS BOARD (lane/work-tab, Tyler 2026-12-06: "This scroll is terrible"): the
+    categories (src/data/work-categories.js) as a rail, one compact line a job in the ONE list that scrolls, and the picked job's card
+    beside it (its uses, the server's quote, the Amount and Start). `aside`: what stands under the card (the bought work, the Hallmark). */
+export function jobsPaneHtml(aside = '', railFoot = '', dayHtml = '') {
+  const cat = (c) => '<button type="button" class="hw-cat hw-jobs-cat" data-hs-act="tjob-cat" data-cat="' + esc(c.id) + '" aria-pressed="false">'
+    + '<span class="hw-jobs-cat-name">' + esc(c.label) + '</span><small class="hw-jobs-cat-n"></small></button>';
   return '<div class="hw-jobs" hidden>'
     /* one box, always there: the running job's line, or the last one's result (QA pass 13: a Start pushed every row down by it) */
-    + '<div class="hw-burying hw-jobs-now" role="status"><span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
+    + '<div class="hw-burying hw-jobs-now" role="status">' + dayHtml + '<span class="hw-burying-q"></span><span class="hw-burying-q hw-jobs-last"></span>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-collect" title="' + esc(t('work.job_collect_tip')) + '">' + esc(t('work.job_collect')) + '</button>'
     + '<button type="button" class="hh-tool" data-hs-act="tjob-stop" title="' + esc(t('work.job_stop_tip')) + '">' + esc(t('work.job_stop')) + '</button></div>'
     + '<p class="hh-empty hw-jobs-loading" role="status">' + esc(t('share.state_unread')) + '</p>'
     /* every Start off, said once over the rows: the hero is out, at the Hearth or at a job (QA pass 10), or the last read was refused or lost */
-    + '<p class="hw-why hw-jobs-why" role="status"></p><ul class="hw-ledger hw-work-rows hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>';
+    + '<p class="hw-why hw-jobs-why" role="status"></p>'
+    + '<div class="hw-jobs-board"><div class="hw-cats hw-jobs-cats" role="toolbar">' + WORK_CATEGORIES.map(cat).join('') + railFoot + '</div>'
+    + '<div class="hw-jobs-listcol"><ul class="hw-ledger hw-jobs-rows"></ul><p class="hs-note hw-jobs-more"></p></div>'
+    + '<div class="hw-jobs-side"><div class="hw-jobs-detail"></div>' + aside + '</div></div></div>';
 }
 
-/* A JOB IS A GENRE ROW (the work row's layout, windows.css .hw-work-row): what it makes is the row's icon, its name with the trade Level
-   that opens it ("Lv 11") on its first line, what one attempt uses under it, then the server's quote or why it is shut; Start at the right.
-   data-hs-find: a link to this job (the bag's Cook, an item's "Made with", the coach: src/shell/goto.js) brings this row into view. */
-function rowHtml(g, r) {
-  return '<li class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '">'
+/* A JOB'S LINE IN THE LIST: what it makes, its name, and the decision in one short line (the time and the fee the server quotes, or why it
+   is shut); its trade Level at the right. A press picks it into the card. data-hs-find: a link to this job (the bag's Cook, an item's
+   "Made with", the coach: src/shell/goto.js) brings this line into view, and the link picks it (patchJobsPane). */
+function pickHtml(g, r) {
+  return '<li class="hw-jobs-line" data-id="' + esc(r.id) + '" data-hs-find="' + esc(r.id) + '"><button type="button" class="hw-jpick" data-hs-act="tjob-pick" data-id="' + esc(r.id) + '">'
+    + '<span class="hw-ico">' + itemIconHtml(g, r.face) + '</span>'
+    + '<span class="hw-jpick-name"><b></b><small class="hw-jpick-sub"><span class="hw-jpick-lv"></span><span class="hw-jpick-sep"> · </span><span class="hw-jpick-why"></span></small></span></button></li>';
+}
+
+/** A JOB'S LINE IN WORDS: the server's time and fee for an open job ("8 m · 226 gp"), the purse short, or why it is shut; nothing while
+    a job runs (the line over the board has it). Display only. */
+export function pickWords(cs, r, v) {
+  if (v.job) return v.job.recipe === r.id ? t('work.jobs_working') : '';
+  const q = r.quote;
+  if (!q) return t('share.state_unread');
+  if (!q.ok) return shutWords(cs, r);
+  if (poorOf(q, v.purse)) return feeShort(cs, q.fee);
+  const parts = [];
+  if (q.lenMs !== null && Number.isFinite(q.lenMs)) parts.push(keep(hoursWords(q.lenMs)));
+  parts.push(q.fee > 0 ? keep(gold(q.fee)) : t('work.jobs_free'));
+  return parts.join(' · ');
+}
+
+function patchPick(cs, li, r, sc, v) {
+  text(li.querySelector('.hw-jpick-name b'), r.name);
+  attr(li.querySelector('.hw-jpick'), 'title', r.name);
+  /* the trade Level first ("Smithing 1", or "Needs Smithing 11" in bold while it is short), then the decision */
+  const short = !!r.quote && r.quote.error === 'rung_locked';
+  text(li.querySelector('.hw-jpick-lv'), short ? t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel }) : tradeName(r.trade) + ' ' + r.rLevel);
+  text(li.querySelector('.hw-jpick-why'), short && !v.job ? '' : pickWords(cs, r, v));
+  const open = !!(r.quote && r.quote.ok) && !poorOf(r.quote, v.purse);
+  cls(li, 'is-locked', !open);
+  cls(li, 'is-on', !!v.job && v.job.recipe === r.id);
+  cls(li, 'is-picked', sc.pick === r.id);
+  attr(li.querySelector('.hw-jpick'), 'aria-pressed', String(sc.pick === r.id));
+  cls(li.querySelector('.hw-jpick-lv'), 'is-short', short);
+}
+
+/* THE PICKED JOB'S CARD (the work row's layout, windows.css .hw-work-row): what it makes, its name with the trade Level that opens it, what
+   one attempt uses, then the server's quote or why it is shut; the Amount and Start under it. */
+function rowHtml(g, r, open = false) {
+  return '<div class="hw-line hw-work-row hw-job" data-id="' + esc(r.id) + '">'
     + '<span class="hw-ico" title="' + esc(itemName(r.face)) + '">' + itemIconHtml(g, r.face) + '</span>'
     + '<span class="hw-line-name"><span class="hw-work-top"><b class="hw-job-name"></b><small class="hw-work-lv">' + esc(t('work.row_level', { skill: tradeName(r.trade), level: r.rLevel })) + '</small></span>'
     + '<small class="hw-job-inputs"></small><small class="hw-job-quote hw-work-why"></small></span>'
@@ -161,7 +207,7 @@ function rowHtml(g, r) {
     /* ...with its unit under it (QA pass 16 A: "143" beside "Makes about 20,878" said 143 of what) */
     + '<span class="hw-job-amt"><input type="number" class="hh-num hw-job-count" inputmode="numeric" min="1" step="1" data-hs-act="tjob-count" data-id="' + esc(r.id)
     + '" aria-label="' + esc(amountWords(r.id)) + '" title="' + esc(amountWords(r.id)) + '"><small class="hw-job-unit">' + esc(unitWords(r.id)) + '</small></span>'
-    + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button></li>';
+    + '<button type="button" class="hh-tool hw-work-go" data-hs-act="work-go" data-id="' + esc(r.id) + '">' + esc(t('work.job_start')) + '</button>' + whyHtml(open) + '</div>';
 }
 
 /** WHAT THE AMOUNT COUNTS: a kit's batches (each lands perTryOf goods), any other row's times (one try a time, a miss makes nothing): the box's
@@ -283,6 +329,7 @@ export function patchJobsPane(root, ctx, sc) {
   const pane = root.querySelector('.hw-jobs');
   if (!pane) return;
   const s = tradeJobsOf(cs);
+  const list0 = jobListOf(cs);
   attr(pane, 'hidden', s ? null : '');
   if (!s) return;
   askJobQuotes(ctx.account, cs, !OPENED.has(pane), () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
@@ -296,6 +343,7 @@ export function patchJobsPane(root, ctx, sc) {
   text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
     : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
   cls(line, 'is-on', !!job);
+  cls(line, 'is-idle', !job && !list0.last);
   for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
   prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
@@ -303,6 +351,7 @@ export function patchJobsPane(root, ctx, sc) {
   if ((job && !done ? [t('work.job_collected'), t('work.job_stopped')] : [t('work.job_started')]).includes(sc.msg)) sc.msg = '';
   const list = jobListOf(cs);
   const last = list.last;
+  countDone(cs, last, list.rows);
   /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
   if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];
@@ -326,12 +375,44 @@ export function patchJobsPane(root, ctx, sc) {
   /* ...and among equals the KITS first, the goods a hunt spends (QA pass 9: no kit showed for a Level 6 hero) */
   const kit = (r) => (perTryOf(r.id) > 1 ? 1 : 0);
   const order = fold.shown.slice().sort((a, b) => open(b) - open(a) || a.rLevel - b.rLevel || kit(b) - kit(a));
-  text(pane.querySelector('.hw-jobs-more'), fold.hidden > 0 ? t('work.jobs_more', { n: whole(fold.hidden) }) : '');
-  rows(pane.querySelector('.hw-jobs-rows'), order, {
+  /* THE CATEGORY: a link's job picks its own (goto.js; seekRow takes the wish after this repaint), else the one picked, else the first
+     with a job to start now, else the first with any */
+  const find = ctx.wm && typeof ctx.wm.wantsFind === 'function' ? ctx.wm.wantsFind('skills-trade') : null;
+  const found = find ? list.rows.find((r) => r.id === find) : null;
+  /* taken once the list has the job (the first paint may come before the quotes are read) */
+  if (found && sc.found !== find) { sc.cat = workCategoryOf(found.trade); sc.pick = found.id; }
+  if (found || !find) sc.found = find;
+  const catOf = (r) => workCategoryOf(r.trade);
+  if (!sc.cat && order.length && !list.loading && order.some((r) => !!r.quote)) sc.cat = catOf(order.find((r) => open(r)) || order[0]);
+  const cat = sc.cat || WORK_CATEGORIES[0].id;   // until the quotes are read, the first category is shown and none is taken
+  for (const b of pane.querySelectorAll('.hw-jobs-cat')) {
+    const id = b.getAttribute('data-cat'), n = order.filter((r) => catOf(r) === id && open(r)).length;
+    attr(b, 'aria-pressed', String(id === cat));
+    /* the jobs it lists, so a coach card names the category its job sits in (launcher-coach.js) */
+    attr(b, 'data-jobs', list.rows.filter((r) => catOf(r) === id).map((r) => r.id).join(' '));
+    text(b.querySelector('.hw-jobs-cat-n'), n > 0 ? whole(n) : '');
+    cls(b, 'is-empty', !order.some((r) => catOf(r) === id));
+  }
+  const shown = order.filter((r) => catOf(r) === cat);
+  const folded = fold.hidden > 0 ? list.rows.filter((r) => catOf(r) === cat).length - shown.length : 0;
+  text(pane.querySelector('.hw-jobs-more'), folded > 0 ? t('work.jobs_more', { n: whole(folded) }) : '');
+  /* THE PICKED JOB: kept while its category shows it (or a link asked for it), else the category's first */
+  const picked = list.rows.find((r) => r.id === sc.pick && catOf(r) === cat);
+  if (!picked) sc.pick = shown.length ? shown[0].id : null;
+  const listEl = pane.querySelector('.hw-jobs-rows');
+  if (sc.listCat !== cat) { sc.listCat = cat; listEl.scrollTop = 0; }
+  rows(listEl, shown, {
     key: (r) => r.id,
-    build: (r) => element(ctx.doc, rowHtml(ctx.glyphs, r)),
-    patch: (li, r) => patchRow(cs, li, r, sc, v),
+    build: (r) => element(ctx.doc, pickHtml(ctx.glyphs, r)),
+    patch: (li, r) => patchPick(cs, li, r, sc, v),
   });
+  const card = pane.querySelector('.hw-jobs-detail'), r = sc.pick ? list.rows.find((x) => x.id === sc.pick) : null;
+  let el = card.querySelector('.hw-job');
+  if (!r) { if (el) el.remove(); return; }
+  if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r))); card.appendChild(el); }
+  patchRow(cs, el, r, sc, v);
+  /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */
+  patchWhy(cs, el, r, list.rows, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);
 }
 
 /* ONE ROW'S START, at exactly what the row says (the picked count's server quote, else the list's whole one: startRowOf); a Start that
@@ -362,6 +443,9 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   const cs = ctx.character;
   const s = tradeJobsOf(cs);
   if (!s) return true;
+  /* a category or a job picked: display only, nothing sent */
+  if (action === 'tjob-cat') { sc.cat = el.getAttribute('data-cat'); repaint(); return true; }
+  if (action === 'tjob-pick') { sc.pick = el.getAttribute('data-id'); repaint(); return true; }
   if (action === 'work-go') {
     const id = el.getAttribute('data-id'), w = jobListOf(cs).rows.find((x) => x.id === id);
     /* its count's quote still out: the press waits for it, and says so */

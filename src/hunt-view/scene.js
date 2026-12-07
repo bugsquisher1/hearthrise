@@ -56,7 +56,7 @@ import { floatShown } from './float-prefs.js';
 import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
-import { FIGHT_RADIUS_TILES } from '../world/core/camera.js';
+import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
 import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';

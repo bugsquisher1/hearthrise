@@ -180,7 +180,8 @@ export async function openWin(page, key, id) {
   /* Chat stands open from the start (Esc passes it by): a caret left in its field would take the key */
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
   await page.keyboard.press(key);
-  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000);
+  /* built, and a window behind a door (src/shell/window-door.js) past its loading line */
+  return wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]') && !document.querySelector('[data-hs-win="' + w + '"] [data-hs-body] > [data-hs-door]'), id, 3000);
 }
 export const count = (page, id) => page.evaluate((i) => { const li = document.querySelector('.hw-pocket[data-item="' + i + '"]'); return li ? li.querySelector('.hw-count').textContent : null; }, id);
 export const sent = (s, name, verb) => s.calls.filter((c) => c.name === name && (!verb || c.body.verb === verb));

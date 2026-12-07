@@ -67,6 +67,9 @@ const enter = async (account) => {
 /* The player's press: the Work window's Jobs list, this job's Start (09-crafting 4.17). */
 const startWork = async (p, row) => {
   if (!(await p.page.$('[data-hs-win="skills-trade"]'))) await p.page.click('[data-hs-open="skills-trade"]');
+  /* the Jobs board (work-jobs.js): the job's category, its line, then its card's Start */
+  await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-cat[data-jobs~="' + row + '"]');
+  await p.page.click('[data-hs-win="skills-trade"] .hw-jobs-line[data-id="' + row + '"] .hw-jpick');
   await p.page.waitForSelector('[data-hs-win="skills-trade"] .hw-job[data-id="' + row + '"] [data-hs-act="work-go"]:not([disabled])');
   await p.page.click('.hw-job[data-id="' + row + '"] [data-hs-act="work-go"]');
   await p.page.waitForSelector('.hw-jobs-now.is-on');

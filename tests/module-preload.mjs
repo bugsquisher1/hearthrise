@@ -81,6 +81,8 @@ export const ON_NEED = Object.freeze({
   'src/styles/roads.css': 'the Roads map\'s stylesheet, loaded with the map',
   'src/shell/windows/wiki-body.js': 'the Book: src/shell/windows/wiki.js loads it on the window\'s first open',
   'src/styles/book.css': 'the Book\'s stylesheet, loaded with the Book',
+  'src/shell/windows/work.js': 'the Work window: src/shell/windows/work-door.js loads it on the window\'s first open',
+  'src/styles/work.css': 'the Work window\'s Jobs board stylesheet, loaded with the window',
   'src/shell/windows/farm-body.js': 'the Farm: src/shell/windows/farm.js loads it on the window\'s first open',
   'src/shell/windows/honor.js': 'the Leaderboards: src/shell/windows/honor-door.js loads it on the window\'s first open',
   'src/shell/windows/market/index.js': 'the Weighhouse: src/shell/windows/market-door.js loads it on the window\'s first open',

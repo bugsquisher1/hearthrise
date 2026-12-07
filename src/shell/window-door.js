@@ -17,9 +17,10 @@ import { bodyLoader } from './body-loader.js';
 const line = (el) => el.querySelector(':scope > [data-hs-door]');
 const lineHtml = (words) => '<p class="hh-empty is-on" data-hs-door role="status">' + esc(words) + '</p>';
 
-/** `url`: the window's module at the door's own stamp, never a literal import() (tests/module-preload.mjs). `pick`: its renderer. */
-export function windowDoor(id, url, pick) {
-  const door = bodyLoader(url, 'controls.loading');
+/** `url`: the window's module at the door's own stamp, never a literal import() (tests/module-preload.mjs). `pick`: its renderer.
+ *  `also`: what else it needs before it is built (its stylesheet, ./lazy-sheet.js), as in ./body-loader.js. */
+export function windowDoor(id, url, pick, also = undefined) {
+  const door = bodyLoader(url, 'controls.loading', also);
   const win = () => (door.body ? pick(door.body) : null);
   /* the window itself, once `el` shows it */
   const shown = (el) => (el && !line(el) ? win() : null);

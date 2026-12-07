@@ -21,7 +21,7 @@ import { renderClan } from './windows/clan-door.js';
 import { renderInspect } from './windows/inspect-door.js';
 import { renderSettings } from './windows/settings-door.js';
 import { renderInventory } from './windows/inventory/index.js';
-import { renderWork } from './windows/work.js';
+import { renderWork } from './windows/work-door.js';
 import { renderCharacter } from './windows/character/index.js';
 import { renderHunts } from './windows/hunts.js';
 import { renderStorage } from './windows/storage.js';

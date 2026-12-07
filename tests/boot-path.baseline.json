@@ -1638,6 +1638,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "tally-asks.js: the party tally cards' alert lines split out of alerts.js (MS-1, 605 -> 599 lines); one module header more on the town path (1175-tally-party.sql, lane/sec-tally)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 809295,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "tally-party.js takes the envelope its two verbs now answer with (rule 11, + a few bytes on the town path; lane/sec-tally, 1175-tally-party.sql)"
       }
     ]
   }

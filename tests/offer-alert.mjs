@@ -66,7 +66,7 @@ const MUTANTS = {
     sql: `create or replace trigger hr_offer_nudge_arrive after insert on public.market_listings for each row
       execute function public.hr_offer_nudge_trg()` },
   no_read_when_a_hero_opens: { arms: ['OA-LINE'], why: 'an offer made while the game was closed is never said (no read when a hero opens)',
-    patches: [['src/shell/offer-watch.js', "  const offAccount = account.subscribe((why) => { if (!opened && why === 'opened') { opened = true; read(); } });", '  const offAccount = () => {};']] },
+    patches: [['src/shell/offer-watch.js', "  const offAccount = account.subscribe((why) => { if (!opened && why === 'opened') { opened = true; if (!offersNow(account)) read(); } });", '  const offAccount = () => {};']] },
   watch_never_hears: { arms: ['OA-LINE'], why: 'the offer watch does not answer the inbox nudge (the line waits for a reload)',
     patches: [['src/shell/offer-watch.js', "social && typeof social.onNudge === 'function' ? social.onNudge(read) : () => {};", '() => {};']] },
   session_keeps_the_burst: { arms: ['OA-LINE'], why: 'the social session answers its nudge alone and hands the burst to nobody',

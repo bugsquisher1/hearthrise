@@ -34,9 +34,25 @@ import { FriendStore } from './friends.js';
 import { BlockStore } from './blocks.js';
 import { inspectOf } from './inspect.js';
 import { PlayersOnline } from './players-online.js';
+import { readSent, readAnswered } from '../session/offer-view.js';
 
 /* How long heroes opening together wait for each other before the one poll that stamps them. */
 const OPEN_STAMP_MS = 400;
+
+/**
+ * WHETHER A JOIN NEEDS ITS CATCH-UP READ (1181-boot-one-read.sql). A social topic that (re)joins re-reads what it may have missed, so a
+ * blip loses nothing. On a reload the topics join BEFORE the page's start read leaves (SocialSession.prejoin), so that read is their
+ * history: a join that landed before it left (`held`) asks nothing; one that lands while the reads are out (`reading`) asks once they are
+ * in (open); every later join asks at once (`live`, the only phase a page that never prejoined is in after its start).
+ */
+export class JoinGate {
+  constructor() { this._phase = 'live'; this._owed = new Set(); }
+  hold() { this._phase = 'held'; }
+  reading() { this._phase = 'reading'; }
+  open() { this._phase = 'live'; const owed = Array.from(this._owed); this._owed.clear(); for (const fn of owed) fn(); }
+  /** The join callback `fn` behind the gate. */
+  wrap(fn) { return () => { if (this._phase === 'held') return; if (this._phase === 'reading') { this._owed.add(fn); return; } fn(); }; }
+}
 
 export class SocialSession {
   /**
@@ -59,11 +75,13 @@ export class SocialSession {
     this._clanFns = new Set(); this._offClan = null;   // onClan: a clan's invite or removal of this account (1127-clan-nudge.sql)
     this.clanWords = 0;   // how many clan words arrived: an open Clan window reads its roster again when this moves (windows/clan.js)
     this._readSent = 0; this._readShown = 0;   // the reads' send order: an older answer never replaces a newer one
+    this._gate = new JoinGate(); this._subscribed = false;   // the joins' catch-ups (JoinGate); the topics subscribed (prejoin or start)
+    this._stamped = null;   // the open heroes the start read's poll stamped, until the next poll of this page's own (_stampOpened)
     this.inspected = null;
     this.wanted = null;
     const reread = () => this.reread();
     /* A public topic's pushed line from a player this account blocked is dropped by the chat (realtime.js). */
-    this.chat = new ChatStore({ account: o.account, realtime: o.realtime, later: this._timers.later,
+    this.chat = new ChatStore({ account: o.account, realtime: o.realtime, later: this._timers.later, gate: this._gate,
       blocked: (id) => !!this.blocks && this.blocks.has(id) });
     this.whispers = new WhisperStore({ account: o.account, realtime: o.realtime });
     this.friends = new FriendStore({ account: o.account, reread });
@@ -81,17 +99,44 @@ export class SocialSession {
   /** The account's open characters' slot this account speaks for (the viewed one). */
   _slot() { const v = this._account.viewed; return Number.isInteger(v) ? v : null; }
 
-  /** The first reads once a character is open, then the friends poll. */
+  /** THE TOPICS FIRST (a reload, 1181-boot-one-read.sql): the inbox (whispers, the friends' nudge, the clan's word, a party's and a clan's
+      lines) and Global and System join now, before the page's start read leaves; that read is their history (JoinGate). */
+  prejoin() {
+    if (this._dead || this._subscribed) return;
+    this._gate.hold();
+    this._subscribe();
+  }
+
+  /** The page's start read is leaving: a join from now on may have missed what it cannot see (JoinGate reading). */
+  reading() { if (!this._dead && this._poll === null) this._gate.reading(); }
+
+  _subscribe() {
+    if (this._subscribed) return;
+    this._subscribed = true;
+    const uid = this._account.userId;
+    this.whispers.listen(this._gate);
+    const nudged = () => this._nudged();
+    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));
+    if (this._rt && typeof this._rt.clan === 'function' && typeof uid === 'string') this._offClan = this._rt.clan(uid, (w) => this._clanWord(w));
+    this.chat.prejoin();
+  }
+
+  /** The first reads once a character is open, then the friends poll. On a reload they are the start read's snapshot of them
+      (AccountSession.takeBootSocial: hr_boot `social`), never read again; a part it did not answer is read here. */
   start() {
     if (this._poll !== null) return;
     const set = this._timers.setTimer || ((fn, ms) => setInterval(fn, ms));
     this._poll = set(() => { if (!this._away || this._nowMs() - this._askedAt >= CHAT_LIMITS.friendsPollAwayMs) this._presence(); }, CHAT_LIMITS.friendsPollMs);
-    this.chat.start();
-    this.whispers.load();
-    const uid = this._account.userId;
-    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());
-    if (this._rt && typeof this._rt.clan === 'function' && typeof uid === 'string') this._offClan = this._rt.clan(uid, (w) => this._clanWord(w));
-    this._presence();
+    const view = this._slot();
+    const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;
+    const snap = boot ? boot.parts : {};
+    if (!this._subscribed) { this._gate.hold(); this._subscribe(); }
+    this._gate.reading();
+    /* the offers the start read carried are the account's one view (offer-view.js): the arrival watch reads nothing on the open */
+    if (snap.offers && snap.offers.ok === true) readAnswered(this._account, readSent(this._account), snap.offers);
+    if (boot && snap.poll && snap.poll.ok === true) this._stamped = new Set(boot.slots || []);
+    const reads = [this.chat.start(snap.chat ? { slot: view, chat: snap.chat } : null), this.whispers.load(snap.whispers, this._gate), this._presence(snap.poll)];
+    Promise.all(reads.map((r) => Promise.resolve(r).catch(() => false))).then(() => { if (!this._dead) this._gate.open(); });
     /* A HERO THAT OPENS IS STAMPED OPEN NOW, not at the next poll (QA pass 9 shot 42). The server pushes a hero's frames and nudges only while its
        character_presence stamp is fresh (hr_frame_wanted), and the poll above names only who is open already: after a reload, a recruit or a Play
        the others had no stamp for up to friendsPollMs, so a hunt that ended in that gap told them nothing and, home and idle, nothing ever would
@@ -102,6 +147,8 @@ export class SocialSession {
   _stampOpened() {
     this.whispers.recheck();   // ...and its saved read marks may be newer than any hero's open before it
     if (this._stampDue) return;
+    /* every open hero was stamped by the start read's poll (hr_boot stamps the heroes it opens): none to stamp now */
+    if (this._stamped && this.online.slots().every((s) => this._stamped.has(s))) return;
     this._stampDue = true;
     this._later(() => { this._stampDue = false; if (!this._dead && !this._away) this._presence(); }, OPEN_STAMP_MS);
   }
@@ -145,15 +192,17 @@ export class SocialSession {
   /* One social poll, ONE request (beta cost 2026-11-01: it was two, 2 of a hunt's 8.3 requests a minute): the friends read (the
      account's presence for its friends) and the online count (which stamps the open characters present). A session the
      server refused (signed out, offline) shows no count. */
-  async _presence() {
+  async _presence(snap) {
     this._askedAt = this._nowMs();
     const slot = this._slot();
-    let ans = null;
+    /* the start read's poll (hr_boot `social.poll`), already here; any later poll is this page's own */
+    let ans = snap && snap.ok === true ? { ok: true, body: snap } : null;
+    if (!ans) this._stamped = null;
     /* Hidden, it names no character: the account stays online for its friends, but a hero nobody is watching is not stamped
        watched, so the world tick folds its settles and pushes it no frames (character_presence, hr_frame_wanted). */
     const slots = this._away ? [] : this.online.slots();
     const seq = ++this._readSent;
-    try { if (slot !== null) ans = await this._account.server.rpc('hr_social_poll', { p_slot: slot, p_slots: slots }); } catch (e) { ans = null; }
+    try { if (!ans && slot !== null) ans = await this._account.server.rpc('hr_social_poll', { p_slot: slot, p_slots: slots }); } catch (e) { ans = null; }
     const read = !!ans && this._applyRead(ans, seq);
     return this.online.take(read ? ans.body : null);
   }

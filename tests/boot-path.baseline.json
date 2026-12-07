@@ -604,6 +604,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/house-clarity merged (Upgrade House shows only the next size, room buttons say Upgrade Room / Build Room)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136177,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: the phone hunt bar's step-strip rule in hunt.css (PH-37) and three comments folded onto code lines, a few bytes on both stages"
       }
     ],
     "town": [
@@ -1870,6 +1878,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: size-cap splits (scene-pose.js aimSide/guardPose, live-scene.js, coach-rest.js) add two module headers to the town stage, +0.2 KB"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 830625,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: the phone hunt bar's step-strip rule in hunt.css (PH-37) and three comments folded onto code lines, a few bytes on both stages"
       }
     ]
   }

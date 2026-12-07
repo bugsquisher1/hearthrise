@@ -46,6 +46,11 @@ No renumbering: 1181 and 1182 are one and two past main's 1180; items 6-11 add n
 | `tests/client-module-size.mjs` MS-1 scene.js 629, launcher-coach.js 607 | combat-anim-art (+30) on the atmosphere/art-gen lines; ux-next-step (+7) | split by job: `scene-pose.js` aimSide/guardPose (S13), `live-scene.js` liveScenes (S5, scene.js still exports liveSceneOf so world-boot's import and its layering entry stand), `coach-rest.js` restsNow/readMs (re-exported by launcher-coach.js); five mutants retargeted to the new files |
 | `tests/mutant-anchors.mjs` tally-window "keeps its box" | first-minute added `inBar` to tally-hud.js's quiet rule | anchor follows the line |
 | `tests/hunt-carry-race.mjs` R11 (pg17, flaky) | the test's expectation (below) | test-only fix |
+| `tests/hunt-screen.mjs` HS-28 [1024x768] (GitHub 47924363660) | first-minute: one held task on this ground is the hunt bar's line and the Tally stands quiet | the fixture holds two tasks, so the folded Tally still reads 4/120 |
+| `tests/phone-touch.mjs` PH-37 [844x390] (same run) | first-minute's step strip (76 px) cut the ground's name and its Risk and depth on the phone bar | the strip is a wide bar's (hunt.css phone block); a design point for the first-minute lane |
+| `tests/say-why.mjs` SW-1 (same run) | first-hunt.js's take and Enter for a new hero drop their refusals | QUIET rows with why (a refusal lands the hero in town on the coach's card, whose Enter speaks); `--mutate` 10/10. A design point: the first hunt's refusal shows no words of its own |
+| `levers.mjs --check` (same run) | glossary.js and hunt-motion.js numbers unclaimed | NOT_LEVERS (display), `levers.json` by `--write`, `--selftest` 24/24 |
+| `tests/comment-ratio-ratchet.mjs` CR-1 canvas-backend, world-boot | atmosphere/camera-light and party-next-choice comments | three comments folded onto their code lines |
 
 ## S-84 check (13-security-list.md row S-84 against the landed 1182)
 

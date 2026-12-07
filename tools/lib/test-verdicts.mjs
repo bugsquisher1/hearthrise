@@ -33,8 +33,11 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 export const STORE_VERSION = 1;
 const HERE = dirname(fileURLToPath(import.meta.url));
-const KEEP = 4;                                   // greens kept per key (newest first)
-const MAX_AGE_MS = 2 * 24 * 3600 * 1000;           // files of earlier days are dead by the key's date; swept after two
+/* RETENTION: a key holds one UTC day, so yesterday's files can never answer; they are swept on the next keep after 26 h. A key keeps
+   its 2 newest greens (a lane flipping between two states of a file). Measured 2026-12-07 (the report's figures): a few KB to ~100 KB a
+   green, so a day of six lanes is tens of MB under <git-common-dir>, gone the next day. */
+const KEEP = 2;
+const MAX_AGE_MS = 26 * 3600 * 1000;
 /* HR_* switches that change how a run is made, never what it answers */
 export const MECHANISM = /^HR_(?:VERDICT_CACHE|READ_TRACE|BROWSER_WS|LANE_BASE|LANE_DONE_LOCK|PGLITE_CACHE|GUARDS_FOR_)/;
 const ENV_KEYS = ['CI', 'NODE_ENV', 'TZ', 'PLAYWRIGHT_BROWSERS_PATH'];

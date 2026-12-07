@@ -33,7 +33,7 @@ export function backOnline(cs) {
 
 /**
  * @param {object} cs  the CharacterSession  @param {boolean} away
- * @param {boolean} [batched]  back, and the ACCOUNT reads this hero in ONE read after every hero's join (AccountSession._back,
+ * @param {boolean} [batched]  back, and the ACCOUNT reads this hero in ONE read after every hero's join (page-away.js back,
  *   1181-boot-one-read.sql): the topic is joined, its frames held for that read, and the join asks nothing. Returns a Promise of whether
  *   the join landed (the account reads the hero, or catches it up here: catchUp), or null when it was caught up at once.
  */

@@ -80,9 +80,10 @@
 -- A reload into town: 4 projections, as before, in ONE request instead of four in two levels; no Edge ask and no rebase at the joins (four
 --   Edge invocations and four memo deletes a reload, gone); the social side once instead of twice. A return from a hidden page: one request
 --   for the heroes it rejoins instead of one hr_load each plus a rebase each, and their next frames are deltas (measured on the replay:
---   four whole frames of ~40 KB each after a return, now none). Per seed: one memo row read FOR UPDATE and one HOT update of a ~1.6 KB row
---   (the frame's own write, 1076), one jsonb_each + md5 a section of an envelope already built. Rows: none new (one memo row a hero, as a
---   frame writes). A Start: up to its own seats' projections in its answer instead of the same projections as four hr_load after it.
+--   four whole frames of ~40 KB each after a return, now one: the viewed hunter's, which catches up on its own settle). Per seed: one memo
+--   row read FOR UPDATE and one HOT update of a ~1.6 KB row (the frame's own write, 1076), one jsonb_each + md5 a section of an envelope
+--   already built. Rows: none new (one memo row a hero, as a frame writes). A Start: up to its own seats' projections in its answer instead
+--   of the same projections as four hr_load after it.
 --
 -- REVERSIBLE: restate hr_hunt_party_start from 1127-party-start-leaves-away.sql (md5 ea1769db980b3aca69b51658264d9eeb), drop hr_boot (and
 --   its baseline and wall rows) and hr_hero_seed; the client's roster read goes back to hr_load a slot. Nothing a player owns moves.

@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.3 — 2026-12-07 (A Friendlier First Hunt)
+
+**Your first party hunt teaches as you go.** The Sewer explains your party, your action bar and the hunt analyzer the first time you need them.
+
+**Editing a bar slot edits it.** Changing a spell in a slot no longer adds a second copy.
+
+**Tamsin's tally works for parties.** When one hero takes a task, the rest of the party is asked too. You can choose to auto-accept your leader's picks.
+
+**Swap gear mid-hunt.** Armor and jewelry upgrades can go on during a hunt. Weapons swap only for the same weapon type.
+
+**Supplies.** Crafted ammo and food in Storage get used before the store buys more.
+
+**Smaller fixes.** Challenge holds longer. Turnip Juice stays off the starting bar until you can use it. Houses have plain names. Heroes move and pull more sensibly in fights.
+
 ## v0.3.2 — 2026-12-06 (Signatures and the Flame)
 
 **Signatures.** 23 named pieces now drop: from their home monsters on the Roads' grounds, from Lord Krell's daily prize, and from the Hearth Chest. Each card says where it drops.

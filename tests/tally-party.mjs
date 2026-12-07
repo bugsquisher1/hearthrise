@@ -87,7 +87,7 @@ async function party(db, M, H) {
   await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [p, B]);
   await db.query('select public.hr_party_seat_into($1::uuid, $2::uuid, 0)', [p, C]);
   const f = await follow(db, B, true);
-  if (!f || f.ok !== true || !f.tally_party || f.tally_party.follow !== true) throw new Error('follow_set refused: ' + JSON.stringify(f));
+  if (!f || f.ok !== true || !f.envelope || !f.envelope.tally_party || f.envelope.tally_party.follow !== true) throw new Error('follow_set refused: ' + JSON.stringify(f));
   const task2 = await one(db, `select t.task_id from public.hr_tally_tasks t join public.hr_hunt_grounds g on g.hunt_id = t.hunt_id
     where t.task_id <> $1 and g.ends_at_level is null order by t.ord limit 1`, [CELLAR]);
   return { A, B, C, party: p, task2 };

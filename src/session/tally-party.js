@@ -8,7 +8,8 @@
 // The section is REPLACED by each envelope (CLAUDE.md §6). Null = the server sent none: the setting stays off (fail safe).
 //   answerAsk(account, cs, ask, take)   hr_tally_ask_answer: take or decline one card
 //   setFollow(account, cs, on)          hr_party_follow_set
-// On ok the character is RE-READ, so the card and the box change only from the server's envelope.
+// On ok the hero takes the envelope the answer carries (rule 11; a load when it carries none), so the card and the box change only from
+// the server's envelope.
 // ════════════════════════════════════════════════════════════════════════
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
@@ -44,7 +45,7 @@ export function tallyPartyOf(cs) {
 async function settled(ans, cs) {
   const b = ans && isObj(ans.body) ? ans.body : {};
   if (ans && ans.ok && b.ok === true) {
-    if (typeof cs.load === 'function') await cs.load();
+    if (typeof cs.load === 'function') await cs.load(isObj(b.envelope) ? b.envelope : null);
     return { ok: true, declined: b.declined === true };
   }
   await afterRefusal(cs, ans);

@@ -29,7 +29,7 @@
 -- hr_tally_accept (RESTATED WHOLE, marker TALLY-PARTY): the same verb, its key, receipt and answer; the take is hr_tally_take; then the
 --   party is asked (hr_tally_ask_party).
 -- hr_tally_ask_answer(p_slot, p_ask, p_take, p_idem) (NEW verb): take or decline one card of this hero's; refuses ask_gone.
--- hr_party_follow_set(p_slot, p_on, p_idem) (NEW verb): the setting.
+-- hr_party_follow_set(p_slot, p_on, p_idem) (NEW verb): the setting. Both answer with the hero's envelope (`envelope`, rule 11).
 -- `tally_party` section (NEW): { follow, asks: [{ id, task, hunt, from, reason, at }] }, live cards only, never one for a task held.
 -- REFUSAL CODES NEW: ask_gone.
 --
@@ -175,13 +175,16 @@ begin
 end $fn$;
 
 create or replace function public.hr_tally_ask_live(p_party uuid, p_user uuid, p_slot integer, p_from_user uuid, p_from_slot integer, p_at timestamptz)
-returns boolean language sql stable set search_path = public, pg_catalog as $fn$
+returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
   -- TALLY-PARTY (1175-tally-party.sql): a card stands 24 hours, while both heroes are still in that open party.
-  select p_at > now() - interval '24 hours'
+  -- PLAN-CACHE (SEC-TALLY, tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (every
+  -- envelope reads the section, a settle's four heroes included).
+  return p_at > now() - interval '24 hours'
      and exists (select 1 from public.hunt_parties p where p.id = p_party and p.closed_at is null)
      and exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id = p_user and m.slot = p_slot)
-     and exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id = p_from_user and m.slot = p_from_slot)
-$fn$;
+     and exists (select 1 from public.hunt_party_members m where m.party_id = p_party and m.user_id = p_from_user and m.slot = p_from_slot);
+end $fn$;
 
 create or replace function public.hr_tally_ask_party(p_user uuid, p_slot integer, p_task text)
 returns void language plpgsql set search_path = public, pg_catalog as $fn$
@@ -231,11 +234,14 @@ begin
 end $fn$;
 
 create or replace function public.hr_tally_party_view(p_user uuid, p_slot integer)
-returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
+returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
+begin
   -- TALLY-PARTY (1175-tally-party.sql): the setting and the live cards, newest first.
   -- SEC-TALLY (Security 2026-12-06): never a card for a task the hero holds now (the Start's entry take, a crossing take): its Take could
   -- only be refused already_held, the browser saying one thing while the server says another (CLAUDE.md section 6).
-  select jsonb_build_object(
+  -- PLAN-CACHE (tests/settle-budget.mjs SB-3): plpgsql, so PostgreSQL 17 plans it once a backend, not once a call (a section every
+  -- envelope reads, a settle's four heroes included).
+  return jsonb_build_object(
     'follow', coalesce((select f.leader_choices from public.hero_party_follow f where f.user_id = p_user and f.slot = p_slot), false),
     'asks', coalesce((select jsonb_agg(x.j order by x.at desc, x.id) from (
         select a.id, a.at, jsonb_build_object('id', a.id, 'task', a.task_id, 'hunt', c.hunt_id,
@@ -244,8 +250,8 @@ returns jsonb language sql stable set search_path = public, pg_catalog as $fn$
          where a.user_id = p_user and a.slot = p_slot
            and public.hr_tally_ask_live(a.party_id, a.user_id, a.slot, a.from_user, a.from_slot, a.at)
            and not exists (select 1 from public.hero_tally_tasks t where t.user_id = a.user_id and t.slot = a.slot and t.task_id = a.task_id)
-         order by a.at desc, a.id limit 6) x), '[]'::jsonb))
-$fn$;
+         order by a.at desc, a.id limit 6) x), '[]'::jsonb));
+end $fn$;
 
 revoke all on function public.hr_tally_blocker(uuid, integer, text, text, boolean) from public, anon, authenticated, service_role;
 revoke all on function public.hr_tally_take(uuid, integer, text, text, boolean, text, jsonb) from public, anon, authenticated, service_role;
@@ -337,7 +343,8 @@ begin
   end if;
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
-  return v_r || jsonb_build_object('tally', public.hr_tally_section(v_uid, p_slot), 'tally_party', public.hr_tally_party_view(v_uid, p_slot));
+  -- rule 11 (CLAUDE.md section 6): the answer carries the hero's envelope, so the client takes it as a load and asks no hr_load
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
 end $fn$;
 
 -- ── §3c THE SETTING ──────────────────────────────────────────────────────────
@@ -361,7 +368,8 @@ begin
   v_r := jsonb_build_object('ok', true, 'follow', p_on);
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, v_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
-  return v_r || jsonb_build_object('tally_party', public.hr_tally_party_view(v_uid, p_slot));
+  -- rule 11 (CLAUDE.md section 6): the answer carries the hero's envelope, so the client takes it as a load and asks no hr_load
+  return v_r || jsonb_build_object('envelope', public.hr_state_of(v_uid, p_slot));
 end $fn$;
 
 revoke execute on function public.hr_tally_ask_answer(integer, uuid, boolean, uuid) from public, anon, service_role;
@@ -434,7 +442,7 @@ begin
     perform set_config('request.jwt.claim.sub', c_b::text, true);
     delete from public.hr_rate_counters where user_id = c_b;
     v := public.hr_party_follow_set(0, true, gen_random_uuid());
-    if coalesce(v->>'ok', '') <> 'true' or (v->'tally_party'->>'follow') <> 'true' then raise exception 'tally-party §4(b): follow_set answered %', v; end if;
+    if coalesce(v->>'ok', '') <> 'true' or (v->'envelope'->'tally_party'->>'follow') is distinct from 'true' then raise exception 'tally-party §4(b): follow_set answered %', v; end if;
     -- (b)
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     delete from public.hr_rate_counters where user_id = c_a;

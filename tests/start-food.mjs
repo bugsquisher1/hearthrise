@@ -53,7 +53,7 @@ const FOODS = BASIC_SUPPLIES.filter((b) => b.kind === 'heal');
 const healOf = (id) => (FOODS.find((f) => f.id === id) || { heals: -1 }).heals;
 const LEVELS = Array.from({ length: 400 }, (_, i) => i + 1);
 const STEPS = LEVELS.filter((L) => L === 1 || storeFoodAt(L) !== storeFoodAt(L - 1));
-const foodIn = (list, id) => { const s = (list || []).map((r) => r.slot || r).find((x) => x && x.id === id); return s ? s.action.id : null; };
+const foodIn = (list, id) => { const s = (list || []).map((r) => r && (r.slot || r)).find((x) => x && x.id === id); return s ? s.action.id : null; };
 
 /** SF-RULE on a rule (level -> food id). Pure. */
 export function ruleRed(at) {
@@ -73,6 +73,9 @@ export function ruleRed(at) {
 const SUPPLY_IDS = ['d_food', 'd_food_store', 'd_drink_own', 'd_drink'];
 const supplyOrder = (list) => (list || []).map((r) => (r && r.slot) || r).filter((s) => s && SUPPLY_IDS.includes(s.id)).map((s) => s.id + '=' + s.action.id).join(',');
 const supplyWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink_own=turnip_juice,d_drink=thin_turnip_juice`;
+/* WHAT A FRESH HERO IS SHOWN (Tyler 2026-12-06: "Why is Turnip juice a default on the bar if it can't be used yet?"; 1175-starter-bar-usable.sql):
+   holding no juice, the juice's place is empty, so the view names only what the kit holds and the store sells; the engine runs all four */
+const shownWant = (L) => `d_food=cooked_shrimp,d_food_store=${storeFoodAt(L)},d_drink=thin_turnip_juice`;
 
 /** SF-BAR on a bar builder (stored, level -> the engine's rows). Pure. */
 export function barRed(rows) {
@@ -164,8 +167,11 @@ async function sqlRed(db, prep = null) {
       await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [HERO, L]);
       const v = await view();
       if (foodIn(v, 'd_food_store') !== storeFoodAt(L)) out.push(`SF-SQL the bar a Level ${L} hero is shown buys ${foodIn(v, 'd_food_store')}, the engine's ${storeFoodAt(L)}`);
-      for (const id of ['d_food', 'd_drink_own', 'd_drink']) if (foodIn(v, id) !== foodIn(START_BAR, id)) out.push(`SF-SQL the shown bar's ${id} reads ${foodIn(v, id)}`);
-      if (supplyOrder(v) !== supplyWant(L)) out.push(`SF-SQL the bar a Level ${L} hero is shown spends ${supplyOrder(v)}, want ${supplyWant(L)}`);
+      for (const id of ['d_food', 'd_drink']) if (foodIn(v, id) !== foodIn(START_BAR, id)) out.push(`SF-SQL the shown bar's ${id} reads ${foodIn(v, id)}`);
+      if (supplyOrder(v) !== shownWant(L)) out.push(`SF-SQL the bar a Level ${L} hero holding no juice is shown spends ${supplyOrder(v)}, want ${shownWant(L)}`);
+      /* the juice's place is kept empty, so the store drink keeps the number the engine gives it */
+      const at = v.findIndex((s) => s && s.id === 'd_drink');
+      if (at < 1 || v[at - 1] !== null) out.push(`SF-SQL the juice's place is not kept empty before the store drink at Level ${L}`);
     }
     /* SF-PREP: the envelope the client applies, juice only in Storage, then 40 of it Withdrawn by the real verb into the bag */
     if (prep) {
@@ -252,8 +258,10 @@ async function mutate() {
     ['the server names the strongest food that heals enough', 'public.hr_start_food(integer)', 'else b.heals end', 'else -b.heals end'],
     ['the view shows the Level 1 food', 'public.hr_hunt_settings_view(uuid,integer)', 'to_jsonb(f.food)', `to_jsonb('salted_shrimp'::text)`],
     ['the view writes every slot\'s item', 'public.hr_hunt_settings_view(uuid,integer)', `x.e->>'id' = 'd_food_store'`, `x.e->>'id' like 'd_%'`],
-    ['the view shows the old bar (no own drink)', 'public.hr_hunt_settings_view(uuid,integer)',
-      `{"id": "d_drink_own", "action": {"type": "consume", "id": "turnip_juice"}, "conditions": [{"metric": "self_mana_pct", "op": "lt", "value": 30}], "join": "and"}, `, ''],
+    ['the view shows Turnip Juice to a hero that holds none', 'public.hr_hunt_settings_view(uuid,integer)',
+      "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) then", "and hb.item_id = 'turnip_juice' and hb.qty_loaded > 0) and false then"],
+    ['the view drops the juice\'s place (every slot after it renumbered)', 'public.hr_hunt_settings_view(uuid,integer)',
+      "from jsonb_array_elements(v_list) with ordinality x(e, n));", "from jsonb_array_elements(v_list) with ordinality x(e, n) where x.e->>'id' is distinct from 'd_drink_own');"],
   ]) { const back = await sqlSwap(db, sig, from, to); want(name, await sqlRed(db), 'SF-SQL'); await back(); }
   console.log(misses.length ? misses.length + ' MISSED' : 'every mutant caught');
   return misses.length ? 1 : 0;

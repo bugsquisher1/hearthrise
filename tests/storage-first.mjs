@@ -248,7 +248,8 @@ async function noDrink(db, uid, slot) {
   const saved = slots.map((s) => (s && typeof s === 'object' ? { ...pick(s, ['id', 'conditions', 'join', 'enabled', 'ignore']),
     action: pick(s.action || {}, ['type', 'id', 'store', 'own', 'onEmpty']) } : s));
   const off = saved.map((s) => (s && s.action && s.action.type === 'consume' && s.action.id === 'turnip_juice' ? { ...s, enabled: false } : s));
-  if (JSON.stringify(off) === JSON.stringify(saved)) throw harness('hero ' + slot + '\'s bar names no Turnip Juice to turn off: ' + JSON.stringify(slots).slice(0, 300));
+  /* a hero holding no juice is shown the juice's place empty (1175-starter-bar-usable.sql): saving that bar drinks none just the same */
+  if (JSON.stringify(off) === JSON.stringify(saved) && !saved.some((s) => s === null)) throw harness('hero ' + slot + '\'s bar names no Turnip Juice to turn off: ' + JSON.stringify(slots).slice(0, 300));
   await free(db, uid);
   const r = await one(db, 'select public.hr_action_set_put($1, public.hr_hunt_active_set($2, $1), $3, $4::jsonb, gen_random_uuid())', [slot, uid, 'No drink', JSON.stringify(off)]);
   if (!r || r.ok !== true) throw harness('hr_action_set_put refused: ' + JSON.stringify(r));

@@ -206,7 +206,8 @@ export function markCoachHid(cs, card) {
 
 /* A TIP HOLDS UNTIL ITS SITUATION CHANGES (QA pass 16 A: each Got it raised the next tip at once, three in a minute). The card a Got it would raise is
    kept quiet for the visit (residue coach.quiet / quietIn, display state) and shows once the chain moves to another card, or on the next visit. */
-const quietOn = (cs, card) => { const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
+/* a PACED card (the first Sewer hunt's lessons) already waits for its own moment on the hunt's clock: a Got it never quiets it for the visit */
+const quietOn = (cs, card) => { if (card && card.paced) return false; const r = cs && cs.record && cs.record.residue && cs.record.residue.coach; return !!r && !!card && r.quiet === card.id && r.quietIn === visitOf(cs); };
 /** After a Got it on `cs` (its hide or read written): keep the card it would raise quiet for this visit. True when written. */
 export function markCoachQuiet(cs, account) {
   if (!cs || !cs.record || typeof cs.setResidue !== 'function') return false;

@@ -1946,7 +1946,7 @@ const MUTANTS = [
   { test: 'W15b', file: WM_FILE, from: 'if (!reducedMotion() && !starting) entering.add(id);', to: 'if (!reducedMotion()) entering.add(id);' },
   { test: 'W15b', file: WM_FILE, from: 'const caret = !starting && rows.get(id).typing === true;', to: 'const caret = rows.get(id).typing === true;' },
   { test: 'W15b', file: WM_FILE, from: 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', to: 'const l = live();' },
-  { test: 'W15b', file: WM_FILE, from: 'return r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id);', to: 'return toggle(r.id);' },
+  { test: 'W15b', file: WM_FILE, from: 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', to: 'return toggle(r.id);' },
   { test: 'W15b', file: WM_FILE, from: '    if (rows.get(id).startsOpen) keep(id, false);\n', to: '' },
   { test: 'R3s', file: 'src/shell/windows/away.js', from: ' && !partyMembershipOf(cs)) {', to: ') {' },
   /* PS1: a party between hunts is at no ground (QA pass 10 F12) */

@@ -43,6 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
@@ -121,6 +122,8 @@ export function mountShell(root, o) {
     world: () => ({ width: shell.clientWidth, height: shell.clientHeight }),
     reducedMotion, keep: aside.keep,   // the player's close of Chat keeps it shut (./start-open.js)
     schedule: (fn, ms) => host.setTimeout(fn, ms),
+    /* a window the top bar does not show yet answers no key (src/session/path-sections.js); its open by a press elsewhere still works */
+    keyable: (id) => pathShows(opts.peers ? opts.peers() : (opts.character ? [opts.character] : []))(id),
   });
   /* The HUD layout and the facts it follows: which hunt widgets show, the default folds (src/shell/shell-hud.js). */
   const hud = createShellHud({ host, opts, wm, phoneMq }), focus = createWindowFocus({ doc, wm, layer, boxes: [shell, screen] });

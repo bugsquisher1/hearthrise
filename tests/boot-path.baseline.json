@@ -556,6 +556,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/art-gen-2026-12-05 merged (rounds 2-4 scene rows and props in region kits, hit sparks per damage type, boss impact and weapon trail in hunt-vfx)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135559,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/ux-reveal merged (the Path reveals the top bar, a calm action bar, welcome back totals)"
       }
     ],
     "town": [
@@ -1750,6 +1758,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/art-gen-2026-12-05 merged (rounds 2-4 scene rows and props in region kits, hit sparks per damage type, boss impact and weapon trail in hunt-vfx)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 823992,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/ux-reveal merged (the Path reveals the top bar, a calm action bar, welcome back totals)"
       }
     ]
   }

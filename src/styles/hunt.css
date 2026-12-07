@@ -275,7 +275,8 @@
 .hb-count { z-index: 2; bottom: 3px; right: 4px; color: var(--ink); font-size: var(--t-small); }   /* over a cooling veil (QA pass 7: the seconds hid "2+") */
 .hb-warn { display: none; position: absolute; top: 3px; right: 5px; font-size: var(--t-small); line-height: 1; color: var(--gold-2); paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }
 .hb-slot.is-blocked .hb-warn { display: block; }
-/* An empty well is a dark hole with a gold "+": a pixel cross (2 px strokes, the x2 grid), brighter under the pointer. */
+/* An empty well is a quiet dark hole (Tyler's bar ruling, lane/ux-reveal): its gold '+', a pixel cross (2 px strokes, the x2 grid), shows
+   softly only on the NEXT empty slot (.is-next, action-bar.js) and fully on any empty slot under the pointer or the focus. */
 .hb-plus { display: none; position: relative; width: 18px; height: 18px; }
 .hb-plus::before, .hb-plus::after { content: ''; position: absolute; background: var(--gold-3); }
 .hb-plus::before { left: 8px; top: 0; width: 2px; height: 18px; }
@@ -283,6 +284,10 @@
 .hb-slot.is-empty { background: var(--bg-1); }
 .hb-slot.is-empty .hb-plus { display: block; }
 .hb-slot.is-empty .hb-n { opacity: .6; }
+.hb-bar .hb-slot.is-empty .hb-plus { opacity: 0; }
+.hb-bar .hb-slot.is-empty.is-next .hb-plus { opacity: .5; }
+.hb-bar .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus { opacity: 1; }
+.hb-bar .hb-slot.is-empty .hb-n { opacity: .35; }
 .hb-slot.is-empty:hover { background: var(--bg-2); }
 .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::before, .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::after { background: var(--gold-2); }
 .hb-slot.is-off .hb-slot-ico { opacity: .35; }

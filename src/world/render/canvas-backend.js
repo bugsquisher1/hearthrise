@@ -683,7 +683,8 @@ export function createCanvasBackend(o) {
     if (c) return c;
     c = doc.createElement('canvas');
     c.width = T; c.height = T;
-    const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData(T, T), px = img.data;
+    const h = c.getContext('2d'), W0 = map.w * T, H0 = map.h * T, img = h.createImageData ? h.createImageData(T, T) : null, px = img && img.data;
+    if (!px) { byMap.set(key, c); return c; }   // a canvas with no pixels to write (a test's stub)
     const [r, gr, b] = rgbOf(tone('void'));   // one pass of whole px, not a fill per px
     for (let y = 0; y < T; y++) for (let x = 0; x < T; x++) {
       const n = d > EDGE_VEIL_TILES ? EDGE_VEIL.cap : veilDensity(tx * T + x, ty * T + y, W0, H0, T), i = (y * T + x) * 4;

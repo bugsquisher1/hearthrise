@@ -68,6 +68,8 @@ export default Object.freeze({
     { id: 'mu_tent_collapsed', x: 10, y: 5 }, { id: 'mu_bedroll_pack', x: 11, y: 5 }, { id: 'mu_campfire_kettle', x: 12, y: 6 },
     { id: 'mu_drum_fallen', x: 14, y: 5 }, { id: 'mu_pike_rack', x: 15, y: 5 }, { id: 'mu_ration_sacks', x: 16, y: 5 }, { id: 'mu_boots_row', x: 14, y: 6 },
     { id: 'mu_grave_spade', x: 6, y: 31 }, { id: 'mu_wreath_stones', x: 7, y: 32 }, { id: 'mu_grave_marker_helm', x: 6, y: 33 },
+    { id: 'mu_floor_trampled_grass', x: 13, y: 6 }, { id: 'mu_floor_arrow_shafts', x: 17, y: 6 }, { id: 'mu_floor_hoof_prints', x: 18, y: 7 },
+    { id: 'mu_floor_rusty_rivets', x: 16, y: 6 }, { id: 'mu_floor_torn_cloth', x: 7, y: 34 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the road in */

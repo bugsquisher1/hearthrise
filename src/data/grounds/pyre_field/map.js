@@ -56,6 +56,8 @@ export default Object.freeze({
     { id: 'pf_iron_brazier_cold', x: 13, y: 23 }, { id: 'pf_shroud_bier', x: 14, y: 24 }, { id: 'pf_bier_half_burned', x: 16, y: 24 },
     { id: 'pf_shroud_bier', x: 18, y: 24 }, { id: 'pf_torch_stand', x: 19, y: 23 }, { id: 'pf_bone_ash_urn', x: 15, y: 25 },
     { id: 'pf_urn_spilled', x: 17, y: 26 }, { id: 'pf_shroud_pair', x: 15, y: 22 },
+    { id: 'pf_floor_ash_drift', x: 13, y: 25 }, { id: 'pf_floor_bone_chips', x: 19, y: 25 }, { id: 'pf_floor_charcoal_bits', x: 7, y: 7 },
+    { id: 'pf_floor_scorch_ring', x: 43, y: 24 }, { id: 'pf_floor_ember_glints', x: 38, y: 26 },
     /* P2 the Stokers' Yard: the woodpile in the north-west corner (logs, split wood, kindling, the block they split it on) and the ash
        work by the east wall (barrow, shovel, the ash they carted off) */
     { id: 'ma_log_stack', x: 5, y: 4 }, { id: 'pf_split_logs', x: 6, y: 4 }, { id: 'pf_kindling_heap', x: 8, y: 4 },

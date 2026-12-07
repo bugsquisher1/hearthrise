@@ -1,0 +1,35 @@
+{
+  "id": "mb_floor_wolf_prints",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "mb_floor_wolf_prints.png",
+  "frame": [
+    32,
+    32
+  ],
+  "anchor_px": [
+    16,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "d9dbd3ec-5acd-4906-9524-184c228412e9",
+    "name": "S1 mb_floor_wolf_prints (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object d9dbd3ec-5acd-4906-9524-184c228412e9 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

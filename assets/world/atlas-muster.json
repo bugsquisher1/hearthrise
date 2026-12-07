@@ -4,8 +4,8 @@
   "palette": "hr-world-56-v2",
   "T": 32,
   "image": "atlas-muster.png",
-  "size": [2048,1528],
-  "pixels": "b5309b591c42a22765c19550073a44f59da5aee134b45a07a612b271d5372312",
+  "size": [2048,1532],
+  "pixels": "823e06ca847cca133e4fce593f0ba2ce665d229bce67943b495f966a306ed051",
   "sprites": {
     "barrow_knight": {
       "class": "brute",
@@ -385,7 +385,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[328,1478]]
+            "s": [[642,1478]]
           }
         }
       }
@@ -469,7 +469,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1430,1413]]
+            "s": [[1755,1413]]
           }
         }
       }
@@ -496,7 +496,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[216,1478]]
+            "s": [[530,1478]]
           }
         }
       }
@@ -517,7 +517,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1487,1413]]
+            "s": [[1812,1413]]
           }
         }
       }
@@ -544,7 +544,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[385,1478]]
+            "s": [[699,1478]]
           }
         }
       }
@@ -569,7 +569,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1817,1413]]
+            "s": [[114,1478]]
           }
         }
       }
@@ -590,7 +590,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[642,1478]]
+            "s": [[956,1478]]
           }
         }
       }
@@ -617,7 +617,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[106,1478]]
+            "s": [[420,1478]]
           }
         }
       }
@@ -642,7 +642,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[57,1478]]
+            "s": [[371,1478]]
           }
         }
       }
@@ -667,7 +667,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[0,1478]]
+            "s": [[314,1478]]
           }
         }
       }
@@ -694,7 +694,112 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[591,1478]]
+            "s": [[905,1478]]
+          }
+        }
+      }
+    },
+    "mu_floor_arrow_shafts": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [64,64],
+      "anchor": [32,63],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 46,
+      "contact": [7,56],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1430,1413]]
+          }
+        }
+      }
+    },
+    "mu_floor_hoof_prints": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [64,64],
+      "anchor": [32,63],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 44,
+      "contact": [7,56],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1495,1413]]
+          }
+        }
+      }
+    },
+    "mu_floor_rusty_rivets": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [64,64],
+      "anchor": [32,63],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 37,
+      "contact": [11,53],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1560,1413]]
+          }
+        }
+      }
+    },
+    "mu_floor_torn_cloth": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [64,64],
+      "anchor": [32,63],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 44,
+      "contact": [7,56],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1625,1413]]
+          }
+        }
+      }
+    },
+    "mu_floor_trampled_grass": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [64,64],
+      "anchor": [32,63],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 45,
+      "contact": [7,56],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1690,1413]]
           }
         }
       }
@@ -715,7 +820,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[697,1478]]
+            "s": [[1011,1478]]
           }
         }
       }
@@ -740,7 +845,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1646,1413]]
+            "s": [[1971,1413]]
           }
         }
       }
@@ -761,7 +866,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[267,1478]]
+            "s": [[581,1478]]
           }
         }
       }
@@ -786,7 +891,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1703,1413]]
+            "s": [[0,1478]]
           }
         }
       }
@@ -813,7 +918,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[538,1478]]
+            "s": [[852,1478]]
           }
         }
       }
@@ -834,7 +939,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[748,1478]]
+            "s": [[1062,1478]]
           }
         }
       }
@@ -859,7 +964,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1874,1413]]
+            "s": [[171,1478]]
           }
         }
       }
@@ -884,7 +989,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1931,1413]]
+            "s": [[228,1478]]
           }
         }
       }
@@ -911,7 +1016,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[163,1478]]
+            "s": [[477,1478]]
           }
         }
       }
@@ -932,7 +1037,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[485,1478]]
+            "s": [[799,1478]]
           }
         }
       }
@@ -957,7 +1062,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1988,1413]]
+            "s": [[285,1478]]
           }
         }
       }
@@ -982,7 +1087,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1760,1413]]
+            "s": [[57,1478]]
           }
         }
       }
@@ -1009,7 +1114,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[440,1478]]
+            "s": [[754,1478]]
           }
         }
       }
@@ -1034,7 +1139,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1601,1413]]
+            "s": [[1926,1413]]
           }
         }
       }
@@ -1055,7 +1160,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1544,1413]]
+            "s": [[1869,1413]]
           }
         }
       }

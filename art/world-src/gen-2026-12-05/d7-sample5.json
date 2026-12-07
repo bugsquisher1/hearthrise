@@ -1,0 +1,7 @@
+{ "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a soot-black brick wall inside a chimney tower, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+  "groups": { "d7-towerh-a": { "slots": 16, "styles": ["../../world/hold/kh_banner_hung.png","../../world/tower/tower_climbing_irons.png","../../world/tower/tower_chimney_pot.png"], "items": {
+      "tower_wall_chain_hook": "a short iron chain with a hook hanging from a wall ring",
+      "tower_wall_lantern_soot": "a sooty iron wall lantern with a small dull flame",
+      "tower_wall_brush_rack": "three sweep brushes hung on wall pegs",
+      "tower_wall_soot_rag": "a black sooty rag hung on a nail",
+      "tower_wall_vent_grille": "a small round iron vent grille set in the wall glowing faintly orange" } } } }

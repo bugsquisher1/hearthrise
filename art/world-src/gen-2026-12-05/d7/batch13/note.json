@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-sewerf-a": {
+   "slots_n": 16,
+   "job": "f3fa7786-cfad-4fd9-a7f2-84ad923429c3",
+   "object": "9ace37d8-2c99-469e-875e-55ea8fcc7935",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "ids": [
+    "sw_floor_slime_trail",
+    "sw_floor_rust_stain",
+    "sw_floor_scattered_straw",
+    "sw_floor_footprints_mud",
+    "sw_floor_broken_tiles"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1462,
+   "balance_after_submit": 1462,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-warrenf-a": {
+   "slots_n": 16,
+   "job": "0ff61524-04b4-4e41-bb41-c27fbf061e6a",
+   "object": "c1c51df5-674b-4bb5-a527-4bd1f4d765e5",
+   "styles": [
+    "../../world/warren/cw_puddle.png",
+    "../../world/warren/cw_ore_stain.png",
+    "../../world/warren/cw_rubble.png"
+   ],
+   "ids": [
+    "cw_floor_cart_ruts",
+    "cw_floor_copper_dust",
+    "cw_floor_goblin_prints",
+    "cw_floor_bone_scraps",
+    "cw_floor_spilled_coal"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1462,
+   "balance_after_submit": 1462,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-thicketf-a": {
+   "slots_n": 16,
+   "job": "8a5a8cc2-7ff9-4a98-94be-2565a0b874e7",
+   "object": "d9dbd3ec-5acd-4906-9524-184c228412e9",
+   "styles": [
+    "../../world/forest/mb_leaf_litter.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fern.png"
+   ],
+   "ids": [
+    "mb_floor_acorns",
+    "mb_floor_wolf_prints",
+    "mb_floor_clover",
+    "mb_floor_twigs",
+    "mb_floor_feathers"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1462,
+   "balance_after_submit": 1462,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-slakef-a": {
+   "slots_n": 16,
+   "job": "d9cdd6a8-1eec-40a8-af78-0f4b7833edb7",
+   "object": "4cce55b2-c205-4456-bdc8-117bc0c9edfd",
+   "styles": [
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/forest/mb_reeds.png",
+    "../../world/forest/mb_leaf_litter.png"
+   ],
+   "ids": [
+    "sl_floor_snail_shells",
+    "sl_floor_reed_stubble",
+    "sl_floor_heron_prints",
+    "sl_floor_rust_buckle",
+    "sl_floor_lily_pads"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1462,
+   "balance_after_submit": 1462,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1422
+}

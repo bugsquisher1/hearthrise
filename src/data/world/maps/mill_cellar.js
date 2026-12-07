@@ -42,6 +42,9 @@ export default Object.freeze({
        cog, the sack hook, and his lantern in the far corner */
     { id: 'mc_flour_bin', x: 10, y: 11 }, { id: 'mc_poison_jars', x: 11, y: 11 }, { id: 'mc_spare_gear', x: 12, y: 11 }, { id: 'mc_sack_hook', x: 13, y: 11 },
     { id: 'mc_millers_lantern', x: 20, y: 11 },
+    /* hung on the north wall (class hanging: no floor tile): his sacks, sieve, lantern, a trap with a warning and the grain tally */
+    { id: 'mc_wall_sack_hooks', x: 5, y: 2 }, { id: 'mc_wall_sieve_rack', x: 8, y: 2 }, { id: 'mc_wall_lantern', x: 12, y: 2 },
+    { id: 'mc_wall_rat_trap_note', x: 14, y: 2 }, { id: 'mc_wall_grain_tally', x: 19, y: 2 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[6, 5], [20, 5], [20, 10], [6, 10]]),

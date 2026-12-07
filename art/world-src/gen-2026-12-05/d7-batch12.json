@@ -1,0 +1,69 @@
+{
+ "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a soot-black brick wall inside a chimney tower, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+ "groups": {
+  "d7-towerh-b": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a soot-black brick wall inside a chimney tower, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "tower_wall_bellows_hung": "a leather bellows hung on a wall hook",
+    "tower_wall_coil_rope": "a coil of sooty rope hung on a peg",
+    "tower_wall_tally_marks": "a small slate with chalk tally marks hung on a nail",
+    "tower_wall_tongs_shovel": "fire tongs and a small shovel hung side by side",
+    "tower_wall_cracked_plaque": "a cracked iron plaque with a flame sign"
+   }
+  },
+  "d7-holdh-a": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a grey stone castle wall, single color black outline, light from the upper left, no painted shadow, muted grey stone, iron and dark red colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "kh_wall_shield_crossed": "a round shield with two crossed spears behind it",
+    "kh_wall_tapestry_red": "a small red tapestry with a gold tower sign",
+    "kh_wall_torch_sconce": "an iron torch sconce with a burning torch",
+    "kh_wall_antlers": "a pair of deer antlers mounted on a wooden plaque",
+    "kh_wall_keys_ring": "a big iron ring of keys hung on a hook"
+   }
+  },
+  "d7-sewerh-a": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a wet brick sewer wall, single color black outline, light from the upper left, no painted shadow, muted damp brick, moss and rust colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "sw_wall_pipe_drip": "a short rusty pipe end dripping green water",
+    "sw_wall_moss_curtain": "a hanging curtain of wet green moss",
+    "sw_wall_rat_skins": "three rat skins hung on a string",
+    "sw_wall_grate_small": "a small square rusty wall grate",
+    "sw_wall_lantern_hook": "a dim tin lantern hung on a rusty hook"
+   }
+  },
+  "d7-warrenh-a": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a rough brown cave wall in a goblin mine, single color black outline, light from the upper left, no painted shadow, muted earth, copper and rust colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "cw_wall_goblin_mask": "a crude painted goblin war mask hung on a peg",
+    "cw_wall_tool_pegs": "a pick and a shovel hung on wooden pegs",
+    "cw_wall_candle_niche": "a candle in a small niche dug in rock",
+    "cw_wall_hide_banner": "a ragged hide banner painted with a copper sign",
+    "cw_wall_rope_ladder": "a short rope ladder hanging down"
+   }
+  }
+ }
+}

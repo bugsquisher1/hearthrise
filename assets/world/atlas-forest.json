@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-forest.png",
   "size": [2048,2028],
-  "pixels": "d5fe51c70fc133ed128ccb24a4322f927e44063dbf6759cd474c4b9c610066a0",
+  "pixels": "59f58ac411ff6d10bd621a0226ff094387b7376c0fba3e2a34a1147d1781547a",
   "sprites": {
     "briarcoat_wolf": {
       "class": "vermin",
@@ -675,6 +675,111 @@
         }
       }
     },
+    "mb_floor_acorns": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 20,
+      "contact": [5,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1313,1979]]
+          }
+        }
+      }
+    },
+    "mb_floor_clover": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [6,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1346,1979]]
+          }
+        }
+      }
+    },
+    "mb_floor_feathers": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 21,
+      "contact": [5,26],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1379,1979]]
+          }
+        }
+      }
+    },
+    "mb_floor_twigs": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 17,
+      "contact": [4,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1412,1979]]
+          }
+        }
+      }
+    },
+    "mb_floor_wolf_prints": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,32],
+      "anchor": [16,31],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 23,
+      "contact": [4,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1445,1979]]
+          }
+        }
+      }
+    },
     "mb_flowers": {
       "class": "decal",
       "layer": "decal",
@@ -691,7 +796,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1313,1979]]
+            "s": [[1478,1979]]
           }
         }
       }
@@ -806,7 +911,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1346,1979]]
+            "s": [[1511,1979]]
           }
         }
       }
@@ -984,7 +1089,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1379,1979]]
+            "s": [[1544,1979]]
           }
         }
       }
@@ -1005,7 +1110,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1412,1979]]
+            "s": [[1577,1979]]
           }
         }
       }
@@ -1026,7 +1131,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1445,1979]]
+            "s": [[1610,1979]]
           }
         }
       }
@@ -1047,7 +1152,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1478,1979]]
+            "s": [[1643,1979]]
           }
         }
       }
@@ -1068,7 +1173,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1511,1979]]
+            "s": [[1676,1979]]
           }
         }
       }
@@ -1089,7 +1194,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1544,1979]]
+            "s": [[1709,1979]]
           }
         }
       }
@@ -1110,7 +1215,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1577,1979]]
+            "s": [[1742,1979]]
           }
         }
       }
@@ -1131,7 +1236,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1610,1979]]
+            "s": [[1775,1979]]
           }
         }
       }

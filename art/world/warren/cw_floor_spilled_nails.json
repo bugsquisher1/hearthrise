@@ -1,0 +1,35 @@
+{
+  "id": "cw_floor_spilled_nails",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "cw_floor_spilled_nails.png",
+  "frame": [
+    64,
+    64
+  ],
+  "anchor_px": [
+    32,
+    63
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "b4ae813a-cccf-40c0-a330-306c2c206cc9",
+    "name": "S1 cw_floor_spilled_nails (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object b4ae813a-cccf-40c0-a330-306c2c206cc9 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

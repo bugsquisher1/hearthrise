@@ -1,0 +1,35 @@
+{
+  "id": "wk_floor_chicken_feed",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "wk_floor_chicken_feed.png",
+  "frame": [
+    64,
+    64
+  ],
+  "anchor_px": [
+    32,
+    63
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "6be5451d-b1ec-48cf-8de3-c7292ffd67b8",
+    "name": "S1 wk_floor_chicken_feed (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 6be5451d-b1ec-48cf-8de3-c7292ffd67b8 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

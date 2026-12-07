@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d7-towerh-a": {
+   "slots_n": 16,
+   "job": "3edee008-ca0b-44e5-add8-716a567538ef",
+   "object": "e5971200-e769-4e5b-b467-439893a36988",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "ids": [
+    "tower_wall_chain_hook",
+    "tower_wall_lantern_soot",
+    "tower_wall_brush_rack",
+    "tower_wall_soot_rag",
+    "tower_wall_vent_grille"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1512,
+   "balance_after_submit": 1512,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1502
+}

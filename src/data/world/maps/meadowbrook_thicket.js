@@ -51,7 +51,7 @@ export default Object.freeze({
     { id: 'mb_flowers', x: 14, y: 7 }, { id: 'pine', x: 2, y: 5 },
     /* P2 Briar Hollow: brambles and a fallen trunk */
     { id: 'bush', x: 42, y: 10 }, { id: 'bush', x: 55, y: 9 }, { id: 'bush', x: 45, y: 2 }, { id: 'mb_fallen_log', x: 48, y: 10 },
-    { id: 'mb_leaf_litter', x: 53, y: 3 }, { id: 'mb_leaf_litter', x: 44, y: 8 },
+    { id: 'mb_leaf_litter', x: 53, y: 3 }, { id: 'mb_floor_acorns', x: 44, y: 8 },
     /* P3 Oak Stand */
     { id: 'rocks', x: 38, y: 22 }, { id: 'mb_fern', x: 55, y: 22 }, { id: 'mushrooms', x: 41, y: 16 }, { id: 'pine', x: 40, y: 15 },
     { id: 'mb_leaf_litter', x: 48, y: 18 },
@@ -69,7 +69,7 @@ export default Object.freeze({
     { id: 'pine', x: 44, y: 28 }, { id: 'oak', x: 52, y: 28 }, { id: 'mb_wolf_den', x: 38, y: 35 }, { id: 'rocks', x: 10, y: 37 },
     { id: 'oak', x: 45, y: 37 }, { id: 'rocks', x: 15, y: 38 }, { id: 'bush', x: 51, y: 38 },
     /* the edge scatter: flowers, leaves and ferns in the grass */
-    { id: 'mb_flowers', x: 53, y: 2 }, { id: 'mb_flowers', x: 21, y: 3 }, { id: 'mb_flowers', x: 41, y: 3 }, { id: 'mb_leaf_litter', x: 46, y: 5 },
+    { id: 'mb_flowers', x: 53, y: 2 }, { id: 'mb_flowers', x: 21, y: 3 }, { id: 'mb_flowers', x: 41, y: 3 }, { id: 'mb_floor_twigs', x: 46, y: 5 },
     { id: 'mb_leaf_litter', x: 55, y: 6 }, { id: 'mb_flowers', x: 9, y: 7 }, { id: 'mb_fern', x: 44, y: 10 }, { id: 'mb_fern', x: 49, y: 17 },
     { id: 'mb_fern', x: 38, y: 20 }, { id: 'mb_fern', x: 50, y: 20 }, { id: 'mb_flowers', x: 7, y: 21 }, { id: 'mb_flowers', x: 6, y: 34 },
     { id: 'mb_fern', x: 50, y: 36 }, { id: 'mb_flowers', x: 52, y: 37 },

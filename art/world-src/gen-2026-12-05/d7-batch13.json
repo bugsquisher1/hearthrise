@@ -1,0 +1,69 @@
+{
+ "description": "a single small flat floor decal for a top-down pixel art game ground, an old brick sewer floor, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted damp stone, moss and rust colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-sewerf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, an old brick sewer floor, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted damp stone, moss and rust colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "sw_floor_slime_trail": "a thin green slime trail",
+    "sw_floor_rust_stain": "a rusty orange stain round a bolt",
+    "sw_floor_scattered_straw": "a few wet straw strands",
+    "sw_floor_footprints_mud": "muddy boot prints",
+    "sw_floor_broken_tiles": "a patch of broken floor tiles"
+   }
+  },
+  "d7-warrenf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a goblin copper mine cave floor, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted earth, copper and rust colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/warren/cw_puddle.png",
+    "../../world/warren/cw_ore_stain.png",
+    "../../world/warren/cw_rubble.png"
+   ],
+   "items": {
+    "cw_floor_cart_ruts": "two worn cart ruts in the dirt",
+    "cw_floor_copper_dust": "a green copper dust patch",
+    "cw_floor_goblin_prints": "small bare goblin footprints",
+    "cw_floor_bone_scraps": "gnawed bone scraps",
+    "cw_floor_spilled_coal": "a few spilled coal lumps"
+   }
+  },
+  "d7-thicketf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, an oak wood floor of grass and leaves, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted green and brown colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/forest/mb_leaf_litter.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fern.png"
+   ],
+   "items": {
+    "mb_floor_acorns": "scattered acorns and oak leaves",
+    "mb_floor_wolf_prints": "wolf paw prints in mud",
+    "mb_floor_clover": "a small clover patch with white flowers",
+    "mb_floor_twigs": "a scatter of broken twigs",
+    "mb_floor_feathers": "a few grey feathers"
+   }
+  },
+  "d7-slakef-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a flooded marsh of grey mud and reeds, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted mud, reed green and grey colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/forest/mb_reeds.png",
+    "../../world/forest/mb_leaf_litter.png"
+   ],
+   "items": {
+    "sl_floor_snail_shells": "small marsh snail shells in mud",
+    "sl_floor_reed_stubble": "cut reed stubble",
+    "sl_floor_heron_prints": "big bird prints in grey mud",
+    "sl_floor_rust_buckle": "a rusty belt buckle half in mud",
+    "sl_floor_lily_pads": "two small lily pads in a puddle"
+   }
+  }
+ }
+}

@@ -43,6 +43,12 @@ export default Object.freeze({
     { id: 'tower_ash_heap', x: 23, y: 20 }, { id: 'tower_ash_heap', x: 37, y: 20 },
     { id: 'tower_soot_sacks', x: 24, y: 22 }, { id: 'tower_coal_scuttle', x: 36, y: 22 },
     { id: 'kh_brazier', x: 26, y: 24 }, { id: 'kh_brazier', x: 34, y: 24 },
+    /* hung on the wall faces (lane/art-gen 2026-12-07; class hanging, open: no floor tile taken, the mask unmoved): a chain hook
+       and the vent by the climbing irons, a lantern the other side, the sweeps' brushes and a soot rag on the side walls */
+    { id: 'tower_wall_chain_hook', x: 28, y: 13 }, { id: 'tower_wall_vent_grille', x: 29, y: 13 }, { id: 'tower_wall_lantern_soot', x: 32, y: 13 },
+    { id: 'tower_wall_brush_rack', x: 24, y: 16 }, { id: 'tower_wall_soot_rag', x: 36, y: 16 },
+    { id: 'tower_wall_bellows_hung', x: 31, y: 13 }, { id: 'tower_wall_tally_slate', x: 26, y: 14 }, { id: 'tower_wall_tongs_shovel', x: 34, y: 14 },
+    { id: 'tower_wall_flame_plaque', x: 25, y: 15 }, { id: 'tower_wall_coil_rope', x: 35, y: 15 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop round the room's middle */

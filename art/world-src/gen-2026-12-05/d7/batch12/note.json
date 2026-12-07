@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-towerh-b": {
+   "slots_n": 16,
+   "job": "5b451f6e-aa68-4d77-85e0-b2209edaeefe",
+   "object": "08c68fa1-4aa8-4207-8910-ce135dd0bac2",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "ids": [
+    "tower_wall_bellows_hung",
+    "tower_wall_coil_rope",
+    "tower_wall_tally_marks",
+    "tower_wall_tongs_shovel",
+    "tower_wall_cracked_plaque"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1502,
+   "balance_after_submit": 1502,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-holdh-a": {
+   "slots_n": 16,
+   "job": "b1503bfd-d26c-4cd6-9362-4a77c061dc8e",
+   "object": "64597ff2-4302-444c-b4a3-5bd7ba23b138",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "ids": [
+    "kh_wall_shield_crossed",
+    "kh_wall_tapestry_red",
+    "kh_wall_torch_sconce",
+    "kh_wall_antlers",
+    "kh_wall_keys_ring"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1502,
+   "balance_after_submit": 1502,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-sewerh-a": {
+   "slots_n": 16,
+   "job": "e6724430-0d0e-43bb-890f-5edad69748e2",
+   "object": "f05850be-01be-4426-9c02-20cbe2456f6e",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "ids": [
+    "sw_wall_pipe_drip",
+    "sw_wall_moss_curtain",
+    "sw_wall_rat_skins",
+    "sw_wall_grate_small",
+    "sw_wall_lantern_hook"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1502,
+   "balance_after_submit": 1502,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-warrenh-a": {
+   "slots_n": 16,
+   "job": "75ec17e1-5983-4e84-be57-15bedd49e23b",
+   "object": "74f935fe-fed0-4c34-8f02-99da3868676b",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "ids": [
+    "cw_wall_goblin_mask",
+    "cw_wall_tool_pegs",
+    "cw_wall_candle_niche",
+    "cw_wall_hide_banner",
+    "cw_wall_rope_ladder"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1502,
+   "balance_after_submit": 1502,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1462
+}

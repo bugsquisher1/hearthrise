@@ -1,0 +1,35 @@
+{
+  "id": "cw_wall_rope_ladder",
+  "class": "hanging",
+  "style": "s1",
+  "material": "native",
+  "source": "cw_wall_rope_ladder.png",
+  "frame": [
+    48,
+    48
+  ],
+  "anchor_px": [
+    24,
+    47
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "74f935fe-fed0-4c34-8f02-99da3868676b",
+    "name": "S1 cw_wall_rope_ladder (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 74f935fe-fed0-4c34-8f02-99da3868676b (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

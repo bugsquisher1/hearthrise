@@ -1,0 +1,35 @@
+{
+  "id": "cw_floor_spilled_coal",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "cw_floor_spilled_coal.png",
+  "frame": [
+    32,
+    32
+  ],
+  "anchor_px": [
+    16,
+    31
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "c1c51df5-674b-4bb5-a527-4bd1f4d765e5",
+    "name": "S1 cw_floor_spilled_coal (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object c1c51df5-674b-4bb5-a527-4bd1f4d765e5 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

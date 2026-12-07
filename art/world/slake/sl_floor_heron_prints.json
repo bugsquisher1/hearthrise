@@ -1,0 +1,35 @@
+{
+  "id": "sl_floor_heron_prints",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "sl_floor_heron_prints.png",
+  "frame": [
+    50,
+    50
+  ],
+  "anchor_px": [
+    25,
+    49
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "4cce55b2-c205-4456-bdc8-117bc0c9edfd",
+    "name": "S1 sl_floor_heron_prints (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 4cce55b2-c205-4456-bdc8-117bc0c9edfd (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

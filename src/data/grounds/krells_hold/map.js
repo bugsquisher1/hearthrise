@@ -61,6 +61,8 @@ export default Object.freeze({
     /* the north-west range's kitchen and bunks along its north wall, and the archery butt in the Drill Yard's west corner */
     { id: 'kh_kitchen_cauldron', x: 5, y: 3 }, { id: 'kh_wine_rack', x: 7, y: 3 }, { id: 'kh_barracks_bunk', x: 14, y: 3 }, { id: 'kh_dog_kennel', x: 17, y: 3 },
     { id: 'kh_target_butt', x: 4, y: 19 },
+    /* hung on the north wall of the range over the kitchen and bunks (class hanging: no floor tile), and the keys by the Drill Yard's banners */
+    { id: 'kh_wall_shield_crossed', x: 6, y: 2 }, { id: 'kh_wall_tapestry_red', x: 12, y: 2 }, { id: 'kh_wall_antlers', x: 15, y: 2 }, { id: 'kh_wall_keys_ring', x: 20, y: 13 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the cart road below the gate */

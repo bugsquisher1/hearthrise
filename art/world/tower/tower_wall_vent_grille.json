@@ -1,0 +1,35 @@
+{
+  "id": "tower_wall_vent_grille",
+  "class": "hanging",
+  "style": "s1",
+  "material": "native",
+  "source": "tower_wall_vent_grille.png",
+  "frame": [
+    48,
+    48
+  ],
+  "anchor_px": [
+    24,
+    47
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "e5971200-e769-4e5b-b467-439893a36988",
+    "name": "S1 tower_wall_vent_grille (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object e5971200-e769-4e5b-b467-439893a36988 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

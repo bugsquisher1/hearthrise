@@ -61,8 +61,8 @@ export default Object.freeze({
     /* P3 the Orchard: old trees, and the wasps' nests in them */
     { id: 'wasp_nest', x: 52, y: 16 }, { id: 'mb_leaf_litter', x: 42, y: 22 }, { id: 'mb_flowers', x: 54, y: 22 },
     /* P4 the Burned House: the turncoats sleep in what is left of it */
-    { id: 'cracked_flagstone', x: 40, y: 31 }, { id: 'cracked_flagstone', x: 50, y: 31 }, { id: 'cracked_flagstone', x: 40, y: 35 },
-    { id: 'cracked_flagstone', x: 50, y: 35 }, { id: 'corner_rubble', x: 37, y: 30 }, { id: 'corner_rubble', x: 54, y: 36 },
+    { id: 'wk_floor_cart_tracks', x: 40, y: 31 }, { id: 'wk_floor_straw_wisps', x: 50, y: 31 }, { id: 'wk_floor_chicken_feed', x: 40, y: 35 },
+    { id: 'wk_floor_mud_puddle', x: 50, y: 35 }, { id: 'corner_rubble', x: 37, y: 30 }, { id: 'corner_rubble', x: 54, y: 36 },
     { id: 'barrel_broken', x: 38, y: 36 }, { id: 'bone_pile', x: 53, y: 30 }, { id: 'brazier', x: 42, y: 30 },
     /* P5 the Cart Shed: a robbed cart and the farm's woodpile */
     { id: 'collapsed_cart', x: 7, y: 30 }, { id: 'woodpile', x: 19, y: 30 }, { id: 'chopping_block', x: 17, y: 30 }, { id: 'barrels', x: 21, y: 31 },

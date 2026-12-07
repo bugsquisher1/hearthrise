@@ -48,12 +48,12 @@ export default Object.freeze({
     { id: 'candle', x: 52, y: 3 }, { id: 'candle', x: 55, y: 3 }, { id: 'candle', x: 26, y: 9 }, { id: 'candle', x: 30, y: 9 },
     { id: 'candle', x: 34, y: 9 }, { id: 'candle', x: 42, y: 9 }, { id: 'candle', x: 46, y: 9 }, { id: 'candle', x: 54, y: 9 },
     { id: 'web', x: 23, y: 2 }, { id: 'web', x: 48, y: 2 }, { id: 'hanging_chains', x: 31, y: 2 }, { id: 'hanging_chains', x: 44, y: 2 },
-    { id: 'skull', x: 25, y: 5 }, { id: 'skull', x: 33, y: 8 }, { id: 'skull', x: 45, y: 4 }, { id: 'skull', x: 53, y: 7 },
-    { id: 'bone_pile', x: 28, y: 8 }, { id: 'bone_pile', x: 44, y: 8 }, { id: 'bone_pile', x: 52, y: 4 }, { id: 'cracked_flagstone', x: 36, y: 8 },
+    { id: 'skull', x: 25, y: 5 }, { id: 'skull', x: 33, y: 8 }, { id: 'uc_floor_wax_drips', x: 45, y: 4 }, { id: 'skull', x: 53, y: 7 },
+    { id: 'bone_pile', x: 28, y: 8 }, { id: 'bone_pile', x: 44, y: 8 }, { id: 'uc_floor_bone_dust', x: 52, y: 4 }, { id: 'cracked_flagstone', x: 36, y: 8 },
     { id: 'cracked_flagstone', x: 48, y: 5 }, { id: 'brazier', x: 45, y: 14 }, { id: 'brazier', x: 56, y: 14 }, { id: 'brazier', x: 45, y: 23 },
     { id: 'brazier', x: 56, y: 23 }, { id: 'wall_torch', x: 52, y: 12 }, { id: 'bone_pile', x: 44, y: 15 }, { id: 'bone_pile', x: 44, y: 19 },
-    { id: 'bone_pile', x: 57, y: 17 }, { id: 'bone_pile', x: 57, y: 20 }, { id: 'bone_pile', x: 46, y: 24 }, { id: 'bone_pile', x: 52, y: 24 },
-    { id: 'bone_pile', x: 55, y: 13 }, { id: 'skull', x: 48, y: 14 }, { id: 'skull', x: 53, y: 23 }, { id: 'skull', x: 57, y: 22 },
+    { id: 'uc_floor_drag_marks', x: 57, y: 17 }, { id: 'bone_pile', x: 57, y: 20 }, { id: 'bone_pile', x: 46, y: 24 }, { id: 'uc_floor_bone_dust', x: 52, y: 24 },
+    { id: 'bone_pile', x: 55, y: 13 }, { id: 'skull', x: 48, y: 14 }, { id: 'uc_floor_coins', x: 53, y: 23 }, { id: 'skull', x: 57, y: 22 },
     { id: 'skull', x: 44, y: 21 }, { id: 'bones', x: 49, y: 22 }, { id: 'bones', x: 52, y: 15 }, { id: 'bones', x: 55, y: 19 },
     { id: 'pipe_outflow', x: 28, y: 13 }, { id: 'drowned_lantern', x: 22, y: 15 }, { id: 'drowned_lantern', x: 34, y: 15 }, { id: 'drowned_lantern', x: 24, y: 23 },
     { id: 'drowned_lantern', x: 35, y: 29 }, { id: 'moss_puddle', x: 22, y: 18 }, { id: 'moss_puddle', x: 33, y: 18 }, { id: 'moss_puddle', x: 28, y: 24 },
@@ -78,6 +78,9 @@ export default Object.freeze({
     /* SCENES (lane/art-gen 2026-12-07): the Keepers' shelf of skulls by the north wall with its incense and stool, and the Carters'
        corner in the south-west hall where the paupers are laid down before the vaults */
     { id: 'uc_skull_shelf', x: 25, y: 3 }, { id: 'uc_candle_stubs', x: 26, y: 4 }, { id: 'uc_incense_bowl', x: 28, y: 3 }, { id: 'uc_keepers_stool', x: 29, y: 3 },
+    /* hung on the Keepers' wall (class hanging: no floor tile) */
+    { id: 'uc_wall_candle_shelf', x: 23, y: 2 }, { id: 'uc_wall_skull_niche', x: 26, y: 2 }, { id: 'uc_wall_name_plaque', x: 32, y: 2 },
+    { id: 'uc_wall_dried_wreath', x: 44, y: 2 }, { id: 'uc_wall_iron_ring', x: 50, y: 2 },
     { id: 'uc_pauper_shroud', x: 2, y: 22 }, { id: 'uc_carters_barrow', x: 4, y: 22 }, { id: 'uc_bone_basket', x: 6, y: 22 },
     { id: 'uc_grave_goods', x: 5, y: 23 }, { id: 'uc_broken_coffin', x: 3, y: 25 }, { id: 'uc_iron_gate_fallen', x: 8, y: 25 },
   ]),

@@ -71,6 +71,8 @@ export default Object.freeze({
     { id: 'mg_reed_mat', x: 30, y: 2 }, { id: 'mg_herb_basket', x: 32, y: 2 },
     { id: 'mg_glowing_moss_rock', x: 6, y: 16 }, { id: 'mg_copper_trickle', x: 7, y: 16 }, { id: 'mg_frog_rock', x: 7, y: 18 },
     { id: 'mg_carved_stump', x: 12, y: 15 }, { id: 'mg_fallen_cairn', x: 10, y: 17 },
+    { id: 'mg_floor_moss_patch', x: 8, y: 15 }, { id: 'mg_floor_spring_seep', x: 28, y: 2 }, { id: 'mg_floor_pebbles', x: 33, y: 1 },
+    { id: 'mg_floor_blue_flowers', x: 9, y: 17 }, { id: 'mg_floor_copper_flecks', x: 24, y: 11 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 27], [11, 27], [11, 33], [7, 33]]),

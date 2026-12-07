@@ -1,0 +1,69 @@
+{
+ "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on an old stone catacomb wall, single color black outline, light from the upper left, no painted shadow, muted bone, grey stone and candle colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+ "groups": {
+  "d7-vaulth-a": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on an old stone catacomb wall, single color black outline, light from the upper left, no painted shadow, muted bone, grey stone and candle colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "uc_wall_candle_shelf": "a small stone shelf with three candles",
+    "uc_wall_skull_niche": "a skull set in a wall niche",
+    "uc_wall_name_plaque": "a worn bronze name plaque",
+    "uc_wall_iron_ring": "an iron ring with a short chain",
+    "uc_wall_dried_wreath": "a dried flower wreath on a nail"
+   }
+  },
+  "d7-millh-a": {
+   "slots": 16,
+   "description": "a single small wall-hung prop for a top-down pixel art game, seen from the front as it hangs flat on a stone mill cellar wall, single color black outline, light from the upper left, no painted shadow, muted stone, flour white and wood colours, transparent background, nothing else appears in the frame, no floor and no wall drawn",
+   "styles": [
+    "../../world/hold/kh_banner_hung.png",
+    "../../world/tower/tower_climbing_irons.png",
+    "../../world/tower/tower_chimney_pot.png"
+   ],
+   "items": {
+    "mc_wall_sack_hooks": "two empty flour sacks hung on hooks",
+    "mc_wall_tool_rack": "a small rack with a sieve and a scoop",
+    "mc_wall_lantern": "a tin lantern on a wall bracket",
+    "mc_wall_rat_trap": "a wooden rat trap nailed up with a note",
+    "mc_wall_grain_tally": "a board of chalk grain tallies"
+   }
+  },
+  "d7-pyref-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a burnt field of grey ash, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted ash, charcoal and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "pf_floor_ash_drift": "a soft drift of pale ash",
+    "pf_floor_charcoal_bits": "scattered charcoal bits",
+    "pf_floor_bone_chips": "small burnt bone chips in ash",
+    "pf_floor_scorch_ring": "a small black scorch ring",
+    "pf_floor_ember_glints": "a few dull red ember glints in ash"
+   }
+  },
+  "d7-musterf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a grassy barrow field, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted grass, earth and iron colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "mu_floor_trampled_grass": "trampled flattened grass",
+    "mu_floor_arrow_shafts": "two broken arrow shafts in the grass",
+    "mu_floor_mud_hoofprints": "muddy hoof prints",
+    "mu_floor_rusty_rivets": "a few rusty armor rivets",
+    "mu_floor_torn_cloth": "a scrap of torn red cloth"
+   }
+  }
+ }
+}

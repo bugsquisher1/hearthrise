@@ -1,0 +1,69 @@
+{
+ "description": "a single small flat floor decal for a top-down pixel art game ground, a mossy spring glade, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted moss green and stone grey colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-gladef-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a mossy spring glade, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted moss green and stone grey colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "mg_floor_pebble_path": "a few flat pebbles in moss",
+    "mg_floor_spring_seep": "a small wet seep in moss",
+    "mg_floor_blue_flowers": "tiny pale blue flowers",
+    "mg_floor_moss_patch": "a thick bright moss patch",
+    "mg_floor_copper_flecks": "green copper flecks in soil"
+   }
+  },
+  "d7-wickf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a farm hamlet yard of grass and dirt, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted straw, earth and green colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "wk_floor_chicken_feed": "scattered grain and chicken feathers",
+    "wk_floor_cart_tracks": "two cart wheel tracks in dirt",
+    "wk_floor_straw_wisps": "loose straw wisps",
+    "wk_floor_puddle_mud": "a small muddy puddle",
+    "wk_floor_hoof_prints": "cow hoof prints in mud"
+   }
+  },
+  "d7-vaultf-a": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, an old stone catacomb floor, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted bone, grey stone and dust colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "uc_floor_bone_dust": "a smear of bone dust",
+    "uc_floor_wax_drips": "old candle wax drips",
+    "uc_floor_cracked_slab": "a cracked floor slab",
+    "uc_floor_drag_marks": "drag marks in dust",
+    "uc_floor_coin_scatter": "two old copper coins in dust"
+   }
+  },
+  "d7-warrenf-b": {
+   "slots": 16,
+   "description": "a single small flat floor decal for a top-down pixel art game ground, a goblin copper mine cave floor, lying flat on the ground, high top-down view, single color black outline, no painted shadow, muted earth, copper and rust colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "items": {
+    "cw_floor_rock_chips": "small rock chips",
+    "cw_floor_puddle_green": "a green copper puddle",
+    "cw_floor_torn_sack": "a torn empty sack",
+    "cw_floor_rat_bones": "tiny rat bones",
+    "cw_floor_spilled_nails": "a few spilled iron nails"
+   }
+  }
+ }
+}

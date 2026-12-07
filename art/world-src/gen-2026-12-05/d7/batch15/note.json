@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-gladef-a": {
+   "slots_n": 16,
+   "job": "834fb04d-c27d-4b15-a5a8-74da2d956d3e",
+   "object": "6b96054f-6eaa-4213-a7c4-335099802906",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "ids": [
+    "mg_floor_pebble_path",
+    "mg_floor_spring_seep",
+    "mg_floor_blue_flowers",
+    "mg_floor_moss_patch",
+    "mg_floor_copper_flecks"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1382,
+   "balance_after_submit": 1382,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-wickf-a": {
+   "slots_n": 16,
+   "job": "fda8332c-a1af-4fa4-8765-f0a6b290711a",
+   "object": "6be5451d-b1ec-48cf-8de3-c7292ffd67b8",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "ids": [
+    "wk_floor_chicken_feed",
+    "wk_floor_cart_tracks",
+    "wk_floor_straw_wisps",
+    "wk_floor_puddle_mud",
+    "wk_floor_hoof_prints"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1382,
+   "balance_after_submit": 1382,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-vaultf-a": {
+   "slots_n": 16,
+   "job": "18948f6b-102d-447f-8752-f5a16ac28ca6",
+   "object": "e3d04e6f-d5fe-4b3c-937b-7c19b689695b",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "ids": [
+    "uc_floor_bone_dust",
+    "uc_floor_wax_drips",
+    "uc_floor_cracked_slab",
+    "uc_floor_drag_marks",
+    "uc_floor_coin_scatter"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1382,
+   "balance_after_submit": 1382,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-warrenf-b": {
+   "slots_n": 16,
+   "job": "6af56ac6-2b34-4589-8b07-f9c5d3926594",
+   "object": "b4ae813a-cccf-40c0-a330-306c2c206cc9",
+   "styles": [
+    "../../world/sewer/moss_puddle.png",
+    "../../world/sewer/cracked_flagstone.png",
+    "../../world/sewer/exposed_dirt.png"
+   ],
+   "ids": [
+    "cw_floor_rock_chips",
+    "cw_floor_puddle_green",
+    "cw_floor_torn_sack",
+    "cw_floor_rat_bones",
+    "cw_floor_spilled_nails"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1382,
+   "balance_after_submit": 1382,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1342
+}

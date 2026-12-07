@@ -80,6 +80,9 @@ export default Object.freeze({
     { id: 'cw_slag_heap', x: 57, y: 26 }, { id: 'cw_pick_stuck', x: 56, y: 27 }, { id: 'cw_powder_keg', x: 57, y: 28 }, { id: 'cw_broken_wheelbarrow', x: 57, y: 29 },
     { id: 'cw_rope_coil', x: 56, y: 28 },
     { id: 'cw_drying_hides', x: 3, y: 33 }, { id: 'cw_crate_stolen', x: 4, y: 35 },
+    /* hung on the wall faces over the goblins' hall (class hanging: no floor tile), and the way down at the entrance */
+    { id: 'cw_wall_goblin_mask', x: 18, y: 31 }, { id: 'cw_wall_hide_banner', x: 20, y: 31 }, { id: 'cw_wall_candle_niche', x: 21, y: 31 },
+    { id: 'cw_wall_rope_ladder', x: 7, y: 2 }, { id: 'cw_wall_tool_pegs', x: 11, y: 2 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[27, 9], [31, 9], [31, 11], [27, 11]]),

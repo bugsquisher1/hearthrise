@@ -202,6 +202,10 @@ const SPENDING_FOOD = Object.freeze({ kind: 'eating_fast', n: FOOD_LESSON_EATS, 
 const FOOD_LOW_MIN = 60;
 /* The bag counts as nearly full at this share of its stacks (the designer's 80 of 100: hunt-sessions.js BAG_NEAR_FULL_PM, the one line). */
 const BAG_NEAR_FULL = BAG_NEAR_FULL_PM / 1000;
+/* "Drink your own juice" waits for a hunt that has bought this many of the store's drinks (designer 2026-10-31,
+   lane/b-core-loop-20h, played: a sword hero carrying Turnip Juice drank ONE store juice in twelve hours, and the card
+   sat over the town's What next line for two days; a Mage buys about 35 an hour, 10 is under twenty minutes of hers). */
+const JUICE_BOUGHT = 10;
 /* The Level the house and own-rune cards wait for (the designer's day-one plan: past the Thicket's first half hour).
    8 -> 7 (designer 2026-10-28, lane/b-first-hour): on the 10-25 curve Level 8 is about two hours in, so the day-one goals
    sat unseen through a first evening; Level 7 is about 40 minutes, the Thicket's first half hour. */
@@ -556,9 +560,8 @@ export const HUNT_TUTORIAL = Object.freeze([
     'farm', { kind: 'juice_made' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'turnips' }] }),
   step('juice_slot', 'Drink your own juice',
     'Put Turnip Juice in a slot before store juice',
-    'action_bar', orGotIt({ kind: 'drink_slot', item: 'turnip_juice' }), { reactive: true, dayOne: true, gotIt: true,
-      /* the start bar names no juice (lane/teach-first-hunt): this card is how it gets on the bar, so it asks once the hero carries any */
-      when: [{ kind: 'carries', item: 'turnip_juice' }] }),
+    'action_bar', { kind: 'drink_slot', item: 'turnip_juice' }, { reactive: true, dayOne: true,
+      when: [{ kind: 'carries', item: 'turnip_juice' }, { kind: 'bought_drinks', n: JUICE_BOUGHT }] }),
   /* (KLAPPA'S KLUB DROPS since the bench cut: a Gray Wolf Pup's Scarce row in the Thicket, worn by the Equip upgrades card like any drop) */
   /* GOLD WITH NOWHERE TO GO (designer's 10-31 pass ruled it a FIX; blind panel 11-03, hour 11, 15k banked: "nothing says what's next"): What next carries it in a line, but What next only
      speaks with every window shut and no card up, and a return lands on the Hunt summary. So once the purse is a real start on the next hero, one card names what exists at the server's

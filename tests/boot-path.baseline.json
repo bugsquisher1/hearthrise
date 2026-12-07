@@ -476,6 +476,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134853,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-06",
+        "why": "teach-first-hunt: the first Sewer hunt's eight coach beats and their words (hunt-tutorial.js, text/coach.js, read by the pointer at boot) and the Roads' explainer and total-gained words (text/talents.js, in the player-text table)"
       }
     ],
     "town": [
@@ -1590,6 +1598,14 @@
         "rounds": 3,
         "on": "2026-12-06",
         "why": "merge of lane/view-movement (mid-step swing, restart fade, monster projectiles) onto main after art-import"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810481,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-06",
+        "why": "teach-first-hunt: the first Sewer hunt's eight coach beats and their words (hunt-tutorial.js, text/coach.js, read by the pointer at boot) and the Roads' explainer and total-gained words (text/talents.js, in the player-text table)"
       }
     ]
   }

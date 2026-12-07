@@ -27,6 +27,7 @@ import { whole, gold } from '../../render/format.js';
 import { t } from '../../render/player-text.js';
 import { itemName, itemIconHtml, skillName, revealInWindow } from '../widgets/bits.js';
 import { goldFig } from '../result-block.js';
+import { withNeed } from '../gear-gate.js';
 import { awayNowOf } from '../away-recap.js';
 import { deathWords, blessingsMissing, seeLastDeath } from '../death-popup.js';
 import { deathLogOf } from '../../session/character-sections.js';
@@ -267,7 +268,9 @@ renderAway.patch = function patchAway(body, ctx) {
   const best = bestOf(list), find = root.querySelector('.haway-find'), ico = find.querySelector('.hsum-ico');
   prop(find, 'hidden', !best);
   if (ico.getAttribute('data-ico') !== (best || '')) { ico.setAttribute('data-ico', best || ''); ico.innerHTML = best ? itemIconHtml(ctx.glyphs, best) : ''; }
-  text(find.querySelector('b'), best ? itemName(best) : '');
+  /* ...and what it asks of the hero who found it, while they are short (QA pass 13 QX-NEED: every item row says its need) */
+  const finder = best ? heroOf(ctx, list.find((a) => a.facts && a.facts.best === best) || {}) : null;
+  text(find.querySelector('b'), best ? (finder ? withNeed(finder, best, itemName(best)) : itemName(best)) : '');
   const paid = tallyPaidOf(list, own), tallyEl = root.querySelector('.haway-tally');
   text(tallyEl, paid);
   prop(tallyEl, 'hidden', !paid);

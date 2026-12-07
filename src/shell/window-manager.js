@@ -174,6 +174,7 @@ function pressesControl(ev) {
  * @param {(fn:Function, ms:number) => any} [o.schedule]
  * @param {(id:string) => ({w:number,h:number}|null)} [o.sizeOf]  a resizable window's saved size
  * @param {(id:string, open:boolean) => any} [o.keep]  the player opened or closed a startsOpen row (the host keeps the pick)
+ * @param {(id:string) => boolean} [o.keyable]  false: the window's key does nothing (its icon is not shown yet: src/session/path-sections.js)
  */
 export function createWindowManager(o) {
   const rows = validateWindowRows(o.windows);
@@ -195,6 +196,7 @@ export function createWindowManager(o) {
   const pages = new Map();       // host id -> the page id it shows (a pageOf row opened from inside it)
   const cameFrom = new Map();    // id -> the window a press inside opened it from (back)
   const caretWanted = new Set(); // typing rows whose field should take the caret (takeCaret)
+  const keyable = o.keyable || (() => true);   // a window the Path has not shown yet answers no key
   const keep = o.keep || (() => {});   // (id, open): the player opened or closed a startsOpen row
   const mine = new Set();        // startsOpen rows the player opened: Esc closes them
   let starting = false;          // openAtStart is opening: no pick, no caret
@@ -440,8 +442,8 @@ export function createWindowManager(o) {
     const k = String(ev.key || '').toLowerCase();
     if (k === 'escape') return onEscape();
     /* a typing row's key while it is open hands its field the caret (Enter starts a line); anything else toggles */
-    for (const r of rows.values()) if (r.key === k && k !== 'escape') return r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id);
-    for (const r of rows.values()) if (r.tabKeys && Object.prototype.hasOwnProperty.call(r.tabKeys, k)) return openTab(r.id, r.tabKeys[k]);
+    for (const r of rows.values()) if (r.key === k && k !== 'escape') return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));
+    for (const r of rows.values()) if (r.tabKeys && Object.prototype.hasOwnProperty.call(r.tabKeys, k)) return keyable(r.id) && openTab(r.id, r.tabKeys[k]);
     return false;
   }
 

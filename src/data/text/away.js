@@ -46,6 +46,12 @@ export const AWAY_TEXT = Object.freeze({
   work_change: 'Stop or change it',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */
   card_gone: 'Away {time}',
+  /* THE WELCOME BACK TOTALS (lane/ux-reveal, 8b.2 item 5): under how long, one line for the whole party when two or more heroes hunted. Each part is
+     shown only when it moved: {heroes} a count, then the parts joined by a middle dot. */
+  card_totals: '{heroes} heroes hunted',
+  card_totals_levels: { one: '+{count} Level', other: '+{count} Levels' },
+  card_totals_gold: '{gold}',
+  card_totals_kills: { one: '{n} kill', other: '{n} kills' },
   card_best: 'Best find',
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',

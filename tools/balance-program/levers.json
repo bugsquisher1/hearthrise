@@ -118,7 +118,7 @@
  },
  "census": {
   "bindings": 741,
-  "typed": 21597,
+  "typed": 21596,
   "files": 260,
   "lever": 302,
   "notLever": 439,
@@ -14184,8 +14184,8 @@
    "sites": [
     {
      "file": "src/data/hunt-roles.js",
-     "line": 149,
-     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 8000, holderMinHpPm: 900 });",
+     "line": 148,
+     "text": "export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "binding": "CHALLENGE"
     },
     {
@@ -14246,7 +14246,7 @@
    "perturb": {
     "kind": "patch",
     "from": [
-     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 8000, holderMinHpPm: 900 });",
+     "src/data/hunt-roles.js: export const CHALLENGE = Object.freeze({ radius: 6, holdMs: 10000, holderMinHpPm: 900 });",
      "src/data/hunt-roles.js: healer: Object.freeze({ label: 'Healer', melee: false, range: 7, tank: false, speed: 3200, peel: 180,"
     ],
     "existingPatches": []
@@ -14273,7 +14273,7 @@
     },
     {
      "file": "src/data/hunt-roles.js",
-     "line": 164,
+     "line": 163,
      "text": "export const KITE = Object.freeze({ searchRadius: 5, awayMin: 0.5, minGap: 2, shortPenalty: 3, noSightPenalty: 4 });",
      "binding": "KITE"
     }
@@ -20308,7 +20308,7 @@
     "windupSlowPm",
     "·"
    ],
-   "typed": 32,
+   "typed": 31,
    "bindings": 1
   },
   "src/data/talents.js#RESTORATION_NODES": {

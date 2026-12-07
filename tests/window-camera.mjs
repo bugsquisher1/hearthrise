@@ -919,7 +919,7 @@ const MUTANTS = [
   ['the oldest pick wins (WC-9)', 'src/world/town-zoom.js', 'if (p && (!best || p.at > best.at)) best = p;', 'if (p && (!best || p.at < best.at)) best = p;'],
   ['an old bare pick still zooms one hero out (WC-9, report #75)', 'src/session/residue.js', 'return isObj(v) && TOWN_ZOOM.steps.includes(v.z)', 'if (TOWN_ZOOM.steps.includes(v)) return { z: v, at: 0 };\n  return isObj(v) && TOWN_ZOOM.steps.includes(v.z)'],
   ['the phone takes the desktop\'s pick (WC-8)', 'src/world/town-zoom.js', 'const current = () => (phone() ? null : picked() ?? TOWN_ZOOM.desktop);', 'const current = () => (picked() ?? TOWN_ZOOM.desktop);'],
-  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
+  ['the hunt camera follows the party leader, not the viewed hero (WC-7)','src/hunt-view/scene-read.js', 'viewed: h?.hero.unit ??', 'viewed: p?.leader ??'],
 ];
 
 async function main() {

@@ -324,6 +324,9 @@ async function check(M) {
     const bo = openOf(M.camera.frameView({ x: 10, y: 6 }, 1680 / 2, 873 / 2, cellar, 2, T, { inset: dock, keep: { x: 10, y: 6 } }), 1680 / 2, 873 / 2);
     ok('C7', Math.abs(bo.x + bo.w / 2 - 10.5 * T) <= 0.5 && Math.abs(bo.y + bo.h / 2 - 6.5 * T) <= 0.5,
       'a hunt hero must be the middle of the uncovered World, not of the whole stage: open ' + JSON.stringify(bo));
+    /* ...and a town room smaller than the uncovered World is centred in that part, not the whole stage (one-sided window) */
+    const sr = M.camera.follow({ x: 100, y: 50 }, { w: 600, h: 400 }, { w: 200, h: 100 }, { left: 200, right: 0, top: 0, bottom: 0 }, null, 0);
+    ok('C7', Math.abs(sr.x + 200 + 200 - 100) <= 0.5, 'a small room must be centred in the uncovered World: cam ' + JSON.stringify(sr));
 
     /* C9 THE HUNT HERO IS THE MIDDLE (Coordinator 2026-12-06, Tyler's "weird angle": the art clamp put the healer by the
        analyzer). Every open tile of every hunt map, on the stages the three sizes measure (local world, 2026-11-19: the
@@ -372,6 +375,7 @@ async function check(M) {
       const quiet = C.autoHuntZoom(1800, 1000, h, [{ x: 11, y: 10 }], 2), pull = C.autoHuntZoom(1800, 1000, h, [{ x: 4, y: 10 }, { x: 16, y: 10 }], 2);
       ok('C11', quiet === 3 && pull === 2, 'on a 1800 x 1000 World a close fight takes x3 (' + quiet + ') and a 13-tile pull x2 (' + pull + ')');
       ok('C11', C.autoHuntZoom(1100, 560, h, [], 2) === 2, 'a 1280x720 World (1100 x 560 uncovered) never closes in: under 13 x 7 tiles at x3');
+      ok('C11', C.autoHuntZoom(1200, 700, h, [], 2) === 2, 'a World 12.5 tiles wide at x3 never closes in, even with a lone hero that fits');
       const g = C.followCam({ x: 0, y: 0 }, { x: 32, y: 0 }, 16, 32);
       ok('C11', g.x > 0 && g.x < 16, 'a one-tile move glides (one frame: ' + g.x + ' px of 32)');
       ok('C11', C.followCam({ x: 0, y: 0 }, { x: 32 * (C.FOLLOW_SNAP_TILES + 1), y: 0 }, 16, 32).x === 32 * (C.FOLLOW_SNAP_TILES + 1), 'a far target (a hero switch) is cut to');

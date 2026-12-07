@@ -532,6 +532,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release batch 1206 assembled: the party tally's client (tally-party.js, tally-asks.js), the hunt's Equip upgrades (hunt-equip intents and sections, the doll's lines), the first-hunt lessons and the slot-edit move rule, each raised on its own lane's base; one row for their sum"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134948,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "boot-one-read (1181): the page's one start read and return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate), and joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
       }
     ],
     "town": [
@@ -1726,6 +1734,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 812984,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "boot-one-read (1181): the page's one start read and return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate), and joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
       }
     ]
   }

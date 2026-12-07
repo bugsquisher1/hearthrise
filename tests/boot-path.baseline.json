@@ -524,6 +524,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135105,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "the glossary (src/data/glossary.js, src/render/gloss.js, its words): every window's ? lists its game words, so the town draws them; the sign-in stage carries the text table's new surface"
       }
     ],
     "town": [
@@ -1686,6 +1694,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807757,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "the glossary (src/data/glossary.js, src/render/gloss.js, its words): every window's ? lists its game words, so the town draws them; the sign-in stage carries the text table's new surface"
       }
     ]
   }

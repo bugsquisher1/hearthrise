@@ -62,7 +62,10 @@
 --   settle adds no edge to any wait graph and never deadlocks with a Withdraw, a deposit, a job, a market list or Carry on. The amount is
 --   re-read under the row lock (never past what the row holds then). Inside the key every Storage debit is `qty - n` on a row it locked; the
 --   account's heroes in ONE instance top up one after another in the one settle transaction (each sees what the one before left), and
---   heroes in different instances serialize on the row lock. So no unit is ever taken twice, across a party's heroes or concurrent hunts.
+--   heroes in different instances serialize on the account's purse (hr_purse_lock, taken before any restock), the key and the row lock
+--   behind it. So no unit is ever taken twice, across a party's heroes or concurrent hunts. RACED ON POSTGRESQL 17 (the Security review of
+--   S-81): tests/hunt-restock-race.mjs, a held settle beside a Withdraw and a deposit, a held Withdraw beside a settle and a start, two hunts
+--   of one account, the Storage key then the instance (Carry on's order: no deadlock), a storm, the account's book after each.
 -- A replayed settle (hr_apply's replay) moves no clock, and a second call finds every line at or over its low mark (its pending units count
 --   as in hand): the restock is idempotent by state. The start's top-up runs inside the door's own key and receipt.
 --

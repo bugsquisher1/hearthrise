@@ -321,14 +321,12 @@ const SEED = '-4611686018427387904';
    four held each lane's pin. Causes: the tank's Challenge holds 10 s over its 8 s cooldown (src/data/hunt-roles.js CHALLENGE.holdMs,
    lane/challenge-hold) on Muster's pulled packs, now walked to by packOnTheWay and the new stand and kite rules (lane/movement-dials).
    lane/slot-edit-dup's placeBar rule moves no pinned hero (each runs an untouched bar). */
-/* RE-PINNED 2026-12-07 (lane/combat-fixes-1207, Tyler's playtest: "the tank zigzags while moving", "Sewer shooters should pull from their
-   weapon range"), TWO RULES MEANT TO MOVE THEM: glade-1-kite, sewer-2 and muster-steps-4 from settle 1, world, timeline and tally (kills
-   145 -> 148, 111 -> 111, 185 -> 186); warrens-4 and glade-4 held whole (their density-8 rings are closed, so the leader still walks the
-   plain way and the walled pull takes him). Causes, both in src/core/hunt/pull-cycle.js travel: the leader's way in is planned round the
-   monsters standing when that is no more than six steps longer (movement.js wayRound: no walk into one, blocked wait and side-step; the
-   walled pull reads the plain way's first step only), moving all three; a kiting leader pulls the moment a monster is in its shot
-   (kiterPulls: its role's range, in sight), not at its distance + 1, moving glade-1-kite too. The bound moves none of the five. Proved by switching one rule off on a copy: the kite rule off moves glade-1-kite alone (149 kills); the way
-   round off moves glade-1-kite, sewer-2 and muster-steps-4. */
+/* RE-PINNED 2026-12-07 (lane/combat-fixes-1207, Tyler's playtest: "the tank zigzags while moving"), A RULE MEANT TO MOVE THEM: sewer-2 and
+   muster-steps-4 from settle 1, world, timeline and tally (kills 111 -> 111, 185 -> 186); warrens-4 and glade-4 held whole (their density-8
+   rings are closed, so the leader still walks the plain way and the walled pull takes him), glade-1-kite held whole (a kiter keeps the plain
+   way). Cause, in src/core/hunt/pull-cycle.js travel: a melee leader's way in is planned round the monsters standing when that is no more
+   than six steps longer (movement.js wayRound: no walk into one, blocked wait and side-step; the walled pull reads the plain way's first
+   step only). Nothing else in the lane reaches the engine (its other files are the view's: src/hunt-view/scene.js, src/data/hunt-vfx.js). */
 const SCENARIOS = Object.freeze({
   'warrens-4': { hunt: 'coppercap_warrens', L: 40, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },
   'glade-4': { hunt: 'mosslight_glade', L: 24, roles: ['tank', 'healer', 'ranger', 'mage'], fullSet: true, density: 8, settles: 12 },

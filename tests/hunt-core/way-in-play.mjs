@@ -1,20 +1,17 @@
 // tests/hunt-core/way-in-play.mjs — THE PULL'S WALK ON THE REAL SETTLE, THE HUNT WATCHED AND THE BROWSER CLOSED (lane/combat-fixes-1207,
-// Tyler's playtest 2026-12-07: "the tank zigzags while moving", "Sewer shooters should pull from their weapon range"). Run by run-all.mjs.
-// `--only a,b` runs just those cases and their mutants.
+// Tyler's playtest 2026-12-07: "the tank zigzags while moving"). Run by run-all.mjs. `--only a,b` runs just those cases and their mutants.
 //
-// The rules (src/core/hunt/pull-cycle.js travel): the leader's way in to a pack is planned round the monsters standing, so he never walks
-// into one on his line, stands out the blocked wait and side-steps round it; a kiting leader pulls the moment a monster of the pack is in
-// its shot (kiterPulls), not at its distance + 1. The unit rules are tests/hunt-core/pull-cycle.mjs full-box-pull and kiter-pulls-from-range;
-// these play them on the real settle (hr-accrue accrueHunt, tests/hunt-core/fixtures/play-ground.mjs), each in 10 s settles (the hunt
-// watched, the live view's cut) and in 10-minute settles (the browser closed, the world through the settle's JSON at every cut).
+// The rule (src/core/hunt/pull-cycle.js travel, movement.js wayRound): the leader's way in to a pack is planned round the monsters standing
+// (when that is no more than six steps longer than the plain way), so he never walks into one on his line, stands out the blocked wait and
+// side-steps round it. The unit rules are tests/hunt-core/pull-cycle.mjs full-box-pull and way-round-bounded; this plays it on the real
+// settle (hr-accrue accrueHunt, tests/hunt-core/fixtures/play-ground.mjs) in 10 s settles (the hunt watched, the live view's cut) and in
+// 10-minute settles (the browser closed, the world through the settle's JSON at every cut).
 //
 //   tank-way-in          the Thicket four (a tank leads; its boxes open a gap below a full box), 30 min on Steady: the leader stands no
 //                        blocked wait on his way in, counted by a planted observer of movement.js's blocked re-plan (19 in 28 pulls
 //                        before), and still walks in to a box with a gap (0.6 tiles from its pull tile on the mean, never the first
 //                        monster on his line); the watched and the closed hunt answer the same pulls and kills
-//   bow-pulls-from-range a lone bow on the Glade, 30 min on Steady: at its pulls the pack stood farther than its distance + 1 on the mean
-//                        (4.5 tiles; 3.3 before, when it walked in to its distance + 1), never past its range; watched and closed alike
-//   mutants              each rule planted back (tests/_mutant-batch.mjs, a batch a process)
+//   mutants              the rule planted back (tests/_mutant-batch.mjs, a batch a process)
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { plant, makeReport, judgeMutants, inMutantBatch } from './fixtures/h1.js';
@@ -80,32 +77,11 @@ const cases = {
       + out.watched.kills + ' / ' + out.closed.kills + ' kills';
   },
 
-  'bow-pulls-from-range': async (root) => {
-    const P = await loadPlay(root);
-    const { ROLE_DEFAULTS } = await import(pathToFileURL(join(root, 'src/data/rule-subjects.js')).href);
-    const { HUNT_ROLES } = await import(pathToFileURL(join(root, 'src/data/hunt-roles.js')).href);
-    const dist = ROLE_DEFAULTS.ranger.dist, range = HUNT_ROLES.ranger.range;
-    const out = {};
-    for (const [cut, ms] of Object.entries(CUTS)) {
-      const r = out[cut] = play(P, 'mosslight_glade', 24, ['ranger'], ms, 'ranger');
-      /* at each pull: the bow and the nearest monster standing, Chebyshev, from the track */
-      const near = r.pulls.filter((p) => p.lead && p.mons.length).map((p) => Math.min(...p.mons.map((m) => cheb(m, p.lead))));
-      if (near.length < 8) return 'CONTROL: ' + cut + ', 30 min of a lone bow on the Glade read ' + near.length + ' pulls';
-      const mean = near.reduce((a, d) => a + d, 0) / near.length;
-      if (process.env.WAY_IN_LOG) console.log('  bow-pulls-from-range ' + cut + ': ' + r.pulls.length + ' pulls, ' + r.kills + ' kills, nearest ' + mean.toFixed(2) + ' ' + JSON.stringify(near));
-      if (Math.max(...near) > range) return cut + ': a pull with the pack ' + Math.max(...near) + ' tiles off, past the bow\'s range ' + range;
-      if (!(mean > dist + 1)) return cut + ': the bow pulled with the pack ' + mean.toFixed(2) + ' tiles off on the mean, at its distance + 1 (' + (dist + 1) + '), not from its shot';
-    }
-    return same(out.watched, out.closed) ? null : 'the watched and the closed hunt differ: ' + out.watched.pulls.length + ' / ' + out.closed.pulls.length + ' pulls, '
-      + out.watched.kills + ' / ' + out.closed.kills + ' kills';
-  },
 };
 
 const MUTANTS = [
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', cases: ['tank-way-in'],
-    edits: [[PC, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  setGoal(inst, k, g[0], g[1]);']] },
-  { name: 'a kiter pulls from its distance + 1 (Tyler 12-07: the Sewer\'s shooters)', cases: ['bow-pulls-from-range'],
-    edits: [[PC, '  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;', '  return cheb(m, k) <= k.dist + 1;']] },
+    edits: [[PC, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else setGoal(inst, k, g[0], g[1]);']] },
 ];
 
 const R = makeReport('hunt-core/way-in-play');

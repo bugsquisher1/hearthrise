@@ -244,10 +244,10 @@ export const REAL_KRELL_FOUR_SHIFTS = Object.freeze([
      store x1.01. Not re-measured on K1's own cell */
   Object.freeze({ why: 'how heroes move in a fight: a ranged hero in range stops to shoot (lane/engine-movement)',
     mult: Object.freeze({ levelXp: 1, kills: 1, income: 1, store: 1.01 }) }),
-  /* the way in goes round, a kiter pulls from its shot (lane/combat-fixes-1207, 2026-12-07): MEASURED on the two recorded Deadly fours' replay
+  /* the way in goes round the monsters standing (lane/combat-fixes-1207, 2026-12-07): MEASURED on the two recorded Deadly fours' replay
      (tests/balance-calibration.mjs DECLARED_SHIFTS (9), 2 h x 2 seeds, origin/main 55093c7cf4 against the lane): Level XP x1.015, kills x1.014,
      coin x1.02, store x0.976 (the two hunts' geometric mean). Not re-measured on K1's own cell */
-  Object.freeze({ why: 'the way in goes round the monsters standing; a kiter pulls from its shot (lane/combat-fixes-1207)',
+  Object.freeze({ why: 'the way in goes round the monsters standing (lane/combat-fixes-1207)',
     mult: Object.freeze({ levelXp: 1.015, kills: 1.014, income: 1.02, store: 0.976 }) }),
 ]);
 

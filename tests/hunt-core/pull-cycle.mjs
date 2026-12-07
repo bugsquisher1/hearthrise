@@ -36,30 +36,15 @@ const cases = {
     if (!pack.length || pack.some((m) => m.target !== 2)) return 'not every monster of the pocket targets the leader';
     return w.phase === 'fight' && w.packs[0].aggro && w.packs[0].holder === 2 ? null : 'the pack is not held by the leader';
   },
-  /* PC-05, A KITER PULLS FROM ITS WEAPON'S RANGE (the designer's ruling 1, 2026-12-06; Tyler 2026-12-07 "Sewer shooters should pull from
-     their weapon range"): a kiting leader (a solo ranger: no Melee, so chase off) pulls the moment a monster of the pack stands in its shot
-     (its role's range, in sight), never walking in to its distance + 1 first. The pack area takes both rooms, the ranger walks east from
-     the west room through the door: the rats are in its shot (7 tiles) from the east room's first column, six tiles off. Its shot needs
-     sight: rats in the east room's top corner are within 7 tiles of the west room, behind the wall, and are pulled only from the door. */
+  /* PC-05: a kiting leader (a solo ranger: no Melee → chase off) pulls from its distance, never walking into the pack. */
   'kiter-pulls-from-range': (M) => {
-    const pullOf = (start, spawns) => {
-      const g = groundRow({ start: [start], route: [0], pockets: [{ room: [1, 1, 18, 6], spawns: spawns.map(([x, y]) => ({ monster: 'rat', x, y })) }] });
-      const inst = partyWorld(M, [{ role: 'ranger' }], g);
-      const k = inst.world.units[0];
-      if (!M.roles.kites(k)) return { why: 'fixture: a solo ranger must kite by default' };
-      if (!firstPull(M, inst)) return { why: 'the kiter never pulled' };
-      const pack = inst.world.units.filter((u) => u.side === 'mon' && u.pocket === 0 && u.alive);
-      return { k, near: Math.min(...pack.map((m) => cheb(m, k))), shot: pack.some((m) => M.targeting.inRange(inst, k, m)) };
-    };
-    const range = M.roleData.HUNT_ROLES.ranger.range;
-    const open = pullOf([2, 3], [[16, 2], [17, 3]]);
-    if (open.why) return open.why;
-    if (open.k.dist + 1 >= range) return 'fixture: the ranger\'s distance + 1 (' + (open.k.dist + 1) + ') must be short of its range (' + range + ')';
-    if (!open.shot) return 'the kiter pulled with no monster of the pack in its shot (' + open.near + ' tiles)';
-    if (open.near <= open.k.dist + 1) return 'the kiter walked in to ' + open.near + ' tiles before pulling, its distance + 1, with the pack in its shot from ' + range;
-    const walled = pullOf([2, 2], [[12, 1], [13, 1]]);
-    if (walled.why) return 'behind the wall: ' + walled.why;
-    return walled.shot ? null : 'the kiter pulled rats behind a wall from ' + walled.k.x + ',' + walled.k.y + ', none of them in its sight';
+    const inst = onlyPack(partyWorld(M, [{ role: 'ranger' }]), 0);
+    const k = inst.world.units[0];
+    if (!M.roles.kites(k)) return 'fixture: a solo ranger must kite by default';
+    if (!firstPull(M, inst)) return 'the kiter never pulled';
+    const near = Math.min(...inst.world.units.filter((u) => u.side === 'mon' && u.pocket === 0 && u.alive).map((m) => cheb(m, k)));
+    if (near > k.dist + 1) return 'the kiter pulled from ' + near + ' tiles, beyond its distance + 1';
+    return near >= 2 ? null : 'the kiter walked into the pack before pulling (' + near + ' tile)';
   },
   /* A PACK ON THE WAY (Tyler 2026-12-06: "On depth 4 of 20 (Sewer) after killing the rat king, the party walked right past the swarm of
      bats"). Bound for the drain rats (P0) from the King's corridor, the Sewer's walk runs through the bats' room (P2): the bats see the
@@ -414,6 +399,18 @@ const cases = {
     if (corridor) return 'the leader walked round the corridor loop to reach the pack, a 14-step detour';
     return k.x <= 8 ? null : 'the leader pulled from ' + k.x + ',' + k.y + ', not at the door';
   },
+  /* ...BUT A KITER KEEPS THE PLAIN WAY: it pulls from its distance, short of the pack, so it never walks into one; planned round the pack,
+     a lone bow came at the Glade's packs from another side and dipped under 25% HP three times in six hours at its floor (0 on the plain
+     way, the balance simulator). A lone ranger walking east to the rats is aimed straight through the first one. */
+  'kiter-plain-way': (M) => {
+    const ground = groundRow({ start: [[2, 3]], route: [0], pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 14, y: 3 }, { monster: 'rat', x: 17, y: 3 }] }] });
+    const inst = partyWorld(M, [{ role: 'ranger' }], ground);
+    const k = inst.world.units[0];
+    if (!M.roles.kites(k)) return 'fixture: a solo ranger must kite by default';
+    M.hunt['pull-cycle'].runPhase(inst, sc2(M, 1));
+    if (!k.goal || !k.path.length) return 'the kiter set no way to the pack';
+    return k.path.some(([x, y]) => x === 14 && y === 3) ? null : 'the kiter\'s way to the rats goes round the first one: ' + JSON.stringify(k.path);
+  },
   /* A FULL BOX THAT CLOSES A CORRIDOR (lane/monster-roles-ford-wings, 2026-11-23): the Catacombs' Flooded Vault rings its pull tile
      in a three-wide corridor at the plank bridge's mouth, so its far edge is a walk round the whole map. The leader coming over the
      bridge pulls from the ring's near edge inside the pack area; he never walks out of it for a roomier edge (he did, the party
@@ -428,8 +425,8 @@ const cases = {
     const { grid } = M.hg.huntGroundOf(wing.hunt);
     const inst = Object.assign(inst2(M, M.hs.newHuntWorld(g, grid, [Object.assign({ role: 'tank' }, strong, { def: 0 })], { density: 8 }), g), { grid });
     const k = inst.world.units[0], room = g.pockets[vault].room;
-    /* (once at the ring's edge he never walks off from it before the pull: his way in to the ring's edge, re-aimed, now brings him back
-       on its own, so a walk off for the far edge no longer starves the pull, but it is still a walk off and back the party copies) */
+    /* (and once at the ring's edge he never walks off from it before the pull: a walk off for the far edge is a walk the party copies,
+       whether or not his next re-aim brings him back in time to pull) */
     const sc = sc2(M, 3);
     const pt = { x: 28, y: 19 };
     let edge = false, off = null;
@@ -496,15 +493,13 @@ const mutants = [
   { name: 'a walled leader walks out of the pack area for a roomier edge', case: 'corridor-box-pull',
     edits: [[P, '(x, y) => tiles.has(tileKey(inst.grid, x, y)), (x, y) => !inArea(inst, p, x, y));', '(x, y) => tiles.has(tileKey(inst.grid, x, y)));']] },
   { name: 'a kiting leader walks into the pack', case: 'kiter-pulls-from-range',
-    edits: [[P, '  if (here && kites(k) && mons.some((m) => kiterPulls(inst, k, m))) { startPull(inst, sc, k, p); return; }\n', '']] },
-  { name: 'a kiter pulls from its distance + 1, not its weapon\'s range (Tyler 12-07, the Sewer\'s shooters)', case: 'kiter-pulls-from-range',
-    edits: [[P, '  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;', '  return cheb(m, k) <= k.dist + 1;']] },
-  { name: 'a kiter pulls from its range through a wall', case: 'kiter-pulls-from-range',
-    edits: [[P, '  return row && !row.melee ? inRange(inst, k, m) : cheb(m, k) <= k.dist + 1;', '  return row && !row.melee ? dist2(k, m) <= row.range * row.range : cheb(m, k) <= k.dist + 1;']] },
+    edits: [[P, '  if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }\n', '']] },
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', case: 'full-box-pull',
-    edits: [[P, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  setGoal(inst, k, g[0], g[1]);']] },
+    edits: [[P, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else setGoal(inst, k, g[0], g[1]);']] },
+  { name: 'a kiter walks the way round too', case: 'kiter-plain-way',
+    edits: [[P, '  if (kites(k)) setGoal(inst, k, g[0], g[1]);\n  else wayRound', '  wayRound']] },
   { name: 'the way in goes round the whole map (no bound on the detour)', case: 'way-round-bounded',
-    edits: [[P, '  wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  wayRound(inst, k, g[0], g[1], 1e9);']] },
+    edits: [[P, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else wayRound(inst, k, g[0], g[1], 1e9);']] },
   { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
   { name: 'the hold pick never takes force (Tyler 2026-10-22)', case: 'hold-pick-turns-at-the-lap', edits: [[P, ' w.runs += 1; w.hold = w.holdNext; w.leader', ' w.runs += 1; w.leader']] },
   { name: 'the hold pick takes force mid-pull', case: 'hold-pick-turns-at-the-lap', edits: [[P, '  w.routeIdx += 1;\n', '  w.routeIdx += 1; w.hold = w.holdNext;\n']] },

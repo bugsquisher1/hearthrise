@@ -15,7 +15,11 @@ Derived by `node tools/release-plan.mjs --strict` (exit 0) from the sidecars; pr
 | 5 | origin/lane/challenge-hold | none | src/data/hunt-roles.js, talents.js (bundle moves) |
 | 6 | origin/lane/teach-first-hunt | 1180-starter-bar-usable.sql | none of its own |
 | 7 | origin/lane/slot-edit-dup | 1179-saved-bar-untouched.sql | src/core/hunt/conditions.js placeBar (bundle moves) |
-| 8 | origin/lane/movement-dials | NOT MERGED: no such branch on origin (a local, unpushed `lane/movement-dials` exists, its tip a balance commit, not a LANE DONE). origin/lane/engine-movement not merged, as briefed. | |
+| 8 | origin/lane/movement-dials (7512f70f14 LANE DONE; contains lane/engine-movement) | none | src/core/hunt movement.js, roles.js, pull-cycle.js; src/data grounds, danger, monster-roles (bundle moves) |
+
+Item 8 merged on the Coordinator's word once its LANE DONE was pushed. Its scene.js / canvas-backend.js comment compressions were
+dropped (main's scene.js / scene-read.js split already meets the size cap). engine-parity re-pinned on the assembled tree: only
+muster-steps-4 moved (185 kills with Challenge 10 s and the movement rules together), cause written in tests/hunt-core/engine-parity.mjs.
 
 ## Renumbering (all were 1175 except restock's 1176)
 
@@ -47,7 +51,7 @@ Edge point: right after 1179 (its note: the engine's placeBar rule deploys after
 (EDGE: none). 1180 may also go before the deploy; the plan keeps replay order.
 
 Edge pack on this branch (`node tools/pack-edge.mjs --hash`, exit 0):
-- hr-accrue `18e16d429ac76d4f9c83df7c743ba6ec41940141c4a35c7250010b59b04557fe`
+- hr-accrue `d2ff721d132b8cd8bbb094abe5cc5006e120d082669d056f65237d7e4e3bff8e` (with movement-dials)
 - bug-report-bridge `33ffcdc01151a90db9020abbb52fcf19e097fe365f4fcc286b7f3d273ca74b0d`
 
 After the apply: `live-hash-drift --live --write` (Coordinator-only; this lane did not touch the baseline), each sidecar flipped with

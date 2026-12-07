@@ -20,7 +20,8 @@ import { whole, chance, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { t } from '../../render/player-text.js';
 import { glyphSvg, itemIconHtml } from '../widgets/bits.js';
-import { skillPages, groundPages, formulaPages, levelXpRows } from '../wiki-model.js';
+import { skillPages, groundPages, formulaPages, levelXpRows, wordPages } from '../wiki-model.js';
+import { wordOf, tipOf } from '../../render/gloss.js';
 import { chronicleOf } from '../chronicle-model.js';
 import { levelOf } from '../../session/character-sections.js';
 import { linkHtml, targetOf, gotoAttr } from '../goto.js';
@@ -34,8 +35,8 @@ let ART = null;
 const asked = new Set();
 
 /* THE BOOK (the top bar's groups, 2026-11-16): the Chronicle first, the story so far (Tyler: "Yeah build the chronicle"), then the wiki. */
-const WIKI_SECTIONS = Object.freeze(['chronicle', 'skills', 'grounds', 'formulas']);
-const SECTION_WORD = Object.freeze({ chronicle: 'chronicle.tab', skills: 'wiki.tab_skills', grounds: 'wiki.tab_grounds', formulas: 'wiki.tab_formulas' });
+const WIKI_SECTIONS = Object.freeze(['chronicle', 'words', 'skills', 'grounds', 'formulas']);
+const SECTION_WORD = Object.freeze({ chronicle: 'chronicle.tab', words: 'wiki.tab_words', skills: 'wiki.tab_skills', grounds: 'wiki.tab_grounds', formulas: 'wiki.tab_formulas' });
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs || SCRATCH); if (!s) { s = { tab: 'chronicle', query: '' }; SCRATCH.set(cs || SCRATCH, s); } return s; };
@@ -169,12 +170,18 @@ function patchLevelTable(root, ctx) {
   table.closest('.wk-page').removeAttribute('data-wk-find');
 }
 
+/* A Words page (src/data/glossary.js, wiki-model.js wordPages): the row's word and tip, the same words a hover and a window's ? show, then
+   a press to the section that says more. */
+const wordHtml = (w) => page('words', w.id, wordOf(w.id), '<p class="wk-text">' + esc(tipOf(w.id)) + '</p>'
+  + (w.see ? '<p class="wk-text"><button type="button" class="hs-goto" data-hs-act="wk-tab" data-tab="' + esc(w.see.sec) + '">'
+    + esc(t('wiki.see', { section: t(SECTION_WORD[w.see.sec]) })) + '</button></p>' : ''));
+
 /** The whole wiki, built once per opening: the search, the tabs, then every page of every section. */
 export function renderWiki(ctx) {
   const g = ctx.glyphs;
   const level = heroLevelOf(ctx);
   /* the Chronicle's pages are drawn by the patch (they follow the server) */
-  const secs = { chronicle: [], skills: skillPages().map((s) => skillHtml(ctx, s)), grounds: groundPages().map((p) => groundHtml(g, p)),
+  const secs = { chronicle: [], words: wordPages().map(wordHtml), skills: skillPages().map((s) => skillHtml(ctx, s)), grounds: groundPages().map((p) => groundHtml(g, p)),
     formulas: formulaPages(level).map((f) => formulaHtml(f, level)) };
   return '<div class="wk">'
     + '<div class="hw-find"><span class="hw-search">' + glyphSvg(g, 'uiSearch') + '<input type="search" class="hh-num hw-q" data-hs-act="wk-search" placeholder="'

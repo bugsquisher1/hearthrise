@@ -530,6 +530,8 @@
     "node tools/mutant-gate.mjs node tests/four-hero-slots.mjs --mutate": "client-guards-4",
     "node tests/imports-resolve.mjs": "client-guards-4",
     "node tools/mutant-gate.mjs node tests/imports-resolve.mjs --selftest": "client-guards-4",
+    "node tests/glossary.mjs": "client-guards-4",
+    "node tests/glossary.mjs --selftest": "client-guards-4",
     "node tests/phone-touch.mjs": "in-page-40",
     "node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=1/2": "in-page-40",
     "node tests/faction-window.mjs": "in-page-39",

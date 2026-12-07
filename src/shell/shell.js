@@ -497,7 +497,7 @@ export function mountShell(root, o) {
     /* the coach's fold and open inside a window (the window's own renderer does not know them) */
     const fold = e.target.closest('.hs-win-coach [data-hs-act]');
     if (fold) { actCoach(ctx, fold.closest('.hs-win-coach'), fold.getAttribute('data-hs-act'), e); return; }
-    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || onAct(e) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help]'))) return;
+    if (followGoto(ctx, e.target.closest('[data-hs-goto]')) || onAct(e) || pressHead(ctx, e.target.closest('[data-hs-back],[data-hs-help],[data-gloss]'))) return;
     const t = e.target.closest('[data-hs-open],[data-hs-close],[data-hs-wreset]');
     if (!t) return;
     if (t.hasAttribute('data-hs-open')) wm.toggle(t.getAttribute('data-hs-open'));

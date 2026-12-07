@@ -11,7 +11,8 @@
 //   guard    { dir: frame }: the attack frame it HOLDS while engaged and not swinging (the
 //            knight's shield-forward frame), in place of its idle breath. A facing not listed
 //            keeps its idle.
-//   aim      the only facings it shoots in (the ranger's east and west clips raise the bow to the
+//            A sprite with a drawn `guard` clip (the knight, lane/combat-anim-art) plays it instead.
+//   aim      the only facings it shoots in (all four once the north and south clips were redrawn; the ranger's east and west clips raise the bow to the
 //            shoulder; its north and south ones hold it at the hip): a shot at a foe straight
 //            above or below turns to the side the foe is on.
 // SKILL_MOTION  per role: the frame ORDER a skill blow plays (clip-hook.js H5), its wind-up and its
@@ -24,7 +25,8 @@
 
 export const STANCE = Object.freeze({
   outfit_knight: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
-  outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w']) }),
+  /* lane/combat-anim-art 2026-12-07: north and south now raise the bow at the shoulder too (hunt-clips.mjs ANIM_ART) */
+  outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's']) }),
 });
 
 export const SKILL_MOTION = Object.freeze({

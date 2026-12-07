@@ -77,22 +77,26 @@ export function createClipHook(o) {
   /* sprite id -> its swing's { lead, span, fps } (or null): read once from the book, not per unit per frame */
   const swings = new Map();
   function swingOf(id, seq) {
-    const key = seq ? id + '|' + seq.join(',') : id;
+    /* H6: a skill blow plays the sprite's own drawn `skill` clip straight when it has one (its signature motion), else the held order */
+    const own = seq && clipOf(id, 'skill') ? 'skill' : null;
+    if (own) seq = null;
+    const key = own ? id + '|skill' : seq ? id + '|' + seq.join(',') : id;
     if (swings.has(key)) return swings.get(key);
-    const c = clipOf(id, 'attack');
+    const name = own || 'attack';
+    const c = clipOf(id, name);
     const hit = c && Number.isInteger(c.hit) ? c.hit : CLIP_RULES.hitFrame;
     /* H5: a skill's order lands its blow on the first place the clip's blow frame shows */
     const k = seq ? seq.indexOf(hit) : -1;
     const use = k >= 0 ? seq : null;
     const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;
-    const v = c ? { lead, span: use ? (use.length * 1000) / c.fps : spanOf(book, id, c, 'attack'), fps: c.fps, seq: use } : null;
+    const v = c ? { lead, span: use ? (use.length * 1000) / c.fps : spanOf(book, id, c, name), fps: c.fps, seq: use, name } : null;
     swings.set(key, v);
     return v;
   }
   /* A swing's clip window [start, end) for sprite `id`: its wind-up ends on the blow. */
   function windowOf(id, x) {
     const s = swingOf(id, x.seq || null);
-    return s ? { start: x.at - s.lead, end: x.at - s.lead + s.span, fps: s.fps, seq: s.seq } : null;
+    return s ? { start: x.at - s.lead, end: x.at - s.lead + s.span, fps: s.fps, seq: s.seq, name: s.name } : null;
   }
   const seqOf = (u, ev) => (isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null);
 
@@ -154,12 +158,15 @@ export function createClipHook(o) {
      */
     clipAt(u, id, now, act, f) {
       if (act) {
-        const c = clipOf(id, 'attack');
-        const face = c && clipFacing(c.dirs, f.dir, f.diag, CLIP_RULES.reach, f.hx, f.hy);
-        if (face) {
+        /* H6: a skill window plays the skill clip; a facing it lacks plays the swing in the same window */
+        for (const name of act.w.name === 'skill' ? ['skill', 'attack'] : ['attack']) {
+          const c = clipOf(id, name);
+          const face = c && clipFacing(c.dirs, f.dir, f.diag, CLIP_RULES.reach, f.hx, f.hy);
+          if (!face) continue;
           const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);
           const seq = act.w.seq, k = seq ? (i >= 0 && i < seq.length ? seq[i] : -1) : i;
-          if (k >= 0 && k < book.frames(id, 'attack', face)) return Object.assign({ anim: 'attack', frame: k }, asDirDiag(face));
+          if (k >= 0 && k < book.frames(id, name, face)) return Object.assign({ anim: name, frame: k }, asDirDiag(face));
+          break;
         }
       }
       const h = struck.get(u);

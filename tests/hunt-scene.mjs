@@ -489,9 +489,9 @@ async function rules(M) {
       return Array.from(seen);
     };
     const near = await walkedOn(S0 + 3000), far = await walkedOn(S0 + 7000);
-    /* (S13: an engaged knight holds its shield up, the guard frame of its attack clip, where it once breathed its idle) */
-    ok('SC-18', near.length === 1 && near[0] === 'attack:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
-    ok('SC-18', far.length === 1 && far[0] === 'attack:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
+    /* (S13: an engaged knight holds its shield up, its drawn guard clip (lane/combat-anim-art), where it once breathed its idle) */
+    ok('SC-18', near.length === 1 && near[0] === 'guard:n/null', 'standing before its first blow at the rat north of it, the tank faced ' + JSON.stringify(near));
+    ok('SC-18', far.length === 1 && far[0] === 'guard:w/null', 'no blow queued yet: the tank keeps its walk heading (west), never the body east of it, but faced ' + JSON.stringify(far));
   }
 
   { // SC-30 (lane/combat-actions, Tyler 12-07): a heal sized to the heal, and the archer looses with the bow raised
@@ -513,7 +513,8 @@ async function rules(M) {
     ok('SC-30', food.length === 1 && food[0] === 'fx_heal_glyph', 'a bite of food is a ring under the feet, drew ' + JSON.stringify(food));
     const faced = new Set();
     for (let t = S0 + 6750; t <= S0 + 7150; t += 50) { const h = unitOf(v.at(at(t)), 2); if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag); }
-    ok('SC-30', faced.size === 1 && (faced.has('e/null') || faced.has('w/null')), 'the ranger shoots the rat straight south of it from a side facing (bow at the shoulder), drew ' + JSON.stringify(Array.from(faced)));
+    /* lane/combat-anim-art: the south clip raises the bow at the shoulder now, so it faces its foe straight on */
+    ok('SC-30', faced.size === 1 && faced.has('s/null'), 'the ranger shoots the rat straight south of it facing south (bow at the shoulder), drew ' + JSON.stringify(Array.from(faced)));
   }
 
   { // SC-7: a hidden type never shows

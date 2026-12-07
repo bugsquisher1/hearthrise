@@ -362,7 +362,9 @@ export function createHuntScene(o) {
        the bow on, turned to the side its foe is on; a guard holder holds its guard frame while engaged and not swinging. */
     const stance = hero ? STANCE[id] || null : null;
     if (stance && stance.aim && (act || (!p.moving && hook.next(u)))) {
-      const side = hx > 0 ? 'e' : hx < 0 ? 'w' : aimed.get(u) || 'e';
+      /* the cardinal nearest its foe when the clip raises the bow there, else the side the foe is on */
+      const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;
+      const side = card && stance.aim.includes(card) ? card : hx > 0 ? 'e' : hx < 0 ? 'w' : aimed.get(u) || 'e';
       aimed.set(u, side);
       if (stance.aim.includes(side)) { dir = side; diag = null; }
     }
@@ -404,15 +406,20 @@ export function createHuntScene(o) {
     let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
       const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
-      shot = swing && swing.anim === 'attack' ? swing : null;
+      shot = swing && (swing.anim === 'attack' || swing.anim === 'skill') ? swing : null;
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
     else if (!shot && !under && !p.moving && stance && stance.guard) {
       const g = stance.guard[dir], was = hook.last(u);
       const engaged = !!hook.next(u) || (!!was && now >= was.at && now - was.at < ENGAGED_MS);
-      /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2) */
-      if (engaged && !diag && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; }
+      /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2).
+         A sprite with a drawn `guard` clip raises its shield through it after a blow and holds the last frame. */
+      const gn = !diag && clips.guard && clips.guard.dirs && clips.guard.dirs[dir] ? book.frames(id, 'guard', dir) : 0;
+      if (engaged && gn > 0) {
+        const fps = clips.guard.fps || 10;
+        anim = 'guard'; frame = was && now >= was.at ? Math.min(gn - 1, Math.floor(((now - was.at) * fps) / 1000)) : gn - 1;
+      } else if (engaged && !diag && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; }
     }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };

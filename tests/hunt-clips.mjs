@@ -52,7 +52,7 @@ const steps = (a, b) => { const d = Math.abs(RING.indexOf(a) - RING.indexOf(b));
 const drawn = (u) => u.diag || u.dir;
 
 /* One fight: the knight (unit 1) and the monsters `mons` ({ u, kind, x, y, from?: [x, y] }), the batch's events, and a scene. */
-function fight(M, mons, events) {
+function fight(M, mons, events, hero = { outfit: 'knight', role: 'tank' }) {
   const tl = M.T.createTimeline({ delayMs: 0, tileMs: 312 });
   const track = [{ u: 1, x: 10, y: 10, atMs: S0 - 9000 }];
   for (const m of mons) {
@@ -64,16 +64,16 @@ function fight(M, mons, events) {
   tl.ingest({ serverNowMs: S0 - 9000, fromMs: S0 - 9000, units, track, events: events.map((e, i) => Object.assign({ id: 'e' + i }, e)) }, S0 - 9000);
   const read = () => ({
     units: new Map(mons.map((m) => [m.u, { kind: m.kind, side: 'monster', hp: 50, hpMax: 50, alive: true }])),
-    heroes: new Map([[1, { name: 'Brannoc', role: 'tank', seat: 0, outfit: 'knight', look: 'outfit_knight', hp: 200, hpMax: 200 }]]),
+    heroes: new Map([[1, { name: 'Brannoc', role: hero.role, seat: 0, outfit: hero.outfit, look: 'outfit_' + hero.outfit, hp: 200, hpMax: 200 }]]),
     people: new Map(), viewed: 1, viewedShield: 0, poseAtMs: null, entrance: null, huntName: null, huntFromMs: null,
-    self: null, look: 'outfit_knight', dye: null, level: null, title: null, shown: () => true,
+    self: null, look: 'outfit_' + hero.outfit, dye: null, level: null, title: null, shown: () => true,
   });
   const scene = M.S.createHuntScene({ timeline: tl, book: M.book, read });
   tl.subscribe((ev) => scene.onEvent(ev, S0));
   return { tl, scene, at(now) { tl.advance(now); const f = scene.frame(now); return [f.hero, ...f.units].filter(Boolean); } };
 }
 const unit = (list, u) => list.find((d) => d.unit === u);
-const SHOTS = ['attack', 'hit', 'death', 'corpse'];
+const SHOTS = ['attack', 'skill', 'hit', 'death', 'corpse'];
 
 async function rules(M) {
   const fails = [];
@@ -161,6 +161,13 @@ async function rules(M) {
     ok('HC-5', lead > (katk.hit * 1000) / katk.fps && start && start.anim === 'attack' && start.frame === seq[0],
       'a skill winds up longer than a basic swing, from its first frame: ' + JSON.stringify(start && [start.anim, start.frame, lead]));
     ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
+  }
+  { // HC-6 (H6, lane/combat-anim-art): a sprite with a drawn skill clip plays it on a skill blow, its blow frame on the event; a basic blow swings
+    const T = S0 + 2000, sk = M.book.sprite('outfit_berserker').anims.skill;
+    const b = (ability) => fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' });
+    const onBlow = unit(b('cleave').at(T + 1), 1), basic = unit(b('basic').at(T + 1), 1);
+    ok('HC-6', sk && onBlow && onBlow.anim === 'skill' && onBlow.frame === sk.hit, 'the berserker\'s skill plays its own cross-slash clip on its blow frame: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
+    ok('HC-6', basic && basic.anim === 'attack', 'a basic blow keeps the swing: ' + JSON.stringify(basic && basic.anim));
   }
     const knight = k(T + 1);
     ok('HC-3', knight && knight.anim === 'hit' && knight.frame === 0 && M.book.sprite('outfit_knight').anims.hit.dirs[drawn(knight)],

@@ -78,6 +78,17 @@
       }
     },
     {
+      "name": "guard",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 4,
+        "e": 4,
+        "n": 4,
+        "w": 3
+      }
+    },
+    {
       "name": "corpse",
       "fps": 0,
       "loop": false,

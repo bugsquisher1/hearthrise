@@ -2237,6 +2237,12 @@ jobs:
         run: |
           node tests/early-pace.mjs
           node tools/mutant-gate.mjs node tests/early-pace.mjs --mutate
+      # tests/hunt-restock-storage.mjs
+      - name: Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-restock-storage.mjs
+          node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
       # tests/party-pay.mjs
       - name: Party pay (C-6, C-7) - a four earns more a head than its heroes alone, in XP and gold, on the real engine
         if: ${{ !cancelled() }}
@@ -6979,6 +6985,12 @@ jobs:
         run: |
           node tests/tally-party-race.mjs
           node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
+      # tests/hunt-restock-race.mjs
+      - name: Hunt restock from Storage races - a top-up beside a Withdraw, a deposit, a start and a second hunt (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-restock-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
       # tests/time-offer-race.mjs
       - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
         if: ${{ !cancelled() }}

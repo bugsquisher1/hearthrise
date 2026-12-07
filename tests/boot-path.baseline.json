@@ -492,6 +492,14 @@
         "rounds": 2,
         "on": "2026-12-06",
         "why": "merge of lane/art-import-1206 (title badges code) onto main after tyler-notes-ui"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 134850,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/challenge-hold: talents.js and hunt-roles.js carry the Challenge hold ruling (a few bytes of comment and text)"
       }
     ],
     "town": [

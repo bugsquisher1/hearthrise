@@ -7,6 +7,10 @@
 // start, paired seeds. Per build of the tank's Roads (none, or the Challenge road's first stone with one option) it reads off the
 // engine's own events (cell.tap): Challenge casts an hour, SLIPS an hour (a monster turning onto a hero who is not the tank), the share of
 // monster damage the tank took (his hold), the back row's damage taken an hour, and each seat's deaths. A measuring tool: it grades nothing.
+//
+// THE RULING IT BACKS (2026-12-06, 2 paired seeds x 30 min, slips an hour none/Long Hold): base 8 s 357/330 (L30) 426/343 (L60);
+// 10 s 300/251, 322/255; 12 s 218/225, 293/233. The tank's damage share, the back row's damage, deaths (none) and XP sat inside the
+// seeds' noise at every hold. So the base is 10 s, and Long Hold is +4 s with no cooldown price (with the price it only traded casts for hold).
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 

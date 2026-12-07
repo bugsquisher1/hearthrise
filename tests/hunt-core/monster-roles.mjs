@@ -175,7 +175,8 @@ const CASES = {
       return m.target;
     };
     if (hook(0) !== 2) return 'the fight\'s target hook left an unheld stalker on ' + hook(0) + ', not the weakest';
-    if (hook(5000) !== 1) return 'the fight\'s target hook turned a held stalker to ' + hook(5000);
+    const fresh = M.huntRoles.CHALLENGE.holdMs - 1000;
+    if (hook(fresh) !== 1) return 'a held stalker was turned by the fight hook to ' + hook(fresh);
     return null;
   },
   /* THE CLOSE, HELD IN MELEE (12-targets 8.9.1; roles.js rangedPos): a ranger (chase on, distance 4) with a brute beside it, on it, in the

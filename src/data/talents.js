@@ -226,9 +226,6 @@ const HEARTH_NODES = [
 const S = 'shield';
 const SHIELD_NODES = [
   ...road(S, 'challenge', 'hearth',
-    /* LONG HOLD (lane/challenge-hold 2026-12-06): the Challenge's growth path, +4 s of hold at full size (x ramp(L), so it grows with Level)
-       and no cooldown price. With the price the stone only traded casts for hold (the same share of time held); measured on the base
-       hold it cut monsters turning off the tank about a fifth at Muster Barrows L60 (challenge-table.mjs) and moved no damage, death or XP read */
     [opt('long_hold', 'Long Hold', 'Taunt holds 14 s (from 10 s)', [mod('challenge', { holdMs: 4000 })], 'party'),
       opt('hard_challenge', 'Hard Challenge', '−6% damage taken while you hold a taunt · Casts when solo',
         /* "taunted enemy" RULED (the designer, lane/tuning-pass 2026-11-23, 29-tuning-pass.md): every blow at the hero while it holds a taunt, and the

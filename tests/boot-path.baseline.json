@@ -1726,6 +1726,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 810626,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/combat-fixes-1207: src/core/hunt/movement.js wayRound + pull-cycle.js (a melee leader's way in round the monsters), src/data/hunt-vfx.js monsterKind + scene.js (the kobold's thrown spear), ~0.1 KB gzip"
       }
     ]
   }

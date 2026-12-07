@@ -28,7 +28,7 @@ import { join, dirname, relative, resolve, sep } from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cacheDir as verdictDir } from '../verdict-cache.mjs';
-import { sha, TRACE_ENV } from './read-trace.mjs';
+import { sha, TRACE_ENV, HOOKS_OK } from './read-trace.mjs';
 import { isMain } from '../../tests/_is-main.mjs';
 
 export const STORE_VERSION = 1;
@@ -163,11 +163,12 @@ export function judgeTrace({ lines, threads }, { root, traceDir, entry, fp = fin
   const cpuMs = [...cpu.values()].reduce((s, v) => s + v, 0);
   const out = { reads: [], why: null, writes: [...writes].map((w) => toStored(w, root)).sort(), browser, cpuMs };
   if (!threads) { out.why = 'no trace (the preload never ran)'; return out; }
+  /* a program it cannot see into first: on a Node without module.registerHooks that line is the cause of the missing entry below */
+  if (opaque.length) { out.why = `started ${opaque[0].slice(0, 80)}${opaque.length > 1 ? ` (+${opaque.length - 1} more)` : ''}: what it reads is not seen`; return out; }
+  if (hosts.size) { out.why = `opened a socket to ${[...hosts][0]}`; return out; }
   if (entry && !reads.has(`f\t${resolve(root, entry)}`) && ![...reads.keys()].some((k) => fold(k) === fold(`f\t${resolve(root, entry)}`))) {
     out.why = `the trace never read ${entry} (incomplete)`; return out;
   }
-  if (opaque.length) { out.why = `started ${opaque[0].slice(0, 80)}${opaque.length > 1 ? ` (+${opaque.length - 1} more)` : ''}: what it reads is not seen`; return out; }
-  if (hosts.size) { out.why = `opened a socket to ${[...hosts][0]}`; return out; }
   if (writes.size) { out.why = `wrote ${out.writes[0]}${writes.size > 1 ? ` (+${writes.size - 1} more)` : ''}`; return out; }
   for (const [id, seen] of reads) {
     const [k, abs] = id.split('\t');
@@ -288,6 +289,65 @@ const TRACER_MUTANTS = [
   ['read-time hashes are not kept', "const hashOf = (data) => { try { return sha(data); } catch { return ''; } };", "const hashOf = () => '';", 'moved'],
 ];
 
+/* The arms that need no tracer (every Node, CI's 20 included): the key, the judge over planted traces, the store's fingerprints over
+   planted greens, and their mutants. */
+function pure({ ok, caught, root, traces, ignore, STORE, ENV, edit, base }) {
+  const k0 = verdictKey(['tests/t-import.mjs'], { root, env: ENV });
+  ok(verdictKey(['tests/t-import.mjs', '--mutate'], { root, env: ENV }) !== k0, 'KEY: a different command is a different key');
+  ok(verdictKey(['tests/t-import.mjs'], { root, env: { HR_SOME_SWITCH: '1' } }) !== k0, 'KEY: an HR_* switch is part of the key');
+  ok(verdictKey(['tests/t-import.mjs'], { root, env: { HR_BROWSER_WS: 'ws://x', [TRACE_ENV]: 'y', HR_VERDICT_CACHE: '1', HR_PGLITE_CACHE_DIR: 'z' } }) === k0,
+    'KEY: the mechanism\'s own switches are not (trace dir, shared browser, cache dirs)');
+  ok(verdictKey(['tests/t-import.mjs'], { root, env: ENV, now: Date.now() + 864e5 }) !== k0, 'KEY: tomorrow (UTC) is another key: no green outlives its date');
+  ok(edit('package-lock.json', '{"x":1}\n', () => verdictKey(['tests/t-import.mjs'], { root, env: ENV }) !== k0), 'KEY: the lockfile is part of the key');
+  ok(record('k', { test: 't', status: 1, ms: 1, reads: [['f', '@/x', 'y']] }, { root, dir: STORE, env: ENV }) === false
+    && record('k', { test: 't', status: 0, ms: 1, reads: [] }, { root, dir: STORE, env: ENV }) === false, 'NEVER KEPT: record() refuses a red, and a green with no reads');
+  /* the judge, over planted traces */
+  const entry = `f\t${join(root, 'tests', 'x.mjs')}`;
+  const T = (lines, o = {}) => judgeTrace({ lines: [entry, ...lines], threads: 1 }, { root, traceDir: traces, entry: 'tests/x.mjs', fp: () => 'z', ignore, ...o });
+  ok(judgeTrace({ lines: [], threads: 0 }, { root, traceDir: traces, entry: 'tests/x.mjs', ignore }).why === 'no trace (the preload never ran)', 'NEVER KEPT: no trace at all');
+  ok(/incomplete/.test(judgeTrace({ lines: [`f\t${join(root, 'src/core/rule.js')}`], threads: 1 }, { root, traceDir: traces, entry: 'tests/x.mjs', ignore }).why || ''),
+    'NEVER KEPT: a trace that never read the test itself');
+  ok(/socket/.test(T(['n\texample.com']).why || ''), 'NEVER KEPT: a socket off this machine');
+  ok(!T(['x\tgit\trev-parse --git-common-dir']).why && !T(['x\tgit rev-parse --path-format=absolute --git-common-dir\t']).why && /^started/.test(T(['x\tgit\trev-parse HEAD']).why || ''),
+    'git\'s location queries (rev-parse --git-common-dir) read no content and are kept; rev-parse HEAD is not');
+  ok(!T(['x\ttaskkill\t/pid 41052 /T /F']).why && !T(['x\tC:\\Windows\\System32\\taskkill.exe\t/pid 7 /T /F']).why && /^started/.test(T(['x\ttaskkiller.exe\t/x']).why || ''),
+    'taskkill (how Playwright closes Chromium on Windows) reads nothing and is kept; a program merely named like it is not');
+  ok(T([`f\t${join(root, 'node_modules', '@scope', 'pkg', 'lib', 'x.js')}\tabc`]).reads.some(([k, p]) => k === 'p' && p === '@/node_modules/@scope/pkg'),
+    'a file inside an installed package reads as that package\'s name@version');
+  ok(T(['c\t300\t1', 'c\t900\t1', 'c\t200\t2']).cpuMs === 1100, 'a process\'s CPU is its last (largest) tick; the processes\' are summed');
+  /* the judge's arms: a planted write, a planted program, a planted read whose bytes are not the file's at the end */
+  const WRITE = [`w\t${join(root, 'src', 'data', 'out.txt')}`], PROG = ['x\tgit\tlog -1 --format=%cs'];
+  const MOVED = [`f\t${join(root, 'src', 'data', 'rows.json')}\t${'0'.repeat(32)}`];
+  ok(/^wrote @\/src\/data\/out\.txt/.test(T(WRITE).why || '') && /^started git log/.test(T(PROG).why || '')
+    && /rows\.json changed while it ran/.test(T(MOVED, { fp: fingerprint }).why || ''), 'NEVER KEPT (planted traces): a repo write, a program it cannot see into, bytes that moved');
+  for (const [label, judge, lines, o] of [
+    ['a write inside the repo is ignored', (t, x) => judgeTrace({ ...t, lines: t.lines.filter((l) => !l.startsWith('w\t')) }, x), WRITE, {}],
+    ['a program that is not node is ignored', (t, x) => judgeTrace({ ...t, lines: t.lines.filter((l) => !l.startsWith('x\t')) }, x), PROG, {}],
+    ['a read-time hash is not compared with the file at the end', (t, x) => judgeTrace({ ...t, lines: t.lines.map((l) => l.split('\t').slice(0, 2).join('\t')) }, x), MOVED, { fp: fingerprint }],
+  ]) caught(!judge({ lines: [entry, ...lines], threads: 1 }, { root, traceDir: traces, entry: 'tests/x.mjs', fp: () => 'z', ignore, ...o }).why, label);
+  /* the store's fingerprints, over planted greens: keep one that read [kind, rel], change `edit`, ask again */
+  let n = 0;
+  const staleBy = (fp, kind, rel, [er, text]) => {
+    const dir = join(base, `fp-${++n}`), key = `fp${n}`;
+    const reads = [['f', '@/tests/t-import.mjs', fp('f', join(root, 'tests', 't-import.mjs'))], [kind, `@/${rel}`, fp(kind, join(root, ...rel.split('/')))]];
+    record(key, { test: 't', status: 0, ms: 1, reads, where: 's' }, { root, dir, env: ENV });
+    const before = lookup(key, { root, dir, fp, env: ENV }) !== null;
+    return before && edit(er, text, () => lookup(key, { root, dir, fp, env: ENV }) !== null);
+  };
+  const FP = [
+    ['a listing is not fingerprinted', 'd', 'src/data/more', ['src/data/more/b.js', ''], (k, p) => (k === 'd' ? 'same' : fingerprint(k, p))],
+    ['a copied tree is fingerprinted by its top listing only', 'r', 'src', ['src/data/more/a.js', 'export const a = 2;\n'], (k, p) => (k === 'r' ? fingerprint('d', p) : fingerprint(k, p))],
+    ['existence is not fingerprinted', 'e', 'src/data/flag.txt', ['src/data/flag.txt', '1'], (k, p) => (k === 'e' ? 'same' : fingerprint(k, p))],
+    ['a file is fingerprinted by its size', 'f', 'src/data/rows.json', ['src/data/rows.json', '[1,2,4]\n'],
+      (k, p) => (k === 'f' ? (() => { try { return String(statSync(p).size); } catch { return 'missing'; } })() : fingerprint(k, p))],
+  ];
+  ok(FP.every(([, kind, rel, e]) => !staleBy(fingerprint, kind, rel, e)), 'STALE (planted greens): a new name in a listing, a byte deep in a tree, a file appearing, a same-size edit: each a miss');
+  for (const [label, kind, rel, e, fp] of FP) caught(staleBy(fp, kind, rel, e), label);
+  const dir = join(base, 'off');
+  record('off', { test: 't', status: 0, ms: 1, reads: [['f', '@/src/core/rule.js', fingerprint('f', join(root, 'src', 'core', 'rule.js'))]], where: 's' }, { root, dir, env: ENV });
+  ok(lookup('off', { root, dir, env: ENV }) !== null && lookup('off', { root, dir, env: { HR_VERDICT_CACHE: '0' } }) === null, 'HR_VERDICT_CACHE=0 never answers from the store');
+}
+
 async function selftest() {
   const fails = [];
   const ok = (c, m) => { console.log(`  ${c ? 'ok      ' : 'FAILED  '} ${m}`); if (!c) fails.push(m); };
@@ -336,6 +396,15 @@ async function selftest() {
     return { status, ...judged('tests/t-wait.mjs', td, judge) };
   };
   try {
+    pure({ ok, caught, root, traces, ignore, STORE, ENV, edit, base });
+    if (!HOOKS_OK) {
+      /* CI's Node 20: no module.registerHooks, so an import is never seen. The tracer says so and nothing is kept; the arms below run on
+         the PCs that run guards-for (Node 26), where tools/guards-for.local.mjs --run proves this file as a release does. */
+      const f = run('tests/t-import.mjs');
+      ok(f.status === 0 && !f.kept && /without module\.registerHooks/.test(f.why || ''), `FAIL-SAFE: on ${process.version} a traced green is never kept (${f.why})`);
+      console.log(`  skipped  the traced arms and the tracer's mutants: they need module.registerHooks (Node 22.15+), and this is ${process.version}`);
+      return finish();
+    }
     const a = run('tests/t-import.mjs');
     ok(a.status === 0 && a.kept && hit('tests/t-import.mjs'), 'a green is kept and found while nothing it read changed');
     ok(a.reads.some(([k, p]) => k === 'f' && p === '@/src/core/rule.js'), 'the trace holds a file two imports below the test (deep.js > rule.js)');
@@ -351,14 +420,6 @@ async function selftest() {
     run('tests/t-import.mjs');
     ok(edit('tests/t-import.mjs', `${PLANT['tests/t-import.mjs']}// x\n`, () => !hit('tests/t-import.mjs')) && hit('tests/t-import.mjs'),
       'STALE: a byte in the test itself is a run, and the green answers again once the bytes are back');
-    /* the key */
-    const k0 = verdictKey(['tests/t-import.mjs'], { root, env: ENV });
-    ok(verdictKey(['tests/t-import.mjs', '--mutate'], { root, env: ENV }) !== k0, 'KEY: a different command is a different key');
-    ok(verdictKey(['tests/t-import.mjs'], { root, env: { HR_SOME_SWITCH: '1' } }) !== k0, 'KEY: an HR_* switch is part of the key');
-    ok(verdictKey(['tests/t-import.mjs'], { root, env: { HR_BROWSER_WS: 'ws://x', [TRACE_ENV]: 'y', HR_VERDICT_CACHE: '1', HR_PGLITE_CACHE_DIR: 'z' } }) === k0,
-      'KEY: the mechanism\'s own switches are not (trace dir, shared browser, cache dirs)');
-    ok(verdictKey(['tests/t-import.mjs'], { root, env: ENV, now: Date.now() + 864e5 }) !== k0, 'KEY: tomorrow (UTC) is another key: no green outlives its date');
-    ok(edit('package-lock.json', '{"x":1}\n', () => verdictKey(['tests/t-import.mjs'], { root, env: ENV }) !== k0), 'KEY: the lockfile is part of the key');
     /* never kept */
     const g = run('tests/t-git.mjs');
     ok(!g.kept && /^started .*git/.test(g.why || ''), `NEVER KEPT: a run that started git, whose reads are not seen (${g.why})`);
@@ -367,23 +428,8 @@ async function selftest() {
     ok(!w.kept && /^wrote @\/src\/data\/out\.txt/.test(w.why || ''), `NEVER KEPT: a run that wrote inside the repo (${w.why})`);
     const r = run('tests/t-red.mjs');
     ok(r.status === 1 && !r.kept && !hit('tests/t-red.mjs'), 'NEVER KEPT: a red');
-    ok(record('k', { test: 't', status: 1, ms: 1, reads: [['f', '@/x', 'y']] }, { root, dir: STORE, env: ENV }) === false
-      && record('k', { test: 't', status: 0, ms: 1, reads: [] }, { root, dir: STORE, env: ENV }) === false, 'NEVER KEPT: record() refuses a red, and a green with no reads');
     const s = await sibling();
     ok(s.status === 0 && /rows\.json changed while it ran/.test(s.why || ''), `NEVER KEPT: a green that read a file a sibling test was rewriting (${s.why})`);
-    const T = (lines) => judgeTrace({ lines: [`f\t${join(root, 'tests', 'x.mjs')}`, ...lines], threads: 1 }, { root, traceDir: traces, entry: 'tests/x.mjs', fp: () => 'z', ignore });
-    ok(judgeTrace({ lines: [], threads: 0 }, { root, traceDir: traces, entry: 'tests/x.mjs', ignore }).why === 'no trace (the preload never ran)', 'NEVER KEPT: no trace at all');
-    ok(/incomplete/.test(judgeTrace({ lines: [`f\t${join(root, 'src/core/rule.js')}`], threads: 1 }, { root, traceDir: traces, entry: 'tests/x.mjs', ignore }).why || ''),
-      'NEVER KEPT: a trace that never read the test itself');
-    ok(/socket/.test(T(['n\texample.com']).why || ''), 'NEVER KEPT: a socket off this machine');
-    ok(!T(['x\tgit\trev-parse --git-common-dir']).why && !T(['x\tgit rev-parse --path-format=absolute --git-common-dir\t']).why && /^started/.test(T(['x\tgit\trev-parse HEAD']).why || ''),
-      'git\'s location queries (rev-parse --git-common-dir) read no content and are kept; rev-parse HEAD is not');
-    ok(!T(['x\ttaskkill\t/pid 41052 /T /F']).why && !T(['x\tC:\\Windows\\System32\\taskkill.exe\t/pid 7 /T /F']).why && /^started/.test(T(['x\ttaskkiller.exe\t/x']).why || ''),
-      'taskkill (how Playwright closes Chromium on Windows) reads nothing and is kept; a program merely named like it is not');
-    ok(T([`f\t${join(root, 'node_modules', '@scope', 'pkg', 'lib', 'x.js')}\tabc`]).reads.some(([k, p]) => k === 'p' && p === '@/node_modules/@scope/pkg'),
-      'a file inside an installed package reads as that package\'s name@version');
-    ok(lookup(verdictKey(['tests/t-import.mjs'], { root, env: ENV }), { root, dir: STORE, env: { HR_VERDICT_CACHE: '0' } }) === null && hit('tests/t-import.mjs'),
-      'HR_VERDICT_CACHE=0 never answers from the store');
 
     /* MUTANTS. The tracer's arms, each removed in a copy of read-trace.mjs: the named case must then let a stale green (or an unseen run) through. */
     for (const [label, from, to, name] of TRACER_MUTANTS) {
@@ -408,29 +454,14 @@ async function selftest() {
       writeFileSync(preload, tracerSrc.replace(from, ''));
       caught(n === 1 && busy(preload) < 1000, 'the CPU is read only at exit (a killed child\'s is lost)');
     }
-    /* the judge's arms */
-    for (const [label, judge, test] of [
-      ['a write inside the repo is ignored', (t, o) => judgeTrace({ ...t, lines: t.lines.filter((l) => !l.startsWith('w\t')) }, o), 'tests/t-write.mjs'],
-      ['a program that is not node is ignored', (t, o) => judgeTrace({ ...t, lines: t.lines.filter((l) => !l.startsWith('x\t')) }, o), 'tests/t-git.mjs'],
-    ]) {
-      const kept = run(test, { judge, dir: join(base, `jm-${++tick}`) }).kept;
-      rmSync(join(root, 'src/data/out.txt'), { force: true });
-      caught(kept, label);
-    }
-    const unhashed = await sibling(REAL, (t, o) => judgeTrace({ ...t, lines: t.lines.map((l) => l.split('\t').slice(0, 2).join('\t')) }, o));
-    caught(unhashed.status === 0 && !unhashed.why, 'a read-time hash is not compared with the file at the end');
-    /* the fingerprints' arms */
-    for (const [label, fp, name] of [
-      ['a listing is not fingerprinted', (k, p) => (k === 'd' ? 'same' : fingerprint(k, p)), 'dir'],
-      ['a copied tree is fingerprinted by its top listing only', (k, p) => (k === 'r' ? fingerprint('d', p) : fingerprint(k, p)), 'tree'],
-      ['existence is not fingerprinted', (k, p) => (k === 'e' ? 'same' : fingerprint(k, p)), 'exists'],
-      ['a file is fingerprinted by its size', (k, p) => (k === 'f' ? (() => { try { return String(statSync(p).size); } catch { return 'missing'; } })() : fingerprint(k, p)), 'path'],
-    ]) caught(stale(name, { fp, dir: join(base, `fm-${++tick}`) }), label);
   } finally {
     rmSync(base, { recursive: true, force: true });
   }
-  console.log(fails.length ? `test-verdicts --selftest FAILED: ${fails.length}` : 'test-verdicts --selftest: every planted stale input re-runs, nothing unseen is kept, every mutant caught');
-  return fails.length ? 1 : 0;
+  return finish();
+  function finish() {
+    console.log(fails.length ? `test-verdicts --selftest FAILED: ${fails.length}` : `test-verdicts --selftest: every planted stale input re-runs, nothing unseen is kept, every mutant caught${HOOKS_OK ? '' : ' (the arms this Node can run)'}`);
+    return fails.length ? 1 : 0;
+  }
 }
 
 if (isMain(import.meta.url)) {

@@ -56,7 +56,7 @@ import { fileURLToPath } from 'node:url';
 import { changedFiles, guardSources, touchedBy, importsOf } from './lib/guard-deps.mjs';
 import { runPool, runNode, needsOf, defaultJobs } from './lib/test-pool.mjs';
 import { verdictKey, lookup, record, judgeTrace, readTraceDir, memoFp, enabled as cacheOn, readProfile, writeProfile, storeDir } from './lib/test-verdicts.mjs';
-import { tracedEnv } from './lib/read-trace.mjs';
+import { tracedEnv, HOOKS_OK } from './lib/read-trace.mjs';
 import { harnessGraph, harnessPicks, readHarness, isFixture } from './lib/harness-deps.mjs';
 import { importsOf as moduleImports } from '../tests/layering.mjs';
 import { isMain } from '../tests/_is-main.mjs';
@@ -594,7 +594,7 @@ export async function runPlain(runs, { root, jobs, cache = 'on', where = '?', lo
   const spent = items.reduce((s, it) => s + (results.get(it.name).ms || 0), 0);
   summary.push(`  ${items.length} ran, ${jobs} at a time (${Math.round(spent / 1000)} s of test time in ${Math.round((Date.now() - t0) / 1000)} s)`
     + (cache === 'on' ? `; ${hits.length} reused (cached; --no-cache runs them); ${kept} green(s) kept`
-      : cache === 'refresh' ? `; none reused (--no-cache); ${kept} green(s) kept` : '; no cache (HR_VERDICT_CACHE=0)'));
+      : cache === 'refresh' ? `; none reused (--no-cache); ${kept} green(s) kept` : '; no cache'));
   if (notKept.length) summary.push(`  greens not kept, so they run every time: ${notKept.slice(0, 6).join('; ')}${notKept.length > 6 ? `; +${notKept.length - 6} more` : ''}`);
   return { red, summary, results, hits };
 }
@@ -629,7 +629,8 @@ async function main(args) {
   const runs = list.map(([t]) => [t]).concat(site ? [site] : []);
   const jobs = jobsArg(args);
   if (jobs === null) { console.error('guards-for: --jobs wants a whole number of 1 or more'); return 2; }
-  const cache = !cacheOn() ? 'off' : args.includes('--no-cache') ? 'refresh' : 'on';
+  const cache = !cacheOn() || !HOOKS_OK ? 'off' : args.includes('--no-cache') ? 'refresh' : 'on';
+  if (cacheOn() && !HOOKS_OK) console.log(`guards-for: the cache needs Node 22.15+ (module.registerHooks) to see imports; this is ${process.version}, so nothing is reused or kept`);
   const where = git(['rev-parse', '--abbrev-ref', 'HEAD']) || basename(process.cwd());
   const plain = await runPlain(runs, { root: process.cwd(), jobs, cache, where });
   const red = plain.red;

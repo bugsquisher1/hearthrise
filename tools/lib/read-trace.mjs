@@ -26,6 +26,10 @@ import { resolve, basename, join } from 'node:path';
 import { threadId } from 'node:worker_threads';
 
 export const TRACE_ENV = 'HR_READ_TRACE';
+/* Module loads are seen only through module.registerHooks (Node 22.15+; the PCs that run guards-for are on 26). Without it the trace
+   cannot see an import, so every run says so and nothing is kept (guards-for turns its cache off). CI's Node 20 is the case;
+   HR_READ_TRACE_HOOKS=0 plays it on a newer Node (the selftest's own check of that path). */
+export const HOOKS_OK = typeof module.registerHooks === 'function' && process.env.HR_READ_TRACE_HOOKS !== '0';
 export const SELF_URL = pathToFileURL(fileURLToPath(import.meta.url)).href;
 /** NODE_OPTIONS with this preload added once (a test's own NODE_OPTIONS kept). Pure. */
 export const withPreload = (opts = '') => (String(opts).includes(SELF_URL) ? String(opts) : `${opts ? `${opts} ` : ''}--import=${SELF_URL}`);
@@ -142,6 +146,7 @@ function install(dir) {
 
   /* module loads (import and require): the bytes the loader got */
   try {
+    if (!HOOKS_OK) throw new Error('no hooks');
     module.registerHooks({
       load(url, context, next) {
         const r = next(url, context);
@@ -149,7 +154,7 @@ function install(dir) {
         return r;
       },
     });
-  } catch { put('x\tregisterHooks\tunavailable'); }
+  } catch { put(`x\tnode ${process.version}\twithout module.registerHooks (Node 22.15+) an import is not seen`); }
 
   /* programs: node children carry the trace; anything else is named */
   const startOf = (shell, always) => (orig) => function (file, ...rest) {

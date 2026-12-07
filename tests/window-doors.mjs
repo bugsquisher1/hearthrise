@@ -84,7 +84,7 @@ const inTown = (e) => { e.hunt = null; e.state = Object.assign({}, e.state, { ac
 /* one room-less home with a chest it can build, as the server sends it (the shape tests/house-window.mjs pins) */
 const withHome = (e) => {
   inTown(e);
-  e.home = { tier: 1, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, gold: 400, items: { normal_log: 30 }, need: 0, owned: true }], rooms: [] };
+  e.home = { tier: 1, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, gold: 400, items: { normal_log: 30 }, need: 0, owned: true }], rooms: [] };
   e.depot = { used: 54, cap: 120, base: 100, tier: 1, chests: [{ chest: 'thicketwood_chest', name: 'Thicketwood Chest', stacks: 30, tier: 1, gold: 3000, items: { normal_log: 10 }, built: false }],
     next: { chest: 'thicketwood_chest', name: 'Thicketwood Chest', stacks: 30, tier: 1, gold: 3000, items: { normal_log: 10 }, can_build: true, why: null } };
 };

@@ -998,7 +998,7 @@ async function mutate() {
   });
   /* C12d — a price asks only what its own gate reaches (the bench cut's walk-through: 09-crafting 4.18 call 6) */
   const cost = (id, item) => () => { const o = offerOf(id), was = o.cost; o.cost = [...was, { kind: 'item', id: item, amount: 1 }]; return { restore: () => { o.cost = was; } }; };
-  run('the Farmstead asks for Oak Logs again (band 1 at a band 0 gate)', 'C12d the Fieldworth Farmstead\'s deed asks for oak_log', cost('property.farmstead', 'oak_log'));
+  run('the Farmstead asks for Oak Logs again (band 1 at a band 0 gate)', 'C12d the Farmstead\'s deed asks for oak_log', cost('property.farmstead', 'oak_log'));
   run('the first Kitchen asks for Iron Bars again', 'C12d Kitchen — Hearthstone asks for iron_bar', cost('room.kitchen.1', 'iron_bar'));
   run('a room\'s second rung asks two bands past its gate', 'C12d Kitchen — Iron Stove asks for willow_plank', cost('room.kitchen.2', 'willow_plank'));
   run('a chest asks past its gate', 'C12d the Millrace Crate asks for oak_plank', () => { CHESTS_PLANT = STORAGE_CHESTS.map((c, i) => (i ? c : { ...c, cost: { ...c.cost, oak_plank: 1 } })); return { restore: () => { CHESTS_PLANT = null; } }; });

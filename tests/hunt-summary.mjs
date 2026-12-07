@@ -1089,9 +1089,9 @@ async function runTests(M) {
       bag: [], bank: [], chests: null, bagGrow: null, slot: null, refill: null }, over || {}));
     const see = (b) => b && [b.kind, b.title, b.words, b.place];
     const room = (r, name, opens) => ({ room: r, name, level: 0, rungs: 5, opens, rungName: null, next: null });
-    const deedHome = (owned) => ({ tier: owned ? 1 : 0, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, need: 0, owned, gold: 400, items: [] }],
+    const deedHome = (owned) => ({ tier: owned ? 1 : 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned, gold: 400, items: [] }],
       rooms: [room('kitchen', 'Kitchen', 1), room('garden', 'Garden', 1), room('forge', 'Forge', 2)] });
-    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next buy: Hearthside Homestead (400 gp)', 'Opens Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
+    eq(see(shelf({ home: deedHome(false) })), ['deed', 'Next buy: House (400 gp)', 'Opens Kitchen and Garden', { kind: 'house' }], 'the House\'s next property rung, and the rooms it opens');
     const grow = { cap: 40, rung: 0, max: 10, next: { offer: 'bag.r1', gold: 1000, adds: 10 } };
     const bagRow = shelf({ bagGrow: grow });
     eq(see(bagRow), ['bag', 'Next buy: Bag space (1,000 gp)', '+10 bag spaces', { kind: 'storage' }], 'the bag\'s next rung');
@@ -1122,9 +1122,9 @@ async function runTests(M) {
     /* A FIND NEVER HIDES WHAT GOLD BUYS NOW (12-targets 22.9; QA pass 13: "Iron Gauntlets, Mosslight" from 15 to 30 and no House ever named), and the deed the purse
        covers is named with the materials it waits on, ahead of a find and behind what can be bought this minute; a refill is behind a find */
     const noGloves = { ...tank }; delete noGloves.gloves;
-    const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'Hearthside Homestead', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
+    const short = { tier: 0, tiers: [{ offer: 'property.homestead', name: 'House', tier: 1, need: 0, owned: false, gold: 400, items: [{ id: 'copper_ore', qty: 20 }, { id: 'normal_log', qty: 30 }] }], rooms: [room('garden', 'Garden', 1)] };
     eq(shelf({ equipment: noGloves }).kind, 'find', 'nothing to buy: the find');
-    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: Hearthside Homestead (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
+    eq(see(shelf({ equipment: noGloves, home: short })), ['deed', 'Next buy: House (400 gp)', 'Needs Copper Ore 20 and Normal Log 30', { kind: 'house' }], 'the deed the purse covers, its materials said');
     eq(shelf({ equipment: noGloves, home: short, bagGrow: grow }).kind, 'bag', 'what can be bought now stands first');
     eq(shelf({ equipment: noGloves, home: short, purse: 300 }).kind, 'find', 'a deed past the purse: the find');
     eq(shelf({ home: short, purse: 300 }).words, 'Needs Copper Ore 20 and Normal Log 30 · Need 100 gp more', 'and with no find, the nearest, all it needs');

@@ -524,6 +524,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135019,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "lane/hunt-atmosphere: the hunt renderer's telegraphs, aims, chips and ground air (hunt-atmos.js, combat-juice.js) ride compose.js and the canvas backend; tokens.css gained 12 world tones"
       }
     ],
     "town": [
@@ -1686,6 +1694,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 808956,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/hunt-atmosphere: the hunt renderer's telegraphs, aims, chips and ground air (hunt-atmos.js, combat-juice.js) ride compose.js and the canvas backend; tokens.css gained 12 world tones"
       }
     ]
   }

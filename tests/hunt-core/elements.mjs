@@ -176,7 +176,7 @@ const mutants = [
   { name: 'a status may deal any word', case: 'unknown-element-refused',
     edits: [['src/data/statuses.js', 'if (row.heals === undefined && row.damageType !== PHYSICAL && !isElement(row.damageType))', 'if (row.heals === undefined && typeof row.damageType !== \'string\')']] },
   { name: 'a hit effect keyed by an old name', case: 'one-vocabulary',
-    edits: [['src/data/hunt-vfx.js', "element: Object.freeze({ ember: 'fx_flame_volley_puff',", "element: Object.freeze({ fire: 'fx_flame_volley_puff',"]] },
+    edits: [['src/data/hunt-vfx.js', "element: Object.freeze({ ember: 'fx_hit_fire',", "element: Object.freeze({ fire: 'fx_hit_fire',"]] },
   { name: 'a second ELEMENTS list', case: 'one-vocabulary',
     edits: [['src/data/monster-classes.js', "import { ELEMENTS, elementProfileProblems } from './elements.js", "const ELEMENTS = Object.freeze(['ember', 'frost', 'poison']);\nimport { elementProfileProblems } from './elements.js"]] },
   { name: 'resist pays nothing', case: 'resist-in-hurt',

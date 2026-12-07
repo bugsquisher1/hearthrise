@@ -230,7 +230,7 @@ async function stubServer(page, o) {
     if (o.down) return r.abort();
     if (o.loadDown && (url.endsWith('/rpc/hr_load') || url.endsWith('/rpc/hr_boot'))) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
     if (o.puts && url.endsWith('/rpc/hr_put_client_state')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
-    if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
+    if (o.revoked) { o.dead++; (o.deadNames || (o.deadNames = [])).push(url.split('?')[0].split('/').pop()); return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
     if (o.heroes) {   // a stateful account: { slot: name } heroes; hr_create_hero adds one, named (or names an `unnamed` one)
       const name = url.split('?')[0].split('/').pop();
@@ -1535,7 +1535,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const out = await wait(page, () => document.querySelector('form[data-auth="sign-in"]') && /You were signed out\. Sign in again\./.test(document.body.innerText));
       if (!out) fails.push('B-10 a refused refresh did not land on sign-in with "You were signed out. Sign in again."');
       await page.waitForTimeout(1500);
-      if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls');
+      if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls: ' + JSON.stringify(o.deadNames || []));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k === 'hr-auth' || k === 'hr-tab-id'));
       if (out && left.length) fails.push('B-10 session copies left after the session ended: ' + left.join(', '));
       await ctx.close();

@@ -48,6 +48,8 @@ export class JoinGate {
   constructor() { this._phase = 'live'; this._owed = new Set(); }
   hold() { this._phase = 'held'; }
   reading() { this._phase = 'reading'; }
+  /** Joins are held or owed (a start read is coming or out). */
+  waiting() { return this._phase !== 'live'; }
   open() { this._phase = 'live'; const owed = Array.from(this._owed); this._owed.clear(); for (const fn of owed) fn(); }
   /** The join callback `fn` behind the gate. */
   wrap(fn) { return () => { if (this._phase === 'held') return; if (this._phase === 'reading') { this._owed.add(fn); return; } fn(); }; }
@@ -129,11 +131,11 @@ export class SocialSession {
     const view = this._slot();
     const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;
     const snap = boot ? boot.parts : {};
-    if (!this._subscribed) { this._gate.hold(); this._subscribe(); }
-    this._gate.reading();
+    /* a page that did not join first: each join catches up as it lands, as ever (the gate stays live) */
+    if (!this._subscribed) this._subscribe();
     if (boot && snap.poll && snap.poll.ok === true) this._stamped = new Set(boot.slots || []);
     const reads = [this.chat.start(snap.chat ? { slot: view, chat: snap.chat } : null), this.whispers.load(snap.whispers, this._gate), this._presence(snap.poll)];
-    Promise.all(reads.map((r) => Promise.resolve(r).catch(() => false))).then(() => { if (!this._dead) this._gate.open(); });
+    if (this._gate.waiting()) Promise.all(reads.map((r) => Promise.resolve(r).catch(() => false))).then(() => { if (!this._dead) this._gate.open(); });
     /* A HERO THAT OPENS IS STAMPED OPEN NOW, not at the next poll (QA pass 9 shot 42). The server pushes a hero's frames and nudges only while its
        character_presence stamp is fresh (hr_frame_wanted), and the poll above names only who is open already: after a reload, a recruit or a Play
        the others had no stamp for up to friendsPollMs, so a hunt that ended in that gap told them nothing and, home and idle, nothing ever would

@@ -2440,7 +2440,7 @@ const mutants = [
   { name: 'the what-next line never sees the land (no farm hint)', case: 'tutorial-launcher-card',
     edits: [['src/session/tutorial-sections.js', 'land: landOf(cs),', 'land: null,']] },
   { name: 'ready crops on the land are never named', case: 'tutorial-launcher-card',
-    edits: [['src/data/hunt-tutorial.js', '  if (land && land.ready) {', '  if (false) {']] },
+    edits: [['src/data/hunt-tutorial.js', "  if (land && land.ready && windowShown(facts, 'farm')) {", '  if (false) {']] },
   { name: 'the coach stamps the Farm window\'s countdown clock', case: 'tutorial-launcher-card',
     edits: [['src/session/farm-sections.js', '  return parse(read(cs, \'farm_land\'));\n', '  return farmLandOf(cs, 0);\n']] },
   { name: 'nothing to aim at after the guide (no what-next line)', case: 'tutorial-launcher-card',

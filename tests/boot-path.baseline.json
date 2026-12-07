@@ -1750,6 +1750,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "merge of lane/ux-next-step (Bring all, party seats on recruit) with lane/ux-reveal (path-sections), +0.4 KB gzip"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 811941,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/ux-next-step: the coach reads path-sections (no card for a hidden window), +0.1 KB gzip"
       }
     ]
   }

@@ -980,7 +980,7 @@ const cases = {
         if (!named || named.unlock || M.abilities.partyOnly(named, K.role)) return set + ': a lone Level 1 hero is offered ' + (named && named.n) + ', which it cannot cast (unlock ' + (named && named.unlock) + ', party ' + JSON.stringify(named && named.party) + ')';
         /* the same hero in a party with Melee 12 may be offered the party spell its weapon lists first */
         if (set === 'tank') {
-          const party = { ...offered.facts, inParty: true, skillXp: { ...offered.facts.skillXp, melee: M.xp.skillXpForLevel('melee', 12) } };
+          const party = { ...offered.facts, inParty: true, visited: new Set([...(offered.facts.visited || []), 'millrace_sewer']), skillXp: { ...offered.facts.skillXp, melee: M.xp.skillXpForLevel('melee', 12) } };
           const pc = M.tut.cardFor(M.tut.currentCard(party), party);
           if (!(pc && pc.id === 'first_spell' && pc.hooks.some((h) => h.includes('data-id="frost_slam"')))) return 'tank: in a party at Melee 12 the offer is ' + JSON.stringify(pc && [pc.id, pc.hooks]) + ', want Frost Slam';
         }
@@ -1549,8 +1549,12 @@ const cases = {
     if (!ground) return 'no open ground is on the scale';
     const L = ground.band[0];
     /* back from the first hunt on the scale (12-targets 24.5: the card waits for the Risk to have meant something in the hunt's bar) */
-    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']), visited: new Set([...four.visited, ground.id]),
+    const deep = (more) => ({ ...four, levelXp: M.xp.charXpForLevel(L), charLevel: L, partied: true, read: new Set([...four.read, 'go_below', 'tamsins_task']), visited: new Set([...four.visited, ground.id, 'millrace_sewer']),
       danger: { risk: null, held: {}, playing: null }, ...(more || {}) });
+    /* THE SEWER FIRST (lane/ux-next-step, 8b.1 finding 1): a four just gathered, never below yet, is sent there before the Risk and before Sell junk */
+    const fresh = { ...deep(), visited: new Set([...four.visited, ground.id].filter((h) => h !== 'millrace_sewer')), sellable: 4 };
+    const below = M.tut.currentCard(fresh);
+    if (!below || below.id !== 'go_below') return 'a four just gathered in town is shown ' + (below && below.id) + ', want Into the sewer, together';
     const pick = M.tut.currentCard(deep());
     const ps = pick && M.tut.cardFor(pick, deep());
     if (!ps || ps.id !== 'risk_pick' || ps.text !== 'Hunts → ' + ground.name + ' → Risk' || ps.textIn !== 'Steady is set · Bold pays more and can die') return 'at Level ' + L + ' the Risk card reads ' + JSON.stringify(ps && [ps.id, ps.text, ps.textIn]);

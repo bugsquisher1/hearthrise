@@ -406,6 +406,12 @@ export const HUNT_TUTORIAL = Object.freeze([
     'Hunts → Bring all',
     'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
       inWindow: 'Press Bring all', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
+  /* A PARTY GOES BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): the Sewer opens at the Thicket's floor and a four there earns
+     about 1.6x the same heroes alone in the Thicket. A party card, so never on a solo hero's way. RIGHT AFTER THE PARTY IS MADE (02-architecture 8b.1
+     finding 1, lane/ux-next-step): played, "Sell junk" stood between the recruit press and the best hunt of the hour; the end card's Back in town keeps it. */
+  step('go_below', 'Into the sewer, together',
+    'Hunts → The Sewer → Enter with party',
+    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5), when "Risk Steady" has meant something in the
@@ -532,12 +538,6 @@ export const HUNT_TUTORIAL = Object.freeze([
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
     'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
       inWindow: 'Press Jobs, then Start on Cook Shrimp' }),
-  /* A PARTY GOES BELOW BEFORE THE WOLVES (lane/d-party-pace; Tyler 2026-11-18 "Yes, open at 5"): the Sewer opens at the Thicket's floor and a four there earns
-     about 1.6x the same heroes alone in the Thicket, so a hero in a party at 5 meets this card where a hero alone meets Tamsin's wolves (a party card is never on a
-     solo hero's way). Hunting the Sewer is past the Thicket on the road, so the wolves' cards behind it pass by. */
-  step('go_below', 'Into the sewer, together',
-    'Hunts → The Sewer → Enter with party',
-    'hunt_picker', { kind: 'enter', hunt: 'millrace_sewer' }, { party: true }),
   step('tamsins_task', 'Tamsin\'s next task',
     TAMSIN_WAY,
     'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),

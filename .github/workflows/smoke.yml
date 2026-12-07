@@ -6991,6 +6991,12 @@ jobs:
         run: |
           node tests/hunt-restock-race.mjs
           node tools/mutant-gate.mjs node tests/hunt-restock-race.mjs --mutate
+      # tests/hunt-equip-race.mjs
+      - name: Hunt equip races - a piece moves once, never twice, never lost (PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/hunt-equip-race.mjs
+          node tools/mutant-gate.mjs node tests/hunt-equip-race.mjs --mutate
       # tests/time-offer-race.mjs
       - name: Block card again races - two answers at once, one lands (PostgreSQL 17)
         if: ${{ !cancelled() }}

@@ -139,6 +139,17 @@
 //              CARRY-HORIZON (1129-carry-horizon.sql): the carried units wait on a pending line and land at the seed horizon, so
 //              no window starting before it eats one, and a carry racing the end comes home off that line.
 //   CARRY-IN-IDEM  a second apply of 2027-02-21-hunt-carry-in.sql is byte-identical (bodies, grants, baseline row).
+//   HUNT-EQUIP an upgrade put on in a hunt (Tyler 2026-12-06; 1175-hunt-equip.sql hr_hunt_equip): a sword for the worn sword and a heavy
+//              helm into the empty slot leave the bag at the press and go on at the seed horizon, the browser closed and the hunt viewed
+//              (the same rows): every window short of it reads and plays the old set and stops there, every one from it the new. A bow
+//              for the sword (another type) and a take-off alone are refused, moving nothing. A press between a read and its commit
+//              lands nothing early; one key moves once; a slot on its way takes no second piece; an end first brings the piece home.
+//              The bag's own lines (src/shell/gear-gate.js huntSwapRefusal) answer every rule as the server does (a parity matrix).
+//   HUNT-EQUIP-SEC what the hunt's swap rules protect, measured on it (Security review of S-83): a whole plate set pressed 8 s and 2 s before
+//              a death the seeds showed still dies there and comes home whole, both doors (CONTROL: the plate worn from that instant lives);
+//              a worn Rare replaced in a hunt goes back to the free pieces and its base never reaches the bag; a two-handed bow on its way
+//              takes no shield after it. Mutants: lands at the press, the rules blind to the pieces on their way, the Rare's base to the
+//              bag, the Rare left worn.
 //   CARRY-HORIZON  a death the viewer's seeds showed cannot be dodged by a carry (Security 2026-12-04 C-1, part-c-probes/p06): on one
 //              set of dice a Bold hero dies at D; 40 Cooked Shark carried 2 s before D still die at D, end `died`, eat no carried
 //              shark and come home whole, with the browser closed and the hunt viewed. Mutants: the landing ignores lands_at; lands_at = now().
@@ -2761,6 +2772,324 @@ const DB_ARMS = {
     if (!before || !before.baseline) return [`CONTROL: the replay holds no hr_hunt_restock baseline row: ${JSON.stringify(before)}`];
     return canon(after) === canon(before) ? [] : [`a second apply moved ${firstDiff(canon(before), canon(after))}`];
   }),
+  /* HUNT-EQUIP (1175-hunt-equip.sql; Tyler 2026-12-06): A HUNTING HERO PUTS ON AN UPGRADE FROM ITS BAG, armor freely and the weapon only for
+     one of its type, and the engine plays it from the seed horizon on both doors. */
+  'HUNT-EQUIP': async (db, M) => {
+    const problems = [];
+    const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const exec = makeExec(db);
+    const BAG = { cooked_shrimp: 60, iron_sword: 1, bronze_helm: 1, practice_bow: 1, practice_shield: 1, apprentice_body: 1, practice_crossbow: 1,
+      practice_hatchets: 1, bronze_rimmed_shield: 1, practice_wand: 1, practice_staff: 1, practice_spellbook: 1 };
+    const wearing = (set) => async () => {
+      await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
+      for (const [k, v] of Object.entries(set)) await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
+    };
+    const SWORD = { weapon: 'practice_sword', body: 'bronze_platebody' };
+    const HERO = (set, o = {}) => ({ ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: BAG, ...o, beforeEnter: wearing(set) });
+    const press = async (ops, key) => {
+      await asUser(db, UID);
+      try { return await one(db, 'select public.hr_hunt_equip(0, $1::jsonb, $2::uuid)', [JSON.stringify(ops), key || idem()]); }
+      finally { await db.query(`select set_config('request.jwt.claim.sub', '', true)`); }
+    };
+    const worn = async () => (await one(db, `select coalesce(jsonb_object_agg(equip_slot, item_id), '{}'::jsonb) from public.player_equipment where user_id = $1 and slot = 0`, [UID])) || {};
+    const held = async (id) => Number(await one(db, 'select coalesce((select qty from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2), 0)::int', [UID, id]));
+    const pend = async (sid) => q(db, `select equip_slot, item_id, floor(extract(epoch from lands_at) * 1000)::bigint as at from public.hunt_equip_pending where session_id = $1 order by equip_slot`, [sid]);
+    const settledTo = async (sid) => Number(await one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_sessions where id = $1', [sid]));
+    const units = async (id) => Number(await one(db, `select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2)
+        + (select count(*) from public.player_equipment where user_id = $1 and slot = 0 and item_id = $2)
+        + (select count(*) from public.hunt_equip_pending where user_id = $1 and slot = 0 and item_id = $2)`, [UID, id]));
+    const equipRows = async () => q(db, `select intent, meta->'ops' as ops from public.player_ledger where user_id = $1 and kind = 'equip' order by id`, [UID]);
+    const settleAt = async (door, t) => { await pinNow(t); return M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: t, ...door }); };
+
+    /* (1) BOTH PATHS: a sword for a sword and a heavy helm into the empty slot, pressed at +30 s. They leave the bag at the press and go on at
+       the seed horizon: every window that ends short of it leaves the old sword on, the window that reaches it is cut there (the carry cut),
+       and from it on the worn set (the engine's input) is the new one. The browser closed and the hunt viewed write the same rows. */
+    const doors = {
+      closed: { door: { mode: 'tick' }, before: [10000, 20000, 30000], after: [40000, 50000, 60000, 70000, 80000, 100000, 120000] },
+      viewed: { door: { mode: 'settle', bucket: null, project: true, live: true }, before: [30000], after: [45678, 77777, 99999, 120000] },
+    };
+    const seen = {};
+    await inTx(db, async () => {
+      await pinNow(FROM);
+      const h = await hunter(db, M, HERO(SWORD));
+      await db.query('savepoint equip_paths');
+      for (const [path, d] of Object.entries(doors)) {
+        const door = d.door.mode === 'tick' ? { ...d.door, session: h.sid } : d.door;
+        let ok = true;
+        for (const t of d.before) {
+          const r = await settleAt(door, h.from + t);
+          if (!r || r.outcome !== 'paid') { problems.push(`${path}: the window to +${t} ms answered ${r && r.outcome}/${r && r.reason}`); ok = false; break; }
+        }
+        if (ok) {
+          await pinNow(h.from + 30000);
+          /* REFUSED: a bow for the sword (another weapon type), a take-off alone, the ammo slot; each moves nothing */
+          const bow = await press({ weapon: 'practice_bow' });
+          if (!bow || bow.error !== 'hunt_weapon_type' || bow.wears !== 'sword') problems.push(`${path}: a bow for the worn sword answered ${JSON.stringify(bow)}`);
+          const off = await press({ body: null });
+          if (!off || off.error !== 'hunt_take_off') problems.push(`${path}: taking the body off alone answered ${JSON.stringify(off)}`);
+          if ((await held('practice_bow')) !== 1 || (await pend(h.sid)).length || canon(await worn()) !== canon(SWORD) || (await equipRows()).length) {
+            problems.push(`${path}: a refused press moved something`);
+          }
+          const a = await press({ weapon: 'iron_sword', helmet: 'bronze_helm' });
+          const lines = await pend(h.sid);
+          const lands = lines.length ? Number(lines[0].at) : null;
+          if (!a || a.ok !== true || !a.equipment || a.equipment.weapon !== 'practice_sword' || (a.inventory && (a.inventory.iron_sword || a.inventory.bronze_helm))
+            || !a.hunt_equip || !Array.isArray(a.hunt_equip.pending) || a.hunt_equip.pending.length !== 2) {
+            problems.push(`${path}: the press answered ${JSON.stringify(a).slice(0, 300)}`);
+          }
+          if (lines.length !== 2 || !(lands >= h.from + 30000 + 32000) || lines.some((l) => Number(l.at) !== lands)) {
+            problems.push(`${path}: the pieces wait on ${JSON.stringify(lines)}, not two lines at the seed horizon (>= +62,000 ms)`);
+          }
+          /* EACH WINDOW AFTER THE PRESS: the engine input the tick reads at its instant (hunt-settle.js memberInput, the worn set as the
+             server holds it) plays the OLD sword and no helm while it starts short of the landing, and stops there (carryStopMs); from the
+             landing on it plays the new set. Then the window settles through the door. */
+          let landed = false, readFrom = false;
+          for (const t of d.after) {
+            await pinNow(h.from + t);
+            const plan = await M.HS.readHuntSettle({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t }, 'tick');
+            if (plan && !plan.answer && plan.members[0]) {
+              const e = plan.members[0].equipment || {};
+              if (plan.fromMs < lands && (!(plan.toMs <= lands) || e.weapon !== 'practice_sword' || e.helmet)) {
+                problems.push(`${path}: the window from ${plan.fromMs} (lands ${lands}) runs to ${plan.toMs} on ${JSON.stringify(e)}`);
+              }
+              if (plan.fromMs >= lands) {
+                readFrom = true;
+                if (e.weapon !== 'iron_sword' || e.helmet !== 'bronze_helm') problems.push(`${path}: the window from ${plan.fromMs}, past the landing, plays ${JSON.stringify(e)}`);
+              }
+            }
+            const r = await settleAt(door, h.from + t);
+            if (!r || r.outcome !== 'paid') { problems.push(`${path}: the window to +${t} ms answered ${r && r.outcome}/${r && r.reason}`); break; }
+            const to = await settledTo(h.sid), w = await worn();
+            if (to < lands && (w.weapon !== 'practice_sword' || w.helmet)) problems.push(`${path}: settled to ${to}, short of ${lands}, the hero wears ${JSON.stringify(w)}`);
+            if (to >= lands) {
+              if (w.weapon !== 'iron_sword' || w.helmet !== 'bronze_helm') problems.push(`${path}: settled to ${to}, past ${lands}, the hero wears ${JSON.stringify(w)}`);
+              landed = true;
+            }
+          }
+          if (!readFrom) problems.push(`${path}: CONTROL: no window was read from the landing on`);
+          if (!landed) problems.push(`${path}: no window reached the landing at ${lands}`);
+          const rows = await equipRows();
+          if ((await pend(h.sid)).length || (await held('practice_sword')) !== 1 || (await held('iron_sword')) || (await held('bronze_helm'))
+            || rows.map((r) => r.intent).join(',') !== 'hunt_equip,hunt_equip_land') {
+            problems.push(`${path}: after the landing the bag holds ${JSON.stringify({ old: await held('practice_sword'), sword: await held('iron_sword'), helm: await held('bronze_helm') })}, journal ${JSON.stringify(rows)}`);
+          }
+          for (const id of ['practice_sword', 'iron_sword', 'bronze_helm']) if ((await units(id)) !== 1) problems.push(`${path}: ${await units(id)} ${id} held, worn or on the way, not 1`);
+          seen[path] = { snap: await snapshot(db, h.sid), worn: await worn(), journal: rows.map((r) => r.ops) };
+        }
+        await db.query('rollback to savepoint equip_paths');
+      }
+    });
+    if (seen.closed && seen.viewed && canon(seen.closed) !== canon(seen.viewed)) {
+      problems.push(`a swap with the browser closed and with the hunt viewed wrote different rows ${firstDiff(canon(seen.closed), canon(seen.viewed))}`);
+    }
+
+    /* (2) A PRESS BETWEEN A SETTLE'S READ AND ITS COMMIT: the window was read on the old sword and commits after the press; it lands nothing
+       (its end is short of the seed horizon) and the pieces stay on their way. One key twice moves once; a slot on its way takes no second piece. */
+    await inTx(db, async () => {
+      await pinNow(FROM);
+      const h = await hunter(db, M, HERO(SWORD));
+      await settleAt({ mode: 'tick', session: h.sid }, h.from + 10000);
+      await pinNow(h.from + 20000);
+      const plan = await M.HS.readHuntSettle({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + 20000 }, 'tick');
+      if (!plan || plan.answer) { problems.push(`race: the read answered ${JSON.stringify(plan && plan.answer)}`); return; }
+      const p = await M.HS.proposeHuntSettle(plan, plan.toMs, 0);
+      const key = idem();
+      const a = await press({ weapon: 'iron_sword' }, key);
+      const a2 = await press({ weapon: 'iron_sword' }, key);
+      const again = await press({ weapon: 'iron_sword' });
+      const res = await M.HS.commitHuntSettle(exec, { ...p.commit, project: null });
+      if (!a || a.ok !== true || !a2 || a2.replayed !== true || !again || again.error !== 'equip_pending') {
+        problems.push(`race: the press answered ${JSON.stringify(a && a.ok)} / one key twice ${JSON.stringify(a2 && a2.replayed)} / a second piece ${JSON.stringify(again && again.error)}`);
+      }
+      if (!res || res.ok !== true) problems.push(`race: the commit after the press answered ${JSON.stringify(res).slice(0, 200)}`);
+      if ((await worn()).weapon !== 'practice_sword' || (await pend(h.sid)).length !== 1 || (await held('iron_sword')) !== 0) {
+        problems.push(`race: the commit landed the sword early: worn ${JSON.stringify(await worn())}, ${(await pend(h.sid)).length} on the way`);
+      }
+      if ((await equipRows()).length !== 1) problems.push(`race: one key twice journalled ${(await equipRows()).length} presses`);
+    });
+
+    /* (3) AN END FIRST: the hunt ends (its stamina, inside the window) before the piece's seed horizon; the piece comes home to the bag whole */
+    await inTx(db, async () => {
+      await pinNow(FROM);
+      const h = await hunter(db, M, { ...HERO(SWORD), stamina: 25000 });
+      await settleAt({ mode: 'tick', session: h.sid }, h.from + 10000);
+      await pinNow(h.from + 10000);
+      const a = await press({ helmet: 'bronze_helm' });
+      if (!a || a.ok !== true) { problems.push(`end first: the press answered ${JSON.stringify(a).slice(0, 200)}`); return; }
+      await settleAt({ mode: 'tick', session: h.sid }, h.from + 30000);
+      const s = await snapshot(db, h.sid);
+      if (s.session.end_reason !== 'stamina') problems.push(`end first: CONTROL: the hunt did not end on stamina (${s.session.end_reason})`);
+      if ((await pend(h.sid)).length || (await held('bronze_helm')) !== 1 || (await worn()).helmet || (await units('bronze_helm')) !== 1
+        || (await equipRows()).map((r) => r.intent).join(',') !== 'hunt_equip,hunt_equip_return') {
+        problems.push(`end first: the helm is ${JSON.stringify({ bag: await held('bronze_helm'), worn: (await worn()).helmet, on_way: (await pend(h.sid)).length })}, journal ${JSON.stringify(await equipRows())}`);
+      }
+      const late = await press({ helmet: 'bronze_helm' });
+      if (!late || late.error !== 'no_hunt') problems.push(`a press after the end answered ${JSON.stringify(late)}`);
+    });
+
+    /* (4) THE BAG'S LINES SAY WHAT THE SERVER ANSWERS (src/shell/gear-gate.js huntSwapRefusal, the client's mirror of the hunt's rules): every
+       case, on the real chain, the same code or both none. */
+    const { huntSwapRefusal } = await import(pathToFileURL(join(ROOT, 'src', 'shell', 'gear-gate.js')).href);
+    const CASES = [
+      [SWORD, { weapon: 'practice_bow' }], [SWORD, { shield: 'practice_shield' }], [SWORD, { body: 'apprentice_body' }], [SWORD, { body: null }],
+      [SWORD, { ammo: 'bronze_arrows' }], [SWORD, { helmet: 'bronze_helm' }], [SWORD, { weapon: 'iron_sword' }], [SWORD, { weapon: 'practice_sword' }],
+      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow', shield: null }],
+      [{ weapon: 'practice_crossbow', shield: 'practice_shield' }, { weapon: 'practice_bow' }],
+      [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'bronze_rimmed_shield' }],
+      [{ weapon: 'practice_sword', shield: 'practice_shield' }, { weapon: 'practice_hatchets', shield: null }],
+      [{ weapon: 'practice_sword', shield: 'practice_shield' }, { shield: 'practice_spellbook' }],
+      [{ weapon: 'practice_staff' }, { weapon: 'practice_wand' }],
+      [{ weapon: 'practice_wand', shield: 'practice_spellbook' }, { shield: 'bronze_rimmed_shield' }],
+      [{ weapon: 'practice_wand', body: 'apprentice_body' }, { body: 'bronze_platebody' }],
+    ];
+    for (const [set, ops] of CASES) {
+      await inTx(db, async () => {
+        await pinNow(FROM);
+        await hunter(db, M, HERO(set, { inv: { ...BAG, bronze_platebody: 1, practice_sword: 1 } }));
+        const server = await press(ops);
+        const client = huntSwapRefusal(set, ops, []);
+        const code = server && server.ok === true ? null : server && server.error;
+        if (code !== (client ? client.error : null)) problems.push(`parity: ${JSON.stringify(set)} + ${JSON.stringify(ops)}: the server ${JSON.stringify(code)}, the bag's line ${JSON.stringify(client)}`);
+      });
+    }
+    if (!CASES.some(([s, o]) => huntSwapRefusal(s, o, []) === null) || !CASES.some(([s, o]) => huntSwapRefusal(s, o, []) !== null)) problems.push('parity: CONTROL: the cases are all one verdict');
+    return problems;
+  },
+  /* HUNT-EQUIP-SEC (Security review of S-83, lane/sec-hunt-equip, 2026-12-06; 1175-hunt-equip.sql): WHAT THE RULES PROTECT, MEASURED ON IT.
+     (1) A DEATH THE SEEDS SHOWED IS NOT DODGED BY GEAR (CLAUDE.md §6): CARRY-HORIZON's dying Bold Level 5 (seed 3000) puts on a whole bronze
+     plate set (six heavy pieces into empty slots) 8 s and 2 s before its death D, the browser closed and the hunt viewed: it still dies at D,
+     the plate never goes on and the six come home whole (hunt_equip, hunt_equip_return). CONTROL, so the plate matters: the same set worn
+     from that instant (written by the fixture) and the hero lives past D. (2) A WORN RARE REPLACED IN A HUNT: a Trait piece (a Rare on a
+     bronze helm) worn in the helmet slot, an iron helm pressed over it: at the landing the Rare goes back to the account's free pieces, its
+     base never reaches the bag (hr_apply's PIECE-VERBS rule, 1072) and no unit is made; a plain copy of the Rare's base is no change.
+     (3) THE RULES READ THE PIECES ON THEIR WAY: a crossbow hero's two-handed bow on its way takes no shield after it (two_handed), so no
+     landing order can leave a two-handed weapon with an off-hand. */
+  'HUNT-EQUIP-SEC': async (db, M) => {
+    const problems = [];
+    const FROM = Date.UTC(2026, 9, 29, 12, 0, 0);
+    const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+    const exec = makeExec(db);
+    const press = async (ops) => {
+      await asUser(db, UID);
+      try { return await one(db, 'select public.hr_hunt_equip(0, $1::jsonb, $2::uuid)', [JSON.stringify(ops), idem()]); }
+      finally { await db.query(`select set_config('request.jwt.claim.sub', '', true)`); }
+    };
+    const worn = async () => (await one(db, `select coalesce(jsonb_object_agg(equip_slot, item_id), '{}'::jsonb) from public.player_equipment where user_id = $1 and slot = 0`, [UID])) || {};
+    const units = async (id) => Number(await one(db, `select (select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2)
+        + (select count(*) from public.player_equipment where user_id = $1 and slot = 0 and item_id = $2)
+        + (select count(*) from public.hunt_equip_pending where user_id = $1 and slot = 0 and item_id = $2)`, [UID, id]));
+    const journal = async () => (await q(db, `select intent from public.player_ledger where user_id = $1 and kind = 'equip' order by id`, [UID])).map((r) => r.intent).join(',');
+
+    /* (1) THE SEEN DEATH */
+    const SEED = 3000;
+    const eat = (id) => ({ action: { type: 'consume', id }, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: 70 }], join: 'and' });
+    const PLATE = { helmet: 'bronze_helm', body: 'bronze_platebody', pants: 'bronze_platelegs', boots: 'bronze_boots', gloves: 'bronze_gauntlets', belt: 'bronze_belt' };
+    const DYING = { deadly: true, level: 5, fromMs: FROM, gold: 1000000, inv: { cooked_shark: 200, ...Object.fromEntries(Object.values(PLATE).map((i) => [i, 1])) }, bag: [],
+      options: { supply_source: 'mine', on_empty: 'switch', gold_floor: 0, slots: [eat('cooked_shark'), eat('salted_shrimp')] } };
+    const DOORS = { closed: { mode: 'tick' }, viewed: { mode: 'settle', bucket: null, project: true, live: true } };
+    const cutsOf = (door, a, b) => {
+      const o = [];
+      if (door === 'closed') { for (let t = Math.ceil((a + 1) / 2000) * 2000; t <= b; t += 2000) o.push(t); return o; }
+      for (let t = a + 15731; t < b; t += 15731) o.push(t);
+      o.push(b);
+      return o;
+    };
+    const preOf = (door, p) => (door === 'closed' ? cutsOf('closed', 0, p - 1) : p > 15500 ? [15500] : []);
+    /* how: null (no press), 'press' (hr_hunt_equip), 'worn' (the fixture writes the plate on at that instant: the counterfactual) */
+    const play = (door, at, how) => inTx(db, async () => {
+      await db.query(`select setval('public.hr_test_uuid_seq', $1::bigint, false)`, [SEED]);
+      await pinNow(FROM);
+      const h = await hunter(db, M, DYING);
+      const d = door === 'closed' ? { ...DOORS.closed, session: h.sid } : DOORS.viewed;
+      const settleAt = async (t) => { await pinNow(h.from + t); return M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, ...d }); };
+      for (const t of preOf(door, at === null ? 12000 : at)) await settleAt(t);
+      let r = null;
+      if (how === 'press') { await pinNow(h.from + at); r = await press(PLATE); }
+      if (how === 'worn') {
+        for (const [k, v] of Object.entries(PLATE)) {
+          await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3) on conflict (user_id, slot, equip_slot) do update set item_id = excluded.item_id', [UID, k, v]);
+          await db.query('delete from public.player_inventory where user_id = $1 and slot = 0 and item_id = $2', [UID, v]);
+        }
+      }
+      const last = preOf(door, at === null ? 12000 : at);
+      for (const t of cutsOf(door, at === null ? (last.length ? last[last.length - 1] : 0) : at, 120000)) {
+        if ((await one(db, 'select ended_at from public.hunt_sessions where id = $1', [h.sid]))) break;
+        await settleAt(t);
+      }
+      const death = await one(db, `select floor(extract(epoch from at) * 1000)::bigint from public.hunt_session_events where session_id = $1 and type = 'death' order by id limit 1`, [h.sid]);
+      const plate = {};
+      for (const id of Object.values(PLATE)) plate[id] = await units(id);
+      return { death: death == null ? null : Number(death) - h.from, end: await one(db, 'select end_reason from public.hunt_sessions where id = $1', [h.sid]),
+        ok: r ? r.ok === true : null, err: r && r.error, worn: await worn(), whole: Object.values(plate).every((n) => n === 1), journal: await journal() };
+    });
+    for (const door of ['closed', 'viewed']) {
+      const control = await play(door, null, null);
+      if (control.end !== 'died' || control.death === null) { problems.push(`dodge ${door}: CONTROL: the hero did not die (${JSON.stringify(control)})`); continue; }
+      const D = control.death;
+      if (door === 'closed') {
+        const cf = await play(door, D - 8000, 'worn');
+        if (cf.death !== null && cf.death <= D) problems.push(`dodge: CONTROL: the plate worn from +${D - 8000} ms did not change the death at +${D} ms (${JSON.stringify(cf)}): the arm proves nothing`);
+      }
+      for (const lead of [8000, 2000]) {
+        const r = await play(door, D - lead, 'press');
+        const where = `dodge ${door}, the plate pressed ${lead / 1000} s before the death`;
+        if (r.ok !== true) { problems.push(`${where}: the press answered ${r.err}`); continue; }
+        if (r.death !== D || r.end !== 'died') problems.push(`${where}: it dodged a death the seeds showed: died ${r.death === null ? 'never' : 'at +' + r.death + ' ms'}, ended ${r.end} (control +${D} ms)`);
+        if (r.worn.body === 'bronze_platebody' || !r.whole || r.journal !== 'hunt_equip,hunt_equip_return') problems.push(`${where}: the plate did not come home whole (worn ${JSON.stringify(r.worn)}, journal ${r.journal})`);
+      }
+    }
+
+    /* (2) A WORN RARE, REPLACED */
+    await inTx(db, async () => {
+      await pinNow(FROM);
+      let pid = null;
+      const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, bronze_helm: 1, iron_helm: 1 }, beforeEnter: async () => {
+        await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
+        for (const [k, v] of Object.entries({ weapon: 'practice_sword', body: 'bronze_platebody', helmet: 'bronze_helm' })) {
+          await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
+        }
+        pid = await one(db, `insert into public.trait_pieces (user_id, found_slot, base, slot, item_level, rarity, traits, hunt_id, step, depth, instance_id, kill_unit, at_ms,
+                                worn_slot, worn_equip_slot, worn_at)
+             values ($1, 0, 'bronze_helm', 'helmet', 5, 'rare', '[{"id":"x","rank":1}]'::jsonb, 'mill_cellar', 0, 1, gen_random_uuid(), 0, 1, 0, 'helmet', now()) returning id`, [UID]);
+      } });
+      await pinNow(h.from + 10000);
+      await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + 10000, mode: 'tick', session: h.sid });
+      await pinNow(h.from + 12000);
+      const plain = await press({ helmet: 'bronze_helm' });
+      if (!plain || plain.error !== 'no_change') problems.push(`rare: a plain copy of the worn Rare's base answered ${JSON.stringify(plain && (plain.error || plain.ok))}`);
+      const a = await press({ helmet: 'iron_helm' });
+      if (!a || a.ok !== true) { problems.push(`rare: an iron helm over the Rare answered ${JSON.stringify(a && a.error)}`); return; }
+      for (const t of [30000, 50000, 70000]) {
+        await pinNow(h.from + t);
+        await M.HS.settleHunt({ exec, user: UID, slot: 0, grounds: groundsOf(M), atMs: h.from + t, mode: 'tick', session: h.sid });
+      }
+      const piece = (await q(db, 'select worn_slot, worn_equip_slot, base from public.trait_pieces where id = $1', [pid]))[0];
+      if ((await worn()).helmet !== 'iron_helm') problems.push(`rare: the iron helm never went on (${JSON.stringify(await worn())})`);
+      if (!piece || piece.worn_slot !== null || piece.worn_equip_slot !== null) problems.push(`rare: the replaced Rare is still worn (${JSON.stringify(piece)}): its Traits would play on another piece`);
+      if ((await units('bronze_helm')) !== 1) problems.push(`rare: ${await units('bronze_helm')} plain bronze helms held, worn or on their way, not the 1 the bag began with: the Rare's base reached the bag`);
+      if ((await units('iron_helm')) !== 1) problems.push(`rare: ${await units('iron_helm')} iron helms, not 1`);
+      const land = await one(db, `select meta->'ops'->0 from public.player_ledger where user_id = $1 and kind = 'equip' and intent = 'hunt_equip_land'`, [UID]);
+      if (!land || land.piece !== pid || land.was !== 'bronze_helm') problems.push(`rare: the landing's journal does not name the Rare it took off (${JSON.stringify(land)})`);
+    });
+
+    /* (3) THE PIECES ON THEIR WAY: a two-handed bow on its way, then a shield */
+    await inTx(db, async () => {
+      await pinNow(FROM);
+      const h = await hunter(db, M, { ...STRONG, minutesAgo: undefined, fromMs: FROM, inv: { cooked_shrimp: 60, practice_bow: 1, practice_shield: 1 }, beforeEnter: async () => {
+        await db.query('delete from public.player_equipment where user_id = $1 and slot = 0', [UID]);
+        for (const [k, v] of Object.entries({ weapon: 'practice_crossbow', body: 'bronze_platebody' })) {
+          await db.query('insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, $2, $3)', [UID, k, v]);
+        }
+      } });
+      await pinNow(h.from + 12000);
+      const bow = await press({ weapon: 'practice_bow' });
+      if (!bow || bow.ok !== true) { problems.push(`on their way: CONTROL: a bow for the crossbow answered ${JSON.stringify(bow && bow.error)}`); return; }
+      const shield = await press({ shield: 'practice_shield' });
+      if (!shield || shield.error !== 'two_handed') problems.push(`on their way: a shield after a two-handed bow on its way answered ${JSON.stringify(shield && (shield.error || shield.ok))}`);
+    });
+    return problems;
+  },
   /* CARRY-HORIZON (1129-carry-horizon.sql; Security review 2026-12-04 part C, C-1, from part-c-probes/p06-carry-dodge.mjs): A DEATH THE
      VIEWER'S SEEDS SHOWED CANNOT BE DODGED BY A CARRY (CLAUDE.md §6). A Bold Level 5 hero on the deadly ground whose bar eats its own Cooked
      Shark first and the store's Salted Shrimp behind it, none packed: the store's food cannot keep up and it dies at D (CONTROL: twice on one
@@ -6143,6 +6472,11 @@ const MUTANTS = [
   { arm: 'CARRY-IN', name: '[carry-horizon] a window runs past a member\'s next carry (no cut at carry_at_ms)', file: join(FN, 'hunt-settle.js'),
     from: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
     to: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));' },
+  /* HUNT-EQUIP (1175-hunt-equip.sql): with no cut at the landing, a window that starts short of it plays past it on the old set, so the
+     piece goes on wherever each door's window happened to end */
+  { arm: 'HUNT-EQUIP', name: '[hunt-equip] a window runs past a piece\'s landing (no cut at carry_at_ms)', file: join(FN, 'hunt-settle.js'),
+    from: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs), carryStopMs(r.members, fromMs));',
+    to: '  const paidTo = Math.min(toMs, trainingStopMs(where.ground, mine.session, fromMs));' },
   { arm: 'SPAN', name: '[546 P1] a settle simulates the whole backlog again', file: join(FN, 'hunt-settle.js'),
     from: '  const toMs = Math.min(endMs, fromMs + HUNT_SETTLE_SPAN_MS);', to: '  const toMs = endMs;' },
   /* THE FLUSH (lane/c-settle-flush): the confirm door, and each reason it saves at once, planted away */
@@ -6558,6 +6892,26 @@ const DB_MUTANTS = [
     replace: "    update public.player_state set level_xp = level_xp + coalesce((p_delta->>'level_xp')::numeric, 0)::bigint where user_id = p_user and slot = p_slot;\n    v_dz := public.hr_danger_bound(p_instance, p_user, p_slot, v_win);\n    update public.player_state set level_xp = level_xp - coalesce((p_delta->>'level_xp')::numeric, 0)::bigint where user_id = p_user and slot = p_slot;\n" },
   { arm: 'CARRY-HORIZON', name: '[carry-horizon] a carry lands at the press (lands_at = now())', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
+  /* HUNT-EQUIP (1175-hunt-equip.sql; Tyler 2026-12-06): each rule of the in-hunt swap goes red on its own defect. */
+  { arm: 'HUNT-EQUIP', name: '[hunt-equip] a piece goes on at the press, inside the seeds shown (lands_at = now())', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
+  { arm: 'HUNT-EQUIP', name: '[hunt-equip] a weapon of another type goes on in a hunt', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: '  if v_wk1 is distinct from v_wk0 then\n', replace: '  if false then\n' },
+  { arm: 'HUNT-EQUIP', name: '[hunt-equip] the press never takes the piece out of the bag (a dupe)', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: '    delete from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = v_item and qty <= v_need;\n    if not found then\n      update public.player_inventory set qty = qty - v_need where user_id = v_uid and slot = p_slot and item_id = v_item;\n    end if;\n',
+    replace: '    null;\n' },
+  /* HUNT-EQUIP-SEC (Security review of S-83, lane/sec-hunt-equip): what the rules protect, each on its own defect */
+  { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] a plate set pressed before a seen death goes on at the press and dodges it (lands_at = now())', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: '  v_at := public.hr_hunt_lever_at(v_uid, p_slot);\n', replace: '  v_at := now();\n' },
+  { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] the rules read the worn set only, not the pieces on their way', fn: 'public.hr_hunt_equip(integer,jsonb,uuid)',
+    find: '    v_base := case when v_item is null then v_base - v_k else v_base || jsonb_build_object(v_k, v_item) end;\n', replace: '    null;\n' },
+  { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] a replaced Rare\'s base reaches the bag beside the freed piece (a plain copy made)', fn: 'public.hr_hunt_carry_land()',
+    find: '    if v_cur is not null and (v_was.id is null or v_was.base is distinct from v_cur) then\n', replace: '    if v_cur is not null then\n' },
+  { arm: 'HUNT-EQUIP-SEC', name: '[hunt-equip-sec] a replaced Rare stays worn (its Traits play on another piece)', fn: 'public.hr_hunt_carry_land()',
+    find: '      update public.trait_pieces set worn_slot = null, worn_equip_slot = null, worn_at = null where id = v_was.id;\n    end if;\n    if v_cur is not null', replace: '      null;\n    end if;\n    if v_cur is not null' },
+  { arm: 'HUNT-EQUIP', name: '[hunt-equip] a piece on its way is lost when the hunt ends first', fn: 'public.hr_hunt_carry_land()',
+    find: '      if v_r.item_id is not null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n',
+    replace: '' },
   { arm: 'CARRY-IN', name: '[carry-in] one key moves the stack twice', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',
     find: '  v_r := public.hr_intent_replay(v_uid, p_slot, p_idem, c_verb);\n  if v_r is not null then return public.hr_note_rejection(c_verb, p_slot, v_r); end if;\n', replace: '' },
   { arm: 'CARRY-IN', name: '[carry-in] a pending Leave takes a carry', fn: 'public.hr_hunt_restock(integer,text,bigint,uuid)',

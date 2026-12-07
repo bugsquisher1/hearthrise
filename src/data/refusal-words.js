@@ -171,6 +171,11 @@ export const REFUSAL_VERB_WORDS = Object.freeze({
     bad_hunt: 'No monsters to pick here',
     bad_kind: 'Monster not on this hunt',
   }),
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql): its own lines where they read better; the rules' are shared (below) */
+  hunt_equip: Object.freeze({
+    no_hunt: 'Not hunting',
+    no_change: 'Already wearing that',
+  }),
   /* Carrying supplies into a running hunt (2027-02-21-hunt-carry-in.sql hr_hunt_restock). */
   hunt_restock: Object.freeze({
     no_hunt: 'Not hunting',
@@ -575,6 +580,14 @@ export const REFUSAL_WORDS = Object.freeze({
   hunting: 'Not during a hunt',
   hunt_leaving: 'Already heading back to town',
   no_hunt: 'No hunt running',
+  /* An upgrade put on in a hunt (1175-hunt-equip.sql); the bag names the weapon type first (gear-gate.js huntSwapWords) */
+  training_open: 'Stop training to change gear',
+  hunt_weapon_type: 'Same weapon type only while hunting',
+  hunt_role: 'Changes your role, swap in town',
+  hunt_vitals: 'Lowers max health or mana, swap in town',
+  hunt_ammo: 'Ammo stays as it is while hunting',
+  hunt_take_off: 'Take gear off in town',
+  equip_pending: 'Already going on',
   no_ground: 'Hunt not open yet',
   hunts_paused: 'Hunts paused, try again soon',
   no_stamina: 'No stamina left',

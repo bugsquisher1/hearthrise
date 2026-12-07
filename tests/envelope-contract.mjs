@@ -488,6 +488,10 @@ function sheetContract(R, cs, body) {
   /* tally_party (1175-tally-party.sql): a hero in no party reads its setting off and no card */
   const tp = R.TP.tallyPartyOf(cs);
   need('tally_party', !!tp && tp.follow === false && tp.asks.length === 0, 'tallyPartyOf yields ' + JSON.stringify(tp) + ' from ' + JSON.stringify(body.tally_party));
+  /* hunt_equip (1175-hunt-equip.sql hr_hunt_equip_view): a hunter that put nothing on in its hunt has nothing on its way; the section is
+     projected (the key is there, null) and the reader yields none */
+  need('hunt_equip', 'hunt_equip' in body && body.hunt_equip === null && Array.isArray(R.HE.huntEquipOf(cs)) && R.HE.huntEquipOf(cs).length === 0,
+    'huntEquipOf yields ' + JSON.stringify(R.HE.huntEquipOf(cs)) + ' from ' + JSON.stringify(body.hunt_equip));
   const dl = R.CS.deathLogOf(cs);
   need('death_log', !!dl && dl.length === 1 && dl[0].monster === 'rat' && dl[0].xp === 5 && !!dl[0].hunt,
     'deathLogOf yields ' + JSON.stringify(dl) + ' from ' + JSON.stringify(body.death_log));
@@ -500,7 +504,7 @@ export const CONTRACT_KEYS = Object.freeze(['hunt', 'hunt_track', 'hunt_events',
   'character_sheet', 'outfit', 'death_log', 'vitals', 'hunt_bests', 'hunt_target_kind', 'depot', 'home', 'now', 'farm_land', 'farm_tend', 'bench_run', 'rename', 'tally',
   'skill_inputs', 'setup_slots', 'titles', 'temper_steps', 'imbues', 'bag_expand', 'gm', 'hallmark', 'level', 'skill_levels', 'live_events', 'training', 'factions', 'hunt_after', 'boss_halls',
   'tally_party', 'tower', 'key_ring', 'entry_gates', 'catacomb', 'features', 'hearth_fire', 'presence', 'company', 'hunt_setup', 'recruits', 'danger',
-  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works']);
+  'work_day', 'gold_estimate', 'watched', 'talents', 'pieces', 'hunt_settle', 'trade_jobs', 'flame', 'weapon_glow', 'hall_works', 'hunt_equip']);
 
 /* What lane S2's sections are seeded with before the settle (each verb through the real RPC). */
 const SEED = Object.freeze({ name: 'Contract Hero', inviter: 'Contract Inviter', lock: 'cooked_shrimp', loot: 'normal_log',
@@ -569,6 +573,7 @@ async function readers(root) {
     TP: await import(u('src/session/tally-party.js')),
     HW: await import(u('src/session/hall-works-sections.js')),
     PC: await import(u('src/session/piece-sections.js')),
+    HE: await import(u('src/session/hunt-equip-sections.js')),
     FL: await import(u('src/session/flame-sections.js')),
     TJ: await import(u('src/session/trade-sections.js')), JQ: await import(u('src/session/job-quotes.js')), TI: await import(u('src/session/trade-intents.js')),
     BQ: await import(u('src/session/boss-quote.js')), BHL: await import(u('src/data/boss-halls.js')),

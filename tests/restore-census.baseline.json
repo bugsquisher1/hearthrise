@@ -733,6 +733,7 @@
   "hunt_bag_pending",
   "hunt_bests",
   "hunt_density",
+  "hunt_equip_pending",
   "hunt_flame",
   "hunt_parties",
   "hunt_parties",
@@ -2560,6 +2561,11 @@
    "class": "restore_only",
    "wiped_at_cutover": false,
    "note": "PLAYER-SCOPED (2026-11-17-hunt-density-home.sql): each character's memory PER HUNT GROUND. Today: its tier (2027-02-27-hunt-tiers.sql, written only by hr_hunt_tier_set, frozen on an instance by hr_hunt_tier_pick; the party leader's in a party), the setup it last entered with (2026-12-05-hunt-setup-per-ground.sql, `preset`) and its First target (2027-04-22-target-kind.sql `target_kind`, written only by hr_hunt_target_kind_set, read each settle by hr_hunt_instance_read). The `density` column no longer means anything (the dial went with the tiers). Not gold, but a rebuild returning it EMPTY silently sends every hero's next hunt out on Normal with no First target and no remembered setup. RLS on, no policy, no client grant."
+  },
+  "hunt_equip_pending": {
+   "class": "restore_only",
+   "wiped_at_cutover": false,
+   "note": "PLAYER VALUE (1175-hunt-equip.sql) — a piece a hunting hero put on from its bag, on its way: the unit LEFT player_inventory at the press (journalled kind equip, intent hunt_equip) and goes on when the session's settled_to reaches lands_at (the seed horizon), or comes home at its end. Losing it loses the piece. Holds in-flight pieces only (about 34 s each); written only by hr_hunt_equip and the trigger hr_hunt_carry_land; RLS own-read, no client write."
   },
   "hunt_flame": {
    "class": "restore_only",

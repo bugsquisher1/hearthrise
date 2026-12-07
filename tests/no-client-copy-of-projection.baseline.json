@@ -37,6 +37,7 @@
       "hunt_after",
       "hunt_analyzer",
       "hunt_bests",
+      "hunt_equip",
       "hunt_presets",
       "hunt_settings",
       "hunt_setup",
@@ -119,5 +120,5 @@
       "tool_carry"
     ]
   },
-  "generatedAt": "2026-12-06"
+  "generatedAt": "2026-12-07"
 }

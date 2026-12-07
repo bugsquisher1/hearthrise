@@ -1686,6 +1686,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "scene.js split into scene.js + scene-read.js (module-size cap): one more module's import/export framing, no new code"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 807488,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "lane/hunt-equip (1175) re-measured on the merge with main's scene.js split (lane/sec-hunt-equip): an upgrade put on in a hunt; the bag's hunt rules (gear-gate.js) and the verb and its reader (hunt-equip-intents/-sections.js), read by the Inventory the town stage loads"
       }
     ]
   }

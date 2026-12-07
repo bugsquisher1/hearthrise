@@ -123,6 +123,20 @@ export const BAG_TEXT = Object.freeze({
   /* a press out to the server (inventory/actions.js) */
   equipping: 'Equipping…',
   taking_off: 'Taking it off…',
+  /* an upgrade put on in a hunt (src/session/hunt-equip-intents.js, 1175-hunt-equip.sql): it leaves the bag at once and goes on at the seed
+     horizon, a few seconds on; the hunt's rules, said where the press is (src/shell/gear-gate.js huntSwapWords) */
+  hunt_goes_on: 'Goes on in a few seconds',
+  hunt_going_on: 'Going on: {item}',
+  hunt_weapon_only: 'Only another {type} while hunting',
+  hunt_weapon_town: 'Take up a weapon after the hunt',
+  hunt_type_axe: 'pair of axes',
+  hunt_role: 'Changes your role, swap in town',
+  hunt_vitals_health: 'Lowers max health, swap in town',
+  hunt_vitals_mana: 'Lowers max mana, swap in town',
+  hunt_take_off: 'Take gear off in town',
+  hunt_ammo: 'Ammo stays as it is while hunting',
+  hunt_pending: 'Already going on',
+  hunt_rares_town: 'Rares go on in town',
   selling: 'Selling…',
   /* a Trait piece (inventory/doll.js): the strip, its Sell, the rules that hold Sell off */
   piece_strip: 'Rares',

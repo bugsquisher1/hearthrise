@@ -33,7 +33,7 @@ export const VFX_IMPORT = Object.freeze({
   fx_bone_dart: shot('bone_dart'), fx_sling_stone: shot('sling_stone'), fx_thrown_hatchet: shot('thrown_hatchet'), fx_fire_pot: shot('fire_pot'),
   fx_throwing_knife: shot('throwing_knife'), fx_rusty_javelin: shot('rusty_javelin'), fx_slime_glob: shot('slime_glob'),
   fx_poison_spit: shot('poison_spit'), fx_bone_spear: shot('bone_spear'), fx_ember_bolt: shot('ember_bolt'),
-  fx_hit_physical: burst('hit_physical', 3, 20), fx_hit_fire: burst('hit_fire', 3, 20), fx_hit_frost: burst('hit_frost', 3, 20), fx_hit_poison: burst('hit_poison', 3, 20),
+  /* the fx_hit_* sparks are import-hit-fx-2026-12-07.mjs's (every damage type, drawn `over`); one script owns an id */
   fx_death_dust: burst('death_dust', 2, 10), fx_death_slime: burst('death_slime', 3, 10), fx_death_ember: burst('death_ember', 3, 10), fx_death_wisp: burst('death_wisp', 3, 10),
 });
 

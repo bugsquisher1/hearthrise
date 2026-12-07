@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, a small farming hamlet with fields and barns, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm wood, straw and green colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-stead-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a small farming hamlet with fields and barns, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm wood, straw and green colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/stead/wk_hen_coop.png",
+    "../../world/stead/wk_scarecrow.png",
+    "../../world/stead/wk_well_head.png"
+   ],
+   "items": {
+    "wk_pumpkin_pile": "a small heap of orange pumpkins",
+    "wk_feed_trough": "a long wooden pig feed trough",
+    "wk_grain_sacks_cart": "grain sacks piled on a low wooden sledge",
+    "wk_hoe_rake": "a hoe and a rake leaning crossed against a post",
+    "wk_duck_pond_reeds": "a tiny round duck puddle with reeds and a white duck"
+   }
+  },
+  "d7-ford-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a river ford with gravel banks where soldiers crossed, high top-down view, single color black outline, light from the upper left, no painted shadow, muted gravel, river and wood colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "items": {
+    "hf_ferry_bell": "a small iron ferry bell hung on a wooden post",
+    "hf_toll_table": "a toll keeper table with a coin box and ledger",
+    "hf_rope_post": "a thick ferry rope tied round a wooden post",
+    "hf_washed_cart": "a broken cart half buried in river gravel",
+    "hf_fish_weir": "a small woven willow fish weir"
+   }
+  },
+  "d7-ford-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a river ford with gravel banks where soldiers crossed, high top-down view, single color black outline, light from the upper left, no painted shadow, muted gravel, river and wood colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "items": {
+    "hf_soldier_pack_bank": "a soldier pack and a spear left on the gravel bank",
+    "hf_boot_prints_mud": "muddy boot prints and a lost glove on wet gravel",
+    "hf_stone_cairn_marker": "a small stack of flat river stones as a marker",
+    "hf_driftwood_pile": "a pile of pale driftwood branches",
+    "hf_shield_in_shallows": "a round wooden shield half in shallow water"
+   }
+  },
+  "d7-slake-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a flooded river marsh of silt bars and slow channels where a war company drowned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted mud, reed green and grey colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/slake/mr_drowned_pikes.png",
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "items": {
+    "sl_heron_bones": "the bones of a big wading bird on the mud",
+    "sl_rotten_jetty": "a short rotten wooden jetty end with broken planks",
+    "sl_lantern_post_marsh": "an unlit marsh lantern on a leaning pole",
+    "sl_bog_cotton": "a tuft of white bog cotton and moss",
+    "sl_sunk_wagon_wheel": "a wagon axle with one wheel sticking out of the mud"
+   }
+  }
+ }
+}

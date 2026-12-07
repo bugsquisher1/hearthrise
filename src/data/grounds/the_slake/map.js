@@ -86,6 +86,13 @@ export default Object.freeze({
     { id: 'mb_reeds', x: 13, y: 10 }, { id: 'mb_reeds', x: 30, y: 10 }, { id: 'mb_reeds', x: 50, y: 10 }, { id: 'mb_reeds', x: 23, y: 14 },
     { id: 'mb_reeds', x: 48, y: 14 }, { id: 'mb_reeds', x: 18, y: 26 }, { id: 'mb_reeds', x: 38, y: 26 }, { id: 'mb_reeds', x: 54, y: 26 },
     { id: 'mb_reeds', x: 14, y: 30 }, { id: 'mb_reeds', x: 40, y: 30 },
+    /* SCENES (lane/art-gen 2026-12-07): the fishers' landing on the south shore (a skiff turned over, the net drying, the catch and the
+       eel rack), what the Slake kept of the drowned company in the north-east corner, and a rotten jetty on the west bar */
+    { id: 'sl_eel_smokehouse_rack', x: 24, y: 37 }, { id: 'sl_upturned_skiff', x: 25, y: 38 }, { id: 'sl_net_drying_rack', x: 26, y: 38 },
+    { id: 'sl_fish_basket', x: 27, y: 38 }, { id: 'sl_punt_pole_oars', x: 28, y: 38 }, { id: 'sl_crayfish_pots', x: 27, y: 37 },
+    { id: 'sl_waterlogged_chest', x: 53, y: 7 }, { id: 'sl_drowned_banner', x: 52, y: 7 }, { id: 'sl_reed_bundles', x: 53, y: 8 },
+    { id: 'sl_lantern_post_marsh', x: 51, y: 8 }, { id: 'sl_mud_helm', x: 51, y: 7 },
+    { id: 'sl_rotten_jetty', x: 12, y: 30 }, { id: 'sl_heron_bones', x: 17, y: 26 }, { id: 'sl_bog_cotton', x: 19, y: 24 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the bank by the road */
@@ -101,6 +108,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 13, y: 0, to: 'town_common' }]),
   start: Object.freeze([13, 1]),
-  /* f74c683b -> 155670af: the channels redrawn (header, lane/a-late-grounds-seams 2026-11-17) */
-  maskHash: '155670af',
+  /* f74c683b -> 37f7983d: the channels redrawn (header, lane/a-late-grounds-seams 2026-11-17) */
+  maskHash: '37f7983d',
 });

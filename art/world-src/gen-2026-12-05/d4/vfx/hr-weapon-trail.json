@@ -1,0 +1,157 @@
+{
+ "frames": [
+  {
+   "filename": "hr-weapon-trail 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.475,
+    "y": 0.6111111111111112
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hr-weapon-trail 1.png",
+   "frame": {
+    "x": 40,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.475,
+    "y": 0.6111111111111112
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hr-weapon-trail 2.png",
+   "frame": {
+    "x": 80,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.475,
+    "y": 0.6111111111111112
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hr-weapon-trail 3.png",
+   "frame": {
+    "x": 0,
+    "y": 36,
+    "w": 40,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.475,
+    "y": 0.6111111111111112
+   },
+   "duration": 50
+  },
+  {
+   "filename": "hr-weapon-trail 4.png",
+   "frame": {
+    "x": 40,
+    "y": 36,
+    "w": 40,
+    "h": 36
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 40,
+    "h": 36
+   },
+   "sourceSize": {
+    "w": 40,
+    "h": 36
+   },
+   "pivot": {
+    "x": 0.475,
+    "y": 0.6111111111111112
+   },
+   "duration": 50
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-weapon-trail.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 120,
+   "h": 72
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 19,
+   "y": 22
+  },
+  "frameTags": [
+   {
+    "name": "hr-weapon-trail",
+    "from": 0,
+    "to": 4,
+    "direction": "forward"
+   }
+  ]
+ }
+}

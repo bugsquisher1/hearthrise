@@ -1,0 +1,35 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, a green oak wood with a brook, high top-down view, single color black outline, light from the upper left, no painted shadow, muted greens and browns, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-thicket-a": {
+   "slots": 16,
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "items": {
+    "mb_woodcutter_axe_stump": "a tree stump with a woodcutter's axe stuck in it and a few chips around",
+    "mb_cut_log_pile": "a small pile of three cut oak logs",
+    "mb_hunter_snare": "a rope snare on a bent stick with a dead rabbit in it",
+    "mb_mushroom_ring": "a small ring of brown mushrooms in the grass",
+    "mb_berry_bush": "a low bramble bush with red berries"
+   }
+  },
+  "d7-thicket-b": {
+   "slots": 16,
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "items": {
+    "mb_mossy_boulder": "a round grey boulder with moss on top",
+    "mb_forager_basket": "a wicker forager's basket tipped over with mushrooms spilling out",
+    "mb_old_campfire": "a dead campfire of ash and burnt sticks in a ring of stones",
+    "mb_deer_bones": "the bones and antlered skull of a deer in the grass",
+    "mb_bird_nest": "a fallen bird's nest with two blue eggs"
+   }
+  }
+ }
+}

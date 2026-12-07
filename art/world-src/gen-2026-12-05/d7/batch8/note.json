@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-vault-a": {
+   "slots_n": 16,
+   "job": "d5d67e73-ff80-4a1f-b4cd-55a7e0b6bcd6",
+   "object": "25125dc3-5843-4285-98e8-afd599fc2f60",
+   "styles": [
+    "../../world/sewer/drowned_lantern.png",
+    "../../world/sewer/barrels.png",
+    "../../world/pyre/pf_bone_ash_urn.png"
+   ],
+   "ids": [
+    "uc_pauper_shroud",
+    "uc_carters_barrow",
+    "uc_candle_stubs",
+    "uc_bone_basket",
+    "uc_grave_goods"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1707,
+   "balance_after_submit": 1707,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-vault-b": {
+   "slots_n": 16,
+   "job": "3c8119a1-4d21-499e-be29-0b5fd09bd1c8",
+   "object": "f53618ef-4152-4cef-8c79-e4fa8e452d00",
+   "styles": [
+    "../../world/sewer/drowned_lantern.png",
+    "../../world/sewer/barrels.png",
+    "../../world/pyre/pf_bone_ash_urn.png"
+   ],
+   "ids": [
+    "uc_skull_shelf",
+    "uc_broken_coffin",
+    "uc_incense_bowl",
+    "uc_keepers_stool",
+    "uc_iron_gate_fallen"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1707,
+   "balance_after_submit": 1707,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-hold-c": {
+   "slots_n": 16,
+   "job": "cbda2248-0895-4074-ba9e-db35279c187d",
+   "object": "36eb2a91-ff3c-4fc0-8ae5-ad1ed6ccb073",
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "ids": [
+    "kh_kitchen_cauldron",
+    "kh_wine_rack",
+    "kh_barracks_bunk",
+    "kh_dog_kennel",
+    "kh_target_butt"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1707,
+   "balance_after_submit": 1707,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-tower-c": {
+   "slots_n": 16,
+   "job": "a4bcc3a6-1b97-411b-90c4-b486691b92cf",
+   "object": "142337d5-4eaf-413f-b337-42828a26cd24",
+   "styles": [
+    "../../world/tower/tower_ash_heap.png",
+    "../../world/tower/tower_chimney_pot.png",
+    "../../world/tower/tower_climbing_irons.png"
+   ],
+   "ids": [
+    "tower_soot_footprints",
+    "tower_brick_hod",
+    "tower_cinders_pile",
+    "tower_water_barrel",
+    "tower_broken_rung"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1707,
+   "balance_after_submit": 1707,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1667
+}

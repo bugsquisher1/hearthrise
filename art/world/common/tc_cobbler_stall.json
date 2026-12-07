@@ -1,0 +1,35 @@
+{
+  "id": "tc_cobbler_stall",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "tc_cobbler_stall.png",
+  "frame": [
+    38,
+    33
+  ],
+  "anchor_px": [
+    19,
+    32
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "c3cc625b-5cd4-4e12-9376-3eabcf218a5f",
+    "name": "S1 tc_cobbler_stall (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object c3cc625b-5cd4-4e12-9376-3eabcf218a5f (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

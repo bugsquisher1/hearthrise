@@ -1,0 +1,32 @@
+{
+  "id": "fx_boss_impact",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-hit-fx-2026-12-07.mjs",
+  "material": "light",
+  "source": "fx_boss_impact.png",
+  "frame": [
+    48,
+    48
+  ],
+  "anchor_px": [
+    24,
+    24
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "notes": "PixelLab vfx_workbench impact_burst, 48 px, torch ramp (effect 7ab93015). Imported by tools/world-art/import-hit-fx-2026-12-07.mjs: pixels unscaled."
+}

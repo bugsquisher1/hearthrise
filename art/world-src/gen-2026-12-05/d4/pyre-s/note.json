@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d4-pyre-s": {
+   "slots_n": 16,
+   "job": "0086f464-aca7-465f-b24c-10ce62451592",
+   "object": "e65536fd-4b3a-47c3-856c-2f1e22263aab",
+   "styles": [
+    "../../world/pyre/pf_burnt_pyre_small.png",
+    "../../world/pyre/ma_log_stack.png",
+    "../../world/pyre/ma_fire_rake.png"
+   ],
+   "ids": [
+    "pf_shroud_bier",
+    "pf_kindling_bundle",
+    "pf_charred_shield",
+    "pf_iron_brazier_cold",
+    "pf_ash_mound"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2022,
+   "balance_after_submit": 2022,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 2012
+}

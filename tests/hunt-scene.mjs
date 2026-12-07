@@ -375,6 +375,14 @@ async function rules(M) {
     }
   }
 
+  { // SC-5b: a crit, a boss's blow and a typed blow each draw their own shipped spark (visual program #3, 2026-12-07)
+    const vfx = M.manifests.vfx.sprites, plays = (id) => !!(id && vfx[id] && vfx[id].anims.play);
+    ok('SC-5b', M.X.HIT_FX.crit === 'fx_hit_crit' && plays(M.X.HIT_FX.crit), 'a crit must draw the shipped fx_hit_crit: ' + M.X.HIT_FX.crit);
+    ok('SC-5b', M.X.HIT_FX.boss === 'fx_boss_impact' && plays(M.X.HIT_FX.boss), 'a boss blow must draw the shipped fx_boss_impact: ' + M.X.HIT_FX.boss);
+    for (const el of ['ember', 'frost', 'poison']) ok('SC-5b', /^fx_hit_/.test(M.X.HIT_FX.element[el] || '') && plays(M.X.HIT_FX.element[el]), 'element ' + el + ' must draw its own shipped hit spark: ' + M.X.HIT_FX.element[el]);
+    ok('SC-5b', M.X.HIT_FX.role.monster === 'fx_hit_physical', 'a monster bite must draw fx_hit_physical: ' + M.X.HIT_FX.role.monster);
+  }
+
   { // SC-6: a caster's basic attack flies its own bolt to the target, then draws its hit there (the wand's, the staff's)
     for (const [weapon, want, bolt] of [['wand', 'fx_wand_bolt_impact', 'fx_wand_bolt'], ['staff', 'fx_staff_bolt_impact', 'fx_staff_bolt']]) {
       const clock = { t: C0 };

@@ -1,0 +1,35 @@
+{
+  "id": "cr_woodpile_axe",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "cr_woodpile_axe.png",
+  "frame": [
+    52,
+    41
+  ],
+  "anchor_px": [
+    26,
+    40
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "a8257de8-96e4-4626-b25a-8d92906bed4d",
+    "name": "S1 cr_woodpile_axe (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object a8257de8-96e4-4626-b25a-8d92906bed4d (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

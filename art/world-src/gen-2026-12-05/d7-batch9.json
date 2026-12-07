@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, a hill road where a train of ox-drawn ore wagons was abandoned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, timber, ore and grass colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-ox-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a hill road where a train of ox-drawn ore wagons was abandoned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, timber, ore and grass colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "items": {
+    "ox_drover_whip_lantern": "a coiled drover whip and a lantern on a milestone",
+    "ox_feed_sacks": "two sacks of ox feed and a wooden bucket of water",
+    "ox_dropped_harness": "a tangle of leather ox harness with iron rings",
+    "ox_wagon_axle": "a snapped wagon axle with one wheel on it lying in the grass",
+    "ox_mile_stone": "a small carved road mile stone"
+   }
+  },
+  "d7-ox-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a hill road where a train of ox-drawn ore wagons was abandoned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, timber, ore and grass colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "items": {
+    "ox_ore_basket_pile": "three wicker ore baskets stacked",
+    "ox_wayside_shrine": "a small wooden wayside shrine on a post with a candle",
+    "ox_broken_crate_planks": "loose planks from a smashed crate",
+    "ox_coal_runners_sled": "a small wooden sled with a load of coal lumps",
+    "ox_watch_brazier": "an iron brazier on three legs with a woodpile beside it"
+   }
+  },
+  "d7-inn-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the yard and rooms of a roadside coaching inn in the hills with a brewhouse and stable, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm timber, straw, copper and ale colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "items": {
+    "cr_hitching_post": "a wooden hitching rail with a saddle thrown over it",
+    "cr_ale_kegs_yard": "three ale kegs stacked in a yard with a tap",
+    "cr_mounting_block": "a stone mounting block with two steps",
+    "cr_stable_hay_fork": "a heap of hay with a pitchfork in it",
+    "cr_hop_sacks": "two sacks of dried hops tied with string"
+   }
+  },
+  "d7-inn-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the yard and rooms of a roadside coaching inn in the hills with a brewhouse and stable, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm timber, straw, copper and ale colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "items": {
+    "cr_washing_line": "a short washing line with sheets on two poles",
+    "cr_bench_table_yard": "a small outdoor table with two tankards and a dice cup",
+    "cr_woodpile_axe": "a stacked woodpile with an axe leaning on it",
+    "cr_horse_trough": "a wooden horse trough with a bucket",
+    "cr_lantern_post_inn": "a lit lantern hung on a tall inn yard post"
+   }
+  }
+ }
+}

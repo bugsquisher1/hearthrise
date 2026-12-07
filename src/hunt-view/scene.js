@@ -189,7 +189,8 @@ export function createHuntScene(o) {
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
     if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
-    const id = HIT_FX.ability[ev.ability] || HIT_FX.element[ev.element] || (ev.dot ? null : HIT_FX.role[role]) || null;
+    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element]
+      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
     const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });
     /* The struck unit flinches as the blow lands (its hit clip, else 1 art px away from the blow). It is never tinted:

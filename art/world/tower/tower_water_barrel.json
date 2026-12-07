@@ -1,0 +1,35 @@
+{
+  "id": "tower_water_barrel",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "tower_water_barrel.png",
+  "frame": [
+    50,
+    41
+  ],
+  "anchor_px": [
+    25,
+    40
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "142337d5-4eaf-413f-b337-42828a26cd24",
+    "name": "S1 tower_water_barrel (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 142337d5-4eaf-413f-b337-42828a26cd24 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

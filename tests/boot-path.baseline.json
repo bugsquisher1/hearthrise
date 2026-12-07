@@ -548,6 +548,14 @@
         "rounds": 2,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/camera-light merged onto visual-set-1207 (hunt-atmosphere shared; per-ground light rows for six grounds, the edge veil and its stub guard, world tones in tokens.css)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 135507,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/art-gen-2026-12-05 merged (rounds 2-4 scene rows and props in region kits, hit sparks per damage type, boss impact and weapon trail in hunt-vfx)"
       }
     ],
     "town": [
@@ -1734,6 +1742,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "release-set-1207: lane/camera-light merged onto visual-set-1207 (hunt-atmosphere shared; per-ground light rows for six grounds, the edge veil and its stub guard, world tones in tokens.css)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 823031,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "release-set-1207: lane/art-gen-2026-12-05 merged (rounds 2-4 scene rows and props in region kits, hit sparks per damage type, boss impact and weapon trail in hunt-vfx)"
       }
     ]
   }

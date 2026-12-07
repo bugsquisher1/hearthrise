@@ -1,0 +1,63 @@
+{
+ "calls": {
+  "d7-warren-a": {
+   "slots_n": 16,
+   "job": "48c5b9a2-d57b-4d81-9049-c2e30addbca5",
+   "object": "9a39aa87-9ab8-494f-b127-152e7de0593a",
+   "styles": [
+    "../../world/warren/cw_mine_cart.png",
+    "../../world/warren/cw_tool_rack.png",
+    "../../world/warren/cw_copper_pots.png"
+   ],
+   "ids": [
+    "cw_ore_basket",
+    "cw_pick_stuck",
+    "cw_goblin_bedroll",
+    "cw_candle_skull",
+    "cw_ore_sacks"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1942,
+   "balance_after_submit": 1942,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-warren-b": {
+   "slots_n": 16,
+   "job": "4b682aca-760e-4e92-9ac3-24a7d82dfbf5",
+   "object": "72a60825-0877-4c1d-80eb-1f92101a84ce",
+   "styles": [
+    "../../world/warren/cw_mine_cart.png",
+    "../../world/warren/cw_tool_rack.png",
+    "../../world/warren/cw_copper_pots.png"
+   ],
+   "ids": [
+    "cw_cookfire",
+    "cw_dice_crate",
+    "cw_timber_prop",
+    "cw_slag_heap",
+    "cw_broken_wheelbarrow"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1942,
+   "balance_after_submit": 1942,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1922,
+ "picks": {
+  "cw_ore_basket": "d7-warren-a c10 (cluster of 4, 3 asked for it; 48px, fill 69%)",
+  "cw_pick_stuck": "d7-warren-a c11 (cluster of 3, 3 asked for it; 48px, fill 73%)",
+  "cw_goblin_bedroll": "d7-warren-a c07 (cluster of 3, 3 asked for it; 48px, fill 81%)",
+  "cw_candle_skull": "d7-warren-a c13 (cluster of 3, 3 asked for it; 48px, fill 60%)",
+  "cw_ore_sacks": "d7-warren-a c04 (cluster of 3, 3 asked for it; 48px, fill 75%)",
+  "cw_cookfire": "d7-warren-b c08 (cluster of 10, 3 asked for it; 48px, fill 83%)",
+  "cw_dice_crate": "d7-warren-b c06 (cluster of 0, fallback: the typical of its 3 asked slots, asked for it; 48px, fill 63%)",
+  "cw_timber_prop": "d7-warren-b c07 (cluster of 2, 2 asked for it; 48px, fill 75%)",
+  "cw_slag_heap": "d7-warren-b c13 (cluster of 0, fallback: the typical of its 3 asked slots, asked for it; 48px, fill 75%)",
+  "cw_broken_wheelbarrow": "d7-warren-b c14 (cluster of 2, 2 asked for it; 48px, fill 81%)"
+ }
+}

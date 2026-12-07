@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d7-tower-a": {
+   "slots_n": 16,
+   "job": "f45d8433-9207-47d2-86d9-46e0a3f924f8",
+   "object": "88bc1472-f603-4443-bbff-eecae044c138",
+   "styles": [
+    "../../world/tower/tower_ash_heap.png",
+    "../../world/tower/tower_chimney_pot.png",
+    "../../world/tower/tower_climbing_irons.png"
+   ],
+   "ids": [
+    "tower_sweep_ladder",
+    "tower_rope_pulley",
+    "tower_ember_grate",
+    "tower_sweep_bag",
+    "tower_cracked_bricks"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1762,
+   "balance_after_submit": 1762,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1752
+}

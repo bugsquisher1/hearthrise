@@ -1,0 +1,35 @@
+{
+  "id": "cw_ore_basket",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "cw_ore_basket.png",
+  "frame": [
+    48,
+    40
+  ],
+  "anchor_px": [
+    24,
+    39
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "9a39aa87-9ab8-494f-b127-152e7de0593a",
+    "name": "S1 cw_ore_basket (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 9a39aa87-9ab8-494f-b127-152e7de0593a (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

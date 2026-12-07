@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/presence-batch, backend-architect, 2026-12-07): one residue put an account (hr_put_client_states), one town keepalive an account (hr_town_here p_slots), a slower keepalive behind a hidden page (town_seen.until)."
+}

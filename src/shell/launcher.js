@@ -9,6 +9,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { escapeHtml as esc } from '../utils/dom.js';
 import { gmOf } from '../session/character-sections.js';
+import { pathShows } from '../session/path-sections.js';
 import { glyphSvg } from './widgets/bits.js';
 import { barPlan, menuOpenOf, actMenu } from './launcher-menu.js';
 import { pointerFor, actCoach, rowRing } from './launcher-coach.js';
@@ -34,9 +35,11 @@ export function rowOffered(r, cs) {
   return true;
 }
 
-/* The rows the icon row offers the hero on screen, in the catalogue's order (a grouped row inside its group's menu). */
-function launcherRows(ctx) {
-  return ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character));
+/** The rows the icon row offers the hero on screen, in the catalogue's order (a grouped row inside its group's menu): offered by the server,
+ *  and reached on the Path by the open heroes (src/session/path-sections.js; Settings Show every window lists them all). All characters reads it too. */
+export function launcherRows(ctx) {
+  const shown = pathShows(ctx.peers ? ctx.peers() : [ctx.character]);
+  return ctx.wm.rows().filter((r) => r.launcher !== false && rowOffered(r, ctx.character) && shown(r.id));
 }
 
 

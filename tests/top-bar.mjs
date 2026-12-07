@@ -161,7 +161,7 @@ async function checks(overrides, shots, firstRed = false) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const env = clone(BASE_ENV);
     prep(env);
-    const s = { env, version: 1, residue: residue || {} };
+    const s = { env, version: 1, residue: Object.assign({ showEveryWindow: { on: true, at: 1 } }, residue) };   // every window shown: the reveal is tests/path-reveal.mjs
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, up, s };

@@ -5986,6 +5986,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/path-reveal.mjs
+      - name: Path reveal - the top bar by the Path, the welcome back totals
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/path-reveal.mjs
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}

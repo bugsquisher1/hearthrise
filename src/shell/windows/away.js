@@ -178,9 +178,27 @@ function blessOf(cs, f) {
   return row && blessingsMissing(cs) === true ? deathWords(cs, { session: f.deathSession, row }).bless : '';
 }
 
+/**
+ * THE WELCOME BACK TOTALS (lane/ux-reveal, 02-architecture.md 8b.2 item 5): one line for the whole party, what the server did while the
+ * player was away, summed from the hero lines' own facts (each a difference of two server answers, ../away-recap.js): the Levels gained,
+ * the gold the purse kept and the kills. Only when two or more heroes hunted (one hero's block already is the total); '' otherwise. Pure.
+ */
+export function awayTotalsOf(list) {
+  const told = (list || []).filter((a) => a && !a.work && a.facts && a.facts.idle !== true);
+  const facts = told.map((a) => a.facts).filter((f) => Number.isSafeInteger(f.kills) && f.kills > 0);
+  if (facts.length < 2) return '';
+  const levels = facts.reduce((n, f) => n + (Number.isSafeInteger(f.lvFrom) && Number.isSafeInteger(f.lvTo) ? Math.max(0, f.lvTo - f.lvFrom) : 0), 0);
+  const net = facts.reduce((n, f) => n + (Number.isSafeInteger(f.gold) ? f.gold : 0), 0);
+  const kills = facts.reduce((n, f) => n + f.kills, 0);
+  return [t('away.card_totals', { heroes: facts.length }),
+    levels > 0 ? t('away.card_totals_levels', { count: levels }) : '',
+    net !== 0 ? t('away.card_totals_gold', { gold: (net < 0 ? '−' : '+') + gold(Math.abs(net)) }) : '',
+    t('away.card_totals_kills', { count: kills, n: whole(kills) })].filter(Boolean).join(' · ');
+}
+
 /** The skeleton (built once): how long the player was away, the heroes, OK. */
 export function renderAway() {
-  return '<div class="haway"><p class="haway-gone"></p>' + renderNeeds() + renderCarry() + '<ol class="haway-heroes"></ol>'
+  return '<div class="haway"><p class="haway-gone"></p><p class="haway-totals" hidden></p>' + renderNeeds() + renderCarry() + '<ol class="haway-heroes"></ol>'
     /* THE FIRST HERO'S PRESS IN THE FOOT TOO (v0.2.141 visual gate, 922x423: with a yard session open the sheet stops above the action bar,
        275 px tall, and Open Training lay under the sticky OK): the same press as the hero's row (its alert, its go), shown in the foot on a
        phone only (summary.css), where the row's own one is hidden, so the one gold press is in view as the card opens */
@@ -223,6 +241,9 @@ renderAway.patch = function patchAway(body, ctx) {
     Object.assign({}, needStateOf(ctx), { held }, regearArmed(ctx), regearNow(ctx)));
   const one = oneSpanOf(list);
   text(root.querySelector('.haway-gone'), awayFor(one));
+  const totals = awayTotalsOf(list), tot = root.querySelector('.haway-totals');
+  text(tot, totals);
+  prop(tot, 'hidden', !totals);
   const mine = ctx.character ? list.find((a) => a.slot === ctx.character.slot && blocks.get(a).summary) : null;
   const sum = root.querySelector('[data-hs-act="away-summary"]');
   prop(sum, 'hidden', !mine);

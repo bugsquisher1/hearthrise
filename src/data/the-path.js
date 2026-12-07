@@ -99,6 +99,14 @@ export const THE_PATH = Object.freeze([
   row('hunt_report', event('first_leave', 4), ['hunt-summary'], FB7_REPORT, 'account', 'Rats done. Tamsin has gear for you.'),
 ]);
 
+/* SHOW EVERY WINDOW (02-architecture.md 8b.2 item 2): the player's switch, kept for every hero (src/session/player-switch.js). On, the top
+   bar lists every window at once and the Path hides nothing (src/session/path-sections.js). Off by default: a new hero sees what is useful. */
+export const SHOW_EVERY_WINDOW = Object.freeze({
+  field: 'showEveryWindow',
+  defaultOn: false,
+  label: 'Show every window',
+});
+
 /**
  * The value a REF names in `mods` ({ [file]: module namespace }), or undefined when its file, export, row or field is missing.
  * '*' in a path reads every row of an object or array and answers the list of their values (a way's moves). Pure.

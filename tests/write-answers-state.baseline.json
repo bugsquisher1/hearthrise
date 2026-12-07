@@ -56,7 +56,7 @@
   "hr_outfit_set(p_slot integer, p_outfit text, p_colors jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_party_hold_set(p_slot integer, p_seat integer, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_party_leave_together_set(p_slot integer, p_on boolean, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
-  "hr_put_client_state(p_slot integer, p_patch jsonb, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
+  "hr_put_client_states(p_puts jsonb, p_idem uuid)": "renamed 2026-12-07 (1181-presence-batch, was hr_put_client_state, pinned 2026-11-19): every open hero's display residue of a burst in one put; it answers each hero's bytes, never an envelope, and the client re-reads nothing: it already holds what it put (residue.js unconfirmedResidue keeps it on screen until an envelope echoes it), so four envelopes here would cost four hr_state_of for a display save",
   "hr_set_presence_quiet(p_slot integer, p_quiet boolean)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_storage_chest_build(p_slot integer, p_chest text, p_price bigint, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",
   "hr_tally_accept(p_slot integer, p_task text, p_weight text, p_idem uuid)": "pinned 2026-11-19 (rule 11 lands): answers without the envelope, so the client re-reads with hr_load",

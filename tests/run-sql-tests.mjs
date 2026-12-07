@@ -1445,6 +1445,9 @@ const CLIENT_CALLABLE = new Map([
      (256KiB), rate-gated (client_state_put bucket). NOT authority (a forged value
      is self-only), NOT journalled to player_ledger, NOT granted to hr_engine. */
   ['hr_put_client_state', ['authenticated']],
+  /* 1181-presence-batch.sql: ONE put an account (every open hero's patch of a burst), the same rules carried whole, the same
+     gate; the per-hero verb above is dropped there. NOT granted to hr_engine. */
+  ['hr_put_client_states', ['authenticated']],
   /* 2026-08-24-combat-style.sql — the player's own combat-style choice. A player
      action by definition (it is a free, mutually-exclusive toggle on the combat
      screen), validated against the server catalogue public.hr_combat_styles,

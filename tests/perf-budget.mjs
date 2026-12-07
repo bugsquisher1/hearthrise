@@ -102,7 +102,7 @@ const BUDGET = Object.freeze({
   huntAsksPerMin: 9,       // PB-REQ, a hunt in view (party of two, a switch and a storm in it): measured 7.5; v0.2.79 10.5
   townAsksPerMin: 20,      // ...and the still town after it: measured 16.2-17.5 (a read every 6 s, a parked hero's keepalive, the poll)
   pollPerMin: 3,           // hr_social_poll, one request every 30 s (two in a 30 s bucket at a window's edge)
-  stampsInView: 0,         // hr_put_client_state carrying the away stamp while a hunt runs in view: written on the way out (away-recap.js)
+  stampsInView: 0,         // hr_put_client_states carrying the away stamp while a hunt runs in view: written on the way out (away-recap.js)
 });
 
 /* ── the page's probes (served copies only: the shipped files never carry them) ── */
@@ -399,10 +399,11 @@ async function makeServer(second = 'melee_dps') {
     }
     /* a town at rest (2027-01-28-town-stands.sql's shape): this hero on its stand, nobody else, so the page reads and stays as a player's does */
     if (name === 'hr_town_view' || name === 'hr_town_here') {
-      if (!S.ended) return { ok: false, error: 'hunting' };
-      const [x, y] = IDLE_STAND.stands[slot];
-      return { ok: true, map: args.p_map, inst: 1, cap: 120, full: true, cursor: Date.now(), area: [0, 0, 255, 255], walkers: [], gone: [],
-        me: { map: args.p_map, inst: 1, station: IDLE_STAND.id, stand: slot + 1, x, y, gx: x, gy: y, dir: 's', at: [x, y], work: false, since_ms: 1 } };
+      if (!S.ended) return name === 'hr_town_here' ? { ok: true, me: {}, refused: Object.fromEntries((args.p_slots || []).map((s) => [s, 'hunting'])) } : { ok: false, error: 'hunting' };
+      const standOf = (s) => { const [x, y] = IDLE_STAND.stands[s]; return { map: args.p_map, inst: 1, station: IDLE_STAND.id, stand: s + 1, x, y, gx: x, gy: y, dir: 's', at: [x, y], work: false, since_ms: 1 }; };
+      /* hr_town_here: the account's one keepalive names its stands by slot (1181-presence-batch.sql) */
+      if (name === 'hr_town_here') return { ok: true, me: Object.fromEntries((args.p_slots || []).map((s) => [s, standOf(s)])), refused: {} };
+      return { ok: true, map: args.p_map, inst: 1, cap: 120, full: true, cursor: Date.now(), area: [0, 0, 255, 255], walkers: [], gone: [], me: standOf(slot) };
     }
     return { ok: true };
   };

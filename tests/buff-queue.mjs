@@ -1607,13 +1607,16 @@ async function run(mutate, blind) {
        2026-09-23 this whole patch was refused and `lootFilter` never saved —
        which is the outage 2026-09-23-client-state-retired-fields.sql closes, and
        the assertion below is the only place this guard would have seen it. */
-    put = (await db.query(
-      `select public.hr_put_client_state(0, $1::jsonb, gen_random_uuid()) as r`,
+    /* the live wrapper: a put an account since 1181-presence-batch.sql, this hero's patch under its slot; read back as the hero's */
+    const batch = (await db.query("select to_regprocedure('public.hr_put_client_states(jsonb,uuid)') is not null as b")).rows[0].b;
+    const putSql = batch ? `select public.hr_put_client_states(jsonb_build_object('0', $1::jsonb), gen_random_uuid()) as r`
+      : `select public.hr_put_client_state(0, $1::jsonb, gen_random_uuid()) as r`;
+    const hero = (r) => (batch && r && r.ok === true ? Object.assign({ ok: true }, r.stripped && r.stripped['0'] ? { stripped: r.stripped['0'] } : {}) : r);
+    put = hero((await db.query(putSql,
       [JSON.stringify({ buffs: [{ type: 'damage', magnitude: 9999, remainingMs: 9e9 }],
-        lootFilter: ['junk'] })])).rows[0].r;
-    putOk = (await db.query(
-      `select public.hr_put_client_state(0, $1::jsonb, gen_random_uuid()) as r`,
-      [JSON.stringify({ lockedItems: { bronze_sword: true } })])).rows[0].r;
+        lootFilter: ['junk'] })])).rows[0].r);
+    putOk = hero((await db.query(putSql,
+      [JSON.stringify({ lockedItems: { bronze_sword: true } })])).rows[0].r);
   } catch (e) { put = { ok: false, error: '__threw__', message: String(e && e.message) }; }
   await db.exec('reset role');
   ok(!!put && put.ok === true && Array.isArray(put.stripped) && put.stripped.includes('buffs'),

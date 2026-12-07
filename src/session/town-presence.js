@@ -301,7 +301,7 @@ export class TownPresence {
   }
 
   /* The keepalive's answer named this hero's stand. */
-  _heard(map, raw) {
+  _hereHeard(map, raw) {
     if (this._dead || this._map !== map) return;
     this._out = true;
     this._noteMe(raw);
@@ -345,7 +345,7 @@ export class TownPresence {
   }
 
   /** This body is present (hr_town_here, no tile): the ACCOUNT's keepalive names it, with every hero of the account due on its map,
-      in one call (town-here.js); the answer is each one's stand (_heard). */
+      in one call (town-here.js); the answer is each one's stand (_hereHeard). */
   here() {
     if (!this._map || this._dead) return;
     this._herald.ask();

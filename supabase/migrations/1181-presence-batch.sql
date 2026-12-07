@@ -192,12 +192,15 @@ end $function$;
 
 create or replace function public.hr_put_client_states(p_puts jsonb, p_idem uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $function$
+declare v jsonb;
 begin
   -- PRESENCE-BATCH (1181-presence-batch.sql): the gate the per-hero put had, now spent once an account a burst.
   if not public.hr_rpc_gate('client_state_put') then
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
-  return public.hr_note_rejection('hr_put_client_states', null, public.hr_put_client_states__ungated($1, $2));
+  v := public.hr_put_client_states__ungated($1, $2);
+  -- a refusal is filed under the hero it names (forbidden_field: the hero whose patch forged), else the account's
+  return public.hr_note_rejection('hr_put_client_states', case when v->>'slot' ~ '^[0-9]{1,2}$' then (v->>'slot')::int end, v);
 end $function$;
 
 revoke execute on function public.hr_put_client_states__ungated(jsonb, uuid) from public, anon, authenticated, service_role;
@@ -414,16 +417,18 @@ begin
     v2 := public.hr_put_client_states('{"1": {"bagView": {"cat": "all"}}}'::jsonb, gen_random_uuid());
     if coalesce(v2->>'ok', '') <> 'true' or (select updated_at from public.player_state where user_id = c_a and slot = 1) is distinct from v_t then
       raise exception 'presence-batch §4(b): a put that changed nothing wrote the row (%)', v2; end if;
-    -- an authority key in either hero refuses the whole put
-    v2 := public.hr_put_client_states('{"0": {"panelAlpha": 90}, "1": {"gold": 999999}}'::jsonb, gen_random_uuid());
+    -- an authority key in either hero refuses the whole put, before any strip is filed (the other hero's retired key files nothing)
+    v2 := public.hr_put_client_states('{"0": {"panelAlpha": 90, "buffs": [1]}, "1": {"gold": 999999}}'::jsonb, gen_random_uuid());
     if v2->>'error' is distinct from 'forbidden_field' or v2->>'slot' is distinct from '1'
-       or (select client_state->'panelAlpha' from public.player_state where user_id = c_a and slot = 0) is distinct from '40'::jsonb then
-      raise exception 'presence-batch §4(b): a forged key in one hero answered % or let the other land', v2; end if;
-    -- a slot with no hero is named; the other lands
-    v2 := public.hr_put_client_states('{"0": {"panelAlpha": 60}, "3": {"panelAlpha": 60}}'::jsonb, gen_random_uuid());
+       or (select client_state->'panelAlpha' from public.player_state where user_id = c_a and slot = 0) is distinct from '40'::jsonb
+       or exists (select 1 from public.hr_rejections where user_id = c_a and code = 'retired_field' and slot = 0) then
+      raise exception 'presence-batch §4(b): a forged key in one hero answered %, let the other land or filed its strip', v2; end if;
+    -- a slot with no hero is named and files nothing; the other lands
+    v2 := public.hr_put_client_states('{"0": {"panelAlpha": 60}, "3": {"panelAlpha": 60, "buffs": [1]}}'::jsonb, gen_random_uuid());
     if coalesce(v2->>'ok', '') <> 'true' or v2->'missing' is distinct from '[3]'::jsonb
-       or (select client_state->'panelAlpha' from public.player_state where user_id = c_a and slot = 0) is distinct from '60'::jsonb then
-      raise exception 'presence-batch §4(b): a missing hero answered %', v2; end if;
+       or (select client_state->'panelAlpha' from public.player_state where user_id = c_a and slot = 0) is distinct from '60'::jsonb
+       or exists (select 1 from public.hr_rejections where user_id = c_a and code = 'retired_field' and slot = 3) then
+      raise exception 'presence-batch §4(b): a missing hero answered % or filed a strip that did not happen', v2; end if;
     -- shapes refused before anything is read
     if public.hr_put_client_states('{"a": {}}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_slot'
        or public.hr_put_client_states('{"0": [1]}'::jsonb, gen_random_uuid())->>'error' is distinct from 'bad_patch'

@@ -39,7 +39,7 @@
 // ── WHERE IT RUNS ───────────────────────────────────────────────────────────
 // Against a REAL PostgreSQL (PGlite) with the REAL migration chain from
 // tests/schema-apply-order.json applied verbatim, and through the REAL GATED
-// WRAPPER public.hr_put_client_state — the same entry point the browser calls,
+// WRAPPER public.hr_put_client_states (the per-hero hr_put_client_state before 1181-presence-batch.sql) — the same entry point the browser calls,
 // so hr_rpc_gate and the hr_note_rejection decorator are exercised rather than
 // modelled. No credentials; production untouched.
 //
@@ -249,18 +249,30 @@ async function runAll(db, patched) {
      modelled. A raised error is an ANSWER, never a reason to abandon the run — a
      defect that makes the body violate a constraint must read as RED here, not
      as a harness failure, which is indistinguishable from "cannot see it". */
+  /* THE LIVE WRAPPER (1181-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
+     hero's patch under its slot; on a replay that stops before that file (a mutant's, LAST_PATCHED) the per-hero hr_put_client_state.
+     The answer is read back in the per-hero shape every rule below was written against: the hero's own `stripped` and `bytes`,
+     and a slot the server holds no hero for is the per-hero refusal (no_character). The rules are the same, carried whole. */
+  const batch = !!(await q("select to_regprocedure('public.hr_put_client_states(jsonb,uuid)') is not null as b")).b;
+  const asHero = (r, slot) => (!r || !batch || r.ok !== true ? r
+    : Array.isArray(r.missing) && r.missing.includes(slot) ? { ok: false, error: 'no_character', slot }
+    : r.refused && r.refused[slot] ? { ok: false, error: r.refused[slot], slot }
+    : Object.assign({ ok: true, slot, bytes: r.bytes && r.bytes[slot] }, r.stripped && r.stripped[slot] ? { stripped: r.stripped[slot] } : {},
+        r.replayed ? { replayed: true } : {}));
+  const putAs = async (slot, patch, idem) => asHero((await q(batch
+    ? 'select public.hr_put_client_states(jsonb_build_object($1::int::text, $2::jsonb), coalesce($3::uuid, gen_random_uuid())) as r'
+    : 'select public.hr_put_client_state($1::int, $2::jsonb, coalesce($3::uuid, gen_random_uuid())) as r',
+    [slot, JSON.stringify(patch), idem || null])).r, slot);
   const put = async (patch) => {
     try {
-      return (await q('select public.hr_put_client_state(0, $1::jsonb, gen_random_uuid()) as r',
-        [JSON.stringify(patch)])).r;
+      return await putAs(0, patch);
     } catch (e) {
       return { ok: false, error: 'RAISED', raised: String(e && e.message).split('\n')[0] };
     }
   };
   const putIdem = async (patch, idem) => {
     try {
-      return (await q('select public.hr_put_client_state(0, $1::jsonb, $2::uuid) as r',
-        [JSON.stringify(patch), idem])).r;
+      return await putAs(0, patch, idem);
     } catch (e) {
       return { ok: false, error: 'RAISED', raised: String(e && e.message).split('\n')[0] };
     }
@@ -279,13 +291,13 @@ async function runAll(db, patched) {
   // A restatement of a SECURITY DEFINER body is exactly where an ACL goes
   // missing, and create-or-replace preserving the ACL is a claim worth measuring
   // rather than repeating.
-  ok((await q("select has_function_privilege('authenticated', "
-    + "'public.hr_put_client_state(int,jsonb,uuid)', 'execute') as p")).p === true,
-     'hr_put_client_state IS executable by authenticated (otherwise every residue save is dead)');
+  const WRAPPER = batch ? 'public.hr_put_client_states(jsonb,uuid)' : 'public.hr_put_client_state(int,jsonb,uuid)';
+  const UNGATED = batch ? 'public.hr_put_client_states__ungated(jsonb,uuid)' : 'public.hr_put_client_state__ungated(int,jsonb,uuid)';
+  ok((await q("select has_function_privilege('authenticated', $1, 'execute') as p", [WRAPPER])).p === true,
+     WRAPPER + ' IS executable by authenticated (otherwise every residue save is dead)');
   for (const role of ['anon', 'authenticated', 'service_role']) {
-    ok((await q('select has_function_privilege($1, '
-      + "'public.hr_put_client_state__ungated(int,jsonb,uuid)', 'execute') as p", [role])).p === false,
-       `hr_put_client_state__ungated is NOT executable by ${role}`);
+    ok((await q('select has_function_privilege($1, $2, \'execute\') as p', [role, UNGATED])).p === false,
+       `${UNGATED} is NOT executable by ${role}`);
   }
 
   // ── R2. THE FIRST PUT: A RETIRED KEY IS STRIPPED, NOT REFUSED ───────────
@@ -378,8 +390,7 @@ async function runAll(db, patched) {
     const before = await retiredN();
     let r;
     try {
-      r = (await q('select public.hr_put_client_state(3, $1::jsonb, gen_random_uuid()) as r',
-        [JSON.stringify({ buffs: [], lootFilter: ['junk'] })])).r;
+      r = await putAs(3, { buffs: [], lootFilter: ['junk'] });
     } catch (e) { r = { ok: false, error: 'RAISED', raised: String(e && e.message).split('\n')[0] }; }
     ok(r && r.ok === false,
        `a put against a slot with no character was accepted: ${JSON.stringify(r)}`);
@@ -458,8 +469,11 @@ async function runAll(db, patched) {
   // SKIPPED on a patched chain: the file ON DISK is not the text that was
   // applied, so §0 correctly refuses and every mutation would score a tick here
   // that says nothing about the defect it planted.
+  // MEASURED WHERE THE FILE IS THE BODY'S LAST WORD: 1181-presence-batch.sql drops the per-hero body (its rules moved whole into
+  // hr_put_client_states__ungated), so on a chain that reaches it the file is re-applied on a replay cut at itself.
   if (!patched) {
-    const body = async () => (await q(
+    const at = batch ? (await bootReplay({ upTo: MIG })).db : db;
+    const body = async () => (await one(at,
       "select pg_get_functiondef('public.hr_put_client_state__ungated(int,jsonb,uuid)'"
       + '::regprocedure) as d')).d;
     const before = await body();
@@ -467,7 +481,7 @@ async function runAll(db, patched) {
     try {
       const sql = (await readFile(new URL(`supabase/migrations/${MIG}`, ROOT), 'utf8'))
         .replace(/\r\n/g, '\n');
-      await db.exec(sql);
+      await at.exec(sql);
     } catch (e) { reapplied = false; ok(false, `the migration did not re-apply: ${e && e.message}`); }
     if (reapplied) {
       ok((await body()) === before, 'a second apply leaves hr_put_client_state__ungated byte-identical');

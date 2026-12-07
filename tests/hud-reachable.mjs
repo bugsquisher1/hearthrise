@@ -133,8 +133,11 @@ async function stub(page, s) {
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
     /* The server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
     /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
-    if (s.env.atHearth && /^hr_town_(here|view)$/.test(name)) return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
-      me: { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 } });
+    const atHearthStand = { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 };
+    /* hr_town_here: the account's one keepalive names its stands by slot (1181-presence-batch.sql) */
+    if (s.env.atHearth && name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, atHearthStand])), refused: {} });
+    if (s.env.atHearth && name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
+      me: atHearthStand });
     if (name === 'hr_put_client_states') { s.env.client_state = Object.assign({}, s.env.client_state, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     return json({ ok: true });
   });

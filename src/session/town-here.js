@@ -71,7 +71,7 @@ export class TownHere {
         const b = ans.body;
         if (!b || b.ok !== true || b.off) return;
         const me = b.me && typeof b.me === 'object' && !Array.isArray(b.me) ? b.me : {};
-        for (const p of list) if (Object.prototype.hasOwnProperty.call(me, String(p.slot))) p._heard(map, me[String(p.slot)]);
+        for (const p of list) if (Object.prototype.hasOwnProperty.call(me, String(p.slot))) p._hereHeard(map, me[String(p.slot)]);
       }, missed);
     }
   }

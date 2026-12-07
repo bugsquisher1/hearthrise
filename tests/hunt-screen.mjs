@@ -124,6 +124,9 @@
 //         the time left (the server's start plus its longest run), the hour's fee and Stop training; the hero's tab says the same
 //   HS-32 (UI audit 2026-11-18) Summary pressed in a hunt shows the hunt on now (its ground, In progress, the analyzer's kills; no Hunt again),
 //         the earlier hunt listed under it; the analyzer's list ends on a whole row at rest (1440x900, 1366x640)
+//   HS-33 (Tyler 2026-12-06) ONE HERO LINE A PANEL: the analyzer leads with the server's XP and profit an hour, large, above its tabs;
+//         its Session sections and the party's DPS and HPS start folded, a press is kept in the residue (hudFolds) and holds over a
+//         reload; a seat's health bar leads its row; no text on either panel under 12 px
 //   HS-31 ITS ANALYZER shows the trained skill's level, its XP an hour, the fee and the gold paid (the server's training section and
 //         skill_levels), and none of the hunt's rows (it read "Monsters killed 0, Level XP 0, Gold 0")
 //
@@ -374,6 +377,10 @@ async function pushEnvelope(page, s) {
 }
 
 const FLOAT_IDS = ['dealt', 'taken', 'heal', 'xp', 'miss', 'supply', 'loot', 'ability', 'bleed_badge'];
+/* Every secondary HUD row open (residue hudFolds, src/shell/hud-folds.js): the rules that read the analyzer's Session rows open them
+   as a player would, since they start folded under the hero line (HS-33). */
+const OPEN_FOLDS = Object.freeze({ 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true, 'pp.stats': true });
+
 const NODES = `({ row: document.querySelector('.hp-m[data-key="0"]'), kills: document.querySelector('[data-sec="totals"] dd[data-stat="kills"]'),
   slot: document.querySelector('.hb-slot[data-slot="3"]'), hp: document.querySelector('.hb-read-v[data-v="hp"]') })`;
 
@@ -474,7 +481,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HS-1', 'HS-2', 'HS-4', 'HS-6', 'HS-18', 'HS-17')) { // HS-1, HS-2, HS-4 numbers, HS-6
-      const { ctx, page, errors, s, up } = await open();
+      const { ctx, page, errors, s, up } = await open({ prep: (s) => { s.env.client_state = { hudFolds: OPEN_FOLDS }; } });
       if (!up) fails.push('HS-1 the hunt panels did not mount for the fixture character' + (errors.length ? ' (' + errors.slice(0, 3).join(' | ') + ')' : ''));
       else {
         await page.evaluate((src) => { window.__nodes = (0, eval)(src); }, NODES);
@@ -885,7 +892,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
     }
 
     if (run('HS-4', 'HS-5')) { // HS-4 no section / free character; HS-5 badge defaults
-      const { ctx, page, s, up } = await open();
+      const { ctx, page, s, up } = await open({ prep: (sv) => { sv.env.client_state = { hudFolds: OPEN_FOLDS }; } });
       if (up) {
         delete s.env.hunt_analyzer;
         await pushEnvelope(page, s);
@@ -1757,11 +1764,52 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       await ctx.close();
     }
 
+    if (run('HS-33')) { // HS-33 ONE HERO LINE A PANEL, SECONDARY ROWS FOLDED AND REMEMBERED (Tyler 2026-12-06)
+      const { ctx, page, s, up } = await open({ prep: (sc) => { sc.keepResidue = true; sc.env.client_state = { hudLayout: { desktop: { analyzer: { folded: false } } } }; } });
+      if (!up) fails.push('HS-33 the screen did not mount');
+      else {
+        await wait(page, () => /\d/.test((document.querySelector('.ha-hero [data-hero="xp"]') || {}).textContent || ''), null, 4000);
+        const look = () => page.evaluate(() => {
+          const q = (sel) => document.querySelector(sel), px = (el) => (el ? parseFloat(getComputedStyle(el).fontSize) : 0);
+          const shown = (el) => !!el && el.getClientRects().length > 0;
+          const folded = Object.fromEntries(['totals', 'rates', 'supplies', 'loot'].map((id) => [id, q('[data-sec="' + id + '"]').classList.contains('is-folded') && !shown(q('[data-sec="' + id + '"] .ha-sec-body'))]));
+          /* text under 12 px anywhere on the two panels (ART_DIRECTION: the floor) */
+          const small = Array.from(document.querySelectorAll('.ha-analyzer *, .hp-party *')).filter((e) => shown(e) && e.childNodes.length && Array.from(e.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim()) && px(e) < 12).map((e) => e.className + ':' + px(e));
+          return { xp: q('[data-hero="xp"]').textContent, profit: q('[data-hero="profit"]').textContent, label: q('[data-hero-label]').textContent,
+            rateXp: q('[data-sec="rates"] [data-stat="perHour.levelXp"]').textContent, rateProfit: q('[data-sec="rates"] [data-stat="perHour.balance"]').textContent,
+            heroPx: px(q('[data-hero="xp"]')), rowPx: px(q('.ha-stats dt')), heroTop: q('.ha-hero').getBoundingClientRect().top, tabsTop: q('.ha-tabs').getBoundingClientRect().top,
+            folded, stats: shown(q('.hp-stats')), hpBar: q('.hp-m .hh-gauge.is-hp').getBoundingClientRect().height, hpPx: px(q('.hp-m .hh-gauge.is-hp .hh-gauge-text')), statePx: px(q('.hp-state')), small };
+        });
+        const a = await look();
+        /* the hero line is the server's own rates (the rows under it say the same figures), large, above the tabs */
+        if (!/\d/.test(a.xp) || a.xp !== a.rateXp || a.profit !== a.rateProfit || a.label !== 'Profit/h') fails.push('HS-33 the hero line is not the server\'s XP and profit an hour (the fixture is premium): ' + JSON.stringify(a));
+        if (!(a.heroPx >= 1.4 * a.rowPx) || !(a.heroTop < a.tabsTop)) fails.push('HS-33 the hero line does not lead the analyzer (its size ' + a.heroPx + ' px over the rows\' ' + a.rowPx + ', above the tabs: ' + (a.heroTop < a.tabsTop) + ')');
+        if (Object.values(a.folded).some((f) => !f)) fails.push('HS-33 the Session sections do not start folded: ' + JSON.stringify(a.folded));
+        if (a.stats) fails.push('HS-33 the Party panel\'s DPS and HPS show before they were asked for');
+        if (!(a.hpBar >= 20) || !(a.hpPx > a.statePx)) fails.push('HS-33 a seat\'s health bar does not lead its row: ' + a.hpBar + ' px tall, its number ' + a.hpPx + ' px beside the state\'s ' + a.statePx);
+        if (a.small.length) fails.push('HS-33 text under 12 px: ' + a.small.slice(0, 4).join(', '));
+        /* a press opens Per hour and is kept: one residue put, and the same fold after a reload */
+        await page.click('[data-sec="rates"] .ha-fold');
+        await page.click('.hp-party [data-hs-act="expand"]');
+        for (let i = 0; i < 60 && !s.sent('hr_put_client_state').some((c) => c.body.p_patch.hudFolds && c.body.p_patch.hudFolds['pp.stats'] === true); i++) await sleep(50);
+        const put = s.sent('hr_put_client_state').map((c) => c.body.p_patch.hudFolds).filter(Boolean).pop();
+        if (!put || put['an.rates'] !== true || put['pp.stats'] !== true) fails.push('HS-33 the folds pressed were not kept in the residue: ' + JSON.stringify(put));
+        await page.reload({ waitUntil: BOOTED });
+        if (!(await signInAndPlay(page, ''))) fails.push('HS-33 the screen did not mount after a reload');
+        else {
+          await wait(page, () => /\d/.test((document.querySelector('.ha-hero [data-hero="xp"]') || {}).textContent || ''), null, 4000);
+          const b = await look();
+          if (b.folded.rates || !b.folded.totals || !b.stats) fails.push('HS-33 after a reload the folds are not the player\'s: ' + JSON.stringify({ folded: b.folded, stats: b.stats }));
+        }
+      }
+      await ctx.close();
+    }
+
     if (run('HS-32')) { // HS-32 SUMMARY IN A HUNT IS THE HUNT ON NOW; THE ANALYZER ENDS ON A WHOLE ROW (UI audit 2026-11-18)
       /* a hero with an earlier hunt stored (Wickstead), hunting the Cellar; the analyzer opened (it starts folded below the fold width) */
       const OLD = { id: 'old-1', hunt: 'wickstead', at: Date.parse('2026-10-18T09:00:00Z'), reason: 'stamina', kills: 9, xp: 90, gold: 12, ms: 3600000, loot: [], supplies: [], preset: 1, bag: [], deaths: [] };
       for (const vp of [{ width: 1440, height: 900 }, { width: 1366, height: 640 }]) {
-        const { ctx, page, up } = await open({ viewport: vp, prep: (s) => { s.env.client_state = { huntSummaries: [OLD], hudLayout: { desktop: { analyzer: { folded: false }, tally: { folded: false } } } }; } });
+        const { ctx, page, up } = await open({ viewport: vp, prep: (s) => { s.env.client_state = { huntSummaries: [OLD], hudFolds: OPEN_FOLDS, hudLayout: { desktop: { analyzer: { folded: false }, tally: { folded: false } } } }; } });
         const at = vp.width + 'x' + vp.height;
         if (!up) { fails.push('HS-32 the ' + at + ' screen did not mount'); await ctx.close(); continue; }
         await wait(page, () => document.querySelector('.ha-analyzer [data-stat="kills"]') && document.querySelector('.ha-analyzer [data-stat="kills"]').textContent !== '');
@@ -2165,6 +2213,12 @@ const MUTANTS = [
   ['Configure\'s heads stick behind the pinned pick again (HS-8)', 'src/styles/hunt.css', '.ca-pinned.is-on + .ca-runs .ca-head { top: 33px; }\n', ''],
   ['Configure\'s heads go see-through again, rows read through them (HS-8)', 'src/styles/hunt.css', 'min-height: 28px; background: var(--bg-1);', 'min-height: 28px; background: var(--surf-sunken);'],
   ['a hovered row shows the pick\'s rune section again (HS-8)', 'src/shell/windows/configure-action.js', 'patchRunes(root, showsPick ? d : { action: {} }, {', 'patchRunes(root, d, {'],
+  /* Tyler 2026-12-06 (HS-33): one hero line a panel, the secondary rows folded and the pick kept */
+  ['the analyzer\'s Per hour starts open again (HS-33)', 'src/shell/hud-folds.js', "  'an.rates': false,", "  'an.rates': true,"],
+  ['the hero line is set at the rows\' size (HS-33)', 'src/styles/hunt.css', '.ha-big b { font-size: var(--t-num);', '.ha-big b { font-size: var(--t-micro);'],
+  ['a fold press is not kept (HS-33)', 'src/shell/hud-folds.js', "  if (cs && typeof cs.setResidue === 'function') cs.setResidue('hudFolds', next);\n", ''],
+  ['the fold residue is not allowlisted (HS-33)', 'src/session/residue.js', '  hudFolds: sanitizeHudFolds,', ''],
+  ['a seat\'s health bar is the small gauge again (HS-33)', 'src/styles/hunt.css', '.hp-main > .hh-gauge { height: 22px; }', '.hp-main > .hh-gauge { height: 18px; }'],
   /* UI audit 2026-11-18 (HS-32): Summary in a hunt is the hunt on now; the analyzer's list ends on a whole row */
   ['Summary in a hunt shows the hunt before again (HS-32)', 'src/shell/windows/hunt-summary.js', 'const list = [...(now ? [now] : []), ...sanitizeSummaries(summariesOf(cs))];', 'const list = sanitizeSummaries(summariesOf(cs));'],
   ['the analyzer\'s list ends mid-row again (HS-32)', 'src/shell/widgets/analyzer.js', "  if (cut < foot) box.style.maxHeight = Math.max(0, Math.floor(cut - top)) + 'px';", ''],

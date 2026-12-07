@@ -258,6 +258,20 @@ function sanitizeTownZoom(v) {
   return isObj(v) && TOWN_ZOOM.steps.includes(v.z) && Number.isSafeInteger(v.at) && v.at >= 0 ? { z: v.z, at: v.at } : undefined;
 }
 
+/* The HUD's secondary rows (src/shell/hud-folds.js): "panel.part" -> open, only what the player pressed; the rest keep their default. */
+const HUD_FOLDS_MAX = 24;
+function sanitizeHudFolds(v) {
+  const out = {};
+  if (!isObj(v)) return out;
+  let n = 0;
+  for (const k of Object.keys(v)) {
+    if (!/^[a-z]{1,8}\.[a-zA-Z]{1,16}$/.test(k) || typeof v[k] !== 'boolean') continue;
+    out[k] = v[k];
+    if (++n >= HUD_FOLDS_MAX) break;
+  }
+  return out;
+}
+
 /* A player switch (src/session/player-switch.js: the session recording, idle animations): { on, at }, the player's pick and when
    (the newest any open hero holds is the pick), else no pick at all (the switch's default). A display preference; nothing gates on it. */
 function sanitizeSwitch(v) {
@@ -281,6 +295,7 @@ function sanitizeWhisperRead(v) {
 /** field -> sanitizer. The keys ARE the allowlist. */
 const SANITIZERS = Object.freeze({
   hudLayout: sanitizeHudLayout,     // display preference: the HUD layout (show, fade, place, fold); gates and spends nothing
+  hudFolds: sanitizeHudFolds,       // display preference: which secondary HUD rows stand open (src/shell/hud-folds.js); gates and spends nothing
   combatText: sanitizeCombatText,   // display preference: which floating numbers show; gates and spends nothing
   combatLog: sanitizeCombatLog,     // display preference: the combat log's filters; gates and spends nothing
   bagSeen: sanitizeBagSeen,         // display state: which bag stacks carry the "new" mark; gates and spends nothing

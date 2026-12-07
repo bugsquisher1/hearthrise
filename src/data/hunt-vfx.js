@@ -75,10 +75,10 @@ export const HIT_FX = Object.freeze({
     precision_shot: 'fx_crossbow_bolt_impact', flame_volley: 'fx_flame_volley_puff',
     fireball: 'fx_fire_rune_burst', frost_lance: 'fx_frost_lance_shatter', green_sickness: 'fx_natures_wrath',
   }),
-  element: Object.freeze({ ember: 'fx_flame_volley_puff', frost: 'fx_frost_lance_shatter', poison: 'fx_natures_wrath' }),
+  element: Object.freeze({ ember: 'fx_hit_fire', frost: 'fx_hit_frost', poison: 'fx_hit_poison' }),
   role: Object.freeze({
     tank: 'fx_melee_slash', melee_dps: 'fx_melee_slash', ranger: 'fx_crossbow_bolt_impact',
-    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_melee_slash',
+    mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
   lift: CHEST,
 });
@@ -92,9 +92,22 @@ const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', mage: 'fx_wa
 export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
-  /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its row's `role`, flown only when
-     the blow comes from beyond the next tile. No spear or thrown-rock art exists yet (an art need): the nearest shipped bolts. */
-  monster: Object.freeze({ shooter: 'fx_crossbow_bolt_projectile', caster: 'fx_wand_bolt' }),
+  /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its kind (`kind`), else its row's `role`,
+     flown only when the blow comes from beyond the next tile (thrown art: tools/world-art/import-vfx-2026-12-06.mjs) */
+  monster: Object.freeze({ shooter: 'fx_thrown_spear', caster: 'fx_wand_bolt' }),
+  kind: Object.freeze({
+    kobold_tosher: 'fx_thrown_spear_kobold', goblin_skulker: 'fx_throwing_knife', turncoat: 'fx_rusty_javelin', slate_thrower: 'fx_thrown_rock',
+    hasks_lookout: 'fx_thrown_hatchet', ledge_wyvern: 'fx_poison_spit', night_carter: 'fx_sling_stone',
+    rat_king: 'fx_poison_spit', chief_coppercap: 'fx_fire_pot', troll_brewer: 'fx_slime_glob', ledger_wight: 'fx_bone_spear', keeper_dunn: 'fx_bone_dart',
+    coal_runner: 'fx_ember_bolt', pyre_wraith: 'fx_ember_bolt', crag_wyvern: 'fx_thrown_rock',
+  }),
+  /* THE WAY A SHOT'S ART POINTS, in radians (0 east, the bolts'): the thrown art is drawn pointing up and right, a glob falling
+     upward; a round shot (null) is never turned, so a rock or a pot's flame stays upright */
+  heading: Object.freeze({
+    fx_thrown_spear: -Math.PI / 4, fx_thrown_spear_kobold: -Math.PI / 4, fx_throwing_knife: -Math.PI / 4, fx_rusty_javelin: -Math.PI / 4,
+    fx_thrown_hatchet: -Math.PI / 4, fx_poison_spit: -Math.PI / 4, fx_bone_spear: -Math.PI / 4, fx_bone_dart: -Math.PI / 4, fx_ember_bolt: -Math.PI / 4,
+    fx_slime_glob: -Math.PI / 2, fx_thrown_rock: null, fx_sling_stone: null, fx_fire_pot: null,
+  }),
   flightMs: 220,
   lift: CHEST,
 });
@@ -112,6 +125,28 @@ export const CAST_FX = Object.freeze({
   maxMs: 700,
 });
 
+/* A MONSTER'S DEATH BURST, in place of EVENT_FX.kill's poof: by its kind, else its family (src/data/monsters.js) */
+export const DEATH_FX = row({
+  kind: Object.freeze({ slime: 'fx_death_slime', sump_slime: 'fx_death_slime', ooze: 'fx_death_slime', fire_elemental: 'fx_death_ember',
+    magma_elemental: 'fx_death_ember', salamander: 'fx_death_ember', pyre_wraith: 'fx_death_ember' }),
+  family: Object.freeze({ Undead: 'fx_death_wisp', Demon: 'fx_death_ember', Mammal: 'fx_death_dust', Humanoid: 'fx_death_dust', Human: 'fx_death_dust', Troll: 'fx_death_dust' }),
+});
+
+/* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
+   does (gold, `scale` times a hit's size, a `popMs` pop to `pop` and back). The engine names no crit; the share is the tell. */
+export const HIT_WEIGHT = row({ heavyShare: 0.25, scale: 1.35, pop: 1.2, popMs: 120 });
+
+/* WHAT FLIES OFF A LANDED BLOW: `n` single pixels thrown from the chest, out `reach` art px over `lifeMs` and falling `drop`,
+   in the palette tone (--world-chip-*) of the blow's element, else of who was struck (a monster bleeds, a hero's armor sparks). */
+export const IMPACT_CHIPS = row({
+  element: Object.freeze({ ember: 'ember', frost: 'frost', poison: 'venom' }),
+  monster: 'blood', hero: 'spark', n: 5, reach: 7, drop: 3, lifeMs: 240,
+});
+
+/* A MONSTER'S AIM (Tyler 12-06): a small pointer over each standing monster toward the hero the engine says it attacks,
+   `--world-plate-self` when that is you, `--world-plate-peer` for anyone else; `lift` art px over its bar or head. */
+export const AIM_MARK = row({ lift: 5 });
+
 /** Every effect sprite id this table names (the world-assets guard requires each in the vfx set). */
 export function effectIds() {
   const out = new Set();
@@ -120,7 +155,7 @@ export function effectIds() {
   add(LOOT_FX);
   out.add(GLANCE_FX.hero);
   out.add(GLANCE_FX.monster);
-  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role]) for (const v of Object.values(t)) if (v) out.add(v);
+  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.kind, DEATH_FX.kind, DEATH_FX.family]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

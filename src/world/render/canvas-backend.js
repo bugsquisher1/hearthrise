@@ -25,6 +25,7 @@ import { castBox } from '../core/shadows.js';
 import { createGroundChunks } from './ground-chunks.js';
 import { createFrameSig } from './frame-sig.js';
 import { paintStub } from '../stub-atlas.js';
+import { HIT_WEIGHT } from '../../data/hunt-vfx.js';
 
 const LIGHT_BANDS = 4;   // stepped pools: pixel-art light, no airbrush
 const CHUNK_KEEP = 24;   // baked ground chunks kept (LRU): a 192 x 116 town is 96 of ~1 MB each
@@ -207,38 +208,70 @@ export function createCanvasBackend(o) {
     g.globalAlpha = 1;
   }
 
-  /* DANGER MARKS (core/mark-shapes.js), on the ground under every actor: the wash, the hazard hatch over it, then the solid line.
-     Hard pixels only: the hatch is an 8 art px tile of 2 px diagonals, anchored to the world so it never swims as the camera walks. */
-  let hatch = null;
-  function hatchOf(g, view) {
-    const col = tone('mark-line');
-    if (!hatch || hatch.col !== col) {
+  /* DITHER (core/mark-shapes.js, core/hunt-atmos.js): a palette tone at n of 16 pixels in the 4 x 4 Bayer order, one 4 px pattern a
+     tone and density, anchored to the world so it never swims as the camera walks. Whole pixels: translucent-looking with no alpha. */
+  const dithers = new Map();
+  function ditherOf(g, col, n, view) {
+    const key = col + '|' + n;
+    let p = dithers.get(key);
+    if (p === undefined) {
       const c = doc.createElement('canvas');
-      c.width = c.height = 8;
+      c.width = c.height = 4;
       const h = c.getContext('2d');
       h.fillStyle = col;
-      for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 8 < 2) h.fillRect(x, y, 1, 1);
-      hatch = { col, p: g.createPattern(c, 'repeat') };
+      for (let i = 0; i < 16; i++) if (BAYER4[i] < n) h.fillRect(i & 3, i >> 2, 1, 1);
+      p = g.createPattern(c, 'repeat');
+      dithers.set(key, p);
     }
-    if (hatch.p && typeof hatch.p.setTransform === 'function' && typeof DOMMatrix === 'function') hatch.p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
-    return hatch.p;
+    if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
+    return p;
   }
+  /* rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither */
+  function pixels(g, rects, view) {
+    for (const r of rects || []) {
+      const col = tone(r.tone);
+      g.fillStyle = r.n >= 16 ? col : ditherOf(g, col, r.n, view) || col;
+      g.fillRect(r.x - view.ox, r.y - view.oy, r.w, r.h);
+    }
+  }
+
+  /* DANGER MARKS (core/mark-shapes.js), on the ground under every actor: the shape's dither (its density the windup's), then its solid line. */
   function dangerMarks(g, list, view) {
+    const fill = tone('mark-fill'), line = tone('mark-line');
     for (const m of list.marks || []) {
-      g.fillStyle = tone('mark-fill');
-      g.globalAlpha = m.fillAlpha;
-      for (const r of m.fill) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
-      const p = hatchOf(g, view);
-      if (p) {
-        g.fillStyle = p;
-        g.globalAlpha = m.hatchAlpha;
-        for (const r of m.fill) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
-      }
-      g.fillStyle = tone('mark-line');
-      g.globalAlpha = 1;
+      for (const r of m.fill) { g.fillStyle = ditherOf(g, fill, r[4], view) || fill; g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]); }
+      g.fillStyle = line;
       for (const r of m.line) g.fillRect(r[0] - view.ox, r[1] - view.oy, r[2], r[3]);
     }
-    g.globalAlpha = 1;
+  }
+
+  /* THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite */
+  function targetRing(g, list, view) {
+    const t = list.target;
+    if (!t) return;
+    g.fillStyle = tone('target');
+    for (let dy = -t.ry; dy <= t.ry; dy++) {
+      const wo = Math.floor(t.rx * Math.sqrt(1 - (dy * dy) / (t.ry * t.ry))), wi = Math.abs(dy) < t.ry ? Math.floor((t.rx - 1) * Math.sqrt(Math.max(0, 1 - (dy * dy) / ((t.ry - 1) * (t.ry - 1))))) : -1;
+      if (wi < 0 || Math.abs(dy) >= t.ry - 0) { g.fillRect(t.cx - wo - view.ox, t.cy + dy - view.oy, 2 * wo + 1, 1); continue; }
+      g.fillRect(t.cx - wo - view.ox, t.cy + dy - view.oy, wo - wi, 1);
+      g.fillRect(t.cx + wi + 1 - view.ox, t.cy + dy - view.oy, wo - wi, 1);
+    }
+  }
+
+  /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
+     its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
+  const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
+  function aims(list, at, nameTop) {
+    const p = Math.max(2, Math.round(z));
+    for (const a of list.aims || []) {
+      let [x, y] = at(a.x + a.dx, a.y);
+      const top = a.unit != null ? nameTop.get(a.unit) : undefined;
+      if (top !== undefined) y = Math.min(y, top - 3 * p);
+      ctx.fillStyle = tone('plate-line');
+      for (const [i, j] of AIM_PX) ctx.fillRect(x + (i - 1) * p, y + (j - 1) * p, 3 * p, 3 * p);
+      ctx.fillStyle = tone(a.self ? 'plate-self' : 'plate-peer');
+      for (const [i, j] of AIM_PX) ctx.fillRect(x + i * p, y + j * p, p, p);
+    }
   }
 
   /* A mask's signature: the view, its colour, and every shape (a cast by its frame and its sheet being in) or lamp (the hero's moves). */
@@ -353,12 +386,6 @@ export function createCanvasBackend(o) {
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
     const unitPx = Math.max(1, Math.round(zs / 2));
-    if (list.target) {
-      const [x, y] = at(list.target.x, list.target.y);
-      ctx.strokeStyle = tone('target');
-      ctx.lineWidth = Math.max(2, unitPx);
-      ctx.strokeRect(x, y, list.target.w * zs, list.target.h * zs);
-    }
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
@@ -424,9 +451,13 @@ export function createCanvasBackend(o) {
        a number never prints on a name (lane/hunt-polish 12-06: the hero's damage, food and ability words sat on "Ovlap") */
     const nameTop = new Map();
     for (const { plate: p, box } of laid) if (p.unit != null) nameTop.set(p.unit, box.t);
+    aims(list, at, nameTop);
     for (const f of list.floats || []) {
       const big = f.kind === 'kill' || f.big;
-      const px = Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr));
+      /* a heavy blow prints as a crit (hunt-vfx.js HIT_WEIGHT): gold, 1.35x, popping to 1.2x and back in its first popMs */
+      const pop = f.heavy && Number.isFinite(f.age) && f.age < HIT_WEIGHT.popMs ? 1 + (HIT_WEIGHT.pop - 1) * Math.sin((Math.PI * f.age) / HIT_WEIGHT.popMs) : 1;
+      const grow = (f.heavy ? HIT_WEIGHT.scale : 1) * pop;
+      const px = Math.round(grow * Math.max(Math.round((big ? 9 : 8) * zs), Math.round((big ? 20 : 16) * dpr)));
       ctx.font = '800 ' + px + 'px ' + (css('--f-ui') || 'sans-serif');
       ctx.lineWidth = Math.max(2, Math.round(px / 5));
       ctx.globalAlpha = f.alpha;
@@ -435,7 +466,7 @@ export function createCanvasBackend(o) {
       const lift = top !== undefined && f.base != null ? Math.max(0, at(f.x, f.base)[1] - (top - 2)) : 0;
       ctx.strokeStyle = tone('plate-line');
       ctx.strokeText(f.text, x, y - lift);
-      ctx.fillStyle = tone('float-' + f.kind);
+      ctx.fillStyle = tone('float-' + (f.heavy && f.kind === 'hit' ? 'crit' : f.kind));
       ctx.fillText(f.text, x, y - lift);
     }
     ctx.globalAlpha = 1;
@@ -671,7 +702,9 @@ export function createCanvasBackend(o) {
     g.globalCompositeOperation = 'source-over';
     groundLayer(g, list.decals, view);
     shadows(g, list, view);
+    if (list.atmos) pixels(g, list.atmos.floor, view);
     dangerMarks(g, list, view);
+    targetRing(g, list, view);
     for (const d of list.sprites) {
       if (d.kind === 'unit' && d.grey) blitUnit(g, d, view);
       else { g.globalAlpha = d.alpha == null ? 1 : d.alpha; blit(g, d, view); }
@@ -679,8 +712,11 @@ export function createCanvasBackend(o) {
     g.globalAlpha = 1;
     for (const d of list.raised) { g.globalAlpha = d.alpha; blit(g, d, view); }
     g.globalAlpha = 1;
+    if (list.atmos) pixels(g, list.atmos.air, view);
     light(g, list, view, fv);
+    if (list.atmos) pixels(g, list.atmos.glow, view);
     effects(g, list, view);
+    pixels(g, (list.chips || []).map((c) => ({ x: c.x, y: c.y, w: 1, h: 1, tone: 'chip-' + c.tone, n: 16 })), view);
     ctx.imageSmoothingEnabled = false;
     /* a tile of overscan on every side (core/camera.js frameView): this covers the whole canvas, so nothing is cleared */
     ctx.drawImage(comp.c, plan.dx, plan.dy, view.w * z, view.h * z);

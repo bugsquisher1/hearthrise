@@ -64,7 +64,8 @@ for (let y = 0, best = -1; y < map.h; y++) for (let x = 0; x < map.w; x++) {
 }
 const [bx, by] = boss;
 const heroes = [{ id: 'outfit_knight', x: bx - 1, y: by }, { id: 'outfit_ranger', x: bx - 3, y: by + 1 }, { id: 'outfit_sorcerer', x: bx - 4, y: by - 1 }];
-const units = [{ id: 'rat_king', x: bx, y: by, anim: 'idle', dir: 'w', frame: 0, plate: { text: 'Rat King', kind: 'foe' } }]
+const units = [{ id: 'rat_king', x: bx, y: by, anim: 'idle', dir: 'w', frame: 0, unit: 103, plate: { text: 'Rat King', kind: 'foe' }, target: true, bar: 0.6, barKind: 'foe', aim: { x: bx - 1, y: by, self: true } },
+  { id: 'giant_rat', x: bx + 2, y: by + 2, anim: 'idle', dir: 'w', frame: 0, aim: { x: bx - 3, y: by + 1, self: false } }]
   .concat(heroes.slice(1).map((h) => Object.assign({ anim: 'idle', dir: 'e', frame: 0 }, h)));
 const spec = { ring: { shape: 'ring', r: +q.get('r') || 1 }, blast: { shape: 'blast', r: +q.get('r') || 1 }, cone: { shape: 'cone', len: +q.get('len') || 2 }, line: { shape: 'line', len: +q.get('len') || 4 } };
 
@@ -81,7 +82,9 @@ const t0 = performance.now();
 function draw() {
   const t = performance.now() - t0;
   const f = ANIM ? (t % 2600) / 2000 : FILL;
-  backend.sync({ hero: Object.assign({ anim: 'idle', dir: 'e', frame: 0 }, heroes[0]), units, marks: f <= 1 ? marksAt(f) : [], t, roofAlpha: {} });
+  const floats = q.get('floats') === '1' ? [{ text: '7', kind: 'hit', unit: 9, x: bx + 2, y: by + 2, age: 300, life: 1000 }, { text: '48', kind: 'hit', heavy: true, x: bx, y: by - 1, age: 60, life: 1000 }] : [];
+  const fx = q.get('chips') === '1' ? [{ chip: { tone: 'blood', n: 5, seed: 3 }, x: bx, y: by, age: 120, life: 240, lift: 0.5, on: 'rat_king' }] : [];
+  backend.sync({ floats, fx, hero: Object.assign({ anim: 'idle', dir: 'e', frame: 0 }, heroes[0]), units, marks: f <= 1 ? marksAt(f) : [], t, roofAlpha: {} });
   out.textContent = MAP + ' (' + map.light + ') ' + SHAPE + ' fill ' + (Math.floor(Math.min(1, f) * 8) / 8) + ' alpha ' + ALPHA + '  boss ' + bx + ',' + by;
   if (ANIM) requestAnimationFrame(draw);
   else document.title = 'done';

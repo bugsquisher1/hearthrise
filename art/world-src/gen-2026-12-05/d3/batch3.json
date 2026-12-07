@@ -1,0 +1,167 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d3c-hit-a1": {
+   "styles": [
+    "styles/fx-holy-f2.png",
+    "styles/fx-crit-f2.png",
+    "styles/ab-power_strike.png"
+   ],
+   "description": "a single small combat effect frame for a top-down pixel art game, centred in the frame, bold simple shapes, few colours, no character, no weapon, transparent background, nothing else appears in the frame",
+   "items": {
+    "hit_physical_f1": "frame 1 of 3, a small tight bright core just starting: a white and pale yellow star-shaped impact flash",
+    "hit_physical_f2": "frame 2 of 3, the burst at its widest and brightest: a white and pale yellow star-shaped impact flash",
+    "hit_physical_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a white and pale yellow star-shaped impact flash",
+    "hit_fire_f1": "frame 1 of 3, a small tight bright core just starting: an orange and yellow burst of fire sparks",
+    "hit_fire_f2": "frame 2 of 3, the burst at its widest and brightest: an orange and yellow burst of fire sparks",
+    "hit_fire_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: an orange and yellow burst of fire sparks"
+   }
+  },
+  "d3c-hit-a2": {
+   "styles": [
+    "styles/fx-holy-f2.png",
+    "styles/fx-crit-f2.png",
+    "styles/ab-power_strike.png"
+   ],
+   "description": "a single small combat effect frame for a top-down pixel art game, centred in the frame, bold simple shapes, few colours, no character, no weapon, transparent background, nothing else appears in the frame",
+   "items": {
+    "hit_frost_f1": "frame 1 of 3, a small tight bright core just starting: a pale blue and white burst of ice shards",
+    "hit_frost_f2": "frame 2 of 3, the burst at its widest and brightest: a pale blue and white burst of ice shards",
+    "hit_frost_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a pale blue and white burst of ice shards",
+    "hit_poison_f1": "frame 1 of 3, a small tight bright core just starting: a sickly green splash of droplets",
+    "hit_poison_f2": "frame 2 of 3, the burst at its widest and brightest: a sickly green splash of droplets",
+    "hit_poison_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a sickly green splash of droplets"
+   }
+  },
+  "d3c-hit-big": {
+   "styles": [
+    "styles/fx-holy-f2.png",
+    "styles/fx-crit-f2.png",
+    "styles/ab-power_strike.png"
+   ],
+   "description": "a single large heavy combat impact effect for a boss hit in a top-down pixel art game, 48 px, centred, bold simple shapes, few colours, no character, no weapon, transparent background, nothing else appears in the frame",
+   "items": {
+    "big_slam": "a heavy ground slam shockwave ring of dust and cracked earth",
+    "big_cleave": "a wide white arc slash flash with a red edge",
+    "big_blast": "a large orange fire blast with black smoke edges",
+    "big_frost": "a large ring of pale blue ice spikes bursting out"
+   }
+  },
+  "d3c-death": {
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/p-litter.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "description": "a single death burst effect for a top-down pixel art game, 48 px, centred, a creature has just vanished leaving this burst, no creature, transparent background, nothing else appears in the frame",
+   "items": {
+    "death_ooze": "a dark purple ooze splat with purple droplets, glossy, no red",
+    "death_scales": "a burst of small shiny green lizard scales flying outward with pale dust",
+    "death_bat": "a burst of small black leathery wing scraps and grey dust",
+    "death_chitin": "a burst of broken brown beetle shell pieces and dust",
+    "death_ash": "a falling heap of grey ash with a few last orange sparks"
+   }
+  },
+  "d3c-proj": {
+   "styles": [
+    "iron_bolts",
+    "styles/p-litter.png",
+    "styles/fx-crit-f2.png"
+   ],
+   "description": "a single small enemy projectile sprite for a top-down pixel art game, drawn flying from lower left to upper right, 32 px, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "items": {
+    "slime_glob": "a round wobbling glob of green slime with a short drip tail",
+    "poison_spit": "a green poison spit blob with a sickly trail of droplets",
+    "bone_spear": "a long spear made of a sharpened white bone",
+    "ember_bolt": "a small bolt of orange fire with a short flame tail",
+    "ice_shard": "a sharp pale blue ice shard flying point first",
+    "web_glob": "a sticky white web ball with strands trailing"
+   }
+  },
+  "d3c-ford": {
+   "slots": 16,
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-log.png",
+    "styles/p-litter.png"
+   ],
+   "items": {
+    "hf_hask_signpost": "a crude wooden signpost with a white painted hook mark and a hanging red rag",
+    "hf_looted_trunk": "an opened travel trunk with clothes spilling out on the ground",
+    "hf_hook_totem": "a tall pole topped with a big iron hook, red rags tied below it",
+    "hf_cart_axle": "a snapped cart axle with one wheel still on it"
+   }
+  },
+  "d3c-ford-b": {
+   "slots": 16,
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-reeds.png",
+    "styles/p-litter.png"
+   ],
+   "items": {
+    "hf_dropped_goods": "dropped trade goods, a split bolt of blue cloth and a broken jug",
+    "hf_arrow_cart_side": "a broken cart side board stuck with arrows",
+    "hf_mule_pack": "an abandoned mule pack saddle with torn bags",
+    "hf_watch_lantern": "a bandit lookout lantern on a short pole, unlit"
+   }
+  },
+  "d3c-muster": {
+   "slots": 16,
+   "styles": [
+    "styles/p-step.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "items": {
+    "mb_grave_goods_pile": "a pile of grave goods, an old bronze cup, a dagger and beads on a cloth",
+    "mb_horn_cup": "a carved drinking horn and a clay bowl left at a grave stone",
+    "mb_bronze_mask": "a green bronze face mask half buried in grass",
+    "mb_ring_of_spears": "a small ring of old spears stuck in the ground around a mound"
+   }
+  },
+  "d3c-sewer": {
+   "slots": 16,
+   "styles": [
+    "styles/p-litter.png",
+    "styles/p-step.png",
+    "styles/p-log.png"
+   ],
+   "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grimy colours, transparent background, nothing else appears in the frame",
+   "items": {
+    "sw_fallen_sign": "a rotten wooden street sign fallen through the grate, letters worn away",
+    "sw_rat_trap": "a sprung iron rat trap with a bit of cheese",
+    "sw_drowned_cart": "a tiny broken handcart half in dark water",
+    "sw_cracked_wall": "a cracked low brick wall chunk with moss"
+   }
+  },
+  "d3c-glade": {
+   "slots": 16,
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-step.png",
+    "styles/p-reeds.png"
+   ],
+   "items": {
+    "gl_moon_stone": "a pale round flat stone with a carved crescent moon, moss at the edges",
+    "gl_twin_stones": "two short leaning mossy standing stones touching at the top",
+    "gl_altar_stone": "a low flat mossy altar stone with a carved antler and a small bowl",
+    "gl_stone_circle_gap": "a broken arc of five small mossy standing stones"
+   }
+  },
+  "d3c-glade-b": {
+   "slots": 16,
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-step.png",
+    "styles/p-litter.png"
+   ],
+   "items": {
+    "gl_hunters_stone": "a mossy stone with a carved deer and a hunting arrow, an old bow leaning on it",
+    "gl_spring_stone": "a mossy stone with clear spring water running out of a carved mouth",
+    "gl_lichen_boulder": "a large boulder covered in pale green and orange lichen",
+    "gl_wishing_stone": "a mossy stone with a hole through it, ribbons tied through the hole"
+   }
+  }
+ }
+}

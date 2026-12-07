@@ -37,6 +37,16 @@ chain was already 2 deep). The body is the replayed chain end, so the function r
 1179's image `d359af77df1b641b85bf6f5a07e4869c` (or its own `210fd297a556f6d03ee7ec70f7b1c59b` on a retry), §4a asserts it landed
 on `210fd297...` and that PUBLIC, anon, authenticated, hr_engine and hr_tick cannot execute it.
 
+## Server edits made while assembling (each from a red on GitHub run 47749968858)
+
+- 1176 §7(d) (self-check only, no function body): `pg_sleep(0.25)` never returned under utc-midnight-replay's read-counted clock, so all
+  five UTC jobs timed out at 35 min. It now measures the statement's own run and holds the landing past it; the control arm replays
+  all 1014 files, `hunt-restock-storage --mutate` 23/23. Noted on S-81.
+- 1179 §1b: the same saved-bar rule in `hr_hunt_preset_project` (the Hunt prep builder's mirror of the view, pinned on 1150's image),
+  §4(d) holds the two equal. Without it hunt-preset-read HPR-2 was red: the builder filled a saved bar with the role's moves.
+- Not changed, named: the mirror's starter-bar literal predates 1120/1125 (no `d_drink_own`, no Level store food), so an untouched
+  bar already reads differently through the builder than the envelope. HPR-2 compares a saved bar only. Pre-existing on main.
+
 ## Production apply order (one file per `node tools/apply-migration.mjs` call)
 
 1. `supabase/migrations/1175-hunt-equip.sql`

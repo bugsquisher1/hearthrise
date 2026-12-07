@@ -622,8 +622,8 @@ async function rules(M) {
     for (const s of [0, 1, 2]) acc.character(s).setResidue('panelAlpha', 40);
     await acc.character(0).flushResidue();
     putAnswer = null;
-    if (acc.character(0)._hasResidue() || !acc.character(1)._hasResidue() || acc.character(2)._hasResidue())
-      return 'after a put refusing one hero and missing another, the pending patches are ' + [0, 1, 2].map((s) => acc.character(s)._hasResidue());
+    if (RP.hasResidue(acc.character(0)) || !RP.hasResidue(acc.character(1)) || RP.hasResidue(acc.character(2)))
+      return 'after a put refusing one hero and missing another, the pending patches are ' + [0, 1, 2].map((s) => RP.hasResidue(acc.character(s)));
     await acc.character(1).flushResidue();
     /* the goodbye: every hero stamped, then one keepalive put, on the wire before the handler's turn ends */
     const before = puts().length;
@@ -3205,17 +3205,17 @@ const MUTANTS = [
   ['a roster answer that is no hero is taken, not read', 'src/session/character-session.js', "held && this._take(held, 'load') ? this._heldFor(heldMs) : this._reads.load();", "held ? Promise.resolve(this._take(held, 'load')) : this._reads.load();"],
   ['a roster answer is spent more than once', 'src/session/account-session.js', '    this._rosterReads.delete(slot);\n', ''],
   ['[tick-span] a mid-hunt verb refused settle_first is not caught up', 'src/session/catch-up.js', '    if (!catchingUp(ans) || !o.hunting()) return ans;', '    return ans;'],
-  ['[RES-HIDE] a flickering page writes on every hide', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) {", 'if (false) {'],
+  ['[RES-HIDE] a flickering page writes on every hide', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) {", 'if (false) {'],
   ['[RES-ONE] every hero puts alone', 'src/session/residue-put.js', 'const puts = keepalive ? packPuts(rows, KEEPALIVE_BUDGET) : [Object.fromEntries(rows)];', 'const puts = rows.map(([slot, p]) => ({ [slot]: p }));'],
-  ['[RES-ONE] a lost put drops its patches', 'src/session/residue-put.js', '      if (cs) cs._keepResidue(patch);\n', ''],
+  ['[RES-ONE] a lost put drops its patches', 'src/session/residue-put.js', '      if (cs) keepResidue(cs, patch);\n', ''],
   ['[RES-ONE] a hero refused alone loses its patch', 'src/session/residue-put.js', "if (ok && !Object.prototype.hasOwnProperty.call(refused, slot)) continue;", 'if (ok) continue;'],
   ['[RES-ONE] each hero keeps its own debounce', 'src/session/character-session.js', '    this._residue = o.residue || new ResiduePut(', '    this._residue = new ResiduePut('],
   ['[RES-ONE] the goodbye waits for the turn: the first hero leaves alone', 'src/session/residue-put.js', '    if (keepalive) return this._send({ keepalive, hidden }).catch(() => false);\n', ''],
   ['[RES-PACK] a goodbye over the keepalive cap goes as one plain put', 'src/session/residue-put.js', '    if (!cur || size + n > budget) {', '    if (!cur) {'],
   ['[RES-BYE] a goodbye put waits for a token behind the pagehide handler', 'src/session/server.js', 'let jwt = keep && o.held ? held() : null;', 'let jwt = null;'],
   ['[RES-BYE] an expired token is sent with a goodbye', 'src/net/auth.js', '(!session.expires_at || session.expires_at * 1000 > now())', 'true'],
-  ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && ", 'if (hidden && '],
-  ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt", "if (!heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt"],
+  ['[RES-BYE] a hidden page holds the stamp back in the debounce', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && ", 'if (hidden && '],
+  ['[RES-HIDE] a closing page holds its write back like a hidden one', 'src/session/residue-put.js', "if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt", "if (!heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt"],
   ['[tick-span] the catch-up retry reuses the refused key', 'src/session/catch-up.js', "() => server.rpc(name, { ...args, p_idem: newIdem() }, opt)", '() => server.rpc(name, args)'],
   ['[tick-span] the catch-up retries without settling first', 'src/session/catch-up.js', '    try { await o.catchUp(); } catch (e) { /* the retry\'s own answer says what the server holds */ }\n', ''],
   ['[tick-span] an engine intent\'s catch-up retry reuses the refused key', 'src/session/catch-up.js', 'const next = { ...body, intentId: newIdem() }; return server.accrue(next);', 'return server.accrue(body);'],

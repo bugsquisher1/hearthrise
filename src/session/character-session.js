@@ -583,18 +583,6 @@ export class CharacterSession {
     return this._residue.flush({ keepalive, hidden });
   }
 
-  /* THE WRITER'S SIDE (residue-put.js): this hero's pending patch, taken as a put leaves (then put and not yet seen back), handed back
-     under any newer change when it did not land. */
-  _hasResidue() { return !this._closed && Object.keys(this._pending).length > 0; }
-  _residueHas(field) { return field in this._pending; }
-  _takeResidue() {
-    if (!this._hasResidue()) return null;
-    const patch = this._pending;
-    this._pending = {}; this._sent = Object.assign({}, this._sent, patch);
-    return patch;
-  }
-  _keepResidue(patch) { if (!this._closed) this._pending = Object.assign(patch, this._pending); }
-
   /** Leave the topic, cancel every timer, forget the record and the listeners. */
   close() {
     if (this._closed) return;

@@ -13,7 +13,7 @@
 //                  (src/shell/alerts.js leaving); a body the browser would refuse as keepalive, over KEEPALIVE_BUDGET, is split into
 //                  puts it takes. {hidden}: the page only hid and may flicker back: inside residueDebounceMs of the last put it waits
 //                  for the timer, unless a hero carries its last-seen stamp (awaySeen keeps its own pace: away-recap.js LEAVE_EVERY_MS).
-// A hero's patch is TAKEN from it (cs._takeResidue) as the put leaves and handed BACK when the put fails (cs._keepResidue), under any
+// A hero's patch is TAKEN from it (takeResidue) as the put leaves and handed BACK when the put fails (keepResidue), under any
 // newer change: nothing is lost to a dropped request. A hero the server `refused` alone (its state would pass 256 KiB) keeps its patch
 // for the next put, as the per-hero put did; a slot it says holds no hero (`missing`) keeps nothing.
 // Display state only: nothing here is spent, gated or read as owned (CLAUDE.md §6).
@@ -23,6 +23,19 @@ import { newIdem } from './catch-up.js';
 
 /** The longest put body sent as a page-closing keepalive: the browser refuses one over 64 KB (server.js KEEPALIVE_MAX_BYTES). */
 export const KEEPALIVE_BUDGET = 56000;
+
+/* A HERO'S SIDE (CharacterSession: `_pending`, its residue to put; `_sent`, put and not yet seen back, residue.js unconfirmedResidue). */
+/** Has this hero residue waiting for a put? */
+export const hasResidue = (cs) => !cs._closed && Object.keys(cs._pending).length > 0;
+/* the hero's pending patch, taken as a put leaves: from then it is put and not yet seen back */
+function takeResidue(cs) {
+  if (!hasResidue(cs)) return null;
+  const patch = cs._pending;
+  cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);
+  return patch;
+}
+/* a patch that did not land goes back under any newer change of the same field */
+function keepResidue(cs, patch) { if (!cs._closed) cs._pending = Object.assign(patch, cs._pending); }
 
 /**
  * Pack `[slot, patch]` rows into puts of at most `budget` JSON bytes each (a row larger than the budget goes alone). Pure.
@@ -91,17 +104,17 @@ export class ResiduePut {
   }
 
   async _send({ keepalive, hidden }) {
-    const heroes = Array.from(this._heroes).filter((cs) => cs._hasResidue());
+    const heroes = Array.from(this._heroes).filter(hasResidue);
     if (!heroes.length) return false;
     /* A PAGE FLICKERING IN AND OUT OF VIEW writes no oftener than the debounce: the armed timer sends (one hero's stamp excepted) */
-    if (hidden && !heroes.some((cs) => cs._residueHas('awaySeen')) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) {
+    if (hidden && !heroes.some((cs) => 'awaySeen' in cs._pending) && this._now() - this._putAt < SESSION_CONFIG.residueDebounceMs) {
       if (!this._timer) this.soon();
       return false;
     }
     if (this._timer) { this._clearTimer(this._timer); this._timer = null; }
     this._putAt = this._now();
     const taken = new Map();
-    for (const cs of heroes.sort((a, b) => a.slot - b.slot)) { const p = cs._takeResidue(); if (p) taken.set(cs.slot, p); }
+    for (const cs of heroes.sort((a, b) => a.slot - b.slot)) { const p = takeResidue(cs); if (p) taken.set(cs.slot, p); }
     if (!taken.size) return false;
     const rows = Array.from(taken);
     const puts = keepalive ? packPuts(rows, KEEPALIVE_BUDGET) : [Object.fromEntries(rows)];
@@ -122,7 +135,7 @@ export class ResiduePut {
       if (ok && !Object.prototype.hasOwnProperty.call(refused, slot)) continue;
       all = false;
       const cs = Array.from(this._heroes).find((h) => String(h.slot) === slot);
-      if (cs) cs._keepResidue(patch);
+      if (cs) keepResidue(cs, patch);
     }
     return all;
   }

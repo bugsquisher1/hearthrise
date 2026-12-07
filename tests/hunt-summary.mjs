@@ -5,7 +5,7 @@
 //   node tests/hunt-summary.mjs             the tests, on the real modules
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
-// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
+// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
 // mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
@@ -1318,7 +1318,7 @@ const MUTANTS = [
   { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;", to: 'return null;' },
   { test: 'A6', file: RECORDER, from: "  if (!s || s.ended) return null;\n  const an = analyzerOf(cs);", to: "  if (!s) return null;\n  const an = analyzerOf(cs);" },
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
-  { test: 'A4', file: SESSION, from: 'this._pending = {}; this._sent = Object.assign({}, this._sent, patch);', to: 'this._pending = {};' },
+  { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },
   { test: 'A4', file: RESIDUE, from: 'if (back === undefined || JSON.stringify(back) !== JSON.stringify(v)) out[f] = v;', to: 'out[f] = v;' },
   { test: 'D1', file: EXPLAIN, from: "parts.push(plural(g.amounts.length, g.who + ' hit', g.who + ' hits')", to: "parts.push(plural(1, g.who + ' hit', g.who + ' hits')" },
   { test: 'D1', file: EXPLAIN, from: "else if (to - lastHeal >= 3000)", to: "else if (false)" },

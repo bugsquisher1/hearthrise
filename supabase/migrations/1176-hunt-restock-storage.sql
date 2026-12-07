@@ -26,27 +26,41 @@
 --                   three times the hunt's own pace over 5 and 10 min, never past the server's own ceiling for the kind over that time (the
 --                   per-window bound hr_hunt_apply_member enforces: a basic shot a swing plus every offense cast's ammo). The pace is this
 --                   session's own uses of the line over its hunted time; a line not spent yet reads the hero's newest hunt of 10 min or
---                   more that spent it; no record at all reads one use a swing. (A whetstone wears one stone every fiftieth swing: the
---                   kind's ceiling would hold 1,505 of them, every stone the account owns, in one hero's hunt.)
+--                   more that spent it; NO RECORD AT ALL reads the most the hero's bar can spend of it an hour BY THE SERVER'S DATA
+--                   (hr_hunt_restock_items' per_hour; the Security review of S-81, row 4): a worn whetstone its wear (items.js ammoPerShot
+--                   a swing: 36 an hour, so a start carries 7, never 301), a paid shot one a swing and each shot cast's ammo at its
+--                   cooldown, the free rung none (one in hand keeps it loaded), a rune one a cast at its spell's cooldown. Never three
+--                   times that: it is the engine's most already. (A whetstone wears one stone every fiftieth swing: the kind's ceiling
+--                   would hold 1,505 of them, every stone the account owns, in one hero's hunt.)
 -- THE SETTLE'S RESTOCK (hr_hunt_depot_restock, called by hr_hunt_apply_instance for every member once the window has landed):
 --   for every line this session HAS SPENT FROM (qty_loaded > qty_left: the engine itself proved the bar spends it, as the slot's Configure
 --   choices say: an own food the slot names, a TICKED rune, the worn or named ammo, the worn whetstone) whose in-hand is under its low mark
 --   and whose item the account's Storage holds: Storage -> a pending line (hunt_bag_pending, 1129) that LANDS AT THE SEED HORIZON
---   (hr_hunt_lever_at: past every swing any answer can have shown), never sooner. The edge already cuts a window at the session's next
+--   (hr_hunt_lever_at: past every swing any answer can have shown), never sooner, COUNTED FROM THE CLOCK (the Security review of S-81,
+--   row 5: lever_at counts from now(), the settle statement's start; the time the settle has run when it decides, its lock waits and its
+--   members, moves the landing on by as much, so a settle that ran long never lands inside swings an answer read meanwhile can show).
+--   The edge already cuts a window at the session's next
 --   carry (hr_hunt_member_read carry_at_ms), so the units join at their first swing on both doors. Low covers 5 minutes: the horizon (34 s)
 --   plus the next window (at most HUNT_SETTLE_SPAN_MS, 2 min) plus one skipped top-up (another 2 min). A line the hunt never set out with
 --   is not restocked mid-hunt (the next start carries it, below). A hunt told to leave or change is not restocked at all (SEC-S81, the
 --   Security review of S-81): it closes at its press's horizon, before any top-up decided after the press could land, so the top-up only
 --   carried the account's Storage into the hero's bag (measured on the replay: a Leave with 200 in Storage sent all 200 home to the bag).
--- THE START'S TOP-UP (hr_hunt_depot_topup, in hr_hunt_enter_for right after 1127's draw): every own item the bar the hunt runs names
+-- THE START'S TOP-UP (hr_hunt_depot_topup, in hr_hunt_enter_for right after 1127's draw): every own item the bar the hunt runs SPENDS
 --   (hr_hunt_restock_items: its enabled own food and drink slots, each rune spell's highest TICKED rune the hero can cast that the hunt or
---   Storage holds, its attack slots' ammo and the worn ammo or whetstone) whose pack line is under its low mark is topped up to its fill
+--   Storage holds, the worn ammo and its attack slots' ammo ONLY when the hero's role looses it (hunt-roles.js shootsItem: a sword wearing
+--   Iron Arrows carries none of them; the Security review of S-81, row 4), the worn whetstone (ammo.js honeOf: the swing clock wears it
+--   whatever the weapon)) whose pack line is under its low mark is topped up to its fill
 --   mark, Storage -> bag (hr_bank_move_stack: locked, fused, one bank_withdraw row) -> the pack (hunt_pack), as 1127 draws. Never Storage
 --   another hero of the same press still has to draw (1132's hr.depot_share); never at a door whose Storage a press withdrew itself (Carry
 --   on: its card's lines are the draw and it already tops ammo lines up, so the card stays what moves).
 -- THE BAR'S CHOICES ARE THE ENGINE'S: a store row is never an own item (hr_hunt_supplies holds none), an unticked rune ("Use carried runes"
---   off) is never drawn, a switched-off slot draws nothing, "Leave the hunt" / "end on empty" now count Storage as carried (the hunt ends
---   when the bag AND Storage are out), and the store still buys the row the slot names once Storage has none.
+--   off) is never drawn, a switched-off slot draws nothing, ammo the hero's weapon never looses is never drawn (nor a worn rune: a spell
+--   casts it, the basic never does), "Leave the hunt" / "end on empty" now count Storage as carried (the hunt ends when the bag AND
+--   Storage are out), and the store still buys the row the slot names once Storage has none.
+-- THE AMMO DATA (hr_hunt_ammo_use, an internal catalogue function, the Security review of S-81, row 4): how the engine spends each own
+--   ammo-slot supply, by src/data (items.js ammoPerShot, hunt-roles.js shootsItem, ammo.js honeOf), as rune spells are hr_hunt_rune_spells.
+--   SQL cannot import JS, so its literal is written here and tests/hunt-restock-storage.mjs RS-DATA holds the chain's END to src/data
+--   (`--print` writes the block); §7(f) holds it to the server's own catalogues (hr_hunt_supplies, hr_items.req_skill).
 -- hr_hunt_apply_instance (SPLICED, marker STORAGE-RESTOCK, one anchor): (4d) the restock of every member, after its bill and its tally.
 -- hr_hunt_enter_for (SPLICED, marker STORAGE-RESTOCK, two anchors): the share a press decided before this door, then the top-up.
 -- REFUSAL CODES NEW: none. A top-up that finds the Storage key busy, no stock, no room or no line left is skipped: the store stands behind
@@ -74,7 +88,10 @@
 --   reads the bar, the hunt bag, Storage, the hero's own tally and the catalogues).
 --
 -- ── EXPLOIT SURFACE DELTA ────────────────────────────────────────────────────
--- No new verb, grant, table or column. No value is minted: units leave Storage and either are eaten (bounded by the per-window use bounds
+-- No new verb, grant, table or column (one internal function more, hr_hunt_ammo_use: data, executable by no client and no engine). No
+--   start carries what the hero's bar never spends, nor more than the engine's most of it by data (the S-81 review's row 4: a sword's
+--   worn arrows and a whetstone with no record each took 301 of the account's Storage home to one hero's bag). No value is minted: units
+--   leave Storage and either are eaten (bounded by the per-window use bounds
 --   hr_hunt_apply_member already enforces) or come home whole to the hero's bag (hr_hunt_close, hr_hunt_carry_land), as a carried line
 --   does. THE HORIZON HOLDS (C-1, 1129): a deposit made after a death was shown reaches the hunt only through a top-up the server decides
 --   after it, landing at the seed horizon of that settle: never on a swing already shown. A busy key is the account's own writes.
@@ -92,7 +109,11 @@
 --   (2) Units a top-up carried come home to the hero's BAG at the end, as 1127's draw and a press do (at most a fill's worth a line).
 --   (3) Carry on's ammo top-up reads the last hunt's loaded count, which now counts its top-ups: the next Carry on carries what the last
 --   hunt carried in all. (4) An item_qty slot condition on a Storage-fed item reads its line, which moves at the top-ups' landings.
--- REVERSIBLE: splice both bodies back (§0 pins their pre images: drop the STORAGE-RESTOCK lines), drop the five helpers.
+--   (5) The no-record rate counts each cast at its own cooldown, never the lane's one cast a step across several spells: an upper bound,
+--   under the kind's ceiling. (6) The clock moves the landing on by the time the settle STATEMENT has run when it decides
+--   (statement_timestamp: the RPC's start, which is now() in production; in the replay one settle's own statement, whose now() is pinned).
+--   An answer read after that decision and before the settle commits is outside it, as it is for every lever (1129's press).
+-- REVERSIBLE: splice both bodies back (§0 pins their pre images: drop the STORAGE-RESTOCK lines), drop the six helpers.
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -106,6 +127,12 @@ begin
      or to_regprocedure('public.hr_bank_move_stack(uuid,integer,text,bigint,text,integer)') is null
      or to_regprocedure('public.hr_hunt_settings_view(uuid,integer)') is null or to_regprocedure('public.hr_hunt_rune_spells()') is null then
     raise exception 'PRECONDITION: apply 1127-storage-first.sql, 1129-carry-horizon.sql and 1132-storage-share.sql first'; end if;
+  -- the Security review of S-81 (row 4) moved two helpers' shapes before any apply: an image of this file written before it (a rehearsal)
+  -- is dropped here so the shapes below can be created (create or replace keeps neither a return type nor an argument list)
+  drop function if exists public.hr_hunt_restock_need(uuid, integer, uuid, text);
+  if to_regprocedure('public.hr_hunt_restock_items(uuid,integer,jsonb)') is not null
+     and pg_get_function_result(to_regprocedure('public.hr_hunt_restock_items(uuid,integer,jsonb)')) <> 'TABLE(item_id text, per_hour bigint)' then
+    drop function public.hr_hunt_restock_items(uuid, integer, jsonb); end if;
   for v_r in select * from (values
     ('public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', 'ff7f7ec3fc64177b066aca9f7ece9170', '9e5e781b0b90532f5f77570080a64dfe'),
     ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '284e35fd449021f2c2a5122250fa039f', 'b084e28923eea98d647504720e1b4341')) t(fn, pre, post) loop
@@ -117,8 +144,29 @@ begin
   end loop;
 end $mig$;
 
+-- ── §1a THE AMMO DATA: HOW THE ENGINE SPENDS EACH OWN AMMO-SLOT SUPPLY (internal catalogue) ──
+create or replace function public.hr_hunt_ammo_use()
+returns jsonb
+language sql
+immutable parallel safe
+set search_path = public, pg_catalog
+as $fn$
+  -- STORAGE-RESTOCK (1176-hunt-restock-storage.sql; the Security review of S-81, row 4): item -> how the engine spends it, by src/data.
+  --   by 'hone'   a whetstone worn in the ammo slot, worn by the hero's swing clock whatever the weapon (ammo.js honeOf: reqSkill melee and
+  --               ammoPerShot over 0; member.js wear)
+  --   by 'shot'   loosed one unit a shot, by a role in `roles` and no other (hunt-roles.js shootsItem; payBasic and suppliesFor take one
+  --               unit a shot, none of the free rung)
+  --   ppm         items.js ammoPerShot in millionths (a Coarse Whetstone 20,000: one stone every fiftieth swing; an arrow 1,000,000; the
+  --               free rung, Bronze Arrows, 0: it never depletes)
+  -- A rune is neither (a spell casts it, at the spell's cooldown: hr_hunt_restock_items); an item missing here is never carried by a start.
+  -- The literal is src/data's: tests/hunt-restock-storage.mjs RS-DATA holds the chain's end to it, `--print` writes the block.
+  -- ⟦ammo-use⟧
+  select '{"bronze_arrows":{"by":"shot","ppm":0,"roles":["ranger"]},"coarse_whetstone":{"by":"hone","ppm":20000},"dawn_whetstone":{"by":"hone","ppm":20000},"dawnpoint_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"ember_whetstone":{"by":"hone","ppm":20000},"emberhead_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"iron_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"iron_bolts":{"by":"shot","ppm":1000000,"roles":["ranger"]},"iron_whetstone":{"by":"hone","ppm":20000},"mithril_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"mithril_whetstone":{"by":"hone","ppm":20000},"rune_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"rune_whetstone":{"by":"hone","ppm":20000},"steel_arrows":{"by":"shot","ppm":1000000,"roles":["ranger"]},"steel_whetstone":{"by":"hone","ppm":20000}}'::jsonb
+  -- ⟦/ammo-use⟧
+$fn$;
+
 -- ── §1 THE MARKS: HOW MUCH OF AN OWN SUPPLY A HUNT KEEPS IN HAND (internal) ───
-create or replace function public.hr_hunt_restock_need(p_user uuid, p_slot int, p_session uuid, p_item text)
+create or replace function public.hr_hunt_restock_need(p_user uuid, p_slot int, p_session uuid, p_item text, p_per_hour bigint)
 returns jsonb
 language plpgsql
 stable
@@ -128,11 +176,15 @@ as $fn$
 -- missing: no top-up, the store as before). food and drink: the consumable lane's most over 5 and 10 minutes. ammo (runes, arrows,
 -- whetstones): three times the pace over 5 and 10 minutes, at most the kind's ceiling (hr_hunt_apply_member's per-window bound) over them;
 -- the pace is p_session's own uses of the line over its hunted time, else the hero's newest hunt of 10 min or more that spent it (not
--- p_session), else one use a swing.
+-- p_session). NO RECORD AT ALL (the Security review of S-81, row 4: a whetstone was held at one use a swing, 301): p_per_hour, the most
+-- of it the hero's bar can spend in an hour by the server's data (hr_hunt_restock_items), over 5 and 10 minutes, never three times it (it
+-- is the engine's most already); none given (the settle's restock: it tops up only a line the hunt has spent from, so it always reads the
+-- session's own pace) is null, no top-up.
 declare
   c_low_ms  constant bigint := 300000;
   c_fill_ms constant bigint := 600000;
   c_hist_ms constant bigint := 600000;
+  c_hour_ms constant bigint := 3600000;
   c_safety  constant int    := 3;
   v_kind text;
   v_cons bigint; v_off bigint; v_tick bigint; v_amax bigint;
@@ -168,7 +220,9 @@ begin
      order by h.entered_at desc, h.id limit 1;
   end if;
   if coalesce(v_used, 0) <= 0 or coalesce(v_over, 0) <= 0 then
-    return jsonb_build_object('low', least(v_cl, c_low_ms / v_tick + 1), 'fill', least(v_cf, c_fill_ms / v_tick + 1));
+    if p_per_hour is null or p_per_hour < 0 then return null; end if;
+    return jsonb_build_object('low', least(v_cl, (p_per_hour * c_low_ms + c_hour_ms - 1) / c_hour_ms + 1),
+                              'fill', least(v_cf, (p_per_hour * c_fill_ms + c_hour_ms - 1) / c_hour_ms + 1));
   end if;
   return jsonb_build_object('low', least(v_cl, ceil(c_safety * v_used * c_low_ms / v_over)::bigint + 1),
                             'fill', least(v_cf, ceil(c_safety * v_used * c_fill_ms / v_over)::bigint + 1));
@@ -176,41 +230,75 @@ end $fn$;
 
 -- ── §2 THE BAR'S OWN ITEMS (internal; the start reads it) ─────────────────────
 create or replace function public.hr_hunt_restock_items(p_uid uuid, p_slot int, p_held jsonb)
-returns table (item_id text)
+returns table (item_id text, per_hour bigint)
 language plpgsql
 stable
 set search_path = public, pg_catalog
 as $fn$
 -- STORAGE-RESTOCK (1176-hunt-restock-storage.sql): every own hunt supply the bar this hero runs spends from carried stock, as the engine
 -- spends it (the bar as hr_hunt_settings_view projects it: the stored slots, the role's default spells, a new hero's start bar; each rune
--- spell's supply normalized by hr_hunt_rune_supply): its enabled food and drink slots' own items; for each enabled rune spell of the worn
--- discipline, of its TICKED runes the hero can cast (hr_hunt_rune_spells' version level <= its level in the spell's skill), the highest
--- that the hunt (p_held: item -> qty) or Storage holds (a tie to the lower id: abilities.js runeFor); its attack slots' ammo ('loaded':
--- the worn); the worn ammo or whetstone. A store row is never an own item (hr_hunt_supplies holds none).
+-- spell's supply normalized by hr_hunt_rune_supply), with per_hour: the most of it that bar can spend in an hour by the server's data
+-- (null for food and drink, whose marks are the consumable lane's). Its enabled food and drink slots' own items; for each enabled rune spell
+-- of the worn discipline, of its TICKED runes the hero can cast (hr_hunt_rune_spells' version level <= its level in the spell's skill), the
+-- highest that the hunt (p_held: item -> qty) or Storage holds (a tie to the lower id: abilities.js runeFor), one a cast. THE SHOT (the
+-- Security review of S-81, row 4): the worn ammo (the basic's) and its attack slots' ammo ('loaded': the worn) ONLY when the hero's role
+-- looses it (hr_hunt_ammo_use's roles: a sword's worn arrows are no shot), a paid one a swing and each shot cast's ammo, the free rung
+-- none. THE HONE: the worn whetstone, its wear a swing, whatever the weapon. A cast counts at most once a cooldown and a lane step. A store
+-- row is never an own item (hr_hunt_supplies holds none); nor is a worn rune (a spell casts it, never the basic: member.js combatWorn).
 declare
+  c_hour   constant bigint := 3600000;
   v_view   jsonb := public.hr_hunt_settings_view(p_uid, p_slot);
   v_spells jsonb := public.hr_hunt_rune_spells();
+  v_use    jsonb := public.hr_hunt_ammo_use();
+  v_tick   bigint := public.hr_hunt_limit('swing_interval_ms');
   v_disc   text;
+  v_role   text;
   v_held   jsonb := case when jsonb_typeof(p_held) = 'object' then p_held else '{}'::jsonb end;
 begin
+  if coalesce(v_tick, 0) <= 0 then return; end if;
   v_disc := v_view->>'discipline';
+  v_role := v_view->>'role';
   return query
   with s as (
-    select x.e from jsonb_array_elements(case when jsonb_typeof(v_view->'slots') = 'array' then v_view->'slots' else '[]'::jsonb end) x(e)
+    select x.e, x.n from jsonb_array_elements(case when jsonb_typeof(v_view->'slots') = 'array' then v_view->'slots' else '[]'::jsonb end)
+                         with ordinality x(e, n)
      where jsonb_typeof(x.e) = 'object' and jsonb_typeof(x.e->'action') = 'object' and coalesce(x.e->>'enabled', 'true') <> 'false'),
   worn as (
     select pe.item_id as item from public.player_equipment pe where pe.user_id = p_uid and pe.slot = p_slot and pe.equip_slot = 'ammo'),
-  named as (
-    select s.e->'action'->>'id' as item from s where s.e->'action'->>'type' = 'consume'
-    union
-    select case when s.e->'action'->>'id' = 'loaded' then (select w.item from worn w limit 1) else s.e->'action'->>'id' end
-      from s where s.e->'action'->>'type' = 'attack_with_item'
-    union
-    select w.item from worn w
-    union
-    select r.item
+  -- the bar's casts: each enabled ability of the worn discipline once (its first slot), at most one cast a cooldown and a lane step
+  casts as (
+    select distinct on (ab.ability_id) s.e, ab.ability_id, ab.ammo, greatest(ab.cd_ms, l.ms)::bigint as every_ms
       from s
       join public.hr_hunt_abilities ab on ab.ability_id = s.e->'action'->>'id' and ab.active and v_disc = any (ab.disciplines)
+      join public.hr_hunt_lanes l on l.lane = ab.lane and l.active
+     where s.e->'action'->>'type' = 'ability'
+     order by ab.ability_id, s.n),
+  -- what the hero's shot can name: the worn ammo (the lane's default basic) and each attack slot's item ('loaded': the worn)
+  shot as (
+    select w.item from worn w
+    union
+    select case when s.e->'action'->>'id' = 'loaded' then (select w.item from worn w limit 1) else s.e->'action'->>'id' end
+      from s where s.e->'action'->>'type' = 'attack_with_item'),
+  named as (
+    -- food and drink: the consumable lane's marks (hr_hunt_restock_need)
+    select s.e->'action'->>'id' as item, 'consume'::text as src, null::bigint as n from s where s.e->'action'->>'type' = 'consume'
+    union
+    -- THE HONE (ammo.js honeOf): the swing clock wears ppm of it a swing
+    select w.item, 'hone', (c_hour * (v_use->w.item->>'ppm')::bigint + v_tick * 1000000 - 1) / (v_tick * 1000000)
+      from worn w where v_use->w.item->>'by' = 'hone' and (v_use->w.item->>'ppm')::bigint > 0
+    union
+    -- THE SHOT (hunt-roles.js shootsItem): only an item the hero's role looses; a paid one a swing and each shot cast's ammo, the free
+    -- rung none (one in hand keeps it loaded)
+    select x.item, 'shot', case when (v_use->x.item->>'ppm')::bigint > 0
+                                then (c_hour + v_tick - 1) / v_tick
+                                     + coalesce((select sum((c_hour * c.ammo + c.every_ms - 1) / c.every_ms) from casts c where c.ammo > 0), 0)::bigint
+                                else 0::bigint end
+      from shot x
+     where v_use->x.item->>'by' = 'shot' and jsonb_typeof(v_use->x.item->'roles') = 'array' and (v_use->x.item->'roles') ? v_role
+    union
+    -- A RUNE SPELL: the rune it casts, one a cast
+    select r.item, s.ability_id, (c_hour + s.every_ms - 1) / s.every_ms
+      from casts s
       cross join lateral (
         select k.key as item
           from jsonb_each(v_spells->(s.e->'action'->>'id')->'runes') k
@@ -221,9 +309,10 @@ begin
                                                        and ps.skill_id = v_spells->(s.e->'action'->>'id')->>'skill'), 1)
            and coalesce(case when jsonb_typeof(v_held->k.key) = 'number' then (v_held->>k.key)::bigint end, 0)
                + coalesce((select a.qty from public.account_bank a where a.user_id = p_uid and a.item_id = k.key), 0) > 0
-         order by (k.value #>> '{}')::int desc, k.key limit 1) r
-     where s.e->'action'->>'type' = 'ability')
-  select distinct n.item from named n join public.hr_hunt_supplies q on q.item_id = n.item where n.item is not null;
+         order by (k.value #>> '{}')::int desc, k.key limit 1) r)
+  select n.item, sum(n.n)::bigint
+    from named n join public.hr_hunt_supplies q on q.item_id = n.item where n.item is not null
+   group by n.item;
 end $fn$;
 
 -- ── §3 THE SETTLE'S RESTOCK (internal; hr_hunt_apply_instance calls it under the instance, character and purse locks) ──
@@ -269,7 +358,7 @@ begin
               where b.session_id = p_session and b.qty_loaded > b.qty_left
                 and exists (select 1 from public.account_bank a where a.user_id = v_s.user_id and a.item_id = b.item_id and a.qty > 0)
               order by b.item_id loop
-    v_need := public.hr_hunt_restock_need(v_s.user_id, v_s.slot, p_session, v_r.item_id);
+    v_need := public.hr_hunt_restock_need(v_s.user_id, v_s.slot, p_session, v_r.item_id, null);
     continue when v_need is null or v_r.qty_left + v_r.pend >= (v_need->>'low')::bigint;
     v_low := v_low || jsonb_build_object('item', v_r.item_id, 'loaded', v_r.qty_loaded, 'have', v_r.qty_left + v_r.pend,
                                          'pend', v_r.pend, 'fill', (v_need->>'fill')::bigint);
@@ -277,8 +366,10 @@ begin
   if jsonb_array_length(v_low) = 0 then return 0; end if;
   -- (3) THE ACCOUNT'S STORAGE KEY, TRIED: a Withdraw, a deposit, a job, a market list or Carry on holding it skips this top-up.
   if not pg_try_advisory_xact_lock(hashtextextended('hr:depot:' || v_s.user_id::text, 0)) then return 0; end if;
-  -- (4) THE LANDING: the seed horizon, rounded UP to the hunt's whole millisecond (hr_hunt_restock's rule).
-  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);
+  -- (4) THE LANDING: the seed horizon, rounded UP to the hunt's whole millisecond (hr_hunt_restock's rule), COUNTED FROM THE CLOCK (the
+  --     Security review of S-81, row 5): hr_hunt_lever_at counts from now(), this settle statement's start, and an answer read while the
+  --     settle ran (its lock waits, its members) shows swings past that start, so the landing moves on by the time the statement has run.
+  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot) + (clock_timestamp() - statement_timestamp());
   v_at := date_trunc('milliseconds', v_at) + case when v_at > date_trunc('milliseconds', v_at) then interval '1 millisecond' else interval '0' end;
   for v_r in select x.e->>'item' as item_id, (x.e->>'loaded')::bigint as qty_loaded, (x.e->>'pend')::bigint as pend,
                     (x.e->>'have')::bigint as have, (x.e->>'fill')::bigint as fill
@@ -379,9 +470,10 @@ begin
   select coalesce(jsonb_object_agg(l->>'item', (l->>'qty')::bigint), '{}'::jsonb) into v_held
     from jsonb_array_elements(v_bag) l where jsonb_typeof(l) = 'object' and jsonb_typeof(l->'qty') = 'number';
   select ps.bank_cap into v_cap from public.player_state ps where ps.user_id = p_uid and ps.slot = p_slot;
-  for v_r in select i.item_id from public.hr_hunt_restock_items(p_uid, p_slot, v_held) i order by i.item_id loop
+  for v_r in select i.item_id, i.per_hour from public.hr_hunt_restock_items(p_uid, p_slot, v_held) i order by i.item_id loop
     v_have := coalesce((v_held->>v_r.item_id)::bigint, 0);
-    v_need := public.hr_hunt_restock_need(p_uid, p_slot, p_session, v_r.item_id);
+    -- the marks: the hero's record, else the most the bar can spend of it by the server's data (the Security review of S-81, row 4)
+    v_need := public.hr_hunt_restock_need(p_uid, p_slot, p_session, v_r.item_id, v_r.per_hour);
     continue when v_need is null or v_have >= (v_need->>'low')::bigint;
     v_stock := coalesce((select a.qty from public.account_bank a where a.user_id = p_uid and a.item_id = v_r.item_id), 0)
                - coalesce((v_back->>v_r.item_id)::bigint, 0);
@@ -403,11 +495,11 @@ end $fn$;
 do $mig$
 declare v_f text; v_r text;
 begin
-  foreach v_f in array array['public.hr_hunt_restock_need(uuid,integer,uuid,text)', 'public.hr_hunt_restock_items(uuid,integer,jsonb)',
+  foreach v_f in array array['public.hr_hunt_restock_need(uuid,integer,uuid,text,bigint)', 'public.hr_hunt_restock_items(uuid,integer,jsonb)',
                              'public.hr_hunt_depot_restock(uuid)', 'public.hr_hunt_depot_share_of(uuid,integer)',
-                             'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)'] loop
+                             'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'public.hr_hunt_ammo_use()'] loop
     execute format('revoke all on function %s from public', v_f);
-    foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
+    foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) then execute format('revoke all on function %s from %I', v_f, v_r); end if;
     end loop;
   end loop;
@@ -476,22 +568,29 @@ end $mig$;
 -- ── §7 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: both spliced bodies are this file's; the helpers run for no client role and no engine; hygiene STRICT green; the settle's
 --     restock never waits (it TRIES the Storage key and takes Storage rows SKIP LOCKED)
--- (b) THE MARKS: food and drink are the consumable lane's most over 5 and 10 minutes; a store row has none; an ammo line with no record is
---     one use a swing
+-- (b) THE MARKS: food and drink are the consumable lane's most over 5 and 10 minutes; a store row has none; an ammo line with no record
+--     is its bar's most by data (a spell's rune at one cast every 8 s, 450 an hour: 39 and 76; a worn whetstone its wear, never one use a
+--     swing), and with no rate (the settle's call) has none
 -- (c) ★ THE BUG, the client's Enter: a hero made by the real verb (the start bar: its own Cooked Shrimp), whose last hunt ate 4 an hour
 --     (1127's hunt's worth draws nothing over the bag's 113), with 292 in Storage: the hunt sets out with 301 (the fill mark), Storage keeps
 --     104, one bank_withdraw row of 188
 -- (d) ★ THE SETTLE'S RESTOCK: the line eaten down to 100 is topped up by Storage's last 104 on a pending line landing at the seed horizon,
---     one matched depot_restock pair, the session's next carry set; a second call finds it in hand (the pending units count) and moves
+--     one matched depot_restock pair, the session's next carry set, the landing counted from the clock (a settle that ran 250 ms before
+--     its restock lands it 250 ms later: the Security review of S-81, row 5); a second call finds it in hand (the pending units count) and moves
 --     nothing; a line the hunt never spent from is not restocked, the same line spent once is; the landing folds both into the hunt bag;
 --     a hunt told to leave, or to change, tops up nothing however low its line (SEC-S81); every unit is counted once
 -- (e) THE DOORS: a door whose Storage a press withdrew itself (Carry on's empty entry) is left alone; a party seat's top-up never takes
 --     what the press still holds back for another hero
+-- (f) THE BAR'S OWN AMMO (the Security review of S-81, row 4): hr_hunt_ammo_use is the server's own ammo catalogue (every hone a Melee
+--     ammo supply, every shot a Ranged one a role plays, every Melee or Ranged ammo supply in it); a sword wearing Iron Arrows names
+--     none of them, a bow wearing them names them at one a swing at least; a worn Coarse Whetstone is named at its wear an hour; a worn
+--     rune is named by no shot and no hone
 do $chk$
 declare
   c_a  constant uuid := '000000d7-0000-4000-a000-000000117501';
   k    constant text := '000000d7-0000-4000-b000-0000';
   v jsonb; v_s uuid; v_f text; v_r text; v_n int; v_src text; v_cons bigint; v_tick bigint; v_fill bigint; v_at timestamptz;
+  v_lever timestamptz; v_hour bigint; v_sword text; v_bow text;
 begin
   -- (a)
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure)
@@ -501,10 +600,10 @@ begin
     raise exception 'hunt-restock-storage §7(a): a spliced body is not this file''s (apply_instance %, enter_for %)',
       (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)'::regprocedure),
       (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'::regprocedure); end if;
-  foreach v_f in array array['public.hr_hunt_restock_need(uuid,integer,uuid,text)', 'public.hr_hunt_restock_items(uuid,integer,jsonb)',
+  foreach v_f in array array['public.hr_hunt_restock_need(uuid,integer,uuid,text,bigint)', 'public.hr_hunt_restock_items(uuid,integer,jsonb)',
                              'public.hr_hunt_depot_restock(uuid)', 'public.hr_hunt_depot_share_of(uuid,integer)',
-                             'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)'] loop
-    foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine'] loop
+                             'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', 'public.hr_hunt_ammo_use()'] loop
+    foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
       if exists (select 1 from pg_roles where rolname = v_r) and has_function_privilege(v_r, v_f, 'execute') then
         raise exception 'hunt-restock-storage §7(a): % is executable by %', v_f, v_r; end if;
     end loop;
@@ -518,12 +617,21 @@ begin
   v_cons := (select l.ms from public.hr_hunt_lanes l where l.lane = 'consumable' and l.active);
   v_tick := public.hr_hunt_limit('swing_interval_ms');
   v_fill := 600000 / v_cons + 1;
-  if public.hr_hunt_restock_need(c_a, 0, null, 'cooked_shrimp') is distinct from jsonb_build_object('low', 300000 / v_cons + 1, 'fill', v_fill)
-     or public.hr_hunt_restock_need(c_a, 0, null, 'turnip_juice') is distinct from jsonb_build_object('low', 300000 / v_cons + 1, 'fill', v_fill)
-     or public.hr_hunt_restock_need(c_a, 0, null, 'salted_shrimp') is not null
-     or public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune') is distinct from jsonb_build_object('low', 300000 / v_tick + 1, 'fill', 600000 / v_tick + 1) then
-    raise exception 'hunt-restock-storage §7(b): the marks read food %, store %, rune %', public.hr_hunt_restock_need(c_a, 0, null, 'cooked_shrimp'),
-      public.hr_hunt_restock_need(c_a, 0, null, 'salted_shrimp'), public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune'); end if;
+  -- the whetstone's wear an hour, from the server's own ammo catalogue (the same sum hr_hunt_restock_items makes)
+  v_hour := (3600000 * (public.hr_hunt_ammo_use()->'coarse_whetstone'->>'ppm')::bigint + v_tick * 1000000 - 1) / (v_tick * 1000000);
+  if public.hr_hunt_restock_need(c_a, 0, null, 'cooked_shrimp', null) is distinct from jsonb_build_object('low', 300000 / v_cons + 1, 'fill', v_fill)
+     or public.hr_hunt_restock_need(c_a, 0, null, 'turnip_juice', null) is distinct from jsonb_build_object('low', 300000 / v_cons + 1, 'fill', v_fill)
+     or public.hr_hunt_restock_need(c_a, 0, null, 'salted_shrimp', 450) is not null
+     or public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune', null) is not null
+     or public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune', 450) is distinct from '{"low": 39, "fill": 76}'::jsonb
+     or v_hour is null or v_hour <= 0
+     or public.hr_hunt_restock_need(c_a, 0, null, 'coarse_whetstone', v_hour)
+        is distinct from jsonb_build_object('low', (v_hour * 300000 + 3599999) / 3600000 + 1, 'fill', (v_hour * 600000 + 3599999) / 3600000 + 1)
+     or (public.hr_hunt_restock_need(c_a, 0, null, 'coarse_whetstone', v_hour)->>'fill')::bigint >= 600000 / v_tick + 1 then
+    raise exception 'hunt-restock-storage §7(b): the marks read food %, store %, rune % (no rate %), whetstone % at % an hour',
+      public.hr_hunt_restock_need(c_a, 0, null, 'cooked_shrimp', null), public.hr_hunt_restock_need(c_a, 0, null, 'salted_shrimp', 450),
+      public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune', 450), public.hr_hunt_restock_need(c_a, 0, null, 'carved_fire_rune', null),
+      public.hr_hunt_restock_need(c_a, 0, null, 'coarse_whetstone', v_hour), v_hour; end if;
   if v_fill <= 113 or v_fill >= 405 then raise exception 'hunt-restock-storage §7-harness: a fill mark of % does not fit the probe''s 113 + 292', v_fill; end if;
 
   begin
@@ -566,18 +674,22 @@ begin
 
     -- (d) THE SETTLE'S RESTOCK: the line eaten down to 100
     update public.hunt_bag set qty_left = 100 where session_id = v_s and item_id = 'cooked_shrimp';
+    -- the clock (the Security review of S-81, row 5): this statement runs 250 ms before the restock decides, so its landing is the seed
+    -- horizon counted from now() (this statement's start) moved on by at least those 250 ms
+    v_lever := public.hr_hunt_lever_at(c_a, 0);
+    perform pg_sleep(0.25);
     if public.hr_hunt_depot_restock(v_s) <> 1 then raise exception 'hunt-restock-storage §7(d): no top-up of a line under its low mark'; end if;
     v_at := (select p.lands_at from public.hunt_bag_pending p where p.session_id = v_s and p.item_id = 'cooked_shrimp');
     if (select sum(p.qty) from public.hunt_bag_pending p where p.session_id = v_s and p.item_id = 'cooked_shrimp') is distinct from (405 - v_fill)::numeric
        or exists (select 1 from public.account_bank where user_id = c_a and item_id = 'cooked_shrimp')
-       or v_at is null or v_at < now() + interval '32 seconds'
+       or v_at is null or v_at < now() + interval '32 seconds' or v_at < v_lever + interval '250 milliseconds'
        or (select carry_at from public.hunt_sessions where id = v_s) is distinct from v_at
        or (select jsonb_agg(jsonb_build_array(l.qty, l.meta->>'side', l.session_id is not null) order by l.qty) from public.player_ledger l
             where l.user_id = c_a and l.intent = 'depot_restock')
           is distinct from jsonb_build_array(jsonb_build_array(-(405 - v_fill), 'depot', false), jsonb_build_array(405 - v_fill, 'bag', true)) then
-      raise exception 'hunt-restock-storage §7(d): the top-up reads pending %, Storage %, lands % (now %), journal %',
+      raise exception 'hunt-restock-storage §7(d): the top-up reads pending %, Storage %, lands % (now %, the horizon from now %), journal %',
         (select jsonb_agg(jsonb_build_array(p.item_id, p.qty, p.lands_at)) from public.hunt_bag_pending p where p.session_id = v_s),
-        (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a), v_at, now(),
+        (select jsonb_object_agg(item_id, qty) from public.account_bank where user_id = c_a), v_at, now(), v_lever,
         (select jsonb_agg(jsonb_build_array(l.qty, l.meta)) from public.player_ledger l where l.user_id = c_a and l.intent = 'depot_restock'); end if;
     insert into public.account_bank (user_id, item_id, qty, updated_at) values (c_a, 'cooked_shrimp', 500, now()), (c_a, 'turnip_juice', 500, now())
       on conflict (user_id, item_id) do update set qty = excluded.qty;
@@ -641,10 +753,44 @@ begin
       raise exception 'hunt-restock-storage §7(e): a party seat''s top-up read %, want the 3 the press does not hold back', v; end if;
     perform set_config('hr.depot_share', '', true);
 
+    -- (f) THE BAR'S OWN AMMO (hero 1: its stored bar empty, so the start bar and its role's default spells)
+    if exists (select 1 from jsonb_each(public.hr_hunt_ammo_use()) u
+                 left join public.hr_hunt_supplies q on q.item_id = u.key and q.kind = 'ammo'
+                 left join public.hr_items i on i.item_id = u.key
+                where q.item_id is null or jsonb_typeof(u.value->'ppm') is distinct from 'number' or (u.value->>'ppm')::numeric < 0
+                   or i.req_skill is distinct from case u.value->>'by' when 'hone' then 'melee' when 'shot' then 'ranged' end
+                   or (u.value->>'by' = 'hone' and (u.value->>'ppm')::numeric <= 0)
+                   or (u.value->>'by' = 'shot' and not exists (select 1 from public.hr_hunt_weapon_roles w
+                                                                 where jsonb_typeof(u.value->'roles') = 'array'
+                                                                   and exists (select 1 from jsonb_array_elements_text(u.value->'roles') r(role) where r.role = any (w.roles)))))
+       or exists (select 1 from public.hr_hunt_supplies q join public.hr_items i on i.item_id = q.item_id
+                   where q.kind = 'ammo' and i.req_skill in ('melee', 'ranged') and not public.hr_hunt_ammo_use() ? q.item_id) then
+      raise exception 'hunt-restock-storage §7(f): hr_hunt_ammo_use is not the server''s own ammo catalogue: %', public.hr_hunt_ammo_use(); end if;
+    v_sword := (select w.item_id from public.hr_hunt_weapons w where w.weapon_type = 'sword' order by w.item_id limit 1);
+    v_bow := (select w.item_id from public.hr_hunt_weapons w join public.hr_hunt_weapon_roles r on r.weapon_type = w.weapon_type
+               where 'ranger' = any (r.roles) order by w.item_id limit 1);
+    if v_sword is null or v_bow is null then raise exception 'hunt-restock-storage §7(f)-harness: no sword (%) or bow (%)', v_sword, v_bow; end if;
+    delete from public.player_equipment where user_id = c_a and slot = 1 and equip_slot in ('weapon', 'shield', 'ammo');
+    insert into public.player_equipment (user_id, slot, equip_slot, item_id) values (c_a, 1, 'weapon', v_sword), (c_a, 1, 'ammo', 'iron_arrows');
+    if exists (select 1 from public.hr_hunt_restock_items(c_a, 1, '{}'::jsonb) i where i.item_id = 'iron_arrows') then
+      raise exception 'hunt-restock-storage §7(f): a sword (%) wearing Iron Arrows carries them', v_sword; end if;
+    update public.player_equipment set item_id = v_bow where user_id = c_a and slot = 1 and equip_slot = 'weapon';
+    v_n := (select i.per_hour from public.hr_hunt_restock_items(c_a, 1, '{}'::jsonb) i where i.item_id = 'iron_arrows');
+    if v_n is null or v_n < 3600000 / v_tick then
+      raise exception 'hunt-restock-storage §7(f): a bow (%) wearing Iron Arrows names them at % an hour, want one a swing at least', v_bow, v_n; end if;
+    update public.player_equipment set item_id = v_sword where user_id = c_a and slot = 1 and equip_slot = 'weapon';
+    update public.player_equipment set item_id = 'coarse_whetstone' where user_id = c_a and slot = 1 and equip_slot = 'ammo';
+    v_n := (select i.per_hour from public.hr_hunt_restock_items(c_a, 1, '{}'::jsonb) i where i.item_id = 'coarse_whetstone');
+    if v_n is distinct from v_hour then
+      raise exception 'hunt-restock-storage §7(f): a worn Coarse Whetstone is named at % an hour, want its wear %', v_n, v_hour; end if;
+    update public.player_equipment set item_id = 'carved_fire_rune' where user_id = c_a and slot = 1 and equip_slot = 'ammo';
+    if exists (select 1 from public.hr_hunt_restock_items(c_a, 1, '{}'::jsonb) i where i.item_id = 'carved_fire_rune') then
+      raise exception 'hunt-restock-storage §7(f): a worn rune is carried by a sword''s bar'; end if;
+
     raise exception using errcode = 'HRQ09', message = 'hunt-restock-storage §7 complete - rolling back';
   exception when sqlstate 'HRQ09' then null;
   end;
   perform set_config('request.jwt.claim.sub', '', true);
   if exists (select 1 from auth.users where id = c_a) then raise exception 'hunt-restock-storage §7: LEAKED a probe row'; end if;
-  raise notice 'hunt-restock-storage: a hunt tops up every line it spends from Storage before the store, at the start and at the settle; all green';
+  raise notice 'hunt-restock-storage: a hunt tops up every line it spends from Storage before the store, at the start and at the settle, only what its bar spends and at most its data rate with no record; all green';
 end $chk$;

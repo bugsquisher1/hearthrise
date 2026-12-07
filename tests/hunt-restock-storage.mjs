@@ -24,13 +24,21 @@
 //   RS-RUNES  the bar's own choices, through the real door: a Mage's ticked Carved Fire Rune is carried (never the unticked Chalked one),
 //             "Use carried runes" off carries none, a rune above the hero's Magic is never carried, and of two ticked the best it can cast
 //   RS-PACE   an ammo line keeps three times its own pace in hand (arrows shot this hunt, a whetstone worn last hunt), never a kind's
-//             ceiling; no record at all is one use a swing
+//             ceiling; no record at all is the rate the bar's data gives (none given: no marks)
+//   RS-AMMO   ★ (the Security review of S-81, row 4) through the real door, 500 in Storage and nothing in the bag: a SWORD wearing Iron
+//             Arrows carries none (the unfixed body carried 301); a Coarse Whetstone with no record carries its wear (items.js
+//             ammoPerShot a swing for 10 minutes, 7; the unfixed body 301); a bow carries its arrows at one a swing (301), and its shot
+//             cast's ammo on top; the free rung (Bronze Arrows, never depleted) one
+//   RS-DATA   hr_hunt_ammo_use at the chain's end is src/data's (items.js ammoPerShot, hunt-roles.js shootsItem, ammo.js honeOf), row for row
+//   RS-CLOCK  (the Security review of S-81, row 5) a settle that ran 300 ms before its restock lands the top-up at least 300 ms past the
+//             seed horizon counted from its start (the clock, not now())
 //   RS-YARD   the same low line and full Storage: a hunt tops up, a training yard (which spends no supplies) does not
 //   RS-DOOR   a door whose Storage Carry on withdrew itself (its card's lines) is left alone
 //   RS-KEY    a settle whose spent lines are all in hand takes no Storage key; one with a line under its low mark takes it, never waiting
 //
 //   node tests/hunt-restock-storage.mjs            the guard
 //   node tests/hunt-restock-storage.mjs --mutate   planted SQL bodies must each turn their own arm red
+//   node tests/hunt-restock-storage.mjs --print    the ⟦ammo-use⟧ block src/data makes (hr_hunt_ammo_use's literal)
 // ci-step: in-page-9 | Hunt restock from Storage - a hunt eats Storage before the store at the start and every settle, both paths
 // ci-run: node tests/hunt-restock-storage.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/hunt-restock-storage.mjs --mutate
@@ -42,6 +50,10 @@
 import { isMain } from './_is-main.mjs';
 import { bootReplay, closeReplays } from './schema-replay.mjs';
 import { HARNESS as H } from './hunt-sessions-settle.mjs';
+import { ITEMS } from '../src/data/items.js';
+import { SUPPLIES } from '../src/data/supplies.js';
+import { HUNT_ROLES, shootsItem } from '../src/data/hunt-roles.js';
+import { honeOf, ammoPerShot } from '../src/core/ammo.js';
 
 const U = H.UIDS[0];
 const B = '00000000-0000-4000-8000-000000117502';
@@ -111,7 +123,7 @@ export async function startReading(db, M) {
         gold: 100000, beforeEnter: async () => { await lastHunt(db, U, 0, 4); await setStock(db, U, 0, { cooked_shrimp: 113 }, { cooked_shrimp: 292 }); } });
       const start = await readOf(db, U, h.sid);
       const loaded = Number(await one(db, `select qty_loaded from public.hunt_bag where session_id = $1 and item_id = 'cooked_shrimp'`, [h.sid]));
-      const fill = await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp')`, [U]);
+      const fill = await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp', null)`, [U]);
       await H.run(db, M, h.from, H.ticksOf(stepMs, 10 * MIN), { clock: pinNow(db) });
       return { start, loaded, fill, end: await readOf(db, U, h.sid) };
     });
@@ -207,7 +219,7 @@ export async function leaveReading(db, M) {
     }
     return { press: press && (press.ok === true ? 'ok' : press.error || JSON.stringify(press)), atPress, end: await readOf(db, U, h.sid),
       bag: Number(await one(db, `select coalesce(sum(qty), 0) from public.player_inventory where user_id = $1 and item_id = 'cooked_shrimp'`, [U])),
-      low: await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp')`, [U]), pairs: (await pairsOf(db, U)).length };
+      low: await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp', null)`, [U]), pairs: (await pairsOf(db, U)).length };
   });
   return { viewed: await play(16000), closed: await play(120000) };
 }
@@ -277,7 +289,7 @@ export async function twoReading(db) {
         'pending', coalesce((select sum(p.qty) from public.hunt_bag_pending p where p.user_id = $1 and p.item_id = 'cooked_shrimp'), 0),
         'depot', coalesce((select sum(qty) from public.player_ledger where user_id = $1 and intent = 'depot_restock' and meta->>'side' = 'depot'), 0),
         'bagside', coalesce((select sum(qty) from public.player_ledger where user_id = $1 and intent = 'depot_restock' and meta->>'side' = 'bag'), 0))`, [B]);
-    return { steps, book, low: await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp')`, [B]) };
+    return { steps, book, low: await one(db, `select public.hr_hunt_restock_need($1, 0, null, 'cooked_shrimp', null)`, [B]) };
   });
 }
 export function twoRed(x) {
@@ -349,8 +361,9 @@ export function runesRed(x) {
 
 /* ── RS-PACE ──────────────────────────────────────────────────────────────── */
 /* An ammo line's marks follow its own pace: a hunt that shot 30 Iron Arrows in its first 10 minutes keeps 3 x 30 x 5/10 + 1 = 46 in hand
-   and tops up to 91 (never the kind's ceiling of 755 and 1,505); a hero whose last hunt wore 2 whetstones an hour keeps 2; no record at
-   all is one use a swing (151 and 301). */
+   and tops up to 91 (never the kind's ceiling of 755 and 1,505); a hero whose last hunt wore 2 whetstones an hour keeps 2 (the record
+   wins over any rate given); no record at all is the rate the bar's data gives (one a swing, 1,800 an hour: 151 and 301), and with none
+   given (the settle's call) no marks at all. */
 export async function paceReading(db) {
   return H.inTx(db, async () => {
     await account(db, B, 1);
@@ -362,28 +375,158 @@ export async function paceReading(db) {
     await db.query(`update public.hunt_bag set qty_left = 70 where session_id = $1 and item_id = 'iron_arrows'`, [sid]);
     await db.query(`update public.hunt_sessions set settled_to = hunt_from + interval '10 minutes' where id = $1`, [sid]);
     return {
-      arrows: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'iron_arrows')`, [B, sid]),
-      stone: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'coarse_whetstone')`, [B, sid]),
-      none: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'steel_arrows')`, [B, sid]),
+      arrows: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'iron_arrows', null)`, [B, sid]),
+      stone: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'coarse_whetstone', 1800)`, [B, sid]),
+      none: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'steel_arrows', null)`, [B, sid]),
+      rate: await one(db, `select public.hr_hunt_restock_need($1, 0, $2, 'steel_arrows', 1800)`, [B, sid]),
     };
   });
 }
 export function paceRed(x) {
   const out = [];
   if (!sameJson(x.arrows, { low: 46, fill: 91 })) out.push(`RS-PACE 30 Iron Arrows in 10 minutes keep ${JSON.stringify(x.arrows)}, want low 46 and fill 91`);
-  if (!sameJson(x.stone, { low: 2, fill: 2 })) out.push(`RS-PACE 2 whetstones an hour keep ${JSON.stringify(x.stone)}, want 2 and 2`);
-  if (!sameJson(x.none, { low: 151, fill: 301 })) out.push(`RS-PACE an ammo line with no record keeps ${JSON.stringify(x.none)}, want one use a swing (151 and 301)`);
+  if (!sameJson(x.stone, { low: 2, fill: 2 })) out.push(`RS-PACE 2 whetstones an hour keep ${JSON.stringify(x.stone)}, want 2 and 2 (the record, never the rate given)`);
+  if (x.none !== null) out.push(`RS-PACE an ammo line with no record and no rate keeps ${JSON.stringify(x.none)}, want no marks`);
+  if (!sameJson(x.rate, { low: 151, fill: 301 })) out.push(`RS-PACE an ammo line with no record at 1,800 an hour keeps ${JSON.stringify(x.rate)}, want 151 and 301`);
   return out;
 }
+
+/* ── RS-AMMO (the Security review of S-81, row 4) ──────────────────────────── */
+/* THE DATA'S OWN NUMBERS: an hour of swings, a fill mark (10 minutes of an hour's rate, plus the one in hand), the engine's wear of a hone */
+const HOUR = 3600000;
+const fillOf = (perHour) => Math.floor((perHour * 600000 + HOUR - 1) / HOUR) + 1;
+const honePerHour = (item, swingMs) => Math.ceil((HOUR / swingMs) * ammoPerShot(ITEMS[item]) - 1e-9);
+const AMMO_STOCK = 500;
+/* Through the real door, a fresh hero with no record, AMMO_STOCK of its ammo in Storage and none in the bag: what the hunt sets out with. */
+export async function ammoReading(db) {
+  const swingMs = Number(await one(db, `select public.hr_hunt_limit('swing_interval_ms')`));
+  const cast = (await db.query(`select a.cd_ms, a.ammo, l.ms from public.hr_hunt_abilities a join public.hr_hunt_lanes l on l.lane = a.lane
+    where a.ability_id = 'precision_shot' and a.active and l.active`)).rows[0] || null;
+  const cases = {
+    sword: { weapon: 'practice_sword', ammo: 'iron_arrows' },
+    stone: { weapon: 'practice_sword', ammo: 'coarse_whetstone' },
+    bow: { weapon: 'practice_bow', ammo: 'iron_arrows', bar: ['hunters_mark'] },
+    casts: { weapon: 'practice_bow', ammo: 'iron_arrows', bar: ['hunters_mark', 'precision_shot'] },
+    free: { weapon: 'practice_bow', ammo: 'bronze_arrows', bar: ['hunters_mark'] },
+  };
+  const out = { swingMs, cast };
+  for (const [name, c] of Object.entries(cases)) {
+    out[name] = await H.inTx(db, async () => {
+      await account(db, B, 1);
+      await db.query(`delete from public.player_equipment where user_id = $1 and slot = 0 and equip_slot in ('weapon', 'shield', 'ammo')`, [B]);
+      await db.query(`insert into public.player_equipment (user_id, slot, equip_slot, item_id) values ($1, 0, 'weapon', $2), ($1, 0, 'ammo', $3)`,
+        [B, c.weapon, c.ammo]);
+      let put = true;
+      if (c.bar) {
+        const slots = c.bar.map((id) => ({ id: 's_' + id, action: { type: 'ability', id }, conditions: [], join: 'and' }));
+        await db.query(`select set_config('request.jwt.claim.sub', $1, true)`, [B]);
+        const r = await one(db, 'select public.hr_action_set_put(0, public.hr_hunt_active_set($1, 0), $2, $3::jsonb, gen_random_uuid())', [B, 'Ammo', JSON.stringify(slots)]);
+        put = !!(r && r.ok);
+      }
+      await setStock(db, B, 0, { [c.ammo]: 0 }, { [c.ammo]: AMMO_STOCK });
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+      const e = await one(db, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, public.hr_hunt_active_set($2, 0), null, $3::uuid)`, [HUNT, B, idem()]);
+      const carried = Number(await one(db, `select coalesce(sum(b.qty_loaded), 0) from public.hunt_bag b join public.hunt_sessions h on h.id = b.session_id
+        where h.user_id = $1 and h.slot = 0 and h.ended_at is null and b.item_id = $2`, [B, c.ammo]));
+      const storage = Number(await one(db, 'select coalesce((select qty from public.account_bank where user_id = $1 and item_id = $2), 0)', [B, c.ammo]));
+      return { put, enter: e && e.ok === true ? true : JSON.stringify(e), carried, storage };
+    });
+  }
+  return out;
+}
+export function ammoRed(x) {
+  const out = [];
+  for (const name of ['sword', 'stone', 'bow', 'casts', 'free']) {
+    const r = x[name];
+    if (!r || r.put !== true || r.enter !== true) out.push(`RS-AMMO harness: ${name} put ${r && r.put}, enter ${r && r.enter}`);
+  }
+  if (out.length) return out;
+  if (!(x.swingMs > 0) || !x.cast) return [`RS-AMMO harness: swing ${x.swingMs}, precision_shot ${JSON.stringify(x.cast)}`];
+  const swingsHour = Math.ceil(HOUR / x.swingMs);
+  const castsHour = Math.ceil((HOUR * x.cast.ammo) / Math.max(x.cast.cd_ms, x.cast.ms));
+  const want = {
+    /* a sword looses no shot: its worn arrows stay in Storage (the unfixed body carried 301 to the hero) */
+    sword: 0,
+    /* the hone's wear a swing for 10 minutes, plus the one in hand (items.js ammoPerShot; the unfixed body carried 301) */
+    stone: fillOf(honePerHour('coarse_whetstone', x.swingMs)),
+    /* a bow's basic: one a swing; and a shot cast's ammo at its cooldown on top */
+    bow: fillOf(swingsHour),
+    casts: fillOf(swingsHour + castsHour),
+    /* the free rung never depletes: one in hand keeps it loaded */
+    free: 1,
+  };
+  for (const [name, n] of Object.entries(want)) {
+    const r = x[name];
+    if (r.carried !== n || r.storage !== AMMO_STOCK - n) {
+      out.push(`RS-AMMO ${name}: the hunt set out with ${r.carried} and Storage kept ${r.storage} of ${AMMO_STOCK}, want ${n} carried (${AMMO_STOCK - n} kept)`);
+    }
+  }
+  if (!(want.stone < 20) || !(want.casts > want.bow)) out.push(`RS-AMMO harness: the data's own numbers read whetstone ${want.stone}, bow ${want.bow}, casts ${want.casts}`);
+  return out;
+}
+
+/* ── RS-DATA: THE AMMO CATALOGUE AT THE CHAIN'S END IS src/data's ─────────── */
+/* SQL cannot import JS, so hr_hunt_ammo_use holds a literal: these rows, made by the engine's own readers of the data. Every own ammo-slot
+   supply the swing clock wears (honeOf) or a role's shot looses (shootsItem), with items.js ammoPerShot in millionths. */
+export function ammoUseRows() {
+  const out = {};
+  for (const id of Object.keys(SUPPLIES).sort()) {
+    const def = ITEMS[id];
+    if (!def || def.slot !== 'ammo') continue;
+    const ppm = Math.round(ammoPerShot(def) * 1e6);
+    if (honeOf({ ammo: id }, ITEMS)) { out[id] = { by: 'hone', ppm }; continue; }
+    const roles = Object.keys(HUNT_ROLES).filter((r) => shootsItem(r, def)).sort();
+    if (roles.length) out[id] = { by: 'shot', ppm, roles };
+  }
+  return out;
+}
+export const dataReading = (db) => one(db, 'select public.hr_hunt_ammo_use()');
+export function dataRed(got) {
+  const want = ammoUseRows();
+  if (sameJson(got, want)) return [];
+  const keys = [...new Set([...Object.keys(want), ...Object.keys(got || {})])].sort();
+  const diff = keys.filter((k) => !sameJson((got || {})[k] ?? null, want[k] ?? null)).map((k) => `${k}: server ${JSON.stringify((got || {})[k] ?? null)}, src/data ${JSON.stringify(want[k] ?? null)}`);
+  return [`RS-DATA hr_hunt_ammo_use at the chain's end is not src/data's (a forward migration restates it; --print writes the block): ${diff.join('; ')}`];
+}
+
+/* ── RS-CLOCK (the Security review of S-81, row 5) ─────────────────────────── */
+/* A settle that ran 300 ms before its restock decides (its lock waits, its members) lands the top-up at least 300 ms past the seed horizon
+   counted from its start: an answer read meanwhile shows swings past that start. */
+const CLOCK_MS = 300;
+async function clockReading(db) {
+  return H.inTx(db, async () => {
+    await account(db, B, 1);
+    await setStock(db, B, 0, { cooked_shrimp: 300 }, {});
+    const e = await one(db, `select public.hr_hunt_enter(0, $1, '[{"item": "cooked_shrimp", "qty": 300}]'::jsonb, 0, null, $2::uuid)`, [HUNT, idem()]);
+    if (!e || e.ok !== true) throw harness('RS-CLOCK enter: ' + JSON.stringify(e));
+    const sid = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [B]);
+    await setStock(db, B, 0, {}, { cooked_shrimp: 500 });
+    await db.query(`update public.hunt_bag set qty_left = 100 where session_id = $1 and item_id = 'cooked_shrimp'`, [sid]);
+    await db.exec(`create or replace function pg_temp.hr_slow_restock(p uuid, p_ms int) returns jsonb language plpgsql as $f$
+      declare v_lever timestamptz; v_n int;
+      begin
+        select public.hr_hunt_lever_at(s.user_id, s.slot) into v_lever from public.hunt_sessions s where s.id = p;
+        perform pg_sleep(p_ms / 1000.0);
+        v_n := public.hr_hunt_depot_restock(p);
+        return jsonb_build_object('n', v_n, 'lag_ms', (select extract(epoch from (max(b.lands_at) - v_lever)) * 1000
+                                                         from public.hunt_bag_pending b where b.session_id = p));
+      end $f$`);
+    const r = await one(db, 'select pg_temp.hr_slow_restock($1, $2)', [sid, CLOCK_MS]);
+    return { n: r && r.n, lagMs: r && r.lag_ms !== null ? Number(r.lag_ms) : null };
+  });
+}
+const clockRed = (x) => (x.n === 1 && x.lagMs >= CLOCK_MS ? []
+  : [`RS-CLOCK a settle that ran ${CLOCK_MS} ms before its restock topped up ${x.n} line(s) (want 1) landing ${x.lagMs} ms past the horizon counted from its start (want ${CLOCK_MS} at least)`]);
 
 /* ── THE GUARD ─────────────────────────────────────────────────────────────── */
 async function readAll(db, M, { both = true } = {}) {
   return { start: both ? await startReading(db, M) : null, settle: both ? await settleReading(db, M) : null, leave: both ? await leaveReading(db, M) : null,
     two: await twoReading(db), runes: await runesReading(db, M), pace: await paceReading(db), yard: await yardReading(db), door: await doorReading(db),
-    key: await keyReading(db) };
+    key: await keyReading(db), ammo: await ammoReading(db), data: await dataReading(db), clock: await clockReading(db) };
 }
 const redOf = (x) => [...(x.start ? startRed(x.start) : []), ...(x.settle ? settleRed(x.settle) : []), ...(x.leave ? leaveRed(x.leave) : []),
-  ...twoRed(x.two), ...runesRed(x.runes), ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door), ...keyRed(x.key)];
+  ...twoRed(x.two), ...runesRed(x.runes), ...paceRed(x.pace), ...yardRed(x.yard), ...doorRed(x.door), ...keyRed(x.key),
+  ...ammoRed(x.ammo), ...dataRed(x.data), ...clockRed(x.clock)];
 
 async function boot() {
   const { db } = await bootReplay({});
@@ -402,7 +545,9 @@ async function guard() {
     console.log(`✓ hunt restock from Storage: RS-START (set out with ${x.start.viewed.loaded}, Storage kept ${x.start.viewed.start.storage}, no store food both paths), `
       + `RS-SETTLE (viewed ${s(x.settle.viewed)}, closed ${s(x.settle.closed)}, one pair, landed at the horizon), `
       + `RS-LEAVE (a Leave with ${LEAVE_STOCK} in Storage: Storage kept them, both paths), RS-TWO (one stack, two hunts, a Withdraw), `
-      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR, RS-KEY`);
+      + `RS-RUNES (ticked, off, locked, lower, best), RS-PACE (arrows ${x.pace.arrows.low}/${x.pace.arrows.fill}, whetstones ${x.pace.stone.low}/${x.pace.stone.fill}), RS-YARD, RS-DOOR, RS-KEY, `
+      + `RS-AMMO (a sword's Iron Arrows ${x.ammo.sword.carried}, a whetstone ${x.ammo.stone.carried}, a bow ${x.ammo.bow.carried}, with a shot cast ${x.ammo.casts.carried}, the free rung ${x.ammo.free.carried}), `
+      + `RS-DATA (${Object.keys(x.data).length} rows), RS-CLOCK (landed ${Math.round(x.clock.lagMs)} ms on)`);
   }
   return red.length ? 1 : 0;
 }
@@ -421,7 +566,8 @@ async function mutate() {
   const clean = redOf(await readAll(db, M, { both: false }));
   if (clean.length) { console.error('HARNESS: the control is red: ' + clean[0]); return 2; }
   const APPLY = 'public.hr_hunt_apply_instance(uuid,bigint,jsonb,jsonb,uuid,integer)', DOOR = 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)';
-  const REST = 'public.hr_hunt_depot_restock(uuid)', TOP = 'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', ITEMS = 'public.hr_hunt_restock_items(uuid,integer,jsonb)';
+  const REST = 'public.hr_hunt_depot_restock(uuid)', TOP = 'public.hr_hunt_depot_topup(uuid,integer,uuid,jsonb,jsonb)', BAR = 'public.hr_hunt_restock_items(uuid,integer,jsonb)';
+  const NEED = 'public.hr_hunt_restock_need(uuid,integer,uuid,text,bigint)', USE = 'public.hr_hunt_ammo_use()';
   for (const [name, sig, from, to, arm, read] of [
     ['the settle never restocks (the bug: Storage reached a hunt only at its start)', APPLY,
       '      perform public.hr_hunt_depot_restock((v_m->>\'session\')::uuid);\n', '      null;\n', 'RS-SETTLE', 'settle'],
@@ -431,7 +577,9 @@ async function mutate() {
       '  if exists (select 1 from public.hunt_sessions h join public.hr_training_grounds t on t.hunt_id = h.hunt_id where h.id = p_session) then\n    return v_bag; end if;\n',
       '', 'RS-YARD', 'yard'],
     ['the restock lands at once, inside the swings already shown (C-1)', REST,
-      '  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot);\n', '  v_at := v_s.settled_to;\n', 'RS-SETTLE', 'settle'],
+      '  v_at := public.hr_hunt_lever_at(v_s.user_id, v_s.slot) + (clock_timestamp() - statement_timestamp());\n', '  v_at := v_s.settled_to;\n', 'RS-SETTLE', 'settle'],
+    ['the landing counts from the settle\'s start, not the clock (the S-81 review, row 5)', REST,
+      'public.hr_hunt_lever_at(v_s.user_id, v_s.slot) + (clock_timestamp() - statement_timestamp());', 'public.hr_hunt_lever_at(v_s.user_id, v_s.slot);', 'RS-CLOCK', 'clock'],
     ['the restock debits no Storage (a dupe)', REST,
       '      update public.account_bank set qty = qty - v_n, updated_at = now() where user_id = v_s.user_id and item_id = v_r.item_id;\n', '      null;\n', 'RS-TWO', 'two'],
     ['the restock takes past what Storage holds', REST, 'v_n := least((v_need->>\'fill\')::bigint - v_have, v_stock, ', 'v_n := least((v_need->>\'fill\')::bigint - v_have, ', 'RS-TWO', 'two'],
@@ -445,15 +593,29 @@ async function mutate() {
     ['the settle takes the account\'s Storage key whether or not a line is low', REST,
       '  if jsonb_array_length(v_low) = 0 then return 0; end if;\n', '', 'RS-KEY', 'key'],
     ['the start never tops up', DOOR, '  p_bag := public.hr_hunt_depot_topup(v_uid, p_slot, v_id, p_bag, v_pre);\n', '', 'RS-START', 'start'],
-    ['an unticked rune is carried', ITEMS, 'where jsonb_typeof(s.e->\'action\'->\'own\') = \'array\' and (s.e->\'action\'->\'own\') @> jsonb_build_array(k.key)',
+    ['an unticked rune is carried', BAR, 'where jsonb_typeof(s.e->\'action\'->\'own\') = \'array\' and (s.e->\'action\'->\'own\') @> jsonb_build_array(k.key)',
       'where true', 'RS-RUNES', 'runes'],
-    ['a rune above the hero\'s Magic is carried', ITEMS, 'and (k.value #>> \'{}\')::int <= coalesce(', 'and 0 <= coalesce(', 'RS-RUNES', 'runes'],
-    ['the lowest tier first (not the engine\'s best castable)', ITEMS, 'order by (k.value #>> \'{}\')::int desc, k.key limit 1', 'order by (k.value #>> \'{}\')::int, k.key limit 1', 'RS-RUNES', 'runes'],
+    ['a rune above the hero\'s Magic is carried', BAR, 'and (k.value #>> \'{}\')::int <= coalesce(', 'and 0 <= coalesce(', 'RS-RUNES', 'runes'],
+    ['the lowest tier first (not the engine\'s best castable)', BAR, 'order by (k.value #>> \'{}\')::int desc, k.key limit 1', 'order by (k.value #>> \'{}\')::int, k.key limit 1', 'RS-RUNES', 'runes'],
     ['a Carry on door is topped up past its card', TOP, '  if jsonb_typeof(p_pre) = \'object\' and p_pre = \'{}\'::jsonb then return v_bag; end if;\n', '', 'RS-DOOR', 'door'],
-    ['every ammo line held at one use a swing (the whetstone hoard)', 'public.hr_hunt_restock_need(uuid,integer,uuid,text)',
-      '  if coalesce(v_used, 0) <= 0 or coalesce(v_over, 0) <= 0 then\n    return', '  if true then\n    return', 'RS-PACE', 'pace'],
-    ['the session\'s own pace is never read (an old hunt\'s instead)', 'public.hr_hunt_restock_need(uuid,integer,uuid,text)',
+    ['the record is never read (every ammo line at its data rate, never its own pace)', NEED,
+      '  if coalesce(v_used, 0) <= 0 or coalesce(v_over, 0) <= 0 then\n    if p_per_hour', '  if true then\n    if p_per_hour', 'RS-PACE', 'pace'],
+    ['the session\'s own pace is never read (an old hunt\'s instead)', NEED,
       '  if p_session is not null then\n', '  if false then\n', 'RS-PACE', 'pace'],
+    /* THE SECURITY REVIEW OF S-81, ROW 4: what a start carries with no record */
+    ['no record held at one use a swing (the food default: 301 whetstones, the S-81 review\'s hoard)', NEED,
+      '(p_per_hour * c_low_ms + c_hour_ms - 1) / c_hour_ms + 1),\n                              \'fill\', least(v_cf, (p_per_hour * c_fill_ms + c_hour_ms - 1) / c_hour_ms + 1)',
+      'c_low_ms / v_tick + 1),\n                              \'fill\', least(v_cf, c_fill_ms / v_tick + 1)', 'RS-AMMO', 'ammo'],
+    ['a worn ammo the weapon never looses is carried (a sword\'s Iron Arrows, the S-81 review)', BAR,
+      'and jsonb_typeof(v_use->x.item->\'roles\') = \'array\' and (v_use->x.item->\'roles\') ? v_role', 'and true', 'RS-AMMO', 'ammo'],
+    ['a worn whetstone held at one a swing (its wear never read)', BAR,
+      '(c_hour * (v_use->w.item->>\'ppm\')::bigint + v_tick * 1000000 - 1) / (v_tick * 1000000)', '(c_hour + v_tick - 1) / v_tick', 'RS-AMMO', 'ammo'],
+    ['a shot cast\'s ammo never counted (the casts left out)', BAR,
+      '+ coalesce((select sum((c_hour * c.ammo + c.every_ms - 1) / c.every_ms) from casts c where c.ammo > 0), 0)::bigint', '+ 0', 'RS-AMMO', 'ammo'],
+    ['the free rung held at one a swing (it never depletes)', BAR,
+      'case when (v_use->x.item->>\'ppm\')::bigint > 0', 'case when true', 'RS-AMMO', 'ammo'],
+    ['the ammo catalogue drifts from src/data (a whetstone worn at one a swing)', USE,
+      '"coarse_whetstone":{"by":"hone","ppm":20000}', '"coarse_whetstone":{"by":"hone","ppm":1000000}', 'RS-DATA', 'data'],
   ]) {
     const back = await sqlSwap(db, sig, from, to);
     try {
@@ -467,6 +629,9 @@ async function mutate() {
         else if (read === 'pace') red = paceRed(await paceReading(db));
         else if (read === 'yard') red = yardRed(await yardReading(db));
         else if (read === 'key') red = keyRed(await keyReading(db));
+        else if (read === 'ammo') red = ammoRed(await ammoReading(db));
+        else if (read === 'data') red = dataRed(await dataReading(db));
+        else if (read === 'clock') red = clockRed(await clockReading(db));
         else red = doorRed(await doorReading(db));
       } catch (e) {
         /* a planted body the database itself refuses (a CHECK, a constraint) fails the arm it runs in: the settle would refuse too */
@@ -541,6 +706,10 @@ async function doorReading(db) {
 }
 const doorRed = (bag) => (sameJson(bag, [{ item: 'cooked_shrimp', qty: 5 }]) ? [] : [`RS-DOOR a Carry on door was topped up: ${JSON.stringify(bag)}`]);
 
+if (isMain(import.meta.url) && process.argv.includes('--print')) {
+  console.log('  -- ⟦ammo-use⟧\n  select \'' + JSON.stringify(ammoUseRows()) + '\'::jsonb\n  -- ⟦/ammo-use⟧');
+  process.exit(0);
+}
 if (isMain(import.meta.url)) {
   let code = 2;
   try { code = await (process.argv.includes('--mutate') ? mutate() : guard()); } catch (e) { console.error('hunt-restock-storage: HARNESS: ' + (e && e.stack || e)); code = 2; }

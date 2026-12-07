@@ -109,10 +109,11 @@
 --   (2) Units a top-up carried come home to the hero's BAG at the end, as 1127's draw and a press do (at most a fill's worth a line).
 --   (3) Carry on's ammo top-up reads the last hunt's loaded count, which now counts its top-ups: the next Carry on carries what the last
 --   hunt carried in all. (4) An item_qty slot condition on a Storage-fed item reads its line, which moves at the top-ups' landings.
---   (5) The no-record rate counts each cast at its own cooldown, never the lane's one cast a step across several spells: an upper bound,
---   under the kind's ceiling. (6) The clock moves the landing on by the time the settle STATEMENT has run when it decides
---   (statement_timestamp: the RPC's start, which is now() in production; in the replay one settle's own statement, whose now() is pinned).
---   An answer read after that decision and before the settle commits is outside it, as it is for every lever (1129's press).
+--   (5) The no-record rate counts each cast at its own cooldown, never the lane's one cast a step across several spells, and each item a
+--   shot can name (the worn and an attack slot's) the bar's whole basic and shot casts: an upper bound, under the kind's ceiling.
+--   (6) The clock moves the landing on by the time the settle STATEMENT has run when it decides (statement_timestamp: the RPC's start,
+--   which is now() in production; in the replay one settle's own statement, whose now() is pinned). An answer read after that decision
+--   and before the settle commits is outside it, as it is for every lever (1129's press).
 -- REVERSIBLE: splice both bodies back (§0 pins their pre images: drop the STORAGE-RESTOCK lines), drop the six helpers.
 -- ════════════════════════════════════════════════════════════════════════
 

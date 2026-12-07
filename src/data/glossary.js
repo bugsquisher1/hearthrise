@@ -8,7 +8,7 @@
 //   the Book      src/shell/wiki-model.js wordPages: one page a row in the Book's Words section
 // so a word is explained once and reads the same everywhere.
 //
-//   id       stable, [a-z0-9_]; its words are t('glossary.<id>') and t('glossary.<id>_tip')
+//   id       stable, [a-z0-9_]; its words are t('glossary.word_<id>') and t('glossary.tip_<id>')
 //   forms    the word as it shows up in a line, lower case ("talent point" is the Talents row). tests/glossary.mjs holds every
 //            game word a coach card or a Path line uses to one row's forms
 //   windows  window ids of src/data/shell-windows.js whose ? lists this word

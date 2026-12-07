@@ -14,12 +14,12 @@ import { t } from './player-text.js';
 import { glossRow } from '../data/glossary.js';
 
 /** The word of row `id` as the screen shows it. */
-export const wordOf = (id) => t('glossary.' + id);
+export const wordOf = (id) => t('glossary.word_' + id);
 
 /** The tip of row `id`, its numbers filled in. */
 export function tipOf(id) {
   const row = glossRow(id);
-  return row ? t('glossary.' + id + '_tip', row.vars ? row.vars() : undefined) : '';
+  return row ? t('glossary.tip_' + id, row.vars ? row.vars() : undefined) : '';
 }
 
 /** Row `id` as a label with its tip (`label` overrides the shown word, e.g. "Depth 3 of 20"). Unknown id: the label, plain. */

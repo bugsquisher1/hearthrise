@@ -18,7 +18,7 @@
 // mutant-anchors: none — every plant is rows or lines in memory, never a file
 // ci-step: client-guards-4 | First hour - the glossary
 // ci-run: node tests/glossary.mjs
-// ci-run: node tests/glossary.mjs --selftest
+// ci-run: node tools/mutant-gate.mjs node tests/glossary.mjs --selftest
 // ════════════════════════════════════════════════════════════════════════
 import { isMain } from './_is-main.mjs';
 import { GLOSSARY } from '../src/data/glossary.js';
@@ -70,8 +70,8 @@ export function checkRows(rows, text, windows) {
   const bad = [], ids = new Set(windows.map((w) => w.id));
   for (const r of rows) {
     if (!/^[a-z0-9_]+$/.test(r.id)) bad.push(r.id + ': id');
-    const tip = text[r.id + '_tip'];
-    if (!text[r.id] || !tip) { bad.push(r.id + ': no word or tip in src/data/text/glossary.js'); continue; }
+    const tip = text['tip_' + r.id];
+    if (!text['word_' + r.id] || !tip) { bad.push(r.id + ': no word or tip in src/data/text/glossary.js'); continue; }
     if (/[;—–]/.test(tip) || / - /.test(tip)) bad.push(r.id + ': a semicolon or a dash in the tip');
     const sentences = tip.split(/[.!?](\s|$)/).filter((s) => s && s.trim()).length;
     if (sentences < 1 || sentences > 2) bad.push(r.id + ': the tip is ' + sentences + ' sentences, not 1 or 2');
@@ -154,9 +154,9 @@ function report(res) {
 function selftest() {
   const row0 = GLOSSARY[0];
   const plants = [
-    ['GL-1', 'a tip with a semicolon', { text: { ...GLOSSARY_TEXT, [row0.id + '_tip']: 'One thing; another thing.' } }],
-    ['GL-1', 'a tip of three sentences', { text: { ...GLOSSARY_TEXT, [row0.id + '_tip']: 'One. Two. Three.' } }],
-    ['GL-1', 'a placeholder nothing fills', { text: { ...GLOSSARY_TEXT, [row0.id + '_tip']: 'Up to {nope} a day.' } }],
+    ['GL-1', 'a tip with a semicolon', { text: { ...GLOSSARY_TEXT, ['tip_' + row0.id]: 'One thing; another thing.' } }],
+    ['GL-1', 'a tip of three sentences', { text: { ...GLOSSARY_TEXT, ['tip_' + row0.id]: 'One. Two. Three.' } }],
+    ['GL-1', 'a placeholder nothing fills', { text: { ...GLOSSARY_TEXT, ['tip_' + row0.id]: 'Up to {nope} a day.' } }],
     ['GL-2', 'a see that names no page', { rows: GLOSSARY.map((r, i) => (i ? r : { ...r, see: { sec: 'formulas', id: 'no_such_page' } })) }],
     ['GL-2', 'a row the Book has no page for', { words: wordPages().slice(1) }],
     ['GL-3', 'a coach line naming a word with no row', { lines: [...linesOf(), 'Pick a Crossroads on the map'] }],

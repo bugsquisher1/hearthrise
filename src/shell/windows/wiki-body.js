@@ -2,7 +2,7 @@
 // src/shell/windows/wiki.js — THE WIKI: SKILLS, HUNTING GROUNDS AND FORMULAS, WRITTEN BY THE GAME ITSELF.
 //
 // Work ledger item 9 (Tyler: an in-game wiki with public formulas, from data, no hand-written pages that drift).
-// Laid out like an encyclopedia, not a wall of cards: three sections behind tabs, each page a heading, a short
+// Laid out like an encyclopedia, not a wall of cards: sections behind tabs (the Words are src/data/glossary.js's rows), each page a heading, a short
 // table of facts and lines of text. The search reads across all three sections at once.
 //
 // Every page is src/shell/wiki-model.js's, generated from the data rows and the engine's functions; every word

@@ -3288,7 +3288,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/glossary.mjs
-          node tests/glossary.mjs --selftest
+          node tools/mutant-gate.mjs node tests/glossary.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── in-page-40 ── PHONE TOUCH, SPLIT OUT OF in-page-24 2026-11-17 (lane/fix135-ci-budget). release/v0.2.135

@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-inn-c": {
+   "slots_n": 16,
+   "job": "7bdf0674-1cf7-463a-98fd-136e589a7526",
+   "object": "959e6e45-b522-49aa-b649-2e2e39aae125",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "ids": [
+    "cr_cellar_casks",
+    "cr_brew_mash_tub",
+    "cr_bottle_crate",
+    "cr_coach_wheel",
+    "cr_kitchen_scraps"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-ox-d": {
+   "slots_n": 16,
+   "job": "07a7e9ff-171c-4a14-8540-ae39d141c26d",
+   "object": "3fee43f6-fe84-4fa3-bb1d-fb241a470930",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "ids": [
+    "ox_tumbled_load",
+    "ox_carved_waymark",
+    "ox_rock_with_moss",
+    "ox_drovers_sign",
+    "ox_spare_wheel"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1617,
+   "balance_after_submit": 1617,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-town-d": {
+   "slots_n": 16,
+   "job": "8d26819e-dba0-465b-a5d1-c1b2c19749b1",
+   "object": "d6915bff-13f0-4d88-a86c-3bcc63e0d9f9",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "ids": [
+    "tc_hay_bale_seat",
+    "tc_child_toys",
+    "tc_herb_drying_rack",
+    "tc_water_butt",
+    "tc_pottery_stack"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1542,
+   "balance_after_submit": 1542,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d7-town-e": {
+   "slots_n": 16,
+   "job": "037db080-7db6-454c-b38e-40bc5cdf0f0e",
+   "object": "89e608c1-ece9-4cbf-a536-4093a3fec254",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "ids": [
+    "tc_smith_quench_tub",
+    "tc_grain_scale",
+    "tc_pie_cart",
+    "tc_lost_hat",
+    "tc_rope_coils_dock"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1542,
+   "balance_after_submit": 1542,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1512
+}

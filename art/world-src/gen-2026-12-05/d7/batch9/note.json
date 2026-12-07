@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-ox-b": {
+   "slots_n": 16,
+   "job": "1f63d6b0-2474-4e07-aa0f-8ec49f0352e1",
+   "object": "195b84b9-05e7-4f5d-9311-33def56a796e",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "ids": [
+    "ox_drover_whip_lantern",
+    "ox_feed_sacks",
+    "ox_dropped_harness",
+    "ox_wagon_axle",
+    "ox_mile_stone"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1657,
+   "balance_after_submit": 1657,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-ox-c": {
+   "slots_n": 16,
+   "job": "faba33eb-77b8-45d9-8ab4-9788c2a21430",
+   "object": "059e476c-3a03-4213-acfe-22712bb87146",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "ids": [
+    "ox_ore_basket_pile",
+    "ox_wayside_shrine",
+    "ox_broken_crate_planks",
+    "ox_coal_runners_sled",
+    "ox_watch_brazier"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1657,
+   "balance_after_submit": 1657,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-inn-a": {
+   "slots_n": 16,
+   "job": "e62354e7-e2be-4d25-8d31-7a7b6f6a25ba",
+   "object": "ab875de3-01b3-47bd-af2b-af0866e86cca",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "ids": [
+    "cr_hitching_post",
+    "cr_ale_kegs_yard",
+    "cr_mounting_block",
+    "cr_stable_hay_fork",
+    "cr_hop_sacks"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1657,
+   "balance_after_submit": 1657,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-inn-b": {
+   "slots_n": 16,
+   "job": "eed73c9a-38e2-407e-93ed-d48e2fd38b23",
+   "object": "a8257de8-96e4-4626-b25a-8d92906bed4d",
+   "styles": [
+    "../../world/morrow/cr_brew_kettle.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/havora/havora_prep_table.png"
+   ],
+   "ids": [
+    "cr_washing_line",
+    "cr_bench_table_yard",
+    "cr_woodpile_axe",
+    "cr_horse_trough",
+    "cr_lantern_post_inn"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1657,
+   "balance_after_submit": 1657,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1617
+}

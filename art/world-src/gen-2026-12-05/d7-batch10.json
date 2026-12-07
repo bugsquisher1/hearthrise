@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-town-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "items": {
+    "tc_flower_tubs": "two wooden tubs of bright flowers",
+    "tc_notice_board": "a small wooden notice board with pinned papers",
+    "tc_market_baskets": "market baskets of apples and bread on a cloth",
+    "tc_street_lamp": "an iron street lamp post with a warm light",
+    "tc_bench_stone": "a plain stone bench with a cat sleeping on it"
+   }
+  },
+  "d7-town-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "items": {
+    "tc_firewood_cart": "a hand cart loaded with split firewood for the hearth",
+    "tc_well_bucket": "a wooden well bucket and rope on a stone ledge",
+    "tc_crate_stack_market": "a stack of market crates of turnips and onions",
+    "tc_flag_post": "a short post with a small cloth town pennant",
+    "tc_cobbler_stall": "a tiny cobbler bench with boots and tools"
+   }
+  },
+  "d7-town-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the common square of a small medieval market town around a great hearth fire, high top-down view, single color black outline, light from the upper left, no painted shadow, muted warm stone, timber, cloth and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/common/anvil.png",
+    "../../world/common/cabbage_crate.png",
+    "../../world/mill/sack_pile.png"
+   ],
+   "items": {
+    "tc_hearth_tinder_bin": "an iron bin of tinder and kindling for the great hearth",
+    "tc_ember_bucket": "a copper bucket of glowing embers with tongs",
+    "tc_offering_bowls": "a row of small clay bowls of offerings by a fire",
+    "tc_soot_broom": "a big soot broom and ash pail leaning together",
+    "tc_warm_stones": "a ring of warm hearth stones with a kettle"
+   }
+  },
+  "d7-ford-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a river ford with gravel banks where soldiers crossed, high top-down view, single color black outline, light from the upper left, no painted shadow, muted gravel, river and wood colours, transparent background with no ground under the object, nothing else appears in the frame",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "items": {
+    "hf_soldier_pack_clean": "a soldier leather pack with a spear lying across it",
+    "hf_oar_rack": "a rack of three ferry oars",
+    "hf_mud_boots": "a pair of muddy boots left side by side",
+    "hf_eel_bucket": "a wooden bucket with an eel hanging over the side",
+    "hf_patched_coracle": "a small round patched coracle boat on its side"
+   }
+  }
+ }
+}

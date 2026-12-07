@@ -1,0 +1,7 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, a hill road where a train of ox-drawn ore wagons was abandoned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, timber, ore and grass colours, transparent background, nothing else appears in the frame",
+  "groups": { "d7-ox-a": { "slots": 16, "styles": ["../../world/morrow/mh_fire_ring.png","../../world/morrow/mh_bench.png","../../world/morrow/mh_coal_seam_worked.png"], "items": {
+      "ox_spilled_ore": "a heap of grey-green ore spilled from a split wagon crate",
+      "ox_yoke_broken": "a broken wooden ox yoke lying in the road",
+      "ox_drover_camp": "a drover's bedroll and a cold cooking pot by a ring of stones",
+      "ox_wheel_chocks": "two wooden wheel chocks and a mallet",
+      "ox_tarp_crates": "two crates of ore under a tied canvas tarp" } } } }

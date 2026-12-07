@@ -1,0 +1,35 @@
+{
+  "id": "tc_ember_bucket",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "tc_ember_bucket.png",
+  "frame": [
+    38,
+    38
+  ],
+  "anchor_px": [
+    19,
+    37
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "4f4c0594-fde1-4b0b-91e5-653989d8b6ec",
+    "name": "S1 tc_ember_bucket (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 4f4c0594-fde1-4b0b-91e5-653989d8b6ec (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

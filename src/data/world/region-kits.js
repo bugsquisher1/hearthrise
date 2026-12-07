@@ -69,6 +69,7 @@ export const REGION_KITS = Object.freeze({
     props: ids(`
       wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
       mg_offering_stone mg_pilgrim_staff mg_spring_pool_stones mg_glowing_moss_rock mg_copper_trickle mg_carved_stump mg_herb_basket mg_frog_rock mg_fallen_cairn mg_reed_mat mc_flour_bin mc_poison_jars mc_spare_gear mc_sack_hook mc_millers_lantern uc_pauper_shroud uc_carters_barrow uc_candle_stubs uc_bone_basket uc_grave_goods uc_skull_shelf uc_broken_coffin uc_incense_bowl uc_keepers_stool uc_iron_gate_fallen
+      tc_flower_tubs tc_notice_board tc_market_baskets tc_street_lamp tc_bench_stone tc_firewood_cart tc_well_bucket tc_crate_stack_market tc_flag_post tc_cobbler_stall tc_hearth_tinder_bin tc_ember_bucket tc_soot_broom tc_warm_stones tc_hay_bale_seat tc_child_toys tc_herb_drying_rack tc_water_butt tc_pottery_stack tc_smith_quench_tub tc_grain_scale tc_pie_cart tc_lost_hat tc_rope_coils_dock
       sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
       sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
       mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
@@ -242,7 +243,8 @@ export const REGION_KITS = Object.freeze({
        the trolls), the coal seam the kit's gather node (the Dawnstone Vein has no node kind yet), and the Greenhaven and Hold clutter an
        inn yard and stable already have; the Ox Road's train (the ore wagons, the dead teams in their yokes, a tipped wagon), each a step under the
        Undead teamsters */
-    props: ids(`mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
+    props: ids(`ox_spilled_ore ox_yoke_broken ox_drover_camp ox_wheel_chocks ox_tarp_crates ox_drover_whip_lantern ox_feed_sacks ox_dropped_harness ox_wagon_axle ox_mile_stone ox_ore_basket_pile ox_wayside_shrine ox_broken_crate_planks ox_coal_runners_sled ox_watch_brazier ox_tumbled_load ox_carved_waymark ox_rock_with_moss ox_drovers_sign ox_spare_wheel cr_ale_kegs_yard cr_mounting_block cr_stable_hay_fork cr_hop_sacks cr_bench_table_yard cr_woodpile_axe cr_horse_trough cr_lantern_post_inn cr_cellar_cask cr_brew_mash_tub cr_bottle_crate cr_coach_wheel cr_kitchen_scraps
+      mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
       mh_table_over mh_bench mh_inn_sign mh_lantern_post mh_gate_pillar mh_gate_broken mh_slate_stack mh_keg_spilt mh_round_table
       mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_tipped mh_ore_wagon_slewed mh_yoked_one mh_vigil_brazier mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block`),
     units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord'),

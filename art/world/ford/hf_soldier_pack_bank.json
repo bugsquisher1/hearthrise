@@ -28,8 +28,8 @@
   ],
   "pixellab": {
     "tool": "create_object_pro_flash",
-    "object": "1dbf165d-c598-4dcb-9e3a-d6bbd9c79f12",
+    "object": "3d0c5244-7ed4-43a2-8462-91aec97a859a",
     "name": "S1 hf_soldier_pack_bank (gen 12-07)"
   },
-  "notes": "Ported from PixelLab object 1dbf165d-c598-4dcb-9e3a-d6bbd9c79f12 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+  "notes": "Ported from PixelLab object 3d0c5244-7ed4-43a2-8462-91aec97a859a (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
 }

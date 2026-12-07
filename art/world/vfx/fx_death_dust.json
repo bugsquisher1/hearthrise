@@ -1,0 +1,31 @@
+{
+  "id": "fx_death_dust",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-vfx-2026-12-06.mjs",
+  "material": "light",
+  "source": "fx_death_dust.png",
+  "frame": [
+    24,
+    23
+  ],
+  "anchor_px": [
+    12,
+    11
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 2
+      }
+    }
+  ],
+  "notes": "PixelLab picks death_dust_f1, death_dust_f2 (art/world-src/gen-2026-12-05/d3/picks.json), imported by tools/world-art/import-vfx-2026-12-06.mjs."
+}

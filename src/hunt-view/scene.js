@@ -411,7 +411,8 @@ export function createHuntScene(o) {
     else if (!shot && !under && !p.moving && stance && stance.guard) {
       const g = stance.guard[dir], was = hook.last(u);
       const engaged = !!hook.next(u) || (!!was && now >= was.at && now - was.at < ENGAGED_MS);
-      if (engaged && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; diag = null; }
+      /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2) */
+      if (engaged && !diag && Number.isInteger(g) && g < book.frames(id, 'attack', dir)) { anim = 'attack'; frame = g; }
     }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };

@@ -938,7 +938,7 @@ const MUTANTS = [
   ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
   ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
   ['the archer shoots down from the hip (SC-30)', 'src/hunt-view/scene.js', "if (stance.aim.includes(side)) { dir = side; diag = null; }", 'void side;'],
-  ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene.js', "{ anim = 'attack'; frame = g; diag = null; }", '{ void g; }'],
+  ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene.js', "{ anim = 'attack'; frame = g; }", '{ void g; }'],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
   ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],
   ['each unit turns on an edge of its own, so a held hunt paints once per unit (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor(((now + u * 37) * idle.fps) / 1000) + u : 0;'],

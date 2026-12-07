@@ -178,6 +178,7 @@ export const SUMMARY_TEXT = Object.freeze({
   /* Hunt again, off for a party member */
   again_elsewhere: 'Party hunting elsewhere',
   again_leader: 'Party leader picks the hunt',
+  again_alone: 'Go alone',
   /* ...and off on a ground this hero has outgrown (the server refuses it: 2027-05-28-cellar-outgrown.sql) */
   /* Hunt again off, beside it: why (a hero at a job, src/shell/job-words.js) */
   again_off: 'Hunt again off: {why}',

@@ -254,10 +254,12 @@ export async function pressLine(ctx, refresh, line, value) {
 }
 
 /* ── THE END CARD: "HUNT AGAIN, ALL FOUR" ──────────────────────────────── */
-/** The slots of `cs`'s party when the account fills every seat and `cs` leads it (two or more), else null. */
+/** The slots of `cs`'s party when the account fills every seat (two or more), else null. Any seat of it, the leader's or a member's: the
+    player owns the leader too, so every hero's end card offers the party's one press (Tyler's playtest 2026-12-07: "only the party leader
+    could choose what they were going to do next"). hr_carry_on is account-scoped and starts a party the caller's own hero leads. */
 export function ownPartyOf(ctx, cs) {
   const p = partyMembershipOf(cs);
-  if (!p || !p.isLeader || p.seats.length < 2 || !ctx.account || typeof ctx.account.characters !== 'function') return null;
+  if (!p || p.seats.length < 2 || !ctx.account || typeof ctx.account.characters !== 'function') return null;
   /* the account's heroes seated in this party (each one's own party section names it) */
   const own = ctx.account.characters().filter((o) => o === cs || (partyMembershipOf(o) || {}).id === p.id);
   return own.length === p.seats.length ? own.map((o) => o.slot).sort((a, b) => a - b) : null;

@@ -477,7 +477,8 @@ export function againRoute(party, hunt) {
   if (party.seats.some((s) => s.seat !== party.me && s.hunting)) {
     return party.hunt === hunt ? { how: 'enter', why: '' } : { how: null, why: t('summary.again_elsewhere') };
   }
-  return party.isLeader ? { how: 'party', why: '' } : { how: null, why: t('summary.again_leader') };
+  /* `led`: a member whose leader starts the party (the end card asks ownPartyOf whether that leader is this account's own hero) */
+  return party.isLeader ? { how: 'party', why: '' } : { how: null, why: t('summary.again_leader'), led: true };
 }
 
 /**

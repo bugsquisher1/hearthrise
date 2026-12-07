@@ -229,8 +229,7 @@ export function createCanvasBackend(o) {
     if (p && typeof p.setTransform === 'function' && typeof DOMMatrix === 'function') p.setTransform(new DOMMatrix([1, 0, 0, 1, -view.ox, -view.oy]));
     return p;
   }
-  /* rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither */
-  function pixels(g, rects, view) {
+  function pixels(g, rects, view) {   // rects [{ x, y, w, h, tone, n }] in art px: a solid tone is a plain fill, a thinner one its dither
     for (const r of rects || []) {
       const col = tone(r.tone);
       g.fillStyle = r.n >= 16 ? col : ditherOf(g, col, r.n, view) || col;
@@ -248,8 +247,7 @@ export function createCanvasBackend(o) {
     }
   }
 
-  /* THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite */
-  function targetRing(g, list, view) {
+  function targetRing(g, list, view) {   // THE TARGET RING (ART_DIRECTION §11): 1 art px under the foe's feet, drawn beneath the sprite
     const t = list.target;
     if (!t) return;
     g.fillStyle = tone('target');

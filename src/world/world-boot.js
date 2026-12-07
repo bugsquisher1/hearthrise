@@ -149,8 +149,7 @@ export async function bootWorld(panel, opts) {
   const win = window, doc = document;
   if (!opts || typeof opts.view !== 'function') throw new TypeError('bootWorld needs opts.view: the character this pane shows');
   const view = () => opts.view() || {};
-  /* the viewer went to Town or Home: the pane moves the rest of the party with it (src/app/party-move.js) */
-  const moved = (choice) => { if (typeof opts.onChoice === 'function') opts.onChoice(choice); };
+  const moved = (choice) => { if (typeof opts.onChoice === 'function') opts.onChoice(choice); };   // Town or Home: the party walks with it (src/app/party-move.js)
   const stage = panel.querySelector('.world-stage');
   /* the place's name and its Town / Home switch: the pane's, wherever it stands (src/app/world-pane.js puts it in the top bar) */
   const chrome = opts.chrome || panel.querySelector('.world-chrome');

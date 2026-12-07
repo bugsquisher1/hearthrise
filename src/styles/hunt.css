@@ -954,6 +954,8 @@ label.st-line { cursor: pointer; }
   /* (QA pass 8: in a flex box the mark's leading space collapsed, "The SewerRisk Careful": a margin keeps the gap) */
   .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }
   .ht-ground > .ht-mark { margin-left: 0; }
+  /* THE FIRST MINUTE'S STEPS are a wide bar's (PH-37 at 844x390: their 76 px cut "Meadowbrook Thicket" and its Risk and depth) */
+  .ht-bar > .ht-steps { display: none; }
   .ht-bar:has(.ht-leaving:not([hidden])) .is-leave { display: none; }
   /* Thumb-sized: the bar's buttons, the analyzer's tabs and its close (QA 10-24: 30 px). */
   .ha-tab, .ht-bar .hh-tool { min-height: 40px; }

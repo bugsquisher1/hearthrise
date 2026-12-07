@@ -1279,7 +1279,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
       const tag = vp.width + 'x' + vp.height, narrow = vp.width < 1280;
       const { ctx, page, up } = await open({ viewport: vp, heroes: 1, prep: (sv) => {
         sv.env.party = Object.assign({}, sv.env.party, { members: [sv.env.party.members[0]] });
-        sv.env.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: sv.env.hunt.hunt_id, monster: 'rat', kills: 4, target: 120, keep: false, done: false }],
+        /* two held: ONE task on this ground is the hunt bar's line and the Tally stands quiet (tally-hud.js tallyInBar, lane/first-minute) */
+        sv.env.tally = { held: [{ place: 1, task: 'cellar_giant_rats', hunt: sv.env.hunt.hunt_id, monster: 'rat', kills: 4, target: 120, keep: false, done: false },
+          { place: 2, task: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', kills: 0, target: 45, keep: false, done: false }],
           paid_today: 0, per_day: 3, held_max: 3, order: [], recent: [] };
       } });
       if (up) {

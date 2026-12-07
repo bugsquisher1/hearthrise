@@ -1513,6 +1513,8 @@ async function mouseWordsAndTargets(page, tag, fails) {
 async function menuAccount(page, tall) {
   await page.click('.hs-launchers [data-hs-group="menu"]', { timeout: 2500 }).catch(() => null);
   await wait(page, () => document.querySelector('.hs-launch-menu [data-app]'), null, 3000);
+  /* measured once the sheet has slid in (shell.css hs-in), not part way */
+  await page.evaluate(() => Promise.all(document.querySelector('.hs-launch-menu').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => null))));
   const out = await page.evaluate((min) => Object.fromEntries(['characters', 'sign-out'].map((app) => {
     const e = document.querySelector('.hs-launch-menu [data-app="' + app + '"]');
     if (!e || !e.getClientRects().length) return [app, 'none'];

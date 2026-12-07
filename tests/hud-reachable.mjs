@@ -729,8 +729,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
           body.scrollTop = 0;
           const b = body.getBoundingClientRect(), r = win.querySelector('.haway-table').getBoundingClientRect(), cells = win.querySelectorAll('.haway-table tbody td');
           const gold = Array.from(win.querySelectorAll('button.is-primary')).filter((x) => !x.hidden && x.getClientRects().length);
-          /* every press the card shows (the hero's and the card's own), whole inside the body's visible box as it opens, no scroll */
-          const presses = Array.from(body.querySelectorAll('button')).filter((x) => !x.hidden && x.getClientRects().length).map((x) => {
+          /* every press the card shows (the hero's and the card's own), whole inside the body's visible box as it opens, no scroll; a press
+             folded under Details is not shown (a closed <details> skips its content, which still answers getClientRects: checkVisibility) */
+          const presses = Array.from(body.querySelectorAll('button')).filter((x) => !x.hidden && x.checkVisibility()).map((x) => {
             const q = x.getBoundingClientRect();
             return { act: x.getAttribute('data-hs-act'), whole: q.top >= b.top - 1 && q.bottom <= Math.min(b.bottom, innerHeight) + 1, top: Math.round(q.top), bottom: Math.round(q.bottom) };
           });

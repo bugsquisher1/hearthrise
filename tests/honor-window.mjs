@@ -133,6 +133,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], refuse: false,
       boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:defense': clone(EMPTY), gold_given: clone(GOLD) } };
+    /* the window answers its key here: this case tests Leaderboards, not the Path's reveal of it (tests/path-reveal.mjs; lane/ux-reveal hides it until Level 16) */
+    s.env.client_state = Object.assign({}, s.env.client_state, { showEveryWindow: { on: true, at: 1 } });
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };

@@ -623,7 +623,8 @@ async function checks(overrides, shots, opts = {}) {
           const account = { characters: () => [cs], character: (n) => (n === 1 ? cs : null), lastRoster: () => [], server: { rpc: async (name) => { sent.push(name); return { ok: true, body: name === 'hr_carry_on' ? Object.assign({}, plan, { went: 1 }) : plan }; } } };
           const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
             alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
-            wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+            /* the alert line is pressed first with no card up (while the card stands no line stands beside it: widgets/alerts.js), then the card */
+            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, open() {}, close() {}, subscribe: () => () => {} } };
           const out = {}, threw = [];
           window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
           const click = { type: 'click' };
@@ -636,6 +637,7 @@ async function checks(overrides, shots, opts = {}) {
           await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
           out.alertSent = sent.splice(0);
           /* the return card */
+          ctx.wm.up = true;
           const body = document.createElement('div'); document.body.appendChild(body);
           body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
           const ago = () => body.querySelector('.haway-hero [data-hs-act="away-go"]');

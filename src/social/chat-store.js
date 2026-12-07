@@ -42,6 +42,7 @@ export class ChatStore {
    * @param {() => number} [o.now]
    * @param {(id: string) => boolean} [o.blocked]  has this account blocked that player (the BlockStore)?
    * @param {(fn: Function, ms: number) => any} [o.later]  the catch-up's coalescing timer
+   * @param {{ wrap: (fn: Function) => Function }} [o.gate]  whether a join needs its catch-up (social-session.js JoinGate)
    */
   constructor(o) {
     this._account = o.account;

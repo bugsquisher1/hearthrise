@@ -26,8 +26,12 @@
 //   gzip'd (what a compressing gateway would send), every websocket frame by topic and event with its bytes, every
 //   envelope (an object with ok, an integer version and a state object: hr_state_of's shape) in an answer or a frame,
 //   and every read of a slot (hr_load, an hr-accrue read) that starts within 3 s of a write answer for that slot (CLAUDE.md
-//   §6 rule 11: a write answers with the state it changed). Bytes are exact for THIS harness: same-origin HTTP/1.1 with no
-//   compression and no CORS preflight; production is cross-origin HTTP/2 to Supabase, so read the counts and body bytes.
+//   §6 rule 11: a write answers with the state it changed). Also: a pushed frame's bytes by section, an envelope answer's by
+//   top-level key, the residue fields each hr_put_client_state names, and THE SERVER'S SIDE: every message realtime.send
+//   queued (a trigger on realtime.messages in this in-memory database), so a frame built for a topic no tab holds shows.
+//   Bytes are exact for THIS harness: same-origin HTTP/1.1 with no compression and no CORS preflight; production is
+//   cross-origin HTTP/2 to Supabase (preflights cached 3600 s; its Realtime answered no permessage-deflate, 2026-12-07),
+//   so read the counts and body bytes.
 // Exit 0 when every phase ran (the numbers are the verdict); 2 harness. One browser, one world: run it alone.
 // mutant-anchors: none — a manual measuring tool, not a CI guard
 // ════════════════════════════════════════════════════════════════════════
@@ -83,7 +87,9 @@ function envelopeIn(v, depth = 0) {
 function endpointOf(url, post) {
   const u = new URL(url), p = u.pathname, b = parse(post);
   let m = /^\/rest\/v1\/rpc\/([a-z_0-9]+)/.exec(p);
-  if (m) return { api: true, name: m[1], slot: b && Number.isInteger(b.p_slot) ? b.p_slot : null };
+  /* a residue put names the fields it writes (the names only: the allowlist, src/session/residue.js RESIDUE_FIELDS) */
+  const fields = m && b && b.p_patch && typeof b.p_patch === 'object' ? Object.keys(b.p_patch) : null;
+  if (m) return { api: true, name: m[1], slot: b && Number.isInteger(b.p_slot) ? b.p_slot : null, ...(fields ? { fields } : {}) };
   if (p === '/functions/v1/hr-accrue') {
     const kind = b && b.verb ? b.verb : b && b.confirm ? 'confirm' : b && 'have' in b ? 'ask(have)' : 'ask';
     return { api: true, name: 'hr-accrue:' + kind, slot: b && Number.isInteger(b.slot) ? b.slot : null, read: !(b && b.verb) };
@@ -98,7 +104,7 @@ const isRead = (r) => r.read === true || r.name === 'hr_load';
 const POLLS = new Set(['hr_town_here', 'hr_town_view', 'hr_town_move', 'hr_social_poll', 'hr-accrue:confirm']);
 
 function tap(page) {
-  const T = { phase: 'setup', phaseAt: Date.now(), reqs: new Map(), done: [], ws: new Map(), frames: [], sections: {}, cdp: null };
+  const T = { phase: 'setup', phaseAt: Date.now(), reqs: new Map(), done: [], ws: new Map(), frames: [], sections: {}, answerSections: {}, cdp: null };
   T.mark = (phase) => { T.phase = phase; T.phaseAt = Date.now(); };
   T.attach = async () => {
     const cdp = T.cdp = await page.context().newCDPSession(page);
@@ -129,8 +135,13 @@ function tap(page) {
         const got = await cdp.send('Network.getResponseBody', { requestId: e.requestId });
         const text = got.base64Encoded ? Buffer.from(got.body, 'base64').toString('utf8') : got.body;
         r.body = bytes(text); r.gz = text ? gzipSync(text).length : 0;
-        const env = envelopeIn(parse(text));
+        const body = parse(text), env = envelopeIn(body);
         if (env) { r.carries = true; r.env = bytes(JSON.stringify(env)); r.version = env.version; }
+        /* an answer that carries the character: its bytes by top-level key (the whole envelope, the hunt's timeline, the check) */
+        if (env && body && typeof body === 'object' && !Array.isArray(body)) for (const [k, v] of Object.entries(body)) {
+          const s = T.answerSections[r.name + ' ' + k] || (T.answerSections[r.name + ' ' + k] = { n: 0, bytes: 0 });
+          s.n++; s.bytes += bytes(JSON.stringify(v));
+        }
       } catch { /* a body CDP no longer holds */ }
     });
     cdp.on('Network.webSocketCreated', (e) => { T.ws.set(e.requestId, { url: e.url.replace(/\?.*/, ''), phase: T.phase, at: Date.now() }); });
@@ -271,6 +282,16 @@ try {
   }
   for (let s = 1; s < 4; s++) { const r = await rpc('hr_hunt_party_invite_own', { p_slot: 0, p_other_slot: s, p_idem: randomUUID() }); if (!r || r.ok !== true) out.notes.push('invite ' + s + ': ' + JSON.stringify(r).slice(0, 200)); await fresh(); }
   out.fixtures = { level: O.level, roles: ROLES, gold: 50000000, staminaMs: 43200000, note: 'LOCAL: written to the in-memory database' };
+  /* THE SERVER'S SIDE OF THE PUSH: every message realtime.send queues, kept as it is queued (the push shim deletes each once
+     delivered), so a frame built and sent to a topic no tab holds (a hidden page that left its heroes' topics) is counted too.
+     A LOCAL instrument in this in-memory database only. */
+  await world.db.exec(`create table if not exists public.__wire_sent (at timestamptz not null default clock_timestamp(), topic text, event text, t text, bytes int);
+    create or replace function public.__wire_sent_tap() returns trigger language plpgsql security definer set search_path = public, pg_temp as $f$ begin
+      insert into public.__wire_sent (topic, event, t, bytes) values (new.topic, new.event, new.payload->>'t', octet_length(new.payload::text)); return new; end $f$;
+    drop trigger if exists __wire_sent_tap on realtime.messages;
+    create trigger __wire_sent_tap after insert on realtime.messages for each row execute function public.__wire_sent_tap();`);
+  const sentSince = async (from) => q(`select regexp_replace(topic, '[0-9a-f]{8}-[0-9a-f-]{27}', '<uid>') as topic, t, count(*)::int as n, coalesce(sum(bytes), 0)::int as bytes
+    from public.__wire_sent where at >= $1 group by 1, 2 order by 1, 2`, [new Date(from).toISOString()]);
 
   // every hero open in this tab (the reload reopens them from sessionStorage), under the switches
   await p.page.context().addInitScript({ content: SWITCHES });
@@ -345,10 +366,13 @@ try {
   await sleep(5000);
 
   const ended = [];
+  out.serverSent = {};
   async function watch(phase, mins) {
     T.mark(phase);
+    const from = Date.now();
     for (let m = 0; m < mins; m++) {
       await sleep(60000);
+      out.serverSent[phase] = await sentSince(from);
       const n = (await q('select count(*)::int as n from public.hunt_sessions where user_id = $1 and ended_at is null', [uid]))[0].n;
       const rows = T.done.filter((r) => r.api && r.phase === phase && r.min === m);
       const rx = T.frames.filter((f) => f.phase === phase && f.min === m && f.dir === 'rx');
@@ -372,12 +396,14 @@ try {
   for (const [ph, n] of [['viewed', O.viewed], ['blurred', O.blurred], ['hidden', O.hidden], ['shown', O.shown]]) {
     const rows = T.done.filter((r) => r.api && r.phase === ph), rx = T.frames.filter((f) => f.phase === ph && f.dir === 'rx'), tx = T.frames.filter((f) => f.phase === ph && f.dir === 'tx');
     out[ph] = { minutes: minutes(T, ph, n), byEndpoint: sumBy(rows, (r) => r.name), wsRx: sumBy(rx, (f) => f.key), wsTx: sumBy(tx, (f) => f.key),
+      residueFields: rows.filter((r) => r.fields).reduce((a, r) => { for (const f of r.fields) a[f] = (a[f] || 0) + 1; return a; }, {}),
       perMinute: { api: rows.length / n, upBody: rows.reduce((a, r) => a + r.up, 0) / n, upHdr: rows.reduce((a, r) => a + r.upHdr, 0) / n, down: rows.reduce((a, r) => a + r.down, 0) / n,
         gz: rows.reduce((a, r) => a + r.gz, 0) / n, wsRx: rx.length / n, wsRxBytes: rx.reduce((a, f) => a + f.bytes, 0) / n, wsTx: tx.length / n, wsTxBytes: tx.reduce((a, f) => a + f.bytes, 0) / n,
         envN: rows.filter((r) => r.env).length / n, envBytes: rows.reduce((a, r) => a + r.env, 0) / n, frameEnvN: rx.filter((f) => f.env).length / n, frameEnvBytes: rx.reduce((a, f) => a + f.env, 0) / n } };
   }
   out.sockets = [...T.ws.values()];
   out.frameSections = T.sections;
+  out.answerSections = T.answerSections;
   out.rereads = rereads(T.done, judgedWrites());
   out.pageErrors = p.errors.slice(0, 20);
   out.pushed = world.pushed();
@@ -393,11 +419,15 @@ try {
     console.log('  websocket rx by topic/event (n, KB):');
     for (const [k, v] of Object.entries(out[ph].wsRx).sort((a, b) => b[1].n - a[1].n)) console.log('    ' + k.padEnd(60) + String(v.n).padStart(5) + kb(v.bytes).padStart(9) + ' KB  env ' + v.envN + ' / ' + kb(v.env) + ' KB');
     console.log('  websocket tx: ' + Object.entries(out[ph].wsTx).map(([k, v]) => k + ' ' + v.n).join(', '));
+    if (Object.keys(out[ph].residueFields).length) console.log('  residue fields written: ' + JSON.stringify(out[ph].residueFields));
+    console.log('  the server queued (realtime.send, delivered or not): ' + (out.serverSent[ph] || []).map((s) => s.topic + (s.t ? '/' + s.t : '') + ' ' + s.n + ' / ' + kb(s.bytes) + ' KB').join(', '));
   }
   console.log('\n== rule 11 re-reads (a read of the slot within 3 s of a judged write\'s answer) ==');
   console.log(out.rereads.length ? out.rereads.map((r) => '  ' + r.phase + ' ' + r.write + ' [' + r.judged + (r.carried ? ', carried an envelope' : ', no envelope') + '] -> ' + r.read + ' +' + r.gapMs + ' ms ' + kb(r.readBytes) + ' KB').join('\n') : '  none');
   console.log('\n== pushed frames by section (frame type, section: frames carrying it, mean KB) ==');
   for (const [k, v] of Object.entries(out.frameSections).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 16)) console.log('  ' + k.padEnd(34) + String(v.n).padStart(4) + kb(v.bytes / v.n).padStart(8) + ' KB');
+  console.log('\n== answers that carry the character, by top-level key (endpoint key: answers carrying it, mean KB) ==');
+  for (const [k, v] of Object.entries(out.answerSections).sort((a, b) => b[1].bytes - a[1].bytes).slice(0, 14)) console.log('  ' + k.padEnd(44) + String(v.n).padStart(4) + kb(v.bytes / v.n).padStart(8) + ' KB');
   console.log('\n== the party start (n, wire down KB) ==\n  ' + Object.entries(out.start).map(([k, v]) => k + ' ' + v.n + ' / ' + kb(v.down) + ' KB').join(', '));
   console.log('\n== windows (API requests each open sends) ==\n  ' + out.windows.map((w) => w.id + ': ' + JSON.stringify(w.by) + (w.pollsMeanwhile ? ' (+' + w.pollsMeanwhile + ' timer polls meanwhile)' : '')).join('\n  '));
   console.log('\n== boot (town): load ' + out.bootTown.loadMs + ' ms, ready ' + out.bootTown.readyMs + ' ms; static files are no-store in this harness (cold) ==');

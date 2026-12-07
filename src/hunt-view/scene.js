@@ -50,26 +50,20 @@
 // ════════════════════════════════════════════════════════════════════════
 import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
-import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
-import { partyPeopleOf } from '../session/party-sections.js';
-import { floatShown } from './float-prefs.js';
-import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
 import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
-import { entranceOf, idleFrame, facingOf } from './scene-pose.js';
+import { idleFrame, facingOf } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
-import { HUNT_INDEX } from '../data/hunts.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
-import { levelOf, wornTitleOf } from '../session/character-sections.js';
 import { createSpellMarks } from './spell-marks.js';
-import { fxAlphaOf, ownerAlpha, ownerOf } from './fx-prefs.js';
+import { ownerAlpha, ownerOf } from './fx-prefs.js';
 import { createClipHook, struckBy } from './clip-hook.js';
-import { switchOn } from '../session/player-switch.js';
-import { MONSTER_NAMES } from '../data/world/monster-names.js';
-import { towerLookOf, liveFloorOf } from './tower-look.js';
-import { heroesOf, createRoster } from './hero-roster.js';
+import { towerLookOf } from './tower-look.js';
+import { createRoster } from './hero-roster.js';
+import { readHunt } from './scene-read.js';
+export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
   deathFadeMs: 400,     // VW-05: colour to a grey corpse
@@ -87,61 +81,11 @@ const OFFSETS = Object.freeze([[0, 0], [12, -5], [-12, -5], [0, -10]]);
 const STAGGER = 0.4;   // S12: tiles a monster straight above or below a hero is drawn aside
 const NAME_DY = -12, BIG_DY = -14, LEVEL_DY = -26;   // above the head anchor (core/compose.js: a float over a drawn unit starts clear of its name)
 
-/* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
-const openHeroes = (cs, peers) => {
-  const all = typeof peers === 'function' ? peers() || [] : [];
-  return !cs || all.includes(cs) ? all : all.concat(cs);
-};
-
-/**
- * What the scene reads from ONE character, every frame (the snapshot, never cached).
- * @param {object} cs  a CharacterSession
- * @param {() => object[]} [peers]  the account's open CharacterSessions (own heroes' looks)
- */
-export function readHunt(cs, peers) {
-  const h = huntOf(cs);
-  const p = partyOf(cs);
-  const people = partyPeopleOf(cs);
-  const live = livesOf(cs);
-  const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
-  return {
-    units: h ? h.units : new Map(),
-    heroes,
-    people,
-    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
-    /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
-    play: playedSince(cs, 0)?.heroes,
-    viewedShield: h ? h.hero.shield : null,
-    /* the server instant the snapshot's units stand at (S9), or null */
-    poseAtMs: h ? h.poseAtMs : null,
-    entrance: h ? entranceOf(h.huntId) : null,
-    huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
-    huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
-    huntFromMs: h ? h.huntFromMs : null,
-    self: selfMemberOf(p),
-    /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
-    look: heroSprite(cs),
-    /* ...and its colors, the same section's (hero-look.js) */
-    dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
-    /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
-    level: (levelOf(cs) || {}).level ?? null,
-    /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
-    title: wornTitleOf(cs),
-    shown: (type, boss) => floatShown(cs, type, boss ? 'boss' : 'regular'),
-    /* the Monster names switch (src/data/world/monster-names.js): the newest pick any open hero holds, read each frame */
-    names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),
-    /* the Burning Tower's fire: which pour a monster stands in (towerLookOf) */
-    tower: towerLookOf(h ? h.huntId : null, liveFloorOf(cs)),
-  };
-}
-
 /**
  * @param {{timeline: object, book: object, read: () => object}} o
  *   timeline  the character's timeline (positionAt, clientAt, tileMs)
  *   book      the world's sprite book (core/book.js): clip fps and lengths
- *   read      readHunt(cs) for the character: re-read for every event and every
- *             frame, so an event delivered by any caller of advance() (the shell's
- *             display tick too) is staged against the snapshot as it is now
+ *   read      readHunt(cs) (scene-read.js), re-read every event and frame so any advance() caller stages on the snapshot as it is now
  */
 export function createHuntScene(o) {
   const tl = o.timeline, book = o.book;
@@ -351,11 +295,8 @@ export function createHuntScene(o) {
 
   /* S12: the heroes drawn this frame (frame() draws them before the monsters); a monster's stand-aside reads them */
   let upright = [];
-  /**
-   * S12: the sideways shift monster `u` at `p` is drawn with: standing beside a hero, or walking while ENGAGED with him (its swing,
-   * queued blow or last blow is at him) straight above or below him, so a monster walking past a hero to reach
-   * another never bows out sideways (QA 12-06 #7). Kept in `aside` (a corpse lies where it stood aside).
-   */
+  /* S12: monster `u`'s sideways shift at `p`: beside a hero, or engaged with him straight above or below (its swing, queued or last
+     blow at him), so one walking past a hero never bows out sideways (QA 12-06 #7). Kept in `aside` (a corpse lies where it stood). */
   function asideOf(u, p, foe) {
     let shift = 0;
     for (const h of upright) {

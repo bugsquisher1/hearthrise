@@ -1968,7 +1968,7 @@ const MUTANTS = [
   /* `also`: the narrow window with a long name the rule is for (v0.2.124's "Gathering and crafting", whose band says "Skills" since v0.2.138):
      with none in the tree the rule has nothing to hold, so the plant brings its case back with its defect */
   { test: 'W22', file: 'src/styles/shell.css', from: '> .hs-win-title { letter-spacing: .04em; }', to: '> .hs-win-title { }',
-    also: [{ file: 'src/data/shell-windows.js', from: "key: 'g', glyph: 'uiPickaxe', width: 380,", to: "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 380," }] },
+    also: [{ file: 'src/data/shell-windows.js', from: "key: 'g', glyph: 'uiPickaxe', width: 760,", to: "title: 'Gathering and crafting', key: 'g', glyph: 'uiPickaxe', width: 760," }] },
   { test: 'W17', file: WH_FILE, from: "    + '<button type=\"button\" class=\"hs-back\" data-hs-back=\"' + id + '\" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'\n", to: '' },
   { test: 'W17', file: WH_FILE, from: "    + (help ? '<button type=\"button\" class=\"hs-help\"", to: "    + (false ? '<button type=\"button\" class=\"hs-help\"" },
   { test: 'W17', file: WH_FILE, from: "  const key = row.key && !row.noShortcut && !touch ?", to: '  const key = row.key ?' },

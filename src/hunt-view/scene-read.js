@@ -1,0 +1,63 @@
+// src/hunt-view/scene-read.js - what the live hunt scene reads from ONE character every frame (split from scene.js,
+// lane/anchor-hygiene-1206, to keep scene.js under its module-size cap). Pure: reads the sections, writes nothing.
+
+import { huntOf, partyOf, playedSince, livesOf, selfMemberOf } from '../session/hunt-sections.js';
+import { partyPeopleOf } from '../session/party-sections.js';
+import { floatShown } from './float-prefs.js';
+import { heroSprite, heroDye, heroGlow } from '../session/hero-look.js';
+import { entranceOf } from './scene-pose.js';
+import { HUNT_INDEX } from '../data/hunts.js';
+import { levelOf, wornTitleOf } from '../session/character-sections.js';
+import { fxAlphaOf } from './fx-prefs.js';
+import { switchOn } from '../session/player-switch.js';
+import { MONSTER_NAMES } from '../data/world/monster-names.js';
+import { towerLookOf, liveFloorOf } from './tower-look.js';
+import { heroesOf } from './hero-roster.js';
+
+/* The account's open heroes with `cs` among them: who a player switch's newest pick is read from (player-switch.js). */
+const openHeroes = (cs, peers) => {
+  const all = typeof peers === 'function' ? peers() || [] : [];
+  return !cs || all.includes(cs) ? all : all.concat(cs);
+};
+
+/**
+ * What the scene reads from ONE character, every frame (the snapshot, never cached).
+ * @param {object} cs  a CharacterSession
+ * @param {() => object[]} [peers]  the account's open CharacterSessions (own heroes' looks)
+ */
+export function readHunt(cs, peers) {
+  const h = huntOf(cs);
+  const p = partyOf(cs);
+  const people = partyPeopleOf(cs);
+  const live = livesOf(cs);
+  const heroes = heroesOf(cs, p, people, live, peers);   // hero-roster.js
+  return {
+    units: h ? h.units : new Map(),
+    heroes,
+    people,
+    viewed: h?.hero.unit ?? live.find((x) => x.self)?.unit ?? (p ? p.self : null),
+    /* every hero's mana and shield as the prediction plays them (hunt-sections.js playedSince): the snapshot's are the last save's, up to 90 s old */
+    play: playedSince(cs, 0)?.heroes,
+    viewedShield: h ? h.hero.shield : null,
+    /* the server instant the snapshot's units stand at (S9), or null */
+    poseAtMs: h ? h.poseAtMs : null,
+    entrance: h ? entranceOf(h.huntId) : null,
+    huntName: h && HUNT_INDEX[h.huntId] ? HUNT_INDEX[h.huntId].name : null,
+    huntId: h ? h.huntId : null, fx: fxAlphaOf(cs, peers),   // fx: the Effects sliders as opacities, read each frame (fx-prefs.js)
+    huntFromMs: h ? h.huntFromMs : null,
+    self: selfMemberOf(p),
+    /* the viewed hero's look: the ONE source the town draws it with too (chosen outfit, else role) */
+    look: heroSprite(cs),
+    /* ...and its colors, the same section's (hero-look.js) */
+    dye: heroDye(cs), glow: heroGlow(cs),   // ...and its weapon glow, the `weapon_glow` section's (hero-look.js)
+    /* the viewed hero's Level as the server's envelope says it (the level-up moment watches it rise) */
+    level: (levelOf(cs) || {}).level ?? null,
+    /* the viewed hero's worn title, under its name (Tyler 2026-11-08); the party section carries no member's title yet */
+    title: wornTitleOf(cs),
+    shown: (type, boss) => floatShown(cs, type, boss ? 'boss' : 'regular'),
+    /* the Monster names switch (src/data/world/monster-names.js): the newest pick any open hero holds, read each frame */
+    names: switchOn(openHeroes(cs, peers), MONSTER_NAMES),
+    /* the Burning Tower's fire: which pour a monster stands in (towerLookOf) */
+    tower: towerLookOf(h ? h.huntId : null, liveFloorOf(cs)),
+  };
+}

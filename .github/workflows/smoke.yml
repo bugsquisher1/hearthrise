@@ -5991,6 +5991,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/portrait-frame.mjs
+          node tools/mutant-gate.mjs node tests/portrait-frame.mjs --mutate
       # tests/qa11-words.mjs
       - name: QA pass 11 words - the death cost, a far ground's gold, store prices, out of gold and the home's signs read as they happen
         if: ${{ !cancelled() }}

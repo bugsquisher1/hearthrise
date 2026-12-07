@@ -1,6 +1,8 @@
 {
   "Configure action never says a locked spell stays struck": "HS-8",
   "Configure action never warns a heal slot": "HS-23",
+  "Configure's heads go see-through again, rows read through them (HS-8)": "HS-8",
+  "Configure's heads stick behind the pinned pick again (HS-8)": "HS-8",
   "Hunt details leaves a folded analyzer folded (HS-28)": "HS-28",
   "Hunt prep tells a player to buy first": "HS-8",
   "Leave hunt forgets a pending leave": "HS-15",
@@ -13,6 +15,7 @@
   "a drop the server never answers stays pending": "HS-19",
   "a free character gets no basic analyzer": "HS-4",
   "a free summary shows raw XP per hour (HS-25)": "HS-25",
+  "a hovered row shows the pick's rune section again (HS-8)": "HS-8",
   "a late close never says so": "HS-16",
   "a lone hero is never warned of the King": "HS-23",
   "a lone hero's Party panel starts open at 1024 (HS-28)": "HS-28",

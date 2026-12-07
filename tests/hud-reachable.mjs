@@ -996,7 +996,9 @@ const MUTANTS = [
   ['the away card keeps the line it came up with (HR-7)', 'src/shell/alerts.js', 'const line = a.kind === \'away\' ? awayLineNow(cs, a) : a.text;', 'const line = a.text;'],
   ['the away card stays after the hunt ended (HR-7)', 'src/shell/away-recap.js', 'if (!h || h.sessionId !== a.session || (h.ended && !a.ended && !endedOnReturn(h, a))) return null;', 'if (!h || h.sessionId !== a.session) return null;'],
   ['a hunt in view is judged as an absence (HR-9)', 'src/shell/alerts.js', 'if (judged && awaySettled(cs)) returning.delete(cs.slot);', ''],
-  ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
+  /* two walls keep the away line out of the alerts beside the card: no line stands while the card does, and the away line is never one
+     (each alone is proved in confirm-press CP-AWAY), so this real-page mutant takes both down */
+  ['the away line is a paragraph in the alerts again (HR-12)', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];\n  const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away')", '  const all = ctx.alerts ? ctx.alerts.list()'],
   ['the summary opens over the away card (HR-12)', 'src/shell/shell.js', "queueMicrotask(() => { if (!wm.isOpen('away')) wm.open('hunt-summary'); });", "queueMicrotask(() => wm.open('hunt-summary'));"],
   ['Hunt again sends nothing (HR-12)', 'src/shell/windows/away.js', 'try { r = await cs.restartHunt(a.session); }', 'try { r = { ok: true }; }'],
   ['the card reads the stamp\'s Level as none (HR-12)', 'src/shell/away-party.js', "name: a.facts.name || '', from: int(a.facts.lvFrom), to: int(a.facts.lvTo)", "name: a.facts.name || '', from: null, to: int(a.facts.lvTo)"],

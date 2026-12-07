@@ -47,7 +47,8 @@
 //   AW-106 A CARD THAT REPORTS OPENS AT ITS TOP (QA pass 11 B: "Next: Equip upgrades" opened the end card 258 px down, its ground, Level, XP, gold and
 //         why off the top): the coach's ring lands on a row under the fold and the card stays where it opened
 //   AW-107 A PRESS AND THE QUESTION IT ASKS, BOTH IN VIEW (QA pass 11 B: in a short away card the armed box lay on Enter anyway): Carry on and a hero's
-//         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press
+//         Hunt again, each pressed as it peeks over the foot: the words stand whole under the press, over the foot, and the press takes a press;
+//         scrolled back up, the words go with the card and never lie over the press
 //   AW-109 THE AWAY CARD'S SPANS (QA pass 11): one span
 //         in its head where every hero has one, else each hero line says its own
 //   AW-108 THE PLATES CLEAR THE BAR'S OWN PANEL (QA pass 11 B: an alert over the stamina panel's head, "5 online" over its Buy, the summary open beside):
@@ -780,8 +781,18 @@ async function checks(overrides, shots, opts) {
             await new Promise((ok) => setTimeout(ok, 120));
             const p = b.getBoundingClientRect(), l = body.querySelector(m).getBoundingClientRect(), f = foot.getBoundingClientRect(), box = body.getBoundingClientRect();
             const at = document.elementFromPoint(p.left + p.width / 2, p.top + p.height / 2);
+            /* ...and as the player scrolls the card back up, the question goes with the card: it never comes to lie over its press (a question
+               pinned to the window's foot did, the press sliding under it) */
+            const was = body.scrollTop, msgEl = body.querySelector(m);
+            let over = null;
+            for (let y = was; y >= 0 && !over; y -= 4) {
+              body.scrollTop = y;
+              const pp = b.getBoundingClientRect(), ll = msgEl.getBoundingClientRect();
+              if (ll.top < pp.bottom - 1 && ll.bottom > pp.top + 1) over = { scrollTop: y, press: [pp.top, pp.bottom].map(Math.round), words: [ll.top, ll.bottom].map(Math.round) };
+            }
+            body.scrollTop = was;
             out.push({ what, reads: b.textContent, words: body.querySelector(m).textContent.length > 0, whole: l.bottom <= Math.min(f.top, box.bottom) + 1 && p.top >= box.top - 1,
-              clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
+              clear: l.top >= p.bottom - 1 || l.bottom <= p.top + 1, hit: !!at && b.contains(at), over, rects: [p.top, p.bottom, l.top, l.bottom, f.top].map(Math.round) });
           }
           off();
           /* AW-109 (the docked card's rise over a short World's bar) left with the docked card: the return is a centred card since 2026-12-07 */
@@ -800,6 +811,7 @@ async function checks(overrides, shots, opts) {
         for (const a of asked.out) {
           if (a.reads !== 'Enter anyway' || !a.words) fails.push('AW-107 CONTROL: ' + a.what + ' asked nothing: ' + JSON.stringify(a));
           else if (!a.clear || !a.hit || !a.whole) fails.push('AW-107 ' + a.what + '\'s question covers its press or is cut: ' + JSON.stringify(a));
+          else if (a.over) fails.push('AW-107 ' + a.what + '\'s question lies over its press as the card scrolls back up: ' + JSON.stringify(a.over));
         }
         if (errors.length) fails.push('AW-106 console errors: ' + errors.slice(0, 2).join(' | '));
       }

@@ -399,17 +399,23 @@ const cases = {
     if (corridor) return 'the leader walked round the corridor loop to reach the pack, a 14-step detour';
     return k.x <= 8 ? null : 'the leader pulled from ' + k.x + ',' + k.y + ', not at the door';
   },
-  /* ...BUT A KITER KEEPS THE PLAIN WAY: it pulls from its distance, short of the pack, so it never walks into one; planned round the pack,
-     a lone bow came at the Glade's packs from another side and dipped under 25% HP three times in six hours at its floor (0 on the plain
-     way, the balance simulator). A lone ranger walking east to the rats is aimed straight through the first one. */
+  /* ...BUT A RANGED LEADER KEEPS THE PLAIN WAY: a kiter pulls from its distance, short of the pack, and planned round, a lone bow came at
+     the Glade's packs from another side and dipped under 25% HP three times in six hours at its floor (0 on the plain way, the balance
+     simulator); a frontless four's leader walking in, planned round, out-earned the fronted four at Wyvern Roost (lineup-v4 V4-3). A lone
+     ranger walking east to the rats, kiting or not, is aimed straight through the first one. */
   'kiter-plain-way': (M) => {
     const ground = groundRow({ start: [[2, 3]], route: [0], pockets: [{ room: [10, 1, 18, 6], spawns: [{ monster: 'rat', x: 14, y: 3 }, { monster: 'rat', x: 17, y: 3 }] }] });
-    const inst = partyWorld(M, [{ role: 'ranger' }], ground);
-    const k = inst.world.units[0];
-    if (!M.roles.kites(k)) return 'fixture: a solo ranger must kite by default';
-    M.hunt['pull-cycle'].runPhase(inst, sc2(M, 1));
-    if (!k.goal || !k.path.length) return 'the kiter set no way to the pack';
-    return k.path.some(([x, y]) => x === 14 && y === 3) ? null : 'the kiter\'s way to the rats goes round the first one: ' + JSON.stringify(k.path);
+    /* the lone ranger kites; then the same ranger with chase on (a ranged leader walking in, as a frontless four's does) */
+    for (const chase of [false, true]) {
+      const inst = partyWorld(M, [{ role: 'ranger' }], ground);
+      const k = inst.world.units[0];
+      if (chase) k.chase = true;
+      if (M.roles.kites(k) === chase) return 'fixture: the ranger must ' + (chase ? 'not ' : '') + 'kite';
+      M.hunt['pull-cycle'].runPhase(inst, sc2(M, 1));
+      if (!k.goal || !k.path.length) return 'the ranger (chase ' + chase + ') set no way to the pack';
+      if (!k.path.some(([x, y]) => x === 14 && y === 3)) return 'the ranger\'s way (chase ' + chase + ') to the rats goes round the first one: ' + JSON.stringify(k.path);
+    }
+    return null;
   },
   /* A FULL BOX THAT CLOSES A CORRIDOR (lane/monster-roles-ford-wings, 2026-11-23): the Catacombs' Flooded Vault rings its pull tile
      in a three-wide corridor at the plank bridge's mouth, so its far edge is a walk round the whole map. The leader coming over the
@@ -495,11 +501,13 @@ const mutants = [
   { name: 'a kiting leader walks into the pack', case: 'kiter-pulls-from-range',
     edits: [[P, '  if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }\n', '']] },
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', case: 'full-box-pull',
-    edits: [[P, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else setGoal(inst, k, g[0], g[1]);']] },
+    edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) setGoal(inst, k, g[0], g[1]);']] },
   { name: 'a kiter walks the way round too', case: 'kiter-plain-way',
-    edits: [[P, '  if (kites(k)) setGoal(inst, k, g[0], g[1]);\n  else wayRound', '  wayRound']] },
+    edits: [[P, '  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;', '  const rounds = true;']] },
+  { name: 'a ranged leader that does not kite walks the way round too', case: 'kiter-plain-way',
+    edits: [[P, '  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;', '  const rounds = !kites(k);']] },
   { name: 'the way in goes round the whole map (no bound on the detour)', case: 'way-round-bounded',
-    edits: [[P, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else wayRound(inst, k, g[0], g[1], 1e9);']] },
+    edits: [[P, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) wayRound(inst, k, g[0], g[1], 1e9);']] },
   { name: 'the route never loops', case: 'route-loops', edits: [[P, '{ w.routeIdx = 0; w.runs += 1; w.hold = w.holdNext; w.leader = pullLeader(inst); }', '{ w.routeIdx = inst.ground.route.length - 1; }']] },
   { name: 'the hold pick never takes force (Tyler 2026-10-22)', case: 'hold-pick-turns-at-the-lap', edits: [[P, ' w.runs += 1; w.hold = w.holdNext; w.leader', ' w.runs += 1; w.leader']] },
   { name: 'the hold pick takes force mid-pull', case: 'hold-pick-turns-at-the-lap', edits: [[P, '  w.routeIdx += 1;\n', '  w.routeIdx += 1; w.hold = w.holdNext;\n']] },

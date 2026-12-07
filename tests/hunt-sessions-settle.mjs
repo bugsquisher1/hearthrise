@@ -471,6 +471,11 @@ const rowWith = (monster, over) => () => {
 const groundWith = (M, monster, over) => ({ ground: rowWith(monster, over)(), grid: gridOf(M) });
 /* Ghouls: a low hero dies there (the DEATH arms). */
 const deadlyRow = rowWith('ghoul');
+/* A DOOMED HERO'S LONG HUNT (NO-DODGE-LEVERS, FLUSH-HORIZON, END-FLOOR: a death two minutes and more in): wolves everywhere, the hero set
+   down in the west room's far corner. From the corridor's west end its way in went round through the west room once the leader planned
+   round the monsters standing (lane/combat-fixes-1207, pull-cycle.js travel), and the death came 48.5 s in; from the corridor beside its
+   wolf, 25.6 s. */
+const longWolfRow = rowWith('wolf', { start: [[2, 3]] });
 /* The fixture's rats and wolf in pockets 0-1 (pickups), ghouls in pocket 2 (the death): one window holds
    both (tests/settle-hooks.mjs H-ALL). The party is set down in the east room, by pocket 0: from the corridor its walk to pocket 0
    passes pocket 2's ghoul, which it pulls first since lane/engine-movement (pull-cycle.js packOnTheWay), so the death came before
@@ -2165,7 +2170,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     /* Two setups saved in town: 0 (the doomed hero's bar) and 1, the same gear, standing defensive. */
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('wolf'), hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
       /* (0 first: a save copies the setup in use into the one saved) */
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
@@ -2254,7 +2259,7 @@ const DB_ARMS = {
       try { return await one(db, sql, args); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
     };
     await db.query('savepoint fh_arm');
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('wolf'), hp: null, fromMs: BASE, beforeEnter: async () => {
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE, beforeEnter: async () => {
       for (const [what, sql] of [['saving setup 0', `select public.hr_hunt_preset_save(0, 0, 'Brawl', $1::uuid)`],
         ['saving setup 1', `select public.hr_hunt_preset_save(0, 1, 'Guard', $1::uuid)`],
         ['setup 1 stands defensive', `select public.hr_action_set_options(0, 1, '{"stance": "defensive"}'::jsonb, $1::uuid)`]]) {
@@ -5187,7 +5192,7 @@ const DB_ARMS = {
     const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
     const onClock = { clock: pinNow };
     await pinNow(BASE);
-    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: rowWith('wolf'), hp: null, fromMs: BASE });
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
     const look = () => snapshot(db, h.sid, UIDS[0]);
     const base = makeExec(db);
     const seen = [];

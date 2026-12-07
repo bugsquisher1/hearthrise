@@ -1,7 +1,7 @@
 // tests/hunt-core/way-in-play.mjs — THE PULL'S WALK ON THE REAL SETTLE, THE HUNT WATCHED AND THE BROWSER CLOSED (lane/combat-fixes-1207,
 // Tyler's playtest 2026-12-07: "the tank zigzags while moving"). Run by run-all.mjs. `--only a,b` runs just those cases and their mutants.
 //
-// The rule (src/core/hunt/pull-cycle.js travel, movement.js wayRound): the leader's way in to a pack is planned round the monsters standing
+// The rule (src/core/hunt/pull-cycle.js travel, movement.js wayRound): a melee leader's way in to a pack is planned round the monsters standing
 // (when that is no more than six steps longer than the plain way), so he never walks into one on his line, stands out the blocked wait and
 // side-steps round it. The unit rules are tests/hunt-core/pull-cycle.mjs full-box-pull and way-round-bounded; this plays it on the real
 // settle (hr-accrue accrueHunt, tests/hunt-core/fixtures/play-ground.mjs) in 10 s settles (the hunt watched, the live view's cut) and in
@@ -81,7 +81,7 @@ const cases = {
 
 const MUTANTS = [
   { name: 'the way in is planned through the pack (Tyler 12-07: the tank zigzags)', cases: ['tank-way-in'],
-    edits: [[PC, '  else wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  else setGoal(inst, k, g[0], g[1]);']] },
+    edits: [[PC, '  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);', '  if (rounds) setGoal(inst, k, g[0], g[1]);']] },
 ];
 
 const R = makeReport('hunt-core/way-in-play');

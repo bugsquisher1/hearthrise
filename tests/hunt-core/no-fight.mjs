@@ -106,7 +106,10 @@ function lateJoiner(P, spanMin) {
 /* A hunt older than the span whose world restarted: the instance's stored world is gone, its clock is not. */
 async function restart(root, P, spanMin) {
   const AR = await imp(root, 'src/core/action-rules.js');
-  const r = play(P, 'mill_cellar', 5, ['tank'], { ground: CELLAR, spanMs: 5 * 60000, session: { huntFromMs: T0 - 2 * spanMin * 60000 },
+  /* (set down in the room's far corner, one pocket on its route, so its first blow lands seconds after the first boundary, +5 s: a world
+     that kept no clock of its own ends the hunt there. From the stair the tank's first blow came before it, +1.9 s once its way in went
+     round the monsters (lane/combat-fixes-1207), and hid that world) */
+  const r = play(P, 'mill_cellar', 5, ['tank'], { ground: { ...CELLAR, route: [0], start: [[3, 11]] }, spanMs: 5 * 60000, session: { huntFromMs: T0 - 2 * spanMin * 60000 },
     equipment: () => P.kitFor(5, 'tank'), bag: () => ({ cooked_shrimp: { loaded: 500 } }) });
   if (Object.keys(r.ends).length) return 'a hunt older than the span, in a fresh world, ended ' + JSON.stringify(r.ends);
   /* The check itself: a clock older than the span trips, one a swing younger does not, none at all never does. */

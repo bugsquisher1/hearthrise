@@ -485,8 +485,8 @@ export class AccountSession {
     if (this.viewed === null) this.viewed = slot;
     cs.setViewed(this.viewed === slot);   // only the viewed character streams live (CLAUDE.md §6)
     this._keepOpen();
-    if (this.social) this.social.start();   // before 'opened': its snapshot holds what that event's watchers would read again
     this._emit('opened', slot);
+    if (this.social) this.social.start();
     return { ok: true, session: cs };
   }
 

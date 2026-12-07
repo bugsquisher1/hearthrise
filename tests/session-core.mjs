@@ -72,6 +72,7 @@
 //          its own settle, every other hero its topic joined FIRST, then ONE hr_boot for them all (1181-boot-one-read.sql)
 //   BOOT-ONE a reload joins its heroes' topics FIRST, then ONE hr_boot: each opens on its answer, its join asks nothing, the answer is
 //          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
+//   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
 //   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
@@ -183,6 +184,7 @@ async function load(base) {
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
     PI: await import(u('src/session/party-intents.js')),
+    OV: await import(u('src/session/offer-view.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
     FS: await import(u('src/session/farm-sections.js')),
@@ -403,7 +405,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -1875,7 +1877,8 @@ async function rules(M) {
     const fire = () => { for (const x of due.splice(0)) if (x.at <= now) x.fn(); else due.push(x); };
     const tick = async () => { for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); };
     const bySlot = { 0: env(7, { hero_slots: [0, 1, 2], name: 'Ada', account: { max_concurrent: 4 } }), 1: env(3, { name: 'Bram' }), 2: env(5, { name: 'Cora' }) };
-    const srv = fakeServer(bySlot);
+    const OFFERS = { ok: true, for_you: [], for_you_total: 0, yours: [] };
+    const srv = fakeServer(bySlot, { boot: { social: { offers: OFFERS } } });
     const hub = fakeHub();
     const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: hub.channel, timers: tm });
     const topic = (s) => C.frameTopic(UID, s);
@@ -1894,6 +1897,8 @@ async function rules(M) {
     if (boots.length !== 1 || JSON.stringify(boots[0][1].p_slots) !== '[0,1]' || boots[0][1].p_view !== 0 || boots[0][1].p_roster !== true) {
       return 'the start read was ' + JSON.stringify(boots.map((c) => c[1])); }
     if (rows.map((r) => r.name).join() !== 'Ada,Bram,Cora') return 'the roster read ' + JSON.stringify(rows.map((r) => r.name));
+    /* the offers the read carried are the account's one view before any hero opens (the arrival watch then reads none: offer-watch.js) */
+    if (JSON.stringify(OV.offersNow(acc)) !== JSON.stringify(OFFERS)) return 'the start read\'s offers are not the account\'s view: ' + JSON.stringify(OV.offersNow(acc));
     /* a frame for hero 0 after the read, before the hero opens: held, then applied on the read's record */
     hub.send(topic(0), sframe(8, { name: 'Ada', hero_slots: [0, 1, 2], account: { max_concurrent: 4 } }));
     const r = await acc.open(0);
@@ -1921,6 +1926,18 @@ async function rules(M) {
     hub.send(topic(1), sframe(2, { name: 'Old' }));
     if (cs1.lastVerdict !== 'before_seed' || cs1.read('name') !== 'Bram II') return 'a frame from before the seed was taken: ' + cs1.lastVerdict;
     return true;
+  });
+  /* OPEN-ORDER (CI run 47933405132, client-boot B-10's clean control: a dead session sent 5 calls): the social side starts AFTER the
+     hero's 'opened' is told, so the start's own poll stamps that hero and its 'opened' is never heard by the social side's stamp-on-open
+     (social-session.js _stampOpened), which would poll again 400 ms later, a call nobody needed (and one a dead session spends). */
+  await t('OPEN-ORDER', async () => {
+    const order = [];
+    const social = { start: () => order.push('social.start'), setAway: () => {}, destroy: () => {}, chat: { followAlerts: () => {} } };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: fakeServer({ 0: env(1, { name: 'Ada' }) }),
+      tab: memStore(), channel: fakeHub().channel, timers, social: () => social });
+    acc.subscribe((why) => { if (why === 'opened') order.push('opened'); });
+    const r = await acc.open(0);
+    return (r.ok && order.join() === 'opened,social.start') || 'the open told ' + JSON.stringify(order) + ' (want opened, then the social side\'s start)';
   });
   /* START-ENV (2026-12-07 hunt-wire: a party's Start was followed by four hr_load, rule 11's allowlist; 1181-boot-one-read.sql): the
      Start's answer carries every own hero it moved (`envelopes` by slot); each takes its own, ONE round trip, no read after it. A hero
@@ -3300,10 +3317,14 @@ const MUTANTS = [
     'if (pre && !this._away) adopt(cs, pre, !!(read && read.first));', 'if (pre && !this._away) adopt(cs, pre, false);'],
   ['BOOT-1 the start read is not the push base (the next delta asks for a whole frame)', 'src/session/account-session.js',
     '    if (read && read.seeded) seed(cs, read.ans.body);', '    if (false) seed(cs, read.ans.body);'],
+  ['BOOT-1 the start read\'s offers are read again on the open', 'src/session/join-read.js',
+    '  if (offers && offers.ok === true) readAnswered(account, readSent(account), offers);', '  if (false) readAnswered(account, readSent(account), offers);'],
   ['BOOT-1 a frame that came before the hero opened is dropped', 'src/session/join-read.js',
     'if (pre.target) pre.target.onFrame(m); else if (pre.frames.length < HELD_MAX) pre.frames.push(m);', 'if (pre.target) pre.target.onFrame(m);'],
   ['BOOT-1 a frame framed before the seed becomes the push base', 'src/session/join-read.js',
     "  if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }\n", ''],
+  ['OPEN-ORDER the social side starts before the hero\'s opened is told (its stamp-on-open polls again)', 'src/session/account-session.js',
+    "    this._emit('opened', slot);\n    if (this.social) this.social.start();\n", "    if (this.social) this.social.start();\n    this._emit('opened', slot);\n"],
   ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
     'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
   ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',
@@ -3521,7 +3542,7 @@ async function main() {
   if (!mutate) {
     const fails = [...await rules(await load(ROOT)), ...await viewRules(ROOT)];
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (58 rules)');
+    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (59 rules)');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

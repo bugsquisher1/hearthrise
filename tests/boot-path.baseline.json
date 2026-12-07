@@ -1742,6 +1742,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "boot-one-read (1181): the page's one start read and return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate), and joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 813000,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-07",
+        "why": "boot-one-read (1181): the start read hands its offers to the account's one view (join-read.js) so the arrival watch reads none on the open; the open keeps its order (OPEN-ORDER)"
       }
     ]
   }

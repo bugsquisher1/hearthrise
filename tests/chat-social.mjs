@@ -166,11 +166,11 @@ const row = (o) => Object.assign({ id: '00000000-0000-4000-8000-' + String(++seq
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, offers] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
+  const [lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin] = await Promise.all(['src/social/chat-lines.js', 'src/social/social-session.js',
     'src/social/whispers.js', 'src/shell/context-menu.js', 'src/shell/menu-providers.js', 'src/social/friends.js', 'src/shell/windows/friends.js',
     'src/social/realtime.js', 'src/data/chat-channels.js', 'src/social/players-online.js', 'src/session/residue.js', 'src/shell/start-open.js', 'src/shell/social-watch.js',
-    'src/shell/windows/clan.js', 'src/session/offer-view.js'].map((p) => import(u(p))));
-  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin, offers };
+    'src/shell/windows/clan.js'].map((p) => import(u(p))));
+  return { lines, store, wh, menu, prov, friends, fwin, rt, chans, online, res, start, watch, clanWin };
 }
 
 /* ── PURE ── */
@@ -943,7 +943,6 @@ async function pureRules(M) {
       if (!soc.chat.lines('global').some((l) => l.parts.map((p) => p.text || '').join('') === 'from the start read')) fail('SNAP-1 the start read\'s chat did not land');
       if (!soc.whispers.conversations().length) fail('SNAP-1 the start read\'s whisper did not open its conversation');
       if (soc.online.count !== 5) fail('SNAP-1 the start read\'s count did not land: ' + soc.online.count);
-      if (!M.offers.offersNow(acct)) fail('SNAP-1 the start read\'s offers are not the account\'s view');
       /* a join after it: its catch-up, once */
       rt.joinChat();
       later.splice(0).forEach((fn) => fn());

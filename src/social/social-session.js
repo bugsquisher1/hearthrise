@@ -34,7 +34,6 @@ import { FriendStore } from './friends.js';
 import { BlockStore } from './blocks.js';
 import { inspectOf } from './inspect.js';
 import { PlayersOnline } from './players-online.js';
-import { readSent, readAnswered } from '../session/offer-view.js';
 
 /* How long heroes opening together wait for each other before the one poll that stamps them. */
 const OPEN_STAMP_MS = 400;
@@ -132,8 +131,6 @@ export class SocialSession {
     const snap = boot ? boot.parts : {};
     if (!this._subscribed) { this._gate.hold(); this._subscribe(); }
     this._gate.reading();
-    /* the offers the start read carried are the account's one view (offer-view.js): the arrival watch reads nothing on the open */
-    if (snap.offers && snap.offers.ok === true) readAnswered(this._account, readSent(this._account), snap.offers);
     if (boot && snap.poll && snap.poll.ok === true) this._stamped = new Set(boot.slots || []);
     const reads = [this.chat.start(snap.chat ? { slot: view, chat: snap.chat } : null), this.whispers.load(snap.whispers, this._gate), this._presence(snap.poll)];
     Promise.all(reads.map((r) => Promise.resolve(r).catch(() => false))).then(() => { if (!this._dead) this._gate.open(); });

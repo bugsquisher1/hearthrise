@@ -14,6 +14,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { frameTopic } from './frame-channel.js';
 import { SESSION_CONFIG } from './config.js';
+import { readSent, readAnswered } from './offer-view.js';
 
 /* The most frames held for one hero while its read is out (a few a tick); past it the newest are dropped (a later frame restates them). */
 const HELD_MAX = 32;
@@ -95,7 +96,11 @@ export async function startRead(account, open) {
     joined = await prejoin(account, want);
     if (social && typeof social.reading === 'function') social.reading();
   }
-  return { ans: await account.server.rpc('hr_boot', { p_slots: joined, p_view: view, p_roster: true }), joined, view };
+  const ans = await account.server.rpc('hr_boot', { p_slots: joined, p_view: view, p_roster: true });
+  /* the offers it carried are the account's one view now (offer-view.js), before any hero opens: the arrival watch reads none then */
+  const offers = ans && ans.ok && ans.body && ans.body.social ? ans.body.social.offers : null;
+  if (offers && offers.ok === true) readAnswered(account, readSent(account), offers);
+  return { ans, joined, view };
 }
 
 const setOf = (account) => account._timers.setTimer || ((fn, ms) => setTimeout(fn, ms));

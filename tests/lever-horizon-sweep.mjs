@@ -98,7 +98,7 @@ export const ACCEPTED = Object.freeze([
     why: 'Storage, read at the commit only for what follows the fight: the yard\'s training gear hours (hr_training_gear_take; a yard, where nobody dies), the Tower key mint\'s family cap (hr_chest_family_held), a town job\'s count (hr_bench_makes) and a delta\'s take (hr_materials_take, which no settle delta carries). The bag\'s class (S-58 R2)' },
   { col: 'player_key_ring.*', side: 'apply',
     why: 'the key ring, read only by the Tower key mint\'s family cap (hr_tower_key_mint -> hr_chest_family_held): a key moved or opened mid-climb decides only whether a landing\'s key mints, never the climb' },
-  ...['account_play_net', 'hero_play_net'].map((t) => ({ col: t + '.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_load', 'hr_recruit_company'],
+  ...['account_play_net', 'hero_play_net'].map((t) => ({ col: t + '.*', side: 'apply', verbs: ['hr_create_character', 'hr_create_hero', 'hr_load', 'hr_boot', 'hr_recruit_company'],
     why: 'the network play cap, read (hr_play_cap_guard) only when the commit moves a hero off idle (the after-hunt plan\'s yard); its writers stamp the network a start is counted against. Never a fight input' })),
   { col: 'player_hunt_active.*', side: 'apply', verbs: ['hr_hunt_preset_apply'],
     why: 'the active setup\'s gear set, read only by the piece-follows-setup trigger (hr_setup_piece_follow) when a worn Trait piece\'s row is rewritten, which no settle\'s landing does (a settle\'s pieces land unworn through hr_trait_pieces_land); the setup a hunt plays is held at the horizon (hr_hunt_setup_hold)' },

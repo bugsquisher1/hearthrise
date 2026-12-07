@@ -442,35 +442,38 @@ async function pressAndLanding(M, first, label) {
   return w;
 }
 
-/* ── MUTANTS AND CONTROLS: a body edited before each race runs. Each mutant must go red on a named problem; each control must stay green. ── */
-const patchIn = (fn, edits) => async (db) => {
-  let def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [fn])).rows[0].d).split(String.fromCharCode(13)).join('');
-  for (const [find, to] of edits) {
-    if (def.split(find).length !== 2) throw new Error(`plant anchor not found exactly once in ${fn}: ${find.slice(0, 60)}`);
+/* ── MUTANTS AND CONTROLS: a body edited before each race runs (`fn`: its signature; `edits`: [find, replacement] pairs, each anchor found
+   exactly once in the live body; written out in each entry so tests/mutant-anchors.mjs reads them). Each mutant must go red on its named
+   problem; each control must stay green. ── */
+const CONTROLS = {
+  locks_alone: { fn: EQUIP, races: ['E1', 'E2', 'E6'], why: 'the character lock and the bag row alone (no rate bucket) keep every piece once',
+    edits: [["  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", '']] },
+};
+const MUTANTS = {
+  no_debit: { fn: EQUIP, races: ['E1'], want: /UNITS/, why: 'the press never takes the piece out of the bag (a dupe)',
+    edits: [['    delete from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = v_item and qty <= v_need;\n    if not found then\n      update public.player_inventory set qty = qty - v_need where user_id = v_uid and slot = p_slot and item_id = v_item;\n    end if;\n', '    null;\n']] },
+  no_hero_lock: { fn: EQUIP, races: ['E4b'], want: /the press answered|never parked/, why: 'the press takes no character lock (and no bucket)',
+    edits: [["  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n", ''],
+      ['  v_s := public.hr_hunt_lock(v_uid, p_slot);\n', '  select * into v_s from public.hunt_sessions where user_id = v_uid and slot = p_slot and ended_at is null;\n']] },
+  lost_at_end: { fn: LAND, races: ['E4a'], want: /UNITS|ended hunt left/, why: 'a piece on its way is lost when the hunt ends first',
+    edits: [['      if v_r.item_id is not null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n', '']] },
+  lands_early: { fn: LAND, races: ['E5b'], want: /landed before its lands_at/, why: 'a piece goes on at the next commit, before its lands_at',
+    edits: [['  v_upto := new.settled_to;\n', "  v_upto := 'infinity'::timestamptz;\n"]] },
+  slot_twice: { fn: EQUIP, races: ['E2'], want: /two helms for one slot/, why: 'a slot on its way takes a second piece',
+    edits: [['    if exists (select 1 from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = v_k) then\n', '    if false then\n']] },
+  no_carry_at: { fn: EQUIP, races: ['E4a'], want: /STRANDED|CARRY_AT|ended hunt left/,
+    why: 'the press leaves carry_at alone (the edge never cuts at the landing, the end never brings the piece home)',
+    edits: [['  update public.hunt_sessions set carry_at = least(coalesce(carry_at, v_at), v_at), version = version + 1 where id = v_s.id;\n',
+      '  update public.hunt_sessions set version = version + 1 where id = v_s.id;\n']] },
+};
+const plantOf = (m) => async (db) => {
+  let def = String((await db.query('select pg_get_functiondef($1::regprocedure) d', [m.fn])).rows[0].d).split(String.fromCharCode(13)).join('');
+  for (const [find, to] of m.edits) {
+    if (def.split(find).length !== 2) throw new Error(`plant anchor not found exactly once in ${m.fn}: ${find.slice(0, 60)}`);
     def = def.replace(find, () => to);
   }
   await db.exec(def);
 };
-const BUCKET = "  if not public.hr_rpc_gate('hunt') then return jsonb_build_object('ok', false, 'error', 'rate_limited'); end if;\n";
-const CONTROLS = [
-  { name: 'the character lock and the bag row alone (no rate bucket)', plant: patchIn(EQUIP, [[BUCKET, '']]), races: ['E1', 'E2', 'E6'] },
-];
-const MUTANTS = [
-  { name: 'the press never takes the piece out of the bag (a dupe)', races: ['E1'], want: /UNITS/,
-    plant: patchIn(EQUIP, [['    delete from public.player_inventory where user_id = v_uid and slot = p_slot and item_id = v_item and qty <= v_need;\n    if not found then\n      update public.player_inventory set qty = qty - v_need where user_id = v_uid and slot = p_slot and item_id = v_item;\n    end if;\n', '    null;\n']]) },
-  { name: 'the press takes no character lock (and no bucket)', races: ['E4b'], want: /the press answered|never parked/,
-    plant: patchIn(EQUIP, [[BUCKET, ''], ['  v_s := public.hr_hunt_lock(v_uid, p_slot);\n',
-      '  select * into v_s from public.hunt_sessions where user_id = v_uid and slot = p_slot and ended_at is null;\n']]) },
-  { name: 'a piece on its way is lost when the hunt ends first', races: ['E4a'], want: /UNITS|ended hunt left/,
-    plant: patchIn(LAND, [['      if v_r.item_id is not null then\n        insert into public.player_inventory as pi (user_id, slot, item_id, qty) values (new.user_id, new.slot, v_r.item_id, 1)\n          on conflict (user_id, slot, item_id) do update set qty = pi.qty + 1;\n      end if;\n', '']]) },
-  { name: 'a piece goes on at the next commit, before its lands_at', races: ['E5b'], want: /landed before its lands_at/,
-    plant: patchIn(LAND, [['  v_upto := new.settled_to;\n', "  v_upto := 'infinity'::timestamptz;\n"]]) },
-  { name: 'a slot on its way takes a second piece', races: ['E2'], want: /two helms for one slot/,
-    plant: patchIn(EQUIP, [['    if exists (select 1 from public.hunt_equip_pending p where p.session_id = v_s.id and p.equip_slot = v_k) then\n', '    if false then\n']]) },
-  { name: 'the press leaves carry_at alone (the edge never cuts at the landing, the end never brings the piece home)', races: ['E4a'], want: /STRANDED|CARRY_AT|ended hunt left/,
-    plant: patchIn(EQUIP, [['  update public.hunt_sessions set carry_at = least(coalesce(carry_at, v_at), v_at), version = version + 1 where id = v_s.id;\n',
-      '  update public.hunt_sessions set version = version + 1 where id = v_s.id;\n']]) },
-];
 
 async function runOne(M, name) {
   const t0 = Date.now();
@@ -489,26 +492,27 @@ async function main() {
   await db.close();
   if (MUTATE) {
     let bad = 0;
-    for (const c of CONTROLS) {
+    for (const c of Object.values(CONTROLS)) {
       for (const name of c.races) {
-        PLANT = c.plant;
+        PLANT = plantOf(c);
         const res = await runOne(M, name);
         PLANT = null;
-        if (res.problems.length) { bad++; console.error(`✗ CONTROL ${name} went red on: ${c.name}  ${js(res.problems).slice(0, 400)}`); }
-        else console.log(`✓ CONTROL ${name} stays green on: ${c.name}`);
+        if (res.problems.length) { bad++; console.error(`✗ CONTROL ${name} went red on: ${c.why}  ${js(res.problems).slice(0, 400)}`); }
+        else console.log(`✓ CONTROL ${name} stays green on: ${c.why}`);
       }
     }
-    for (const m of MUTANTS) {
+    for (const m of Object.values(MUTANTS)) {
       for (const name of m.races) {
-        PLANT = m.plant;
+        PLANT = plantOf(m);
         const res = await runOne(M, name);
         PLANT = null;
         const hit = res.problems.find((p) => m.want.test(p) && !/^HARNESS/.test(p));
-        if (hit) console.log(`✓ ${name} goes red on: ${m.name}  (${hit.slice(0, 160)})`);
-        else { bad++; console.error(`✗ ${name} stayed green on: ${m.name}  ${js(res.problems).slice(0, 400)}`); }
+        if (hit) console.log(`✓ ${name} goes red on: ${m.why}  (${hit.slice(0, 160)})`);
+        else { bad++; console.error(`✗ ${name} stayed green on: ${m.why}  ${js(res.problems).slice(0, 400)}`); }
       }
     }
-    console.log(bad ? `hunt-equip-race --mutate: ${bad} mutant(s) survived or control(s) red` : `hunt-equip-race --mutate: all ${MUTANTS.length} mutants killed, ${CONTROLS.length} control(s) green`);
+    const n = Object.keys(MUTANTS).length, k = Object.keys(CONTROLS).length;
+    console.log(bad ? `hunt-equip-race --mutate: ${bad} mutant(s) survived or control(s) red` : `hunt-equip-race --mutate: all ${n} mutants killed, ${k} control(s) green`);
     process.exit(bad ? 1 : 0);
   }
   let red = 0; let total = 0;

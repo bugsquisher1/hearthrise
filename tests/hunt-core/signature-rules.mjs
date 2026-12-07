@@ -141,6 +141,7 @@ async function load(root) {
   M.ST = await imp('src/data/statuses.js');
   M.DG = await imp('src/data/danger.js');
   M.RO = await imp('src/data/hunt-roles.js');
+  M.RS = await imp('src/data/rule-subjects.js');
   M.SPAWN = await imp('src/core/hunt-spawn.js');
   M.SE = await imp('src/core/hunt/status-effects.js');
   M.MON = await imp('src/data/monsters.js');
@@ -1606,7 +1607,10 @@ const cases = {
           { action: { type: 'ability', id: 'challenge' }, conditions: [], join: 'and' },
           /* (and strikes with Power Strike, which the Teamster's Mitts read: lane/signatures-batch-4) */
           { action: { type: 'ability', id: 'power_strike' }, conditions: [], join: 'and' },
-          ...P.refBar('muster_barrows')],
+          ...P.refBar('muster_barrows'),
+          /* (and the ranger plays its own default set, Hunter's Mark first, whose marks the Collar reads: written here since a bar holding any
+             move no longer gets the role's set placed, 1175-saved-bar-untouched.sql; the same slots in the same places as before) */
+          ...M.RS.ROLE_RULES.ranger.map((s) => JSON.parse(JSON.stringify(s)))],
         onWindow: (out) => { for (const e of out.events || []) {
           if (e.type === 'status_on' && e.status === 'emboldened') seen.boon++;
           /* (no seat of this four lays a Bleed of its own: every Bleed is the Collar's) */

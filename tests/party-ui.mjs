@@ -638,6 +638,18 @@ async function pureRules(M, base) {
       if (!ok.ok || !srv.calls[0] || srv.calls[0][0] !== want || extra.length || sentArgs.p_slot !== 0) return fn + ' sent ' + JSON.stringify(srv.calls);
       if (loads !== reads) return fn + ' re-read slots [' + loads + '], want [' + reads + ']';
     }
+    /* BRING ALL, ONE PRESS (lane/ux-party-moment, 02-architecture 8b.1 finding 2): one own invite a hero, in order, by the same verb; the first
+       refusal stops it and says what was seated before it */
+    srv.calls.length = 0;
+    srv.reply = { ok: true };
+    const invites = () => srv.calls.filter((c) => c[0] === 'hr_hunt_party_invite_own').map((c) => c[1].p_other_slot).join();
+    const all = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+    if (!all.ok || all.joined.join() !== '1,2,3' || invites() !== '1,2,3') return 'Bring all sent ' + invites() + ' and answered ' + JSON.stringify(all);
+    srv.calls.length = 0;
+    srv.reply = { ok: false, error: 'party_full' };
+    const stop = await M.PI.bringOwnHeroes(acc, c0, [1, 2, 3]);
+    if (stop.ok || stop.joined.length || invites() !== '1') return 'a refused Bring all went on: ' + invites() + ' ' + JSON.stringify(stop);
+    srv.reply = { ok: true };
     /* QA pass 2: while either hero hunts the server seats nobody and answers ok + pending (1051 hr_party_seat_own); the answer must say so,
        and the menu must not toast "joined the party" over a party that does not exist. */
     srv.reply = { ok: true, pending: true, joins: 'Cade' };

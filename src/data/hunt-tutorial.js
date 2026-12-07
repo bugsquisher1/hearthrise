@@ -28,7 +28,8 @@
 //                {other} (another hero's strip slot), {spell} (the rune spell "A spell costs runes" offers),
 //                {shot} (the ammo stack "Nothing to shoot" names)
 //     inWindow   the words once the card shows INSIDE its window (it no longer says "open X")
-//     when       the facts the card needs to be on the hero's way (all of them); unmet = passed by
+//     hooksFirst a Hunts card whose press is on the ground's page and is not Enter (Bring all): its hooks ring before the ground's line
+//     when      the facts the card needs to be on the hero's way (all of them); unmet = passed by
 //     party      a PARTY card, met only by a hero in a party of 2+ whose Level opens its hunt
 //     reactive   a card on its own fact, outside the chain: it is not capped by the guide's Level and the
 //                never-backward walk ranks it beside the chain. Placed right after the first-minute cards it
@@ -149,7 +150,7 @@ export function coachIcon(card, open) {
   return a && a.icon && !open(a.window) ? a.window : null;
 }
 
-const MORE = ['ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced'];
+const MORE = ['ring', 'when', 'hooks', 'inWindow', 'party', 'reactive', 'knowledge', 'gotIt', 'dayOne', 'holdOpen', 'paced', 'hooksFirst'];
 const freeze = (v) => (Array.isArray(v) ? Object.freeze(v.map(freeze)) : v && typeof v === 'object' ? Object.freeze(Object.fromEntries(Object.entries(v).map(([k, x]) => [k, freeze(x)]))) : v);
 /* `next`: the card's action for the hunt summary's Next press (NEXT_ACTION below), only where its title says what happened, not what to do */
 const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title, text, anchor, done: freeze(done),
@@ -402,9 +403,9 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Every hero in one party (played 2026-11-23: done on the first invite, it left two recruits standing in town): it stays, naming the next
      hero outside the party, until none is left, or its Got it. */
   step('party_own', 'Hunt together',
-    'Right-click a hero\'s tab → Invite to party',
-    'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
-      hooks: ['.char-tab[data-slot="{other}"]'] }),
+    'Hunts → Bring all',
+    'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when: [IN_TOWN, { kind: 'level_at', at: HUNT_INDEX[THICKET].band[0] }, { kind: 'own_hero_out' }],
+      inWindow: 'Press Bring all', hooksFirst: true, hooks: ['[data-hs-win="hunts"] [data-hs-act="bring-all"]', '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="{other}"]'] }),
   /* THE RISK PICK, AT THE FIRST PARTY GROUND ON THE SCALE (20 sections 1.2 and 3.1; the Hunts window's Risk row, company-pane.js). Steady is set
      with no press, so the card says so and names the one stance that can die. Passed by until a ground at the recruits' Level is on the scale.
      BACK FROM THE FIRST HUNT ON THE SCALE, ONCE FOR THE ACCOUNT (QA pass 16 B, 12-targets 24.5), when "Risk Steady" has meant something in the
@@ -879,7 +880,9 @@ const FACTS = Object.freeze({
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
   /* a point to tell about: one left, or "Spend as suggested" on (lane/talents-ux, QA pass 18 P2-1); spent: none left with the rule off */
-  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || tl.auto === true),
+  /* A POINT SPENT FOR THE HERO IS SAID IN THE HUNT IT CAME IN, never held over town (02-architecture 8b.1 finding 5: back in town with four
+     heroes, the only card up was "Spent as suggested" and nothing said where to go next) */
+  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || (tl.auto === true && !!f.huntId)),
   talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0 && tl.auto !== true),
   /* THE DANGER SCALE (the `danger` section; `falls` the newest hunt's report). A ground the scale opens on is a DANGER_GROUNDS row */
   /* no `danger` section is the tier path (danger-sections.js: null, none), so a hunt with none is off the scale */
@@ -1157,9 +1160,18 @@ const SAY = Object.freeze({
     const g = riskGround(f);
     return g ? { text: t('coach.risk_pick', { ground: g.name }), textIn: t('coach.risk_pick_in'), ring: { hunt: g.id } } : null;
   },
+  /* BRING THEM IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): the ground page's Bring all, on the ground a party is advised
+     (the Hunts list's own pick when it is a party ground, else the Sewer while the hero's Level is in its band), so the card, the list and
+     the press name one ground. One hero left out reads its own Bring. */
   party_own: (f) => {
-    const o = (outsideParty(f) || []).find((x) => x.name);
-    return o ? { text: t('coach.party_own', { name: o.name }), other: o.slot } : null;
+    const out = (outsideParty(f) || []).filter((x) => x.name);
+    if (!out.length) return null;
+    const lv = f.charLevel, sewer = HUNT_INDEX[SEWER];
+    const g = typeof f.advised === 'string' && Object.hasOwn(HUNT_INDEX, f.advised) && partyGround(f.advised) ? f.advised
+      : sewer && lv >= sewer.band[0] && lv <= sewer.band[1] ? SEWER : null;
+    const bring = out.length > 1 ? t('hunts.party_bring_all') : t('hunts.party_bring', { name: out[0].name });
+    return { text: g ? t('coach.party_own_at', { ground: HUNT_INDEX[g].name, bring }) : t('coach.party_own', { bring }), other: out[0].slot,
+      ...(g ? { ring: { hunt: g } } : {}) };
   },
   /* THE FIRST SEWER HUNT (lane/teach-first-hunt): each beat names the party's own heroes from the server's seats, or is passed by */
   sewer_party: (f) => {

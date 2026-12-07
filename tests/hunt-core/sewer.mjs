@@ -1216,10 +1216,11 @@ const cases = {
     const town = steps.find((s) => s.id === 'save_setup').facts;
     const two = { roster: [{ slot: 0, level: 9, name: 'Corliss', open: true, hunting: false }, { slot: 2, level: 1, name: 'Bree', open: true, hunting: false }], slotsOwned: 2, playLimit: 4 };
     const pair = say(R({ ...town, ...two }));
-    if (!pair || pair.id !== 'party_own' || pair.text !== 'Right-click Bree\'s tab → Invite to party' || !pair.hooks.includes('.char-tab[data-slot="2"]')) return 'the party card reads ' + JSON.stringify(pair && { text: pair.text, hooks: pair.hooks });
+    if (!pair || pair.id !== 'party_own' || pair.text !== 'Hunts → The Sewer → Bring Bree' || !pair.hooks.includes('[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="2"]')) return 'the party card reads ' + JSON.stringify(pair && { text: pair.text, hooks: pair.hooks });
     /* ...and it stands inside All characters, where the recruits arrive "No party" (newcomer audit 2026-12-05, played: with that window open after the
        recruit press no card was up at all, so nothing said where a party is made); its ring stays on the strip's tab, which that window leaves in view */
-    if (M.tut.coachWindow(pair) !== 'characters') return 'Hunt together does not show inside All characters, where the recruits arrive: ' + M.tut.coachWindow(pair);
+    /* ...now inside Hunts, on the ground's one press (lane/ux-party-moment: one Bring all, never a right-click per hero) */
+    if (M.tut.coachWindow(pair) !== 'hunts') return 'Hunt together does not show inside Hunts, where Bring all is: ' + M.tut.coachWindow(pair);
     if ((say(R({ ...town, ...two, partied: true })) || {}).id === 'party_own') return 'a hero who has hunted in a party is asked to make one';
     const up = say(R({ ...town, upgrades: ['bronze_platebody'] }));
     if (!up || up.id !== 'equip_upgrades' || up.text !== 'Bag → Equip upgrades') return 'the upgrade card reads ' + JSON.stringify(up && up.text);
@@ -1520,12 +1521,21 @@ const cases = {
       const said = c && M.tut.cardFor(c, co(seated));
       if (seated.length === 4) { if (c && c.id === 'party_own') return 'the whole company seated, Hunt together is still up'; break; }
       if (!said || said.id !== 'party_own') return 'with ' + seated.join(', ') + ' seated the card is ' + (said && said.id) + ', not Hunt together';
-      const next = /Right-click (\w+)'s tab/.exec(said.text);
-      if (!next || seated.includes(next[1])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
+      /* two or more out: one Bring all (lane/ux-party-moment); one out: that hero's own Bring */
+      const next = /→ Bring (\w+)$/.exec(said.text);
+      const out = ['Tess', 'Lark', 'Bren'].filter((n) => !seated.includes(n));
+      if (!next || (out.length > 1 ? next[1] !== 'all' : next[1] !== out[0])) return 'Hunt together names ' + JSON.stringify(said.text) + ' with ' + seated.join(', ') + ' seated';
       invites.push(next[1]);
-      seated = [...seated, next[1]];
+      seated = out.length > 1 && seated.length === 1 ? [...seated, out[0], out[1]] : [...seated, out[0]];
     }
-    if (invites.join() !== 'Tess,Lark,Bren') return 'the invites named ' + invites.join(', ');
+    if (invites.join() !== 'all,Bren') return 'the invites named ' + invites.join(', ');
+    /* A POINT SPENT FOR THE HERO IS NEVER HELD OVER TOWN (02-architecture 8b.1 finding 5, played: back from the Cellar with three recruits the
+       only card up was "Spent as suggested"): in town Hunt together shows; in the hunt the point came in, the Talent card still says it */
+    const auto = { talents: { points: 4, left: 0, auto: true } };
+    const townAuto = M.tut.currentCard(co(['Brannoc'], auto));
+    if (!townAuto || townAuto.id !== 'party_own') return 'an auto-spent Talent point in town shows ' + (townAuto && townAuto.id) + ', want Hunt together';
+    const huntAuto = M.tut.currentCard(co(['Brannoc'], { ...auto, huntId: 'mill_cellar', huntMs: 60000 }));
+    if (!huntAuto || huntAuto.id !== 'talent_point') return 'in the hunt an auto-spent point shows ' + (huntAuto && huntAuto.id) + ', want the Talent card';
     const four = co(['Brannoc', 'Tess', 'Lark', 'Bren']);
     if (id(four) !== 'go_below') return 'the company of four in town meets ' + id(four) + ', not the Sewer';
     /* TAMSIN FOLLOWS THE PARTY: back from the Sewer, her task is the Rat King, never the lone wolves */
@@ -2291,13 +2301,17 @@ const cases = {
     const a0 = hero(town({ equipment: worn, inventory: kept }), { read: [...KNOWN, 'loot_rules'] });
     const a1 = hero(town({ equipment: worn, inventory: kept, name: 'Wren' }), {}, 1);
     const d5 = card(a0, acct([a0, a1], rows2, 4));
-    if (!d5 || d5.id !== 'party_own' || !d5.text.includes('Wren\'s tab')) return 'two heroes in town show ' + JSON.stringify(d5 && [d5.id, d5.text]) + ', want "Hunt together" naming Wren';
-    if (L.ringPlan(d5, at(null))[0] !== '.char-tab[data-slot="1"]') return 'Hunt together rings ' + L.ringPlan(d5, at(null))[0];
+    if (!d5 || d5.id !== 'party_own' || !d5.text.includes('Bring Wren')) return 'two heroes in town show ' + JSON.stringify(d5 && [d5.id, d5.text]) + ', want "Hunt together" naming Wren';
+    /* the Hunts icon while it is shut; open, the ground page's Bring, then the ground's line (lane/ux-party-moment) */
+    if (L.ringPlan(d5, at(null))[0] !== '.hs-launchers [data-hs-open="hunts"]') return 'Hunt together rings ' + L.ringPlan(d5, at(null))[0];
+    const d5open = L.ringPlan(d5, at('hunts'));
+    if (d5open[0] !== '[data-hs-win="hunts"] [data-hs-act="bring-all"]' || d5open[1] !== '[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="1"]'
+      || d5open[2] !== '[data-hs-win="hunts"] .hw-hunt[data-hunt="millrace_sewer"]') return 'with Hunts open Hunt together rings ' + JSON.stringify(d5open);
     /* ...and the other hero OUT HUNTING is named too (QA pass 16 B: the recruits gathered and left the first hero, out hunting, alone): it
        joins at the next Start (1051's planned seat); once its plan joins this hero (the `company` section's joins), the card is done */
     const a1h = hero(Object.assign(thicket(60000), { name: 'Wren' }), {}, 1);
     const d5h = card(a0, acct([a0, a1h], rows2, 4));
-    if (!d5h || d5h.id !== 'party_own' || !d5h.text.includes('Wren\'s tab')) return 'with the other hero out hunting Hunt together reads ' + JSON.stringify(d5h && [d5h.id, d5h.text]) + ', want it naming Wren';
+    if (!d5h || d5h.id !== 'party_own' || !d5h.text.includes('Bring Wren')) return 'with the other hero out hunting Hunt together reads ' + JSON.stringify(d5h && [d5h.id, d5h.text]) + ', want it naming Wren';
     const a1p = hero(Object.assign(thicket(60000), { name: 'Wren', company: { wear_upgrades: true, if_one_falls: 'all_home', joins: { slot: 0, name: 'Tyler' }, heroes: 2 } }), {}, 1);
     if ((card(a0, acct([a0, a1p], rows2, 4)) || {}).id === 'party_own') return 'Hunt together is up for a hero already planned into this one\'s party';
 
@@ -2314,8 +2328,8 @@ const cases = {
 
 const mutants = [
   /* THE PARTY POINTER WHERE THE RECRUITS ARRIVE (newcomer audit 2026-12-05) */
-  { name: 'Hunt together stays out of All characters, where the recruits arrive', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab', 'characters'),", "  strip: anchor('the character strip (src/app/character-strip.js), another hero\\'s tab'),"]] },
+  { name: 'Hunt together points at a hero tab again, not at Bring all in Hunts', case: 'tutorial-reactive',
+    edits: [['src/data/hunt-tutorial.js', "    'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }", "    'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }"]] },
   /* THE SPELL OFFER IS ONE THE HERO CAN CAST NOW (retention dive 2026-11-20, dead moment E) */
   { name: 'Try a rune spell offers a spell under its unlock or party only', case: 'starter-bars',
     edits: [['src/data/hunt-tutorial.js', 'x.disciplines.includes(f.discipline) && castsNow(x)) : null;', 'x.disciplines.includes(f.discipline)) : null;']] },
@@ -2421,7 +2435,7 @@ const mutants = [
   { name: 'the gold card never comes', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "Number.isSafeInteger(f.slotCost) && f.slotCost > 0 && f.gold >= f.slotCost * SAVING_FROM : null),", "false : null),"]] },
   { name: 'Hunt together walls the coach again', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "'strip', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when:", "'strip', { kind: 'any', of: [{ kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, when:"]] },
+    edits: [['src/data/hunt-tutorial.js', "'hunt_picker', { kind: 'any', asks: true, of: [READ, { kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, gotIt: true, when:", "'hunt_picker', { kind: 'any', of: [{ kind: 'party_gathered' }, { kind: 'party_hunted' }] }, { reactive: true, when:"]] },
   /* THE WHOLE COMPANY, NOT ONE INVITE (lane/first-hour-rewrite, played 2026-11-23: done on the first invite, two recruits stood in town) */
   { name: 'Hunt together is done on the first invite', case: 'first-hour-roads',
     edits: [['src/data/hunt-tutorial.js', "party_gathered: (p, f) => known(outsideParty(f), (o) => o.length === 0 && f.inParty === true),", "party_gathered: (p, f) => f.inParty === true,"]] },

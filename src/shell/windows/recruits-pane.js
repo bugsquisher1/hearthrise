@@ -20,6 +20,7 @@ import { runIntent } from '../intent-words.js';
 import { nameOf } from '../../session/item-sections.js';
 import { recruitsOf } from '../../session/recruit-sections.js';
 import { recruitCompany } from '../../session/recruit-intents.js';
+import { bringOwnHeroes } from '../../session/party-intents.js';
 import { STARTER_PICKS } from '../../data/how-to-play.js';
 
 /* The press's scratch, per viewed hero: a press out, its answer in words, the key kept until the server answers. */
@@ -99,10 +100,18 @@ export function actRecruits(ctx, body, action, repaint) {
     return true;
   }
   if (!sc.key) sc.key = globalThis.crypto.randomUUID();
-  let ans = null;
-  const send = async () => (ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key));
+  let ans = null, seated = null;
+  /* RECRUIT YOUR PARTY MEANS A PARTY (02-architecture 8b.1 finding 1: four heroes stood in town with no party and no next step): once the
+     server has made them, the same press seats each recruit beside the hero who earned them, by the server's own invite intent (bringOwnHeroes).
+     A seat refused leaves the recruits made and says so; the ground page's Bring all does the rest. */
+  const send = async () => {
+    ans = await recruitCompany(ctx.account, x.cs, fields.map((f) => f.value), sc.key);
+    if (ans && ans.ok && ans.heroes.length) seated = await bringOwnHeroes(ctx.account, x.cs, ans.heroes.map((h) => h.slot));
+    return ans;
+  };
+  const names = () => listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4);
   runIntent(sc, repaint, send, t('heroes.recruiting'),
-    () => t('heroes.recruits_done', { names: listWords((ans && ans.ok ? ans.heroes : []).map((h) => h.name).filter(Boolean), 4) }), x.cs).then(() => {
+    () => t(seated && seated.ok && seated.joined.length === ans.heroes.length ? 'heroes.recruits_partied' : 'heroes.recruits_done', { names: names() }), x.cs).then(() => {
     /* a lost answer keeps the key (the retry replays it); an answer, yes or no, ends it */
     if (ans && (ans.ok || ans.answered)) sc.key = null;
     if (ans && !ans.ok && Number.isInteger(ans.index) && fields[ans.index]) fields[ans.index].focus();

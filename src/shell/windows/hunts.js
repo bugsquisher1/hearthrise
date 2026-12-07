@@ -38,10 +38,10 @@ import { bagOf, equipmentOf, blessingsOf } from '../../session/item-sections.js'
 import { wornWeightOf } from '../hunt-ground-facts.js';
 import { levelOf as levelRowOf } from '../../session/character-sections.js';
 import { huntName, partyMembershipOf } from '../../session/party-sections.js';
-import { startPartyHunt, settleTownActivity, inviteOwn, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
+import { startPartyHunt, settleTownActivity, inviteOwn, bringOwnHeroes, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { leaveOrDisband } from '../widgets/party-panel.js';
 import { rows, text, cls, prop, attr, element } from '../../render/paint.js';
-import { whole, sepHtml, withSeps } from '../../render/format.js';
+import { whole, sepHtml, withSeps, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemNameFor, revealInWindow } from '../widgets/bits.js';
 import { glyphSvg } from '../launcher.js';
@@ -429,6 +429,14 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
     const item = el.getAttribute('data-item'), qty = Number(el.getAttribute('data-qty'));
     runIntent(sc, repaint, () => cs.moveStorage(item, qty, 'withdraw'), t('bag.store_taking'),
       () => t('bag.store_took', { n: whole(qty), item: itemNameFor(item, qty) }), cs);
+    return true;
+  }
+  if (action === 'bring-all') {
+    const free = freeHeroes(cs, ctx.peers());
+    if (free.length) {
+      runIntent(sc, repaint, () => bringOwnHeroes(ctx.account, cs, free.map((x) => x.slot)), t('hunts.bringing_all'),
+        () => t('hunts.joined_all', { names: listWords(free.map((x) => x.name), 4) }), cs);
+    }
     return true;
   }
   if (action === 'bring') {

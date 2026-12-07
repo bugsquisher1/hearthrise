@@ -510,6 +510,10 @@ export function ringPlan(card, at) {
     case 'hunt_picker': {
       /* the ground the card enters, or the one its words name (ring.hunt: the first Risk pick); a card naming none rings nothing in the window */
       const hunt = (card.done && card.done.hunt) || g.hunt || null;
+      /* a card whose press is on the ground's page and is not Enter (Hunt together's Bring all): that press first, else the ground's line */
+      if (card.hooksFirst) {
+        return (card.hooks || []).concat(hunt ? [inWin('hunts', '.hw-hunt[data-hunt="' + hunt + '"]'), '[data-hs-win="hunts"]:not(:has([data-hs-act="bring-all"], [data-hs-act="bring"])) .hs-win-head .hs-back'] : []);
+      }
       if (!hunt) return [];
       /* as every hunt card, Enter while the ground is the picked one and on screen; else its line (a phone shows the list first); on a phone
          showing ANOTHER ground's page, the way back to the list (a card's tier press, ring.tier, left with the tiers: lane/retire-tier-chain) */

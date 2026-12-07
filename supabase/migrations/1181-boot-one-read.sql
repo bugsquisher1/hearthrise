@@ -7,10 +7,11 @@
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1127-party-start-leaves-away.sql, whose hr_hunt_party_start it
 --   restates (PINNED in §0), and after every file on its base. Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §5 self-check.
--- EDGE: none (hr-accrue is untouched; pack-edge --hash unmoved). CLIENT (ships with this file): src/session/account-session.js (the
---   boot: the topics joined first, then ONE hr_boot; the return from a hidden page: ONE hr_boot for its heroes), src/session/boot-read.js,
---   src/session/character-session.js (a seeded first read is the push's base; frames before it wait for it), src/session/party-intents.js
---   (a Start's `envelopes`), src/social/* (the snapshot taken, the first join's catch-up skipped when the snapshot came after it).
+-- EDGE: none (hr-accrue is untouched; pack-edge --hash unmoved). CLIENT (ships with this file): src/session/join-read.js and
+--   account-session.js (a reload: the topics joined first, then ONE hr_boot; the read is each hero's push base), src/session/page-away.js
+--   (back from a hidden page: ONE hr_boot for its heroes), src/session/boot-read.js, src/session/character-session.js (frames before a
+--   seeded read wait for it), src/session/party-intents.js (a Start's `envelopes`), src/social/* (the snapshot taken; a join before the
+--   start read asks no catch-up). The client calls hr_boot: this file is applied before the client is pushed.
 --
 -- ── WHY (measured, tools/qa/hunt-wire.local.mjs on the replayed chain, 4-hero party, 2026-12-07) ─────────────────────────────
 -- A reload into town cost 17 API requests in 5 serial levels before the town was interactive (31 until quiet): hr_load slot 0, then the
@@ -24,8 +25,11 @@
 -- §1 hr_hero_seed(p_user, p_slot) -> { env, seeded } INTERNAL (no role executes it). The hero's whole hr_state_of envelope, and the
 --      push's memo (1076 hr_frame_memo) set to EXACTLY that copy: version, key list and section sums as hr_frame_delta computes them on
 --      hr_frame_payload(env). So the next frame on the hero's topic is a delta against what this answer handed the client, never a
---      second whole copy. `seeded` is false (and the memo deleted: the next frame whole, a rebase) when the frame's env would not be
---      this envelope, so a later change to the frame's contents (lane/frame-slim) can only cost a whole frame, never a wrong base.
+--      second whole copy. ONE COPY A VERSION: the memo is written only at a version nobody was handed yet (no memo, or an older one). A
+--      memo already at this version (a frame, or another page's seed) may be another page's base, and two reads of one version differ by
+--      their moment, so the read is then no base (`seeded` false, the memo untouched: that page's first delta asks a whole frame, as
+--      every join did). `seeded` is false too when the frame's env would not be this envelope, so a later change to the frame's contents
+--      (lane/frame-slim) can only cost a whole frame, never a wrong base.
 -- §2 hr_boot(p_slots int[] default '{}', p_view int default null, p_roster boolean default true) -> jsonb, authenticated:
 --      { ok, now, hero_slots, account, heroes: { "<slot>": <hr_load's answer for it> }, seeded: { "<slot>": version }, social? }
 --      heroes   every OWNED slot when p_roster (the characters screen's rows; the roster read that was one hr_load per slot), else only
@@ -57,8 +61,9 @@
 --   instance's commit point frames its members (user, slot) and every writer stamps presence in its body before its commit frames. No
 --   seed holds a memo row while it waits on a presence row, and no writer holds one while it waits on the seed's: no cycle.
 -- hr_boot writes only what its reads always wrote (the 'load' and the social buckets, the presence stamps, the network note) and the
---   caller's own memo rows. A boot racing another boot of the same account: both stamp, then seed in slot order; the later commit's copy
---   is each memo's, and the client that got the earlier copy reads a delta whose base it does not hold (envelope.js E8): one rebase.
+--   caller's own memo rows. Two pages of one account (two tabs, two devices) reading one hero: the memo rows serialise them; the first
+--   seeds a version nobody held, the second finds that version handed and is no base (one copy a version), so no page ever composes a
+--   delta on a copy the server did not compute it against.
 -- THE PARTY START: unchanged locks; the envelopes are reads after its last write, inside its transaction (the same version its frames
 --   carry at the commit, 1126). Idempotency unchanged (hr_intent_replay before the gate; the receipt under the key).
 --
@@ -82,8 +87,10 @@
 -- REVERSIBLE: restate hr_hunt_party_start from 1127-party-start-leaves-away.sql (md5 ea1769db980b3aca69b51658264d9eeb), drop hr_boot (and
 --   its baseline and wall rows) and hr_hero_seed; the client's roster read goes back to hr_load a slot. Nothing a player owns moves.
 -- WIPE: nothing to keep (no table).
--- GUARDS: tests/boot-one-read.mjs (PGlite on the replayed chain: the boot, the seed's delta, the return, the Start), tests/session-core.mjs
---   (the client: one request, no join hello or rebase, frames before the read, the return's one read, the Start's envelopes), §5 below.
+-- GUARDS: §5 below (executed on every replay: the boot, the seed's delta, the heroes-only read, the shapes, the Start's envelopes);
+--   tests/session-core.mjs BOOT-ONE, AWAY-TAB, START-ENV, ACC-6 (the client: one request, the topics first, no join hello or rebase, frames
+--   before the read, the return's one read, the Start's envelopes); tests/chat-social.mjs SNAP-1 (the social side on the snapshot);
+--   tests/write-answers-state.mjs (the Start off the allowlist); tests/play-cap.mjs PC-EMPTY (the roster on the replay's own hr_boot).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PIN ─────────────────────────────────────────────
@@ -116,7 +123,7 @@ end $mig$;
 -- ── §1 THE SEED: A HERO WHOLE, AND ITS PUSH'S BASE SET TO THAT COPY ─────────
 create or replace function public.hr_hero_seed(p_user uuid, p_slot integer)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
-declare v_env jsonb; v_msg jsonb; v_d record;
+declare v_env jsonb; v_msg jsonb; v_d record; v_have bigint; v_keys text;
 begin
   -- BOOT-ONE-READ (1181-boot-one-read.sql): the hero's whole envelope, and its push's memo set to exactly that copy, so the next frame on
   -- its topic is a delta against what this answer gives the client. THE MEMO ROW FIRST, held (made if absent): a frame writer takes the
@@ -128,11 +135,15 @@ begin
       on conflict (user_id, slot) do nothing;
     perform 1 from public.hr_frame_memo m where m.user_id = p_user and m.slot = p_slot for update;
   end if;
+  select m.version, m.keys into v_have, v_keys from public.hr_frame_memo m where m.user_id = p_user and m.slot = p_slot;
   v_env := public.hr_state_of(p_user, p_slot);
   v_msg := public.hr_frame_payload(v_env);
-  -- Only a frame whose env IS this envelope can build on it: anything else (no frame, a payload that trims or adds) leaves no base.
-  if v_msg is null or v_msg->'env' is distinct from v_env then
-    delete from public.hr_frame_memo m where m.user_id = p_user and m.slot = p_slot;
+  -- A COPY AT THIS VERSION WAS ALREADY DELIVERED (a frame, or another page's seed: v_keys is a real memo's): another page may hold it as
+  -- its base, and two copies of one version differ by the moment they were read, so this read is not a base and the memo stays as it is
+  -- (this page's first delta then asks a whole frame, as every join did). A seed writes the memo only at a version nobody was handed.
+  -- Only a frame whose env IS this envelope can build on it either: anything else (no frame, a payload that trims or adds) is no base.
+  if (v_keys <> '' and v_have >= (v_env->>'version')::bigint) or v_msg is null or v_msg->'env' is distinct from v_env then
+    delete from public.hr_frame_memo m where m.user_id = p_user and m.slot = p_slot and m.keys = '';   -- only this read's own placeholder
     return jsonb_build_object('env', v_env, 'seeded', false);
   end if;
   select * into v_d from public.hr_frame_delta(p_user, p_slot, v_msg);
@@ -383,7 +394,8 @@ insert into public.hr_gm_wall_allow (rpc, why) values ('hr_boot', 'its own heroe
 --     hr_load's bucket charged one a hero answered.
 -- (c) ★ THE NEXT FRAME IS A DELTA ON THE SEED: a write to hero 0 sends ONE frame at its commit, a delta whose base is the seeded version,
 --     and the seed's copy with it is exactly the hero's state; CONTROL: with no seed the same write sends it whole.
--- (d) p_roster false answers only the asked hero, no social part; an asked slot with no hero is no_character and is not seeded.
+-- (d) p_roster false answers only the asked hero, no social part; an asked slot with no hero is no_character and is not seeded; ★ a read at a
+--     version already handed is no base and leaves the memo as it was; once the hero moved (no frame sent) the next read is its base.
 -- (e) the shapes: p_slots null, over 6, outside 0..5 or null; p_view outside 0..5; p_roster null: bad_slot, nothing written.
 -- (f) ★ THE START: A0 leads A0, A1 and another account's B0, all here: the answer's `envelopes` are exactly A0 and A1, each hr_state_of
 --     after the Start; B0 is never in it; the receipt under the key carries none, and the same key answers the receipt.
@@ -493,15 +505,29 @@ begin
     if (select m.payload->>'t' from realtime.messages m where m.topic = v_t0 and m.payload->>'t' in ('state', 'delta') limit 1) is distinct from 'state' then
       raise exception 'boot-one-read §5(c): CONTROL: with no seed the write was not framed whole'; end if;
 
-    -- (d)
+    -- (d) the heroes-only read; ★ a version already handed (the seed of (b): another page may hold it) is no base, its memo untouched
+    select * into v_m from public.hr_frame_memo m where m.user_id = c_a and m.slot = 1;
     delete from public.hr_rate_counters where user_id = c_a;
     v := public.hr_boot('{1,3}'::int[], null, false);
     if coalesce(v->>'ok', '') <> 'true' or (select count(*) from jsonb_object_keys(v->'heroes')) <> 2 or v ? 'social'
        or v->'heroes'->'1' is distinct from public.hr_state_of(c_a, 1)
        or v->'heroes'->'3' <> jsonb_build_object('ok', false, 'error', 'no_character', 'slot', 3)
-       or v->'seeded' <> jsonb_build_object('1', (v->'heroes'->'1'->>'version')::bigint)
+       or v->'seeded' <> '{}'::jsonb
        or exists (select 1 from public.hr_frame_memo m where m.user_id = c_a and m.slot = 3) then
       raise exception 'boot-one-read §5(d): the heroes-only read answered %', left((v - 'heroes')::text, 300); end if;
+    if not exists (select 1 from public.hr_frame_memo m where m.user_id = c_a and m.slot = 1 and m.version = v_m.version and m.sums = v_m.sums and m.at = v_m.at) then
+      raise exception 'boot-one-read §5(d): a second read at a version already handed rewrote the memo (another page''s base)'; end if;
+    -- ...and once the hero moved (no frame sent: frames off), the next read IS the base, at the new version
+    update public.hr_tick_config set frame_push = false where id;
+    select ps.version into v_ver from public.player_state ps where ps.user_id = c_a and ps.slot = 1;
+    v2 := public.hr_apply(c_a, 1, v_ver, gen_random_uuid(), jsonb_build_object('gold', 1, 'journal', jsonb_build_object('kind', 'admin', 'intent', 'boot_seed_probe')));
+    set constraints public.hr_frame_at_commit immediate; set constraints public.hr_frame_at_commit deferred;
+    update public.hr_tick_config set frame_push = true where id;
+    delete from public.hr_rate_counters where user_id = c_a;
+    v := public.hr_boot('{1}'::int[], null, false);
+    if v->'seeded' <> jsonb_build_object('1', v_ver + 1) or (v->'heroes'->'1'->>'version')::bigint <> v_ver + 1
+       or (select m.version from public.hr_frame_memo m where m.user_id = c_a and m.slot = 1) <> v_ver + 1 then
+      raise exception 'boot-one-read §5(d): after the hero moved the read was not its base (seeded %, version %)', v->'seeded', v_ver + 1; end if;
 
     -- (e)
     delete from public.hr_rate_counters where user_id = c_a;

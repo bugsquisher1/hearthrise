@@ -971,7 +971,10 @@ label.st-line { cursor: pointer; }
   /* the hero line takes the clocks' row on a phone, smaller; the premium Next level in moves beside the plan */
   .ha-analyzer .ha-hero { grid-area: 2 / 1 / 3 / 2; margin: 0; padding: 0; border: 0; gap: 0 10px; justify-content: start; grid-template-columns: auto auto auto; }
   .ha-big { flex-direction: row; align-items: baseline; gap: 4px; }
+  .ha-analyzer .ha-hero, .ha-analyzer .ha-hero * { line-height: round(var(--t-micro) * 1.1, 1px); }
   .ha-big b { font-size: var(--t-lead); }
+  /* alone (no switch in that row) Next level in shares the hero line's row, so the numbers keep their room (PH-26) */
+  .ha-analyzer.is-alone .ha-clocks { grid-area: 2 / 1 / 3 / -1; }
   .ha-hero-note { grid-column: auto; margin: 0; align-self: center; }
   .ha-analyzer .ha-wait, .ha-analyzer .ha-ended { grid-area: 3 / 1 / 4 / -1; }
   /* the plan shares that row: it is said only while the hunt runs, the other two only before and after */

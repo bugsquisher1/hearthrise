@@ -262,12 +262,10 @@ export const DANGER_GROUNDS = Object.freeze({
   wickstead: ground({ refStep: 80, floorStep: 0, topStep: 145, refKillsHead: 140, coinPm: 18300, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 8, refLevel: 13, monsters: 'formula' }),
   millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
-     hero's first rat took about 14 s of fighting (16.8-18.8 s from Enter on local-world). At 0.4 of the health the first kill lands 8.5-8.8 s
-     from Enter at step 0. The coin and drop rows stay as written at 135 kills a head (rowsKillsHead): each kill pays x135/refKillsHead of them.
-     The band, refKillsHead and coinPm are new-ground.mjs --hold-level's at hpPm 400 (lane/regen-throw, 2026-12-08): the MID four holds 118.7
-     at 995 kills an hour, the LOW four 81, the BIS four 171, the reference hour 1.00 of the wage. The floor 75 is where a hero who never held
-     the Cellar opens (1105-first-hunt-floor.sql), so its first rat stands at step 75 (the EP-3 fixture hero 14.5-16.8 s there, 10.8-12.8 s at
-     step 0). tests/early-pace.mjs EP-1/EP-2/EP-3 pin the pace. hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
+     hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
+     kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
+     MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A hero new to the Cellar opens at its floor (1105; CONFLICTS 2026-12-08). EP-1..3 pin
+     the pace. hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
   mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 113000, rowsKillsHead: 135, hpPm: 400, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS

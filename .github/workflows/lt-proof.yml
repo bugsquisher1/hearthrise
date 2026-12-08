@@ -1,0 +1,75 @@
+name: lt-proof
+
+# PROOF-ONLY (lane/ci-runner-1208, reliability-engineer, 2026-12-08; this branch is never merged). The lane's two CI fixes on
+# GitHub's own runners, one job each, without the 96-job matrix (the release run was queued beside it):
+#   lt-clean  pg17-lt's own load test on the lane's code: the room, a clean sample, the verdicts
+#   lt-plant  the same with --plant=slow-settle: a slow server must read RED on the lag line from a clean sample (exit 1)
+#   pw-setup  .github/actions/playwright-chromium as every browser job runs it: the mirror pick, the seed, the cache upkeep
+on:
+  push:
+    branches: [lane/ci-runner-1208-proof]
+
+jobs:
+  lt-clean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HR_PG_BIN: /usr/lib/postgresql/17/bin
+      HR_PG_MAX_CONNECTIONS: '100'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+      - name: Install PostgreSQL 17
+        uses: ./.github/actions/postgres-17
+      - name: The load test, clean
+        run: node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
+      - name: beta-load --selftest, both halves (the pure verdicts and the audit on PostgreSQL 17)
+        if: ${{ !cancelled() }}
+        run: node tools/beta-load.mjs --selftest
+
+  lt-plant:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      HR_PG_BIN: /usr/lib/postgresql/17/bin
+      HR_PG_MAX_CONNECTIONS: '100'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+      - name: Install PostgreSQL 17
+        uses: ./.github/actions/postgres-17
+      - name: The load test, a slow settle planted (must exit 1, RED on the lag line, a clean sample)
+        run: |
+          rc=0
+          node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --plant=slow-settle --json=beta-load-lt.json || rc=$?
+          echo "beta-load exit $rc"
+          if [ "$rc" -ne 1 ]; then echo "::error::the planted slow settle did not read red (exit $rc, want 1)"; exit 1; fi
+
+  pw-setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install Playwright + Chromium
+        uses: ./.github/actions/playwright-chromium
+      - name: The mirror list apt read, and the pick's own test on Linux
+        run: |
+          cat /etc/apt/apt-mirrors.txt || true
+          node tests/apt-mirror-pick.mjs

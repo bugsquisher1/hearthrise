@@ -54,6 +54,10 @@ export const WORK_TEXT = Object.freeze({
   /* the running job and when it ends (QA pass 9: its count is TRIES, a word no new player reads, so the line names the job, not the tries) */
   job_now: '{name} · Collect in {left}',
   job_due: '{name}: done',
+  /* past the end on this screen's clock, not yet on the server's: Collect waits for the server's word (audit 2026-12-07 part 2) */
+  job_finishing: '{name}: finishing',
+  job_wait_left: 'Not done yet · {left} left',
+  job_wait_server: 'Finishing · Collect in a moment',
   job_none: 'No job running',
   job_collect: 'Collect',
   job_stop: 'Stop',

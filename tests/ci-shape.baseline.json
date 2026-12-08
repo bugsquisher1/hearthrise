@@ -949,6 +949,8 @@
     "node tests/utc-midnight-shards.mjs": "client-guards",
     "node tests/weapon-glow-draw.mjs": "client-guards",
     "node tests/weapon-glow.mjs": "client-guards",
+    "node tests/work-job-ready.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate": "client-guards",
     "node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs --nightly-gate": "client-guards",

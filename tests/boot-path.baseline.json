@@ -620,6 +620,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136233,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "lane/work-discovery: the first hour's town-work cards (Send one to cook, Cook food, Back to your party) and the named Work button with its Town menu line, on the coach and launcher modules every town loads"
       }
     ],
     "town": [
@@ -1902,6 +1910,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 831118,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/work-discovery: the first hour's town-work cards (Send one to cook, Cook food, Back to your party) and the named Work button with its Town menu line, on the coach and launcher modules every town loads"
       }
     ]
   }

@@ -75,7 +75,8 @@ function groupHtml(ctx, e, open, ring, menu, too = []) {
     + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + '</button>'
     + (shown ? '<div class="hs-launch-menu" role="menu" aria-label="' + esc(g.label) + '"><p class="hs-launch-menu-h" aria-hidden="true">' + esc(g.label) + '</p>'
       + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('')
-      + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false)).join('')
+      /* a second door (data-hs-too, launcher-menu.js actMenu): the row's own icon stays the one each guard counts as the way to it */
+      + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false).replace(' data-hs-open=', ' data-hs-too=')).join('')
       + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
     + '</span>';
 }

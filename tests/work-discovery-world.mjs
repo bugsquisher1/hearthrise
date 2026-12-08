@@ -96,11 +96,14 @@ try {
   if (shots) await page.locator('.hs-launchers').screenshot({ path: resolvePath(shots, 'icon-row.png') });
   await page.click('[data-hs-group="town"]');
   await settle(800);
-  const inTown = await page.evaluate(() => [...document.querySelectorAll('.hs-launch-menu [data-hs-open="skills-trade"]')].map((b) => b.innerText.trim()));
+  const inTown = await page.evaluate(() => [...document.querySelectorAll('.hs-launch-menu [data-hs-too="skills-trade"]')].map((b) => b.innerText.trim()));
   await p.shot('town-menu-work');
-  await page.keyboard.press('Escape');
+  await page.click('.hs-launch-menu [data-hs-too="skills-trade"]').catch(() => {});
+  await settle(1500);
+  const opened = await page.evaluate(() => !!document.querySelector('[data-hs-win="skills-trade"]')?.getClientRects().length);
+  for (const b of await page.$$('[data-hs-win="skills-trade"] .hs-win-close, [data-hs-win="skills-trade"] [data-hs-close]')) await b.click().catch(() => {});
   await settle(800);
-  step('WD-1 the Work button reads Work and the Town menu lists it', named === 'Work' && inTown.some((x) => /^Work/.test(x)), JSON.stringify({ named, inTown }));
+  step('WD-1 the Work button reads Work, and the Town menu lists Work and opens it', named === 'Work' && inTown.some((x) => /^Work/.test(x)) && opened, JSON.stringify({ named, inTown, opened }));
 
   await page.click('[data-hs-act="rule-hunt-on"]');
   await settle(3000);

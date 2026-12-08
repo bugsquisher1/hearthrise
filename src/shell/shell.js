@@ -240,8 +240,9 @@ export function mountShell(root, o) {
      that grows after it was placed (a new line on a display tick, a late stylesheet) would grow DOWN
      over the bar's buttons (v0.2.24 run 39670839568: "No thanks" took the Fight settings press).
      Every size change of a widget or of the box it docks in re-places the widgets. */
-  /* Placing resizes widgets (a squeeze, a room cap): a notification for a size this pass set never re-runs it, or the pass looped
-     (lane/layout-loop: the analyzer open, waiting under a docked window). settle() records every watched box after each pass. */
+  /* Placing resizes widgets (a squeeze, a room cap), and a pass run inside the observer's callback re-fired it ("ResizeObserver loop
+     completed with undelivered notifications"; lane/layout-loop: the analyzer open, waiting under a docked window). Notifications are
+     coalesced to one pass a frame, which runs again until the sizes settle but never twice at sizes its own passes made (a cycle). */
   const sized = host.ResizeObserver ? settledObserver(host, () => placeWidgets()) : null;
   if (sized) { sized.ro.observe(worldHud); sized.ro.observe(screenHud); }
   function placeWidgets() {
@@ -295,7 +296,6 @@ export function mountShell(root, o) {
     clearPlates();
     roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)
     publishInset();
-    if (sized) sized.ro.settle();
   }
 
   /* --coach-room per host: its foot to the bar's top (or the World's foot), the phone's cap on the card. Where card and alert
@@ -600,11 +600,20 @@ export function mountShell(root, o) {
 }
 
 function settledObserver(host, pass) {
-  const els = new Set(), seen = new WeakMap(), size = (e) => e.offsetWidth + 'x' + e.offsetHeight;
-  const ro = new host.ResizeObserver((entries) => { if (entries.some((n) => seen.get(n.target) !== size(n.target))) pass(); });
-  return { watched: new WeakSet(), ro: {
-    observe(el, o) { els.add(el); ro.observe(el, o); },
-    settle() { for (const e of els) if (e.isConnected) seen.set(e, size(e)); else { els.delete(e); ro.unobserve(e); } },
-    disconnect() { els.clear(); ro.disconnect(); },
-  } };
+  const els = new Set(), made = new Set(), raf = host.requestAnimationFrame ? (f) => host.requestAnimationFrame(f) : (f) => host.setTimeout(f, 16);
+  const sig = () => Array.from(els, (e) => e.offsetWidth + 'x' + e.offsetHeight).join();
+  let due = false, off = false, after = '';
+  const run = () => {
+    due = false;
+    if (off) return;
+    for (const e of els) if (!e.isConnected) { els.delete(e); ro.unobserve(e); }
+    const now = sig();
+    if (now !== after) made.clear();   // a change from outside: a new layout to settle
+    if (made.has(now)) return;
+    made.add(now);
+    pass();
+    after = sig();
+  };
+  const ro = new host.ResizeObserver(() => { if (!due) { due = true; raf(run); } });
+  return { watched: new WeakSet(), ro: { observe(el, o) { els.add(el); ro.observe(el, o); }, disconnect() { off = true; els.clear(); ro.disconnect(); } } };
 }

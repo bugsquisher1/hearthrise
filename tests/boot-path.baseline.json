@@ -620,6 +620,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136246,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "live audit 2026-12-07 fixes on the boot path: click-shield (double-click never falls through a closing window), residue scene (Home survives a reload), place-bound windows, Training Buy and Works gift confirms"
       }
     ],
     "town": [
@@ -1902,6 +1910,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 831281,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "live audit 2026-12-07 fixes on the boot path: click-shield (double-click never falls through a closing window), residue scene (Home survives a reload), place-bound windows, Training Buy and Works gift confirms"
       }
     ]
   }

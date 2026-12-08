@@ -10,10 +10,10 @@
 // ============================================================
 
 export const BUILD = Object.freeze({
-  version:   '0.3.4',   // semver: patch per release, minor per milestone, 1.0.0 = full release
-  cache:     '0.3.4',   // = version: the ?v= on asset URLs built at run time
+  version:   '0.3.5',   // semver: patch per release, minor per milestone, 1.0.0 = full release
+  cache:     '0.3.5',   // = version: the ?v= on asset URLs built at run time
   channel:   'beta',                // 'dev' | 'beta' | 'live'
-  date: '2026-12-07',         // build date
+  date: '2026-12-08',         // build date
   // Set this to your latest commit SHA after each push if you want
   // bug reports to include it. Optional.
   commit:    null,

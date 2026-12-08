@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "37f90f5467fda106",
+ "authored": "86050b7c0d7df798",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 769,
-  "typed": 22321,
-  "files": 277,
+  "bindings": 772,
+  "typed": 22329,
+  "files": 278,
   "lever": 303,
-  "notLever": 466,
+  "notLever": 469,
   "unclaimed": 0
  },
  "problems": [],
@@ -5019,7 +5019,7 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs"
     ],
-    "mentionCount": 19,
+    "mentionCount": 20,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -5314,6 +5314,7 @@
     ],
     "mentions": [
      "tests/_alpha-windows.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5321,7 +5322,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5387,6 +5388,7 @@
     ],
     "mentions": [
      "tests/_alpha-windows.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5394,7 +5396,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5455,6 +5457,7 @@
     ],
     "mentions": [
      "tests/_alpha-windows.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5462,7 +5465,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5529,6 +5532,7 @@
     ],
     "mentions": [
      "tests/_alpha-windows.mjs",
+     "tests/alpha-windows-work.mjs",
      "tests/hunt-core/amount.mjs",
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
@@ -5536,7 +5540,7 @@
      "tests/kill-daily-credit.mjs",
      "tests/trade-jobs.mjs"
     ],
-    "mentionCount": 7,
+    "mentionCount": 8,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6254,7 +6258,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 118,
+    "mentionCount": 119,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6640,7 +6644,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 117,
+    "mentionCount": 118,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6719,9 +6723,9 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs",
      "tests/hunt-core/pull-cycle.mjs",
-     "tests/hunt-core/world-state.mjs"
+     "tests/hunt-core/way-in-play.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6995,7 +6999,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 59,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7083,7 +7087,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 59,
+    "mentionCount": 60,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7242,9 +7246,9 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs",
      "tests/hunt-core/pull-cycle.mjs",
-     "tests/hunt-core/world-state.mjs"
+     "tests/hunt-core/way-in-play.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7297,9 +7301,9 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs",
      "tests/hunt-core/pull-cycle.mjs",
-     "tests/hunt-core/world-state.mjs"
+     "tests/hunt-core/way-in-play.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -8506,7 +8510,7 @@
     {
      "file": "src/data/danger.js",
      "line": 154,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });",
      "binding": "POWER"
     }
    ],
@@ -9340,7 +9344,7 @@
     {
      "file": "src/data/danger.js",
      "line": 154,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });",
      "binding": "POWER"
     }
    ],
@@ -9417,7 +9421,7 @@
     {
      "file": "src/data/danger.js",
      "line": 154,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });",
      "binding": "POWER"
     }
    ],
@@ -9494,7 +9498,7 @@
     {
      "file": "src/data/danger.js",
      "line": 154,
-     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });",
+     "text": "export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });",
      "binding": "POWER"
     }
    ],
@@ -10260,7 +10264,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 117,
+    "mentionCount": 118,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10330,7 +10334,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 117,
+    "mentionCount": 118,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10444,7 +10448,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 117,
+    "mentionCount": 118,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10563,7 +10567,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 117,
+    "mentionCount": 118,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10920,7 +10924,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 73,
+    "mentionCount": 76,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13317,7 +13321,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 28,
+    "mentionCount": 29,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14283,9 +14287,9 @@
      "tests/hunt-core/grid.mjs",
      "tests/hunt-core/leash.mjs",
      "tests/hunt-core/pull-cycle.mjs",
-     "tests/hunt-core/world-state.mjs"
+     "tests/hunt-core/way-in-play.mjs"
     ],
-    "mentionCount": 10,
+    "mentionCount": 11,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14505,7 +14509,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 73,
+    "mentionCount": 76,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17421,6 +17425,10 @@
   }
  ],
  "notLevers": [
+  {
+   "at": "src/data/keep-going.js#KEEP_GOING",
+   "why": "the Keep going switch rule: minHuntMin is the shortest same-ground hunt that may go out again (a loop guard, so an end that recurs at once falls back), not an economy or pace dial; the hunt length itself is the hunting day"
+  },
   {
    "at": "src/core/imbue.js#leechPay",
    "why": "the Leech carry clamp: a remainder in thousandths of one HP or mana, 0 to 999, the arithmetic of the permille carry (21 D-18); the lever is src/data/imbue-rules.js leech.pm"

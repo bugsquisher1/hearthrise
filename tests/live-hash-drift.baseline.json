@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-08",
-  "replay_ms": 5774,
+  "replay_ms": 6918,
   "counts": {
-    "tracked_names": 1295,
-    "entries": 1094
+    "tracked_names": 1303,
+    "entries": 1102
   },
   "functions": [
     {
@@ -2881,7 +2881,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "9e85f912f00416cec98c768ea5816795",
@@ -4925,13 +4926,15 @@
       "sig": "hr_company_line_set(p_line text, p_value text, p_idem uuid)",
       "name": "hr_company_line_set",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1051-company-start.sql",
         "1111-party-home-together.sql",
-        "1130-lever-sweep.sql"
+        "1130-lever-sweep.sql",
+        "1186-keep-going.sql"
       ],
       "live": {
         "md5": "5e4a49da47bf92339a41130687879c6e",
@@ -4940,11 +4943,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5e4a49da47bf92339a41130687879c6e",
-        "norm_len": 2875,
+        "md5": "32ec24cb0cf60eeca392516d5875d795",
+        "norm_len": 3436,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1051-company-start.sql, 1111-party-home-together.sql, 1130-lever-sweep.sql, 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_company_seat_pending(p_uid uuid, p_slot integer)",
@@ -4972,10 +4976,12 @@
       "sig": "hr_company_view(p_user uuid, p_slot integer)",
       "name": "hr_company_view",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
-        "1051-company-start.sql"
+        "1051-company-start.sql",
+        "1186-keep-going.sql"
       ],
       "live": {
         "md5": "de62b61c676e8a323f0782ba3d04996a",
@@ -4984,11 +4990,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "de62b61c676e8a323f0782ba3d04996a",
-        "norm_len": 1480,
+        "md5": "decbf47ce1a1cdaac9dc7b514d582637",
+        "norm_len": 1662,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1051-company-start.sql, 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_company_wear_apply(p_uid uuid, p_slots integer[], p_lines jsonb, p_idem uuid)",
@@ -5382,11 +5389,13 @@
       "sig": "hr_danger_hours_for(p_level integer)",
       "name": "hr_danger_hours_for",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1055-danger-scale-danger-catalogue.generated.sql",
-        "1061-danger-grounds-danger-catalogue.generated.sql"
+        "1061-danger-grounds-danger-catalogue.generated.sql",
+        "1189-levers-cellar-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "bec058a6f511c572aee2636867c3efc0",
@@ -5395,22 +5404,25 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "bec058a6f511c572aee2636867c3efc0",
-        "norm_len": 1054,
+        "md5": "c191b8071b85409fe75a935cba49b5ca",
+        "norm_len": 1053,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1189-levers-cellar-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_level_xp_max(p_level integer)",
       "name": "hr_danger_level_xp_max",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
         "1055-danger-scale-danger-catalogue.generated.sql",
-        "1061-danger-grounds-danger-catalogue.generated.sql"
+        "1061-danger-grounds-danger-catalogue.generated.sql",
+        "1189-levers-cellar-danger-catalogue.generated.sql"
       ],
       "live": {
         "md5": "8019684ea5bfe00ce679717480d034d1",
@@ -5419,11 +5431,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "8019684ea5bfe00ce679717480d034d1",
-        "norm_len": 758,
+        "md5": "d03903a08dae79e9844c514dae077974",
+        "norm_len": 757,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1055-danger-scale-danger-catalogue.generated.sql, 1061-danger-grounds-danger-catalogue.generated.sql, 1189-levers-cellar-danger-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1189-levers-cellar-danger-catalogue.generated.sql."
     },
     {
       "sig": "hr_danger_of(p_instance uuid)",
@@ -6782,7 +6795,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c1d44eb833a22c017176ee5cdcdcd26b",
@@ -6807,7 +6821,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "7b7cc84f1e968577e782020ad3d0449c",
@@ -6832,7 +6847,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "53d428bc12d9f0c365881c60372c2ff7",
@@ -6858,7 +6874,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1167-flame-plan-cache.sql"
+        "1167-flame-plan-cache.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e15af9c066ce618542385623e4c43b66",
@@ -6867,11 +6884,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e15af9c066ce618542385623e4c43b66",
-        "norm_len": 459,
+        "md5": "5ce3053307ff235eb98bdc277e50f86e",
+        "norm_len": 363,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1167-flame-plan-cache.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_flame_fuel_cap(p_hunt text, p_item text, p_kills bigint)",
@@ -6907,7 +6925,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1167-flame-plan-cache.sql"
+        "1167-flame-plan-cache.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "5ac4cee76ef891d561fd213779f14155",
@@ -6916,11 +6935,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5ac4cee76ef891d561fd213779f14155",
-        "norm_len": 389,
+        "md5": "a010e70c47173f62819ec1ad403e29d8",
+        "norm_len": 293,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1167-flame-plan-cache.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_flame_luck_pm(p_height bigint)",
@@ -6934,7 +6954,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1167-flame-plan-cache.sql"
+        "1167-flame-plan-cache.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "95c6c7de54a63c5ad62efadf82d1d96b",
@@ -6943,11 +6964,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "95c6c7de54a63c5ad62efadf82d1d96b",
-        "norm_len": 444,
+        "md5": "982bd6c50137da2c11b7d469ff194557",
+        "norm_len": 348,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1167-flame-plan-cache.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_flame_net(p_m jsonb)",
@@ -6982,7 +7004,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1167-flame-plan-cache.sql"
+        "1167-flame-plan-cache.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a39fdab95f2ffec65e26bc4440187c19",
@@ -6991,11 +7014,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "a39fdab95f2ffec65e26bc4440187c19",
-        "norm_len": 381,
+        "md5": "af06fb09362b32370906127468fde548",
+        "norm_len": 285,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1167-flame-plan-cache.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_flame_session_freeze()",
@@ -7054,7 +7078,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c26d94e65892c8a8ee421ee8a922527e",
@@ -7152,7 +7177,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3b0dc084a1b9dcaa058656c302402b52",
@@ -7195,11 +7221,13 @@
       "sig": "hr_flame_walk(p_height bigint, p_points bigint, p_carry bigint, p_spans jsonb, p_drops jsonb, p_keep_pm integer, p_tops jsonb)",
       "name": "hr_flame_walk",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c171d3c28da1468a6ad2476f39fff49a",
@@ -7224,7 +7252,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "a1539f6cc4a256f1ab88ea1b9b6e8735",
@@ -8334,6 +8363,7 @@
       "sig": "hr_gold_estimate_view(p_user uuid, p_slot integer)",
       "name": "hr_gold_estimate_view",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -9212,7 +9242,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e5449a2fd58df6bb7bb9ef35644ae627",
@@ -9370,6 +9401,7 @@
       "sig": "hr_hero_plan_set(p_slot integer, p_hunt text, p_idem uuid)",
       "name": "hr_hero_plan_set",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -9726,6 +9758,7 @@
         "restate"
       ],
       "touched_by": [
+        "1186-keep-going.sql",
         "2027-04-25-hunt-itinerary.sql"
       ],
       "live": {
@@ -9735,11 +9768,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "6a645065e695ec8c19cc2b72a6b6a5e7",
-        "norm_len": 748,
+        "md5": "2342d7e0564f69f5526e7c24ca443059",
+        "norm_len": 1461,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_hunt_ammo_use()",
@@ -12079,10 +12113,12 @@
       "sig": "hr_hunt_resume(p_user uuid, p_slot integer, p_session uuid, p_end text, p_ev0 bigint)",
       "name": "hr_hunt_resume",
       "tracked_by": [
+        "chain",
         "pin",
         "restate"
       ],
       "touched_by": [
+        "1186-keep-going.sql",
         "2027-04-24-bench-resume.sql",
         "2027-04-25-hunt-itinerary.sql"
       ],
@@ -12093,11 +12129,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "912c123f21f1a37e1cfe0dcd9df143d0",
-        "norm_len": 5302,
+        "md5": "0ac9be668cf0fe92a571ea63243a9558",
+        "norm_len": 6026,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_hunt_risk_set(p_slot integer, p_risk text, p_idem uuid)",
@@ -13172,7 +13209,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1142-temper-armed.sql"
+        "1142-temper-armed.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "01e3671b86b40cd33e4ee43fbbaa354a",
@@ -13181,11 +13219,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "01e3671b86b40cd33e4ee43fbbaa354a",
-        "norm_len": 418,
+        "md5": "aae8df5dbf34e3dd46c0faa470711f09",
+        "norm_len": 322,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1142-temper-armed.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_imbue_life_ms(p_quality text)",
@@ -13197,7 +13236,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "3405f3ff59433bed8625b45f8257f645",
@@ -13216,11 +13256,13 @@
       "sig": "hr_imbue_wearable(p_band integer, p_level integer)",
       "name": "hr_imbue_wearable",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "c854f7b081255f5db961ee1c57d11396",
@@ -13495,6 +13537,120 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_keep_going_done(p_uid uuid, p_slot integer, p_session uuid, p_done jsonb)",
+      "name": "hr_keep_going_done",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "0075d528e0f65476b903ef324ff487fd",
+        "norm_len": 520,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_keep_going_fall_back(p_uid uuid, p_slot integer, p_session uuid, p_end text, p_why text)",
+      "name": "hr_keep_going_fall_back",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "6e5fdbbd585533b8478d2944ffcbdb34",
+        "norm_len": 776,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_keep_going_ground(p_uid uuid, p_slot integer, p_hunt text)",
+      "name": "hr_keep_going_ground",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "e59bc138aac5e1da9103308d817c4c42",
+        "norm_len": 4134,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_keep_going_holds(p_user uuid, p_slot integer, p_session uuid, p_end text)",
+      "name": "hr_keep_going_holds",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "d5604f46030ab5bccb53253636b951e0",
+        "norm_len": 602,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_keep_going_int(p_v jsonb)",
+      "name": "hr_keep_going_int",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b5b4567bc0af3a6cfe547382a8d570ca",
+        "norm_len": 420,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_keep_going_press(p_uid uuid)",
+      "name": "hr_keep_going_press",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "b5a6c8cf7467dda12b02571a3aeb5ca7",
+        "norm_len": 9147,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_key_ring_gate()",
@@ -17072,7 +17228,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "42b56d87d59e23c7d67814f036f42779",
@@ -17097,7 +17254,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "b18e1f954d8cc0deeb5c477bd0f961af",
@@ -18273,6 +18431,44 @@
         "source": "computed-from-replay"
       },
       "agree": true
+    },
+    {
+      "sig": "hr_road_next(p_hunt text, p_pick jsonb, p_levels integer[], p_pays jsonb)",
+      "name": "hr_road_next",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "601dc90cc7ab0fe4871f2618894fdb69",
+        "norm_len": 1377,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
+    },
+    {
+      "sig": "hr_road_pick(p_levels integer[], p_size integer, p_pays jsonb)",
+      "name": "hr_road_pick",
+      "tracked_by": [
+        "pin",
+        "restate"
+      ],
+      "touched_by": [
+        "1186-keep-going.sql"
+      ],
+      "live": null,
+      "replay": {
+        "md5": "63af39d1f0234fb3e4a19ba012c4b6a3",
+        "norm_len": 4086,
+        "source": "computed-from-replay"
+      },
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1186-keep-going.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1186-keep-going.sql."
     },
     {
       "sig": "hr_role_rank(p_role text)",
@@ -20903,11 +21099,13 @@
       "sig": "hr_temper_kit_at(p_item_level integer)",
       "name": "hr_temper_kit_at",
       "tracked_by": [
+        "chain",
         "restate"
       ],
       "touched_by": [
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "aab2ddfb91162448d4c6f74c4aa83159",
@@ -20958,7 +21156,8 @@
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
         "1138-pity-margin-flame-temper-catalogue.generated.sql",
-        "1142-temper-armed.sql"
+        "1142-temper-armed.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "e4f03618494ff7662cf43e174a58ef86",
@@ -20967,11 +21166,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "e4f03618494ff7662cf43e174a58ef86",
-        "norm_len": 386,
+        "md5": "d72452d981ef3058f860f3cdf4b238f8",
+        "norm_len": 290,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.3.6 release by 1063-flame-temper-catalogue.generated.sql, 1069-gear-phase-b-flame-temper-catalogue.generated.sql, 1138-pity-margin-flame-temper-catalogue.generated.sql, 1142-temper-armed.sql, 1187-levers-flame-fuel-ref-catalogue.generated.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1187-levers-flame-fuel-ref-catalogue.generated.sql."
     },
     {
       "sig": "hr_temper_rank_mh(p_slot text, p_rank integer)",
@@ -20983,7 +21183,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "d75be12afe7d5f9642284b75f420762c",
@@ -21008,7 +21209,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "6d4bcf12a4283a3069104280b701ead1",
@@ -21057,7 +21259,8 @@
       "touched_by": [
         "1063-flame-temper-catalogue.generated.sql",
         "1069-gear-phase-b-flame-temper-catalogue.generated.sql",
-        "1138-pity-margin-flame-temper-catalogue.generated.sql"
+        "1138-pity-margin-flame-temper-catalogue.generated.sql",
+        "1187-levers-flame-fuel-ref-catalogue.generated.sql"
       ],
       "live": {
         "md5": "ab7253bea0d9553236c11bea3340edba",

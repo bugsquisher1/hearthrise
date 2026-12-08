@@ -973,6 +973,11 @@
         "bytes": 3749541,
         "on": "2026-12-07",
         "why": "lane/combat-fixes-1207: movement.js wayRound (a melee leader's way in round the monsters standing, never a longer detour than the blocked side-step's) and its pull-cycle.js call"
+      },
+      {
+        "bytes": 3751082,
+        "on": "2026-12-08",
+        "why": "set/v0.3.6 merge: regen-throw's three raises (levers hpPm dial +679 B, danger openStep +618 B, payRefOf/PAY.openGap +34 B) lost to the baseline merge, plus keep-going/levers data rows in src/data the engine imports"
       }
     ]
   }

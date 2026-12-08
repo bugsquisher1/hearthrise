@@ -636,6 +636,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136734,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "set/v0.3.6 merge: the lanes' own raises lost to the baseline merge (keep-going's Keep going switch and words, work-bugs/work-discovery's Work steps and town menu line, audit-ui-1208's click-shield and coach card, regen-throw's openStep price range in hunt-go.js); about 1.7 KB gzip to town, 0.1 KB to sign-in"
       }
     ],
     "town": [
@@ -1950,6 +1958,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "lane/layout-loop: shell.js settledObserver (one rAF layout pass, cycle guard) and idempotent widget stacking end the HUD ResizeObserver loop"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 839680,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "set/v0.3.6 merge: the lanes' own raises lost to the baseline merge (keep-going's Keep going switch and words, work-bugs/work-discovery's Work steps and town menu line, audit-ui-1208's click-shield and coach card, regen-throw's openStep price range in hunt-go.js); about 1.7 KB gzip to town, 0.1 KB to sign-in"
       }
     ]
   }

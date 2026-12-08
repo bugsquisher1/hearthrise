@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-stead-b": {
+   "slots_n": 16,
+   "job": "b8dd27f9-d33a-4257-86b5-f3bf8085edfb",
+   "object": "b49c3f13-2207-4b3c-ac81-92aacc581cab",
+   "styles": [
+    "../../world/stead/wk_hen_coop.png",
+    "../../world/stead/wk_scarecrow.png",
+    "../../world/stead/wk_well_head.png"
+   ],
+   "ids": [
+    "wk_pumpkin_pile",
+    "wk_feed_trough",
+    "wk_grain_sacks_cart",
+    "wk_hoe_rake",
+    "wk_duck_pond_reeds"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1807,
+   "balance_after_submit": 1807,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  },
+  "d7-ford-a": {
+   "slots_n": 16,
+   "job": "25e56fd0-5512-4b15-aeb7-f84456a9f485",
+   "object": "a81934f4-f356-4b10-b48f-250147a59c07",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "hf_ferry_bell",
+    "hf_toll_table",
+    "hf_rope_post",
+    "hf_washed_cart",
+    "hf_fish_weir"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1807,
+   "balance_after_submit": 1807,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-ford-b": {
+   "slots_n": 16,
+   "job": "b7a6f9b2-ff4e-4219-b312-2dbc96e16099",
+   "object": "1dbf165d-c598-4dcb-9e3a-d6bbd9c79f12",
+   "styles": [
+    "../../world/ford/hf_toll_stone.png",
+    "../../world/ford/hf_ford_marker.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "hf_soldier_pack_bank",
+    "hf_boot_prints_mud",
+    "hf_stone_cairn_marker",
+    "hf_driftwood_pile",
+    "hf_shield_in_shallows"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1807,
+   "balance_after_submit": 1807,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-slake-c": {
+   "slots_n": 16,
+   "job": "813c0645-cc59-4328-8147-20a8c27bccdb",
+   "object": "fb329806-b585-4552-893d-377950f27b8e",
+   "styles": [
+    "../../world/slake/mr_drowned_pikes.png",
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "sl_heron_bones",
+    "sl_rotten_jetty",
+    "sl_lantern_post_marsh",
+    "sl_bog_cotton",
+    "sl_sunk_wagon_wheel"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1807,
+   "balance_after_submit": 1807,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1762
+}

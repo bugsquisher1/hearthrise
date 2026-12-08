@@ -20,7 +20,7 @@
 // ci-step: in-page-57 | Phone touch, mutants shard 2 of 2 (play.html)
 // ci-run: node tools/mutant-gate.mjs node tests/phone-touch.mjs --mutate --shard=2/2
 //
-// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
+// mutant-anchors: src/styles/character.css src/render/format.js src/shell/widgets/vitals-hub.js src/shell/windows/inventory/grid.js src/shell/windows/hunts.js src/shell/window-head.js src/app/hero-create.js src/shell/context-menu.js src/styles/market.css src/shell/launcher-coach.js src/shell/coach-rest.js src/shell/widgets/party-panel.js src/shell/windows/item-tip.js src/shell/windows/party.js src/shell/windows/storage.js src/styles/hunt.css src/styles/windows.css src/styles/shell.css src/styles/app.css src/shell/shell.js src/shell/shell-hud.js play.html src/shell/windows/configure-action.js src/shell/action-facts.js src/data/text/bar.js src/shell/widgets/hunt-topbar.js src/shell/widgets/analyzer.js src/shell/windows/settings.js src/data/hud-widgets.js src/shell/windows/characters.js src/shell/widgets/action-bar.js src/shell/launcher-names.js src/shell/off-why.js src/shell/windows/tally.js src/shell/windows/shop.js src/app/world-pane.js src/app/sign-in.js src/app/boot.js src/net/connection.js src/shell/windows/boss-hall-pane.js src/shell/windows/inventory/index.js src/shell/hud-room.js src/shell/windows/work.js src/shell/settings-model.js src/data/text/heroes.js
 // mutant-writes-tree: no — page mutants are served overrides
 // mutant-rule-functions: townPick shopAnswer characterTabs huntBag townBarWords huntsWholeRows bagReach configureFits analyzerToggles analyzerOverTown portrait settingsTouch tallEnough bagByTouch coachFits coachOffFight barFits desktopBar staminaBuy coachSheet coachSheetHunting gotItRests huntBarApart fourTabs huntBarWords seatsInView cardComesBack partyActs tappedItem createDoor heroDoor groundPage groundBackHunting detailsTabs wordsFit partyFolds barPresses weighhouse sorts partyInvite menuSending inviteToast sheetWords mouseWordsAndTargets stripReach inviteByPress slotPage chatFoot touchMeaning touchHunt alertStack townCard waitWords leaveWords doorRule hallDoor barBesideSheet keylessScreen workFirstPress workOffPress placeholdersFit placeholdersInTown rules
 // mutant-runner-functions: main
@@ -79,8 +79,8 @@
 //   PH-11 THE STRIP (667x375, 844x390, 922x423): "Heroes" a 40 px press clear of the icon row, every icon on screen and
 //         at least 40 px wide, a shown hero tab at least 44 px wide and clear of the row, the strip no taller than 40 px;
 //         its sheet names every window the top bar reaches, its groups' too (each >= 44 px, each opens its window; the bar's
-//         groups, 2026-11-16) and holds Character list and Sign out in
-//         reach. In a hunt (844x390, 922x423: no place in the strip, so the words would have its room) none of them stands there
+//         groups, 2026-11-16); the Menu holds Character list and Sign out in reach (8b.4, lane/ux-first-screen-2: no account word
+//         stands in the strip). In a hunt (844x390, 922x423: no place in the strip, so the words would have its room) none of them stands there
 //         either. At 1440x900 the strip keeps its three words, the chips stay, none of the phone's routes show
 //   PH-12 INVITE WITHOUT A LONG PRESS (the same sizes): with two heroes the other's row has a visible Invite, ONE
 //         hr_hunt_party_invite_own for its slot, the answer in words; the sheet tells a phone no "right-click" or key
@@ -114,7 +114,7 @@
 //   PH-25 A GROUND'S PAGE GETS THE SHEET: with its card up, at least 190 px to read (it was 104), the sheet's head in reach in
 //         town, the card beside the sheet, Enter and the way back on screen at the page's end; mid-hunt the way back still works
 //   PH-26 HUNT DETAILS: all four tabs whole and clear of the fold and the close, no sideways pan; alone, no hero / party switch and
-//         at least 72 px of numbers with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays
+//         at least 72 px of numbers (the list and the hero line, XP and profit an hour, 2026-12-06) with Next level in showing (it was 61, its first 30 a head that said Session again); in a party the switch stays
 //   PH-27 EVERY CARD'S WORDS FIT: each tutorial card's words (three times over since the one-line cards) whole without a scroll, in the town's card, beside a sheet and under the
 //         hunt bar, up to the length each room holds (under the hunt bar the cards a hunt can show, each title on one line, its presses on a row under the words); a longer
 //         card's corner shows the gold tip until its words end; at 1440x900 no title of three words or more ends on one word
@@ -140,8 +140,7 @@
 //   QA pass 10 (2026-12-02, the layout faults of player B):
 //   PH-36 FOUR HEROES IN THE STRIP (844x390, 922x423, 1366x768, 1280x800, 1024x768, in town, a badge on every hero): each hero's tab is wholly inside
 //         the strip's tabs and takes its own press, at least 44 px wide on a phone; the viewed hero's name (on a desktop every name and what it
-//         does) reads whole, its bars inside its tab; Town and Home take their own press. Where Character list gives its room to the names,
-//         All characters holds it
+//         does) reads whole, its bars inside its tab; Town and Home take their own press. The Menu holds Character list at every size
 //         Four 20-letter names (QA pass 11: at 1024x768 the hero on screen was the one cut the most, "Wen..."): every name on a desktop, the
 //         viewed hero's on a phone, is whole inside its tab, the tabs in the strip, whichever hero is viewed
 //   PH-37 THE HUNT BAR'S WORDS ON A PHONE (844x390): "Meadowbrook Thicket" whole over its Risk and depth, both inside the bar; beside an open
@@ -228,10 +227,10 @@ const wait = (page, fn, arg, ms = LOAD_MS) => page.waitForFunction(fn, arg, { ti
 
 function scripted(fixture, prep) {
   /* Like the real server, the residue a put stores comes back in every later envelope (client_state). */
-  const s = { env: clone(fixture), version: 1, calls: [], residue: {} };
+  const s = { env: clone(fixture), version: 1, calls: [], residue: { showEveryWindow: { on: true, at: 1 } } };   // every window shown: the reveal is tests/path-reveal.mjs
   if (prep) prep(s.env);
   /* a fixture's own residue is where the server keeps it: the store every later envelope echoes */
-  if (s.env.client_state) { s.residue = Object.assign({}, s.env.client_state); delete s.env.client_state; }
+  if (s.env.client_state) { s.residue = Object.assign({ showEveryWindow: { on: true, at: 1 } }, s.env.client_state); delete s.env.client_state; }
   /* The server states the Level itself (hr_state_of's `level` block): the stub states it for the XP a case set (./_server-level.mjs). */
   s.next = () => withServerLevel(Object.assign(clone(s.env), { version: ++s.version, client_state: clone(s.residue) }));
   return s;
@@ -1110,6 +1109,9 @@ async function heroDoor(page, tag, fails) {
 const SMALL_PHONES = [{ width: 844, height: 390 }, { width: 667, height: 375 }];
 /* PH-26 at 750x342: the numbers' least height, two of their one-line rows (hunt.css .ha-scroll in the phone query) */
 const DETAILS_SHORT_FLOOR = 34;
+/* The analyzer's Session sections opened, as a player reading them has (residue hudFolds, src/shell/hud-folds.js): they start folded under
+   the hero line, and PH-26 measures the room the numbers get when they show. */
+const foldsOpen = (env) => { env.client_state = Object.assign({}, env.client_state, { hudFolds: { 'an.totals': true, 'an.rates': true, 'an.supplies': true, 'an.loot': true } }); };
 /* A hero with no party: the server's party of one. */
 const aloneInHunt = (env) => { env.party = Object.assign({}, env.party, { members: [env.party.members[0]] }); };
 async function groundPage(page, tag, fails, floor) {
@@ -1268,7 +1270,7 @@ async function groundBackHunting(page, tag, fails) {
 }
 const TABS_NOW = () => { const an = document.querySelector('.ha-analyzer'), strip = an.querySelector('.ha-tabs'), s = strip.getBoundingClientRect(), fold = window.__r('.ha-analyzer .hs-wfold'), x = window.__r('.ha-close');
   const tabs = Array.from(an.querySelectorAll('.ha-tab')).filter((t) => t.getClientRects().length).map((t) => ({ t: t.textContent, r: window.__r(t), hits: window.__hits(t) }));
-  return { an: window.__r(an), pan: strip.scrollWidth - strip.clientWidth, list: Math.round(window.__r('.ha-scroll').height), scope: !!window.__r('.ha-analyzer .ha-scope'), alone: an.classList.contains('is-alone'), n: tabs.length,
+  return { an: window.__r(an), pan: strip.scrollWidth - strip.clientWidth, list: Math.round(window.__r('.ha-scroll').height + window.__r('.ha-analyzer .ha-hero').height), scope: !!window.__r('.ha-analyzer .ha-scope'), alone: an.classList.contains('is-alone'), n: tabs.length,
     bad: tabs.filter((q) => q.r.left < s.left - 0.5 || q.r.right > s.right + 0.5 || window.__cross(q.r, fold) || window.__cross(q.r, x) || !q.hits).map((q) => q.t), close: window.__hits(document.querySelector('.ha-close')), fold: window.__hits(an.querySelector('.hs-wfold')) }; };
 async function detailsTabs(page, tag, fails, floor, alone) {
   await page.click('.ht-bar [data-hs-act="details"]', { timeout: 2500 }).catch(() => null);
@@ -1509,6 +1511,22 @@ async function mouseWordsAndTargets(page, tag, fails) {
 }
 
 /* ── PH-11 to PH-17 ── A PHONE PLAYER'S THREE DAYS (art/review/player-feedback-2026-10-31/phone.txt, lane/f-phone). */
+/* THE ACCOUNT'S PRESSES ARE THE MENU'S (8b.4, lane/ux-first-screen-2): the Menu opened from its icon, each of Character list and Sign out on
+   screen, taking its own press, at least `tall` px; then the menu shut. { characters: 'ok' | why, 'sign-out': 'ok' | why }. */
+async function menuAccount(page, tall) {
+  await page.click('.hs-launchers [data-hs-group="menu"]', { timeout: 2500 }).catch(() => null);
+  await wait(page, () => document.querySelector('.hs-launch-menu [data-app]'), null, 3000);
+  /* measured once the sheet has slid in (shell.css hs-in), not part way */
+  await page.evaluate(() => Promise.all(document.querySelector('.hs-launch-menu').getAnimations({ subtree: true }).map((a) => a.finished.catch(() => null))));
+  const out = await page.evaluate((min) => Object.fromEntries(['characters', 'sign-out'].map((app) => {
+    const e = document.querySelector('.hs-launch-menu [data-app="' + app + '"]');
+    if (!e || !e.getClientRects().length) return [app, 'none'];
+    const r = window.__r(e);
+    return [app, window.__onScreen(r) && window.__hits(e) && r.height >= min ? 'ok' : JSON.stringify(r)];
+  })), tall);
+  await page.keyboard.press('Escape');
+  return out;
+}
 /* ── PH-11 ── The strip: nothing under the icon row, nothing squashed; All characters holds every way a phone lost. */
 const twoHeroes = (env) => { env.hero_slots = [0, 1]; env.account = Object.assign({}, env.account, { max_concurrent: 4 }); env.party = null; env.party_invites = []; };
 async function stripReach(page, tag, fails) {
@@ -1544,6 +1562,8 @@ async function stripReach(page, tag, fails) {
   if (f.tabsBox && (f.tabsBox.width < 44 || window_cross(f.tabsBox, f.row))) fails.push('PH-11 [' + tag + '] the tabs get ' + Math.round(f.tabsBox.width) + ' px, or run under the icons');
   if (f.tabs.some((r) => r.width < 44 || r.height < 40)) fails.push('PH-11 [' + tag + '] a hero tab is squashed: ' + JSON.stringify(f.tabs));
   if (f.strip.height > 40) fails.push('PH-11 [' + tag + '] the strip costs the World ' + f.strip.height + ' px');
+  /* Character list and Sign out: the Menu's, a thumb's press, before the sheet covers the row */
+  for (const [app, ok] of Object.entries(await menuAccount(page, 44))) if (ok !== 'ok') fails.push('PH-11 [' + tag + '] the Menu\'s ' + app + ' is out of reach: ' + ok);
   /* every window the row reaches, its groups' menus read too (tests/_bar.mjs), before the sheet covers the row */
   const reach = (await barWindows(page).catch(() => [])).sort().join();
   await page.click('.char-tool.is-all', { timeout: 2500 }).catch(() => null);
@@ -1552,10 +1572,6 @@ async function stripReach(page, tag, fails) {
   const names = await page.evaluate(() => { const rows = Array.from(document.querySelectorAll('[data-hs-win="characters"] .hw-icon-names .hw-icon-name'));
     return { ids: rows.map((r) => r.getAttribute('data-hs-open')).sort().join(), small: rows.filter((r) => r.getBoundingClientRect().height < 44).length, empty: rows.filter((r) => !r.textContent.trim()).length }; });
   if (!reach || names.ids !== reach || names.small || names.empty) fails.push('PH-11 [' + tag + '] the sheet does not name every window the row reaches at a thumb\'s size: ' + JSON.stringify(Object.assign({ reach }, names)));
-  for (const q of ['[data-hs-win="characters"] [data-app="characters"]', '[data-hs-win="characters"] [data-app="sign-out"]']) {
-    const ok = await page.evaluate((s) => { const e = document.querySelector(s); if (!e || !e.getClientRects().length) return 'none'; e.scrollIntoView({ block: 'center' }); const r = window.__r(e); return window.__onScreen(r) && window.__hits(e) && r.height >= 44 ? 'ok' : JSON.stringify(r); }, q);
-    if (ok !== 'ok') fails.push('PH-11 [' + tag + '] ' + q + ' is out of reach in the sheet: ' + ok);
-  }
   /* A grouped window's name opens it from here too. */
   await page.evaluate(() => document.querySelector('[data-hs-win="characters"] .hw-icon-name[data-hs-open="honor"]').click());
   if (!(await wait(page, () => document.querySelector('[data-hs-win="honor"]'), null, 3000))) fails.push('PH-11 [' + tag + '] Leaderboards cannot be opened on a phone');
@@ -1773,10 +1789,10 @@ async function fourTabs(o, tag, fails, phone) {
     if (!phone && (!t.doing || !t.bars)) fails.push('PH-36 [' + tag + '] ' + t.name + '\'s line is cut, or its bars run out of its tab: ' + JSON.stringify(t));
   }
   if (f.place.length !== 2 || f.place.some((x) => !x)) fails.push('PH-36 [' + tag + '] Town or Home cannot be pressed: ' + JSON.stringify(f.place));
-  if (!phone && !f.tools.includes('characters')) {
-    await page.click('.char-tool.is-all', { timeout: 2500 }).catch(() => null);
-    if (!(await wait(page, () => { const b = document.querySelector('[data-hs-win="characters"] .hw-account [data-app="characters"]'); return b && b.getClientRects().length; }, null, 4000))) fails.push('PH-36 [' + tag + '] neither the strip nor All characters holds Character list');
-  }
+  /* no account word takes the names' room: Character list is the Menu's at every size (8b.4) */
+  if (f.tools.some((a) => a !== 'all')) fails.push('PH-36 [' + tag + '] an account word still stands in the strip: ' + f.tools.join());
+  const menu = await menuAccount(page, phone ? 44 : 1);
+  if (menu.characters !== 'ok') fails.push('PH-36 [' + tag + '] the Menu holds no Character list in reach: ' + menu.characters);
 }
 
 /* PH-36 with the longest names the game takes: whole, whichever hero is on screen */
@@ -2382,7 +2398,7 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
         const d = await o.page.evaluate(() => { const shown = (q) => Array.from(document.querySelectorAll(q)).filter((e) => e.getClientRects().length).length;
           return { phoneOnly: shown('.hw-phone-only') + shown('.hw-char-invite') + shown('.char-tool-short'), tools: shown('.char-tool'), chip: shown('.hs-win-head .hs-key'), left: window.__r('.hs-launchers').width }; });
         if (d.phoneOnly) fails.push('PH-11 [1440x900] the phone\'s routes show on a desktop');
-        if (d.tools !== 3) fails.push('PH-11 [1440x900] the desktop strip has ' + d.tools + ' words, not its three');
+        if (d.tools !== 1) fails.push('PH-11 [1440x900] the desktop strip has ' + d.tools + ' words, not its one (All characters: Character list and Sign out are the Menu\'s)');
         if (d.chip < 1) fails.push('PH-11 [1440x900] the desktop lost a window\'s key chip');
       } else fails.push('PH-11 [1440x900] the town did not mount');
       await done(o, '1440x900');
@@ -2666,9 +2682,9 @@ async function rules(overrides, shots, { stopAtFirst = false, blocks = null } = 
     const floorOf = (vp, alone) => (vp === SHORT_PHONE ? DETAILS_SHORT_FLOOR : vp.width === 844 ? (alone ? 88 : 60) : (alone ? 72 : 45));
     for (const vp of run('details') ? [...SMALL_PHONES, SHORT_PHONE] : []) { // PH-26
       const tag = tagOf(vp);
-      const o = await open(vp, HUNT, aloneInHunt, { crew: 1 });
+      const o = await open(vp, HUNT, (env) => { aloneInHunt(env); foldsOpen(env); }, { crew: 1 });
       if (o.up) { await detailsTabs(o.page, tag + ' alone', fails, floorOf(vp, true), true); await shot(o.page, 'details-alone-' + tag); await done(o, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
-      const two = await open(vp, HUNT);
+      const two = await open(vp, HUNT, foldsOpen);
       if (two.up) { await detailsTabs(two.page, tag + ' party', fails, floorOf(vp, false), false); await shot(two.page, 'details-party-' + tag); await done(two, tag); } else fails.push('PH-26 [' + tag + '] the hunt did not mount');
     }
     for (const [vp, town, sheet, hunt] of run('cards') ? [[SMALL_PHONES[0], 999, 999, 200], [SMALL_PHONES[1], 200, 200, 160]] : []) { // PH-27
@@ -2804,7 +2820,7 @@ const MUTANTS = [
   ['PH-36 the place\'s name keeps its room on a tight strip', 'src/app/character-strip.js', "    for (const tight of [false, true]) {", "    for (const tight of [false]) {"],
   ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', 'gap: 2px; width: 96px; max-width: 100%; }', 'gap: 2px; width: 96px; }'],
-  ['PH-36 a tight strip holds no way to Character list', 'src/styles/app.css', '.app:has(.char-strip.is-tight) .hw-account { display: block; }\n', ''],
+  ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),\n", ''],
   ['PH-36 the viewed tab never gives up room', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; }'],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
@@ -2885,10 +2901,10 @@ const MUTANTS = [
   ['PH-10 the phone card hangs at the hunt bar\'s left end, over the hero', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar > .hs-pointer { left: auto; right: 0; }\n', ''],
   ['PH-10 the camera frames the fight under the card', 'src/shell/shell.js', '    if (card) widgets.push({ anchor: side(card), rect: rel(card) });\n', ''],
   ['PH-11 the tabs squash to a sliver', 'src/styles/app.css', '  @container char-strip (max-width: 150px) { .char-tabs { display: none; } }\n', '  .char-tab { min-width: 0; width: 12px; padding: 0; }\n'],
-  ['PH-11 the three words stay in the strip', 'src/styles/app.css', '  .char-tool:not(.is-all), .char-tool-wide { display: none; }', '  .char-tool-wide { display: none; }'],
+  ['PH-11 an account word stands in the strip again', 'src/app/character-strip.js', "<span class=\"char-badge char-all-badge\"></span></button></span>';", "<span class=\"char-badge char-all-badge\"></span></button><button type=\"button\" class=\"char-tool\" data-app=\"sign-out\">Sign out</button></span>';"],
   ['PH-11 the sheet names no icons', 'src/shell/windows/characters.js', '    + iconListHtml(ctx)\n', ''],
   ['PH-11 the sheet names only the row\'s own icons, none of a group\'s', 'src/shell/windows/characters.js', "  + iconNames(ctx, iconRows(ctx)) + '</ul></div>';", "  + iconNames(ctx, iconRows(ctx).filter((r) => !r.group)) + '</ul></div>';"],
-  ['PH-11 no way to sign out on a phone', 'src/shell/windows/characters.js', '    + ACCOUNT_HTML\n', ''],
+  ['PH-11 no way to sign out on a phone', 'src/data/shell-windows.js', "  Object.freeze({ app: 'sign-out', text: 'controls.sign_out', glyph: 'uiDoor' }),\n", ''],
   ['PH-11 the phone\'s routes show on a desktop', 'src/styles/windows.css', '.hw-phone-only, .hw-char-invite { display: none; }', '.hw-phone-only { display: block; } .hw-char-invite { display: none; }'],
   ['PH-12 no Invite on the other hero', 'src/shell/windows/characters.js', "prop(inv, 'hidden', !can);", "prop(inv, 'hidden', true);"],
   ['PH-12 the sheet still says right-click', 'src/shell/windows/characters.js', 'partiesLine(inParty, peers.length, !!(ctx.isPhone && ctx.isPhone()),', 'partiesLine(inParty, peers.length, false,'],
@@ -2903,7 +2919,7 @@ const MUTANTS = [
   ['PH-14 a slot\'s sheet does not say why', 'src/shell/windows/configure-action.js', "text(root.querySelector('.ca-why'), fireWhy ? fireWhy.text : '');", ''],
   ['PH-14 her board does not say why while it is loaded', 'src/shell/windows/tally.js', "const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);", "const why = !sc.board ? '' : takeWhyOf(tally, hunting, suggest);"],
   ['PH-15 a sliver of card stays under a tall alert', 'src/styles/shell.css', '  .hs-widget.is-hunt-topbar.is-short-room > .hs-pointer { display: none; }\n', ''],
-  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/launcher-coach.js', '  if (r && r.seen === card.id && r.min !== true) return false;\n', ''],
+  ['PH-6 a press on a folded card\'s tab opens nothing on a return', 'src/shell/coach-rest.js', '  if (r && r.seen === card.id && r.min !== true) return false;\n', ''],
   ['PH-15 every alert stacks on a phone', 'src/styles/windows.css', '  .hw-alert-list > .hw-alert:not(:first-child) { display: none; }\n', ''],
   ['PH-15 the alert is see-through', 'src/styles/windows.css', 'padding: 0 0 0 10px; background: var(--bg-2); }', 'padding: 0 0 0 10px; }'],
   ['PH-15 nothing counts the alerts behind', 'src/styles/windows.css', '  .hw-alerts-more:not(:empty) { display: block; }\n', ''],

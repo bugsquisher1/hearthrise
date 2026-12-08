@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, the inside of a tall soot-black chimney tower of iron and brick where sweeps climb, high top-down view, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-tower-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the inside of a tall soot-black chimney tower of iron and brick where sweeps climb, high top-down view, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/tower/tower_ash_heap.png",
+    "../../world/tower/tower_chimney_pot.png",
+    "../../world/tower/tower_climbing_irons.png"
+   ],
+   "items": {
+    "tower_coal_buckets": "two iron coal buckets, one full and one tipped over",
+    "tower_flue_damper": "a rusted round flue damper plate lying on the floor",
+    "tower_bellows": "a big leather fire bellows with a wooden frame",
+    "tower_sweep_rods": "a bundle of jointed chimney sweep rods tied with cord",
+    "tower_iron_hooks_rack": "a wall rack of iron hooks and a hanging lantern"
+   }
+  },
+  "d7-glade-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a mossy spring glade under a copper hill with clear pools and old standing stones, high top-down view, single color black outline, light from the upper left, no painted shadow, muted moss green, stone grey and blue-green colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "items": {
+    "mg_offering_stone": "a flat stone with small offerings of flowers and coins on it",
+    "mg_pilgrim_staff": "a pilgrim walking staff and a water flask left on a rock",
+    "mg_spring_pool_stones": "a tiny ring of stones round a clear spring pool",
+    "mg_glowing_moss": "a patch of pale blue glowing moss on a rock",
+    "mg_copper_trickle": "a small rock streaked green with copper and dripping water"
+   }
+  },
+  "d7-glade-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, a mossy spring glade under a copper hill with clear pools and old standing stones, high top-down view, single color black outline, light from the upper left, no painted shadow, muted moss green, stone grey and blue-green colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "items": {
+    "mg_carved_stump": "a tree stump carved with an old spiral sign",
+    "mg_herb_basket": "a small herb gathering basket with bundles of green herbs",
+    "mg_frog_rock": "a mossy rock with a green frog on it",
+    "mg_fallen_cairn": "a toppled small stone cairn in the moss",
+    "mg_reed_mat": "a woven reed sitting mat with a wooden cup"
+   }
+  },
+  "d7-mill-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the stone cellar under a village water mill full of flour stores, high top-down view, single color black outline, light from the upper left, no painted shadow, muted stone, flour white and wood colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/mill/sack_pile.png",
+    "../../world/mill/barrel_broken.png",
+    "../../world/mill/grain_spill.png"
+   ],
+   "items": {
+    "mc_flour_scoop_bin": "an open wooden flour bin with a scoop in it",
+    "mc_rat_poison_jars": "three clay jars marked with a skull on a shelf plank",
+    "mc_spare_gear": "a big wooden mill cog wheel leaning on its side",
+    "mc_sack_hoist_hook": "an iron sack hook on a rope coil",
+    "mc_millers_lantern": "a miller's tin lantern on an upturned bucket"
+   }
+  }
+ }
+}

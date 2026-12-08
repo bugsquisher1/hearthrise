@@ -1,0 +1,35 @@
+{
+  "id": "ox_spilled_ore",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "ox_spilled_ore.png",
+  "frame": [
+    52,
+    52
+  ],
+  "anchor_px": [
+    26,
+    51
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "85fdbf9a-275c-43df-bc4b-8cb76d6ac040",
+    "name": "S1 ox_spilled_ore (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 85fdbf9a-275c-43df-bc4b-8cb76d6ac040 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

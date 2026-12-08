@@ -1,0 +1,26 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, a burnt battlefield where the dead were burned on pyres, high top-down view, single color black outline, light from the upper left, no painted shadow, muted ash and charcoal colours, transparent background, nothing else appears in the frame",
+  "groups": {
+   "d4-pyre-a": { "slots": 16, "styles": ["../../world/pyre/pf_burnt_pyre_small.png","../../world/pyre/ma_log_stack.png","../../world/pyre/ma_fire_rake.png"], "items": {
+      "pf_shroud_pair": "two bodies wrapped in grey linen shrouds lying side by side on the ground",
+      "pf_bier_half_burned": "a low wooden bier half burned, its legs charred black, a scorched shroud on it",
+      "pf_split_logs": "a few split pine logs lying in a loose pile, pale cut ends",
+      "pf_chopping_block": "a big round chopping block stump with an axe stuck in the top",
+      "pf_pitch_pot": "a black iron pot of tar pitch with a dipping stick in it" } },
+   "d4-pyre-b": { "slots": 16, "styles": ["../../world/pyre/pf_burnt_pyre_small.png","../../world/pyre/ma_log_stack.png","../../world/pyre/ma_fire_rake.png"], "items": {
+      "pf_ember_pile": "a small heap of charcoal with a few dull orange embers still glowing",
+      "pf_charred_beam": "a long charred wooden beam fallen flat, cracked black",
+      "pf_burnt_stakes": "three blackened wooden stakes leaning together",
+      "pf_helm_in_ash": "a soldier's iron helmet lying half sunk in grey ash",
+      "pf_sword_in_ash": "a soldier's sword stuck point down in a little mound of ash" } },
+   "d4-pyre-c": { "slots": 16, "styles": ["../../world/pyre/pf_burnt_pyre_small.png","../../world/pyre/ma_log_stack.png","../../world/pyre/ma_fire_rake.png"], "items": {
+      "pf_death_cart": "a small two wheeled hand cart loaded with shrouded bodies",
+      "pf_water_buckets": "two wooden water buckets with iron bands, one tipped over",
+      "pf_long_hook": "a long iron pyre hook on a wooden pole lying on the ground",
+      "pf_torch_stand": "an unlit iron torch stand on a stake with a pitch soaked rag",
+      "pf_bone_ash_urn": "a plain clay urn full of grey bone ash with a cracked lid" } },
+   "d4-pyre-d": { "slots": 16, "styles": ["../../world/pyre/pf_burnt_pyre_small.png","../../world/pyre/ma_log_stack.png","../../world/pyre/ma_fire_rake.png"], "items": {
+      "pf_scorched_banner": "a torn burnt company banner on a broken pole, fallen on the ground",
+      "pf_kindling_heap": "a messy heap of brushwood and kindling for a pyre",
+      "pf_cinder_ring": "a ring of fire blackened stones around a dead fire pit",
+      "pf_shovel_ash": "a wooden ash shovel leaning on a small mound of ash",
+      "pf_charred_stump": "a burnt tree stump, black and cracked, with grey ash at its foot" } } } }

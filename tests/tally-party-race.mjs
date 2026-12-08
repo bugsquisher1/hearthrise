@@ -24,15 +24,19 @@
 //   R4 TWO     A (the crown) and C (a guest who out-levels A, so hr_party_lead_of names C) take the same task at once (the gate: the
 //              catalogue row both inserts check their key against). B holds it once, through A's take (`follow`, by A), never C's;
 //              both presses answer; no hero lists a card for it.
+//   R5 NO      (SEC-S84, 1182-tally-decline-remembered.sql, Security 2026-12-07) B says No thanks to C's task while A, the crown, takes it
+//              from its own card, so A's ask asks B again. The gate: an uncommitted player_intents row on B's own key parks B's No AFTER it
+//              marked the card, before its commit; A's ask reads no No and waits on the card's row in its upsert. The No commits first: the
+//              upsert must leave it (`where a.declined_at is null`): B holds nothing, its tombstone stands, no card is listed.
 // THE BUCKET. Every 'hunt' press of an account upserts its rate row (hr_rpc_gate -> hr_rate_ok) and holds it to commit, so R3's two
 //   presses of ONE account also queue there, by accident. Its control takes the bucket out: the hero's lock alone must hold, and the
 //   concurrency mutant takes the bucket out with the defect it plants.
-// mutant-anchors: supabase/migrations/1177-tally-party.sql
+// mutant-anchors: supabase/migrations/1177-tally-party.sql supabase/migrations/1182-tally-decline-remembered.sql
 // ci-step: pg17 | Tally party races - a removal, an answer and a second taker at the leader's take (PostgreSQL 17)
 // ci-run: node tests/tally-party-race.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/tally-party-race.mjs --mutate
 // Never touches production or the machine's own PostgreSQL service: it starts tools/pg-replay.mjs's scratch cluster. HR_PG_TEMPLATE = an
-// existing chain database to clone, 1177 applied over it, instead of the build of the whole chain.
+// existing chain database to clone, 1177 and 1182 applied over it, instead of the build of the whole chain.
 // Exit: 0 green (--mutate: every mutant caught, every control green) · 1 red · 2 harness.
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
@@ -46,7 +50,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const MUTATE = process.argv.includes('--mutate');
 const ONLY = (process.argv.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
 const TEMPLATE = process.env.HR_PG_TEMPLATE || undefined;
-const LANE_FILES = ['1177-tally-party.sql'];
+const LANE_FILES = ['1177-tally-party.sql', '1182-tally-decline-remembered.sql'];
 const CELLAR = 'cellar_giant_rats';
 const ASK_PARTY = 'public.hr_tally_ask_party(uuid,integer,text)';
 const ANSWER = 'public.hr_tally_ask_answer(integer,uuid,boolean,uuid)';
@@ -64,6 +68,7 @@ const HERO_FIRST = '  perform public.hr_hunt_lock(v_uid, p_slot);\n';
 const CARD_LOCK = 'where a.id = p_ask and a.user_id = v_uid and a.slot = p_slot for update;';
 const PARTY_HELD = '  perform 1 from public.hunt_parties p where p.id = v_party and p.closed_at is null for key share skip locked;\n';
 const CROWN = 'select p.leader_user = p_user and p.leader_slot = p_slot into v_is_lead from public.hunt_parties p where p.id = v_party;';
+const UPSERT_GUARDED = 'reason = excluded.reason, at = now()\n          where a.declined_at is null;';
 const CONTROLS = {
   hero_lock_alone: { race: 'R3', why: 'with no rate bucket in the way, the hero\'s lock alone lets one answer of a card land', edits: [[ANSWER, BUCKET, '']] },
 };
@@ -76,6 +81,8 @@ const MUTANTS = {
     edits: [[ANSWER, BUCKET, ''], [ANSWER, HERO_FIRST, ''], [ANSWER, CARD_LOCK, 'where a.id = p_ask and a.user_id = v_uid and a.slot = p_slot;']] },
   follow_lead_of: { race: 'R4', why: 'the follower follows hr_party_lead_of (the out-levelling guest), not the crown',
     edits: [[ASK_PARTY, CROWN, 'select l.user_id = p_user and l.slot = p_slot into v_is_lead from public.hr_party_lead_of(v_party) l;']] },
+  upsert_unguarded: { race: 'R5', why: 'the re-ask\'s card upsert writes over the card unguarded (1182 as first written): a No that commits while the ask waits is erased',
+    edits: [[ASK_PARTY, UPSERT_GUARDED, 'reason = excluded.reason, at = now(),\n              declined_at = null;']] },
 };
 
 async function world(plant) {
@@ -296,6 +303,33 @@ const RACES = {
         + (rows.some((m) => m && m.by_user === P.C) ? ' (the guest C wrote it)' : ''));
     }
     return out.concat(await noCardsFor(w, P, CELLAR));
+  },
+  R5: async (w) => {
+    const out = [];
+    const P = await party(w);
+    const card = await cardFromC(w, P);
+    const cardA = (await listed(w, P.A)).find((a) => a.task === CELLAR);
+    if (!cardA) throw harness('A was not asked about C\'s task: ' + js(await listed(w, P.A)));
+    /* the gate: B's own key, held uncommitted, so B's No parks at its intents row, after it marked the card and before it commits */
+    const key = idem();
+    await w.gate.exec('begin');
+    await w.gate.query(`insert into public.player_intents (user_id, intent_id, slot, intent, result, at) values ($1, $2, 0, 'race-gate', '{}'::jsonb, now())`, [P.B, key]);
+    const pb = asClient(w.P2, P.B, 'select public.hr_tally_ask_answer(0, $1::uuid, false, $2::uuid) r', [card.id, key]).then(bare);
+    const bb = await blocked(w, w.P2, pb);
+    /* the crown takes it from its own card: its ask reads no No for B (uncommitted) and waits on B's card in its upsert */
+    const pa = answerAs(w.P1, P.A, cardA.id, true);
+    const ba = await blocked(w, w.P1, pa);
+    await w.gate.exec('rollback');
+    const r = await both(pb, pa);
+    if (!bb || !ba) out.push('HARNESS the race never opened: ' + js({ no: bb, crown: ba }));
+    if (r.problems.length) return out.concat(r.problems);
+    if (!r.a || r.a.ok !== true || r.a.declined !== true) out.push('B\'s No thanks answered ' + js(r.a));
+    if (!r.b || r.b.ok !== true) out.push('the crown\'s Take answered ' + js(r.b));
+    const row = (await w.db.query('select declined_at is not null d from public.hero_tally_asks where user_id = $1 and slot = 0 and task_id = $2', [P.B, CELLAR])).rows[0];
+    if (!row || row.d !== true) out.push('THE RE-ASK OVER A NO: B\'s No, committed while the crown\'s ask waited on its card, was written over: ' + js(row));
+    if ((await listed(w, P.B)).some((a) => a.task === CELLAR)) out.push('B lists a card for a task it said No thanks to');
+    if (await holds(w, P.B, CELLAR)) out.push('B holds a task it said No thanks to');
+    return out;
   },
 };
 

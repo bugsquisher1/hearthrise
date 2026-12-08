@@ -1,0 +1,14 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, a goblin copper mine in a dark cave, rough brown rock, high top-down view, single color black outline, light from the upper left, no painted shadow, muted earth, copper and rust colours, transparent background, nothing else appears in the frame",
+  "groups": {
+   "d7-warren-a": { "slots": 16, "styles": ["../../world/warren/cw_mine_cart.png","../../world/warren/cw_tool_rack.png","../../world/warren/cw_copper_pots.png"], "items": {
+      "cw_ore_basket": "a woven basket full of green copper ore lumps",
+      "cw_pick_stuck": "a goblin pickaxe stuck in a small pile of broken rock",
+      "cw_goblin_bedroll": "a filthy goblin bedroll of furs with a gnawed bone on it",
+      "cw_candle_skull": "a small skull with a melted candle stuck on top",
+      "cw_ore_sacks": "two lumpy sacks of ore tied shut, one spilling rocks" } },
+   "d7-warren-b": { "slots": 16, "styles": ["../../world/warren/cw_mine_cart.png","../../world/warren/cw_tool_rack.png","../../world/warren/cw_copper_pots.png"], "items": {
+      "cw_cookfire": "a small goblin cookfire of sticks inside a ring of stones with a spit over it",
+      "cw_dice_crate": "an upturned crate used as a table with bone dice and a mug on it",
+      "cw_timber_prop": "a short wooden pit prop post with a cross beam",
+      "cw_slag_heap": "a small heap of dark grey slag and cinders",
+      "cw_broken_wheelbarrow": "a broken wooden wheelbarrow tipped on its side" } } } }

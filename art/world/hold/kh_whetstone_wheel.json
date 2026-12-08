@@ -1,0 +1,35 @@
+{
+  "id": "kh_whetstone_wheel",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "kh_whetstone_wheel.png",
+  "frame": [
+    52,
+    50
+  ],
+  "anchor_px": [
+    26,
+    49
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "10f1d8e1-1a11-4f32-9c59-8f7764b80d54",
+    "name": "S1 kh_whetstone_wheel (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 10f1d8e1-1a11-4f32-9c59-8f7764b80d54 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

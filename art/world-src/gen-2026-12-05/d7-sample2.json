@@ -1,0 +1,8 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, a flooded river marsh of silt bars and slow channels where a war company drowned, high top-down view, single color black outline, light from the upper left, no painted shadow, muted mud, reed green and grey colours, transparent background, nothing else appears in the frame",
+  "groups": {
+   "d7-slake-a": { "slots": 16, "styles": ["../../world/slake/mr_drowned_pikes.png","../../world/slake/mr_eel_trap.png","../../world/slake/mr_mooring_post.png"], "items": {
+      "sl_net_drying_rack": "a fisherman's net hung to dry on two poles",
+      "sl_upturned_skiff": "a small wooden rowing skiff lying upside down on the mud",
+      "sl_mud_helm": "a rusted soldier's helmet half sunk in grey mud with reeds",
+      "sl_fish_basket": "a wicker basket of silver fish on the mud",
+      "sl_punt_pole_oars": "a long punt pole and two oars lying crossed in the mud" } } } }

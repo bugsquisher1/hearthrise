@@ -55,6 +55,14 @@ export const HUD_WIDGETS = Object.freeze([
     min: Object.freeze([96, 22]), opacity: 0.85, visible: true, removable: true, when: 'always',
     phone: Object.freeze({ visible: false, dx: 4, dy: 4 }),
   }),
+  /* CHAT, SMALL (src/shell/widgets/chat-peek.js; 02-architecture.md 8b.4, lane/ux-first-screen-2): Chat's last two lines and a press that
+     opens it, standing on the players-online line in Chat's own corner (its home is bl), gone while the window is open. Off by default on
+     a phone, as that line is (the action bar spans the corner; the Social menu holds Chat). */
+  Object.freeze({
+    id: 'chat-peek', label: 'Chat, small', layer: 'screen', anchor: 'bl', dx: 21, dy: 230,
+    min: Object.freeze([96, 22]), opacity: 0.9, visible: true, removable: true, when: 'always',
+    phone: Object.freeze({ visible: false, dx: 4, dy: 30 }),
+  }),
   /* LIVE EVENTS (src/shell/widgets/event-plate.js; mocks 2026-11-10 SPEC §2): a plate an event on now or starting within a day,
      at the World's top left, in town and in a hunt. In a hunt it STACKS under the Party panel that holds that corner (`below`).
      With no event, or every server switch off, the whole box goes: it takes no room and never moves the camera. `section`: its

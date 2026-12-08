@@ -42,6 +42,8 @@ import { vertexGrid, tileKey } from './wang.js';
 import { OUTFITS } from '../../data/hunt-outfits.js';
 import { lookDyeKey } from '../../data/outfits.js';
 import { markShapes } from './mark-shapes.js';
+import { atmosDraws } from './hunt-atmos.js';
+import { IMPACT_CHIPS, AIM_MARK } from '../../data/hunt-vfx.js';
 import { toneAt, varietyIndex } from './ground-variety.js';
 import { roughEdgeSteps } from './ground-rough.js';
 import { lifeDraws, glanceOf, swayOf, bumpAt } from './ambient.js';
@@ -541,6 +543,7 @@ export function composeFrame(map, book, state, view, tables, T) {
 
   const plates = [], bars = [], floats = [], bubbles = [], badges = [], effects = [], points = map.lights.map((l) => ({ x: l.x * T, y: l.y * T, r: l.radius * T, tint: l.tint }));
   let target = null;
+  const aims = [];
   /* Where a placed thing's head is: the anchor column and the row its art's height reaches. */
   const head = (d) => {
     const s = book.sprite(d.id);
@@ -582,7 +585,12 @@ export function composeFrame(map, book, state, view, tables, T) {
       bars.push({ x: cx, y: top - 2, w: 18, pct, kind: u.barKind === 'pct' ? barTone(pct) : isHero ? 'hero' : 'foe', mana: u.mana == null ? null : Math.max(0, Math.min(1, u.mana)) });
       if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
     } else if (u.badge) badges.push({ x: cx + 11, y: top - 4, n: u.badge });
-    if (u.target) target = { x: cx - 15, y: top - 2, w: 30, h: foot - top + 6 };
+    if (u.target) target = { cx, cy: foot - 1, rx: 11, ry: 4 };   // ART_DIRECTION §11: a ground ring under the foe's feet, never a box
+    /* ITS AIM (hunt-vfx.js AIM_MARK): over its bar or head, pointing the eight-way step toward the hero the engine says it attacks */
+    if (u.aim && Number.isFinite(u.aim.x)) {
+      const ax = (u.aim.x + 0.5) * T - cx, ay = (u.aim.y + 1) * T - 1 - foot, n = Math.hypot(ax, ay) || 1;
+      aims.push({ unit: u.unit != null ? u.unit : null, x: cx, y: top - (u.bar == null ? 0 : 4) - AIM_MARK.lift, dx: Math.round(ax / n), dy: Math.round(ay / n), self: !!u.aim.self });
+    }
     /* where a float over this unit starts: over its bar (the name plate is laid in screen px; the backend lifts it clear) */
     if (u.unit != null) heads.set(u.unit, { cx, y: top - (u.bar == null ? 0 : 4) });
     return { cx, foot, top };
@@ -627,8 +635,8 @@ export function composeFrame(map, book, state, view, tables, T) {
     /* A FLOAT OVER A DRAWN UNIT starts at its drawn head (its S12 shift, its height), never at its server tile; `unit` and `base` let the
        backend lift it over that unit's laid name plate, so a number never prints on a name (lane/hunt-polish 12-06) */
     const h = f.unit != null ? heads.get(f.unit) : null;
-    if (h) floats.push({ text: f.text, kind: f.kind, big: !!f.big, unit: f.unit, base: h.y, x: h.cx + (f.dx || 0), y: h.y - 2 * k + (f.dy || 0) - 14 * k * age, alpha });
-    else floats.push({ text: f.text, kind: f.kind, big: !!f.big, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, alpha });
+    if (h) floats.push({ text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, unit: f.unit, base: h.y, x: h.cx + (f.dx || 0), y: h.y - 2 * k + (f.dy || 0) - 14 * k * age, alpha });
+    else floats.push({ text: f.text, kind: f.kind, big: !!f.big, heavy: !!f.heavy, age: f.age, x: (f.x + 0.5) * T + (f.dx || 0), y: f.y * T - 6 * k + (f.dy || 0) - 14 * k * age, alpha });
   }
   /* AMBIENT LOOPS (map-compile.js `ambient`: the Great Hearth's fire): a looping effect the MAP places, on the
      state's clock, its anchor `lift` art px above the tile's foot row and `dx` across; drawn with the effects, after the light.
@@ -668,7 +676,18 @@ export function composeFrame(map, book, state, view, tables, T) {
      `lift` x the art height of sprite `on` (a flier's hover added) above the tile's foot row;
      a one-shot past its last frame is not drawn. A still (a sprite with only an `idle` frame: a fuel
      chunk thrown into the Great Hearth) is drawn as itself, wherever its x and y put it. */
+  const chips = [];
   for (const e of state.fx || []) {
+    /* A BLOW'S CHIPS (hunt-vfx.js IMPACT_CHIPS): single palette pixels thrown out from the chest, falling, each on its own hashed line */
+    if (e.chip) {
+      const host = e.on ? book.sprite(e.on) : null, k0 = Math.max(0, Math.min(1, e.age / (e.life || IMPACT_CHIPS.lifeMs)));
+      const cx = Math.round((e.x + 0.5) * T), cy = Math.round((e.y + 1) * T - 1 - (host ? host.height || 20 : 20) * (e.lift || 0));
+      for (let j = 0; j < e.chip.n; j++) {
+        const a = ((((e.chip.seed * 7 + j * 5) % 16) + 0.5) / 16) * Math.PI * 2;
+        chips.push({ x: cx + Math.round(Math.cos(a) * IMPACT_CHIPS.reach * k0), y: cy + Math.round(Math.sin(a) * IMPACT_CHIPS.reach * 0.6 * k0 + IMPACT_CHIPS.drop * k0 * k0), tone: e.chip.tone });
+      }
+      continue;
+    }
     const s = book.sprite(e.id);
     const anim = s.anims && s.anims.play ? 'play' : s.anims && s.anims.idle && !s.anims.idle.fps ? 'idle' : null;
     const clip = anim && s.anims[anim];
@@ -691,7 +710,8 @@ export function composeFrame(map, book, state, view, tables, T) {
   }
   const roofs = map.buildings.map((b) => ({ id: b.id, alpha: state.roofAlpha && b.id in state.roofAlpha ? state.roofAlpha[b.id] : (b.id === heroId ? 0 : 1) }));
   return { heroBuilding: heroId, decals, shadows, sprites: ySort(stand), raised: ySort(raised), roofs, lights: { kind: map.light, vignette: map.outdoor, points },
-    plates, bars, floats, target, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T) };
+    plates, bars, floats, target, aims, chips, bubbles, mark, badges, fx: effects, marks: markShapes(state.marks, T),
+    atmos: map.kind === 'hunt' ? atmosDraws(map, state.t || 0, view, T, { still: state.stillIdle === true }) : null };
 }
 
 /** The things drawn under art pixel (X, Y) in `list` (composeFrame's answer), top-most first: what stands on the art (an ambient object with its own shade, as

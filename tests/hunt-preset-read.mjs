@@ -19,13 +19,19 @@
 //   HPR-7 THE SHAPE: VOLATILE (PostgREST runs a STABLE RPC READ ONLY; the rate counter would refuse it), authenticated only, the projector
 //         internal, the baseline row and the Game Master's door list it.
 //   HPR-8 A READ WRITES NOTHING: the setup rows' clocks and the intent journal are as before.
+//   HPR-9 THE UNTOUCHED BAR IS ONE BAR (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): a hero that never saved a bar reads in Hunt prep the
+//         bar the envelope shows, slot for slot, at Level 1 and Level 45 with no Turnip Juice held and with juice in Storage: the kit's Cooked
+//         Shrimp, the Level's store food, the own juice (its place kept empty while none is held), the store's Thin Turnip Juice. The read
+//         mirrored the view's bar as a second copy that kept 2026-11-07's starter bar (no own drink, Salted Shrimp at every Level); both
+//         now place it through hr_hunt_place_bar.
 //
 // The mutants are SQL patched into the booted replay (the file's own §4 refuses most of them at apply time); their anchors are the landed bodies' text.
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-8, step "Hunt preset read — one setup whole, in use or not"):
 //  ONE SAVED SETUP READ WHOLE, IN USE OR NOT (2027-04-13-hunt-preset-read.sql, the Hunt prep builder): two setups read back their own
 //  bars and options, parity with hunt_settings on the one in use, an unset number reads the role default, own hero only, every number
-//  the data allows, the name clamp, the shape, a read writes nothing. --mutate: the number ignored, the role default dropped, the filled
+//  the data allows, the name clamp, the shape, a read writes nothing, an untouched bar read as the envelope shows it. --mutate: the read's own
+//  copy of the bar, the number ignored, the role default dropped, the filled
 //  bar answered as stored, the clamp widened, a read that writes, anon granted, STABLE, an overload naming a player.
 import { isMain } from './_is-main.mjs';
 import { bootReplay } from './schema-replay.mjs';
@@ -155,6 +161,30 @@ async function arms(db) {
   const ident = await one(db, "select pg_get_function_identity_arguments('public.hr_hunt_preset_read(integer,integer)'::regprocedure)");
   if (overloads !== 1 || ident !== 'p_slot integer, p_preset integer') problems.push('HPR-4 the door has ' + overloads + ' overload(s) and reads (' + ident + '): a shape that could name another player');
 
+  /* HPR-9 (B's hero, made in HPR-4, never saved a bar; rolled back, so the arms below read the seed as it was) */
+  await db.query('begin');
+  try {
+    const set9 = await one(db, 'select public.hr_hunt_active_set($1::uuid, 0)', [B]);
+    const rows = Number(await one(db, 'select count(*)::int from public.player_action_sets where user_id = $1 and slot = 0', [B]));
+    if (rows !== 0) throw new Error('HARNESS: HPR-9: B holds ' + rows + ' saved bar row(s), so its bar is not untouched');
+    await db.query("delete from public.player_inventory where user_id = $1 and item_id = 'turnip_juice'", [B]);
+    await db.query("delete from public.account_bank where user_id = $1 and item_id = 'turnip_juice'", [B]);
+    const ids = (s) => (Array.isArray(s) ? s : []).filter((x) => !x || /^d_(food|drink)/.test(x.id || '')).map((x) => (x ? x.id + '=' + x.action.id : '-')).join(',');
+    for (const [label, level, juice] of [['Level 1, no Turnip Juice held', 1, false], ['Level 45, no Turnip Juice held', 45, false], ['Level 45, Turnip Juice in Storage', 45, true]]) {
+      await db.query('update public.player_state set level_xp = public.hr_char_xp_for_level($2) where user_id = $1 and slot = 0', [B, level]);
+      if (juice) await db.query("insert into public.account_bank (user_id, item_id, qty) values ($1, 'turnip_juice', 20) on conflict (user_id, item_id) do update set qty = excluded.qty", [B]);
+      const view9 = await one(db, 'select public.hr_hunt_settings_view($1::uuid, 0)', [B]);
+      await db.query("select set_config('request.jwt.claim.sub', $1, true)", [B]);
+      await db.query('delete from public.hr_rate_counters where user_id = $1', [B]);
+      const r9 = await read(db, 0, set9);
+      await db.query("select set_config('request.jwt.claim.sub', '', true)");
+      const want = 'd_food=cooked_shrimp,d_food_store=' + (await one(db, 'select public.hr_start_food($1)', [level])) + ',' + (juice ? 'd_drink_own=turnip_juice' : '-') + ',d_drink=thin_turnip_juice';
+      if (!r9 || r9.ok !== true || !view9 || J(r9.slots) !== J(view9.slots)) {
+        problems.push('HPR-9 ' + label + ': Hunt prep reads ' + ids(r9 && r9.slots) + ' and the envelope ' + ids(view9 && view9.slots) + ' (' + J(r9 && r9.slots).slice(0, 160) + ' vs ' + J(view9 && view9.slots).slice(0, 160) + ')');
+      } else if (ids(r9.slots) !== want) problems.push('HPR-9 ' + label + ': the untouched bar reads ' + ids(r9.slots) + ', want ' + want);
+    }
+  } finally { await db.query('rollback'); }
+
   /* HPR-5 */
   if (cat.lim !== ACTION_SET_LIMITS.presets) problems.push('HPR-5 ACTION_SET_LIMITS.presets is ' + ACTION_SET_LIMITS.presets + ', the server\'s hr_hunt_limit(presets) ' + cat.lim);
   await as(db, A, async () => {
@@ -215,7 +245,32 @@ async function arms(db) {
   return problems;
 }
 
+/* THE BUG HPR-9 holds (1181-prep-bar-one-rule.sql): the read's own copy of the bar, as 1179 left it (2027-04-13's mirror with 1179's splice), planted
+   back in place of the one rule as a nested block: its starter bar is 2026-11-07's (no own drink, Salted Shrimp at every Level, no empty juice place). */
+const OLD_MIRROR = `declare v_def jsonb; v_d jsonb; v_pos int; begin
+  for v_e in select value from jsonb_array_elements(case when jsonb_typeof(a.slots) = 'array' then a.slots else '[]'::jsonb end) loop
+    v_d := public.hr_hunt_slot_check(v_e);
+    v_list := v_list || jsonb_build_array(case when (v_d->>'ok')::boolean then v_d->'slot' else 'null'::jsonb end);
+  end loop;
+  v_def := '[]'::jsonb;
+  if not exists (select 1 from jsonb_array_elements(v_list) e where jsonb_typeof(e) = 'object' and e->'action'->>'type' = 'ability') then
+    select coalesce(jsonb_agg(r.slot order by r.ord), '[]'::jsonb) into v_def from public.hr_hunt_role_rules r
+     where r.role = v_role
+       and exists (select 1 from public.hr_hunt_abilities ab where ab.ability_id = r.slot->'action'->>'id' and v_disc = any (ab.disciplines));
+  end if;
+  if not exists (select 1 from jsonb_array_elements(v_list) e where jsonb_typeof(e) = 'object') then
+    v_def := v_def || '[{"id": "d_food", "action": {"type": "consume", "id": "cooked_shrimp"}, "conditions": [{"metric": "self_hp_pct", "op": "lt", "value": 60}], "join": "and"}, {"id": "d_food_store", "action": {"type": "consume", "id": "salted_shrimp"}, "conditions": [{"metric": "self_hp_pct", "op": "lt", "value": 60}], "join": "and"}, {"id": "d_drink", "action": {"type": "consume", "id": "thin_turnip_juice"}, "conditions": [{"metric": "self_mana_pct", "op": "lt", "value": 30}], "join": "and"}]'::jsonb;
+  end if;
+  for v_d in select value from jsonb_array_elements(v_def) loop
+    select min(n - 1) into v_pos from jsonb_array_elements(v_list) with ordinality x(e, n) where jsonb_typeof(x.e) = 'null';
+    if v_pos is null then v_list := v_list || jsonb_build_array(v_d);
+    else v_list := jsonb_set(v_list, array[v_pos::text], v_d); end if;
+  end loop;
+  end;`;
+
 const MUTANTS = [
+  { name: 'the read keeps its own copy of the bar (the 2026-11-07 starter bar: no own drink, Salted Shrimp at every Level)', fn: 'public.hr_hunt_preset_project(uuid,integer,integer)',
+    find: 'v_list := public.hr_hunt_place_bar(p_user, p_slot, a.slots, v_role, v_disc);', repl: OLD_MIRROR, want: /HPR-9/ },
   { name: 'the projector ignores the number: every read is the setup in use', fn: 'public.hr_hunt_preset_project(uuid,integer,integer)',
     find: 'from public.player_action_sets x where x.user_id = p_user and x.slot = p_slot and x.preset = p_preset;',
     repl: 'from public.player_action_sets x where x.user_id = p_user and x.slot = p_slot and x.preset = public.hr_hunt_active_set(p_user, p_slot);', want: /HPR-1/ },
@@ -267,7 +322,7 @@ async function main() {
   const { db } = await bootReplay();
   const problems = await arms(db);
   for (const p of problems) console.log('FAIL  ' + p);
-  console.log(problems.length ? 'hunt-preset-read: ' + problems.length + ' FAILED' : 'hunt-preset-read: green (two setups whole, parity with the view, unset = the role default, own hero only, every number the data allows, the name clamp, the shape, a read writes nothing)');
+  console.log(problems.length ? 'hunt-preset-read: ' + problems.length + ' FAILED' : 'hunt-preset-read: green (two setups whole, parity with the view, unset = the role default, own hero only, every number the data allows, the name clamp, the shape, a read writes nothing, the untouched bar is one bar)');
   process.exitCode = problems.length ? 1 : 0;
 }
 

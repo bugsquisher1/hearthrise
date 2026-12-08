@@ -130,7 +130,7 @@ import { SHEET_HOLD_MS } from '../src/world/view-sheets.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
-import { pressBar, rowIcon } from './_bar.mjs';
+import { pressBar, rowIcon, pressAccount } from './_bar.mjs';
 import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-verdict.mjs';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
@@ -532,21 +532,23 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       /* B-4 SIGN OUT STAYS WHERE IT WAS PRESSED (Andy 2026-11-06: "sometimes I sign out and it brings me to my character list"): on a
          desktop the strip's tools rode behind the hero tabs, so a tab arriving or a hero's status changing slid Characters under a
          pointer aimed at Sign out. They stand against the icon row the strip keeps clear of (its padding), at one tab and at two, on
-         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). */
+         a 1920 px screen (at 1280 the icon row leaves the strip no room to slide in). Sign out and Character list are the Menu's now
+         (8b.4, lane/ux-first-screen-2), so the strip's one press, All characters, is the one measured. */
       const toolsAt = async () => {
         await wait(page, () => document.querySelector('.hs-launchers') && document.querySelector('nav.char-strip').style.paddingRight);
         await page.setViewportSize({ width: 1920, height: 1080 });
         await page.waitForTimeout(100);
         const at = await page.evaluate(() => {
-          const gap = Math.round(document.querySelector('.hs-launchers').getBoundingClientRect().left - document.querySelector('nav.char-strip [data-app="sign-out"]').getBoundingClientRect().right);
-          return gap >= 0 && gap <= 16 ? 'against the icon row' : 'Sign out ends ' + gap + ' px left of the icon row';
+          const gap = Math.round(document.querySelector('.hs-launchers').getBoundingClientRect().left - document.querySelector('nav.char-strip .char-strip-tools').getBoundingClientRect().right);
+          return gap >= 0 && gap <= 16 ? 'against the icon row' : 'the strip\'s tools end ' + gap + ' px left of the icon row';
         });
         await page.setViewportSize({ width: 1280, height: 720 });
         return at;
       };
       const oneTab = await toolsAt();
-      if (oneTab !== 'against the icon row') fails.push('B-4 with one hero tab, ' + oneTab + ': the tools ride the tabs, and a press aimed at Sign out lands on Characters when a tab grows');
-      await page.click('[data-app="characters"]');
+      if (oneTab !== 'against the icon row') fails.push('B-4 with one hero tab, ' + oneTab + ': the tools ride the tabs, and a press aimed at one lands on another when a tab grows');
+      if (await page.$('nav.char-strip [data-app="sign-out"], nav.char-strip [data-app="characters"]')) fails.push('B-4 Sign out or Character list stands in the strip again, beside the hero tabs (8b.4: the Menu\'s)');
+      await pressAccount(page, 'characters');
       if (!(await wait(page, () => document.querySelector('[data-app="play"][data-slot="1"]')))) fails.push('B-4 no way back to the characters screen');
       else {
         await page.click('[data-app="play"][data-slot="1"]');
@@ -583,7 +585,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const onAsk = (q) => { const m = /\/rest\/v1\/rpc\/([a-z_]+)|\/functions\/v1\/(hr-accrue)/.exec(q.url()); if (m) asked.push({ n: m[1] || m[2], late: out > 0 }); };
       page.on('request', onAsk);
       await page.evaluate(() => { window.__hub.left = []; });   // the topics this press leaves, in order
-      await page.click('[data-app="sign-out"]');
+      await pressAccount(page, 'sign-out');
       if (!(await wait(page, () => document.querySelector('form[data-auth="sign-in"]')))) fails.push('B-5 sign-out did not return to sign-in');
       out = 1;
       await page.waitForTimeout(2500);   // past a town keepalive's pollMs (2 s): a hero still standing would ask again
@@ -1235,7 +1237,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       await page.evaluate(([uid, env]) => window.__hub.send('hr:' + uid + ':0', { t: 'state', frame: 20, env }, 'frame'), [UID, envelope(0, 20)]);
       let drawn = false;
       for (let i = 0; i < 300 && !(drawn = town.some((t) => t >= sent)); i++) await page.waitForTimeout(50);
-      await page.click('[data-app="characters"]');
+      await pressAccount(page, 'characters');
       await wait(page, () => document.querySelector('[data-app="play"][data-slot="0"]'));
       await page.waitForTimeout(300);
       const mark = Date.now();
@@ -1330,8 +1332,8 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         step.destroy(); card.remove();
         return out;
       });
-      if (!press.working[0] || press.working[1] !== 'Creating hero…' || !press.oneAsk || press.lost[0] || press.lost[1] !== 'Enter town' || !press.sameKey
-        || !press.entering[0] || press.entering[1] !== 'Entering town…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Hero created/.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
+      if (!press.working[0] || press.working[1] !== 'Creating hero…' || !press.oneAsk || press.lost[0] || press.lost[1] !== 'Play' || !press.sameKey
+        || !press.entering[0] || press.entering[1] !== 'Starting…' || press.entering[2] !== 1 || !press.noAsk || press.stuck[0] || !/Hero created/.test(press.stuck[1]) || !press.again) fails.push('B-9 the Enter town press: ' + JSON.stringify(press));
       /* Sign-up sent: the fields stand aside for the message and the way back (phone panel 2026-11-01: Back half off a 390 px screen). */
       const sent = await page.evaluate(async () => {
         const { renderAuthScreen } = await import(location.origin + '/src/app/sign-in.js');
@@ -1723,8 +1725,8 @@ const MUTANTS = [
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],
   ['the away stamp is not written on page leave (B-17)', 'src/app/boot.js', "win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });", ''],
   ['the away stamp goes on a fetch the closing page cancels (B-17)', 'src/shell/alerts.js', 'cs.flushResidue({ keepalive: true, hidden })', 'cs.flushResidue({ hidden })'],
-  ['only the away stamp is flushed on the way out, a pending Got it is lost to the reload (B-18)', 'src/shell/alerts.js', 'for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});', 'for (const cs of account.characters()) { if (stampAway(cs, true)) cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }'],
-  ['only the viewed hero is stamped on the way out (B-17)', 'src/shell/alerts.js', 'for (const cs of account.characters()) stampAway(cs, true);', 'for (const cs of account.characters().slice(0, 1)) stampAway(cs, true);'],
+  ['only the away stamp is flushed on the way out, a pending Got it is lost to the reload (B-18)', 'src/shell/alerts.js', 'for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});', 'for (const cs of account.characters()) { if (!idle && stampAway(cs, true)) cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }'],
+  ['only the viewed hero is stamped on the way out (B-17)', 'src/shell/alerts.js', 'if (!idle) for (const cs of account.characters()) stampAway(cs, true);', 'if (!idle) for (const cs of account.characters().slice(0, 1)) stampAway(cs, true);'],
   ['the away stamp is written every minute again (B-17)', 'src/shell/away-recap.js', 'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60000;'],
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],

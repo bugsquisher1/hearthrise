@@ -115,7 +115,8 @@ const openWins = (page) => page.evaluate(() => Array.from(document.querySelector
    start and Esc passes it by (window-manager.js onEscape), so it stays: the loop ends when it is all that is left. */
 async function closeAll(page) {
   await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });   // a caret in Chat's field would take the next key
-  for (let i = 0; i < 5 && (await openWins(page)).some((w) => w !== 'chat'); i++) {
+  /* every window, Chat too: a new account's Chat starts small (8b.4), so an open one is the player's own, which Esc closes (window-manager.js) */
+  for (let i = 0; i < 5 && (await openWins(page)).length; i++) {
     await page.evaluate(() => { const a = document.activeElement; if (a && a.blur) a.blur(); });
     await page.keyboard.press('Escape');
     await page.waitForTimeout(170);
@@ -161,7 +162,7 @@ async function checks(overrides, shots, firstRed = false) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const env = clone(BASE_ENV);
     prep(env);
-    const s = { env, version: 1, residue: residue || {} };
+    const s = { env, version: 1, residue: Object.assign({ showEveryWindow: { on: true, at: 1 } }, residue) };   // every window shown: the reveal is tests/path-reveal.mjs
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, up, s };

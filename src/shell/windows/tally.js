@@ -154,6 +154,8 @@ export function renderTally(ctx) {
        window's flow under her words, so it moves the rows down rather than lying on them, and stays in view at the top while she is scrolled */
     + '<p class="hh-intent-msg ht-msg" role="status" aria-live="polite"></p>'
     + '<h3 class="hw-ledger-head ht-head ht-mine-head"><span></span><small></small></h3><ul class="ht-mine"></ul>'
+    /* WHAT SHE PAID (Tyler 2026-12-07: four Rat King tallies paid and nothing said so): the server's pays of the last day, a task a row */
+    + '<h3 class="hw-ledger-head ht-head ht-paid-head"><span></span></h3><ul class="ht-paid"></ul>'
     + '<h3 class="hw-ledger-head is-on ht-head ht-board-head"><span></span></h3>'
     + '<p class="ht-board-why"><span></span><button type="button" class="hh-tool is-link" data-hs-act="to-weight" hidden></button></p>'
     + '<p class="hh-empty ht-wait"></p><ul class="ht-list"></ul><p class="ht-board-once"></p>'
@@ -316,6 +318,11 @@ renderTally.patch = function patchTally(body, ctx) {
   text(root.querySelector('.ht-mine-head span'), t('tally.head_mine'));
   text(root.querySelector('.ht-mine-head small'), tally ? t('tally.head_mine_count', { held: whole(held.length), max: whole(tally.heldMax) }) : '');
   rows(root.querySelector('.ht-mine'), held, { key: (x) => x.task, build: (x) => element(ctx.doc, entryHtml(x)), patch: (li, x) => patchEntry(li, x, st) });
+  const paidList = tally ? tally.recent : [];
+  cls(root.querySelector('.ht-paid-head'), 'is-on', paidList.length > 0);
+  text(root.querySelector('.ht-paid-head span'), t('tally.head_paid'));
+  rows(root.querySelector('.ht-paid'), paidList, { key: (x) => x.claim, build: () => element(ctx.doc, '<li class="ht-paid-row"></li>'),
+    patch: (li, x) => text(li, t('tally.paid_row', { task: (tallyTask(x.task) || { label: x.task }).label, gold: gold(x.gold), pick: pickWords(x, itemNameFor) })) });
   /* HER BOARD: the tasks you don't hold; one line says why every Take is off, or what a first Take asks for. */
   text(root.querySelector('.ht-board-head span'), t('tally.head_board'));
   const why = !sc.board ? '' : hunting ? t('tally.board_hunting') : takeWhyOf(tally, hunting, suggest);

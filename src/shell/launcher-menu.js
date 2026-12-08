@@ -112,8 +112,10 @@ export function actMenu(ctx, el, action, ev, hit, draw) {
     }
     return false;
   }
-  if (action === 'launch-pick') {
+  if (action === 'launch-pick' || action === 'launch-app') {
     const id = hit.getAttribute('data-hs-open'), tab = hit.getAttribute('data-hs-tab');
+    /* an account line (Character list, Sign out: src/data/shell-windows.js MENU_ACCOUNT) shuts the menu and goes on to the app's own press */
+    if (ev.type === 'click' && action === 'launch-app') { setMenu(ctx, el, null, draw); return false; }
     /* a `menuTabs` line (src/data/shell-windows.js) opens its window on its tab */
     if (ev.type === 'click') { setMenu(ctx, el, null, draw); if (tab) ctx.wm.openTab(id, tab); else ctx.wm.open(id); return true; }
     if (ev.type === 'keydown' && (ev.key === 'ArrowDown' || ev.key === 'ArrowUp' || ev.key === 'Home' || ev.key === 'End')) {

@@ -1,0 +1,35 @@
+{
+  "id": "pf_bier_half_burned",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "pf_bier_half_burned.png",
+  "frame": [
+    52,
+    45
+  ],
+  "anchor_px": [
+    26,
+    44
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "008b0691-e2fa-4970-8778-2722c6663ca1",
+    "name": "S1 pf_bier_half_burned (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 008b0691-e2fa-4970-8778-2722c6663ca1 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

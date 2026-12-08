@@ -1,0 +1,67 @@
+// ════════════════════════════════════════════════════════════════════════
+// src/hunt-view/combat-juice.js — WHO EACH MONSTER IS AFTER, HOW HARD A BLOW LANDED, AND WHAT FLIES OFF IT (display only).
+//
+// PURE helpers for the hunt scene (scene.js), lane/hunt-atmosphere 2026-12-06 (Tyler: "make the existing things feel alive"):
+//   aimsOf    a standing monster's AIM: the hero the ENGINE says it is attacking (its latest `target` event, else the
+//             server snapshot's unit `target`), drawn where that hero stands this frame. `self` when it is the viewed hero.
+//             Never a guess: a monster with no engine target, or whose target is not a standing hero, shows none.
+//   weightOf  a damage number's weight: `heavy` when the blow took at least HIT_WEIGHT.heavyShare of the target's max HP
+//             (the engine names no crit; a heavy blow is drawn the way ART_DIRECTION §11 draws a crit: gold, 1.35x, a pop)
+//   chipsOf   the chips a landed blow throws (IMPACT_CHIPS): their tone by the blow's element, else who was struck
+//   spin      a shot's turn on screen: its flight's angle less the way its art points (PROJECTILE.heading); a round shot is never turned
+//   deathFx   a monster's death burst (DEATH_FX) by its kind, else its family; null keeps EVENT_FX.kill's poof
+// Nothing here writes engine state or reads a client value another player could see.
+// ════════════════════════════════════════════════════════════════════════
+import { HIT_WEIGHT, IMPACT_CHIPS, PROJECTILE, DEATH_FX } from '../data/hunt-vfx.js';
+
+/**
+ * @param {{unit: number, x: number, y: number, under?: boolean}[]} drawn  the units this frame draws (the viewed hero among them)
+ * @param {(u: number) => number|undefined} targetOf  the engine's target for unit u
+ * @param {(u: number) => boolean} isHero
+ * @param {number|null} viewed
+ * @returns {Map<number, {x: number, y: number, self: boolean}>}  monster unit -> its target hero's drawn tile
+ */
+export function aimsOf(drawn, targetOf, isHero, viewed) {
+  const at = new Map();
+  for (const d of drawn) if (!d.under) at.set(d.unit, d);
+  const out = new Map();
+  for (const d of drawn) {
+    if (d.under || isHero(d.unit)) continue;
+    const t = targetOf(d.unit);
+    const h = Number.isInteger(t) && isHero(t) ? at.get(t) : null;
+    if (h) out.set(d.unit, { x: h.x, y: h.y, self: t === viewed });
+  }
+  return out;
+}
+
+/** Is a blow of `amount` on a body of `hpMax` heavy? */
+export function weightOf(amount, hpMax) {
+  return Number.isFinite(amount) && Number.isFinite(hpMax) && hpMax > 0 && amount >= HIT_WEIGHT.heavyShare * hpMax;
+}
+
+/**
+ * The chips of one landed blow, or null (a status tick throws none).
+ * @param {{element?: string, dot?: boolean, key?: string, id?: string}} ev
+ * @param {boolean} onHero  the struck unit is a hero
+ * @returns {{tone: string, n: number, seed: number}|null}
+ */
+export function chipsOf(ev, onHero) {
+  if (!ev || ev.dot) return null;
+  const tone = (ev.element && IMPACT_CHIPS.element[ev.element]) || (onHero ? IMPACT_CHIPS.hero : IMPACT_CHIPS.monster);
+  /* the spray's turn is the event's own (its key), so every client and every frame rate throws it the same way */
+  let seed = 0;
+  for (const c of String(ev.key || ev.id || '')) seed = (Math.imul(seed, 31) + c.charCodeAt(0)) >>> 0;
+  return { tone, n: IMPACT_CHIPS.n, seed };
+}
+
+/** The angle to draw shot `id` at, flying at `angle` radians. */
+export function spin(id, angle) {
+  if (!Object.hasOwn(PROJECTILE.heading, id)) return angle;
+  const h = PROJECTILE.heading[id];
+  return h === null ? 0 : angle - h;
+}
+
+/** A monster's death burst by its kind, else its row's family, else null. */
+export function deathFx(row, kind) {
+  return (kind && DEATH_FX.kind[kind]) || (row && DEATH_FX.family[row.family]) || null;
+}

@@ -1,0 +1,35 @@
+{
+  "id": "kh_wine_rack",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "kh_wine_rack.png",
+  "frame": [
+    52,
+    45
+  ],
+  "anchor_px": [
+    26,
+    44
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "36eb2a91-ff3c-4fc0-8ae5-ad1ed6ccb073",
+    "name": "S1 kh_wine_rack (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 36eb2a91-ff3c-4fc0-8ae5-ad1ed6ccb073 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

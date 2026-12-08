@@ -75,6 +75,11 @@ export default Object.freeze({
     { id: 'uc_ossuary_wall', x: 54, y: 12 }, { id: 'uc_ossuary_wall_b', x: 55, y: 12 }, { id: 'uc_ossuary_wall_c', x: 56, y: 12 },
     { id: 'uc_ossuary_wall', x: 57, y: 12 }, { id: 'uc_ossuary_wall_b', x: 47, y: 16 }, { id: 'uc_ossuary_wall_c', x: 54, y: 16 },
     { id: 'uc_ossuary_wall', x: 47, y: 21 }, { id: 'uc_ossuary_wall_b', x: 54, y: 21 },
+    /* SCENES (lane/art-gen 2026-12-07): the Keepers' shelf of skulls by the north wall with its incense and stool, and the Carters'
+       corner in the south-west hall where the paupers are laid down before the vaults */
+    { id: 'uc_skull_shelf', x: 25, y: 3 }, { id: 'uc_candle_stubs', x: 26, y: 4 }, { id: 'uc_incense_bowl', x: 28, y: 3 }, { id: 'uc_keepers_stool', x: 29, y: 3 },
+    { id: 'uc_pauper_shroud', x: 2, y: 22 }, { id: 'uc_carters_barrow', x: 4, y: 22 }, { id: 'uc_bone_basket', x: 6, y: 22 },
+    { id: 'uc_grave_goods', x: 5, y: 23 }, { id: 'uc_broken_coffin', x: 3, y: 25 }, { id: 'uc_iron_gate_fallen', x: 8, y: 25 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, in the Carters' Cut by the tunnel mouth */
@@ -91,5 +96,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 3, y: 0, to: 'town_common' }]),
   start: Object.freeze([3, 1]),
-  maskHash: 'b34acba6',
+  maskHash: '2a887e92',
 });

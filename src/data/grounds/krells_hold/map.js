@@ -52,7 +52,16 @@ export default Object.freeze({
        of a face's arrow loop or torch: the Drill Yard's north wall, the keep's south face over the yard, the Chapel's north wall */
     { id: 'kh_banner_hung', x: 16, y: 13 }, { id: 'kh_banner_hung', x: 18, y: 13 },
     { id: 'kh_banner_hung', x: 27, y: 29 }, { id: 'kh_banner_hung', x: 29, y: 29 }, { id: 'kh_banner_hung', x: 39, y: 29 }, { id: 'kh_banner_hung', x: 41, y: 29 },
-    { id: 'kh_banner_hung', x: 9, y: 2 }, { id: 'kh_banner_hung', x: 11, y: 2 }]),
+    { id: 'kh_banner_hung', x: 9, y: 2 }, { id: 'kh_banner_hung', x: 11, y: 2 },
+    /* SCENES (lane/art-gen 2026-12-07): the Drill Yard's armory corner (armor on its stand, a kit chest, the whetstone) and its guard
+       post (a dice game left on a stool, the stocks, hay and the trough), and the shot and shields stacked inside the cart gate */
+    { id: 'kh_armor_stand', x: 20, y: 15 }, { id: 'kh_kit_chest', x: 22, y: 15 }, { id: 'kh_whetstone_wheel', x: 24, y: 16 },
+    { id: 'kh_guard_stool_dice', x: 5, y: 27 }, { id: 'kh_stocks', x: 8, y: 28 }, { id: 'kh_hay_bales', x: 4, y: 24 }, { id: 'kh_water_trough', x: 5, y: 22 },
+    { id: 'kh_shot_stack', x: 34, y: 31 }, { id: 'kh_shield_stack', x: 35, y: 33 }, { id: 'kh_arrow_bundles', x: 23, y: 33 },
+    /* the north-west range's kitchen and bunks along its north wall, and the archery butt in the Drill Yard's west corner */
+    { id: 'kh_kitchen_cauldron', x: 5, y: 3 }, { id: 'kh_wine_rack', x: 7, y: 3 }, { id: 'kh_barracks_bunk', x: 14, y: 3 }, { id: 'kh_dog_kennel', x: 17, y: 3 },
+    { id: 'kh_target_butt', x: 4, y: 19 },
+  ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the cart road below the gate */
   path: Object.freeze([[28, 39], [30, 39], [30, 41], [28, 41]]),
@@ -67,5 +76,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 29, y: 43, to: 'town_common' }]),
   start: Object.freeze([29, 42]),
-  maskHash: 'ad75fd7a',
+  /* ad75fd7a -> 581ce749: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
+  maskHash: '581ce749',
 });

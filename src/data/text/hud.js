@@ -121,19 +121,30 @@ export const HUD_TEXT = Object.freeze({
   depth_now: 'Risk {stance} · Depth {depth} of {of}',
   depth_after: 'Risk {stance} after a death · Depth {depth} of {of}',
   leave_failed: 'Hunt not ended · {why}',
+  /* the held task on this ground and the ground's steps to its end (hunt-topbar.js taskLine, groundSteps) */
+  task_line: '{label} {n} of {of}',
+  task_done: '{label} done',
+  steps_level: 'Lv {n}',
+  steps_level_aria: 'Level {at} of {n}. Level {n} ends this hunt',
+  steps_depth_aria: 'Depth {depth} of {of}',
   /* the Leave key's first press (src/shell/window-focus.js, hunt-hud.js HOTKEYS `twice`): a leave cannot be taken back */
   leave_twice: 'Leave hunt? Backspace again · Esc to stay',
 
   /* THE HUNT ANALYZER (src/shell/widgets/analyzer.js). {min} minutes. */
   an_title: 'Hunt analyzer',
   an_skill: 'Skill',
+  /* the hero line's two numbers (analyzer.js HERO_HTML): Profit/h is premium's, a free hero's is coins and loot */
+  an_hero_xp: 'XP/h',
+  an_hero_profit: 'Profit/h',
+  an_hero_loot: 'Coins + loot/h',
+  an_hero_later: 'Rates after {min} min',
   an_later: 'Per hour: after {min} min',
   an_later_premium: 'Per hour: after {min} min',
   an_tab_session: 'Session',
   an_tab_training: 'Training',
   an_tab_taken: 'Taken',
   an_tab_dealt: 'Dealt',
-  an_sec_totals: 'Session',
+  an_sec_totals: 'Totals',
   an_kills: 'Monsters killed',
   an_level_xp: 'Level XP',
   /* the hunt's coins (the server's `coins`), so it is never read as the gold the purse kept: the cards' Gold is coins less supplies

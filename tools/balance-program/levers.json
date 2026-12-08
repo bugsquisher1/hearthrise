@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "b0b6f3392f82d80f",
+ "authored": "fd47ccea81d77048",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 744,
-  "typed": 21607,
-  "files": 260,
+  "bindings": 769,
+  "typed": 22316,
+  "files": 277,
   "lever": 303,
-  "notLever": 441,
+  "notLever": 466,
   "unclaimed": 0
  },
  "problems": [],
@@ -3266,10 +3266,10 @@
      "tests/boss-hall-advice.mjs",
      "tests/bug-triage.mjs",
      "tests/content-coherence.mjs",
-     "tests/hunt-core/abilities.mjs",
-     "tests/hunt-core/conditions.mjs"
+     "tests/glossary.mjs",
+     "tests/hunt-core/abilities.mjs"
     ],
-    "mentionCount": 34,
+    "mentionCount": 35,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -3950,11 +3950,11 @@
      "tests/balance-guard.mjs",
      "tests/boss-hall-advice.mjs",
      "tests/content-coherence.mjs",
+     "tests/glossary.mjs",
      "tests/hunt-core/abilities.mjs",
-     "tests/hunt-core/conditions.mjs",
-     "tests/hunt-core/effect-readers.mjs"
+     "tests/hunt-core/conditions.mjs"
     ],
-    "mentionCount": 31,
+    "mentionCount": 32,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6254,7 +6254,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 116,
+    "mentionCount": 118,
     "verdict": "asserted"
    },
    "perturb": {
@@ -6640,7 +6640,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 117,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -6995,7 +6995,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 57,
+    "mentionCount": 58,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -7083,7 +7083,7 @@
      "tests/boss-call.mjs",
      "tests/boss-hall-advice.mjs"
     ],
-    "mentionCount": 58,
+    "mentionCount": 59,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10188,7 +10188,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 117,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10258,7 +10258,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 117,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10372,7 +10372,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 117,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -10491,7 +10491,7 @@
      "tests/balance-calibration.mjs",
      "tests/balance-grade.mjs"
     ],
-    "mentionCount": 115,
+    "mentionCount": 117,
     "verdict": "asserted"
    },
    "perturb": {
@@ -10848,7 +10848,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 73,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11129,9 +11129,10 @@
     "asserts": [],
     "mentions": [
      "tests/gear-stats.mjs",
+     "tests/glossary.mjs",
      "tests/signature-drop.mjs"
     ],
-    "mentionCount": 2,
+    "mentionCount": 3,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11457,7 +11458,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -11555,7 +11556,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -13244,7 +13245,7 @@
      "tests/charge-sheaf-db.mjs",
      "tests/client-intent-surface.mjs"
     ],
-    "mentionCount": 27,
+    "mentionCount": 28,
     "verdict": "asserted"
    },
    "perturb": {
@@ -13879,7 +13880,7 @@
      "tests/alpha-windows-storage.mjs",
      "tests/alpha-windows-work.mjs"
     ],
-    "mentionCount": 127,
+    "mentionCount": 128,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -14290,10 +14291,10 @@
      "tests/hunt-core/abilities.mjs",
      "tests/hunt-core/conditions.mjs",
      "tests/hunt-core/damage.mjs",
-     "tests/hunt-core/monster-roles.mjs",
-     "tests/hunt-core/party-defense.mjs"
+     "tests/hunt-core/engine-parity.mjs",
+     "tests/hunt-core/monster-roles.mjs"
     ],
-    "mentionCount": 18,
+    "mentionCount": 19,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14432,7 +14433,7 @@
      "tests/balance-grade.mjs",
      "tests/boss-call-db.mjs"
     ],
-    "mentionCount": 72,
+    "mentionCount": 73,
     "verdict": "mentioned only"
    },
    "perturb": {
@@ -17531,6 +17532,14 @@
   {
    "at": "src/data/fx-alpha.js#*",
    "why": "effects alpha"
+  },
+  {
+   "at": "src/data/hunt-motion.js#*",
+   "why": "how a hero stands and swings in the hunt view (clip frames, the engaged hold in ms): display, the engine never reads it"
+  },
+  {
+   "at": "src/data/glossary.js#*",
+   "why": "the glossary's words and the units its tips print (an hour in ms, the numbers a row's words quote): display, read by no fight, purse or clock"
   },
   {
    "at": "src/data/panel-alpha.js#*",

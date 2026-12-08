@@ -250,6 +250,35 @@ const BASE_CLIPS = [
     death: heroFall2(id.slice(7)),
   } })),
 ];
+/* lane/combat-anim-art (2026-12-07, Tyler: the tank raises his shield, the archer aims at the shoulder, each weapon's skill its own motion):
+   v3 rolls on each outfit's own PixelLab object (art/world-src/gen-2026-12-07/combat-anim, sheets cut by slice.mjs). A lay keeps only the
+   frames before the body turns to the viewer (the read's refusal), the blow on index 3. `guard` is the shield raise, its last frame held
+   while engaged (scene.js S13); `skill` plays in place of the swing on a skill blow (clip-hook.js H5). */
+const CA = 'art/world-src/gen-2026-12-07/combat-anim';
+const caClip = (clip, lays) => Object.fromEntries(Object.entries(lays).map(([f, lay]) => [f, { dir: `${CA}/${clip}/${NAME[f]}`, lay }]));
+const ANIM_ART = Object.freeze({
+  outfit_knight: { guard: { fps: 10, dirs: caClip('knight-guard', { s: [0, 1, 2, 3], e: [0, 2, 3, 4], n: [0, 1, 2, 3], w: [0, 1, 2] }) } },
+  outfit_ranger: { attack: { fps: 10, hit: 3, dirs: caClip('ranger-aim2', { s: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 5, 6, 8] }) } },
+  outfit_berserker: {
+    attack: { fps: 10, hit: 3, dirs: caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }) },
+    skill: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-skill-r1', { s: [0, 2, 3, 4, 5, 8] }),
+      caClip('berserker-skill', { n: [0, 2, 3, 5, 6, 8], w: [0, 2, 3, 4, 2, 0] })) },
+  },
+  outfit_druid: {
+    skill: { fps: 10, hit: 3, dirs: caClip('druid-skill', { s: [0, 1, 2, 4, 2, 0], e: [0, 1, 2, 3, 2, 0], n: [0, 1, 3, 4, 3, 0] }) },
+    hit: { fps: 12, dirs: caClip('druid-hit', { e: HIT5, n: HIT5 }) },
+  },
+  outfit_witch: { skill: { fps: 10, hit: 3, dirs: caClip('witch-skill', { e: [0, 2, 3, 4, 3, 0], n: [0, 2, 3, 5, 3, 0], w: [0, 1, 2, 4, 3, 0] }) } },
+  outfit_sorcerer: { skill: { fps: 10, hit: 3, dirs: caClip('sorcerer-skill', { s: [0, 1, 2, 4, 5, 0], e: [0, 1, 2, 4, 5, 0], n: [0, 1, 3, 4, 5, 0] }) } },
+});
+for (const row of BASE_CLIPS) {
+  const add = ANIM_ART[row.id];
+  if (!add) continue;
+  for (const [name, clip] of Object.entries(add)) {
+    const had = row.clips[name];
+    row.clips[name] = had ? { ...had, dirs: { ...had.dirs, ...clip.dirs } } : clip;
+  }
+}
 /* the 2026-12-06 flinch facings (hit-facings-2026-12-06.mjs) join each body's row: frames 0-4 at 12 fps as every flinch; a facing the row
    already draws keeps its shipped clip, and a body with no row here gets one */
 function withHits(base, hits) {

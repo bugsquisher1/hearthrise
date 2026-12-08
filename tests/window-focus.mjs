@@ -62,7 +62,8 @@ const wait = (page, fn, arg, ms = 20000) => page.waitForFunction(fn, arg, { time
 
 /* `hunting`: the hero is out on the fixture's hunt (WF-6). `calls`: every RPC name the page sent. */
 async function stub(page, { hunting = false, calls = [] } = {}) {
-  const env = clone(BASE_ENV), residue = {};
+  /* every window shown (the reveal is tests/path-reveal.mjs), and a player who has opened Chat before (a new account's starts small: first-screen.mjs) */
+  const env = clone(BASE_ENV), residue = { showEveryWindow: { on: true, at: 1 }, chatOpen: { on: true, at: 1 } };
   if (!hunting) {
     for (const k of ['hunt', 'hunt_analyzer', 'hunt_track', 'hunt_events']) delete env[k];
     env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null, gold: 100000 });

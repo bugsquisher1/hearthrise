@@ -581,6 +581,11 @@
 .hw-after .hw-after-pick { width: 100%; max-width: 100%; }
 .hw-after-note { margin: 4px 0 0; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .hw-after-note:empty { display: none; }
+/* the company's Wear upgrades under it: its name, then its two presses (hunt-after-pane.js; the return card's switch until 2026-12-07) */
+.hw-after-wear { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 0 0; }
+.hw-after-wear[hidden] { display: none; }
+.hw-after-wear-name { min-width: 96px; font-size: var(--t-small); color: var(--ink-2); }
+.hw-after-wear .hh-seg { min-height: 32px; }
 /* With a party: the way to one, from the ground that wants one. */
 .hw-hd-party[hidden] { display: none; }
 .hw-hd-party-why { margin: 0 0 6px; font-size: var(--t-micro); color: var(--ink-2); }
@@ -1087,6 +1092,9 @@
 .hw-alert-share { flex: none; }
 .hw-alert-x { flex: none; }
 .hw-alert-x .hs-glyph { width: 14px; height: 14px; }
+/* A party tally card's "Auto-accept the party leader's choices" (the hero's own setting, beside Take and No thanks). */
+.hw-alert-follow { display: flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--t-micro); color: var(--ink-2); }
+.hw-alert-follow[hidden] { display: none; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
   .hw-alert-list { width: 300px; }
   /* ONE CARD, SOLID (phone playtest 2026-10-31: two see-through alerts over a tip, none of them readable): the newest
@@ -1094,7 +1102,8 @@
   .hw-alert { font-size: var(--t-micro); padding: 0 0 0 10px; background: var(--bg-2); }
   .hw-alert-list > .hw-alert:not(:first-child) { display: none; }
   .hw-alerts-more:not(:empty) { display: block; }
-  .hw-alert-do, .hw-alert-no, .hw-alert-share { min-height: 40px; }
+  .hw-alert-do, .hw-alert-no, .hw-alert-share, .hw-alert-follow { min-height: 40px; }
+  .hw-alert-follow input { width: 20px; height: 20px; margin: 0; }
   .hw-alert-x { width: 40px; height: 40px; }
   /* The analyzer is the player's ask, as a window is (hunt.css): the alert waits till it closes, the strip's count says so. */
   .app:has(.hs-widget.is-analyzer) .hs-widget.is-alerts { visibility: hidden; }
@@ -1114,8 +1123,6 @@
   .hw-icon-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; margin: 0 0 8px; padding: 0; list-style: none; }
   .hw-icon-name { display: flex; align-items: center; gap: 8px; width: 100%; min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: var(--ink-2); font: inherit; font-size: var(--t-micro); text-align: left; cursor: pointer; }
   .hw-icon-name .hs-glyph { flex: none; }
-  .hw-account { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 2px solid var(--steel-sep); }
-  .hw-account .hh-tool { min-height: var(--tap); }
 }
 /* What waits behind the one alert a phone shows (above), or the lines a short column fits (hud-room.js): a quiet count at the card's foot, in the
    room left of its presses (QA pass 11: on the card's top edge it lay on the hero at 844x390). */
@@ -1331,6 +1338,9 @@
 .ht-head small:empty { display: none; }
 /* YOUR TALLIES: one entry a held task. */
 .ht-mine { list-style: none; margin: 4px 0 6px; padding: 0; }
+/* what she paid over the last day (windows/tally.js): a quiet row a task, under the tallies held */
+.ht-paid { list-style: none; margin: 2px 0 8px; padding: 0; }
+.ht-paid-row { margin: 0 0 3px; font-size: var(--t-small); line-height: 1.35; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .ht-entry { display: grid; grid-template-columns: minmax(0, 1fr) 44px; column-gap: 10px; row-gap: 4px; align-items: center; padding: 8px 6px 8px 4px; border-top: 2px solid var(--steel-sep); }
 .ht-entry:first-child { border-top: 0; }
 .ht-entry-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-width: 0; }

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/hunt-view/scene.js — THE LIVE HUNT, ONE FRAME AT A TIME (parity VW-*, FX-*).
 //
-// PURE (but liveSceneOf, which keeps each character's one scene: S5). The character's timeline (timeline.js: the server's track and events)
+// PURE (each character's one scene is kept by liveSceneOf: S5, live-scene.js). The character's timeline (timeline.js: the server's track and events)
 // plus the snapshot sections (hunt, party: REPLACED by every envelope) go in;
 // out comes the state src/world/core/compose.js draws: the viewed hero, every
 // other unit, the floating numbers, the effects and the bleed badges.
@@ -19,7 +19,7 @@
 //   S3 numbers are the server's: HP and mana bars read the snapshot sections,
 //      never a tally of the events; a float is only ever the event's own number.
 //   S4 bounded: at most MAX_FX effects and MAX_FLOATS floats live at once.
-//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf): the scene remembers what it
+//   S5 ONE SCENE PER CHARACTER AND HUNT (liveSceneOf, live-scene.js): the scene remembers what it
 //      has played (deaths, bleed stacks, effects), and a World pane is remounted on
 //      every switch of the viewed character, so the scene is the character's, never
 //      the pane's (Andy 10-21: "tab away to another character while monsters are
@@ -48,21 +48,24 @@
 //      flinches on a blow that landed on it, and a dead one falls, each only on a facing its
 //      clip has; no clip ever plays without the event that caused it.
 // ════════════════════════════════════════════════════════════════════════
-import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX } from '../data/hunt-vfx.js';
+import { EVENT_FX, LOOT_FX, HIT_FX, PROJECTILE, CAST_FX, GLANCE_FX, IMPACT_CHIPS, healFxOf } from '../data/hunt-vfx.js';
+import { STANCE, SKILL_MOTION } from '../data/hunt-motion.js';
 import { outfitSprite, ROLE_OUTFIT } from '../data/hunt-outfits.js';
 import { abilityName, itemName, monsterName } from '../shell/widgets/bits.js';
 import { STUB_SPRITE } from '../world/core/book.js';
 import { FIGHT_RADIUS_TILES } from '../render/fight-framing.js';
-import { idleFrame, facingOf } from './scene-pose.js';
+import { idleFrame, facingOf, aimSide, guardPose } from './scene-pose.js';
 import { HUNT_ART_ALIAS } from '../data/monster-art.js';
 import { BOSS_CALL_WORDS } from '../data/boss-calls.js';
 import { MONSTERS, monsterRangeOf } from '../data/monsters.js';
 import { createSpellMarks } from './spell-marks.js';
 import { ownerAlpha, ownerOf } from './fx-prefs.js';
-import { createClipHook, struckBy } from './clip-hook.js';
+import { createClipHook, struckBy, isSkill } from './clip-hook.js';
 import { towerLookOf } from './tower-look.js';
 import { createRoster } from './hero-roster.js';
 import { readHunt } from './scene-read.js';
+import { aimsOf, weightOf, chipsOf, spin, deathFx } from './combat-juice.js';
+import { liveScenes } from './live-scene.js';
 export { readHunt };   // the scene's reader, kept on its public surface (tests drive scenes with it)
 
 export const SCENE_TIMING = Object.freeze({
@@ -95,11 +98,11 @@ export function createHuntScene(o) {
   const lie = new Map();   // S6: unit -> { dir, diag }, the facing a unit fell with
   const aside = new Map();   // S12: unit -> the sideways shift it was last drawn standing with
   const glanced = new Map();   // unit -> the instant its last glance shows (GLANCE_FX.gapMs apart)
-  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside];
+  const aimed = new Map();   // S13: unit -> the side ('e'|'w') an aim-only shooter last shot to (a foe straight above or below keeps it)
+  const perUnit = [dead, bleed, cycle, target, risen, lie, glanced, aside, aimed];
   const marks = createSpellMarks();   // a monster's spell, seen coming (spell-marks.js)
   /* THE ANIMATION HOOK (clip-hook.js): a blow swings, a landed blow flinches, a kill falls, each on its own event */
-  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t) });
-  /* S7: the client instant of the last frame drawn and the units it drew standing */
+  const hook = createClipHook({ book, timeline: tl, foes: (u, t) => isHero(u) !== isHero(t), motion: (u) => SKILL_MOTION[roleOf(u)] || null });  /* S7: the client instant of the last frame drawn and the units it drew standing */
   let drawnAt = null;
   const standing = new Set();
   const roster = createRoster();   // who each hero unit is, remembered (hero-roster.js R1, R2)
@@ -158,7 +161,7 @@ export function createHuntScene(o) {
     fx.push({ id, start, life: lifeOf(id, lifeMs), lift: lift || 0, on: u !== undefined ? spriteOf(u) : null, by, ...place });
     if (fx.length > MAX_FX) fx.splice(0, fx.length - MAX_FX);
   }
-  function addFloat(u, type, text, kind, start, big) {
+  function addFloat(u, type, text, kind, start, big, heavy) {
     if (!read.shown(type, isBoss(u))) return;
     const p = tl.positionAt(u, start);
     if (!p) return;
@@ -168,7 +171,7 @@ export function createHuntScene(o) {
       cycle.set(u, n);
       [dx, dy] = OFFSETS[n];
     }
-    floats.push({ text, kind, unit: u, x: p.x + (aside.get(u) || 0), y: p.y, dx, dy, start, life: SCENE_TIMING.floatMs, big: !!big });
+    floats.push({ text, kind, unit: u, x: p.x + (aside.get(u) || 0), y: p.y, dx, dy, start, life: SCENE_TIMING.floatMs, big: !!big, heavy: !!heavy });
     if (floats.length > MAX_FLOATS) floats.splice(0, floats.length - MAX_FLOATS);
   }
   const at = (u) => ({ follow: u });
@@ -182,14 +185,18 @@ export function createHuntScene(o) {
     /* a monster that shoots or casts (its row's role, or a row `range`) throws its shot when it strikes from past the next tile */
     const row = role === 'monster' ? MONSTERS[kindOf(ev.u)] : null;
     const far = !!(a && b) && Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y)) > 1.5;
-    const shot = row && far ? PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
+    const shot = row && far ? PROJECTILE.kind[kindOf(ev.u)] || PROJECTILE.monster[row.role] || (monsterRangeOf(row) ? PROJECTILE.monster.shooter : null) : null;
     const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
     if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
-    const id = HIT_FX.ability[ev.ability] || HIT_FX.element[ev.element] || (ev.dot ? null : HIT_FX.role[role]) || null;
+    /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
+    const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
+    const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill
+      || (ev.dot ? null : (ev.crit ? HIT_FX.crit : HIT_FX.role[role])) || null;
     addFx(id, land, at(ev.t), HIT_FX.lift, undefined, undefined, ev.u);
+    const chip = chipsOf(ev, isHero(ev.t)); if (chip) fx.push({ chip, start: land, life: SCENE_TIMING.floatMs, show: IMPACT_CHIPS.lifeMs, lift: HIT_FX.lift, follow: ev.t, by: ev.u });
     /* The struck unit flinches as the blow lands (its hit clip, else 1 art px away from the blow). It is never tinted:
        ART_DIRECTION §2, and a white body hid its armor and the miss spark. A status tick is no blow. */
     const d = a && b ? Math.hypot(b.x - a.x, b.y - a.y) || 1 : 1;
@@ -218,14 +225,20 @@ export function createHuntScene(o) {
     read = fresh();
     if (keys.size > MAX_KEYS) keys.delete(keys.values().next().value);
     const start = tl.clientAt(ev.atMs) ?? now;
-    const num = (u, n, land) => addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land);
+    const num = (u, n, land) => addFloat(u, isHero(u) ? 'taken' : 'dealt', String(n), isHero(u) ? 'hurt' : 'hit', land, false, weightOf(n, (read.units.get(u) || {}).hpMax));
     hook.played(ev, start);
     switch (ev.type) {
       /* every landed blow on a monster deals at least 1, so a 0 is a hero whose barrier took all of it: no harm, no number */
       /* (a status_tick floats nothing: its own `dmg` or `heal` carries what landed and on whom, a Mending tick's never a damage number) */
       case 'dmg': if (ev.amount === 0 && isHero(ev.t)) glance(ev, start); else num(ev.t, ev.amount, hit(ev, start)); break;
       case 'miss': glance(ev, start); break;
-      case 'heal': if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start); break;
+      case 'heal': {
+        if (ev.amount > 0) addFloat(ev.t, 'heal', '+' + ev.amount, 'heal', start);
+        /* sized to the heal (HEAL_FX): a tick or a bite of food is a ring under the feet, only a big heal bursts */
+        const h = ev.amount > 0 && Number.isInteger(ev.t) ? healFxOf(ev) : null;
+        if (h) addFx(h.fx, start, at(ev.t), h.lift, undefined, ev.t, Number.isInteger(ev.u) ? ev.u : ev.t);
+        break;
+      }
       case 'cast': {
         const r = CAST_FX.ability[ev.ability] || CAST_FX.role[roleOf(ev.u)];
         if (r) addFx(r.fx, start, at(ev.u), r.lift, Math.min(CAST_FX.maxMs, r.lifeMs || CAST_FX.maxMs), undefined, ev.u);
@@ -269,7 +282,7 @@ export function createHuntScene(o) {
     const r = EVENT_FX[ev.type];
     if (r && !(r.monsterOnly && isHero(ev.t))) {
       const who = r.at === 'viewed' ? read.viewed : ev[r.at];
-      if (Number.isInteger(who)) addFx(r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
+      if (Number.isInteger(who)) addFx(ev.type === 'kill' ? deathFx(MONSTERS[kindOf(who)], kindOf(who)) || r.fx : r.fx, start, ev.type === 'kill' ? fixed(who, start) || at(who) : at(who), r.lift, r.lifeMs, who, r.reward ? undefined : Number.isInteger(ev.u) ? ev.u : who);
     }
     return true;
   }
@@ -349,6 +362,13 @@ export function createHuntScene(o) {
       if (q && (q.x !== p.x || q.y !== p.y)) { hx = q.x - p.x; hy = q.y - p.y; }
     }
     let { dir, diag } = facingOf(hx, hy);
+    /* S13 HOW A HERO STANDS IN A FIGHT (scene-pose.js aimSide, guardPose): an aim-only shooter turns to its foe's side */
+    const stance = hero ? STANCE[id] || null : null;
+    if (stance && stance.aim && (act || (!p.moving && hook.next(u)))) {
+      const side = aimSide(stance.aim, hx, hy, aimed.get(u));
+      aimed.set(u, side);
+      if (stance.aim.includes(side)) { dir = side; diag = null; }
+    }
     let alpha = 1, grey = 0, under = false, corpse = null, x = p.x, y = p.y;
     const rose = risen.get(u);
     if (rose !== undefined) { if (now - rose >= SCENE_TIMING.riseMs) risen.delete(u); else alpha = Math.max(0, now - rose) / SCENE_TIMING.riseMs; }
@@ -387,10 +407,15 @@ export function createHuntScene(o) {
     let shot = !under && !p.moving ? hook.clipAt(u, id, now, act, { dir, diag, hx, hy }) : null;
     if (!under && p.moving && act) {
       const swing = hook.clipAt(u, id, now, act, { dir, diag, hx, hy });
-      shot = swing && swing.anim === 'attack' ? swing : null;
+      shot = swing && (swing.anim === 'attack' || swing.anim === 'skill') ? swing : null;
       if (!shot) ({ dir, diag } = facingOf(p.hx, p.hy));   // no swing on that facing: it keeps walking its own way
     }
     if (shot && shot.anim) ({ anim, frame, dir, diag } = shot);
+    else if (!shot && !under && !p.moving && stance && stance.guard) {
+      /* a guard holder holds its guard frame while engaged and not swinging */
+      const pose = guardPose(stance.guard, { dir, diag, clips, frames: (a, d) => book.frames(id, a, d), next: hook.next(u), was: hook.last(u), now });
+      if (pose) ({ anim, frame } = pose);
+    }
     /** @type {Record<string, any>} */
     const out = { id, unit: u, x, y, anim, dir, diag, frame, alpha, grey, under, dye: dyeOf(u) };
     if (!under) out.glow = glowOf(u);   // its weapon glow (a hero's shown tier, the server's), never on a corpse
@@ -493,6 +518,8 @@ export function createHuntScene(o) {
     /* S12 (a monster engaged straight above or below a hero stands aside) is drawn in unitAt: asideOf */
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;
     for (const d of units) if (d.unit === tgt && !d.under) d.target = true;
+    const aims = aimsOf((hero ? [hero] : []).concat(units), (u) => target.get(u) ?? (read.units.get(u) || {}).target, isHero, read.viewed);   // combat-juice.js
+    for (const d of units) if (aims.has(d.unit)) d.aim = aims.get(d.unit);
     /* VW-06: the viewed hero's shield bubble while the server says it holds one. */
     const alphaOf = (by) => ownerAlpha(read.fx, ownerOf(by, read.viewed, isHero));   // THE EFFECTS SLIDERS (fx-prefs.js): an effect's opacity is its owner's
     const shields = (read.play?.[read.viewed] ? read.play[read.viewed].shield : read.viewedShield) > 0 && hero ? [{ id: 'fx_arcane_barrier', x: hero.x, y: hero.y, age: now, lift: EVENT_FX.shield.lift, on: hero.id, alpha: alphaOf(read.viewed) }] : [];
@@ -507,20 +534,22 @@ export function createHuntScene(o) {
       const p = tl.positionAt(e.follow, now);
       return p ? { x: p.x, y: p.y } : null;   // not drawn this frame: its track's place
     };
+    /** @type {any[]} the shield, then each blow's effect or chip sprays (two shapes the backend draws apart) */
     const effects = shields;
     for (const e of fx) {
       if (now < e.start) continue;
       const age = now - e.start, alpha = alphaOf(e.by);
       if (alpha <= 0) continue;
+      if (e.chip) { const p = age < e.show && where(e); if (p) effects.push({ chip: e.chip, x: p.x, y: p.y, age, life: e.show, lift: e.lift, on: e.on, alpha }); continue; }
       if (e.tx !== undefined) {
         const k = Math.min(1, age / e.life);
-        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: Math.atan2(e.ty - e.y, e.tx - e.x), alpha });
+        effects.push({ id: e.id, x: e.x + (e.tx - e.x) * k, y: e.y + (e.ty - e.y) * k, age, lift: e.lift, on: e.on, angle: spin(e.id, Math.atan2(e.ty - e.y, e.tx - e.x)), alpha });
         continue;
       }
       const p = where(e);
       if (p) effects.push({ id: e.id, x: p.x + (e.ox || 0), y: p.y + (e.oy || 0), age, lift: e.lift, on: e.on, alpha });
     }
-    const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big }));
+    const shown = floats.filter((e) => now >= e.start).map((e) => ({ text: e.text, kind: e.kind, unit: e.unit, x: e.x, y: e.y, dx: e.dx, dy: e.dy, age: now - e.start, life: e.life, big: e.big, heavy: e.heavy }));
     const heroes = (hero ? [hero] : []).concat(units.filter((d) => !d.under && isHero(d.unit))).map((d) => ({ x: d.x, y: d.y }));   // a group spell marks each (spell-marks.js)
     /* fall-hold.js F2: how long the viewed hero's fall has left to play (its death clip's length from its drawn death), else null */
     const died = read.viewed !== null ? dead.get(read.viewed) : undefined;
@@ -564,30 +593,5 @@ export function createHuntScene(o) {
   };
 }
 
-/* S5: CharacterSession -> { key, scene, off }. Weak: a closed character takes its scene with it. */
-const SCENES = new WeakMap();
-
-/**
- * THE CHARACTER'S ONE LIVE SCENE for the hunt `key` names (its map and session): made on the first
- * view, subscribed to the character's timeline from then on, and handed to every World pane that shows
- * the character, so a switch away and back keeps every death, bleed stack and effect it played (S5).
- * A new key (another hunt) replaces it.
- * @param {object} cs  a CharacterSession
- * @param {{key: string, book: object, peers?: () => object[]}} o
- */
-export function liveSceneOf(cs, o) {
-  const had = SCENES.get(cs);
-  if (had && had.key === o.key) return had.scene;
-  endLiveScene(cs);
-  const scene = createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) });
-  SCENES.set(cs, { key: o.key, scene, off: cs.timeline.subscribe((ev) => scene.onEvent(ev, cs.now())) });
-  return scene;
-}
-
-/** The character's hunt is over (or shows no live scene): its scene stops listening and is forgotten. */
-export function endLiveScene(cs) {
-  const had = cs && SCENES.get(cs);
-  if (!had) return;
-  had.off();
-  SCENES.delete(cs);
-}
+/* S5 THE CHARACTER'S ONE LIVE SCENE for a hunt, kept across a switch of the viewed character (live-scene.js liveScenes) */
+export const { liveSceneOf, endLiveScene } = liveScenes((cs, o) => createHuntScene({ timeline: cs.timeline, book: o.book, read: () => readHunt(cs, o.peers) }));

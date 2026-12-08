@@ -286,7 +286,7 @@ const RACES = {
     const w = await world(M, { ...HERO, inv: { [SHRIMP]: START }, bag: [{ item: SHRIMP, qty: 50 }] });
     const ROUNDS = 24;
     const landed = new Map();
-    const refused = {}; let moved = 0; let lastKey = null; let lastQty = 0;
+    const refused = {}; let moved = 0; let lastKey = null; let lastQty = 0; let late = 0;
     const note = (r, key, qty) => {
       if (r && r.threw) w.problems.push(`R11: a press threw ${r.threw} (${r.code})`);
       else if (ok(r)) { if (!landed.has(key)) landed.set(key, qty); else if (landed.get(key) !== qty) w.problems.push('R11: a replay answered another qty'); } else { const e = (r && r.error) || 'none'; refused[e] = (refused[e] || 0) + 1; }
@@ -305,7 +305,15 @@ const RACES = {
       if (!res || res.ok !== true) w.problems.push(`R11 round ${i}: the settle answered ${JSON.stringify(res).slice(0, 240)}`);
       note(a, ka, qa); note(b, kb, qb);
       if (lastKey && again && again.threw) w.problems.push(`R11: a replay threw ${again.threw}`);
-      if (lastKey && ok(again) && !landed.has(lastKey)) w.problems.push('R11: a replay of a refused key moved the stack');
+      /* A REFUSED KEY MAY LAND ONCE. hr_hunt_restock stores only a landed answer under its key (a refusal stores none, the house rule
+         1129-terms-at-start.sql states: the same key may press again once the cause clears, a resend after a settle_first answer lost
+         on the wire). So the replay of a key refused last round (settle_first, insufficient_item, rate_limited) is that key's FIRST move
+         and is booked as its landing; a key moves at most once is what the book below proves (packed = the landed keys' sum, Storage =
+         the answers less the restock journal), and R3's mutant (ONE KEY MOVED TWICE) proves the replay of a landed key never moves */
+      if (lastKey && ok(again) && !landed.has(lastKey)) {
+        if (Number(again.qty) !== lastQty) w.problems.push(`R11: a refused key landed ${again.qty}, its press asked ${lastQty}`);
+        landed.set(lastKey, lastQty); late++;
+      } else if (lastKey && ok(again) && landed.get(lastKey) !== Number(again.qty)) w.problems.push('R11: a replay answered another qty');
       if (bank && bank.threw) w.problems.push(`R11: a Storage move threw ${bank.threw}`);
       if (ok(bank)) moved += 3;
       lastKey = ka; lastQty = qa;
@@ -335,7 +343,7 @@ const RACES = {
     if (n.bank !== moved - restocked) w.problems.push(`R11: Storage holds ${n.bank}, the answers say ${moved} in and the restock journal ${restocked} out`);
     if (!(n.eaten > 0)) w.problems.push('R11: CONTROL: nothing was eaten, so no settle raced a press over stock');
     if (!(landed.size > 10)) w.problems.push(`R11: CONTROL: only ${landed.size} presses landed`);
-    w.notes.push(`${ROUNDS} rounds: ${landed.size} presses landed, refused ${JSON.stringify(refused)}, Storage ${moved}; book ${JSON.stringify(n)}`);
+    w.notes.push(`${ROUNDS} rounds: ${landed.size} presses landed (${late} on a replay of a refused key), refused ${JSON.stringify(refused)}, Storage ${moved}; book ${JSON.stringify(n)}`);
     return w;
   },
 };

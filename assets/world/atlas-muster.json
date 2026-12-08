@@ -4,8 +4,8 @@
   "palette": "hr-world-56-v2",
   "T": 32,
   "image": "atlas-muster.png",
-  "size": [2048,1516],
-  "pixels": "702b131d3bb108b527585ceac1be5d73074579dd16b6dd0e81a3c8dd57677adc",
+  "size": [2048,1528],
+  "pixels": "9fea8d563799bf8ed8dc9df4c439d9149169a86734af72139f3648fe7f41a8d3",
   "sprites": {
     "barrow_knight": {
       "class": "brute",
@@ -363,6 +363,237 @@
         }
       }
     },
+    "mb_barrow_sword": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,34],
+      "anchor": [13,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [2,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[796,1478]]
+          }
+        }
+      }
+    },
+    "mb_bronze_mask": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [30,28],
+      "anchor": [15,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [8,22],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1066,1478]]
+          }
+        }
+      }
+    },
+    "mb_dug_grave": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,35],
+      "anchor": [17,34],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [7,24],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[697,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_goods_pile": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [36,28],
+      "anchor": [18,27],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [5,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1029,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_torque": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,33],
+      "anchor": [14,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [1,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[920,1478]]
+          }
+        }
+      }
+    },
+    "mb_grave_urn": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,34],
+      "anchor": [14,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [6,25],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[767,1478]]
+          }
+        }
+      }
+    },
+    "mb_helm_on_spear": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [24,34],
+      "anchor": [12,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 34,
+      "contact": [1,20],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[823,1478]]
+          }
+        }
+      }
+    },
+    "mb_horn_cup": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,33],
+      "anchor": [17,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [19,28],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[885,1478]]
+          }
+        }
+      }
+    },
+    "mb_offering_bowl": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [28,31],
+      "anchor": [14,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [4,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1000,1478]]
+          }
+        }
+      }
+    },
+    "mb_ring_of_spears": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,34],
+      "anchor": [17,33],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [5,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[732,1478]]
+          }
+        }
+      }
+    },
+    "mb_shield_cairn": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [36,33],
+      "anchor": [18,32],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [7,30],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[848,1478]]
+          }
+        }
+      }
+    },
     "mu_barrow_door": {
       "class": "wreck",
       "layer": "prop",
@@ -385,7 +616,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1775,1413]]
+            "s": [[328,1478]]
           }
         }
       }
@@ -453,6 +684,27 @@
         }
       }
     },
+    "mu_bedroll_pack": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [56,56],
+      "anchor": [28,55],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 30,
+      "contact": [2,54],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1430,1413]]
+          }
+        }
+      }
+    },
     "mu_bier_unburned": {
       "class": "wreck",
       "layer": "prop",
@@ -475,7 +727,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1663,1413]]
+            "s": [[216,1478]]
+          }
+        }
+      }
+    },
+    "mu_boots_row": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [56,56],
+      "anchor": [28,55],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [1,53],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1487,1413]]
           }
         }
       }
@@ -502,7 +775,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1832,1413]]
+            "s": [[385,1478]]
+          }
+        }
+      }
+    },
+    "mu_campfire_kettle": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,50],
+      "anchor": [28,49],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 40,
+      "contact": [15,44],
+      "shadow": {
+        "kind": "cast",
+        "height": 40,
+        "base": [15,44]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1817,1413]]
           }
         }
       }
@@ -523,7 +821,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[51,1478]]
+            "s": [[642,1478]]
           }
         }
       }
@@ -550,7 +848,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1553,1413]]
+            "s": [[106,1478]]
           }
         }
       }
@@ -575,7 +873,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1504,1413]]
+            "s": [[57,1478]]
+          }
+        }
+      }
+    },
+    "mu_drum_fallen": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,47],
+      "anchor": [28,46],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 38,
+      "contact": [11,44],
+      "shadow": {
+        "kind": "cast",
+        "height": 38,
+        "base": [11,44]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[0,1478]]
           }
         }
       }
@@ -602,7 +925,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[0,1478]]
+            "s": [[591,1478]]
           }
         }
       }
@@ -623,7 +946,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[106,1478]]
+            "s": [[949,1478]]
+          }
+        }
+      }
+    },
+    "mu_grave_marker_helm": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,51],
+      "anchor": [28,50],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 48,
+      "contact": [16,39],
+      "shadow": {
+        "kind": "cast",
+        "height": 48,
+        "base": [16,39]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1646,1413]]
           }
         }
       }
@@ -644,7 +992,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1714,1413]]
+            "s": [[267,1478]]
+          }
+        }
+      }
+    },
+    "mu_grave_spade": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,51],
+      "anchor": [28,50],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 49,
+      "contact": [6,44],
+      "shadow": {
+        "kind": "cast",
+        "height": 49,
+        "base": [6,44]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1703,1413]]
           }
         }
       }
@@ -671,7 +1044,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1985,1413]]
+            "s": [[538,1478]]
           }
         }
       }
@@ -692,7 +1065,57 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[157,1478]]
+            "s": [[1097,1478]]
+          }
+        }
+      }
+    },
+    "mu_pike_rack": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,49],
+      "anchor": [28,48],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 46,
+      "contact": [5,51],
+      "shadow": {
+        "kind": "cast",
+        "height": 46,
+        "base": [5,51]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1874,1413]]
+          }
+        }
+      }
+    },
+    "mu_ration_sacks": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,48],
+      "anchor": [28,47],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 37,
+      "contact": [15,47],
+      "shadow": {
+        "kind": "cast",
+        "height": 37,
+        "base": [15,47]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1931,1413]]
           }
         }
       }
@@ -719,7 +1142,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1610,1413]]
+            "s": [[163,1478]]
           }
         }
       }
@@ -740,7 +1163,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1932,1413]]
+            "s": [[485,1478]]
           }
         }
       }
@@ -765,7 +1188,32 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1475,1413]]
+            "s": [[1988,1413]]
+          }
+        }
+      }
+    },
+    "mu_tent_collapsed": {
+      "class": "fixture",
+      "layer": "prop",
+      "frame": [56,51],
+      "anchor": [28,50],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 42,
+      "contact": [15,42],
+      "shadow": {
+        "kind": "cast",
+        "height": 42,
+        "base": [15,42]
+      },
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1760,1413]]
           }
         }
       }
@@ -792,7 +1240,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1887,1413]]
+            "s": [[440,1478]]
           }
         }
       }
@@ -817,7 +1265,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1430,1413]]
+            "s": [[1601,1413]]
+          }
+        }
+      }
+    },
+    "mu_wreath_stones": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [56,56],
+      "anchor": [28,55],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 33,
+      "contact": [2,53],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1544,1413]]
           }
         }
       }

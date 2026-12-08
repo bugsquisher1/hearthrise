@@ -13,6 +13,9 @@ export const WINDOWS_TEXT = Object.freeze({
   /* The help button's label and the key sentence added to a help line. */
   help: 'Help',
   key_line: 'Shortcut: {key}',
+  /* CHAT, SMALL (src/shell/widgets/chat-peek.js, 8b.4): the plate's press, and its word while no line has come */
+  chat_peek_open: 'Open Chat',
+  chat_peek_none: 'Chat',
 
   /* Each window's one help line: what it is for, in a sentence or two. @sentence: the ? button teaches the window, a label can't. */
   help_hunts: 'Pick a hunt, then press Enter',

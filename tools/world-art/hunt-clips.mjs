@@ -262,7 +262,8 @@ const ANIM_ART = Object.freeze({
   outfit_berserker: {
     attack: { fps: 10, hit: 3, dirs: caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }) },
     skill: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-skill-r1', { s: [0, 2, 3, 4, 5, 8] }),
-      caClip('berserker-skill', { n: [0, 2, 3, 5, 6, 8], w: [0, 2, 3, 4, 2, 0] })) },
+      /* north from r1: overhead, then the X crossing down in front (lane/archer-ns-aim: the first roll's north spread both arms wide twice) */
+      caClip('berserker-skill-r1', { n: [0, 1, 3, 4, 5, 8] }), caClip('berserker-skill', { w: [0, 2, 3, 4, 2, 0] })) },
   },
   outfit_druid: {
     skill: { fps: 10, hit: 3, dirs: caClip('druid-skill', { s: [0, 1, 2, 4, 2, 0], e: [0, 1, 2, 3, 2, 0], n: [0, 1, 3, 4, 3, 0] }) },

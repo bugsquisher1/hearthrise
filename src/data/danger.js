@@ -303,10 +303,7 @@ export const DEPTHS = 20;
      top (depth 20)   the BIS four at the top Level, to the nearest topTo, held to ref + PAY.gapMax (unchanged)
    The depths are cut evenly from floor to top, so the band under the reference is as wide as the fresh four is far behind: a company
    entering at the floor climbs most of the band as it Levels, and the MID four reads about depth 13 to 14 where R10 had it at 10.5. */
-/* THE OPENING STEP (the designer, lane/regen-throw 2026-12-08): where a hunt opens for a hero who never held a step on the ground. It is the
-   band's floor (1105-first-hunt-floor.sql), which saves an arriving company the climb from step 0. The start ground (the Mill Cellar,
-   entryLevel 1) sets openStep 0: no company arrives there, a brand-new hero does, and its first kill is the game's first reward. The band,
-   its depths and its pay floor stay where BAND_RULE cuts them; only the opening moves. */
+/* where a never-held hero opens (1105): openStep, else the floor. The start ground opens at 0 (designer, 2026-12-08) */
 export const openStepOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep : g ? g.floorStep : 0);
 export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });
 

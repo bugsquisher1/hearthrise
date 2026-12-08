@@ -68,7 +68,12 @@ export function judgeLevers(k = LEVEL_HOURS, e = E, end = HUNT_GROUNDS.mill_cell
 /** EP-4's verdicts for the Danger grounds `g`. Pure. */
 export function judgeStart(g = DANGER_GROUNDS) {
   return Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf(r) !== 0)
-    .map(([id, r]) => `EP-4: ${id} (entryLevel 1) opens a new hero at step ${openStepOf(r)}, want 0 (openStep)`);
+    .map(([id, r]) => `EP-4: ${id} (entryLevel 1) opens a new hero at step ${openStepOf(r)}, want 0 (openStep)`)
+    /* EP-5 THE HAND-OFF'S OWN DIAL: openStep, not the band, places the first hunt, so a floor re-cut cannot move EP-2c. MEASURED 2026-12-08
+       (each plant played to Level 10): floor 55 / 75 / 95 all 2.12x, hpPm 300 2.00x, refStep 100 2.47x (the one Cellar dial left that
+       reaches it, through the pay); hpPm 550 and refKillsHead 300 move EP-1 (Level 5's hours), not EP-2c */
+    .concat([0, 55, 95, 200].flatMap((f) => Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf({ ...r, floorStep: f }) !== openStepOf(r))
+      .map(([id]) => `EP-5: ${id} opens where its floor is (${f}), so a band re-cut moves the hand-off`)));
 }
 
 /** Every red line for one life (EP-1, EP-2). Pure. */

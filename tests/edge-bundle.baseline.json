@@ -973,6 +973,11 @@
         "bytes": 3749252,
         "on": "2026-12-08",
         "why": "lane/levers-1208's Mill Cellar health dial: monster-formula.js derivedRow reads DANGER_GROUNDS hpPm, and the Cellar row carries hpPm and rowsKillsHead (+813 B at its base f1702247b3; lane/regen-throw's own danger.js change is -134 B)"
+      },
+      {
+        "bytes": 3749870,
+        "on": "2026-12-08",
+        "why": "danger.js openStep + openStepOf: the start ground opens a new hero at step 0 (designer 2026-12-08)"
       }
     ]
   }

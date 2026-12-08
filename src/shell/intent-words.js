@@ -119,7 +119,7 @@ export const noAnswer = (r) => !!r && NO_ANSWER.has(r.error);
 const SEAT_WORDS = Object.freeze({
   away: 'is away', no_stamina: 'has no stamina left', hunt_open: 'is still hunting', activity_running: 'is busy in town',
   insufficient_item: 'is short of supplies', activity_locked: 'is too low a level for that hunt', hunts_paused: 'cannot go while hunts are paused',
-  too_many_playing: 'would be a fifth hero playing on that account', too_many_playing_here: 'would be a fifth hero playing from that connection',
+  too_many_playing: 'would be a fifth hero playing on that account',
 });
 
 /** WHO HELD A PARTY'S START BACK, AND WHY ("Mira is away and Oren has no stamina left"), from the seats a `not_ready` refusal names, else ''. Every
@@ -212,7 +212,8 @@ export function refusalText(r, cs) {
   return refusalWords(r && r.error, r && r.verb);
 }
 
-const PLAY_CAP = new Set(['too_many_playing', 'too_many_playing_here']);
+/* The play cap's one code (per account, never per connection: 1183-play-cap-account.sql). */
+const PLAY_CAP = new Set(['too_many_playing']);
 
 /**
  * The play cap's code when this answer is that refusal, else null: the server's own (a hunt or town start), or a party

@@ -305,17 +305,16 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       }
       await ctx.close();
     }
-    // IP-6: each size, a job Start and a hunt Enter; the two refusals, each with its own words.
-    const HERE = 'Four heroes already playing on this connection';
-    const OWN = 'Four heroes already playing, stop one first';
+    // IP-6: each size, a job Start and a hunt Enter, each refused by the play cap (per account only: 1183-play-cap-account.sql).
+    const OWN = 'Four heroes already playing on this account, stop one first';
     for (const [tag, viewport] of [['1440x900', { width: 1440, height: 900 }], ['922x423', { width: 922, height: 423 }], ['667x375', { width: 667, height: 375 }]]) {
       const { ctx, page, errors, s } = await inTown(viewport);
-      s.rpcNo = { hr_trade_job_start: { ok: false, error: 'too_many_playing_here' }, hr_hunt_enter: { ok: false, error: 'too_many_playing', max: 4 } };
+      s.rpcNo = { hr_trade_job_start: { ok: false, error: 'too_many_playing', max: 4 }, hr_hunt_enter: { ok: false, error: 'too_many_playing', max: 4 } };
       await openJobs(page);
       await press(page, JOB_START + ':not([disabled])');
       await answered(page, POPUP);
       await sleep(50);
-      popupRule(tag, 'a job Start', await readPopup(page), HERE);
+      popupRule(tag, 'a job Start', await readPopup(page), OWN);
       if (SHOTS) { await mkdir(SHOTS, { recursive: true }); await page.screenshot({ path: join(SHOTS, 'play-cap-job-' + tag + '.png') }); }
       await press(page, '[data-hs-act="play-cap-ok"]');
       if (!(await wait(page, () => !document.querySelector('[data-hs-win="play-cap"]'), null, 2000))) fails.push('IP-6 [' + tag + '] OK did not close the popup');
@@ -348,14 +347,14 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       env.party = { id: '5d1c0f2e-0000-4000-8000-0000000000aa', leader_seat: 0, self_seat: 0, max: 4, members: [
         { seat: 0, name: 'Tyler', level: 24, weapon: 'shield', hunting: false }, { seat: 1, name: 'Mira', level: 22, weapon: 'bow', hunting: false }] };
       const { ctx, page, s } = await inTown(null, env);
-      s.rpcNo = { hr_hunt_party_start: { ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'too_many_playing_here' }] } };
+      s.rpcNo = { hr_hunt_party_start: { ok: false, error: 'not_ready', seats: [{ seat: 1, name: 'Mira', error: 'too_many_playing' }] } };
       await page.keyboard.press('h');
       await wait(page, () => /Enter with party/.test((document.querySelector('.hw-hunt-enter') || {}).textContent || ''), null, 4000);
       await press(page, '.hw-hunt-enter');
       await answered(page, POPUP);
       await sleep(50);
       const p = await readPopup(page);
-      popupRule('1440x900', 'a party Start', p, HERE);
+      popupRule('1440x900', 'a party Start', p, OWN);
       if (p && !/Mira would be a fifth hero/.test(p.seats)) fails.push('IP-6 a party Start does not name the seat: ' + JSON.stringify(p && p.seats));
       if (SHOTS) await page.screenshot({ path: join(SHOTS, 'play-cap-party-1440x900.png') });
       await ctx.close();

@@ -1,16 +1,18 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
-// tests/play-cap.mjs — AT MOST FOUR HEROES PLAY AT ONCE, PER ACCOUNT AND PER
+// tests/play-cap.mjs — AT MOST FOUR HEROES PLAY AT ONCE PER ACCOUNT, NEVER PER
 // NETWORK, AND THE SERVER COUNTS IT (Tyler 2026-10-17: "Up to 4 characters can
-// play AT ONCE, free. A 4-per-hashed-IP concurrent cap is mandatory").
+// play AT ONCE, free"; Tyler 2026-12-07: "the play cap is per ACCOUNT, never per
+// network").
 //
 //   node tests/play-cap.mjs            the guard (every arm)
 //   node tests/play-cap.mjs --mutate   every planted defect must turn an arm red
 //
-// mutant-anchors: supabase/migrations/2027-01-19-play-cap.sql, supabase/migrations/2027-01-20-tutorial-facts.sql
+// mutant-anchors: supabase/migrations/2027-01-19-play-cap.sql, supabase/migrations/2027-01-20-tutorial-facts.sql, supabase/migrations/1183-play-cap-account.sql
 // mutant-writes-tree: no — each mutant is planted on the chain end inside a rolled-back transaction
 //
-// Ships with supabase/migrations/2027-01-19-play-cap.sql. On the real chain (PGlite), as a player and as the engine
+// Ships with supabase/migrations/2027-01-19-play-cap.sql and 1183-play-cap-account.sql (the network cap removed). On the real chain
+// (PGlite), as a player and as the engine
 // call each door (`authenticated` with the request's cf-connecting-ip header; `hr_engine` with neither JWT nor header):
 //   PC-EMPTY   AN ACCOUNT WITH NO HERO (2027-01-20-tutorial-facts.sql): hr_load(0) answers no_character WITH the one
 //              owned slot (one to start since 2027-03-25-hero-slots-one.sql) and the cap; the real roster reads one empty slot and plays the cap at once
@@ -25,13 +27,17 @@
 //   PC-AGAIN   NEVER COUNTED TWICE (the cap lowered under what plays, so a recount would refuse): a hero at town work goes
 //              hunting (the activity yields), a hunt changes ground (hr_hunt_swap), the settle ends a hunt and resumes the
 //              last activity in one transaction; a hero that never played is still refused
-//   PC-NET     THE NETWORK: four heroes of two accounts behind one address; the fifth, a third account's, is refused
-//              too_many_playing_here, by the hunt door and (its stored network) by the engine's town door; another
-//              address plays; an IPv6 /64 is one network; the stored value is a 32-byte salted hash
+//   PC-NET     THE NETWORK IS NOT CAPPED (the live bug, 2026-12-07: a new account's only hero was refused its first hunt
+//              because other accounts behind its address played four): two accounts behind one address each play the
+//              cap, three by the hunt door and the last by the engine's town door (its stored network); every start
+//              locks its account and never the address; the network is still RECORDED for the market's same-network
+//              flag (each hero's start, the engine's included, as a 32-byte salted hash; an IPv6 /64 is one network;
+//              no player reads it)
 //   PC-PARTY   THE PARTY VIEW SAYS WHAT START DOES: the cap's worth of own heroes seated, the last owned one at town work: the
 //              view's `ready` of the last seat is too_many_playing (the seats before it walk in first), Start refuses that
 //              seat by name and enters nobody; the worker stops and Start enters them all
-//   PC-WORDS   the refusal words name SESSION_CONFIG.maxConcurrentCharacters (four, a fifth)
+//   PC-WORDS   the refusal words name SESSION_CONFIG.maxConcurrentCharacters (four, a fifth) and the account; no play-cap
+//              words blame the connection (the code too_many_playing_here is gone with the network cap)
 // Exit: 0 green · 1 a red arm or a missed mutant · 2 a harness problem.
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
@@ -41,12 +47,13 @@
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job db-replay-15, step "Play cap — four heroes at once per account and per network, every start door"):
 //  THE PLAY CAP (2027-01-19-play-cap.sql, Tyler 2026-10-17: up to four heroes
-//  play at once, per account and per hashed IP), on the real chain: the browser
-//  closed (the hunt door + the REAL edge set_activity refuse a fifth) and the hunt
-//  viewed (a CharacterSession's Enter is refused, its words say why), a yield /
-//  ground change / settle resume never counted twice, four on one network across
-//  accounts, and the party view's `ready` equal to what Start does. --mutate
-//  plants fifteen defects on the chain end, each red on its arm.
+//  play at once; per account only since 1183-play-cap-account.sql, Tyler
+//  2026-12-07), on the real chain: the browser closed (the hunt door + the REAL
+//  edge set_activity refuse a fifth) and the hunt viewed (a CharacterSession's
+//  Enter is refused, its words say why), a yield / ground change / settle resume
+//  never counted twice, two accounts behind one address each playing four, and
+//  the party view's `ready` equal to what Start does. --mutate plants sixteen
+//  defects on the chain end, each red on its arm.
 // ════════════════════════════════════════════════════════════════════════
 import { pathToFileURL } from 'node:url';
 import { join } from 'node:path';
@@ -172,7 +179,7 @@ const ARMS = {
           && at('public.hr_play_lock_for(v_uid)') < at('public.hr_hunt_enter_check(v_uid') && at('public.hr_hunt_enter_check(v_uid') < at('public.hr_play_refusal(v_uid'))) {
       p.push('hr_hunt_enter_for no longer takes the play locks after the character lock and before the count');
     }
-    /* ...and a party's Start: every seat's character (its first loop), then the seats' accounts and networks (hr_play_lock_seats), then the
+    /* ...and a party's Start: every seat's character (its first loop), then the seats' accounts (hr_play_lock_seats), then the
        first write (a planned hero seated, hr_company_seat_pending) and the first enter (hr_hunt_enter_for). Read off the CODE, comments cut:
        a comment is no lock, and its words change (1127-party-start-leaves-away.sql renamed "EVERY MEMBER OR NONE", the anchor this read
        until 2026-12-04, with the order untouched). */
@@ -253,20 +260,34 @@ const ARMS = {
   },
 
   'PC-NET': async (db) => {
-    const p = []; const [A, B, C, D] = [U(4), U(5), U(6), U(7)];
-    const { hunt, run } = await world(db, [[A, 3], [B, 2], [C, 2], [D, 1]]);
-    for (const s of [0, 1, 2]) if (err(await enter(db, A, s, hunt)) !== 'ok') p.push(`A hero ${s} could not go hunting`);
-    if (err(await enter(db, B, 0, hunt)) !== 'ok') p.push('B\'s first hero (the fourth on the network) could not go hunting');
-    const r = await enter(db, C, 0, hunt);
-    if (err(r) !== 'too_many_playing_here' || r.max !== 4 || 'playing' in r) p.push('a fifth hero on one network was not refused too_many_playing_here {max}: ' + JSON.stringify(r).slice(0, 160));
-    /* the engine has no address: it uses the account's stored network (C's hr_load from X stored it) */
-    await as(db, C, IP_X, 'select public.hr_load(1)', []);
-    const g = await town(db, C, 1, run);
-    if (g.status !== 409 || g.body.error !== 'too_many_playing_here') p.push('the engine town door ignored the stored network: ' + JSON.stringify(g.body).slice(0, 160));
-    if (err(await enter(db, D, 0, hunt, IP_Y)) !== 'ok') p.push('a hero behind another address was refused');
-    if (err(await enter(db, C, 0, hunt, IP_Y)) !== 'ok') p.push('C, now behind another address, was refused');
-    const row = await one(db, "select jsonb_build_object('n', count(*), 'len', min(octet_length(net)), 'raw', bool_or(position(convert_to('198.51', 'utf8') in net) > 0)) from public.hero_play_net");
-    if (!row || row.len !== 32 || row.raw) p.push('a stored network is not a 32-byte hash: ' + JSON.stringify(row));
+    const p = []; const [A, B, C] = [U(4), U(5), U(6)];
+    const cap = Number(await one(db, "select public.hr_hunt_limit('max_concurrent')"));
+    const { hunt, run } = await world(db, [[A, cap], [B, cap], [C, 1]]);
+    /* A plays the cap behind one address; then B, a stranger behind the SAME address (a household, a campus, a carrier NAT), plays its
+       own: all but the last through the hunt door, the last through the engine's town door, which has no address and uses B's stored
+       network. The live bug (2026-12-07): B's first hero was refused too_many_playing_here. */
+    for (let s = 0; s < cap; s++) if (err(await enter(db, A, s, hunt)) !== 'ok') p.push(`A's hero ${s} could not go hunting`);
+    for (let s = 0; s < cap - 1; s++) {
+      const r = await enter(db, B, s, hunt);
+      if (err(r) !== 'ok') p.push(`B's hero ${s}, behind A's address, was refused: ` + JSON.stringify(r).slice(0, 160));
+    }
+    const g = await town(db, B, cap - 1, run);
+    if (g.status !== 200) p.push('B\'s last hero, behind A\'s address, was refused by the engine\'s town door: ' + JSON.stringify(g.body).slice(0, 160));
+    if (err(await enter(db, C, 0, hunt, IP_Y)) !== 'ok') p.push('a hero behind another address was refused');
+    /* every start locked its account, none the address (the arm is one transaction: the starts' locks are still held) */
+    const locks = await one(db, `select jsonb_build_object('acct', bool_or(x.k = public.hr_play_lock_key('account', $1::text)),
+                                                           'net', bool_or(x.k = public.hr_play_lock_key('net', encode(public.hr_play_net_hash($2), 'hex'))))
+                                   from (select (l.classid::bigint << 32) | l.objid::bigint as k from pg_locks l
+                                          where l.locktype = 'advisory' and l.pid = pg_backend_pid()) x`, [B, IP_X]);
+    if (!locks || locks.acct !== true || locks.net !== false) p.push('the starts do not lock by the account alone: ' + JSON.stringify(locks));
+    /* THE NETWORK IS RECORDED, NEVER COUNTED: each hero's start stamps its network, the engine's start of B's last hero too (B's stored
+       one), as a 32-byte salted hash, and the market's same-network flag (hr_market_same_network) still sees A and B on one network */
+    const row = await one(db, `select jsonb_build_object('x', count(*) filter (where n.net = public.hr_play_net_hash($1)), 'len', min(octet_length(n.net)),
+                                                         'raw', bool_or(position(convert_to('198.51', 'utf8') in n.net) > 0),
+                                                         'engine', bool_or(n.user_id = $2 and n.slot = $3 and n.net = public.hr_play_net_hash($1)))
+                                 from public.hero_play_net n`, [IP_X, B, cap - 1]);
+    if (!row || row.x !== 2 * cap || row.len !== 32 || row.raw || row.engine !== true) p.push('the starts do not record their network as a 32-byte hash: ' + JSON.stringify(row));
+    if (await one(db, 'select public.hr_market_same_network($1, $2)', [A, B]) !== true) p.push('the market no longer sees two accounts behind one address');
     const v6 = await one(db, "select public.hr_play_net_hash('2001:db8:7:8::1') = public.hr_play_net_hash('2001:db8:7:8:abcd::9') and public.hr_play_net_hash('2001:db8:7:8::1') <> public.hr_play_net_hash('2001:db8:7:9::1')");
     if (v6 !== true) p.push('an IPv6 /64 is not one network');
     for (const t of ['account_play_net', 'hero_play_net']) {
@@ -312,11 +333,17 @@ const ARMS = {
     const NUM = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
     const ORD = ['zeroth', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth'];
     const p = [];
-    for (const k of ['too_many_playing', 'too_many_playing_here']) {
-      if (!String(REFUSAL_WORDS[k] || '').startsWith(NUM[n] + ' ')) p.push(`${k} does not say ${NUM[n]} (SESSION_CONFIG.maxConcurrentCharacters): "${REFUSAL_WORDS[k]}"`);
+    const w = String(REFUSAL_WORDS.too_many_playing || '');
+    if (!w.startsWith(NUM[n] + ' ')) p.push(`too_many_playing does not say ${NUM[n]} (SESSION_CONFIG.maxConcurrentCharacters): "${w}"`);
+    /* THE CAP IS THE ACCOUNT'S (Tyler 2026-12-07; the live bug's popup read "Four heroes already playing on this connection" to a new
+       account playing nobody): the words name the account, and no play-cap words or code blame the connection */
+    if (!/\baccount\b/.test(w)) p.push(`too_many_playing does not say the four are the account's: "${w}"`);
+    for (const [k, v] of Object.entries(REFUSAL_WORDS)) {
+      if (k.startsWith('too_many_playing') && k !== 'too_many_playing') p.push(`the client still words a play-cap code the server no longer sends: ${k} "${v}"`);
+      if (k.startsWith('too_many_playing') && /connection|network|address|\bIP\b/i.test(String(v))) p.push(`${k} blames the connection: "${v}"`);
     }
-    const seat = refusalText({ error: 'not_ready', seats: [{ name: 'Mira', error: 'too_many_playing' }, { name: 'Oren', error: 'too_many_playing_here' }] });
-    if (!seat.includes('Mira would be a ' + ORD[n + 1] + ' hero') || !seat.includes('Oren would be a ' + ORD[n + 1] + ' hero')) p.push('the seat words do not name the ' + ORD[n + 1] + ' hero: ' + seat);
+    const seat = refusalText({ error: 'not_ready', seats: [{ name: 'Mira', error: 'too_many_playing' }] });
+    if (!seat.includes('Mira would be a ' + ORD[n + 1] + ' hero playing on that account')) p.push('the seat words do not name the ' + ORD[n + 1] + ' hero of the account: ' + seat);
     return p;
   },
 };
@@ -359,11 +386,16 @@ const MUTANTS = [
   { arm: 'PC-AGAIN', why: 'a yield counts as a start', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if true then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'the settle\'s resume counts as a start', go: (db) => plant(db, 'hr_play_cap_guard()', "    if position(' ' || v_key || ' ' in coalesce(current_setting('hr.play_stopped', true), '') || ' ') > 0 then return null; end if;\n", '') },
   { arm: 'PC-AGAIN', why: 'the account counts the hero itself', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', 'where ps.user_id = p_uid and ps.slot <> p_slot', 'where ps.user_id = p_uid') },
-  { arm: 'PC-NET', why: 'the network is not counted', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', '  if p_net is not null then\n    select count(*)', '  if false then\n    select count(*)') },
-  { arm: 'PC-NET', why: 'the engine reads no stored network', go: (db) => plant(db, 'hr_play_net_of(uuid)', '  return (select n.net from public.account_play_net n where n.user_id = p_uid);', '  return null;') },
+  /* THE LIVE BUG (2026-12-07), planted back: heroes counted per network, so a stranger behind the same address is locked out */
+  { arm: 'PC-NET', why: 'the network is counted (a stranger behind one address is refused)', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', '  return null;\nend',
+    "  if (select count(*) from public.hero_play_net n where n.net = public.hr_play_net_of(p_uid) and not (n.user_id = p_uid and n.slot = p_slot)\n"
+    + "        and public.hr_playing(n.user_id, n.slot)) >= v_cap then\n    return jsonb_build_object('ok', false, 'error', 'too_many_playing_here', 'max', v_cap); end if;\n  return null;\nend") },
+  { arm: 'PC-NET', why: 'a start takes the network\'s lock (strangers behind one address wait on each other)', go: (db) => plant(db, 'hr_play_lock_for(uuid)', '  return v;\n',
+    "  if v is not null then perform pg_advisory_xact_lock(public.hr_play_lock_key('net', encode(v, 'hex'))); end if;\n  return v;\n") },
+  { arm: 'PC-NET', why: 'the engine reads no stored network (the market loses an engine-started hero\'s record)', go: (db) => plant(db, 'hr_play_net_of(uuid)', '  return (select n.net from public.account_play_net n where n.user_id = p_uid);', '  return null;') },
   { arm: 'PC-NET', why: 'IPv6 by the full address', go: (db) => plant(db, 'hr_play_net_hash(text)', "else host(network(set_masklen(v, 64))) || '/64' end;", "else host(v) || '/128' end;") },
   { arm: 'PC-NET', why: 'a player can read the stamps', go: (db) => db.exec('grant select on public.hero_play_net to authenticated; create policy pc_m on public.hero_play_net for select to authenticated using (true)') },
-  { arm: 'PC-PARTY', why: 'the seat readiness ignores the seats Start enters first', go: (db) => plant(db, 'hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'public.hr_play_net_of(p_user), p_party);', 'public.hr_play_net_of(p_user));') },
+  { arm: 'PC-PARTY', why: 'the seat readiness ignores the seats Start enters first', go: (db) => plant(db, 'hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'public.hr_play_refusal(p_user, p_slot, null, p_party);', 'public.hr_play_refusal(p_user, p_slot, null);') },
 ];
 
 async function main() {

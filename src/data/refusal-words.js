@@ -626,11 +626,10 @@ export const REFUSAL_WORDS = Object.freeze({
   buy_limit: 'Daily limit reached',
   still_open: 'Training item already active',
   none_held: 'None in bag or Storage',
-  /* The play cap (2027-01-19-play-cap.sql; Tyler 2026-10-17): at most four heroes play at once per account and per
-     internet connection. The number is SESSION_CONFIG.maxConcurrentCharacters (tests/play-cap.mjs holds the words to it). */
-  /* These two open the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
-  too_many_playing: 'Four heroes already playing, stop one first',
-  too_many_playing_here: 'Four heroes already playing on this connection',
+  /* The play cap (1183-play-cap-account.sql; Tyler 2026-12-07): at most four heroes play at once per ACCOUNT, never per
+     connection. The number is SESSION_CONFIG.maxConcurrentCharacters (tests/play-cap.mjs holds the words to it). */
+  /* It opens the centered popup (src/shell/windows/play-cap.js), never a window's foot line. */
+  too_many_playing: 'Four heroes already playing on this account, stop one first',
   unknown_hunt: 'Unknown hunt',
   unknown_preset: 'Setup gone, pick another',
   /* hr_hunt_preset_apply: a piece the setup wears is no longer in the bag (Go as on the Hunts window stops there). */

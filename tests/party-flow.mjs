@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/1183-play-cap-account.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -116,8 +116,8 @@ const STAM = '2026-10-28-hunt-enter-after-stamina.sql';
 const LIVE = '2026-10-31-live-horizon.sql';
 /* Party start (2026-12-07-party-finder.sql's seat readiness): their mutants plant there. */
 const FINDER = '2026-12-07-party-finder.sql';
-/* 2027-01-19-play-cap.sql restates hr_party_seat_ready and hr_hunt_party_start last (the play cap): their mutants plant there. */
-const PLAY = '2027-01-19-play-cap.sql';
+/* 1183-play-cap-account.sql restates hr_party_seat_ready and hr_hunt_enter_for last (the play cap per account only): their mutants plant there. */
+const ACCOUNT_CAP = '1183-play-cap-account.sql';
 /* 2027-02-10-party-instance-reset.sql restates hr_hunt_enter_for last (#60: the restart resets density and strikes). */
 const RESET = '2027-02-10-party-instance-reset.sql';
 /* 2027-02-11-party-nudge.sql made a party move reach another player's open client; 2027-04-09-own-hunt-nudge.sql restates
@@ -1331,8 +1331,8 @@ const MUTANTS = [
   { arm: 'PF-OWN', file: '1051-company-start.sql', why: 'an own character is not seated',
     find: '  perform public.hr_party_seat_into(v_pid, p_user, p_other);', repl: '  perform 1;' },
   /* Every refusal of hr_hunt_enter_for is hr_hunt_enter_check's since 2026-12-05-hunt-setup-per-ground.sql;
-     hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; both are restated
-     last by 2027-01-19-play-cap.sql (the play cap), where their mutants plant. hr_hunt_enter_check is spliced since
+     hr_hunt_party_start judges each seat by hr_party_seat_ready since 2026-12-07-party-finder.sql; hr_party_seat_ready and
+     hr_hunt_enter_for are restated last by 1183-play-cap-account.sql, where their mutants plant. hr_hunt_enter_check is spliced since
      (2027-04-16-combat-training.sql), so its mutants plant in the chain end's body. */
   { arm: 'PF-OWN', fn: 'hr_hunt_enter_check', why: 'a ground-less party matches any hunt',
     find: '    if v_ph is distinct from p_hunt then\n      return jsonb_build_object(\'ok\', false, \'error\', \'party_hunt_mismatch\'',
@@ -1340,7 +1340,7 @@ const MUTANTS = [
   { arm: 'PF-DISBAND', file: TRUTH, why: 'the party is disbanded mid-hunt',
     find: "  if exists (select 1 from public.hunt_sessions h where h.instance_id = v_pid and h.ended_at is null) then\n    return public.hr_note_rejection(c_verb, p_slot, jsonb_build_object('ok', false, 'error', 'party_hunting')); end if;\n  -- PARTY-TRUTH (2027-02-18-party-truth.sql): every other seat hears",
     repl: '  -- PARTY-TRUTH (2027-02-18-party-truth.sql): every other seat hears' },
-  { arm: 'PF-START', file: PLAY, why: 'the start marches an away member in',
+  { arm: 'PF-START', file: ACCOUNT_CAP, why: 'the start marches an away member in',
     find: '  if p_user is distinct from p_leader and public.hr_party_away(p_user, p_slot, p_joined) then',
     repl: '  if false then' },
   { arm: 'PF-START', file: AWAY, why: 'the start never writes the leader\'s ground',

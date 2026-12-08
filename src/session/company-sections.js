@@ -34,7 +34,7 @@ export function companyPlanOf(cs) {
   if (!isObj(c) || typeof c.wear_upgrades !== 'boolean') return null;
   return {
     wearOn: c.wear_upgrades,
-    /* KEEP GOING (1184-keep-going.sql): the account's switch, or null from a server that has not said (no switch is drawn) */
+    /* KEEP GOING (1186-keep-going.sql): the account's switch, or null from a server that has not said (no switch is drawn) */
     keepOn: typeof c.keep_going === 'boolean' ? c.keep_going : null,
     falls: c.if_one_falls === 'hunt_on' || c.if_one_falls === 'all_home' || c.if_one_falls === 'mixed' ? c.if_one_falls : null,
     planHunt: typeof c.plan_hunt === 'string' && ITEM.test(c.plan_hunt) ? c.plan_hunt : null,

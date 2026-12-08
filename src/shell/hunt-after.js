@@ -110,7 +110,7 @@ export function afterDoneWords(cs, id, name) {
   const d = a && a.last && a.last.session === id ? a.last.done : null;
   if (!d || d.state === 'resumed') return '';
   const skill = d.skill ? skillName(d.skill) : '';
-  /* KEEP GOING (1184-keep-going.sql): the server's press given in advance, waiting or sent */
+  /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
   if (d.state === 'keep') return t('away.done_keep', { name });
   if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
   if (d.state === 'pending') return t('away.done_pending', { name, skill });

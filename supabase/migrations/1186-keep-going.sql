@@ -1,11 +1,11 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1184-keep-going.sql — KEEP GOING: A SWITCH FOR THE COMPANY, OFF BY DEFAULT; WHILE IT IS ON, A HUNT THAT ENDS ON ITS
+-- supabase/migrations/1186-keep-going.sql — KEEP GOING: A SWITCH FOR THE COMPANY, OFF BY DEFAULT; WHILE IT IS ON, A HUNT THAT ENDS ON ITS
 --   OWN SENDS ITS HEROES BACK OUT WITH NO PRESS, TO THE GROUND THE END CARD'S OWN FORWARD PRESS NAMES (lane/keep-going, backend-architect,
 --   2026-12-08; Tyler 2026-12-07, rulings of record, KEEP GOING SWITCH: "a per-party/hero 'Keep going' toggle, OFF by default; when on, a
 --   hunt that ends moves on to the next recommended ground with no press (the switch is the press given in advance, stored server-side)").
 --
--- STATUS: supabase/migration-notes/1184-keep-going.sql.json (STAGED until the Coordinator applies it).
--- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1183-keep-going-catalogue.generated.sql (its rows; §0 refuses without
+-- STATUS: supabase/migration-notes/1186-keep-going.sql.json (STAGED until the Coordinator applies it).
+-- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1185-keep-going-catalogue.generated.sql (its rows; §0 refuses without
 --   them). It RESTATES whole four bodies PINNED in §0 on their applied images. Applied as ONE transaction; never begin/commit here. Ends with §4.
 --
 -- ── THE RULE ────────────────────────────────────────────────────────────────
@@ -61,7 +61,7 @@
 --   server's pick from the server's own sections; the door re-checks it. The gold it moves is the restock the hunt's supply rules already
 --   spend (Storage first, the store inside the hunt): MORE hunts can now run unwatched, so more gold flows through the store and loot paths
 --   per hero-day, within the same hunting day. Nothing crosses to another account: a hero in another account's party is only ever joined
---   to a hunt that party is already on (hr_carry_on's party_leader rule). ON THE EA SECURITY LIST (13-security-list.md S-85).
+--   to a hunt that party is already on (hr_carry_on's party_leader rule). ON THE EA SECURITY LIST (13-security-list.md S-88).
 --
 -- ── COST ─────────────────────────────────────────────────────────────────────
 -- Per settle: nothing (only at an end: one company_plans PK read, one catalogue probe, one session read). Per minute: one probe of the
@@ -83,17 +83,17 @@ declare v record; v_md5 text;
 begin
   if to_regclass('public.hr_keep_going_ends') is null or to_regclass('public.hr_keep_going_rule') is null or to_regclass('public.hr_road_grounds') is null
      or not exists (select 1 from public.hr_keep_going_rule where id) then
-    raise exception 'PRECONDITION: apply 1183-keep-going-catalogue.generated.sql first'; end if;
+    raise exception 'PRECONDITION: apply 1185-keep-going-catalogue.generated.sql first'; end if;
   if to_regclass('public.company_plans') is null or to_regprocedure('public.hr_carry_on(integer[],bigint,uuid)') is null
      or to_regprocedure('public.hr_carry_on_plan_of(uuid,integer[])') is null or to_regprocedure('public.hr_hero_plan_set(integer,text,uuid)') is null
      or to_regprocedure('public.hr_gold_estimate_view(uuid,integer)') is null or to_regprocedure('public.hr_hunt_party_view(uuid,integer)') is null
      or to_regprocedure('public.hr_level_block(bigint)') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null then
     raise exception 'PRECONDITION: a door or a section this file calls is missing (1051-company-start.sql, 1119-ground-pay.generated.sql)'; end if;
   for v in select * from (values
-      ('public.hr_company_line_set(text,text,uuid)', 'b0500a29ca97f608e27c14f73eda3b1a', 'd424a47d81b3b32f1c2ba81844f9a4a7'),
-      ('public.hr_company_view(uuid,integer)', '0f6225f3980012d9fd30f90274e7fe36', '9b90214028e4c22e9a5d55749225d178'),
-      ('public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', '5f6b78be263d200b4793023d0f2d67f6', '35daf183fb5d6924997b0a1a9f1ebda8'),
-      ('public.hr_hunt_after_sweep(integer)', '02450b4c03fe1ea4697274980dad508c', '50fe65a30aa53c3bd960a9d7075d4819')) x(fn, was, own) loop
+      ('public.hr_company_line_set(text,text,uuid)', 'b0500a29ca97f608e27c14f73eda3b1a', '9d1287355ce60c9a01d0c785f339f5bf'),
+      ('public.hr_company_view(uuid,integer)', '0f6225f3980012d9fd30f90274e7fe36', 'e6341943721069c8cc9d4b97bcd7a5ad'),
+      ('public.hr_hunt_resume(uuid,integer,uuid,text,bigint)', '5f6b78be263d200b4793023d0f2d67f6', '7b8ea3ee3692433eefd6c21f54645efc'),
+      ('public.hr_hunt_after_sweep(integer)', '02450b4c03fe1ea4697274980dad508c', 'a24f84a58866188100048933f4cbf67d')) x(fn, was, own) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v.fn);
     if v_md5 is null or v_md5 not in (v.was, v.own) then
       raise exception 'PIN: % is neither the applied image this file was written against (%) nor its own (%): md5 % - another file moved it; re-derive',
@@ -104,7 +104,7 @@ end $mig$;
 -- ── §1 THE SWITCH ────────────────────────────────────────────────────────────
 alter table public.company_plans add column if not exists keep_going boolean not null default false;
 comment on column public.company_plans.keep_going is
-  '1184-keep-going.sql: Keep going (Tyler 2026-12-07): off by default; on, a hunt that ends on its own (hr_keep_going_ends) sends its heroes back out with no press. Written only by hr_company_line_set.';
+  '1186-keep-going.sql: Keep going (Tyler 2026-12-07): off by default; on, a hunt that ends on its own (hr_keep_going_ends) sends its heroes back out with no press. Written only by hr_company_line_set.';
 
 -- WHAT CAME OF A HUNT'S END gains two states (the itinerary's CHECK, re-stated with them): keep (waiting on the press), kept (it went)
 do $mig$
@@ -130,7 +130,7 @@ declare c_verb constant text := 'company_line_set'; v_uid uuid := auth.uid(); v_
 begin
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_idem is null then return public.hr_note_rejection(c_verb, null, jsonb_build_object('ok', false, 'error', 'bad_idem')); end if;
-  -- KEEP-GOING (1184-keep-going.sql): + keep_going, on or off (src/data/company-lines.js COMPANY_LINES; tests/keep-going.mjs KG-LINES).
+  -- KEEP-GOING (1186-keep-going.sql): + keep_going, on or off (src/data/company-lines.js COMPANY_LINES; tests/keep-going.mjs KG-LINES).
   if not ((p_line = 'wear_upgrades' and p_value in ('on', 'off')) or (p_line = 'if_one_falls' and p_value in ('hunt_on', 'all_home'))
           or (p_line = 'keep_going' and p_value in ('on', 'off'))) then
     return public.hr_note_rejection(c_verb, null, jsonb_build_object('ok', false, 'error', 'bad_line')); end if;
@@ -179,7 +179,7 @@ begin
   return jsonb_build_object(
     'wear_upgrades', coalesce((select c.wear_upgrades from public.company_plans c where c.user_id = p_user), true),
     'if_one_falls', public.hr_company_falls_of(p_user),
-    -- KEEP-GOING (1184-keep-going.sql): the account's switch, off with no row
+    -- KEEP-GOING (1186-keep-going.sql): the account's switch, off with no row
     'keep_going', coalesce((select c.keep_going from public.company_plans c where c.user_id = p_user), false),
     'plan_hunt', case when v_hp.hunt_id is not null and (v_last is null or v_hp.updated_at > v_last) then v_hp.hunt_id end,
     'joins', case when v_hp.party_with is not null then jsonb_build_object('slot', v_hp.party_with,
@@ -369,7 +369,7 @@ begin
   -- AN AUTOMATIC END RESUMES WHAT THE CHARACTER WAS DOING (after the walk home).
   if p_end is null or not coalesce((select r.resumes from public.hr_hunt_end_reasons r where r.reason = p_end), false) then
     return; end if;
-  -- KEEP-GOING (1184-keep-going.sql): the company's switch is on and this end is one it carries on after: the hero comes home and waits for
+  -- KEEP-GOING (1186-keep-going.sql): the company's switch is on and this end is one it carries on after: the hero comes home and waits for
   -- the press given in advance (hr_keep_going_press, the after-hunt sweep, a minute at most). Nothing starts and nothing resumes inside the
   -- settle; a press that cannot go runs this body again (the hunt then carries `keep`), the switch-off path below, whole.
   if public.hr_keep_going_holds(p_user, p_slot, p_session, p_end) then
@@ -630,7 +630,7 @@ begin
       raise warning 'hr_hunt_after_sweep: % for hunt %', sqlerrm, v_id;
     end;
   end loop;
-  -- KEEP-GOING (1184-keep-going.sql): the press given in advance, one an account with a hunt waiting on it (hunt_sessions_after_keep)
+  -- KEEP-GOING (1186-keep-going.sql): the press given in advance, one an account with a hunt waiting on it (hunt_sessions_after_keep)
   for v_u in select s.user_id from public.hunt_sessions s
               where (s.after_done->>'state') = 'keep' and s.ended_at is not null
               group by s.user_id order by min(s.ended_at) limit greatest(1, least(coalesce(p_limit, 50), 500)) loop
@@ -662,9 +662,9 @@ end $grants$;
 revoke execute on function public.hr_company_line_set(text, text, uuid) from public, anon, service_role;
 grant  execute on function public.hr_company_line_set(text, text, uuid) to authenticated;
 update public.hr_client_rpc_baseline
-   set note = note || ' + keep_going on or off (1184-keep-going.sql: Keep going, the Carry on press given in advance; pre-EA Security list S-85)'
+   set note = note || ' + keep_going on or off (1186-keep-going.sql: Keep going, the Carry on press given in advance; pre-EA Security list S-88)'
  where proname = 'hr_company_line_set' and identity_args = 'p_line text, p_value text, p_idem uuid' and grantee = 'authenticated'
-   and strpos(note, '1184-keep-going.sql') = 0;
+   and strpos(note, '1186-keep-going.sql') = 0;
 
 -- ── §4 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
 -- (a) the shape: the column (off by default), the index, the four restated bodies on this file's images, the new bodies owner-only, the
@@ -687,10 +687,10 @@ begin
                   and column_name = 'keep_going' and data_type = 'boolean' and is_nullable = 'NO' and column_default = 'false') then
     raise exception 'keep-going §4(a): company_plans.keep_going is missing, nullable or not off by default'; end if;
   if to_regclass('public.hunt_sessions_after_keep') is null then raise exception 'keep-going §4(a): the sweep''s index is missing'; end if;
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_company_line_set(text,text,uuid)'::regprocedure) is distinct from 'd424a47d81b3b32f1c2ba81844f9a4a7'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_company_view(uuid,integer)'::regprocedure) is distinct from '9b90214028e4c22e9a5d55749225d178'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_resume(uuid,integer,uuid,text,bigint)'::regprocedure) is distinct from '35daf183fb5d6924997b0a1a9f1ebda8'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_after_sweep(integer)'::regprocedure) is distinct from '50fe65a30aa53c3bd960a9d7075d4819' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_company_line_set(text,text,uuid)'::regprocedure) is distinct from '9d1287355ce60c9a01d0c785f339f5bf'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_company_view(uuid,integer)'::regprocedure) is distinct from 'e6341943721069c8cc9d4b97bcd7a5ad'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_resume(uuid,integer,uuid,text,bigint)'::regprocedure) is distinct from '7b8ea3ee3692433eefd6c21f54645efc'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_after_sweep(integer)'::regprocedure) is distinct from 'a24f84a58866188100048933f4cbf67d' then
     raise exception 'keep-going §4(a): a restated body did not land on this file''s image'; end if;
   foreach v_sig in array array['public.hr_keep_going_int(jsonb)', 'public.hr_road_pick(integer[],integer,jsonb)', 'public.hr_road_next(text,jsonb,integer[],jsonb)',
                                'public.hr_keep_going_ground(uuid,integer,text)', 'public.hr_keep_going_holds(uuid,integer,uuid,text)',

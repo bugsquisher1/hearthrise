@@ -19,7 +19,7 @@ const WORD = /^[a-z0-9_]{1,64}$/;
 const word = (v) => (typeof v === 'string' && WORD.test(v) ? v : null);
 const nat = (v) => (Number.isSafeInteger(v) && v >= 0 ? v : null);
 
-/* What came of a hunt's choice, as the server wrote it on the hunt. KEEP GOING (1184-keep-going.sql): `keep` (waiting a minute for the
+/* What came of a hunt's choice, as the server wrote it on the hunt. KEEP GOING (1186-keep-going.sql): `keep` (waiting a minute for the
    server's press), `kept` (it went: `hunt` where to); a hero that could not go reads its fall-back state with `keep` (why it stayed). */
 const AFTER_STATES = Object.freeze(['resumed', 'waited', 'pending', 'started', 'keep', 'kept']);
 

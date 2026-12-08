@@ -10,7 +10,7 @@
 // WEAR UPGRADES (lane/c-company FB-6; Tyler 2026-12-07: a switch has no place on the return card): the company's standing line, the server's
 // (company-sections.js companyPlanOf), set for every hero by ONE hr_company_line_set (carry-on-intents.js setCompanyLine). It stands here
 // beside the other plan a hunt starts with; its sibling "If one comes home" is the Party panel's (widgets/party-leave.js).
-// KEEP GOING (Tyler 2026-12-07; 1184-keep-going.sql): the company's other switch, off by default, the server's (companyPlanOf keepOn), set by
+// KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): the company's other switch, off by default, the server's (companyPlanOf keepOn), set by
 // the same ONE hr_company_line_set. Shown on a road ground's page only (`v.road`: the Hunts window); the Tower and the Catacombs never keep
 // going. It stands under the select because it runs first: what "When the hunt ends" says is what a hero does when it cannot go back out.
 // This module draws and sends; it holds no state.
@@ -66,7 +66,7 @@ export function patchAfter(det, ctx, v) {
   const co = companyPlanOf(ctx.character), wear = sec.querySelector('.hw-after-wear:not(.hw-after-keep)'), keep = sec.querySelector('.hw-after-keep');
   prop(wear, 'hidden', !co);
   patchLine(wear, 'after-wear', co ? co.wearOn : null, v.off);
-  /* Keep going: on a road ground's page once the server has said it (a server before 1184 sends no keep_going: no switch to press) */
+  /* Keep going: on a road ground's page once the server has said it (a server before 1186 sends no keep_going: no switch to press) */
   prop(keep, 'hidden', !v.road || !co || co.keepOn === null);
   patchLine(keep, 'after-keep', co ? co.keepOn : null, v.off);
 }

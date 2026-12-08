@@ -170,7 +170,7 @@ export const AWAY_TEXT = Object.freeze({
   done_level: '{name} waited in town · Yard requires Level {level}',
   done_party: '{name} waited in town · Leave the party to train',
   done_no_train: '{name} waited in town · Can\'t train {skill}',
-  /* KEEP GOING (1184-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
+  /* KEEP GOING (1186-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name}: heading back out',
   done_kept: '{name}: kept going · {ground}',
 
@@ -212,7 +212,7 @@ export const AWAY_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',
   line_wear_tip: 'Equips better gear from the bag before each hunt',
-  /* KEEP GOING (Tyler 2026-12-07; 1184-keep-going.sql): off by default, the Carry on press given in advance */
+  /* KEEP GOING (Tyler 2026-12-07; 1186-keep-going.sql): off by default, the Carry on press given in advance */
   line_keep: 'Keep going',
   line_keep_tip: 'Starts the next hunt when one ends, on the Recommended ground',
   line_on: 'On',

@@ -191,7 +191,7 @@ async function pure(base) {
     if (!rel || rel.length !== 1 || rel[0].task !== 'cellar_giant_rats') fails.push('TW-14 [released] her answer reads ' + JSON.stringify(rel));
     const empty = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [], paid_today: 0, recent: [] }) }));
     const said = M.TW.keeperSay(empty, false, false, false, rel);
-    if (said !== 'You\'ve outgrown Mill Cellar, so I took 15 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
+    if (said !== 'You\'ve outgrown Mill Cellar, so I took 30 Giant Rats off your tally. Pick one that fits you now.') fails.push('TW-14 [released] she says ' + JSON.stringify({ voice: said }));
     for (const [kills, line] of [[112, '112 down, 88 to go. Every one counts, even while you\'re away.'],
       [0, '200 Gray Wolves in Meadowbrook Thicket. Every kill counts, even while you\'re away, so off you go.']]) {
       const busy = M.TS.tallyOf(characterOf({ tally: Object.assign(clone(TALLY), { held: [wolves(kills)], paid_today: 0 }) }));

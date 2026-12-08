@@ -465,6 +465,10 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await page.keyboard.press('Enter');
         await wait(page, () => document.querySelector('.hs-win.is-home[data-hs-win="chat"]'), null, 3000);
         await page.keyboard.press('Escape');
+        /* the analyzer's sections open (tall, 560 px): with it waiting under a docked window each layout pass re-fired the shell's
+           observer on its own writes and looped (lane/layout-loop, shell.js + settled-observer.js) */
+        for (const b of await page.$$('[data-hs-widget="analyzer"] .ha-fold[aria-expanded="false"]')) await b.click();
+        await page.waitForTimeout(300);
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {
           await page.keyboard.press(key);
           if (!(await wait(page, (w) => document.querySelector('[data-hs-win="' + w + '"] [data-hs-built]'), id, 3000))) { fails.push('TW-8 docked: ' + id + ' did not open'); continue; }
@@ -476,6 +480,14 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
             const bad = Array.from(l.querySelectorAll('.hs-tally-row')).filter((r) => { const q = r.getBoundingClientRect(); return !(q.top >= b.top - 1 && q.bottom <= b.bottom + 1); });
             return bad.length ? 'its list shows ' + Math.round(b.height) + ' px, a row is ' + Math.round(bad[0].getBoundingClientRect().height) + ' px (--hs-room ' + t.style.getPropertyValue('--hs-room') + ')' : '';
           });
+          /* the analyzer waiting under the dock is in nobody's way: the Tally never stacks under its hidden box (widget-stack.js) */
+          const hid = await page.evaluate(() => {
+            const a = document.querySelector('[data-hs-widget="analyzer"]'), t = document.querySelector('[data-hs-widget="tally"]');
+            if (!a || !t || !a.classList.contains('is-under-dock') || !t.offsetWidth) return '';
+            const p = a.getBoundingClientRect(), q = t.getBoundingClientRect();
+            return q.top >= p.bottom ? 'the Tally (top ' + Math.round(q.top) + ') stacks under the hidden analyzer (foot ' + Math.round(p.bottom) + ')' : '';
+          });
+          if (hid) fails.push('TW-8 docked: with ' + id + ' open ' + hid);
           if (cut) fails.push('TW-8 docked: with ' + id + ' open the Tally is cut: ' + cut);
           await page.keyboard.press(key);
           await page.waitForTimeout(400);

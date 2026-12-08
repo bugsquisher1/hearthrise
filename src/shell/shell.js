@@ -48,6 +48,7 @@ import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, sque
 import { createShellHud, fightOn } from './shell-hud.js';
 import { createHudRoom, homeKeep, sheetKeep, BAR_PANELS } from './hud-room.js';
 import { createWidgetStack } from './widget-stack.js';
+import { createSettledObserver } from './settled-observer.js';
 import { fitDocked, dockedHeight, trimEnds } from './window-fit.js';
 import { headFor, bodyOf, showPage, paintHead, pressHead, oneGold } from './window-head.js';
 import { actCoach, heldCard, windowCoachHtml, placeCoach, fitCoachLine, ringCoach, noteCoachSight, coachOnScreen } from './launcher-coach.js';
@@ -240,7 +241,7 @@ export function mountShell(root, o) {
      that grows after it was placed (a new line on a display tick, a late stylesheet) would grow DOWN
      over the bar's buttons (v0.2.24 run 39670839568: "No thanks" took the Fight settings press).
      Every size change of a widget or of the box it docks in re-places the widgets. */
-  const sized = host.ResizeObserver ? { ro: new host.ResizeObserver(() => placeWidgets()), watched: new WeakSet() } : null;
+  const sized = host.ResizeObserver ? { ro: createSettledObserver(host, () => placeWidgets()), watched: new WeakSet() } : null;
   if (sized) { sized.ro.observe(worldHud); sized.ro.observe(screenHud); }
   function placeWidgets() {
     for (const row of hud.rows()) {
@@ -293,6 +294,7 @@ export function mountShell(root, o) {
     clearPlates();
     roomForCoach();   // before the inset: a card an alert hid is back on screen in this pass, and the camera frames beside it (QA pass 10)
     publishInset();
+    if (sized) sized.ro.settle();   // the sizes this pass set never re-run it (./settled-observer.js)
   }
 
   /* --coach-room per host: its foot to the bar's top (or the World's foot), the phone's cap on the card. Where card and alert

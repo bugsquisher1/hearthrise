@@ -88,6 +88,12 @@ export function overBar(cap, need, rise = false) { return Number.isFinite(cap) &
 const KEY_RE = /^([a-z]|\/|enter|escape)$/;
 
 /** Throws on a catalogue the manager cannot honour; returns the rows by id. */
+/** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
+export function leavingFor(rows, openIds, scene) {
+  const at = new Map(rows.map((r) => [r.id, r.place]));
+  return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
+}
+
 export function validateWindowRows(rows) {
   if (!Array.isArray(rows)) throw new Error('shell windows: rows must be an array');
   const byId = new Map(), keys = new Map();
@@ -126,6 +132,7 @@ export function validateWindowRows(rows) {
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
+    if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
     if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
     /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
     if (r.group !== undefined && !(typeof r.group === 'string' && /^[a-z]+$/.test(r.group) && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' group names a group, on a row with an icon');
@@ -513,7 +520,8 @@ export function createWindowManager(o) {
       else if (phone) Object.assign(e, { docked: true, right: 0, width: null });
       else if (floating.has(id) && floating.get(id).home) Object.assign(e, { docked: false, x: DOCK_EDGE, bottom: HOME_BOTTOM, width: width(id), height: r.resizable ? sizeNow(id).h : null });
       else if (floating.has(id)) Object.assign(e, floatAt(id), { docked: false, width: width(id), height: r.resizable ? sizeNow(id).h : null });
-      else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE, width: width(id), height: r.resizable ? sizeNow(id).h : null });
+      /* never wider than the World less its edges (live audit 2026-12-07: at 897 px Hunts' 960 ran off the left, "NTS", "ill Cellar") */
+      else Object.assign(e, { docked: true, right: slot.has(id) ? slot.get(id) : DOCK_EDGE, width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE)), height: r.resizable ? sizeNow(id).h : null });
       if (e.docked && !phone) e.right = dockRight(id, e.right);
       out.push(e);
     }

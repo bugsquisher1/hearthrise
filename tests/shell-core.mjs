@@ -88,7 +88,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS } = mods;
+  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -98,6 +98,37 @@ async function runTests(mods) {
   const ok = (c, msg) => { if (!c) throw new Error(msg); };
 
   /* ── W: windows ── */
+  /* W44 (live audit 2026-12-07 part 2, 897 px): the HP and MP regen lines lay under the hotbar's slots 5 and 6 */
+  t('W44 a narrow desktop drops the regen lines, never under a slot', () => {
+    ok(/@media \(max-width: 900px\) \{ \.hb-read-r \{ display: none; \} \}/.test(HUNT_CSS), 'the 900 px rule folds the regen lines');
+  });
+  /* W41 (live audit 2026-12-07): the Shop stayed open and usable after walking Home */
+  t('W41 going Home closes every window of a place in town, and only those', () => {
+    const left = WM.leavingFor(SW, ['shop', 'bag', 'training', 'tally', 'storage'], 'home');
+    eq(left, ['shop', 'training', 'tally'], 'Home closes the town places only');
+    eq(WM.leavingFor(SW, ['shop', 'bag'], 'town'), [], 'Town closes nothing');
+  });
+  /* W42 (live audit 2026-12-07, 922x423): "Last hunt: ... / Summary" covered the heroes' name tags */
+  t('W42 an ended hunt folds the phone bar to its Summary press', () => {
+    ok(HT.lastHuntOnly({ ended: true }, null) && !HT.lastHuntOnly({ ended: false }, null) && !HT.lastHuntOnly({ ended: true }, { doing: 'x' }) && !HT.lastHuntOnly(null, null), 'only an ended hunt with no training folds');
+    ok(/\.ht-bar\.is-last > :is\(\.ht-ground, \.ht-clock\) \{ display: none; \}/.test(HUNT_CSS), 'the phone CSS folds the ended bar');
+  });
+  /* W43 (live audit 2026-12-07 part 2, 897 px): Hunts ran off the World's left edge */
+  t('W43 a docked window is never wider than the World less its edges', () => {
+    const { wm } = harness(WM, { width: 880, windows: SW });
+    wm.open('hunts');
+    const p = wm.layout().find((x) => x.id === 'hunts');
+    ok(p && p.width + 2 * WM.DOCK_EDGE <= 880, 'Hunts at 880 px is ' + (p && p.width) + ' px wide');
+  });
+  /* W40 (live audit 2026-12-07): a double-click on Hunts' Enter closed the window and its second click opened a building behind it */
+  t('W40 a double-click tail never falls through a closing window', () => {
+    const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
+    let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);
+    const click = (target, x) => { let stopped = false; fake.fns.forEach((f) => f({ target, detail: 1, clientX: x, clientY: 0, stopPropagation() { stopped = true; }, preventDefault() {} })); if (!stopped && target === 'world') world++; };
+    click('win', 100); now = 200; click('world', 102);
+    eq(world, 0, 'the second click of a double-click on a window must not reach the world');
+    now = 2000; click('world', 102); eq(world, 1, 'a later click on the world is a tap');
+  });
   t('W1 cap of three, the oldest closes', () => {
     const { wm } = harness(WM, { width: 4000 });
     ['bag', 'equip', 'skills', 'home'].forEach((id) => wm.open(id));
@@ -853,6 +884,14 @@ async function runTests(mods) {
     eq(JSON.stringify(CS.sanitizeResidueField('townZoom', { z: 2, at: 0 })), '{"z":2,"at":0}', 'a step is kept');
     /* a bare step is no pick: it says nothing of when, and one hero's old copy would stand against the rest (report #75) */
     for (const bad of [1, 2, 0, null, {}, { z: 9, at: 1 }, { z: 1.7, at: 1 }, { z: '2', at: 1 }, { z: 2 }, { z: 2, at: -1 }, { z: 2, at: 1.5 }]) eq(CS.sanitizeResidueField('townZoom', bad), undefined, 'not a pick: ' + JSON.stringify(bad));
+  });
+
+  /* R6 (live audit 2026-12-07): a reload at Home landed in Havora */
+  t('R6 Town or Home rides the residue and comes back after a reload', () => {
+    ok(CS.RESIDUE_FIELDS.includes('scene'), 'scene must be in RESIDUE_FIELDS');
+    eq(CS.sceneOfResidue(CS.residueOf({ scene: { v: 'home', at: 5 } })), 'home', 'a reload at Home stays Home');
+    eq(CS.sceneOfResidue({}), 'town', 'no pick: Town');
+    for (const bad of ['home', { v: 'hunt', at: 1 }, { v: 'home' }, { v: 'home', at: -1 }]) eq(CS.sanitizeResidueField('scene', bad), undefined, 'not a pick: ' + JSON.stringify(bad));
   });
 
   /* ── R3: "while you were away" (src/shell/away-recap.js, designer 2026-10-22) ── */
@@ -1930,11 +1969,20 @@ async function load(base) {
     SW: (await import(u('src/data/shell-windows.js'))).SHELL_WINDOWS,
     /* the words themselves are the text home's (src/data/text/), read here, never pasted; the party panel's own label for R3p */
     PT: await import(u('src/render/player-text.js')),
+    CK: await import(u('src/shell/click-shield.js')),
+    HT: await import(u('src/shell/widgets/hunt-topbar.js')),
   };
 }
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  /* live audit 2026-12-07 (lane/audit-ui-1208) */
+  { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
+  { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
+  { test: 'W42', file: 'src/shell/widgets/hunt-topbar.js', from: '!train && !!h && !!h.ended', to: 'false' },
+  { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
+  { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
+  { test: 'R6', file: 'src/session/residue.js', from: "  scene: sanitizeScene,", to: '' },
   { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
   { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
   { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },

@@ -956,6 +956,8 @@ label.st-line { cursor: pointer; }
   .ht-ground > .ht-mark { margin-left: 0; }
   /* THE FIRST MINUTE'S STEPS are a wide bar's (PH-37 at 844x390: their 76 px cut "Meadowbrook Thicket" and its Risk and depth) */
   .ht-bar > .ht-steps { display: none; }
+  /* AN ENDED HUNT ON A PHONE folds to its Summary press (live audit 2026-12-07 at 922x423: "Last hunt: ... / Summary" lay over the heroes' name tags) */
+  .ht-bar.is-last > :is(.ht-ground, .ht-clock) { display: none; }
   .ht-bar:has(.ht-leaving:not([hidden])) .is-leave { display: none; }
   /* Thumb-sized: the bar's buttons, the analyzer's tabs and its close (QA 10-24: 30 px). */
   .ha-tab, .ht-bar .hh-tool { min-height: 40px; }
@@ -1023,3 +1025,5 @@ label.st-line { cursor: pointer; }
   .hs-widget.is-squeezed .ht-bar [data-hs-act="leave"] { margin-left: 0; }
 }
 .hs-win-body.is-page .ca-close { display: none; }   /* a page of Hunt prep: the header's Back and Close stand in for it (window-head.js) */
+/* A NARROW DESKTOP (live audit 2026-12-07 at 897 px): the regen lines lay under the hotbar's slots 5 and 6; the HP and MP numbers keep their room, the rate shows on a wider screen */
+@media (max-width: 900px) { .hb-read-r { display: none; } }

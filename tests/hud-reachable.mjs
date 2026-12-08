@@ -63,7 +63,7 @@
 //        nothing at its foot is cut through; at 1440x900 a seat keeps its lines
 //   HR-17 CHAT NEVER LIES ON THE COACH'S CARD (QA pass 13, 1093x614 and 1024x576: it lay over "Your recruits are ready"): an ended hunt's bar in town
 //        with Chat at its home (and sized wide, into the bar's row), and a hunt with Chat opened, at both sizes and 1280x720: the card crosses no
-//        window, and is whole or waiting (hidden, never a sliver)
+//        window, and is whole or waiting (hidden, never a sliver); nor the Party panel at 897x700 (live audit 2026-12-07)
 //   HR-18 AN ANSWER NEVER LIES ON A FOOT'S PRESSES (QA pass 13: Hunt prep's on Close and Save): at 1366x650, each window the bar reaches and Hunt prep,
 //        a line planted on its answer crosses no press of the window's own foot
 //   HR-19 THE HERO IS NEVER DRAWN UNDER CHAT AT ITS HOME (QA pass 13, 1280x720: it stood on half the hero at the Great Hearth; designer 2026-12-03:
@@ -401,7 +401,7 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
 
     if (run('HR-17')) { // HR-17 Chat never lies on the coach's card
       const over = (page) => page.evaluate(() => { const c = document.querySelector('[data-hs-widget="hunt-topbar"] > .hs-pointer'), q = c && c.getClientRects().length ? c.getBoundingClientRect() : null, chat = document.querySelector('[data-hs-win="chat"]:not(.is-leaving)');
-        const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving)')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win'));
+        const w = Array.from(document.querySelectorAll('.hs-win:not(.is-leaving), [data-hs-widget="party"]')).filter((e) => { const x = e.getBoundingClientRect(); return q && q.left < x.right - 1 && q.right > x.left + 1 && q.top < x.bottom - 1 && q.bottom > x.top + 1; }).map((e) => e.getAttribute('data-hs-win') || e.getAttribute('data-hs-widget'));
         return { card: !!c, shown: !!q, wide: q && !c.classList.contains('is-min') ? Math.round(q.width) : Infinity, w, chat: !!chat }; });
       const said = new Set();   // where a card, whole or folded, stands with Chat on screen
       const ended = (env) => { stamped(env); env.hunt.ended = true; env.hunt.session = Object.assign({}, env.hunt.session, { end_reason: 'stamina', ended_at: new Date(env.hunt_server_now_ms - HOURS).toISOString() }); env.stamina = Object.assign({}, env.stamina, { ms: 2 * HOURS, hunting: false }); };
@@ -413,7 +413,8 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         else await page.keyboard.press('Enter');
         if (!(await wait(page, () => document.querySelector('[data-hs-win="chat"] .hs-win-head'), null, 5000))) fails.push('HR-17 CONTROL ' + tag + ': no Chat');
         await page.evaluate(() => document.activeElement && document.activeElement.blur && document.activeElement.blur());
-        for (const [w, h] of [[1280, 720], [1093, 614], [1024, 576]]) {
+        /* 897x700 (live audit 2026-12-07): the strip under the hunt bar stood over the Party panel's header */
+        for (const [w, h] of [[1280, 720], [1093, 614], [1024, 576], [897, 700]]) {
           await size(page, w, h);
           const f = await over(page);
           if (f.w.length) fails.push('HR-17 ' + tag + ' ' + w + 'x' + h + ': ' + f.w.join(', ') + ' lies on the coach\'s card');
@@ -969,6 +970,7 @@ const MUTANTS = [
   ['the mana keeps its bar in the shortest room (HR-16)', 'src/shell/hud-room.js', "el.classList.toggle('is-thin', phone || ", "el.classList.toggle('is-thin', phone && "],
   ['the panel ends mid-line (HR-16)', 'src/shell/hud-room.js', '    if (body.style.maxHeight !== v) body.style.maxHeight = v;\n', ''],
   ['the coach\'s strip starts under Chat (HR-17)', 'src/shell/hud-room.js', "...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap))", ')'],
+  ["the coach's strip lies on the Party panel (HR-17)", 'src/shell/hud-room.js', 'Math.max(hb.left, ...under, ...inRow', 'Math.max(hb.left, ...inRow'],
   ['a waiting coach card stands as a sliver beside a sized Chat (HR-17)', 'src/styles/shell.css', '.hs-widget.is-hunt-topbar.is-coach-tight.is-coach-out > .hs-pointer { display: none; }', '.hs-widget.is-hunt-topbar.is-coach-out > .hs-pointer { display: none; }'],
   ['Chat keeps its width on a narrow World (HR-19)', 'src/data/shell-windows.js', 'typing: true, share: 0.281 })', 'typing: true })'],
   ['the camera hears no keep from Chat at its home (HR-19)', 'src/shell/shell.js', ': homeKeep(hudInsetOf(widgets, box), layer, !fightOn(opts));', ': hudInsetOf(widgets, box);'],

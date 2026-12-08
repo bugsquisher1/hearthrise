@@ -45,6 +45,10 @@ export function recruitsHtml() {
     + '<p class="hh-intent-msg hw-recruits-msg" role="status" aria-live="polite"></p></section>';
 }
 
+/** Is the press on screen? Only once the server says the offer is ready: before that the line says when (live audit 2026-12-07: an
+    off Recruit 3 heroes beside Join when ... reaches Level 5 read as a live press). Pure. */
+export const recruitPressShown = (o) => !!o && o.ready === true;
+
 /** The block as the server's section reads now. Hidden with no offer, except while the press's answer is still said. */
 export function patchRecruits(root, ctx) {
   const el = root.querySelector('.hw-recruits');
@@ -53,7 +57,7 @@ export function patchRecruits(root, ctx) {
   const sc = scratchOf(ctx.character);
   prop(el, 'hidden', !x && !sc.msg);
   text(el.querySelector('.hw-recruits-msg'), sc.msg);
-  prop(el.querySelector('.hw-recruits-do'), 'hidden', !x);
+  prop(el.querySelector('.hw-recruits-do'), 'hidden', !recruitPressShown(x ? x.o : null));
   const o = x ? x.o : null;
   const first = o ? [ctx.character, ...(ctx.peers ? ctx.peers() : [])].find((cs) => cs && cs.slot === o.first) : null;
   const name = (first && nameOf(first)) || t('away.your_hero');

@@ -31,7 +31,7 @@
 //             the envelope; a leader's press on Bold tells the other accounts' seats first, and asks nothing if that was refused; a member reads its leader's
 //   CP-SWEEP  every window that draws or speaks a confirm holds it under its own id (armed-ask.js holdAsks), so the shell ends it
 //   CP-GOLD   QA pass 12: gold for a service or a thing kept asks once, with what is left, before any of it goes: founding a clan (100,000 gp on a double-click), a title's
-//             claim, a powder and a round, the Town Crier's line, the farm's soil, and a gift to the Works of more than half the purse ("Give all 27,449 gp" left 0).
+//             claim, a powder and a round, the Town Crier's line, the farm's soil, and every gift to the Works ("Give all 27,449 gp" left 0; live audit 2026-12-07: "Give 1,000 gp" went on one press).
 //             QA pass 15 B: a clan's name is checked (its shape, then whether a clan has it) before the price is asked, and Make leader asks once, naming who gets it.
 //             Security part D, D-2: the server's word on the name (hr_clan_name_check: a staff word like "Game Master", a taken name) is said before the price
 //   CP-CLAN-NO Security part D, D-3: a clan invite's alert reads Accept and Decline; Decline sends ONE hr_clan_invite_decline naming the clan
@@ -520,10 +520,8 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, V + '[data-tab="round"]', 'CP-GOLD');
           await asks('a round', V + '[data-hs-act="round"]', V + '.hh-intent-msg', 5000, 'Stand a round');
           await press(page, V + '[data-tab="works"]', 'CP-GOLD', { ms: 900 });
-          const gifts = paid();
-          await press(page, V + '.hv-works-gifts [data-hs-act="works-give"]:not([disabled])', 'CP-GOLD', { ms: 500 });
-          if (paid() !== gifts + 1) fails.push('CP-GOLD a small gift asked, or sent ' + (paid() - gifts));
-          await apart(page);
+          /* live audit 2026-12-07: one press of "Give 1,000 gp" gave gold away; every gift asks first now */
+          await asks('a small gift', V + '.hv-works-gifts [data-hs-act="works-give"][data-amount="1000"]', V + '.hh-intent-msg', 1000, 'Give 1,000 gp');
           await asks('a gift of most of the purse', V + '.hv-works-max', V + '.hh-intent-msg', 78000, 'Give the gold left today');
           await shot(page, 'works-asked');
         } else fails.push('CP-GOLD X did not open Havora');
@@ -913,8 +911,8 @@ const MUTANTS = [
   ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
-  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
-  ['CP-GOLD a small gift asks too', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'true;'],
+  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'false;'],
+  ['CP-GOLD a small gift goes on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['CP-GOLD a powder is thrown on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'powder', price)) {", 'if (false) {'],
   ['CP-GOLD a round is stood on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price)) {", 'if (false) {'],
   ['CP-GOLD the Crier cries on one press', 'src/shell/windows/chat-crier.js', "if (paysFirst(s, ctx.character, viaDraft ? 'cry' : 'again', s.quote.price)) {", 'if (false) {'],

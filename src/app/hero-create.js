@@ -54,6 +54,9 @@ const NAME_REASON = Object.freeze({
 });
 
 /** The words a refusal shows, from the one refusal table (src/data/refusal-words.js). Pure. */
+/** The step's line after a weapon is picked: "Pick how this hero fights first" is answered, so it goes; any other line stays. Pure. */
+export const lineAfterPick = (line) => (line === t('heroes.pick_needed') ? '' : line);
+
 export function refusalText(r) {
   if (!r) return t('heroes.create_failed');
   if (r.reason === 'bad_name') return t(NAME_REASON[r.nameReason] || 'heroes.name_blocked');
@@ -270,6 +273,7 @@ export function renderHeroCreate(card, o) {
       const set = way.getAttribute('data-hero-set');
       if (!STARTER_SETS[set] || made) return;
       picked = set;
+      msg.textContent = lineAfterPick(msg.textContent);
       for (const b of card.querySelectorAll('[data-hero-set]')) b.setAttribute('aria-pressed', String(b === way));
       const note = card.querySelector('.hero-note');
       if (note) note.textContent = startWords(picked);

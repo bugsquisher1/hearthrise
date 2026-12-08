@@ -1408,10 +1408,18 @@ async function playtestRules(base) {
     at(1, sec({ level: 9, nodes: L9 })), at(1, sec({ level: 11, nodes: L11 }))].map((x) => (x ? x.kind + ':' + x.text : null));
   if (told[0] !== null || told[1] !== 'talent:Mira: 2 Talent points spent as suggested (Fireball)' || told[2] !== null || told[3] !== null)
     fails.push('AW-85 the talent line reads ' + JSON.stringify(told) + ' (want nothing on a load or with the rule off, one line naming the road at a level-up)');
+  /* AW-105 (live audit 2026-12-07): a Buy or Recruit press that cannot go looks off, by the server's values */
+  const { gearBuyOff } = await imp('src/shell/windows/training.js');
+  if (!gearBuyOff(450000, 3200) || !/450,000/.test(gearBuyOff(450000, 3200))) fails.push('AW-105 Training Buy is live on a purse short of the price: ' + gearBuyOff(450000, 3200));
+  if (gearBuyOff(450, 3200) !== null || gearBuyOff(450, null) !== null) fails.push('AW-105 Training Buy is off on a purse that meets it, or an unknown one');
+  const { recruitPressShown } = await imp('src/shell/windows/recruits-pane.js');
+  if (recruitPressShown({ ready: false }) || !recruitPressShown({ ready: true }) || recruitPressShown(null)) fails.push('AW-105 Recruit shows before the server says the offer is ready');
   return fails;
 }
 
 const MUTANTS = [
+  ['ff6: Training Buy is live on a short purse', 'src/shell/windows/training.js', 'Number.isSafeInteger(purse) && purse < price ? t(', 'false ? t('],
+  ['ff6: Recruit shows before it is ready', 'src/shell/windows/recruits-pane.js', '!!o && o.ready === true', '!!o'],
   /* the fast-forward playtest (AW-80 .. AW-85): each fix taken back */
   ['ff6: Sell all junk sells carry-over parts again', 'src/shell/bag-model.js', ' || TEMPER_SPENDS.has(id) || carryParts().has(id);', ' || TEMPER_SPENDS.has(id);'],
   ['ff6: ammo offers Put on the bar, never Equip', 'src/shell/windows/inventory/state.js', "  if (barKind(id) === 'ammo' && st.eq.ammo !== id) return ['equip', equipWord(st.sc, 'ammo', id)];\n", ''],

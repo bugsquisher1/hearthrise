@@ -32,7 +32,7 @@ const scratchOf = (cs) => {
 /* the house's ledger line (windows.css .hw-line): the name takes the row, the Burn sits at its end. Its own hfl- hooks: the friends list
    owns .hf-row, whose dot column squeezed a Remains' name under its Burn (lane/sig-flame visual gate) */
 const rowHtml = () => '<li class="hw-line hfl-row"><span class="hw-line-name hfl-item"></span>'
-  + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn')) + '</button></li>';
+  + '<button type="button" class="hh-tool" data-hs-act="flame-burn">' + esc(t('hearth.burn_all')) + '</button></li>';
 
 /** The skeleton (built once per opening). */
 export function renderHearth() {
@@ -42,7 +42,7 @@ export function renderHearth() {
   return '<div class="hw-hearth">'
     + '<p class="hfl-lead">' + esc(t('hearth.lead')) + '</p>'
     + '<h3 class="hw-ledger-head is-on hfl-luck"></h3>'
-    + '<span class="hw-skill-bar hfl-bar" role="meter" aria-label="Fire" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
+    + '<span class="hw-skill-bar hfl-bar" role="meter" aria-label="' + esc(t('hearth.fire_meter')) + '" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
     + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-full"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
     + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'

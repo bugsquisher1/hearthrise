@@ -57,11 +57,11 @@ export function packPuts(rows, budget) {
 export class ResiduePut {
   /**
    * @param {object} o
-   * @param {{rpc: Function}} o.server   the account's server link
+   * @param {any} o.server   the account's server link (rpc)
    * @param {(fn: Function, ms: number) => any} [o.setTimer]
    * @param {(t: any) => void} [o.clearTimer]
    * @param {() => number} [o.now]   ms clock
-   * @param {(fn: Function) => void} [o.turn]   runs fn once this turn's callers have asked (default: a microtask)
+   * @param {(fn: () => void) => void} [o.turn]   runs fn once this turn's callers have asked (default: a microtask)
    */
   constructor(o) {
     this._server = o.server;

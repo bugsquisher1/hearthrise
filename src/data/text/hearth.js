@@ -14,6 +14,7 @@ export const HEARTH_TEXT = Object.freeze({
   /* the head: the server's luck as the rare-drop bonus it gives; the fire against the room, what hunting uses, the Hearth Level */
   luck: 'Luck +{pct}% rare drops',
   fire: 'Fire {now} / {room}',
+  fire_meter: 'Fire',
   burns: 'Hunting uses {n} an hour per hero',
   title_level: 'Hearth Level {level} · holds more fire as it rises',
   full: 'Fire is full',
@@ -21,7 +22,8 @@ export const HEARTH_TEXT = Object.freeze({
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */
   remains_head: 'Remains in bag',
   remains_none: 'No Remains in bag. Hunt for more.',
-  burn: 'Burn all',
+  burn: 'Burn',
+  burn_all: 'Burn all',
   burn_label: 'Burn all {item}',
   burning: 'Burning…',
   burned: 'Burned {n}',

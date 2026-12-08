@@ -142,7 +142,7 @@ const keyOf = (w) => w.id + ':' + w.slot;
 export class TownPresence {
   /**
    * @param {object} o
-   * @param {{rpc: Function}} o.server   the account's server link
+   * @param {any} o.server   the account's server link (rpc)
    * @param {number} o.slot              the character this presence speaks for
    * @param {() => string|null} o.self   this account's id (never drawn as a walker)
    * @param {(id: string) => boolean} [o.hidden]  a player this account has blocked

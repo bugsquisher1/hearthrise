@@ -206,7 +206,9 @@ export async function run({ patches } = {}) {
       fail('FG-2', `the tick's topics read ${JSON.stringify(Object.fromEntries([...t.topics].map(([s, o]) => [s, o.kinds])))} (want all four, whole first, then glances)`);
     }
     const c = await runDoor(db, M, 'closed');
-    if (c.rows.length !== 0 || c.memos !== 0) fail('FG-4', `with the browser closed the tick pushed ${c.rows.length} messages and wrote ${c.memos} memo rows (want none)`);
+    /* a hero's push topics only (another topic, a party's end line, is no hero's frame: readBack) */
+    const heroRows = c.rows.filter((r) => Number.isInteger(Number(String(r.topic).split(':')[2])));
+    if (heroRows.length !== 0 || c.memos !== 0) fail('FG-4', `with the browser closed the tick pushed ${heroRows.length} messages and wrote ${c.memos} memo rows (want none)`);
     return { problems, v, z, t, c, glances, ratio, sent, was };
   } finally { await db.query('rollback'); }
 }

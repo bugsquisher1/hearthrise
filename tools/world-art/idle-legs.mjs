@@ -13,6 +13,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decodePNG, encodePNG } from './png.mjs';
+import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../..');
 /* how far above the anchor (the foot row) the knee sits on a 64 px hero frame: the legs of a hero are its bottom 13 rows */
@@ -53,7 +54,7 @@ export function heroSidecars() {
   return out;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (isMain(import.meta.url)) {
   const check = process.argv.includes('--check');
   let bad = 0;
   for (const { set, file, sc } of heroSidecars()) {

@@ -17,8 +17,8 @@
 // THE ARMS
 //   SB-0  index.ts's accrue read takes its state from hr_accrue_read (2027-02-10-settle-reads.sql): the statement
 //         tools/settle-cost.mjs restates and runs is the one index.ts sends.
-//   SB-1  hr_state_of <= 12 calls over the 3 settles (4 a settle: the commit's projection and one frame for each of the
-//         3 other members). Was 16 until lane/c-watched-settle-cost (2026-11-10): each of the 1.33 live asks under the
+//   SB-1  hr_state_of <= 3 calls over the 3 settles (the commit's projection; the 3 other members off screen get glances, built
+//         without one: 1184-frame-slim.sql). Was 12 until frame-slim (4 a settle: a whole frame for each of the 3 other members), 16 until lane/c-watched-settle-cost (2026-11-10): each of the 1.33 live asks under the
 //         floor rebuilt the character its client already held (the ask now names that version, hunt-settle.js). Was 23
 //         before lane/c-settle-cost-2. CONTROL: 9 frames pushed and 4 early asks answered.
 //   SB-2  ONE hr_hunt_weapon_of a role read: hr_hunt_role_of and hr_role_view, called for every hero with index scans
@@ -39,7 +39,7 @@ import { isMain } from './_is-main.mjs';
 import { ROOT } from './schema-replay.mjs';
 
 const WINDOWS = 3;
-export const BUDGET = Object.freeze({ stateOf: 12, frames: 9, asks: 4 });
+export const BUDGET = Object.freeze({ stateOf: 3, frames: 9, asks: 4 });
 /* The SQL helpers a watched settle may still call, each with its why (tools/gen-plan-cache.mjs's exclusions). A full-chain
    mutant patches each in its own file (tests/settle-hooks.mjs H-COVER in 2027-04-23-training-gear.sql), and a later
    restatement's pin would refuse the mutated pre-image before the guard's arm could name the defect. Nothing else may sit

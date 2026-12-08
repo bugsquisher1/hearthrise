@@ -21,7 +21,7 @@ import { TOWN_PRESENCE } from '../data/town-presence.js';
 export class TownHere {
   /**
    * @param {object} o
-   * @param {{rpc: Function}} o.server   the account's server link
+   * @param {any} o.server   the account's server link (rpc)
    * @param {() => number} [o.now]       ms clock (the presences' own)
    * @param {object} [o.limits]          TOWN_PRESENCE
    */

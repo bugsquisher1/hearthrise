@@ -1726,6 +1726,14 @@
         "rounds": 3,
         "on": "2026-12-07",
         "why": "v0.3.3 CHANGELOG entry (welcome modal reads it at boot) plus release-batch-1206 client"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 811527,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/presence-batch: src/session/residue-put.js and town-here.js on the account's boot path (one residue put and one town keepalive an account, 1181-presence-batch.sql), +1 KB gzip"
       }
     ]
   }

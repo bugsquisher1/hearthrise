@@ -695,7 +695,7 @@ async function scenario(o) {
   const browser = await engine.launch(launch);
   const D = o.minutes * 60000, HID = o.hiddenMs;
   const errors = [];
-  const asked = [];   // every call the page made: [wall ms, name, is it the away stamp]
+  const asked = [];   // every call the page made: [wall ms, name, how many heroes' away stamps it carried]
   try {
     const ctx = await browser.newContext({ viewport: { width: o.width, height: o.height } });
     const page = await ctx.newPage();
@@ -708,7 +708,8 @@ async function scenario(o) {
     await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
       const name = r.request().url().split('?')[0].split('/').pop();
       let args = null; try { args = r.request().postDataJSON(); } catch (e) { args = null; }
-      asked.push([Date.now(), name, name === 'hr_put_client_states' && !!(args && args.p_puts && Object.values(args.p_puts).some((p) => p && p.awaySeen))]);
+      /* one put an account (1181-presence-batch.sql): a stamp is a HERO's away stamp inside it, so a put counts the heroes it stamps */
+      asked.push([Date.now(), name, name === 'hr_put_client_states' && args && args.p_puts ? Object.values(args.p_puts).filter((p) => p && p.awaySeen).length : 0]);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(srv.answer(name, args)) });
     });
     const cdp = o.browser === 'chromium' ? await ctx.newCDPSession(page) : null;
@@ -771,7 +772,7 @@ async function scenario(o) {
     await page.evaluate((ms) => { window.__perf.hide(false); return new Promise((r) => setTimeout(r, ms)); }, SHOW_ANSWER_HELD_MS);
     await page.waitForTimeout(3000);
     /* PB-REQ: the hunt in view, warm-up over, up to the hidden span (the hero switches and the alert storm are in it, as a player's are) */
-    const stampsLeaving = asked.filter(([t, , stamp]) => stamp && t >= hiddenAt && t < hiddenAt + 3000).length;
+    const stampsLeaving = asked.filter(([t]) => t >= hiddenAt && t < hiddenAt + 3000).reduce((s, [, , stamp]) => s + (stamp || 0), 0);
     /* PB-AWAY: past the grace a hidden page asks nothing of the engine or the character (the social poll's presence stamp apart);
        shown again, the viewed hero's catch-up goes at once and the live view comes back on it */
     const awayFor = (await import('../src/session/config.js')).SESSION_CONFIG.awayAfterMs;
@@ -837,7 +838,7 @@ function asksIn(asked, from, to) {
   const inside = asked.filter(([t]) => t >= from && t < to);
   const verbs = {};
   for (const [, n] of inside) verbs[n] = (verbs[n] || 0) + 1;
-  return { ms: Math.max(0, to - from), n: inside.length, verbs, stamps: inside.filter((a) => a[2]).length };
+  return { ms: Math.max(0, to - from), n: inside.length, verbs, stamps: inside.reduce((s, a) => s + (a[2] || 0), 0) };
 }
 const perMin = (w) => (w.ms > 0 ? (w.n * 60000) / w.ms : 0);
 const verbPerMin = (w, verb) => (w.ms > 0 ? ((w.verbs[verb] || 0) * 60000) / w.ms : 0);

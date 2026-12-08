@@ -1459,3 +1459,11 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Game designer:** CONFLICTS 2026-12-07 lane/combat-fixes-1207: ruling 4's ring's-edge end measured and left (the Flooded Wing 0.63/0.57, LR-1); ruling 1's range pull measured and left (the Sewer's pack areas are the lever; the Glade's lone bow its price).
 - **Art director:** `fx_thrown_spear` is a script's 19 x 5 palette frame (`tools/world-art/thrown-spear.mjs`); a drawn spear replaces it by the same row (`PROJECTILE.monsterKind`).
 - **Tests:** `tests/hunt-core/pull-cycle.mjs` full-box-pull (no blocked wait on the way in), way-round-bounded (never the 14-step loop), kiter-plain-way, corridor-box-pull (never walks off the ring's edge); `tests/hunt-core/way-in-play.mjs` (new, run-all: the real settle, watched 10 s and closed 10 min); `tests/hunt-scene.mjs` SC-29 (the spear, the bolt for others; 3 mutants).
+
+## 2026-12-07 art-director -> asset-director: anim-audit owes new art (lane/anim-audit; tests/anim-audit.baseline.json "NEEDS NEW ART" rows)
+- outfit_dawnward E and SE: drawn mirrored (mace in the left hand, shield right); redraw holding the mace right like S, SW, N.
+- outfit_druid idle SE, SW, NW: a 4-frame breathing idle (brief 40 rolled s e n w only).
+- outfit_druid attack S: a south staff strike that keeps facing the viewer.
+- pyrefolk stoker attack W: the west thrust.
+- flinches never re-rolled after the read refused them: rat N, slime S, grayjaw S and N, grave_guard E N W, hasks_lookout S, bone_wall N, flamebearer N, emberkeeper N.
+- Not art (outfit-masks.mjs classifier): the weapon key misses swung blades on 19 hero clips, so a weapon glow/dye skips those frames.

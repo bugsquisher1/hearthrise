@@ -960,6 +960,8 @@
     "node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest": "client-guards",
     "node tools/mutant-gate.mjs --nightly-gate": "client-guards",
+    "node tools/world-art/anim-audit.mjs --check": "client-guards",
+    "node tools/mutant-gate.mjs node tools/world-art/anim-audit.mjs --selftest": "client-guards",
     "node tests/special-attributes.mjs": "client-guards-3",
     "node tools/mutant-gate.mjs node tests/special-attributes.mjs --mutate": "client-guards-3",
     "node tools/gen-jewelry.mjs --check": "client-guards-3",

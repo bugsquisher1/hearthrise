@@ -6144,6 +6144,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tools/mutant-gate.mjs --nightly-gate
+      # tools/world-art/anim-audit.mjs
+      - name: Anim audit - every hero and monster clip keeps its feet, facings, frames and weapon
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/world-art/anim-audit.mjs --check
+          node tools/mutant-gate.mjs node tools/world-art/anim-audit.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # client-guards-3: the gold-sink family out of client-guards (lane a-ci-client-guards-time, 2026-11-10). With every

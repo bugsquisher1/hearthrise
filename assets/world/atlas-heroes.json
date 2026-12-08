@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-heroes.png",
   "size": [2048,1496],
-  "pixels": "fe70d873e9c33f4b1b9f2e404bfb81c9ab4aeaaf0f3586ebfddc450846d58f37",
+  "pixels": "e46dfc11fed49dc366ab20d7dbcc0f60986c222acfefc9a7a26ed0b271328f24",
   "sprites": {
     "outfit_berserker": {
       "class": "character",

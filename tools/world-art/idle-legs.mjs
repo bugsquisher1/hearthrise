@@ -44,9 +44,18 @@ export function holdLegs(sheet, sc, fw = 64, fh = 64) {
   return moved;
 }
 
-/** Every hero sidecar: [{ set, file, sc }]. */
+/* standing humanoids outside the hero sets whose idle lifted the feet or re-drew the knees (lane/anim-audit 2026-12-07, anim-audit
+   [feet]: Lord Krell's west idle came 2 px off the floor, the sweeper's south-west the same, the poachers' north-east stepped): the same 64 px body, the same hold */
+export const HELD_FOLK = Object.freeze([['holdkeep', 'lord_krell'], ['townsfolk', 'folk_sweeper'], ['townsfolk', 'folk_market_woman'],
+  ['glade', 'glade_poacher'], ['glade', 'rook_poacher'], ['pyrefolk', 'charred_pikeman']]);
+
+/** Every hero sidecar, and HELD_FOLK's: [{ set, file, sc }]. */
 export function heroSidecars() {
   const out = [];
+  for (const [set, id] of HELD_FOLK) {
+    const sc = JSON.parse(readFileSync(join(ROOT, 'art/world', set, id + '.json'), 'utf8'));
+    out.push({ set, file: join(ROOT, 'art/world', set, sc.source), sc });
+  }
   for (const set of HERO_SHEETS) for (const f of readdirSync(join(ROOT, 'art/world', set)).filter((f) => f.endsWith('.json'))) {
     const sc = JSON.parse(readFileSync(join(ROOT, 'art/world', set, f), 'utf8'));
     if (sc.class === 'character' && sc.anims.some((a) => a.name === 'idle')) out.push({ set, file: join(ROOT, 'art/world', set, sc.source), sc });

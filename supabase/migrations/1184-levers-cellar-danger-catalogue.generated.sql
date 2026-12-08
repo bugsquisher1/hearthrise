@@ -125,7 +125,7 @@ insert into public.hr_danger_grounds (hunt_id, ref_step, floor_step, share_pm_ma
   ('hasks_ford', 590, 535, 1426, 6001),
   ('krells_hold', 40, 0, 1062, 6081),
   ('meadowbrook_thicket', 110, 0, 1062, 43911),
-  ('mill_cellar', 60, 0, 1062, 77542),
+  ('mill_cellar', 60, 0, 1062, 61546),
   ('millrace_sewer', 60, 0, 1062, 10410),
   ('mosslight_glade', 60, 0, 1062, 11122),
   ('muster_barrows', 610, 520, 1426, 6105),

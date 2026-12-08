@@ -741,6 +741,8 @@
     "node tools/mutant-gate.mjs node tools/new-migration.mjs --selftest": "db-replay-14",
     "node tools/mutant-gate.mjs node tools/migration-note.mjs --selftest": "db-replay-14",
     "node tools/mutant-gate.mjs node tools/chain-retire.mjs --selftest": "db-replay-14",
+    "node tests/keep-going.mjs": "db-replay-14",
+    "node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate": "db-replay-14",
     "node tools/mutant-gate.mjs node tests/bestiary-trophy.mjs --selftest": "db-replay-3",
     "node tests/bestiary-trophy.mjs": "db-replay-3",
     "node tools/mutant-gate.mjs node tests/trophy-call-sites.mjs --selftest": "db-replay-3",

@@ -232,7 +232,9 @@ declare
     'hr_carry_terms', 'hr_carry_slots', 'hr_carry_parts',
     /* the Signatures that drop, their homes and bases (1156-signature-drops-catalogue.generated.sql), and the Hearth Chest's by lock
        (1161-chest-signatures-catalogue.generated.sql), and the day fuse on the land (1172-signature-day-fuse-catalogue.generated.sql) */
-    'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules'];
+    'hr_signature_drops', 'hr_signature_chest_drops', 'hr_signature_rules',
+    /* Keep going's ends and floor, and the road the Hunts list recommends from (1185-keep-going-catalogue.generated.sql) */
+    'hr_keep_going_ends', 'hr_keep_going_rule', 'hr_road_grounds'];
   c_probe constant uuid := '000000c0-0000-4000-a000-0000c4a2e101';
   c_stranger constant uuid := '000000c0-0000-4000-a000-0000c4a2e102';
   v_present text[] := '{}';

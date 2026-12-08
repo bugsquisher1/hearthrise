@@ -352,7 +352,7 @@ function patchPage(det, ctx, sc, v) {
     } : null,
   });
   /* WHEN THE HUNT ENDS: each hero's own choice, a party member's too (the leader picks the hunt, never where a friend goes after it). */
-  patchAfter(det, ctx, { off: sc.pending, now: !!now });
+  patchAfter(det, ctx, { off: sc.pending, now: !!now, road: true });
   /* an ask is this page's while the server's record still makes it: another ground, another seat, and its words go with it (Enter's, and Set as next hunt's) */
   const back = !!rejoin && rejoin === r.hunt;
   const ask = now ? null : enterAskOf({ r, party, level, risk, free, rejoining: back, full: fullBagsOf(goingOwn(ctx.peers(), cs, party, back)) }), plan = planAskOf(cs, r.hunt);
@@ -394,7 +394,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
      Every other key is the control's own or the shell's. */
   if (ev.type === 'keydown') return action === 'pick' && pickByKey(body, ev, el);
   /* When the hunt ends: the one select on the page (its change, not a click). */
-  if (action === 'after' || action === 'after-wear') {
+  if (action === 'after' || action === 'after-wear' || action === 'after-keep') {
     const sc0 = scratchOf(ctx.character);
     const again = () => renderHunts.patch(body, ctx);
     return actAfter(ctx, action, ev, el, (send) => runIntent(sc0, again, send, t('away.saving'), () => '', ctx.character));

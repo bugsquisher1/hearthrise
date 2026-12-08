@@ -19,7 +19,7 @@ import { t } from '../render/player-text.js';
 import { whole, gold } from '../render/format.js';
 import { huntAfterOf } from '../session/hunt-after-sections.js';
 import { trainingOf } from '../session/training-sections.js';
-import { townActivityWords, partyMembershipOf } from '../session/party-sections.js';
+import { townActivityWords, partyMembershipOf, huntName } from '../session/party-sections.js';
 import { AFTER_INDEX } from '../data/hunt-after.js';
 import { skillName } from './widgets/bits.js';
 
@@ -110,6 +110,9 @@ export function afterDoneWords(cs, id, name) {
   const d = a && a.last && a.last.session === id ? a.last.done : null;
   if (!d || d.state === 'resumed') return '';
   const skill = d.skill ? skillName(d.skill) : '';
+  /* KEEP GOING (1186-keep-going.sql): the server's press given in advance, waiting or sent */
+  if (d.state === 'keep') return t('away.done_keep', { name });
+  if (d.state === 'kept') return d.hunt ? t('away.done_kept', { name, ground: huntName(d.hunt) }) : '';
   if (d.state === 'pending') return t('away.done_pending', { name, skill });
   if (d.state === 'started') return t('away.done_started', { name, skill });
   if (d.why === 'chose_wait') return t('away.card_idle', { name });

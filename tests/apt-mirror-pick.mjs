@@ -35,7 +35,9 @@ import { pick, probe, orderMirrors, parseMirrorList } from '../tools/apt-mirror-
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BODY = Buffer.alloc(48 * 1024, 0x41);   // an InRelease's worth for the test's floor (the real one is about 137 kB)
-const DEADLINE = 2500; const FLOOR = 64; const CODE = 'testy';
+/* UNDER's whole file takes 12 ticks of 160 ms (1.9 s): the deadline leaves it a second of a loaded runner's timer drift, so the floor,
+   not the deadline, is what reads it slow (the floor-blind mutant needs that) */
+const DEADLINE = 3000; const FLOOR = 64; const CODE = 'testy';
 
 function mirror(kind) {
   const srv = createServer((req, res) => {

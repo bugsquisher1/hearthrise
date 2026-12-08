@@ -95,7 +95,7 @@ runs:
         pick_mirror() {
           rm -f "$RUNNER_TEMP/hr-apt-mirrors.txt"
           timeout 30 node tools/apt-mirror-pick.mjs --out="$RUNNER_TEMP/hr-apt-mirrors.txt" "$@" || echo "::warning::apt-mirror-pick did not finish inside 30 s: the mirror list is as it was"
-          if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt; fi
+          if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
         }
         pick_mirror
         cached=("$HOME"/.cache/hr-pw-apt-debs/*.deb)

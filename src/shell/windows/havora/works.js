@@ -61,8 +61,8 @@ export function maxWords(w, purse = null) {
   return say(w.left < w.leftToday ? 'work.works_give_needed' : 'work.works_give_left_today', { gold: gold(w.maxGift) });
 }
 
-/** Does a gift of `amount` ask first: more than half of the purse the envelope states. Pure. */
-export const giftAsks = (amount, purse) => Number.isSafeInteger(purse) && amount * 2 > purse;
+/** Does a gift of `amount` ask first: every gift does (live audit 2026-12-07: one press of "Give 1,000 gp" gave gold away). Pure. */
+export const giftAsks = (amount) => Number.isSafeInteger(amount) && amount > 0;
 
 /** Why a gift is off for gold, under the buttons, before any press; '' when the purse covers them, isn't stated, or the last button already says it ("Give the
     all 500 gp": a line more pushed the custom gift under a 1366x768 window's foot, v0.2.97 gate). Pure. */
@@ -111,10 +111,10 @@ export function worksHtml() {
     + '<span class="hv-works-bar" aria-hidden="true"><span class="hv-works-fill"></span></span>'
     + '<p class="hw-cap hv-works-next"></p>'
     + '<div class="hv-works-give">'
-    + '<div class="hv-works-gifts">' + row.gifts.map((g) => '<button type="button" class="hh-tool is-primary hv-buy" data-hs-act="works-give" data-amount="' + g + '">' + esc(giveWords(g)) + '</button>').join('')
+    + '<div class="hv-works-gifts">' + row.gifts.map((g) => '<button type="button" class="hh-tool is-primary is-second hv-buy" data-hs-act="works-give" data-amount="' + g + '">' + esc(giveWords(g)) + '</button>').join('')
     /* why a gift is off stands right under the gifts, above the one the purse can pay (a line under the field was below a short window's fold) */
     + '<p class="hw-why hv-works-why"></p>'
-    + '<button type="button" class="hh-tool is-primary hv-buy hv-works-max" data-hs-act="works-max"></button></div>'
+    + '<button type="button" class="hh-tool is-primary is-second hv-buy hv-works-max" data-hs-act="works-max"></button></div>'
     + '<div class="hv-works-typed"><span class="hw-cap">Or give</span><input type="number" inputmode="numeric" class="hv-works-amount" aria-label="Gold to give" min="1" step="100"><span class="hw-cap">gp</span>'
     + '<button type="button" class="hh-tool" data-hs-act="works-typed"></button></div>'
     + '</div>'

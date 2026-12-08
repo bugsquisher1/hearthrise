@@ -104,7 +104,8 @@ async function pure(base) {
 
   { // QV-WORKS
     const W = await imp('src/shell/windows/havora/works.js');
-    is('QV-WORKS', [[27449, 27449], [13725, 27449], [13724, 27449], [1000, 500000], [1000, null]].map(([a, p]) => W.giftAsks(a, p)), [true, true, false, false, false], 'a gift that asks');
+    is('QV-WORKS', [[27449, 27449], [13725, 27449], [13724, 27449], [1000, 500000], [1000, null]].map(([a, p]) => W.giftAsks(a, p)), [true, true, true, true, true], 'every gift asks first (live audit 2026-12-07)');
+    is('QV-WORKS', /data-hs-act="works-give"/.test(W.worksHtml()) && !/is-primary hv-buy" data-hs-act="works-give"/.test(W.worksHtml()), true, 'a gift is a secondary press');
   }
   return fails;
 }
@@ -126,7 +127,8 @@ const MUTANTS = [
   ['QV-PARTY Disband stays on mid-hunt', 'src/shell/widgets/party-panel.js', "r.anyHunting ? refusalWords('party_hunting') : ''", "''"],
   ['QV-PARTY a member reads Remove', 'src/shell/menu-providers.js', 'if (!p || !p.isLeader || ', 'if (!p || '],
   ['QV-PARTY the menu removes another hero of that player', 'src/shell/menu-providers.js', 'who.id === tg.id && who.slot === tg.slot &&', 'who.id === tg.id &&'],
-  ['QV-WORKS the whole purse asks nothing', 'src/shell/windows/havora/works.js', 'amount * 2 > purse;', 'amount > purse * 2;'],
+  ['QV-WORKS a small gift asks nothing', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
+  ['QV-WORKS a gift is the gold press again', 'src/shell/windows/havora/works.js', 'is-primary is-second hv-buy" data-hs-act="works-give"', 'is-primary hv-buy" data-hs-act="works-give"'],
 ];
 
 process.exit(await runPureGuard({ guard: GUARD, green: 'a death\'s unit, the dummy\'s price, the Catacombs\' verb and rooms, System by time and the party\'s controls read as they happen',

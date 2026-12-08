@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-08",
- "digest": "f22fdfc202a208a9135c1eb7150ce64d9e6565282c952cd017acdffc06f2138d",
+ "digest": "af0a85fe8a36fa829b4e2aaf8408288b32226bcf8fed2f31114b62c977687b9b",
  "counts": {
   "relations": 405,
-  "functions": 1102,
+  "functions": 1101,
   "policies": 126,
   "indexes": 572,
   "triggers": 136,
@@ -893,7 +893,6 @@
    "hr_hunt_ledger_pair(p_user uuid, p_slot integer, p_from_session uuid, p_to_session uuid, p_item text, p_qty bigint, p_intent text)",
    "hr_hunt_lever_at(p_user uuid, p_slot integer)",
    "hr_hunt_limit(p_key text)",
-   "hr_hunt_live_horizon_at(p_settled_to timestamp with time zone)",
    "hr_hunt_lock(p_user uuid, p_slot integer)",
    "hr_hunt_loot_freeze()",
    "hr_hunt_loot_rules(p_user uuid, p_slot integer, p_session uuid, p_intent uuid, p_items jsonb, p_at timestamp with time zone)",

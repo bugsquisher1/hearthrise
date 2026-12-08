@@ -73,8 +73,10 @@ export function judgeStart(g = DANGER_GROUNDS) {
   return Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf(r) !== 0)
     .map(([id, r]) => `EP-4: ${id} (entryLevel 1) opens a new hero at step ${openStepOf(r)}, want 0 (openStep)`)
     /* EP-5 THE HAND-OFF'S OWN DIAL: openStep, not the band, places the first hunt, so a floor re-cut cannot move EP-2c. MEASURED 2026-12-08
-       (each plant played to Level 10): floor 55 / 75 / 95 all 2.12x, hpPm 300 2.00x; hpPm 550 and refKillsHead 300 move EP-1 (Level 5's
-       hours), not EP-2c. refStep 100 read 2.47x through the XP pay's gap until the start ground paid from its opening step (EP-6) */
+       (each plant played to Level 10): floor 55 / 75 / 95 all 2.12x, hpPm 300 2.00x, hpPm 550 moves EP-1 (Level 5's hours). refStep 100
+       read 2.47x through the XP pay's gap until the start ground paid from its opening step (EP-6). Re-read 2026-12-08 on that pay: the
+       whole band moved -25, topStep and coinPm all 2.12x; refKillsHead (the kill's share of the hours table) still reaches it, 200 2.15x,
+       300 1.74x with Level 5 at 0.37 h */
     .concat([0, 55, 95, 200].flatMap((f) => Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf({ ...r, floorStep: f }) !== openStepOf(r))
       .map(([id]) => `EP-5: ${id} opens where its floor is (${f}), so a band re-cut moves the hand-off`)));
 }

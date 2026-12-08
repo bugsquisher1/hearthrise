@@ -5853,3 +5853,11 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 3. *A one-line row regex is a contract on field order.* rewriteRow left the old coinPm behind a lane's new fields and JS took the later key; strip every band field wherever it stands.
 4. *guards-for does not pick edge-bundle for a src/data edit*, so the levers lane shipped 813 B over EB-1 unseen. Run edge-bundle by hand on any data or core change until the selection reads the packed payload.
 5. *A band re-cut moves the first hunt.* The floor is where 1105 opens a never-held ground, so a measured floor of 75 put a new player's first rat 1.3x tougher and pushed EP-2c to 2.64x (CONFLICTS 2026-12-08).
+
+## 2026-12-08 lane/regen-throw EP-6: the start ground pays from its opening step
+1. *Plant the brief's channel before building it.* The brief said `paidOn`; a planted copy with only that change read refStep 100 at 2.47x still. A second plant pinning only the XP gap's reference read 2.118x at 95 / 100 / 145. Two plants, ten minutes, the right file.
+2. *A reference has every reader, not one site.* The pay's reference is read by the engine's gap, its reference pull, the store's depth and the server's ref_step: one helper (`payRefOf`) for all four, or a re-cut splits them.
+3. *The Edit tool wrote whole files CRLF here.* src/data/danger.js grew 382 B of CR, so EB-1 read 824 over for a 400 B change; the edge packs working-tree bytes. Check `\r` counts with node (Git Bash grep missed them) before measuring a ceiling.
+4. *mutant-anchors cannot read `[label, what, { edits }]`.* A file mutant goes in a `{ file, from, to }` list (FILE_MUTANTS) so its anchor is checked statically.
+5. *The life reads src from its root.* A planted copy (h1.js plant with life.mjs LIFE_TREES) is the injection, 0.3 s a copy; a life to Level 6 is all EP-2c reads.
+6. *A new PAY key is a registry row.* levers.mjs pins PAY's typed numbers and its anchors read adjacent keys: place a new key between unanchored neighbours and name it in a lever row, then --write.

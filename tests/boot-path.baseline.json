@@ -1934,6 +1934,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837868,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/layout-loop: shell.js settledObserver and idempotent widget stacking end the HUD ResizeObserver loop, about 0.3 KB gzip"
       }
     ]
   }

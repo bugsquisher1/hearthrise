@@ -466,7 +466,7 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
         await wait(page, () => document.querySelector('.hs-win.is-home[data-hs-win="chat"]'), null, 3000);
         await page.keyboard.press('Escape');
         /* the analyzer's sections open (tall, 560 px): with it waiting under a docked window each layout pass re-fired the shell's
-           observer on its own writes and looped (lane/layout-loop, shell.js + settled-observer.js) */
+           observer on its own writes and looped (lane/layout-loop, shell.js settledObserver) */
         for (const b of await page.$$('[data-hs-widget="analyzer"] .ha-fold[aria-expanded="false"]')) await b.click();
         await page.waitForTimeout(300);
         for (const [key, id] of [['b', 'inventory'], ['c', 'character']]) {

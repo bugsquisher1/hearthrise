@@ -274,7 +274,9 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
          home at 1093 px, QA pass 13: it lay over the card's title) */
       const inRow = Array.from(layer.querySelectorAll('.hs-win:not(.is-leaving)')).map(rel).filter((q) => q.width && q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height);
       const mid = hb.left + hb.width / 2, beside = shown.filter((e) => !inCol(e)).map(rel).filter((q) => q.left > hb.left && q.top < hb.top + hb.height + COACH_MIN_ROOM).concat(inRow.filter((q) => q.left + q.width / 2 >= mid));
-      const l = Math.max(hb.left, ...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap)), r = Math.min(hb.left + hb.width, ...beside.map((q) => q.left - gap));
+      /* ...and right of the column's panels it would lie on (live audit 2026-12-07: the strip stood over the Party panel's header for two hunts) */
+      const under = col.filter((q) => q.top < hb.top + hb.height + COACH_MIN_ROOM && q.top + q.height > hb.top + hb.height).map((q) => q.left + q.width + gap);
+      const l = Math.max(hb.left, ...under, ...inRow.filter((q) => q.left + q.width / 2 < mid).map((q) => q.left + q.width + gap)), r = Math.min(hb.left + hb.width, ...beside.map((q) => q.left - gap));
       for (const [k, v] of [['--coach-w', Math.floor(r - l) + 'px'], ['--coach-l', Math.ceil(l - hb.left) + 'px']]) if (host.style.getPropertyValue(k) !== v) host.style.setProperty(k, v);
       strip = r - l;
       /* the card's own width (the block offer stands wider than a tip, shell.css .is-offer) */

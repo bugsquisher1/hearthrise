@@ -98,7 +98,10 @@ async function runTests(mods) {
   const ok = (c, msg) => { if (!c) throw new Error(msg); };
 
   /* ── W: windows ── */
-  /* W40 (live audit 2026-12-07): a double-click on Hunts' Enter closed the window and its second click opened a building behind it */
+  /* W44 (live audit 2026-12-07 part 2, 897 px): the HP and MP regen lines lay under the hotbar's slots 5 and 6 */
+  t('W44 a narrow desktop drops the regen lines, never under a slot', () => {
+    ok(/@media \(max-width: 900px\) \{ \.hb-read-r \{ display: none; \} \}/.test(HUNT_CSS), 'the 900 px rule folds the regen lines');
+  });
   /* W41 (live audit 2026-12-07): the Shop stayed open and usable after walking Home */
   t('W41 going Home closes every window of a place in town, and only those', () => {
     const left = WM.leavingFor(SW, ['shop', 'bag', 'training', 'tally', 'storage'], 'home');
@@ -117,6 +120,7 @@ async function runTests(mods) {
     const p = wm.layout().find((x) => x.id === 'hunts');
     ok(p && p.width + 2 * WM.DOCK_EDGE <= 880, 'Hunts at 880 px is ' + (p && p.width) + ' px wide');
   });
+  /* W40 (live audit 2026-12-07): a double-click on Hunts' Enter closed the window and its second click opened a building behind it */
   t('W40 a double-click tail never falls through a closing window', () => {
     const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
     let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);
@@ -1972,6 +1976,13 @@ async function load(base) {
 
 const WH_FILE = 'src/shell/window-head.js';
 const MUTANTS = [
+  /* live audit 2026-12-07 (lane/audit-ui-1208) */
+  { test: 'W40', file: 'src/shell/click-shield.js', from: 'now.at - last.at < SHIELD_MS', to: 'false' },
+  { test: 'W41', file: WM_FILE, from: 'at.get(id) && at.get(id) !== scene', to: 'false' },
+  { test: 'W42', file: 'src/shell/widgets/hunt-topbar.js', from: '!train && !!h && !!h.ended', to: 'false' },
+  { test: 'W43', file: WM_FILE, from: 'width: Math.min(width(id), Math.max(RESIZE_MIN.w, world().width - 2 * DOCK_EDGE))', to: 'width: width(id)' },
+  { test: 'W44', file: 'src/styles/hunt.css', from: '@media (max-width: 900px) { .hb-read-r { display: none; } }', to: '' },
+  { test: 'R6', file: 'src/session/residue.js', from: "  scene: sanitizeScene,", to: '' },
   { test: 'W15c', file: WM_FILE, from: 'Math.min(r.width, wd.width * (r.share || 1))', to: 'r.width' },
   { test: 'W15c', file: WM_FILE, from: 'Number.isFinite(s.w) ? s.w : Math.min(', to: 'Math.min(' },
   { test: 'W15c', file: WM_FILE, from: ' && !leaving.has(x));', to: ');' },

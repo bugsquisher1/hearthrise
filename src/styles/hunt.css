@@ -1025,3 +1025,5 @@ label.st-line { cursor: pointer; }
   .hs-widget.is-squeezed .ht-bar [data-hs-act="leave"] { margin-left: 0; }
 }
 .hs-win-body.is-page .ca-close { display: none; }   /* a page of Hunt prep: the header's Back and Close stand in for it (window-head.js) */
+/* A NARROW DESKTOP (live audit 2026-12-07 at 897 px): the regen lines lay under the hotbar's slots 5 and 6; the HP and MP numbers keep their room, the rate shows on a wider screen */
+@media (max-width: 900px) { .hb-read-r { display: none; } }

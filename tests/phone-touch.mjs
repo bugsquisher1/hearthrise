@@ -2824,7 +2824,7 @@ const MUTANTS = [
   ['PH-36 a line too long for its tab never takes its short word', 'src/app/character-strip.js', '      for (const b of tabs) text(line(b), b.title.match(', '      if (false) for (const b of tabs) text(line(b), b.title.match('],
   ['PH-36 the hero bars run out of a narrow tab', 'src/styles/app.css', 'gap: 2px; width: 96px; max-width: 100%; }', 'gap: 2px; width: 96px; }'],
   ['PH-36 the Menu holds no way to Character list', 'src/data/shell-windows.js', "  Object.freeze({ app: 'characters', text: 'heroes.character_list', glyph: 'uiPeople' }),\n", ''],
-  ['PH-36 the viewed tab never gives up room', 'src/styles/app.css', '  .char-tab-row:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-tab-row:has(.is-shown) { order: -1; }'],
+  ['PH-36 the viewed tab never gives up room (its party unit holds it since lane/party-one-unit)', 'src/styles/app.css', '  .char-unit:has(.is-shown) { order: -1; flex: 0 1 auto; }', '  .char-unit:has(.is-shown) { order: -1; }'],
   ['PH-36 four long names keep their short words', 'src/app/character-strip.js', "      cls(host, 'is-names', tight);", '', ['longfour']],
   ['PH-36 a name on two lines is cut to one', 'src/styles/app.css', '-webkit-line-clamp: 2; width: min-content; max-width: 100%;', '-webkit-line-clamp: 1; width: min-content; max-width: 100%;', ['longfour']],
   ['PH-36 the viewed hero\'s name is cut on a phone', 'src/styles/app.css', '.is-names .char-tab-row:has(.is-shown) { flex: none; }\n', '.is-names .char-tab-row:has(.is-shown) { max-width: 60px; }\n', ['longfour']],

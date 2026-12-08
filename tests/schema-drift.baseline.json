@@ -7,10 +7,10 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-08",
- "digest": "ca9c45a6f20d5c4703a456eaab760f798b0831d13e6aa36349863b381d0c066a",
+ "digest": "d81eaecd3ebe3be731d12f1ca4c8167320b30a7cab791948c80bd78f25212283",
  "counts": {
   "relations": 402,
-  "functions": 1095,
+  "functions": 1094,
   "policies": 126,
   "indexes": 567,
   "triggers": 136,
@@ -1143,7 +1143,6 @@
    "hr_pity_chance(p_p double precision, p_missed bigint)",
    "hr_play_cap_guard()",
    "hr_play_claim(p_uid uuid, p_slot integer)",
-   "hr_play_lock(p_uid uuid, p_net bytea)",
    "hr_play_lock_for(p_uid uuid)",
    "hr_play_lock_key(p_kind text, p_id text)",
    "hr_play_lock_seats(p_party uuid)",

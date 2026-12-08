@@ -25,10 +25,10 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-08",
-  "replay_ms": 9563,
+  "replay_ms": 5774,
   "counts": {
     "tracked_names": 1295,
-    "entries": 1095
+    "entries": 1094
   },
   "functions": [
     {
@@ -10586,6 +10586,7 @@
       "touched_by": [
         "1127-storage-first.sql",
         "1176-hunt-restock-storage.sql",
+        "1183-play-cap-account.sql",
         "2026-10-25-party-invites.sql",
         "2026-10-27-core-bodies.sql",
         "2026-10-28-hunt-enter-after-stamina.sql",
@@ -10602,11 +10603,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "914f4c79d27e8f30d3171c0f5216200d",
-        "norm_len": 9696,
+        "md5": "614ec86c9a5b8a309a3d33258e6f5d4d",
+        "norm_len": 9713,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql, 1176-hunt-restock-storage.sql, 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_hunt_equip(p_slot integer, p_ops jsonb, p_idem uuid)",
@@ -16842,9 +16844,12 @@
       "sig": "hr_party_seat_ready(p_party uuid, p_user uuid, p_slot integer, p_hunt text, p_leader uuid, p_joined timestamp with time zone)",
       "name": "hr_party_seat_ready",
       "tracked_by": [
+        "chain",
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1183-play-cap-account.sql",
         "2026-12-07-party-finder.sql",
         "2027-01-19-play-cap.sql"
       ],
@@ -16855,11 +16860,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "5f482e36e7856efc05c35499e2478e4e",
-        "norm_len": 1929,
+        "md5": "3421d9eccf1efec9d069260f12f6540d",
+        "norm_len": 1980,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_party_seat_role(p_party uuid, p_user uuid, p_slot integer)",
@@ -17110,6 +17116,7 @@
       "sig": "hr_play_cap_guard()",
       "name": "hr_play_cap_guard",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -17132,9 +17139,11 @@
       "sig": "hr_play_claim(p_uid uuid, p_slot integer)",
       "name": "hr_play_claim",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1183-play-cap-account.sql",
         "2027-01-19-play-cap.sql"
       ],
       "live": {
@@ -17144,33 +17153,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "02f15ee98e746a257dddf505f882970e",
-        "norm_len": 909,
+        "md5": "7c086776fb23ac3471c0e878ca80f72c",
+        "norm_len": 1032,
         "source": "computed-from-replay"
       },
-      "agree": true
-    },
-    {
-      "sig": "hr_play_lock(p_uid uuid, p_net bytea)",
-      "name": "hr_play_lock",
-      "tracked_by": [
-        "restate"
-      ],
-      "touched_by": [
-        "2027-01-19-play-cap.sql"
-      ],
-      "live": {
-        "md5": "c711de24362b0143f4b19b82460ba1b4",
-        "norm_len": 602,
-        "measured": "2026-12-08",
-        "source": "measured-live"
-      },
-      "replay": {
-        "md5": "c711de24362b0143f4b19b82460ba1b4",
-        "norm_len": 602,
-        "source": "computed-from-replay"
-      },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_play_lock_for(p_uid uuid)",
@@ -17180,6 +17168,7 @@
         "restate"
       ],
       "touched_by": [
+        "1183-play-cap-account.sql",
         "2027-01-19-play-cap.sql"
       ],
       "live": {
@@ -17189,16 +17178,18 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "306cf94884c399a84cd93935b1403d6c",
-        "norm_len": 410,
+        "md5": "1cb1e74e2c32df6cc44167f29a4cfc85",
+        "norm_len": 658,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_play_lock_key(p_kind text, p_id text)",
       "name": "hr_play_lock_key",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
@@ -17221,9 +17212,11 @@
       "sig": "hr_play_lock_seats(p_party uuid)",
       "name": "hr_play_lock_seats",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1183-play-cap-account.sql",
         "2027-01-19-play-cap.sql"
       ],
       "live": {
@@ -17233,11 +17226,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "95eb03ecd494ef7d2a3873a63ebf515c",
-        "norm_len": 1293,
+        "md5": "e2dede777116745a708ac04905e1f46e",
+        "norm_len": 1120,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_play_net_hash(p_ip text)",
@@ -17313,9 +17307,11 @@
       "sig": "hr_play_refusal(p_uid uuid, p_slot integer, p_net bytea, p_party uuid)",
       "name": "hr_play_refusal",
       "tracked_by": [
+        "pin",
         "restate"
       ],
       "touched_by": [
+        "1183-play-cap-account.sql",
         "2027-01-19-play-cap.sql"
       ],
       "live": {
@@ -17325,11 +17321,12 @@
         "source": "measured-live"
       },
       "replay": {
-        "md5": "53a52ce32016c50b17472a0a2432801f",
-        "norm_len": 2456,
+        "md5": "dc0f56a89328b283fa5fb2c3b885e554",
+        "norm_len": 2048,
         "source": "computed-from-replay"
       },
-      "agree": true
+      "agree": false,
+      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
     },
     {
       "sig": "hr_players_online(p_slots integer[])",

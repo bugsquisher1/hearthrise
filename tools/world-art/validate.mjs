@@ -16,6 +16,9 @@
 //   contact       too little of the sprite rests on the floor (it floats)
 //   iso-corner    the sprite is drawn corner-on (isometric), not top-down
 //   feet / hover  a unit frame leaves the shared anchor / a flier is not hovering
+//   step          an upright unit's idle lifts one foot against the other: at
+//                 rest it marches on the spot, a walk with no ground under it
+//                 (stepFindings)
 //   empty         a frame with no pixels (a class with `blank` may fade through
 //                 empty frames, never be empty in all of them)
 // Every rule reads its GRID (src/data/world/art-budget.js GRIDS; the base grid by default):
@@ -52,6 +55,49 @@ function colourFindings(id, f, out) {
 export function bodyOf(cls, m0) {
   const m = cls.raw ? { mass: m0.box } : m0;
   return cls.measure === 'w' ? m.mass.w : cls.measure === 'max' ? Math.max(m.mass.w, m.mass.h) : cls.measure === 'min' ? Math.min(m.mass.w, m.mass.h) : m.mass.h;
+}
+
+/* A BODY AT REST KEEPS BOTH FEET DOWN (rule [step]; lane/run-in-place 2026-12-08, Tyler on v0.3.4: the town's carter "is just running in
+   place"). An upright unit (contact 'unit', measured by its height: a body standing on its legs) whose idle moves one foot STEP_PX or more
+   against the other, from the idle's still, marches on the spot, and at rest that reads as a walk cycle with no ground moving under it. Each
+   foot is looked for in its own half of the body (FOOT_HALF of the frame's width either side of the anchor) as the lowest opaque row near the
+   floor; a step is one foot rising or setting down while the other does not, so a whole-body bob (both feet together: rule [feet]) is not
+   one, and neither is a breath that moves a heel 1 px. A facing whose feet do not part (a side view) cannot be read and is left alone. */
+export const STEP_PX = 2;
+const FOOT_HALF = 0.2, FOOT_ABOVE = 10, FOOT_BELOW = 4;
+
+/** How far (art px) one foot of `img` moved against the other from `still` (0: the feet keep their rows, or do not part).
+    `anchor` [x, y]; k the grid scale. */
+export function footStep(still, img, anchor, k = 1) {
+  const [ax, ay] = anchor, w = img.width, h = img.height, half = Math.round(w * FOOT_HALF);
+  const top = Math.max(0, ay - FOOT_ABOVE * k);
+  const low = (im, x0, x1) => {
+    for (let y = Math.min(h - 1, ay + FOOT_BELOW * k); y >= top; y--) for (let x = Math.max(0, x0); x < Math.min(w, x1); x++) if (im.data[(y * w + x) * 4 + 3]) return y;
+    return null;
+  };
+  const rise = [[ax - half, ax], [ax, ax + half]].map(([x0, x1]) => {
+    const a = low(still, x0, x1);
+    if (a === null) return null;
+    const b = low(img, x0, x1);
+    return a - (b === null ? top - 1 : b);   // a foot gone from the floor rows rose past them
+  });
+  return rise[0] === null || rise[1] === null ? 0 : Math.abs(rise[0] - rise[1]);
+}
+
+/** [step] for one sprite (validateSprite's frames shape): each idle facing whose frames move a foot STEP_PX x k or more against the other. */
+export function stepFindings(sp, grid = GRIDS.base) {
+  const cls = grid.classes[sp.class];
+  if (!cls || cls.contact !== 'unit' || cls.measure !== 'h') return [];
+  const k = grid.scale, out = [];
+  const still = new Map(sp.frames.filter((f) => f.anim === 'idle' && f.i === 0).map((f) => [f.dir, f.img]));
+  const worst = new Map();
+  for (const f of sp.frames) {
+    if (f.anim !== 'idle' || f.i === 0 || !still.has(f.dir)) continue;
+    const step = footStep(still.get(f.dir), f.img, sp.anchor, k);
+    if (step >= STEP_PX * k && step > ((worst.get(f.dir) || {}).step || 0)) worst.set(f.dir, { f, step });
+  }
+  for (const { f, step } of worst.values()) out.push({ rule: 'step', id: sp.id, detail: `${label(f)}: one foot moves ${step}px against the other from the idle's still, so at rest the body marches on the spot (a resting body keeps its feet planted: node tools/world-art/idle-feet.mjs)` });
+  return out;
 }
 
 /** The reference frames: frame 0 of the first animation, in every direction it has. */
@@ -110,6 +156,7 @@ export function validateSprite(sp, grid = GRIDS.base) {
       const tol = (f.i === 0 && f.anim === refs[0].anim ? 1 : 4) * k;
       if (m.foot < ay - tol || m.foot > ay + over[2]) out.push({ rule: 'feet', id, detail: `${label(f)}: feet on row ${m.foot}, the shared anchor is row ${ay} (${tol} up, ${over[2]} overhang down)` });
     }
+    out.push(...stepFindings(sp, grid));
   } else if (c === 'flier') {
     const hv = sp.hover || 0;
     if (!cls.hover || hv < cls.hover[0] || hv > cls.hover[1]) out.push({ rule: 'hover', id, detail: `hover_px ${hv}, class ${sp.class} hovers ${cls.hover ? cls.hover.join('-') : '?'}` });

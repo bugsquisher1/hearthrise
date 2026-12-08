@@ -550,14 +550,11 @@ export const HUNT_TUTORIAL = Object.freeze([
       hooks: ['[data-hs-win="inventory"] .hw-tab[data-tab="hunt"]', '[data-hs-win="inventory"] [data-rule-item][data-coin]'] }),
   /* THE KIT'S SHRIMP ARE A JOB (the bench cut, 09-crafting 4.17): Cook Shrimp in the Work window's Jobs list. One Raw Shrimp cooks
      into one Cooked Shrimp and a try spends 146, so the kit's 146 are exactly the one try this card asks for (lane/job-input-ratio) */
-  /* ...after the Thicket or any ground past it (the Sewer: lane/work-discovery, where Send one to cook brings a hero home for it). The kit's
-     292 Raw Shrimp are two 8-minute tries: about 16 minutes of work and two hunted hours of food. */
-  step('cook_catch', t('coach.cook_food_title'),
-    t('coach.cook_food'),
+  step('cook_catch', 'Cook your catch',
+    'Work → Jobs → Cook Shrimp',
     /* a job started finishes it too (audit 2026-11-29 R-02: Cooking XP lands only at the job's settle, so the card asked again for days over a running job) */
-    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] },
-    { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
-      inWindow: t('coach.cook_food_in') }),
+    'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
+      inWindow: 'Press Jobs, then Start on Cook Shrimp' }),
   step('tamsins_task', 'Tamsin\'s next task',
     TAMSIN_WAY,
     'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),
@@ -593,11 +590,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE DAY-ONE TOWN CARDS WAIT FOR THE FIRST STAMINA END (plan L08, retention R3: a lone hero sent to the rocks at Level 7 left the hunt,
      and the job never ended): they speak when the latest hunt ended on stamina, when a town job costs the hunt nothing, and the home card
      sets the job's count (SAY.home: the material still short, then the hero waits in town). */
-  /* ...or once the hero has cooked (lane/work-discovery: the first job done, the House is the next thing town work builds; Back to your party
-     comes first while the party still hunts) */
+  /* ...or once a company hero has cooked (lane/work-discovery, party_cooked: the first job done, the House is the next thing town work builds;
+     Back to your party comes first while the party still hunts) */
   step('home', 'Build your home',
     'Gather logs and ore for your first house',
-    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'trade_xp', trade: 'cooking' }] }, { kind: 'home_unowned' }] }),
+    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),
   step('own_runes', 'Make your own runes',
     'Work → Jobs → Mine Rune Essence, then cut Blank Runes and your runes',
     'crafting', { kind: 'rune_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'rune_unowned' }] }),
@@ -889,6 +886,8 @@ const FACTS = Object.freeze({
   /* more than one hero (the account's roster, from the shell) */
   heroes: (p, f) => known(heroesOn(f), (h) => h.length >= p.atLeast),
   own_hero_in_town: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.open === true && x.hunting === false)),
+  /* this hero sits in a party and the company has cooked (the first town job done, lane/work-discovery): the House is the next thing town work builds */
+  party_cooked: (p, f) => (f.inParty !== true ? false : known(tradeXpIn(f, 'cooking'), (xp) => xp > 0)),
   /* another of the account's heroes is hunting now (the roster's): the party this hero left hunts on without it (lane/work-discovery) */
   own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true)),
   partied: (p, f) => f.inParty === true || f.partied === true,

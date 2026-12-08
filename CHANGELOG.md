@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.4 — 2026-12-07 (Into the Fight)
+
+**New heroes start fighting.** Press Play and your hero is already in the Mill Cellar with Tamsin's rat task. The hunt bar shows your task and how far you are from the end. Your three recruits wait in the party panel until Level 5.
+
+**Welcome back, in one card.** Coming back shows one card: what ended, each hero's Level and gold, your best find and one button. The rest is under Details. Tally rewards earned while you were away show up there too.
+
+**A clearer next step.** The game points you at one thing to do next. Windows and icons appear once they're useful. Turn on Show every window in Settings if you want them all now.
+
+**Parties.** Every hero in your party can pick the next hunt for the whole party. Town and Home take your own heroes along.
+
+**The look.** The Sewer is darker and moodier, grounds have new props and scenes, and map edges fade out softly. Knights raise their shields, archers aim, hatchet skills cross-slash, and small heals stay small.
+
+**Smaller fixes.** The House window shows Upgrade House for your next size, with rooms below. Hunt prep shows the same bar as the hunt. Saying No thanks to a party tally sticks for a day. Chat starts small, and Character list and Sign out moved into the Menu.
+
 ## v0.3.3 — 2026-12-07 (A Friendlier First Hunt)
 
 **Your first party hunt teaches as you go.** The Sewer explains your party, your action bar and the hunt analyzer the first time you need them.

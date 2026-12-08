@@ -93,7 +93,7 @@ renderWork.act = function actWork(ctx, body, action, ev, el) {
   /* A PRESS ON A START THAT IS OFF (QA pass 14: "Job started" stood over a press that started nothing): its why replaces the window's line, as
      the Shop's Buy does (breaker BR3). Nothing is sent. */
   if (ev.type === 'pointerdown') {
-    const why = action === 'work-go' && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
+    const why = (action === 'work-go' || action === 'tjob-collect') && el.disabled && !sc.pending ? el.getAttribute('data-off-why') : null;
     if (why) sayOff(sc, repaint, why);
     /* ...and a Start pressed over a count typed and not yet in is taken now (work-jobs.js holdTyped: the row moves under the press) */
     else if (action === 'work-go' && !el.disabled) holdTyped(ctx, el, sc);

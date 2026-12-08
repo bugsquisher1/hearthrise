@@ -201,6 +201,16 @@ const picksOf = (cs) => {
   return p;
 };
 
+/** THE AMOUNT A ROW OFFERS FIRST (audit 2026-12-07 part 2: one Start booked 9 h 59 m, "143 batches"): about an hour's tries by the
+    server's own quote (its time over its count), at least 1, never past its count. The server quotes that count before Start sends it
+    (pickCount). Pure. */
+export const FIRST_JOB_MS = 3600000;
+export function defaultCountOf(q) {
+  if (!q || !q.ok || !Number.isSafeInteger(q.count) || q.count < 1) return null;
+  if (!Number.isFinite(q.lenMs) || q.lenMs <= FIRST_JOB_MS) return q.count;
+  return Math.max(1, Math.min(q.count, Math.round(FIRST_JOB_MS * q.count / q.lenMs)));
+}
+
 /** Pick `n` tries of `recipe` and ask the server's quote for that count; true when it asked (or dropped the pick: the whole count). */
 export function pickCount(account, cs, recipe, n, done) {
   const row = jobListOf(cs).rows.find((r) => r.id === recipe);

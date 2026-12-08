@@ -6123,6 +6123,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tests/work-job-ready.mjs
+      - name: Work job ready - a job's first amount is an hour, Collect only on the server's done, no "0 m" countdown
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/work-job-ready.mjs
+          node tools/mutant-gate.mjs node tests/work-job-ready.mjs --mutate
       # tools/lib/test-pool.mjs
       - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
         if: ${{ !cancelled() }}

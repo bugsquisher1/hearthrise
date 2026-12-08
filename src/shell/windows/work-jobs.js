@@ -16,7 +16,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { tradeJobsOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
-import { jobListOf, askJobQuotes, pickCount, rowQuoteOf } from '../../session/job-quotes.js';
+import { jobListOf, askJobQuotes, pickCount, rowQuoteOf, defaultCountOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
 import { startTradeJob, endTradeJob } from '../../session/trade-intents.js';
 import { levelOf } from '../../session/character-sections.js';
@@ -247,6 +247,20 @@ export function quoteWords(q, hours, per = 1, face = null) {
   return q.ruleMs > 0 ? words + ' · ' + t('work.job_quote_rule') : words;
 }
 
+/* the time left on a countdown: seconds under a minute, never "0 m" while time is left (audit 2026-12-07: "Collect in 0 m" for a minute) */
+export const leftWords = (ms) => (ms < 60000 ? Math.max(1, Math.ceil(ms / 1000)) + ' s' : hoursWords(ms));
+
+/** THE RUNNING JOB'S LINE (audit 2026-12-07 part 2: "Collect in 0 m" stood, then Collect did nothing): Collect is on only when the SERVER
+    says the job is done (the section's `due`, read again past the end by town-poll.js settleDoneJob). This screen's clock only words the
+    wait: the time left, then "finishing" until the server's read lands. `why` is what an off Collect says when pressed. Pure. */
+export function jobLineOf(job, now) {
+  if (!job) return { words: '', collect: false, why: null };
+  if (job.due) return { words: t('work.job_due', { name: job.name }), collect: true, why: null };
+  const left = job.endsAt - now;
+  if (left > 0) return { words: t('work.job_now', { name: job.name, left: keep(leftWords(left)) }), collect: false, why: t('work.job_wait_left', { left: leftWords(left) }) };
+  return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server') };
+}
+
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
 const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 /* the list's own why while its last read was refused or lost (every Start off), else '' */
@@ -339,13 +353,15 @@ export function patchJobsPane(root, ctx, sc) {
   const now = Number.isFinite(srv) ? srv : Date.now();
   const job = s.job;
   const line = pane.querySelector('.hw-jobs-now');
-  const done = !!job && (job.due || now >= job.endsAt);
-  text(line.querySelector('.hw-burying-q'), !job ? '' : done ? t('work.job_due', { name: job.name })
-    : t('work.job_now', { name: job.name, left: keep(hoursWords(Math.max(0, job.endsAt - now))) }));
+  const jl = jobLineOf(job, now);
+  const done = jl.collect;
+  text(line.querySelector('.hw-burying-q'), jl.words);
   cls(line, 'is-on', !!job);
   cls(line, 'is-idle', !job && !list0.last);
   for (const b of line.querySelectorAll('button')) prop(b, 'hidden', !job);
-  prop(line.querySelector('[data-hs-act="tjob-collect"]'), 'disabled', !done || sc.pending);
+  const collect = line.querySelector('[data-hs-act="tjob-collect"]');
+  prop(collect, 'disabled', !done || sc.pending);
+  attr(collect, 'data-off-why', done ? null : jl.why);
   prop(line.querySelector('[data-hs-act="tjob-stop"]'), 'disabled', !job || done || sc.pending);
   /* an answer goes with the state it answered (QA pass 10: "Job started" stood beside the finished job's "Last job") */
   if ((job && !done ? [t('work.job_collected'), t('work.job_stopped')] : [t('work.job_started')]).includes(sc.msg)) sc.msg = '';
@@ -410,6 +426,12 @@ export function patchJobsPane(root, ctx, sc) {
   let el = card.querySelector('.hw-job');
   if (!r) { if (el) el.remove(); return; }
   if (!el || el.getAttribute('data-id') !== r.id) { if (el) el.remove(); el = element(ctx.doc, rowHtml(ctx.glyphs, r, whyOpen(cs, r))); card.appendChild(el); }
+  /* THE FIRST AMOUNT IS AN HOUR (audit 2026-12-07 part 2): a row the player has not typed into asks the server's quote for about an
+     hour's tries (defaultCountOf), so Start never books the whole day by default. Typed once, the player's number stands. */
+  const first = !v.job && !v.off && !v.why && !sc.pending && !(sc.typed && sc.typed[r.id]) ? defaultCountOf(r.quote) : null;
+  if (first !== null && first < r.quote.count && !rowQuoteOf(cs, r).picked) {
+    pickCount(ctx.account, cs, r.id, first, () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
+  }
   patchRow(cs, el, r, sc, v);
   /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */
   patchWhy(cs, el, r, list.rows, perTryOf(r.id) > 1 ? hourGoodsOf(r.face) : null);
@@ -456,6 +478,7 @@ export function actJobsPane(ctx, action, el, sc, repaint) {
   if (action === 'tjob-count') {
     /* an Amount typed: the server's quote for it (one ask), the row Loading… until it answers; Start sends that (a Start pressed meanwhile, too) */
     const n = Number.parseInt(el.value, 10), id = el.getAttribute('data-id');
+    sc.typed = Object.assign(sc.typed || {}, { [id]: true });
     if (!sc.pending) pickCount(ctx.account, cs, id, Number.isFinite(n) ? n : 1, () => { if (sc.held === id) startRow(ctx, id, sc, repaint); else repaint(); });
     repaint();
     return true;

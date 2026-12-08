@@ -26,7 +26,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
    lane/personal-loot-live (2026-12-05) moved it to 1138: 1069 is applied history (never regenerated in place), and personal loot's pity dials
    moved (src/data/party.js PERSONAL_LOOT 8000 / 341, 21 section 9.4), so hr_loot_rules and the pinned pity twins ride a new forward file.
    lane/levers-1208 (2026-12-08) moved it to 1183: 1138 is applied history, and FLAME.fuelRef moved to the measured 65. */
-export const OUT_NAME = '1183-levers-flame-fuel-ref-catalogue.generated.sql';
+export const OUT_NAME = '1187-levers-flame-fuel-ref-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 
 /* where each twin is pinned */

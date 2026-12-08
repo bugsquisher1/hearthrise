@@ -71,7 +71,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /* TL-2 (lane/qa12-design, 2026-12-03; 12-targets section 22): eight counts again (the slowest lone way to fight finishes in 2.5 h, so three fit in a 10 h
    day), read by a hero at its ground's floor in its floor kit. 1113 is history from here, still STAGED ahead of this file. No gold, piece or material moves. */
 /* lane/levers-1208 (2026-12-08): the first rat task's count 15 -> 30 (the Cellar's rats die about twice as fast). 1118 is applied history. */
-export const OUT_FILE = '1185-levers-first-rat-task-tally-catalogue.generated.sql';
+export const OUT_FILE = '1188-levers-first-rat-task-tally-catalogue.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_FILE);
 
 /**

@@ -104,9 +104,9 @@ alter table public.hr_danger_rules enable row level security;
 alter table public.hr_danger_stances enable row level security;
 alter table public.hr_danger_grounds enable row level security;
 revoke all on public.hr_danger_rules, public.hr_danger_stances, public.hr_danger_grounds from public, anon, authenticated, service_role;
-comment on table public.hr_danger_rules is '1184-levers-cellar-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
-comment on table public.hr_danger_stances is '1184-levers-cellar-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
-comment on table public.hr_danger_grounds is '1184-levers-cellar-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
+comment on table public.hr_danger_rules is '1189-levers-cellar-danger-catalogue.generated.sql: the Danger scale''s numbers (src/data/danger.js through tools/gen-danger.mjs). One row.';
+comment on table public.hr_danger_stances is '1189-levers-cellar-danger-catalogue.generated.sql: the risk stances, safest first (src/data/danger.js RISKS). A death settles a hunt to after_death, never bolder.';
+comment on table public.hr_danger_grounds is '1189-levers-cellar-danger-catalogue.generated.sql: the grounds the Danger scale opens on (src/data/danger.js DANGER_GROUNDS), each with its reference step and its band''s floor; no row = a stance plays the tier there.';
 
 -- ── §2 THE ROWS ──────────────────────────────────────────────────────────────
 delete from public.hr_danger_rules;
@@ -138,7 +138,7 @@ create or replace function public.hr_danger_hours_for(p_level int)
 returns numeric language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l numeric := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (1184-levers-cellar-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
+  -- DANGER-SCALE (1189-levers-cellar-danger-catalogue.generated.sql): danger.js hoursForLevel, core-model.js LEVEL_HOURS: ceiling x L^2 / ((L + half) x (L + early)), and through
   -- Level 40 (RAMP_TOP) the smaller of that and the first Levels' doubling ramp, firstS x 2^(L-1) / 3600, the power L-2 from
   -- pauseAt on (the company's Level takes what the one before it took).
   select * into r from public.hr_danger_rules where id;
@@ -153,7 +153,7 @@ create or replace function public.hr_danger_level_xp_max(p_level int)
 returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
 declare r public.hr_danger_rules%rowtype; v_l int := greatest(1, coalesce(p_level, 1));
 begin
-  -- DANGER-SCALE (1184-levers-cellar-danger-catalogue.generated.sql): ceil(danger.js levelShareXp at the gap ceiling): the most one kill alone pays a hero of Level p_level.
+  -- DANGER-SCALE (1189-levers-cellar-danger-catalogue.generated.sql): ceil(danger.js levelShareXp at the gap ceiling): the most one kill alone pays a hero of Level p_level.
   select * into r from public.hr_danger_rules where id;
   if not found then return null; end if;
   return ceil((public.hr_char_xp_for_level(v_l + 1) - public.hr_char_xp_for_level(v_l))::numeric

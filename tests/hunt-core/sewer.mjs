@@ -2399,7 +2399,7 @@ const mutants = [
   { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
     edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 45,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
-    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 15,", "label: 'Giant Rats', count: 120,"]] },
+    edits: [['src/data/tally-tasks.js', "label: 'Giant Rats', count: 30,", "label: 'Giant Rats', count: 120,"]] },
   { name: 'her rats are asked of a hero who has already hunted', case: 'tamsin-first',
     edits: [['src/data/hunt-tutorial.js', "when: [IN_TOWN, { kind: 'unhunted' }], ring: { task: RATS.id }", 'when: [IN_TOWN], ring: { task: RATS.id }']] },
   { name: 'the count done says nothing (Tamsin owes you never shows)', case: 'tamsin-first',

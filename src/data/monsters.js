@@ -116,7 +116,7 @@ export const MONSTERS = {
     role: 'brute',
     hp: 8, atk: 3, aim: 13, evasion: 11, def: 0, xp: 18, gp: [1, 1], formula: true, speed: 2400,
     /* no skeleton, so no bones: its family's Hearth fuel (Tyler 2026-10-25, src/data/hearth.js) */
-    drops: [{ id: 'slime_gel', everyHours: 0.0823, ch: 0.191, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.158, ch: 0.0993, band: 'common' }, { id: 'sticky_core', everyHours: 0.494, ch: 0.0318, band: 'uncommon' }] },
+    drops: [{ id: 'slime_gel', everyHours: 0.0823, ch: 0.48, band: 'common' }, { id: 'lamp_jelly', everyHours: 0.158, ch: 0.25, band: 'common' }, { id: 'sticky_core', everyHours: 0.494, ch: 0.08, band: 'uncommon' }] },
   /* FOLD-02 / FOLD-31 (combat-screen-rework.md §7): `barn_rat` merged INTO this
      row via MONSTER_ALIAS. Two Tier-1 Vermin rats with the same weakness and the
      same role were adjacent in the same list — there was no reading of the game
@@ -127,8 +127,8 @@ export const MONSTERS = {
   rat: { name: 'Giant Rat', icon: '🐀', tier: 1, level: 2, cls: 'vermin', family: 'Vermin',
     role: 'swarm',
     hp: 7, atk: 3, aim: 15, evasion: 7, def: 0, xp: 14, gp: [1, 1], formula: true, speed: 3400,
-    drops: [{ id: 'rat_tail', everyHours: 0.02565, ch: 0.167, band: 'common' }, { id: 'small_fang', everyHours: 0.0673, ch: 0.0636, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.0713, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.0834, band: 'common' },
-      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.0318, band: 'uncommon' }] },
+    drops: [{ id: 'rat_tail', everyHours: 0.02565, ch: 0.42, band: 'common' }, { id: 'small_fang', everyHours: 0.0673, ch: 0.16, band: 'common' }, { id: 'wheat', everyHours: 0.06, ch: 0.18, band: 'common' }, { id: 'bones', everyHours: 0.0513, ch: 0.21, band: 'common' },
+      { id: 'giant_rat_hide', everyHours: 0.1347, ch: 0.08, band: 'uncommon' }] },
   hive_wasp: { name: 'Hive Wasp', icon: '🐝', tier: 1, level: 4, cls: 'vermin', family: 'Vermin',
     /* one override (weapon): it flies, so the T1 bow finally has a target. */
     weaponWeak: 'ranged', weaponResist: [],
@@ -137,9 +137,9 @@ export const MONSTERS = {
     /* the loot bands (batch 1): the tutorial's first helmet in all three weights, each about hourly at the floor */
     /* the Hearth (Tyler 2026-10-25): the hive's heart holds the Queen's Comb, a named fuel (src/data/hearth.js). Its Dry
        Husk waits: its two Commons are full (the loot bands' 1-2), and its Silk Thread is Crafting 1-9's only early source */
-    drops: [{ id: 'venom_sac', everyHours: 0.282, ch: 0.0834, band: 'common' }, { id: 'silk_thread', everyHours: 0.37, ch: 0.0636, band: 'common' }, { id: 'hive_wasp_stinger', everyHours: 0.741, ch: 0.0318, band: 'uncommon' },
-      { id: 'bronze_helm', everyHours: 4.94, ch: 0.00476, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.00476, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.00476, band: 'scarce' },
-      { id: 'queens_comb', everyHours: 76, ch: 0.00031, band: 'rare' }] },
+    drops: [{ id: 'venom_sac', everyHours: 0.282, ch: 0.21, band: 'common' }, { id: 'silk_thread', everyHours: 0.37, ch: 0.16, band: 'common' }, { id: 'hive_wasp_stinger', everyHours: 0.741, ch: 0.08, band: 'uncommon' },
+      { id: 'bronze_helm', everyHours: 4.94, ch: 0.012, band: 'scarce' }, { id: 'leather_helmet', everyHours: 4.94, ch: 0.012, band: 'scarce' }, { id: 'apprentice_helmet', everyHours: 4.94, ch: 0.012, band: 'scarce' },
+      { id: 'queens_comb', everyHours: 76, ch: 0.00078, band: 'rare' }] },
   wild_boar: { name: 'Wild Boar', icon: '🐗', tier: 1, cls: 'mammal', family: 'Mammal',
     hp: 13, atk: 4, aim: 24, evasion: 21, def: 1, xp: 11, gp: [2, 6],
     drops: [{ id: 'wolf_pelt', ch: .3 }, { id: 'bones', ch: 1 }, { id: 'raw_wolf_meat', ch: .45 }, { id: 'small_fang', ch: .14 },

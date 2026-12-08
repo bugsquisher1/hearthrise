@@ -205,7 +205,7 @@ const MUTANTS = [
   ['QW-TALLY her gold follows the count', 'src/data/tally-tasks.js', "gold: goldOf(r, hoursPm) }", "gold: Math.round(goldOf(r, hoursPm) * r.count / 60) }"],
   ['QW-TALLY one time for a lone hero and a four', 'src/shell/windows/tally.js', "const both = !!row && Array.isArray(row.soloPm) && row.fourPm > 0;", "const both = false;"],
   ['QW-PRICE the town price before Enter', 'src/shell/hunt-go.js', "supplyWords(onGround(s, cs, o && o.hunt), cs,", "supplyWords(s, cs,"],
-  ['QW-PRICE the range starts at the floor whatever is held', 'src/shell/hunt-go.js', "Math.max(g.floorStep, held - DANGER.startMargin)", "g.floorStep"],
+  ['QW-PRICE the range starts at the opening step whatever is held', 'src/shell/hunt-go.js', "Math.max(open, held - DANGER.startMargin)", "open"],
   ['QW-BROKE a reserve of 0 is a reserve', 'src/hunt-view/summary-model.js', 'const gone = floor === 0;', 'const gone = false;'],
   ['QW-BROKE the tip lowers a reserve of 0', 'src/shell/after-hunt.js', "h.endReason === 'gold_out' && h.goldFloor === 0 ? 'away.next_gold_gone' : ", ''],
   ['QW-BROKE Needs you names a reserve of 0', 'src/shell/needs-you/cannot-start.js', "floor === 0 ? t('away.needs_gold_gone', { name }) : ", ''],

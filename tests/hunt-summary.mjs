@@ -380,7 +380,7 @@ async function runTests(M) {
   await t('A2 an ended session stores its summary once, with the death explanation', async () => {
     const calls = [];
     let v = 8; let state;
-    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), state ? { client_state: state } : {}));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: state || {} }));
     const store = [];
     const real = cs.setResidue.bind(cs);
     /* the summary's writes (the start stamp, residue huntStart, is its own field: L2) */
@@ -640,7 +640,9 @@ async function runTests(M) {
   await t('A3 a re-read before the residue put lands keeps the stored card (it never blinks out)', async () => {
     const calls = [];
     let v = 8;
-    const cs = sessionOn(calls, () => endedEnv(v));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: {} }));
+    /* the server's copy names its client_state (hr_state_of always does): empty, the put has not gone. A frame that names none keeps
+       the record's residue (envelope.js, 1184-frame-slim.sql), so a body without it would never test the pending card. */
     const open = clone(FIX); open.version = 7; open.hunt = { session: { id: 'sess-9', hunt: 'mill_cellar', preset: 1, phase: 'hunting', bag: [], tally: {} }, pose: FIX.hunt.pose };
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');
@@ -658,7 +660,7 @@ async function runTests(M) {
   await t('A4 a re-read that crossed the residue put in flight keeps the card until the server echoes it', async () => {
     const calls = [];
     let v = 8; let state;
-    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), state ? { client_state: state } : {}));
+    const cs = sessionOn(calls, () => Object.assign(endedEnv(v), { client_state: state || {} }));
     const open = clone(FIX); open.version = 7; open.hunt = { session: { id: 'sess-9', hunt: 'mill_cellar', preset: 1, phase: 'hunting', bag: [], tally: {} }, pose: FIX.hunt.pose };
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');

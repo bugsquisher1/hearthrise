@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.5 — 2026-12-08 (One Party, Faster)
+
+**Faster loads.** Opening the game, reloading mid-hunt and coming back to a hidden tab ask the server far less. Town feels ready sooner, especially on a phone.
+
+**Your party reads as one.** Heroes in a party share one frame in the top bar, walk together in town, and end a hunt with one notice. The summary shows the whole party.
+
+**Play from anywhere.** You can have four heroes playing per account. Sharing an internet connection with other players no longer blocks your first hunt.
+
+**The Great Hearth, explained.** The window now says what it does in one line. Burn monster Remains to raise your luck, and more luck means more rare drops. Your luck shows as a plain number.
+
+**Better moves.** Archers raise the bow and shoot from it in every direction. Dual axes cross cleanly when facing away. Idle heroes breathe instead of bouncing their knees. Melee heroes walk around monsters to reach their target instead of zigzagging, and Sewer Kobolds throw their spears.
+
+**Smaller fixes.** Fighting far above your Level pays a little less, as it should. The hunt screen no longer jitters when a window docks beside an open analyzer.
+
 ## v0.3.4 — 2026-12-07 (Into the Fight)
 
 **New heroes start fighting.** Press Play and your hero is already in the Mill Cellar with Tamsin's rat task. The hunt bar shows your task and how far you are from the end. Your three recruits wait in the party panel until Level 5.

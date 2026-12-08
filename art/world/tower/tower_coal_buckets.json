@@ -1,0 +1,35 @@
+{
+  "id": "tower_coal_buckets",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "tower_coal_buckets.png",
+  "frame": [
+    50,
+    44
+  ],
+  "anchor_px": [
+    25,
+    43
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "43ee5afe-1c75-4d20-905f-6a81c475aa13",
+    "name": "S1 tower_coal_buckets (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 43ee5afe-1c75-4d20-905f-6a81c475aa13 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

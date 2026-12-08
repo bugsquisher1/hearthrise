@@ -37,6 +37,7 @@ async function load(base) {
   const M = {
     T: await u('src/hunt-view/timeline.js'), S: await u('src/hunt-view/scene.js'), H: await u('src/hunt-view/clip-hook.js'),
     F: await u('src/world/core/facing.js'), B: await u('src/world/core/book.js'), SETS: await u('src/data/world/atlas-sets.js'),
+    MO: await u('src/data/hunt-motion.js'),
   };
   const manifests = {};
   for (const set of M.SETS.ATLAS_SETS) manifests[set] = JSON.parse(readFileSync(join(ROOT, 'assets/world/atlas-' + set + '.json'), 'utf8'));
@@ -51,7 +52,7 @@ const steps = (a, b) => { const d = Math.abs(RING.indexOf(a) - RING.indexOf(b));
 const drawn = (u) => u.diag || u.dir;
 
 /* One fight: the knight (unit 1) and the monsters `mons` ({ u, kind, x, y, from?: [x, y] }), the batch's events, and a scene. */
-function fight(M, mons, events) {
+function fight(M, mons, events, hero = { outfit: 'knight', role: 'tank' }) {
   const tl = M.T.createTimeline({ delayMs: 0, tileMs: 312 });
   const track = [{ u: 1, x: 10, y: 10, atMs: S0 - 9000 }];
   for (const m of mons) {
@@ -63,16 +64,16 @@ function fight(M, mons, events) {
   tl.ingest({ serverNowMs: S0 - 9000, fromMs: S0 - 9000, units, track, events: events.map((e, i) => Object.assign({ id: 'e' + i }, e)) }, S0 - 9000);
   const read = () => ({
     units: new Map(mons.map((m) => [m.u, { kind: m.kind, side: 'monster', hp: 50, hpMax: 50, alive: true }])),
-    heroes: new Map([[1, { name: 'Brannoc', role: 'tank', seat: 0, outfit: 'knight', look: 'outfit_knight', hp: 200, hpMax: 200 }]]),
+    heroes: new Map([[1, { name: 'Brannoc', role: hero.role, seat: 0, outfit: hero.outfit, look: 'outfit_' + hero.outfit, hp: 200, hpMax: 200 }]]),
     people: new Map(), viewed: 1, viewedShield: 0, poseAtMs: null, entrance: null, huntName: null, huntFromMs: null,
-    self: null, look: 'outfit_knight', dye: null, level: null, title: null, shown: () => true,
+    self: null, look: 'outfit_' + hero.outfit, dye: null, level: null, title: null, shown: () => true,
   });
   const scene = M.S.createHuntScene({ timeline: tl, book: M.book, read });
   tl.subscribe((ev) => scene.onEvent(ev, S0));
   return { tl, scene, at(now) { tl.advance(now); const f = scene.frame(now); return [f.hero, ...f.units].filter(Boolean); } };
 }
 const unit = (list, u) => list.find((d) => d.unit === u);
-const SHOTS = ['attack', 'hit', 'death', 'corpse'];
+const SHOTS = ['attack', 'skill', 'hit', 'death', 'corpse'];
 
 async function rules(M) {
   const fails = [];
@@ -150,6 +151,24 @@ async function rules(M) {
     ok('HC-3', first && first.anim === 'attack' && first.frame === 0 && drawn(first) === 'w', 'the swing winds up from frame 0, toward the knight (west): ' + JSON.stringify(first && [first.anim, first.frame, drawn(first)]));
     ok('HC-3', onBlow && onBlow.anim === 'attack' && onBlow.frame === atk.hit, 'the swing shows its hit frame at the blow\'s own instant: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame, atk.hit]));
     ok('HC-3', done && done.anim !== 'attack', 'the swing ends with its frames: ' + JSON.stringify(done && done.anim));
+  { // HC-5 (H5): a skill blow plays its role's held wind-up (hunt-motion.js SKILL_MOTION), its blow frame still on the event
+    const T = S0 + 2000;
+    const seq = M.MO.SKILL_MOTION.tank, katk = M.book.sprite('outfit_knight').anims.attack;
+    const lead = (seq.indexOf(katk.hit) * 1000) / katk.fps;
+    const f = fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability: 'power_strike', element: null }]);
+    const k = (now) => unit(f.at(now), 1);
+    const start = k(T - lead + 5), onBlow = k(T + 1);
+    ok('HC-5', lead > (katk.hit * 1000) / katk.fps && start && start.anim === 'attack' && start.frame === seq[0],
+      'a skill winds up longer than a basic swing, from its first frame: ' + JSON.stringify(start && [start.anim, start.frame, lead]));
+    ok('HC-5', onBlow && onBlow.anim === 'attack' && onBlow.frame === katk.hit, 'the skill\'s blow frame shows on its event: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
+  }
+  { // HC-6 (H6, lane/combat-anim-art): a sprite with a drawn skill clip plays it on a skill blow, its blow frame on the event; a basic blow swings
+    const T = S0 + 2000, sk = M.book.sprite('outfit_berserker').anims.skill;
+    const b = (ability) => fight(M, [{ u: 101, kind: 'rat', x: 11, y: 10 }], [{ type: 'dmg', atMs: T, u: 1, t: 101, amount: 9, ability, element: null }], { outfit: 'berserker', role: 'melee_dps' });
+    const onBlow = unit(b('cleave').at(T + 1), 1), basic = unit(b('basic').at(T + 1), 1);
+    ok('HC-6', sk && onBlow && onBlow.anim === 'skill' && onBlow.frame === sk.hit, 'the berserker\'s skill plays its own cross-slash clip on its blow frame: ' + JSON.stringify(onBlow && [onBlow.anim, onBlow.frame]));
+    ok('HC-6', basic && basic.anim === 'attack', 'a basic blow keeps the swing: ' + JSON.stringify(basic && basic.anim));
+  }
     const knight = k(T + 1);
     ok('HC-3', knight && knight.anim === 'hit' && knight.frame === 0 && M.book.sprite('outfit_knight').anims.hit.dirs[drawn(knight)],
       'the knight flinches from the blow\'s instant in a facing its flinch has: ' + JSON.stringify(knight && [knight.anim, knight.frame, drawn(knight)]));
@@ -192,7 +211,9 @@ const MUTANTS = [
   ['a clip may turn its unit any distance (HC-2)', 'src/hunt-view/clip-hook.js', '  reach: 1, ', '  reach: 4, '],
   ['the reach is not held (HC-1)', 'src/world/core/facing.js', 'for (let k = 1; k <= Math.min(4, reach); k++) {', 'for (let k = 1; k <= 4; k++) {'],
   ['a dropped blow keeps its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', '    look(now) {\n      ahead = new Map();', '    look(now) {\n      ahead = ahead || new Map();'],
-  ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, (hit * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['a swing starts on its blow, not before it (HC-3)', 'src/hunt-view/clip-hook.js', 'const lead = c ? Math.min(CLIP_RULES.leadCapMs, ((use ? k : hit) * 1000) / c.fps) : 0;', 'const lead = 0;'],
+  ['a skill swings as a basic blow (HC-5)', 'src/hunt-view/clip-hook.js', "(isSkill(ev) && typeof o.motion === 'function' ? o.motion(u) || null : null)", 'null'],
+  ['a skill lands its blow at the end of its order (HC-5)', 'src/hunt-view/clip-hook.js', 'const k = seq ? seq.indexOf(hit) : -1;', 'const k = seq ? seq.length - 1 : -1;'],
   ['a status tick flinches (HC-3)', 'src/hunt-view/clip-hook.js', '&& ev.amount > 0 && !ev.dot ? ev.t : null;', '&& ev.amount > 0 ? ev.t : null;'],
   ['a cast on a friend swings (HC-3)', 'src/hunt-view/clip-hook.js', "if (ev.type === 'cast') return foes(ev.u, ev.t) ? ev.u : null;", "if (ev.type === 'cast') return ev.u;"],
   ['a swing counts its frames from the blow, not its wind-up (HC-3)', 'src/hunt-view/clip-hook.js', 'const i = Math.floor(((now - act.w.start) * act.w.fps) / 1000);', 'const i = Math.max(0, Math.floor(((now - act.at) * act.w.fps) / 1000));'],

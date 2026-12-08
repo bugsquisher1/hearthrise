@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d7-slake-a": {
+   "slots_n": 16,
+   "job": "e0095be2-7031-44a8-8141-89f6c76622f6",
+   "object": "476979c9-c6e0-45a9-8d1f-881241d27427",
+   "styles": [
+    "../../world/slake/mr_drowned_pikes.png",
+    "../../world/slake/mr_eel_trap.png",
+    "../../world/slake/mr_mooring_post.png"
+   ],
+   "ids": [
+    "sl_net_drying_rack",
+    "sl_upturned_skiff",
+    "sl_mud_helm",
+    "sl_fish_basket",
+    "sl_punt_pole_oars"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1862,
+   "balance_after_submit": 1862,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1852
+}

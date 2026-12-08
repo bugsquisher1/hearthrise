@@ -53,6 +53,8 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/grounds/shape.js#*', why: 'the pack builders\' defaults (a box\'s full density 8, the gather slider\'s shares): structure, the levers are the packs\' rows' },
   { at: 'src/data/alerts.js#*', why: 'UI alerts' }, { at: 'src/data/hud-widgets.js#*', why: 'HUD layout' }, { at: 'src/data/shell-windows.js#*', why: 'window layout' },
   { at: 'src/data/hunt-hud.js#*', why: 'the hunt HUD' }, { at: 'src/data/hunt-vfx.js#*', why: 'effects timing (display)' }, { at: 'src/data/fx-alpha.js#*', why: 'effects alpha' },
+  { at: 'src/data/hunt-motion.js#*', why: 'how a hero stands and swings in the hunt view (clip frames, the engaged hold in ms): display, the engine never reads it' },
+  { at: 'src/data/glossary.js#*', why: 'the glossary\'s words and the units its tips print (an hour in ms, the numbers a row\'s words quote): display, read by no fight, purse or clock' },
   { at: 'src/data/panel-alpha.js#*', why: 'panel alpha' }, { at: 'src/data/combat-text.js#*', why: 'combat log length' }, { at: 'src/data/outfits.js#*', why: 'cosmetic outfits and dyes' },
   { at: 'src/data/tower-art.js#*', why: 'Tower art' }, { at: 'src/data/titles.js#*', why: 'cosmetic titles' }, { at: 'src/data/honor-roll.js#*', why: 'the honor roll\'s length' },
   { at: 'src/data/chat-channels.js#*', why: 'chat limits' }, { at: 'src/data/town-criers.js#*', why: 'town crier timing (words)' }, { at: 'src/data/town-presence.js#*', why: 'who shows in town' },

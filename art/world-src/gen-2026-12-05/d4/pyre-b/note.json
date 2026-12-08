@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d4-pyre-a": {
+   "slots_n": 16,
+   "job": "3e75cb57-d304-4e0f-a0a7-1c63b1fb4e7d",
+   "object": "008b0691-e2fa-4970-8778-2722c6663ca1",
+   "styles": [
+    "../../world/pyre/pf_burnt_pyre_small.png",
+    "../../world/pyre/ma_log_stack.png",
+    "../../world/pyre/ma_fire_rake.png"
+   ],
+   "ids": [
+    "pf_shroud_pair",
+    "pf_bier_half_burned",
+    "pf_split_logs",
+    "pf_chopping_block",
+    "pf_pitch_pot"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2012,
+   "balance_after_submit": 2012,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d4-pyre-b": {
+   "slots_n": 16,
+   "job": "d797a786-b9d3-4a68-baaf-af259edca384",
+   "object": "89224b83-03a4-4a1b-ac24-dfc43f35d9da",
+   "styles": [
+    "../../world/pyre/pf_burnt_pyre_small.png",
+    "../../world/pyre/ma_log_stack.png",
+    "../../world/pyre/ma_fire_rake.png"
+   ],
+   "ids": [
+    "pf_ember_pile",
+    "pf_charred_beam",
+    "pf_burnt_stakes",
+    "pf_helm_in_ash",
+    "pf_sword_in_ash"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2012,
+   "balance_after_submit": 2012,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d4-pyre-c": {
+   "slots_n": 16,
+   "job": "c49486b7-7db0-4ce5-8d3f-3fdf5525ed59",
+   "object": "c321ccc6-c81f-458d-8a0d-270f35565690",
+   "styles": [
+    "../../world/pyre/pf_burnt_pyre_small.png",
+    "../../world/pyre/ma_log_stack.png",
+    "../../world/pyre/ma_fire_rake.png"
+   ],
+   "ids": [
+    "pf_death_cart",
+    "pf_water_buckets",
+    "pf_long_hook",
+    "pf_torch_stand",
+    "pf_bone_ash_urn"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2012,
+   "balance_after_submit": 2012,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d4-pyre-d": {
+   "slots_n": 16,
+   "job": "273a684e-17e5-4216-9f93-a890185dbea3",
+   "object": "e2919a9f-7add-4217-b9ae-0cafaf776819",
+   "styles": [
+    "../../world/pyre/pf_burnt_pyre_small.png",
+    "../../world/pyre/ma_log_stack.png",
+    "../../world/pyre/ma_fire_rake.png"
+   ],
+   "ids": [
+    "pf_scorched_banner",
+    "pf_kindling_heap",
+    "pf_cinder_ring",
+    "pf_shovel_ash",
+    "pf_charred_stump"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 2012,
+   "balance_after_submit": 2012,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1972
+}

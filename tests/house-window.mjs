@@ -15,9 +15,9 @@
 //   HW-1  the House opens from its launcher key (E) with zero console errors and
 //         names the account's home (the server's tier name) as shared, and says who
 //         pays: the shared purse, then Tyler's bag first and then Storage
-//   HW-2  THE DEED FROM THE SERVER: held tiers say so, the next tier lists what
+//   HW-2  UPGRADE HOUSE: only the next size, its button 'Upgrade House' (rooms say 'Upgrade Room'); it lists what
 //         it opens and its whole price against the bag, short lines marked, and
-//         its Buy stays off while anything is short; later tiers have no price
+//         the button stays off while anything is short; held and later sizes are not listed
 //   HW-3  ROOMS: a built room says its rung and what it does now; a room the home
 //         has not opened names the tier that opens it; a room whose rungs do
 //         nothing offers no purchase
@@ -159,13 +159,16 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
           || !/Gold: shared purse · Materials: Tyler's bag, then Storage/.test(head)) fails.push('HW-1 the head reads ' + JSON.stringify(head));
         // HW-2
         const deed = await lines(page, '.hw-deed');
-        if (deed.length !== 3 || !/Owned/.test(deed[0].t) || deed[0].btn !== 'none'
-          || !/Opens the Cellar/.test(deed[1].t) || !/2,500 gp/.test(deed[1].t) || deed[1].btn !== 'off' || !deed[1].short.some((m) => /Oak Log/i.test(m))
-          || deed[1].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[2].t) || deed[2].btn !== 'none' || !/After the Farmstead/.test(deed[2].t)) {
+        /* the next size alone, under "Upgrade House", its button named for the house, never a room (Tyler 2026-12-07) */
+        const upBtn = await txt(page, '.hw-deed [data-hs-act="house-ask"]');
+        const roomBtns = await page.evaluate((q) => [...document.querySelectorAll(q)].map((b) => b.textContent), W + '.hw-rooms [data-hs-act="house-ask"].is-on');
+        if (deed.length !== 1 || upBtn !== 'Upgrade House' || roomBtns.some((b) => /House/.test(b)) || !roomBtns.includes('Upgrade Room')
+          || !/Farmstead/.test(deed[0].t) || !/Opens the Cellar/.test(deed[0].t) || !/2,500 gp/.test(deed[0].t) || deed[0].btn !== 'off' || !deed[0].short.some((m) => /Oak Log/i.test(m))
+          || deed[0].short.some((m) => /Copper/i.test(m)) || /10,000/.test(deed[0].t)) {
           fails.push('HW-2 the deed reads ' + JSON.stringify(deed));
         }
         /* HW-7 the Farmstead: 40 oak logs against none in the bag + 30 in Storage is short; the copper is in the bag. */
-        if (!/Oak Log 40 \(30 in Storage\)/.test(deed[1].t) || !/Copper Ore 5 \(10 in bag\)/.test(deed[1].t)) fails.push('HW-7 the Farmstead\'s lines read ' + JSON.stringify(deed[1].t));
+        if (!/Oak Log 40 \(30 in Storage\)/.test(deed[0].t) || !/Copper Ore 5 \(10 in bag\)/.test(deed[0].t)) fails.push('HW-7 the Farmstead\'s lines read ' + JSON.stringify(deed[0].t));
         // HW-3
         const rooms = await lines(page, '.hw-rooms');
         const by = (n) => rooms.find((r) => r.t.startsWith(n)) || { t: '', btn: '?' };
@@ -231,7 +234,7 @@ async function checks(overrides, { stopAtFirst = false } = {}) {
       else {
         const deed = await lines(page, '.hw-deed');
         const held = (await lines(page, '.hw-rooms')).find((r) => r.t.startsWith('Trophy Room')) || { t: '', btn: '?' };
-        if (!deed[1] || !/Opens the Cellar/.test(deed[1].t) || /Trophy/.test(deed[1].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[1] && deed[1].t));
+        if (!deed[0] || !/Opens the Cellar/.test(deed[0].t) || /Trophy/.test(deed[0].t)) fails.push('HW-9 the next deed reads ' + JSON.stringify(deed[0] && deed[0].t));
         if (!/^Trophy RoomNothing to build yet/.test(held.t) || held.btn !== 'none') fails.push('HW-9 the unopened held Trophy Room reads ' + JSON.stringify(held));
       }
       await ctx.close();
@@ -257,8 +260,8 @@ const MUTANTS = [
   ['Build sends without a confirmation', 'src/shell/windows/house.js',
     "if (step) { sc.ask = { kind, id, gold: step.gold }; sc.msg = ''; repaint(); }",
     "if (step && kind === 'chest') runIntent(sc, repaint, () => buildChest(ctx.account, cs, id, 3000), 'x');"],
-  ['a short purse or bag still buys', 'src/shell/windows/house.js', "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('controls.buy'), isNext && afford && !sc.pending);",
-    "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('controls.buy'), isNext && !sc.pending);"],
+  ['a short purse or bag still buys', 'src/shell/windows/house.js', "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('house.upgrade_house'), isNext && afford && !sc.pending);",
+    "patchAsk(li.querySelector('[data-hs-act=\"house-ask\"]'), 'home', isNext ? tier.offer : null, t('house.upgrade_house'), isNext && !sc.pending);"],
   ['a room the home has not opened is offered', 'src/shell/windows/house.js', 'const buyable = open && useful && n && !gated;', 'const buyable = useful && n;'],
   ['a held room\'s next rung reaches the window', 'src/session/home-sections.js', 'const held = r.held === true || HELD_HOME_ROOMS.includes(r.room);', 'const held = r.held === true;'],
   ['a held room still claims its perk', 'src/shell/windows/house.js', 'const idle = r.held || (open && !useful);', 'const idle = open && !useful;'],

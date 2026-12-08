@@ -1,0 +1,35 @@
+{
+  "id": "sl_rotten_jetty",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "sl_rotten_jetty.png",
+  "frame": [
+    50,
+    47
+  ],
+  "anchor_px": [
+    25,
+    46
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "fb329806-b585-4552-893d-377950f27b8e",
+    "name": "S1 sl_rotten_jetty (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object fb329806-b585-4552-893d-377950f27b8e (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

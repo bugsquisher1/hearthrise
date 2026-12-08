@@ -79,6 +79,16 @@
         "runner": "by hand: node tests/bag-expand-world.mjs --shots DIR"
       }
     },
+    "next-step-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: a fresh account from sign-in to four heroes hunting the Sewer, eight checkpoints of the next-step card, the recruit press and Hunts, the browser closed after. Slow by nature; the card order is pinned in CI by tests/hunt-core/sewer.mjs first-hour-roads and Bring all by tests/party-ui.mjs PI-2.",
+      "owner": "game-designer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/next-step-world.mjs --shots DIR"
+      }
+    },
     "temper-pane-world.mjs": {
       "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Shop's Services with the temper_steps switch dark, then planted on, a Level 40 hero's rank asked and bought, the slots short of salts, a reload. Slow by nature; the rules are mutation-proven in CI by tests/temper-pane.mjs.",
       "owner": "systems-engineer",

@@ -1,6 +1,6 @@
 {
   "note": "Ceilings, not targets: per file and error kind, counts may only fall. Written by node tests/typecheck-ratchet.mjs --write, which refuses a rise. Regenerate, never hand-merge.",
-  "total": 261,
+  "total": 260,
   "files": {
     "src/app/boot.js": {"TS2367":1,"TS2554":5},
     "src/app/world-pane.js": {"TS2322":1},
@@ -30,7 +30,6 @@
     "src/data/world/stations.js": {"TS2362":1,"TS2365":7},
     "src/hunt-view/float-prefs.js": {"TS2345":1},
     "src/hunt-view/live-diff.js": {"TS2322":1,"TS2339":4},
-    "src/hunt-view/scene.js": {"TS2561":1},
     "src/hunt-view/summary-recorder.js": {"TS2741":1},
     "src/hunt-view/timeline.js": {"TS2540":1,"TS8024":2},
     "src/net/auth.js": {"TS2339":1},

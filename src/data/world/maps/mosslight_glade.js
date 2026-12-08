@@ -65,6 +65,12 @@ export default Object.freeze({
     /* the edge scatter: trees along the wood */
     { id: 'pine', x: 41, y: 18 }, { id: 'pine', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 36, y: 4 },
     { id: 'oak', x: 42, y: 26 },
+    /* SCENES (lane/art-gen 2026-12-07): the pilgrims' spring against the north rock (the pool in its ring of stones, an offering stone,
+       a staff left on a rock, a reed mat, a herb basket), and the mossy corner of the south-west hollow */
+    { id: 'mg_spring_pool_stones', x: 27, y: 1 }, { id: 'mg_offering_stone', x: 29, y: 1 }, { id: 'mg_pilgrim_staff', x: 31, y: 1 },
+    { id: 'mg_reed_mat', x: 30, y: 2 }, { id: 'mg_herb_basket', x: 32, y: 2 },
+    { id: 'mg_glowing_moss_rock', x: 6, y: 16 }, { id: 'mg_copper_trickle', x: 7, y: 16 }, { id: 'mg_frog_rock', x: 7, y: 18 },
+    { id: 'mg_carved_stump', x: 12, y: 15 }, { id: 'mg_fallen_cairn', x: 10, y: 17 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[7, 27], [11, 27], [11, 33], [7, 33]]),
@@ -79,5 +85,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 33, to: 'town_common' }]),
   start: Object.freeze([1, 33]),
-  maskHash: 'f9a9df44',
+  maskHash: '91c82bd3',
 });

@@ -1,0 +1,35 @@
+{
+  "id": "mc_sack_hook",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "mc_sack_hook.png",
+  "frame": [
+    42,
+    42
+  ],
+  "anchor_px": [
+    21,
+    41
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "588541d6-524b-4985-ab25-7e6807e997c4",
+    "name": "S1 mc_sack_hook (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 588541d6-524b-4985-ab25-7e6807e997c4 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

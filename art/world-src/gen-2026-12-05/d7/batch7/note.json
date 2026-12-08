@@ -1,0 +1,97 @@
+{
+ "calls": {
+  "d7-tower-b": {
+   "slots_n": 16,
+   "job": "1a96ecb6-3145-4adc-a7e7-11d96dfea317",
+   "object": "43ee5afe-1c75-4d20-905f-6a81c475aa13",
+   "styles": [
+    "../../world/tower/tower_ash_heap.png",
+    "../../world/tower/tower_chimney_pot.png",
+    "../../world/tower/tower_climbing_irons.png"
+   ],
+   "ids": [
+    "tower_coal_buckets",
+    "tower_flue_damper",
+    "tower_bellows",
+    "tower_sweep_rods",
+    "tower_iron_hooks_rack"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1752,
+   "balance_after_submit": 1752,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-glade-a": {
+   "slots_n": 16,
+   "job": "176c9654-c648-499f-a412-e84a5e967103",
+   "object": "bb0b0585-c0bf-49e8-917c-de842c0f120d",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "ids": [
+    "mg_offering_stone",
+    "mg_pilgrim_staff",
+    "mg_spring_pool_stones",
+    "mg_glowing_moss",
+    "mg_copper_trickle"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1752,
+   "balance_after_submit": 1752,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-glade-b": {
+   "slots_n": 16,
+   "job": "3f73fb37-25e2-4f8c-91f0-ea4ea7361293",
+   "object": "495e701d-2dcb-49a4-8408-100582f04da7",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "ids": [
+    "mg_carved_stump",
+    "mg_herb_basket",
+    "mg_frog_rock",
+    "mg_fallen_cairn",
+    "mg_reed_mat"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1752,
+   "balance_after_submit": 1752,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-mill-a": {
+   "slots_n": 16,
+   "job": "76c3d175-715e-46f1-8005-90985c5e992c",
+   "object": "588541d6-524b-4985-ab25-7e6807e997c4",
+   "styles": [
+    "../../world/mill/sack_pile.png",
+    "../../world/mill/barrel_broken.png",
+    "../../world/mill/grain_spill.png"
+   ],
+   "ids": [
+    "mc_flour_scoop_bin",
+    "mc_rat_poison_jars",
+    "mc_spare_gear",
+    "mc_sack_hoist_hook",
+    "mc_millers_lantern"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1752,
+   "balance_after_submit": 1752,
+   "usd": 0,
+   "status": "completed",
+   "usage": 15
+  }
+ },
+ "balance_after_all": 1707
+}

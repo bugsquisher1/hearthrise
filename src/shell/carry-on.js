@@ -19,18 +19,17 @@
 // line is on (the server's plan says so), the press first asks the server to dress the going heroes (carry-on-intents.js companyWear: the
 // SERVER's pick, src/core/upgrade-pick.js over each hero's own hr_state_of, put on through hr_apply's gate; a piece another going hero holds
 // passes through Storage), then the Start: a tank with no armor at the end card is dressed at the next Start with no press, whatever the
-// browser saw. The company's two plan lines ("Wear upgrades", "If one falls") sit in the block, each ONE hr_company_line_set for every hero.
-//   pressLine(ctx, refresh, line, value)  one plan line for the whole company; every hero read again
+// browser saw. The company's two plan lines ("Wear upgrades", "If one falls") are the hunt page's (windows/hunt-after-pane.js), never this card's.
+//   carryPressOf(ctx)          the press's words, off and answer, which the card's one press says too
 // ════════════════════════════════════════════════════════════════════════
-import { rows, text, cls, prop, attr, element } from '../render/paint.js';
+import { rows, text, cls, prop, element } from '../render/paint.js';
 import { whole, gold } from '../render/format.js';
 import { t, hasText } from '../render/player-text.js';
 import { itemNameFor } from './widgets/bits.js';
 import { refusalWords, refusalText, runIntent } from './intent-words.js';
 import { huntName, partyMembershipOf } from '../session/party-sections.js';
 import { huntOf, goldFloorOf } from '../session/hunt-sections.js';
-import { carryOnPlan, carryOn, setCompanyLine } from '../session/carry-on-intents.js';
-import { companyPlanOf } from '../session/company-sections.js';
+import { carryOnPlan, carryOn } from '../session/carry-on-intents.js';
 import { openJobOf } from '../session/trade-sections.js';
 import { nameOf, goldOf } from '../session/item-sections.js';
 import { onScale } from '../session/danger-sections.js';
@@ -121,15 +120,6 @@ const keyOf = (ctx) => ctx.peers().map((p) => { const h = huntOf(p), j = openJob
 const workersOf = (ctx) => (ctx.account && typeof ctx.account.characters === 'function' ? ctx.account.characters() : []).filter((o) => openJobOf(o));
 const pressFrom = (ctx) => ctx.character || ctx.peers()[0] || null;
 
-/* THE COMPANY'S PLAN LINES: each a pair of presses, the server's value pressed (companyPlanOf, the section), both off while one is out. */
-const LINES = Object.freeze([
-  Object.freeze({ line: 'wear_upgrades', label: 'away.line_wear', tip: 'away.line_wear_tip', values: Object.freeze([['on', 'away.line_on'], ['off', 'away.line_off']]) }),
-  Object.freeze({ line: 'if_one_falls', label: 'away.line_falls', tip: null, values: Object.freeze([['hunt_on', 'away.line_hunt_on'], ['all_home', 'away.line_all_home']]) }),
-]);
-const linesHtml = () => '<div class="haway-lines">' + LINES.map((l) => '<div class="haway-line" data-line="' + l.line + '"><span class="haway-line-name"'
-  + (l.tip ? ' title="' + t(l.tip) + '"' : '') + '>' + t(l.label) + '</span>'
-  + l.values.map(([v, w]) => '<button type="button" class="hh-seg" data-hs-act="away-line" data-line="' + l.line + '" data-value="' + v + '">' + t(w) + '</button>').join('')
-  + '</div>').join('') + '<p class="haway-line-note" hidden></p></div>';
 
 /** The server's Carry on plan this card shows (its last press's answer once one went, else the plan; null before it has come): the Needs you
     providers read it (../needs-you.js). */
@@ -137,9 +127,7 @@ export const carryPlanFor = (ctx) => stateOf(ctx).said || stateOf(ctx).plan;
 
 /** The block (built once). */
 export function renderCarry() {
-  return '<section class="haway-carry" data-hs-lead hidden><p class="haway-carry-head">' + t('away.carry_head') + '</p>' + linesHtml() + '<ul class="haway-carry-list"></ul>'
-    + '<div class="haway-acts"><button type="button" class="hh-tool is-primary" data-hs-act="away-carry" disabled>' + t('away.carry_press') + '</button></div>'
-    + '<p class="hh-intent-msg haway-carry-msg" role="status" aria-live="polite"></p></section>';
+  return '<section class="haway-carry" hidden><p class="haway-carry-head">' + t('away.carry_head') + '</p><ul class="haway-carry-list"></ul></section>';
 }
 
 /** The block as the plan stands. Returns `live`: the press is on offer (it is then the card's one gold press). */
@@ -168,25 +156,14 @@ export function patchCarry(el, ctx) {
     build: () => element(ctx.doc, '<li class="haway-carry-line"></li>'),
     patch: (li, l) => { text(li, l.text); cls(li, 'is-no', !l.go); },
   });
-  /* the company's lines, as the server holds them; off until the section has come, and while a press is out */
-  const co = companyPlanOf(pressFrom(ctx));
-  for (const b of el.querySelectorAll('[data-hs-act="away-line"]')) {
-    const line = b.getAttribute('data-line'), v = b.getAttribute('data-value');
-    const now = !co ? null : line === 'wear_upgrades' ? (co.wearOn ? 'on' : 'off') : co.falls;
-    cls(b, 'is-on', now === v);
-    attr(b, 'aria-pressed', now === v ? 'true' : 'false');
-    prop(b, 'disabled', !co || s.pending || s.line);
-  }
-  /* the note under the lines says why they are off (the plan is being read, a press is out) and when the heroes' boxes differ */
-  const note = el.querySelector('.haway-line-note');
-  const why = !co ? t('away.line_reading') : s.line || s.pending ? t('heroes.sending') : co.falls === 'mixed' ? t('away.line_mixed') : '';
-  prop(note, 'hidden', !why);
-  text(note, why);
-  const press = el.querySelector('[data-hs-act="away-carry"]');
-  text(press, s.pending ? t('heroes.sending') : askUp(s) ? t('controls.enter_anyway') : t('away.carry_press'));
-  prop(press, 'disabled', s.pending || !live);
-  text(el.querySelector('.haway-carry-msg'), s.msg);
   return live || s.pending;
+}
+
+/** THE PRESS'S WORDS, which the card's one press says (windows/away.js): { label ("Sending…" while out, the ask's while it stands), pending, msg (its answer:
+    who went, or why the server refused) }. The card offers the press only while the plan sends a hero (patchCarry's live). */
+export function carryPressOf(ctx) {
+  const s = stateOf(ctx);
+  return { label: s.pending ? t('heroes.sending') : askUp(s) ? t('controls.enter_anyway') : t('away.carry_press'), pending: !!s.pending, msg: s.msg };
 }
 
 /** Read the server's plan for the whole account; the card repaints when it lands. */
@@ -239,25 +216,13 @@ export async function pressCarry(ctx, refresh, dismissSlots) {
   refresh();
 }
 
-/** ONE plan line for the whole company (hr_company_line_set); its press is off until the server answers, and every hero is read again. */
-export async function pressLine(ctx, refresh, line, value) {
-  const s = stateOf(ctx), cs = pressFrom(ctx);
-  if (!ctx.account || !cs || s.line || s.pending) return;
-  s.line = true; s.msg = '';
-  refresh();
-  let r;
-  try { r = await setCompanyLine(ctx.account, cs, line, value); } catch (e) { r = { ok: false, error: 'network' }; }
-  s.line = false;
-  if (!(r && r.ok)) s.msg = refusalWords(r && r.error);
-  s.key = null;   // the plan reads the line: read it again
-  refresh();
-}
-
 /* ── THE END CARD: "HUNT AGAIN, ALL FOUR" ──────────────────────────────── */
-/** The slots of `cs`'s party when the account fills every seat and `cs` leads it (two or more), else null. */
+/** The slots of `cs`'s party when the account fills every seat (two or more), else null. Any seat of it, the leader's or a member's: the
+    player owns the leader too, so every hero's end card offers the party's one press (Tyler's playtest 2026-12-07: "only the party leader
+    could choose what they were going to do next"). hr_carry_on is account-scoped and starts a party the caller's own hero leads. */
 export function ownPartyOf(ctx, cs) {
   const p = partyMembershipOf(cs);
-  if (!p || !p.isLeader || p.seats.length < 2 || !ctx.account || typeof ctx.account.characters !== 'function') return null;
+  if (!p || p.seats.length < 2 || !ctx.account || typeof ctx.account.characters !== 'function') return null;
   /* the account's heroes seated in this party (each one's own party section names it) */
   const own = ctx.account.characters().filter((o) => o === cs || (partyMembershipOf(o) || {}).id === p.id);
   return own.length === p.seats.length ? own.map((o) => o.slot).sort((a, b) => a - b) : null;

@@ -308,6 +308,7 @@ async function checks(overrides, shots, opts = {}) {
           const k = await off(I + '[data-hs-act="ring-unlock"]');
           if (k !== 'off: Need 25,000 gp' || spent()) fails.push('CP-SHORT the Key Ring with 3,200 gp reads ' + JSON.stringify(k) + ' and sent ' + spent());
         } else fails.push('CP-SHORT B did not open the bag');
+        await openWin(p, 'Enter', 'chat');   // a new account's Chat starts small (8b.4): Enter opens it
         await p.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         if (!(await wait(p, (q) => /Requires Level 10/.test((document.querySelector(q + '.hc-crier-msg') || {}).textContent || ''), T))) fails.push('CP-SHORT CONTROL: the Crier never says its Level');
         const bar = await p.evaluate((q) => { const d = document.querySelector(q + '.hc-crier-do'); return { shown: !!d && !d.hidden && d.getClientRects().length > 0, line: document.querySelector(q + '.hc-crier-msg').textContent }; }, T);
@@ -535,6 +536,7 @@ async function checks(overrides, shots, opts = {}) {
           await press(page, '[data-hs-win="inventory"] .hw-tab[data-tab="ring"]', 'CP-GOLD');
           await asks('the Key Ring', '[data-hs-win="inventory"] [data-hs-act="ring-unlock"]', '[data-hs-win="inventory"] .hh-intent-msg', 25000, 'Unlock');
         } else fails.push('CP-GOLD B did not open the bag');
+        if (!(await page.$(T.trim()))) await openWin(page, 'Enter', 'chat');   // a new account's Chat starts small (8b.4)
         await page.evaluate((q) => { const b = document.querySelector(q + '[data-hs-act="crier"]'); if (b) b.click(); }, T);
         await page.waitForTimeout(700);
         await page.fill(T + '.hc-field', 'Selling hides').catch(() => null);
@@ -621,25 +623,32 @@ async function checks(overrides, shots, opts = {}) {
           const account = { characters: () => [cs], character: (n) => (n === 1 ? cs : null), lastRoster: () => [], server: { rpc: async (name) => { sent.push(name); return { ok: true, body: name === 'hr_carry_on' ? Object.assign({}, plan, { went: 1 }) : plan }; } } };
           const ctx = { doc: document, glyphs: {}, character: cs, account, peers: () => [cs], now: () => Date.now(), isPhone: () => false, show() {}, goTo() {},
             alerts: { list: () => list, mark(k, p, m) { const a = list.find((x) => x.key === k); if (a) { a.pending = p; a.msg = m || ''; } }, dismiss() {}, subscribe: () => () => {} },
-            wm: { isOpen: (id) => id === 'away', open() {}, close() {}, subscribe: () => () => {} } };
+            /* the alert line is pressed first with no card up (while the card stands no line stands beside it: widgets/alerts.js), then the card */
+            wm: { up: false, isOpen(id) { return id === 'away' && this.up; }, open() {}, close() {}, subscribe: () => () => {} } };
           const out = {}, threw = [];
           window.addEventListener('unhandledrejection', (e) => threw.push(String((e.reason && e.reason.stack) || e.reason)));
           const click = { type: 'click' };
           /* the alert */
           const el = document.createElement('div'); document.body.appendChild(el);
           el.innerHTML = AL.renderAlerts(ctx); AL.renderAlerts.patch(el, ctx);
+          /* the lines: the ended one, never the away one (that is the card's) */
+          out.lines = Array.from(el.querySelectorAll('.hw-alert-text'), (x) => x.textContent);
           const go = () => el.querySelector('[data-hs-act="alert-do"]');
           await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
           out.alert = [go().textContent, el.querySelector('.hw-alert-text').textContent, sent.length];
           await AL.renderAlerts.act(ctx, el, 'alert-do', click, go());
           out.alertSent = sent.splice(0);
           /* the return card */
+          ctx.wm.up = true;
+          /* while the card stands, no line stands beside it (Tyler 2026-12-07: three toasts beside the card) */
+          AL.renderAlerts.patch(el, ctx);
+          out.beside = el.querySelectorAll('.hw-alert-text').length;
           const body = document.createElement('div'); document.body.appendChild(body);
           body.innerHTML = AW.renderAway(ctx); AW.renderAway.patch(body, ctx);
           const ago = () => body.querySelector('.haway-hero [data-hs-act="away-go"]');
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-hero .haway-msg').textContent, sent.length];
+          out.away = [ago().getAttribute('data-go'), ago().textContent, body.querySelector('.haway-lead-msg').textContent, sent.length];   // the first hero's press is the card's one press: its question stands under it
           AW.renderAway.act(ctx, body, 'away-go', click, ago());
           await new Promise((ok) => setTimeout(ok, 50));
           out.awaySent = sent.splice(0);
@@ -650,7 +659,7 @@ async function checks(overrides, shots, opts = {}) {
           const carry = () => body.querySelector('[data-hs-act="away-carry"]');
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 50));
-          out.carry = [carry().textContent, body.querySelector('.haway-carry-msg').textContent, sent.slice()];
+          out.carry = [carry().textContent, body.querySelector('.haway-lead-msg').textContent, sent.slice()];
           AW.renderAway.act(ctx, body, 'away-carry', click, carry());
           await new Promise((ok) => setTimeout(ok, 80));
           out.carrySent = sent.splice(0);
@@ -692,6 +701,8 @@ async function checks(overrides, shots, opts = {}) {
         if (got.threw) fails.push('HARNESS CP-AWAY threw: ' + got.threw);
         else {
           const floor = HUNT_INDEX[FAR].band[0];
+          if (JSON.stringify(got.lines) !== JSON.stringify(['Bevis’s hunt has ended.'])) fails.push('CP-AWAY the alerts read ' + JSON.stringify(got.lines) + ': the ended line alone, the away line is the card\'s');
+          if (got.beside) fails.push('CP-AWAY ' + got.beside + ' line(s) stand beside the away card');
           if (got.alert[0] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.alert[1]) || got.alert[2] !== 0) fails.push('CP-AWAY the alert\'s Start again over a ground above the hero: ' + JSON.stringify(got.alert));
           if (JSON.stringify(got.alertSent.map((x) => x.split(':')[0])) !== '["restart"]') fails.push('CP-AWAY the answer to Start again sent ' + JSON.stringify(got.alertSent));
           if (got.away[0] !== 'again' || got.away[1] !== 'Enter anyway' || !/Levels under .*Press again to go$/.test(got.away[2]) || got.away[3] !== 0) fails.push('CP-AWAY the return card\'s Hunt again: ' + JSON.stringify(got.away));
@@ -841,6 +852,8 @@ const MUTANTS = [
   ['CP-GO the plan goes unasked', 'src/shell/windows/company-pane.js', 'if (!sc.pending && asksFirst(sc, undo ? null : planAskOf(cs, hunt))) {', 'if (false) {'],
   ['CP-GO the plan and Enter share one ask', 'src/shell/go-ask.js', "return ask ? { key: ask.key + ':plan',", 'return ask ? { key: ask.key,'],
   ['CP-AWAY Start again goes unasked', 'src/shell/widgets/alerts.js', 'if (asksFirst(asksOf(el), askOf(ctx, a), a.key)) {', 'if (false) {'],
+  ['CP-AWAY the lines stand beside the away card', 'src/shell/widgets/alerts.js', "  if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];\n", ''],
+  ['CP-AWAY the away line is a line in the alerts too', 'src/shell/widgets/alerts.js', ".filter((a) => a.kind !== 'away')", ''],
   ['CP-AWAY the return card\'s Hunt again goes unasked', 'src/shell/windows/away.js', 'if (againAsked(ctx, a)) renderAway.patch(body, ctx); else restart(ctx, body, a);', 'restart(ctx, body, a);'],
   ['CP-AWAY Carry on goes unasked', 'src/shell/carry-on.js', '  if (ask && !askStands(s, ask.key)) {', '  if (false) {'],
   ['CP-AWAY Equip upgrades goes unasked', 'src/shell/windows/away.js', 'if (asksFirst(st, regearAsk(ctx, slots))) {', 'if (false) {'],

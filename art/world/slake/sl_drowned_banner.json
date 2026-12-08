@@ -1,0 +1,35 @@
+{
+  "id": "sl_drowned_banner",
+  "class": "decal",
+  "style": "s1",
+  "material": "native",
+  "source": "sl_drowned_banner.png",
+  "frame": [
+    50,
+    50
+  ],
+  "anchor_px": [
+    25,
+    49
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "72dd9bb6-a8cb-4a08-a143-440a16a64249",
+    "name": "S1 sl_drowned_banner (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object 72dd9bb6-a8cb-4a08-a143-440a16a64249 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

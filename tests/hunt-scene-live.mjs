@@ -7,7 +7,7 @@
 //   node tests/hunt-scene-live.mjs --mutate   every planted defect must turn its rule RED
 //   node tests/hunt-scene-live.mjs --mutate --only LV-22   just the mutants whose name holds that text
 //
-// mutant-anchors: src/hunt-view/hud-ledger.js src/shell/hud-predict.js src/shell/widgets/boss-bar.js src/session/character-session.js src/session/hunt-poll.js src/session/live-link.js src/session/config.js src/session/hunt-sections.js src/shell/widgets/vitals-hub.js src/shell/widgets/party-panel.js src/session/character-sections.js src/hunt-view/scene.js src/hunt-view/timeline.js src/hunt-view/live-engine.js src/core/combat-sim.js
+// mutant-anchors: src/hunt-view/hud-ledger.js src/shell/hud-predict.js src/shell/widgets/boss-bar.js src/session/character-session.js src/session/hunt-poll.js src/session/live-link.js src/session/config.js src/session/hunt-sections.js src/shell/widgets/vitals-hub.js src/shell/widgets/party-panel.js src/session/character-sections.js src/hunt-view/scene.js src/hunt-view/live-scene.js src/hunt-view/timeline.js src/hunt-view/live-engine.js src/core/combat-sim.js
 // mutant-writes-tree: no — mutants are planted into a temp copy of src/
 //
 // The REAL CharacterSession, timeline, live engine and scene over a scripted
@@ -2217,7 +2217,7 @@ const MUTANTS = [
     '        dead.set(u, onScreen && standing.has(u) ? t : t - SCENE_TIMING.corpseMs);', '        dead.set(u, t);', /^LV-23/],
   ['the last frame never goes stale (LV-23)', 'src/hunt-view/scene.js',
     'const onScreen = drawnAt !== null && t - drawnAt <= SCENE_TIMING.staleMs;', 'const onScreen = true;', /^LV-23/],
-  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
+  ['each World pane makes its own live scene (LV-18)', 'src/hunt-view/live-scene.js', '  if (had && had.key === o.key) return had.scene;\n', '', /^LV-18/],
   ['a second kill of a corpse plays its fall again (LV-19)', 'src/hunt-view/scene.js', '        if (falls && dead.has(ev.t)) return true;\n', '', /^LV-19/],
   ['a corpse turns to face what it last swung at (LV-19)', 'src/hunt-view/scene.js', '          corpse = hook.fallAt(id, age, fell);\n', '          corpse = hook.fallAt(id, age, { dir, diag, hx, hy });\n', /^LV-19/],
   ['a corpse lies where the timeline puts it now (LV-24, Andy a16)', 'src/hunt-view/scene.js', '          ({ x, y } = fell);\n', '', /^LV-24/],

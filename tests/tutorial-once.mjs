@@ -156,7 +156,7 @@ export async function rules(base) {
       { slot: 2, name: 'Wrenna', open: true, hunting: false, joins: null }, { slot: 3, name: 'Corvin', open: true, hunting: false, joins: null }];
     const at = (joins, names) => ({ charLevel: 7, self: 1, huntId: null, read: new Set(), roster: roster(joins), partyNames: names, inParty: names.length >= 2 });
     const card = T.currentCard(at(null, []), party), said = card ? T.cardFor(card, at(null, [])) : null;
-    if (!said || !/Brannoc/.test(said.text) || !(said.hooks || []).includes('.char-tab[data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
+    if (!said || !/Bring all/.test(said.text) || !(said.hooks || []).includes('[data-hs-win="hunts"] [data-hs-act="bring"][data-slot="0"]')) fails.push('TO-9 a recruit\'s Hunt together, the first hero out hunting, reads ' + JSON.stringify(said));
     const later = T.currentCard(at(1, ['Tilda', 'Wrenna']), party), laterSaid = later ? T.cardFor(later, at(1, ['Tilda', 'Wrenna'])) : null;
     if (!laterSaid || !/Corvin/.test(laterSaid.text)) fails.push('TO-9 with the first hero planned in, the card reads ' + JSON.stringify(laterSaid) + ', want Corvin');
     if (T.currentCard(at(1, ['Tilda', 'Wrenna', 'Corvin']), party)) fails.push('TO-9 every hero gathered, the card still asks');

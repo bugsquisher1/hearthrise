@@ -1,0 +1,8 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, an old brick sewer under a mill town, wet stone and dark water, high top-down view, single color black outline, light from the upper left, no painted shadow, muted damp brick, moss and rust colours, transparent background, nothing else appears in the frame",
+  "groups": {
+   "d7-sewer-a": { "slots": 16, "styles": ["../../world/sewer/barrels.png","../../world/sewer/rat_nest.png","../../world/sewer/drowned_lantern.png"], "items": {
+      "sw_ratcatcher_bedroll": "a ratcatcher's rolled out straw bedroll on the stone floor with a tin cup beside it",
+      "sw_rat_traps": "three wooden spring rat traps lying in a row",
+      "sw_rat_cage": "a small iron wire cage with a dead rat in it",
+      "sw_sluice_wheel": "a rusty iron sluice gate wheel on a short post",
+      "sw_flusher_shovel": "a long handled iron sewer shovel and a mud rake leaning crossed" } } } }

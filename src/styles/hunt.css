@@ -65,6 +65,22 @@
 /* ...and what the hunt froze beside it (a tier, a scaled Level, the Risk and its depth) is a status in the body face, never the name's capitals */
 .ht-mark { font-family: var(--f-ui); font-size: var(--t-micro); letter-spacing: 0; color: var(--ink-2); font-variant-numeric: lining-nums tabular-nums; }
 .ht-clock, .ht-fee { font-variant-numeric: lining-nums tabular-nums; color: var(--ink-2); font-size: var(--t-micro); white-space: nowrap; padding-right: 6px; margin-right: 2px; border-right: 2px solid var(--steel-sep); }
+/* THE SEATS TO COME (party-panel.js recruitRows): dim until the Level, then lit */
+.hp-recruits { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
+.hp-recruits[hidden] { display: none; }
+.hp-recruit { display: flex; align-items: center; gap: 6px; font-size: var(--t-micro); color: var(--ink-2); opacity: .7; }
+.hp-recruit .hp-portrait { width: 16px; height: 16px; border: 1px dashed var(--steel-sep); }
+.hp-recruit.is-ready { opacity: 1; color: var(--gold-2); }
+/* THE FIRST MINUTE (hunt-topbar.js): the held task in one line, and the ground's steps to its end as pips with the end marked */
+.ht-task { font-size: var(--t-micro); color: var(--ink); white-space: nowrap; font-variant-numeric: lining-nums tabular-nums; }
+.ht-steps { display: inline-flex; align-items: center; gap: 4px; }
+.ht-steps[hidden] { display: none; }
+.ht-pips { display: inline-flex; gap: 2px; }
+.ht-pips > i { display: block; width: 8px; height: 8px; background: var(--steel-sep); }
+.ht-pips > i.is-on { background: var(--gold); }
+.ht-pips > i > b { display: block; height: 100%; background: var(--gold-2); }
+.ht-steps:has(.ht-pips > i:nth-child(9)) .ht-pips > i { width: 4px; }
+.ht-end { font-size: var(--t-micro); color: var(--gold-2); white-space: nowrap; }
 /* A training session's hour fee follows its time left (hunt-topbar.js): the rule before the buttons moves to the fee. */
 .ht-bar:has(.ht-fee:not([hidden])) .ht-clock { padding-right: 0; margin-right: 0; border-right: 0; }
 .ht-bar .hh-intent-msg { max-width: none; flex-basis: 100%; }
@@ -96,7 +112,13 @@
 .hp-line.is-sub { gap: 0 8px; margin-top: -2px; flex-wrap: wrap; }
 /* WHAT A SEAT IS DOING READS WHOLE (QA pass 9: "Melee (sh... Eat...", "Hea... Left the h..." beside Remove in the 170 px column): the role and
    Remove keep their line, the state takes its own under them and wraps there */
-.hp-state { color: var(--gold-2); order: 1; flex: 1 0 100%; }
+.hp-state { color: var(--ink-2); order: 1; flex: 1 0 100%; }
+/* THE BARS LEAD (Tyler 2026-12-06): a seat's health and mana read at a glance, taller than the HUD's other gauges, their numbers at the
+   supporting size; the role, Level and state words stay the quiet micro size around them. */
+.hp-main > .hh-gauge { height: 22px; }
+.hp-main > .hh-gauge > .hh-gauge-text { line-height: 22px; font-size: var(--t-small); }
+.hp-main > .hh-gauge.is-mana { height: 16px; }
+.hp-main > .hh-gauge.is-mana > .hh-gauge-text { line-height: 16px; font-size: var(--t-micro); }
 .hp-lead { display: none; color: var(--gold); }
 .hp-lead.is-on { display: inline-flex; }
 .hp-lead .hs-glyph { width: 14px; height: 14px; }
@@ -140,7 +162,8 @@
 .is-tight .hp-line.is-sub { display: contents; }
 .is-tight .hp-role { display: none; }
 .is-tight .hp-kick { grid-area: 1 / 2; min-height: 0; margin: -9px 0; padding: 8px 0; line-height: 17px; }
-.is-tight .hp-main > .hh-gauge { grid-area: 2 / 1 / 3 / 3; }
+.is-tight .hp-main > .hh-gauge { grid-area: 2 / 1 / 3 / 3; height: 18px; }
+.is-tight .hp-main > .hh-gauge > .hh-gauge-text { line-height: 18px; font-size: var(--t-micro); }
 .is-tight .hp-main > .hh-gauge.is-mana { grid-area: 3 / 1 / 4 / 3; }
 .is-tight .hp-state { grid-area: 2 / 1 / 3 / 3; justify-self: end; z-index: 1; padding: 0 6px; line-height: 18px; color: var(--ink); font-weight: 700; font-size-adjust: var(--f-ui-aspect); white-space: nowrap; paint-order: stroke fill; -webkit-text-stroke: 3px var(--bg-0); }
 .is-tight :is(.hp-turn, .hp-stats) { grid-column: 1 / 3; }
@@ -169,6 +192,19 @@
 .ha-analyzer.is-ended .ha-ended { display: block; color: var(--gold-2); }
 .ha-main { display: flex; flex-direction: column; min-height: 0; }
 .ha-clocks { display: flex; justify-content: space-around; margin-bottom: 6px; text-align: center; }
+/* THE HERO LINE (analyzer.js HERO_HTML, Tyler 2026-12-06): XP and profit an hour, the panel's one large figure pair; everything under
+   it is the body size or smaller, and its Session sections start folded. No box of its own: a steel rule parts it from the clocks. */
+.ha-hero { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; margin: 0 0 8px; padding-bottom: 8px; border-bottom: 2px solid var(--steel-sep); }
+.ha-big { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.ha-big b { font-size: var(--t-num); line-height: 1.05; color: var(--gold-2); font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.ha-big b.is-loss { color: var(--red); }
+.ha-big small { font-family: var(--f-label); font-size: var(--t-micro); color: var(--ink-3); letter-spacing: .04em; white-space: nowrap; }
+.ha-hero-note { grid-column: 1 / -1; margin: 4px 0 0; font-size: var(--t-micro); color: var(--ink-3); text-align: center; }
+.ha-hero-note:empty { display: none; }
+.ha-analyzer.is-training .ha-hero { display: none; }
+/* the clocks under it: one quiet line, label beside its number */
+.ha-hero ~ .ha-clocks { font-size: var(--t-micro); color: var(--ink-2); }
+.ha-hero ~ .ha-clocks small { display: inline; margin-right: 6px; }
 /* Where the hero goes after this hunt: one quiet line, gone when there is nothing to say. */
 .ha-then { margin: 0 0 6px; font-size: var(--t-micro); line-height: 1.35; color: var(--ink-2); text-align: center; }
 .ha-then:empty { display: none; }
@@ -255,7 +291,8 @@
 .hb-count { z-index: 2; bottom: 3px; right: 4px; color: var(--ink); font-size: var(--t-small); }   /* over a cooling veil (QA pass 7: the seconds hid "2+") */
 .hb-warn { display: none; position: absolute; top: 3px; right: 5px; font-size: var(--t-small); line-height: 1; color: var(--gold-2); paint-order: stroke; -webkit-text-stroke: 3px var(--bg-0); }
 .hb-slot.is-blocked .hb-warn { display: block; }
-/* An empty well is a dark hole with a gold "+": a pixel cross (2 px strokes, the x2 grid), brighter under the pointer. */
+/* An empty well is a quiet dark hole (Tyler's bar ruling, lane/ux-reveal): its gold '+', a pixel cross (2 px strokes, the x2 grid), shows
+   softly only on the NEXT empty slot (.is-next, action-bar.js) and fully on any empty slot under the pointer or the focus. */
 .hb-plus { display: none; position: relative; width: 18px; height: 18px; }
 .hb-plus::before, .hb-plus::after { content: ''; position: absolute; background: var(--gold-3); }
 .hb-plus::before { left: 8px; top: 0; width: 2px; height: 18px; }
@@ -263,6 +300,10 @@
 .hb-slot.is-empty { background: var(--bg-1); }
 .hb-slot.is-empty .hb-plus { display: block; }
 .hb-slot.is-empty .hb-n { opacity: .6; }
+.hb-bar .hb-slot.is-empty .hb-plus { opacity: 0; }
+.hb-bar .hb-slot.is-empty.is-next .hb-plus { opacity: .5; }
+.hb-bar .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus { opacity: 1; }
+.hb-bar .hb-slot.is-empty .hb-n { opacity: .35; }
 .hb-slot.is-empty:hover { background: var(--bg-2); }
 .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::before, .hb-slot.is-empty:is(:hover, :focus-visible) .hb-plus::after { background: var(--gold-2); }
 .hb-slot.is-off .hb-slot-ico { opacity: .35; }
@@ -913,6 +954,8 @@ label.st-line { cursor: pointer; }
   /* (QA pass 8: in a flex box the mark's leading space collapsed, "The SewerRisk Careful": a margin keeps the gap) */
   .ht-ground .ht-mark { flex: none; white-space: nowrap; margin-left: .35em; }
   .ht-ground > .ht-mark { margin-left: 0; }
+  /* THE FIRST MINUTE'S STEPS are a wide bar's (PH-37 at 844x390: their 76 px cut "Meadowbrook Thicket" and its Risk and depth) */
+  .ht-bar > .ht-steps { display: none; }
   .ht-bar:has(.ht-leaving:not([hidden])) .is-leave { display: none; }
   /* Thumb-sized: the bar's buttons, the analyzer's tabs and its close (QA 10-24: 30 px). */
   .ha-tab, .ht-bar .hh-tool { min-height: 40px; }
@@ -942,13 +985,20 @@ label.st-line { cursor: pointer; }
   .is-folded > .ha-analyzer > .hh-panel-body { display: none; }
   .ha-analyzer .ha-tab { padding: 0 4px; }
   .ha-close { display: grid; grid-area: 1 / 3; width: var(--tap); height: var(--tap); }
-  .ha-clocks { grid-area: 2 / 1 / 3 / 2; justify-content: flex-start; margin: 0; }
+  .ha-clocks { grid-area: 3 / 1 / 4 / -1; justify-self: end; justify-content: flex-start; margin: 0; z-index: 1; }
   /* The whole row, its words at the right end: spanning the fold's and the close's columns alone, its 125 px widened both and took it out of the tabs. */
   .ha-analyzer .ha-scope { grid-area: 2 / 1 / 3 / -1; justify-self: end; margin-bottom: 0; }
   /* A hero with no party: no row for the switch, and the Session tab's first head does not say Session again. The numbers get both. */
   .ha-analyzer.is-alone .ha-scope { display: none; }
   .ha-sec[data-sec="totals"] { border-top: 0; }
-  .ha-sec[data-sec="totals"] > .ha-sec-head { display: none; }
+  /* the hero line takes the clocks' row on a phone, smaller; the premium Next level in moves beside the plan */
+  .ha-analyzer .ha-hero { grid-area: 2 / 1 / 3 / 2; margin: 0; padding: 0; border: 0; gap: 0 10px; justify-content: start; grid-template-columns: auto auto auto; }
+  .ha-big { flex-direction: row; align-items: baseline; gap: 4px; }
+  .ha-analyzer .ha-hero, .ha-analyzer .ha-hero * { line-height: round(var(--t-micro) * 1.1, 1px); }
+  .ha-big b { font-size: var(--t-lead); }
+  /* alone (no switch in that row) Next level in shares the hero line's row, so the numbers keep their room (PH-26) */
+  .ha-analyzer.is-alone .ha-clocks { grid-area: 2 / 1 / 3 / -1; }
+  .ha-hero-note { grid-column: auto; margin: 0; align-self: center; }
   .ha-analyzer .ha-wait, .ha-analyzer .ha-ended { grid-area: 3 / 1 / 4 / -1; }
   /* the plan shares that row: it is said only while the hunt runs, the other two only before and after */
   .ha-analyzer .ha-then { grid-area: 3 / 1 / 4 / -1; margin: 0; text-align: left; }

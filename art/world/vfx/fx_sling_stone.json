@@ -1,0 +1,31 @@
+{
+  "id": "fx_sling_stone",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-vfx-2026-12-06.mjs",
+  "material": "light",
+  "source": "fx_sling_stone.png",
+  "frame": [
+    14,
+    13
+  ],
+  "anchor_px": [
+    7,
+    6
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": true,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "A thrown shot, flown from the thrower to its target (hunt-vfx.js PROJECTILE). PixelLab picks sling_stone (art/world-src/gen-2026-12-05/d3/picks.json), imported by tools/world-art/import-vfx-2026-12-06.mjs."
+}

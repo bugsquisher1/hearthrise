@@ -1,0 +1,219 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d3b-proj": {
+   "styles": [
+    "iron_bolts",
+    "styles/p-litter.png",
+    "styles/ab-power_strike.png"
+   ],
+   "description": "a single small thrown projectile sprite for a top-down pixel art game, drawn flying from lower left to upper right, 32 px, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "items": {
+    "bone_dart": "a short sharpened bone dart with a ragged feather tail, flying",
+    "sling_stone": "a small smooth river pebble flying, one short pale motion streak behind it",
+    "thrown_hatchet": "a small crude iron hatchet spinning end over end",
+    "fire_pot": "a small clay pot with a burning rag fuse, trailing a little smoke",
+    "throwing_knife": "a thin iron throwing knife with a wrapped handle, flying point first",
+    "rusty_javelin": "a long thin iron-tipped javelin with a rusty head, flying",
+    "thrown_spear_kobold": "a short crude wooden throwing spear with a chipped stone point and a bound grip, flying"
+   }
+  },
+  "d3b-hit-a": {
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "description": "a single small combat effect frame for a top-down pixel art game, bold simple shapes, few colours, no character, no weapon, transparent background, nothing else appears in the frame",
+   "items": {
+    "hit_physical_f1": "frame 1 of 3, a small tight bright core just starting: a white and pale yellow star-shaped impact flash",
+    "hit_physical_f2": "frame 2 of 3, the burst at its widest and brightest: a white and pale yellow star-shaped impact flash",
+    "hit_physical_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a white and pale yellow star-shaped impact flash",
+    "hit_fire_f1": "frame 1 of 3, a small tight bright core just starting: an orange and yellow burst of fire sparks",
+    "hit_fire_f2": "frame 2 of 3, the burst at its widest and brightest: an orange and yellow burst of fire sparks",
+    "hit_fire_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: an orange and yellow burst of fire sparks",
+    "hit_frost_f1": "frame 1 of 3, a small tight bright core just starting: a pale blue and white burst of ice shards",
+    "hit_frost_f2": "frame 2 of 3, the burst at its widest and brightest: a pale blue and white burst of ice shards",
+    "hit_frost_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a pale blue and white burst of ice shards",
+    "hit_poison_f1": "frame 1 of 3, a small tight bright core just starting: a sickly green splash of droplets",
+    "hit_poison_f2": "frame 2 of 3, the burst at its widest and brightest: a sickly green splash of droplets",
+    "hit_poison_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a sickly green splash of droplets"
+   }
+  },
+  "d3b-hit-b": {
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/ab-rend.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "description": "a single small combat effect frame for a top-down pixel art game, bold simple shapes, few colours, no character, no weapon, transparent background, nothing else appears in the frame",
+   "items": {
+    "hit_holy_f1": "frame 1 of 3, a small tight bright core just starting: a gold and white cross-shaped burst of light rays",
+    "hit_holy_f2": "frame 2 of 3, the burst at its widest and brightest: a gold and white cross-shaped burst of light rays",
+    "hit_holy_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a gold and white cross-shaped burst of light rays",
+    "hit_arcane_f1": "frame 1 of 3, a small tight bright core just starting: a violet and pink ring of small rune sparks",
+    "hit_arcane_f2": "frame 2 of 3, the burst at its widest and brightest: a violet and pink ring of small rune sparks",
+    "hit_arcane_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a violet and pink ring of small rune sparks",
+    "hit_water_f1": "frame 1 of 3, a small tight bright core just starting: a blue water splash with round droplets",
+    "hit_water_f2": "frame 2 of 3, the burst at its widest and brightest: a blue water splash with round droplets",
+    "hit_water_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a blue water splash with round droplets",
+    "hit_crit_f1": "frame 1 of 3, a small tight bright core just starting: a large white and red jagged impact flash with heavy rays",
+    "hit_crit_f2": "frame 2 of 3, the burst at its widest and brightest: a large white and red jagged impact flash with heavy rays",
+    "hit_crit_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a large white and red jagged impact flash with heavy rays"
+   }
+  },
+  "d3b-death-a": {
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/p-litter.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "description": "a single death burst effect frame for a top-down pixel art game, 48 px, no creature, transparent background, nothing else appears in the frame",
+   "items": {
+    "death_dust_f1": "frame 1 of 3, a small tight bright core just starting: a round puff of grey-brown dust with small pebbles",
+    "death_dust_f2": "frame 2 of 3, the burst at its widest and brightest: a round puff of grey-brown dust with small pebbles",
+    "death_dust_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a round puff of grey-brown dust with small pebbles",
+    "death_bones_f1": "frame 1 of 3, a small tight bright core just starting: small white bones and a skull flying outward with grey dust",
+    "death_bones_f2": "frame 2 of 3, the burst at its widest and brightest: small white bones and a skull flying outward with grey dust",
+    "death_bones_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: small white bones and a skull flying outward with grey dust",
+    "death_slime_f1": "frame 1 of 3, a small tight bright core just starting: a flat green slime splat with droplets",
+    "death_slime_f2": "frame 2 of 3, the burst at its widest and brightest: a flat green slime splat with droplets",
+    "death_slime_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: a flat green slime splat with droplets",
+    "death_ember_f1": "frame 1 of 3, a small tight bright core just starting: orange embers and dark smoke curls",
+    "death_ember_f2": "frame 2 of 3, the burst at its widest and brightest: orange embers and dark smoke curls",
+    "death_ember_f3": "frame 3 of 3, the burst breaking up and fading into a few scattered specks: orange embers and dark smoke curls"
+   }
+  },
+  "d3b-death-b": {
+   "styles": [
+    "styles/ab-power_strike.png",
+    "styles/p-litter.png",
+    "styles/ab-spring_tide.png"
+   ],
+   "description": "a single death burst effect for a top-down pixel art game, 48 px, a creature has just vanished leaving this burst, no creature, transparent background, nothing else appears in the frame",
+   "items": {
+    "death_feathers": "a burst of brown and grey feathers drifting outward",
+    "death_splinters": "a burst of wood splinters and green leaves",
+    "death_fur": "a puff of grey rat fur tufts and dust",
+    "death_wisp_f1": "frame 1 of 3, a pale blue-white ghost wisp just rising from a ring of mist",
+    "death_wisp_f2": "frame 2 of 3, a pale blue-white ghost wisp half risen, the mist ring widening",
+    "death_wisp_f3": "frame 3 of 3, a few pale blue-white specks fading where a ghost wisp vanished",
+    "death_scales": "a burst of small dark green scales and dust",
+    "death_ooze": "a dark purple ooze splat with droplets"
+   }
+  },
+  "d3b-ford-a": {
+   "slots": 16,
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-log.png",
+    "styles/p-litter.png"
+   ],
+   "items": {
+    "hf_hask_campfire": "a dead bandit campfire ring of stones with a spit and a dropped bowl",
+    "hf_toll_chest": "a smashed iron-banded toll chest, a few copper coins left in the mud",
+    "hf_ox_yoke": "a broken wooden ox yoke lying in mud",
+    "hf_hask_stake": "a sharpened stake with a red rag tied on it, a bandit warning mark"
+   }
+  },
+  "d3b-ford-b": {
+   "slots": 16,
+   "styles": [
+    "styles/p-toll.png",
+    "styles/p-log.png",
+    "styles/p-reeds.png"
+   ],
+   "items": {
+    "hf_barrel_raft": "two lashed barrels and a plank washed up on the bank",
+    "hf_sunk_cart": "a cart half sunk at the water edge, only the back and one wheel showing",
+    "hf_rope_post": "a leaning ferry rope post with a frayed cut rope",
+    "hf_bandit_tent": "a small torn red and black bandit lean-to tent"
+   }
+  },
+  "d3b-muster-a": {
+   "slots": 16,
+   "styles": [
+    "styles/p-step.png",
+    "styles/p-litter.png",
+    "styles/p-toll.png"
+   ],
+   "items": {
+    "mb_helm_on_spear": "a dented old iron helm on top of a spear stuck in the ground",
+    "mb_grave_torque": "a green bronze neck torque lying on a flat grave stone",
+    "mb_horn_on_post": "an old war horn hanging from a short carved grave post",
+    "mb_dug_grave": "a freshly dug-open grave hole with a dropped shovel and old cloth"
+   }
+  },
+  "d3b-muster-b": {
+   "slots": 16,
+   "styles": [
+    "styles/p-step.png",
+    "styles/p-litter.png",
+    "styles/p-log.png"
+   ],
+   "items": {
+    "mb_banner_rags": "a rotted muster banner on a broken pole, faded blue and grey",
+    "mb_spear_rack": "a fallen rack of old spears half buried in grass",
+    "mb_candle_stone": "a low grave stone with three burnt-down candles",
+    "mb_shield_wall": "three rotted round shields set in a row in the ground"
+   }
+  },
+  "d3b-sewer-a": {
+   "slots": 16,
+   "styles": [
+    "styles/p-litter.png",
+    "styles/p-step.png",
+    "styles/p-log.png"
+   ],
+   "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grimy colours, transparent background, nothing else appears in the frame",
+   "items": {
+    "sw_broken_pipe": "a broken clay sewer pipe section leaking green water",
+    "sw_rat_nest": "a rat nest of rags, straw and a chewed boot",
+    "sw_lost_lantern": "a dropped tin lantern with a cracked glass lying in muck",
+    "sw_crate_slime": "a rotten crate covered in green slime and mushrooms"
+   }
+  },
+  "d3b-sewer-b": {
+   "slots": 16,
+   "styles": [
+    "styles/p-litter.png",
+    "styles/p-step.png",
+    "styles/p-log.png"
+   ],
+   "description": "a single small map prop for a top-down pixel art game ground, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grimy colours, transparent background, nothing else appears in the frame",
+   "items": {
+    "sw_chain_hook": "a rusted chain with a hook lying coiled on stones",
+    "sw_sack_pile": "a pile of wet torn grain sacks",
+    "sw_ladder_broken": "a broken wooden ladder lying flat, rungs snapped",
+    "sw_sludge_puddle": "a puddle of dark green sludge with bubbles"
+   }
+  },
+  "d3b-glade-a": {
+   "slots": 16,
+   "styles": [
+    "styles/p-fern.png",
+    "styles/p-step.png",
+    "styles/p-reeds.png"
+   ],
+   "items": {
+    "gl_rune_stone": "a short mossy stone with a glowing pale green carved rune",
+    "gl_split_stone": "a large mossy boulder split in two, ferns growing in the crack",
+    "gl_stone_path": "three flat mossy stepping stones in a short curve",
+    "gl_cairn_flowers": "a small mossy cairn with a ring of pale blue flowers"
+   }
+  },
+  "d3b-crops": {
+   "styles": [
+    "carrot",
+    "turnip",
+    "wheat",
+    "pumpkin"
+   ],
+   "description": "a single game item icon, 32 px pixel art, dark 1 px outline, lit from the upper left, transparent background, nothing else appears in the frame",
+   "items": {
+    "carrot_ripe": "a ripe carrot growing in a small patch of dark tilled soil seen from above, a tall bushy tuft of feathery green fronds, the wide orange top of the carrot showing at the soil line, bright orange not red, no round bulb",
+    "carrot_ripe_b": "a ripe carrot half pulled from a small patch of dark tilled soil, a long pointed bright orange carrot root with feathery green fronds, the tip still in the soil"
+   }
+  }
+ }
+}

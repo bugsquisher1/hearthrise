@@ -347,7 +347,8 @@ function startApp(win) {
         if (a !== account) return false;
         roster = read;
         rosterSlots = read.filter((r) => r.exists).map((r) => r.slot);
-        return play(slot, rosterSlots);
+        /* THE FIRST MINUTE (first-hunt.js): the hero just made opens in the Mill Cellar, fighting, its rat task taken */
+        return play(slot, rosterSlots, true);
       },
       back: () => showCharacters(),
     });
@@ -355,7 +356,7 @@ function startApp(win) {
 
   /* Play one hero, then open `others` beside it (a press: every hero the roster holds; a reload: the ones the tab had
      open). False when it could not open. */
-  async function play(slot, others = rosterSlots) {
+  async function play(slot, others = rosterSlots, first = false) {
     const a = account;
     const r = await a.open(slot);
     if (!r.ok) {
@@ -367,6 +368,9 @@ function startApp(win) {
     }
     if (a !== account) return false;
     a.view(slot);
+    /* a refusal leaves the hero in town with the coach, as any refused press does; a call with no answer stops waiting (first-hunt.js FIRST_WAIT_MS) */
+    if (first) await G.firstHuntWithin(a, r.session, (f, ms) => win.setTimeout(f, ms));
+    if (a !== account) return false;
     const next = new Set(others);
     soon = next;
     await showGame();
@@ -460,6 +464,18 @@ function startApp(win) {
   /* A phone's tab may never run again once hidden, and a closed one goes now: what "While you were away" reads and any residue still in its debounce are written on the way out (alerts.js leaving). */
   doc.addEventListener('visibilitychange', () => { if (alerts && doc.hidden) alerts.leaving({ hidden: true }); });
   win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });
+  /* THE TAB LEFT OPEN (Tyler 2026-12-07: "I clicked back to the browser that was running my game... I don't know where to look"): the window's
+     focus gone with the page still showing is the player looking elsewhere, its focus back the return (alerts.js attend: a hunt that ended
+     meanwhile is the one card, as after a closed tab). Display only. */
+  let lookedAway = false;
+  win.addEventListener('blur', () => { if (!alerts) return; lookedAway = true; alerts.attend(false); });
+  /* ...back: every open hero read afresh first (one hr_load each: the heroes not on screen stream nothing), so the card tells the server's now */
+  win.addEventListener('focus', () => {
+    if (!alerts || !account || !lookedAway) return;
+    lookedAway = false;
+    const a = alerts;
+    Promise.all(account.characters().map((cs) => cs.load(null).catch(() => false))).then(() => { if (alerts === a) a.attend(true); });
+  });
 
   auth.onChange((ev) => {
     if (ev === 'recovery') showAuth('set-password');

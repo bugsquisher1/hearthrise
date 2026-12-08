@@ -46,6 +46,58 @@ export const AWAY_TEXT = Object.freeze({
   work_change: 'Stop or change it',
   /* THE WHILE YOU WERE AWAY CARD (src/shell/windows/away.js, UI audit 2026-11-18 #2): its head, each hero's labels and the line under the figures. */
   card_gone: 'Away {time}',
+  /* THE RESULTS SCREEN (src/shell/away-party.js; Tyler 2026-12-07). WHAT ENDED, said once: one hero by {name}, two or more as the party, by the
+     reason their hunts share (the server's end reason); hunts that ended for different reasons read as back. */
+  lead_hunting_one: '{name} is still hunting',
+  lead_hunting_party: 'Your party is still hunting',
+  lead_stamina_one: '{name} ran out of stamina',
+  lead_stamina_party: 'Your party ran out of stamina',
+  lead_hours_one: '{name} hunted the full time',
+  lead_hours_party: 'Your party hunted the full time',
+  lead_died_one: '{name} died',
+  lead_died_party: 'Your heroes died',
+  lead_heals_out_one: '{name} ran out of food',
+  lead_heals_out_party: 'Your party ran out of food',
+  lead_ammo_out_one: '{name} ran out of ammo',
+  lead_ammo_out_party: 'Your party ran out of ammo',
+  lead_runes_out_one: '{name} ran out of runes',
+  lead_runes_out_party: 'Your party ran out of runes',
+  lead_gold_out_one: '{name} ran out of gold for supplies',
+  lead_gold_out_party: 'Your party ran out of gold for supplies',
+  lead_bag_full_one: '{name} filled the bag',
+  lead_bag_full_party: 'Your party filled their bags',
+  lead_outgrown_one: '{name} outgrew the ground',
+  lead_outgrown_party: 'Your party outgrew the ground',
+  lead_ended_one: "{name}'s hunt ended",
+  lead_ended_party: "Your party's hunts ended",
+  lead_back: 'Welcome back',
+  /* the table's heads and its total row */
+  col_hero: 'Hero',
+  col_level: 'Level',
+  col_gold: 'Gold',
+  col_party: 'Party',
+  /* CAN THEY HUNT NOW, AND FOR HOW LONG ({time} the server's stamina): still hunting, all out and resting, all able, some of each ({n} of {count}) */
+  next_hunting: 'Still hunting: {time} of stamina left',
+  next_rest: 'Out of stamina · Full again in {time}',
+  next_rest_now: 'Out of stamina · Full again soon',
+  next_ready: 'Ready to hunt: {time} of stamina',
+  next_some: '{n} of {count} heroes ready to hunt',
+  /* Tamsin's pay while away, once for the party: {tasks} the tasks she paid, {gold} the sum */
+  card_tally: 'Tally done: {tasks} · {gold}',
+  /* the one press while every hero is out of stamina: the card read, the heroes rest in town */
+  lead_rest: 'Rest',
+  /* THE PARTY'S LINES UNDER THE TOTALS (src/shell/away-party.js, lane/ux-first-screen-2, 8b.4). The store bill: {gold} what the store took for
+     supplies while the player was away, then the hero whose bill is a real share of its coins ({name}, {gold}). */
+  card_bill: 'Store supplies: {gold}',
+  card_bill_most: '{name} {gold}',
+  /* ONE Talent line for the party ({what}: the parts below, joined by a middle dot) and its press */
+  card_talent: 'Talents: {what}',
+  card_talent_auto: { one: 'spent as suggested for {count} hero', other: 'spent as suggested for {count} heroes' },
+  card_talent_auto_one: 'spent as suggested for {name}',
+  card_talent_left: { one: '{n} point to spend', other: '{n} points to spend' },
+  card_talent_open: 'Open Talents',
+  /* the fold the heroes' own blocks stand in once the card has a totals line */
+  card_details: 'Details',
   card_best: 'Best find',
   card_still: 'Still hunting',
   card_still_stamina: 'Still hunting, {time} of stamina left',
@@ -164,7 +216,6 @@ export const AWAY_TEXT = Object.freeze({
   line_hunt_on: 'The rest hunt on',
   line_all_home: 'All come home',
   line_mixed: 'Set hero by hero',
-  line_reading: 'Reading your plan…',
   carry_wore: 'Equipped {items}',
   carry_wear_refused: 'Gear unchanged',
   carry_task: 'Took Tamsin\'s task',

@@ -518,15 +518,24 @@ async function viewedArm(db, M) {
     const ctx = { account, character: cs0, peers: () => [cs0, cs1] };
     const own = S.ownPartyOf(ctx, cs0);
     if (JSON.stringify(own) !== '[0,1]' || S.againAllWords(own ? own.length : 0) !== 'Hunt again, both') bad.push('CO-VIEWED the end card reads ' + JSON.stringify(own) + ' / ' + S.againAllWords(own ? own.length : 0));
+    /* CO-MEMBER (playtest 2026-12-07, only the leader could choose): the member's own card has the same party press, and it goes from there */
+    const fromMember = S.ownPartyOf(ctx, cs1);
+    if (JSON.stringify(fromMember) !== '[0,1]') bad.push('CO-MEMBER the member card reads ' + JSON.stringify(fromMember));
+    /* CO-HOME (playtest 2026-12-07, Home moved one hero): Town or Home takes the account's other heroes in the party, never one out hunting */
+    const PM = await imp('src/app/party-move.js');
+    const hunting = (o) => { const h = HS.huntOf(o); return !!h && !h.ended; };
+    const walks = () => PM.partyMovers(cs0, [cs0, cs1], hunting).map((o) => o.slot).join();
+    if (walks() !== '1') bad.push('CO-HOME in town together, Home takes ' + JSON.stringify(walks()));
     const sc = { pending: false, msg: '' };
     const before = server.calls.length;
-    await S.againAll(ctx, cs0, sc, () => {}, own || [0, 1]);
+    await S.againAll(ctx, cs1, sc, () => {}, fromMember || [0, 1]);
     const sent = server.calls.slice(before).filter(([n]) => n === 'hr_carry_on');
     if (sent.length !== 1 || JSON.stringify(sent[0][1].p_slots) !== '[0,1]' || sent[0][1].p_gold !== 0 || Object.keys(sent[0][1]).sort().join() !== 'p_gold,p_idem,p_slots') bad.push('CO-VIEWED the press sent ' + JSON.stringify(sent));
     const h0 = HS.huntOf(cs0), h1 = HS.huntOf(cs1);
     if (!h0 || h0.ended || !h1 || h1.ended || h0.huntId !== CELLAR) bad.push('CO-VIEWED after the press the page shows ' + JSON.stringify([h0 && [h0.huntId, h0.ended], h1 && [h1.huntId, h1.ended]]) + ' (' + sc.msg + ')');
     if ((await openOf(db, A)).length !== 2) bad.push('CO-VIEWED the server holds ' + (await openOf(db, A)).length + ' open hunts, want 2');
     if (!/sent out/.test(sc.msg)) bad.push('CO-VIEWED the card says ' + JSON.stringify(sc.msg));
+    if (walks() !== '') bad.push('CO-HOME a hero out hunting was moved: ' + JSON.stringify(walks()));
     return bad;
   });
 }
@@ -1904,7 +1913,9 @@ async function worldRun(shots) {
     await q('update public.player_inventory set qty = 4 where user_id = $1 and item_id = $2', [uid, FOOD]);
     const p2 = await world.play({ account: 'carry', viewport: { width: 1440, height: 900 }, shots });
     if (await p2.page.$('[data-app="play"][data-slot="0"]')) await p2.page.click('[data-app="play"][data-slot="0"]');
-    const live = await p2.page.waitForSelector('[data-hs-win="away"] .haway-carry:not([hidden]) [data-hs-act="away-carry"]:not([disabled])', { timeout: 90000 }).then(() => true, () => false);
+    /* Carry on is the card's one press (Tyler 2026-12-07); its plan stands under Details, opened as a player reads it */
+    const live = await p2.page.waitForSelector('[data-hs-win="away"] .haway-lead-go[data-hs-act="away-carry"]:not([disabled])', { timeout: 90000 }).then(() => true, () => false);
+    await p2.page.evaluate(() => { const d = document.querySelector('[data-hs-win="away"] .haway-each'); if (d) d.open = true; });
     const shot = await p2.shot('return-card');
     const text = await p2.page.evaluate(() => document.querySelector('.haway-carry')?.innerText.replace(/\s+/g, ' ') || '');
     console.log('  return card: ' + text + (shot ? '  (' + shot + ')' : ''));

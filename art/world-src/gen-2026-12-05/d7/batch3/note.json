@@ -1,0 +1,51 @@
+{
+ "calls": {
+  "d7-thicket-a": {
+   "slots_n": 16,
+   "job": "44cd9478-6109-4acf-bf5b-3ac1f29dbf10",
+   "object": "329066f2-e020-42b1-b362-0061d23071f4",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "ids": [
+    "mb_woodcutter_axe_stump",
+    "mb_cut_log_pile",
+    "mb_hunter_snare",
+    "mb_mushroom_ring",
+    "mb_berry_bush"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1922,
+   "balance_after_submit": 1922,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  },
+  "d7-thicket-b": {
+   "slots_n": 16,
+   "job": "eabc10d1-d98d-44cf-b26b-6c1e82e23710",
+   "object": "a84b1c1a-4818-4578-b78f-7508c2a55d58",
+   "styles": [
+    "../../world/forest/mb_fern.png",
+    "../../world/forest/mb_flowers.png",
+    "../../world/forest/mb_fallen_log.png"
+   ],
+   "ids": [
+    "mb_mossy_boulder",
+    "mb_forager_basket",
+    "mb_old_campfire",
+    "mb_deer_bones",
+    "mb_bird_nest"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1922,
+   "balance_after_submit": 1922,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1902
+}

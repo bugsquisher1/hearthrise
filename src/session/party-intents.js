@@ -161,6 +161,22 @@ export async function inviteOwn(account, cs, otherSlot) {
 }
 
 /**
+ * BRING THE PARTY IN ONE PRESS (02-architecture 8b.4, lane/ux-party-moment): each of `slots` joins `cs`'s party, one server intent
+ * (hr_hunt_party_invite_own) after another, in order. The first refusal stops it and is the answer, with the names already seated
+ * counted in `joined`. No new server verb: every seat is the server's own answer to its own intent.
+ * @returns {Promise<{ok:boolean, error?:string, joined:number[]}>}
+ */
+export async function bringOwnHeroes(account, cs, slots) {
+  const joined = [];
+  for (const slot of Array.isArray(slots) ? slots : []) {
+    const r = await inviteOwn(account, cs, slot);
+    if (!r || !r.ok) return { ...(r || {}), ok: false, error: (r && r.error) || 'refused', joined };
+    joined.push(slot);
+  }
+  return { ok: joined.length > 0, joined, ...(joined.length ? {} : { error: 'bad_intent' }) };
+}
+
+/**
  * Invite the player a menu targets, by the SERVER's account id it carries (and its character slot when the
  * target names one: town and hunt peers do; a friend row does not, and the server picks). Works for a player
  * with no claimed name, whom no name can find (live v0.2.11).

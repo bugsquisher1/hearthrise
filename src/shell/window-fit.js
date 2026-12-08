@@ -7,7 +7,7 @@
 //   1. HEIGHT. A window is as tall as its content, up to the World less its margins, never taller. A docked window
 //      ends above the bottom bar (hud.js dockCap, so a window that grows never moves the bar) only while that leaves
 //      it DOCK_ROOM_PX or more; on a shorter World a window whose content needs more rises over the bar, which stays
-//      where it is, under it (window-manager.js overBar), unless the block that leads it stands above the bar (needOf). A row with `rise` (Hunt prep: its own bar sits at its foot) rises
+//      where it is, under it (window-manager.js overBar). A row with `rise` (Hunt prep: its own bar sits at its foot) rises
 //      whenever its content needs more, at any height. A floating window is held wholly inside the World.
 //   2. A STICKY FOOT TAKES ITS OWN ROOM. A foot that sticks to a scroll region's bottom (Enter, Save, Send) is measured
 //      out of that region's visible height, so the row it would lie on counts as cut.
@@ -48,8 +48,6 @@ const CUT_MIN_PX = 4;
    scrolling, and a phone's ground page keeps its room to read (tests/phone-touch.mjs PH-25). */
 const ROW_SHARE = 0.5;
 const READ_MIN_PX = 200;
-/* The room between a lead block and the foot under it, with the window's frame. */
-const LEAD_PAD_PX = 24;
 const FLOW_OUT = /sticky|absolute|fixed/;
 /* A part of the window (a pane, a box of the Tower's column, a page of the Book) is looked into, never a row (QA pass 11: the Tower at 1366x768, a
    pane among its hidden ones, was cut to its tabs, the Book at 1440x900 to its contents). */
@@ -76,7 +74,7 @@ export function fitDocked(layer, bars, gap, hunt = null) {
       /* what it needs: its height with no cap and no trims (the frame's own CSS still holds it inside the World) */
       clearTrims(w);
       if (w.style.maxHeight) w.style.maxHeight = '';
-      over = overBar(cap, needOf(w), rise);
+      over = overBar(cap, w.offsetHeight, rise);
     }
     const v = cap === null || over ? '' : cap + 'px';
     if (w.style.maxHeight !== v) w.style.maxHeight = v;
@@ -87,12 +85,6 @@ export function fitDocked(layer, bars, gap, hunt = null) {
   for (const w of layer.querySelectorAll('.hs-win.is-modal')) trimEnds(w);
 }
 
-/* What a docked window must show above the bar or rise over it: all of it, or where a block of it leads (data-hs-lead: the away card's Carry on, its one
-   gold press) down to that block over the sticky foot, the rest to scroll (QA pass 11, 1280x720: the card lay over the action bar in town). */
-function needOf(w) {
-  const lead = w.querySelector('[data-hs-lead]');
-  return lead && lead.offsetHeight ? lead.offsetTop + lead.offsetHeight + lead.parentElement.lastElementChild.offsetHeight + LEAD_PAD_PX : w.offsetHeight;
-}
 
 /* A docked window in a hunt: its own top (its CSS), or one gap under the lowest top bar whose column it crosses. */
 function clearTops(w, tops, gap) {

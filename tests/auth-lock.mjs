@@ -33,6 +33,7 @@ import { ROOT, UID, serve } from './_client-harness.mjs';
 import { isMain } from './_is-main.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { pressAccount } from './_bar.mjs';
 
 const KEY = 'hr-auth';
 const LOCK = 'lock:' + KEY;
@@ -184,7 +185,7 @@ async function checks(overrides) {
       await page.goto(base + '/play.html', { waitUntil: 'commit' });
       if (!(await roster(page))) fails.push('AL-5 no roster');
       else {
-        await page.click('[data-app="sign-out"]');
+        await pressAccount(page, 'sign-out');   // Sign out is the Menu's (8b.4, lane/ux-first-screen-2)
         const out = await page.waitForSelector('form[data-auth="sign-in"]', { timeout: 120000 }).then(() => true, () => false);
         if (!out) fails.push('AL-5 Sign out did not reach the sign-in screen');
         const left = await page.evaluate(() => Object.keys(localStorage).filter((k) => k === 'hr-auth' || k.startsWith('hr-auth-') || k.startsWith('sb-')));

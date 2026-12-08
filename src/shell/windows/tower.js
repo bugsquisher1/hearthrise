@@ -319,7 +319,7 @@ renderTower.act = function actTower(ctx, body, action, ev, el) {
   if (action === 'floor') { if (ev.type === 'change') { pick(sc, tw, el.value); repaint(); } return true; }
   if (actCatacomb(ctx, cs, sc, action, ev, el, repaint)) return true;
   /* When the hunt ends: the one select at both doors (its change); ONE hr_hunt_after_set, and the answer's section repaints it */
-  if (action === 'after') return actAfter(ctx, action, ev, el, (send) => runIntent(sc, repaint, send, t('away.saving'), () => '', cs));
+  if (action === 'after' || action === 'after-wear') return actAfter(ctx, action, ev, el, (send) => runIntent(sc, repaint, send, t('away.saving'), () => '', cs));
   if (ev.type !== 'click') return false;
   if (action === 'floor-pick') { if (!sc.pending && pick(sc, tw, el.getAttribute('data-landing'))) repaint(); return true; }
   if (action === 'tab') {

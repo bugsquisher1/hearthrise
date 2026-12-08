@@ -1,6 +1,7 @@
 /* WHERE A HUNT'S UNIT STANDS AND WHICH WAY IT FACES (split out of scene.js by job: pure helpers, no scene state).
    The scene (scene.js) asks them each frame; nothing here holds or writes anything. */
 import { groundOfHunt } from '../data/hunt-grounds.js';
+import { ENGAGED_MS } from '../data/hunt-motion.js';
 
 /* The ground's first start tile, standing (the hero before its first window). */
 export function entranceOf(huntId) {
@@ -25,4 +26,31 @@ export function facingOf(dx, dy) {
   const dir = ax >= ay ? (dx > 0 ? 'e' : 'w') : (dy > 0 ? 's' : 'n');
   const diag = ax && ay && Math.min(ax, ay) / Math.max(ax, ay) >= Math.tan(Math.PI / 8) ? (dy > 0 ? 's' : 'n') + (dx > 0 ? 'e' : 'w') : null;
   return { dir, diag };
+}
+
+/* S13 HOW A HERO STANDS IN A FIGHT (src/data/hunt-motion.js STANCE): an aim-only shooter looses only on the facings its clip raises
+   the bow on, turned to the side its foe is on (hx, hy toward it); `was` the side it last shot to (a foe straight above or below keeps it). */
+export function aimSide(aim, hx, hy, was) {
+  /* the cardinal nearest its foe when the clip raises the bow there, else the side the foe is on */
+  const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;
+  return card && aim.includes(card) ? card : hx > 0 ? 'e' : hx < 0 ? 'w' : was || 'e';
+}
+
+/**
+ * S13: a guard holder standing engaged and not swinging holds its guard frame: { anim, frame }, or null (its idle).
+ * o: { dir, diag, clips, frames(anim, dir), next (the blow it has queued), was (its last, { at }), now }.
+ */
+export function guardPose(guard, o) {
+  const { dir, diag, clips, was, now } = o;
+  const engaged = !!o.next || (!!was && now >= was.at && now - was.at < ENGAGED_MS);
+  /* only on a cardinal facing: the attack clip has no diagonals, and a diagonal unit keeps its idle (clip-hook.js H2).
+     A sprite with a drawn `guard` clip raises its shield through it after a blow and holds the last frame. */
+  if (!engaged || diag) return null;
+  const gn = clips.guard && clips.guard.dirs && clips.guard.dirs[dir] ? o.frames('guard', dir) : 0;
+  let anim = null, frame = 0;
+  if (gn > 0) {
+    const fps = clips.guard.fps || 10;
+    anim = 'guard'; frame = was && now >= was.at ? Math.min(gn - 1, Math.floor(((now - was.at) * fps) / 1000)) : gn - 1;
+  } else if (Number.isInteger(guard[dir]) && guard[dir] < o.frames('attack', dir)) { anim = 'attack'; frame = guard[dir]; }
+  return anim ? { anim, frame } : null;
 }

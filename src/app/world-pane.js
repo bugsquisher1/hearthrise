@@ -13,6 +13,8 @@
 // ════════════════════════════════════════════════════════════════════════
 
 import { worldViewOf } from './world-view.js';
+import { partyMovers } from './party-move.js';
+import { huntOf } from '../session/hunt-sections.js';
 import { mountShell } from '../shell/shell.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { pickHunt } from '../shell/windows/hunts.js';
@@ -149,7 +151,12 @@ export async function mountWorldPane(host, character, o) {
       throw e;
     });
     const town = opts.account && typeof opts.account.townOf === 'function' ? opts.account.townOf(character.slot) : null;
-    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome });
+    /* THE PARTY IS ONE UNIT: Town or Home takes this account's other heroes in the party along, never one out hunting (party-move.js) */
+    const onChoice = (choice) => {
+      const peers = typeof opts.peers === 'function' ? opts.peers() : [];
+      for (const o of partyMovers(character, peers, (p) => { const h = huntOf(p); return !!h && !h.ended; })) scratchOf(o).choice = choice === 'home' ? 'home' : 'town';
+    };
+    runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice });
     runtime.sync();
   } catch (e) {
     console.error('[world] the world failed to load', e);

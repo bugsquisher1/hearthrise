@@ -75,9 +75,11 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
-    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(clone(s.env), { version: ++s.version, ok: true }))({ p_slot: slot })));
-    if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
+    /* every window answers its key: this file tests the Leaderboards window, not the Path's reveal (tests/path-reveal.mjs; the board opens at Mosslight) */
+    const load = () => Object.assign(clone(s.env), { version: ++s.version, ok: true, client_state: { showEveryWindow: { on: true, at: 1 } } });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), () => load()));
+    if (name === 'hr_load' || name === 'hr-accrue') return json(load());
     if (name === 'hr_leaderboard') return json(s.refuse ? { ok: false, error: 'rate_limited' } : s.boards[body.p_board] || { ok: false, error: 'unknown_board' });
     return json({ ok: true });
   });
@@ -136,6 +138,8 @@ async function checks(overrides, shots, { stopAtFirst = false } = {}) {
     page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     const s = { env: Object.assign(clone(BASE_ENV), clone(TOWN)), version: 1, calls: [], refuse: false,
       boards: { level: clone(LEVEL), total_level: clone(TOTAL), 'skill:defense': clone(EMPTY), gold_given: clone(GOLD) } };
+    /* the window answers its key here: this case tests Leaderboards, not the Path's reveal of it (tests/path-reveal.mjs; lane/ux-reveal hides it until Level 16) */
+    s.env.client_state = Object.assign({}, s.env.client_state, { showEveryWindow: { on: true, at: 1 } });
     await stub(page, s);
     const up = await signInAndPlay(page, 'http://127.0.0.1:' + port);
     return { ctx, page, errors, s, up };

@@ -17,7 +17,7 @@
 .hw-jobs > .hw-jobs-now { height: 40px; box-sizing: border-box; }
 .hw-jobs-now > :is(.hw-work-day, .hw-burying-q) { flex: 1 1 auto; min-width: 0; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hw-jobs-now.is-on > .hw-work-day, .hw-jobs-now.is-idle > .hw-jobs-last { display: none; }
-/* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js needOf) */
+/* the board asks the room it needs to show the list, not the whole list, so the window docks above the bar (window-fit.js) */
 .hw-jobs-board { flex: 0 1 clamp(240px, calc(100vh - 445px), 560px); min-height: 0; display: grid; grid-template-columns: 132px minmax(0, 1fr) 296px; grid-template-rows: minmax(0, 1fr); gap: 0 12px; }
 .hw-jobs-cats.hw-cats { flex-direction: column; flex-wrap: nowrap; align-self: start; margin: 0; }
 .hw-jobs-cat.hw-cat { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 36px; padding: 0 10px; text-align: left;

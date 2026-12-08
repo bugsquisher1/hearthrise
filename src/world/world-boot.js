@@ -142,12 +142,14 @@ function createEnvReader(homeNow, town) {
  * @param {() => object[]} [opts.peers]  the account's open CharacterSessions (your other heroes' looks in a hunt)
  * @param {(kind: string, detail: object) => boolean} [opts.emit]  what a tap names: 'entrance' {hunt},
  *        'station' {skill}, 'room' {room}, 'house' {room}; true when the pane opened something
+ * @param {(choice: string) => void} [opts.onChoice]  the viewer picked Town or Home (the pane's party walks with it)
  * @param {HTMLElement} [opts.chrome]  the pane's place name and Town / Home switch, where it stands (else the panel's own)
  */
 export async function bootWorld(panel, opts) {
   const win = window, doc = document;
   if (!opts || typeof opts.view !== 'function') throw new TypeError('bootWorld needs opts.view: the character this pane shows');
   const view = () => opts.view() || {};
+  const moved = (choice) => { if (typeof opts.onChoice === 'function') opts.onChoice(choice); };   // Town or Home: the party walks with it (src/app/party-move.js)
   const stage = panel.querySelector('.world-stage');
   /* the place's name and its Town / Home switch: the pane's, wherever it stands (src/app/world-pane.js puts it in the top bar) */
   const chrome = opts.chrome || panel.querySelector('.world-chrome');
@@ -463,7 +465,7 @@ export async function bootWorld(panel, opts) {
     window: (id, tab) => emit('keeper', tab ? { window: id, tab } : { window: id }),
     room: (id) => emit('room', { room: id }),
     house: (id) => emit('house', { room: id }),
-    scene(choice) { setChoice(view(), choice); if (running) step(0); return true; },
+    scene(choice) { setChoice(view(), choice); moved(choice); if (running) step(0); return true; },
   };
 
   /* THE ENTITY CONTEXT: a right-click (or a long press) on the canvas names what is under it to the
@@ -566,6 +568,7 @@ export async function bootWorld(panel, opts) {
     const b = e.target && e.target.closest && e.target.closest('[data-world-choice]');
     if (!b) return;
     setChoice(view(), b.getAttribute('data-world-choice'));
+    moved(b.getAttribute('data-world-choice'));
     if (running) step(0);
   }
   chrome.addEventListener('click', onChoice);

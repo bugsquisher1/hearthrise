@@ -1,0 +1,14 @@
+{ "description": "a single small map prop for a top-down pixel art game ground, an old brick sewer under a mill town, wet stone and dark water, high top-down view, single color black outline, light from the upper left, no painted shadow, muted damp brick, moss and rust colours, transparent background, nothing else appears in the frame",
+  "groups": {
+   "d7-sewer-b": { "slots": 16, "styles": ["../../world/sewer/barrels.png","../../world/sewer/rat_nest.png","../../world/sewer/drowned_lantern.png"], "items": {
+      "sw_smuggler_crates": "two small wooden crates with a rope tied round them and a tarp half over",
+      "sw_lost_boot": "a single old leather boot lying in a puddle",
+      "sw_mill_sacks_wet": "three soaked flour sacks slumped against each other, one split",
+      "sw_broken_ladder": "a short broken wooden ladder lying flat, two rungs missing",
+      "sw_eel_trap": "a woven wicker eel trap with a rope on it" } },
+   "d7-sewer-c": { "slots": 16, "styles": ["../../world/sewer/barrels.png","../../world/sewer/rat_nest.png","../../world/sewer/drowned_lantern.png"], "items": {
+      "sw_tally_board": "a small wooden board with chalk tally marks leaning on a brick",
+      "sw_lantern_hook": "an iron hook on a pole with an unlit hand lantern hanging from it",
+      "sw_brick_pile": "a small neat stack of loose red bricks and a mortar trowel",
+      "sw_rusted_valve": "a rusty iron pipe valve with a round handle sticking out of the floor",
+      "sw_moss_mound": "a low mound of green sewer moss and slime with a few mushrooms" } } } }

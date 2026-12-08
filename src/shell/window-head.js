@@ -9,7 +9,8 @@
 //            own inner page (a renderer's `inner(ctx, body)` names the act that leaves it: a skill's rows, a phone's
 //            hunt page, a Settings page, a Market listing), else the page it shows (Monster facts in Hunts), else the
 //            window it was opened from (window-manager.js back). Its tooltip names where it goes.
-//   ?        only on a row with `help`: the window's one help line, folded under the band until pressed.
+//   ?        on a row with `help` or a glossary word (src/data/glossary.js wordsOf): folded under the band until pressed, its help
+//            line first, then the window's game words with their tips (src/render/gloss.js), so the ? teaches words, not the title.
 //   key      the row's shortcut, as before; a touch screen hides it (shell.css).
 // A PAGE (window-manager.js pageOf) is drawn in its host's frame: a second body, marked with the page's own
 // [data-hs-win], so its renderer's acts, its refresh and the coach's hooks find it as they found the window.
@@ -24,6 +25,8 @@ import { t } from '../render/player-text.js';
 import { attr, text, cls } from '../render/paint.js';
 import { keyLabel, glyphSvg } from './launcher.js';
 import { keylessOn } from './key-words.js';
+import { wordsOf } from '../data/glossary.js';
+import { glossListHtml, pressGloss } from '../render/gloss.js';
 
 /** The gold plates (shell.css THE ONE PRIMARY). */
 export const GOLD = '.hw-primary, .hh-tool.is-primary';
@@ -49,18 +52,25 @@ export function keysHtml(row, touch) {
 /** A window's band on this screen: no key in its help line on a touch screen or the phone layout (key-words.js; QA pass 14). */
 export const headFor = (ctx, row) => headHtml(row, ctx.glyphs, keylessOn(ctx));
 
-/** The band every window wears, then its folded help line (and its keys, when the row lists them). */
+/** A window's game words under its ?: the glossary list of every row that names this window. Pure. */
+export const wordsHtml = (row) => (row ? glossListHtml(wordsOf(row.id).map((w) => w.id)) : '');
+
+/** The band every window wears, then its folded help: the help line, its keys when the row lists them, then the window's words. */
 export function headHtml(row, glyphs, touch) {
   const id = esc(row.id);
-  const help = helpLine(row, touch);
-  const keys = help ? keysHtml(row, touch) : '';
+  const line = helpLine(row, touch);
+  const keys = line ? keysHtml(row, touch) : '';
+  const words = wordsHtml(row);
+  /* the ? shows when there is anything to fold under it */
+  const help = line || words;
   return '<header class="hs-win-head" data-hs-drag="' + id + '">' + glyphSvg(glyphs, row.glyph)
     + '<button type="button" class="hs-back" data-hs-back="' + id + '" hidden>&lsaquo; ' + esc(t('controls.back')) + '</button>'
     + '<h2 class="hs-win-title"><span class="hs-win-crumb" hidden></span><span class="hs-win-name">' + esc(row.title || row.label) + '</span></h2>'
     + (help ? '<button type="button" class="hs-help" data-hs-help="' + id + '" aria-expanded="false" aria-label="' + esc(t('windows.help')) + '">?</button>' : '')
     + (row.key ? '<kbd class="hs-key">' + esc(keyLabel(row.key)) + '</kbd>' : '')
     + '<button type="button" class="hs-close" data-hs-close="' + id + '" aria-label="' + esc(t('controls.close') + ' ' + row.label) + '">' + glyphSvg(glyphs, 'uiClose') + '</button></header>'
-    + (keys ? '<div class="hs-win-help" hidden><p>' + esc(help) + '</p>' + keys + '</div>' : help ? '<p class="hs-win-help" hidden>' + esc(help) + '</p>' : '');
+    + (keys || words ? '<div class="hs-win-help" hidden>' + (line ? '<p>' + esc(line) + '</p>' : '') + keys + words + '</div>'
+      : line ? '<p class="hs-win-help" hidden>' + esc(line) + '</p>' : '');
 }
 
 /** The frame's own body (never a page's). */
@@ -113,9 +123,10 @@ export function paintHead(frame, ctx, renderers) {
   attr(frame, 'aria-label', says);   // a reader hears the window by the name it shows (./window-focus.js)
 }
 
-/** A press on the band's Back (with no act of a renderer's own) or ?: handled here. False for any other press. */
+/** A press on the band's Back (with no act of a renderer's own), its ?, or a glossary word: handled here. False for any other press. */
 export function pressHead(ctx, el) {
   if (!el) return false;
+  if (el.hasAttribute('data-gloss')) return pressGloss(el);
   if (el.hasAttribute('data-hs-back')) { ctx.wm.back(el.getAttribute('data-hs-back')); return true; }
   if (el.hasAttribute('data-hs-help')) {
     const open = el.getAttribute('aria-expanded') !== 'true';

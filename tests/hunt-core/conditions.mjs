@@ -69,8 +69,9 @@ const ACTION_IDS_MIGRATION = () => newestOwned(ROOT, 'gen-hunt-sessions.mjs').fi
 const METRICS_MIGRATION = 'supabase/migrations/1150-undertow-cut.sql';
 /* The settings view's starter bar at the chain's end: restated by lane/c-rune-ladder (2027-03-08-rune-ladder-slots.sql), its literal spliced to
    drink the account's own Turnip Juice before the store's (1125-drink-own-first.sql, QA pass 14, lane/qa14-server), then the view restated whole
-   by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
-const VIEW_MIGRATION = 'supabase/migrations/1180-starter-bar-usable.sql';
+   by 1180-starter-bar-usable.sql (lane/release-batch-1206, past 1179's splice), then the bar moved whole into the one rule the view and the
+   preset read both call, hr_hunt_place_bar (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): the file's LAST ⟦starter-bar⟧ block is the one that lands. */
+const VIEW_MIGRATION = 'supabase/migrations/1181-prep-bar-one-rule.sql';
 /* The role rule sets once more (every default rune spell names its store rune, Flame Volley and Rend off the default bars: lane/c-caster-starter-bars, designer 2026-11-05),
    and again (Undertow on the Healer's set: lane/b-one-difficulty, Tyler 2026-11-09), (the area moves, 2027-04-18), and Flame Volley back on the bow's set
    (the balance audit's fix 7, lane/d-audit-fixes-sim 2026-11-19), and the spell rule's melee set (Cleave merged into Turning Cut, Rend the axes'
@@ -1263,7 +1264,7 @@ const cases = {
       if (got !== want) return 'the migration\'s ' + tag + ' block is stale (node tests/hunt-core/conditions.mjs --print)';
     }
     /* THE STARTER BAR the server places for a new hero is the start kit's (src/data/start-kit.js START_BAR). */
-    /* the chain end's settings view (1180-starter-bar-usable.sql restates it whole, one ⟦starter-bar⟧ block; the last block is the one that lands) */
+    /* the chain end's bar rule (1181-prep-bar-one-rule.sql hr_hunt_place_bar, read by the view and the preset read; one ⟦starter-bar⟧ block) */
     const sb = [...roles.matchAll(/-- ⟦starter-bar⟧\n\s*v_def := v_def \|\| '([^\n]*)'::jsonb;\n\s*-- ⟦\/starter-bar⟧/g)].pop();
     let bar = null;
     try { bar = sb ? JSON.parse(sb[1].replace(/''/g, "'")) : null; } catch { bar = null; }

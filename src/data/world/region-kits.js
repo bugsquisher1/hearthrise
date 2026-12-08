@@ -67,6 +67,14 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      wk_milk_churns wk_beehives wk_cabbage_cart wk_wash_tub wk_firewood_block wk_pumpkin_pile wk_feed_trough wk_grain_sledge wk_hoe_rake wk_duck_puddle
+      mg_offering_stone mg_pilgrim_staff mg_spring_pool_stones mg_glowing_moss_rock mg_copper_trickle mg_carved_stump mg_herb_basket mg_frog_rock mg_fallen_cairn mg_reed_mat mc_flour_bin mc_poison_jars mc_spare_gear mc_sack_hook mc_millers_lantern uc_pauper_shroud uc_carters_barrow uc_candle_stubs uc_bone_basket uc_grave_goods uc_skull_shelf uc_broken_coffin uc_incense_bowl uc_keepers_stool uc_iron_gate_fallen
+      tc_flower_tubs tc_notice_board tc_market_baskets tc_street_lamp tc_bench_stone tc_firewood_cart tc_well_bucket tc_crate_stack_market tc_flag_post tc_cobbler_stall tc_hearth_tinder_bin tc_ember_bucket tc_soot_broom tc_warm_stones tc_hay_bale_seat tc_child_toys tc_herb_drying_rack tc_water_butt tc_pottery_stack tc_smith_quench_tub tc_grain_scale tc_pie_cart tc_lost_hat tc_rope_coils_dock
+      sw_ratcatcher_bedroll sw_rat_traps sw_rat_cage sw_flusher_shovel sw_smuggler_crates sw_lost_boot sw_mill_sacks_wet sw_broken_ladder
+      sw_eel_trap sw_tally_board sw_lantern_hook sw_brick_pile sw_rusted_valve sw_moss_mound sw_candle_shrine sw_coin_purse
+      mb_axe_stump mb_cut_log_pile mb_hunter_snare mb_mushroom_ring mb_berry_bush mb_mossy_boulder mb_forager_basket mb_old_campfire mb_deer_bones mb_bird_nest
+      cw_ore_basket cw_pick_stuck cw_goblin_bedroll cw_candle_skull cw_ore_sacks cw_cookfire cw_dice_crate cw_timber_prop cw_slag_heap
+      cw_broken_wheelbarrow cw_rope_coil cw_powder_keg cw_crate_stolen cw_bucket_chain cw_drying_hides
       barrel_broken bone_pile bread_loaf candle coins_scattered grain_spill hay_bale ladder loot_bag mushrooms pebbles sack_pile
       sack_stack skull straw support_post wasp_nest web
       barrel_stack barrels bones brazier collapsed_cart corner_rubble cracked_flagstone crates drowned_lantern exposed_dirt
@@ -74,6 +82,11 @@ export const REGION_KITS = Object.freeze({
       cart_wheel chest chopping_block flour_sack sack_tall turnip_crate
       bush oak pine rocks woodpile
       wk_fence_run wk_hay_rick wk_hen_coop wk_scarecrow wk_well_head
+      herbs_hanging cw_copper_vein_spent
+      square_decal_chips_a square_decal_chips_b square_decal_leaves_a square_decal_leaves_b square_decal_moss_a square_decal_moss_b
+      square_decal_puddle_a square_decal_puddle_b square_decal_soot square_decal_tuft_a square_decal_tuft_b
+      sw_bone_pile sw_broken_grate sw_cracked_wall sw_drowned_cart sw_fallen_sign sw_ladder_broken sw_rat_trap sw_rotten_barrel sw_rubble
+      sw_sack_pile sw_sludge_puddle
       mb_fallen_log mb_fern mb_flowers mb_hollow_oak mb_leaf_litter mb_reeds mb_stepping_stones
       mb_stepping_stones_1 mb_stepping_stones_2 mb_stepping_stones_3 mb_stepping_stones_4 mb_stepping_stones_5 mb_stepping_stones_6
       cw_coal_seam cw_copper_pots cw_copper_vein cw_gold_seam cw_iron_vein cw_mine_cart cw_ore_stain cw_plank_bridge cw_plank_bridge_wide cw_puddle
@@ -168,6 +181,12 @@ export const REGION_KITS = Object.freeze({
       }),
     }),
     props: ids(`
+      sl_net_drying_rack sl_upturned_skiff sl_mud_helm sl_fish_basket sl_punt_pole_oars sl_eel_smokehouse_rack sl_reed_bundles sl_waterlogged_chest sl_crayfish_pots sl_drowned_banner sl_heron_bones sl_rotten_jetty sl_lantern_post_marsh sl_bog_cotton mu_grave_spade mu_wreath_stones mu_tent_collapsed mu_campfire_kettle mu_drum_fallen mu_pike_rack mu_ration_sacks mu_grave_marker_helm mu_boots_row mu_bedroll_pack hf_ferry_bell hf_toll_table hf_rope_post hf_washed_cart hf_fish_weir hf_soldier_pack_bank hf_stone_cairn_marker hf_driftwood_pile
+      kh_kitchen_cauldron kh_wine_rack kh_barracks_bunk kh_dog_kennel kh_target_butt
+      pf_ash_mound pf_bier_half_burned pf_bone_ash_urn pf_burnt_stakes pf_charred_shield pf_charred_stump pf_chopping_block pf_death_cart
+      pf_ember_pile pf_helm_in_ash pf_iron_brazier_cold pf_kindling_bundle pf_kindling_heap pf_long_hook pf_pitch_pot pf_pyre_collapsed
+      pf_scorched_banner pf_shovel_ash pf_shroud_bier pf_shroud_pair pf_split_logs pf_sword_in_ash pf_torch_stand pf_urn_spilled pf_water_buckets
+      kh_armor_stand kh_kit_chest kh_whetstone_wheel kh_guard_stool_dice kh_stocks kh_hay_bales kh_water_trough kh_shot_stack kh_shield_stack kh_arrow_bundles
       hf_banded_shield hf_helm_heap hf_kerb_ring hf_palisade_broken hf_palisade_stake hf_pike_stakes hf_pikes_fallen hf_pyre_unlit
       hf_rowboat_sunk hf_standing_stone hf_standing_stone_leaning hf_stores_heap hf_tent_torn hf_wagon_tipped
       mu_bier_unburned mu_cairn mu_coffin_lid mu_crates mu_dead_hawthorn mu_drum_split mu_grave_goods mu_grave_open mu_horse_skull
@@ -176,6 +195,12 @@ export const REGION_KITS = Object.freeze({
       mb_fallen_log mb_reeds mb_stepping_stones westwood_ash alder alder_stump
       mr_drowned_pikes mr_eel_trap mr_green_harness mr_greened_shield mr_mooring_post mr_silt_ripples mr_silt_ripples_b mr_silt_stain mr_silt_stain_small
       mr_stake_net_post mr_rope_coil mr_drowned_cart
+      corner_rubble cracked_flagstone exposed_dirt pebbles cw_puddle cw_rubble cw_ore_stain mb_fern mb_leaf_litter
+      square_decal_leaves_a square_decal_moss_a square_decal_moss_b square_decal_puddle_a square_decal_puddle_b square_decal_tuft_a square_decal_tuft_b
+      hf_arrow_cart_side hf_barrel_raft hf_broken_cart hf_cart_axle hf_cart_wheel hf_dropped_goods hf_hask_campfire hf_looted_trunk hf_spilled_crates
+      hf_sunk_cart hf_toll_chest
+      mb_barrow_sword mb_bronze_mask mb_dug_grave mb_grave_goods_pile mb_grave_torque mb_grave_urn mb_helm_on_spear mb_horn_cup mb_offering_bowl
+      mb_ring_of_spears mb_shield_cairn
       ma_fire_rake ma_log_stack ma_ash_barrow ma_charred_stake ma_burnt_ash
       kh_high_seat kh_lectern kh_hall_table kh_hall_table_runner kh_banner_stand kh_colors_upside_down kh_pell kh_weapon_rack
       kh_woodpile kh_well kh_coffin_open kh_chapel_bench kh_toll_box kh_brazier kh_candle_stand kh_banner_hung
@@ -229,7 +254,8 @@ export const REGION_KITS = Object.freeze({
        the trolls), the coal seam the kit's gather node (the Dawnstone Vein has no node kind yet), and the Greenhaven and Hold clutter an
        inn yard and stable already have; the Ox Road's train (the ore wagons, the dead teams in their yokes, a tipped wagon), each a step under the
        Undead teamsters */
-    props: ids(`mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
+    props: ids(`ox_spilled_ore ox_yoke_broken ox_drover_camp ox_wheel_chocks ox_tarp_crates ox_drover_whip_lantern ox_feed_sacks ox_dropped_harness ox_wagon_axle ox_mile_stone ox_ore_basket_pile ox_wayside_shrine ox_broken_crate_planks ox_coal_runners_sled ox_watch_brazier ox_tumbled_load ox_carved_waymark ox_rock_with_moss ox_drovers_sign ox_spare_wheel cr_ale_kegs_yard cr_mounting_block cr_stable_hay_fork cr_hop_sacks cr_bench_table_yard cr_woodpile_axe cr_horse_trough cr_lantern_post_inn cr_cellar_cask cr_brew_mash_tub cr_bottle_crate cr_coach_wheel cr_kitchen_scraps
+      mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
       mh_table_over mh_bench mh_inn_sign mh_lantern_post mh_gate_pillar mh_gate_broken mh_slate_stack mh_keg_spilt mh_round_table
       mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_tipped mh_ore_wagon_slewed mh_yoked_one mh_vigil_brazier mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block`),
     units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord'),
@@ -255,7 +281,7 @@ export const REGION_KITS = Object.freeze({
     }),
     /* the flue's own seven (art/world/tower, PixelLab 2026-11-16: art/world-src/gen-2026-11-16/01-note.json "props"), the Stokers' ash barrow and rake,
        and the Hold's brazier: a sweep's room, all on the one palette */
-    props: ids('tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier'),
+    props: ids('tower_sweep_ladder tower_rope_pulley tower_ember_grate tower_sweep_bag tower_cracked_bricks tower_coal_buckets tower_flue_damper tower_bellows tower_sweep_rods tower_hooks_rack tower_brick_hod tower_cinders_pile tower_water_barrel tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung'),
     units: ids(''),
     sets: ids('tower'),
     grounds: Object.freeze({ burning_tower: Object.freeze({ family: 'flue', signature: ids('') }) }),

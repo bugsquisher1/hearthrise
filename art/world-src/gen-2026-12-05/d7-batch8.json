@@ -1,0 +1,69 @@
+{
+ "description": "a single small map prop for a top-down pixel art game ground, old stone catacombs where paupers were buried by carters, high top-down view, single color black outline, light from the upper left, no painted shadow, muted bone, grey stone and candle colours, transparent background, nothing else appears in the frame",
+ "groups": {
+  "d7-vault-a": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, old stone catacombs where paupers were buried by carters, high top-down view, single color black outline, light from the upper left, no painted shadow, muted bone, grey stone and candle colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/drowned_lantern.png",
+    "../../world/sewer/barrels.png",
+    "../../world/pyre/pf_bone_ash_urn.png"
+   ],
+   "items": {
+    "uc_pauper_shroud": "a pauper wrapped in a plain shroud on a plank",
+    "uc_carters_barrow": "a small wooden barrow with a shovel used to carry the dead",
+    "uc_candle_stubs": "a cluster of melted candle stubs on the floor",
+    "uc_bone_basket": "a wicker basket of sorted long bones",
+    "uc_grave_goods": "a little pile of grave goods, a cup, a comb and a few coins"
+   }
+  },
+  "d7-vault-b": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, old stone catacombs where paupers were buried by carters, high top-down view, single color black outline, light from the upper left, no painted shadow, muted bone, grey stone and candle colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/sewer/drowned_lantern.png",
+    "../../world/sewer/barrels.png",
+    "../../world/pyre/pf_bone_ash_urn.png"
+   ],
+   "items": {
+    "uc_skull_shelf": "a short stone shelf lined with skulls",
+    "uc_broken_coffin": "a cheap broken pine coffin lid lying on the floor",
+    "uc_incense_bowl": "a bronze bowl of grey incense ash with a thin smoke wisp",
+    "uc_keepers_stool": "a wooden stool with a ledger and a quill",
+    "uc_iron_gate_fallen": "a small rusted iron gate fallen flat"
+   }
+  },
+  "d7-hold-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the yard and halls of a small grey stone castle held by soldiers, high top-down view, single color black outline, light from the upper left, no painted shadow, muted grey stone, iron and dark red colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/pyre/pf_iron_brazier_cold.png",
+    "../../world/pyre/pf_water_buckets.png",
+    "../../world/pyre/pf_torch_stand.png"
+   ],
+   "items": {
+    "kh_kitchen_cauldron": "a big iron cauldron of stew on a cold hearth",
+    "kh_wine_rack": "a small rack of wine bottles and a cask",
+    "kh_barracks_bunk": "a plain soldier bunk with a grey wool blanket",
+    "kh_dog_kennel": "a wooden dog kennel with a chain and a bowl",
+    "kh_target_butt": "a straw archery target on a stand with arrows in it"
+   }
+  },
+  "d7-tower-c": {
+   "slots": 16,
+   "description": "a single small map prop for a top-down pixel art game ground, the inside of a tall soot-black chimney tower of iron and brick where sweeps climb, high top-down view, single color black outline, light from the upper left, no painted shadow, muted soot, iron, brick and ember colours, transparent background, nothing else appears in the frame",
+   "styles": [
+    "../../world/tower/tower_ash_heap.png",
+    "../../world/tower/tower_chimney_pot.png",
+    "../../world/tower/tower_climbing_irons.png"
+   ],
+   "items": {
+    "tower_soot_footprints": "black sooty footprints and a dropped glove on the floor",
+    "tower_brick_hod": "a brick hod with a few bricks in it",
+    "tower_cinders_pile": "a heap of red glowing cinders swept into a corner",
+    "tower_water_barrel": "a barrel of water with a ladle for fires",
+    "tower_broken_rung": "a snapped iron climbing rung and some mortar chips"
+   }
+  }
+ }
+}

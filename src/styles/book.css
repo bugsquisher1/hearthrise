@@ -60,6 +60,8 @@
 .wk-drop .hw-ico, .wk-drop .hw-ico .hh-icon { width: var(--icon-1); height: var(--icon-1); }
 .wk-drop .hw-ico + span { flex: 1; min-width: 0; }
 @media (max-width: 540px), (max-height: 540px) and (max-width: 1024px) {
+  /* five sections (the Words joined, lane/ux-glossary): the tabs wrap to a second line on the phone sheet, never past its edge */
+  .wk > .hw-tabs { flex-wrap: wrap; }
   .wk-name { font-size: var(--t-small); }
   .wk-table th, .wk-table td { padding-right: 10px; }
   .ck-toc { columns: 1; }

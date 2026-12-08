@@ -3294,6 +3294,15 @@ jobs:
           node tests/imports-resolve.mjs
           node tools/mutant-gate.mjs node tests/imports-resolve.mjs --selftest
 
+      # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/glossary.mjs
+      - name: First hour - the glossary
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/glossary.mjs
+          node tools/mutant-gate.mjs node tests/glossary.mjs --selftest
+      # ── END SELF-REGISTERED GUARDS ──
+
   # ── in-page-40 ── PHONE TOUCH, SPLIT OUT OF in-page-24 2026-11-17 (lane/fix135-ci-budget). release/v0.2.135
   # (run 44118906758) took in-page-24 to 27.2 of its 30: setup 0.9 + Town stands 4.5 + Phone touch 4.0 plain +
   # 17.8 --mutate (clean control 4.0, then the mutants 13.8, each already on its own pages and stopping at its
@@ -5913,6 +5922,16 @@ jobs:
         run: |
           node tests/client-boot-pure.mjs
           node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      # tests/first-minute.mjs
+      - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-minute.mjs
+      # tests/first-screen.mjs
+      - name: First screen - Chat small, Character list and Sign out in the Menu
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/first-screen.mjs
       # tests/flame-client.mjs
       - name: Inner Flame in the browser - the flame section's reader and the return card's line
         if: ${{ !cancelled() }}
@@ -5927,6 +5946,12 @@ jobs:
           node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest
           node tests/gold-estimate.mjs
           node tools/mutant-gate.mjs node tests/gold-estimate.mjs --mutate
+      # tests/ground-dressing.mjs
+      - name: Ground dressing - no floor repeats one tile, every ground dressed, clustered, on legal cells, never on a step
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/ground-dressing.mjs
+          node tools/mutant-gate.mjs node tests/ground-dressing.mjs --mutate
       # tests/hunt-event-names.mjs
       - name: Every hunt event reaches the screen named (a talents-on hunt's log lines, floats and report names, every status and piece)
         if: ${{ !cancelled() }}
@@ -5986,6 +6011,11 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/path-reveal.mjs
+      - name: Path reveal - the top bar by the Path, the welcome back totals
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/path-reveal.mjs
       # tests/piece-client.mjs
       - name: Trait pieces in the browser - the readers, the drop moment, the return card line, the two intents
         if: ${{ !cancelled() }}
@@ -6034,6 +6064,11 @@ jobs:
         run: |
           node tests/qa7-ui.mjs
           node tools/mutant-gate.mjs node tests/qa7-ui.mjs --selftest
+      # tests/return-card.mjs
+      - name: Return card - one results screen, one press, the party's lines once
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/return-card.mjs
       # tests/shop-window-pure.mjs
       - name: Shop window rules that need no browser (the server's seed gates on a Buy row, a refused press clears Paid)
         if: ${{ !cancelled() }}
@@ -6067,6 +6102,16 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/weapon-glow.mjs
+      # tools/lib/test-pool.mjs
+      - name: Test pool - guards-for's lanes run N at a time within their caps, a timed-out test dies with its children
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-pool.mjs --selftest
+      # tools/lib/test-verdicts.mjs
+      - name: Test verdicts - a reused green holds only while every byte the test read holds (guards-for's cache)
+        if: ${{ !cancelled() }}
+        run: |
+          node tools/mutant-gate.mjs node tools/lib/test-verdicts.mjs --selftest
       # tools/mutant-gate.mjs
       - name: Nightly gate - a release builds only on swept code
         if: ${{ !cancelled() }}

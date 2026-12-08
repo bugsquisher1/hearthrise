@@ -1,0 +1,28 @@
+{
+ "calls": {
+  "d7-ox-a": {
+   "slots_n": 16,
+   "job": "67755343-f8b2-492b-bbb6-fc64eab51a6a",
+   "object": "85fdbf9a-275c-43df-bc4b-8cb76d6ac040",
+   "styles": [
+    "../../world/morrow/mh_fire_ring.png",
+    "../../world/morrow/mh_bench.png",
+    "../../world/morrow/mh_coal_seam_worked.png"
+   ],
+   "ids": [
+    "ox_spilled_ore",
+    "ox_yoke_broken",
+    "ox_drover_camp",
+    "ox_wheel_chocks",
+    "ox_tarp_crates"
+   ],
+   "slots": "slot i = ids[i % 5] for i < 15, rest from the description",
+   "balance_before": 1667,
+   "balance_after_submit": 1667,
+   "usd": 0,
+   "status": "completed",
+   "usage": 10
+  }
+ },
+ "balance_after_all": 1657
+}

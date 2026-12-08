@@ -53,12 +53,19 @@ export default Object.freeze({
     { id: 'bones', x: 46, y: 4 }, { id: 'bones', x: 51, y: 28 },
     { id: 'corner_rubble', x: 3, y: 2 }, { id: 'corner_rubble', x: 31, y: 2 }, { id: 'corner_rubble', x: 2, y: 33 },
     { id: 'corner_rubble', x: 50, y: 36 }, { id: 'corner_rubble', x: 57, y: 18 }, { id: 'corner_rubble', x: 15, y: 25 },
+    /* SCENES (lane/art-gen 2026-12-07): the people who work the sewer left their things. The ratcatcher's camp in the north-west
+       room, the flushers' patch work by the channel, a smuggler's cache in the east room, and what the water carried */
+    { id: 'sw_lantern_hook', x: 3, y: 7 }, { id: 'sw_rat_cage', x: 3, y: 8 }, { id: 'sw_ratcatcher_bedroll', x: 4, y: 9 }, { id: 'sw_rat_traps', x: 3, y: 10 },
+    { id: 'sw_flusher_shovel', x: 27, y: 27 }, { id: 'sw_brick_pile', x: 26, y: 27 }, { id: 'sw_rusted_valve', x: 26, y: 30 }, { id: 'sw_tally_board', x: 27, y: 24 },
+    { id: 'sw_smuggler_crates', x: 57, y: 19 }, { id: 'sw_mill_sacks_wet', x: 57, y: 20 }, { id: 'sw_eel_trap', x: 57, y: 27 },
+    { id: 'sw_candle_shrine', x: 55, y: 18 }, { id: 'sw_coin_purse', x: 57, y: 18 },
+    { id: 'sw_lost_boot', x: 47, y: 9 }, { id: 'sw_broken_ladder', x: 44, y: 10 },
     /* floor wear, clustered by the walls and the water (about 16% of the floor) */
-    { id: 'moss_puddle', x: 25, y: 7 }, { id: 'moss_puddle', x: 30, y: 20 }, { id: 'moss_puddle', x: 30, y: 29 }, { id: 'moss_puddle', x: 36, y: 18 },
-    { id: 'moss_puddle', x: 3, y: 33 }, { id: 'moss_puddle', x: 47, y: 26 }, { id: 'moss_puddle', x: 13, y: 24 }, { id: 'moss_puddle', x: 3, y: 29 },
+    { id: 'moss_puddle', x: 25, y: 7 }, { id: 'sw_moss_mound', x: 30, y: 20 }, { id: 'moss_puddle', x: 30, y: 29 }, { id: 'moss_puddle', x: 36, y: 18 },
+    { id: 'moss_puddle', x: 3, y: 33 }, { id: 'moss_puddle', x: 47, y: 26 }, { id: 'moss_puddle', x: 13, y: 24 }, { id: 'sw_moss_mound', x: 3, y: 29 },
     { id: 'moss_puddle', x: 12, y: 28 }, { id: 'moss_puddle', x: 8, y: 33 }, { id: 'moss_puddle', x: 4, y: 3 }, { id: 'moss_puddle', x: 24, y: 3 },
-    { id: 'moss_puddle', x: 36, y: 11 }, { id: 'moss_puddle', x: 38, y: 3 }, { id: 'moss_puddle', x: 40, y: 9 }, { id: 'moss_puddle', x: 4, y: 10 },
-    { id: 'moss_puddle', x: 31, y: 22 }, { id: 'moss_puddle', x: 35, y: 12 }, { id: 'moss_puddle', x: 35, y: 25 }, { id: 'moss_puddle', x: 24, y: 14 },
+    { id: 'moss_puddle', x: 36, y: 11 }, { id: 'moss_puddle', x: 38, y: 3 }, { id: 'sw_moss_mound', x: 40, y: 9 }, { id: 'moss_puddle', x: 4, y: 10 },
+    { id: 'moss_puddle', x: 31, y: 22 }, { id: 'moss_puddle', x: 35, y: 12 }, { id: 'moss_puddle', x: 35, y: 25 }, { id: 'sw_moss_mound', x: 24, y: 14 },
     { id: 'cracked_flagstone', x: 48, y: 9 }, { id: 'cracked_flagstone', x: 36, y: 33 }, { id: 'cracked_flagstone', x: 37, y: 27 },
     { id: 'cracked_flagstone', x: 29, y: 23 }, { id: 'cracked_flagstone', x: 26, y: 28 }, { id: 'cracked_flagstone', x: 6, y: 34 },
     { id: 'cracked_flagstone', x: 12, y: 2 }, { id: 'cracked_flagstone', x: 21, y: 15 }, { id: 'cracked_flagstone', x: 28, y: 2 },
@@ -84,5 +91,6 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 21, to: 'mill_cellar' }]),
   start: Object.freeze([1, 21]),
-  maskHash: 'cb4d8232',
+  /* cb4d8232 -> 24ea95e2: the storytelling scenes' fixtures (lane/art-gen 2026-12-07) */
+  maskHash: '24ea95e2',
 });

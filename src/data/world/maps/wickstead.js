@@ -66,6 +66,11 @@ export default Object.freeze({
     { id: 'barrel_broken', x: 38, y: 36 }, { id: 'bone_pile', x: 53, y: 30 }, { id: 'brazier', x: 42, y: 30 },
     /* P5 the Cart Shed: a robbed cart and the farm's woodpile */
     { id: 'collapsed_cart', x: 7, y: 30 }, { id: 'woodpile', x: 19, y: 30 }, { id: 'chopping_block', x: 17, y: 30 }, { id: 'barrels', x: 21, y: 31 },
+    /* SCENES (lane/art-gen 2026-12-07): the dairy along the farmyard's north wall (churns, the wash tub, kindling by the block) with
+       the hives off to the side, and the harvest along the south wall of the east field (carts, pumpkins, the pig trough, tools) */
+    { id: 'wk_milk_churns', x: 18, y: 2 }, { id: 'wk_wash_tub', x: 19, y: 2 }, { id: 'wk_firewood_block', x: 20, y: 2 }, { id: 'wk_beehives', x: 22, y: 7 },
+    { id: 'wk_feed_trough', x: 48, y: 37 }, { id: 'wk_cabbage_cart', x: 50, y: 37 }, { id: 'wk_pumpkin_pile', x: 51, y: 37 },
+    { id: 'wk_grain_sledge', x: 53, y: 37 }, { id: 'wk_hoe_rake', x: 55, y: 37 }, { id: 'wk_duck_puddle', x: 40, y: 37 },
   ]),
   buildings: Object.freeze([]),
   path: Object.freeze([[3, 19], [8, 19], [8, 21], [3, 21]]),
@@ -80,5 +85,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 20, to: 'town_common' }]),
   start: Object.freeze([1, 20]),
-  maskHash: '96c06070',
+  maskHash: '8841e320',
 });

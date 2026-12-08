@@ -1,0 +1,35 @@
+{
+  "id": "pf_kindling_heap",
+  "class": "fixture",
+  "style": "s1",
+  "material": "native",
+  "source": "pf_kindling_heap.png",
+  "frame": [
+    52,
+    45
+  ],
+  "anchor_px": [
+    26,
+    44
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "idle",
+      "fps": 0,
+      "loop": false,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "pixellab": {
+    "tool": "create_object_pro_flash",
+    "object": "e2919a9f-7add-4217-b9ae-0cafaf776819",
+    "name": "S1 pf_kindling_heap (gen 12-07)"
+  },
+  "notes": "Ported from PixelLab object e2919a9f-7add-4217-b9ae-0cafaf776819 (style 1) by tools/world-art/port-pixellab.mjs: pixels unscaled, bottom-centre anchor as Map Workshop places it."
+}

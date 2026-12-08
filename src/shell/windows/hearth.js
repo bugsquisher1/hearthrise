@@ -19,6 +19,7 @@ import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
 import { t } from '../../render/player-text.js';
+import { glossHtml } from '../../render/gloss.js';
 
 const SCRATCH = new WeakMap();
 /* Display scratch per CharacterSession: a press in flight and the last answer's words (never a number the server owns). */
@@ -42,7 +43,7 @@ export function renderHearth() {
     + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-chance"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-full"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
     + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
-    + '<p class="hs-note hfl-stoke">' + esc(t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
+    + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
     + segs + '</span></p><p class="hs-note">' + esc(t('hearth.stoke_note')) + '</p>'
     + '<p class="hh-intent-msg" role="status" aria-live="polite"></p></div>';
 }

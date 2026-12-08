@@ -337,7 +337,7 @@ async function runTests(mods) {
   });
 
   /* ── W17-W21: ONE WINDOW HEADER (UX flow audit 2026-11-11, lane/b-window-header), on the shipped catalogue ── */
-  t('W17 every window wears the same header: Back, title, ? when it has help, key, Close', () => {
+  t('W17 every window wears the same header: Back, title, ? when it has help or words, key, Close', () => {
     WM.validateWindowRows(SW);
     for (const row of SW) {
       const h = WH.headHtml(row, {}, false), at = (s) => h.indexOf(s);
@@ -347,7 +347,8 @@ async function runTests(mods) {
       ok(title > back, row.id + ': its title is missing or stands before Back');
       ok(close > title, row.id + ': no Close after its title');
       ok((key > title && key < close) === !!row.key, row.id + ': its key hint ' + (row.key ? 'is missing' : 'shows with no key'));
-      ok((help > title && help < close) === !!row.help, row.id + ': its ? ' + (row.help ? 'is missing' : 'shows with no help'));
+      const asks = !!(row.help || WH.wordsHtml(row));   // a help line or the window's glossary words (src/data/glossary.js)
+      ok((help > title && help < close) === asks, row.id + ': its ? ' + (asks ? 'is missing' : 'shows with nothing to fold'));
       if (row.help) {
         ok(WH.helpLine(row, false).length > 20 && h.includes('class="hs-win-help" hidden'), row.id + ': its help line is empty or not folded under the band');
         ok(!/Shortcut: /.test(WH.helpLine(row, true)) && (!row.key || /Shortcut: /.test(WH.helpLine(row, false))), row.id + ': the shortcut label follows the keyboard');
@@ -1945,7 +1946,7 @@ const MUTANTS = [
   { test: 'W15b', file: WM_FILE, from: 'if (!reducedMotion() && !starting) entering.add(id);', to: 'if (!reducedMotion()) entering.add(id);' },
   { test: 'W15b', file: WM_FILE, from: 'const caret = !starting && rows.get(id).typing === true;', to: 'const caret = rows.get(id).typing === true;' },
   { test: 'W15b', file: WM_FILE, from: 'const l = live().filter((id) => !rows.get(id).startsOpen || mine.has(id));', to: 'const l = live();' },
-  { test: 'W15b', file: WM_FILE, from: 'return r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id);', to: 'return toggle(r.id);' },
+  { test: 'W15b', file: WM_FILE, from: 'return keyable(r.id) && (r.typing && isOpen(r.id) ? openWindow(r.id) : toggle(r.id));', to: 'return toggle(r.id);' },
   { test: 'W15b', file: WM_FILE, from: '    if (rows.get(id).startsOpen) keep(id, false);\n', to: '' },
   { test: 'R3s', file: 'src/shell/windows/away.js', from: ' && !partyMembershipOf(cs)) {', to: ') {' },
   /* PS1: a party between hunts is at no ground (QA pass 10 F12) */

@@ -63,6 +63,11 @@ export default Object.freeze({
     { id: 'mu_coffin_lid', x: 26, y: 36 }, { id: 'mu_grave_open', x: 20, y: 33 }, { id: 'mu_dead_hawthorn', x: 19, y: 31 },
     /* scenery, once the gather nodes (cut 2026-11-29): standing oaks, to swap for a March tree kind */
     { id: 'alder', x: 4, y: 13 }, { id: 'alder', x: 15, y: 14 }, { id: 'alder', x: 22, y: 18 }, { id: 'alder', x: 33, y: 24 },
+    /* SCENES (lane/art-gen 2026-12-07): the company's camp against the north bank (a tent down, the kettle cold, the drum split, pikes
+       racked, rations, the boots they took off), and a burial in the south-west corner (spade, wreath, a helm on the cross) */
+    { id: 'mu_tent_collapsed', x: 10, y: 5 }, { id: 'mu_bedroll_pack', x: 11, y: 5 }, { id: 'mu_campfire_kettle', x: 12, y: 6 },
+    { id: 'mu_drum_fallen', x: 14, y: 5 }, { id: 'mu_pike_rack', x: 15, y: 5 }, { id: 'mu_ration_sacks', x: 16, y: 5 }, { id: 'mu_boots_row', x: 14, y: 6 },
+    { id: 'mu_grave_spade', x: 6, y: 31 }, { id: 'mu_wreath_stones', x: 7, y: 32 }, { id: 'mu_grave_marker_helm', x: 6, y: 33 },
   ]),
   buildings: Object.freeze([]),
   /* the patrol loop, on the road in */
@@ -79,5 +84,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 9, to: 'town_common' }]),
   start: Object.freeze([1, 9]),
-  maskHash: '8b36656c',
+  maskHash: '561362af',
 });

@@ -26,7 +26,7 @@
 -- READERS: 1063-flame-temper.sql (the verbs, the settle's decay and timers, the sections), restated for the kit a band and the band lock by
 --   1071-tp-im-server.sql. The drop roller (lane/drop-formula) reads hr_flame_luck_pm, hr_flame_top_rank_pm and the loot twins at its
 --   window's start.
--- ORDER: 1183 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
+-- ORDER: 1187 in its name, after every file on its base (a re-seed: its readers, 1063-flame-temper.sql and its restatements, are in place). Needs hr_wage (1058-hunting-blocks-catalogue.generated.sql). Idempotent: tables made
 --   if missing, rows rewritten whole, functions restated: a second apply is byte-identical. No begin/commit (CLAUDE.md §2).
 -- EXPLOIT SURFACE: none added. Catalogue tables and internal functions, revoked from every client role. No value moves here.
 -- REVERSIBLE: drop the functions and the tables (after 1063-flame-temper.sql's readers are gone).
@@ -628,30 +628,36 @@ insert into public.hr_carry_rules (id, hours_per_step_pm, parts_base, work_pm, t
 
 -- ── §3 THE INNER FLAME'S TWINS (src/core/inner-flame.js) ─────────────────────
 create or replace function public.hr_flame_decay_ppm(p_fl int)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select (r.decay_ppm1 - ((r.decay_ppm1 - r.decay_ppm99)::bigint * (least(r.level_max, greatest(1, coalesce(p_fl, 1))) - 1)) / (r.level_max - 1))::int
-    from public.hr_flame_rules r where r.id = 1
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select (r.decay_ppm1 - ((r.decay_ppm1 - r.decay_ppm99)::bigint * (least(r.level_max, greatest(1, coalesce(p_fl, 1))) - 1)) / (r.level_max - 1))::int
+    from public.hr_flame_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_flame_room_mpts(p_fl int)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select (r.cover_pm::bigint * 1000000) / public.hr_flame_decay_ppm(p_fl) from public.hr_flame_rules r where r.id = 1
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select (r.cover_pm::bigint * 1000000) / public.hr_flame_decay_ppm(p_fl) from public.hr_flame_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_flame_burst_mpts(p_fl int)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select (public.hr_flame_room_mpts(p_fl) * r.burst_pm) / 1000 from public.hr_flame_rules r where r.id = 1
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select (public.hr_flame_room_mpts(p_fl) * r.burst_pm) / 1000 from public.hr_flame_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_flame_luck_pm(p_height bigint)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select ((r.luck_max_pm::bigint * greatest(0, coalesce(p_height, 0))) / (greatest(0, coalesce(p_height, 0)) + r.luck_half_mpts))::int
-    from public.hr_flame_rules r where r.id = 1
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select ((r.luck_max_pm::bigint * greatest(0, coalesce(p_height, 0))) / (greatest(0, coalesce(p_height, 0)) + r.luck_half_mpts))::int
+    from public.hr_flame_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_flame_top_rank_pm(p_luck int)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select least(r.top_rank_max_pm, (r.top_rank_pm * (1000 + greatest(0, coalesce(p_luck, 0)))) / 1000) from public.hr_flame_rules r where r.id = 1
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select least(r.top_rank_max_pm, (r.top_rank_pm * (1000 + greatest(0, coalesce(p_luck, 0)))) / 1000) from public.hr_flame_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_flame_level_of(p_points bigint)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select coalesce(max(l.level), 1) from public.hr_flame_levels l where l.points_from <= greatest(0, coalesce(p_points, 0))
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select coalesce(max(l.level), 1) from public.hr_flame_levels l where l.points_from <= greatest(0, coalesce(p_points, 0))); end
 $fn$;
 create or replace function public.hr_flame_decay(p_height bigint, p_points bigint, p_carry_ms bigint, p_hero_ms bigint)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
@@ -784,14 +790,16 @@ end $fn$;
 
 -- ── §4 TEMPER'S TWINS (src/core/temper-steps.js) ─────────────────────────────
 create or replace function public.hr_temper_rank_mh(p_slot text, p_rank int)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select case when p_rank is null or p_rank < 1 or p_rank > r.ranks or s.slot_pm is null then 0
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select case when p_rank is null or p_rank < 1 or p_rank > r.ranks or s.slot_pm is null then 0
               else (r.hours_pm::bigint * r.n_slots * s.slot_pm * p_rank + 1000::bigint * r.rank_sum - 1) / (1000::bigint * r.rank_sum) end
-    from public.hr_temper_rules r left join public.hr_temper_slots s on s.equip_slot = p_slot where r.id = 1
+    from public.hr_temper_rules r left join public.hr_temper_slots s on s.equip_slot = p_slot where r.id = 1); end
 $fn$;
 create or replace function public.hr_temper_rank_cap(p_level int)
-returns int language sql stable set search_path = public, pg_catalog as $fn$
-  select least(r.ranks, greatest(0, coalesce(p_level, 0)) / r.rank_every) from public.hr_temper_rules r where r.id = 1
+returns int language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select least(r.ranks, greatest(0, coalesce(p_level, 0)) / r.rank_every) from public.hr_temper_rules r where r.id = 1); end
 $fn$;
 create or replace function public.hr_temper_rank_quote(p_slot text, p_rank int, p_item_level int)
 returns jsonb language plpgsql stable set search_path = public, pg_catalog as $fn$
@@ -824,19 +832,21 @@ end $fn$;
 
 -- ── §5 IMBUEMENT, PERSONAL LOOT AND CARRY-OVER TWINS (src/core/imbue.js, personal-loot.js, carry-over.js) ──
 create or replace function public.hr_imbue_life_ms(p_quality text)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select case when array_position(v.qualities, p_quality) is null then 0
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select case when array_position(v.qualities, p_quality) is null then 0
               else (v.hours::bigint * 3600000 * (1000 + v.life_rung_pm * (array_position(v.qualities, p_quality) - 1))) / 1000 end
-    from public.hr_imbue_levers v where v.id = 1
+    from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE APPLY FEE AT THE BAND (src/core/imbue.js applyFee; lane/imbue-fee-timer, 21 D-19): fee_hours_pm of wage at the imbuement's band, no
 -- ramp, whole gold up. Never the worn piece's item Level nor the hero's Level. hr_imbue_apply charges it and the section `imbues` shows it
 -- (1078-imbue-fee-timer.sql), so the price a player reads is the price the verb takes. 1063's catalogue's hr_imbue_fee(int, int), the piece
 -- and ramp fee, stays callable for 1063-flame-temper.sql, 1071 and 1077 in the replay and is dropped by 1078.
 create or replace function public.hr_imbue_fee(p_band int)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select ceil(v.fee_hours_pm::numeric * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
-    from public.hr_imbue_levers v where v.id = 1
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select ceil(v.fee_hours_pm::numeric * public.hr_wage(greatest(1, coalesce(p_band, 1))) / 1000::numeric)::bigint
+    from public.hr_imbue_levers v where v.id = 1); end
 $fn$;
 -- THE BAND LOCK (src/core/imbue.js imbueStepsAt, which counts 0 past it): an imbuement of band b is worn by a hero of Level L only when
 -- both are whole and b stands at most GEAR_STEPS.wearAhead (10) over L. plpgsql: the imbues section reads it on every row.
@@ -858,16 +868,18 @@ returns float8 language sql stable set search_path = public, pg_catalog as $fn$
     from public.hr_loot_rules l where l.id = 1
 $fn$;
 create or replace function public.hr_pity_after(p_missed bigint, p_p float8, p_hit boolean)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select case when p_hit then 0::bigint
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select case when p_hit then 0::bigint
               else greatest(0, coalesce(p_missed, 0)) + case when coalesce(p_p, 0) > 0 then round(((p_p * l.pity_base_pm::float8) / 1000::float8) * 1000000000::float8)::bigint else 0 end end
-    from public.hr_loot_rules l where l.id = 1
+    from public.hr_loot_rules l where l.id = 1); end
 $fn$;
 create or replace function public.hr_carry_fee(p_steps int, p_item_level int)
-returns bigint language sql stable set search_path = public, pg_catalog as $fn$
-  select case when greatest(0, coalesce(p_steps, 0)) = 0 then 0::bigint
+returns bigint language plpgsql stable set search_path = public, pg_catalog as $fn$
+#variable_conflict use_column
+begin return (select case when greatest(0, coalesce(p_steps, 0)) = 0 then 0::bigint
               else ceil(greatest(0, p_steps)::numeric * c.hours_per_step_pm * public.hr_wage(greatest(1, coalesce(p_item_level, 1))) / 1000)::bigint end
-    from public.hr_carry_rules c where c.id = 1
+    from public.hr_carry_rules c where c.id = 1); end
 $fn$;
 do $mig$
 declare v_sig text; v_role text;

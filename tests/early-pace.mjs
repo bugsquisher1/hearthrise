@@ -27,7 +27,8 @@
 //   node tests/early-pace.mjs           the guard (one life to Level 10 and two to Level 6, about 8 s)
 //   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (one life each)
 //
-// mutant-anchors: src/core/hunt/danger.js — EP-6's mutant plants the engine's gap on a temp copy (h1.js plant); every other mutant plants a
+// mutant-anchors: src/core/hunt/danger.js
+// (EP-6's mutant plants the engine's gap on a temp copy of the tree; the rest plant a
 // Level reading or a lever in memory (a monster plant does not reach the scale: its grounds play the monster formula)
 //
 // A red EP-1 or EP-2: the first Levels moved. The dials are LEVEL_HOURS.firstS and pauseAt (then node tools/gen-danger.mjs,

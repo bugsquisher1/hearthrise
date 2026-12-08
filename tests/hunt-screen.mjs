@@ -335,10 +335,11 @@ async function stub(page, s) {
       return json(s.kindReply.ok ? Object.assign({ hunt: body.p_hunt, kind: body.p_kind }, s.kindReply) : s.kindReply);
     }
     if (name === 'hr_hunt_leave' && s.onLeave) { await sleep(400); const out = s.onLeave(); await json(out); s.leaveAnswered = true; return undefined; }
-    /* `keepResidue`: the server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does). */
+    /* `keepResidue`: the server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
     /* `residueLate`: the server has not stored the put yet when the next re-read is built (s.lateResidue holds it until the test lands it). */
-    if (name === 'hr_put_client_state' && s.keepResidue && s.residueLate) s.lateResidue = Object.assign({}, s.lateResidue, body.p_patch);
-    else if (name === 'hr_put_client_state' && s.keepResidue) s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch);
+    const patch = name === 'hr_put_client_states' ? Object.assign({}, ...Object.values(body.p_puts || {})) : null;
+    if (patch && s.keepResidue && s.residueLate) s.lateResidue = Object.assign({}, s.lateResidue, patch);
+    else if (patch && s.keepResidue) s.env.client_state = Object.assign({}, s.env.client_state, patch);
     return json({ ok: true });
   });
 }
@@ -1742,8 +1743,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* THE CROSSED RE-READ, forced (it was a 1-in-N flake, 2026-10-22): the put has gone (nothing is pending in
            the page) but the server has not stored it, so the next re-read's client_state has no card. The card
            must stay; then the server lands the put and echoes it, and it still stays. */
-        for (let i = 0; i < 100 && !s.sent('hr_put_client_state').some((c) => Array.isArray(c.body.p_patch.huntSummaries)); i++) await sleep(50);
-        const putGone = s.sent('hr_put_client_state').some((c) => Array.isArray(c.body.p_patch.huntSummaries));
+        const carries = (c) => Object.values(c.body.p_puts || {}).some((p) => Array.isArray(p.huntSummaries));
+        for (let i = 0; i < 100 && !s.sent('hr_put_client_states').some(carries); i++) await sleep(50);
+        const putGone = s.sent('hr_put_client_states').some(carries);
         await pushEnvelope(page, s);
         const crossed = await page.evaluate(() => !!document.querySelector('[data-hs-win="hunt-summary"] .hsum-card.is-on'));
         s.residueLate = false;
@@ -1801,8 +1803,9 @@ async function checks(overrides, shots, { stopAtFirst = false, rules = null } = 
         /* a press opens Per hour and is kept: one residue put, and the same fold after a reload */
         await page.click('[data-sec="rates"] .ha-fold');
         await page.click('.hp-party [data-hs-act="expand"]');
-        for (let i = 0; i < 60 && !s.sent('hr_put_client_state').some((c) => c.body.p_patch.hudFolds && c.body.p_patch.hudFolds['pp.stats'] === true); i++) await sleep(50);
-        const put = s.sent('hr_put_client_state').map((c) => c.body.p_patch.hudFolds).filter(Boolean).pop();
+        const folds = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).hudFolds;   // one put an account (residue-put.js)
+        for (let i = 0; i < 60 && !s.sent('hr_put_client_states').some((c) => folds(c) && folds(c)['pp.stats'] === true); i++) await sleep(50);
+        const put = s.sent('hr_put_client_states').map(folds).filter(Boolean).pop();
         if (!put || put['an.rates'] !== true || put['pp.stats'] !== true) fails.push('HS-33 the folds pressed were not kept in the residue: ' + JSON.stringify(put));
         await page.reload({ waitUntil: BOOTED });
         if (!(await signInAndPlay(page, ''))) fails.push('HS-33 the screen did not mount after a reload');

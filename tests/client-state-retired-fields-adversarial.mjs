@@ -197,10 +197,23 @@ async function runAll(db) {
      reason to abandon the run: a defect that makes the body raise must read as
      RED here, not as a harness failure, which is indistinguishable from "cannot
      see it". */
+  /* THE LIVE WRAPPER (1183-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
+     hero's patch under its slot; on a replay that stops before that file (a mutant's, LAST_PATCHED) the per-hero hr_put_client_state.
+     The answer is read back in the per-hero shape every rule below was written against: the hero's own `stripped` and `bytes`,
+     and a slot the server holds no hero for is the per-hero refusal (no_character). The rules are the same, carried whole. */
+  const batch = !!(await q("select to_regprocedure('public.hr_put_client_states(jsonb,uuid)') is not null as b")).b;
+  const asHero = (r, slot) => (!r || !batch || r.ok !== true ? r
+    : Array.isArray(r.missing) && r.missing.includes(slot) ? { ok: false, error: 'no_character', slot }
+    : r.refused && r.refused[slot] ? { ok: false, error: r.refused[slot], slot }
+    : Object.assign({ ok: true, slot, bytes: r.bytes && r.bytes[slot] }, r.stripped && r.stripped[slot] ? { stripped: r.stripped[slot] } : {},
+        r.replayed ? { replayed: true } : {}));
+  const putAs = async (slot, patch, idem) => asHero((await q(batch
+    ? 'select public.hr_put_client_states(jsonb_build_object($1::int::text, $2::jsonb), coalesce($3::uuid, gen_random_uuid())) as r'
+    : 'select public.hr_put_client_state($1::int, $2::jsonb, coalesce($3::uuid, gen_random_uuid())) as r',
+    [slot, JSON.stringify(patch), idem || null])).r, slot);
   const put = async (patch) => {
     try {
-      return (await q('select public.hr_put_client_state(0, $1::jsonb, gen_random_uuid()) as r',
-        [JSON.stringify(patch)])).r;
+      return await putAs(0, patch);
     } catch (e) { return { ok: false, error: 'RAISED', raised: String(e && e.message).split('\n')[0] }; }
   };
   const bagText = async () => (await q(
@@ -282,7 +295,7 @@ async function runAll(db) {
   {
     const installed = [...String((await q(
       "select substring(btrim(regexp_replace(regexp_replace(replace(pg_get_functiondef("
-      + "'public.hr_put_client_state__ungated(int,jsonb,uuid)'::regprocedure), chr(13), ''), "
+      + "'" + (batch ? 'public.hr_put_client_states__ungated(jsonb,uuid)' : 'public.hr_put_client_state__ungated(int,jsonb,uuid)') + "'::regprocedure), chr(13), ''), "
       + "'--[^' || chr(10) || ']*', '', 'g'), '[[:space:]]+', ' ', 'g')) "
       + "from 'v_retired constant text\\[\\] := array\\[(.*?)\\]') as l")).l || '')
       .matchAll(/'([A-Za-z_][A-Za-z0-9_]*)'/g)].map((m) => m[1]);

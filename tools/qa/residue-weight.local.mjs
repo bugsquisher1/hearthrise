@@ -8,7 +8,7 @@
 // ships the whole bag in every envelope, while the allowlist (RESIDUE_FIELDS, src/session/residue.js) lives only in the
 // browser. This puts numbers on it, on tools/qa/local-world.mjs (the real chain, the real engine, no production):
 //   1. a new account and hero through the real RPCs, its hr_load and hr-accrue answers weighed;
-//   2. the SAME account puts a key that is on no allowlist (hr_put_client_state, as `authenticated`, its own token),
+//   2. the SAME account puts a key that is on no allowlist (hr_put_client_states, as `authenticated`, its own token),
 //      at growing sizes, and every answer is weighed again: what the server kept, what it sends back, what the
 //      browser's own residueOf() keeps of it;
 //   3. the allowlist's own ceiling: every field filled to its sanitizer's bound, weighed.
@@ -65,8 +65,9 @@ try {
   out.puts = [];
   for (const kib of [4, 32, 128, 250, 300]) {
     await fresh();
-    const put = await rpc('hr_put_client_state', { p_slot: 0, p_patch: { not_on_any_allowlist: 'x'.repeat(kib * 1024) }, p_idem: randomUUID() });
-    out.puts.push({ kib, status: put.status, answer: put.body && typeof put.body === 'object' ? { ok: put.body.ok, error: put.body.error ?? null, bytes: put.body.bytes ?? null, cap: put.body.cap ?? null } : put.body });
+    const put = await rpc('hr_put_client_states', { p_puts: { 0: { not_on_any_allowlist: 'x'.repeat(kib * 1024) } }, p_idem: randomUUID() });
+    const b = put.body && typeof put.body === 'object' ? put.body : null;
+    out.puts.push({ kib, status: put.status, answer: b ? { ok: b.ok, error: b.error ?? (b.refused && b.refused[0]) ?? null, bytes: (b.bytes && b.bytes[0]) ?? null, cap: b.cap ?? null } : put.body });
     if (put.body && put.body.ok === true) out.rows.push(await weigh('after a ' + kib + ' KiB key on no allowlist'));
   }
 

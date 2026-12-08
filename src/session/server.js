@@ -99,7 +99,7 @@ const KEEPALIVE_MAX_BYTES = 60000;
 /* A call out this long is cut off: its answer is lost, not late (a hung call held a press, or the first load, for ever). */
 const ANSWER_MS = 20000;
 /* Keyed, but no press: each puts its own state again on its own clock and nothing on screen waits on it. */
-const BACKGROUND = new Set(['hr_put_client_state', 'hr_account_coach']);
+const BACKGROUND = new Set(['hr_put_client_states', 'hr_account_coach']);
 
 const STALE_CODES = new Set(['PGRST202', '42883', 'unknown_verb', 'version_conflict']);
 

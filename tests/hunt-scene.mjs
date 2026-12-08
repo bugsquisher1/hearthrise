@@ -886,7 +886,7 @@ async function rules(M) {
       { id: 'k:s1', type: 'spell', atMs: S0 + 100, u: 103, t: 1, spell: 'venom_spray', shape: 'ring', x: 15, y: 7, dx: 0, dy: 0, r: 1, len: 0, ms: 1600 },
       { id: 'k:l1', type: 'level', atMs: S0 + 100, u: 1, level: 25 });
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const before = make();
     await before.load();
@@ -922,7 +922,7 @@ async function rules(M) {
     const clock = { t: C0 };
     const e = envelope(7, S0);
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const row = M.SD.SETTINGS.find((r) => r.id === 'ui.monsterNames');
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };

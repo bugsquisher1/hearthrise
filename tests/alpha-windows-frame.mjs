@@ -510,8 +510,9 @@ async function checks(overrides, shots, opts) {
           if (now.root !== '0.7' || now.floor !== '0.7') fails.push('AW-30 the slider at 70 did not fade the window floor to 0.7: ' + JSON.stringify(now));
           if (now.title !== before.title || !/^1\|/.test(now.title || '')) fails.push('AW-30 the window title faded with its floor: ' + JSON.stringify([before.title, now.title]));
           /* The put is one per burst, after the residue debounce (src/session/config.js residueDebounceMs). */
-          for (let i = 0; i < 40 && !sent(s, 'hr_put_client_state').some((c) => c.body.p_patch && c.body.p_patch.panelAlpha === 70); i++) await page.waitForTimeout(100);
-          const puts = sent(s, 'hr_put_client_state').map((c) => c.body.p_patch && c.body.p_patch.panelAlpha).filter((v) => v !== undefined);
+          const alphaOf = (c) => Object.assign({}, ...Object.values(c.body.p_puts || {})).panelAlpha;
+          for (let i = 0; i < 40 && !sent(s, 'hr_put_client_states').some((c) => alphaOf(c) === 70); i++) await page.waitForTimeout(100);
+          const puts = sent(s, 'hr_put_client_states').map(alphaOf).filter((v) => v !== undefined);
           if (puts[puts.length - 1] !== 70) fails.push('AW-30 the opacity was not put as residue panelAlpha 70: ' + JSON.stringify(puts));
           if (!(await reloadAndPlay(page))) fails.push('AW-30 the reload did not come back');
           else if (!(await toInterface())) fails.push('AW-30 after a reload Settings > Interface did not open');

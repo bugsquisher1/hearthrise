@@ -228,7 +228,8 @@ async function stubServer(page, o) {
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
     if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
-    if (o.puts && url.endsWith('/rpc/hr_put_client_state')) { o.puts.push(body); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
+    /* one put an account a burst (1183-presence-batch.sql): kept one row a hero, as each hero's patch rode it */
+    if (o.puts && url.endsWith('/rpc/hr_put_client_states')) { for (const [slot, patch] of Object.entries(body.p_puts || {})) o.puts.push({ p_slot: Number(slot), p_patch: patch }); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
     if (o.heroes) {   // a stateful account: { slot: name } heroes; hr_create_hero adds one, named (or names an `unnamed` one)
@@ -799,7 +800,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         await f.page.addInitScript(() => {
           const real = window.fetch;
           window.__kept = [];
-          window.fetch = (u, i) => { if (String(u).endsWith('/rpc/hr_put_client_state')) window.__kept.push(!!(i && i.keepalive)); return real(u, i); };
+          window.fetch = (u, i) => { if (String(u).endsWith('/rpc/hr_put_client_states')) window.__kept.push(!!(i && i.keepalive)); return real(u, i); };
           let hidden = false;
           Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get: () => hidden });
           window.__hide = (on) => { hidden = on; document.dispatchEvent(new Event('visibilitychange')); };
@@ -882,7 +883,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         if (!name) return false;
         let raw = ''; for await (const c of req) raw += c;
         const body = JSON.parse(raw || '{}');
-        if (name === 'hr_put_client_state') { puts.push(body.p_patch); Object.assign(residue, body.p_patch); }
+        if (name === 'hr_put_client_states') for (const p of Object.values(body.p_puts || {})) { puts.push(p); Object.assign(residue, p); }
         if (name === 'hr_account_coach') {
           puts.push({ coach: body });
           for (const k of ['read', 'taught']) for (const id of (body['p_' + k] || [])) if (!coach[k].includes(id)) { coach[k].push(id); coach.v++; }
@@ -1724,8 +1725,8 @@ const MUTANTS = [
   ['the away stamp is not written on hide (B-17)', 'src/app/boot.js', 'if (alerts && doc.hidden) alerts.leaving({ hidden: true });', ''],
   ['the away stamp is not written on page leave (B-17)', 'src/app/boot.js', "win.addEventListener('pagehide', () => { if (alerts) alerts.leaving(); });", ''],
   ['the away stamp goes on a fetch the closing page cancels (B-17)', 'src/shell/alerts.js', 'cs.flushResidue({ keepalive: true, hidden })', 'cs.flushResidue({ hidden })'],
-  ['only the away stamp is flushed on the way out, a pending Got it is lost to the reload (B-18)', 'src/shell/alerts.js', '{ if (!idle) stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }', '{ if (!idle && stampAway(cs, true)) cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }'],
-  ['only the viewed hero is stamped on the way out (B-17)', 'src/shell/alerts.js', 'for (const cs of account.characters()) { if (!idle) stampAway(cs, true);', 'for (const cs of account.characters().slice(0, 1)) { if (!idle) stampAway(cs, true);'],
+  ['only the away stamp is flushed on the way out, a pending Got it is lost to the reload (B-18)', 'src/shell/alerts.js', 'for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});', 'for (const cs of account.characters()) { if (!idle && stampAway(cs, true)) cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }'],
+  ['only the viewed hero is stamped on the way out (B-17)', 'src/shell/alerts.js', 'if (!idle) for (const cs of account.characters()) stampAway(cs, true);', 'if (!idle) for (const cs of account.characters().slice(0, 1)) stampAway(cs, true);'],
   ['the away stamp is written every minute again (B-17)', 'src/shell/away-recap.js', 'export const STAMP_EVERY_MS = AWAY_MIN_MS;', 'export const STAMP_EVERY_MS = 60000;'],
   ['the town\'s sheets wait for Play again', 'src/app/boot.js', "    import('../world/prewarm.js", "    Promise.resolve({ prewarmTown() {} }, '../world/prewarm.js"],
   ["a signed-out account's prewarm runs on (B-15)", 'src/world/prewarm.js', 'live: () => !run.stopped && alive() };', 'live: () => !run.stopped };'],

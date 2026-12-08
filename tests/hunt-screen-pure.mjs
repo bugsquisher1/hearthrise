@@ -397,7 +397,7 @@ async function pure(base) {
     const server = {
       rpc: async (name) => {
         if (name === 'hr_load') return answer({ ok: true, version: ++version, state: { gold: 1 }, client_state: clone(stored) });
-        if (name === 'hr_put_client_state') { puts++; return answer({ ok: true }); }
+        if (name === 'hr_put_client_states') { puts++; return answer({ ok: true }); }
         return answer({ ok: false, error: 'unknown' });
       },
       accrue: async () => ({ ok: false, status: 500, body: null, closed: false }),
@@ -522,7 +522,7 @@ const MUTANTS = [
   /* The summary's balance per hour (HS-25). */
   ['the summary has no balance per hour (HS-25)', 'src/hunt-view/summary-model.js', 'balanceH: ph ? ph.balance : null,', 'balanceH: null,'],
   /* The card survives a re-read that crossed its residue put (HS-25; was a 1-in-N flake 2026-10-22, now forced). */
-  ['a re-read that crossed the residue put drops the card (HS-25)', 'src/session/character-session.js', 'this._pending = {}; this._sent = Object.assign({}, this._sent, patch);', 'this._pending = {};'],
+  ['a re-read that crossed the residue put drops the card (HS-25)', 'src/session/residue-put.js', 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', 'cs._pending = {};'],
 ];
 
 runPureGuard({ mutate: process.argv.includes('--mutate'), guard: 'tests/hunt-screen-pure.mjs', pure, mutants: MUTANTS,

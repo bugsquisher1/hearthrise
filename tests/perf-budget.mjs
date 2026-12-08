@@ -102,7 +102,7 @@ const BUDGET = Object.freeze({
   huntAsksPerMin: 9,       // PB-REQ, a hunt in view (party of two, a switch and a storm in it): measured 7.5; v0.2.79 10.5
   townAsksPerMin: 20,      // ...and the still town after it: measured 16.2-17.5 (a read every 6 s, a parked hero's keepalive, the poll)
   pollPerMin: 3,           // hr_social_poll, one request every 30 s (two in a 30 s bucket at a window's edge)
-  stampsInView: 0,         // hr_put_client_state carrying the away stamp while a hunt runs in view: written on the way out (away-recap.js)
+  stampsInView: 0,         // hr_put_client_states carrying the away stamp while a hunt runs in view: written on the way out (away-recap.js)
 });
 
 /* ── the page's probes (served copies only: the shipped files never carry them) ── */
@@ -210,7 +210,7 @@ const MUTANTS = [
     /^death: .*not the town/, 'scenario', 2],
   ['the still town reads every 2 s, never settling to its idle read', 'src/data/town-presence.js', '  idlePollMs: 6000,', '  idlePollMs: 2000,', /^asks: .*still town/, 'scenario', 4],
   ['the page does not say goodbye (its heroes\' stamps stay where they were when it is hidden)', 'src/shell/alerts.js',
-    'for (const cs of account.characters()) { if (!idle) stampAway(cs, true);', 'for (const cs of []) { if (!idle) stampAway(cs, true);', /^asks: .*on the way out/, 'scenario', 4],
+    'if (!idle) for (const cs of account.characters()) stampAway(cs, true);', 'if (!idle) for (const cs of []) stampAway(cs, true);', /^asks: .*on the way out/, 'scenario', 4],
   ['a hidden tab goes on asking (old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden)', 'src/app/boot.js',
     "  doc.addEventListener('visibilitychange', () => { if (account) account.setPageHidden(doc.hidden); });\n", '', /^hidden/, 'scenario', 4, 40000],
   ['ONE ask from a hidden tab, 5 s past the grace (a timer armed on the way out): the budget is 0, so a lone ask is red', 'src/session/page-away.js',
@@ -399,10 +399,11 @@ async function makeServer(second = 'melee_dps') {
     }
     /* a town at rest (2027-01-28-town-stands.sql's shape): this hero on its stand, nobody else, so the page reads and stays as a player's does */
     if (name === 'hr_town_view' || name === 'hr_town_here') {
-      if (!S.ended) return { ok: false, error: 'hunting' };
-      const [x, y] = IDLE_STAND.stands[slot];
-      return { ok: true, map: args.p_map, inst: 1, cap: 120, full: true, cursor: Date.now(), area: [0, 0, 255, 255], walkers: [], gone: [],
-        me: { map: args.p_map, inst: 1, station: IDLE_STAND.id, stand: slot + 1, x, y, gx: x, gy: y, dir: 's', at: [x, y], work: false, since_ms: 1 } };
+      if (!S.ended) return name === 'hr_town_here' ? { ok: true, me: {}, refused: Object.fromEntries((args.p_slots || []).map((s) => [s, 'hunting'])) } : { ok: false, error: 'hunting' };
+      const standOf = (s) => { const [x, y] = IDLE_STAND.stands[s]; return { map: args.p_map, inst: 1, station: IDLE_STAND.id, stand: s + 1, x, y, gx: x, gy: y, dir: 's', at: [x, y], work: false, since_ms: 1 }; };
+      /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
+      if (name === 'hr_town_here') return { ok: true, me: Object.fromEntries((args.p_slots || []).map((s) => [s, standOf(s)])), refused: {} };
+      return { ok: true, map: args.p_map, inst: 1, cap: 120, full: true, cursor: Date.now(), area: [0, 0, 255, 255], walkers: [], gone: [], me: standOf(slot) };
     }
     return { ok: true };
   };
@@ -694,7 +695,7 @@ async function scenario(o) {
   const browser = await engine.launch(launch);
   const D = o.minutes * 60000, HID = o.hiddenMs;
   const errors = [];
-  const asked = [];   // every call the page made: [wall ms, name, is it the away stamp]
+  const asked = [];   // every call the page made: [wall ms, name, how many heroes' away stamps it carried]
   try {
     const ctx = await browser.newContext({ viewport: { width: o.width, height: o.height } });
     const page = await ctx.newPage();
@@ -707,7 +708,8 @@ async function scenario(o) {
     await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
       const name = r.request().url().split('?')[0].split('/').pop();
       let args = null; try { args = r.request().postDataJSON(); } catch (e) { args = null; }
-      asked.push([Date.now(), name, name === 'hr_put_client_state' && !!(args && args.p_patch && args.p_patch.awaySeen)]);
+      /* one put an account (1183-presence-batch.sql): a stamp is a HERO's away stamp inside it, so a put counts the heroes it stamps */
+      asked.push([Date.now(), name, name === 'hr_put_client_states' && args && args.p_puts ? Object.values(args.p_puts).filter((p) => p && p.awaySeen).length : 0]);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(srv.answer(name, args)) });
     });
     const cdp = o.browser === 'chromium' ? await ctx.newCDPSession(page) : null;
@@ -770,7 +772,7 @@ async function scenario(o) {
     await page.evaluate((ms) => { window.__perf.hide(false); return new Promise((r) => setTimeout(r, ms)); }, SHOW_ANSWER_HELD_MS);
     await page.waitForTimeout(3000);
     /* PB-REQ: the hunt in view, warm-up over, up to the hidden span (the hero switches and the alert storm are in it, as a player's are) */
-    const stampsLeaving = asked.filter(([t, , stamp]) => stamp && t >= hiddenAt && t < hiddenAt + 3000).length;
+    const stampsLeaving = asked.filter(([t]) => t >= hiddenAt && t < hiddenAt + 3000).reduce((s, [, , stamp]) => s + (stamp || 0), 0);
     /* PB-AWAY: past the grace a hidden page asks nothing of the engine or the character (the social poll's presence stamp apart);
        shown again, the viewed hero's catch-up goes at once and the live view comes back on it */
     const awayFor = (await import('../src/session/config.js')).SESSION_CONFIG.awayAfterMs;
@@ -836,7 +838,7 @@ function asksIn(asked, from, to) {
   const inside = asked.filter(([t]) => t >= from && t < to);
   const verbs = {};
   for (const [, n] of inside) verbs[n] = (verbs[n] || 0) + 1;
-  return { ms: Math.max(0, to - from), n: inside.length, verbs, stamps: inside.filter((a) => a[2]).length };
+  return { ms: Math.max(0, to - from), n: inside.length, verbs, stamps: inside.reduce((s, a) => s + (a[2] || 0), 0) };
 }
 const perMin = (w) => (w.ms > 0 ? (w.n * 60000) / w.ms : 0);
 const verbPerMin = (w, verb) => (w.ms > 0 ? ((w.verbs[verb] || 0) * 60000) / w.ms : 0);

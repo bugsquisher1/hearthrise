@@ -125,14 +125,14 @@ async function stub(page, residue, perSlot) {
     const body = JSON.parse(r.request().postData() || '{}');
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* perSlot (WC-9): the account's heroes, each with the residue the server holds for it: { slot: {...} }, kept by every put */
-    if (perSlot && name === 'hr_put_client_state') { Object.assign(perSlot[body.p_slot], body.p_patch); return json({ ok: true }); }
+    if (perSlot && name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(perSlot[slot], p); return json({ ok: true }); }
     if (name === 'hr_load') {
       if (perSlot && !perSlot[body.p_slot]) return json({ ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) });
       return json(Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + body.p_slot, client_state: perSlot[body.p_slot] } : residue ? { client_state: residue } : {}));
     }
     if (name === 'hr-accrue') return json({ accrued: false });
     /* the town (2027-01-28-town-stands.sql): the server stands the hero on its stand (the arrival's first, the Common's start tile) */
-    if (name === 'hr_town_here') return json({ ok: true, me: STAND });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((s) => [s, STAND])), refused: {} });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: STAND, walkers: [
       { id: ANDY, slot: 0, name: PEER, level: 9, role: 'healer', x: PEER_AT[0], y: PEER_AT[1], gx: PEER_AT[0], gy: PEER_AT[1], dir: 'w', age_ms: 0, station: 'arrival', work: false }] });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
@@ -249,7 +249,7 @@ async function stubSlots(page, s) {
     const env = () => (s.env[slot] ? Object.assign(clone(s.env[slot]), { version: ++s.version }) : { ok: false, error: 'no_character' });
     if (name === 'hr_load') return json(env());
     if (name === 'hr-accrue') return json(s.env[slot] ? Object.assign({ accrued: true }, env()) : { accrued: false });
-    if (name === 'hr_town_here') return json({ ok: true, me: s.stand || STAND });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, s.stand || STAND])), refused: {} });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], me: s.stand || STAND, walkers: [] });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
     if (name === 'hr_social_state' || name === 'hr_social_poll') return json({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [] });
@@ -751,7 +751,7 @@ async function townZoom(browser, base) {
   {
     const { ctx, page, errors, up } = await enter(browser, base, { width: 1440, height: 900 });
     const puts = [];
-    page.on('request', (r) => { if (r.url().includes('hr_put_client_state')) { try { puts.push(JSON.parse(r.postData() || '{}').p_patch); } catch (e) { puts.push(null); } } });
+    page.on('request', (r) => { if (r.url().includes('hr_put_client_states')) { try { puts.push(...Object.values(JSON.parse(r.postData() || '{}').p_puts || {})); } catch (e) { puts.push(null); } } });
     if (!up) fails.push('WC-8 the town did not mount');
     else {
       if ((await zoomNow(page)) !== 2) fails.push('WC-8 the desktop town opens at x' + (await zoomNow(page)) + ', want x2');

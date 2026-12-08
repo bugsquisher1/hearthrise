@@ -77,7 +77,7 @@ async function stub(page, s) {
       if (s.factions) env.factions = clone(s.factions); else delete env.factions;
       return json(env);
     }
-    if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     if (/^hr_faction_/.test(name)) {
       const a = s.answer ? s.answer(name, body) : { ok: true };
       return json(a);

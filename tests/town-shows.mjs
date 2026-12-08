@@ -267,7 +267,7 @@ async function buysOf(X, view, purse, hunt) {
 /* A stranger's read of the square, with `whose` standing in it. */
 async function strangerSees(db, whose, viewer) {
   await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
-  await as(db, whose, 'select public.hr_town_here(0, $1)', [THE_MAP]);
+  await as(db, whose, 'select public.hr_town_here(array[0], $1)', [THE_MAP]);
   await db.query('update public.town_bodies set look = null, look_at = null where user_id = $1', [whose]);
   const read = await as(db, viewer, 'select public.hr_town_view(0, $1, null, null, null, null, null)', [THE_MAP]);
   return { read, walker: (read && read.walkers || []).find((w) => w.id === whose) || null };

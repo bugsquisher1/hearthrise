@@ -132,7 +132,7 @@ async function stub(page, s) {
     if (name === 'hr_outfit_set') { await new Promise((ok) => setTimeout(ok, 300)); return json({ ok: true }); }
     if (name === 'hr_hero_colors_view') return json({ ok: true, price: 1550 });
     if (name === 'hr_title_buy' || name === 'hr_title_wear') { await new Promise((ok) => setTimeout(ok, 300)); return json(s.titleAnswer ? s.titleAnswer(name, body) : { ok: true }); }
-    if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     return json({ ok: true });
   });
 }

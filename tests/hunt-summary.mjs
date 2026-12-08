@@ -5,7 +5,7 @@
 //   node tests/hunt-summary.mjs             the tests, on the real modules
 //   node tests/hunt-summary.mjs --selftest  every planted defect must turn a test red
 //
-// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
+// mutant-anchors: src/hunt-view/death-explain.js src/hunt-view/summary-model.js src/session/hunt-summaries.js src/hunt-view/summary-recorder.js src/session/character-session.js src/session/residue-put.js src/session/residue.js src/shell/back-in-town.js src/shell/next-buy.js src/shell/hunt-list.js src/shell/windows/hunt-summary.js
 // mutant-anchors: src/shell/company-chores.js src/shell/windows/away.js
 //
 //   D1  a death from a fixture event stream names the killing blows with their
@@ -397,7 +397,7 @@ async function runTests(M) {
     /* The put goes and the server echoes it, then a later copy has lost the card, so the record holds no card
        and only the recorder's own once-per-session rule can stop a second write. */
     await cs.flushResidue();
-    state = clone(calls.find((c) => c.name === 'hr_put_client_state').args.p_patch); v = 9;
+    state = clone(calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0]); v = 9;
     await cs.load();
     state = { huntSummaries: [] }; v = 10;
     await cs.load();
@@ -475,7 +475,7 @@ async function runTests(M) {
     eq(card && [card.lvFrom, card.lvTo, card.ups], [5, 8, [['melee', 3, 6]]], 'VIEWED: the card holds Level 5 to 8 and Melee 3 to 6');
     /* the page closed: the stamp is on the server (the put), a new page's first read is the ended hunt */
     await cs.flushResidue();
-    const put = calls.filter((c) => c.name === 'hr_put_client_state').map((c) => c.args.p_patch).find((p) => p.huntStart);
+    const put = calls.filter((c) => c.name === 'hr_put_client_states').map((c) => c.args.p_puts[0]).find((p) => p && p.huntStart);
     ok(put && put.huntStart.lv === 5, 'the stamp went to the server: ' + JSON.stringify(put && put.huntStart));
     const later = levelled(10, true, PAID, 8, 6); later.client_state = { huntStart: put.huntStart };
     const cs2 = sessionOn([], () => later);
@@ -650,7 +650,7 @@ async function runTests(M) {
     ok(await cs.load(), 'the re-read applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'the re-read dropped the card the put had not sent yet');
     ok(await cs.flushResidue(), 'the put goes');
-    ok(calls.some((c) => c.name === 'hr_put_client_state' && Array.isArray(c.args.p_patch.huntSummaries)), 'the put carries the card');
+    ok(calls.some((c) => c.name === 'hr_put_client_states' && Array.isArray(c.args.p_puts[0].huntSummaries)), 'the put carries the card');
   });
 
   /* HS-25 (in-page, flaky 2026-10-22): the debounced put went, and a re-read built BEFORE the server stored it
@@ -663,7 +663,7 @@ async function runTests(M) {
     await cs._take(open, 'load');
     ok(await cs.load(), 'the ended envelope applied');
     ok(await cs.flushResidue(), 'the put goes (nothing is pending after it)');
-    const put = calls.find((c) => c.name === 'hr_put_client_state').args.p_patch;
+    const put = calls.find((c) => c.name === 'hr_put_client_states').args.p_puts[0];
     v = 9;
     ok(await cs.load(), 'a re-read that predates the put applied');
     ok(M.REC.summariesOf(cs).some((x) => x.id === 'sess-9'), 'a re-read that crossed the put in flight dropped the card');
@@ -1318,7 +1318,7 @@ const MUTANTS = [
   { test: 'A6', file: RECORDER, from: "return card ? Object.assign(card, { live: true, since: s.enteredMs }) : null;", to: 'return null;' },
   { test: 'A6', file: RECORDER, from: "  if (!s || s.ended) return null;\n  const an = analyzerOf(cs);", to: "  if (!s) return null;\n  const an = analyzerOf(cs);" },
   { test: 'A3', file: SESSION, from: 'for (const [f, v] of Object.entries({ ...this._sent, ...this._pending })) this._record', to: 'for (const [f, v] of Object.entries({ ...this._sent })) this._record' },
-  { test: 'A4', file: SESSION, from: 'this._pending = {}; this._sent = Object.assign({}, this._sent, patch);', to: 'this._pending = {};' },
+  { test: 'A4', file: 'src/session/residue-put.js', from: 'cs._pending = {}; cs._sent = Object.assign({}, cs._sent, patch);', to: 'cs._pending = {};' },
   { test: 'A4', file: RESIDUE, from: 'if (back === undefined || JSON.stringify(back) !== JSON.stringify(v)) out[f] = v;', to: 'out[f] = v;' },
   { test: 'D1', file: EXPLAIN, from: "parts.push(plural(g.amounts.length, g.who + ' hit', g.who + ' hits')", to: "parts.push(plural(1, g.who + ' hit', g.who + ' hits')" },
   { test: 'D1', file: EXPLAIN, from: "else if (to - lastHeal >= 3000)", to: "else if (false)" },

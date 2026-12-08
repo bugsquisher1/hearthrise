@@ -10,8 +10,10 @@
 //
 // TW-31 a town at rest reads every idlePollMs; anyone moving, or the hero's own step, brings back pollMs at once.
 // TW-32 a hero on its stand in a town being read publishes nothing (the read keeps it present); off its stand, or in a
-//       town nobody reads, one per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
-// mutant-anchors: src/session/town-presence.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
+//       town nobody reads, one stamp per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
+// TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1183-presence-batch.sql).
+// TW-34 behind a hidden page every hero is stamped at once, held (p_away), then one call a keepaliveAwayMs; shown, keepaliveMs again.
+// mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
 //
 // The server half (own position only, catalogue bounds, the 250 ms floor and
@@ -137,10 +139,10 @@ function townEnvelope(name) {
 
 async function load(base) {
   const u = (p) => pathToFileURL(join(base, p)).href;
-  const [acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations] = await Promise.all(['src/session/account-session.js', 'src/session/town-presence.js',
+  const [acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald] = await Promise.all(['src/session/account-session.js', 'src/session/town-presence.js',
     'src/data/town-presence.js', 'src/data/world/maps/index.js', 'src/world/town-scene.js', 'src/world/core/map-compile.js', 'src/world/core/book.js',
-    'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js'].map((p) => import(u(p))));
-  return { base, acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations,
+    'src/data/world/atlas-sets.js', 'src/data/world/terrain.js', 'src/session/hero-look.js', 'src/data/hunt-roles.js', 'src/data/world/stations.js', 'src/session/town-here.js'].map((p) => import(u(p))));
+  return { base, acct, town, data, maps, cast, mapc, bookm, sets, terrain, look, roles, stations, herald,
     catalogue: readFileSync(join(base, 'supabase/migrations', CATALOGUE), 'utf8') };
 }
 
@@ -231,10 +233,20 @@ function fakeWorld(M) {
         }
         return { ok: true, body: Object.assign(e, { version: ++version, account: { max_concurrent: 4 } }) };
       }
-      if (name === 'hr_town_here' || name === 'hr_town_view') {
+      /* THE ACCOUNT'S ONE KEEPALIVE (1183-presence-batch.sql): every slot it names stood, a hunter refused alone */
+      if (name === 'hr_town_here') {
+        const me = {}, refused = {};
+        for (const slot of args.p_slots) {
+          const k = uid + ':' + slot;
+          if (hunting.has(k)) { stands.delete(k); refused[slot] = 'hunting'; continue; }
+          if (!stands.has(k)) place(k, uid, slot, args.p_map);
+          me[slot] = where(k);
+        }
+        return { ok: true, body: { ok: true, me, refused } };
+      }
+      if (name === 'hr_town_view') {
         if (hunting.has(key)) { stands.delete(key); return { ok: true, body: { ok: false, error: 'hunting' } }; }
         if (!stands.has(key)) place(key, uid, args.p_slot, args.p_map);
-        if (name === 'hr_town_here') return { ok: true, body: { ok: true, me: where(key) } };
         const walkers = [];
         for (const [k, b] of stands) {
           if (b.map !== args.p_map || hunting.has(k) || blocks.has(uid + '|' + b.uid) || blocks.has(b.uid + '|' + uid)) continue;
@@ -277,7 +289,9 @@ async function account(M, world, uid, name, blocked) {
 
 /* A one-presence server for the clock rules: every answer carries the server's stand (`me`), so publishes may go. */
 const meServer = (sent) => ({ rpc: (name, args) => { sent.push({ name, args });
-  return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me: ME() } }); } });
+  /* hr_town_here names its stands by slot (the account's one keepalive, 1183-presence-batch.sql) */
+  const me = name === 'hr_town_here' ? Object.fromEntries((args.p_slots || []).map((s) => [s, ME()])) : ME();
+  return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } });
 
 async function pureRules(M) {
   const fails = [];
@@ -356,9 +370,13 @@ async function pureRules(M) {
     tp.publish(still); await tick();
     for (now = 4200; now < 4200 + L.keepaliveMs - 100; now += 250) { tp.publish(still); await tick(); }
     const quiet = sent.filter((c) => c.name === 'hr_town_move').length;
+    const quietHere = sent.filter((c) => c.name === 'hr_town_here').length;
     now = 4200 + L.keepaliveMs + 50; tp.publish(still); await tick();
-    const alive = sent.filter((c) => c.name === 'hr_town_move').length - quiet;
-    if (quiet !== 1 || alive !== 1) fail('TW-2 standing still sent ' + quiet + ' before the keepalive and ' + alive + ' at it (want 1 and 1)');
+    const alive = sent.filter((c) => c.name === 'hr_town_here');
+    if (quiet !== 1 || quietHere !== 0 || alive.length !== 1 || sent.filter((c) => c.name === 'hr_town_move').length !== 1)
+      fail('TW-2 standing still sent ' + quiet + ' publishes and ' + quietHere + ' keepalives before the keepalive and ' + alive.length + ' at it (want 1, 0 and one keepalive, no second publish)');
+    if (alive[0] && (Object.keys(alive[0].args).sort().join(',') !== 'p_away,p_map,p_slots' || String(alive[0].args.p_slots) !== '2' || alive[0].args.p_away !== false))
+      fail('TW-2 the keepalive names ' + JSON.stringify(alive[0].args) + ' (want its slot, its map, shown)');
     tp.destroy();
     // the FIRST publish still in flight when the hero leaves: its body must go too
     const tq = new M.town.TownPresence({ server, slot: 2, self: () => TYLER, timers: { setTimer: () => 1, clearTimer: () => {} }, now: () => now });
@@ -379,10 +397,11 @@ async function pureRules(M) {
     const sent = [];
     let now = 0, poll = null, lose = false;
     const base = meServer(sent);
-    const server = { rpc: (name, args) => (lose && name === 'hr_town_move' ? (sent.push({ name, args }), Promise.resolve({ ok: false, status: 0, error: 'network' })) : base.rpc(name, args)) };
+    const server = { rpc: (name, args) => (lose && (name === 'hr_town_move' || name === 'hr_town_here') ? (sent.push({ name, args }), Promise.resolve({ ok: false, status: 0, error: 'network' })) : base.rpc(name, args)) };
     const tp = new M.town.TownPresence({ server, slot: 0, self: () => TYLER, timers: { setTimer: (fn) => { poll = fn; return 1; }, clearTimer: () => {} }, now: () => now });
     tp.show('town_common'); await settle();
-    const moves = () => sent.filter((c) => c.name === 'hr_town_move').length;
+    /* a stamp: a publish of a changed tile (hr_town_move) or, standing where the server holds it, the keepalive (hr_town_here) */
+    const moves = () => sent.filter((c) => c.name === 'hr_town_move' || c.name === 'hr_town_here').length;
     const reads = () => sent.filter((c) => c.name === 'hr_town_view').length;
     /* `ms` of 250 ms frames (none while the tab is hidden) with the poll's timer running; microtasks only: the answers are resolved promises */
     const run = async (place, ms, drawn = true) => {
@@ -466,7 +485,7 @@ async function pureRules(M) {
     const heres = sent.filter((c) => c.name === 'hr_town_here');
     if (sent.some((c) => c.name === 'hr_town_move') || heres.length < 2)
       fail('TW-10 an unviewed character left town, named a tile or stopped its keepalive: ' + JSON.stringify(sent.map((c) => c.name)));
-    if (heres.some((c) => Object.keys(c.args).sort().join(',') !== 'p_map,p_slot' || c.args.p_slot !== 1 || c.args.p_map !== 'town_common'))
+    if (heres.some((c) => Object.keys(c.args).sort().join(',') !== 'p_away,p_map,p_slots' || String(c.args.p_slots) !== '1' || c.args.p_map !== 'town_common' || c.args.p_away !== false))
       fail('TW-10 a keepalive names more than its slot and map: ' + JSON.stringify(heres[0] && heres[0].args));
     /* perf audit 10-23: a parked body keeps alive at keepaliveMs (inside the server's 30 s), not the poll's pace */
     if (heres.length > 3 || !(parked > L.pollMs && parked < 30000)) fail('TW-10 a parked body kept alive ' + heres.length + ' times in ' + 3 * parked + ' ms (every ' + parked + ' ms)');
@@ -476,6 +495,60 @@ async function pureRules(M) {
     const gone = sent.filter((c) => c.name === 'hr_town_move');
     if (gone.length !== 1 || gone[0].args.p_map !== null) fail('TW-10 an unviewed character that starts a hunt did not leave town: ' + JSON.stringify(gone.map((c) => c.args)));
     tp.destroy();
+  }
+  // TW-33 ONE KEEPALIVE AN ACCOUNT (1183-presence-batch.sql; production 2026-10-31..12-07: 335,011 hr_town_here, one a hero every 20 s):
+  // three parked heroes of one account, opened at different moments, their poll ticks out of step, fall into ONE beat: after the first
+  // keepaliveMs every call names all three, one call a keepaliveMs; a hero that starts a hunt drops out of the call, the rest go on.
+  // TW-34 BEHIND A HIDDEN PAGE (AccountSession away): every hero is stamped at once with p_away, then one call a keepaliveAwayMs, inside
+  // the server's 90 s hold with a poll to spare; a lost call is asked again one poll on; shown, the beat is keepaliveMs again and says so.
+  {
+    const sent = [];
+    let now = 0, lose = false;
+    const base = meServer(sent);
+    const server = { rpc: (name, args) => (lose && name === 'hr_town_here' ? (sent.push({ name, args }), Promise.resolve({ ok: false, status: 0, error: 'network' })) : base.rpc(name, args)) };
+    const here = new M.herald.TownHere({ server, now: () => now });
+    const ticks = [];
+    let hunting = false;
+    const mk = (slot) => { const t = new M.town.TownPresence({ server, slot, self: () => TYLER, town: 'town_common', here, busy: () => slot === 2 && hunting,
+      timers: { setTimer: (fn) => { ticks.push({ fn, slot }); return ticks.length; }, clearTimer: () => {} }, now: () => now }); t.stand(); return t; };
+    const heroes = [mk(0)];
+    const heres = () => sent.filter((c) => c.name === 'hr_town_here');
+    /* each hero's poll ticks every pollMs, the three out of step (100, 700 and 1300 ms into each poll) */
+    const run = async (ms) => { for (const end = now + ms; now < end;) { now += 100; for (const t of ticks) if ((now - 100 * (1 + 6 * t.slot)) % L.pollMs === 0) t.fn(); for (let i = 0; i < 16; i++) await null; } };
+    await run(3000); heroes.push(mk(1));
+    await run(7000); heroes.push(mk(2));
+    await run(2 * L.keepaliveMs);
+    sent.length = 0;
+    await run(3 * L.keepaliveMs);
+    if (heres().length < 2 || heres().length > 3 || heres().some((c) => String(c.args.p_slots) !== '0,1,2' || c.args.p_away !== false))
+      fail('TW-33 three parked heroes kept alive in ' + heres().length + ' call(s) in ' + 3 * L.keepaliveMs + ' ms: ' + JSON.stringify(heres().map((c) => c.args)));
+    hunting = true; sent.length = 0;
+    await run(2 * L.keepaliveMs);
+    if (!heres().length || heres().some((c) => String(c.args.p_slots) !== '0,1'))
+      fail('TW-33 a hero that went hunting was still named, or the others stopped: ' + JSON.stringify(heres().map((c) => c.args.p_slots)));
+    hunting = false;
+    await run(2 * L.keepaliveMs);
+    sent.length = 0;
+    here.setAway(true);
+    for (let i = 0; i < 16; i++) await null;
+    if (heres().length !== 1 || String(heres()[0].args.p_slots) !== '0,1,2' || heres()[0].args.p_away !== true)
+      fail('TW-34 going away did not stamp every hero at once, held: ' + JSON.stringify(heres().map((c) => c.args)));
+    sent.length = 0;
+    await run(3 * L.keepaliveAwayMs);
+    if (heres().length < 2 || heres().length > 3 || heres().some((c) => c.args.p_away !== true || String(c.args.p_slots) !== '0,1,2'))
+      fail('TW-34 a hidden page kept alive ' + heres().length + ' times in ' + 3 * L.keepaliveAwayMs + ' ms (want one a keepaliveAwayMs, held): ' + JSON.stringify(heres().map((c) => c.args)));
+    if (!(L.keepaliveAwayMs > L.keepaliveMs && L.keepaliveAwayMs + 2 * L.pollMs < 90000))
+      fail('TW-34 keepaliveAwayMs ' + L.keepaliveAwayMs + ' is not slower than the shown beat and inside the server\'s 90 s hold with a retry to spare');
+    lose = true; sent.length = 0;
+    await run(L.keepaliveAwayMs + L.pollMs);
+    const lostAt = heres().length;
+    lose = false;
+    await run(2 * L.pollMs + 200);
+    if (!(lostAt >= 1 && heres().length > lostAt)) fail('TW-34 a lost keepalive was not asked again within two polls: ' + lostAt + ' then ' + heres().length);
+    here.setAway(false); sent.length = 0;
+    await run(3 * L.keepaliveMs);
+    if (heres().length < 2 || heres().some((c) => c.args.p_away !== false)) fail('TW-34 shown again, the beat did not come back to keepaliveMs, shown: ' + JSON.stringify(heres().map((c) => c.args)));
+    for (const t of heroes) t.destroy();
   }
   // TW-31 (old-laptop player 10-31: 30 reads a minute standing in a town where nothing moves, 90 with company): a town at
   // rest reads every idlePollMs, never staler than staleMs; anyone moving, or the hero's own step, brings back pollMs at once
@@ -541,7 +614,7 @@ async function pureRules(M) {
   tw11: {
     const w11 = fakeWorld(M);
     w11.names.set(TYLER, 'Tyler');
-    const asksForBody = (c) => c.args && c.args.p_slot === 1 && (c.name === 'hr_town_here' || (c.name === 'hr_town_move' && c.args.p_map !== null));
+    const asksForBody = (c) => c.args && ((c.name === 'hr_town_here' && (c.args.p_slots || []).includes(1)) || (c.name === 'hr_town_move' && c.args.p_slot === 1 && c.args.p_map !== null));
     const boot = async () => {
       const ticks = [];
       const a = new M.acct.AccountSession({ auth: { userId: () => TYLER, token: () => 'jwt', signOut: async () => {} }, server: w11.link(TYLER),
@@ -654,7 +727,9 @@ async function pureRules(M) {
     const sent = [];
     let stand = ME(4, 11, { since_ms: 1 });
     const server = { rpc: (name, args) => { sent.push({ name, args });
-      return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me: stand } }); } };
+      /* hr_town_here names its stands by slot (the account's one keepalive, 1183-presence-batch.sql) */
+      const me = name === 'hr_town_here' ? Object.fromEntries(args.p_slots.map((s) => [s, stand])) : stand;
+      return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } };
     let now = 0, t19 = null;
     const tp = new M.town.TownPresence({ server, slot: 0, self: () => TYLER, town: 'town_common',
       timers: { setTimer: (fn) => { t19 = fn; return 1; }, clearTimer: () => {} }, now: () => now });
@@ -835,7 +910,7 @@ async function stub(page, s) {
     if (name === 'hr-accrue') return json({ accrued: false });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: ++s.cursor, area: AREA, gone: [], me: s.me,
       walkers: [{ id: ANDY, slot: 0, name: 'Andy', level: 9, role: 'healer', x: 13, y: 9, gx: 14, gy: 9, dir: 'w', age_ms: 400, station: 'green', work: false }] });
-    if (name === 'hr_town_here') return json({ ok: true, me: s.me });
+    if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries(body.p_slots.map((slot) => [slot, s.me])), refused: {} });
     if (name === 'hr_town_move') return json({ ok: true, stamped: true });
     if (name === 'hr_chat_recent') return json({ ok: true, zone: 'local:town', party: null, lines: [] });
     if (name === 'hr_social_state' || name === 'hr_social_poll') return json({ ok: true, friends: [], incoming: [], outgoing: [], blocks: [] });
@@ -948,7 +1023,7 @@ async function stubTwo(page, s) {
       return json(Object.assign(townEnvelope(NAMES[slot] || 'Hero'), { version: ++s.version, hero_slots: [0, 1], account: { max_concurrent: 2 } }));
     }
     if (name === 'hr-accrue') return json({ accrued: false });
-    if (name === 'hr_town_here') { s.present.add(body.p_slot); return json({ ok: true, me: STANDS[body.p_slot] }); }
+    if (name === 'hr_town_here') { for (const slot of body.p_slots) s.present.add(slot); return json({ ok: true, me: Object.fromEntries(body.p_slots.map((slot) => [slot, STANDS[slot]])), refused: {} }); }
     if (name === 'hr_town_move') {
       if (body.p_map === null) { s.pos.delete(body.p_slot); s.present.delete(body.p_slot); }
       else { s.present.add(body.p_slot); s.pos.set(body.p_slot, { map: body.p_map, x: body.p_x, y: body.p_y, gx: body.p_gx, gy: body.p_gy, dir: body.p_dir }); }
@@ -1059,13 +1134,20 @@ async function switchRules(overrides) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
-  ['the publish is not capped', 'src/session/town-presence.js', '    if (since < this.limits.publishMinMs) return false;\n', ''],
-  ['standing still never keeps alive', 'src/session/town-presence.js', ' && !(keepalive || this._keepaliveDue(now))) return false;', ') return false;'],
+  ['the publish is not capped', 'src/session/town-presence.js', '    if (now - this._sentAt < this.limits.publishMinMs) return false;\n', ''],
+  ['standing still never keeps alive', 'src/session/town-presence.js', '    if (this._keepaliveDue(this._now())) this.here();\n', ''],
+  ['standing still publishes its tile again', 'src/session/town-presence.js', '    if (!p || this._sending || !this._map || samePlace(p, this._sent)) return false;', '    if (!p || this._sending || !this._map || (samePlace(p, this._sent) && !this._keepaliveDue(this._now()))) return false;'],
   ['a hero on its stand keeps publishing to a town it reads', 'src/session/town-presence.js', '    return !(onStand && this._drawn(now));', '    return true;'],
-  ['a hero off its stand stops keeping its tile', 'src/session/town-presence.js', '    const onStand = !!me && p.x === me.at[0] && p.y === me.at[1] && p.gx === p.x && p.gy === p.y;', '    const onStand = true;'],
+  ['a hero off its stand stops keeping its tile', 'src/session/town-presence.js', '    const onStand = !!me && !!p && p.x === me.at[0] && p.y === me.at[1] && p.gx === p.x && p.gy === p.y;', '    const onStand = true;'],
   ['a hero on its way past its stand counts as on it', 'src/session/town-presence.js', ' && p.gx === p.x && p.gy === p.y;', ';'],
   ['a hero on its stand in a hidden tab falls out of town', 'src/session/town-presence.js', '    return !(onStand && this._drawn(now));', '    return !onStand;'],
-  ['a lost keepalive waits a whole keepalive', 'src/session/town-presence.js', '    const lost = () => { this._sentAt = now - this.limits.keepaliveMs + this.limits.pollMs; };', '    const lost = () => {};'],
+  ['a lost keepalive waits a whole keepalive', 'src/session/town-presence.js', 'if (this._hereAt === at) this._hereAt = at - pace + this.limits.pollMs;', 'void at, pace;'],
+  ['the account keepalive names only the hero that asked', 'src/session/town-here.js', 'p_slots: list.map((p) => p.slot)', 'p_slots: [list[0].slot]'],
+  ['heroes opened apart never fall into one beat', 'src/session/town-here.js', 'const half = all ? -Infinity : this.pace() / 2;', 'const half = all ? -Infinity : this.pace();'],
+  ['a hidden page says it is shown', 'src/session/town-here.js', 'p_map: map, p_away: away })', 'p_map: map, p_away: false })'],
+  ['going away waits for the beat', 'src/session/town-here.js', '    if (this._away && !was) this._send(true);\n', ''],
+  ['a hidden page keeps the shown beat', 'src/session/town-here.js', 'return this._away ? this.limits.keepaliveAwayMs : this.limits.keepaliveMs;', 'return this.limits.keepaliveMs;'],
+  ['a hunting hero stays in the account keepalive', 'src/session/town-presence.js', '    if (this._parked) return this._busy() ? null : this._map;', '    if (this._parked) return this._map;'],
   ['a blocked player stays drawn', 'src/session/town-presence.js', 'return this._walkers.filter((w) => !this._hidden(w.id));', 'return this._walkers.slice();'],
   ['your own character is a walker', 'src/session/town-presence.js', 'if (!w || (w.id === self && w.slot === this._slot)) continue;', 'if (!w) continue;'],
   ['your other character is hidden with you', 'src/session/town-presence.js', 'if (!w || (w.id === self && w.slot === this._slot)) continue;', 'if (!w || w.id === self) continue;'],
@@ -1086,10 +1168,10 @@ const PURE_MUTANTS = [
   ['a parked body the server moved keeps its old place', 'src/session/town-presence.js', '    if (moved && this._parked) { this._want = null; this._sent = null; }\n', ''],
   ['the stand never changes once known', 'src/session/town-presence.js', '    const s = standOf(raw);', '    const s = this._me || standOf(raw);'],
   ['viewing another character leaves town', 'src/session/town-presence.js', '    if (!this._map) { this.stand(); return; }\n    this._parked = true;\n', '    if (!this._map) { this.stand(); return; }\n    this.show(null); return;\n'],
-  ['a parked character never keeps alive', 'src/session/town-presence.js', '      if (this._now() - this._hereAt >= this.limits.keepaliveMs) this.here();\n', ''],
-  ['a parked body keeps alive at the poll\'s pace', 'src/session/town-presence.js', 'this._hereAt >= this.limits.keepaliveMs', 'this._hereAt >= this.limits.pollMs'],
-  ['a parked body names the start tile', 'src/session/town-presence.js', "    return this._server.rpc('hr_town_here', { p_slot: this._slot, p_map: map }).then((ans) => {",
-    "    this._server.rpc('hr_town_move', { p_slot: this._slot, p_map: map, p_x: 11, p_y: 9, p_gx: 11, p_gy: 9, p_dir: 's' });\n    return this._server.rpc('hr_town_here', { p_slot: this._slot, p_map: map }).then((ans) => {"],
+  ['a parked character never keeps alive', 'src/session/town-presence.js', '      if (this._now() - this._stampAt() >= this._herald.pace()) this.here();\n', ''],
+  ['a parked body keeps alive at the poll\'s pace', 'src/session/town-presence.js', 'this._now() - this._stampAt() >= this._herald.pace()) this.here();', 'this._now() - this._stampAt() >= this.limits.pollMs) this.here();'],
+  ['a parked body names the start tile', 'src/session/town-presence.js', '    this._herald.ask();\n',
+    "    this._server.rpc('hr_town_move', { p_slot: this._slot, p_map: this._map, p_x: 11, p_y: 9, p_gx: 11, p_gy: 9, p_dir: 's' });\n    this._herald.ask();\n"],
   ['a town nobody draws keeps reading', 'src/session/town-presence.js', '    if (this._drawn(this._now()) && this._readDue()) this.read();', '    if (this._readDue()) this.read();'],
   ['a town at rest keeps reading at the walking pace', 'src/session/town-presence.js', '    return this._quiet < L.idleAfterQuiet || this._now() - this._readAskedAt >= L.idlePollMs;', '    return true;'],
   ['a town at rest stays slow although someone moved', 'src/session/town-presence.js', '    this._quiet = walking || heard !== this._heard ? 0 : this._quiet + 1;', '    this._quiet++;'],

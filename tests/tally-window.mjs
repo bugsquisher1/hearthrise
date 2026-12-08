@@ -121,8 +121,8 @@ async function stub(page, s) {
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     if (name === 'hr_load' || name === 'hr-accrue') return json(Object.assign(clone(s.env), { version: ++s.version, ok: true }));
     if (name === 'hr_tally_view') return json(s.board);
-    /* the server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does) */
-    if (name === 'hr_put_client_state') { s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch); return json({ ok: true }); }
+    /* the server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does) */
+    if (name === 'hr_put_client_states') { s.env.client_state = Object.assign({}, s.env.client_state, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     if (RPCS.includes(name)) {
       await new Promise((ok) => setTimeout(ok, 400));
       /* a weight asked for is kept (hero_tally), and her board is then answered in it (`weighted`, when the case has one) */
@@ -181,7 +181,7 @@ async function dragBy(page, sel, dx, dy) {
 }
 /* the HUD layout puts the stub has seen since call `from`, once `want(layout)` holds for one of them (or 3 s) */
 async function putsOf(s, from, want) {
-  const got = () => s.calls.slice(from).filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && c.body.p_patch.hudLayout).map((c) => c.body.p_patch.hudLayout);
+  const got = () => s.calls.slice(from).filter((c) => c.name === 'hr_put_client_states').flatMap((c) => Object.values(c.body.p_puts || {})).filter((p) => p.hudLayout).map((p) => p.hudLayout);
   for (const end = Date.now() + 3000; !got().some(want) && Date.now() < end;) await new Promise((ok) => setTimeout(ok, 50));
   return got();
 }

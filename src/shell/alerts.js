@@ -582,12 +582,13 @@ export function createAlertCenter(account, opts) {
     attend(here) { if (here === !idle) return; idle = !here; if (here) for (const cs of account.characters()) if (watching.has(cs.slot)) { returning.add(cs.slot); scan(cs); } },
     subscribe(fn) { listeners.add(fn); return () => listeners.delete(fn); },
     /** The page is being left (src/app/boot.js): every open hero's last-seen stamp and whatever residue still sits in the debounce (a Got it, a
-        closed summary, a moved window) go now, on a fetch that outlives the page. `hidden`: only hidden, it may yet flicker back (flushResidue). */
+        closed summary, a moved window) go now, every hero stamped first, in ONE put that outlives the page (residue-put.js). `hidden`: only hidden. */
     leaving({ hidden = false } = {}) {
       hiding = hidden;
       noteLeft(hidden ? 'hidden' : 'closed');
       if (!hidden) for (const cs of account.characters()) forgetUnreadSummary(cs);
-      for (const cs of account.characters()) { if (!idle) stampAway(cs, true); cs.flushResidue({ keepalive: true, hidden }).catch(() => {}); }   // looked away first: the absence began then
+      if (!idle) for (const cs of account.characters()) stampAway(cs, true);   // looked away first: the absence began then
+      for (const cs of account.characters()) cs.flushResidue({ keepalive: true, hidden }).catch(() => {});
       for (const cs of account.characters()) returning.add(cs.slot);
     },
     destroy() { offAccount(); for (const slot of Array.from(watching.keys())) unwatch(slot); listeners.clear(); },

@@ -139,7 +139,7 @@ async function rules(base) {
   }
   { // the two the link's owner puts again itself are never held
     const w = fakeWorld({ plan: ['drop'] }), t = linkOf(M, w);
-    const r = await t.link.rpc('hr_put_client_state', { p_slot: 0, p_patch: {}, p_idem: key() });
+    const r = await t.link.rpc('hr_put_client_states', { p_puts: { 0: {} }, p_idem: key() });
     if (r.ok || w.sent.length !== 1 || t.held) fails.push('LA-1 a background put was held as a press');
   }
 

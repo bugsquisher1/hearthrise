@@ -2,7 +2,8 @@
 // src/session/residue.js — THE RESIDUE ALLOWLIST (CLAUDE.md §6).
 //
 // The residue is the client-only display state a character keeps on the
-// server (`client_state`, written by hr_put_client_state). It is an ALLOWLIST:
+// server (`client_state`, written by hr_put_client_states, every open hero's in one
+// put a burst: src/session/residue-put.js). It is an ALLOWLIST:
 // a field not named here is never read from an envelope and never sent. Each
 // field gates and spends nothing; anything a player would miss after a reload
 // that the game acts on is a server column, not residue.

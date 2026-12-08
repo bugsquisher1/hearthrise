@@ -88,7 +88,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS } = mods;
+  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -98,6 +98,15 @@ async function runTests(mods) {
   const ok = (c, msg) => { if (!c) throw new Error(msg); };
 
   /* ── W: windows ── */
+  /* W40 (live audit 2026-12-07): a double-click on Hunts' Enter closed the window and its second click opened a building behind it */
+  t('W40 a double-click tail never falls through a closing window', () => {
+    const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
+    let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);
+    const click = (target, x) => { let stopped = false; fake.fns.forEach((f) => f({ target, clientX: x, clientY: 0, stopPropagation() { stopped = true; }, preventDefault() {} })); if (!stopped && target === 'world') world++; };
+    click('win', 100); now = 200; click('world', 102);
+    eq(world, 0, 'the second click of a double-click on a window must not reach the world');
+    now = 2000; click('world', 102); eq(world, 1, 'a later click on the world is a tap');
+  });
   t('W1 cap of three, the oldest closes', () => {
     const { wm } = harness(WM, { width: 4000 });
     ['bag', 'equip', 'skills', 'home'].forEach((id) => wm.open(id));
@@ -1930,6 +1939,7 @@ async function load(base) {
     SW: (await import(u('src/data/shell-windows.js'))).SHELL_WINDOWS,
     /* the words themselves are the text home's (src/data/text/), read here, never pasted; the party panel's own label for R3p */
     PT: await import(u('src/render/player-text.js')),
+    CK: await import(u('src/shell/click-shield.js')),
   };
 }
 

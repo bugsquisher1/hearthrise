@@ -43,6 +43,7 @@ import { MOBILE_QUERY } from '../render/mobile-query.js';
 import { SHELL_WINDOWS } from '../data/shell-windows.js';
 import { markup } from '../render/paint.js';
 import { createWindowManager, DOCK_EDGE, HOME_BOTTOM, RESIZE_MIN } from './window-manager.js';
+import { mountClickShield } from './click-shield.js';
 import { pathShows } from '../session/path-sections.js';
 import { placeWidget, hudInsetOf, clearOfEdges, clearOfDock, squeezeOfDock, squeezeInto, unsqueeze, stageOf, homeAt } from './hud.js';
 import { createShellHud, fightOn } from './shell-hud.js';
@@ -557,6 +558,7 @@ export function mountShell(root, o) {
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown);
   doc.addEventListener('keydown', onKey);
+  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win')));   // a double-click's tail never reaches the world (click-shield.js)
   phoneMq.addEventListener('change', onSizeClass);
   host.addEventListener('resize', onResize);
   followSummary();
@@ -586,7 +588,7 @@ export function mountShell(root, o) {
       if (sized) sized.ro.disconnect();
       ctx.menu.destroy();
       host.clearInterval(ticker);
-      doc.removeEventListener('keydown', onKey);
+      doc.removeEventListener('keydown', onKey); offShield();
       phoneMq.removeEventListener('change', onSizeClass);
       host.removeEventListener('resize', onResize);
       clearPanelAlpha(ctx.doc);

@@ -472,6 +472,7 @@ renderHunts.act = function actHunts(ctx, body, action, ev, el) {
   const live = huntOf(cs);
   const rejoining = action === 'enter' && !!hunt && rejoinOf(partyMembershipOf(cs), live && !live.ended ? live : null) === hunt;
   if (action === 'enter') {
+    if (sc.pending) return true;   // one Enter in flight at a time (live audit 2026-12-07: double-click)
     sc.pick = hunt;
     const lead = partyMembershipOf(cs);
     if (lead && !lead.isLeader && !rejoining) return true;

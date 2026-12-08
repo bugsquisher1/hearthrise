@@ -72,6 +72,9 @@
 //     THE PLANT (--plant=slow-settle[=ms], default 4000; never in CI's run line): every hr_hunt_apply_instance first waits ms inside its
 //       own transaction (pg_sleep, its pool connection held), so the server is slow while the bench idles. The live proof that a slow
 //       server still reads RED on the lag line from a clean sample, not NO READING; the decision itself is proved in --selftest --pure.
+//     MEASURED, run 48141775448 (lane/ci-runner-1208-proof, 4 vCPU, x1.07): 609 fours, loops 0.65, edge_k 2.97 against the 3.0 pin,
+//       lag past the flush p95 6.5 / max 17.5 s, fan-out 42.7 of 54 projected to 1,000: green. Planted (4000 ms): loops 0.25, a clean
+//       sample, past the flush max 350 s, RED on the lag and fan-out lines, exit 1.
 // ci-step: pg17-lt | The v0.3.0 load test, up to 1,000 accounts x 4 heroes as the runner's edge holds, settle lag on a clean sample and per-hero cost in budget (nightly, PostgreSQL 17)
 // ci-run: node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
 //

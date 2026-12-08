@@ -143,14 +143,14 @@ export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 
 //                       rating step (the old chain's stat cliff is gone: a tier back read -7 own steps at 500, a tier ahead +15 at 1000), so at 500
 //                       a tier back moved Hask's Ford 0.8 of a depth. At 750 a tier each way moves 1.1 to 1.7 depths on both open grounds (r2-750,
 //                       6 seeds x 10 h, paired); at 1000 a tier back read -26 on Muster (2.8 depths, the band's edge)
-//   underEntrySteps 13  UNDER THE GROUND'S ENTRY LEVEL (the designer, lane/far-above-danger, 2026-12-01; 10 to 13, 12-targets 21.6): each Level a hero stands under its
+//   underEntrySteps 14  UNDER THE GROUND'S ENTRY LEVEL (the designer, lane/far-above-danger, 2026-12-01; 10 to 14, 12-targets 28): each Level a hero stands under its
 //                       ground's entryLevel adds this many power steps against it, on its blows, its heals and its shields on every stance, and
 //                       on Bold on the blows it takes (src/core/hunt/amount.js). ONE-SIDED: at or over the entry it is 0, so every band cut on a
 //                       fresh, reference or strong company is unchanged to the bit. Why: a Level is one 0.35% step and a monster's blow is a
 //                       share of the hero's own health, so nothing else in the fight tells a Level 1 hero from a Level 97 one by more than 1.4x.
 //                       EVERY STANCE (12-targets section 11): with the steps on Bold alone, a Steady hero out-earned its own
 //                       ground 25 to 41 Levels up. The blows it takes stay Bold's (C-3)
-export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 13 });
+export const POWER = Object.freeze({ weightGearPm: 1000, weightGearBelowPm: 750, weightSkillPm: 250, underEntrySteps: 14 });
 /* gear-steps.js's door (tests/gear-steps.mjs GS-6): the gear table, carry-over, the Traits and a tier's item Level (chests.js reads it) */
 export { GEAR_STEPS, CARRY, TRAITS, tierLevel } from './gear-steps.js';
 

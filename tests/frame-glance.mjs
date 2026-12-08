@@ -78,6 +78,8 @@ function readBack(rows, label, shown) {
   const problems = []; const topics = new Map();
   for (const r of rows) {
     const slot = Number(String(r.topic).split(':')[2]);
+    /* a hero's push topic only: another topic on the tick (a party's one end line, party-one-unit) is no frame of a hero */
+    if (!Number.isInteger(slot)) continue;
     if (!topics.has(slot)) topics.set(slot, { kinds: [], glances: 0, bytesAfterFirst: 0, record: null, held: null });
     const t = topics.get(slot);
     const m = r.payload;

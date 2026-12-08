@@ -628,6 +628,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "boot-one-read (1183) merged onto v0.3.4: the one start read and the return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate, kept live when the page did not join first), joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136637,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
       }
     ],
     "town": [
@@ -1918,6 +1926,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "boot-one-read (1183) merged onto v0.3.4: the one start read and the return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate, kept live when the page did not join first), joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837675,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
       }
     ]
   }

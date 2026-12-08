@@ -10,9 +10,8 @@
 //
 //   load() / resync()  hr_load(p_slot) — the full read; REPLACES the record; single-flight, bounded (read-gate.js)
 //   connect()          subscribe to the push topic; on every join one `hello` (hr-accrue {slot}) re-reads the whole state (hunting:
-//                      the hunt re-read does), so a gap is closed, unless the join came before the read (join-read.js); a frame is the
-//                      whole character at a commit (envelope.js E2): it replaces the record like a load, never asks the engine; a GLANCE (a hero
-//                      off screen, frame-slim) is kept beside the record for the strip (`glance`), and `whenCurrent()` reads past it (glance.js)
+//                      the hunt re-read does), so a gap is closed, unless the join came before the read (join-read.js); a frame is the whole character
+//                      at a commit (E2), replacing the record like a load; a GLANCE (off screen) stands beside it for the strip (glance.js)
 //   setResidue(f, v)   a display preference: the residue changes at once; the ACCOUNT's writer puts every hero's in one
 //                      hr_put_client_states a burst (residue-put.js; a session made alone has a writer of its own)
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read

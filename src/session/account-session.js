@@ -1,9 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/session/account-session.js — ONE LOGIN, AND THE CHARACTERS IT PLAYS.
 //
-// An AccountSession is created once per page for the account signed in on it.
-// It holds the auth (src/net/auth.js), the tab's own session id, one server
-// link (src/session/server.js) carrying the account's token, and the
+// An AccountSession is created once per page for the account signed in on it. It holds the auth (src/net/auth.js), the
+// tab's own session id, one server link (src/session/server.js) carrying the account's token, and the
 // CharacterSessions it has open — up to the SERVER's concurrent limit at once
 // (`account.max_concurrent` in any envelope it has read; until the server has
 // stated it, one), never above SESSION_CONFIG.maxConcurrentCharacters (the
@@ -12,9 +11,8 @@
 // "current player" — switching it touches no CharacterSession, so the others
 // keep their records, topics and timers and keep playing on the server.
 //
-//   roster(open)  which slots this account owns and which hold a character
-//                 (its name and combat level), read from the server in ONE read (hr_boot: every owned slot whole,
-//                 1183-boot-one-read.sql; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
+//   roster(open)  which slots this account owns and which hold a character (name, combat level), in ONE read (hr_boot, every owned
+//                 slot whole, 1183-boot-one-read.sql; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
 //                 did not answer for is `unknown`: never empty, what it last said of it stands, and it is asked again by itself.
 //                 `open`: a reload's heroes join their topics first, then the read (join-read.js); a page shown again likewise (page-away.js back)
 //   notOpen()     the roster's heroes this tab has not open (the character strip
@@ -51,10 +49,8 @@
 //   townOf(slot)  that character's TownPresence (src/session/town-presence.js):
 //                 who else stands in its town and where, made when it opens,
 //                 left and destroyed when it closes
-//   ONE A BURST, NOT ONE A HERO (1183-presence-batch.sql): every open hero's display
-//                 residue leaves in one put (src/session/residue-put.js) and every
-//                 hero's town keepalive in one call (src/session/town-here.js),
-//                 slower behind a page hidden past awayAfterMs
+//   ONE A BURST, NOT ONE A HERO (1183-presence-batch.sql): every open hero's residue in one put (residue-put.js), every hero's
+//                 town keepalive in one call (town-here.js), slower behind a page hidden past awayAfterMs
 // ════════════════════════════════════════════════════════════════════════
 
 import { SESSION_CONFIG } from './config.js';
@@ -70,6 +66,7 @@ import { stripView, glanceStorage } from './glance.js';
 import { backOnline, back } from './page-away.js';
 import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf } from './roster-read.js';
 import { bootOf } from './boot-read.js';
+import { itemRowsOf } from './account-items.js';
 import { startRead, dropPre, adopt, seed } from './join-read.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
@@ -250,9 +247,8 @@ export class AccountSession {
   /** The account's gold, { gold, v }: the newest purse any open hero has read, or null. */
   purse() { return this._purse; }
 
-  /* A hero's answer stated the purse: keep it if it is newer (raise-only), and let every OTHER open hero
-     re-render with it (their own envelopes still hold the older copy until their next answer). Every answer is this
-     account's own (its link carries only this login's token), so a version is only ever compared with its own wallet's. */
+  /* A hero's answer stated the purse: keep it if newer (raise-only), and every OTHER open hero re-renders with it (their envelopes
+     hold the older copy until their next answer). Every answer is this account's own, so a version is compared only with its wallet's. */
   _notePurse(cs) {
     const next = newerPurse(this._purse, newerPurse(purseOf(cs), purseOf(stripView(cs))));   // a glance states the purse too (glance.js)
     /* Raise-only by VERSION, never by identity: two heroes re-rendering each other stop at once. */
@@ -528,17 +524,7 @@ export class AccountSession {
     if (q.length < 2) return { ok: true, rows: [] };
     const ans = await this.server.rpc('hr_account_items', { p_query: q });
     this._noteClosed(ans);
-    const b = ans.body;
-    if (!ans.ok || !b || b.ok !== true || !Array.isArray(b.rows)) return { ok: false, rows: [], error: (b && b.error) || ans.error || 'refused' };
-    const rows = [];
-    for (const r of b.rows.slice(0, 200)) {
-      if (!r || typeof r.item !== 'string' || !/^[a-z0-9_]{1,64}$/.test(r.item)) continue;
-      if (!Number.isSafeInteger(r.qty) || r.qty < 1 || !['bag', 'bank', 'worn'].includes(r.where)) continue;
-      /* The storage is the ACCOUNT's: its rows carry no slot (and no name); a bag or worn row names its character. */
-      if (r.where === 'bank' ? r.slot !== null : !Number.isInteger(r.slot)) continue;
-      rows.push({ slot: r.slot, name: r.where !== 'bank' && typeof r.name === 'string' ? r.name.slice(0, 40) : null, item: r.item, qty: r.qty, where: r.where });
-    }
-    return { ok: true, rows };
+    return itemRowsOf(ans);
   }
 
   /* ACCOUNT state one character changed: no screen keeps a storage or a field the server no longer holds (CLAUDE.md §6).

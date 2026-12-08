@@ -53,6 +53,11 @@
 // fade through blank frames, never be blank in all of them); the clean sprites and a palette-preserving
 // recolour must stay silent (a guard red on clean art proves nothing).
 //
+// A BODY AT REST KEEPS ITS FEET PLANTED (Tyler 2026-12-08 on v0.3.4: the town's carter "is just running in place"; rule [step],
+// tools/world-art/validate.mjs stepFindings): no upright unit's idle moves one foot against the other off its still, or at rest it
+// marches on the spot, a walk cycle with no ground moving under it. tools/world-art/idle-feet.mjs holds such a sheet's legs on its
+// still. --selftest lifts one foot of a real character's idle (caught) and bobs the whole body 2 px (silent: no step).
+//
 // ONE KIT A REGION (Tyler 2026-11-07, tools/world-art/region-kit.mjs, rule [kit]): every hunting ground is claimed by
 // one region kit (src/data/world/region-kits.js), places only that kit's props and at most two signature pieces of its
 // own (never another ground's), and its painted floor comes from its kit's tile family. --selftest plants each defect.
@@ -566,6 +571,15 @@ function shiftUp(img, dy) {
   blit(out, img, 0, 0, img.width, img.height, 0, -dy);
   return out;
 }
+/* [step]: the foot in the body's right half (the columns right of the anchor, the floor rows) lifted `dy` px, the other left planted */
+function liftFoot(img, [ax, ay], dy) {
+  const out = cloneImage(img), w = img.width;
+  for (let x = ax; x < Math.min(w, ax + 13); x++) for (let y = ay - 12; y <= Math.min(img.height - 1, ay + 4); y++) {
+    const to = (y * w + x) * 4, from = ((y + dy) * w + x) * 4;
+    for (let c = 0; c < 4; c++) out.data[to + c] = y + dy < img.height ? img.data[from + c] : 0;
+  }
+  return out;
+}
 function firstOpaque(img) {
   for (let i = 0; i < img.data.length; i += 4) if (img.data[i + 3] === 255) return i;
   return -1;
@@ -628,8 +642,12 @@ function selftest(atlases) {
   const chest = find('box'), hero = find('character'), fx = find('vfx'), vermin = find('vermin', 'slime') || find('vermin');
   if (!chest || !hero || !fx || !vermin) { console.error('world-assets --selftest: harness — needs a shipped box-class sprite, a character, a vermin and a vfx'); process.exit(2); }
   const ay = chest.anchor[1];
+  /* [step] plants into the character's south idle past its still; a breath that lifts the whole body (both feet together) is no step */
+  const restS = (f) => f.anim === 'idle' && f.dir === 's' && f.i > 0;
+  if (!hero.frames.some(restS)) { console.error('world-assets --selftest: harness — the shipped character ' + hero.id + ' has no south idle past its still'); process.exit(2); }
   const controls = [['clean chest', chest], ['clean hero', hero], ['clean vermin', vermin], ['clean effect (blank frames allowed)', mapFrames(fx, (img, f) => (f.i === 0 ? createImage(img.width, img.height) : img))],
-    ['palette-preserving recolour', mapFrames(chest, (img) => recolourOne(img, hex('#0b0a0c')))]];
+    ['palette-preserving recolour', mapFrames(chest, (img) => recolourOne(img, hex('#0b0a0c')))],
+    ['a resting body that bobs 2 px, both feet together (no step)', mapFrames(hero, (img, f) => (restS(f) ? shiftUp(img, 2) : img))]];
   for (const [name, sp] of controls) {
     const f = validateSprite(sp);
     if (f.length) { console.error(`world-assets --selftest: harness — the ${name} control is not clean: ${f.map((x) => `[${x.rule}] ${x.detail}`).join('; ')}`); process.exit(2); }
@@ -643,6 +661,7 @@ function selftest(atlases) {
     ['baked shadow under the chest', 'below-anchor', mapFrames(chest, (img) => bakeShadow(img, ay))],
     ['isometric-corner chest', 'iso-corner', mapFrames(chest, (img) => isoCorner(img))],
     ['an effect with every frame blank', 'empty', mapFrames(fx, (img) => createImage(img.width, img.height))],
+    ['a resting body that marches (one foot lifted 2 px in its idle: the carter, Tyler 12-08)', 'step', mapFrames(hero, (img, f) => (restS(f) ? liftFoot(img, hero.anchor, 2) : img))],
   ];
   let escaped = 0;
   for (const [name, rule, sp] of mutants) {

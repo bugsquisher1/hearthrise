@@ -290,7 +290,8 @@ export function createHuntScene(o) {
     return true;
   }
 
-  /* The viewed hero before its unit exists: its outfit at the entrance, walking out the travel. */
+  /* The viewed hero before its unit exists: its outfit at the entrance while the server's travel time runs. It STANDS there, breathing its
+     idle as every standing unit does: a walk cycle on a body that does not move is running on the spot (Tyler 2026-12-08). */
   function standIn(now) {
     const e = read.entrance;
     const m = read.self;
@@ -298,14 +299,12 @@ export function createHuntScene(o) {
     if (!e || !id) return null;
     const server = typeof tl.serverNowAt === 'function' ? tl.serverNowAt(now) : null;
     const left = Number.isFinite(read.huntFromMs) && server !== null ? Math.max(0, read.huntFromMs - server) : 0;
-    const sp = book.sprite(id);
-    const walk = sp.anims && sp.anims.walk;
-    const walking = left > 0 && !!walk;
+    const clips = book.sprite(id).anims || {};
     const { dir, diag } = facingOf(0, 1);
     const name = read.huntName || 'the hunt';
-    return { id, unit: read.viewed !== null ? read.viewed : -1, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
-      anim: walking ? 'walk' : sp.anims && sp.anims.idle ? 'idle' : 'walk',
-      frame: walking ? Math.floor((now / 1000) * walk.fps) : 0,
+    const unit = read.viewed !== null ? read.viewed : -1;
+    return { id, unit, x: e.x, y: e.y, dir, diag, alpha: 1, grey: 0, under: false, dye: read.dye, glow: read.glow,
+      anim: clips.idle ? 'idle' : 'walk', frame: idleFrame(clips.idle, now, Math.max(0, unit)),
       plate: { text: left > 0 ? 'Walking to ' + name + ' (' + Math.ceil(left / 1000) + ' s)' : (m && m.name) || 'Hero', kind: 'self' } };
   }
 
@@ -514,9 +513,9 @@ export function createHuntScene(o) {
       got.set(u, d);
     }
     for (const u of ids) { const d = got.get(u); if (!d) continue; if (u === read.viewed) hero = d; else units.push(d); }
-    /* BEFORE THE FIRST SWING (just entered, travelling, or reloaded): the viewed hero is at the
-       ground's entrance instead of leaving the screen empty, walking while the server's travel
-       time runs ("Walking to Mill Cellar · 18 s"; travel_s is the server's one data value). */
+    /* BEFORE THE FIRST SWING (just entered, travelling, or reloaded): the viewed hero stands at the
+       ground's entrance instead of leaving the screen empty, its line counting the server's travel
+       time ("Walking to Mill Cellar (18 s)"; travel_s is the server's one data value). */
     if (!hero && read.entrance) hero = (read.viewed !== null && unitAt(read.viewed, now, read.entrance)) || standIn(now);
     /* S12 (a monster engaged straight above or below a hero stands aside) is drawn in unitAt: asideOf */
     const tgt = read.viewed !== null ? target.get(read.viewed) : undefined;

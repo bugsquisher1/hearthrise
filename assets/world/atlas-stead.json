@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-stead.png",
   "size": [2048,1256],
-  "pixels": "f0cc51a414f0c7d282f5e9164620663c064bd5ebab1bafa92652aa4d2b05ed88",
+  "pixels": "647ba42132938464db1a597fb0a8546645e5b1fd211eef039364b025e2d0003b",
   "sprites": {
     "barn_spider": {
       "class": "vermin",

@@ -84,7 +84,6 @@
   "stead/barn_spider/idle/se [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
   "stead/barn_spider/idle/sw [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
   "stead/barn_spider/idle/ne [feet]": "eight legs: a spider's idle IS its legs shifting; the contact row holds",
-  "stead/turncoat/idle/s [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "townsfolk/folk_carter/idle/ne [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "vaultdead/bone_wall/idle/n [box]": "an arm, tail or held tool sways in the breath (box width only), the body and feet hold",
   "vaultdead/bone_wall/hit/n [facing]": "NEEDS NEW ART: this facing's flinch was refused on the read (hunt-clips.mjs) and never re-rolled; the renderer shows the nearest drawn facing (world/core/facing.js)",

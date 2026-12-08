@@ -120,16 +120,13 @@ export const WORK_TEXT = Object.freeze({
   /* why a job made fewer than its count (src/shell/job-words.js shortfallWords): a miss lost its set, a set never started came back with its fee */
   job_failed: '{n} failed',
   job_unstarted: '{n} not started',
-  /* WHAT A JOB TOOK AND FROM WHERE (lane/work-storage-supplies: a Cook Shrimp job took its Raw Shrimp out of Storage and nothing said so,
-     so they looked lost). The server's own take, the bag first, then Storage (src/shell/job-words.js tookWords): said beside Job started
-     and on the last job's line. {list} is one or more of the two below. */
+  /* what a job took and from where (src/shell/job-words.js tookWords, backWords) */
   job_used: 'Used {list}',
   job_used_from: '{n} {item} from {from}',
   job_used_split: '{n} {item} ({bag} from the bag, {storage} from Storage)',
   job_from_bag: 'the bag',
   job_from_storage: 'Storage',
-  /* what a stop (or a lucky try) handed back and where the server put it (job-words.js backWords): "146 Raw Shrimp back in Storage" */
-  job_back: '{list} back in {to}',
+  job_back: '{list} back in Storage',
   job_back_item: '{n} {item}',
   job_starting: 'Starting…',
   job_started: 'Job started',

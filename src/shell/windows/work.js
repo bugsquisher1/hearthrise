@@ -77,7 +77,6 @@ renderWork.patch = function patchWork(body, ctx) {
   if (pane) pane.patchHallmarkPane(root, ctx, sc, bench);
   /* the trades' next line is the Jobs list's own (work-jobs.js tradeNextLine), so the two never disagree (QA pass 14) */
   tradeLedger.patch(root, ctx, tradeNextLine);
-  /* the press's answer; a start's says what it took and from where (work-jobs.js answerLine, its answer's own numbers) */
   text(root.querySelector('.hh-intent-msg'), answerLine(sc));
   cls(root, 'is-pending', sc.pending);
 };

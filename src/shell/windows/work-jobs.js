@@ -261,10 +261,8 @@ export function jobLineOf(job, now) {
   return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server') };
 }
 
-/** THE LAST JOB'S LINE (QA pass 7 and 11; lane/work-storage-supplies): what it made and where, its XP, why it made fewer, then what its start
-    took and its settle handed back, by place ("Last job: 292 Cooked Shrimp in Storage · +2,880 Cooking XP · Used 292 Raw Shrimp from
-    Storage"; a stop: "... · 146 Raw Shrimp back in Storage"). 'No job running' before any job; '' while one runs (the line beside it has
-    the job). Every number the server's result (job-quotes.js lastOf). Pure. */
+/** THE LAST JOB'S LINE: what it made, its XP, why it made fewer, then what it took and handed back by place (1190); '' while a job runs.
+    Every number the server's result. Pure. */
 export function lastLineOf(job, last, rows) {
   const made = last ? [whole(last.plain + last.fine + last.master)] : [];
   if (last && last.fine) made.push(t('work.job_last_fine', { n: whole(last.fine) }));
@@ -277,17 +275,14 @@ export function lastLineOf(job, last, rows) {
   return job || !last ? line : [line, tookWords(last.took), backWords(last.back)].filter(Boolean).join(' · ');
 }
 
-/** WHAT THE START TOOK, SAID WITH ITS ANSWER (lane/work-storage-supplies: a Cook Shrimp job emptied Storage's Raw Shrimp and the window said
-    only "Job started"). The start's done: its answer's own `job.took` (hr_trade_job_start: the bag first, then the account's Storage) is
-    held as words beside the answer (sc.took), and the press says "Job started". */
+/** The start's done: its answer's own `job.took` held as words (sc.took) beside "Job started". */
 export function startedSaid(sc, ans) {
   const job = ans && ans.body && typeof ans.body === 'object' ? ans.body.job : null;
   sc.took = tookWords(placesOf(job && typeof job === 'object' ? job.took : null));
   return t('work.job_started');
 }
 
-/** THE WINDOW'S ANSWER LINE (work.js): the press's answer, and while "Job started" stands, what that start took ("Job started · Used 146
-    Raw Shrimp from Storage"); it goes with the answer (patchJobsPane and the answer's own age). Every number the start's answer's. Pure. */
+/** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
 export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sc.msg + ' · ' + sc.took : sc.msg);
 
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
@@ -399,7 +394,6 @@ export function patchJobsPane(root, ctx, sc) {
   countDone(cs, last, list.rows);
   /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
   if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
-  /* the line is one row and ends in … when it runs long: the whole of it is its title */
   const lastEl = pane.querySelector('.hw-jobs-last'), lastLine = lastLineOf(job, last, list.rows);
   text(lastEl, lastLine);
   attr(lastEl, 'title', lastLine || null);

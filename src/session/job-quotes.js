@@ -69,8 +69,7 @@ function rowsOf(list, at) {
   return rows;
 }
 
-/* the newest settled job's result; its trade is its recipe's row's. `took` and `back` (1190-job-took-from.sql): what its start took and from
-   where, and what its settle handed back and where; null on a result from before the server said */
+/* the newest settled job's result; its trade is its recipe's row's; took/back by place (1190) */
 function lastOf(l, rows) {
   const r = isObj(l) && isObj(l.result) ? l.result : null;
   if (!r || !id(l.recipe)) return null;

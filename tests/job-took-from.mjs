@@ -276,7 +276,7 @@ const CLIENT_MUTANTS = [
   ['JT-WORDS', 'src/session/trade-sections.js', 'return { bag: side(o.bag), storage: side(o.storage) };', 'return { bag: side(o.bag), storage: side(o.bag) };'],
   ['JT-WORDS', 'src/shell/job-words.js', "from: t(b ? 'work.job_from_bag' : 'work.job_from_storage')", "from: t(b ? 'work.job_from_storage' : 'work.job_from_bag')"],
   ['JT-STOP', 'src/shell/job-words.js', 'return [b && s ? t(', 'return [false ? t('],
-  ['JT-WORDS', 'src/shell/job-words.js', "return [['storage', 'work.job_from_storage'], ['bag', 'work.job_from_bag']].flatMap(", "return [['storage', 'work.job_from_bag'], ['bag', 'work.job_from_storage']].flatMap("],
+  ['JT-WORDS', 'src/shell/job-words.js', 'const m = (back && back.storage) || {};', 'const m = (back && back.bag) || {};'],
   ['JT-START', 'src/shell/windows/work-jobs.js', "t('work.job_starting'), (a) => startedSaid(sc, a), cs);", "t('work.job_starting'), () => t('work.job_started'), cs);"],
   ['JT-START', 'src/shell/windows/work-jobs.js', "sc.msg === t('work.job_started') && sc.took ? sc.msg + ' · ' + sc.took : sc.msg", 'sc.msg'],
   ['JT-WORDS', 'src/shell/windows/work-jobs.js', "sc.msg === t('work.job_started') && sc.took ?", 'sc.took ?'],

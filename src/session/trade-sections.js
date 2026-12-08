@@ -65,11 +65,8 @@ export function tradeJobsOf(cs) {
   return { trades, job: jobOf(s.job) };
 }
 
-/**
- * WHERE A JOB'S GOODS CAME FROM, OR WENT (lane/work-storage-supplies, 1190-job-took-from.sql): the server's own { bag: { item: n }, storage:
- * { item: n } }, a start's take (hr_trade_job_start's answer `job.took`: hr_materials_take, the bag first, then Storage) or a settle's
- * hand-back (its result's `back`), each count a whole number; null when the server sent none (a result from before it said).
- */
+/** A job's goods by place (1190-job-took-from.sql): the server's { bag: { item: n }, storage: { item: n } }, a start's `took` or a settle's
+    `back`; null when it sent none. */
 export function placesOf(o) {
   if (!isObj(o)) return null;
   const side = (m) => { const out = {}; if (isObj(m)) for (const [k, v] of Object.entries(m)) if (id(k) && count(v)) out[k] = v; return out; };

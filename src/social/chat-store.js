@@ -76,7 +76,7 @@ export class ChatStore {
   prejoin() { this._listen(); }
 
   /** Start following the viewed character (its history, then its channels). Idempotent. `snap` ({ slot, chat }): the page's start read
-      carried that hero's history (hr_boot `social.chat`, 1181-boot-one-read.sql), taken as its first refresh. */
+      carried that hero's history (hr_boot `social.chat`, 1183-boot-one-read.sql), taken as its first refresh. */
   start(snap) {
     if (this._offAccount) return Promise.resolve(false);
     this._snap = snap && Number.isInteger(snap.slot) && snap.chat && snap.chat.ok === true ? snap : null;

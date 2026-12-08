@@ -39,7 +39,7 @@ import { PlayersOnline } from './players-online.js';
 const OPEN_STAMP_MS = 400;
 
 /**
- * WHETHER A JOIN NEEDS ITS CATCH-UP READ (1181-boot-one-read.sql). A social topic that (re)joins re-reads what it may have missed, so a
+ * WHETHER A JOIN NEEDS ITS CATCH-UP READ (1183-boot-one-read.sql). A social topic that (re)joins re-reads what it may have missed, so a
  * blip loses nothing. On a reload the topics join BEFORE the page's start read leaves (SocialSession.prejoin), so that read is their
  * history: a join that landed before it left (`held`) asks nothing; one that lands while the reads are out (`reading`) asks once they are
  * in (open); every later join asks at once (`live`, the only phase a page that never prejoined is in after its start).
@@ -100,7 +100,7 @@ export class SocialSession {
   /** The account's open characters' slot this account speaks for (the viewed one). */
   _slot() { const v = this._account.viewed; return Number.isInteger(v) ? v : null; }
 
-  /** THE TOPICS FIRST (a reload, 1181-boot-one-read.sql): the inbox (whispers, the friends' nudge, the clan's word, a party's and a clan's
+  /** THE TOPICS FIRST (a reload, 1183-boot-one-read.sql): the inbox (whispers, the friends' nudge, the clan's word, a party's and a clan's
       lines) and Global and System join now, before the page's start read leaves; that read is their history (JoinGate). */
   prejoin() {
     if (this._dead || this._subscribed) return;

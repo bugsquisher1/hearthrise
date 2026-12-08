@@ -904,7 +904,7 @@ async function pureRules(M) {
     const st = { read: true, loading: true, pending: false, words: 0, readAt: 0 };
     if (W.rosterDue(st, 1, 10 ** 9)) fail('CN-3 a read is due while one is in flight');
   }
-  // SNAP-1 (1181-boot-one-read.sql; 2026-12-07 hunt-wire: a reload read whispers, chat, the offers and the friends twice, once at start
+  // SNAP-1 (1183-boot-one-read.sql; 2026-12-07 hunt-wire: a reload read whispers, chat, the offers and the friends twice, once at start
   // and again at each topic's join): the social topics join FIRST, then the page's start read carries the snapshot; the social side starts
   // on it with no read of its own, a join that landed before the read left asks nothing, a join while it was out asks once it is in, a
   // later join asks at once. The gate alone: held drops, reading owes once, open pays and goes live.
@@ -994,7 +994,7 @@ async function stub(page, s) {
     const kept = () => ({ client_state: Object.assign({}, FIXTURE.client_state, s.residue) });
     if (name === 'hr_put_client_state') { s.residue = Object.assign({}, s.residue, body.p_patch); return json({ ok: true }); }
     const now = () => (s.town ? inTown(env(s.seats)) : env(s.seats));
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(now(), kept(), { version: ++s.version }))({ p_slot: slot })));
     if (name === 'hr_load') return json(Object.assign(now(), kept(), { version: ++s.version }));
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, now(), kept(), { version: ++s.version }));
@@ -1885,7 +1885,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
-  /* SNAP-1 (1181-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
+  /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
   ['[SNAP-1] the social side reads its own over the start read', 'src/social/social-session.js',
     "const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;", 'const boot = null;'],
   ['[SNAP-1] a join before the start read left asks its catch-up', 'src/social/social-session.js', "if (this._phase === 'held') return; ", ''],

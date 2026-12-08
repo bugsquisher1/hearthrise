@@ -149,7 +149,7 @@ async function run(mutate) {
   const { AccountSession } = await import(u('src/session/account-session.js'));
   const SO = await import(u('src/app/slot-offer.js'));
   const screen = async (a) => {
-    /* the roster is ONE read (hr_boot, 1181-boot-one-read.sql, later on the chain than this replay): its answer built from this replay's own
+    /* the roster is ONE read (hr_boot, 1183-boot-one-read.sql, later on the chain than this replay): its answer built from this replay's own
        hr_load of every slot, as hr_boot answers them */
     const bodies = {};
     for (let s = 0; s <= 5; s++) bodies[s] = await load(a, s);

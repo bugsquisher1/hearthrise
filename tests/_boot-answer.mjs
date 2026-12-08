@@ -2,7 +2,7 @@
 // tests/_boot-answer.mjs — hr_boot's ANSWER, BUILT FROM A STUB SERVER'S OWN hr_load ANSWERS.
 //
 // Not a guard: the client's stub servers import it (tests/session-core.mjs and the page runners). The page's start read is ONE
-// hr_boot (supabase/migrations/1181-boot-one-read.sql): { ok, now, hero_slots, account, heroes: { "<slot>": <hr_load's answer> },
+// hr_boot (supabase/migrations/1183-boot-one-read.sql): { ok, now, hero_slots, account, heroes: { "<slot>": <hr_load's answer> },
 // seeded: { "<slot>": version }, social? }. A stub that already answers hr_load a slot answers the start read with this, so its
 // heroes read exactly as before; `seeded` names the asked heroes (p_slots) that hold a hero, at the version their answer carries,
 // as the server seeds them; `social` is the snapshot the stub hands (none by default: the page then reads its own social side).

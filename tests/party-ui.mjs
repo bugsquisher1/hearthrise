@@ -134,7 +134,7 @@ function fakeServer(o = {}) {
   st.rpc = async (name, args) => {
     st.calls.push([name, args]);
     if (st.onRpc) st.onRpc(name, args);
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return { ok: true, status: 200, body: bootAnswer(args, (slot) => (st.env[slot] ? next(slot) : { ok: false, error: 'no_character' })), closed: false };
     if (name === 'hr_load') return { ok: true, status: 200, body: st.env[args.p_slot] ? next(args.p_slot) : { ok: false, error: 'no_character' }, closed: false };
     if (name === 'hr_put_client_state') { st.residue[args.p_slot] = Object.assign(st.residue[args.p_slot] || {}, args.p_patch); return { ok: true, status: 200, body: { ok: true } }; }
@@ -1840,7 +1840,7 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.env[slot] ? s.next(slot) : { ok: false, error: 'no_character' })));
     if (name === 'hr_load') return json(s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' });
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next(body.slot)));

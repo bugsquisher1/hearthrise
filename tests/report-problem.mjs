@@ -67,7 +67,7 @@ async function openGame(browser, port, viewport, io, fails, env = HUNT) {
       io.sent.push({ auth: r.request().headers().authorization || '', body: JSON.parse(r.request().postData() || '{}') });
       return r.fulfill({ status: io.answer.status, contentType: 'application/json', body: JSON.stringify(io.answer.body) });
     }
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(JSON.parse(r.request().postData() || '{}'), () => Object.assign({}, env, { version: ++v }))) });
     if (name === 'hr_load' || name === 'hr-accrue') {
       v++;

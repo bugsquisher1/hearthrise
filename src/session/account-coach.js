@@ -68,7 +68,7 @@ export class AccountCoach {
     return this._apply(ans && ans.ok ? ans.body : null, read, taught);
   }
 
-  /** The server's row as another read handed it (the page's start read, hr_boot `social.coach`, 1181-boot-one-read.sql): taken as the
+  /** The server's row as another read handed it (the page's start read, hr_boot `social.coach`, 1183-boot-one-read.sql): taken as the
       one load's answer, so no read of its own follows. True when it was the server's word. */
   take(b) {
     if (this._loading || !this._apply(b, [], [])) return false;

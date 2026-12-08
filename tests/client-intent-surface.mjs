@@ -56,7 +56,7 @@ const ASK_BUILDER = 'exportfunctionaskBody(slot,huntOpen,wholeAt,confirm){constb
 /* The client's whole RPC surface, each with what it is for. */
 export const CLIENT_RPCS = Object.freeze({
   hr_load: 'the full read of one character (CharacterSession.load)',
-  hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1181-boot-one-read.sql)',
+  hr_boot: 'the page\'s start read and a return\'s read: the roster (every owned slot as hr_load answers it), the open heroes\' push bases (the caller\'s own memo rows) and the social snapshot, in ONE answer; slots only, no value (AccountSession.roster, _back; 1183-boot-one-read.sql)',
   /* THE GAME MASTER (2027-03-13-gm-tools.sql; src/session/gm-intents.js, loaded only once the server says `gm`): each refuses everyone without the server-written row. */
   hr_gm_online: 'who is online or playing; names, ground or job, Level',
   hr_gm_hero: 'one hero as the server holds it, by a name or an account id and slot',

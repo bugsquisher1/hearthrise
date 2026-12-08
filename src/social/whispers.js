@@ -64,7 +64,7 @@ export class WhisperStore {
   }
 
   /** Read the recent whispers and start hearing new ones (once per sign-in). `snap`: the page's start read carried the read (hr_boot
-      `social.whispers`, 1181-boot-one-read.sql), taken as this one. */
+      `social.whispers`, 1183-boot-one-read.sql), taken as this one. */
   async load(snap, gate) {
     const me = this._account.userId;
     if (!me || this._loaded === me) return false;

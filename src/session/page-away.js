@@ -6,7 +6,7 @@
 // is still asked: character-session.js _armHuntPoll). Back: the channel again and ONE catch-up, whose answer REPLACES what the
 // screen holds (CLAUDE.md §6): a hunter's settle (a start point for the viewed one's live view: its ease is live-link.js's), an
 // unviewed hunter's plain read; anyone else's is the one the channel's join asks (character-session.js _onChannel). Unless the
-// ACCOUNT batches the return (back, 1181-boot-one-read.sql): every hero but a viewed hunter joins first with its frames held, and ONE
+// ACCOUNT batches the return (back, 1183-boot-one-read.sql): every hero but a viewed hunter joins first with its frames held, and ONE
 // read after the joins (hr_boot) is every one's catch-up and its push's base (no hr_load each, no rebase each, no whole frame after).
 // Old-laptop player 10-31: 64 calls and 1.45 MB in 2 minutes hidden. Timing only: nothing here is read as owned or spent.
 // ════════════════════════════════════════════════════════════════════════
@@ -34,7 +34,7 @@ export function backOnline(cs) {
 /**
  * @param {object} cs  the CharacterSession  @param {boolean} away
  * @param {boolean} [batched]  back, and the ACCOUNT reads this hero in ONE read after every hero's join (page-away.js back,
- *   1181-boot-one-read.sql): the topic is joined, its frames held for that read, and the join asks nothing. Returns a Promise of whether
+ *   1183-boot-one-read.sql): the topic is joined, its frames held for that read, and the join asks nothing. Returns a Promise of whether
  *   the join landed (the account reads the hero, or catches it up here: catchUp), or null when it was caught up at once.
  */
 export function pageAway(cs, away, batched) {

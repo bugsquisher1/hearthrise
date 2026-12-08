@@ -66,7 +66,7 @@ function accountOf(M, o) {
   const server = {
     rpc: async (name, args) => {
       if (o.reads) o.reads.push(name);
-      /* the roster is ONE read (hr_boot, 1181-boot-one-read.sql): every owned slot's hr_load answer in it */
+      /* the roster is ONE read (hr_boot, 1183-boot-one-read.sql): every owned slot's hr_load answer in it */
       if (name === 'hr_boot') return answer(bootAnswer(args, (slot) => loadOf(slot)));
       if (name !== 'hr_load') return answer({ ok: false, error: 'unknown' });
       return answer(loadOf(args.p_slot));

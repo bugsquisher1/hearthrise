@@ -392,7 +392,7 @@ async function makeServer(second = 'melee_dps') {
   };
   const answer = (name, args) => {
     const slot = Number.isInteger(args && (args.p_slot ?? args.slot)) ? (args.p_slot ?? args.slot) : 0;
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return bootAnswer(args, (s) => env(s));
     if (name === 'hr_load') return env(slot);
     if (name === 'hr-accrue') {

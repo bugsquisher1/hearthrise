@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/boot-read.js — WHAT ONE hr_boot ANSWER SAYS (supabase/migrations/1181-boot-one-read.sql).
+// src/session/boot-read.js — WHAT ONE hr_boot ANSWER SAYS (supabase/migrations/1183-boot-one-read.sql).
 //
 // hr_boot(p_slots, p_view, p_roster) is the page's start read (the roster, every open hero whole, the social snapshot) and a return's
 // read (the heroes back on screen). It answers { ok, now, hero_slots, account, heroes: { "<slot>": <hr_load's answer for it> },

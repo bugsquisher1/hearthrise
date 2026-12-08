@@ -121,7 +121,7 @@ async function stub(page, s) {
       env.entry_gates = { tower: { need: 10, level: 25, ok: true, short: [] }, calls: {} };
       return env;
     };
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, () => loadEnv()));
     if (name === 'hr_load' || name === 'hr-accrue') return json(loadEnv());
     if (name === 'hr_put_client_state') { Object.assign(s.residue, body.p_patch || {}); return json({ ok: true }); }

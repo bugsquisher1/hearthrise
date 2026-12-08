@@ -544,12 +544,12 @@ const MUTANTS = [
   /* hr_blessing_take is RESTATED last by 1063-level-costs.sql (the one Blessing): planted in the body that runs. */
   { arm: 'A-BLESS-ATTENDED', file: '1063-level-costs.sql', why: 'a death does not use the Blessing up',
     find: '  delete from public.player_blessings where user_id = p_user and slot = p_slot and tier = any (v_tiers);', repl: '  perform 1;' },
-  /* hr_hunt_party_start is RESTATED last by 1181-boot-one-read.sql (1127's body and the caller's envelopes): the mutant is planted in the body that runs. */
+  /* hr_hunt_party_start is RESTATED last by 1183-boot-one-read.sql (1127's body and the caller's envelopes): the mutant is planted in the body that runs. */
   /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): the engine's read never flags the removed member.
      hr_hunt_instance_read is RESTATED last by READ_LAST (whole): planted there, in the live body. */
   { arm: 'A-PARTY', file: READ_LAST, why: "a kicked member's end sends the ticked leader home",
     find: "'kicked', exists (select 1 from public.hunt_parties p where p.id = v_i.id)", repl: "'kicked', false and exists (select 1 from public.hunt_parties p where p.id = v_i.id)" },
-  { arm: 'A-PARTY', file: '1181-boot-one-read.sql', why: "the shared start loads the leader's bag into every member",
+  { arm: 'A-PARTY', file: '1183-boot-one-read.sql', why: "the shared start loads the leader's bag into every member",
     find: 'public.hr_hunt_saved_bag(v_m.user_id, v_m.slot),', repl: 'public.hr_hunt_saved_bag(v_uid, p_slot),' },
 ];
 

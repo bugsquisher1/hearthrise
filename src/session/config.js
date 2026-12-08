@@ -46,7 +46,7 @@ export const SESSION_CONFIG = Object.freeze({
       opens at once on what it just read, a character list left standing reads again. */
   rosterReadFreshMs: 10000,
   /** How long a start read (a reload) or a return's read (a page shown again) waits for the heroes' push topics to join before it
-      leaves (account-session.js _prejoin, _back; 1181-boot-one-read.sql): a topic joined first loses no frame to the read, so its join
+      leaves (account-session.js _prejoin, _back; 1183-boot-one-read.sql): a topic joined first loses no frame to the read, so its join
       asks nothing. A topic slower than this is not waited for: its hero joins after the read as any join does (a rebase, a hello). */
   joinWaitMs: 2500,
   /** A hero in town whose settle answers "nothing to pay" at the version it holds whole is not read a second time when the

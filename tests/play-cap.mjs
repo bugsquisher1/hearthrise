@@ -142,7 +142,7 @@ const ARMS = {
     if (!ans || !ans.account || ans.account.max_concurrent !== cap || cap !== SESSION_CONFIG.maxConcurrentCharacters) p.push(`the empty answer names the limit ${JSON.stringify(ans && ans.account)}, the cap is ${cap}`);
     const server = { rpc: async (name, args) => ({ ok: true, status: 200, closed: false,
       body: name === 'hr_load' ? await as(db, E, IP_X, 'select public.hr_load($1)', [args.p_slot])
-        /* the roster is ONE read, the replay's own hr_boot (1181-boot-one-read.sql) */
+        /* the roster is ONE read, the replay's own hr_boot (1183-boot-one-read.sql) */
         : name === 'hr_boot' ? await as(db, E, IP_X, 'select public.hr_boot($1::int[], $2, $3)', [args.p_slots, args.p_view, args.p_roster])
         : { ok: false, error: 'not_in_this_test' } }) };
     const acc = new AccountSession({ auth: { userId: () => E, token: () => 'jwt' }, server, tab: null, timers: {} });

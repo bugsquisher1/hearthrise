@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1181-boot-one-read.sql — THE PAGE STARTS ON ONE READ: THE ROSTER, EVERY OPEN HERO WHOLE AND THE SOCIAL
+-- supabase/migrations/1183-boot-one-read.sql — THE PAGE STARTS ON ONE READ: THE ROSTER, EVERY OPEN HERO WHOLE AND THE SOCIAL
 --   SNAPSHOT IN ONE ANSWER, EACH OPEN HERO'S PUSH SEEDED WITH THE COPY IT GAVE; AND A PARTY'S START ANSWERS WITH THE CALLER'S HEROES
 --   (lane/boot-one-read, backend-architect, 2026-12-07; server-cost lane W2, measured by tools/qa/hunt-wire.local.mjs).
 --
--- STATUS: supabase/migration-notes/1181-boot-one-read.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1183-boot-one-read.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1127-party-start-leaves-away.sql, whose hr_hunt_party_start it
 --   restates (PINNED in §0), and after every file on its base. Applied as ONE transaction by the apply tool; never begin/commit here.
 --   Ends with its §5 self-check.
@@ -67,7 +67,7 @@
 -- THE PARTY START: unchanged locks; the envelopes are reads after its last write, inside its transaction (the same version its frames
 --   carry at the commit, 1126). Idempotency unchanged (hr_intent_replay before the gate; the receipt under the key).
 --
--- ── EXPLOIT SURFACE DELTA (pre-EA Security list S-84: a read and delivery surface; no value moves) ───────────────────────────────
+-- ── EXPLOIT SURFACE DELTA (pre-EA Security list S-85: a read and delivery surface; no value moves) ───────────────────────────────
 -- ONE new client verb, hr_boot: signed in, access-checked, every slot argument bounded, the caller's own heroes only (auth.uid), each
 --   hero charged to hr_load's own bucket, each social part through its own verb's gate and bucket. It returns exactly what hr_load and the
 --   five social reads already return to the same caller, and writes what they write plus the caller's OWN push memo: the worst a forged
@@ -117,7 +117,7 @@ begin
      or to_regprocedure('public.hr_rate_sample_weight(bigint)') is null then
     raise exception 'PRECONDITION: a table or function this file reads is missing (1076-frame-delta.sql, the social reads, the GM wall)'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_party_start(integer,text,uuid)');
-  if v_md5 is null or v_md5 not in ('ea1769db980b3aca69b51658264d9eeb', 'd2312608772229c938c555ba12ae58a0') then
+  if v_md5 is null or v_md5 not in ('ea1769db980b3aca69b51658264d9eeb', '266bd25593c4100e416b9a37cc5ff463') then
     raise exception 'PIN: hr_hunt_party_start prosrc md5 is %, expected 1127-party-start-leaves-away.sql''s ea1769db or this file''s. Re-cut this file.', v_md5; end if;
 end $mig$;
 
@@ -126,7 +126,7 @@ create or replace function public.hr_hero_seed(p_user uuid, p_slot integer)
 returns jsonb language plpgsql volatile security definer set search_path = public, pg_catalog as $fn$
 declare v_env jsonb; v_msg jsonb; v_d record; v_have bigint; v_keys text;
 begin
-  -- BOOT-ONE-READ (1181-boot-one-read.sql): the hero's whole envelope, and its push's memo set to exactly that copy, so the next frame on
+  -- BOOT-ONE-READ (1183-boot-one-read.sql): the hero's whole envelope, and its push's memo set to exactly that copy, so the next frame on
   -- its topic is a delta against what this answer gives the client. THE MEMO ROW FIRST, held (made if absent): a frame writer takes the
   -- same row FOR UPDATE (hr_frame_delta) before it reads the base, so it lands wholly before this read (whose projection, a fresh
   -- statement below, sees its commit) or wholly after (and deltas against this copy).
@@ -169,7 +169,7 @@ declare
   v_social jsonb;
   v_walled boolean;
 begin
-  -- BOOT-ONE-READ (1181-boot-one-read.sql): the roster, every open hero whole (its push seeded, §1) and the social snapshot, ONE answer.
+  -- BOOT-ONE-READ (1183-boot-one-read.sql): the roster, every open hero whole (its push seeded, §1) and the social snapshot, ONE answer.
   -- CLOSED MODE: like hr_load this read calls no hr_rpc_gate, so it refuses a non-admitted caller itself.
   perform public.hr_access_check();
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
@@ -247,7 +247,7 @@ declare
   -- seated by this Start when it walks in with it; one that cannot go now stays planned and is named.
   -- PARTY-START-LEAVES-AWAY (1127-party-start-leaves-away.sql): an away seat stays in town with its seat kept, named in `left`, as a
   -- Carry on leaves it; it joins the running hunt by its own Enter. A seat that is here and cannot go still holds the Start back.
-  -- BOOT-ONE-READ (1181-boot-one-read.sql): the ok answer carries every hero of the CALLER's account the Start touched, whole.
+  -- BOOT-ONE-READ (1183-boot-one-read.sql): the ok answer carries every hero of the CALLER's account the Start touched, whole.
   c_verb constant text := 'hunt_party_start';
   v_uid uuid := auth.uid(); v_r jsonb; v_pid uuid; v_p public.hunt_parties%rowtype;
   v_m record; v_last public.hunt_sessions%rowtype; v_not jsonb := '[]'::jsonb; v_n int := 0; v_why jsonb;
@@ -352,7 +352,7 @@ begin
       || case when jsonb_array_length(v_left) > 0 then jsonb_build_object('left', v_left) else '{}'::jsonb end;
   insert into public.player_intents (user_id, intent_id, slot, intent, result, at)
     values (v_uid, p_idem, p_slot, c_verb, v_r, now()) on conflict (user_id, intent_id) do nothing;
-  -- BOOT-ONE-READ (1181-boot-one-read.sql): THE HEROES IT MOVED, WHOLE (rule 11): every hero of the CALLER's account seated in the party now
+  -- BOOT-ONE-READ (1183-boot-one-read.sql): THE HEROES IT MOVED, WHOLE (rule 11): every hero of the CALLER's account seated in the party now
   -- and every one planned beside a seat, after the Start's last write. Never another account's (the filter is the caller's id). The
   -- receipt above is the answer without them: a replay answers the receipt and the client reads its heroes.
   select coalesce(jsonb_object_agg(q.slot::text, public.hr_state_of(v_uid, q.slot)), '{}'::jsonb) into v_envs
@@ -383,7 +383,7 @@ end $grants$;
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_boot';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_boot', 'p_slots integer[], p_view integer, p_roster boolean', 'authenticated',
-   'added 1181-boot-one-read.sql (lane/boot-one-read): the page''s start read, the roster and every open hero whole (each its push''s base: the caller''s own hr_frame_memo rows) and the social snapshot in one answer; the caller''s own heroes only, hr_load''s bucket a hero, each social part through its own verb; moves no value; pre-EA Security list S-84 (read and delivery surface)');
+   'added 1183-boot-one-read.sql (lane/boot-one-read): the page''s start read, the roster and every open hero whole (each its push''s base: the caller''s own hr_frame_memo rows) and the social snapshot in one answer; the caller''s own heroes only, hr_load''s bucket a hero, each social part through its own verb; moves no value; pre-EA Security list S-85 (read and delivery surface)');
 
 -- A walled (Game Master) account starts its page on the same read: its own heroes, and only the social parts its wall lists.
 insert into public.hr_gm_wall_allow (rpc, why) values ('hr_boot', 'its own heroes, a read') on conflict (rpc) do update set why = excluded.why;
@@ -402,8 +402,8 @@ insert into public.hr_gm_wall_allow (rpc, why) values ('hr_boot', 'its own heroe
 --     after the Start; B0 is never in it; the receipt under the key carries none, and the same key answers the receipt.
 do $chk$
 declare
-  c_a constant uuid := '000000db-0000-4000-a000-000011810001';
-  c_b constant uuid := '000000db-0000-4000-a000-000011810002';
+  c_a constant uuid := '000000db-0000-4000-a000-000011830001';
+  c_b constant uuid := '000000db-0000-4000-a000-000011830002';
   k   constant text := '000000db-0000-4000-b000-0000';
   v jsonb; v2 jsonb; v_f text; v_s int; v_n int; v_m record; v_d record; v_v0 bigint; v_t0 text; v_hunt text; v_pid uuid; v_ver bigint;
 begin
@@ -417,7 +417,7 @@ begin
      or has_function_privilege('service_role', v_f, 'execute') then
     raise exception 'boot-one-read §5(a): a client role runs %', v_f; end if;
   if (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_party_start(integer,text,uuid)'::regprocedure)
-     <> 'd2312608772229c938c555ba12ae58a0' then raise exception 'boot-one-read §5(a): hr_hunt_party_start is not this file''s (md5 %)',
+     <> '266bd25593c4100e416b9a37cc5ff463' then raise exception 'boot-one-read §5(a): hr_hunt_party_start is not this file''s (md5 %)',
        (select md5(replace(p.prosrc, chr(13), '')) from pg_proc p where p.oid = 'public.hr_hunt_party_start(integer,text,uuid)'::regprocedure); end if;
   perform public.hr_assert_grant_hygiene(true);
 
@@ -562,7 +562,7 @@ begin
     perform set_config('request.jwt.claim.sub', c_a::text, true);
     perform set_config('request.jwt.claims', jsonb_build_object('sub', c_a, 'role', 'authenticated')::text, true);
     delete from public.hr_rate_counters where user_id = c_a;
-    v := public.hr_hunt_party_start(0, v_hunt, (k || '11810f01')::uuid);
+    v := public.hr_hunt_party_start(0, v_hunt, (k || '11830f01')::uuid);
     if coalesce(v->>'ok', '') <> 'true' or (v->>'entered')::int <> 3 then
       raise exception 'boot-one-read §5(f): CONTROL: the Start answered %', left((v - 'envelopes' - 'party')::text, 300); end if;
     if (select array_agg(k2 order by k2) from jsonb_object_keys(v->'envelopes') k2) is distinct from array['0', '1'] then
@@ -577,10 +577,10 @@ begin
     -- B0 sat in the party and walked in: its hero moved, and it is not in A's answer (the keys are exactly A's, each A's own state)
     if not exists (select 1 from public.hunt_sessions h where h.user_id = c_b and h.slot = 0 and h.instance_id = v_pid and h.ended_at is null) then
       raise exception 'boot-one-read §5(f): CONTROL: B0 did not walk in with the party'; end if;
-    if (select pi.result from public.player_intents pi where pi.user_id = c_a and pi.intent_id = (k || '11810f01')::uuid) ? 'envelopes' then
+    if (select pi.result from public.player_intents pi where pi.user_id = c_a and pi.intent_id = (k || '11830f01')::uuid) ? 'envelopes' then
       raise exception 'boot-one-read §5(f): the receipt under the key carries the envelopes'; end if;
     delete from public.hr_rate_counters where user_id = c_a;
-    v2 := public.hr_hunt_party_start(0, v_hunt, (k || '11810f01')::uuid);
+    v2 := public.hr_hunt_party_start(0, v_hunt, (k || '11830f01')::uuid);
     if v2 ? 'envelopes' or (v2->>'entered')::int <> 3 then
       raise exception 'boot-one-read §5(f): the same key answered % (want the receipt, no envelopes)', left((v2 - 'party')::text, 300); end if;
     raise exception using errcode = 'HRB81', message = 'boot-one-read §5 complete - rolling back';

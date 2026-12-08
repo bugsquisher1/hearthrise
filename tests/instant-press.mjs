@@ -117,7 +117,7 @@ async function stub(page, s) {
     const name = r.request().url().split('?')[0].split('/').pop();
     s.calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') { if (s.loadDelay) await sleep(s.loadDelay); return json(bootAnswer(r.request().postDataJSON() || {}, () => Object.assign(clone(s.env), { version: ++s.version, ok: true }))); }
     if (name === 'hr_load') { if (s.loadDelay) await sleep(s.loadDelay); return json(Object.assign(clone(s.env), { version: ++s.version, ok: true })); }
     if (name === 'hr-accrue') {

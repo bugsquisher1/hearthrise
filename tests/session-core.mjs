@@ -69,7 +69,7 @@
 //   ACC-4  the limit is the SERVER's (account.max_concurrent): a smaller one holds, an unstated one
 //          allows one character, a larger one is capped by the tab's ceiling
 //   AWAY-TAB a glance at another tab changes nothing; hidden past awayAfterMs a page asks and hears nothing; shown again, a viewed hunter
-//          its own settle, every other hero its topic joined FIRST, then ONE hr_boot for them all (1181-boot-one-read.sql)
+//          its own settle, every other hero its topic joined FIRST, then ONE hr_boot for them all (1183-boot-one-read.sql)
 //   BOOT-ONE a reload joins its heroes' topics FIRST, then ONE hr_boot: each opens on its answer, its join asks nothing, the answer is
 //          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
 //   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
@@ -1831,7 +1831,7 @@ async function rules(M) {
     const asked = engineOrRead(from, clock.t);
     if (asked.length) return 'a page away asked ' + asked.length + ' times in 5 minutes: ' + JSON.stringify(asked.slice(0, 4).map((c) => c.slot + ':' + c.name));
     /* back: ONE settle of the viewed hero (its own catch-up), and the other's topic joined FIRST, then ONE read of it (hr_boot, its push base:
-       no hr_load, no rebase; 1181-boot-one-read.sql); both channels, and the server's versions replace what the page held */
+       no hr_load, no rebase; 1183-boot-one-read.sql); both channels, and the server's versions replace what the page held */
     ver[0] += 7; ver[1] += 7;
     const back = clock.t;
     acc.setPageHidden(false);
@@ -1865,7 +1865,7 @@ async function rules(M) {
     return true;
   });
   /* BOOT-ONE (2026-12-07 hunt-wire: a reload into town was 17 requests in 5 serial levels, every hero read by hr_load and then asked
-     a hello and a rebase at its join; 1181-boot-one-read.sql). A reload's heroes have their push topics joined FIRST, then ONE hr_boot
+     a hello and a rebase at its join; 1183-boot-one-read.sql). A reload's heroes have their push topics joined FIRST, then ONE hr_boot
      names the joined ones; each opens on its answer with no read of its own and its join asks NOTHING (no hello, no rebase); that answer is
      its push base (a delta on it applies, no whole frame), a frame framed before it is no news and never the base, and a frame that came
      before the hero opened goes in after, in order. A topic that has not joined by joinWaitMs is left out of the read (unseeded) and its
@@ -1939,7 +1939,7 @@ async function rules(M) {
     const r = await acc.open(0);
     return (r.ok && order.join() === 'opened,social.start') || 'the open told ' + JSON.stringify(order) + ' (want opened, then the social side\'s start)';
   });
-  /* START-ENV (2026-12-07 hunt-wire: a party's Start was followed by four hr_load, rule 11's allowlist; 1181-boot-one-read.sql): the
+  /* START-ENV (2026-12-07 hunt-wire: a party's Start was followed by four hr_load, rule 11's allowlist; 1183-boot-one-read.sql): the
      Start's answer carries every own hero it moved (`envelopes` by slot); each takes its own, ONE round trip, no read after it. A hero
      with no envelope in the answer (a replayed key's receipt) is read. */
   await t('START-ENV', async () => {
@@ -2136,7 +2136,7 @@ async function rules(M) {
     return (r2.ok && r2.session.record.version === 2) || 'a slot the roster read empty did not read the hero it now holds: ' + JSON.stringify(r2.reason);
   });
   /* ACC-6 (10-23 measure: the characters screen read four heroes one after another, 1.19 s; 2026-12-07 hunt-wire: then slot 0 and the
-     other three, two levels and four requests): the roster is ONE request (hr_boot, 1181-boot-one-read.sql), every owned slot in it, and
+     other three, two levels and four requests): the roster is ONE request (hr_boot, 1183-boot-one-read.sql), every owned slot in it, and
      the account's other heroes open at once after Play; the rows and the open heroes are the same either way. */
   await t('ACC-6', async () => {
     const held = [];

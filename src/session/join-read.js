@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/join-read.js — THE TOPICS FIRST, THEN ONE READ (supabase/migrations/1181-boot-one-read.sql).
+// src/session/join-read.js — THE TOPICS FIRST, THEN ONE READ (supabase/migrations/1183-boot-one-read.sql).
 //
 // A hero's push topic carries every frame committed after its join. So a read that leaves AFTER the join loses nothing to it, and when
 // the server makes that read the push's base (hr_hero_seed: its memo is the copy the read handed), the join asks nothing (no hello, no

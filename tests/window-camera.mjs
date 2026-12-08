@@ -129,7 +129,7 @@ async function stub(page, residue, perSlot) {
     if (perSlot && name === 'hr_put_client_state') { Object.assign(perSlot[body.p_slot], body.p_patch); return json({ ok: true }); }
     const loadOf = (slot) => (perSlot && !perSlot[slot] ? { ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) }
       : Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + slot, client_state: perSlot[slot] } : residue ? { client_state: residue } : {}));
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, loadOf));
     if (name === 'hr_load') return json(loadOf(body.p_slot));
     if (name === 'hr-accrue') return json({ accrued: false });
@@ -250,7 +250,7 @@ async function stubSlots(page, s) {
     const slot = body.p_slot ?? body.slot ?? 0;
     const envAt = (at) => (s.env[at] ? Object.assign(clone(s.env[at]), { version: ++s.version }) : { ok: false, error: 'no_character' });
     const env = () => envAt(slot);
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, envAt));
     if (name === 'hr_load') return json(env());
     if (name === 'hr-accrue') return json(s.env[slot] ? Object.assign({ accrued: true }, env()) : { accrued: false });

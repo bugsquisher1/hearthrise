@@ -221,7 +221,7 @@ function fakeWorld(M) {
     rpc: async (name, args) => {
       calls.push({ uid, name, args });
       const key = uid + ':' + args.p_slot;
-      /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+      /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
       if (name === 'hr_boot') return { ok: true, body: bootAnswer(args, (slot) => loadOf(uid + ':' + slot)) };
       if (name === 'hr_load') return { ok: true, body: loadOf(key) };
       function loadOf(key) {
@@ -835,7 +835,7 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, () => Object.assign(townEnvelope('Tyler'), { version: ++s.version })));
     if (name === 'hr_load') return json(Object.assign(townEnvelope('Tyler'), { version: ++s.version }));
     if (name === 'hr-accrue') return json({ accrued: false });
@@ -950,7 +950,7 @@ async function stubTwo(page, s) {
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     const loadOf = (slot) => Object.assign(townEnvelope(NAMES[slot] || 'Hero'), { version: ++s.version, hero_slots: [0, 1], account: { max_concurrent: 2 } });
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, loadOf));
     if (name === 'hr_load') return json(loadOf(Number.isInteger(body.p_slot) ? body.p_slot : 0));
     if (name === 'hr-accrue') return json({ accrued: false });

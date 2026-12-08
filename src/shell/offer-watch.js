@@ -58,7 +58,7 @@ export function mountOfferWatch(account, alerts) {
   const social = account.social;
   const offNudge = social && typeof social.onNudge === 'function' ? social.onNudge(read) : () => {};
   /* The first read waits for a hero: the account opens its characters after this mounts. */
-  /* ...unless the page's start read already carried the view (hr_boot social.offers, 1181-boot-one-read.sql: SocialSession.start) */
+  /* ...unless the page's start read already carried the view (hr_boot social.offers, 1183-boot-one-read.sql: SocialSession.start) */
   const offAccount = account.subscribe((why) => { if (!opened && why === 'opened') { opened = true; if (!offersNow(account)) read(); } });
   const now = offersNow(account);
   if (now) heard(now);

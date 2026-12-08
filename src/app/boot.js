@@ -281,7 +281,7 @@ function startApp(win) {
     const a = account;
     const seq = paneSeq;
     const late = win.setTimeout(() => { if (seq === paneSeq) root.querySelector('.auth-lead').textContent = G.askWords('slow'); }, SLOW_LOAD_MS);
-    /* a reload's heroes ride the read (1181-boot-one-read.sql): their topics join first and it is their first read and push base */
+    /* a reload's heroes ride the read (1183-boot-one-read.sql): their topics join first and it is their first read and push base */
     const read = await a.roster(was ? { slots: was.slots, view: was.viewed } : null);
     win.clearTimeout(late);
     timing.read();

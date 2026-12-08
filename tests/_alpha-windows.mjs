@@ -93,7 +93,7 @@ async function stub(page, s) {
     if (s.onCall) s.onCall(name, body);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* an account of ONE hero in four slots (o.oneHero): every other slot answers the bare no_character, as the server does for an empty slot */
-    /* the start read (hr_boot, 1181-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
     if (name === 'hr_boot') return json(bootAnswer(body, (slot) => (s.oneHero && slot > 0 ? { ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] } : s.next())));
     if (name === 'hr_load' && s.oneHero && body.p_slot > 0) return json({ ok: false, error: 'no_character', hero_slots: [0, 1, 2, 3] });
     if (name === 'hr_load') return json(s.next());

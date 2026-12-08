@@ -245,7 +245,7 @@ async function stubServer(page, o) {
       const slots = o.slots || [0, 1];
       if (o.asked) o.asked.push(name + ':' + slot);   // B-9: what a press on a hero not open asked the server
       const account = { max_concurrent: o.maxConcurrent || 4, hero_slots_max: 4, hero_slot_offer: null };
-      /* the start read (hr_boot, 1181-boot-one-read.sql): each owned slot's hr_load answer below, in one */
+      /* the start read (hr_boot, 1183-boot-one-read.sql): each owned slot's hr_load answer below, in one */
       if (name === 'hr_boot') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => heroBody(at))) });
       if (name === 'hr_load' || name === 'hr-accrue') {
         const b = heroBody(slot);
@@ -269,7 +269,7 @@ async function stubServer(page, o) {
     }
     /* B-22: what the hero wears ({ worn, base, owned }, the `outfit` section), when a case names it */
     const worn = o.outfit ? { outfit: o.outfit } : undefined;
-    /* the start read (hr_boot, 1181-boot-one-read.sql): each slot's hr_load answer below, in one */
+    /* the start read (hr_boot, 1183-boot-one-read.sql): each slot's hr_load answer below, in one */
     if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
@@ -900,7 +900,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
         const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
         const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
           equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
-        /* the start read (hr_boot, 1181-boot-one-read.sql): the same hero, in one */
+        /* the start read (hr_boot, 1183-boot-one-read.sql): the same hero, in one */
         const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, answer) : answer));
         return true;

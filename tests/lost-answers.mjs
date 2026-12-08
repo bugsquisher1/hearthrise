@@ -57,7 +57,7 @@ const KEYLESS = Object.freeze({
   hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
   hr_frame_rebase: 'drops this hero\'s own push memo',
-  /* the start read (1181-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
+  /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
      is the caller's push memo set to the copy it read (a second ask reads again and, at a version already handed, leaves the memo) */
   hr_boot: 'the start read: the roster, the open heroes and the social reads; nothing charged, the same again reads again',
   hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',

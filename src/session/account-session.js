@@ -14,7 +14,7 @@
 //
 //   roster(open)  which slots this account owns and which hold a character
 //                 (its name and combat level), read from the server in ONE read (hr_boot: every owned slot whole,
-//                 1181-boot-one-read.sql; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
+//                 1183-boot-one-read.sql; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
 //                 did not answer for is `unknown`: never empty, what it last said of it stands, and it is asked again by itself.
 //                 `open`: a reload's heroes join their topics first, then the read (join-read.js); a page shown again likewise (page-away.js back)
 //   notOpen()     the roster's heroes this tab has not open (the character strip
@@ -337,7 +337,7 @@ export class AccountSession {
   /** [{ slot, exists, unnamed, unknown?, name, level }] for every slot this account owns. `unnamed`: the server
       holds a character there that may not enter the world until it is named (hr_load needs_name). `unknown`: the server did not
       answer for it, so the row is what it last said (QA pass 13 P1: a failed read drew a Level 12 hero as "Empty slot").
-      ONE READ (hr_boot, 1181-boot-one-read.sql): every owned slot at once, whatever the hero count. `open` ({ slots, view }: a reload's
+      ONE READ (hr_boot, 1183-boot-one-read.sql): every owned slot at once, whatever the hero count. `open` ({ slots, view }: a reload's
       heroes) makes it the page's start read: their topics join first, and it is their push base and the social snapshot (join-read.js). */
   async roster(open) {
     const { ans, joined, view } = await startRead(this, open);

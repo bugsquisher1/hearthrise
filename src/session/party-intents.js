@@ -65,7 +65,7 @@ export function seatsOf(b) {
 }
 
 /* One answer: on ok every touched character takes the envelope the answer carried for it (`envelopes` by slot, rule 11: a party's Start,
-   1181-boot-one-read.sql) or is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20) and carries the
+   1183-boot-one-read.sql) or is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20) and carries the
    server's detail. */
 async function settled(cs, ans, reread) {
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};

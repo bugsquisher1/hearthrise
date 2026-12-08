@@ -1966,6 +1966,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.5 set: hearth burn_all + fire_meter text rows and the settled-observer split add ~0.1 KB gzip to sign-in and town; measured on the merged set, cut tracked in the town-size follow-up"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837950,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "v0.3.5 bump: the version and date stamps add a few gzip bytes to the town stage; measured after bump-version"
       }
     ]
   }

@@ -33,10 +33,10 @@
 //      server's stacks and gold, never the ones it sent the refused press on.
 //      One that carries none (a shape, a rate limit, no character) is no news.
 //   E8 a DELTA frame is made whole on the last frame's own copy, or not at all (frameOfDelta).
-//   E9 a GLANCE (a hero no screen shows, at a settle: 1181-frame-slim.sql) is a few sections at a newer version, judged apart
+//   E9 a GLANCE (a hero no screen shows, at a settle: 1184-frame-slim.sql) is a few sections at a newer version, judged apart
 //      (glanceOf) and kept BESIDE the record by the session (glance.js), never in it: the record is a whole envelope or nothing.
 //   The residue is the client's own: a frame that names no `client_state` keeps the record's (so the server may stop echoing it:
-//      1181-frame-slim.sql's note; an old page would lose its residue, the recording opt-out with it, so that strip waits).
+//      1184-frame-slim.sql's note; an old page would lose its residue, the recording opt-out with it, so that strip waits).
 // ════════════════════════════════════════════════════════════════════════
 
 import { residueOf } from './residue.js';
@@ -118,11 +118,11 @@ export function frameOfDelta(held, msg) {
   return { t: 'state', frame: msg.frame, env: Object.assign({}, held, msg.env) };
 }
 
-/** The sections a glance restates (1181-frame-slim.sql hr_frame_glance_of): what the strip's bars and its doing line read. */
+/** The sections a glance restates (1184-frame-slim.sql hr_frame_glance_of): what the strip's bars and its doing line read. */
 export const GLANCE_KEYS = Object.freeze(['state', 'level', 'stamina', 'hunt']);
 
 /**
- * E9 A GLANCE ({t:'glance', frame, env}; 1181-frame-slim.sql hr_frame_glance) is a few sections of the hero at `frame`, pushed at a
+ * E9 A GLANCE ({t:'glance', frame, env}; 1184-frame-slim.sql hr_frame_glance) is a few sections of the hero at `frame`, pushed at a
  * settle to a hero no screen shows instead of its whole character. It never touches the record. Fresh only when well formed (its env
  * stamped with its own version, ok, a `state` object), after the first load, and strictly newer than the record and than `held`, the
  * glance the session already keeps. Returns { verdict, glance: { frame, env } | null }, the env a frozen copy. Pure.

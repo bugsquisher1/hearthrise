@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1181-frame-slim.sql — A HERO NOBODY IS LOOKING AT GETS A GLANCE, NOT ITS WHOLE CHARACTER, AT EACH SETTLE
+-- supabase/migrations/1184-frame-slim.sql — A HERO NOBODY IS LOOKING AT GETS A GLANCE, NOT ITS WHOLE CHARACTER, AT EACH SETTLE
 --   (lane/frame-slim, backend-architect, 2026-12-07; server-cost W1 from lane/hunt-wire-measure).
 --
--- STATUS: supabase/migration-notes/1181-frame-slim.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1184-frame-slim.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after every file on its base. It restates FOUR bodies whole, each
 --   PINNED in §0 on the chain-end image it was written over (hr_frame_send 1126, hr_frame_own_held 2027-03-31, hr_social_poll 1114,
 --   hr_time_blocks_view 1090), and adds four. Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §7
@@ -113,7 +113,7 @@ begin
      or to_regprocedure('public.hr_time_hunt_block(uuid,integer)') is null or to_regprocedure('public.hr_time_quote(uuid,integer,text)') is null
      or to_regprocedure('public.hr_time_offer_of(uuid)') is null or to_regclass('public.hr_client_rpc_baseline') is null then
     raise exception 'PRECONDITION: the push channel and its delta (1076, 1126), the watched hold (2027-03-31), presence and the hunting blocks (1090) first'; end if;
-  -- Each restated body is the image this file was written over (pre) or this file's own (post: a second apply, marked FRAME-SLIM (1181).
+  -- Each restated body is the image this file was written over (pre) or this file's own (post: a second apply, marked FRAME-SLIM (1184).
   for r in select * from (values
     ('public.hr_frame_send(uuid,integer,jsonb)', 'e636b0e6454332dca8679092b2294789', '1126-frame-at-commit.sql'),
     ('public.hr_frame_own_held(jsonb,uuid,integer,timestamp with time zone,timestamp with time zone)', '1dccc42225095ec26184919155000cbf', '2027-03-31-watched-settle-cost.sql'),
@@ -122,7 +122,7 @@ begin
   ) p(sig, pre, src) loop
     select replace(prosrc, chr(13), '') into v_src from pg_proc where oid = to_regprocedure(r.sig);
     if v_src is null then raise exception 'PIN: % is missing', r.sig; end if;
-    if md5(v_src) is distinct from r.pre and strpos(v_src, 'FRAME-SLIM (1181') = 0 then
+    if md5(v_src) is distinct from r.pre and strpos(v_src, 'FRAME-SLIM (1184') = 0 then
       raise exception 'PIN: % is neither %''s image (%) nor this file''s (md5 %): another file moved it; restate from the new image',
         r.sig, r.src, left(r.pre, 8), md5(v_src); end if;
   end loop;
@@ -131,11 +131,11 @@ end $mig$;
 -- ── §1 THE COLUMNS ──────────────────────────────────────────────────────────
 alter table public.character_presence add column if not exists viewed_at timestamptz;
 comment on column public.character_presence.viewed_at is
-  'FRAME-SLIM (1181-frame-slim.sql): the server instant a client last said it SHOWS this hero (hr_social_poll p_slot while the page is shown). '
+  'FRAME-SLIM (1184-frame-slim.sql): the server instant a client last said it SHOWS this hero (hr_social_poll p_slot while the page is shown). '
   'Fresh (75 s, as seen_at) = the hero''s settle frames go whole; otherwise a glance (hr_frame_glance). Null = never.';
 alter table public.hr_frame_memo add column if not exists acct_sum text;
 comment on column public.hr_frame_memo.acct_sum is
-  'FRAME-SLIM (1181-frame-slim.sql): left(md5(bank map), 16) of the account Storage the topic''s client last received (a whole or delta frame, '
+  'FRAME-SLIM (1184-frame-slim.sql): left(md5(bank map), 16) of the account Storage the topic''s client last received (a whole or delta frame, '
   'or a glance that carried it). A glance carries `bank` only when the Storage differs. Null = not known: the next glance carries it.';
 alter table public.hr_tick_config add column if not exists frame_glance_s int not null default 600;
 do $mig$
@@ -145,9 +145,9 @@ begin
   end if;
 end $mig$;
 comment on column public.hr_tick_config.frame_glance_s is
-  'FRAME-SLIM (1181-frame-slim.sql): an open hero NOT on screen gets a glance (its strip''s numbers) at a settle instead of its whole character, '
+  'FRAME-SLIM (1184-frame-slim.sql): an open hero NOT on screen gets a glance (its strip''s numbers) at a settle instead of its whole character, '
   'while its topic''s last whole frame is younger than this many seconds and the settle carried no news of its party. 0 = off: every settle '
-  'frame whole, as before 1181. Capped at an hour (the memo prune''s age: an older copy is no base).';
+  'frame whole, as before 1184. Capped at an hour (the memo prune''s age: an older copy is no base).';
 
 -- ── §2 THE VIEWED STAMP: THE SOCIAL POLL SAYS WHICH HERO THE PAGE SHOWS ─────
 create or replace function public.hr_social_poll(p_slot int, p_slots int[])
@@ -164,7 +164,7 @@ begin
   v_state := public.hr_social_state(p_slot);
   if v_state->>'ok' is distinct from 'true' then return v_state; end if;
   v_count := public.hr_players_online(p_slots);
-  -- FRAME-SLIM (1181-frame-slim.sql): p_slot is the hero this client SHOWS (social-session.js _slot); while its page is shown it is one
+  -- FRAME-SLIM (1184-frame-slim.sql): p_slot is the hero this client SHOWS (social-session.js _slot); while its page is shown it is one
   -- of p_slots (a hidden page names none). Its presence row (hr_players_online's, the caller's own) is stamped viewed, on the server
   -- clock, at most once a 20 s floor: its settle frames go whole (hr_frame_viewed). Never a row this call did not find.
   if p_slot is not null and p_slots is not null and p_slot = any (p_slots) then
@@ -181,13 +181,13 @@ grant  execute on function public.hr_social_poll(integer, integer[]) to authenti
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname = 'hr_social_poll';
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_social_poll', 'p_slot integer, p_slots integer[]', 'authenticated',
-   'added 2027-02-17: hr_social_state and hr_players_online answered in one request (their rate limits, floors and access check unchanged); 2027-05-05: online is every character playing or open, online_by its lines by activity, both read from the one row the world tick writes; 1114: online_players, the accounts they belong to, from that row; 1181: stamps the caller''s own shown hero viewed (its presence row, server clock), so its settle frames go whole and the others'' go as glances; counts only; moves no value');
+   'added 2027-02-17: hr_social_state and hr_players_online answered in one request (their rate limits, floors and access check unchanged); 2027-05-05: online is every character playing or open, online_by its lines by activity, both read from the one row the world tick writes; 1114: online_players, the accounts they belong to, from that row; 1184: stamps the caller''s own shown hero viewed (its presence row, server clock), so its settle frames go whole and the others'' go as glances; counts only; moves no value');
 
 -- ── §3 SHOWN, AND NEWS ──────────────────────────────────────────────────────
 create or replace function public.hr_frame_viewed(p_user uuid, p_slot integer)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- FRAME-SLIM (1181-frame-slim.sql): open in a client (hr_frame_wanted's window) AND shown there (hr_social_poll's stamp), never from
+  -- FRAME-SLIM (1184-frame-slim.sql): open in a client (hr_frame_wanted's window) AND shown there (hr_social_poll's stamp), never from
   -- the future. Unknown reads "not shown".
   if p_user is null or p_slot is null then return false; end if;
   return exists (select 1 from public.character_presence cp
@@ -199,7 +199,7 @@ end $fn$;
 create or replace function public.hr_frame_news(p_session uuid, p_from timestamptz, p_to timestamptz)
 returns boolean language plpgsql stable set search_path = public, pg_catalog as $fn$
 begin
-  -- FRAME-SLIM (1181-frame-slim.sql): did the window (p_from, p_to] write news for any seat of this session's instance? The list is
+  -- FRAME-SLIM (1184-frame-slim.sql): did the window (p_from, p_to] write news for any seat of this session's instance? The list is
   -- hr_frame_own_held's (2027-03-31): the hunt events the strip's alerts are made of. A seat's end ('ended', hr_hunt_close) is news on
   -- every other seat (its party view's members[].ended). Unknown reads "news": the whole frame goes.
   if p_session is null or p_from is null or p_to is null then return true; end if;
@@ -218,7 +218,7 @@ declare
   ps public.player_state%rowtype; v_w public.account_wallet%rowtype; s public.hunt_sessions%rowtype;
   v_shape public.hr_hunt_world_shape%rowtype; v_world text; v_wj jsonb; v_uf jsonb; v_me jsonb; v_vit jsonb; v_lvl jsonb; v_hunt jsonb;
 begin
-  -- FRAME-SLIM (1181-frame-slim.sql): WHAT THE STRIP SHOWS OF A HERO, in the shapes the envelope's own sections carry, read at the commit.
+  -- FRAME-SLIM (1184-frame-slim.sql): WHAT THE STRIP SHOWS OF A HERO, in the shapes the envelope's own sections carry, read at the commit.
   select * into ps from public.player_state where user_id = p_user and slot = p_slot;
   if not found then return null; end if;
   select * into v_w from public.account_wallet where user_id = p_user;
@@ -258,7 +258,7 @@ declare
   c_max_bytes constant int := 250000;
   v_on boolean; v_s int; v_env jsonb; v_bank jsonb; v_sum text; v_had text; v_msg jsonb;
 begin
-  -- FRAME-SLIM (1181-frame-slim.sql): A GLANCE IN PLACE OF THE WHOLE FRAME, or false (the caller sends the whole frame). Every rule
+  -- FRAME-SLIM (1184-frame-slim.sql): A GLANCE IN PLACE OF THE WHOLE FRAME, or false (the caller sends the whole frame). Every rule
   -- is read before anything is built; the cheapest and the closed browser's first. A failure is "not sent", never a failed settle.
   begin
     if to_regprocedure('realtime.send(jsonb,text,text,boolean)') is null then return false; end if;
@@ -301,7 +301,7 @@ declare v_n int; v_user uuid; v_slot int; v_session uuid;
 begin
   -- WATCHED-SETTLE-COST (2027-03-31-watched-settle-cost.sql). p_member is the settle's own member entry (user, slot, session).
   v_user := (p_member->>'user')::uuid; v_slot := (p_member->>'slot')::int; v_session := (p_member->>'session')::uuid;
-  -- (G) FRAME-SLIM (1181-frame-slim.sql): a seat that is not the asker, not on any screen, whose glance went in place of its whole
+  -- (G) FRAME-SLIM (1184-frame-slim.sql): a seat that is not the asker, not on any screen, whose glance went in place of its whole
   --     character (hr_frame_glance holds every rule). The asker's own frame is its answer's echo: never a glance.
   if v_user is not null and v_slot is not null
      and (p_project_user is null or p_project_slot is null or v_user <> p_project_user or v_slot <> p_project_slot)
@@ -391,7 +391,7 @@ begin
       return;
     end if;
     -- The copy the client now holds: the next frame's base (hr_frame_memo). Written only for a frame that goes.
-    -- FRAME-SLIM (1181-frame-slim.sql): and the account Storage that copy holds (acct_sum), so a glance carries `bank` only when it moved.
+    -- FRAME-SLIM (1184-frame-slim.sql): and the account Storage that copy holds (acct_sum), so a glance carries `bank` only when it moved.
     insert into public.hr_frame_memo as m (user_id, slot, version, keys, sums, at, acct_sum)
     values (p_user, p_slot, v_d.version, v_d.keys, v_d.sums, now(), left(md5(coalesce(v_env->'bank', '{}'::jsonb)::text), 16))
     on conflict (user_id, slot) do update
@@ -415,7 +415,7 @@ begin
   -- quote byte for byte; a hero seated in a party reads its own quote with the party's purchase over it (heroes, skipped, the total).
   for k in select kind from public.hr_time_blocks order by kind loop
     q := case when k = 'hunt' then public.hr_time_hunt_block(p_user, p_slot) else public.hr_time_quote(p_user, p_slot, k) end;
-    -- FRAME-SLIM (1181-frame-slim.sql): the pool AT ITS INSTANT (`at`, `ms`; each covered hero's too) is the `stamina` section's
+    -- FRAME-SLIM (1184-frame-slim.sql): the pool AT ITS INSTANT (`at`, `ms`; each covered hero's too) is the `stamina` section's
     -- reading. Restated in a price quote it moved this section at every save of a hunting hero; the quote is the same without it.
     if k = 'hunt' and q is not null then
       q := q - 'at' - 'ms';
@@ -487,7 +487,7 @@ begin
   end loop;
   if not has_function_privilege('authenticated', 'public.hr_social_poll(integer,integer[])', 'execute')
      or has_function_privilege('anon', 'public.hr_social_poll(integer,integer[])', 'execute')
-     or not exists (select 1 from public.hr_client_rpc_baseline where proname = 'hr_social_poll' and grantee = 'authenticated' and note like '%1181:%') then
+     or not exists (select 1 from public.hr_client_rpc_baseline where proname = 'hr_social_poll' and grantee = 'authenticated' and note like '%1184:%') then
     raise exception 'frame-slim §7(a): hr_social_poll''s grants or its baseline row are wrong'; end if;
   if has_table_privilege('authenticated', 'public.character_presence', 'select,insert,update,delete')
      or has_table_privilege('anon', 'public.character_presence', 'select,insert,update,delete')

@@ -6,7 +6,7 @@
 // the role its weapon plays, HP / mana / stamina, what it is doing, its bag's
 // worth at the server's bids, whether it is ready to hunt, its party, and how
 // many alerts wait for it. Nothing here is a number of the client's own.
-// A hero no screen shows gets GLANCES at its settles (1181-frame-slim.sql): its bars and its doing line read the newest one over its
+// A hero no screen shows gets GLANCES at its settles (1184-frame-slim.sql): its bars and its doing line read the newest one over its
 // record (src/session/glance.js stripView), so the strip moves with every settle while the rest waits for the hero to be shown.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, bagOf, shopOf } from '../session/item-sections.js';

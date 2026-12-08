@@ -120,7 +120,7 @@ export const ANSWERS = Object.freeze({
   hr_state_of: 'the envelope the commit answers with (rule 11), built after the landing',
   hr_hunt_view: 'the session section of the answer',
   hr_frame_send: 'the frames pushed to each member\'s viewer from the committed state (a push failure never fails the settle)',
-  hr_frame_glance: 'a member no screen shows gets a glance of the committed state in place of its whole frame (1181-frame-slim.sql): it reads presence, the frame memo and the Storage only to choose what to push, after every member landed; a failure sends the whole frame',
+  hr_frame_glance: 'a member no screen shows gets a glance of the committed state in place of its whole frame (1184-frame-slim.sql): it reads presence, the frame memo and the Storage only to choose what to push, after every member landed; a failure sends the whole frame',
   hr_world_notice_rare: 'a world chat line for a rare drop already landed (a trigger on hunt_session_events)',
   hr_boss_call_felled: 'a system chat line for a boss already felled (a trigger on hunt_sessions)',
   hr_frame_wanted: 'is the hero open in a client (a frame or a nudge goes only then): whom to tell, never what lands',

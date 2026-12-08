@@ -20,7 +20,7 @@
 //          server's envelope at its frame; on any other copy, or malformed, it is nothing
 //   DELTA-2 the session's chain: a join asks for a whole next frame (hr_frame_rebase), a delta on the chain replaces
 //          the record whole, an orphan delta changes nothing and asks once (paced), the chain moves on every frame
-//   GLANCE-1 a glance (1181-frame-slim.sql) is judged apart: well formed, after the first load, newer than the record and the
+//   GLANCE-1 a glance (1184-frame-slim.sql) is judged apart: well formed, after the first load, newer than the record and the
 //          glance held; never a whole frame
 //   GLANCE-2 a glance sits BESIDE the record: the record is untouched, the strip (and its tab) reads the glance, a whole frame at
 //          its version ends it; off screen it asks nothing, on screen the hero reads itself whole
@@ -210,7 +210,7 @@ async function load(base) {
     /* the priced presses outside the session (QUOTE-1) */
     TI: await import(u('src/session/training-intents.js')),
     HI: await import(u('src/session/home-intents.js')),
-    /* the glance beside the record (GLANCE-1 .. GLANCE-4; 1181-frame-slim.sql) */
+    /* the glance beside the record (GLANCE-1 .. GLANCE-4; 1184-frame-slim.sql) */
     GL: await import(u('src/session/glance.js')),
     CM: await import(u('src/shell/command-model.js')),
     BASE: base,
@@ -442,7 +442,7 @@ async function rules(M) {
     if ('mining' in cs.read('skills')) return 'a frame merged inside a key';
     if ('equipment' in cs.record.data) return 'a key the whole-character frame lacks survived (merged, not replaced)';
     if (!(cs.record.residue.hudLayout && cs.record.residue.hudLayout.desktop.vitals.visible === false)) return 'the frame\'s residue was not taken';
-    /* 1181-frame-slim.sql: a frame names no client_state any more; the residue is the client's own and stays */
+    /* 1184-frame-slim.sql: a frame names no client_state any more; the residue is the client's own and stays */
     hub.send(C.frameTopic(UID, 0), sframe(3, { skills: { attack: 5 } }));
     return (cs.record.version === 3 && cs.record.residue.hudLayout && cs.record.residue.hudLayout.desktop.vitals.visible === false)
       || 'a frame that names no client_state dropped the record\'s residue';
@@ -527,7 +527,7 @@ async function rules(M) {
     if (cs.record.version !== 21 || cs.read('skills').melee !== 15 || cs.read('big').pad !== 'q') return 'the chain did not move on a frame the record did not take: ' + cs.lastVerdict + ' ' + JSON.stringify(cs.record.data);
     return rebases() === 2 || 'the chain asked for a whole frame while it held one';
   });
-  /* GLANCE-1 (1181-frame-slim.sql, envelope.js E9): a glance is judged apart from the record: well formed, after the first load,
+  /* GLANCE-1 (1184-frame-slim.sql, envelope.js E9): a glance is judged apart from the record: well formed, after the first load,
      strictly newer than the record and than the glance already held; frozen; never a whole frame. */
   await t('GLANCE-1', () => {
     const g = (v, extra) => ({ t: 'glance', frame: v, env: Object.assign({ ok: true, version: v, state: { gold: 2, gold_v: 2 } }, extra || {}) });
@@ -3448,7 +3448,7 @@ const MUTANTS = [
   ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', "    if (st === 'SUBSCRIBED') this._rebase();", ''],
   ['[DELTA] an orphan delta asks on every frame', 'src/session/join-read.js', ' || cs._now() - cs._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
   ['[DELTA] a delta replaces a section with the base\'s', 'src/session/envelope.js', 'Object.assign({}, held, msg.env)', 'Object.assign({}, msg.env, held)'],
-  /* 1181-frame-slim.sql: a glance beside the record (GLANCE-1 .. GLANCE-4, ENV-3) */
+  /* 1184-frame-slim.sql: a glance beside the record (GLANCE-1 .. GLANCE-4, ENV-3) */
   ['[GLANCE] a glance is laid into the record', 'src/session/character-session.js', "if (msg && msg.t === 'glance') return takeGlance(this, msg);",
     "if (msg && msg.t === 'glance') return this._take(Object.assign({}, this._record.data, msg.env), FRAME_EVENT);"],
   ['[GLANCE] a glance not newer than the record is taken', 'src/session/envelope.js', "  if (msg.frame <= current.version) return { verdict: 'stale', glance: null };\n", ''],

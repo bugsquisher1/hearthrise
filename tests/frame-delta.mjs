@@ -108,7 +108,7 @@ export async function run({ patches } = {}) {
   const M = await H.loadEdge(H.ROOT);
   await db.exec(STUB);
   await db.query('update public.hr_tick_config set frame_push = true where id');
-  /* GLANCES OFF (1181-frame-slim.sql's dial at 0): an off-screen hero's settle frames would go as glances; this guard proves the whole
+  /* GLANCES OFF (1184-frame-slim.sql's dial at 0): an off-screen hero's settle frames would go as glances; this guard proves the whole
      and delta frames (tests/frame-glance.mjs proves the glances). A chain cut before 1181 (a mutant's) has no dial. */
   await db.exec(`do $g$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config'
     and column_name = 'frame_glance_s') then update public.hr_tick_config set frame_glance_s = 0 where id; end if; end $g$`);

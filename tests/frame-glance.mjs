@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // tests/frame-glance.mjs — A HERO NOBODY IS LOOKING AT GETS A GLANCE AT EACH SETTLE, AND IT NEVER SAYS ANYTHING THE SERVER DOES NOT
-// (1181-frame-slim.sql + src/session/envelope.js glanceOf, src/session/glance.js stripView; lane/frame-slim, backend-architect,
+// (1184-frame-slim.sql + src/session/envelope.js glanceOf, src/session/glance.js stripView; lane/frame-slim, backend-architect,
 // 2026-12-07; CLAUDE.md §6, §4 both paths).
 //
 //   node tests/frame-glance.mjs            the guard
@@ -24,7 +24,7 @@
 //   FG-4 BROWSER CLOSED (no presence): the tick settles the four and pushes nothing, glance or frame, and writes no memo.
 //   FG-5 A SWITCH: the hero the social poll now stamps shown gets its whole frame at the next commit; the others still glance.
 //
-// mutant-anchors: supabase/migrations/1181-frame-slim.sql
+// mutant-anchors: supabase/migrations/1184-frame-slim.sql
 // ci-step: in-page-7 | Frame glances - an off-screen hero's strip is the server's, at a glance's cost; viewed, tick and closed (1181)
 // ci-run: node tests/frame-glance.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate
@@ -39,7 +39,7 @@ import { stripView } from '../src/session/glance.js';
 import { vitalsOf, assignmentOf } from '../src/session/party-sections.js';
 import { purseOf } from '../src/session/item-sections.js';
 
-const OWN = '1181-frame-slim.sql';
+const OWN = '1184-frame-slim.sql';
 export const FG_BYTES_MAX = 0.1;
 const MUTATE = process.argv.includes('--mutate') || process.argv.includes('--selftest');
 

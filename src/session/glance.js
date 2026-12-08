@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/glance.js — WHAT THE STRIP SHOWS OF A HERO NO SCREEN SHOWS, AND THE WAIT BEFORE ONE DOES (1181-frame-slim.sql).
+// src/session/glance.js — WHAT THE STRIP SHOWS OF A HERO NO SCREEN SHOWS, AND THE WAIT BEFORE ONE DOES (1184-frame-slim.sql).
 //
 // At a settle the server sends an open hero that no screen shows a GLANCE ({t:'glance', frame, env}; envelope.js glanceOf, E9): the
 // sections the strip's bars and its "doing" line read (envelope.js GLANCE_KEYS) at the hero's newest version, instead of its whole

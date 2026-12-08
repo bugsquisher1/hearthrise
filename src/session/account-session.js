@@ -269,7 +269,7 @@ export class AccountSession {
     if (!next || this._seenBanks.has(next.bank)) return;
     this._seenBanks.add(next.bank);
     if (this._storage && next.at < this._storage.at) return;
-    /* a GLANCE carries the Storage alone (1181-frame-slim.sql, when it moved): the depot and the pieces stay the newest a whole answer gave */
+    /* a GLANCE carries the Storage alone (1184-frame-slim.sql, when it moved): the depot and the pieces stay the newest a whole answer gave */
     if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces });
     this._storage = next;
     for (const other of this._chars.values()) if (other !== cs && typeof other.noteStorage === 'function') other.noteStorage();

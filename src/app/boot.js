@@ -412,7 +412,7 @@ function startApp(win) {
     if (!main || !cs) return;
     if (pane && pane.slot === cs.slot) { if (want) pane.shell.open(want); return; }
     const seq = ++paneSeq;
-    /* A HERO NO SCREEN SHOWED got glances, not its whole character (1181-frame-slim.sql): its whole state is read before a window draws or
+    /* A HERO NO SCREEN SHOWED got glances, not its whole character (1184-frame-slim.sql): its whole state is read before a window draws or
        gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */
     if (typeof cs.whenCurrent === 'function') await cs.whenCurrent();
     if (seq !== paneSeq || acc !== account) return;

@@ -129,6 +129,8 @@ export function validateWindowRows(rows) {
     if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
     /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
     if (r.group !== undefined && !(typeof r.group === 'string' && /^[a-z]+$/.test(r.group) && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' group names a group, on a row with an icon');
+    if (r.named !== undefined && !(r.named === true && r.launcher !== false && !r.group)) throw new Error('shell windows: ' + r.id + ' named is true, on a row with its own icon');
+    if (r.menuToo !== undefined && !(typeof r.menuToo === 'string' && /^[a-z]+$/.test(r.menuToo) && !r.group && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' menuToo names a group, on a row with its own icon');
     if (r.escape) escapes++;
     byId.set(r.id, r);
     if (!noKey) keys.set(r.key, r.id);

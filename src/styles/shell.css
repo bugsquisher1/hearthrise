@@ -133,6 +133,9 @@
 .hs-launchers { display: flex; align-items: stretch; height: calc(54px - var(--art-3)); padding-left: 10px; background: var(--bg-1); border-left: 2px solid var(--steel-sep); }
 .hs-launch { position: relative; width: 40px; height: 100%; padding: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; color: var(--ink-3); font: inherit; }
 .hs-launch:hover, .hs-launch:focus-visible { color: var(--ink); }
+/* A named icon (shell-windows.js `named`: Work) reads its name under the glyph, in the width of an icon */
+.hs-launch:has(> .hs-launch-word) { width: auto; min-width: 40px; padding: 0 2px; grid-auto-flow: row; align-content: center; gap: 2px; }
+.hs-launch-word { font-size: var(--t-micro); line-height: 1; white-space: nowrap; }
 /* The first-minute pointer (launcher.js): one line hanging under the Hunts icon, the first in the row. */
 .hs-launchers { position: relative; }
 /* A Forged Steel popup (the thin steel frame, solid), the gold bar at its left: the game is speaking to you. */
@@ -604,6 +607,9 @@
   /* The row gives 60 px back at the left for the strip's one word (app.css): at 667 px each icon gives up its last 4 px,
      and a row of more icons narrows them rather than covering it. */
   .hs-launch { flex: 0 1 auto; width: 44px; min-width: 0; }
+  /* a phone's row has no room for a name: Work's stays in the Town sheet */
+  .hs-launch:has(> .hs-launch-word) { width: 44px; padding: 0; }
+  .hs-launch-word { display: none; }
   .hs-launchers { height: 40px; padding-left: 4px; max-width: calc(100vw - 60px); }
   /* ONE RULE UNDER THE WHOLE BAND (v0.2.141 gate: the icon row's own band ran down over the strip's steel rule, so the rule stopped at its
      edge, a 4 px step): the row keeps its 40 px presses, the strip's rule drawn along its foot too, under the presses */

@@ -15,6 +15,7 @@
 //   tutorial-town-chain    sell or keep, Blessings (the server's numbers), Tamsin's weight per role, paid, setups
 //   tutorial-reactive      ate, drank, a beating, more heroes, hunt together, upgrades, storage, stamina, a death,
 //                          paid Blessings, juice, a house, own runes: each on its own fact and worded from it
+//   work-first-hour        town work in the first hour: Send one to cook at Sewer minute 20, Cook food, Back to your party, the first house
 //   first-hour-roads       the redesign's first hour on the rebuilt chain: the Roads off and on (a Talent point at Level 2, nothing else
 //                          moved), the recruits gathered one named invite at a time, Tamsin's party task, the Risk pick, the depth, a fall
 //                          back explained, and a Blessing only on Bold (lane/first-hour-rewrite, 2026-11-23)
@@ -1525,6 +1526,41 @@ const cases = {
      hero walks the chain with the Roads switch off and on (on: a Talent point at Level 2, spent as suggested, and nothing else moves), then
      the company: the recruits, every hero into one party one named invite at a time, the party's ground and Tamsin's party task; then the
      Danger scale's cards on the first party ground the scale opens on (the Risk pick, the depth, a fall back explained, a Blessing only on Bold). */
+  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes; a company's Sewer hunt runs its
+     whole day, so no hero was idle to work). Twenty minutes into the Sewer: Send one to cook (ringing The rest hunt on, then Leave hunt); in
+     town: Cook food first (before the town's other cards); a job running: not again, done: Job done; cooked: Back to your party while the rest hunt; the party home: Build your home, for the house. */
+  'work-first-hour': async (M) => {
+    const K = tutKit(M, null, 'practice_club');
+    const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
+    const lv = 7, sewer = 'millrace_sewer';
+    const roster = (hunting) => [0, 1, 2, 3].map((slot) => ({ slot, level: lv, name: ['Brannoc', 'Tess', 'Lark', 'Bren'][slot], open: true, hunting: slot === 0 ? false : hunting }));
+    const sewerReads = ['sewer_party', 'sewer_target', 'sewer_distance', 'sewer_bar', 'sewer_bars', 'sewer_aggro', 'sewer_analyzer', 'sewer_away', 'depth', 'fell_back', 'talent_point'];
+    const base = { ...town, self: 0, name: 'Brannoc', slotsOwned: 4, playLimit: 4, recruits: null, inParty: true, partyNames: ['Brannoc', 'Tess', 'Lark', 'Bren'],
+      levelXp: M.xp.charXpForLevel(lv), charLevel: lv, visited: new Set(['mill_cellar', sewer]), sellable: 0, job: false, tradeXp: {},
+      read: new Set([...(town.read || []), ...sewerReads]), home: { owned: false, next: { name: 'House', gold: 400, items: [{ id: 'normal_log', qty: 30 }] } } };
+    const id = (more) => (M.tut.currentCard({ ...base, ...more }) || {}).id || null;
+    const hunt = (ms) => ({ huntId: sewer, huntMs: ms, roster: roster(true) });
+    if (id(hunt(19 * 60000)) === 'sewer_work') return 'Send one to cook speaks before the Sewer is 20 minutes old';
+    if (id(hunt(20 * 60000)) !== 'sewer_work') return 'twenty minutes into the Sewer the card is ' + id(hunt(20 * 60000)) + ', not Send one to cook';
+    const sw = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'sewer_work'), { ...base, ...hunt(20 * 60000) });
+    const { ringPlan } = await import(pathToFileURL(join(M.root, 'src/shell/launcher-coach.js')).href + V);
+    {
+      const plan = ringPlan(sw, { open: () => false });
+      if (!/rule-hunt-on/.test(plan[0] || '') || !/data-hs-act="leave"/.test(plan[1] || '')) return 'Send one to cook rings ' + JSON.stringify(plan) + ', want The rest hunt on, then Leave hunt';
+    }
+    const home = { huntId: null, endReason: 'left', roster: roster(true) };
+    if (id(home) !== 'cook_party') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';
+    if (id({ ...home, upgrades: [{ id: 'x' }] }) !== 'cook_party') return 'home to cook, a found upgrade comes first: ' + id({ ...home, upgrades: [{ id: 'x' }] });
+    if (id({ ...home, job: { recipe: 'meal_b0', due: false } }) === 'cook_party') return 'Cook food asks again over a running job';
+    if (id({ ...home, job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'the cook\'s finished job names no Collect: ' + id({ ...home, job: { recipe: 'meal_b0', due: true } });
+    const cooked = { ...home, tradeXp: { cooking: 30 } };
+    if (id(cooked) !== 'back_to_party') return 'cooked, with the party hunting, the card is ' + id(cooked) + ', not Back to your party';
+    if (id({ ...cooked, roster: roster(false) }) !== 'home') return 'cooked, with the party home, the card is ' + id({ ...cooked, roster: roster(false) }) + ', not Build your home';
+    const said = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'home'), { ...base, ...cooked, roster: roster(false) });
+    if (!/for your first house$/.test(said.text) || said.ring.count !== 30) return 'the first house card reads ' + JSON.stringify([said.text, said.ring]);
+    if (id({ ...home, roster: roster(false) }) === 'cook_party') return 'Cook food for the party speaks with nobody hunting';
+    return null;
+  },
   'first-hour-roads': (M) => {
     const K = tutKit(M, null, 'practice_club');
     const id = (f) => (M.tut.currentCard(f) || {}).id || null;
@@ -2529,6 +2565,13 @@ const mutants = [
   /* THE PANEL, ROUND 2 (2026-11-01): the coach's load before hunt 2, a return's stale cards, What next's goals */
   { name: 'Decide once is back before the second hunt', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ knowledge: true, gotIt: true, when: [IN_TOWN, THICKET_BEHIND], inWindow:", "{ knowledge: true, gotIt: true, when: [IN_TOWN], inWindow:"]] },
+  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery) */
+  { name: 'Send one to cook never speaks', case: 'work-first-hour',
+    edits: [['src/data/hunt-tutorial.js', 'paced: true, when: SEWER_AT(1200),', 'paced: true, when: SEWER_AT(1200 * 600),']] },
+  { name: 'Cook food for the party speaks with nobody hunting', case: 'work-first-hour',
+    edits: [['src/data/hunt-tutorial.js', "      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' },", "      ], ring: { job: 'meal_b0' },"]] },
+  { name: 'Back to your party speaks with no party hunting', case: 'work-first-hour',
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting' },", "{ kind: 'in_party' },"]] },
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },", "{ gotIt: true, when: [IN_TOWN], ring: { job: 'meal_b0' },"]] },
   { name: 'Decide once asks for every stack again', case: 'tutorial-town-chain',
@@ -2732,14 +2775,14 @@ const mutants = [
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'food_low', min: FOOD_LOW_MIN, n: FOOD_LESSON_EATS }", "{ kind: 'eaten_at_least', n: 1 }"]] },
   /* PLAN L08 (retention R3): the day-one town cards wait for the stamina end, and the house card sets the job's count */
   { name: 'the house card speaks before the stamina runs out', case: 'tutorial-reactive',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'home_unowned' }", "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }", "{ kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }"]] },
   { name: 'the house card sends the hero gathering with no count', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', 'ring: { job: job.id, count: n } };', 'ring: { job: job.id } };']] },
   { name: 'a day-one card jumps the chain (placed before it)', case: 'tutorial-reactive',
     edits: [['src/data/hunt-tutorial.js', "  /* ── F. Day one: each waits for the chain, then starts on its own fact ── */\n", ''],
       ['src/data/hunt-tutorial.js', "  /* ── B. The first hunt, the bar while it fights ────────────────────── */\n",
         "  step('home', 'Build your home', 'x', 'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'home_unowned' }] }),\n"],
-      ['src/data/hunt-tutorial.js', "  step('home', 'Build your home',\n    'Gather logs and ore for your first house',\n    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'home_unowned' }] }),\n", '']] },
+      ['src/data/hunt-tutorial.js', "  step('home', 'Build your home',\n    'Gather logs and ore for your first house',\n    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),\n", '']] },
   { name: 'Tamsin\'s payment card shows while the hero hunts another ground', case: 'tutorial-town-chain',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),", "{ kind: 'been', hunt: WOLVES.hunt, past: true }] }),"]] },
   { name: 'the first-return cards come back after the Thicket', case: 'tutorial-town-chain',

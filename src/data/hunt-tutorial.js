@@ -269,6 +269,8 @@ const NEXT_ACTION = Object.freeze({
   first_eat: t('coach.next_first_eat'),
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
+  sewer_work: t('coach.next_sewer_work'),
+  back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),
@@ -355,6 +357,21 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
   step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
+  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes, and a party's first Sewer hunt
+     runs its whole 10 h day, so no hero was ever idle to work). Twenty minutes in, one hero comes home to cook while the rest hunt on (the
+     party's default, "If one comes home: The rest hunt on"); Cook food, Job done and Back to your party walk it out and back in about 20 minutes. */
+  /* Its rings: the party's "The rest hunt on" while the rule reads All come home (party-leave.js; a company's party starts there), then Leave hunt */
+  step('sewer_work', t('coach.sewer_work_title'), t('coach.sewer_work'),
+    'world', { kind: 'any', asks: true, of: [READ, IN_TOWN] }, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(1200),
+      hooks: ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="rule-hunt-on"][aria-pressed="false"]:not([disabled])'] }),
+  /* ...home while the party hunts on: cook first (before the town's other cards, which wait for this hero's next visit), Job done, then back down.
+     Both only while another of the account's heroes hunts and this one sits in the party (the Sewer's company), so a lone hero's town is untouched. */
+  step('cook_party', t('coach.cook_food_title'), t('coach.cook_food'),
+    'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
+      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' }, inWindow: t('coach.cook_food_in') }),
+  step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
+    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting' },
+      { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
      in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
      section). Got it hides it: the Talents tab keeps the count, and a standing "Spend as suggested" rule is owed (20 section 3.3). */
@@ -573,9 +590,11 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE DAY-ONE TOWN CARDS WAIT FOR THE FIRST STAMINA END (plan L08, retention R3: a lone hero sent to the rocks at Level 7 left the hunt,
      and the job never ended): they speak when the latest hunt ended on stamina, when a town job costs the hunt nothing, and the home card
      sets the job's count (SAY.home: the material still short, then the hero waits in town). */
+  /* ...or once a company hero has cooked (lane/work-discovery, party_cooked: the first job done, the House is the next thing town work builds;
+     Back to your party comes first while the party still hunts) */
   step('home', 'Build your home',
     'Gather logs and ore for your first house',
-    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'home_unowned' }] }),
+    'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),
   step('own_runes', 'Make your own runes',
     'Work → Jobs → Mine Rune Essence, then cut Blank Runes and your runes',
     'crafting', { kind: 'rune_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'stamina_ended' }, { kind: 'rune_unowned' }] }),
@@ -867,6 +886,10 @@ const FACTS = Object.freeze({
   /* more than one hero (the account's roster, from the shell) */
   heroes: (p, f) => known(heroesOn(f), (h) => h.length >= p.atLeast),
   own_hero_in_town: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.open === true && x.hunting === false)),
+  /* this hero sits in a party and the company has cooked (the first town job done, lane/work-discovery): the House is the next thing town work builds */
+  party_cooked: (p, f) => (f.inParty !== true ? false : known(tradeXpIn(f, 'cooking'), (xp) => xp > 0)),
+  /* another of the account's heroes is hunting now (the roster's): the party this hero left hunts on without it (lane/work-discovery) */
+  own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true)),
   partied: (p, f) => f.inParty === true || f.partied === true,
   /* in a party of 2+ now (the server's seats) */
   in_party: (p, f) => f.inParty === true,
@@ -1229,7 +1252,7 @@ const SAY = Object.freeze({
        list with the count still short set on the row (windows/work.js reads ring.count), and the job ends there with the hero waiting in town. */
     const job = jobFor(need.id);
     const n = need.qty - need.have;
-    if (job) return { text: t('coach.home_job', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id)) }), anchor: 'crafting', ring: { job: job.id, count: n } };
+    if (job) return { text: t(f.endReason === 'stamina' ? 'coach.home_job' : 'coach.home_job_first', { verb: job.name.split(' ')[0], n, item: n === 1 ? name(need.id) : manyName(name(need.id)) }), anchor: 'crafting', ring: { job: job.id, count: n } };
     return { text: t('coach.home_gather', { item: name(need.id), have: need.have, qty: need.qty }) };
   },
 });

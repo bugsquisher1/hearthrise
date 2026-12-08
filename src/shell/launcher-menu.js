@@ -113,7 +113,8 @@ export function actMenu(ctx, el, action, ev, hit, draw) {
     return false;
   }
   if (action === 'launch-pick' || action === 'launch-app') {
-    const id = hit.getAttribute('data-hs-open'), tab = hit.getAttribute('data-hs-tab');
+    /* data-hs-too: a row's second door in a group's menu (src/data/shell-windows.js menuToo: Work in the Town menu) */
+    const id = hit.getAttribute('data-hs-open') || hit.getAttribute('data-hs-too'), tab = hit.getAttribute('data-hs-tab');
     /* an account line (Character list, Sign out: src/data/shell-windows.js MENU_ACCOUNT) shuts the menu and goes on to the app's own press */
     if (ev.type === 'click' && action === 'launch-app') { setMenu(ctx, el, null, draw); return false; }
     /* a `menuTabs` line (src/data/shell-windows.js) opens its window on its tab */

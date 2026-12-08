@@ -274,7 +274,7 @@ Spec: `docs/design/HUNT_SCREEN_SPEC.md`. Week plan step 19: a QA agent plays the
 | id | feature | source | real module | owner | data rows | test name | status |
 |---|---|---|---|---|---|---|---|
 | CS-01 | One account; character-session architecture; no global current player | T10-17 L173-178 | ses/account-session.js, ses/character-session.js | C | none | guard no-global-current-player | TODO |
-| CS-02 | Up to 4 characters play at once, free; 4-per-hashed-IP cap | T10-17 L183; L172 | S-pg session admission + ses/account-session.js | S-pg, C | config `maxConcurrent` 4 | sql§4 fifth-session-refused | TODO |
+| CS-02 | Up to 4 characters play at once per account, free; never capped per network (Tyler 12-07) | T10-17 L183; L172 | S-pg session admission + ses/account-session.js | S-pg, C | config `maxConcurrent` 4 | sql§4 fifth-session-refused | TODO |
 | CS-03 | Character strip: up to 4 tabs, name + status badge; click switches the view | T10-17 L168, L179 | ses/character-strip.js | C | none | hv/strip#badge-from-server-state | TODO |
 | CS-04 | Only the viewed character streams live; others badge and refresh on switch | T10-17 L168 | ses/character-session.js | C | none | hv/session#only-viewed-streams | TODO |
 | CS-05 | Slots: 2 at start, up to 5, extra slots cost escalating gold | T10-17 L180, L184 | S-pg slot verb | S-pg, D | slot price rows (designer to set) | sql§4 slot-price-escalates | NOT-HUNT |

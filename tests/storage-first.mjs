@@ -592,7 +592,7 @@ async function mutate() {
     ['the door draws nothing (the old door)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
       '      p_bag := public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours)->\'bag\';\n', '', 'SF1-DOORS'],
     ['the door draws before the predicate (a refused start moves Storage)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
-      '  v_net := public.hr_play_lock_for(v_uid);\n', '  perform public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours);\n  v_net := public.hr_play_lock_for(v_uid);\n', 'SF1-DOORS'],
+      '  perform public.hr_play_lock_for(v_uid);\n', '  perform public.hr_hunt_storage_draw(v_uid, p_slot, p_bag, p_hours);\n  perform public.hr_play_lock_for(v_uid);\n', 'SF1-DOORS'],
     ['the door waits for the Storage key (a party start and a Carry on could deadlock)', 'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)',
       'if pg_try_advisory_xact_lock(hashtextextended(\'hr:depot:\' || v_uid::text, 0)) then',
       'perform pg_advisory_xact_lock(hashtextextended(\'hr:depot:\' || v_uid::text, 0));\n    if true then', 'SF1-KEY'],

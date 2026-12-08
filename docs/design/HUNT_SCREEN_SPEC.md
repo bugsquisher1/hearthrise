@@ -303,7 +303,7 @@ Every consumable, rune and ammo use is a ledger line: `supply_own` (moves a unit
 
 ### 3.10 Characters and premium
 
-1. One account per player. Up to 4 characters play at once, free. A mandatory 4-per-hashed-IP concurrent cap. DECIDED (Tyler 10-17).
+1. One account per player. Up to 4 characters play at once, free, counted per account and never per network. DECIDED (Tyler 10-17; the network cap removed 12-07).
 2. Each active character has its own server connection, state and view. No global current player. DECIDED (Tyler 10-17).
 3. Only the viewed character streams live. The others keep playing on the server and show badges. DECIDED (Tyler 10-17, strip UI).
 4. Slots: 2 at start, up to 5, extra slots cost escalating gold. DECIDED (Tyler 10-17); prices ASSUMED (not set here).

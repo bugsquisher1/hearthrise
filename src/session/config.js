@@ -2,8 +2,8 @@
 // src/session/config.js — THE SESSION KNOBS, IN ONE PLACE.
 //
 // Values only; no behaviour. Every limit the account/character sessions apply
-// is read from here, so a change of rule (premium per extra character, a
-// per-IP cap) is a value change, never a code hunt.
+// is read from here, so a change of rule (premium per extra character) is a
+// value change, never a code hunt.
 // ════════════════════════════════════════════════════════════════════════
 
 export const SESSION_CONFIG = Object.freeze({
@@ -11,8 +11,8 @@ export const SESSION_CONFIG = Object.freeze({
       ALLOWED_ORIGINS) must be exactly these (tests/cors-preflight.mjs C3). */
   playerHosts: Object.freeze(['hearthrise.net', 'www.hearthrise.net', 'bugsquisher1.github.io']),
   /** Characters one login may play at the same time (WEEK_PLAN 2026-10-17: up to 4). The SERVER enforces it, per
-      account and per network (2027-01-19-play-cap.sql, through the generated `max_concurrent` row); here it only
-      bounds the tab's connections. */
+      account and never per network (1183-play-cap-account.sql, Tyler 2026-12-07; through the generated
+      `max_concurrent` row); here it only bounds the tab's connections. */
   maxConcurrentCharacters: 4,
   /** The server's slot-id SHAPE bound: hr_load / hr-accrue clamp `slot` to 0..5 (request.js MAX_SLOT, the player_state
       CHECK). Not the hero count: an account holds four heroes (Tyler 2026-11-07), and that cap is the server's

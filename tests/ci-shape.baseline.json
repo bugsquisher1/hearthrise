@@ -889,6 +889,7 @@
     "node tests/no-client-copy-of-projection.mjs": "client-guards",
     "node tests/w0f-fun-content.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/w0f-fun-content.mjs --selftest": "client-guards",
+    "node tests/apt-mirror-pick.mjs": "client-guards",
     "node tests/button-system.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/button-system.mjs --selftest": "client-guards",
     "node tests/carry-over-client.mjs": "client-guards",

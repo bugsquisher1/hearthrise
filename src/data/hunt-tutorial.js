@@ -270,7 +270,7 @@ const NEXT_ACTION = Object.freeze({
   first_drink: t('coach.next_first_drink'),
   job_due: t('coach.next_job_due'),
   sewer_work: t('coach.next_sewer_work'),
-  back_to_party: t('coach.next_back_to_party'),
+  back_to_party: t('coach.next_enter', { ground: HUNT_INDEX[SEWER].name }),
   equip_upgrades: t('coach.next_equip_upgrades'),
   burning_tower: t('coach.next_enter', { ground: t('coach.tower_title') }),
   storage: t('coach.next_storage'),

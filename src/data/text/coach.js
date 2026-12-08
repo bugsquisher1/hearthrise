@@ -221,13 +221,12 @@ export const COACH_TEXT = Object.freeze({
   /* TOWN WORK, FOUND IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: nobody found Work in 85 minutes). Twenty minutes into the
      first Sewer hunt one hero comes home to cook while the rest hunt on; the cooked food goes back down with it. */
   sewer_work_title: 'Send one to cook',
-  sewer_work: 'Pick The rest hunt on, then Leave hunt to cook food.',
-  next_sewer_work: 'Bring one hero home',
+  sewer_work: 'The rest hunt on → Leave hunt',
+  next_sewer_work: 'Cook food in town',
   cook_food_title: 'Cook food',
   cook_food: 'Work → Jobs → Cook Shrimp',
-  cook_food_in: 'Press Start on Cook Shrimp',
+  cook_food_in: 'Cook Shrimp → Start',
   back_to_party_title: 'Back to your party',
   back_to_party: 'Hunts → {ground} → Enter',
   back_to_party_in: 'Press Enter on {ground}',
-  next_back_to_party: 'Rejoin your party',
 });

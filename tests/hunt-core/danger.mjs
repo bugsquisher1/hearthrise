@@ -684,7 +684,7 @@ const CASES = {
     const rng = { chance: () => false, int: (a) => a };
     const instOn = (risk) => ({ world: { risk, units: [] }, ground: { id: 'muster_barrows' }, monsters: M.MONSTERS, tier: null });
     const blow = (inst, from, to, n) => M.hunt.damage.hurt(inst, { ...to, alive: true, hp: 1e9, maxHp: 1e9 }, n, from, null, null, rng).dmg;
-    const heroAt = (sk) => ({ side: 'hero', id: 1, gearPm: 1000 * gl, skillGapPm: sk });
+    const heroAt = (sk) => ({ side: 'hero', id: 1, heroLv: DANGER_GROUNDS.muster_barrows.entryLevel, gearPm: 1000 * gl, skillGapPm: sk }); /* at the entry: only the skill part moves it */
     const rat = { side: 'mon', id: 2, kind: 'rat' };
     const N = 100000, base = blow(instOn('steady'), heroAt(0), rat, N);
     if (blow(instOn(''), heroAt(gap), rat, N) !== blow(instOn(''), heroAt(0), rat, N)) return 'off the scale the skill part moved the blow';

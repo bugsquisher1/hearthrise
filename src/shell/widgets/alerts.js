@@ -73,14 +73,26 @@ const askOf = (ctx, a) => {
 /* MANY HEROES, ONE LINE (QA pass 16: four heroes earning the Warden at once stood four lines over the fight): the lines of a kind that merges
    (data/alerts.js `merge`) stand as ONE where the first of them stood, saying how many heroes; its press opens the hero on screen's when it is
    one of them, else the first's, and its close closes them all. Each line is still the alert centre's, told once. */
-function shownAlerts(ctx) {
+export function shownAlerts(ctx) {
   /* "While you were away" is its own card (windows/away.js, UI audit 2026-11-18 #2), never a line here; nor is an end the Hunt summary says (`log`).
      WHILE THE CARD STANDS NO LINE STANDS BESIDE IT (Tyler 2026-12-07: three "has ended · Out of stamina" toasts beside the card): the card is the
      moment's one read, and closing it reads the lines it told (away.js dismissAll); the rest wait in the centre and show after it */
   if (ctx.wm && typeof ctx.wm.isOpen === 'function' && ctx.wm.isOpen('away')) return [];
   const all = ctx.alerts ? ctx.alerts.list().filter((a) => a.kind !== 'away').filter((a) => !a.log) : [];
   const out = [], one = new Map();
+  const parties = new Map();
   for (const a of all) {
+    /* ONE PARTY, ONE END LINE (party-end-lines.js partyEndFold; Tyler's playtest 2026-12-07): the end lines of one party's heroes stand as one,
+       "Party ended: out of stamina", in the words of the seat whose own end it was; its press opens the Hunt summary, its close closes them all */
+    if (a.fold) {
+      const row = parties.get(a.fold);
+      if (!row) { const r = { ...a, text: a.foldText || a.text, keys: [a.key], slots: [a.slot] }; parties.set(a.fold, r); out.push(r); continue; }
+      row.keys.push(a.key);
+      if (!row.slots.includes(a.slot)) row.slots.push(a.slot);
+      if (a.main && !row.main) Object.assign(row, { text: a.foldText || row.text, main: true });
+      row.pending = row.pending || a.pending;
+      continue;
+    }
     const kind = /** @type {{ merge?: string } | undefined} */ (ALERT_INDEX[a.kind]);
     const merge = kind && kind.merge, row = merge && one.get(a.kind);
     if (!row) { const r = merge ? { ...a, keys: [a.key], slots: [a.slot], sum: Number.isSafeInteger(a.gold) ? a.gold : 0 } : a; if (merge) one.set(a.kind, r); out.push(r); continue; }
@@ -237,7 +249,13 @@ renderAlerts.act = async function actAlerts(ctx, el, action, ev, btn) {
   if (action !== 'alert-do') return;
   /* A new spell: that character's ONE bar intent; with no empty slot for it, Hunt prep opens on that hero's bar instead. */
   if (a.action === 'addspell') { await settle(ctx, el, a, (cs) => addMovesOrOpen(cs, a.spells, () => { if (ctx.goTo) ctx.goTo(a.slot, 'hunt-prep'); })); return; }
-  if (toSummary(ctx, a)) { ctx.alerts.dismiss(key); if (ctx.goTo) ctx.goTo(a.slot, 'hunt-summary'); return; }
+  /* a party's one end line opens the summary of the hero on screen when it is one of the party's, else the first's */
+  if (toSummary(ctx, a)) {
+    const at = a.fold && ctx.character && (a.slots || []).includes(ctx.character.slot) ? ctx.character.slot : a.slot;
+    if (a.fold) close(); else ctx.alerts.dismiss(key);
+    if (ctx.goTo) ctx.goTo(at, 'hunt-summary');
+    return;
+  }
   if (a.action !== 'restart') {
     close();
     /* a private message opens on its own conversation */

@@ -335,7 +335,7 @@ const ARMS = {
     if (!self || self.title !== null) out.push('Inspect on a hero wearing none reads ' + JSON.stringify(self));
     /* a stranger's read of the square */
     await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
-    await as(db, A, 'select public.hr_town_here(0, $1)', [THE_MAP]);
+    await as(db, A, 'select public.hr_town_here(array[0], $1)', [THE_MAP]);
     await db.query('update public.town_bodies set look = null, look_at = null where user_id = $1', [A]);
     const read = await as(db, B, 'select public.hr_town_view(0, $1, null, null, null, null, null)', [THE_MAP]);
     const w = read && (read.walkers || []).find((x) => x.id === A);

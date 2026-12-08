@@ -88,6 +88,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, barWindows } from './_bar.mjs';
 import { STATION_BY_ID } from '../src/data/world/stations.js';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const HEARTH = STATION_BY_ID.hearth_square.stands[0];
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
@@ -131,13 +132,18 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     (s.calls = s.calls || []).push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => s.next())({ p_slot: slot })));
     if (name === 'hr_load') return json(s.next());
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next()));
-    /* The server keeps what hr_put_client_state sends and hands it back in every envelope (as hr_state_of does). */
+    /* The server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
     /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
-    if (s.env.atHearth && /^hr_town_(here|view)$/.test(name)) return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
-      me: { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 } });
-    if (name === 'hr_put_client_state') { s.env.client_state = Object.assign({}, s.env.client_state, body.p_patch); return json({ ok: true }); }
+    const atHearthStand = { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 };
+    /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
+    if (s.env.atHearth && name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, atHearthStand])), refused: {} });
+    if (s.env.atHearth && name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
+      me: atHearthStand });
+    if (name === 'hr_put_client_states') { s.env.client_state = Object.assign({}, s.env.client_state, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     return json({ ok: true });
   });
 }

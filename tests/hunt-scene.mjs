@@ -68,6 +68,7 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
+//   SC-32 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
 //   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
@@ -527,10 +528,41 @@ async function rules(M) {
     ok('SC-30', tick.length === 1 && tick[0] === 'fx_heal_glyph', 'a Mending tick is a ring under the feet, drew ' + JSON.stringify(tick));
     ok('SC-30', big.includes('fx_nature_heal_motes') && !big.includes('fx_heal_glyph'), 'a Greater Mend bursts, drew ' + JSON.stringify(big));
     ok('SC-30', food.length === 1 && food[0] === 'fx_heal_glyph', 'a bite of food is a ring under the feet, drew ' + JSON.stringify(food));
-    const faced = new Set();
-    for (let t = S0 + 6750; t <= S0 + 7150; t += 50) { const h = unitOf(v.at(at(t)), 2); if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag); }
-    /* lane/combat-anim-art: the south clip raises the bow at the shoulder now, so it faces its foe straight on */
-    ok('SC-30', faced.size === 1 && faced.has('s/null'), 'the ranger shoots the rat straight south of it facing south (bow at the shoulder), drew ' + JSON.stringify(Array.from(faced)));
+  }
+
+  { // SC-32 (lane/archer-ns-aim, Tyler 12-07 on v0.3.4): a bow shot at a foe north, east, south or west raises the bow (an aim facing, east or
+    // west: no north or south roll raises it) and the arrow leaves the bow hand on that side at the shoulder, never the chest; the dual
+    // hatchets' north cross-slash is the X roll, not the first roll's arms spread wide
+    const aimOf = Object.freeze({ n: [8, 7], e: [10, 9], s: [8, 11], w: [6, 9] });
+    for (const [foe, [fx0, fy0]] of Object.entries(aimOf)) {
+      const body = envelope(7, S0);
+      body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 105, side: 'monster', kind: 'rat', x: fx0, y: fy0, hp: 30, hp_max: 30 }]);
+      body.hunt_track = body.hunt_track.concat([{ u: 105, x: fx0, y: fy0, atMs: S0 - 1000 }]);
+      body.hunt_events = body.hunt_events.concat([{ id: 'r:1', type: 'dmg', atMs: S0 + 7000, u: 2, t: 105, amount: 6, ability: 'basic', element: null }]);
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const faced = new Set(), arrows = [];
+      for (let t = S0 + 6750; t <= S0 + 7200; t += 25) {
+        const f = v.at(at(t)), h = unitOf(f, 2);
+        if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag);
+        for (const e of f.fx) if (e.angle !== undefined && Math.abs(e.y - 9) < 0.01 + Math.abs(fy0 - 9) * 0.05) arrows.push(e);
+      }
+      const side = foe === 'e' || foe === 'w' ? [foe] : ['e', 'w'];
+      ok('SC-32', faced.size === 1 && side.some((d) => faced.has(d + '/null')), 'a shot at the rat ' + foe + ' of the ranger raises the bow (east or west), drew ' + JSON.stringify(Array.from(faced)));
+      const d = faced.size === 1 ? Array.from(faced)[0][0] : null, first = arrows[0];
+      const want = d === 'e' ? 0.35 : -0.35;
+      ok('SC-32', !!first && Math.abs(first.x - 8 - want) < 0.06 && first.lift === 0.65,
+        'the arrow at the rat ' + foe + ' leaves the bow (' + want + ' tile, lift 0.65), not the chest: ' + JSON.stringify(first && [first.x - 8, first.lift]));
+    }
+    const bz = JSON.parse(readFileSync(join(ROOT, 'art/world/heroes/outfit_berserker.json'), 'utf8'));
+    const north = ((bz.clips && bz.clips.skill) || {}).n || JSON.stringify(bz).match(/berserker-skill[^"]*\/north lay [0-9 ]+/)?.[0] || '';
+    /* every hero's idle breathes from the waist up: no idle frame moves a leg pixel off its still (Tyler 12-07: the knees bounced) */
+    const { heroSidecars, holdLegs } = await import(pathToFileURL(join(ROOT, 'tools/world-art/idle-legs.mjs')).href);
+    const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
+    const bounce = heroSidecars().map(({ file, sc }) => [sc.id, holdLegs(decodePNG(readFileSync(file)), sc)]).filter(([, n]) => n > 0);
+    ok('SC-32', bounce.length === 0, 'a standing hero\'s idle moves its legs: ' + JSON.stringify(bounce));
+    ok('SC-32', north.endsWith('berserker-skill-r1/north lay 0 1 3 4 5 8'), 'the dual hatchets\' north cross-slash is the X roll, laid ' + JSON.stringify(north));
   }
 
   { // SC-7: a hidden type never shows
@@ -886,7 +918,7 @@ async function rules(M) {
       { id: 'k:s1', type: 'spell', atMs: S0 + 100, u: 103, t: 1, spell: 'venom_spray', shape: 'ring', x: 15, y: 7, dx: 0, dy: 0, r: 1, len: 0, ms: 1600 },
       { id: 'k:l1', type: 'level', atMs: S0 + 100, u: 1, level: 25 });
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const before = make();
     await before.load();
@@ -922,7 +954,7 @@ async function rules(M) {
     const clock = { t: C0 };
     const e = envelope(7, S0);
     const puts = [];
-    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_state') { puts.push(args.p_patch); return { ok: true, body: {} }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
+    const server = { rpc: async (fn, args) => { if (fn === 'hr_put_client_states') { puts.push(...Object.values(args.p_puts)); return { ok: true, body: { ok: true } }; } return { ok: true, body: clone(e) }; }, accrue: async () => ({ ok: false }) };
     const make = () => new M.C.CharacterSession({ slot: 0, uid: '11111111-2222-3333-4444-555555555555', server, setTimer: () => 0, clearTimer: () => {}, now: () => clock.t });
     const row = M.SD.SETTINGS.find((r) => r.id === 'ui.monsterNames');
     const view = { ox: 0, oy: 0, w: M.map.w * 32, h: M.map.h * 32 };
@@ -1018,7 +1050,8 @@ const MUTANTS = [
   ['the walk frame counts frames drawn', 'src/hunt-view/scene.js', 'let frame = corpse ? corpse.frame : moving ? Math.floor((p.d * walk.fps * tl.tileMs) / 1000) : idleFrame(clips.idle, now, u);', 'globalThis.__n = (globalThis.__n || 0) + 1;\n    let frame = corpse ? corpse.frame : moving ? globalThis.__n % 6 : idleFrame(clips.idle, now, u);'],
   ['every heal bursts the same (SC-30)', 'src/data/hunt-vfx.js', "minor: row({ fx: 'fx_heal_glyph', lift: FEET }),", "minor: row({ fx: 'fx_nature_heal_motes', lift: FEET }),"],
   ['a big heal is drawn as a tick (SC-30)', 'src/data/hunt-vfx.js', "greater_mend: 'big'", "greater_mend: 'minor'"],
-  ['the archer turns side-on to a foe straight below (SC-30)', 'src/hunt-view/scene-pose.js', "const card = Math.abs(hy) > Math.abs(hx) ? (hy > 0 ? 's' : 'n') : null;", 'const card = null;'],
+  ['the archer shoots north and south with the bow at the hip (SC-32)', 'src/data/hunt-motion.js', "aim: Object.freeze(['e', 'w'])", "aim: Object.freeze(['e', 'w', 'n', 's'])"],
+  ['the arrow leaves the chest (SC-32)', 'src/hunt-view/scene.js', 'const mz = st && st.aim && st.muzzle', 'const mz = false && st'],
   ['the tank breathes between swings (SC-18)', 'src/hunt-view/scene-pose.js', "anim = 'guard'; frame =", 'frame ='],
   ['a standing unit is held on its first idle frame (SC-IDLE)', 'src/hunt-view/scene.js', ': idleFrame(clips.idle, now, u);', ': 0;'],
   ['a pack breathes in step (SC-IDLE)', 'src/hunt-view/scene-pose.js', 'Math.floor((now * idle.fps) / 1000) + u : 0;', 'Math.floor((now * idle.fps) / 1000) : 0;'],

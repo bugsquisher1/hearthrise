@@ -33,6 +33,10 @@
 .hw-ledger { margin: 0 0 6px; padding: 0; list-style: none; }
 /* Shown (.is-on), it is a Forged Steel section head (shell.css). */
 .hw-ledger-head { display: none; margin: 10px 2px 4px; }
+/* THE GREAT HEARTH (windows/hearth.js): its one plain line leads, the fire is a bar under the luck */
+.hfl-lead { margin: 4px 2px 0; color: var(--ink); font-size: var(--t-small); line-height: 1.35; }
+.hfl-bar.hw-skill-bar { height: 8px; margin: 2px 2px 4px; }
+.hw-hearth .hs-note:empty { display: none; }
 .hw-cap.hw-buy-note { display: none; margin-bottom: 6px; }
 .hw-cap.hw-buy-note.is-on { display: block; }
 .hw-line { display: flex; align-items: center; gap: 8px; min-height: 52px; padding: 2px 0; border-top: 2px solid var(--steel-sep); }

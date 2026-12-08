@@ -12,9 +12,12 @@
 //            knight's shield-forward frame), in place of its idle breath. A facing not listed
 //            keeps its idle.
 //            A sprite with a drawn `guard` clip (the knight, lane/combat-anim-art) plays it instead.
-//   aim      the only facings it shoots in (all four once the north and south clips were redrawn; the ranger's east and west clips raise the bow to the
-//            shoulder; its north and south ones hold it at the hip): a shot at a foe straight
-//            above or below turns to the side the foe is on.
+//   aim      the only facings it shoots in: the ranger's east and west clips raise the bow to the
+//            shoulder; no north or south roll does (the 12-07 redraws hold it sideways across the
+//            chest or level at the hip, Tyler 12-07 on v0.3.4), so a shot at a foe above or below
+//            turns to the side the foe is on.
+//   muzzle   { dir: [dx, lift] } where its shot leaves on each aim facing: dx in tiles from its
+//            tile's centre, lift a fraction of its art (src/data/hunt-vfx.js), at the drawn bow.
 // SKILL_MOTION  per role: the frame ORDER a skill blow plays (clip-hook.js H5), its wind-up and its
 //            strike held so a skill reads apart from a basic swing. The clip's blow frame stays on the
 //            event's instant.
@@ -25,8 +28,8 @@
 
 export const STANCE = Object.freeze({
   outfit_knight: Object.freeze({ guard: Object.freeze({ s: 1, e: 2, n: 2, w: 1 }) }),
-  /* lane/combat-anim-art 2026-12-07: north and south now raise the bow at the shoulder too (hunt-clips.mjs ANIM_ART) */
-  outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w', 'n', 's']) }),
+  /* lane/archer-ns-aim 2026-12-07: east and west only (the north and south rolls never raise the bow); the arrow leaves the bow hand, 11 art px out at the shoulder */
+  outfit_ranger: Object.freeze({ aim: Object.freeze(['e', 'w']), muzzle: Object.freeze({ e: Object.freeze([0.35, 0.65]), w: Object.freeze([-0.35, 0.65]) }) }),
 });
 
 export const SKILL_MOTION = Object.freeze({

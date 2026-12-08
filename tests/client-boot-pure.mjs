@@ -42,6 +42,7 @@
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { withServerLevel } from './_server-level.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 import { ROOT, runPureGuard } from './_pure-guard.mjs';
 
 const UID = '11111111-2222-3333-4444-555555555555';
@@ -65,18 +66,23 @@ function accountOf(M, o) {
   const server = {
     rpc: async (name, args) => {
       if (o.reads) o.reads.push(name);
+      /* the roster is ONE read (hr_boot, 1183-boot-one-read.sql): every owned slot's hr_load answer in it */
+      if (name === 'hr_boot') return answer(bootAnswer(args, (slot) => loadOf(slot)));
       if (name !== 'hr_load') return answer({ ok: false, error: 'unknown' });
-      const slot = args.p_slot, slots = o.slots;
-      const next = Object.keys(o.ladder).map(Number).find((k) => !slots.includes(k));
-      const account = { max_concurrent: 4, hero_slots_max: 4, hero_slot_offer: next === undefined ? null : { slot_id: next, cost_gold: o.ladder[next] } };
-      if (!o.heroes[slot]) return answer({ ok: false, error: 'no_character', hero_slots: slots });
-      const lag = o.lag && o.lag[slot];
-      return answer(withServerLevel({ ok: true, version: 1, now: '2026-10-17T00:00:00Z', name: o.heroes[slot], skills: {}, inventory: {}, hero_slots: slots, account,
-        ...('recruits' in o ? { recruits: o.recruits } : {}),
-        state: { active_kind: 'idle', gold: lag ? lag.gold : o.purse, gold_v: lag ? lag.v : o.goldV, level_xp: LEVEL_10_XP } }));
+      return answer(loadOf(args.p_slot));
     },
     accrue: async () => answer({ ok: false }),
   };
+  function loadOf(slot) {
+      const slots = o.slots;
+      const next = Object.keys(o.ladder).map(Number).find((k) => !slots.includes(k));
+      const account = { max_concurrent: 4, hero_slots_max: 4, hero_slot_offer: next === undefined ? null : { slot_id: next, cost_gold: o.ladder[next] } };
+      if (!o.heroes[slot]) return { ok: false, error: 'no_character', hero_slots: slots, account };
+      const lag = o.lag && o.lag[slot];
+      return withServerLevel({ ok: true, version: 1, now: '2026-10-17T00:00:00Z', name: o.heroes[slot], skills: {}, inventory: {}, hero_slots: slots, account,
+        ...('recruits' in o ? { recruits: o.recruits } : {}),
+        state: { active_kind: 'idle', gold: lag ? lag.gold : o.purse, gold_v: lag ? lag.v : o.goldV, level_xp: LEVEL_10_XP } });
+  }
   return new M.A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server, tab: null, channel: null, ...(o.more || {}) });
 }
 
@@ -126,9 +132,9 @@ async function pure(base) {
     const inits = [];
     const link = M.S.createServerLink({ url: 'https://nezapsylztqbbwuwembx.supabase.co', publishableKey: 'anon', token: () => 'jwt',
       fetch: async (u, init) => { inits.push(init); return { ok: true, status: 200, json: async () => ({ ok: true }), text: async () => '{"ok":true}' }; } });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { awaySeen: { at: 1 } } }, { keepalive: true });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { awaySeen: { at: 1 } } });
-    await link.rpc('hr_put_client_state', { p_slot: 0, p_patch: { big: 'x'.repeat(70000) } }, { keepalive: true });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { awaySeen: { at: 1 } } } }, { keepalive: true });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { awaySeen: { at: 1 } } } });
+    await link.rpc('hr_put_client_states', { p_puts: { 0: { big: 'x'.repeat(70000) } } }, { keepalive: true });
     const kept = inits.map((i) => !!(i && i.keepalive));
     if (kept.join() !== 'true,false,false') fails.push('B-17 the stamp was not sent on a fetch that outlives the page: ' + JSON.stringify(kept) + ' (want a keepalive put, a plain one, and one over 64 KB plain)');
   }
@@ -202,7 +208,14 @@ async function pure(base) {
       const acct = accountOf(M, { heroes: { 0: 'Tester', 1: 'Fennick' }, slots: [0, 1, 2, 3], purse: 5, goldV: 1, ladder: {}, more: { timers: { setTimer: (fn, ms) => { waits.push({ fn, ms }); return waits.length; }, clearTimer: () => {} } } });
       const said = acct.server.rpc;
       let down = () => true;
-      acct.server = { ...acct.server, rpc: async (name, args) => (name === 'hr_load' && down(args.p_slot) ? lost : said(name, args)) };
+      /* the one read lost (slot 0, the roster's own word), or carrying no word on a slot it lost */
+      acct.server = { ...acct.server, rpc: async (name, args) => {
+        if (name !== 'hr_boot') return said(name, args);
+        if (down(0)) return lost;
+        const ans = await said(name, args);
+        for (const k of Object.keys(ans.body.heroes)) if (down(Number(k))) delete ans.body.heroes[k];
+        return ans;
+      } };
       let told = 0;
       acct.subscribe((why) => { if (why === 'roster') told++; });
       let rows = await acct.roster();

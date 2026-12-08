@@ -281,7 +281,8 @@ function startApp(win) {
     const a = account;
     const seq = paneSeq;
     const late = win.setTimeout(() => { if (seq === paneSeq) root.querySelector('.auth-lead').textContent = G.askWords('slow'); }, SLOW_LOAD_MS);
-    const read = await a.roster();
+    /* a reload's heroes ride the read (1183-boot-one-read.sql): their topics join first and it is their first read and push base */
+    const read = await a.roster(was ? { slots: was.slots, view: was.viewed } : null);
     win.clearTimeout(late);
     timing.read();
     /* a row stays pressable while the list re-reads: that press's screen wins */
@@ -411,6 +412,10 @@ function startApp(win) {
     if (!main || !cs) return;
     if (pane && pane.slot === cs.slot) { if (want) pane.shell.open(want); return; }
     const seq = ++paneSeq;
+    /* A HERO NO SCREEN SHOWED got glances, not its whole character (1184-frame-slim.sql): its whole state is read before a window draws or
+       gates on it (glance.js whenCurrent: at once when it holds nothing newer). A later switch supersedes this one. */
+    if (typeof cs.whenCurrent === 'function') await cs.whenCurrent();
+    if (seq !== paneSeq || acc !== account) return;
     if (pane) { pane.destroy(); pane = null; }
     const p = await G.mountWorldPane(main, cs, { screen: root, account: acc, alerts, goTo,
       peers: () => (acc ? acc.characters() : [cs]) });

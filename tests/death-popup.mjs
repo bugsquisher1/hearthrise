@@ -69,6 +69,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel, levelBlock } from './_server-level.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { harnessFail, judge, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/party-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -206,9 +207,11 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' })({ p_slot: slot })));
     if (name === 'hr_load') return json(s.env[body.p_slot] ? s.next(body.p_slot) : { ok: false, error: 'no_character' });
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, s.next(body.slot)));
-    if (name === 'hr_put_client_state') { Object.assign(s.residue[body.p_slot], body.p_patch || {}); return json({ ok: true }); }
+    if (name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(s.residue[slot], p); return json({ ok: true }); }
     return json({ ok: true });
   });
 }
@@ -474,7 +477,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
            cache: summary-recorder.js forgetUnreadSummary takes the card off the list, so the close has none to mark and writes nothing) */
         for (const card of vp.width > 1000 ? ['kept', 'forgotten'] : []) {
           const s7 = scripted(false);
-          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · /.test(n.textContent)).length);
+          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · |Party ended: /.test(n.textContent)).length);
           const cameHome = (env) => {
             env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
             env.hunt.ended = true;
@@ -492,15 +495,15 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           }
           const z = await fresh(s7);
           /* it ends while another hero is on screen, so its line stands; then its hero is shown, and its summary opens */
-          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
+          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · |Party ended: /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');
           else {
             if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary of a hero it ended off screen');
             if (card === 'forgotten') {
               await z.page.evaluate(() => { window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })); window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); });
               await z.page.waitForTimeout(400);
-              const puts = s7.calls.filter((c) => c.name === 'hr_put_client_state' && c.body.p_patch && Array.isArray(c.body.p_patch.huntSummaries));
-              if (!puts.length || puts[puts.length - 1].body.p_patch.huntSummaries.some((x) => x.id === s7.env[0].hunt.session_id)) fails.push('DP-7 [' + tag + '] CONTROL: the page left did not forget the summary\'s card');
+              const puts = s7.calls.filter((c) => c.name === 'hr_put_client_states').flatMap((c) => Object.values(c.body.p_puts || {})).filter((p) => Array.isArray(p.huntSummaries));
+              if (!puts.length || puts[puts.length - 1].huntSummaries.some((x) => x.id === s7.env[0].hunt.session_id)) fails.push('DP-7 [' + tag + '] CONTROL: the page left did not forget the summary\'s card');
               if ((await homeLine(z.page)) !== 1 || !(await z.page.evaluate((q) => !!document.querySelector(q), SUM))) fails.push('DP-7 [' + tag + '] CONTROL: the page come back to lost its summary or its line');
             }
             const reads = s7.calls.length;

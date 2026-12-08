@@ -4,7 +4,7 @@
 // Every account owns all four hero slots from its first second (Tyler 2026-11-21; 1036-four-starter-slots.sql), so
 // nothing is for sale and the line only says how many heroes the account can field and play at once. Every number is
 // the server's: the play-at-once limit from the envelope (AccountSession.statedLimit / limit), the slots from the
-// roster it read (hr_load per owned slot). Nothing here is authority.
+// roster it read (hr_boot: every owned slot in one answer). Nothing here is authority.
 // ONE HERO FIRST (Tyler RD-Q6 a, 2026-11-22): the screen shows the account's heroes and no empty slot beside them while the
 // server's recruit press will fill them. An account with no hero sees ONE empty slot, its first. The rest of the company comes
 // in one press at Level 5 (1053-recruits.sql, 1136-recruit-any-count.sql: any company of one to three heroes;

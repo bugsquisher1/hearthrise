@@ -54,6 +54,8 @@ import { liveSceneOf, endLiveScene } from '../hunt-view/scene.js';
 import { noteHuntFrame, fallHoldLeft } from '../session/fall-hold.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { createWalkScene } from './walk-scene.js';
+import { createPartyFollow, followInto } from './party-follow.js';
+import { nameOf } from '../session/item-sections.js';
 import { createTownZoom } from './town-zoom.js';
 import { createIdleMotion } from './idle-motion.js';
 import { homeMapFor, homeEnv } from './home-scene.js';
@@ -236,6 +238,7 @@ export async function bootWorld(panel, opts) {
   let running = false, raf = 0, last = 0, frames = 0, scene = null, roofAlpha = {};
   wakeWorn = () => { if (!running) sync(); };
   let walk = null, lastWalk = null;
+  const follow = createPartyFollow();
   let walkPlaced = true, walkStand = null;   // the town walk began on the server's place; the stand key (station:stand:since) it last walked to
   const town = opts.town || null;
   const readEnv = createEnvReader(homeNow, town);
@@ -333,6 +336,9 @@ export async function bootWorld(panel, opts) {
       if (k && k !== walkStand) { walkStand = k; walk.goTo(town.me().at, now); }
     }
     const f = walk.frame(readEnv(map.kind), now);
+    /* THE PARTY WALKS AS ONE: this account's other party heroes in formation behind the hero (party-follow.js, display only) */
+    followInto(follow, { map, f, character, peers: opts.peers, sprites: (artOf(map.id) || { tables }).tables.sprites, now, nameOf,
+      look: (o) => ({ id: worn.hero(heroSprite(o)), dye: heroDye(o), glow: heroGlow(o) }), hunting: (o) => { const h = huntOf(o); return !!h && !h.ended; } });
     /* a walker in a faction look joins the frame once its worn set lands (worn-sets.js), never as a stub box */
     f.units = worn.keep(f.units);
     if (held && map.kind === 'town') {

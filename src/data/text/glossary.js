@@ -30,7 +30,7 @@ export const GLOSSARY_TEXT = Object.freeze({
   word_blessing: 'Blessing',
   tip_blessing: 'Cuts what a death costs you by {pct}%. It is free under Level {level}.',
   word_rare: 'Rare',
-  tip_rare: 'A drop that hardly ever falls. Your Inner Flame makes them a little more likely.',
+  tip_rare: 'A drop that hardly ever falls. Luck from the Great Hearth makes them a little more likely.',
 
   /* your hero */
   word_level: 'Level',
@@ -45,12 +45,12 @@ export const GLOSSARY_TEXT = Object.freeze({
   tip_temper: 'Ranks the smith puts on a gear slot, each one +1 item Level. Swap the piece and the ranks stay on the slot.',
 
   /* the hall and the town */
-  word_inner_flame: 'Inner Flame',
-  tip_inner_flame: 'Your company\'s luck, kept in the Great Hearth. Burn Remains to raise it, and a higher flame finds more Rares.',
+  word_inner_flame: 'Luck',
+  tip_inner_flame: 'Your account\'s bonus to rare drops. Burn Remains at the Great Hearth to raise it, and hunting slowly uses it up.',
   word_remains: 'Remains',
-  tip_remains: 'Bones, claws and dust your heroes bring back. Burn them in the Great Hearth to feed your Inner Flame.',
-  word_stoke: 'Stoke',
-  tip_stoke: 'How full your heroes keep the flame by themselves. Remains no trade needs get burned up to that line.',
+  tip_remains: 'Bones, claws and dust from monsters. Burn them at the Great Hearth for luck.',
+  word_stoke: 'Auto-burn',
+  tip_stoke: 'Burns spare Remains for you while you hunt, to keep the Hearth\'s fire full or at 2/3. Remains a craft needs are kept.',
   word_storage: 'Storage',
   tip_storage: 'Your chest in town. Park stacks here to free up bag space.',
   word_town_work: 'Town work',

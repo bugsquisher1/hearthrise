@@ -103,10 +103,10 @@ async function pure() {
     if (lootKept(bag, { locked: new Set(['bones']) }, shop, null).worth !== 9) fails.push('AW-0 a locked stack is counted among what Sell all loot keeps');
   }
   const bones = usesOf('bones');
-  if (!bones.some((l) => /^Great Hearth: Remains for the company flame/.test(l)) || bones.some((l) => /sell|Inner Flame/i.test(l))) fails.push('AW-0 the bones tooltip reads ' + JSON.stringify(bones));
+  if (!bones.some((l) => /^Great Hearth: burn for luck/.test(l)) || bones.some((l) => /sell|Inner Flame/i.test(l))) fails.push('AW-0 the bones tooltip reads ' + JSON.stringify(bones));
   const knot = usesOf('den_knot');
   /* (lane/cloud-company-flame) a named fuel bursts the company flame and trains no skill (1155) */
-  if (!knot.some((l) => /^Great Hearth: Inner Flame burst, fire burns deep amber for Havora/.test(l)) || knot.some((l) => /XP|requires/.test(l))) fails.push('AW-0 the Den Knot tooltip reads ' + JSON.stringify(knot));
+  if (!knot.some((l) => /^Great Hearth: luck burst, fire burns deep amber for Havora/.test(l)) || knot.some((l) => /XP|requires/.test(l))) fails.push('AW-0 the Den Knot tooltip reads ' + JSON.stringify(knot));
   /* AW-20: what cooks is read off the job rows (no id list; 09-crafting 4.17: a job cooks it, no bench): the bag's Cook is a link to the
      job's row in the Work window, and the raw food's tooltip names the job's trade and Level. */
   const { cookOf } = await imp('src/shell/bag-model.js');

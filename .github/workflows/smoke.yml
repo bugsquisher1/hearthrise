@@ -2734,6 +2734,12 @@ jobs:
         run: |
           node tests/frame-delta.mjs
           node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate
+      # tests/frame-glance.mjs
+      - name: Frame glances - an off-screen hero's strip is the server's, at a glance's cost; viewed, tick and closed (1181)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/frame-glance.mjs
+          node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate
       # tests/personal-loot-db.mjs
       - name: Personal loot - the instance's frozen rule, each seat's own bag both paths, the per-seat bound through the real commit (1076)
         if: ${{ !cancelled() }}
@@ -6020,6 +6026,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/page-mutant-shards.mjs
+      # tests/party-one-unit-pure.mjs
+      - name: A party reads as one unit (the top bar's frame, the town formation, one end line, the party's summary rows)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/party-one-unit-pure.mjs
+          node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate
       # tests/path-reveal.mjs
       - name: Path reveal - the top bar by the Path, the welcome back totals
         if: ${{ !cancelled() }}

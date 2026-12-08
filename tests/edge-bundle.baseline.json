@@ -968,6 +968,11 @@
         "bytes": 3748573,
         "on": "2026-12-06",
         "why": "lane/engine-movement: the movement rules (roles.js stop to shoot, stepAway, the clear way; movement.js heroHolds and the follower wait; pull-cycle.js packOnTheWay and the way in round the monsters) and their written rules, +11.1 KB"
+      },
+      {
+        "bytes": 3749541,
+        "on": "2026-12-07",
+        "why": "lane/combat-fixes-1207: movement.js wayRound (a melee leader's way in round the monsters standing, never a longer detour than the blocked side-step's) and its pull-cycle.js call"
       }
     ]
   }

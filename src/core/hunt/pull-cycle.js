@@ -34,11 +34,11 @@ import { monsterMaxHit } from '../combat.js';
 import { castsOf, spellHit, spellRow, mends } from '../../data/monster-spells.js';
 import { cheb, dist2, freeNear, los, tileKey, walkable } from './grid.js';
 import { inArea, resetPack, healPack, isAdd } from './leash.js';
-import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest } from './movement.js';
+import { atRest, unitById, leaderOf, setGoal, clearGoal, occupancy, reachable, goToNearest, wayRound } from './movement.js';
 import { makeEvent, trackStep } from './events.js';
 import { staleIndex } from './unit-index.js';
 import { pickLeader, kites, roomAt, ROOM_MAX } from './roles.js';
-import { holderTank, turnTanks, pickInForce } from './targeting.js';
+import { holderTank, turnTanks, pickInForce, roleOf } from './targeting.js';
 import { aimOf } from './shooters.js';
 import { towerOf, towerPull, towerCleared } from './tower.js';
 import { healTaken } from './heal-cut.js';
@@ -315,8 +315,8 @@ function packOnTheWay(inst, k, p) {
   return -1;
 }
 
-/* TRAVEL (PC-03..06): walk to the pack centre; pull inside its area within pullDist of the
-   centre (or on arriving); a kiting leader pulls from its distance + 1 instead. A pack on the way is pulled first (packOnTheWay). */
+/* TRAVEL (PC-03..06): walk to the pack centre (a melee leader round the monsters standing); pull inside its area within pullDist of the
+   centre (or on arriving, or walled); a kiting leader pulls from its distance + 1 instead. A pack on the way is pulled first (packOnTheWay). */
 function travel(inst, sc, k) {
   const w = inst.world;
   const p = pocketNow(inst);
@@ -335,12 +335,13 @@ function travel(inst, sc, k) {
   const here = inArea(inst, p, k.x, k.y);
   if (here && kites(k) && Math.min(...mons.map((m) => cheb(m, k))) <= k.dist + 1) { startPull(inst, sc, k, p); return; }
   const arrived = !!k.goal && k.x === k.goal[0] && k.y === k.goal[1] && atRest(k);
-  /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A full box
-     (density 8) rings the pull tile, so its centre is never reached; a melee leader pulls from the ring's edge
-     (a kiter keeps its range rule above). A ring with a gap is walked round as before. */
+  /* WALLED OFF: the pack stands on the leader's next step and no way round it reaches the goal. A melee leader's way (below) goes round
+     wherever a short way does, so a pack monster on his next step walls him. A full box (density 8) rings the pull tile, so its centre
+     is never reached; a melee leader pulls from the ring's edge (a kiter keeps its range rule above). A ring with a gap is walked round. */
+  const rounds = !kites(k) && !!roleOf(k) && roleOf(k).melee;
   const step = k.path && k.path[0];
   const walled = !kites(k) && !!step && !!k.goal && atRest(k) && mons.some((m) => m.x === step[0] && m.y === step[1])
-    && !!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1]);
+    && (rounds || (!!occupancy(inst) && !reachable(inst, k, k.goal[0], k.goal[1])));
   if (here && (dist2(k, c) <= inst.ground.pullDist * inst.ground.pullDist || arrived || walled)) {
     if (walled && !arrived && roomierEdge(inst, k, p, Math.round(c.x), Math.round(c.y))) return;
     startPull(inst, sc, k, p);
@@ -350,7 +351,10 @@ function travel(inst, sc, k) {
   occupancy(inst);
   const g = freeNear(inst.grid, Math.round(c.x), Math.round(c.y), 2, (x, y) => inst.occ.mon.has(tileKey(inst.grid, x, y)))
     || [mons[0].x, mons[0].y];
-  setGoal(inst, k, g[0], g[1]);
+  /* A MELEE LEADER'S WAY IN GOES ROUND THE MONSTERS (Tyler 2026-12-07 "the tank zigzags"), never a longer detour than a side-step's
+     (movement.js wayRound) */
+  if (rounds) wayRound(inst, k, g[0], g[1], 2 * HUNT_TUNING.blockedAvoidRadius);
+  else setGoal(inst, k, g[0], g[1]);
   k.aiMs = AI_REPATH_MS.travel;
 }
 
@@ -368,6 +372,7 @@ function travel(inst, sc, k) {
 function roomierEdge(inst, k, p, cx, cy) {
   const here = roomAt(inst, p, k.x, k.y);
   if (here >= ROOM_MAX) return false;
+  occupancy(inst);
   const byRoom = new Map();
   for (let y = cy - 2; y <= cy + 2; y++) {
     for (let x = cx - 2; x <= cx + 2; x++) {

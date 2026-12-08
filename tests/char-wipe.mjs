@@ -319,7 +319,7 @@ async function scenario(db, wipeSql) {
     /* CW-STALE: what a tab or a settle that began before the wipe can still send. */
     const staleApply = await attempt(() => one('select public.hr_hunt_apply_instance($1::uuid, 0::bigint, $2::jsonb, $3::jsonb, $4::uuid, 0)', [inst, '{}', '[]', key()]));
     const staleLoad = await ask(A, 'select public.hr_load(0)');
-    const stalePut = await ask(A, 'select public.hr_put_client_state(0, $1::jsonb, $2::uuid)', ['{"coach":{"read":["old_card"]}}', key()]);
+    const stalePut = await ask(A, "select public.hr_put_client_states(jsonb_build_object('0', $1::jsonb), $2::uuid)", ['{"coach":{"read":["old_card"]}}', key()]);
     const staleLeave = await ask(A, 'select public.hr_hunt_leave(0, $1::uuid)', [key()]);
     const staleEnter = await ask(A, `select public.hr_hunt_enter(0, $1, '[]'::jsonb, 0, null, gen_random_uuid())`, [hunt]);
     const ghosts = {};

@@ -5,7 +5,7 @@
 //   node tests/party-flow.mjs            the guard (every arm)
 //   node tests/party-flow.mjs --mutate   every planted defect must be CAUGHT by its arm
 //
-// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1127-party-start-leaves-away.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
+// mutant-anchors: supabase/migrations/1117-boss-room-risk.sql supabase/migrations/1115-far-pick-taken-back.sql supabase/migrations/1116-party-nudge-own.sql supabase/migrations/2027-05-11-party-alone.sql supabase/migrations/1124-removed-by.sql supabase/migrations/2027-04-26-party-stamina-truth.sql supabase/migrations/2027-04-09-own-hunt-nudge.sql supabase/migrations/1106-party-pending-start.sql supabase/migrations/1183-boot-one-read.sql supabase/migrations/2027-02-18-party-truth.sql supabase/migrations/2027-02-11-party-nudge.sql supabase/migrations/2026-10-28-party-flow.sql supabase/migrations/2026-10-29-party-security.sql supabase/migrations/2026-10-30-party-invite-player.sql supabase/migrations/2026-10-30-town-activity-yields.sql supabase/migrations/2026-12-05-hunt-setup-per-ground.sql supabase/migrations/2026-12-07-party-finder.sql supabase/migrations/2027-01-19-play-cap.sql supabase/migrations/2027-02-10-party-instance-reset.sql src/shell/menu-providers.js supabase/migrations/1059-no-party-finder.sql supabase/migrations/1112-party-notice-risk.sql
 // mutant-writes-tree: no — each mutant is ONE statement of its migration, patched in memory and run on the chain end inside a rolled-back transaction
 //
 // Ships with supabase/migrations/2026-10-28-party-flow.sql (PARTY_SPEC.md,
@@ -133,9 +133,10 @@ const TRUTH = '2027-02-18-party-truth.sql';
 /* 2027-02-20-party-leader-starts.sql restated hr_hunt_enter (only the leader starts); 1106-party-pending-start.sql restates it and
    hr_hunt_party_start last (a pending seat joins at the next Start): their mutants plant there. */
 const PENDING = '1106-party-pending-start.sql';
-/* 1127-party-start-leaves-away.sql restates hr_hunt_party_start last (an away seat stays in town, seat kept): its mutants plant there. */
-const AWAY = '1127-party-start-leaves-away.sql';
-const STOREFIRST = '1127-storage-first.sql';   // writes hr_hunt_enter_for last (qa15-server), where PF-RESTART's reset lives now
+/* 1183-boot-one-read.sql restates hr_hunt_party_start last (1127's away-seat rule, verbatim, and the caller's envelopes): its mutants plant there. */
+const AWAY = '1183-boot-one-read.sql';
+/* hr_hunt_enter_for: 1127-storage-first.sql writes it last whole and 1176-hunt-restock-storage.sql SPLICES it (the top-up after the draw): PF-RESTART's
+   reset mutant is the fn form, planted in the live body (PF-PLANT refused the file plant once 1176 spliced it). */
 /* 2027-05-11-party-alone.sql restates the leave and sweep bodies last (and hr_hunt_after_start): their mutants plant there. */
 const ALONE = '2027-05-11-party-alone.sql';
 /* 1124-removed-by.sql restates hr_hunt_party_kick last (ALONE's body + the remover beside the leave it schedules): the kick mutants plant there. */
@@ -749,7 +750,7 @@ const ARMS = {
     await db.query("update public.profiles set display_name = null where id = $1", [B]);
     await db.query("update public.hr_flags set enabled = true where key = 'town_presence'");
     /* B stands in the Common (its keepalive: the server stands it on its stand, 2027-01-28-town-stands.sql) and A reads the town */
-    await as(db, B, "select public.hr_town_here(0, 'town_common')");
+    await as(db, B, "select public.hr_town_here(array[0], 'town_common')");
     const walkers = await as(db, A, "select public.hr_town_view(0, 'town_common', null, null, null, null, null)");
     const raw = (walkers && walkers.walkers || []).find((w) => w.id === B);
     if (!raw) return ['HARNESS: hr_town_view did not list B: ' + JSON.stringify(walkers).slice(0, 200)];
@@ -1381,7 +1382,7 @@ MUTANTS.push(
     repl: '  if false then' },
   { arm: 'PF-BLOCK', file: INV, why: 'an invite ignores a member’s block',
     find: 'and m.user_id <> p_t_user and public.hr_social_blocked(p_t_user, m.user_id))) then', repl: 'and false)) then' },
-  { arm: 'PF-RESTART', file: STOREFIRST, why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
+  { arm: 'PF-RESTART', fn: 'hr_hunt_enter_for', why: '[#60] a restarted party instance keeps its first hunt\'s density and strikes',
     find: '                                       density = null, refusals = 0, version = version + 1\n',
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',

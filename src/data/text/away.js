@@ -108,9 +108,9 @@ export const AWAY_TEXT = Object.freeze({
   card_ok: 'OK',
   /* THE INNER FLAME ON THE RETURN (21 section 1.5, lane/f1-inner-flame): {n} the Remains the hunt burned on the company's fire, {pct} the
      Rare chance it rolled at, the server's own (flame-sections.js flameHuntOf). One of the three, by what the server says happened. */
-  card_flame: 'Flame: burned {n} Remains · Rare chance +{pct}%',
-  card_flame_burned: 'Flame: burned {n} Remains',
-  card_flame_luck: 'Flame: Rare chance +{pct}%',
+  card_flame: 'Hearth: burned {n} Remains · Luck +{pct}%',
+  card_flame_burned: 'Hearth: burned {n} Remains',
+  card_flame_luck: 'Hearth: Luck +{pct}%',
   /* Under the Gold figure, which is what the purse kept (QA audit 2026-11-18 A6): {looted} the coins, {paid} the store's supplies. */
   card_gold_both: '{looted} in coins, {paid} on supplies',
   card_gold_looted: '{looted} in coins',
@@ -154,7 +154,7 @@ export const AWAY_TEXT = Object.freeze({
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
   train_cost: '{fee} gp/h, paid hourly in advance · up to {hours} h · Out of gold: waits in town',
   train_level: 'Yard from Level {level}',
-  train_party: 'Training is solo',
+  train_party: 'Leave the party to train',
   after_hunting: 'Change this after the hunt',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
@@ -168,7 +168,7 @@ export const AWAY_TEXT = Object.freeze({
   done_gold: '{name} waited in town · Yard: {fee} gp/h',
   done_gold_purse: '{name} waited in town · Yard: {fee} gp/h · Gold: {purse}',
   done_level: '{name} waited in town · Yard requires Level {level}',
-  done_party: '{name} waited in town · Training is solo',
+  done_party: '{name} waited in town · Leave the party to train',
   done_no_train: '{name} waited in town · Can\'t train {skill}',
   /* KEEP GOING (1184-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
   done_keep: '{name}: heading back out',

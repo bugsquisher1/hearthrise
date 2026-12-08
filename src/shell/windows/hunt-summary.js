@@ -36,6 +36,7 @@ import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
 import { endCardAfter, spanWords } from '../after-hunt.js';
 import { resultHtml, patchResult, goldFig } from '../result-block.js';
+import { partyResultHtml, partyResultRows, patchPartyResult } from '../party-result.js';
 import { afterDoneWords } from '../hunt-after.js';
 import { glyphSvg } from '../launcher.js';
 import { heldStep, nextPressWords } from '../launcher-coach.js';
@@ -174,7 +175,7 @@ export function renderHuntSummary() {
     + '<header class="hsum-head"><h3 class="hsum-title"></h3><p class="hsum-when"></p></header>'
     /* THE RESULT, FIRST (UI audit 2026-11-18 #1: three chores led the card and every number sat under the fold): the Level line, the three
        figures, then why it ended (../result-block.js, the away card's block too) */
-    + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
+    + partyResultHtml() + resultHtml() + '<p class="hsum-reason"></p><p class="hsum-series" hidden></p><p class="hsum-loss" hidden></p>'
     + climbCardHtml()
     /* THE HUNT REPORT'S RISK BLOCK (GR-66, FB-7; ../hunt-report.js): how close it came, right under why it ended */
     + riskHtml()
@@ -309,6 +310,8 @@ renderHuntSummary.patch = function patchHuntSummary(body, ctx) {
     /* A lost called fight: where it was lost and what answers it (hunt-view/boss-loss.js). */
     text(root.querySelector('.hsum-loss'), cur.loss || '');
     prop(root.querySelector('.hsum-loss'), 'hidden', !cur.loss);
+    /* A PARTY HUNT NAMES THE WHOLE PARTY at the card's top (../party-result.js) */
+    patchPartyResult(root.querySelector('.hsum-party'), ctx.doc, cur.live ? [] : partyResultRows(cs, cur, ctx.peers(), summariesOf));
     patchResult(root.querySelector('.hres'), resultOf(cur));
     /* the hunt report, and the hunt before this one on the same ground for its change line (the list runs newest first) */
     patchReport(root, ctx.doc, cur, list.slice(list.indexOf(cur) + 1).find((x) => x.hunt === cur.hunt && x.report) || null);

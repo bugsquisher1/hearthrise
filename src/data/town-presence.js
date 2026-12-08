@@ -7,9 +7,12 @@
 // 2027-01-28-town-stands.sql (the stands and the read); the client keeps inside
 // them so a refusal is rare, never so a bound can be skipped:
 //   publishMinMs   never two position publishes closer than this (server floor 250 ms, 90/min)
-//   keepaliveMs    a hero standing off its stand re-publishes this often, and an unviewed (parked) one says it is
-//                  here (hr_town_here, server 30/min): inside the 30 s a body and a steered tile last. A hero ON its
-//                  stand in a town being read sends none: the read is its keepalive (town-presence.js _keepaliveDue)
+//   keepaliveMs    a hero standing off its stand, or unviewed (parked), says it is here this often (hr_town_here,
+//                  server 30/min an ACCOUNT): inside the 30 s a body and a steered tile last. Every such hero of the
+//                  account in ONE call (src/session/town-here.js). A hero ON its stand in a town being read sends none:
+//                  the read is its keepalive (town-presence.js _keepaliveDue)
+//   keepaliveAwayMs ...and this often behind a page hidden past awayAfterMs: the call says p_away and the server holds the
+//                  bodies 90 s (1183-presence-batch.sql hr_town_here c_away), so one lost call still leaves them standing
 //   pollMs         hr_town_view is read this often while a town is DRAWN (server 45/min): a frame that
 //                  asks for the people (walkers()); a hidden tab or a pane not drawing reads nobody
 //   idlePollMs     ...and this often once `idleAfterQuiet` answers in a row said nothing new and the hero stands (a town
@@ -27,6 +30,7 @@ import { TOWN_INSTANCE } from './world/stations.js';
 export const TOWN_PRESENCE = Object.freeze({
   publishMinMs: 1000,
   keepaliveMs: 20000,
+  keepaliveAwayMs: 60000,
   pollMs: 2000,
   idlePollMs: 6000,
   idleAfterQuiet: 3,

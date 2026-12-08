@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-farheroes.png",
   "size": [2048,1172],
-  "pixels": "d34a6e7fa119e2d5eddf793a679770dddf51262aa94be85349b11507ab940f51",
+  "pixels": "d3807950d8b69a25fa31e59ec7bf27cf22e9e487f0517d19cb4567c557a3baf5",
   "sprites": {
     "outfit_druid": {
       "class": "character",

@@ -1,7 +1,7 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/shell/hearth-model.js — THE HEARTH PANEL'S LINES, FROM THE SERVER'S `flame` SECTION AND THE BAG (lane/cloud-company-flame;
-//   21-flame-temper-imbue-loot.md section 1.5: "Inner Flame · Level 34" · "Height 20 / 23" · "Rare chance +27%" · "Burns 1.3 an hour
-//   while hunting" · Burn · the stoke rule).
+//   21-flame-temper-imbue-loot.md section 1.5, plain words lane/hearth-clarity: the lead line · "Luck +27% rare drops" · "Fire 20 / 23" · "Hunting uses 1.3 an hour
+//   per hero" · Hearth Level · Burn all · Auto-burn, the stoke rule).
 //
 //   hearthModel(flame, bag, pending)  the panel as words and switches, or null (no section: the inner_flame switch is off). `flame` is
 //       src/session/flame-sections.js flameOf, `bag` item-sections.js bagOf ([{ id, qty }]), `pending` a press in flight. Every number is
@@ -30,9 +30,13 @@ export function hearthModel(flame, bag, pending) {
     .sort((a, b) => flame.fuel[b.id] - flame.fuel[a.id] || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((r) => Object.freeze({ id: r.id, qty: r.qty, name: itemNameFor(r.id, r.qty), canBurn: !full && !pending }));
   return Object.freeze({
+    lead: t('hearth.lead'),
+    /* permille to a percent at the tenth, exact (217 is +21.7%): a first burn of a few Bones moves it, where a whole percent read +0% */
+    luck: t('hearth.luck', { pct: tenth(flame.luckPm * 100) }),
     title: t('hearth.title_level', { level: whole(flame.level) }),
-    height: flame.room === null ? '' : t('hearth.height', { now: tenth(flame.height), room: tenth(flame.room) }),
-    chance: t('hearth.chance', { pct: whole(Math.round(flame.luckPm / 10)) }),
+    height: flame.room === null ? '' : t('hearth.fire', { now: tenth(flame.height), room: tenth(flame.room) }),
+    /* the bar's share of the room, a ratio of two server numbers for display only (nothing spends it) */
+    fill: flame.room ? Math.min(1, flame.height / flame.room) : 0,
     /* only a burn the panel can show: under a tenth of a point it would read "Burns 0 an hour" (lane/sig-flame visual gate) */
     burns: burnMpts >= 100 ? t('hearth.burns', { n: tenth(burnMpts) }) : '',
     full,

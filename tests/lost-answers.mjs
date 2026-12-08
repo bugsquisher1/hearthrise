@@ -56,7 +56,11 @@ const KEYLESS = Object.freeze({
   hr_carry_quotes: 'a carry-over quote for one piece: no write but its rate counter, the press prices again',
   hr_town_works_view: READ, hr_tally_view: READ, hr_chat_recent: READ, hr_whispers_recent: READ, hr_social_state: READ, hr_inspect: READ, hr_clan_roster: READ,
   hr_clan_browser: READ, hr_friend_link: READ, hr_ground_presence: READ, hr_social_poll: READ, hr_town_view: READ,
-  hr_frame_rebase: 'drops this hero\'s own push memo', hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
+  hr_frame_rebase: 'drops this hero\'s own push memo',
+  /* the start read (1183-boot-one-read.sql): hr_load a slot and the social reads in one answer; it charges nothing, and its only own write
+     is the caller's push memo set to the copy it read (a second ask reads again and, at a version already handed, leaves the memo) */
+  hr_boot: 'the start read: the roster, the open heroes and the social reads; nothing charged, the same again reads again',
+  hr_weapon_glow_pick: 'sets an owned tier: the same again is the same',
   hr_block_set: 'sets on or off', hr_friend_request: 'one request a pair', hr_friend_answer: 'answers one request once', hr_friend_remove: 'removes one pair',
   hr_friend_link_redeem: 'one code a pair', clan_join: 'one seat an account', clan_leave: 'one seat an account', hr_clan_invite: 'one invite a pair',
   clan_kick: 'removes one seat', clan_invite_revoke: 'removes one invite', hr_clan_rank: 'sets a rank', clan_join_policy_set: 'sets a policy',
@@ -139,7 +143,7 @@ async function rules(base) {
   }
   { // the two the link's owner puts again itself are never held
     const w = fakeWorld({ plan: ['drop'] }), t = linkOf(M, w);
-    const r = await t.link.rpc('hr_put_client_state', { p_slot: 0, p_patch: {}, p_idem: key() });
+    const r = await t.link.rpc('hr_put_client_states', { p_puts: { 0: {} }, p_idem: key() });
     if (r.ok || w.sent.length !== 1 || t.held) fails.push('LA-1 a background put was held as a press');
   }
 

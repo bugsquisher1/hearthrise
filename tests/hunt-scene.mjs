@@ -556,7 +556,10 @@ async function rules(M) {
         'the arrow at the rat ' + foe + ' leaves the bow (' + want + ' tile, lift 0.65), not the chest: ' + JSON.stringify(first && [first.x - 8, first.lift]));
     }
     const bz = JSON.parse(readFileSync(join(ROOT, 'art/world/heroes/outfit_berserker.json'), 'utf8'));
-    const north = ((bz.clips && bz.clips.skill) || {}).n || JSON.stringify(bz).match(/berserker-skill[^"]*\/north lay [0-9 ]+/)?.[0] || '';
+    const laid = (bz.pixellab && bz.pixellab.clips) || {};
+    const north = (laid.skill || {}).n || '';
+    /* lane/anim-audit: the basic swing's north is the overhead chop, not brief 40's arms held out level (anim-audit [pop]) */
+    ok('SC-32', ((laid.attack || {}).n || '').endsWith('berserker-skill/north lay 0 3 4 5 6 8'), 'the dual hatchets\' north swing is the overhead chop, laid ' + JSON.stringify((laid.attack || {}).n));
     /* every hero's idle breathes from the waist up: no idle frame moves a leg pixel off its still (Tyler 12-07: the knees bounced) */
     const { heroSidecars, holdLegs } = await import(pathToFileURL(join(ROOT, 'tools/world-art/idle-legs.mjs')).href);
     const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);

@@ -1454,3 +1454,11 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - Per its own contract ("if the token is missing, STOP quietly — do nothing, post nothing"), nothing was read, fixed, filed, marked, or posted to Discord this run. `bug_reports` and `hr_rejections` are both unexamined — this is NOT "queue was empty," it is "queue was never read."
 - Also noted in passing: the prompt that dispatches this routine points at `docs/design/bug-triage-loop.md`, which no longer exists — the file is at `docs/archive/design/bug-triage-loop.md` now. Not the cause of today's block (the block happened before any file read), but worth fixing in the trigger's stored prompt so a future run that fixes the permission issue doesn't also stumble on a stale path.
 - **Owner:** whoever can see this session's permission/classifier config (Tyler, or the environment settings) — this is a session-capability question, not a code fix. Next triage run should retry once that's sorted.
+
+## 2026-12-07 art-director -> asset-director: anim-audit owes new art (lane/anim-audit; tests/anim-audit.baseline.json "NEEDS NEW ART" rows)
+- outfit_dawnward E and SE: drawn mirrored (mace in the left hand, shield right); redraw holding the mace right like S, SW, N.
+- outfit_druid idle SE, SW, NW: a 4-frame breathing idle (brief 40 rolled s e n w only).
+- outfit_druid attack S: a south staff strike that keeps facing the viewer.
+- pyrefolk stoker attack W: the west thrust.
+- flinches never re-rolled after the read refused them: rat N, slime S, grayjaw S and N, grave_guard E N W, hasks_lookout S, bone_wall N, flamebearer N, emberkeeper N.
+- Not art (outfit-masks.mjs classifier): the weapon key misses swung blades on 19 hero clips, so a weapon glow/dye skips those frames.

@@ -864,6 +864,14 @@ async function runTests(mods) {
     for (const bad of [1, 2, 0, null, {}, { z: 9, at: 1 }, { z: 1.7, at: 1 }, { z: '2', at: 1 }, { z: 2 }, { z: 2, at: -1 }, { z: 2, at: 1.5 }]) eq(CS.sanitizeResidueField('townZoom', bad), undefined, 'not a pick: ' + JSON.stringify(bad));
   });
 
+  /* R6 (live audit 2026-12-07): a reload at Home landed in Havora */
+  t('R6 Town or Home rides the residue and comes back after a reload', () => {
+    ok(CS.RESIDUE_FIELDS.includes('scene'), 'scene must be in RESIDUE_FIELDS');
+    eq(CS.sceneOfResidue(CS.residueOf({ scene: { v: 'home', at: 5 } })), 'home', 'a reload at Home stays Home');
+    eq(CS.sceneOfResidue({}), 'town', 'no pick: Town');
+    for (const bad of ['home', { v: 'hunt', at: 1 }, { v: 'home' }, { v: 'home', at: -1 }]) eq(CS.sanitizeResidueField('scene', bad), undefined, 'not a pick: ' + JSON.stringify(bad));
+  });
+
   /* ── R3: "while you were away" (src/shell/away-recap.js, designer 2026-10-22) ── */
   t('R3 the away recap: one line of server differences on return, never on a quick reload', () => {
     const T0 = 1_800_000_000_000, H2 = 2 * 3600 * 1000;

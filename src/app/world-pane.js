@@ -15,6 +15,7 @@
 import { worldViewOf } from './world-view.js';
 import { partyMovers } from './party-move.js';
 import { huntOf } from '../session/hunt-sections.js';
+import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { pickHunt } from '../shell/windows/hunts.js';
@@ -66,10 +67,11 @@ const PANE_HTML = CHROME_HTML + '<div class="world-stage"><p class="world-status
 
 /* Each character's own display scratch (Town or Home, where its hero stands at home), kept across
    mounts: the pane is remounted on every switch of the viewed character, and a scratch made per mount
-   sent the hero back to the map's start and the view back to Town. Never sent, never residue. */
+   sent the hero back to the map's start and the view back to Town. Never sent. Town or Home itself is the residue's `scene`
+   (live audit 2026-12-07: a reload at Home landed in Havora), so a reload comes back where the player was. */
 const SCRATCH = new WeakMap();
 function scratchOf(character) {
-  if (!SCRATCH.has(character)) SCRATCH.set(character, { choice: 'town' });
+  if (!SCRATCH.has(character)) SCRATCH.set(character, { choice: sceneOfResidue(character.record && character.record.residue) });
   return SCRATCH.get(character);
 }
 
@@ -154,7 +156,10 @@ export async function mountWorldPane(host, character, o) {
     /* THE PARTY IS ONE UNIT: Town or Home takes this account's other heroes in the party along, never one out hunting (party-move.js) */
     const onChoice = (choice) => {
       const peers = typeof opts.peers === 'function' ? opts.peers() : [];
-      for (const o of partyMovers(character, peers, (p) => { const h = huntOf(p); return !!h && !h.ended; })) scratchOf(o).choice = choice === 'home' ? 'home' : 'town';
+      for (const o of partyMovers(character, peers, (p) => { const h = huntOf(p); return !!h && !h.ended; })) {
+        scratchOf(o).choice = choice === 'home' ? 'home' : 'town';
+        if (typeof o.setResidue === 'function') o.setResidue('scene', { v: scratchOf(o).choice, at: Date.now() });
+      }
     };
     runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice });
     runtime.sync();

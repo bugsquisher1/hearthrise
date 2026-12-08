@@ -274,6 +274,11 @@ function sanitizeHudFolds(v) {
 
 /* A player switch (src/session/player-switch.js: the session recording, idle animations): { on, at }, the player's pick and when
    (the newest any open hero holds is the pick), else no pick at all (the switch's default). A display preference; nothing gates on it. */
+/* The viewer's Town or Home pick (src/app/world-pane.js): { v, at }; a hunt's scene is the server's, never this. */
+function sanitizeScene(v) {
+  return isObj(v) && (v.v === 'home' || v.v === 'town') && Number.isSafeInteger(v.at) && v.at >= 0 ? { v: v.v, at: v.at } : undefined;
+}
+
 function sanitizeSwitch(v) {
   return isObj(v) && typeof v.on === 'boolean' && Number.isSafeInteger(v.at) && v.at >= 0 ? { on: v.on, at: v.at } : undefined;
 }
@@ -323,10 +328,14 @@ const SANITIZERS = Object.freeze({
   fxMarks: valuePick(FX_ALPHA_ROW.marks),     // display preference: how strong the danger marks fill, never under half; gates and spends nothing
   tips: sanitizeSwitch,             // display preference: whether the coach's cards and the town criers show, one for every hero (src/data/tips.js); gates and spends nothing
   whisperRead: sanitizeWhisperRead, // display state: how far each private conversation was read, one for every hero (src/social/whispers.js); gates and spends nothing
+  scene: sanitizeScene,             // display state: Town or Home as the viewer last picked it, back after a reload (live audit 2026-12-07; src/app/world-pane.js); gates and spends nothing
   chatOpen: sanitizeSwitch,         // display preference: whether Chat stands open as the screen comes up, one for every hero (src/data/shell-windows.js startsOpen); gates and spends nothing
 });
 
 export const RESIDUE_FIELDS = Object.freeze(Object.keys(SANITIZERS));
+
+/** Town or Home as a hero's residue last kept it (the world pane's first scene after a reload). Pure. */
+export const sceneOfResidue = (residue) => { const s = isObj(residue) ? sanitizeScene(residue.scene) : undefined; return s && s.v === 'home' ? 'home' : 'town'; };
 
 /** One field, bounded; undefined for a field that is not on the allowlist. */
 export function sanitizeResidueField(field, v) {

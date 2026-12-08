@@ -5,6 +5,20 @@ go at the top. Format: each version is a `## vMAJOR.MINOR.PATCH — YYYY-MM-DD (
 heading, followed by short, player-friendly text (not commit-log style).
 Versions are semver: a patch per release, a minor per milestone, 1.0.0 for full release.
 
+## v0.3.6 — 2026-12-08 (A Clearer Start)
+
+**A quicker first hunt.** Your first kills in the Mill Cellar come a lot faster, and new heroes reach Level 5 at a steady pace.
+
+**Town work you can find.** The Town menu has a Work line, and your coach points you to cooking your catch and back to your party. A job starts at one hour, and Collect waits until the work is really done.
+
+**Keep going.** You can set a hunt to carry on by itself when it would stop. It is off until you turn it on.
+
+**Smoother screens.** Going Home closes the town windows. A reload at Home keeps you Home. Docked windows fit beside the world, and the phone bar folds out of the way after a hunt. Training's Buy button tells you why it is off, and Recruit shows up when it is ready. Gifts ask before they go.
+
+**Better moves.** Nothing runs on the spot anymore, townsfolk included. The berserker's north swing is cleaner, druid and ranger idles are fixed, and ground effects are crisp pixels.
+
+**Smaller fixes.** Pressing Start on a job while its price loads no longer gets stuck on Starting. Several party catches now show as one line.
+
 ## v0.3.5 — 2026-12-08 (One Party, Faster)
 
 **Faster loads.** Opening the game, reloading mid-hunt and coming back to a hidden tab ask the server far less. Town feels ready sooner, especially on a phone.

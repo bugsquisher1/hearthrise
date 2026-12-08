@@ -231,6 +231,10 @@ export const ENDS_ALONE = Object.freeze(['bag_full', 'died']);
    stop; `changed`: a change of ground. */
 export const LEAVES_ALONE = Object.freeze(['left', 'changed']);
 
+/* THE EXIT WINDOW, ms (Tyler 2026-12-08: a leave lands in about 5 s): a Leave keeps the hero fighting this long past the press, to the next
+   swing boundary (4 to 6 s), so a death inside it still lands. The server's (1190-leave-one-hero.sql hr_hunt_close_at); LEAVE-VIEWED pins. */
+export const LEAVE_EXIT_MS = 4000;
+
 /* A BAG READS NEARLY FULL at this share of its spaces, in permille (the designer's 80 of 100): Enter's ask, the hero's checklist, the
    tutorial's Storage card and the town crier's line (lane/bag-full-party: one number, read by all four). */
 export const BAG_NEAR_FULL_PM = 800;

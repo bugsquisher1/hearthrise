@@ -983,6 +983,11 @@
         "bytes": 3751749,
         "on": "2026-12-08",
         "why": "lane/leave-one-hero: src/data/hunt-sessions.js LEAVES_ALONE (a Leave pulls out only its hero) read by combat-sim.js cascadeFrom, hunt-tuning.js leaveExitMs (the 4 s exit window 1190 spells), their comments"
+      },
+      {
+        "bytes": 3751753,
+        "on": "2026-12-08",
+        "why": "lane/leave-one-hero: src/data/hunt-sessions.js LEAVES_ALONE (a Leave pulls out only its hero, read by combat-sim.js cascadeFrom) and LEAVE_EXIT_MS (the 4 s exit window 1190 spells), their comments"
       }
     ]
   }

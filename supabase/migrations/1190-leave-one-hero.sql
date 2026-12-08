@@ -16,7 +16,7 @@
 --
 -- ── THE CONTRACT ────────────────────────────────────────────────────────────
 -- hr_hunt_close_at(p_session) -> timestamptz   RESTATED (2027-05-20-yard-stop.sql's): THE ONE CLOSE. On a hunt: the instance's first
---   swing boundary at or past now() + the exit window (4 s, src/data/hunt-tuning.js leaveExitMs; the swing 2 s, src/core/combat.js
+--   swing boundary at or past now() + the exit window (4 s, src/data/hunt-sessions.js LEAVE_EXIT_MS; the swing 2 s, src/core/combat.js
 --   tickMs), never before a step already settled (the session's clock or its instance's): 4 to 6 s after the press, and exactly the
 --   instant the engine ends the hunt `left` (it ends a hunt at a swing boundary), so the hunt bar's countdown reaches 0 as the hero goes.
 --   A training yard: the press, as before.
@@ -65,7 +65,7 @@ begin
   if to_regclass('public.hr_training_grounds') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null then
     raise exception 'PRECONDITION: apply 2027-05-20-yard-stop.sql and the hunt sessions first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_close_at(uuid)', '7393cc308db77d8189d41e37f9c224c0', 'a7a78701ac925fdae806aa5f8aee2355'),
+    ('public.hr_hunt_close_at(uuid)', '7393cc308db77d8189d41e37f9c224c0', '4c0babc4e758b1f8f9786d8aee6da9c5'),
     ('public.hr_hunt_leave_pending(uuid,integer)', '6e8467b6df64bb3126893c119aa3167e', '983b9470d9832521ec66dc7b6c7eb203'),
     ('public.hr_hunt_change(integer,text,uuid)', '4a257d71280b9b36405adac17f27eb3c', '0fd0c9a24e599413df6a37196d65dda6'),
     ('public.hr_hunt_party_kick(integer,integer,uuid)', '1ecd6ab6a8d332ee3bc60059314cad6b', 'cf9092a87f1f6c87b17b91a7cccd2ad8')) t(fn, pre, post) loop
@@ -82,7 +82,7 @@ create or replace function public.hr_hunt_close_at(p_session uuid)
 returns timestamptz language sql stable set search_path = public, pg_catalog as $fn$
   -- LEAVE-ONE-HERO (1190-leave-one-hero.sql; Tyler 2026-12-08, "a leave lands in about 5 s, like Huntera"): THE ONE INSTANT A LEAVE, A
   -- KICK, A CHANGE OF GROUND AND THE GM'S STOP CLOSE A HUNT. The exit window: the hero stays in the fight 4 s past the press
-  -- (src/data/hunt-tuning.js leaveExitMs), to the instance's next swing boundary (every 2 s, src/core/combat.js tickMs), where the engine
+  -- (src/data/hunt-sessions.js LEAVE_EXIT_MS), to the instance's next swing boundary (every 2 s, src/core/combat.js tickMs), where the engine
   -- ends the hunt `left`: 4 to 6 s after the press. Every swing of it is played, so a death inside it still lands (`died`). Never before
   -- a step already settled (the session's clock or its instance's). A TRAINING SESSION closes at the press (2027-05-20-yard-stop.sql):
   -- nobody dies at the yard.
@@ -226,7 +226,7 @@ begin
   if strpos(pg_get_functiondef('public.hr_hunt_party_kick(integer,integer,uuid)'::regprocedure), 'set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1,') = 0 then
     raise exception 'VERIFY(e): the kick does not close at the one close'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_close_at(uuid)', 'a7a78701ac925fdae806aa5f8aee2355'),
+    ('public.hr_hunt_close_at(uuid)', '4c0babc4e758b1f8f9786d8aee6da9c5'),
     ('public.hr_hunt_leave_pending(uuid,integer)', '983b9470d9832521ec66dc7b6c7eb203'),
     ('public.hr_hunt_change(integer,text,uuid)', '0fd0c9a24e599413df6a37196d65dda6'),
     ('public.hr_hunt_party_kick(integer,integer,uuid)', 'cf9092a87f1f6c87b17b91a7cccd2ad8')) t(fn, post) loop

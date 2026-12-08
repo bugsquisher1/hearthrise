@@ -1956,7 +1956,7 @@ const hearth = (o, n = 6) => ({ ...o, inv: { ...(o.inv || {}), pithwood: n }, ru
    (1) A PARTY OF FOUR UNDER ALL COME HOME (its leader's line unsaid: 1111-party-home-together.sql): seat 2 presses Leave, then the leader,
        then seat 1, then seat 3. Each ends `left` at its own close and the rest hunt on (no `party_member_left`, seat 3 out-kills seat 2);
        when the last one leaves the instance stands empty, its world cleared.
-   (2) THE CLOSE: every press's leave_at is on the instance's swing grid 4 to 6 s past it (src/data/hunt-tuning.js leaveExitMs + the
+   (2) THE CLOSE: every press's leave_at is on the instance's swing grid 4 to 6 s past it (src/data/hunt-sessions.js LEAVE_EXIT_MS + the
        swing), and the hunt ends there: 5 s +- 2 after the press (viewed, the ask that closed it too), never at the live horizon (~34 s).
    (3) NO DODGE INSIDE THE WINDOW: a doomed hero presses Leave 3 s before its death and still dies at it (the same death row, instant and
        end as with no Leave); CONTROL: pressed 20 s before, it walks out alive at its close, so the window is the short one. */
@@ -1966,7 +1966,7 @@ async function leaveArm(db, M, path) {
   const HL = await import(pathToFileURL(join(ROOT, 'src', 'session', 'hunt-leave.js')).href);
   const BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
   const tick = M.C.COMBAT_BALANCE.tickMs;
-  const exit = M.TUN.HUNT_TUNING.leaveExitMs;
+  const exit = M.HSD.LEAVE_EXIT_MS;
   const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
   const ms = (v) => (v == null ? null : Date.parse(v));
   const rowOf = (sid) => one(db, `select jsonb_build_object('leave_at', leave_at, 'ended_at', ended_at, 'end_reason', end_reason)

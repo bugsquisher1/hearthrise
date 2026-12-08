@@ -6,7 +6,7 @@
   "commit": "861ae52e39d777e5c21abbbd8a8d2104e47089c0",
   "ruleCodeSameAsBaseline": false
  },
- "authored": "86050b7c0d7df798",
+ "authored": "6730c85fa3d548bd",
  "fields": {
   "sites": "1. where it lives: file, line, the source line, the binding (resolved from an anchor by --write)",
   "definition": "2. its value or definition (the source line is the value as written today)",
@@ -117,11 +117,11 @@
   }
  },
  "census": {
-  "bindings": 772,
-  "typed": 22329,
+  "bindings": 773,
+  "typed": 22330,
   "files": 278,
   "lever": 303,
-  "notLever": 469,
+  "notLever": 470,
   "unclaimed": 0
  },
  "problems": [],
@@ -5319,10 +5319,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs",
-     "tests/trade-jobs.mjs"
+     "tests/instant-press.mjs",
+     "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5393,10 +5393,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs",
-     "tests/trade-jobs.mjs"
+     "tests/instant-press.mjs",
+     "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5462,10 +5462,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs",
-     "tests/trade-jobs.mjs"
+     "tests/instant-press.mjs",
+     "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -5537,10 +5537,10 @@
      "tests/hunt-core/danger.mjs",
      "tests/hunt-core/monster-formula.mjs",
      "tests/hunt-live.mjs",
-     "tests/kill-daily-credit.mjs",
-     "tests/trade-jobs.mjs"
+     "tests/instant-press.mjs",
+     "tests/kill-daily-credit.mjs"
     ],
-    "mentionCount": 8,
+    "mentionCount": 9,
     "verdict": "asserted"
    },
    "perturb": {
@@ -14259,7 +14259,7 @@
    "sites": [
     {
      "file": "src/data/hunt-tuning.js",
-     "line": 60,
+     "line": 58,
      "text": "partyShareRangePm: 667,",
      "binding": "HUNT_TUNING"
     }
@@ -17860,6 +17860,10 @@
   {
    "at": "src/data/hunt-sessions.js#VALUE_HEADROOM",
    "why": "a server bound's headroom on a hunt's value"
+  },
+  {
+   "at": "src/data/hunt-sessions.js#LEAVE_EXIT_MS",
+   "why": "a Leave's exit window (Tyler 2026-12-08: a leave lands in about 5 s): when a hunt the player ends stops, never what it pays; 1190-leave-one-hero.sql spells it"
   },
   {
    "at": "src/data/hunt-after.js#*",

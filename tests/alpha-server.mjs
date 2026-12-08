@@ -335,10 +335,13 @@ const ARMS = {
     await db.query("update public.hunt_sessions set leave_at = leave_at - interval '60 seconds' where id = $1 and leave_at is not null", [sb]);
     const nowMs = Number(await H.one(db, 'select floor(extract(epoch from now()) * 1000)::bigint'));
     const from2 = Number(await H.one(db, 'select floor(extract(epoch from settled_to) * 1000)::bigint from public.hunt_instances where id = $1', [pid]));
+    /* ITS OWN END BEFORE ITS LEAVE LANDS: a Leave sends nobody home under any line (lane/leave-one-hero, hunt-sessions.js LEAVES_ALONE), so
+       the kick's own rule is proven on the end it can still move: the removed member runs out of stamina 30 s on, before its leave */
+    await db.query('update public.player_state set stamina_ms = 30000, stamina_at = to_timestamp($2::double precision / 1000) where user_id = $1 and slot = 0', [b, from2]);
     for (const at of [...H.ticksOf(30000, 4 * 60000)(from2).filter((x) => x < nowMs), nowMs]) await H.settleTo(db, M, at, { user: a });
     const end = (await H.q(db, 'select ended_at, end_reason, leave_at, settled_to from public.hunt_sessions where id = $1', [sb]))[0];
-    if (!end || end.ended_at === null || end.end_reason !== 'left' || (end.leave_at && new Date(end.settled_to) > new Date(end.leave_at))) {
-      p.push('the kicked hunter was not ended at its leave: ' + JSON.stringify(end));
+    if (!end || end.ended_at === null || end.end_reason !== 'stamina' || (end.leave_at && new Date(end.settled_to) > new Date(end.leave_at))) {
+      p.push('the kicked hunter was not ended by its own stamina before its leave: ' + JSON.stringify(end));
     }
     const open = await H.q(db, 'select user_id from public.hunt_sessions where instance_id = $1 and ended_at is null', [pid]);
     if (open.length !== 1 || open[0].user_id !== a) p.push('after the kick the instance holds ' + JSON.stringify(open) + ', want the leader alone (a ticked leader is not sent home by a kick)');

@@ -88,6 +88,12 @@ export function overBar(cap, need, rise = false) { return Number.isFinite(cap) &
 const KEY_RE = /^([a-z]|\/|enter|escape)$/;
 
 /** Throws on a catalogue the manager cannot honour; returns the rows by id. */
+/** The open windows a move to `scene` ('town' | 'home') leaves behind: a place's window belongs to its place. Pure. */
+export function leavingFor(rows, openIds, scene) {
+  const at = new Map(rows.map((r) => [r.id, r.place]));
+  return openIds.filter((id) => at.get(id) && at.get(id) !== scene);
+}
+
 export function validateWindowRows(rows) {
   if (!Array.isArray(rows)) throw new Error('shell windows: rows must be an array');
   const byId = new Map(), keys = new Map();
@@ -126,6 +132,7 @@ export function validateWindowRows(rows) {
     if (r.over !== undefined && !(r.over === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' over is true on a docked row, or absent');
     if (r.rise !== undefined && !(r.rise === true && !r.modal && !r.home)) throw new Error('shell windows: ' + r.id + ' rise is true on a docked row, or absent');
     if (r.pageOf !== undefined && !(Array.isArray(r.pageOf) && r.pageOf.length && r.pageOf.every((x) => typeof x === 'string' && x !== r.id) && r.launcher === false)) throw new Error('shell windows: ' + r.id + ' pageOf lists its hosts, on a row with no launcher icon');
+    if (r.place !== undefined && r.place !== 'town') throw new Error('shell windows: ' + r.id + " place is 'town' or absent");
     if (r.help !== undefined && !/^[a-z]+\.[a-z0-9_]+$/.test(r.help)) throw new Error('shell windows: ' + r.id + ' help names a text row');
     /* a group's menu holds icons: a row kept off the icon row has none to put there (launcher-menu.js barPlan names the group) */
     if (r.group !== undefined && !(typeof r.group === 'string' && /^[a-z]+$/.test(r.group) && r.launcher !== false)) throw new Error('shell windows: ' + r.id + ' group names a group, on a row with an icon');

@@ -99,6 +99,12 @@ async function runTests(mods) {
 
   /* ── W: windows ── */
   /* W40 (live audit 2026-12-07): a double-click on Hunts' Enter closed the window and its second click opened a building behind it */
+  /* W41 (live audit 2026-12-07): the Shop stayed open and usable after walking Home */
+  t('W41 going Home closes every window of a place in town, and only those', () => {
+    const left = WM.leavingFor(SW, ['shop', 'bag', 'training', 'tally', 'storage'], 'home');
+    eq(left, ['shop', 'training', 'tally'], 'Home closes the town places only');
+    eq(WM.leavingFor(SW, ['shop', 'bag'], 'town'), [], 'Town closes nothing');
+  });
   t('W40 a double-click tail never falls through a closing window', () => {
     const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
     let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);

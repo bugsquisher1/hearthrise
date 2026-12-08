@@ -17,6 +17,7 @@ import { partyMovers } from './party-move.js';
 import { huntOf } from '../session/hunt-sections.js';
 import { sceneOfResidue } from '../session/residue.js';
 import { mountShell } from '../shell/shell.js';
+import { leavingFor } from '../shell/window-manager.js';
 import { logFor } from '../hunt-view/combat-log.js';
 import { pickHunt } from '../shell/windows/hunts.js';
 import { worldTargetOf } from '../shell/menu-providers.js';
@@ -160,6 +161,8 @@ export async function mountWorldPane(host, character, o) {
         scratchOf(o).choice = choice === 'home' ? 'home' : 'town';
         if (typeof o.setResidue === 'function') o.setResidue('scene', { v: scratchOf(o).choice, at: Date.now() });
       }
+      /* a place's windows stay at their place: Home closes the Shop (live audit 2026-12-07) */
+      if (shell) for (const id of leavingFor(SHELL_WINDOWS, shell.wm.openIds(), choice === 'home' ? 'home' : 'town')) shell.close(id);
     };
     runtime = await bootWorld(pane, { view, character, emit, town, peers: opts.peers, chrome, onChoice });
     runtime.sync();

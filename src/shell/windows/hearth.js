@@ -14,7 +14,7 @@ import { flameOf, STOKE_KEEPS } from '../../session/flame-sections.js';
 import { bagOf } from '../../session/item-sections.js';
 import { burnRemains, setStoke } from '../../session/flame-intents.js';
 import { hearthModel } from '../hearth-model.js';
-import { rows, text, cls, attr, prop, element } from '../../render/paint.js';
+import { rows, text, cls, attr, prop, style, element } from '../../render/paint.js';
 import { whole } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { runIntent } from '../intent-words.js';
@@ -38,9 +38,12 @@ const rowHtml = () => '<li class="hw-line hfl-row"><span class="hw-line-name hfl
 export function renderHearth() {
   const segs = STOKE_KEEPS.map((k) => '<button type="button" class="hh-seg" data-hs-act="flame-keep" data-keep="' + esc(k) + '">'
     + esc(t('hearth.keep_' + k)) + '</button>').join('');
+  /* the lead line first (lane/hearth-clarity): what the window is for, then the luck it gives, the fire as a bar, what hunting uses */
   return '<div class="hw-hearth">'
-    + '<h3 class="hw-ledger-head is-on hfl-title"></h3>'
-    + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-chance"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-full"></p>'
+    + '<p class="hfl-lead">' + esc(t('hearth.lead')) + '</p>'
+    + '<h3 class="hw-ledger-head is-on hfl-luck"></h3>'
+    + '<span class="hw-skill-bar hfl-bar" role="meter" aria-label="Fire" aria-valuemin="0" aria-valuemax="100"><i class="hw-skill-fill"></i></span>'
+    + '<p class="hs-note hfl-height"></p><p class="hs-note hfl-full"></p><p class="hs-note hfl-burns"></p><p class="hs-note hfl-title"></p>'
     + '<h3 class="hw-ledger-head is-on">' + esc(t('hearth.remains_head')) + '</h3>'
     + '<ul class="hw-ledger hfl-remains" aria-label="' + esc(t('hearth.remains_head')) + '"></ul><p class="hh-empty hfl-none">' + esc(t('hearth.remains_none')) + '</p>'
     + '<p class="hs-note hfl-stoke">' + glossHtml('stoke', t('hearth.stoke_label')) + ' <span class="hh-segs" role="group" aria-label="' + esc(t('hearth.stoke_label')) + '">'
@@ -56,9 +59,13 @@ renderHearth.patch = function patchHearth(body, ctx) {
   const m = hearthModel(flameOf(cs), bagOf(cs), sc.pending);
   attr(root, 'hidden', m ? null : '');
   if (!m) return;
+  text(root.querySelector('.hfl-luck'), m.luck);
   text(root.querySelector('.hfl-title'), m.title);
   text(root.querySelector('.hfl-height'), m.height);
-  text(root.querySelector('.hfl-chance'), m.chance);
+  const bar = root.querySelector('.hfl-bar');
+  const pct = Math.round(m.fill * 1000) / 10;
+  attr(bar, 'aria-valuenow', String(pct));
+  style(bar.firstChild, 'width', pct + '%');
   const burns = root.querySelector('.hfl-burns');
   text(burns, m.burns);
   attr(burns, 'hidden', m.burns ? null : '');

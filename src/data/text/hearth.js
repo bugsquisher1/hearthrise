@@ -1,34 +1,38 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/data/text/hearth.js — THE HEARTH PANEL'S WORDS: THE COMPANY FLAME (src/shell/windows/hearth.js, src/shell/hearth-model.js;
-//   21-flame-temper-imbue-loot.md section 1.5, its lines as written there).
+// src/data/text/hearth.js — THE GREAT HEARTH PANEL'S WORDS: LUCK FROM BURNED REMAINS (src/shell/windows/hearth.js, src/shell/hearth-model.js;
+//   21-flame-temper-imbue-loot.md section 1.5).
 //
-// One row per label, read by t('hearth.<key>'). LABELS, NOT SENTENCES (CLAUDE.md §10): a value beside its name, never an explanation.
+// One row per label, read by t('hearth.<key>'). One plain how-it-plays line leads (Tyler 2026-12-07: the hearth luck "isn't explained
+// very well"); the rest are labels, a value beside its name (CLAUDE.md §10). Genre words: Luck, Remains, Auto-burn (the designer,
+// lane/hearth-clarity: "Inner Flame" and "Stoke" were invented words defined by each other).
 // Every number in a row is the server's (the `flame` section, src/session/flame-sections.js) or an answer's own counts.
 // ════════════════════════════════════════════════════════════════════════
 
 export const HEARTH_TEXT = Object.freeze({
-  /* the panel's head: Flame Level, then the height against the room, the Rare chance the height gives, the burn while heroes hunt */
-  title_level: 'Inner Flame · Level {level}',
-  height: 'Height {now} / {room}',
-  chance: 'Rare chance +{pct}%',
-  burns: 'Burns {n} an hour per hunting hero',
-  full: 'Flame is full',
+  /* the one line that says what the window is for */
+  lead: 'Burn monster Remains here to raise your luck. More luck means more rare drops.',
+  /* the head: the server's luck as the rare-drop bonus it gives; the fire against the room, what hunting uses, the Hearth Level */
+  luck: 'Luck +{pct}% rare drops',
+  fire: 'Fire {now} / {room}',
+  burns: 'Hunting uses {n} an hour per hero',
+  title_level: 'Hearth Level {level} · holds more fire as it rises',
+  full: 'Fire is full',
 
   /* the Remains in this hero's bag the fire takes (the section's fuel list), one row each with its Burn */
   remains_head: 'Remains in bag',
-  remains_none: 'No Remains in bag',
-  burn: 'Burn',
-  burn_label: 'Burn {item}',
+  remains_none: 'No Remains in bag. Hunt for more.',
+  burn: 'Burn all',
+  burn_label: 'Burn all {item}',
   burning: 'Burning…',
   burned: 'Burned {n}',
-  burned_kept: 'Burned {n} · {kept} kept, flame full',
+  burned_kept: 'Burned {n} · {kept} kept, fire full',
 
-  /* the stoke rule (the plan's): what a hunt's dropped Remains burn up to */
-  stoke_label: 'Stoke',
+  /* the auto-burn rule (the plan's stoke rule): how full a hunt's spare Remains keep the fire */
+  stoke_label: 'Auto-burn',
   keep_full: 'Keep full',
   keep_two_thirds: 'Keep 2/3',
   keep_off: 'Off',
-  stoke_note: 'Remains no trade uses burn up to this',
+  stoke_note: 'Burns spare Remains while you hunt. Remains a craft needs are kept.',
   stoke_setting: 'Setting…',
-  stoke_set: 'Stoke: {rule}',
+  stoke_set: 'Auto-burn: {rule}',
 });

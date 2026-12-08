@@ -636,6 +636,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136639,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "lane/keep-going: the hunt page's Keep going switch (hunt-after-pane.js patchLine, the keep row), its words in the text table (away.js line_keep, done_keep, done_kept) and the company and after-hunt section readers (keepOn, keep and kept)"
       }
     ],
     "town": [
@@ -1934,6 +1942,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "set/v0.3.5 assembled: boot-one-read (boot-read, join-read), presence-batch (residue-put, town-here), frame-slim (glance), party-one-unit modules and the archer/idle hero atlases rebuilt; each lane raised its own ceiling, the merge takes their sum"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837951,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/keep-going: the hunt page's Keep going switch (hunt-after-pane.js patchLine, the keep row), its words in the text table (away.js line_keep, done_keep, done_kept) and the company and after-hunt section readers (keepOn, keep and kept)"
       }
     ]
   }

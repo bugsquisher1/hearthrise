@@ -151,6 +151,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { answered } from './_press.mjs';
 import { judge, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED, guardLines } from './_mutant-verdict.mjs';
 import { SESSION_CONFIG } from '../src/session/config.js';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const { HUNT_INDEX } = await import(pathToFileURL(join(ROOT, 'src/data/hunts.js')).href);
@@ -187,8 +188,10 @@ function fakeAccount(answers) {
   return { acct, calls, rec, cs };
 }
 function fakeRealtime() {
-  const rt = { chats: [], chatUid: null, whisperTo: null, push: null, pushW: null, joinChat: null, joinW: null };
-  rt.chat = (uid, channels, onRow, onJoin) => { rt.chatUid = uid; rt.chats.push(channels.slice()); rt.push = onRow; rt.joinChat = onJoin; return () => {}; };
+  const rt = { chats: [], live: [], chatUid: null, whisperTo: null, push: null, pushW: null, joinChat: null, joinW: null };
+  /* every chat subscription asked (chats) and the ones still held (live: Global and System once, the inbox's lines while a party or a clan) */
+  rt.chat = (uid, channels, onRow, onJoin) => { const sub = channels.slice(); rt.chatUid = uid; rt.chats.push(sub); rt.live.push(sub); rt.push = onRow; rt.joinChat = onJoin; return () => { rt.live = rt.live.filter((x) => x !== sub); }; };
+  rt.listening = () => rt.live.flat().join(',');
   rt.whispers = (uid, onRow, onJoin) => { rt.whisperTo = uid; rt.pushW = onRow; rt.joinW = onJoin; return () => {}; };
   rt.social = (uid, onNudge, onJoin) => { rt.socialUid = uid; rt.nudge = onNudge; rt.joinS = onJoin; return () => { rt.socialLeft = true; }; };
   rt.clan = (uid, onWord) => { rt.clanUid = uid; rt.clanWord = onWord; return () => { rt.clanLeft = true; }; };
@@ -296,8 +299,7 @@ async function pureRules(M) {
     await tick(); await tick();
     const chat = soc.chat;
     if (chat.lines('global').length !== 1) fail('CL-3 the history did not land in Global');
-    const last = rt.chats[rt.chats.length - 1] || [];
-    if (last.join(',') !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(last));
+    if (rt.listening() !== 'global,system') fail('CL-3 listening to ' + JSON.stringify(rt.live));
     if (chat.shows('party') || chat.shows('clan') || chat.shows('local')) fail('CL-3 a Party, Clan or Local tab shows out of a party and a clan');
     const sending = chat.send('global', 'hi [Bronze Sword]', ['bronze_sword']);
     await tick();
@@ -316,7 +318,7 @@ async function pureRules(M) {
     const win = chat.lines('global');
     if (win.length !== 1 || win[0].parts.map((x) => x.text || '[' + x.item + ']').join('') !== 'what the ***** happened [bronze_sword]')
       fail('CL-4 the window after a re-read is not the server lines: ' + JSON.stringify(win.map((x) => x.parts)));
-    if (!chat.shows('party') || !chat.shows('clan') || (rt.chats[rt.chats.length - 1] || []).join(',') !== 'global,system,' + PARTY + ',' + CLAN) fail('CL-3 a party and a clan did not add their channels: ' + JSON.stringify(rt.chats[rt.chats.length - 1]));
+    if (!chat.shows('party') || !chat.shows('clan') || rt.listening() !== 'global,system,' + PARTY + ',' + CLAN) fail('CL-3 a party and a clan did not add their channels: ' + JSON.stringify(rt.live));
     // UN-1
     chat.view('global', true);
     rt.push(row({ body: 'seen' }));
@@ -902,6 +904,53 @@ async function pureRules(M) {
     const st = { read: true, loading: true, pending: false, words: 0, readAt: 0 };
     if (W.rosterDue(st, 1, 10 ** 9)) fail('CN-3 a read is due while one is in flight');
   }
+  // SNAP-1 (1183-boot-one-read.sql; 2026-12-07 hunt-wire: a reload read whispers, chat, the offers and the friends twice, once at start
+  // and again at each topic's join): the social topics join FIRST, then the page's start read carries the snapshot; the social side starts
+  // on it with no read of its own, a join that landed before the read left asks nothing, a join while it was out asks once it is in, a
+  // later join asks at once. The gate alone: held drops, reading owes once, open pays and goes live.
+  {
+    const g = new M.store.JoinGate();
+    let n = 0;
+    const w = g.wrap(() => { n++; });
+    g.hold(); w(); g.reading(); w(); w();
+    if (n !== 0) fail('SNAP-1 a join before the read left, or while it was out, asked at once (' + n + ')');
+    g.open();
+    if (n !== 1) fail('SNAP-1 the joins while the read was out were asked ' + n + ' times once it was in (want once)');
+    w();
+    if (n !== 2) fail('SNAP-1 a join after the read did not ask');
+    const answers = { hr_chat_recent: { ok: true, party: null, clan: null, lines: [] }, hr_whispers_recent: { ok: true, lines: [] } };
+    const { acct, calls, cs } = fakeAccount(answers);
+    acct.characters = () => [cs];
+    const snap = { poll: { ok: true, me: UID, friends: [], incoming: [], outgoing: [], blocks: [], online: 7, online_players: 5,
+        online_by: { hunting: 3, tower: 0, gathering: 0, crafting: 0, training: 1, hearth: 0, town: 3 } },
+      chat: { ok: true, party: null, clan: null, lines: [row({ body: 'from the start read' })] },
+      whispers: { ok: true, lines: [row({ channel: undefined, to_id: UID, to_name: 'Me', body: 'a whisper from the start read' })] },
+      offers: { ok: true, for_you: [], for_you_total: 0, yours: [] } };
+    acct.takeBootSocial = (slot) => (slot === 0 ? { parts: snap, slots: [0] } : null);
+    const later = [];
+    const rt = fakeRealtime();
+    const soc = new M.store.SocialSession({ account: acct, realtime: rt, timers: { setTimer: () => 1, clearTimer: () => {}, later: (fn) => later.push(fn) } });
+    soc.prejoin();
+    if (typeof rt.joinChat !== 'function' || typeof rt.joinW !== 'function' || typeof rt.joinS !== 'function') fail('SNAP-1 the topics were not joined before the start read');
+    else {
+      rt.joinChat(); rt.joinW(); rt.joinS();   // landed before the read left
+      soc.reading();
+      soc.start();
+      await tick(); await tick();
+      later.splice(0).forEach((fn) => fn());
+      await tick(); await tick();
+      const reads = () => calls.map((c) => c.name).filter((x) => /^hr_(chat_recent|whispers_recent|social_poll|social_state|offer_view)$/.test(x));
+      if (reads().length) fail('SNAP-1 the social side read again over the start read: ' + reads().join());
+      if (!soc.chat.lines('global').some((l) => l.parts.map((p) => p.text || '').join('') === 'from the start read')) fail('SNAP-1 the start read\'s chat did not land');
+      if (!soc.whispers.conversations().length) fail('SNAP-1 the start read\'s whisper did not open its conversation');
+      if (soc.online.count !== 5) fail('SNAP-1 the start read\'s count did not land: ' + soc.online.count);
+      /* a join after it: its catch-up, once */
+      rt.joinChat();
+      later.splice(0).forEach((fn) => fn());
+      await tick(); await tick();
+      if (reads().join() !== 'hr_chat_recent') fail('SNAP-1 a join after the start read asked ' + JSON.stringify(reads()) + ' (want its one catch-up)');
+    }
+  }
   return fails;
 }
 
@@ -945,6 +994,8 @@ async function stub(page, s) {
     const kept = () => ({ client_state: Object.assign({}, FIXTURE.client_state, s.residue) });
     if (name === 'hr_put_client_states') { s.residue = Object.assign({}, s.residue, ...Object.values(body.p_puts || {})); return json({ ok: true }); }
     const now = () => (s.town ? inTown(env(s.seats)) : env(s.seats));
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(JSON.parse(r.request().postData() || '{}'), (slot) => ((body) => Object.assign(now(), kept(), { version: ++s.version }))({ p_slot: slot })));
     if (name === 'hr_load') return json(Object.assign(now(), kept(), { version: ++s.version }));
     if (name === 'hr-accrue') return json(Object.assign({ accrued: true }, now(), kept(), { version: ++s.version }));
     if (name === 'hr_chat_recent') return json({ ok: true, party: null, clan: CLAN, lines: s.recent || [row({ body: 'welcome back', created_at: '2026-10-18T08:00:00Z' })] });
@@ -1837,6 +1888,13 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
 
 /* ── THE MUTANTS: each must turn at least one rule red. ── */
 const PURE_MUTANTS = [
+  /* SNAP-1 (1183-boot-one-read.sql): the social side on the page's start read, and the gate of its joins' catch-ups */
+  ['[SNAP-1] the social side reads its own over the start read', 'src/social/social-session.js',
+    "const boot = view !== null && typeof this._account.takeBootSocial === 'function' ? this._account.takeBootSocial(view) : null;", 'const boot = null;'],
+  ['[SNAP-1] a join before the start read left asks its catch-up', 'src/social/social-session.js', "if (this._phase === 'held') return; ", ''],
+  ['[SNAP-1] a join while the read was out is never asked', 'src/social/social-session.js', "if (this._phase === 'reading') { this._owed.add(fn); return; }", "if (this._phase === 'reading') return;"],
+  ['[SNAP-1] the topics are not joined before the start read', 'src/social/social-session.js', '    this._gate.hold();\n    this._subscribe();\n  }', '    this._gate.hold();\n  }'],
+  ['[SNAP-1] the start read\'s chat is read again', 'src/social/chat-store.js', 'const ans = snap ? { ok: true, body: snap } : await', 'const ans = await'],
   /* WR-1 (QA pass 10 F1: a read whisper was unread again on every reload) */
   ['[WR-1] a read whisper marks nothing', 'src/social/whispers.js', '    if (c) this._markRead(c);\n', ''],
   ['[WR-1] a closed tab marks nothing', 'src/social/whispers.js', '    c.unread = 0;\n    this._markRead(c);\n', '    c.unread = 0;\n'],
@@ -1895,11 +1953,11 @@ const PURE_MUTANTS = [
   ['the inbox is a shared party topic', 'src/social/realtime.js', "if (typeof uid === 'string' && UUID.test(uid)) leaves.push(onInbox(uid, 'line', onRow, joined));\n          continue;",
     "const ch = join('chat:' + c, { line: (m) => onRow(lineOf(m)) }, joined); leaves.push(() => leave(ch));\n          continue;"],
   ['a rejoin tells nobody', 'src/social/realtime.js', "ch.subscribe((status) => { if (status === 'SUBSCRIBED') onJoin(); });", 'ch.subscribe(() => {});'],
-  ['a reconnect never catches up', 'src/social/chat-store.js', '      () => this._catchUpSoon());', '      () => {});'],
+  ['a reconnect never catches up', 'src/social/chat-store.js', '    this._caught = () => this._catchUpSoon();\n', '    this._caught = () => {};\n'],
   ['every join reads the history', 'src/social/chat-store.js', '    if (this._catch.soon) return;\n', ''],
   ['the catch-up replaces what is shown', 'src/social/chat-store.js', "        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)",
     "        for (const tab of SERVER_TABS) { for (const l of this.lines(tab)) this._ids.delete(l.id); this._lines.set(tab, []); }\n        for (const row of b.lines) if (this._take(row, true)) any = true;\n        if (any) { for (const tab of SERVER_TABS)"],
-  ['a whisper rejoin never catches up', 'src/social/whispers.js', ", () => this._catchUp());", ');'],
+  ['a whisper rejoin never catches up', 'src/social/whispers.js', '    const caught = () => this._catchUp();\n', '    const caught = () => {};\n'],
   ['a blocked player\'s public line is shown', 'src/social/chat-store.js', '    if (live && l.fromId && this._blocked(l.fromId)) return false;\n', ''],
   ['a failed online ask keeps the last count', 'src/social/players-online.js', 'const n = r ? r.n : null, lines = r ? r.by : null;', 'const n = r ? r.n : this.count, lines = r ? r.by : this.by;'],
   ['a refused poll keeps showing the count', 'src/social/social-session.js', 'return this.online.take(read ? ans.body : null);', 'return read ? this.online.take(ans.body) : null;'],
@@ -1923,7 +1981,7 @@ const PURE_MUTANTS = [
   ['the ground opens a menu', 'src/shell/menu-providers.js', "    if (MONSTERS[mon]) return { kind: 'monster', id: mon, title: monsterName(mon) };", "    return { kind: 'monster', id: mon, title: String(mon) };"],
   /* FR-NUDGE (1091-social-nudge.sql; audit 2026-11-29 P-09): the bug itself (an ask waits for the poll), then each half of the read */
   ['a friend\'s ask waits for the poll: the inbox nudge is unheard (FR-NUDGE, P-09)', 'src/social/social-session.js',
-    "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, () => this._nudged(), () => this._nudged());\n", ''],
+    "    if (this._rt && typeof this._rt.social === 'function' && typeof uid === 'string') this._offNudge = this._rt.social(uid, nudged, this._gate.wrap(nudged));\n", ''],
   ['the inbox drops the clan word (CN-1)', 'src/social/realtime.js', 'if (w) for (const fn of Array.from(box.clan)) fn(w);', ''],
   ['a removal leaves the Clan tab standing (CN-2)', 'src/social/social-session.js', "    if (w.kind === 'removed') this.chat.refresh();\n", ''],
   ['a clan word is counted by nobody (CN-3)', 'src/social/social-session.js', '    this.clanWords += 1;\n', ''],

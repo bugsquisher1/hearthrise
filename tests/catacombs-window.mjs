@@ -51,6 +51,7 @@ import { readFile, mkdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { ROOT, serve, SDK_STUB } from './_client-harness.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const BASE_ENV = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -113,13 +114,16 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load' || name === 'hr-accrue') {
+    const loadEnv = () => {
       const env = Object.assign(clone(s.env), { version: ++s.version, ok: true, hunt_server_now_ms: Date.now(), client_state: clone(s.residue) });
       env.tower = clone(s.tower);
       if (s.catacomb) env.catacomb = clone(s.catacomb); else delete env.catacomb;
       env.entry_gates = { tower: { need: 10, level: 25, ok: true, short: [] }, calls: {} };
-      return json(env);
-    }
+      return env;
+    };
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, () => loadEnv()));
+    if (name === 'hr_load' || name === 'hr-accrue') return json(loadEnv());
     if (name === 'hr_put_client_states') { for (const p of Object.values(body.p_puts || {})) Object.assign(s.residue, p); return json({ ok: true }); }
     if (/^hr_(tower|chest|catacomb)_/.test(name)) return json(s.answer ? s.answer(name, body) : { ok: true });
     return json({ ok: true });

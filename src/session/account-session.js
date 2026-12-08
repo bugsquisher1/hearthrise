@@ -12,10 +12,11 @@
 // "current player" — switching it touches no CharacterSession, so the others
 // keep their records, topics and timers and keep playing on the server.
 //
-//   roster()      which slots this account owns and which hold a character
-//                 (its name and combat level), read from the server (hr_load
-//                 per owned slot; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
-//                 did not answer for is `unknown`: never empty, what it last said of it stands, and it is asked again by itself
+//   roster(open)  which slots this account owns and which hold a character
+//                 (its name and combat level), read from the server in ONE read (hr_boot: every owned slot whole,
+//                 1183-boot-one-read.sql; `hero_slots`: all four, every account's from its first second, 1036). A slot the server
+//                 did not answer for is `unknown`: never empty, what it last said of it stands, and it is asked again by itself.
+//                 `open`: a reload's heroes join their topics first, then the read (join-read.js); a page shown again likewise (page-away.js back)
 //   notOpen()     the roster's heroes this tab has not open (the character strip
 //                 lists them as one-press opens, so no hero seems missing after a
 //                 reload that reopened only the tab's own: Andy 2026-11-09)
@@ -65,8 +66,10 @@ import { SCENE_MAPS } from '../data/world/maps/index.js';
 import { PartyPeers } from './party-peers.js';
 import { createIntentLedger } from './intent-ledger.js';
 import { purseOf, newerPurse, storageOf } from './item-sections.js';
-import { backOnline } from './page-away.js';
-import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf, saidOf } from './roster-read.js';
+import { backOnline, back } from './page-away.js';
+import { AskAgain, FIRST_READ_TRIES, ownedSlots, rowOf } from './roster-read.js';
+import { bootOf } from './boot-read.js';
+import { startRead, dropPre, adopt, seed } from './join-read.js';
 import { lastClimbOf } from './tower-sections.js';
 import { AccountCoach } from './account-coach.js';
 import { heardNews } from './tab-bus.js';
@@ -79,6 +82,7 @@ const SHARED_KINDS = new Set(['farm']);   // 'bank' (the depot) is read through 
    few hundred ms; past this the login is forgotten anyway and the server's own 75 s window ends the presence. A wait on
    this page only, no rule of the game, so it is not a SESSION_CONFIG knob (the hunt catalogue is generated from those). */
 const SIGN_OUT_LEAVE_MS = 2500;
+
 
 /** This tab's session id: made once per tab, kept across a reload, new for a new tab. */
 export function tabSessionId(tab, cfg = SESSION_CONFIG, make) {
@@ -156,7 +160,9 @@ export class AccountSession {
     this.closedGame = false;
     this._limit = null;
     this._roster = null;
-    this._rosterReads = new Map();   // slot -> the roster's own hr_load answer, until that hero opens (_open)
+    this._rosterReads = new Map();   // slot -> the roster's own answer for it (hr_boot), until that hero opens (_open)
+    this._pre = new Map();           // slot -> its push topic joined before the start read, until that hero opens on it (join-read.js)
+    this._bootSocial = null;         // the start read's social snapshot, until the social side starts on it (takeBootSocial)
     /* WHAT THE COACH HAS TAUGHT is the account's (1039-account-coach.sql): one store, every open hero reads it and repaints on it. */
     this.coach = new AccountCoach(o.server || null);
     this.coach.subscribe(() => { for (const cs of this._chars.values()) cs._emit('coach'); });
@@ -199,6 +205,7 @@ export class AccountSession {
   }
   _setAway(on) {
     this._away = on;
+    if (!on) { back(this, (cs) => cs === this._chars.get(this.viewed) && huntOpenIn(cs.read('hunt'))); if (this.social) this.social.setAway(false); return; }
     for (const cs of this._chars.values()) cs.setAway(on);
     if (this.social) this.social.setAway(on);
     /* the town bodies stay (playing is standing in town, Tyler 10-19), held by the server between slower keepalives */
@@ -341,31 +348,36 @@ export class AccountSession {
   /** [{ slot, exists, unnamed, unknown?, name, level }] for every slot this account owns. `unnamed`: the server
       holds a character there that may not enter the world until it is named (hr_load needs_name). `unknown`: the server did not
       answer for it, so the row is what it last said (QA pass 13 P1: a failed read drew a Level 12 hero as "Empty slot").
-      Slot 0's read names the owned slots; the others are then read AT ONCE, so the screen waits two
-      round trips whatever the hero count (one after another, four heroes cost four: 1.19 s on 10-23). */
-  async roster() {
-    const first = await this.server.rpc('hr_load', { p_slot: 0 });
-    this._noteClosed(first);
-    if (first.closed) return [];
-    if (!saidOf(first)) {
+      ONE READ (hr_boot, 1183-boot-one-read.sql): every owned slot at once, whatever the hero count. `open` ({ slots, view }: a reload's
+      heroes) makes it the page's start read: their topics join first, and it is their push base and the social snapshot (join-read.js). */
+  async roster(open) {
+    const { ans, joined, view } = await startRead(this, open);
+    this._noteClosed(ans);
+    if (ans.closed) return [];
+    const boot = bootOf(ans, this.config);
+    if (!boot) {
       this._rosterAgain();
-      return (this._roster || [{ slot: 0 }]).map((r) => rowOf(r.slot, first, r));
+      return (this._roster || [{ slot: 0 }]).map((r) => rowOf(r.slot, ans, r));
     }
-    const stated = accountLimitOf((k) => (first.ok && first.body ? first.body[k] : undefined));
+    const stated = accountLimitOf((k) => (k === 'account' ? boot.account : undefined));
     if (stated !== null) this._limit = stated;
-    const owned = ownedSlots(first.ok && first.body ? first.body.hero_slots : null, this.config);
-    const answers = await Promise.all(owned.map((slot) => (slot === 0 ? first : this.server.rpc('hr_load', { p_slot: slot }))));
-    this._rosterReads = new Map(owned.map((slot, i) => [slot, { ans: answers[i], at: this._nowMs() }]));
-    const rows = owned.map((slot, i) => {
-      const ans = answers[i];
-      this._noteClosed(ans);
-      return rowOf(slot, ans, (this._roster || []).find((r) => r.slot === slot));
-    });
+    const owned = ownedSlots(boot.heroSlots, this.config);
+    const at = this._nowMs();
+    this._rosterReads = new Map(owned.map((slot) => [slot, { ans: boot.answerOf(slot), at, seeded: boot.seeded.has(slot), first: joined.includes(slot) }]));
+    const rows = owned.map((slot) => rowOf(slot, boot.answerOf(slot), (this._roster || []).find((r) => r.slot === slot)));
     this._roster = rows;
     if (rows.some((r) => r.unknown)) this._rosterAgain(); else this._askAgain = 0;
-    this.coach.load();   // what the coach has taught this account, read once a login (account-coach.js)
+    if (boot.social && view !== null) this._bootSocial = { slot: view, at, parts: boot.social, slots: joined };   // takeBootSocial, once
+    if (!(boot.social && this.coach.take(boot.social.coach))) this.coach.load();   // the coach, read once a login (account-coach.js)
     this._emit('roster');   // the strip's not-open heroes are read from it (notOpen)
     return rows;
+  }
+
+  /** The start read's social snapshot for `slot` (SocialSession.start), once, while fresh: { parts, slots: the heroes it stamped }, or null. */
+  takeBootSocial(slot) {
+    const s = this._bootSocial;
+    this._bootSocial = null;
+    return s && s.slot === slot && this._nowMs() - s.at <= this.config.rosterReadFreshMs ? { parts: s.parts, slots: s.slots } : null;
   }
 
   /* One more roster read, backed off, or at once when the server is reached again; its 'roster' redraws whoever waits on it. */
@@ -460,16 +472,19 @@ export class AccountSession {
        holds a newer version or the answer was already wholeFreshMs old (its age goes with it: character-session.js _helloOnce). */
     const read = this._rosterReads.get(slot);
     this._rosterReads.delete(slot);
+    const pre = this._pre.get(slot) || null; this._pre.delete(slot);   // ...and its topic, joined before that read (join-read.js)
     const age = read ? this._nowMs() - read.at : Infinity;
     await cs.load(read && read.ans.ok && age <= this.config.rosterReadFreshMs ? agedBy(read.ans.body, age) : null, age);
     for (let n = 0; n < FIRST_READ_TRIES && cs.status === 'error' && !this._ending; n++) { await this._again.wait(n); await cs.load(); }
     if (cs.status !== 'ready') {
       const reason = cs.status;
+      if (pre) { try { pre.leave(); } catch (e) { /* already gone */ } }
       this.close(slot);
       return { ok: false, reason };
     }
+    if (read && read.seeded) seed(cs, read.ans.body);   // that read is its push base: the server's own object, never the aged copy
     cs.setAway(this._away);   // opened in a page that is away (a reload behind another tab): it joins when the page is shown
-    cs.connect();
+    if (pre && !this._away) adopt(cs, pre, !!(read && read.first)); /* joined before that read left: it asks nothing */ else { if (pre) { try { pre.leave(); } catch (e) { /* gone */ } } cs.connect(); }
     /* Playing = standing in town for everyone (Tyler 2026-10-19), viewed or not: a body from the
        moment it opens (a reload or login too), on the stand the SERVER gives it (its activity's
        station, else the town's idle place; 2027-01-28-town-stands.sql), while it is not hunting. */
@@ -563,6 +578,7 @@ export class AccountSession {
   async signOut() {
     this._ending = true;   // the closes below are not what this tab had open; auth.signOut removes the record
     this._again.wake();   // nothing waits on a server this login asks no more
+    for (const [slot, pre] of Array.from(this._pre)) dropPre(this, slot, pre);   // topics joined for heroes that never opened
     if (this._bus) { this._bus.close(); this._bus = null; }
     if (this._awayTimer !== null) { (this._timers.clearTimer || ((t) => clearTimeout(t)))(this._awayTimer); this._awayTimer = null; }
     /* the social side first: its chat re-reads for whichever hero is shown, and nothing is shown while every hero closes */

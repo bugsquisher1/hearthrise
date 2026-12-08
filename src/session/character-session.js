@@ -10,8 +10,8 @@
 //
 //   load() / resync()  hr_load(p_slot) — the full read; REPLACES the record; single-flight, bounded (read-gate.js)
 //   connect()          subscribe to the push topic; on every join one `hello` (hr-accrue {slot}) re-reads the whole state (hunting:
-//                      the hunt re-read does), so a gap is closed; a frame is the whole character at a
-//                      commit (envelope.js E2): it replaces the record like a load, never asks the engine
+//                      the hunt re-read does), so a gap is closed, unless the join came before the read (join-read.js); a frame is the
+//                      whole character at a commit (envelope.js E2): it replaces the record like a load, never asks the engine
 //   setResidue(f, v)   a display preference: the residue changes at once; the ACCOUNT's writer puts every hero's in one
 //                      hr_put_client_states a burst (residue-put.js; a session made alone has a writer of its own)
 //   setHuntOptions(p, o) the hunt settings INTENT (hr_action_set_options); the new settings arrive only in the re-read
@@ -55,6 +55,7 @@ import { pageAway, backHello } from './page-away.js';
 import { askBody, slimFloor, confirmedAnswer, takeSlim } from './hunt-ask.js';
 import { SERVER_ONLY_EVENTS } from '../core/hunt/events.js';
 import { observeSessions, announceSession } from './session-observers.js';
+import { frameWaits, joinedFor, dropJoin, askWholeFrame } from './join-read.js';
 
 export const FRAME_EVENT = 'frame';
 
@@ -98,7 +99,8 @@ export class CharacterSession {
     this._leaveAsk = null; this._asking = null; this._confirming = false; this._wholeAt = -1; this._wholeMs = -Infinity; this._fed = false;   // the hello in flight (a confirm?); the version known whole and when the server gave it (display clock); re-read last armed by a frame
     this._pending = {}; this._sent = {};   // residue to put; put and not yet seen back (residue.js unconfirmedResidue)
     this._closed = false; this._viewed = o.viewed !== false; this._away = false;   // shown (AccountSession.view): only it streams live (setViewed); away: setAway
-    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity;   // the push's last whole envelope (a delta's base), the last whole-frame ask
+    this.lastVerdict = null; this._chain = null; this._rebasedAt = -Infinity; this._seededV = null;   // the push's last whole envelope (a delta's base), the last whole-frame ask, the seeded read's version (join-read.js)
+    this._held = null; this._joining = null; this._joinLanded = false;   // join-read.js: frames held for the account's read, a join it waits on
     this._now =o.now || (() => (globalThis.performance ? globalThis.performance.now() : Date.now()));
     /* THE RESIDUE LEAVES THROUGH THE ACCOUNT'S ONE WRITER (residue-put.js): every hero's patch of a burst in one put */
     this._residue = o.residue || new ResiduePut({ server: o.server, setTimer: this._setTimer, clearTimer: this._clearTimer, now: () => this._now() });
@@ -188,8 +190,8 @@ export class CharacterSession {
     if (this._viewed) backHello(this);
   }
 
-  /** The page went away, or came back (AccountSession.setPageHidden; page-away.js). */
-  setAway(on) { pageAway(this, on === true); }
+  /** The page went away, or came back (AccountSession.setPageHidden; page-away.js; `batched`: the account reads it, page-away.js back). */
+  setAway(on, batched) { return pageAway(this, on === true, batched === true); }
 
   /** A PENDING LEAVE's server instant (ms): leave_at, else the leave's own answer (hunt-leave.js), or null. */
   leaveAt() { return this._huntOpen() ? pendingLeaveAt(this.read('hunt'), this._leaveAsk) : null; }
@@ -516,6 +518,7 @@ export class CharacterSession {
       the engine (the account's accrue budget is shared): a version gap is closed by the frame itself. */
   onFrame(msg) {
     if (this._closed) return false;
+    if (frameWaits(this, msg)) return false;   // the account's read is out, or it was framed before the seeded read (join-read.js)
     /* A DELTA is whole only on the push's own last copy (envelope.js E8); on no copy it changes nothing and asks for a whole frame. */
     const whole = msg && msg.t === 'delta' ? frameOfDelta(this._chain, msg) : msg;
     if (whole === null) { this.lastVerdict = 'no_base'; this._rebase(); return false; }
@@ -525,12 +528,7 @@ export class CharacterSession {
     return f.env !== null && this._take(f.env, FRAME_EVENT);
   }
 
-  /** Ask the server to push this hero's next frame whole (hr_frame_rebase), at most once a frameRebaseMs. Nothing waits on it. */
-  _rebase() {
-    if (this._closed || !this._server.rpc || this._now() - this._rebasedAt < SESSION_CONFIG.frameRebaseMs) return;
-    this._rebasedAt = this._now();
-    Promise.resolve().then(() => this._server.rpc('hr_frame_rebase', { p_slot: this.slot })).catch(() => { /* the next delta asks again */ });
-  }
+  _rebase() { askWholeFrame(this); }   // hr_frame_rebase, at most once a frameRebaseMs; nothing waits on it (join-read.js)
 
   /** Join the character's push topic (and re-join after a drop, with backoff). */
   connect() {
@@ -552,6 +550,7 @@ export class CharacterSession {
 
   _onChannel(st) {
     if (this._closed) return;
+    if (joinedFor(this, st)) return;   // a join the account waits on (page-away.js back): its one read is this hero's catch-up
     if (st === 'SUBSCRIBED') this._rebase();   // a join: the server's last frame on the topic may be one this tab never saw
     if (st === 'SUBSCRIBED') { this._attempt = 0; if (!this._huntOpen()) this.hello(); return; }   // hunting: the armed re-read restates
     if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT' || st === 'CLOSED') {
@@ -587,6 +586,7 @@ export class CharacterSession {
   close() {
     if (this._closed) return;
     this._closed = true;
+    dropJoin(this);
     this._dropChannel();
     if (this._retry) { this._clearTimer(this._retry); this._retry = null; }
     this._offResidue();

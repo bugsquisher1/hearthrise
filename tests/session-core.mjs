@@ -68,7 +68,12 @@
 //   ACC-1  at most the server's concurrent limit open (within the tab's ceiling); close frees a place
 //   ACC-4  the limit is the SERVER's (account.max_concurrent): a smaller one holds, an unstated one
 //          allows one character, a larger one is capped by the tab's ceiling
-//   AWAY-TAB a glance at another tab changes nothing; hidden past awayAfterMs a page asks and hears nothing; shown again, ONE catch-up per hero
+//   AWAY-TAB a glance at another tab changes nothing; hidden past awayAfterMs a page asks and hears nothing; shown again, a viewed hunter
+//          its own settle, every other hero its topic joined FIRST, then ONE hr_boot for them all (1183-boot-one-read.sql)
+//   BOOT-ONE a reload joins its heroes' topics FIRST, then ONE hr_boot: each opens on its answer, its join asks nothing, the answer is
+//          its push base (a delta on it applies), a frame from before it is no news, frames before the open go in after
+//   OPEN-ORDER the social side starts after a hero's 'opened' is told (its own poll stamps that hero; no stamp-on-open poll after it)
+//   START-ENV a party's Start answers with the own heroes it moved (`envelopes`): taken, ONE round trip, nothing read after
 //   VIEW-2 switching the viewed character asks the newly viewed one ONE settle and nothing else: statuses,
 //          topics, listeners and every other character's calls are exactly as before
 //   VIEW-3 only the viewed character streams live (CLAUDE.md §6): in a four-hero party hunt the viewed one asks
@@ -77,8 +82,8 @@
 //   ACC-2  the roster is the server's owned slots (hero_slots), bounded; a slot whose
 //          character has no name (hr_load needs_name) reads as unnamed, not as a hero;
 //          create is ONE hr_create_hero with the name, the four colours and an idem key
-//   ACC-6  the roster reads every other owned slot AT ONCE after slot 0's answer (two round trips for
-//          four heroes), and the account's other heroes open at once after Play, within the limit
+//   ACC-6  the roster is ONE read (hr_boot: every owned slot), and the account's other heroes open at once after Play, within
+//          the limit
 //   QUOTE-1 a priced press the server refused (quote_changed, the bar already full) re-reads the hero before it resolves: the quote
 //          shown is the server's, for every verb that sends a quoted price; an answer that is no refusal reads nothing
 //   REFUSE-A20 (the full-game sweep's A20, two tabs) a refused ask of the hero's own leaves no stale screen: the engine's refusal
@@ -158,6 +163,7 @@ import { tmpdir } from 'node:os';
 import { Worker, isMainThread, workerData, parentPort } from 'node:worker_threads';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { harnessFail, judge, report, exitOf, cleanControl } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -177,6 +183,8 @@ async function load(base) {
     CFG: await import(u('src/session/config.js')),
     TP: await import(u('src/session/town-poll.js')),
     PS: await import(u('src/session/party-sections.js')),
+    PI: await import(u('src/session/party-intents.js')),
+    OV: await import(u('src/session/offer-view.js')),
     I: await import(u('src/session/item-sections.js')),
     FI: await import(u('src/session/farm-intents.js')),
     FS: await import(u('src/session/farm-sections.js')),
@@ -220,6 +228,8 @@ function fakeServer(bySlot, o = {}) {
       calls.push([name, args]);
       if (o.closed) return { ok: false, status: 403, body: { code: 'hr_closed' }, closed: true };
       if (name === 'hr_load') return answer(bySlot[args.p_slot] || { ok: false, error: 'no_character' });
+      /* the start read: ONE request, each hero it answers logged as that hero's read ('hr_boot:read') */
+      if (name === 'hr_boot') return answer(bootAnswer(args, (s) => { calls.push(['hr_boot:read', { p_slot: s }]); return bySlot[s] || { ok: false, error: 'no_character' }; }, o.boot));
       if (name === 'hr_put_client_states') return answer(o.putAnswer ? o.putAnswer(args) : { ok: true });
       if (name === 'hr_create_hero') return answer(args.p_name === 'Taken' ? { ok: false, error: 'name_taken' } : { ok: true, slot: args.p_slot, name: args.p_name, created: true });
       return answer({ ok: false, error: 'unknown' });
@@ -395,7 +405,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -1023,9 +1033,12 @@ async function rules(M) {
       const ver = { 0: 7, 1: 3 }, calls = [], hub = fakeHub();
       const srv = {
         rpc: async (name, a) => {
+          const body = (s) => env(ver[s], s === 0 ? { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 } } : { name: 'Bram' });
+          /* the roster's one read (hr_boot) reads every hero once: counted as each hero's read */
+          if (name === 'hr_boot') return { ok: true, status: 200, closed: false, body: bootAnswer(a, (s) => { calls.push('hr_load:' + s); return body(s); }) };
           if (name !== 'hr_load') return { ok: true, status: 200, body: { ok: true }, closed: false };
           calls.push('hr_load:' + a.p_slot);
-          return { ok: true, status: 200, closed: false, body: env(ver[a.p_slot], a.p_slot === 0 ? { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 } } : { name: 'Bram' }) };
+          return { ok: true, status: 200, closed: false, body: body(a.p_slot) };
         },
         accrue: async (b) => { calls.push('accrue:' + b.slot); return { ok: true, status: 200, closed: false, body: { ok: true, accrued: false, reason: 'no_activity', version: ver[b.slot], now: new Date(now).toISOString() } }; },
       };
@@ -1838,7 +1851,8 @@ async function rules(M) {
     const ver = [10, 20];
     const envOf = (s) => env(ver[s], { account: { max_concurrent: 4 }, hunt: { session_id: 'h' + s, hunt_id: 'mill_cellar', ended: false } });
     const srv = {
-      rpc: async (name, args) => { calls.push({ at: clock.t, name, slot: args && args.p_slot });
+      rpc: async (name, args) => { calls.push({ at: clock.t, name, slot: args && (name === 'hr_boot' ? (args.p_slots || []).join('+') : args.p_slot) });
+        if (name === 'hr_boot') return { ok: true, status: 200, body: bootAnswer(args, envOf), closed: false };
         return name === 'hr_load' ? { ok: true, status: 200, body: envOf(args.p_slot), closed: false } : { ok: true, status: 200, body: { ok: true }, closed: false }; },
       accrue: async (b) => { calls.push({ at: clock.t, name: 'accrue', slot: b.slot }); return { ok: true, status: 200, body: Object.assign({ accrued: true }, envOf(b.slot)), closed: false }; },
     };
@@ -1851,7 +1865,7 @@ async function rules(M) {
     await run(60000);
     const topicsUp = hub.topics.size;
     if (topicsUp !== 2) return 'two heroes hold ' + topicsUp + ' push topics';
-    const engineOrRead = (a, b) => calls.filter((c) => c.at >= a && c.at < b && (c.name === 'accrue' || c.name === 'hr_load'));
+    const engineOrRead = (a, b) => calls.filter((c) => c.at >= a && c.at < b && (c.name === 'accrue' || c.name === 'hr_load' || c.name === 'hr_boot' || c.name === 'hr_frame_rebase'));
     /* a glance: hidden under awayAfterMs, nothing changes and nothing extra is asked */
     const AWAY = CFG.SESSION_CONFIG.awayAfterMs;
     let at = clock.t;
@@ -1872,13 +1886,17 @@ async function rules(M) {
     await run(from + 5 * 60000);
     const asked = engineOrRead(from, clock.t);
     if (asked.length) return 'a page away asked ' + asked.length + ' times in 5 minutes: ' + JSON.stringify(asked.slice(0, 4).map((c) => c.slot + ':' + c.name));
-    /* back: ONE settle of the viewed hero, ONE plain read of the other, both channels, and the server's versions replace what the page held */
+    /* back: ONE settle of the viewed hero (its own catch-up), and the other's topic joined FIRST, then ONE read of it (hr_boot, its push base:
+       no hr_load, no rebase; 1183-boot-one-read.sql); both channels, and the server's versions replace what the page held */
     ver[0] += 7; ver[1] += 7;
     const back = clock.t;
     acc.setPageHidden(false);
     await settle();
+    if (engineOrRead(back, back + 1).some((c) => c.name === 'hr_boot')) return 'back, the read left before the topic of the hero it reads joined';
+    for (const s of [0, 1]) { const tp = hub.topics.get(C.frameTopic(UID, s)); if (tp) tp.onStatus('SUBSCRIBED'); }
+    await settle();
     const first = engineOrRead(back, back + 1).map((c) => c.slot + ':' + c.name).sort().join();
-    if (first !== '0:accrue,1:hr_load') return 'the page came back asking ' + first + ' (one settle of the viewed hero, one read of the other)';
+    if (first !== '0:accrue,0:hr_frame_rebase,1:hr_boot') return 'the page came back asking ' + first + ' (the viewed hunter: one settle and its join\'s rebase; the other: ONE hr_boot after its join)';
     if (hub.topics.size !== 2) return 'back, the page holds ' + hub.topics.size + ' push topics';
     for (const s of [0, 1]) if (acc.character(s).record.version !== ver[s]) return 'back, hero ' + s + ' shows version ' + acc.character(s).record.version + ', the server ' + ver[s];
     /* ...and the re-reads run again */
@@ -1901,6 +1919,111 @@ async function rules(M) {
 
     acc.setPageHidden(false);
     return true;
+  });
+  /* BOOT-ONE (2026-12-07 hunt-wire: a reload into town was 17 requests in 5 serial levels, every hero read by hr_load and then asked
+     a hello and a rebase at its join; 1183-boot-one-read.sql). A reload's heroes have their push topics joined FIRST, then ONE hr_boot
+     names the joined ones; each opens on its answer with no read of its own and its join asks NOTHING (no hello, no rebase); that answer is
+     its push base (a delta on it applies, no whole frame), a frame framed before it is no news and never the base, and a frame that came
+     before the hero opened goes in after, in order. A topic that has not joined by joinWaitMs is left out of the read (unseeded) and its
+     join, when it lands, asks as any join does. */
+  await t('BOOT-ONE', async () => {
+    let now = 1000;
+    const due = [];
+    const tm = { setTimer: (fn, ms) => { due.push({ fn, at: now + ms }); return due.length; }, clearTimer: () => {}, now: () => now };
+    const fire = () => { for (const x of due.splice(0)) if (x.at <= now) x.fn(); else due.push(x); };
+    const tick = async () => { for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); };
+    const bySlot = { 0: env(7, { hero_slots: [0, 1, 2], name: 'Ada', account: { max_concurrent: 4 } }), 1: env(3, { name: 'Bram' }), 2: env(5, { name: 'Cora' }) };
+    const OFFERS = { ok: true, for_you: [], for_you_total: 0, yours: [] };
+    const srv = fakeServer(bySlot, { boot: { social: { offers: OFFERS } } });
+    const hub = fakeHub();
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: srv, tab: memStore(), channel: hub.channel, timers: tm });
+    const topic = (s) => C.frameTopic(UID, s);
+    const ro = acc.roster({ slots: [0, 1, 2], view: 0 });
+    await tick();
+    if (srv.calls.some((c) => c[0] === 'hr_boot')) return 'the start read left before the heroes\' topics joined';
+    if (![0, 1, 2].every((s) => hub.topics.has(topic(s)))) return 'the topics were not joined first: ' + JSON.stringify([...hub.topics.keys()]);
+    hub.topics.get(topic(0)).onStatus('SUBSCRIBED');
+    hub.topics.get(topic(1)).onStatus('SUBSCRIBED');
+    /* framed BEFORE the read (its version is the read's): no news later, and never the push base */
+    hub.send(topic(1), sframe(3, { name: 'Bram', state: { gold: 99 } }));
+    await tick();
+    now += CFG.SESSION_CONFIG.joinWaitMs; fire(); await tick();   // hero 2's topic is slow: not waited for past joinWaitMs
+    const rows = await ro;
+    const boots = srv.calls.filter((c) => c[0] === 'hr_boot');
+    if (boots.length !== 1 || JSON.stringify(boots[0][1].p_slots) !== '[0,1]' || boots[0][1].p_view !== 0 || boots[0][1].p_roster !== true) {
+      return 'the start read was ' + JSON.stringify(boots.map((c) => c[1])); }
+    if (rows.map((r) => r.name).join() !== 'Ada,Bram,Cora') return 'the roster read ' + JSON.stringify(rows.map((r) => r.name));
+    /* the offers the read carried are the account's one view before any hero opens (the arrival watch then reads none: offer-watch.js) */
+    if (JSON.stringify(OV.offersNow(acc)) !== JSON.stringify(OFFERS)) return 'the start read\'s offers are not the account\'s view: ' + JSON.stringify(OV.offersNow(acc));
+    /* a frame for hero 0 after the read, before the hero opens: held, then applied on the read's record */
+    hub.send(topic(0), sframe(8, { name: 'Ada', hero_slots: [0, 1, 2], account: { max_concurrent: 4 } }));
+    const r = await acc.open(0);
+    if (!r.ok) return 'the viewed hero did not open: ' + r.reason;
+    acc.view(0);
+    await acc.openOthers([0, 1, 2]);
+    await tick();
+    hub.topics.get(topic(2)).onStatus('SUBSCRIBED');   // hero 2's join lands late: a join like any other
+    await tick();
+    const loads = srv.calls.filter((c) => c[0] === 'hr_load').length;
+    const asks = srv.calls.filter((c) => c[0] === 'accrue').map((c) => c[1].slot).join();
+    const rebases = srv.calls.filter((c) => c[0] === 'hr_frame_rebase').map((c) => c[1].p_slot).join();
+    if (loads) return 'a hero was read again over the start read (' + loads + ' hr_load)';
+    if (asks !== '2' || rebases !== '2') return 'the joins asked hello ' + JSON.stringify(asks) + ' and rebase ' + JSON.stringify(rebases) + ' (want only the late hero 2: one each)';
+    if (acc.character(0).record.version !== 8) return 'the frame that came before hero 0 opened was not applied after it (version ' + acc.character(0).record.version + ')';
+    const cs1 = acc.character(1);
+    if (cs1.record.version !== 3 || cs1.read('state').gold !== 1) return 'hero 1 does not stand on the start read (a frame from before it won)';
+    /* the read is the push base: a delta on it is the hero, no whole frame asked */
+    hub.send(topic(1), { t: 'delta', frame: 4, base: 3, env: { version: 4, name: 'Bram II' } });
+    if (cs1.record.version !== 4 || cs1.read('name') !== 'Bram II' || cs1.read('state').gold !== 1) {
+      return 'a delta on the seeded read was not the hero: ' + cs1.lastVerdict + ' ' + JSON.stringify(cs1.read('state')); }
+    await tick();
+    if (srv.calls.some((c) => c[0] === 'hr_frame_rebase' && c[1].p_slot === 1)) return 'a delta on the seeded read asked for a whole frame';
+    /* a frame framed before the seed arriving late: no news, and the base stays */
+    hub.send(topic(1), sframe(2, { name: 'Old' }));
+    if (cs1.lastVerdict !== 'before_seed' || cs1.read('name') !== 'Bram II') return 'a frame from before the seed was taken: ' + cs1.lastVerdict;
+    return true;
+  });
+  /* OPEN-ORDER (CI run 47933405132, client-boot B-10's clean control: a dead session sent 5 calls): the social side starts AFTER the
+     hero's 'opened' is told, so the start's own poll stamps that hero and its 'opened' is never heard by the social side's stamp-on-open
+     (social-session.js _stampOpened), which would poll again 400 ms later, a call nobody needed (and one a dead session spends). */
+  await t('OPEN-ORDER', async () => {
+    const order = [];
+    const social = { start: () => order.push('social.start'), setAway: () => {}, destroy: () => {}, chat: { followAlerts: () => {} } };
+    const acc = new A.AccountSession({ auth: { userId: () => UID, token: () => 'jwt', signOut: async () => {} }, server: fakeServer({ 0: env(1, { name: 'Ada' }) }),
+      tab: memStore(), channel: fakeHub().channel, timers, social: () => social });
+    acc.subscribe((why) => { if (why === 'opened') order.push('opened'); });
+    const r = await acc.open(0);
+    return (r.ok && order.join() === 'opened,social.start') || 'the open told ' + JSON.stringify(order) + ' (want opened, then the social side\'s start)';
+  });
+  /* START-ENV (2026-12-07 hunt-wire: a party's Start was followed by four hr_load, rule 11's allowlist; 1183-boot-one-read.sql): the
+     Start's answer carries every own hero it moved (`envelopes` by slot); each takes its own, ONE round trip, no read after it. A hero
+     with no envelope in the answer (a replayed key's receipt) is read. */
+  await t('START-ENV', async () => {
+    const PID = '22222222-3333-4444-5555-666666666666';
+    const party = (self) => ({ id: PID, self_seat: self, leader_seat: 0, max: 4, members: [{ seat: 0, name: 'Ada' }, { seat: 1, name: 'Bram' }] });
+    const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, party: party(0) }), 1: env(3, { name: 'Bram', party: party(1) }) };
+    const hunting = (v, self) => env(v, { name: self ? 'Bram' : 'Ada', party: party(self), hunt: { session_id: 's' + self, hunt_id: 'millrace_sewer', ended: false } });
+    let envelopes = { 0: hunting(8, 0), 1: hunting(4, 1) };
+    const calls = [];
+    const srv = fakeServer(bySlot);
+    const rpc0 = srv.rpc;
+    srv.rpc = async (name, args) => {
+      if (name === 'hr_hunt_party_start') { calls.push(name); return { ok: true, status: 200, closed: false, body: Object.assign({ ok: true, entered: 2 }, envelopes ? { envelopes } : {}) }; }
+      if (name === 'hr_load') calls.push(name + ':' + args.p_slot);
+      return rpc0(name, args);
+    };
+    const acc = mkAccount(srv);
+    await acc.roster();
+    for (const s of [0, 1]) if (!(await acc.open(s)).ok) return 'hero ' + s + ' did not open';
+    const cs = acc.character(0);
+    const r = await PI.startPartyHunt(acc, cs, 'millrace_sewer');
+    if (!r.ok) return 'the Start answered ' + JSON.stringify(r);
+    if (calls.join() !== 'hr_hunt_party_start') return 'a Start with its envelopes cost ' + calls.join();
+    if (acc.character(0).record.version !== 8 || acc.character(1).record.version !== 4 || !acc.character(1).read('hunt')) return 'the heroes do not show the Start\'s envelopes';
+    /* a replayed key's receipt carries none: every hero is read */
+    envelopes = null; calls.length = 0;
+    await PI.startPartyHunt(acc, cs, 'millrace_sewer');
+    return calls.slice(1).sort().join() === 'hr_load:0,hr_load:1' || 'a Start answered without envelopes was not read: ' + calls.join();
   });
   /* VIEW-3 (perf audit 10-23, Tyler: unviewed sessions off the live view; CLAUDE.md §6 "only the viewed character
      streams live; the others keep playing on the server"). Four heroes of one account in one party hunt, slot 0
@@ -2040,7 +2163,7 @@ async function rules(M) {
     const SAID = Date.parse('2026-11-01T10:00:00.000Z');
     const bySlot = { 0: env(7, { hero_slots: [0, 1], name: 'Ada', account: { max_concurrent: 4 }, now: new Date(SAID).toISOString() }), 1: env(3, { name: 'Bram' }) };
     const srv = fakeServer(bySlot);
-    const loads = (s) => srv.calls.filter(([n, a]) => n === 'hr_load' && a.p_slot === s).length;
+    const loads = (s) => srv.calls.filter(([n, a]) => (n === 'hr_load' || n === 'hr_boot:read') && a.p_slot === s).length;
     const acc = mk(srv);
     await acc.roster();
     now += CFG.SESSION_CONFIG.rosterReadFreshMs;
@@ -2068,15 +2191,16 @@ async function rules(M) {
     const r2 = await acc2.open(1);
     return (r2.ok && r2.session.record.version === 2) || 'a slot the roster read empty did not read the hero it now holds: ' + JSON.stringify(r2.reason);
   });
-  /* ACC-6 (10-23 measure: the characters screen read four heroes one after another, 1.19 s): slot 0's answer
-     names the owned slots, then every other owned slot is read AT ONCE (two round trips for four heroes), and
+  /* ACC-6 (10-23 measure: the characters screen read four heroes one after another, 1.19 s; 2026-12-07 hunt-wire: then slot 0 and the
+     other three, two levels and four requests): the roster is ONE request (hr_boot, 1183-boot-one-read.sql), every owned slot in it, and
      the account's other heroes open at once after Play; the rows and the open heroes are the same either way. */
   await t('ACC-6', async () => {
     const held = [];
     let out = 0, most = 0;
     const heroes = { 0: env(1, { hero_slots: [0, 1, 2, 3], name: 'A', account: { max_concurrent: 4 } }), 1: env(1, { name: 'B' }), 2: env(1, { name: 'C' }), 3: env(1, { name: 'D' }) };
     const srv = { calls: [], rpc: (name, args) => { srv.calls.push([name, args]); out++; most = Math.max(most, out);
-      return new Promise((ok) => held.push(() => { out--; ok({ ok: true, status: 200, body: heroes[args.p_slot] || { ok: false, error: 'no_character' }, closed: false }); })); },
+      const body = name === 'hr_boot' ? bootAnswer(args, (s) => heroes[s] || { ok: false, error: 'no_character' }) : heroes[args.p_slot] || { ok: false, error: 'no_character' };
+      return new Promise((ok) => held.push(() => { out--; ok({ ok: true, status: 200, body, closed: false }); })); },
     accrue: async () => ({ ok: true, status: 200, body: { ok: true, accrued: false, version: 1 }, closed: false }) };
     /* no roster answer is fresh here (ACC-READ spends them): every open really reads, and they must go together */
     const acc = mkAccount(srv, { config: Object.assign({}, CFG.SESSION_CONFIG, { rosterReadFreshMs: -1 }) });
@@ -2092,7 +2216,8 @@ async function rules(M) {
     const r1 = await rounds(ro);
     const rows = await ro;
     if (rows.map((r) => r.name).join() !== 'A,B,C,D') return 'the roster read ' + JSON.stringify(rows.map((r) => r.name));
-    if (r1 !== 2 || most !== 3) return 'four heroes took ' + r1 + ' round trips with at most ' + most + ' reads at once (two and three: slot 0, then the rest together)';
+    const reads = srv.calls.filter((c) => c[0] === 'hr_boot' || c[0] === 'hr_load').map((c) => c[0]);
+    if (r1 !== 1 || most !== 1 || reads.join() !== 'hr_boot') return 'four heroes took ' + r1 + ' round trips with at most ' + most + ' reads at once (want ONE hr_boot): ' + srv.calls.map((c) => c[0]).join();
     most = 0;
     const first = acc.open(0);
     await rounds(first);
@@ -3231,7 +3356,7 @@ const MUTANTS = [
   ['[DELTA] the chain never moves past its first frame', 'src/session/character-session.js', "    if (f.verdict !== 'malformed') this._chain = whole.env;", "    if (!this._chain) this._chain = whole.env;"],
   ['[DELTA] an orphan delta never asks for a whole frame', 'src/session/character-session.js', "this.lastVerdict = 'no_base'; this._rebase(); return false;", "this.lastVerdict = 'no_base'; return false;"],
   ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', "    if (st === 'SUBSCRIBED') this._rebase();", ''],
-  ['[DELTA] an orphan delta asks on every frame', 'src/session/character-session.js', ' || this._now() - this._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
+  ['[DELTA] an orphan delta asks on every frame', 'src/session/join-read.js', ' || cs._now() - cs._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
   ['[DELTA] a delta replaces a section with the base\'s', 'src/session/envelope.js', 'Object.assign({}, held, msg.env)', 'Object.assign({}, msg.env, held)'],
   ['a frame not stamped with its own version is taken', 'src/session/envelope.js', '    || msg.env.version !== msg.frame || msg.env.ok !== true', '    || msg.env.ok !== true'],
   ['a frame before the first load is taken', 'src/session/envelope.js', "  if (!current) return { verdict: 'not_loaded', env: null };\n", "  if (!current) return { verdict: 'fresh', env: msg.env };\n"],
@@ -3246,8 +3371,28 @@ const MUTANTS = [
   ['a bar card is taught for every hero (ACC-COACH)', 'src/session/account-coach.js', "  return !!card && card.anchor === 'action_bar';", '  return false;'],
   ['a lost channel waits out the deferral', 'src/session/character-session.js', '      if (this._fed && this._huntOpen()) { this._fed = false; this._poll.arm(this._pace.waitMs()); }\n', ''],
   ['a frame never marks the re-read as fed', 'src/session/character-session.js', '    this._fed = deferred === true;', '    this._fed = false;'],
-  ['the roster reads its heroes one after another', 'src/session/account-session.js', "    const answers = await Promise.all(owned.map((slot) => (slot === 0 ? first : this.server.rpc('hr_load', { p_slot: slot }))));",
-    "    const answers = [];\n    for (const slot of owned) answers.push(slot === 0 ? first : await this.server.rpc('hr_load', { p_slot: slot }));"],
+  ['BOOT-1 the start read joins no topic first (every hero joins after it: a hello and a rebase each)', 'src/session/join-read.js',
+    '    joined = await prejoin(account, want);\n', '    await prejoin(account, want);\n'],
+  ['BOOT-1 the start read leaves before the topics have joined', 'src/session/join-read.js',
+    'return Promise.all(waits.map((w) => Promise.race([w, bound]))).then((r) => r.filter((s) => s !== null));', 'return Promise.resolve(slots);'],
+  ['BOOT-1 a hero joined first still asks a hello and a rebase at its join', 'src/session/account-session.js',
+    'if (pre && !this._away) adopt(cs, pre, !!(read && read.first));', 'if (pre && !this._away) adopt(cs, pre, false);'],
+  ['BOOT-1 the start read is not the push base (the next delta asks for a whole frame)', 'src/session/account-session.js',
+    '    if (read && read.seeded) seed(cs, read.ans.body);', '    if (false) seed(cs, read.ans.body);'],
+  ['BOOT-1 the start read\'s offers are read again on the open', 'src/session/join-read.js',
+    '  if (offers && offers.ok === true) readAnswered(account, readSent(account), offers);', '  if (false) readAnswered(account, readSent(account), offers);'],
+  ['BOOT-1 a frame that came before the hero opened is dropped', 'src/session/join-read.js',
+    'if (pre.target) pre.target.onFrame(m); else if (pre.frames.length < HELD_MAX) pre.frames.push(m);', 'if (pre.target) pre.target.onFrame(m);'],
+  ['BOOT-1 a frame framed before the seed becomes the push base', 'src/session/join-read.js',
+    "  if (cs._seededV !== null && msg && Number.isSafeInteger(msg.frame) && msg.frame <= cs._seededV) { cs.lastVerdict = 'before_seed'; return true; }\n", ''],
+  ['OPEN-ORDER the social side starts before the hero\'s opened is told (its stamp-on-open polls again)', 'src/session/account-session.js',
+    "    this._emit('opened', slot);\n    if (this.social) this.social.start();\n", "    if (this.social) this.social.start();\n    this._emit('opened', slot);\n"],
+  ['START-ENV a Start\'s envelopes are not taken (every hero read again)', 'src/session/party-intents.js',
+    'takeWhole(o, envs[o.slot]) ? true : o.load()', 'false ? true : o.load()'],
+  ['AWAY-TAB a page back reads each hero itself (an hr_load and a rebase each)', 'src/session/page-away.js',
+    '    const p = cs.setAway(false, !viewedHunter(cs));', '    const p = cs.setAway(false, false);'],
+  ['AWAY-TAB a page back reads before the heroes\' topics have joined', 'src/session/page-away.js',
+    'joins.map(([cs, p]) => Promise.race([p, bound]).then(', 'joins.map(([cs, p]) => Promise.resolve(true).then('],
   ['the other heroes open one after another', 'src/session/account-session.js', '    await Promise.all(want.map((slot) => this._openOnce(slot)));', '    for (const slot of want) await this._openOnce(slot);'],  ['a hero shows its own copy of the account purse', 'src/session/account-session.js', '    cs.accountPurse = () => this._purse;\n', ''],
   ['the purse is the last answer, not the newest version', 'src/session/item-sections.js', '  return b.v > a.v ? b : a;', '  return b;'],
   ['another hero is not re-rendered for a new purse', 'src/session/account-session.js', "if (other !== cs && typeof other.notePurse === 'function') other.notePurse();", 'void other;'],
@@ -3338,7 +3483,7 @@ const MUTANTS = [
   ['a page away goes on re-reading', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }   // only a pending leave\'s close (setAway)\n', ''],
   ['a page away keeps the push channels', 'src/session/page-away.js', '    cs._dropChannel();\n', ''],
   ['a page back asks no catch-up', 'src/session/page-away.js', "  if (cs._huntOpen()) { if (cs._viewed) backHello(cs); else cs.load(); cs._armHuntPoll(); } else if (!joined) cs.hello();\n", '  cs._armHuntPoll();\n'],
-  ['a page back never joins its channel', 'src/session/page-away.js', '  const joined = cs.connect();\n', '  const joined = false;\n'],
+  ['a page back never joins its channel', 'src/session/page-away.js', '  catchUp(cs, cs.connect());\n', '  catchUp(cs, false);\n'],
   ['a pending leave waits for the page to come back', 'src/session/character-session.js', '    if (this._away) { if (close !== null) this._poll.arm(close); return; }', '    if (this._away) return;'],
   ['a glance at another tab goes away at once', 'src/session/account-session.js', '}, this.config.awayAfterMs);', '}, 0);'],
   ['a page that never goes away', 'src/session/account-session.js', '    for (const cs of this._chars.values()) cs.setAway(on);\n', ''],
@@ -3459,7 +3604,7 @@ async function main() {
   if (!mutate) {
     const fails = [...await rules(await load(ROOT)), ...await viewRules(ROOT)];
     for (const f of fails) console.log('  ✗ ' + f);
-    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (56 rules)');
+    console.log(fails.length ? 'session-core: ' + fails.length + ' rule(s) RED' : 'session-core: every session rule holds (59 rules)');
     process.exit(fails.length ? 1 : 0);
   }
   const clean = await cleanControl(async () => rules(await load(ROOT)));

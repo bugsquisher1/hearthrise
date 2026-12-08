@@ -623,11 +623,11 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 136181,
+        "gzipBytes": 136205,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-08",
-        "why": "lane/presence-batch on v0.3.4: src/session/residue-put.js and town-here.js on the account's boot path (one residue put and one town keepalive an account, 1183-presence-batch.sql), +0.9 KB town; server.js's background verb renamed hr_put_client_states, a few bytes on sign-in"
+        "why": "boot-one-read (1183) merged onto v0.3.4: the one start read and the return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate, kept live when the page did not join first), joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
       }
     ],
     "town": [
@@ -1913,11 +1913,11 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 831565,
+        "gzipBytes": 833059,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-08",
-        "why": "lane/presence-batch on v0.3.4: src/session/residue-put.js and town-here.js on the account's boot path (one residue put and one town keepalive an account, 1183-presence-batch.sql), +0.9 KB town; server.js's background verb renamed hr_put_client_states, a few bytes on sign-in"
+        "why": "boot-one-read (1183) merged onto v0.3.4: the one start read and the return read join their topics first (src/session/join-read.js, boot-read.js), the social side starts on the read's snapshot (JoinGate, kept live when the page did not join first), joinWaitMs joins SESSION_CONFIG; it replaces 13 of the 17 requests a reload sent before the town was interactive (measured, tools/qa/hunt-wire.local.mjs)"
       }
     ]
   }

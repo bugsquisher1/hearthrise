@@ -42,6 +42,7 @@ export class ChatStore {
    * @param {() => number} [o.now]
    * @param {(id: string) => boolean} [o.blocked]  has this account blocked that player (the BlockStore)?
    * @param {(fn: Function, ms: number) => any} [o.later]  the catch-up's coalescing timer
+   * @param {{ wrap: (fn: Function) => Function }} [o.gate]  whether a join needs its catch-up (social-session.js JoinGate)
    */
   constructor(o) {
     this._account = o.account;
@@ -55,7 +56,10 @@ export class ChatStore {
     this._ids = new Set();
     this._unread = new Map();
     this._listeners = new Set();
-    this._leave = null;
+    this._leavePublic = null; this._leaveInbox = null; this._inbox = false;   // Global and System, joined once; the inbox's line listener
+    this._gate = o.gate || null;   // social-session.js JoinGate: a join before the page's start read left needs no catch-up
+    this._caught = () => this._catchUpSoon();
+    this._snap = null;   // the page's start read's chat for one hero (start), spent by the first refresh of that hero
     this._key = null;
     this._offChar = null;
     this._offAlerts = null;
@@ -68,11 +72,16 @@ export class ChatStore {
     this._offAccount = null;
   }
 
-  /** Start following the viewed character (its history, then its channels). Idempotent. */
-  start() {
-    if (this._offAccount) return;
+  /** Join the public topics now, before the page's start read leaves (SocialSession.prejoin): that read is their history. */
+  prejoin() { this._listen(); }
+
+  /** Start following the viewed character (its history, then its channels). Idempotent. `snap` ({ slot, chat }): the page's start read
+      carried that hero's history (hr_boot `social.chat`, 1183-boot-one-read.sql), taken as its first refresh. */
+  start(snap) {
+    if (this._offAccount) return Promise.resolve(false);
+    this._snap = snap && Number.isInteger(snap.slot) && snap.chat && snap.chat.ok === true ? snap : null;
     this._offAccount = this._account.subscribe((why) => { if (why === 'viewed' || why === 'opened' || why === 'closed') this._follow(); });
-    this._follow();
+    return this._follow();
   }
 
   subscribe(fn) { this._listeners.add(fn); return () => this._listeners.delete(fn); }
@@ -108,7 +117,7 @@ export class ChatStore {
     const cs = this.character();
     if (this._offChar) { this._offChar(); this._offChar = null; }
     if (cs) this._offChar = cs.subscribe(() => { if (this._keyOf(cs) !== this._key) this.refresh(); });
-    if (this._keyOf(cs) !== this._key) this.refresh();
+    return this._keyOf(cs) !== this._key ? this.refresh() : Promise.resolve(false);
   }
 
   /** Read the history and the channels from the server, then listen to exactly those channels. */
@@ -117,9 +126,11 @@ export class ChatStore {
     this._key = this._keyOf(cs);
     if (!cs) return false;
     const key = this._key;
+    const snap = this._snap && this._snap.slot === cs.slot ? this._snap.chat : null;
+    this._snap = null;
     this.loading = true;
     this._changed();
-    const ans = await this._account.server.rpc('hr_chat_recent', { p_slot: cs.slot });
+    const ans = snap ? { ok: true, body: snap } : await this._account.server.rpc('hr_chat_recent', { p_slot: cs.slot });
     if (key !== this._key) return false;
     this.loading = false;
     const b = ans.body;
@@ -139,12 +150,20 @@ export class ChatStore {
     return true;
   }
 
+  /* THE TOPICS: Global and System joined ONCE (a re-read on a switch or a party change is the history, so they are never left and joined
+     again, each join a catch-up read), and the inbox's line listener (a party's and a clan's lines arrive in the account's inbox) while the
+     hero has either. A join the gate says the start read covers asks nothing. */
   _listen() {
-    if (this._leave) { this._leave(); this._leave = null; }
     if (!this._rt) return;
     const channels = ['global', 'system', this.party, this.clan].filter(Boolean);
-    this._leave = this._rt.chat(this._account.userId, channels, (row) => { if (this._take(row, true)) this._changed(); },
-      () => this._catchUpSoon());
+    const onRow = (row) => { if (this._take(row, true)) this._changed(); };
+    const caught = this._gate ? this._gate.wrap(this._caught) : this._caught;
+    if (!this._leavePublic) this._leavePublic = this._rt.chat(this._account.userId, channels.slice(0, 2), onRow, caught);
+    const inbox = channels.slice(2);
+    if (inbox.length > 0 === this._inbox) return;
+    this._inbox = inbox.length > 0;
+    if (this._leaveInbox) { this._leaveInbox(); this._leaveInbox = null; }
+    if (this._inbox) this._leaveInbox = this._rt.chat(this._account.userId, inbox, onRow, caught);
   }
 
   /* A topic (re)joined: re-read the history once the joins of a burst have landed (CHAT_LIMITS.catchUpMs) and ADD
@@ -321,7 +340,8 @@ export class ChatStore {
 
   destroy() {
     this._dead = true;
-    if (this._leave) this._leave();
+    if (this._leavePublic) this._leavePublic();
+    if (this._leaveInbox) this._leaveInbox();
     if (this._offChar) this._offChar();
     if (this._offAlerts) this._offAlerts();
     if (this._offAccount) this._offAccount();

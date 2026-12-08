@@ -52,6 +52,7 @@ import { ROOT, serve, SDK_STUB, quotesAnswer } from './_client-harness.mjs';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
 import { harnessFail, judgePlanted, report, exitOf, cleanControl, stopAtFirstRed, FIRST_RED } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const { ITEMS } = await import(pathToFileURL(join(ROOT, 'src/data/items.js')).href);
 const { BUILD } = await import(pathToFileURL(join(ROOT, 'src/build-info.js')).href);
@@ -116,6 +117,8 @@ async function stub(page, s) {
     const name = r.request().url().split('?')[0].split('/').pop();
     s.calls.push(name);
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') { if (s.loadDelay) await sleep(s.loadDelay); return json(bootAnswer(r.request().postDataJSON() || {}, () => Object.assign(clone(s.env), { version: ++s.version, ok: true }))); }
     if (name === 'hr_load') { if (s.loadDelay) await sleep(s.loadDelay); return json(Object.assign(clone(s.env), { version: ++s.version, ok: true })); }
     if (name === 'hr-accrue') {
       const body = r.request().postDataJSON() || {};

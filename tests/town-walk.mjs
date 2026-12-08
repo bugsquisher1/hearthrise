@@ -117,6 +117,7 @@ import { judge, judgePlanted, verdict, report, exitOf, cleanControl } from './_m
 import { townStations, OUT_FILE as CATALOGUE } from '../tools/gen-town-stations.mjs';
 import { TOWN_NAME } from '../src/data/world/town/plan.js';
 import { loadApplyOrder } from '../tools/lib/apply-order.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/hunt-envelope.json'), 'utf8'));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -222,7 +223,10 @@ function fakeWorld(M) {
     rpc: async (name, args) => {
       calls.push({ uid, name, args });
       const key = uid + ':' + args.p_slot;
-      if (name === 'hr_load') {
+      /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+      if (name === 'hr_boot') return { ok: true, body: bootAnswer(args, (slot) => loadOf(uid + ':' + slot)) };
+      if (name === 'hr_load') return { ok: true, body: loadOf(key) };
+      function loadOf(key) {
         const e = hunting.has(key) ? clone(FIXTURE) : townEnvelope(names.get(uid));
         /* hr_hunt_section_view names the open OR NEWEST session: a hero home from a hunt still has one, ended */
         if (!hunting.has(key) && back.has(key)) e.hunt = Object.assign(clone(FIXTURE.hunt), { ended: true });
@@ -231,7 +235,7 @@ function fakeWorld(M) {
           e.role = { id: roleOfLook(l), weapon: l.weapon };
           e.outfit = { worn: l.outfit, colors: {}, owned: l.outfit ? [l.outfit] : [] };
         }
-        return { ok: true, body: Object.assign(e, { version: ++version, account: { max_concurrent: 4 } }) };
+        return Object.assign(e, { version: ++version, account: { max_concurrent: 4 } });
       }
       /* THE ACCOUNT'S ONE KEEPALIVE (1183-presence-batch.sql): every slot it names stood, a hunter refused alone */
       if (name === 'hr_town_here') {
@@ -906,6 +910,8 @@ async function stub(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, () => Object.assign(townEnvelope('Tyler'), { version: ++s.version })));
     if (name === 'hr_load') return json(Object.assign(townEnvelope('Tyler'), { version: ++s.version }));
     if (name === 'hr-accrue') return json({ accrued: false });
     if (name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: ++s.cursor, area: AREA, gone: [], me: s.me,
@@ -1018,10 +1024,10 @@ async function stubTwo(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     s.calls.push({ name, body, at: Date.now() });
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
-    if (name === 'hr_load') {
-      const slot = Number.isInteger(body.p_slot) ? body.p_slot : 0;
-      return json(Object.assign(townEnvelope(NAMES[slot] || 'Hero'), { version: ++s.version, hero_slots: [0, 1], account: { max_concurrent: 2 } }));
-    }
+    const loadOf = (slot) => Object.assign(townEnvelope(NAMES[slot] || 'Hero'), { version: ++s.version, hero_slots: [0, 1], account: { max_concurrent: 2 } });
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, loadOf));
+    if (name === 'hr_load') return json(loadOf(Number.isInteger(body.p_slot) ? body.p_slot : 0));
     if (name === 'hr-accrue') return json({ accrued: false });
     if (name === 'hr_town_here') { for (const slot of body.p_slots) s.present.add(slot); return json({ ok: true, me: Object.fromEntries(body.p_slots.map((slot) => [slot, STANDS[slot]])), refused: {} }); }
     if (name === 'hr_town_move') {

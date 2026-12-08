@@ -38,6 +38,7 @@ import { partyMembershipOf } from './party-sections.js';
 import { companyPlanOf } from './company-sections.js';
 import { askVia } from './intent-ledger.js';
 import { afterRefusal } from './quoted-ask.js';
+import { takeWhole } from './join-read.js';
 
 const HUNT_ID = /^[a-z0-9_]{1,64}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -63,12 +64,15 @@ export function seatsOf(b) {
   }));
 }
 
-/* One answer: on ok every touched character is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20)
-   and carries the server's detail. */
+/* One answer: on ok every touched character takes the envelope the answer carried for it (`envelopes` by slot, rule 11: a party's Start,
+   1183-boot-one-read.sql) or is re-read; a refusal re-reads the asking hero ONCE (quoted-ask.js afterRefusal, A20) and carries the
+   server's detail. */
 async function settled(cs, ans, reread) {
   const b = ans && ans.body && typeof ans.body === 'object' ? ans.body : {};
   if (ans && ans.ok && b.ok === true) {
-    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed').map((o) => o.load()));
+    const envs = b.envelopes && typeof b.envelopes === 'object' && !Array.isArray(b.envelopes) ? b.envelopes : {};
+    await Promise.all(Array.from(new Set(reread)).filter((o) => o && o.status !== 'closed')
+      .map((o) => (Object.prototype.hasOwnProperty.call(envs, String(o.slot)) && takeWhole(o, envs[o.slot]) ? true : o.load())));
     /* 1051 hr_party_seat_own: while either hero hunts the answer is ok with `pending` (it joins at the next Start), no seat now (QA pass 2) */
     const out = b.pending === true ? { ok: true, pending: true } : { ok: true };
     /* 1127-party-start-leaves-away.sql: a Start names the seats it left in town (away, seat kept), by the names the server read */

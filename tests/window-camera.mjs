@@ -87,6 +87,7 @@ import { SHOWPIECES } from '../src/data/world/town/sites.js';
 import { at as planAt } from '../src/data/world/town/plan.js';
 import { scopedMutants } from '../tools/lib/mutant-scope.mjs';
 import { pinFonts } from './_test-fonts.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 
 const FIXTURE = JSON.parse(await readFile(join(ROOT, 'tests/fixtures/alpha-envelope.json'), 'utf8'));
 /* WC-11: the cellar patrol's east corner (its path's second corner), a panel's width from the art's east edge */
@@ -126,10 +127,11 @@ async function stub(page, residue, perSlot) {
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     /* perSlot (WC-9): the account's heroes, each with the residue the server holds for it: { slot: {...} }, kept by every put */
     if (perSlot && name === 'hr_put_client_states') { for (const [slot, p] of Object.entries(body.p_puts || {})) Object.assign(perSlot[slot], p); return json({ ok: true }); }
-    if (name === 'hr_load') {
-      if (perSlot && !perSlot[body.p_slot]) return json({ ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) });
-      return json(Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + body.p_slot, client_state: perSlot[body.p_slot] } : residue ? { client_state: residue } : {}));
-    }
+    const loadOf = (slot) => (perSlot && !perSlot[slot] ? { ok: false, error: 'no_character', hero_slots: Object.keys(perSlot).map(Number) }
+      : Object.assign(townEnv(), { version: ++version }, perSlot ? { hero_slots: Object.keys(perSlot).map(Number), account: { max_concurrent: 4 }, name: 'Hero ' + slot, client_state: perSlot[slot] } : residue ? { client_state: residue } : {}));
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, loadOf));
+    if (name === 'hr_load') return json(loadOf(body.p_slot));
     if (name === 'hr-accrue') return json({ accrued: false });
     /* the town (2027-01-28-town-stands.sql): the server stands the hero on its stand (the arrival's first, the Common's start tile) */
     if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((s) => [s, STAND])), refused: {} });
@@ -246,7 +248,10 @@ async function stubSlots(page, s) {
     const body = JSON.parse(r.request().postData() || '{}');
     const json = (b) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(b) });
     const slot = body.p_slot ?? body.slot ?? 0;
-    const env = () => (s.env[slot] ? Object.assign(clone(s.env[slot]), { version: ++s.version }) : { ok: false, error: 'no_character' });
+    const envAt = (at) => (s.env[at] ? Object.assign(clone(s.env[at]), { version: ++s.version }) : { ok: false, error: 'no_character' });
+    const env = () => envAt(slot);
+    /* the start read (hr_boot, 1183-boot-one-read.sql): this stub's own hr_load answer for each slot it names */
+    if (name === 'hr_boot') return json(bootAnswer(body, envAt));
     if (name === 'hr_load') return json(env());
     if (name === 'hr-accrue') return json(s.env[slot] ? Object.assign({ accrued: true }, env()) : { accrued: false });
     if (name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, s.stand || STAND])), refused: {} });

@@ -132,6 +132,7 @@ import { pinFonts } from './_test-fonts.mjs';
 import { withServerLevel } from './_server-level.mjs';
 import { pressBar, rowIcon, pressAccount } from './_bar.mjs';
 import { judge, verdict, report, exitOf, harnessFail, HARNESS } from './_mutant-verdict.mjs';
+import { bootAnswer } from './_boot-answer.mjs';
 /* Level 10's total on the shipped curve (src/core/xp.js), never typed: the curve is data (lane/b-level-curve). */
 const LEVEL_10_XP = (await import(pathToFileURL(join(ROOT, 'src/core/xp.js')).href)).charXpForLevel(10);
 
@@ -227,10 +228,10 @@ async function stubServer(page, o) {
     const url = r.request().url();
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
-    if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
+    if (o.loadDown && (url.endsWith('/rpc/hr_load') || url.endsWith('/rpc/hr_boot'))) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
     /* one put an account a burst (1183-presence-batch.sql): kept one row a hero, as each hero's patch rode it */
     if (o.puts && url.endsWith('/rpc/hr_put_client_states')) { for (const [slot, patch] of Object.entries(body.p_puts || {})) o.puts.push({ p_slot: Number(slot), p_patch: patch }); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
-    if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
+    if (o.revoked) { o.dead++; (o.deadNames || (o.deadNames = [])).push(url.split('?')[0].split('/').pop()); return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });
     if (o.heroes) {   // a stateful account: { slot: name } heroes; hr_create_hero adds one, named (or names an `unnamed` one)
       const name = url.split('?')[0].split('/').pop();
@@ -245,8 +246,14 @@ async function stubServer(page, o) {
       const slots = o.slots || [0, 1];
       if (o.asked) o.asked.push(name + ':' + slot);   // B-9: what a press on a hero not open asked the server
       const account = { max_concurrent: o.maxConcurrent || 4, hero_slots_max: 4, hero_slot_offer: null };
+      /* the start read (hr_boot, 1183-boot-one-read.sql): each owned slot's hr_load answer below, in one */
+      if (name === 'hr_boot') return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => heroBody(at))) });
       if (name === 'hr_load' || name === 'hr-accrue') {
-        const b = o.heroes[slot] ? envelope(slot, 1, { name: o.heroes[slot], hero_slots: slots, account,
+        const b = heroBody(slot);
+        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, b) : b) });
+      }
+      function heroBody(slot) {
+        return o.heroes[slot] ? envelope(slot, 1, { name: o.heroes[slot], hero_slots: slots, account,
           /* THE ACCOUNT PURSE (one per account): every hero states it; a lagging hero states an older version. */
           state: { active_kind: 'idle', gold: o.purse !== undefined ? (o.lag && o.lag[slot] ? o.lag[slot].gold : o.purse) : 0,
             gold_v: o.purse !== undefined ? (o.lag && o.lag[slot] ? o.lag[slot].v : o.goldV) : 0, level_xp: LEVEL_10_XP },
@@ -259,11 +266,12 @@ async function stubServer(page, o) {
           /* B-9: a hero the server holds with no claimed name (hr_load needs_name): the roster lists it, its press names it */
           : o.unnamed && o.unnamed[slot] ? { ok: false, error: 'needs_name', slot, hero_slots: slots, account }
           : { ok: false, error: 'no_character', hero_slots: slots };
-        return r.fulfill({ contentType: 'application/json', body: JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, b) : b) });
       }
     }
     /* B-22: what the hero wears ({ worn, base, owned }, the `outfit` section), when a case names it */
     const worn = o.outfit ? { outfit: o.outfit } : undefined;
+    /* the start read (hr_boot, 1183-boot-one-read.sql): each slot's hr_load answer below, in one */
+    if (url.endsWith('/rpc/hr_boot')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(bootAnswer(body, (at) => (o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(at, 1, worn)))) });
     if (url.endsWith('/rpc/hr_load')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(o.hunt ? Object.assign({}, HUNT, { version: 1 }) : envelope(body.p_slot, 1, worn)) });
     if (url.split('?')[0].endsWith('/functions/v1/hr-accrue')) return r.fulfill({ contentType: 'application/json', body: JSON.stringify(Object.assign({ accrued: true }, o.hunt ? Object.assign({}, HUNT, { version: 2 }) : envelope(body.slot, 2, worn))) });
     return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true }) });
@@ -890,9 +898,11 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
           res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(Object.assign({ ok: true }, coach)));
           return true;
         }
-        const hero = name === 'hr_load' || name === 'hr-accrue';
-        const answer = hero ? withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
-          equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } })) : { ok: true };
+        const hero = name === 'hr_load' || name === 'hr-accrue' || name === 'hr_boot';
+        const heroBody = () => withServerLevel(Object.assign({}, fixture, { version: ++version, hunt: null, client_state: residue, state: Object.assign({}, fixture.state, { level_xp: 0, active_kind: null, active_id: null }),
+          equipment: Object.assign({}, fixture.equipment, { weapon: 'practice_sword' }), tally: { per_day: 3, held_max: 3, paid_today: 0, held: [], recent: [] } }));
+        /* the start read (hr_boot, 1183-boot-one-read.sql): the same hero, in one */
+        const answer = name === 'hr_boot' ? bootAnswer(body, () => heroBody()) : hero ? heroBody() : { ok: true };
         res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(name === 'hr-accrue' ? Object.assign({ accrued: true }, answer) : answer));
         return true;
       };
@@ -1528,7 +1538,7 @@ async function checks(overrides, leaving = true, notice = true, reloads = true, 
       const out = await wait(page, () => document.querySelector('form[data-auth="sign-in"]') && /You were signed out\. Sign in again\./.test(document.body.innerText));
       if (!out) fails.push('B-10 a refused refresh did not land on sign-in with "You were signed out. Sign in again."');
       await page.waitForTimeout(1500);
-      if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls');
+      if (o.dead > 3) fails.push('B-10 the dead session sent ' + o.dead + ' calls: ' + JSON.stringify(o.deadNames || []));
       const left = await page.evaluate(() => [...Object.keys(localStorage), ...Object.keys(sessionStorage)].filter((k) => k === 'hr-auth' || k === 'hr-tab-id'));
       if (out && left.length) fails.push('B-10 session copies left after the session ended: ' + left.join(', '));
       await ctx.close();

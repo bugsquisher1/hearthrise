@@ -7,7 +7,7 @@
   "What it can and cannot see is documented in the header of tests/schema-drift.mjs."
  ],
  "generated": "2026-12-08",
- "digest": "235892b3720241efcdc25b4ec4271c8110e4c2ec48221cca39a558d4893767f3",
+ "digest": "0b22a7f78f12a8d065f43d33b8dbc8f4cf54dfab57e8a0d77711dcc6a74a441d",
  "counts": {
   "relations": 402,
   "functions": 1088,
@@ -1143,7 +1143,7 @@
    "hr_play_net_hash(p_ip text)",
    "hr_play_net_note(p_uid uuid)",
    "hr_play_net_of(p_uid uuid)",
-   "hr_play_refusal(p_uid uuid, p_slot integer, p_party uuid)",
+   "hr_play_refusal(p_uid uuid, p_slot integer, p_net bytea, p_party uuid)",
    "hr_players_online(p_slots integer[])",
    "hr_players_online_counts(p_users uuid[])",
    "hr_players_online_refresh()",

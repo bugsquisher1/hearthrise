@@ -19,7 +19,7 @@
 //   GM-SEE        who plays, and one hero: the fields a GM needs, and never an email, an address or a network hash
 //   GM-STOP-JOB   a town job stops by the player's collect-then-switch: it is paid, the hero is idle, the seat is free
 //   GM-STOP-HUNT  a hunt stops at the horizon hr_hunt_leave uses; the GM's own stop and the player's write the same leave_at
-//   GM-CAP        a walled hero counts on its account's four and records no network; real heroes behind one address are capped per account only
+//   GM-CAP        a walled hero counts on its account's four and not on the network's; a real hero's cap is untouched
 //   GM-MUTE       a muted account can't chat or whisper (both locks), a server line still names it, it lifts, it expires
 //   GM-BAN        every door shuts (hook, gate, engine, a look-up), hunts leave, jobs are named and stoppable, the boards hide it, unban undoes it
 //   GM-SAY        stamped Game Master on the system channel, cleaned and masked, rate limited; nobody else writes that stamp
@@ -329,19 +329,21 @@ const ARMS = {
   'GM-CAP': async (W, say) => {
     const { k, job } = W;
     const go = (u, slot) => job(u, slot);
-    /* Four real heroes behind one address; the walled hero starts beside them and records no network (the market's same-network
-       record never names it). The cap is the account's alone (1183-play-cap-account.sql, Tyler 2026-12-07): a fifth real hero behind
-       the same address, another account's, plays. */
+    /* Four real heroes on one network fill it. The walled hero still starts; a fifth real one doesn't. */
     for (const [u, s] of [[A, 0], [A, 1], [D, 0], [D, 1]]) {
       const r = await go(u, s);
       if (r.status !== 200) throw harness('a real fuel run refused: ' + js(r.body).slice(0, 200));
     }
     const g = await go(GM, 0);
-    if (g.status !== 200) say('the walled hero was refused beside four real heroes: ' + js(g.body).slice(0, 200));
+    if (g.status !== 200) say('the walled hero was refused by a full network: ' + js(g.body).slice(0, 200));
     if (await k.one('select count(*)::int from public.hero_play_net where user_id = $1', [GM])) say('a walled hero was stamped with a network');
     if (await k.one('select count(*)::int from public.account_play_net where user_id = $1', [GM])) say('a walled account stored its network');
     const real = await go(B, 1);
-    if (real.status !== 200) say('a real hero behind a busy address was refused: ' + js(real.body).slice(0, 200));
+    if (real.status === 200 || real.body.error !== 'too_many_playing_here') say('a real fifth hero was not refused: ' + js(real.body).slice(0, 200));
+    /* The pain: the GM stops the hero in the way, and the check goes on. */
+    await stopOf(k, GM, A, 1, 'a real hero holds the seat');
+    const after = await go(B, 1);
+    if (after.status !== 200) say('the seat stayed taken after the stop: ' + js(after.body).slice(0, 200));
     /* The account's own four hold for the walled account. */
     await k.db.query(`insert into public.player_progress (user_id, slot, kind, key, period_key, value) select $1, 0, 'flag', 'character_slot:' || s, '', 1 from generate_series(2, 4) s on conflict do nothing`, [GM]);
     const dye = await k.one('select min(idx) from public.hr_outfit_dyes');
@@ -359,7 +361,7 @@ const ARMS = {
     /* No account is named in the cap: nobody is exempt by id. */
     const src = await k.one(`select string_agg(prosrc, ' ') from pg_proc where proname in ('hr_play_net_of', 'hr_play_net_note', 'hr_play_refusal', 'hr_play_claim')`);
     if (/[0-9a-f]{8}-[0-9a-f]{4}-/.test(src)) say('the cap names an account');
-    for (const [u, s] of [[A, 0], [A, 1], [D, 0], [D, 1], [B, 1], [GM, 0], [GM, 1], [GM, 2], [GM, 3]]) {
+    for (const [u, s] of [[A, 0], [D, 0], [D, 1], [B, 1], [GM, 0], [GM, 1], [GM, 2], [GM, 3]]) {
       await k.fresh();
       const r = await SA.runSetActivity({ exec: k.engine, user: u, slot: s, intentId: key(), activity: { kind: 'idle' } });
       if (r.status !== 200) throw harness('a stop refused: ' + js(r.body).slice(0, 200));

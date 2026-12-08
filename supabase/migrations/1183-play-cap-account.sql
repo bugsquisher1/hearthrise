@@ -5,7 +5,9 @@
 -- STATUS: supabase/migration-notes/1183-play-cap-account.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1176-hunt-restock-storage.sql (whose hr_hunt_enter_for image it
 --   restates whole, PINNED) and 2027-01-19-play-cap.sql (whose five play-cap bodies it restates or drops, PINNED). Applied as ONE
---   transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
+--   transaction by the apply tool; never begin/commit here. Ends with its CLAUDE.md §4 self-check (§6 here).
+--   1127-storage-first.sql's §0 accepts this file's hr_hunt_enter_for image (as it accepts 1176's), so a retry of 1127 over this chain
+--   end (tests/carry-on.mjs CO-APPLY) lays its own image back, which still resolves: see §1 on the kept signature.
 --
 -- ── THE BUG (live, 2026-12-07) ───────────────────────────────────────────────
 -- A brand-new account's only hero was refused its first hunt: "Too many heroes playing: Four heroes already playing on this connection"
@@ -18,7 +20,7 @@
 --   generated row of src/session/config.js maxConcurrentCharacters), counted over ONE ACCOUNT's heroes and nothing else.
 -- A START (a hero going from not playing to playing, by any door) is refused only when `max` other heroes of its account already play:
 --   {ok:false, error:'too_many_playing', max, playing}. THE REFUSAL CODE too_many_playing_here IS GONE: no body answers it after this file
---   (asserted in §4), and the client drops its words in the same release (src/data/refusal-words.js, src/shell/intent-words.js).
+--   (asserted in §6), and the client drops its words in the same release (src/data/refusal-words.js, src/shell/intent-words.js).
 -- THE DOORS are 2027-01-19's, every one unchanged in where it counts: hr_hunt_enter_for (Enter, Hunt again, every party and company door)
 --   refuses cleanly before it writes; hr_party_seat_ready (the party view's `ready` and Start's judgement) counts the seats Start enters
 --   first; the trigger hr_play_cap_guard (unchanged) is the backstop on every other writer of player_state.active_kind.
@@ -27,14 +29,18 @@
 --   a sale between two accounts on one network. Nothing in the play cap reads them now.
 --
 -- ── WHAT ─────────────────────────────────────────────────────────────────────
--- §1 hr_play_refusal(p_uid, p_slot, p_party default null): NEW SIGNATURE, the network argument gone; the account count only.
+-- §1 hr_play_refusal RESTATED WHOLE over 2027-01-19's image: the account count only. ITS SIGNATURE IS KEPT, p_net included and IGNORED:
+--    every applied image of a door passes a network there (2027-01-19's, 2027-02-10's, 1127's hr_hunt_enter_for), and a retry of one of
+--    those files lays its image back (tests/carry-on.mjs CO-APPLY re-applies 1127, whose own self-check then starts hunts through it), and
+--    a start already running the old door when this file commits still resolves. Every door this file writes passes null there.
 -- §2 RESTATED WHOLE over 2027-01-19-play-cap.sql's images: hr_play_lock_for (note the network, take the ACCOUNT's lock, answer the
 --    network for the stamp; the network lock is gone), hr_play_lock_seats (the caller's own note, then the seats' account locks; the
 --    network notes and locks are gone), hr_play_claim (the account refusal, then the stamp).
 -- §3 RESTATED WHOLE: hr_party_seat_ready (2027-01-19-play-cap.sql's image) and hr_hunt_enter_for (1176-hunt-restock-storage.sql's spliced
 --    image, so this file is its one authored source again): each passes no network to the refusal; nothing else in either body moves.
--- §4 DROPPED: hr_play_refusal(uuid,integer,bytea,uuid) and hr_play_lock(uuid,bytea), the network cap's two bodies (every caller is §2/§3).
--- §5 grants: every body here is the owner's alone (the new signature revoked from every client role and the engine).
+-- §4 DROPPED: hr_play_lock(uuid,bytea), the network lock's body (its one caller, hr_play_lock_for, is §2; no applied image calls it but
+--    2027-01-19's own, which a retry of that file recreates with it).
+-- §5 grants: every body here is the owner's alone.
 -- §6 self-check, executed, every probe row rolled back.
 --
 -- ── CONCURRENCY / IDEMPOTENCY ────────────────────────────────────────────────
@@ -59,12 +65,12 @@
 --   account. Push the client after this file is applied (a client pushed first still reads too_many_playing correctly).
 -- EDGE: none (hr-accrue answers the trigger's refusal through hr_apply as before; it never named the code).
 -- GUARDS: tests/play-cap.mjs (PC-NET rewritten as THE NETWORK IS NOT CAPPED: two accounts behind one address each play four, the
---   engine's door too; PC-WORDS: no play-cap words name a connection), tests/gm-tools.mjs GM-CAP, tests/storage-first.mjs SF1-DOORS'
---   anchor, tests/instant-press.mjs IP-6, and this file's §6.
--- REVERSIBLE: restate hr_hunt_enter_for from 1176's image (prosrc md5 b084e289), hr_party_seat_ready / hr_play_lock_for /
---   hr_play_lock_seats / hr_play_claim and the two dropped bodies from 2027-01-19-play-cap.sql (md5 d3590330 / 954246f1 / 2978b6af /
---   285a540d; hr_play_refusal(uuid,integer,bytea,uuid) 19f86efa, hr_play_lock(uuid,bytea) d5814bfe), then drop
---   hr_play_refusal(uuid,integer,uuid). No player value is touched either way. No begin/commit (CLAUDE.md §2).
+--   engine's door too; PC-WORDS: no play-cap words name a connection), tests/carry-on.mjs CO-APPLY (1127's retry over this chain
+--   end), tests/storage-first.mjs SF1-DOORS' anchor, tests/instant-press.mjs IP-6, and this file's §6. tests/gm-tools.mjs GM-CAP is
+--   unchanged: it judges the chain as of 2027-03-13-gm-tools.sql, when the network cap was live.
+-- REVERSIBLE: restate hr_hunt_enter_for from 1176's image (prosrc md5 b084e289), and hr_play_refusal / hr_party_seat_ready /
+--   hr_play_lock_for / hr_play_lock_seats / hr_play_claim and the dropped hr_play_lock(uuid,bytea) from 2027-01-19-play-cap.sql (md5
+--   19f86efa / d3590330 / 954246f1 / 2978b6af / 285a540d / d5814bfe). No player value is touched either way. No begin/commit (CLAUDE.md §2).
 -- ════════════════════════════════════════════════════════════════════════
 
 -- ── §0 PRECONDITIONS AND THE PINS ────────────────────────────────────────────
@@ -82,34 +88,29 @@ begin
   if public.hr_hunt_limit('max_concurrent') is null then
     raise exception 'PRECONDITION: no generated max_concurrent limit row (the hunt-sessions catalogue)'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', 'b084e28923eea98d647504720e1b4341', '49e6831857a1a5276f9ca0898447fdf7'),
-    ('public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'd3590330c12044038f1a25fa470f638a', 'fd69f97614c93248cc372485f4e49908'),
+    ('public.hr_play_refusal(uuid,integer,bytea,uuid)', '19f86efaae48ff1e56bbbf17cb6d03a7', 'c79e089a73a87db4b66544c14713205e'),
+    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', 'b084e28923eea98d647504720e1b4341', '5283b840d4a9ffc9a125febbdd8b3735'),
+    ('public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'd3590330c12044038f1a25fa470f638a', '8155317045ff222d4108ac8013286912'),
     ('public.hr_play_lock_for(uuid)', '954246f19089f4c7f581e515c962d510', '4119641907d452c63b98d512a2212461'),
     ('public.hr_play_lock_seats(uuid)', '2978b6af0a9794211732a95c19776f97', '3d8af64f4c22b48c7be0d5b15961b025'),
-    ('public.hr_play_claim(uuid,integer)', '285a540dcc67f40b9c97c2d9637428aa', 'f38a16cdfbb0aae7578c7f8e0b5abcad')) t(fn, pre, post) loop
+    ('public.hr_play_claim(uuid,integer)', '285a540dcc67f40b9c97c2d9637428aa', '369a936379d9f17b470c1fb809911948')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
       raise exception 'PIN: % is neither the image this file was written against (%) nor its own (%): md5 % - another file moved it; re-derive',
         v_r.fn, v_r.pre, v_r.post, v_md5; end if;
   end loop;
-  -- THE NETWORK CAP'S TWO BODIES: 2027-01-19's image, or gone with this file's replacement in place (a second apply).
-  for v_r in select * from (values
-    ('public.hr_play_refusal(uuid,integer,bytea,uuid)', '19f86efaae48ff1e56bbbf17cb6d03a7'),
-    ('public.hr_play_lock(uuid,bytea)', 'd5814bfeb16b323bbca8a5f94376fb9e')) t(fn, pre) loop
-    select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
-    if v_md5 is not null and v_md5 <> v_r.pre then
-      raise exception 'PIN: % is not 2027-01-19-play-cap.sql''s image (md5 %): re-derive', v_r.fn, v_md5; end if;
-    if v_md5 is null and to_regprocedure('public.hr_play_refusal(uuid,integer,uuid)') is null then
-      raise exception 'PRECONDITION: % is gone and this file''s refusal is not in place', v_r.fn; end if;
-  end loop;
-  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_play_refusal(uuid,integer,uuid)');
-  if v_md5 is not null and v_md5 <> '8a2da9e6d4808ea07e69a1d3b0fc7d77' then
-    raise exception 'PIN: hr_play_refusal(uuid,integer,uuid) is not this file''s image (md5 %): re-derive', v_md5; end if;
+  -- THE NETWORK LOCK'S BODY: 2027-01-19's image, or gone with this file's hr_play_lock_for in place (a second apply).
+  select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_play_lock(uuid,bytea)');
+  if v_md5 is not null and v_md5 <> 'd5814bfeb16b323bbca8a5f94376fb9e' then
+    raise exception 'PIN: hr_play_lock(uuid,bytea) is not 2027-01-19-play-cap.sql''s image (md5 %): re-derive', v_md5; end if;
+  if v_md5 is null and (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure('public.hr_play_lock_for(uuid)'))
+                       is distinct from '4119641907d452c63b98d512a2212461' then
+    raise exception 'PRECONDITION: hr_play_lock(uuid,bytea) is gone and this file''s hr_play_lock_for is not in place'; end if;
 end $mig$;
 
 -- ── §1 THE REFUSAL: THE ACCOUNT, AND NOTHING ELSE ────────────────────────────
-create or replace function public.hr_play_refusal(p_uid uuid, p_slot integer, p_party uuid default null)
+create or replace function public.hr_play_refusal(p_uid uuid, p_slot integer, p_net bytea, p_party uuid default null)
 returns jsonb language plpgsql stable security definer
 set search_path = public, pg_catalog as $function$
 -- PLAY-CAP-ACCOUNT (1183-play-cap-account.sql; Tyler 2026-12-07: the play cap is per ACCOUNT, never per network). NULL when the hero
@@ -117,6 +118,8 @@ set search_path = public, pg_catalog as $function$
 -- asks only for a hero that is not playing yet. p_party: a party Start's view of one seat (hr_party_seat_ready): Start enters the seats
 -- in seat order, so this account's seats before this one that do not play yet count as playing. A count read here is exact only under
 -- the account's play lock (hr_play_lock_for, hr_play_lock_seats: every start takes it).
+-- p_net IS IGNORED (no network is counted). It stays in the signature because every applied image of a door passes one (a retry of
+-- 1127-storage-first.sql lays such an image back); the doors 1183 writes pass null.
 declare
   v_cap  int := public.hr_hunt_limit('max_concurrent');
   v_seat int;
@@ -183,7 +186,7 @@ set search_path = public, pg_catalog as $function$
 declare v_net bytea; v_r jsonb;
 begin
   v_net := public.hr_play_lock_for(p_uid);
-  v_r := public.hr_play_refusal(p_uid, p_slot);
+  v_r := public.hr_play_refusal(p_uid, p_slot, null);
   if v_r is not null then return v_r; end if;
   if v_net is null then
     delete from public.hero_play_net where user_id = p_uid and slot = p_slot;
@@ -218,7 +221,7 @@ begin
   -- THE PLAY CAP AS START MEETS IT (2027-01-19-play-cap.sql): Start enters the seats in seat order, so a seat not
   -- playing yet counts, beside its account's heroes already playing, its account's seats before it that walk in first.
   if not public.hr_playing(p_user, p_slot) then
-    v_r := public.hr_play_refusal(p_user, p_slot, p_party);
+    v_r := public.hr_play_refusal(p_user, p_slot, null, p_party);
     if v_r is not null then return v_r; end if;
   end if;
   return jsonb_build_object('ok', true, 'in', false);
@@ -275,7 +278,7 @@ begin
   -- THE PLAY CAP (Tyler 2026-12-07: per ACCOUNT, never per network): a hero not playing yet enters only beside fewer than the cap
   -- other playing heroes of its account. One already playing (a town activity, which yields below) adds nobody and is never refused here.
   if not public.hr_playing(v_uid, p_slot) then
-    v_r := public.hr_play_refusal(v_uid, p_slot);
+    v_r := public.hr_play_refusal(v_uid, p_slot, null);
     if v_r is not null then return v_r; end if;
   end if;
   select * into v_st from public.player_state where user_id = v_uid and slot = p_slot;
@@ -359,15 +362,14 @@ begin
                             'below_range', public.hr_hunt_below_range(v_uid, p_slot, p_hunt));
 end $function$;
 
--- ── §4 THE NETWORK CAP'S TWO BODIES GO (every caller is restated above) ──────
-drop function if exists public.hr_play_refusal(uuid, integer, bytea, uuid);
+-- ── §4 THE NETWORK LOCK'S BODY GOES (its one caller, hr_play_lock_for, is restated above) ──
 drop function if exists public.hr_play_lock(uuid, bytea);
 
 -- ── §5 GRANTS: every body here is the owner's alone ──────────────────────────
 do $grants$
 declare v_f text; v_role text;
 begin
-  foreach v_f in array array['public.hr_play_refusal(uuid,integer,uuid)', 'public.hr_play_lock_for(uuid)', 'public.hr_play_lock_seats(uuid)',
+  foreach v_f in array array['public.hr_play_refusal(uuid,integer,bytea,uuid)', 'public.hr_play_lock_for(uuid)', 'public.hr_play_lock_seats(uuid)',
       'public.hr_play_claim(uuid,integer)', 'public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)',
       'public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)'] loop
     execute format('revoke all on function %s from public', v_f);
@@ -378,7 +380,7 @@ begin
 end $grants$;
 
 -- ── §6 SELF-CHECK (CLAUDE.md §4), EXECUTED, every probe row rolled back ──────
--- (a) THE SHAPE: the six bodies are this file's images, the network cap's two bodies are gone, no body answers too_many_playing_here or
+-- (a) THE SHAPE: the six bodies are this file's images, the network lock's body is gone, no body answers too_many_playing_here or
 --     takes a network play lock, every body here runs for no client role and no engine, the trigger stands, the cap is 4.
 -- (b) ★ THE BUG: two accounts behind ONE address each play four (eight heroes, one network) through the real hunt door as a player calls
 --     it, and the fourth of the second through the backstop trigger as the engine writes it (the account's stored network); every start
@@ -407,12 +409,12 @@ declare
 begin
   -- (a)
   for v_r in select * from (values
-    ('public.hr_play_refusal(uuid,integer,uuid)', '8a2da9e6d4808ea07e69a1d3b0fc7d77'),
-    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '49e6831857a1a5276f9ca0898447fdf7'),
-    ('public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'fd69f97614c93248cc372485f4e49908'),
+    ('public.hr_play_refusal(uuid,integer,bytea,uuid)', 'c79e089a73a87db4b66544c14713205e'),
+    ('public.hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '5283b840d4a9ffc9a125febbdd8b3735'),
+    ('public.hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', '8155317045ff222d4108ac8013286912'),
     ('public.hr_play_lock_for(uuid)', '4119641907d452c63b98d512a2212461'),
     ('public.hr_play_lock_seats(uuid)', '3d8af64f4c22b48c7be0d5b15961b025'),
-    ('public.hr_play_claim(uuid,integer)', 'f38a16cdfbb0aae7578c7f8e0b5abcad')) t(fn, post) loop
+    ('public.hr_play_claim(uuid,integer)', '369a936379d9f17b470c1fb809911948')) t(fn, post) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure(v_r.fn)) is distinct from v_r.post then
       raise exception 'play-cap-account §6(a): % is not this file''s image (md5 %)', v_r.fn,
         (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure(v_r.fn)); end if;
@@ -426,8 +428,8 @@ begin
     if not exists (select 1 from pg_proc p where p.oid = to_regprocedure(v_r.fn) and p.proconfig @> array['search_path=public, pg_catalog']) then
       raise exception 'play-cap-account §6(a): % has no pinned search_path', v_r.fn; end if;
   end loop;
-  if to_regprocedure('public.hr_play_refusal(uuid,integer,bytea,uuid)') is not null or to_regprocedure('public.hr_play_lock(uuid,bytea)') is not null then
-    raise exception 'play-cap-account §6(a): a network-cap body is still installed'; end if;
+  if to_regprocedure('public.hr_play_lock(uuid,bytea)') is not null then
+    raise exception 'play-cap-account §6(a): the network lock''s body is still installed'; end if;
   select string_agg(p.oid::regprocedure::text, ', ') into v_txt from pg_proc p
    where p.pronamespace = 'public'::regnamespace
      and (p.prosrc like '%too_many_playing_here%' or p.prosrc like '%hr_play_lock_key(''net''%' or p.prosrc ~ 'hr_play_lock\(');
@@ -505,7 +507,7 @@ begin
       if v_txt = 'too_many_playing' then v_n := 1; end if;
     end;
     if v_n <> 1 then raise exception 'play-cap-account §6(c): a fifth hero of one account started playing'; end if;
-    v := public.hr_play_refusal(c_a, 4);
+    v := public.hr_play_refusal(c_a, 4, null);
     if v->>'error' is distinct from 'too_many_playing' or (v->>'max')::int <> 4 or (v->>'playing')::int <> 4 then
       raise exception 'play-cap-account §6(c): the fifth hero''s refusal is %', v; end if;
 

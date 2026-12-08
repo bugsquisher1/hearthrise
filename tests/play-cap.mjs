@@ -373,7 +373,7 @@ async function movePlayLock(db, anchor, put) {
 }
 const MUTANTS = [
   { arm: 'PC-EMPTY', why: 'an empty slot answers the bare no_character', go: (db) => plant(db, 'hr_load(integer)', "'hero_slots', public.hr_hero_slots_of(v_uid), 'account', public.hr_account_view(v_uid, coalesce(p_slot, 0)));\n  end if;\n  -- A CHARACTER ENTERS", "'_', 0);\n  end if;\n  -- A CHARACTER ENTERS") },
-  { arm: 'PC-CLOSED', why: 'the cap admits everyone', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,uuid)', '  -- THE ACCOUNT.\n', '  return null;\n  -- THE ACCOUNT.\n') },
+  { arm: 'PC-CLOSED', why: 'the cap admits everyone', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', '  -- THE ACCOUNT.\n', '  return null;\n  -- THE ACCOUNT.\n') },
   { arm: 'PC-CLOSED', why: 'no guard trigger: the engine town door is uncapped', go: (db) => db.exec('drop trigger hr_play_cap_guard_upd on public.player_state') },
   /* A PARTY'S START TAKES THE PLAY LOCKS BEFORE ITS FIRST ENTER (PC-CLOSED's read of the body): none, after its enters, before its seats' characters */
   { arm: 'PC-CLOSED', why: 'a party\'s Start takes no play lock', go: (db) => plant(db, 'hr_hunt_party_start(integer,text,uuid)', '  perform public.hr_play_lock_seats(v_pid);\n', '') },
@@ -382,9 +382,9 @@ const MUTANTS = [
   { arm: 'PC-VIEWED', why: 'the hunt door counts after it writes (no clean refusal)', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if false then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'a yield counts as a start', go: (db) => plant(db, 'hr_hunt_enter_for(uuid,integer,text,jsonb,integer,integer)', '  if not public.hr_playing(v_uid, p_slot) then\n    v_r := public.hr_play_refusal', '  if true then\n    v_r := public.hr_play_refusal') },
   { arm: 'PC-AGAIN', why: 'the settle\'s resume counts as a start', go: (db) => plant(db, 'hr_play_cap_guard()', "    if position(' ' || v_key || ' ' in coalesce(current_setting('hr.play_stopped', true), '') || ' ') > 0 then return null; end if;\n", '') },
-  { arm: 'PC-AGAIN', why: 'the account counts the hero itself', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,uuid)', 'where ps.user_id = p_uid and ps.slot <> p_slot', 'where ps.user_id = p_uid') },
+  { arm: 'PC-AGAIN', why: 'the account counts the hero itself', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', 'where ps.user_id = p_uid and ps.slot <> p_slot', 'where ps.user_id = p_uid') },
   /* THE LIVE BUG (2026-12-07), planted back: heroes counted per network, so a stranger behind the same address is locked out */
-  { arm: 'PC-NET', why: 'the network is counted (a stranger behind one address is refused)', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,uuid)', '  return null;\nend',
+  { arm: 'PC-NET', why: 'the network is counted (a stranger behind one address is refused)', go: (db) => plant(db, 'hr_play_refusal(uuid,integer,bytea,uuid)', '  return null;\nend',
     "  if (select count(*) from public.hero_play_net n where n.net = public.hr_play_net_of(p_uid) and not (n.user_id = p_uid and n.slot = p_slot)\n"
     + "        and public.hr_playing(n.user_id, n.slot)) >= v_cap then\n    return jsonb_build_object('ok', false, 'error', 'too_many_playing_here', 'max', v_cap); end if;\n  return null;\nend") },
   { arm: 'PC-NET', why: 'a start takes the network\'s lock (strangers behind one address wait on each other)', go: (db) => plant(db, 'hr_play_lock_for(uuid)', '  return v;\n',
@@ -392,7 +392,7 @@ const MUTANTS = [
   { arm: 'PC-NET', why: 'the engine reads no stored network (the market loses an engine-started hero\'s record)', go: (db) => plant(db, 'hr_play_net_of(uuid)', '  return (select n.net from public.account_play_net n where n.user_id = p_uid);', '  return null;') },
   { arm: 'PC-NET', why: 'IPv6 by the full address', go: (db) => plant(db, 'hr_play_net_hash(text)', "else host(network(set_masklen(v, 64))) || '/64' end;", "else host(v) || '/128' end;") },
   { arm: 'PC-NET', why: 'a player can read the stamps', go: (db) => db.exec('grant select on public.hero_play_net to authenticated; create policy pc_m on public.hero_play_net for select to authenticated using (true)') },
-  { arm: 'PC-PARTY', why: 'the seat readiness ignores the seats Start enters first', go: (db) => plant(db, 'hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'public.hr_play_refusal(p_user, p_slot, p_party);', 'public.hr_play_refusal(p_user, p_slot);') },
+  { arm: 'PC-PARTY', why: 'the seat readiness ignores the seats Start enters first', go: (db) => plant(db, 'hr_party_seat_ready(uuid,uuid,integer,text,uuid,timestamp with time zone)', 'public.hr_play_refusal(p_user, p_slot, null, p_party);', 'public.hr_play_refusal(p_user, p_slot, null);') },
 ];
 
 async function main() {

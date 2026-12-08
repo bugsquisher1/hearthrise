@@ -46,7 +46,7 @@ export const GLOSSARY_TEXT = Object.freeze({
 
   /* the hall and the town */
   word_inner_flame: 'Luck',
-  tip_inner_flame: 'Your account\'s bonus to rare drops. Burn Remains at the Great Hearth to raise it. Hunting slowly uses it up.',
+  tip_inner_flame: 'Your account\'s bonus to rare drops. Burn Remains at the Great Hearth to raise it, and hunting slowly uses it up.',
   word_remains: 'Remains',
   tip_remains: 'Bones, claws and dust from monsters. Burn them at the Great Hearth for luck.',
   word_stoke: 'Auto-burn',

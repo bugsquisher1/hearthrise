@@ -13,7 +13,7 @@
 //   WD-3  twenty minutes into the Sewer the card is Send one to cook
 //   WD-4  Leave hunt: this hero is in town and the other three hunt on
 //   WD-5  the card is Cook food; Work's Cook Shrimp Start runs a job on the server
-//   WD-6  the job ends inside 20 minutes; the card is Job done and Collect pays Cooking XP
+//   WD-6  the job ends inside 20 minutes (Job done and Collect if the player is there first, else the server collects it)
 //   WD-7  the card is Back to your party; Hunts -> The Sewer -> Enter puts the hero back in the Sewer
 // mutant-anchors: none — a manual walk of the real game
 // ════════════════════════════════════════════════════════════════════════
@@ -50,7 +50,8 @@ try {
       passed.push(up);
       const open = await page.$('.hs-pointer[data-tutorial="' + up + '"] [data-hs-act="coach-open"]');
       if (open) { await open.click().catch(() => {}); await settle(600); }
-      const got = await page.$('.hs-pointer[data-tutorial="' + up + '"] [data-hs-act="coach-got"], .hs-pointer[data-tutorial="' + up + '"] [data-hs-act="coach-close"]');
+      /* the card's close (x) records the read; Got it would also quiet the card it raises for this visit (launcher-coach.js quietOn) */
+      const got = (await page.$('.hs-pointer[data-tutorial="' + up + '"] [data-hs-act="coach-close"]')) || (await page.$('.hs-pointer[data-tutorial="' + up + '"] [data-hs-act="coach-got"]'));
       if (!got) return passed.join(' > ');
       await got.click().catch(() => {});
       await settle(1500);
@@ -92,6 +93,7 @@ try {
 
   /* WD-1 here: the Path shows Work from Level 6 (src/data/the-path.js rest_plan), which the party reaches in the Sewer */
   const named = await page.evaluate(() => document.querySelector('.hs-launchers > [data-hs-open="skills-trade"]')?.innerText.trim() || '');
+  if (shots) await page.locator('.hs-launchers').screenshot({ path: resolvePath(shots, 'icon-row.png') });
   await page.click('[data-hs-group="town"]');
   await settle(800);
   const inTown = await page.evaluate(() => [...document.querySelectorAll('.hs-launch-menu [data-hs-open="skills-trade"]')].map((b) => b.innerText.trim()));
@@ -115,10 +117,8 @@ try {
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await settle();
 
-  console.log('  ends: ' + JSON.stringify(await sql('select slot, end_reason from public.hunt_sessions where ended_at is not null order by ended_at desc limit 4')));
-  const passed5 = await readUpTo('cook_catch');
-  console.log('  in town the cards up to Cook food: ' + passed5);
-  const c5 = await waitCard(/^cook_catch/);
+  /* home while the party hunts on, the first card is Cook food (nothing read to reach it) */
+  const c5 = await waitCard(/^cook_party/, 15);
   await p.shot('cook-food');
   await page.click('.hs-launchers > [data-hs-open="skills-trade"]');
   await settle(4000);
@@ -130,16 +130,17 @@ try {
   await p.shot('cooking');
   at('Cook Shrimp started');
 
-  let due = '';
-  for (let i = 0; i < 4 && !/^job_due/.test(due); i++) { await world.wait(5); mins += 5; await settle(3000); await readUpTo('job_due'); due = await card(); }
-  await p.shot('job-done');
-  at('Job done');
-  const collect = await page.$('[data-hs-act="tjob-collect"]:not([disabled])');
-  if (!collect) { await page.click('.hs-launchers > [data-hs-open="skills-trade"]').catch(() => {}); await settle(3000); }
-  await page.click('[data-hs-act="tjob-collect"]:not([disabled])').catch(() => {});
-  await settle(4000);
-  const left = await sql(`select count(*)::int as n from public.trade_jobs where slot = 0`).catch((e) => [{ n: String(e.message) }]);
-  step('WD-6 the job is done inside 20 minutes and Collect lands it', /^job_due: Job done/.test(due) && left[0].n === 0, JSON.stringify({ due, left }));
+  /* the job runs on the server's clock; at its end it is Job done (Collect) until the server's minute collects it itself (1073-k1-job-slice.sql) */
+  let due = '', settled = null;
+  for (let i = 0; i < 10 && !settled; i++) {
+    await world.wait(2); mins += 2; await p.reload(); await settle(4000);
+    due = await card();
+    if (/^job_due/.test(due)) { await p.shot('job-done'); await page.click('.hs-launchers > [data-hs-open="skills-trade"]').catch(() => {}); await settle(3000);
+      await page.click('[data-hs-act="tjob-collect"]:not([disabled])').catch(() => {}); await settle(4000); }
+    settled = (await sql(`select settled_at from public.trade_jobs where slot = 0 and settled_at is not null`))[0] || null;
+  }
+  at('the job is done (' + (due.split(':')[0] || 'no card') + ')');
+  step('WD-6 the job is done inside 20 minutes', !!settled && mins - 35 <= 20, JSON.stringify({ due, settled, mins }));
 
   for (const b of await page.$$('.hs-win-close, [data-hs-close]')) await b.click().catch(() => {});
   await settle();

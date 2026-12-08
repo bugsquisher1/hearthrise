@@ -1528,7 +1528,7 @@ const cases = {
      Danger scale's cards on the first party ground the scale opens on (the Risk pick, the depth, a fall back explained, a Blessing only on Bold). */
   /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes; a company's Sewer hunt runs its
      whole day, so no hero was idle to work). Twenty minutes into the Sewer: Send one to cook (ringing The rest hunt on, then Leave hunt); in
-     town: Cook food; a job running: not again; cooked: Back to your party while the rest hunt; the party home: Build your home, for the house. */
+     town: Cook food first (before the town's other cards); a job running: not again, done: Job done; cooked: Back to your party while the rest hunt; the party home: Build your home, for the house. */
   'work-first-hour': async (M) => {
     const K = tutKit(M, null, 'practice_club');
     const town = walkChain(M, K).find((s) => s.id === 'tamsins_task').facts;
@@ -1549,14 +1549,16 @@ const cases = {
       if (!/rule-hunt-on/.test(plan[0] || '') || !/data-hs-act="leave"/.test(plan[1] || '')) return 'Send one to cook rings ' + JSON.stringify(plan) + ', want The rest hunt on, then Leave hunt';
     }
     const home = { huntId: null, endReason: 'left', roster: roster(true) };
-    if (id(home) !== 'cook_catch') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';
-    if (id({ ...home, job: { recipe: 'meal_b0', due: false } }) === 'cook_catch') return 'Cook food asks again over a running job';
+    if (id(home) !== 'cook_party') return 'home from the Sewer with no job the card is ' + id(home) + ', not Cook food';
+    if (id({ ...home, upgrades: [{ id: 'x' }] }) !== 'cook_party') return 'home to cook, a found upgrade comes first: ' + id({ ...home, upgrades: [{ id: 'x' }] });
+    if (id({ ...home, job: { recipe: 'meal_b0', due: false } }) === 'cook_party') return 'Cook food asks again over a running job';
+    if (id({ ...home, job: { recipe: 'meal_b0', due: true } }) !== 'job_due') return 'the cook\'s finished job names no Collect: ' + id({ ...home, job: { recipe: 'meal_b0', due: true } });
     const cooked = { ...home, tradeXp: { cooking: 30 } };
     if (id(cooked) !== 'back_to_party') return 'cooked, with the party hunting, the card is ' + id(cooked) + ', not Back to your party';
     if (id({ ...cooked, roster: roster(false) }) !== 'home') return 'cooked, with the party home, the card is ' + id({ ...cooked, roster: roster(false) }) + ', not Build your home';
     const said = M.tut.cardFor(M.tut.HUNT_TUTORIAL.find((r) => r.id === 'home'), { ...base, ...cooked, roster: roster(false) });
     if (!/for your first house$/.test(said.text) || said.ring.count !== 30) return 'the first house card reads ' + JSON.stringify([said.text, said.ring]);
-    if (id({ ...home, tradeXp: {}, roster: roster(false), visited: new Set(['mill_cellar']) }) === 'cook_catch') return 'Cook food speaks before the Sewer or the Thicket';
+    if (id({ ...home, roster: roster(false) }) === 'cook_party') return 'Cook food for the party speaks with nobody hunting';
     return null;
   },
   'first-hour-roads': (M) => {
@@ -2566,6 +2568,8 @@ const mutants = [
   /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery) */
   { name: 'Send one to cook never speaks', case: 'work-first-hour',
     edits: [['src/data/hunt-tutorial.js', 'paced: true, when: SEWER_AT(1200),', 'paced: true, when: SEWER_AT(1200 * 600),']] },
+  { name: 'Cook food for the party speaks with nobody hunting', case: 'work-first-hour',
+    edits: [['src/data/hunt-tutorial.js', "      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' },", "      ], ring: { job: 'meal_b0' },"]] },
   { name: 'Back to your party speaks with no party hunting', case: 'work-first-hour',
     edits: [['src/data/hunt-tutorial.js', "{ kind: 'in_party' }, { kind: 'own_hero_hunting' },", "{ kind: 'in_party' },"]] },
   { name: 'Cook your catch is back before the second hunt', case: 'tutorial-town-chain',

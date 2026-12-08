@@ -364,6 +364,14 @@ export const HUNT_TUTORIAL = Object.freeze([
   step('sewer_work', t('coach.sewer_work_title'), t('coach.sewer_work'),
     'world', { kind: 'any', asks: true, of: [READ, IN_TOWN] }, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(1200),
       hooks: ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="rule-hunt-on"][aria-pressed="false"]:not([disabled])'] }),
+  /* ...home while the party hunts on: cook first (before the town's other cards, which wait for this hero's next visit), Job done, then back down.
+     Both only while another of the account's heroes hunts and this one sits in the party (the Sewer's company), so a lone hero's town is untouched. */
+  step('cook_party', t('coach.cook_food_title'), t('coach.cook_food'),
+    'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
+      { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' }, inWindow: t('coach.cook_food_in') }),
+  step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
+    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting' },
+      { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
      in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
      section). Got it hides it: the Talents tab keeps the count, and a standing "Spend as suggested" rule is owed (20 section 3.3). */
@@ -550,11 +558,6 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', { kind: 'any', asks: true, of: [READ, { kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] },
     { gotIt: true, when: [IN_TOWN, THICKET_BEHIND], ring: { job: 'meal_b0' },
       inWindow: t('coach.cook_food_in') }),
-  /* ...and the cook goes back down to the party it left, which hunts on (lane/work-discovery). Only while another hero hunts and no job holds
-     this one; finished by being in the Sewer again. */
-  step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
-    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting' },
-      { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   step('tamsins_task', 'Tamsin\'s next task',
     TAMSIN_WAY,
     'tally', orGotIt({ kind: 'tally_taken', task: WOLVES.id }), { gotIt: true, when: [IN_TOWN, THICKET_OPEN], ring: { task: WOLVES.id } }),

@@ -49,7 +49,7 @@ const iconHtml = (ctx, r, on, ringed) => {
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
     + ' data-tip="' + esc(r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? '<span class="hs-launch-name">' + esc(r.label) + '</span>' : '') + '</button>';
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? '<span class="hs-launch-word">' + esc(r.label) + '</span>' : '') + '</button>';
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {

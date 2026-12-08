@@ -810,7 +810,7 @@ export async function sweep(sources, patches, plant = {}) {
   const byName = new Map();
   /** @param {boolean} [touches] does this file RESTATE the body (see ATTRIBUTION
    *  above)? A read-only pin still TRACKS the name; it never claims the install. */
-  const note = (name, rule, file, touches = true, build = true, key = '*') => {
+  const note = (name, rule, file, touches = true, build = true, key = '*', pos = Infinity) => {
     if (!byName.has(name)) byName.set(name, { rules: new Set(), files: new Set() });
     const e = byName.get(name);
     e.rules.add(rule);
@@ -828,7 +828,7 @@ export async function sweep(sources, patches, plant = {}) {
     // without counting as a build. The drop is still believed only as far as it
     // is MEASURED: a body either side still carries is reported (classifyLive /
     // classifyReplay, selftest cases drop_did_not_take_* / dropped_but_live_*).
-    if (file && rule === 'pin' && build) addKeyed(builtIn, name, file, key);
+    if (file && rule === 'pin' && build) addKeyed(builtIn, name, file, key, pos);
   };
   const restated = new Map();
   const aggregated = new Map();   // name -> Set(file) that creates it as an aggregate (attribution only)
@@ -922,7 +922,7 @@ export async function sweep(sources, patches, plant = {}) {
       let prosrcHits = 0;
       for (const r of oidReads) {
         if (r[5]) {
-          if (SIGLIT.test(r[5])) { const n = r[5].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[5])); prosrcHits += 1; }
+          if (SIGLIT.test(r[5])) { const n = r[5].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[5]), r.index); prosrcHits += 1; }
           else shapeless.push(`${f}: reads prosrc from pg_proc where oid = '${r[5]}'::regprocedure, not a public.name(args) signature`);
           continue;
         }
@@ -945,13 +945,13 @@ export async function sweep(sources, patches, plant = {}) {
         }
         if (r[2]) {
           // inline form: `where oid = to_regprocedure('public.name(args)')`
-          if (SIGLIT.test(r[2])) { const n = r[2].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[2])); prosrcHits += 1; }
+          if (SIGLIT.test(r[2])) { const n = r[2].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(r[2]), r.index); prosrcHits += 1; }
           continue;
         }
         // variable form: resolve ONLY the literal that feeds the oid variable,
         // not every to_regprocedure in the file — those are §-gate existence checks.
         for (const m of sql.matchAll(new RegExp(`\\b${r[1]}\\s*:=\\s*to_regprocedure\\(\\s*'(public\\.[a-z_][a-z0-9_]*\\([^']*\\))'\\s*\\)`, 'g'))) {
-          if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1])); prosrcHits += 1; }
+          if (SIGLIT.test(m[1])) { const n = m[1].replace(/^public\./, '').replace(/\(.*$/s, ''); note(n, 'pin', f, restates(n), true, sigKey(m[1]), m.index); prosrcHits += 1; }
         }
       }
       if (oidReads.length && !prosrcHits) shapeless.push(`${f}: reads prosrc from pg_proc by oid but no to_regprocedure assignment resolves the signature`);

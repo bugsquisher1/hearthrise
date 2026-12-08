@@ -127,6 +127,14 @@ export const SUMMARY_TEXT = Object.freeze({
   no_find: 'No find for {name}',
   mate_loot: '{name}: {items}',
   ended_in: '{name}’s hunt in {ground} has ended · {why}',
+  /* ONE PARTY, ONE END LINE (src/shell/party-end-lines.js partyEndFold): every own hero of the party, one line */
+  party_ended: 'Party ended: {why}',
+  /* A PARTY HUNT'S CARD NAMES THE WHOLE PARTY (src/shell/party-result.js): its head and columns */
+  party_head: 'Party',
+  party_col_hero: 'Hero',
+  party_col_level: 'Level',
+  party_col_xp: 'Level XP',
+  party_col_gold: 'Gold',
   /* a boss room on Careful or Steady turned the party back (BR-1), with the server's report: {name} the hero, {pct} its health, {monster} what struck */
   end_fell_back: 'Fell back',
   end_fell_at: 'Fell back, {name} at {pct}% ({monster})',

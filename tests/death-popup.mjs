@@ -477,7 +477,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
            cache: summary-recorder.js forgetUnreadSummary takes the card off the list, so the close has none to mark and writes nothing) */
         for (const card of vp.width > 1000 ? ['kept', 'forgotten'] : []) {
           const s7 = scripted(false);
-          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · /.test(n.textContent)).length);
+          const homeLine = (page) => page.evaluate(() => Array.from(document.querySelectorAll('.hw-alert-text')).filter((n) => /Party came home · |Party ended: /.test(n.textContent)).length);
           const cameHome = (env) => {
             env.state = Object.assign({}, env.state, { active_kind: 'idle', active_id: null });
             env.hunt.ended = true;
@@ -495,7 +495,7 @@ async function pageRules(overrides, shots, { stopAtFirst = false } = {}) {
           }
           const z = await fresh(s7);
           /* it ends while another hero is on screen, so its line stands; then its hero is shown, and its summary opens */
-          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
+          if (z.ok && await showHero(z.page, 1)) { cameHome(s7.env[0]); await pushEnvelope(z.page, s7, 0); await wait(z.page, () => Array.from(document.querySelectorAll('.hw-alert-text')).some((n) => /Party came home · |Party ended: /.test(n.textContent)), null, 4000); await showHero(z.page, 0); }
           if (!z.ok || !(await wait(z.page, (q) => !!document.querySelector(q), SUM, 4000))) fails.push('DP-7 [' + tag + '] the ended hunt opened no summary');
           else {
             if ((await homeLine(z.page)) !== 1) fails.push('DP-7 [' + tag + '] CONTROL: no came-home line stands with the summary of a hero it ended off screen');

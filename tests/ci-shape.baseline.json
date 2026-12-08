@@ -922,6 +922,8 @@
     "node tests/needs-you.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/needs-you.mjs --mutate": "client-guards",
     "node tests/page-mutant-shards.mjs": "client-guards",
+    "node tests/party-one-unit-pure.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/party-one-unit-pure.mjs --mutate": "client-guards",
     "node tests/path-reveal.mjs": "client-guards",
     "node tests/piece-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/piece-client.mjs --mutate": "client-guards",

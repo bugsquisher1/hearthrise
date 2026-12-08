@@ -154,7 +154,7 @@ export const AWAY_TEXT = Object.freeze({
      start (src/data/training.js; Tyler 2026-11-08, 11-15): the Training window's own label (post-140 audit C13). */
   train_cost: '{fee} gp/h, paid hourly in advance · up to {hours} h · Out of gold: waits in town',
   train_level: 'Yard from Level {level}',
-  train_party: 'Training is solo',
+  train_party: 'Leave the party to train',
   after_hunting: 'Change this after the hunt',
   saving: 'Saving…',
   /* The running session's own plan, on the analyzer: a label (Tyler 2026-11-14), the same for a hunt and a training session. */
@@ -168,7 +168,7 @@ export const AWAY_TEXT = Object.freeze({
   done_gold: '{name} waited in town · Yard: {fee} gp/h',
   done_gold_purse: '{name} waited in town · Yard: {fee} gp/h · Gold: {purse}',
   done_level: '{name} waited in town · Yard requires Level {level}',
-  done_party: '{name} waited in town · Training is solo',
+  done_party: '{name} waited in town · Leave the party to train',
   done_no_train: '{name} waited in town · Can\'t train {skill}',
 
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and

@@ -22,7 +22,7 @@
 // DOM reads and style writes only. Each writes only what changed, and reads no height of its own to set its room,
 // so the size change a write causes settles in the next pass (shell.js's observer).
 // ════════════════════════════════════════════════════════════════════════
-import { DOCK_CAP_MIN_PX, alertSpot, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
+import { DOCK_CAP_MIN_PX, alertSpot, coachNeeds, liftOverBars, panelRoom, placeWidget, slideClear, stackRoom } from './hud.js';
 
 /* A stack of alerts is never squeezed shorter than one alert with its button. */
 const ALERTS_MIN_ROOM = 120;
@@ -211,7 +211,7 @@ export function createHudRoom({ hud, worldHud, screenHud, layer, isPhone, gap, h
     let at = null;
     if (card && !isPhone() && host.offsetWidth) {
       const hb = host.getBoundingClientRect(), wb = worldHud.getBoundingClientRect();
-      const w = card.offsetWidth || COACH_WIDE, h = card.offsetHeight;
+      const w = card.offsetWidth || COACH_WIDE, h = coachNeeds(card);
       let right = wb.right - gap;
       const shown = worldEls().filter((e) => e.offsetWidth && !isBar(e) && !e.classList.contains('is-under-dock')).map((e) => e.getBoundingClientRect());
       const way = shown.filter((q) => q.left < right && q.right > right - w);

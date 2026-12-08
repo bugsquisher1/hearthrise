@@ -278,6 +278,17 @@ function barTopUnder(pane, bars, gap) {
 }
 
 /**
+ * THE HEIGHT A COACH CARD NEEDS, never the height its last room clamped it to (Got it left the next town card blank: docked, the card's
+ * max-height is the room measured for the LAST card, its words shrink to 0 px first, and the clamped offsetHeight then fit that same room,
+ * so the small room re-asserted itself every pass). Its box plus the words its text box hides. Pure.
+ */
+export function coachNeeds(card) {
+  if (!card) return 0;
+  const words = card.querySelector(':scope > .hs-coach-text');
+  return card.offsetHeight + (words ? Math.max(0, words.scrollHeight - words.clientHeight) : 0);
+}
+
+/**
  * A PANEL ENDS ABOVE THE FLOOR (friends' panel 2026-11-01: a tall panel was stepped below a bar that spans the row, off the
  * window). The height the panel `q` may take from its top: to `gap` above the highest bottom bar crossing its column, else
  * to `gap` above the box's foot. It reads no height of its own, so the cap it sets settles in one pass. Pure.

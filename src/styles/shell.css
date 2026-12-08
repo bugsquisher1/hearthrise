@@ -154,7 +154,7 @@
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer { left: var(--coach-x); top: var(--coach-y); }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer::before { display: none; }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) { display: flex; flex-direction: column; box-sizing: border-box; width: 260px; max-height: var(--coach-h); }
-.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-text { min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-text { min-height: 1lh; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
 .hs-widget.is-hunt-topbar.is-coach-docked > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; }
 /* ...a strip as wide as the bar: title, words and presses in a line or two (QA pass 9: it kept its title alone, so a four-seat party at 1440x900
    read "Depth 1 of 20" and "Action bar" over nothing), short enough to stay above the hero; longer words scroll in it. */
@@ -185,7 +185,7 @@
 /* ...but straight under the row (nothing above it in the column) it hangs from the ringed icon, its tip under the ring (hud-room.js hangFromRing). */
 .is-coach-docked.has-coach-tip > .hs-launchers:not(:has(> .hs-launch-group.is-menu)) > .hs-pointer::before { display: block; left: auto; right: calc(var(--coach-tip) - 6px); }
 .is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) { display: flex; flex-direction: column; box-sizing: border-box; max-height: var(--coach-h); }
-.is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-text { min-height: 0; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
+.is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-text { min-height: 1lh; overflow-y: auto; overscroll-behavior: contain; pointer-events: auto; }
 .is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-foot { flex: none; }
 .is-coach-docked > .hs-launchers:has(> .hs-launch-group.is-menu) > .hs-pointer { right: max(var(--coach-r), calc(100% - var(--hs-menu-left, 100%) + 8px)); }
 /* A town card's body never ends on one lone word ("…she pays you gold and a" / "helmet.", the v0.2.130 gate, both sizes): the words wrap

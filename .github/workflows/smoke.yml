@@ -5938,6 +5938,11 @@ jobs:
         run: |
           node tests/client-boot-pure.mjs
           node tools/mutant-gate.mjs node tests/client-boot-pure.mjs --mutate
+      # tests/coach-needs.mjs
+      - name: Coach card needs - a docked town card is never blank
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/coach-needs.mjs
       # tests/first-minute.mjs
       - name: First minute - a new hero lands fighting in the Mill Cellar, its task and steps in the hunt bar
         if: ${{ !cancelled() }}

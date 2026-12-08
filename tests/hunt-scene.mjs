@@ -557,6 +557,11 @@ async function rules(M) {
     }
     const bz = JSON.parse(readFileSync(join(ROOT, 'art/world/heroes/outfit_berserker.json'), 'utf8'));
     const north = ((bz.clips && bz.clips.skill) || {}).n || JSON.stringify(bz).match(/berserker-skill[^"]*\/north lay [0-9 ]+/)?.[0] || '';
+    /* every hero's idle breathes from the waist up: no idle frame moves a leg pixel off its still (Tyler 12-07: the knees bounced) */
+    const { heroSidecars, holdLegs } = await import(pathToFileURL(join(ROOT, 'tools/world-art/idle-legs.mjs')).href);
+    const { decodePNG } = await import(pathToFileURL(join(ROOT, 'tools/world-art/png.mjs')).href);
+    const bounce = heroSidecars().map(({ file, sc }) => [sc.id, holdLegs(decodePNG(readFileSync(file)), sc)]).filter(([, n]) => n > 0);
+    ok('SC-31', bounce.length === 0, 'a standing hero\'s idle moves its legs: ' + JSON.stringify(bounce));
     ok('SC-31', north.endsWith('berserker-skill-r1/north lay 0 1 3 4 5 8'), 'the dual hatchets\' north cross-slash is the X roll, laid ' + JSON.stringify(north));
   }
 

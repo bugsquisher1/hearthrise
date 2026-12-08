@@ -231,7 +231,7 @@ const ARMS = {
     if (!c || c.ok !== true) return red.push(`B1: change answered ${JSON.stringify(c)}`);
     const l = await call(db, 'hr_hunt_leave', [0, idem()]);
     if (!l || l.ok !== true) return red.push(`B1: leave answered ${JSON.stringify(l)}`);
-    /* NO AT-ONCE END (2026-10-31-live-horizon.sql): a change and a leave both PEND past the live look-ahead;
+    /* NO AT-ONCE END (1190-leave-one-hero.sql): a change and a leave both PEND to the one close (4 to 6 s out);
        the settle that reaches them closes the session (hr_hunt_close, run here directly). */
     if (c.pending !== true || l.pending !== true) red.push(`B1: a change / leave ended the hunt at once (${c.pending} / ${l.pending})`);
     await db.query(`select public.hr_hunt_close(id, 'left', now(), true) from public.hunt_sessions where user_id = $1 and ended_at is null`, [UID]);

@@ -1485,3 +1485,8 @@ The worn-imbue projection lane/tp-server-1 deferred (its item 3b), STAGED, never
 - **Engine change, staged:** src/core/hunt/danger.js gapOf / refOf read `payRefOf` (src/data/danger.js). Every number held, so no catalogue moved (gen-danger --check 0) and no SQL changed; the hr-accrue payload hash moved (code bytes), edge ceiling +34 B raised. Coordinator: the edge deploy at the release carries it.
 - **Registry:** tools/balance-program/levers.mjs --write on this branch (levers.json, 02-lever-registry.md tables) also claims levers-1208's Cellar `hpPm` key and its second `rowsKillsHead` row; re-run `--write` on the merged tree if next moved the registry.
 - **Designer:** CONFLICTS 2026-12-08 EP-6 (PAY.openGap is yours; refKillsHead still reaches the hand-off).
+
+## 2026-12-08 lane/leave-one-hero: a Leave takes only its hero, and lands in about 5 s (systems)
+- **STAGED `1190-leave-one-hero.sql`** (after 1189; S-90 on the EA Security list): hr_hunt_close_at restated (the exit window on the swing grid), the kick spliced onto it, hr_hunt_live_horizon_at dropped. After apply: live-hash-drift wants hr_hunt_close_at, hr_hunt_leave_pending, hr_hunt_change, hr_hunt_party_kick re-measured and hr_hunt_live_horizon_at untracked.
+- **Edge:** src/data/hunt-sessions.js LEAVES_ALONE + src/core/combat-sim.js cascadeFrom move the hr-accrue payload; either order with the SQL is safe.
+- **Designer:** CONFLICTS 2026-12-08 lane/leave-one-hero (1111's default and BR-1's room rule overturned for a Leave; keep or flip the unsaid default).

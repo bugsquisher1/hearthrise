@@ -67,12 +67,13 @@
 //              same death cut into windows (ATTENDED) as in one span (AWAY).
 //   PARTY-DEATH  one member dies: it alone goes home (lane/bag-full-party: a death sends only that hero home, hunt-sessions.js
 //              ENDS_ALONE; 12-targets 2.4); the other, its box on, pays nothing for it and hunts on.
-//   PARTY-LEAVE-RULE  LEAVE TOGETHER (Tyler 2026-10-22): a member leaves; every ticked other
+//   PARTY-LEAVE-RULE  ALL COME HOME (1093-party-rule.sql): a member runs out of stamina; every ticked other
 //              ends `party_member_left` at its boundary (keyed before it or after), paid to it;
 //              an unticked one hunts on; an own end keeps its reason; two ticked heroes end
-//              once each; the same however the windows are cut; a read with no box is off.
-//   PARTY-LEAVE-DEATH  a death sends no partner home, ticked or not, nor a ticked hero walking in at its instant; a leave at
-//              the death's boundary still sends the ticked partner home, `party_member_left`, the leave's own end.
+//              once each; the same however the windows are cut; a read with no box is off. A Leave is
+//              never a trigger (lane/leave-one-hero, LEAVES_ALONE): the ticked rest hunt the whole span.
+//   PARTY-LEAVE-DEATH  a death sends no partner home, ticked or not, nor a ticked hero walking in at its instant; nor does a
+//              leave at the death's boundary (LEAVES_ALONE).
 //   QUIVER     every ranged basic looses one shot of the loaded ammo; a
 //              40-arrow bag under `end` fires 40 and ends ammo_out.
 //   RUNE-SPEND a staff's basic never buys a store rune; spent runes never end a
@@ -107,9 +108,14 @@
 //   BOTH-PATH-MIDNIGHT  the same on a pinned server clock, a second death of the day at 23:59:40: the browser closed,
 //              its window closes after midnight; the hunt viewed, before it. Its day row is its own instant's day,
 //              the lifetime row moves with it, and both paths write the same rows (run 41149723847).
-//   NO-DODGE   a death the viewer's live seeds showed cannot be stepped around: a
-//              leave sent seconds before it still ends the hunt `died` at that swing,
-//              the same death row and end as with no leave (2026-10-31-live-horizon.sql).
+//   NO-DODGE   a death cannot be stepped around inside the exit window: a leave sent three
+//              seconds before it still ends the hunt `died` at that swing, the same death row
+//              and end as with no leave (1190-leave-one-hero.sql; LEAVE-VIEWED / LEAVE-CLOSED pin the clock).
+//   LEAVE-VIEWED / LEAVE-CLOSED  A LEAVE LANDS IN ABOUT 5 S AND TAKES ONLY ITS HERO (lane/leave-one-hero; Tyler 2026-12-08),
+//              one path each, on a pinned clock through hr_hunt_leave: a party of four under All come home, four Leaves one
+//              by one, each ends `left` at its own close and the rest hunt on until the last; every close is on the swing grid
+//              4 to 6 s past its press and the hunt ends there (5 s +- 2; viewed, the browser's closing ask too); a doomed
+//              hero's Leave 3 s before its death still dies there, and 20 s before it walks out (the window is the short one).
 //   NO-DODGE-LEVERS  the same for every mid-hunt lever that moves a fight (1005-lever-horizon.sql, 11-19 server audit
 //              row 3), on a pinned server clock: a Blessing bought, the stance set and a setup switched 19 s before a
 //              death the viewer's seeds showed each leave that death exactly as it was, with the hunt viewed and with
@@ -117,9 +123,10 @@
 //              after its horizon and moves the death (the deferral is not a drop).
 //   FLUSH-HORIZON  the flush (lane/c-settle-flush, 1052-settle-flush.sql): a viewed poll that CONFIRMS through the shipped edge saves
 //              only at the 90 s flush or at once on a death, Level, end, pending leave or rare drop (flushDue, each reason pure), and
-//              its unsaved check moves no row and sends no track; a Blessing, a leave, the stance and a setup switch pulled after it
+//              its unsaved check moves no row and sends no track; a Blessing, the stance and a setup switch pulled after it
 //              (seeds past the death shown, the save 19.5 s old) each leave the death as it was, the hunt viewed (a forced save
-//              between) and with the browser closed. CONTROL: the confirm door alone writes what 10 s saves write.
+//              between) and with the browser closed. CONTROL: the confirm door alone writes what 10 s saves write. (A Leave
+//              lands in its exit window since 1190-leave-one-hero.sql, Tyler 2026-12-08: LEAVE-VIEWED / LEAVE-CLOSED.)
 //   WATCHED    the watched stamp (lane/watched-stamp, 1060-watched-stamp.sql): every viewed ask marks the hero's numbers at its
 //              read, its own instant; the tick marks nothing; a return whose goodbye was lost is judged from the last viewed ask's
 //              mark, the hunt viewed and with the browser closed in between; the return's first ask keeps naming the absence's mark.
@@ -276,7 +283,7 @@
 //   PARTY-LEAVE-DIED  a death through the chain, both paths: unsaid the rest hunt on and are told it
 //              died; under All come home they end `party_member_died` at the same boundary, settled through it.
 //   PARTY-LEAVE-KICK  a kick sends nobody home (Coordinator ruling 2026-10-23), both paths, under the leader's
-//              All come home: the read flags only the removed seat; it ends `left`, the leader and seat 1 hunt on.
+//              All come home: the read flags only the removed seat; its own end (stamina, before its leave) sends nobody home.
 //   PARTY-LEAVE-IDEM  a second apply of 2026-12-18-party-leave-together.sql is byte-identical (bodies,
 //              grants, the column, the baseline row): §0 accepts its own post-images.
 //   HOLD-SEAT  "One tank holds" (Tyler 2026-10-22): the read's instance.hold_seat reaches the LEADING
@@ -1147,19 +1154,20 @@ const ENGINE_ARMS = {
     return problems;
   },
 
-  /* LEAVE TOGETHER (Tyler 2026-10-22): "Leave if anyone leaves the hunt or dies", each hero's own box. One
-     member leaves: every ticked other ends `party_member_left` at the leaver's boundary, paid for every swing
-     up to it; an unticked hero hunts on; a ticked hero keyed BEFORE the leaver ends there too, not a swing
-     later; a hero with its own end at that boundary keeps its own reason; two ticked heroes each end once
-     (no loop); the same ends however the windows are cut (TICK-1); a read with no box is off. */
+  /* THE PARTY'S ONE RULE IN THE ENGINE (1093-party-rule.sql: All come home, each hero's leaveTogether). One member runs out (its
+     stamina, `out`): every ticked other ends `party_member_left` at that boundary, paid for every swing up to it; an unticked hero
+     hunts on; a ticked hero keyed BEFORE the one out ends there too, not a swing later; a hero with its own end at that boundary keeps
+     its own reason; two ticked heroes each end once (no loop); the same ends however the windows are cut (TICK-1); a read with no box
+     is off. A LEAVE IS NEVER A TRIGGER (lane/leave-one-hero, hunt-sessions.js LEAVES_ALONE): the leaver alone goes, ticked or not. */
   'PARTY-LEAVE-RULE': async (M) => {
     const problems = [];
     const tick = M.C.COMBAT_BALANCE.tickMs;
     const LEAVE = T0 + 61000;
     const keys = ['a', 'b', 'c'];
-    const party = (together, leavers) => () => keys.map((k, i) => {
+    /* `out`: the members whose stamina runs dry about LEAVE (their own end, a trigger); `leavers`: the members whose Leave lands at LEAVE */
+    const party = (together, out, leavers = []) => () => keys.map((k, i) => {
       const m = memberIn(M, k, { seat: i, level: 40, partyRoles: ['melee_dps', 'melee_dps', 'melee_dps'], together: together.includes(k),
-        bag: { cooked_shrimp: { loaded: 50, left: 50 } } });
+        bag: { cooked_shrimp: { loaded: 50, left: 50 } }, ...(out.includes(k) ? { stamina: LEAVE - T0 } : {}) });
       if (leavers.includes(k)) m.huntSession.leaveAtMs = LEAVE;
       return m;
     });
@@ -1169,10 +1177,10 @@ const ENGINE_ARMS = {
     const killsOf = (out, k) => rows(out).filter((p) => p.key === k).reduce((s, p) => s + p.summary.kills, 0);
     const endEvents = (out, k) => rows(out).filter((p) => p.key === k).reduce((s, p) => s + p.summary.huntEvents.filter((e) => e.type === 'ended').length, 0);
     const SPAN = 300000;
-    /* (a) c leaves; a (keyed before it) is ticked, b is not */
+    /* (a) c runs out of stamina; a (keyed before it) is ticked, b is not */
     const one = runCut(M, party(['a'], ['c']), SPAN, []);
     const e = endsOf(one);
-    if (!e.c || e.c.reason !== 'left') return [`CONTROL: the leaver ended ${JSON.stringify(e.c)}`];
+    if (!e.c || e.c.reason !== 'stamina') return [`CONTROL: the hero out of stamina ended ${JSON.stringify(e.c)}`];
     const L = Date.parse(e.c.at);
     if (!e.a || e.a.reason !== 'party_member_left' || e.a.at !== e.c.at) problems.push(`the ticked hero ended ${JSON.stringify(e.a)}, not party_member_left at the leaver's ${e.c.at}`);
     if (e.b) problems.push(`the unticked hero went home: ${JSON.stringify(e.b)}`);
@@ -1195,10 +1203,24 @@ const ENGINE_ARMS = {
       problems.push(`two ticked heroes ended ${canon(t2)}`);
     }
     for (const k of keys) if (endEvents(two, k) !== 1) problems.push(`${k} has ${endEvents(two, k)} end events with two ticked heroes`);
-    /* own reason wins: a and c both leave at the same instant, b is ticked */
+    /* own reason wins: a and c both run out at the same instant, b is ticked */
     const both = endsOf(runCut(M, party(['a', 'b'], ['a', 'c']), SPAN, []));
-    if (!both.a || both.a.reason !== 'left' || !both.c || both.c.reason !== 'left' || !both.b || both.b.reason !== 'party_member_left') {
-      problems.push(`two leavers and one ticked hero ended ${canon(both)} (each leaver keeps its own reason)`);
+    if (!both.a || both.a.reason !== 'stamina' || !both.c || both.c.reason !== 'stamina' || !both.b || both.b.reason !== 'party_member_left') {
+      problems.push(`two heroes out of stamina and one ticked hero ended ${canon(both)} (each keeps its own reason)`);
+    }
+    /* A LEAVE PULLS OUT ONLY THAT HERO (lane/leave-one-hero, LEAVES_ALONE): c leaves at LEAVE; a and b, both ticked, hunt the whole span,
+       paid for all of it, however the windows fall around the leave */
+    const lv0 = runCut(M, party(['a', 'b'], [], ['c']), SPAN, []);
+    const lv = endsOf(lv0);
+    if (!lv.c || lv.c.reason !== 'left') problems.push(`CONTROL: the leaver ended ${JSON.stringify(lv.c)}`);
+    else {
+      const LL = Date.parse(lv.c.at);
+      if (lv.a || lv.b) problems.push(`a Leave sent the ticked party home: ${canon(lv)} (want only c, left)`);
+      for (const k of ['a', 'b']) if (paidOf(lv0, k) !== SPAN) problems.push(`${k} was paid ${paidOf(lv0, k)} ms of the ${SPAN} after c's Leave`);
+      for (const cuts of [[LL - 1], [LL], [LL + 1], [LL - tick + 1, LL + tick - 1]]) {
+        const cl = endsOf(runCut(M, party(['a', 'b'], [], ['c']), SPAN, cuts));
+        if (canon(cl) !== canon(lv)) problems.push(`c's Leave cut at ${cuts.map((t) => t - T0)} ms: ends ${canon(cl)}, one span ${canon(lv)}`);
+      }
     }
     /* own reason wins against a STAMPED end too (settle-properties DB-SPLIT, nightly 2026-11-19): a eats its last meal and says
        end (heals_out), b can't pay the store (gold_out, stamped at its next boundary when a window ends first); both ticked, both
@@ -1231,23 +1253,23 @@ const ENGINE_ARMS = {
         if (!dw.d || dw.d.reason !== 'party_member_left' || dw.d.at !== dry0.b.at) problems.push(`a ticked walker arriving as the stamped end lands (cut at ${cuts.map((t) => t - T0)} ms) ended ${JSON.stringify(dw.d)}`);
       }
     }
-    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): c, removed by the leader (the read's `kicked`), leaves;
-       a and b, both ticked, hunt on */
-    const kickedParty = () => party(['a', 'b'], ['c'])().map((m) => { if (m.key === 'c') m.huntSession.kicked = true; return m; });
+    /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23): c, removed by the leader (the read's `kicked`), runs out of stamina
+       before its leave lands; a and b, both ticked, hunt on */
+    const kickedParty = () => party(['a', 'b'], ['c'])().map((m) => { if (m.key === 'c') { m.huntSession.kicked = true; m.huntSession.leaveAtMs = LEAVE + 10 * tick; } return m; });
     const kick = endsOf(runCut(M, kickedParty, SPAN, []));
-    if (!kick.c || kick.c.reason !== 'left' || kick.a || kick.b) problems.push(`a kicked member's leave ended ${canon(kick)} (want c left, a and b hunting on)`);
-    /* WALKING IN (the gap closed 2026-10-23): every hero walks in until W and c leaves on the road, so its hunt ends on
+    if (!kick.c || kick.c.reason !== 'stamina' || kick.a || kick.b) problems.push(`a kicked member's own end ended ${canon(kick)} (want c stamina, a and b hunting on)`);
+    /* WALKING IN (the gap closed 2026-10-23): every hero walks in until W and c has no stamina left, so its hunt ends on
        arrival; the ticked a, arriving beside it, goes home at that instant too; the unticked b joins and hunts. The
        same however the windows are cut around the arrival. */
     const W = T0 + 30000;
     const walk = (cuts) => runCut(M, () => party(['a'], ['c'])().map((m) => {
       m.huntSession.huntFromMs = W; m.huntSession.nextSwingAtMs = W;
-      if (m.key === 'c') m.huntSession.leaveAtMs = T0 + 10000;
+      if (m.key === 'c') m.huntSession.staminaMs = 0;
       return m;
     }), SPAN, cuts);
     const wk = endsOf(walk([]));
-    if (!wk.c || wk.c.reason !== 'left' || !wk.a || wk.a.reason !== 'party_member_left' || wk.a.at !== wk.c.at || wk.b) {
-      problems.push(`a leave on the walk in ended ${canon(wk)} (want c left and a party_member_left on arrival, b hunting)`);
+    if (!wk.c || wk.c.reason !== 'stamina' || !wk.a || wk.a.reason !== 'party_member_left' || wk.a.at !== wk.c.at || wk.b) {
+      problems.push(`an empty stamina on the walk in ended ${canon(wk)} (want c stamina and a party_member_left on arrival, b hunting)`);
     }
     for (const cuts of [[W - 1], [W], [W + 1], [T0 + 15000, W + tick]]) {
       const cw = endsOf(walk(cuts));
@@ -1298,12 +1320,13 @@ const ENGINE_ARMS = {
       const wd = ends(runCut(M, withWalker, 600000, cuts, deadlyOf(M)));
       if (wd.d && (wd.d.reason === 'party_member_died' || wd.d.at === e.a.at)) problems.push(`a ticked hero arriving as the death ends the hunt (cut at ${cuts.map((t) => t - T0)} ms) went home: ${JSON.stringify(wd.d)}`);
     }
-    /* a hero keyed AFTER the fallen one leaves at the very boundary its death ends: the end the death named stays */
+    /* a hero keyed AFTER the fallen one leaves at the very boundary its death ends: the end the death named stays, and neither the death
+       nor the Leave sends the ticked survivor home (lane/leave-one-hero: a Leave pulls out only its hero, LEAVES_ALONE) */
     const late = ends(runCut(M, mk(Date.parse(e.a.at) - 1), 600000, [], deadlyOf(M)));
     if (!late.a || late.a.at !== e.a.at || !late.c || late.c.reason !== 'left' || late.c.at !== e.a.at) problems.push(`CONTROL: the leave keyed after the death ended ${canon(late)}`);
-    else if (!late.b || late.b.reason !== 'party_member_left' || late.b.at !== e.a.at) problems.push(`a leave keyed after the death at its boundary sent the ticked survivor ${JSON.stringify(late.b)}, not party_member_left there`);
-    /* the death comes first: a hero keyed BEFORE the fallen one leaves at the very boundary its death ends, and the
-       ticked survivor still ends for the death (it fell inside the swing; the leave lands at the boundary) */
+    else if (late.b && late.b.at === e.a.at) problems.push(`a leave keyed after the death at its boundary sent the ticked survivor home: ${JSON.stringify(late.b)}`);
+    /* the death comes first: a hero keyed BEFORE the fallen one leaves at the very boundary its death ends, and the ticked survivor hunts on
+       (it fell inside the swing; the leave lands at the boundary; neither is a trigger) */
     const mk2 = (leaveAt) => () => {
       /* keyed last, the party's only Melee hero: it pulls (roles.js pickLeader), so the ghouls reach it */
       const mixed = ['mage', 'mage', 'melee_dps'];
@@ -1318,7 +1341,7 @@ const ENGINE_ARMS = {
     const D = Date.parse(g.c.at);
     const f = ends(runCut(M, mk2(D - 1), 600000, [], deadlyOf(M)));
     if (!f.c || f.c.at !== g.c.at || !f.a || f.a.reason !== 'left' || f.a.at !== g.c.at) return [...problems, `CONTROL: the leave at the death's boundary ended ${canon(f)}`];
-    if (!f.b || f.b.reason !== 'party_member_left' || f.b.at !== g.c.at) problems.push(`a leave at the death's boundary sent the ticked survivor ${JSON.stringify(f.b)}, not party_member_left there`);
+    if (f.b && f.b.at === g.c.at) problems.push(`a leave at the death's boundary sent the ticked survivor home: ${JSON.stringify(f.b)}`);
     return problems;
   },
 
@@ -1925,6 +1948,133 @@ const DOOMED = { ...WEAK, deadly: true, level: 5, levelXpOver: 800, skillsXp: { 
 const HEARTH = 'artisan:fuel_pithwood';
 const hearth = (o, n = 6) => ({ ...o, inv: { ...(o.inv || {}), pithwood: n }, running: { kind: 'artisan', id: 'fuel_pithwood', left: n } });
 
+/* A LEAVE LANDS IN ABOUT 5 S, AND ONLY THE HERO WHO LEFT GOES HOME (lane/leave-one-hero, 2026-12-08: Tyler "a leave lands in about 5 s,
+   like Huntera", replacing the 34 s live horizon; the work-discovery lane: one hero's Leave to cook or go Home sent its whole party home).
+   On a pinned server clock, through the real verb (hr_hunt_leave) and the real settle, ONE PATH AN ARM:
+     viewed  the browser's own asks: a save every 10 s and, after a press, the closing asks src/session/hunt-leave.js closeInMs makes;
+     closed  the world tick's fires every 10 s, a save at each while a leave is pending (hr_hunt_roster's due rule), else at the 90 s flush.
+   (1) A PARTY OF FOUR UNDER ALL COME HOME (its leader's line unsaid: 1111-party-home-together.sql): seat 2 presses Leave, then the leader,
+       then seat 1, then seat 3. Each ends `left` at its own close and the rest hunt on (no `party_member_left`, seat 3 out-kills seat 2);
+       when the last one leaves the instance stands empty, its world cleared.
+   (2) THE CLOSE: every press's leave_at is on the instance's swing grid 4 to 6 s past it (src/data/hunt-tuning.js leaveExitMs + the
+       swing), and the hunt ends there: 5 s +- 2 after the press (viewed, the ask that closed it too), never at the live horizon (~34 s).
+   (3) NO DODGE INSIDE THE WINDOW: a doomed hero presses Leave 3 s before its death and still dies at it (the same death row, instant and
+       end as with no Leave); CONTROL: pressed 20 s before, it walks out alive at its close, so the window is the short one. */
+async function leaveArm(db, M, path) {
+  const problems = [];
+  const say = (p) => problems.push(`${path}: ${p}`);
+  const HL = await import(pathToFileURL(join(ROOT, 'src', 'session', 'hunt-leave.js')).href);
+  const BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
+  const tick = M.C.COMBAT_BALANCE.tickMs;
+  const exit = M.TUN.HUNT_TUNING.leaveExitMs;
+  const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
+  const ms = (v) => (v == null ? null : Date.parse(v));
+  const rowOf = (sid) => one(db, `select jsonb_build_object('leave_at', leave_at, 'ended_at', ended_at, 'end_reason', end_reason)
+                                    from public.hunt_sessions where id = $1`, [sid]);
+  /* THE DATA IS THE SERVER'S NUMBER: the one close spells the exit window and the swing as hunt-tuning.js and combat.js hold them */
+  const close = readFileSync(join(ROOT, 'supabase', 'migrations', '1190-leave-one-hero.sql'), 'utf8');
+  const spelt = /make_interval\(secs => \((\d+) \/ 1000\.0\)\s*\* ceil\(greatest\(0, extract\(epoch from now\(\) \+ make_interval\(secs => (\d+) \/ 1000\.0\)/.exec(close);
+  if (!spelt || Number(spelt[1]) !== tick || Number(spelt[2]) !== exit) say(`hr_hunt_close_at spells the swing ${spelt && spelt[1]} and the exit ${spelt && spelt[2]}, the data ${tick} and ${exit}`);
+  const press = async (uid, at) => {
+    await pinNow(at);
+    await db.query('delete from public.hr_rate_counters where user_id = $1', [uid]);
+    await asUser(db, uid);
+    try { return await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]); } finally { await db.query("select set_config('request.jwt.claim.sub', '', true)"); }
+  };
+  /* settle the instance at `t` through the first hero of `users` still hunting; null when nobody is */
+  const settleAt = async (t, users) => {
+    for (const u of users) {
+      if (await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and slot = 0 and ended_at is null', [u])) {
+        return settleTo(db, M, t, { clock: pinNow, user: u });
+      }
+    }
+    return null;
+  };
+  /* THE PATH: fires every 10 s from the hunt's start to `endMs`, each press at its instant (before a fire at the same one) */
+  const drive = async (from, users, presses, endMs) => {
+    const out = { leaveAt: {}, closedAt: {}, answer: {} };
+    const ev = [];
+    for (let t = from + 10000; t <= endMs; t += 10000) ev.push({ t, kind: 'fire' });
+    for (const p of presses) ev.push({ t: p.at, kind: 'press', p });
+    const order = () => ev.sort((a, b) => a.t - b.t || (a.kind === 'press' ? -1 : b.kind === 'press' ? 1 : 0));
+    order();
+    let saved = from;
+    const pending = () => presses.some((p) => out.leaveAt[p.sid] != null && out.closedAt[p.sid] == null);
+    while (ev.length) {
+      const e = ev.shift();
+      if (e.kind === 'press') {
+        out.answer[e.p.sid] = await press(e.p.uid, e.t);
+        const L = ms((await rowOf(e.p.sid)).leave_at);
+        out.leaveAt[e.p.sid] = L;
+        if (path === 'viewed' && L !== null) {
+          for (let now = e.t, d = HL.closeInMs(L, now); d !== null; now += d, d = HL.closeInMs(L, now)) ev.push({ t: now + d, kind: 'ask' });
+          order();
+        }
+        continue;
+      }
+      if (path === 'closed' && !pending() && e.t - saved < 90000) continue;
+      if (path === 'viewed' && e.kind === 'ask' && !pending()) continue;
+      if (!(await settleAt(e.t, users))) break;
+      saved = e.t;
+      for (const p of presses) if (out.leaveAt[p.sid] != null && out.closedAt[p.sid] == null && (await rowOf(p.sid)).ended_at) out.closedAt[p.sid] = e.t;
+    }
+    return out;
+  };
+  /* (2) one press's close, as the hunt bar and the server see it */
+  const landed = (what, p, out, row) => {
+    const L = out.leaveAt[p.sid];
+    if (!out.answer[p.sid] || out.answer[p.sid].ok !== true || out.answer[p.sid].pending !== true) { say(`${what}: the Leave answered ${JSON.stringify(out.answer[p.sid])}`); return; }
+    if (!(L - p.at >= exit && L - p.at < exit + tick) || (L - BASE) % tick !== 0) say(`${what}: leave_at is ${L - p.at} ms past the press (want ${exit} to ${exit + tick}, on the swing grid)`);
+    const end = ms(row.ended_at);
+    if (row.end_reason !== 'left' || end !== L) say(`${what}: the hunt ended ${row.end_reason} ${end === null ? 'never' : end - p.at + ' ms after the press'}, not left at its leave_at`);
+    else if (!(end - p.at >= 3000 && end - p.at <= 7000)) say(`${what}: the leave landed ${end - p.at} ms after the press, not 5 s +- 2`);
+    if (path === 'viewed' && !(out.closedAt[p.sid] - p.at <= 7000)) say(`${what}: the browser's ask that closed it came ${out.closedAt[p.sid] - p.at} ms after the press, not within 7 s`);
+  };
+
+  /* (1) + (2): A PARTY OF FOUR, ITS LEADER'S LINE UNSAID (All come home) */
+  await inTx(db, async () => {
+    await pinNow(BASE);
+    const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }, { ...STRONG }], fromMs: BASE });
+    if (await one(db, 'select public.hr_party_leave_together_of($1::uuid, 0, $2::uuid)', [UIDS[0], h.party]) !== true) { say('CONTROL: the unsaid leader\'s line does not read All come home'); return; }
+    const presses = [[2, 75300], [0, 200700], [1, 400100], [3, 500900]].map(([i, dt]) => ({ i, uid: UIDS[i], sid: h.sids[i], at: BASE + dt }));
+    const out = await drive(BASE, [UIDS[3], UIDS[1], UIDS[0], UIDS[2]], presses, BASE + 600000);
+    const rows = await Promise.all(h.sids.map(rowOf));
+    const snaps = await Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i])));
+    for (const p of presses) landed(`seat ${p.i}'s Leave`, p, out, rows[p.i]);
+    const sent = rows.map((r, i) => i + ':' + r.end_reason).filter((x) => /party_member/.test(x));
+    if (sent.length) say(`one hero's Leave sent the party home: ${sent.join(', ')} (want each seat left at its own close)`);
+    if (!(snaps[3].tally && snaps[2].tally && snaps[3].tally.kills > snaps[2].tally.kills)) say(`seat 3 killed ${snaps[3].tally && snaps[3].tally.kills}, seat 2 ${snaps[2].tally && snaps[2].tally.kills}: the rest did not hunt on`);
+    const inst = await one(db, `select jsonb_build_object('open', (select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null), 'world', world is not null)
+                                  from public.hunt_instances where id = $1`, [h.inst]);
+    if (!inst || inst.open !== 0 || inst.world !== false) say(`after the last Leave the instance holds ${JSON.stringify(inst)}, want no hunt open and no world`);
+  });
+
+  /* (3) A DOOMED HERO (NO-DODGE-LEVERS's wolves: its death some 25 s and more in) */
+  await inTx(db, async () => {
+    await pinNow(BASE);
+    const h = await hunter(db, M, { ...DOOMED, deadly: false, row: longWolfRow, hp: null, fromMs: BASE });
+    const same = (s) => JSON.stringify([s.events, s.deaths, s.death_xp, s.level_xp, s.session.end_reason, s.session.ended_at]);
+    const play = async (at) => {
+      await db.query('savepoint leave_dodge');
+      try {
+        const p = at === null ? [] : [{ uid: UIDS[0], sid: h.sid, at }];
+        const out = await drive(BASE, [UIDS[0]], p, BASE + SPAN_MS);
+        return { s: await snapshot(db, h.sid, UIDS[0]), row: await rowOf(h.sid), out, p: p[0] };
+      } finally { await db.query('rollback to savepoint leave_dodge'); }
+    };
+    const control = await play(null);
+    const D = Date.parse((((control.s.events || []).find((e) => e[0] === 'death')) || [])[1]);
+    if (control.s.session.end_reason !== 'died' || !(D - BASE > 24000)) { say(`CONTROL: the doomed hero ended ${control.s.session.end_reason}, its death ${D - BASE} ms in (the arm presses 20 s before it)`); return; }
+    const inside = await play(D - 3000);
+    if (!inside.out.answer[h.sid] || inside.out.answer[h.sid].ok !== true || !(inside.out.leaveAt[h.sid] > D)) say(`CONTROL: the Leave 3 s before the death answered ${JSON.stringify(inside.out.answer[h.sid])}, leave_at ${inside.out.leaveAt[h.sid] - D} ms past the death`);
+    if (same(inside.s) !== same(control.s)) say(`a Leave pressed 3 s before the death dodged or moved it: ${firstDiff(same(control.s), same(inside.s))}`);
+    const early = await play(D - 20000);
+    if ((early.s.deaths || []).length || early.s.session.end_reason !== 'left') say(`a Leave pressed 20 s before the death ended ${early.s.session.end_reason} with ${(early.s.deaths || []).length} death(s): the exit window is not the short one`);
+    else landed('the Leave 20 s before the death', early.p, early.out, early.row);
+  });
+  return problems;
+}
+
 const DB_ARMS = {
   'TICK-1': async (db, M) => {
     const odd = (from) => [from + 61234, from + 61235, from + 200001, from + 333333, from + SPAN_MS];
@@ -2231,7 +2381,7 @@ const DB_ARMS = {
      shipped edge (settleHunt `confirm`) and saves only at the 90 s flush or at once on a death, so the browser holds seeds well past
      the last save. On a pinned clock: the hunt saved at F = 49 s before the death the control run shows; an unsaved confirm at F + 19 s
      writes no row and hands the browser seeds past that death; at F + 19.5 s (inside the bar edits' 20 s slack) a Blessing is bought,
-     a leave sent, the stance set or the setup switched. THE HUNT VIEWED: a forced save at F + 35 s (any plain ask: past the saved
+     the stance set or the setup switched. THE HUNT VIEWED: a forced save at F + 35 s (any plain ask: past the saved
      clock's horizon, before the death), then the confirm door every 16 s; THE BROWSER CLOSED: the tick's 90 s windows. Each lever
      leaves the death exactly as it was (the Blessing held, unused). Red on the saved clock's horizon (1005 / 2026-10-31). CONTROL: the
      confirm door alone (no lever) writes what the 10 s saves write, and the unsaved confirm moved no row. */
@@ -2282,7 +2432,7 @@ const DB_ARMS = {
     };
     const LEVERS = {
       blessing: async () => as('select public.hr_blessing_buy(0, 1, (select public.hr_blessing_price(1, greatest(1, coalesce(public.hr_level_of($2::uuid, 0), 1)))), $1::uuid)', [idem(), UIDS[0]]),
-      leave: async () => as('select public.hr_hunt_leave(0, $1::uuid)', [idem()]),
+      /* (no Leave: since 1190-leave-one-hero.sql it lands in its 4 to 6 s exit window, Tyler 2026-12-08; LEAVE-VIEWED / LEAVE-CLOSED) */
       stance: async () => as(`select public.hr_action_set_options(0, 0, '{"stance": "defensive"}'::jsonb, $1::uuid)`, [idem()]),
       setup: async () => as('select public.hr_hunt_preset_apply(0, 1, $1::uuid)', [idem()]),
     };
@@ -5106,7 +5256,7 @@ const DB_ARMS = {
     if (t.outcome !== 'nothing' || envs() !== 0 || (t.body && 'state' in t.body)) problems.push(`the tick door's early answer (${t.outcome}/${t.reason}) read ${envs()} envelope(s) or carries one`);
     return problems;
   }),
-  /* LEAVE-FLOOR (QA pass 11, the stall; hunt-settle.js askOf): a party of two, one presses Leave (its instant 34 s ahead). VIEWED: until that
+  /* LEAVE-FLOOR (QA pass 11, the stall; hunt-settle.js askOf): a party of two, one presses Leave (its instant 4 to 6 s ahead). VIEWED: until that
      instant its mate's ask inside the floor is answered the start point, the leave in it and the whole character (though the ask holds its
      version), and settles nothing; so is an ask of an instance settled to its own now; a hunt with no world yet, and a door that is not
      viewed, get none. Once the instant has come the ask settles at once, inside the floor, and the leaver's hunt ends. BROWSER CLOSED: the
@@ -5141,7 +5291,7 @@ const DB_ARMS = {
     const lv = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
     await db.query("select set_config('request.jwt.claim.sub', '', true)");
     const leaveAt = Number(await one(db, 'select floor(extract(epoch from leave_at) * 1000)::bigint from public.hunt_sessions where id = $1', [h.sids[1]]));
-    if (!lv || lv.ok !== true || !(leaveAt > now + 20000)) return [...problems, `CONTROL: the leave answered ${JSON.stringify(lv).slice(0, 160)} and lands ${leaveAt - now} ms from now`];
+    if (!lv || lv.ok !== true || !(leaveAt > now + 3000)) return [...problems, `CONTROL: the leave answered ${JSON.stringify(lv).slice(0, 160)} and lands ${leaveAt - now} ms from now`];
     /* pending, not due: the start point */
     const pend = await ask();
     const peer = liveOf(pend) && pend.body.hunt_live.members.find((m) => !m.self);
@@ -5233,9 +5383,9 @@ const DB_ARMS = {
      every seat reads the rest hunt on (the helper, each party section, each engine hero); a forged cascade end for seat 3 is
      refused; seat 2 leaves and the tick's 90 s windows (the browser closed) and a player's instants around the leave (viewed)
      write the SAME rows: seat 2 ends `left`, seats 0, 1 and 3 hunt on, and each of them is told how seat 2's hunt ended (its
-     party view's members[].ended, both paths). (b) The leader says All come home: every seat reads it; the same leave sends seats
-     0, 1 and 3 home `party_member_left` at the leaver's boundary, each settled through it first and naming the leaver (end_by),
-     the same rows on both paths. Then the party starts again together, the leader's line as set. */
+     party view's members[].ended, both paths). (b) The leader says All come home: every seat reads it; the same leave STILL sends
+     nobody home (lane/leave-one-hero: a Leave pulls out only its hero, LEAVES_ALONE): seats 0, 1 and 3 hunt on, are told, and no end
+     names the leaver, the same rows on both paths. Then the rest come home and the party starts again together, the line as set. */
   'PARTY-LEAVE': async (db, M) => inTx(db, async () => {
     const problems = [];
     const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }, { ...STRONG }], beforeEnter: async () => {
@@ -5327,24 +5477,25 @@ const DB_ARMS = {
     }
     await db.query('update public.player_state set party_leave_together_was = null, party_leave_together_from = null where user_id = $1 and slot = 0', [UIDS[0]]);
     if (await rules() !== 'true,true,true,true' || await heroRules() !== 'true,true,true,true') problems.push(`after the leader's All come home the rule reads ${await rules()} / the heroes ${await heroRules()}`);
+    /* A LEAVE IS ITS HERO'S ALONE UNDER EITHER LINE (lane/leave-one-hero, hunt-sessions.js LEAVES_ALONE): the same leave sends nobody home
+       under All come home either; the rest hunt on, are told, and nothing names the leaver as their end, the same rows on both paths */
     await db.query('savepoint party_home');
     const home = await go(ticksOf(90000, SPAN_MS));
+    const toldHome = await toldOf();
     const names = await Promise.all(h.sids.map((sid) => one(db, `select public.hr_hunt_view($1::uuid)->>'end_by'`, [sid])));
     await db.query('rollback to savepoint party_home');
     const homeViewed = await go(viewedCuts);
     if (home[2].session.end_reason !== 'left' || Date.parse(home[2].session.ended_at) !== L) return [...problems, `CONTROL: under All come home the leaver ended ${ends(home)[2]}`];
     for (const i of [0, 1, 3]) {
-      const s = home[i];
-      if (s.session.end_reason !== 'party_member_left' || Date.parse(s.session.ended_at) !== L) problems.push(`under All come home seat ${i} ended ${ends(home)[i]}, not party_member_left at ${iso(L)}`);
-      /* settled first: its session is settled through the end, and its kills of the stretch are folded */
-      else if (Date.parse(s.session.settled_to) !== L + 1 || !(s.tally && s.tally.kills > 0)) problems.push(`seat ${i} was not settled through its end (settled_to ${s.session.settled_to}, kills ${s.tally && s.tally.kills})`);
-      if (names[i] !== 'Settle Leaver') problems.push(`seat ${i}'s end names ${JSON.stringify(names[i])}, not the leaver`);
+      if (home[i].session.ended_at !== null || !(home[i].tally && home[i].tally.kills > home[2].tally.kills)) problems.push(`under All come home seat ${i} ended ${ends(home)[i]} (kills ${home[i].tally && home[i].tally.kills}): one hero's Leave sent it home`);
     }
-    if (names[2] !== null) problems.push(`the leaver's own end names ${JSON.stringify(names[2])}`);
+    if (names.some((n) => n !== null)) problems.push(`an end names the leaver: ${JSON.stringify(names)}`);
+    if (toldHome.join() !== Array(3).fill('left@' + L).join()) problems.push(`under All come home the seats hunting on were told ${JSON.stringify(toldHome)} of seat 2, want left at ${iso(L)}`);
     if (canon(home) !== canon(homeViewed)) problems.push(`All come home: viewed and tick wrote different rows ${firstDiff(canon(home), canon(homeViewed))}`);
-    /* no loop: the database ended exactly the four the leave named */
-    if (await one(db, 'select count(*)::int from public.hunt_sessions where id = any($1::uuid[]) and ended_at is not null', [h.sids]) !== 4) problems.push('the leave ended other than four hunts');
-    /* the transition: the party stays and starts again together, the leader's line as set */
+    /* the leave ended its own hunt only */
+    if (await one(db, 'select count(*)::int from public.hunt_sessions where id = any($1::uuid[]) and ended_at is not null', [h.sids]) !== 1) problems.push('the leave ended other than its own hunt');
+    /* the transition: the rest come home by hand, and the party stays and starts again together, the leader's line as set */
+    for (const i of [0, 1, 3]) await db.query(`select public.hr_hunt_close($1::uuid, 'left', (select settled_to from public.hunt_sessions where id = $1), true)`, [h.sids[i]]);
     if (await one(db, 'select count(*)::int from public.hunt_party_members where party_id = $1', [h.party]) !== 4) problems.push('the party did not stay together');
     for (let i = 0; i < 4; i++) {
       await db.query("update public.player_state set active_kind = 'idle', active_id = null where user_id = $1 and slot = 0", [UIDS[i]]);
@@ -5543,7 +5694,7 @@ const DB_ARMS = {
   /* PARTY-LEAVE-KICK (Coordinator ruling 2026-10-23: a kick sends nobody home), through the replayed chain, BOTH PATHS:
      a party of three whose leader says All come home (1093-party-rule.sql); the leader removes the hunting seat 2
      (hr_hunt_party_kick). The read flags only seat 2 kicked; the tick's windows and a player's instants write the same
-     rows: seat 2 ends `left` at its leave, the leader and seat 1 hunt on. */
+     rows: seat 2 runs out of stamina before its leave lands and ends `stamina`, the leader and seat 1 hunt on. */
   'PARTY-LEAVE-KICK': async (db, M) => inTx(db, async () => {
     const problems = [];
     const h = await hunter(db, M, { party: [{ ...STRONG }, { ...STRONG }, { ...STRONG }] });
@@ -5560,16 +5711,22 @@ const DB_ARMS = {
     if (flags !== 'false,false,true') problems.push(`the read flags kicked ${flags}, want false,false,true`);
     const LEAVE = h.from + 75000;
     await db.query('update public.hunt_sessions set leave_at = to_timestamp($2::double precision / 1000) where id = $1', [h.sids[2], LEAVE]);
+    /* ITS OWN END BEFORE ITS LEAVE LANDS: a Leave sends nobody home under any rule (lane/leave-one-hero, LEAVES_ALONE), so the kick's own
+       rule is proven on the end it can still move: the removed seat runs out of stamina 60 s in, before its leave */
+    await db.query(`update public.player_state set stamina_ms = 60000, stamina_at = to_timestamp($2::double precision / 1000) where user_id = $1 and slot = 0`, [UIDS[2], h.from]);
     await db.query('savepoint party_kick');
     const go = async (cuts) => { await run(db, M, h.from, cuts, { user: UIDS[0] }); return Promise.all(h.sids.map((sid, i) => snapshot(db, sid, UIDS[i]))); };
     const tick = await go(ticksOf(90000, 6 * 60000));
     await db.query('rollback to savepoint party_kick');
     const viewed = await go((from) => [from + 7001, LEAVE - 1500, LEAVE + 1500, from + 6 * 60000]);
     const ends = tick.map((s) => (s.session.end_reason || 'open'));
-    if (ends.join() !== 'open,open,left') problems.push(`after the kick the ends are ${ends.join()}, want open,open,left (a kick sends nobody home)`);
+    if (ends.join() !== 'open,open,stamina') problems.push(`after the kick the ends are ${ends.join()}, want open,open,stamina (a removed seat's own end sends nobody home)`);
     if (canon(tick) !== canon(viewed)) problems.push(`viewed and tick wrote different rows ${firstDiff(canon(tick), canon(viewed))}`);
     return problems;
   }),
+  /* A LEAVE LANDS IN ABOUT 5 S AND TAKES ONLY ITS HERO (leaveArm, below): the hunt viewed, and the browser closed. */
+  'LEAVE-VIEWED': async (db, M) => leaveArm(db, M, 'viewed'),
+  'LEAVE-CLOSED': async (db, M) => leaveArm(db, M, 'closed'),
   /* Judged AS OF the file (tests/schema-replay.mjs REPLAY SCOPE): a later file splices one of its bodies under its own pin
      (2027-01-25-town-defaults.sql, hr_hunt_party_view), so on the whole chain this file's §0 rightly refuses a second
      apply ("another file moved it"); the property under test is this file's own idempotency. So the arm boots the chain
@@ -6707,8 +6864,19 @@ const MUTANTS = [
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] the cascade reaches an unticked hero', file: 'src/core/combat-sim.js',
     from: "    if (o.hero && o.hero.leaveTogether === true) o.hs.partyEnd = why === 'died' ? 'died' : 'left';",
     to: "    o.hs.partyEnd = why === 'died' ? 'died' : 'left';" },
-  { arm: 'PARTY-LEAVE-RULE', name: '[leave together] a leave sends nobody home (only a death does)', file: 'src/core/combat-sim.js',
+  { arm: 'PARTY-LEAVE-RULE', name: '[leave together] a member\'s own end at a boundary sends nobody home (only a death does)', file: 'src/core/combat-sim.js',
     from: '    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs, !!room);\n', to: '' },
+  /* A LEAVE PULLS OUT ONLY ITS HERO (lane/leave-one-hero, LEAVES_ALONE): the rule before it, in the data and in the engine, on each path */
+  { arm: 'PARTY-LEAVE-RULE', name: '[leave one hero] a Leave sends the ticked party home (LEAVES_ALONE without left)', file: 'src/data/hunt-sessions.js',
+    from: "export const LEAVES_ALONE = Object.freeze(['left', 'changed']);", to: "export const LEAVES_ALONE = Object.freeze(['changed']);" },
+  { arm: 'LEAVE-VIEWED', name: '[leave one hero] viewed: a Leave sends the party home (LEAVES_ALONE without left)', file: 'src/data/hunt-sessions.js',
+    from: "export const LEAVES_ALONE = Object.freeze(['left', 'changed']);", to: "export const LEAVES_ALONE = Object.freeze(['changed']);" },
+  { arm: 'LEAVE-CLOSED', name: '[leave one hero] closed: a Leave sends the party home (LEAVES_ALONE without left)', file: 'src/data/hunt-sessions.js',
+    from: "export const LEAVES_ALONE = Object.freeze(['left', 'changed']);", to: "export const LEAVES_ALONE = Object.freeze(['changed']);" },
+  { arm: 'PARTY-LEAVE-RULE', name: '[leave one hero] the cascade never asks LEAVES_ALONE', file: 'src/core/combat-sim.js',
+    from: '  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true', to: '  if (!why || CASCADE.includes(why) || m.hs.kicked === true' },
+  { arm: 'LEAVE-CLOSED', name: '[leave one hero] closed: the cascade never asks LEAVES_ALONE', file: 'src/core/combat-sim.js',
+    from: '  if (!why || CASCADE.includes(why) || LEAVES_ALONE.includes(why) || m.hs.kicked === true', to: '  if (!why || CASCADE.includes(why) || m.hs.kicked === true' },
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] the cascade is decided in key order (a hero keyed before the leaver hunts one more swing)', file: 'src/core/combat-sim.js',
     from: '    for (const [m, why] of own) cascadeFrom(m, why, members, own, atMs, !!room);\n    // (1) Each member at this boundary: the end checks, then a paid interval.\n    const here = [];\n    for (const m of members) {\n      if (m.left || m.hs.nextSwingAtMs > atMs) continue;\n      const why = endReasonAt(m.hs, atMs);\n      if (why) { endMember(m, why, atMs, world, out.get(m.key)); continue; }',
     to: '    const here = [];\n    for (const m of members) {\n      if (m.left || m.hs.nextSwingAtMs > atMs) continue;\n      const why = endReasonAt(m.hs, atMs);\n      if (why) { endMember(m, why, atMs, world, out.get(m.key)); cascadeFrom(m, why, members, own, atMs, !!room); continue; }' },
@@ -6727,7 +6895,7 @@ const MUTANTS = [
     from: '    _leaveTogether: m.leave_together === true,', to: '    _leaveTogether: false,' },
   /* A KICK SENDS NOBODY HOME (Coordinator ruling 2026-10-23); a ticked hero arriving with the end goes home (the walk-in gap). */
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] a kicked member’s end sends the ticked home', file: 'src/core/combat-sim.js',
-    from: '  if (!why || CASCADE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;', to: '  if (!why || CASCADE.includes(why) || (!room && ENDS_ALONE.includes(why))) return;' },
+    from: ' || LEAVES_ALONE.includes(why) || m.hs.kicked === true || (!room && ENDS_ALONE.includes(why))) return;', to: ' || LEAVES_ALONE.includes(why) || (!room && ENDS_ALONE.includes(why))) return;' },
   { arm: 'PARTY-LEAVE-RULE', name: '[leave together] the session drops the kick', file: 'src/core/action-rules.js',
     from: '    kicked: s.kicked === true,', to: '    kicked: false,' },
   { arm: 'PARTY-LEAVE-KICK', name: '[leave together] the settle never reads the kick', file: join(FN, 'hunt-settle.js'),
@@ -6887,6 +7055,15 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
+  /* THE ONE CLOSE (1190-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
+  { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
+    find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },
+  { arm: 'LEAVE-CLOSED', name: '[leave in 5 s] closed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
+    find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },
+  { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: no exit window (a death 3 s out is left behind)', fn: 'public.hr_hunt_close_at(uuid)',
+    find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() - b.at)' },
+  { arm: 'LEAVE-CLOSED', name: '[leave in 5 s] closed: no exit window (a death 3 s out is left behind)', fn: 'public.hr_hunt_close_at(uuid)',
+    find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() - b.at)' },
   /* TALENTS-LIT (1141-talents-armed.sql): the member read without the Roads (the switch lit, the fight blind to the build) */
   { arm: 'TALENTS-LIT', name: '[talents] the lean state drops the Roads', fn: 'public.hr_hunt_member_state(uuid,integer)',
     find: "    'talents', public.hr_talents_engine_of(p_user, v_st.slot),\n", replace: '' },

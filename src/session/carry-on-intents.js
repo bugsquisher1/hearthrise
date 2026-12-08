@@ -194,9 +194,9 @@ export async function regear(account, cs, slots, o = {}) {
   const heroes = scope.map((s) => account.character(s)).filter((h) => h && h.status !== 'closed' && typeof h.load === 'function');
   if (heroes.length !== scope.length) return { ok: false, error: 'bad_intent', verb: 'regear', plan: null };
   const out = (h) => { const x = huntOf(h); return !!x && !x.ended; };
-  /* THE COMPANY THE LEAVE BRINGS HOME (QA pass 16 B, P1: "2 heroes sent out" and two more stood in town): under its leader's "All come home"
-     every seat of a named hero's party comes home with that hero's leave, so the account's own heroes hunting beside it are the press's
-     too. Those the leave brought home (the server's `party_member_left`) go back in with it; under "The rest hunt on" they never left. */
+  /* THE COMPANY THAT CAME HOME WITH IT (QA pass 16 B, P1: "2 heroes sent out" and two more stood in town): a Leave pulls out only its hero
+     (lane/leave-one-hero, hunt-sessions.js LEAVES_ALONE), so the account's own heroes hunting beside it hunt on; only one that a named hero's
+     own end brought home under "All come home" while its leave was pending (the server's `party_member_left`) goes back in with it. */
   const parties = new Set(heroes.map(partyIdOf).filter(Boolean));
   const mates = (typeof account.characters === 'function' ? account.characters() : [])
     .filter((h) => h && h.status !== 'closed' && typeof h.load === 'function' && !scope.includes(h.slot) && out(h) && parties.has(partyIdOf(h)));

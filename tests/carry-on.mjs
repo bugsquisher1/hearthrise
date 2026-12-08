@@ -65,8 +65,8 @@
 //              dresses it (company_wear) and the Start sends it back to the same ground; the other hero's hunt never moves; the page sends
 //              exactly leave, wear, plan, Start
 //   CO-REGEAR-PARTY  THE PRESS FOR TWO OF A PARTY OF FOUR (QA pass 16 B, P1: "2 heroes sent out", two more stood in town): under the leader's
-//              "All come home" (unsaid or said) the two's leave brings all four home, so the Start sends back all four (the two dressed);
-//              under "The rest hunt on" the other two never leave and the two rejoin their hunt. Then THE BROWSER CLOSED: the next settles
+//              "All come home" (unsaid or said) and under "The rest hunt on" alike the two's Leave is theirs alone (lane/leave-one-hero):
+//              the other two never leave and the two rejoin their hunt, dressed. Then THE BROWSER CLOSED: the next settles
 //              keep all four in the party's one instance
 //   CO-CONTROLS the three plan controls through the real client (src/session/company-intents.js): the plan's ground (the next Start goes
 //              there), the ground's Setup (Go as starts on it; a Setup never saved is refused), the leader pinned and unpinned (the shield
@@ -87,11 +87,11 @@
 //              alert's Hunt again (a hunt that carried nothing) each pack every hunt supply each hero holds, whole (the oracle is
 //              src/shell/hunt-list.js packFor). THE HUNT VIEWED: the real client's end card and Hunt again; every page shows that hunt bag
 //   CO-HOME    A COMPANY THAT CAME HOME TOGETHER GOES BACK TOGETHER (1120-carry-on-company-home.sql; QA pass 13: the leader's Leave brought four
-//              home, one Carry on sent three and "Wrenna: unchanged" stood in town). BROWSER CLOSED, the engine's ends: the leader's Leave (a
-//              40 s and a 35 min hunt), a member's, the leader's stamina, a death: the plan sends four, the card names four, one press opens
+//              home, one Carry on sent three and "Wrenna: unchanged" stood in town). BROWSER CLOSED: the leader's or a member's Leave is that
+//              hero's alone under All come home (lane/leave-one-hero); home together at her instant (a 40 s and a 35 min hunt), the leader's stamina, a death: the plan sends four, the card names four, one press opens
 //              four in the party's instance, hero 0 leading. A stop of one hero alone stands (The rest hunt on, then another's cascade), a hero
 //              that cannot go is named, a company that stays leaves its leaver in town, another account's leader is waited for. THE HUNT
-//              VIEWED: the real client's Leave, stamps, card and press; the card comes 60 min after the last stamp whatever the hunt's length
+//              VIEWED: the real client's Leave is hers alone; then stamps, card and press; the card comes 60 min after the last stamp whatever the hunt's length
 //   CO-AWAY    ONE RULE FOR A SEAT THAT IS AWAY, BY BOTH DOORS (1127-party-start-leaves-away.sql; QA pass 15 B: Enter with party answered "Nobody
 //              went in. Corwenna is away." where Carry on had gone without her). BROWSER CLOSED: Wren leads Marlow (another account, page
 //              closed); Wren's two bought blocks read whole after a day idle; Enter with party walks Wren into the party's instance and names
@@ -1083,10 +1083,10 @@ async function regearArm(db, M) {
 async function regearPartyArm(db, M) {
   const bad = [];
   const I = await imp('src/session/carry-on-intents.js');
-  /* unsaid (all come home), said all come home, and The rest hunt on */
+  /* unsaid (all come home), said all come home, and The rest hunt on: under every line the two's Leave is theirs alone
+     (lane/leave-one-hero, LEAVES_ALONE), so the other two never leave and the two rejoin their hunt */
   for (const line of [null, 'all_home', 'hunt_on']) await H.inTx(db, async () => {
     const what = 'CO-REGEAR-PARTY ' + (line || 'unsaid');
-    const together = line !== 'hunt_on';
     const party = await companyOut(db, M, 300, line);
     /* a Bronze Platebody waits in the bags of two members (not the leader, slot 0) */
     await db.query(`delete from public.player_equipment where user_id = $1 and slot in (1, 2) and equip_slot = 'body'`, [A]);
@@ -1099,11 +1099,12 @@ async function regearPartyArm(db, M) {
     const start = server.calls.slice(calls0).find(([n]) => n === 'hr_carry_on');
     const wear = server.calls.slice(calls0).find(([n, a]) => n === 'hr-accrue' && a.verb === 'company_wear');
     const open = await openOf(db, A);
-    const want = together ? 4 : 2;
+    const want = 2;
     if (!r || r.ok !== true || r.plan.went !== want) bad.push(`${what}: the press answered ${JSON.stringify(r && (r.plan ? statesOf(r.plan) + ' went ' + r.plan.went : r))}, want ${want} went`);
     if (open.length !== 4 || open.some((o) => o.instance_id !== party || o.hunt_id !== THICKET)) bad.push(`${what}: after the press the open hunts are ${JSON.stringify(open.map((o) => [o.slot, o.instance_id === party]))} (ends ${await endsOf(db, A)})`);
-    if (JSON.stringify(start && start[1].p_slots) !== JSON.stringify(together ? [0, 1, 2, 3] : [1, 2]) || JSON.stringify(wear && wear[1].slots) !== '[1,2]') bad.push(`${what}: the Start named ${JSON.stringify(start && start[1].p_slots)} and the wear ${JSON.stringify(wear && wear[1].slots)}`);
-    if (!together && [0, 3].some((s) => (open.find((o) => o.slot === s) || {}).instance_id !== (before.find((o) => o.slot === s) || {}).instance_id)) bad.push(`${what}: a member the press never named left its hunt`);
+    if (JSON.stringify(start && start[1].p_slots) !== JSON.stringify([1, 2]) || JSON.stringify(wear && wear[1].slots) !== '[1,2]') bad.push(`${what}: the Start named ${JSON.stringify(start && start[1].p_slots)} and the wear ${JSON.stringify(wear && wear[1].slots)}`);
+    if ([0, 3].some((s) => (open.find((o) => o.slot === s) || {}).instance_id !== (before.find((o) => o.slot === s) || {}).instance_id)
+        || await one(db, 'select count(*)::int from public.hunt_sessions where user_id = $1 and slot in (0, 3) and ended_at is not null', [A]) !== 0) bad.push(`${what}: a member the press never named left its hunt (ends ${await endsOf(db, A)})`);
     for (const s of [1, 2]) {
       const body = await one(db, `select item_id from public.player_equipment where user_id = $1 and slot = $2 and equip_slot = 'body'`, [A, s]);
       if (body !== 'bronze_platebody') bad.push(`${what}: hero ${s} went back in ${body}`);
@@ -1411,6 +1412,16 @@ async function leaveLands(db, M, uid, slot) {
   await shift(db, 60);
   await settleNow(db, M, uid);
 }
+/* A COMPANY HOME TOGETHER AT ITS LEAVER'S INSTANT (1120-carry-on-company-home.sql's case). A Leave brings nobody home since
+   lane/leave-one-hero (LEAVES_ALONE), so the state 1120 plans for comes only from a mate's own end (its stamina, its supplies) on the very
+   boundary that hero's Leave lands on, under All come home: the leaver `left`, every other open seat of its instance `party_member_left`,
+   one instant. Written as the settle closes them (hr_hunt_close), the plan's input. */
+async function homeTogether(db, uid, slot) {
+  await db.query(`select public.hr_hunt_close(h.id, case when h.user_id = $1 and h.slot = $2 then 'left' else 'party_member_left' end, now(), true)
+                    from public.hunt_sessions h
+                   where h.ended_at is null
+                     and h.instance_id = (select s.instance_id from public.hunt_sessions s where s.user_id = $1 and s.slot = $2 and s.ended_at is null)`, [uid, slot]);
+}
 const endsOf = async (db, uid) => (await q(db, 'select slot, end_reason from public.hunt_sessions where user_id = $1 order by slot, entered_at', [uid])).map((e) => e.slot + ':' + (e.end_reason || 'open')).join(' ');
 const statesOf = (p) => (p && Array.isArray(p.heroes) ? p.heroes : []).map((h) => h.slot + ':' + h.state + (h.state === 'no' || h.state === 'parked' ? '/' + h.why : '')).join(' ');
 const ALL_GO = '0:go 1:go 2:go 3:go';
@@ -1436,23 +1447,40 @@ async function homeArm(db, M) {
     if (!again || again.error !== 'nothing_to_carry_on' || (await openOf(db, A)).length !== 4) bad.push(`CO-HOME ${what}: a second press answered ${JSON.stringify(again && again.error)}`);
   };
   const scene = (fn) => H.inTx(db, fn);
-  /* BROWSER CLOSED. (a) THE LEADER'S LEAVE, a short hunt and a long one: the same plan, an hour later as at once */
+  /* BROWSER CLOSED. (a) THE LEADER'S LEAVE IS HERS ALONE under All come home too (lane/leave-one-hero, LEAVES_ALONE): the rest hunt on, the
+     card says she stays in town and they hunt, at once and an hour later, and the press sends nobody. Then the company home WITH her at her
+     instant (a mate's own end on the boundary her Leave lands on, homeTogether), a short hunt and a long one: the same plan, an hour later as
+     at once, sends all four */
+  await scene(async () => {
+    await companyOut(db, M);
+    await leaveLands(db, M, A, 0);
+    if (await endsOf(db, A) !== oneEnd(['left', 'open', 'open', 'open'])) { bad.push(`CO-HOME the leader's Leave sent the company home: ${await endsOf(db, A)}`); return; }
+    const hers = ['Wren: stays in town (left the hunt)'].concat(['Bryn', 'Tess', 'Dorn'].map((n) => n + ': hunting Meadowbrook Thicket'));
+    for (const later of [0, 3600]) {
+      await shift(db, later);
+      const p = await plan(db, A);
+      if (statesOf(p) !== '0:parked/left 1:busy 2:busy 3:busy' || JSON.stringify(words(p)) !== JSON.stringify(hers)) bad.push(`CO-HOME her Leave alone, ${later} s on: the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p))}`);
+    }
+    const none = await press(db, A, 0);
+    if (!none || none.error !== 'nothing_to_carry_on' || (await openOf(db, A)).length !== 3) bad.push(`CO-HOME her Leave alone: the press answered ${JSON.stringify(none && (none.error || statesOf(none)))}`);
+  });
   for (const secs of [40, 2100]) await scene(async () => {
     const party = await companyOut(db, M, secs);
-    await leaveLands(db, M, A, 0);
+    await homeTogether(db, A, 0);
     const ends = await endsOf(db, A);
-    if (ends !== oneEnd(['left', 'party_member_left', 'party_member_left', 'party_member_left'])) { bad.push(`CO-HOME HARNESS: the leader's Leave after ${secs} s ended ${ends}`); return; }
+    if (ends !== oneEnd(['left', 'party_member_left', 'party_member_left', 'party_member_left'])) { bad.push(`CO-HOME HARNESS: home together after ${secs} s ended ${ends}`); return; }
     const at = statesOf(await plan(db, A));
     await shift(db, 3600);
-    if (at !== ALL_GO) bad.push(`CO-HOME leave after ${secs} s: at once the plan reads ${at}`);
-    await pressed(`leave after ${secs} s`, party);
+    if (at !== ALL_GO) bad.push(`CO-HOME home together after ${secs} s: at once the plan reads ${at}`);
+    await pressed(`home together after ${secs} s`, party);
   });
-  /* (b) A MEMBER'S LEAVE brings the leader home as hers did: all four */
+  /* (b) A MEMBER'S LEAVE is hers alone: the leader and the rest hunt on, the card parks her */
   await scene(async () => {
-    const party = await companyOut(db, M);
+    await companyOut(db, M);
     await leaveLands(db, M, A, 2);
-    if (await endsOf(db, A) !== oneEnd(['party_member_left', 'party_member_left', 'left', 'party_member_left'])) bad.push(`CO-HOME HARNESS: a member's Leave ended ${await endsOf(db, A)}`);
-    await pressed("a member's leave", party);
+    if (await endsOf(db, A) !== oneEnd(['open', 'open', 'left', 'open'])) bad.push(`CO-HOME a member's Leave ended ${await endsOf(db, A)}, want hers alone`);
+    const p = await plan(db, A);
+    if (statesOf(p) !== '0:busy 1:busy 2:parked/left 3:busy') bad.push(`CO-HOME a member's Leave alone: the plan reads ${statesOf(p)}`);
   });
   /* (c) STAMINA: the leader's ran out, the rest came home with her; rested an hour, all four */
   await scene(async () => {
@@ -1498,10 +1526,11 @@ async function homeArm(db, M) {
     const v = await press(db, A, p.gold);
     if (!v || v.went !== 3 || (await openOf(db, A)).some((o) => o.slot === 0)) bad.push(`CO-HOME a lone stop: the press sent ${statesOf(v)}`);
   });
-  /* (f) SOME CANNOT GO: each is named; and a company that all stays leaves its leaver where the player put her */
+  /* (f) SOME CANNOT GO (a company home together at her Leave's instant, homeTogether): each is named; and a company that all stays leaves its
+     leaver where the player put her */
   await scene(async () => {
     await companyOut(db, M);
-    await leaveLands(db, M, A, 0);
+    await homeTogether(db, A, 0);
     await db.query('update public.player_state set stamina_ms = 0, stamina_at = now() where user_id = $1 and slot = 3', [A]);
     let p = await plan(db, A);
     if (statesOf(p) !== '0:go 1:go 2:go 3:no/no_stamina' || words(p)[3] !== 'Dorn: stays in town (no stamina left)') bad.push(`CO-HOME one stays: the plan reads ${statesOf(p)}, the card ${JSON.stringify(words(p))}`);
@@ -1509,7 +1538,8 @@ async function homeArm(db, M) {
     p = await plan(db, A);
     if (statesOf(p) !== '0:parked/left 1:no/no_stamina 2:no/no_stamina 3:no/no_stamina' || p.go !== 0) bad.push(`CO-HOME the company stays: the plan reads ${statesOf(p)}`);
   });
-  /* (g) ANOTHER ACCOUNT'S LEADER: the guest whose Leave brought its mate home waits with it for that leader; the leader's Leave brings both home to wait */
+  /* (g) ANOTHER ACCOUNT'S LEADER (the party home together at one hero's Leave instant, homeTogether): the guest whose company came home with
+     its Leave waits with its mate for that leader; home together at the leader's Leave, both wait */
   for (const leaver of [A, B]) await scene(async () => {
     await heroes(db, M, A, 2, 400);
     await heroes(db, M, B, 1, 400);
@@ -1524,7 +1554,7 @@ async function homeArm(db, M) {
     if (!r || r.ok !== true) throw new Error('HARNESS: the guest party start answered ' + JSON.stringify(r && r.error));
     await shift(db, 40);
     await settleNow(db, M, B);
-    await leaveLands(db, M, leaver, 0);
+    await homeTogether(db, leaver, 0);
     await shift(db, 3600);
     const own = leaver === A ? '0:left 1:party_member_left' : '0:party_member_left 1:party_member_left';
     if (await endsOf(db, A) !== own) bad.push(`CO-HOME HARNESS: a guest party ended ${await endsOf(db, A)} / ${await endsOf(db, B)}`);
@@ -1555,22 +1585,33 @@ async function homeArm(db, M) {
   bad.push(...await homeViewed(db, M));
   return bad;
 }
-/* THE HUNT VIEWED: the real client watches both hunts, the leader's page presses Leave, the page closes, the player returns. WHEN THE CARD COMES
-   is the absence's length, never the hunt's (QA pass 13 read it as 30 minute hunts: its 40 s ones came back after 46 min): the idle line of a mate
-   brought home is told from IDLE_AWAY_MIN_MS (60 min) after its last stamp, and the leader, who left by hand, has none. The plan is the same at both. */
+/* THE HUNT VIEWED: the real client watches the four hunts. (1) THE LEADER'S PAGE PRESSES LEAVE (lane/leave-one-hero): hers ends `left` and
+   every mate's page still shows its hunt open, under All come home. (2) The company home together at her instant (homeTogether), the page
+   closes, the player returns. WHEN THE CARD COMES is the absence's length, never the hunt's (QA pass 13 read it as 30 minute hunts: its 40 s
+   ones came back after 46 min): the idle line of a mate brought home is told from IDLE_AWAY_MIN_MS (60 min) after its last stamp, and the
+   leader, who left by hand, has none. The plan is the same at both. */
 async function homeViewed(db, M) {
   const bad = [];
   const S = await imp('src/shell/carry-on.js');
   const HS = await imp('src/session/hunt-sections.js');
   const AR = await imp('src/shell/away-recap.js');
-  for (const secs of [40, 2100]) await H.inTx(db, async () => {
-    const party = await companyOut(db, M, secs);
-    const { server, list, ctx } = await clientOf(db, A, [0, 1, 2, 3]);
-    for (const cs of list) AR.stampAway(cs);
+  await H.inTx(db, async () => {
+    await companyOut(db, M);
+    const { list } = await clientOf(db, A, [0, 1, 2, 3]);
     const left = await list[0].leaveHunt();
     if (!left || left.ok !== true) { bad.push('CO-HOME viewed HARNESS: the Leave answered ' + JSON.stringify(left)); return; }
     await shift(db, 60);
     await settleNow(db, M);
+    for (const cs of list) await cs.load();
+    const shown = list.map((cs) => { const h = HS.huntOf(cs); return cs.slot + ':' + (!h ? 'none' : h.ended ? h.endReason : 'open'); }).join(' ');
+    if (shown !== '0:left 1:open 2:open 3:open') bad.push(`CO-HOME viewed: the leader's Leave left the pages showing ${shown}, want hers alone`);
+  });
+  for (const secs of [40, 2100]) await H.inTx(db, async () => {
+    const party = await companyOut(db, M, secs);
+    const { server, list, ctx } = await clientOf(db, A, [0, 1, 2, 3]);
+    for (const cs of list) AR.stampAway(cs);
+    await homeTogether(db, A, 0);
+    await shift(db, 60);
     for (const cs of list) { await cs.load(); AR.stampAway(cs); }
     const stamps = list.map((cs) => Object.assign({}, cs.record.residue.awaySeen));
     if (list.some((cs, i) => !HS.huntOf(cs) || !HS.huntOf(cs).ended || stamps[i].s !== HS.huntOf(cs).sessionId)) { bad.push(`CO-HOME viewed HARNESS after ${secs} s: the pages hold ${JSON.stringify(stamps)}`); return; }

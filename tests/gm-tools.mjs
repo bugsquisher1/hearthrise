@@ -18,7 +18,7 @@
 //   GM-DOOR       the walled account reaches what is on the list and nothing else: each shared verb, an undecided name, a table
 //   GM-SEE        who plays, and one hero: the fields a GM needs, and never an email, an address or a network hash
 //   GM-STOP-JOB   a town job stops by the player's collect-then-switch: it is paid, the hero is idle, the seat is free
-//   GM-STOP-HUNT  a hunt stops at the horizon hr_hunt_leave uses; the GM's own stop and the player's write the same leave_at
+//   GM-STOP-HUNT  a hunt stops at the close hr_hunt_leave uses (4 to 6 s out); the GM's own stop and the player's write the same leave_at
 //   GM-CAP        a walled hero counts on its account's four and not on the network's; a real hero's cap is untouched
 //   GM-MUTE       a muted account can't chat or whisper (both locks), a server line still names it, it lifts, it expires
 //   GM-BAN        every door shuts (hook, gate, engine, a look-up), hunts leave, jobs are named and stoppable, the boards hide it, unban undoes it
@@ -313,9 +313,10 @@ const ARMS = {
     if (!e || e.ok !== true) throw harness('a real hunt refused: ' + js(e));
     const out = await stopOf(k, GM, C, 0, 'a hunt to stop');
     if (out.status !== 200 || out.body.kind !== 'hunt' || out.body.pending !== true) say('the stop on a hunt answered ' + js(out.body));
-    const s = (await k.db.query(`select leave_at, settled_to, public.hr_hunt_live_horizon_at(settled_to) h, ended_at from public.hunt_sessions where user_id = $1 and ended_at is null`, [C])).rows[0];
+    const s = (await k.db.query(`select leave_at, settled_to, extract(epoch from leave_at - now())::float8 lead, ended_at from public.hunt_sessions where user_id = $1 and ended_at is null`, [C])).rows[0];
     if (!s || !s.leave_at) say('the hunt holds no leave');
     else if (new Date(s.leave_at) < new Date(s.settled_to)) say('the stop walked behind the hunt');
+    else if (!(s.lead >= 3 && s.lead < 6)) say(`the stop lands ${s.lead} s out, not inside the 4 to 6 s exit window (1190-leave-one-hero.sql)`);
     if (await k.one(`select active_kind from public.player_state where user_id = $1 and slot = 0`, [C]) !== 'combat') say('the stop wrote the pointer directly');
     /* The player's own verb reaches the same statement: its source is the helper's, once. */
     const src = await k.one(`select prosrc from pg_proc where oid = 'public.hr_hunt_leave(integer,uuid)'::regprocedure`);

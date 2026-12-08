@@ -39,8 +39,8 @@
 //   PF-BLOCK    (#1, #3) a block either way, with the inviter or any member, refuses the invite
 //               and the accept
 //   PF-KICK-HUNT (#2) a kicked hunter leaves its hunt: a stale session gets leave_at (the next
-//               settle ends it, so it is out of every later split), a walking one pends at its
-//               live horizon (2026-10-31-live-horizon.sql: no door ends a hunt at once), and its
+//               settle ends it, so it is out of every later split), a walking one pends at the
+//               close its own Leave lands at (1190-leave-one-hero.sql: never at once), and its
 //               seat goes now
 //   PF-RESTART  (#60) the real Start twice on one party instance: the second hunt plays the
 //               server's density (0: the leader's tier pick that set it left with the tiers, 1072-retire-tier-chain.sql), never
@@ -667,17 +667,16 @@ const ARMS = {
     const s = (await db.query('select leave_at, ended_at from public.hunt_sessions where id = $1', [sb])).rows[0];
     if (err(k) !== 'ok' || k.leaving !== true || (s.leave_at === null && s.ended_at === null)) p.push('a kicked hunter keeps hunting: ' + JSON.stringify([k, s]));
     if (await partyOf(db, B)) p.push('a kicked hunter keeps its seat');
-    /* A/1 is still walking in (settled_to ahead): the kick pends at its live horizon, as its own Leave would,
-       never at once — a death the viewer saw in its seeds cannot be kicked around (Tyler 2026-10-20, live-horizon). */
+    /* A/1 is still walking in (settled_to ahead): the kick pends at the one close, exactly as its own Leave would (hr_hunt_close_at,
+       1190-leave-one-hero.sql: the exit window, never before a settled step), never at once. */
     const s1 = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]);
     await kick(db, A, await seatOf(A, 1));
     /* ON THE HUNT CLOCK (lane/us-clock-class): hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts leave_at as it is
-       written) and the horizon is now() + 34 s once the save is behind, microseconds and all on PostgreSQL 17, so the stored leave
-       is the horizon cut to its millisecond (no engine swing, whole ms and before the horizon, lies after it). */
-    const w = (await db.query(`select ended_at, leave_at, leave_at = date_trunc('milliseconds', public.hr_hunt_live_horizon_at(settled_to)) as at_horizon,
-                                      settled_to::text as settled_to, now()::text as now, public.hr_hunt_live_horizon_at(settled_to)::text as horizon
+       written), so the stored leave is the close cut to its millisecond; one transaction, so now() is the kick's */
+    const w = (await db.query(`select ended_at, leave_at, leave_at = date_trunc('milliseconds', public.hr_hunt_close_at(id)) as at_close,
+                                      settled_to::text as settled_to, now()::text as now, public.hr_hunt_close_at(id)::text as close
                                  from public.hunt_sessions where id = $1`, [s1])).rows[0];
-    if (w.ended_at !== null || w.at_horizon !== true) p.push('a kicked walking hunter did not pend at its live horizon: ' + JSON.stringify(w));
+    if (w.ended_at !== null || w.at_close !== true) p.push('a kicked walking hunter did not pend at the close its own Leave lands at: ' + JSON.stringify(w));
     if (await partyOf(db, A, 1)) p.push('a kicked walking hunter keeps its seat');
     if (await one(db, 'select count(*)::int from public.hunt_sessions where instance_id = $1 and ended_at is null and leave_at is null', [pid]) !== 1) {
       p.push('the instance still holds a kicked hunter with no leave scheduled');
@@ -1387,10 +1386,11 @@ MUTANTS.push(
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
-  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kicked hunter keeps hunting and sharing',
+  /* the kick's body as the chain ends it: 1190-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
+  { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kicked hunter keeps hunting and sharing',
     find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;', repl: '  if false then\n    v_leaving := true;' },
-  { arm: 'PF-KICK-HUNT', file: REMOVED, why: 'a kick pends a walking hunter at now(), inside the look-ahead its viewer was shown',
-    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1,\n             removed_by_user',
+  { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kick lands a walking hunter at now(), not at the close its own Leave lands at',
+    find: '      update public.hunt_sessions set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1,\n             removed_by_user',
     repl: '      update public.hunt_sessions set leave_at = now(), version = version + 1,\n             removed_by_user' },
 );
 

@@ -50,10 +50,11 @@ export const HUNT_TUNING = Object.freeze({
   worldMaxBytes: 16384,
   /* THE LIVE LOOK-AHEAD (Tyler 2026-10-20): a settle answer seeds the viewer's browser with this many
      combat swings (16 x the 2 s swing = 32 s, two server commits), never more. The edge's hunt_live
-     (hunt-settle.js liveSeeds) and the browser's live engine read it; a leave / change / kick lands no
-     earlier than the last of them (2026-10-31-live-horizon.sql c_horizon_ms = liveSeeds x tickMs,
-     pinned by tests/hunt-live.mjs LV-H). */
+     (hunt-settle.js liveSeeds) and the browser's live engine read it (tests/hunt-live.mjs LV-H). */
   liveSeeds: 16,
+  /* THE EXIT WINDOW (Tyler 2026-12-08: a leave lands in about 5 s): a Leave keeps the hero fighting this long past the press, to the
+     next swing boundary (4 to 6 s), so a death inside it still lands. 1190-leave-one-hero.sql hr_hunt_close_at spells it (LEAVE-VIEWED pins). */
+  leaveExitMs: 4000,
   /* THE LEVEL SHARE (Tyler 2026-11-04 UTC: nobody is blocked; lane/c-risk-ladder): a seat under the ground's floor AND under this permille of the party's top living Level
      earns a shrinking share of its Level XP (hunt-grounds.js underFloorSharePm, read at each kill). Measured: a Level 1 behind three Level 37s in the Warrens stood at full
      HP, took no blow and earned 190k XP/h. A party that all pushes together, or a low friend on a ground in its range, is untouched. */
@@ -69,7 +70,7 @@ export function validate() {
   const T = HUNT_TUNING;
   const posInt = (k, v) => { if (!Number.isInteger(v) || v <= 0) out.push(k + ' must be a positive integer, got ' + v); };
   for (const k of ['stepMs', 'pathNodeCap', 'blockedRepathMs', 'blockedAvoidRadius', 'trailLen',
-    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'passNotice', 'worldMaxBytes', 'liveSeeds', 'partyShareRangePm']) posInt(k, T[k]);
+    'trailSpacing', 'followRepathMs', 'oocRegenPermillePerS', 'corpseMs', 'regroupMs', 'regroupRadius', 'passNotice', 'worldMaxBytes', 'liveSeeds', 'leaveExitMs', 'partyShareRangePm']) posInt(k, T[k]);
   posInt('stepCost.straight', T.stepCost.straight);
   posInt('stepCost.diagonal', T.stepCost.diagonal);
   if (!Number.isInteger(T.leashMarginDefault) || T.leashMarginDefault < 0) out.push('leashMarginDefault must be an integer >= 0');

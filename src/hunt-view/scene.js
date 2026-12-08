@@ -190,7 +190,10 @@ export function createHuntScene(o) {
     /* a `dot` (a status tick, an echo, an overkill, a guard's share) swings no weapon: nothing flies, only its own or its element's burst */
     const flies = !!bolt && !ev.dot;
     const land = flies ? start + PROJECTILE.flightMs : start;
-    if (flies && a && b) addFx(bolt, start, { x: a.x, y: a.y, tx: b.x, ty: b.y }, PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
+    /* S13: an aim-only shooter's shot leaves its drawn bow on the side it turns to (STANCE muzzle), never its chest */
+    const st = flies && a && b && isHero(ev.u) ? STANCE[spriteOf(ev.u)] : null;
+    const mz = st && st.aim && st.muzzle ? st.muzzle[aimSide(st.aim, b.x - a.x, b.y - a.y, aimed.get(ev.u))] : null;
+    if (flies && a && b) addFx(bolt, start, { x: a.x + (mz ? mz[0] : 0), y: a.y, tx: b.x, ty: b.y }, mz ? mz[1] : PROJECTILE.lift, PROJECTILE.flightMs, ev.u, ev.u);
     /* a skill blow with no row of its own plays its role's signature trail (HIT_FX.skill), a basic swing the plain one */
     const skill = !ev.dot && isSkill(ev) ? HIT_FX.skill[role] : null;
     const id = HIT_FX.ability[ev.ability] || (!ev.dot && isBoss(ev.u) ? HIT_FX.boss : null) || HIT_FX.element[ev.element] || skill

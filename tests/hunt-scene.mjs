@@ -68,6 +68,7 @@
 //         server's own tiles (marks.js markOfEvent on the ground's grid) and the mark fills in even steps over its windup, on the
 //         ground under every actor (the composed frame's `marks`); its `spell_end` clears it; a caster that falls in its windup takes
 //         its mark with it; a GROUP spell marks no ground but every hero standing, each with a ring that closes in
+//   SC-31 BOW AND HATCHET FACINGS (lane/archer-ns-aim): every bow shot raises the bow, its arrow leaves the bow; the hatchets' north X
 //   SC-30 COMBAT FEEDBACK (lane/hunt-atmosphere 12-06): each standing monster's aim names the hero the ENGINE says it attacks
 //         (yours marked as yours), a blow of a quarter of its target's max HP prints heavy, a landed blow throws chips of its element
 //   SC-31 A GROUND'S AIR (src/data/world/hunt-atmos.js): torch halos on the map's own lights, drips off a wall's foot, the
@@ -527,10 +528,36 @@ async function rules(M) {
     ok('SC-30', tick.length === 1 && tick[0] === 'fx_heal_glyph', 'a Mending tick is a ring under the feet, drew ' + JSON.stringify(tick));
     ok('SC-30', big.includes('fx_nature_heal_motes') && !big.includes('fx_heal_glyph'), 'a Greater Mend bursts, drew ' + JSON.stringify(big));
     ok('SC-30', food.length === 1 && food[0] === 'fx_heal_glyph', 'a bite of food is a ring under the feet, drew ' + JSON.stringify(food));
-    const faced = new Set();
-    for (let t = S0 + 6750; t <= S0 + 7150; t += 50) { const h = unitOf(v.at(at(t)), 2); if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag); }
-    /* lane/combat-anim-art: the south clip raises the bow at the shoulder now, so it faces its foe straight on */
-    ok('SC-30', faced.size === 1 && faced.has('s/null'), 'the ranger shoots the rat straight south of it facing south (bow at the shoulder), drew ' + JSON.stringify(Array.from(faced)));
+  }
+
+  { // SC-31 (lane/archer-ns-aim, Tyler 12-07 on v0.3.4): a bow shot at a foe north, east, south or west raises the bow (an aim facing, east or
+    // west: no north or south roll raises it) and the arrow leaves the bow hand on that side at the shoulder, never the chest; the dual
+    // hatchets' north cross-slash is the X roll, not the first roll's arms spread wide
+    const aimOf = Object.freeze({ n: [8, 7], e: [10, 9], s: [8, 11], w: [6, 9] });
+    for (const [foe, [fx0, fy0]] of Object.entries(aimOf)) {
+      const body = envelope(7, S0);
+      body.hunt.pose.units = body.hunt.pose.units.concat([{ u: 105, side: 'monster', kind: 'rat', x: fx0, y: fy0, hp: 30, hp_max: 30 }]);
+      body.hunt_track = body.hunt_track.concat([{ u: 105, x: fx0, y: fy0, atMs: S0 - 1000 }]);
+      body.hunt_events = body.hunt_events.concat([{ id: 'r:1', type: 'dmg', atMs: S0 + 7000, u: 2, t: 105, amount: 6, ability: 'basic', element: null }]);
+      const cs = session(M, { t: C0 }, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const faced = new Set(), arrows = [];
+      for (let t = S0 + 6750; t <= S0 + 7200; t += 25) {
+        const f = v.at(at(t)), h = unitOf(f, 2);
+        if (h && h.anim === 'attack') faced.add(h.dir + '/' + h.diag);
+        for (const e of f.fx) if (e.angle !== undefined && Math.abs(e.y - 9) < 0.01 + Math.abs(fy0 - 9) * 0.05) arrows.push(e);
+      }
+      const side = foe === 'e' || foe === 'w' ? [foe] : ['e', 'w'];
+      ok('SC-31', faced.size === 1 && side.some((d) => faced.has(d + '/null')), 'a shot at the rat ' + foe + ' of the ranger raises the bow (east or west), drew ' + JSON.stringify(Array.from(faced)));
+      const d = faced.size === 1 ? Array.from(faced)[0][0] : null, first = arrows[0];
+      const want = d === 'e' ? 0.35 : -0.35;
+      ok('SC-31', !!first && Math.abs(first.x - 8 - want) < 0.06 && first.lift === 0.65,
+        'the arrow at the rat ' + foe + ' leaves the bow (' + want + ' tile, lift 0.65), not the chest: ' + JSON.stringify(first && [first.x - 8, first.lift]));
+    }
+    const bz = JSON.parse(readFileSync(join(ROOT, 'art/world/heroes/outfit_berserker.json'), 'utf8'));
+    const north = ((bz.clips && bz.clips.skill) || {}).n || JSON.stringify(bz).match(/berserker-skill[^"]*\/north lay [0-9 ]+/)?.[0] || '';
+    ok('SC-31', north.endsWith('berserker-skill-r1/north lay 0 1 3 4 5 8'), 'the dual hatchets\' north cross-slash is the X roll, laid ' + JSON.stringify(north));
   }
 
   { // SC-7: a hidden type never shows

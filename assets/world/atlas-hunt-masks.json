@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-hunt-masks.png",
   "size": [2048,1432],
-  "pixels": "22cf21d9e69a92c71148d6d263f6d292eb3de77b729702b307a1a246b18b01a3",
+  "pixels": "8d843fc4048e9140909b4ec79ec6e86e2c0ee3d3c2ed05231ee0336695e9be58",
   "sprites": {
     "outfit_berserker_mask": {
       "class": "character",

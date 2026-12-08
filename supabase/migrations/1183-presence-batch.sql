@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1181-presence-batch.sql — ONE RESIDUE PUT AND ONE TOWN KEEPALIVE AN ACCOUNT, AND A SLOWER ONE BEHIND A
+-- supabase/migrations/1183-presence-batch.sql — ONE RESIDUE PUT AND ONE TOWN KEEPALIVE AN ACCOUNT, AND A SLOWER ONE BEHIND A
 --   HIDDEN PAGE (lane/presence-batch, backend-architect, 2026-12-07; server-cost lane W3, measured by tools/qa/hunt-wire.local.mjs)
 --
--- STATUS: supabase/migration-notes/1181-presence-batch.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1183-presence-batch.sql.json (STAGED until the Coordinator applies it).
 --
 -- ── WHY (production, read only, pg_stat_statements since 2026-10-31) ─────────────────────────────────────────────────────────
 --   hr_town_here   335,011 calls  2,136 s   the parked heroes' keepalive: one call a hero every 20 s, shown or hidden
@@ -59,7 +59,7 @@
 --
 -- EDGE: none. CLIENT: src/session/residue-put.js (one writer an account; CharacterSession.flushResidue hands it its patch),
 --   src/session/town-here.js (one keepalive an account; TownPresence asks it), src/session/account-session.js (both, and away).
--- ORDER: 1181 in its name, after every file on its base (2027-01-28-town-stands.sql and 2026-09-23-client-state-retired-
+-- ORDER: 1183 in its name, after every file on its base (2027-01-28-town-stands.sql and 2026-09-23-client-state-retired-
 --   fields.sql's bodies are the ones §0 pins). After apply: live-hash-drift --live --write (the five bodies and the two drops),
 --   schema-drift baseline moved (town_seen's column, the functions), restore-census unchanged (no table, no seeded row).
 -- REVERSIBLE: drop the two new verbs and the column, restate hr_put_client_state(+__ungated) from 2026-09-23-client-state-
@@ -128,7 +128,7 @@ declare
   v_strip text[]; v_bytes jsonb := '{}'; v_stripped jsonb := '{}'; v_refused jsonb := '{}'; v_missing int[] := '{}';
   r record;
 begin
-  -- PRESENCE-BATCH (1181-presence-batch.sql): every hero's residue of one burst, one request, one decision.
+  -- PRESENCE-BATCH (1183-presence-batch.sql): every hero's residue of one burst, one request, one decision.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   if p_idem is null then return jsonb_build_object('ok', false, 'error', 'missing_idem'); end if;
   if p_puts is null or jsonb_typeof(p_puts) <> 'object' or p_puts = '{}'::jsonb then
@@ -196,7 +196,7 @@ create or replace function public.hr_put_client_states(p_puts jsonb, p_idem uuid
 returns jsonb language plpgsql security definer set search_path = public, pg_catalog as $function$
 declare v jsonb;
 begin
-  -- PRESENCE-BATCH (1181-presence-batch.sql): the gate the per-hero put had, now spent once an account a burst.
+  -- PRESENCE-BATCH (1183-presence-batch.sql): the gate the per-hero put had, now spent once an account a burst.
   if not public.hr_rpc_gate('client_state_put') then
     return jsonb_build_object('ok', false, 'error', 'rate_limited');
   end if;
@@ -211,7 +211,7 @@ grant execute on function public.hr_put_client_states(jsonb, uuid) to authentica
 delete from public.hr_client_rpc_baseline where grantee = 'authenticated' and proname in ('hr_put_client_state', 'hr_put_client_states');
 insert into public.hr_client_rpc_baseline (proname, identity_args, grantee, note) values
   ('hr_put_client_states', 'p_puts jsonb, p_idem uuid', 'authenticated',
-   'added 2026-12-07 (1181-presence-batch): every open hero''s display residue of one burst, one put an account (was hr_put_client_state, a put a hero); authority keys refuse the whole put, retired keys are stripped; idempotent; 60/min');
+   'added 2026-12-07 (1183-presence-batch): every open hero''s display residue of one burst, one put an account (was hr_put_client_state, a put a hero); authority keys refuse the whole put, retired keys are stripped; idempotent; 60/min');
 -- the Game Master's wall admits a verb BY NAME (2027-03-13-gm-tools.sql): its own residue goes through the new name, the old one leaves
 insert into public.hr_gm_wall_allow (rpc, why) values ('hr_put_client_states', 'its own residue') on conflict (rpc) do nothing;
 delete from public.hr_gm_wall_allow where rpc = 'hr_put_client_state';
@@ -219,7 +219,7 @@ delete from public.hr_gm_wall_allow where rpc = 'hr_put_client_state';
 -- ── §2 THE TOWN: ONE KEEPALIVE AN ACCOUNT, A SLOWER ONE WHILE HIDDEN ──────────
 alter table public.town_seen add column if not exists away_until timestamptz;
 comment on column public.town_seen.away_until is
-  'PRESENCE-BATCH (1181-presence-batch.sql): a hidden page''s keepalive (hr_town_here p_away) holds the body present, and its steered tile, to this instant; null otherwise. Read only by hr_town_bodies_at, hr_town_held and hr_town_live.';
+  'PRESENCE-BATCH (1183-presence-batch.sql): a hidden page''s keepalive (hr_town_here p_away) holds the body present, and its steered tile, to this instant; null otherwise. Read only by hr_town_bodies_at, hr_town_held and hr_town_live.';
 
 drop function if exists public.hr_town_here(integer, text);
 create or replace function public.hr_town_here(p_slots integer[], p_map text, p_away boolean default false)
@@ -230,7 +230,7 @@ declare
   v_uid  uuid := auth.uid();
   v_slot int; v_r jsonb; v_no jsonb := '{}'; v_stood int[] := '{}'; v_me jsonb;
 begin
-  -- PRESENCE-BATCH (1181-presence-batch.sql): every parked hero of the account in one stamp; a refusal is that hero's alone.
+  -- PRESENCE-BATCH (1183-presence-batch.sql): every parked hero of the account in one stamp; a refusal is that hero's alone.
   if v_uid is null then return jsonb_build_object('ok', false, 'error', 'not_signed_in'); end if;
   perform public.hr_access_check();
   if not public.hr_flag_on('town_presence') then return jsonb_build_object('ok', true, 'off', true); end if;
@@ -272,7 +272,7 @@ revoke execute on function public.hr_town_here(integer[], text, boolean) from pu
 grant execute on function public.hr_town_here(integer[], text, boolean) to authenticated;
 update public.hr_client_rpc_baseline
    set identity_args = 'p_slots integer[], p_map text, p_away boolean',
-       note = 'added 2027-01-26 (town-stands), one call an account since 2026-12-07 (1181-presence-batch): the parked heroes named are present in town (no tile; the server stand from each activity pointer); a hunting or missing hero refused alone; p_away holds the body 90 s (a hidden page); 30/min'
+       note = 'added 2027-01-26 (town-stands), one call an account since 2026-12-07 (1183-presence-batch): the parked heroes named are present in town (no tile; the server stand from each activity pointer); a hunting or missing hero refused alone; p_away holds the body 90 s (a hidden page); 30/min'
  where grantee = 'authenticated' and proname = 'hr_town_here';
 
 -- ── §3 THE READERS OF PRESENCE: ONE RULE, THE HOLD BESIDE THE STAMP ─────────
@@ -307,7 +307,7 @@ language sql stable set search_path = public, pg_catalog as $function$
     left join public.town_seen ts on ts.user_id = b.user_id and ts.slot = b.slot
     left join public.player_state ps on ps.user_id = b.user_id and ps.slot = b.slot
     cross join lateral (select
-        -- PRESENCE-BATCH (1181-presence-batch.sql): a hidden page's hold (away_until) counts as a stamp 30 s before it
+        -- PRESENCE-BATCH (1183-presence-batch.sql): a hidden page's hold (away_until) counts as a stamp 30 s before it
         greatest(ts.seen_at, tp.at, ts.away_until - interval '30 seconds') as seen,
         (tp.user_id is not null and tp.map_id = b.map_id
          and greatest(tp.at, ts.away_until - interval '30 seconds') > now() - interval '30 seconds'
@@ -319,7 +319,7 @@ $function$;
 create or replace function public.hr_town_held(p_map text)
 returns table(user_id uuid, slot integer, inst integer, live boolean)
 language sql stable set search_path = public, pg_catalog as $function$
-  -- PRESENCE-BATCH (1181-presence-batch.sql): a hidden page's hold counts as a stamp 30 s before it
+  -- PRESENCE-BATCH (1183-presence-batch.sql): a hidden page's hold counts as a stamp 30 s before it
   select b.user_id, b.slot::int, b.inst::int,
          public.hr_town_live_of(ps.active_kind, greatest(ts.seen_at, tp.at, ts.away_until - interval '30 seconds'),
            exists (select 1 from public.hunt_sessions h where h.user_id = b.user_id and h.slot = b.slot and h.ended_at is null))
@@ -332,7 +332,7 @@ $function$;
 
 create or replace function public.hr_town_live(p_user uuid, p_slot integer)
 returns boolean language sql stable security definer set search_path = public, pg_catalog as $function$
-  -- PRESENCE-BATCH (1181-presence-batch.sql): a hidden page's hold counts as a stamp 30 s before it
+  -- PRESENCE-BATCH (1183-presence-batch.sql): a hidden page's hold counts as a stamp 30 s before it
   select public.hr_town_live_of(
     (select ps.active_kind from public.player_state ps where ps.user_id = p_user and ps.slot = p_slot),
     greatest((select ts.seen_at from public.town_seen ts where ts.user_id = p_user and ts.slot = p_slot),

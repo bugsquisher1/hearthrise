@@ -587,7 +587,7 @@ async function rules(M) {
     await auth.refresh();
     return tokens.held() === null || 'an expired token was held: ' + tokens.held();
   });
-  /* RES-ONE (1181-presence-batch.sql; hunt-wire 2026-12-07: a hide, a return or a stamp fired four puts, one a hero, 34% of the API
+  /* RES-ONE (1183-presence-batch.sql; hunt-wire 2026-12-07: a hide, a return or a stamp fired four puts, one a hero, 34% of the API
      requests of a day): EVERY HERO'S RESIDUE OF A BURST IS ONE PUT. Three heroes of one account change their residue in one burst: one
      hr_put_client_states names all three, after the ACCOUNT's debounce; a put that brought no answer hands every patch back and the next
      put carries them all; a hero the server refused alone keeps its patch while the others go; a slot it names missing keeps nothing; a

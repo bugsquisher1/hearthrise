@@ -197,7 +197,7 @@ async function runAll(db) {
      reason to abandon the run: a defect that makes the body raise must read as
      RED here, not as a harness failure, which is indistinguishable from "cannot
      see it". */
-  /* THE LIVE WRAPPER (1181-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
+  /* THE LIVE WRAPPER (1183-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
      hero's patch under its slot; on a replay that stops before that file (a mutant's, LAST_PATCHED) the per-hero hr_put_client_state.
      The answer is read back in the per-hero shape every rule below was written against: the hero's own `stripped` and `bytes`,
      and a slot the server holds no hero for is the per-hero refusal (no_character). The rules are the same, carried whole. */

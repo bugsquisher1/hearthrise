@@ -50,7 +50,7 @@
 //   townOf(slot)  that character's TownPresence (src/session/town-presence.js):
 //                 who else stands in its town and where, made when it opens,
 //                 left and destroyed when it closes
-//   ONE A BURST, NOT ONE A HERO (1181-presence-batch.sql): every open hero's display
+//   ONE A BURST, NOT ONE A HERO (1183-presence-batch.sql): every open hero's display
 //                 residue leaves in one put (src/session/residue-put.js) and every
 //                 hero's town keepalive in one call (src/session/town-here.js),
 //                 slower behind a page hidden past awayAfterMs
@@ -178,7 +178,7 @@ export class AccountSession {
     this._askAgain = 0; this._rosterWaits = false;   // the roster reads in a row that left a slot unknown; one more is waiting
     this._away = false;        // the page has been hidden longer than awayAfterMs
     this._awayTimer = null;
-    /* ONE A BURST, NOT ONE A HERO: the account's residue writer and its town keepalive (1181-presence-batch.sql) */
+    /* ONE A BURST, NOT ONE A HERO: the account's residue writer and its town keepalive (1183-presence-batch.sql) */
     this._residue = new ResiduePut({ server: this.server, setTimer: this._timers.setTimer, clearTimer: this._timers.clearTimer, now: this._timers.now });
     this._here = new TownHere({ server: this.server });   // on the TownPresences' own clock (Date.now)
   }

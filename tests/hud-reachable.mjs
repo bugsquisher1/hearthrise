@@ -136,7 +136,7 @@ async function stub(page, s) {
     /* The server keeps what hr_put_client_states sends and hands it back in every envelope (as hr_state_of does). */
     /* HR-19: the server stands the hero where a new one first stands, on the Great Hearth's square */
     const atHearthStand = { map: 'town_common', inst: 1, station: 'hearth_square', stand: 1, x: HEARTH[0], y: HEARTH[1], gx: HEARTH[0], gy: HEARTH[1], dir: 's', at: HEARTH, work: false, since_ms: 1 };
-    /* hr_town_here: the account's one keepalive names its stands by slot (1181-presence-batch.sql) */
+    /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
     if (s.env.atHearth && name === 'hr_town_here') return json({ ok: true, me: Object.fromEntries((body.p_slots || []).map((sl) => [sl, atHearthStand])), refused: {} });
     if (s.env.atHearth && name === 'hr_town_view') return json({ ok: true, map: body.p_map, inst: 1, cap: 120, full: true, cursor: 1, area: [0, 0, 23, 13], gone: [], walkers: [],
       me: atHearthStand });

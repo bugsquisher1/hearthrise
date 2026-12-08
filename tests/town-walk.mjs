@@ -11,7 +11,7 @@
 // TW-31 a town at rest reads every idlePollMs; anyone moving, or the hero's own step, brings back pollMs at once.
 // TW-32 a hero on its stand in a town being read publishes nothing (the read keeps it present); off its stand, or in a
 //       town nobody reads, one stamp per keepaliveMs (inside the 30 s its tile lasts), and a lost one is asked again one poll on.
-// TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1181-presence-batch.sql).
+// TW-33 one keepalive an account: parked heroes opened apart fall into one beat, one call naming them all (1183-presence-batch.sql).
 // TW-34 behind a hidden page every hero is stamped at once, held (p_away), then one call a keepaliveAwayMs; shown, keepaliveMs again.
 // mutant-anchors: src/session/town-presence.js src/session/town-here.js src/session/account-session.js src/world/world-boot.js src/world/walk-scene.js src/world/sandbox-scene.js src/app/world-pane.js supabase/migrations/2027-01-28-town-stands.sql
 // mutant-writes-tree: no — pure mutants plant into a temp copy of src/, page mutants into served overrides
@@ -233,7 +233,7 @@ function fakeWorld(M) {
         }
         return { ok: true, body: Object.assign(e, { version: ++version, account: { max_concurrent: 4 } }) };
       }
-      /* THE ACCOUNT'S ONE KEEPALIVE (1181-presence-batch.sql): every slot it names stood, a hunter refused alone */
+      /* THE ACCOUNT'S ONE KEEPALIVE (1183-presence-batch.sql): every slot it names stood, a hunter refused alone */
       if (name === 'hr_town_here') {
         const me = {}, refused = {};
         for (const slot of args.p_slots) {
@@ -289,7 +289,7 @@ async function account(M, world, uid, name, blocked) {
 
 /* A one-presence server for the clock rules: every answer carries the server's stand (`me`), so publishes may go. */
 const meServer = (sent) => ({ rpc: (name, args) => { sent.push({ name, args });
-  /* hr_town_here names its stands by slot (the account's one keepalive, 1181-presence-batch.sql) */
+  /* hr_town_here names its stands by slot (the account's one keepalive, 1183-presence-batch.sql) */
   const me = name === 'hr_town_here' ? Object.fromEntries((args.p_slots || []).map((s) => [s, ME()])) : ME();
   return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } });
 
@@ -496,7 +496,7 @@ async function pureRules(M) {
     if (gone.length !== 1 || gone[0].args.p_map !== null) fail('TW-10 an unviewed character that starts a hunt did not leave town: ' + JSON.stringify(gone.map((c) => c.args)));
     tp.destroy();
   }
-  // TW-33 ONE KEEPALIVE AN ACCOUNT (1181-presence-batch.sql; production 2026-10-31..12-07: 335,011 hr_town_here, one a hero every 20 s):
+  // TW-33 ONE KEEPALIVE AN ACCOUNT (1183-presence-batch.sql; production 2026-10-31..12-07: 335,011 hr_town_here, one a hero every 20 s):
   // three parked heroes of one account, opened at different moments, their poll ticks out of step, fall into ONE beat: after the first
   // keepaliveMs every call names all three, one call a keepaliveMs; a hero that starts a hunt drops out of the call, the rest go on.
   // TW-34 BEHIND A HIDDEN PAGE (AccountSession away): every hero is stamped at once with p_away, then one call a keepaliveAwayMs, inside
@@ -727,7 +727,7 @@ async function pureRules(M) {
     const sent = [];
     let stand = ME(4, 11, { since_ms: 1 });
     const server = { rpc: (name, args) => { sent.push({ name, args });
-      /* hr_town_here names its stands by slot (the account's one keepalive, 1181-presence-batch.sql) */
+      /* hr_town_here names its stands by slot (the account's one keepalive, 1183-presence-batch.sql) */
       const me = name === 'hr_town_here' ? Object.fromEntries(args.p_slots.map((s) => [s, stand])) : stand;
       return Promise.resolve({ ok: true, body: { ok: true, stamped: true, full: true, walkers: [], gone: [], me } }); } };
     let now = 0, t19 = null;

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/residue-put.js — ONE RESIDUE PUT AN ACCOUNT (supabase/migrations/1181-presence-batch.sql hr_put_client_states).
+// src/session/residue-put.js — ONE RESIDUE PUT AN ACCOUNT (supabase/migrations/1183-presence-batch.sql hr_put_client_states).
 //
 // Every open hero's display residue (src/session/residue.js RESIDUE_FIELDS, the allowlist) leaves in ONE request a burst. A hide, a
 // return and the away stamp touch every hero at once, and four heroes were four puts, each echoed in its hero's next frame

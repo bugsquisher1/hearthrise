@@ -228,7 +228,7 @@ async function stubServer(page, o) {
     const body = JSON.parse(r.request().postData() || '{}');
     if (o.down) return r.abort();
     if (o.loadDown && url.endsWith('/rpc/hr_load')) return r.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"boom"}' });   // B-9: the roster's read unanswered
-    /* one put an account a burst (1181-presence-batch.sql): kept one row a hero, as each hero's patch rode it */
+    /* one put an account a burst (1183-presence-batch.sql): kept one row a hero, as each hero's patch rode it */
     if (o.puts && url.endsWith('/rpc/hr_put_client_states')) { for (const [slot, patch] of Object.entries(body.p_puts || {})) o.puts.push({ p_slot: Number(slot), p_patch: patch }); return r.fulfill({ contentType: 'application/json', body: '{"ok":true}' }); }
     if (o.revoked) { o.dead++; return r.fulfill({ status: 401, contentType: 'application/json', body: JSON.stringify({ code: 'UNAUTHORIZED_ASYMMETRIC_JWT' }) }); }
     if (o.closed) return r.fulfill({ status: 403, contentType: 'application/json', body: JSON.stringify({ code: 'hr_closed', message: 'closed' }) });

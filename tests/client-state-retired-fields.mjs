@@ -39,7 +39,7 @@
 // ── WHERE IT RUNS ───────────────────────────────────────────────────────────
 // Against a REAL PostgreSQL (PGlite) with the REAL migration chain from
 // tests/schema-apply-order.json applied verbatim, and through the REAL GATED
-// WRAPPER public.hr_put_client_states (the per-hero hr_put_client_state before 1181-presence-batch.sql) — the same entry point the browser calls,
+// WRAPPER public.hr_put_client_states (the per-hero hr_put_client_state before 1183-presence-batch.sql) — the same entry point the browser calls,
 // so hr_rpc_gate and the hr_note_rejection decorator are exercised rather than
 // modelled. No credentials; production untouched.
 //
@@ -249,7 +249,7 @@ async function runAll(db, patched) {
      modelled. A raised error is an ANSWER, never a reason to abandon the run — a
      defect that makes the body violate a constraint must read as RED here, not
      as a harness failure, which is indistinguishable from "cannot see it". */
-  /* THE LIVE WRAPPER (1181-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
+  /* THE LIVE WRAPPER (1183-presence-batch.sql): at the chain end the residue goes in hr_put_client_states, a put an ACCOUNT, this
      hero's patch under its slot; on a replay that stops before that file (a mutant's, LAST_PATCHED) the per-hero hr_put_client_state.
      The answer is read back in the per-hero shape every rule below was written against: the hero's own `stripped` and `bytes`,
      and a slot the server holds no hero for is the per-hero refusal (no_character). The rules are the same, carried whole. */
@@ -469,7 +469,7 @@ async function runAll(db, patched) {
   // SKIPPED on a patched chain: the file ON DISK is not the text that was
   // applied, so §0 correctly refuses and every mutation would score a tick here
   // that says nothing about the defect it planted.
-  // MEASURED WHERE THE FILE IS THE BODY'S LAST WORD: 1181-presence-batch.sql drops the per-hero body (its rules moved whole into
+  // MEASURED WHERE THE FILE IS THE BODY'S LAST WORD: 1183-presence-batch.sql drops the per-hero body (its rules moved whole into
   // hr_put_client_states__ungated), so on a chain that reaches it the file is re-applied on a replay cut at itself.
   if (!patched) {
     const at = batch ? (await bootReplay({ upTo: MIG })).db : db;

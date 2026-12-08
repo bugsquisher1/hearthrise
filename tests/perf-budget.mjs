@@ -401,7 +401,7 @@ async function makeServer(second = 'melee_dps') {
     if (name === 'hr_town_view' || name === 'hr_town_here') {
       if (!S.ended) return name === 'hr_town_here' ? { ok: true, me: {}, refused: Object.fromEntries((args.p_slots || []).map((s) => [s, 'hunting'])) } : { ok: false, error: 'hunting' };
       const standOf = (s) => { const [x, y] = IDLE_STAND.stands[s]; return { map: args.p_map, inst: 1, station: IDLE_STAND.id, stand: s + 1, x, y, gx: x, gy: y, dir: 's', at: [x, y], work: false, since_ms: 1 }; };
-      /* hr_town_here: the account's one keepalive names its stands by slot (1181-presence-batch.sql) */
+      /* hr_town_here: the account's one keepalive names its stands by slot (1183-presence-batch.sql) */
       if (name === 'hr_town_here') return { ok: true, me: Object.fromEntries((args.p_slots || []).map((s) => [s, standOf(s)])), refused: {} };
       return { ok: true, map: args.p_map, inst: 1, cap: 120, full: true, cursor: Date.now(), area: [0, 0, 255, 255], walkers: [], gone: [], me: standOf(slot) };
     }
@@ -708,7 +708,7 @@ async function scenario(o) {
     await page.route('https://nezapsylztqbbwuwembx.supabase.co/**', async (r) => {
       const name = r.request().url().split('?')[0].split('/').pop();
       let args = null; try { args = r.request().postDataJSON(); } catch (e) { args = null; }
-      /* one put an account (1181-presence-batch.sql): a stamp is a HERO's away stamp inside it, so a put counts the heroes it stamps */
+      /* one put an account (1183-presence-batch.sql): a stamp is a HERO's away stamp inside it, so a put counts the heroes it stamps */
       asked.push([Date.now(), name, name === 'hr_put_client_states' && args && args.p_puts ? Object.values(args.p_puts).filter((p) => p && p.awaySeen).length : 0]);
       return r.fulfill({ contentType: 'application/json', body: JSON.stringify(srv.answer(name, args)) });
     });

@@ -1,5 +1,5 @@
 // ════════════════════════════════════════════════════════════════════════
-// src/session/town-here.js — ONE TOWN KEEPALIVE AN ACCOUNT (supabase/migrations/1181-presence-batch.sql hr_town_here).
+// src/session/town-here.js — ONE TOWN KEEPALIVE AN ACCOUNT (supabase/migrations/1183-presence-batch.sql hr_town_here).
 //
 // A hero standing in town that nothing reads says it is still there: a PARKED one (another hero of the account is viewed), and the
 // viewed one while nothing draws its town (a hidden page) or it stands off its stand (src/session/town-presence.js). One call a hero

@@ -238,7 +238,7 @@ async function rules(db) {
   await db.query("insert into public.hunt_instances (id, hunt_id, settled_to, next_swing_at) values ($1, 'mill_cellar', now(), now())", [inst]);
   await db.query("insert into public.hunt_sessions (id, user_id, slot, hunt_id, entered_at, hunt_from, settled_to, next_swing_at, instance_id) values (gen_random_uuid(), $1, 1, 'mill_cellar', now(), now(), now(), now(), $2)", [P, inst]);
   await db.query("select public.hr_hunt_point($1, 1, 'mill_cellar')", [P]);
-  /* the account's one keepalive (1181-presence-batch.sql): the hunter is refused alone, its idle other hero stands */
+  /* the account's one keepalive (1183-presence-batch.sql): the hunter is refused alone, its idle other hero stands */
   const refusedHere = await as(db, P, "select public.hr_town_here(array[0, 1], 'town_common')");
   if (!refusedHere || refusedHere.ok !== true || !refusedHere.refused || refusedHere.refused['1'] !== 'hunting' || refusedHere.me['1'] !== undefined || !refusedHere.me['0'])
     fail('TS-3 a hunting hero was answered present, or refused its account\'s other hero: ' + JSON.stringify(refusedHere));

@@ -127,6 +127,11 @@ const h = rewriteRow(src, 'hasks_ford', { refStep: 590, floorStep: 470, topStep:
 ok(h && /topStep: 710, refKillsHead: 235, refHeld: 600, (?:rowsKillsHead: \d+, )?gearLevel/.test(lineOf(h, 'hasks_ford')), 'NG-4 refHeld not added: ' + (h && lineOf(h, 'hasks_ford')));
 const h2 = h && rewriteRow(h, 'hasks_ford', { refStep: 590, floorStep: 470, topStep: 710, refKillsHead: 235 });
 ok(h2 && /topStep: 710, refKillsHead: 235, (?:rowsKillsHead: \d+, )?gearLevel/.test(lineOf(h2, 'hasks_ford')) && lineOf(h2, 'muster_barrows') === lineOf(src, 'muster_barrows'), 'NG-4 refHeld not dropped, or another row moved: ' + (h2 && lineOf(h2, 'hasks_ford')));
+/* a band field past the row's own fields (lane/regen-throw: the Cellar's coinPm after its rowsKillsHead and hpPm was written a second time,
+   and the old one, the later key, won): every band field is written once, at the head, and the row's own fields stay */
+const split = '  split_field: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 340, rowsKillsHead: 135, hpPm: 400, coinPm: 114400, gearLevel: tierLevel(0) }),\n';
+const sp = lineOf(rewriteRow(split, 'split_field', { refStep: 120, floorStep: 85, topStep: 170, refKillsHead: 250, coinPm: 95400 }) || '', 'split_field');
+ok(sp === '  split_field: ground({ refStep: 120, floorStep: 85, topStep: 170, refKillsHead: 250, coinPm: 95400, rowsKillsHead: 135, hpPm: 400, gearLevel: tierLevel(0) }),', 'NG-4 a band field past the row\'s own fields was not written once: ' + sp);
 /* NG-7 (lane/depth-reading-fix, 12-targets 3.1a): a formula ground's cut keeps its chosen refStep, caps the top at it + gapMax and pins the
    MID four's hold as refHeld; a rows ground's cut carries no refHeld (its refStep is that hold) */
 {

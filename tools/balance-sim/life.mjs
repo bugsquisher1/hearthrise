@@ -36,6 +36,9 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const POLICIES = Object.freeze(['rec', 'dangerous', 'deadly', 'push', 'idle', 'new']);
+/** The trees a life reads from its `root` beyond src/core and src/data: what a planted copy needs (tests/hunt-core/fixtures/h1.js plant;
+    the settle, the cell's fixture and the Hunts window's advice, src/shell/hunt-list.js). */
+export const LIFE_TREES = Object.freeze(['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'src/shell', 'src/session', 'src/render']);
 
 let loaded = null;
 /* the engine and the data a life reads, loaded once a process (a caller plays several lives) */
@@ -51,8 +54,8 @@ async function world(root) {
   const huntOf = (g) => HUNT_INDEX[G.HUNT_GROUNDS[g].hunt || g];
   const OPEN = (Array.isArray(G.OPEN_GROUNDS) ? G.OPEN_GROUNDS : Object.keys(G.OPEN_GROUNDS)).filter((g) => !huntOf(g).staged);
   const { DANGER_GROUNDS } = await import(u('src/data/danger.js') + sourceQuery(root));
-  /* the step a hunt opens at for a hero who never held one on the ground: its band's floor (1105-first-hunt-floor.sql) */
-  const floorStepOf = (g) => (DANGER_GROUNDS[g] && Number.isInteger(DANGER_GROUNDS[g].floorStep) ? DANGER_GROUNDS[g].floorStep : 0);
+  /* the step a hunt opens at for a hero who never held one on the ground: its openStep, else its band's floor (1105-first-hunt-floor.sql) */
+  const floorStepOf = (g) => { const r = DANGER_GROUNDS[g]; return !r ? 0 : Number.isInteger(r.openStep) ? r.openStep : Number.isInteger(r.floorStep) ? r.floorStep : 0; };
   loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], floorStepOf, contractXpPerH };
   return loaded;
 }

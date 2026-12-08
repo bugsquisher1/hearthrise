@@ -5773,7 +5773,7 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 2. *Freeze where the row opens.* hr_boss_call and hr_boss_hall_enter reach the room through the session insert, so the one trigger (hr_danger_freeze) freezes it under the locks both verbs hold: no verb took an argument.
 3. *An end that bars what follows needs no stored flag.* The fall back is the swing's last blow (landHit refuses the rest, the swing stops), so a kill and a fall back can never share a swing, which the settle's win proof (called_pays) would have refused forever.
 4. *An enrage is two dials.* Cutting Krell's enrage met Steady and let a cheaper food win (HA-FLOOR): a longer fight with a softer end met both.
-5. *The "HP moved with no event" stop was the tool's, not the engine's.* A cell that HOLDS its Level leaves a unit raised by a mid-window Level over the held max; the settle's end HP is clamped under it (sustain-reads.js books that window unread, SU-4).
+5. *The "HP moved with no event" stop was the tool's, not the engine's.* A cell that HOLDS its Level leaves a unit raised by a mid-window Level over the held max; the settle's end HP is clamped under it (sustain-reads.js books that window unread, SU-4). (lane/regen-throw 2026-12-08: that fix covered only a window OPENED over the held max; one opened under it and ended over it threw on every Cellar floor seed at hpPm 400. Both anchors now come from the world, one source, no exclusion.)
 6. *Handoffs:* Security S-50; the 1117 apply moves five live hashes and adds three; the town stage read 8 KB gzip under its ceiling before this lane too (SITE-10 asks for a lock-in).
 7. *A restated body moves its proofs.* mutant-anchors reads files, never `fn:` plants into the live body: party-flow, danger-db and alpha-server named 1115, the old read and 1077 as last authors and only their own --mutate said so. Sweep every `find:` against the pre and post bodies when a migration restates one.
 
@@ -5856,3 +5856,18 @@ Merged in order: lane/c-tower-all b1e4ab021, lane/a-next-steps ded1b94a6, lane/b
 7. *Re-read a bug report against the live engine before building.* The bats were movement-dials' fix, live in d2ff721d; the probe showed 0 walk-pasts, so the answer was evidence, not code.
 8. *A recorded-play guard needs its shift per hunt and per profile.* One value over Krell's two fours left the second's played-profile taken under 25%; (7)'s precedent, each hunt its own inside its measured pair.
 9. *Handoffs:* CONFLICTS 2026-12-07 lane/combat-fixes-1207 (the edge end's and the range pull's prices), HANDOFFS 2026-12-07 (edge hash, the spear's art).
+
+## 2026-12-08 lane/regen-throw: the Cellar's regen throw, the re-cut, the row writer
+1. *Two anchors from two sources is the bug, whatever the invariant says.* The tally's "HP moved with no event" was right; the reader paired the world's start HP with the settle's clamped end HP. Read both off the world and the special case (and the 12-03 exclusion) goes away.
+2. *Measure before choosing the exclusion.* Booking the clamped windows unread would have dropped 914 of 1920 Cellar hero-windows and biased the regen share low; decoding the world costs 66 us a window.
+3. *A one-line row regex is a contract on field order.* rewriteRow left the old coinPm behind a lane's new fields and JS took the later key; strip every band field wherever it stands.
+4. *guards-for does not pick edge-bundle for a src/data edit*, so the levers lane shipped 813 B over EB-1 unseen. Run edge-bundle by hand on any data or core change until the selection reads the packed payload.
+5. *A band re-cut moves the first hunt.* The floor is where 1105 opens a never-held ground, so a measured floor of 75 put a new player's first rat 1.3x tougher and pushed EP-2c to 2.64x (CONFLICTS 2026-12-08).
+
+## 2026-12-08 lane/regen-throw EP-6: the start ground pays from its opening step
+1. *Plant the brief's channel before building it.* The brief said `paidOn`; a planted copy with only that change read refStep 100 at 2.47x still. A second plant pinning only the XP gap's reference read 2.118x at 95 / 100 / 145. Two plants, ten minutes, the right file.
+2. *A reference has every reader, not one site.* The pay's reference is read by the engine's gap, its reference pull, the store's depth and the server's ref_step: one helper (`payRefOf`) for all four, or a re-cut splits them.
+3. *The Edit tool wrote whole files CRLF here.* src/data/danger.js grew 382 B of CR, so EB-1 read 824 over for a 400 B change; the edge packs working-tree bytes. Check `\r` counts with node (Git Bash grep missed them) before measuring a ceiling.
+4. *mutant-anchors cannot read `[label, what, { edits }]`.* A file mutant goes in a `{ file, from, to }` list (FILE_MUTANTS) so its anchor is checked statically.
+5. *The life reads src from its root.* A planted copy (h1.js plant with life.mjs LIFE_TREES) is the injection, 0.3 s a copy; a life to Level 6 is all EP-2c reads.
+6. *A new PAY key is a registry row.* levers.mjs pins PAY's typed numbers and its anchors read adjacent keys: place a new key between unanchored neighbours and name it in a lever row, then --write.

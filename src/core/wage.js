@@ -40,7 +40,7 @@ import { wage, wageStep } from '../data/wage.js';
 import { TIME_BLOCKS } from '../data/time-blocks.js';
 import { BLESSING } from '../data/blessings.js';
 import { TALENT_RESET } from '../data/talent-reset.js';
-import { DANGER_GROUNDS, PAY } from '../data/danger.js';
+import { DANGER_GROUNDS, PAY, payRefOf } from '../data/danger.js';
 
 /* THE CURVE (wageStep, wage) lives beside its levers in src/data/wage.js since lane/econ-levers (2026-11-22), so a data row priced in
    hours of wage (the store's basics, src/data/supply-basics.js) reads the same one function; this module re-exports it. */
@@ -59,7 +59,7 @@ export function levelStep(level) {
  * refLevel is the absolute step of the ground's reference depth (27-formula-overhaul.md K-5, ruled: "prices, the wage at a ground and the
  * gold estimate read refLevel", the Level the reference company stands at; lane/scale-early-grounds built it, since the base item Level it
  * read before is 0 on a starting-kit ground, the Mill Cellar's, and read 2 to 6% low on Hask's Ford), and refStep is where that company
- * holds, the pay's reference (src/data/danger.js DANGER_GROUNDS; a formula ground's monsters may stand elsewhere, formulaStep). Inside
+ * holds, the pay's reference (src/data/danger.js payRefOf; a formula ground's monsters may stand elsewhere, formulaStep). Inside
  * a ground one Danger step pays the wage's coin ratio (danger.js PAY: one coin ratio a step), so each step over or under the reference is
  * one wage step; past gapMax a kill pays no more, and the price stops with it. (Under the reference the pay floor PAY.floor holds a kill's
  * coin from about 173 steps down; on today's ground that is under wage step 1, where wageStep already holds it.) Null off the scale.
@@ -70,7 +70,7 @@ export function levelStep(level) {
 export function depthStep(groundId, step) {
   const g = Object.prototype.hasOwnProperty.call(DANGER_GROUNDS, groundId) ? DANGER_GROUNDS[groundId] : null;
   if (!g || !Number.isFinite(step)) return null;
-  return wageStep(g.refLevel + Math.min(Math.floor(step) - g.refStep, PAY.gapMax));
+  return wageStep(g.refLevel + Math.min(Math.floor(step) - payRefOf(g), PAY.gapMax));
 }
 
 /** The gold block `n` (1 for the day's first) of a bought-time `row` costs a hero of Level `level`, or null past the row's day cap. */

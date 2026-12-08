@@ -99,9 +99,11 @@ export const TALLY_TASKS = Object.freeze([
      the old 100 for 120 per rat, and her three pays a day cap it. Her Cellar piece is a helmet in every weight, worn at Level 1.
      THE COUNT FITS THE CELLAR'S EXIT (audit 2026-11-29b B-02, lane/b-tally-work): the Cellar ends itself at Level 5 and refuses re-entry, so a
      count it cannot reach is a task no hero finishes. A fresh hero (local-world replay, Steady) reaches Level 5 in 29 kills, 22 of them rats.
-     15 leaves the rat share room to fall short (tests/tally-first-task-fits.mjs). The gold stays the 90 hours-pm task's: same pay, a count
+     15 leaves the rat share room to fall short (tests/tally-first-task-fits.mjs).
+     30 SINCE lane/levers-1208 (2026-12-08): the Cellar's rats die in about half the time, so a fresh hero makes 59 kills to Level 5 and 15
+     rats took 4 to 5.5 minutes. 30 lands at 8 to 11 minutes (tests/tally-hours.mjs TH-4, board 10) and fits the exit (at most 31). The gold stays the 90 hours-pm task's: same pay, a count
      that always lands. Credit-at-the-end was the other way; it would move a money RPC body for a number the data can carry. */
-  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 15, hoursPm: 90, party: false, soloPm: null, timePm: 167 }),
+  row({ id: 'cellar_giant_rats', hunt: 'mill_cellar', monster: 'rat', label: 'Giant Rats', count: 30, hoursPm: 90, party: false, soloPm: null, timePm: 167 }),
   row({ id: 'thicket_gray_wolves', hunt: 'meadowbrook_thicket', monster: 'gray_wolf', label: 'Gray Wolves', count: 45, party: false }),
   /* Wickstead, the solo 8-18 ground, had no task: from the Thicket to the Glade a lone hero had only the wolves (designer
      2026-10-31, lane/b-core-loop-20h). The deserters who burned the farm. Played at Levels 10-16: ~50 Turncoats of the

@@ -84,19 +84,19 @@
    ]
   },
   "mill_cellar": {
-   "refStep": 60,
-   "floorStep": 0,
-   "topStep": 125,
-   "refKillsHead": 135,
-   "coinPm": 114400,
+   "refStep": 120,
+   "floorStep": 75,
+   "topStep": 170,
+   "refKillsHead": 250,
+   "coinPm": 113000,
    "print": "fc1c09eab1dc8185",
-   "verdict": "REVIEW",
+   "verdict": "OPEN",
    "levels": {
     "entry": 1,
     "top": 4,
     "mid": 3
    },
-   "measured": "2026-11-27",
+   "measured": "2026-12-08",
    "evidence": [
     "tools/balance-program/redesign/grounds/mill_cellar-ref.json",
     "tools/balance-program/redesign/grounds/mill_cellar-top.json",

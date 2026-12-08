@@ -71,10 +71,10 @@ async function pure(base) {
   for (let i = 2; i < 98; i++) if (!near((L[i + 1] - L[i]) / (L[i] - L[i - 1]), 1.045, 0.002)) { out.push('FR-3 Level ' + (i + 1) + ' is not 1.045x the last'); break; }
   /* FR-4 */
   const b = C.burn(12000, 1, 100000, 55, 55);
-  if (!(b.height <= C.roomMpts(1) && b.height > C.roomMpts(1) - 10 && b.units < 100000)) out.push('FR-4 a burn of plenty did not stop at the room: ' + JSON.stringify(b));
+  if (!(b.height <= C.roomMpts(1) && b.height > C.roomMpts(1) - C.fuelWorthMpts(1, 55, 55) - 1 && b.units < 100000)) out.push('FR-4 a burn of plenty did not stop at the room: ' + JSON.stringify(b));
   if (C.fuelWorthMpts(b.units + 1, 55, 55) <= C.roomMpts(1) - 12000) out.push('FR-4 the burn left a unit that would have fit');
   if (C.burn(C.roomMpts(1), 1, 10, 55, 55).units !== 0) out.push('FR-4 a full fire took fuel');
-  if (C.fuelWorthMpts(1, 55, 55) !== 10 || C.fuelWorthMpts(100, 1, 400) >= C.fuelWorthMpts(100, 300, 400) || C.fuelWorthMpts(0, 55, 55) !== 0) out.push('FR-4 worth by band is wrong');
+  if (C.fuelWorthMpts(1, 55, 55) !== Math.floor(1000 / D.FLAME.fuelRef) || C.fuelWorthMpts(100, 1, 400) >= C.fuelWorthMpts(100, 300, 400) || C.fuelWorthMpts(0, 55, 55) !== 0) out.push('FR-4 worth by band is wrong');
   if (!D.FLAME_FUEL.length || !D.FLAME_FUEL.every((r) => r.band >= 45)) out.push('FR-4 a Remains good has no scale band');
   /* FR-5 */
   if (C.clampStoke({ keep: 'hot' }) !== null || C.clampStoke(null) !== null) out.push('FR-5 an unknown keep was guessed');
@@ -111,16 +111,28 @@ async function pure(base) {
   const full = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 1000, band, () => 45);
   const two = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 667, band, () => 45);
   const off = C.walk({ height: 4000, points: 0, carryMs: 0 }, [span('a', 0, 20)], flood, 0, band, () => 45);
-  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - 10 && full.units < 100000)) out.push('FR-7 Keep full did not stop at the room: ' + JSON.stringify(full));
-  if (!(two.height <= C.targetMpts(1, 667) && two.height > C.targetMpts(1, 667) - 10 && two.units < full.units)) out.push('FR-7 Keep 2/3 did not stop at its share: ' + JSON.stringify(two));
+  if (!(full.height <= C.roomMpts(1) && full.height > C.roomMpts(1) - C.fuelWorthMpts(1, 45, 45) - 1 && full.units < 100000)) out.push('FR-7 Keep full did not stop at the room: ' + JSON.stringify(full));
+  if (!(two.height <= C.targetMpts(1, 667) && two.height > C.targetMpts(1, 667) - C.fuelWorthMpts(1, 45, 45) - 1 && two.units < full.units)) out.push('FR-7 Keep 2/3 did not stop at its share: ' + JSON.stringify(two));
   if (off.units !== 0 || off.height !== 4000 || Object.keys(off.burned).length) out.push('FR-7 Off burned ' + JSON.stringify(off));
   /* a drop goes on after the minutes that ended by then: the hunted minute before it decays the old height, never the new fuel */
   const after = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 60000, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => 45);
   const before = C.walk({ height: 1000, points: 0, carryMs: 0 }, [span('a', 0, 60000)], [{ at: 0, key: 'a', item: 'bones', qty: 1000 }], 1000, band, () => 45);
-  if (!(after.height === 1000 - Math.ceil((1000 * C.decayPpm(1)) / 60000000) + 10000 && before.height < after.height)) out.push('FR-7 the minute and the drop are not ordered by the clock: ' + JSON.stringify([after.height, before.height]));
+  if (!(after.height === 1000 - Math.ceil((1000 * C.decayPpm(1)) / 60000000) + C.fuelWorthMpts(1000, 45, 45) &&before.height < after.height)) out.push('FR-7 the minute and the drop are not ordered by the clock: ' + JSON.stringify([after.height, before.height]));
   const far = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => 200);
   const near2 = C.walk({ height: 0, points: 0, carryMs: 0 }, [span('a', 0, 20)], [{ at: 10, key: 'a', item: 'bones', qty: 100 }], 1000, band, () => 45);
-  if (!(far.mpts < near2.mpts && near2.mpts === 1000)) out.push('FR-7 a far company is not worth less fuel: ' + JSON.stringify([far.mpts, near2.mpts]));
+  if (!(far.mpts < near2.mpts && near2.mpts === C.fuelWorthMpts(100, 45, 45)))out.push('FR-7 a far company is not worth less fuel: ' + JSON.stringify([far.mpts, near2.mpts]));
+  /* FR-8 THE FIRST DAY IS FELT, THE LONG CHASE STAYS LONG (lane/levers-1208): fuelRef is the MEASURED reference (60 to 70 Remains a head an
+     hour, 65.1 / 65.5 measured); a new player's first day, 4 hunted hours of the Thicket's Bones at about 25 an hour fed minute by minute,
+     reads +1% to +4% Rare (15 to 40 permille); and no first day lifts the Flame past Level 2 (FR-1 holds the reference's own point an hour) */
+  if (!(D.FLAME.fuelRef >= 60 && D.FLAME.fuelRef <= 70)) out.push('FR-8 fuelRef ' + D.FLAME.fuelRef + ' is off the measured 60 to 70');
+  let day = { height: 0, points: 0, carryMs: 0 }, fed = 0;
+  for (let m = 1; m <= 240; m++) {
+    const due = Math.floor((m * 25) / 60) - fed;
+    if (due > 0) { day.height += C.fuelWorthMpts(due, 45, 10); fed += due; }
+    day = C.decay(day, 60000);
+  }
+  if (!(C.luckPm(day.height) >= 15 && C.luckPm(day.height) <= 40)) out.push('FR-8 the first day reads ' + C.luckPm(day.height) + ' permille Rare luck, want 15 to 40');
+  if (C.levelOf(day.points) > 2) out.push('FR-8 a first day lifts the Flame to Level ' + C.levelOf(day.points));
   /* FR-6 */
   if (C.topRankPmOf(0) !== D.FLAME.topRankPm || C.topRankPmOf(360) !== 680 || C.topRankPmOf(100000) !== D.FLAME.topRankMaxPm) out.push('FR-6 the top rank does not read luck under its cap');
   return out;

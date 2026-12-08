@@ -17,7 +17,7 @@
 //   FC-1  THE READER (src/session/flame-sections.js): dark (no section) reads null and no hunt; lit, the section reads as the server sent it,
 //         a malformed hunt row is dropped, and a hunt's flame is the row of ITS session (the luck it froze, the Remains it burned)
 //   FC-2  THE RETURN CARD (src/shell/windows/away.js awayBlockOf): a hunt's block says what it burned and the Rare chance it rolled at, the
-//         server's numbers ("Flame: burned 41 Remains · Rare chance +26%"); only the burn, or only the chance, when the other is none;
+//         server's numbers ("Hearth: burned 41 Remains · Luck +26%"); only the burn, or only the chance, when the other is none;
 //         nothing for a hunt the section does not list, a town job or a dark section
 //   FC-3  THE HEARTH PANEL (src/shell/hearth-model.js, lane/cloud-company-flame): the head reads the section as sent (Level, height / room to
 //         the tenth, floored, the Rare chance, the burn an hour from the server's rate), the Remains the bag holds best band first and never
@@ -61,14 +61,14 @@ async function pure(base) {
   /* FC-2 */
   const block = (cs, sid, o = {}) => AW.awayBlockOf(cs, { session: sid, facts: { hunt: 'muster_barrows' }, ...o });
   const both = block(lit, S1).flame, burned = block(lit, S2).flame, luck = block(lit, S3).flame;
-  if (both !== 'Flame: burned 41 Remains · Rare chance +26%') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
-  if (burned !== 'Flame: burned 12 Remains') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
-  if (luck !== 'Flame: Rare chance +20%') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
+  if (both !== 'Hearth: burned 41 Remains · Luck +26%') out.push('FC-2 the burn and the chance read ' + JSON.stringify(both));
+  if (burned !== 'Hearth: burned 12 Remains') out.push('FC-2 a burn with no chance reads ' + JSON.stringify(burned));
+  if (luck !== 'Hearth: Luck +20%') out.push('FC-2 a chance with no burn reads ' + JSON.stringify(luck));
   if (block(lit, '55555555-5555-4555-8555-555555555555').flame !== '' || block(dark, S1).flame !== '') out.push('FC-2 an unlisted hunt or a dark section says a flame');
   if (AW.awayBlockOf(lit, { session: S1, work: 'w1', facts: {} }).flame !== '') out.push('FC-2 a town job\'s card says a flame');
   /* THE ABSENCE'S BURN (QA pass 11's class): what the hunt burned past its stamp, and nothing where it burned none since */
   const since = [block(lit, S1, { stamp: { s: S1, n: 30 } }).flame, block(lit, S1, { stamp: { s: S1, n: 41 } }).flame];
-  if (since.join('|') !== 'Flame: burned 11 Remains · Rare chance +26%|Flame: Rare chance +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
+  if (since.join('|') !== 'Hearth: burned 11 Remains · Luck +26%|Hearth: Luck +26%') out.push('FC-2 the burn since the stamp reads ' + JSON.stringify(since));
 
   /* FC-3 THE HEARTH PANEL (src/shell/hearth-model.js): the section's numbers as sent, the Remains the bag holds best band first, Burn and
      the stoke rule off while a press is in flight, Burn off while the fire is full, nothing while dark */
@@ -76,9 +76,17 @@ async function pure(base) {
   const bag = [{ id: 'bones', qty: 30 }, { id: 'oak_logs', qty: 5 }, { id: 'grave_dust', qty: 2 }];
   const lit3 = csOf({ flame: { ...SECTION, fuel: { bones: 1, grave_dust: 45 }, stoke: { keep: 'two_thirds', own_first: true } } });
   const m = HM.hearthModel(FS.flameOf(lit3), bag, false);
-  if (!m || m.title !== 'Inner Flame · Level 7' || m.height !== 'Height 14.2 / 19.6' || m.chance !== 'Rare chance +22%') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.chance]));
+  if (!m || m.title !== 'Hearth Level 7 · holds more fire as it rises' || m.height !== 'Fire 14.2 / 19.6' || m.luck !== 'Luck +21.7% rare drops') out.push('FC-3 the head reads ' + JSON.stringify(m && [m.title, m.height, m.luck]));
+  /* the plain lead line and the luck readout (lane/hearth-clarity, Tyler 2026-12-07: the window explained itself in invented words): the
+     skeleton leads with what the window is for, the luck is the envelope's permille as a percent at the tenth, and the bar is its share of the room */
+  const HW = await u('src/shell/windows/hearth.js');
+  const lead = 'Burn monster Remains here to raise your luck. More luck means more rare drops.';
+  if (m.lead !== lead || !HW.renderHearth().includes('<p class="hfl-lead">' + lead + '</p>') || /Inner Flame|Stoke/.test(HW.renderHearth())) out.push('FC-3 the lead line reads ' + JSON.stringify(m && m.lead));
+  if (Math.abs(m.fill - 14200 / 19660) > 1e-9) out.push('FC-3 the bar reads ' + m.fill);
+  const ember1 = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, luck_pm: 1 } })), [], false);
+  if (ember1.luck !== 'Luck +0.1% rare drops') out.push('FC-3 a first burn luck reads ' + JSON.stringify(ember1.luck));
   /* the burn an hour is the height times the server's rate: 14,200 x 79,000 / 1,000,000 = 1,121 milli-points */
-  if (!m || m.burns !== 'Burns 1.1 an hour per hunting hero') out.push('FC-3 the burn reads ' + JSON.stringify(m && m.burns));
+  if (!m || m.burns !== 'Hunting uses 1.1 an hour per hero') out.push('FC-3 the burn reads ' + JSON.stringify(m && m.burns));
   if (!m || m.remains.map((r) => r.id + ':' + r.qty).join(',') !== 'grave_dust:2,bones:30' || !m.remains.every((r) => r.canBurn)) out.push('FC-3 the Remains read ' + JSON.stringify(m && m.remains));
   if (!m || m.keeps.map((k) => k.keep + (k.on ? '*' : '') + (k.can ? '' : '-')).join(',') !== 'full,two_thirds*-,off') out.push('FC-3 the stoke reads ' + JSON.stringify(m && m.keeps));
   const busy = HM.hearthModel(FS.flameOf(lit3), bag, true);
@@ -87,7 +95,7 @@ async function pure(base) {
   if (!fullFire.full || fullFire.remains.some((r) => r.canBurn) || !fullFire.keeps.some((k) => k.can)) out.push('FC-3 a full fire offers a burn, or holds the stoke');
   if (HM.hearthModel(FS.flameOf(dark), bag, false) !== null) out.push('FC-3 a dark section shows a panel');
   const cold = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 0, luck_pm: 0 } })), [], false);
-  if (cold.burns !== '' || cold.chance !== 'Rare chance +0%' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
+  if (cold.burns !== '' || cold.luck !== 'Luck +0% rare drops' || cold.remains.length !== 0) out.push('FC-3 an empty fire reads ' + JSON.stringify(cold));
   /* a fire a few Bones high burns under a tenth an hour: no "Burns 0 an hour" line (lane/sig-flame visual gate: 6 Big Bones, 60 milli-points) */
   const ember = HM.hearthModel(FS.flameOf(csOf({ flame: { ...SECTION, height: 60, luck_pm: 0 } })), [], false);
   if (ember.burns !== '') out.push('FC-3 a fire under a tenth of a point an hour reads ' + JSON.stringify(ember.burns));

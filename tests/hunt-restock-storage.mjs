@@ -16,7 +16,7 @@
 //             Storage is out; one matched depot_restock pair; the two paths eat and buy the same. CONTROL: with the settle's restock
 //             gone, the first store food is bought with 20 of its own in Storage
 //   RS-LEAVE  (SEC-S81, the Security review of S-81) BOTH PATHS: a hunt of 20 own shrimp, its line spent and under the low mark; a job
-//             lands 200 in Storage and the player presses Leave (the real verb): the saves to its end top up nothing, Storage keeps all
+//             lands 200 in Storage and the player presses Leave (the real verb): the saves to its end (one 1 s into the exit window) top up nothing, Storage keeps all
 //             200 and the bag comes home with its own less what it ate. The unfixed body carried all 200 home to the leaving hero's bag
 //   RS-TWO   two heroes of one account, two hunts, one Storage stack: each top-up takes only what Storage holds when it runs (the
 //             first to its fill mark, the second the rest; a Withdraw between is honoured; a line whose top-up is on its way is in
@@ -221,6 +221,10 @@ export async function leaveReading(db, M) {
         await db.query('delete from public.hr_rate_counters where user_id = $1', [U]);
         press = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
         atPress = { ...(await readOf(db, U, h.sid)), loaded: Number(await one(db, `select qty_loaded from public.hunt_bag where session_id = $1 and item_id = 'cooked_shrimp'`, [h.sid])) };
+        /* A SAVE INSIDE THE EXIT WINDOW (1190-leave-one-hero.sql: the leave lands 4 to 6 s after the press): the tick takes a pending leave at
+           every fire and a viewed confirm saves one at once, so a settle runs 1 s after the press, before the hunt ends; it is the settle a
+           top-up while leaving would come from */
+        await H.settleTo(db, M, t + 1000, { clock });
       }
     }
     return { press: press && (press.ok === true ? 'ok' : press.error || JSON.stringify(press)), atPress, end: await readOf(db, U, h.sid),

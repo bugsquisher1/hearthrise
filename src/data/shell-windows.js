@@ -96,7 +96,9 @@ export const SHELL_WINDOWS = Object.freeze([
   /* The band says "Skills" (UI audit 2026-11-18: "Gathering and crafting" took two lines beside Back, ?, the key and Close, and the
      window can't be wider: it docks beside Party, 440, inside 60% of a 1440 World, tests/shell-core.mjs W18). Its two sections
      name the rest; the icon row keeps the full label. */
-  Object.freeze({ id: 'skills-trade', label: 'Work', title: 'Work', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
+  /* WORK IS FOUND (lane/work-discovery, blind audit 2026-12-07: nobody found town work in 85 minutes behind an unlabeled pick): its icon
+     carries its name (`named`), and the Town menu lists it too (`menuToo`, a second door launcher.js draws; the row's icon stays the one TB-1 counts). */
+  Object.freeze({ id: 'skills-trade', label: 'Work', title: 'Work', named: true, menuToo: 'town', key: 'g', glyph: 'uiPickaxe', width: 760, object: 'ledger', over: true, help: 'windows.help_skills' }),
   /* Services (stamina, Blessings) is the Shop's third tab (Tyler 2026-10-25: "Lets move services to the 'shop' menu"):
      its old key R opens the Shop on it. */
   Object.freeze({ id: 'shop', label: 'Shop', key: 'v', group: 'town', glyph: 'navStore', width: 480, object: 'ledger', help: 'windows.help_shop', tabKeys: Object.freeze({ r: 'services' }) }),

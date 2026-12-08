@@ -122,6 +122,8 @@ export const COACH_TEXT = Object.freeze({
   home_gather: 'Gather {item}: {have} of {qty}',
   /* ...once stamina has run out (plan L08): the job is set for the count still short, and the hero waits in town when it is done. */
   home_job: '{verb} {n} {item} while stamina refills',
+  /* ...or the first time a hero is home after its first town job (lane/work-discovery): the same count, for the house */
+  home_job_first: '{verb} {n} {item} for your first house',
   home_buy: 'House → Buy the {deed}',
   purse_goal: 'Buy a House deed',
   /* WHAT NEXT: one goal a line (hunt-tutorial.js nextGoal) */
@@ -216,4 +218,16 @@ export const COACH_TEXT = Object.freeze({
   sewer_analyzer: 'XP, gold and supplies per hour are free. Premium adds Training, Taken, Dealt and Party.',
   sewer_away_title: 'It hunts without you',
   sewer_away: 'Your party hunts on with the game closed until stamina or supplies run out.',
+  /* TOWN WORK, FOUND IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: nobody found Work in 85 minutes). Twenty minutes into the
+     first Sewer hunt one hero comes home to cook while the rest hunt on; the cooked food goes back down with it. */
+  sewer_work_title: 'Send one to cook',
+  sewer_work: 'Your heroes eat fast down here. Pick The rest hunt on, then Leave hunt to cook more food with this hero.',
+  next_sewer_work: 'Bring one hero home',
+  cook_food_title: 'Cook food',
+  cook_food: 'Work → Jobs → Cook Shrimp',
+  cook_food_in: 'Press Start on Cook Shrimp',
+  back_to_party_title: 'Back to your party',
+  back_to_party: 'Hunts → {ground} → Enter',
+  back_to_party_in: 'Press Enter on {ground}',
+  next_back_to_party: 'Rejoin your party',
 });

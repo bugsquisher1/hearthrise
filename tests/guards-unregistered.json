@@ -89,6 +89,16 @@
         "runner": "by hand: node tests/next-step-world.mjs --shots DIR"
       }
     },
+    "work-discovery-world.mjs": {
+      "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Sewer party's first town work (Send one to cook, Cook food, Job done, Back to your party) and the named Work button and its Town menu line, seven checkpoints. Slow by nature; the card gates are pinned in CI by tests/hunt-core/sewer.mjs.",
+      "owner": "game-designer",
+      "disposition": "intentional-tool",
+      "verified": {
+        "asserts": true,
+        "selftest": false,
+        "runner": "by hand: node tests/work-discovery-world.mjs --shots DIR"
+      }
+    },
     "temper-pane-world.mjs": {
       "reason": "a manual walk of the real game on tools/qa/local-world.mjs: the Shop's Services with the temper_steps switch dark, then planted on, a Level 40 hero's rank asked and bought, the slots short of salts, a reload. Slow by nature; the rules are mutation-proven in CI by tests/temper-pane.mjs.",
       "owner": "systems-engineer",

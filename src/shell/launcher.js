@@ -49,7 +49,7 @@ const iconHtml = (ctx, r, on, ringed) => {
   return '<button type="button" class="hs-launch' + (on ? ' is-open' : '') + '" data-hs-open="' + esc(r.id) + '"'
     + ' aria-pressed="' + on + '" aria-label="' + esc(r.label) + (key ? ' (' + esc(key) + ')' : '') + '"'
     + ' data-tip="' + esc(r.label) + '" data-key="' + esc(key) + '"' + (ringed ? ' data-coach-ring=""' : '') + '>'
-    + glyphSvg(ctx.glyphs, r.glyph) + '</button>';
+    + glyphSvg(ctx.glyphs, r.glyph) + (r.named === true ? '<span class="hs-launch-name">' + esc(r.label) + '</span>' : '') + '</button>';
 };
 /* A member of a group's menu: its glyph, its name and its key (a touch screen has no keys: shell.css). */
 const itemHtml = (ctx, r, on, ringed) => {
@@ -64,7 +64,8 @@ const tabItemHtml = (ctx, r, m) => '<button type="button" role="menuitem" class=
 /* A group's account press (src/data/shell-windows.js MENU_ACCOUNT: Character list, Sign out): the app's own (data-app, src/app/boot.js), after its windows. */
 const appItemHtml = (ctx, p) => '<button type="button" role="menuitem" class="hs-launch-item is-account" data-hs-act="launch-app" data-app="' + esc(p.app) + '">'
   + glyphSvg(ctx.glyphs, p.glyph) + '<span class="hs-launch-label">' + esc(t(p.text)) + '</span></button>';
-function groupHtml(ctx, e, open, ring, menu) {
+/* `too`: rows of the icon row that the group's menu lists as well (src/data/shell-windows.js `menuToo`: Work in the Town menu) */
+function groupHtml(ctx, e, open, ring, menu, too = []) {
   const g = e.group, shown = menu === g.id;
   const on = e.rows.some((r) => open.has(r.id));
   const inside = e.rows.some((r) => r.id === ring);
@@ -74,6 +75,7 @@ function groupHtml(ctx, e, open, ring, menu) {
     + (inside && !shown ? ' data-coach-ring=""' : '') + '>' + glyphSvg(ctx.glyphs, g.glyph) + '</button>'
     + (shown ? '<div class="hs-launch-menu" role="menu" aria-label="' + esc(g.label) + '"><p class="hs-launch-menu-h" aria-hidden="true">' + esc(g.label) + '</p>'
       + e.rows.map((r) => itemHtml(ctx, r, open.has(r.id), r.id === ring) + (r.menuTabs || []).map((m) => tabItemHtml(ctx, r, m)).join('')).join('')
+      + too.filter((r) => r.menuToo === g.id).map((r) => itemHtml(ctx, r, open.has(r.id), false)).join('')
       + (g.account || []).map((p) => appItemHtml(ctx, p)).join('') + '</div>' : '')
     + '</span>';
 }
@@ -87,7 +89,8 @@ export function renderLaunchers(ctx) {
   const open = new Set(ctx.wm.openIds());
   const ring = rowRing(ctx, open);
   const menu = menuOpenOf(ctx);
-  const items = barPlan(launcherRows(ctx)).map((e) => (e.row ? iconHtml(ctx, e.row, open.has(e.row.id), ring === e.row.id) : groupHtml(ctx, e, open, ring, menu)));
+  const rows = launcherRows(ctx), too = rows.filter((r) => r.menuToo);
+  const items = barPlan(rows).map((e) => (e.row ? iconHtml(ctx, e.row, open.has(e.row.id), ring === e.row.id) : groupHtml(ctx, e, open, ring, menu, too)));
   return '<nav class="hs-launchers" aria-label="Windows">' + items.join('') + (ctx.hud && ctx.hud.isShown('hunt-topbar') ? '' : pointerFor(ctx)) + '</nav>';
 }
 

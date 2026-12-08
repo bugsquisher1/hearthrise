@@ -124,7 +124,7 @@ async function runTests(mods) {
   t('W40 a double-click tail never falls through a closing window', () => {
     const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
     let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);
-    const click = (target, x) => { let stopped = false; fake.fns.forEach((f) => f({ target, clientX: x, clientY: 0, stopPropagation() { stopped = true; }, preventDefault() {} })); if (!stopped && target === 'world') world++; };
+    const click = (target, x) => { let stopped = false; fake.fns.forEach((f) => f({ target, detail: 1, clientX: x, clientY: 0, stopPropagation() { stopped = true; }, preventDefault() {} })); if (!stopped && target === 'world') world++; };
     click('win', 100); now = 200; click('world', 102);
     eq(world, 0, 'the second click of a double-click on a window must not reach the world');
     now = 2000; click('world', 102); eq(world, 1, 'a later click on the world is a tap');

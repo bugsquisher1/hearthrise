@@ -28,6 +28,7 @@ export function swallows(last, now) {
 export function mountClickShield(doc, inWindow, clock = () => Date.now()) {
   let last = null;
   const on = (e) => {
+    if (!e.detail) return;   // a key's click (Enter, Space) has no pointer: never a double-click's tail
     const at = { at: clock(), x: e.clientX, y: e.clientY };
     if (inWindow(e.target)) { last = at; return; }
     if (swallows(last, at)) { last = null; e.stopPropagation(); e.preventDefault(); }

@@ -509,6 +509,20 @@ async function pureRules(M, base) {
     return JSON.stringify(got) === JSON.stringify(want) || 'the merged title line did ' + JSON.stringify(got) + ', want ' + JSON.stringify(want);
   });
 
+  /* AL-TALLY-ONE (live audit 2026-12-07): the party's tally card for three own recruits stood as three stacked toasts, each its own Take.
+     It is ONE line, and its Take answers each hero's card. */
+  await t('AL-TALLY-ONE', async () => {
+    const heroes = [0, 1, 2].map((slot) => ({ slot, read: () => undefined }));
+    const asks = heroes.map((h, i) => ({ key: 'tallyask:a' + i, kind: 'tallyask', action: 'tallytake', button: 'Take', slot: h.slot, session: null, ask: '00000000-0000-4000-8000-00000000000' + i, text: 'Bram took the Rat King' }));
+    const marked = new Set();
+    const ctx = { character: heroes[0], account: { characters: () => heroes }, peers: () => heroes, wm: {},
+      alerts: { list: () => asks, dismiss: () => {}, mark: (k, on) => { if (on) marked.add(k); } } };
+    const keep = M.WA.renderAlerts.patch;
+    M.WA.renderAlerts.patch = () => {};
+    try { await M.WA.renderAlerts.act(ctx, {}, 'alert-do', { type: 'click' }, { getAttribute: () => asks[0].key }); } finally { M.WA.renderAlerts.patch = keep; }
+    return marked.size === 3 || 'the one Take answered ' + marked.size + ' of 3 heroes\' cards';
+  });
+
   /* UI-NAMES (QA pass 16: a reader heard every seat as "Party leader", and "Not in a party" beside them): the crown is the leader's seat's alone to a
      reader as to the eye (the others carry `hidden`, not a style alone), and the empty line is hidden while seats stand. */
   await t('UI-NAMES', async () => {
@@ -2317,6 +2331,7 @@ const PURE_MUTANTS = [
   ['an away seat is read on every tick (PR-AWAY)', 'src/session/town-poll.js', '  if (!townAskDue(true, a.busy, a.at, cs.receivedAt, now)) return false;\n  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())', '  a.busy = true;\n  a.at = now;\n  Promise.resolve().then(() => cs.load())'],
   ['a party with no away seat is read anyway (PR-AWAY)', 'src/session/town-poll.js', '  if (!p || !p.anyAway) return false;\n  let a = AWAY.get(cs);', '  if (!p) return false;\n  let a = AWAY.get(cs);'],
   /* AL-MERGE, UI-NAMES (QA pass 16) */
+  ['three recruits\' tally cards stand as three lines (AL-TALLY-ONE)', 'src/data/alerts.js', ", decline: 'No thanks', merge: 'tally.ask_heroes' }),", ", decline: 'No thanks' }),"],
   ['four heroes\' titles stand as four lines (AL-MERGE)', 'src/data/alerts.js', ", fadeMs: 120000, merge: 'heroes.title_ready_heroes' }),", ', fadeMs: 120000 }),'],
   ['every seat is read as the party leader (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(lead, 'hidden', m.seat !== party.leaderSeat);", "  prop(lead, 'hidden', false);"],
   ['"Not in a party" is said beside the seats (UI-NAMES)', 'src/shell/widgets/party-panel.js', "  prop(el.querySelector('.hp-party .hh-empty'), 'hidden', !!r.members.length);", ''],

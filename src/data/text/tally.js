@@ -96,6 +96,8 @@ export const TALLY_TEXT = Object.freeze({
   ask: '{who} took {task}. Take it too?',
   ask_why: '{who} took {task}. Take it too? ({why})',
   ask_someone: 'Your party',
+  /* the cards of several own heroes as ONE line (src/data/alerts.js merge): {count} heroes; Take answers for each */
+  ask_heroes: 'Party task for {count} heroes · Take for all?',
 
   /* While an ask is out, and what she says when it lands. */
   checking: 'Checking tasks…',

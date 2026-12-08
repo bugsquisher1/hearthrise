@@ -622,8 +622,10 @@ async function checks(overrides, shots, opts) {
         const art = await page.evaluate((w) => { const li = document.querySelector(w + ' .hw-trades .hw-skill[data-key="artificing"] .hw-skill-one'); return li ? li.textContent : null; }, W);
         if (!/^Make Fire Ward · Hunt .+ first$/.test(art || '')) fails.push('AW-J1n the Skills tab\'s Artificing line reads ' + JSON.stringify(art) + ', want the Jobs list\'s Make Fire Ward and its ground');
         await page.click(W + ' .hw-tab[data-tab="jobs"]');
-        const row = await jobRow();
-        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 10 Cooked Shrimp · \d+\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
+        /* THE FIRST AMOUNT IS AN HOUR (audit 2026-12-07: one Start booked the whole day): the row asks the server's quote for an hour's tries */
+        let row = await jobRow();
+        for (let i = 0; i < 20 && row && !/^Makes 3 /.test(row.quote); i++) { await page.waitForTimeout(150); row = await jobRow(); }
+        if (!row || row.name !== 'Cook Shrimp' || row.inputs !== 'A batch of 146 Cooked Shrimp uses 1 Raw Shrimp' || !/^Makes 3 Cooked Shrimp · 1\u00a0h/.test(row.quote) || !/^Needs Cooking \d+$/.test(row.lv) || row.off) fails.push('AW-22 the job row reads ' + JSON.stringify(row));
         /* the board opens on the category with a job to start (Cooking), the shut Fire Ward under Crafting */
         const order = await page.evaluate((w) => ({ cat: (document.querySelector(w + ' .hw-jobs-cat[aria-pressed="true"]') || {}).dataset?.cat,
           list: Array.from(document.querySelectorAll(w + ' .hw-jobs-rows .hw-jobs-line')).map((li) => li.getAttribute('data-id') + (li.classList.contains('is-locked') ? ':shut' : '')),
@@ -686,7 +688,7 @@ async function checks(overrides, shots, opts) {
         await page.click(W + ' .hw-job[data-id="meal_b0"] [data-hs-act="work-go"]');
         await page.waitForTimeout(900);
         const go = sent(s, 'hr_trade_job_start');
-        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 10 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
+        if (go.length !== 1 || go[0].body.p_recipe !== 'meal_b0' || go[0].body.p_count !== 3 || go[0].body.p_fee !== 0 || go[0].body.p_slot !== 0 || !go[0].body.p_idem)
           fails.push('AW-22 Start sent ' + JSON.stringify(go.map((c) => c.body)));
         /* THE ANSWER STANDS UNDER THE LIST, NEVER ON ITS ROWS (QA pass 10), and goes with the state it answered: the job over, "Job started" is gone */
         const answer = () => page.evaluate((w) => { const m = document.querySelector(w + ' .hw-trade .hh-intent-msg'), l = m.parentElement.firstElementChild, b = m.getBoundingClientRect(), q = l.getBoundingClientRect();
@@ -727,6 +729,8 @@ async function checks(overrides, shots, opts) {
           await pushEnvelope(page, s);
           const working = await jobLine();
           if (!working || !working.on || !working.collect || working.stop) fails.push('AW-22 before its end the job reads ' + JSON.stringify(working));
+          /* ...Collect waits for the SERVER's done (audit 2026-12-07): the page's own re-read past the end brings `due` */
+          s.env.trade_jobs.job = Object.assign({}, s.env.trade_jobs.job, { due: true });
           const ended = await wait(page, (w) => !document.querySelector(w + ' [data-hs-act="tjob-collect"]').disabled, W, 9000);
           const doneLine = await jobLine();
           if (!ended || !doneLine || doneLine.text !== 'Cook Shrimp: done' || !doneLine.stop) fails.push('AW-22 past its end the job reads ' + JSON.stringify(doneLine));

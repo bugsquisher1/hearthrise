@@ -18,6 +18,8 @@
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
 //         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
 //         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX times the last on the Cellar (c)
+//   EP-4  THE START GROUND OPENS AT STEP 0: a scale ground at entryLevel 1 opens a never-held hero at step 0 (danger.js openStepOf), whatever
+//         its band's floor (the designer, lane/regen-throw 2026-12-08: the Cellar's floor 75 read the first kill 1.3x long and EP-2c 2.64x)
 //   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
 //
 //   node tests/early-pace.mjs           the guard (one life to Level 10, about 5 s)
@@ -33,7 +35,7 @@ import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
-import { DEFAULT_RISK } from '../src/data/danger.js';
+import { DEFAULT_RISK, DANGER_GROUNDS, openStepOf } from '../src/data/danger.js';
 import { HUNT_GROUNDS } from '../src/data/hunt-grounds.js';
 import { playLife } from '../tools/balance-sim/life.mjs';
 
@@ -61,6 +63,12 @@ const at = (life, L) => (L === 1 ? 0 : life.miles['0:' + L] ? life.miles['0:' + 
 export function judgeLevers(k = LEVEL_HOURS, e = E, end = HUNT_GROUNDS.mill_cellar && HUNT_GROUNDS.mill_cellar.endsAtLevel) {
   return k.pauseAt === e.level && k.pauseAt === end ? []
     : [`EP-0: the doubling pauses at Level ${k.pauseAt} (LEVEL_HOURS.pauseAt), the company arrives at Level ${e.level} (LEVEL_PACE.early) and the Cellar ends at ${end}`];
+}
+
+/** EP-4's verdicts for the Danger grounds `g`. Pure. */
+export function judgeStart(g = DANGER_GROUNDS) {
+  return Object.entries(g).filter(([, r]) => r.entryLevel === 1 && openStepOf(r) !== 0)
+    .map(([id, r]) => `EP-4: ${id} (entryLevel 1) opens a new hero at step ${openStepOf(r)}, want 0 (openStep)`);
 }
 
 /** Every red line for one life (EP-1, EP-2). Pure. */
@@ -121,7 +129,7 @@ async function main() {
     process.exit(2);
   }
   const life = await lifeOf();
-  const red = [...judgeLevers(), ...judge(life), ...(await firstKill())];
+  const red = [...judgeLevers(), ...judgeStart(), ...judge(life), ...(await firstKill())];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }
     let miss = 0;

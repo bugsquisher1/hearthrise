@@ -51,8 +51,8 @@ async function world(root) {
   const huntOf = (g) => HUNT_INDEX[G.HUNT_GROUNDS[g].hunt || g];
   const OPEN = (Array.isArray(G.OPEN_GROUNDS) ? G.OPEN_GROUNDS : Object.keys(G.OPEN_GROUNDS)).filter((g) => !huntOf(g).staged);
   const { DANGER_GROUNDS } = await import(u('src/data/danger.js') + sourceQuery(root));
-  /* the step a hunt opens at for a hero who never held one on the ground: its band's floor (1105-first-hunt-floor.sql) */
-  const floorStepOf = (g) => (DANGER_GROUNDS[g] && Number.isInteger(DANGER_GROUNDS[g].floorStep) ? DANGER_GROUNDS[g].floorStep : 0);
+  /* the step a hunt opens at for a hero who never held one on the ground: its openStep, else its band's floor (1105-first-hunt-floor.sql) */
+  const floorStepOf = (g) => { const r = DANGER_GROUNDS[g]; return !r ? 0 : Number.isInteger(r.openStep) ? r.openStep : Number.isInteger(r.floorStep) ? r.floorStep : 0; };
   loaded = { root, R, BUILD, recommendedHunt, G, OPEN, floorOf: (g) => huntOf(g).band[0], topOf: (g) => huntOf(g).band[1], floorStepOf, contractXpPerH };
   return loaded;
 }

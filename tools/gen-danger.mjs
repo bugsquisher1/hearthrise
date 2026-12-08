@@ -136,7 +136,9 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!(Number.isInteger(el) && Number.isInteger(rl) && el >= 1 && el <= rl)) throw new Error('gen-danger: ' + id + ' Levels ' + el + ' / ' + rl + ' are not entry at or under reference');
     const coin = Math.max(...Array.from({ length: DANGER.stepMax + 1 }, (_, s) => core.dangerDial(g, s).coinPm * Math.max(1, core.coinLevelRatio(g, s, el))));
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
-    ground.push({ id, ref, floor: lo, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
+    const opensAt = DANGER_GROUNDS[id].openStep === undefined ? lo : DANGER_GROUNDS[id].openStep;
+    if (!(Number.isInteger(opensAt) && opensAt >= 0 && opensAt <= lo)) throw new Error('gen-danger: ' + id + ' openStep ' + opensAt + ' is not a step from 0 to its floor ' + lo);
+    ground.push({ id, ref, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
   const pins = PIN_LEVELS.map((L) => ({ L, hours: core.hoursForLevel(L), xpMax: levelXpMaxOf(core, PAY, L) }));
   return { stances, rules, ground, pins };
@@ -393,7 +395,8 @@ async function selftest() {
   if (!/VERIFY\(c\)/.test(sql) || !/hr_danger_level_xp_max/.test(sql)) bites.push('the twins are not pinned');
   /* THE FLOOR (1105-first-hunt-floor.sql): every served row carries its band's floor, the step a never-held hero's hunt opens at */
   for (const g of rowsOf(base).ground) {
-    if (g.floor !== base.data.DANGER_GROUNDS[g.id].floorStep || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its floor ' + base.data.DANGER_GROUNDS[g.id].floorStep);
+    const want = base.data.DANGER_GROUNDS[g.id].openStep === undefined ? base.data.DANGER_GROUNDS[g.id].floorStep : base.data.DANGER_GROUNDS[g.id].openStep;
+    if (g.floor !== want || !sql.includes(`  ('${g.id}', ${g.ref}, ${g.floor}, `)) bites.push(g.id + ' is written without its opening step ' + want);
   }
   /* THE BREAK OFF (1117-boss-room-risk.sql): only Bold fights to the end, and a stance with no field breaks off (the safe default) */
   for (const s of rowsOf(base).stances) if (s.breakOff !== (base.data.RISKS[s.id].breakOff !== false) || !sql.includes(", '" + s.after + "', " + s.breakOff + ')')) bites.push(s.id + ' is written without its break off');

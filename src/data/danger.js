@@ -266,7 +266,7 @@ export const DANGER_GROUNDS = Object.freeze({
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
      MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A hero new to the Cellar opens at its floor (1105; CONFLICTS 2026-12-08). EP-1..3 pin
      the pace. hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
-  mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 113000, rowsKillsHead: 135, hpPm: 400, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
+  mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 113000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,
@@ -303,6 +303,11 @@ export const DEPTHS = 20;
      top (depth 20)   the BIS four at the top Level, to the nearest topTo, held to ref + PAY.gapMax (unchanged)
    The depths are cut evenly from floor to top, so the band under the reference is as wide as the fresh four is far behind: a company
    entering at the floor climbs most of the band as it Levels, and the MID four reads about depth 13 to 14 where R10 had it at 10.5. */
+/* THE OPENING STEP (the designer, lane/regen-throw 2026-12-08): where a hunt opens for a hero who never held a step on the ground. It is the
+   band's floor (1105-first-hunt-floor.sql), which saves an arriving company the climb from step 0. The start ground (the Mill Cellar,
+   entryLevel 1) sets openStep 0: no company arrives there, a brand-new hero does, and its first kill is the game's first reward. The band,
+   its depths and its pay floor stay where BAND_RULE cuts them; only the opening moves. */
+export const openStepOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep : g ? g.floorStep : 0);
 export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });
 
 /**

@@ -1902,6 +1902,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 830706,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "atlas-heroes.png and atlas-farheroes.png re-laid: idle legs held on the still and the berserker north cross-slash from its X roll (lane/archer-ns-aim), a few hundred bytes gzip"
       }
     ]
   }

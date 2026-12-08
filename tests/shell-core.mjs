@@ -110,6 +110,13 @@ async function runTests(mods) {
     ok(HT.lastHuntOnly({ ended: true }, null) && !HT.lastHuntOnly({ ended: false }, null) && !HT.lastHuntOnly({ ended: true }, { doing: 'x' }) && !HT.lastHuntOnly(null, null), 'only an ended hunt with no training folds');
     ok(/\.ht-bar\.is-last > :is\(\.ht-ground, \.ht-clock\) \{ display: none; \}/.test(HUNT_CSS), 'the phone CSS folds the ended bar');
   });
+  /* W43 (live audit 2026-12-07 part 2, 897 px): Hunts ran off the World's left edge */
+  t('W43 a docked window is never wider than the World less its edges', () => {
+    const { wm } = harness(WM, { width: 880, windows: SW });
+    wm.open('hunts');
+    const p = wm.layout().find((x) => x.id === 'hunts');
+    ok(p && p.width + 2 * WM.DOCK_EDGE <= 880, 'Hunts at 880 px is ' + (p && p.width) + ' px wide');
+  });
   t('W40 a double-click tail never falls through a closing window', () => {
     const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
     let now = 0, world = 0; CK.mountClickShield(fake, (t) => t === 'win', () => now);

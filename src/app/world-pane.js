@@ -157,7 +157,7 @@ export async function mountWorldPane(host, character, o) {
     /* THE PARTY IS ONE UNIT: Town or Home takes this account's other heroes in the party along, never one out hunting (party-move.js) */
     const onChoice = (choice) => {
       const peers = typeof opts.peers === 'function' ? opts.peers() : [];
-      for (const o of partyMovers(character, peers, (p) => { const h = huntOf(p); return !!h && !h.ended; })) {
+      for (const o of [character, ...partyMovers(character, peers, (p) => { const h = huntOf(p); return !!h && !h.ended; })]) {
         scratchOf(o).choice = choice === 'home' ? 'home' : 'town';
         if (typeof o.setResidue === 'function') o.setResidue('scene', { v: scratchOf(o).choice, at: Date.now() });
       }

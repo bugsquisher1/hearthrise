@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/levers-1208, game-designer, 2026-12-08). The danger catalogue rewritten by tools/gen-danger.mjs: mill_cellar refKillsHead 135 -> 270 and coinPm 114400 -> 57200 (the Cellar's monsters at 0.4 health, hpPm 400, engine-only: first kill 16.8-18.8 s -> about 6-9 s from Enter; Level 5 0.31 -> 0.25 h, coin and loot an hour held). Security list: coin ceiling a kill (coin_pm_max) and Level XP a kill on the Cellar; the Cellar's drop rows re-derived (gen-drop-hours)."
+}

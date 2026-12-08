@@ -261,7 +261,13 @@ export const DANGER_GROUNDS = Object.freeze({
      cell wears bronze (29 7.5); formulaStep 70 as on the first grounds, the band, kill rate and coin level measured (new-ground.mjs --hold-level) */
   wickstead: ground({ refStep: 80, floorStep: 0, topStep: 145, refKillsHead: 140, coinPm: 18300, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('wickstead'), entryLevel: 8, refLevel: 13, monsters: 'formula' }),
   millrace_sewer: ground({ refStep: 60, floorStep: 0, topStep: 135, refHeld: 65, coinPm: 7500, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('millrace_sewer'), entryLevel: 5, refLevel: 12, monsters: 'formula' }),
-  mill_cellar: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 135, coinPm: 114400, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
+  /* hpPm 400, refKillsHead 270, coinPm 57200 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's,
+     so a fresh hero's first rat took about 14 s of fighting (16.8-18.8 s from Enter on local-world). At 0.4 of the health the first kill
+     lands in about 6-9 s of Enter. Kills come about twice as fast, so the kill rate the hours table is split over (135 -> 270) and the coin
+     level (114400 x 135 / 270) move with it: Level 5 at 0.25 h (the aim; was 0.31), the hand-off 2.08x (was 2.25x), coin and loot an hour
+     held (the drop rows re-derived by tools/gen-drop-hours.mjs). tests/early-pace.mjs EP-1/EP-2/EP-3 pin it. hpPm is read only by
+     src/core/hunt/monster-formula.js derivedRow */
+  mill_cellar: ground({ refStep: 60, floorStep: 0, topStep: 125, refKillsHead: 270, hpPm: 400, coinPm: 57200, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
      2026-11-23). formulaStep 70 as on the first grounds; the band, coin level and kill rate are measured (tools/new-ground.mjs --hold-level,

@@ -18,6 +18,7 @@
 //   EP-2  THE HAND-OFF (the same life, on to newPlayer.level): from Level 1, no Level takes less time than the one before (a: level-curve
 //         C8d's least, played); from the company's Level on, none takes more than LEVEL_PACE.smooth.ratio times the one before (b: its most,
 //         played); and the company's Level itself, the first on the Thicket, at most HANDOFF_MAX times the last on the Cellar (c)
+//   EP-3  THE FIRST KILL: a fresh lone hero's first Cellar kill lands inside FIRST_KILL_S on the real settle (DANGER_GROUNDS.mill_cellar hpPm)
 //
 //   node tests/early-pace.mjs           the guard (one life to Level 10, about 5 s)
 //   node tests/early-pace.mjs --mutate  each planted drift must turn its own line red (one life each)
@@ -28,6 +29,7 @@
 // A red EP-1 or EP-2: the first Levels moved. The dials are LEVEL_HOURS.firstS and pauseAt (then node tools/gen-danger.mjs,
 // gen-skill-curve.mjs, gen-level-costs.mjs and gen-ref-hero.mjs); a content change on the Cellar or the Thicket is judged here first.
 // ════════════════════════════════════════════════════════════════════════
+import { fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import * as XP from '../src/core/xp.js';
 import { LEVEL_PACE, LEVEL_HOURS } from '../src/data/core-model.js';
@@ -87,6 +89,26 @@ const MUTANTS = [
   ['EP-2a', 'Level 8 at a third of its XP (a Level cheaper than the one before)', { xpFor: stepScaled(8, 1 / 3) }],
 ];
 
+/* EP-3 THE FIRST KILL (lane/levers-1208; DANGER_GROUNDS.mill_cellar hpPm): a fresh lone hero on the start kit, the Cellar at step 0 on the real
+   settle, kills its first rat inside FIRST_KILL_S seconds of Enter on every seed. MEASURED on this fixture's hero (its blow is about two thirds
+   of a played hero's, so its times run long): hpPm 1000 read 26.5-32.8 s, 500 14.5-16.8 s, 400 (shipped) 10.8-12.8 s. On local-world (a real
+   account, the first hunt) hpPm 1000 read 16.8 and 18.8 s from Enter, 400 reads inside the 6-10 s target */
+export const FIRST_KILL_S = Object.freeze([8, 18]);
+async function firstKill() {
+  const [{ loadPlay }, { START_EQUIPMENT }] = await Promise.all([import('./hunt-core/fixtures/play-ground.mjs'), import('../src/data/start-kit.js')]);
+  const P = await loadPlay(fileURLToPath(new URL('..', import.meta.url)));
+  const T0 = Date.UTC(2026, 9, 18, 12, 0, 0), out = [], seen = [];
+  for (const secret of ['-4611686018427387904', '12345', '987654321']) {
+    let first = null;
+    P.run('mill_cellar', 1, ['melee'], { equipment: START_EQUIPMENT, windowMs: 1000, spanMs: 60000, secret, options: () => ({ risk: DEFAULT_RISK, danger: 0 }),
+      onWindow(o) { const k = (o.events || []).find((e) => e && e.type === 'kill'); if (k && first === null) first = (k.atMs - T0) / 1000; } });
+    seen.push(first);
+    if (!(first !== null && first >= FIRST_KILL_S[0] && first <= FIRST_KILL_S[1])) out.push(`EP-3: a fresh hero's first Cellar kill at ${first === null ? 'never (inside 60 s)' : first + ' s'}, held to ${FIRST_KILL_S.join('-')} s`);
+  }
+  console.log('  first Cellar kill (fixture hero) ' + seen.join(' / ') + ' s');
+  return out;
+}
+
 function table(life) {
   const rows = [];
   for (let L = 1; L < TO; L++) { const a = at(life, L), z = at(life, L + 1); rows.push(`L${L}->${L + 1} ${a === null || z === null ? '-' : (z - a).toFixed(2)}`); }
@@ -99,7 +121,7 @@ async function main() {
     process.exit(2);
   }
   const life = await lifeOf();
-  const red = [...judgeLevers(), ...judge(life)];
+  const red = [...judgeLevers(), ...judge(life), ...(await firstKill())];
   if (process.argv.includes('--mutate')) {
     if (red.length) { console.error('early-pace --mutate: the shipped game is already red:\n  ' + red.join('\n  ')); process.exit(1); }
     let miss = 0;

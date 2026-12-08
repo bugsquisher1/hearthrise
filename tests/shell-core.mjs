@@ -88,7 +88,7 @@ function memStore(initial) {
 }
 
 async function runTests(mods) {
-  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK } = mods;
+  const { WM, HUD, CS, AR, AL, AH, HA, XP, WH, SW, AW, SM, HSUM, AN, PT, SHELL_CSS, HUNT_CSS, PS, CK, HT } = mods;
   const fails = [];
   const t = (id, fn) => { try { fn(); } catch (e) { fails.push(id + ': ' + e.message); } };
   /* an async rule (a read the alert centre waits on): run with the rest, judged before the verdict */
@@ -104,6 +104,11 @@ async function runTests(mods) {
     const left = WM.leavingFor(SW, ['shop', 'bag', 'training', 'tally', 'storage'], 'home');
     eq(left, ['shop', 'training', 'tally'], 'Home closes the town places only');
     eq(WM.leavingFor(SW, ['shop', 'bag'], 'town'), [], 'Town closes nothing');
+  });
+  /* W42 (live audit 2026-12-07, 922x423): "Last hunt: ... / Summary" covered the heroes' name tags */
+  t('W42 an ended hunt folds the phone bar to its Summary press', () => {
+    ok(HT.lastHuntOnly({ ended: true }, null) && !HT.lastHuntOnly({ ended: false }, null) && !HT.lastHuntOnly({ ended: true }, { doing: 'x' }) && !HT.lastHuntOnly(null, null), 'only an ended hunt with no training folds');
+    ok(/\.ht-bar\.is-last > :is\(\.ht-ground, \.ht-clock\) \{ display: none; \}/.test(HUNT_CSS), 'the phone CSS folds the ended bar');
   });
   t('W40 a double-click tail never falls through a closing window', () => {
     const fake = { fns: [], addEventListener(_t, f) { this.fns.push(f); }, removeEventListener() {} };
@@ -1954,6 +1959,7 @@ async function load(base) {
     /* the words themselves are the text home's (src/data/text/), read here, never pasted; the party panel's own label for R3p */
     PT: await import(u('src/render/player-text.js')),
     CK: await import(u('src/shell/click-shield.js')),
+    HT: await import(u('src/shell/widgets/hunt-topbar.js')),
   };
 }
 

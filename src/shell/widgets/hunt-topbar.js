@@ -12,7 +12,7 @@
 import { HUNT_INDEX } from '../../data/hunts.js';
 import { roomOfHunt } from '../../data/boss-halls.js';
 import { huntOf, analyzerOf, sessionClockMs, serverNowOf } from '../../session/hunt-sections.js';
-import { text, prop, attr } from '../../render/paint.js';
+import { text, prop, attr, cls } from '../../render/paint.js';
 import { clock, whole } from '../../render/format.js';
 import { track } from '../../net/observability.js';
 import { noAnswer, refusalText } from '../intent-words.js';
@@ -46,6 +46,9 @@ export function leavingLine(cd, waitedMs, state) {
   if (cd && cd.phase === 'late') return t(LEAVING.late);
   return t(waitedMs >= WAIT_WORDS_MS ? LEAVE_WAIT.slow : LEAVING[cd ? cd.phase : 'asked'] || LEAVING.asked);
 }
+
+/** Does the bar only point back at an ended hunt (no training)? On a phone it folds to its Summary press (hunt.css .is-last). Pure. */
+export const lastHuntOnly = (h, train) => !train && !!h && !!h.ended;
 
 /** The skeleton (built once). */
 export function renderHuntTopbar() {
@@ -84,6 +87,7 @@ renderHuntTopbar.patch = function patchHuntTopbar(el, ctx) {
   const marks = [h && !h.ended ? depthMark(ctx.character, h.huntId) : ''].filter(Boolean);
   const now = serverNowOf(ctx.character);
   const train = trainingNowOf(ctx.character, now);
+  cls(el.querySelector('.ht-bar'), 'is-last', lastHuntOnly(h, train));
   text(el.querySelector('.ht-name'), train ? train.doing : h && h.ended && ground ? t('hud.last_hunt', { ground: gname }) : gname);
   /* ...in the body face beside the name, never in the name's Cinzel capitals (R7 art pass: "THE MUSTER BARROWS (STEADY, DEPTH 1 OF 20)"
      read as one shouted title; ART_DIRECTION section 10, Cinzel is for names, never numbers) */

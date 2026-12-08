@@ -1990,6 +1990,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "set/v0.3.6 on v0.3.5's ceilings: keep-going's switch and words, work-bugs/work-discovery's Work steps and town menu line, audit-ui-1208's click-shield and coach card, regen-throw's openStep price range in hunt-go.js"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 839702,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/coach-got-it: hud.js coachNeeds (docked town coach measures its hidden words, never blank)"
       }
     ]
   }

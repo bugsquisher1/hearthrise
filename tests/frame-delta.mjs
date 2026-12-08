@@ -6,7 +6,8 @@
 //   node tests/frame-delta.mjs --mutate   the proof: each planted defect is refused by its named §6 arm or turns its case red
 //
 // THE MEASURE: the replayed chain (PGlite) with a stand-in realtime.send that records each message AND the server's whole projection
-// at the instant it was sent (hr_state_of, in the sender's own transaction); the heavy four (one account, four heroes, Krell's Hold,
+// at the instant it was sent (hr_state_of as hr_frame_payload sends it whole, in the sender's own
+// transaction), glances off (1181's dial at 0: tests/frame-glance.mjs proves those); the heavy four (one account, four heroes, Krell's Hold,
 // tests/per-player-cost.mjs FIXTURES), every hero open in a client; frames read back through the client's own frameOfDelta.
 //   FD-1 VIEWED (hero 0 on screen, asking; the shipped hello and settle, the engine's echo rule): on every topic every message, made whole
 //        on the chain of the messages before it, IS the server's projection at its send, key for key; the first is whole, every later one a
@@ -39,7 +40,7 @@ const STUB = `create schema if not exists realtime;
   create table if not exists realtime.fd_frames (n bigserial primary key, topic text, event text, payload jsonb, whole jsonb);
   create or replace function realtime.send(payload jsonb, event text, topic text, private boolean default true) returns void
     language sql as $f$ insert into realtime.fd_frames (topic, event, payload, whole) values (topic, event, payload,
-      case when payload->>'t' in ('state', 'delta') then public.hr_state_of(split_part(topic, ':', 2)::uuid, split_part(topic, ':', 3)::int) end) $f$;`;
+      case when payload->>'t' in ('state', 'delta') then public.hr_frame_payload(public.hr_state_of(split_part(topic, ':', 2)::uuid, split_part(topic, ':', 3)::int))->'env' end) $f$;`;
 
 /** The recorded messages of each topic, read back through the client's chain. Answers { problems, topics, sent, whole, steadySent, steadyWhole }. */
 export async function readBack(db, label) {
@@ -107,6 +108,10 @@ export async function run({ patches } = {}) {
   const M = await H.loadEdge(H.ROOT);
   await db.exec(STUB);
   await db.query('update public.hr_tick_config set frame_push = true where id');
+  /* GLANCES OFF (1181-frame-slim.sql's dial at 0): an off-screen hero's settle frames would go as glances; this guard proves the whole
+     and delta frames (tests/frame-glance.mjs proves the glances). A chain cut before 1181 (a mutant's) has no dial. */
+  await db.exec(`do $g$ begin if exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'hr_tick_config'
+    and column_name = 'frame_glance_s') then update public.hr_tick_config set frame_glance_s = 0 where id; end if; end $g$`);
   const problems = [];
   const fail = (id, msg) => problems.push(`${id}: ${msg}`);
   await db.query('begin');

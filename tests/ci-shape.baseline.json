@@ -445,6 +445,8 @@
     "node tools/mutant-gate.mjs node tests/hunt-screen.mjs --mutate --shard=5/13": "in-page-7",
     "node tests/frame-delta.mjs": "in-page-7",
     "node tools/mutant-gate.mjs node tests/frame-delta.mjs --mutate": "in-page-7",
+    "node tests/frame-glance.mjs": "in-page-7",
+    "node tools/mutant-gate.mjs node tests/frame-glance.mjs --mutate": "in-page-7",
     "node tests/personal-loot-db.mjs": "in-page-7",
     "node tools/mutant-gate.mjs node tests/personal-loot-db.mjs --mutate": "in-page-7",
     "node tests/player-offers.mjs": "in-page-7",

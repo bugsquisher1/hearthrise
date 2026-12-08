@@ -20,6 +20,13 @@
 //          server's envelope at its frame; on any other copy, or malformed, it is nothing
 //   DELTA-2 the session's chain: a join asks for a whole next frame (hr_frame_rebase), a delta on the chain replaces
 //          the record whole, an orphan delta changes nothing and asks once (paced), the chain moves on every frame
+//   GLANCE-1 a glance (1181-frame-slim.sql) is judged apart: well formed, after the first load, newer than the record and the
+//          glance held; never a whole frame
+//   GLANCE-2 a glance sits BESIDE the record: the record is untouched, the strip (and its tab) reads the glance, a whole frame at
+//          its version ends it; off screen it asks nothing, on screen the hero reads itself whole
+//   GLANCE-3 before a screen shows a hero, its record is at least its newest glance (one read at most); a read that never lands
+//          still lets the screen go
+//   GLANCE-4 a glance's purse and Storage reach every other hero (raise-only), the depot stays the whole answers'
 //   RES-1  the residue is an allowlist: unknown client_state fields never arrive
 //   ISO-1  two characters never share a record, a topic, a listener or a residue write
 //   ISO-2  a frame for one character changes only that one
@@ -203,6 +210,9 @@ async function load(base) {
     /* the priced presses outside the session (QUOTE-1) */
     TI: await import(u('src/session/training-intents.js')),
     HI: await import(u('src/session/home-intents.js')),
+    /* the glance beside the record (GLANCE-1 .. GLANCE-4; 1181-frame-slim.sql) */
+    GL: await import(u('src/session/glance.js')),
+    CM: await import(u('src/shell/command-model.js')),
     BASE: base,
   };
 }
@@ -405,7 +415,7 @@ const ASKVIA_RULE_CALLS = Object.freeze([
 async function rules(M) {
   const fails = [];
   const t = async (id, fn) => { try { const r = await fn(); if (r !== true) fails.push(id + ': ' + r); } catch (e) { fails.push(harnessFail(id, e)); } };
-  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI } = M;
+  const { E, R, RP, C, A, RO, AC, S, AU, NB, AR, SI, CFG, TP, PS, PI, OV, I, FI, FS, XP, CS, GG, AWAY, HS, LOOK, ITEMS, LEVEL_REQ, SW, TI, HI, GL, CM } = M;
 
   await t('ENV-1', () => {
     const a = E.applyEnvelope(null, env(3, { skills: { mining: 5 }, buffs: [1] })).record;
@@ -431,7 +441,11 @@ async function rules(M) {
     if (cs.record.version !== 2) return 'a fresh frame was refused: ' + cs.lastVerdict;
     if ('mining' in cs.read('skills')) return 'a frame merged inside a key';
     if ('equipment' in cs.record.data) return 'a key the whole-character frame lacks survived (merged, not replaced)';
-    return (cs.record.residue.hudLayout && cs.record.residue.hudLayout.desktop.vitals.visible === false) || 'the frame\'s residue was not taken';
+    if (!(cs.record.residue.hudLayout && cs.record.residue.hudLayout.desktop.vitals.visible === false)) return 'the frame\'s residue was not taken';
+    /* 1181-frame-slim.sql: a frame names no client_state any more; the residue is the client's own and stays */
+    hub.send(C.frameTopic(UID, 0), sframe(3, { skills: { attack: 5 } }));
+    return (cs.record.version === 3 && cs.record.residue.hudLayout && cs.record.residue.hudLayout.desktop.vitals.visible === false)
+      || 'a frame that names no client_state dropped the record\'s residue';
   });
   await t('ENV-4', () => {
     if (E.frameEnvelope(null, sframe(1)).verdict !== 'not_loaded') return 'a frame applied before the first load';
@@ -512,6 +526,66 @@ async function rules(M) {
     hub.send(topic, { t: 'delta', frame: 21, base: 15, env: { version: 21, state: { gold: 21 } } });
     if (cs.record.version !== 21 || cs.read('skills').melee !== 15 || cs.read('big').pad !== 'q') return 'the chain did not move on a frame the record did not take: ' + cs.lastVerdict + ' ' + JSON.stringify(cs.record.data);
     return rebases() === 2 || 'the chain asked for a whole frame while it held one';
+  });
+  /* GLANCE-1 (1181-frame-slim.sql, envelope.js E9): a glance is judged apart from the record: well formed, after the first load,
+     strictly newer than the record and than the glance already held; frozen; never a whole frame. */
+  await t('GLANCE-1', () => {
+    const g = (v, extra) => ({ t: 'glance', frame: v, env: Object.assign({ ok: true, version: v, state: { gold: 2, gold_v: 2 } }, extra || {}) });
+    if (E.glanceOf(null, null, g(3)).verdict !== 'not_loaded') return 'a glance was taken before the first load';
+    const a = E.applyEnvelope(null, env(5)).record;
+    if (E.glanceOf(a, null, g(5)).glance || E.glanceOf(a, null, g(4)).glance) return 'a glance not newer than the record was taken';
+    const f = E.glanceOf(a, null, g(6, { hunt: { session_id: 's' } }));
+    if (f.verdict !== 'fresh' || !f.glance || f.glance.frame !== 6 || !Object.isFrozen(f.glance.env.hunt)) return 'a fresh glance was refused or left writable';
+    if (E.glanceOf(a, f.glance, g(6)).glance || E.glanceOf(a, f.glance, g(5)).glance) return 'a glance not newer than the one held was taken';
+    for (const bad of [{ t: 'glance', frame: 7, env: { ok: true, version: 8, state: {} } }, { t: 'glance', frame: 7, env: { ok: true, version: 7 } },
+      { t: 'glance', frame: -1, env: { ok: true, version: -1, state: {} } }, { t: 'glance', frame: 7 }, { t: 'state', frame: 7, env: env(7) }]) {
+      if (E.glanceOf(a, null, bad).glance) return 'took a bad glance: ' + JSON.stringify(bad);
+    }
+    return E.frameEnvelope(a, g(7)).env === null || 'a glance was taken as a whole frame';
+  });
+  /* GLANCE-2: the session keeps a glance BESIDE its record: the record (every window's, every gate's) is untouched, the strip reads the
+     glance's sections over it (glance.js stripView), and a whole frame at the glance's version leaves no glance standing. A hero off
+     screen asks nothing for it; a hero ON a screen that gets one (the server did not know yet) reads itself whole. */
+  await t('GLANCE-2', async () => {
+    const hunt = (hp) => ({ session_id: 'a', hunt_id: 'millrace_sewer', ended: false, hero: { unit: 1, level: 9, hp, hp_max: 100, mana: 5, mana_max: 50 } });
+    const srv = fakeServer({ 0: env(3, { hunt: hunt(90), inventory: { bread: 2 } }), 1: env(3, { hunt: hunt(90) }) });
+    const hub = fakeHub();
+    const flush = async () => { for (let k = 0; k < 4; k++) await new Promise((r) => setImmediate(r)); };
+    const off = new C.CharacterSession({ slot: 0, uid: UID, server: srv, channel: hub.channel, ...timers, viewed: false });
+    await off.load(); off.connect();
+    const glance = (s, v, hp) => ({ t: 'glance', frame: v, env: { ok: true, version: v, now: '2027-06-01T12:00:00Z', state: { slot: s, gold: 7, gold_v: 7 }, hunt: hunt(hp) } });
+    const reads = (s) => srv.calls.filter((c) => c[0] === 'hr_load' && c[1].p_slot === s).length;
+    hub.send(C.frameTopic(UID, 0), glance(0, 4, 40)); await flush();
+    if (off.record.version !== 3 || off.read('hunt').hero.hp !== 90 || off.read('inventory').bread !== 2) return 'a glance changed the record';
+    if (!off.glance || off.glance.frame !== 4) return 'the glance was not kept: ' + off.lastVerdict;
+    if (PS.vitalsOf(GL.stripView(off)).hp !== 40 || I.purseOf(GL.stripView(off)).gold !== 7) return 'the strip did not read the glance';
+    if (CM.summaryOf(off).vitals.hp !== 40 || CM.summaryOf(off).doing.kind !== 'hunting') return 'the strip\'s tab reads ' + JSON.stringify(CM.summaryOf(off).vitals) + ', not the glance';
+    if (PS.vitalsOf(off).hp !== 90 || GL.stripView(off).read('inventory').bread !== 2) return 'a reader of the record read the glance, or the strip lost the record\'s other sections';
+    if (reads(0) !== 1) return 'a glance for a hero off screen asked the server';
+    hub.send(C.frameTopic(UID, 0), sframe(4, { hunt: hunt(41) }));
+    if (off.glance !== null || GL.stripView(off) !== off) return 'a whole frame at the glance\'s version left the glance standing';
+    const on = new C.CharacterSession({ slot: 1, uid: UID, server: srv, channel: hub.channel, ...timers });
+    await on.load(); on.connect();
+    hub.send(C.frameTopic(UID, 1), glance(1, 5, 30)); await flush();
+    return reads(1) === 2 || 'a hero on screen that got a glance read itself ' + (reads(1) - 1) + ' times (want once)';
+  });
+  /* GLANCE-3: before a screen shows a hero (boot.js showPane) its record is at least its newest glance: at once when no glance is newer
+     (no read), else after one whole read; a read that does not land still lets the screen go (the server judges every press). */
+  await t('GLANCE-3', async () => {
+    let at = 6;
+    const srv = fakeServer({});
+    const base = srv.rpc;
+    srv.rpc = async (name, args) => (name === 'hr_load' ? (srv.calls.push([name, args]), { ok: true, status: 200, closed: false, body: env(at) }) : base(name, args));
+    const cs = new C.CharacterSession({ slot: 0, uid: UID, server: srv, channel: fakeHub().channel, ...timers, viewed: false });
+    at = 3; await cs.load();
+    const reads = () => srv.calls.filter((c) => c[0] === 'hr_load').length;
+    if ((await cs.whenCurrent()) !== true || reads() !== 1) return 'a hero with no glance read itself before it showed';
+    cs.onFrame({ t: 'glance', frame: 5, env: { ok: true, version: 5, state: { slot: 0 } } });
+    at = 6;
+    if ((await cs.whenCurrent()) !== true || reads() !== 2 || cs.record.version !== 6 || cs.glance !== null) return 'a hero behind its glance did not read itself whole once (' + reads() + ' reads, v' + cs.record.version + ')';
+    cs.onFrame({ t: 'glance', frame: 9, env: { ok: true, version: 9, state: { slot: 0 } } });
+    srv.rpc = async () => ({ ok: false, status: 0, body: null, closed: false });
+    return (await cs.whenCurrent()) === false || 'a read that did not land claimed the hero current';
   });
   await t('RES-1', () => {
     const a = E.applyEnvelope(null, env(1, { client_state: { hudLayout: { desktop: { vitals: { visible: false } } }, gold: 1e9, playerName: 'x' } })).record;
@@ -2584,6 +2658,22 @@ async function rules(M) {
       return 'newerPurse does not keep the higher wallet version';
     return JSON.stringify(acc.purse()) === '{"gold":150,"v":5}' || 'the account purse reads ' + JSON.stringify(acc.purse());
   });
+  /* GLANCE-4: the ACCOUNT's purse and Storage a glance states reach every other hero (raise-only, as a whole answer's): an off-screen
+     hero's settle sold loot or filled the Storage, and the shown hero's windows show it. The depot stays the whole answers'. */
+  await t('GLANCE-4', async () => {
+    const srv = fakeServer({ 0: env(3, { state: { gold: 100, gold_v: 3 }, bank: { bread: 1 }, depot: { used: 1, cap: 10 }, now: '2027-06-01T12:00:00Z', account: { max_concurrent: 4 } }),
+      1: env(3, { state: { gold: 100, gold_v: 3 }, bank: { bread: 1 }, depot: { used: 1, cap: 10 }, now: '2027-06-01T12:00:00Z', account: { max_concurrent: 4 } }) });
+    const acc = mkAccount(srv);
+    await acc.open(0); await acc.open(1);
+    const a = acc.character(0), b = acc.character(1);
+    b.onFrame({ t: 'glance', frame: 4, env: { ok: true, version: 4, now: '2027-06-01T12:01:00Z', state: { slot: 1, gold: 160, gold_v: 4 }, bank: { bread: 1, salmon: 6 } } });
+    if (I.goldOf(a) !== 160 || JSON.stringify(acc.purse()) !== '{"gold":160,"v":4}') return 'the glance\'s purse did not reach the shown hero: ' + I.goldOf(a);
+    const bank = I.bankOf(a);
+    if (!bank || JSON.stringify(bank) !== JSON.stringify([{ id: 'bread', qty: 1 }, { id: 'salmon', qty: 6 }])) return 'the glance\'s Storage did not reach the shown hero: ' + JSON.stringify(bank);
+    if (!acc._storage || !acc._storage.depot || acc._storage.depot.cap !== 10) return 'a glance\'s Storage dropped the depot the whole answers gave';
+    b.onFrame({ t: 'glance', frame: 5, env: { ok: true, version: 5, now: '2027-06-01T12:02:00Z', state: { slot: 1, gold: 120, gold_v: 3 } } });
+    return (I.goldOf(a) === 160 && JSON.stringify(I.bankOf(a)) === JSON.stringify(bank)) || 'an older purse or a glance with no Storage rolled the account back';
+  });
   await t('ACC-SWITCH', async () => {
     /* ANOTHER ACCOUNT SIGNED IN ON THIS DEVICE (Andy 2026-11-06: "now i have 500k"). A page plays account A (580,340 g at wallet
        version 901); another tab signs account B in, and supabase-js hands this tab B's session (SIGNED_IN). The page went on
@@ -3358,6 +3448,24 @@ const MUTANTS = [
   ['[DELTA] a join never asks for a whole frame', 'src/session/character-session.js', "    if (st === 'SUBSCRIBED') this._rebase();", ''],
   ['[DELTA] an orphan delta asks on every frame', 'src/session/join-read.js', ' || cs._now() - cs._rebasedAt < SESSION_CONFIG.frameRebaseMs', ''],
   ['[DELTA] a delta replaces a section with the base\'s', 'src/session/envelope.js', 'Object.assign({}, held, msg.env)', 'Object.assign({}, msg.env, held)'],
+  /* 1181-frame-slim.sql: a glance beside the record (GLANCE-1 .. GLANCE-4, ENV-3) */
+  ['[GLANCE] a glance is laid into the record', 'src/session/character-session.js', "if (msg && msg.t === 'glance') return takeGlance(this, msg);",
+    "if (msg && msg.t === 'glance') return this._take(Object.assign({}, this._record.data, msg.env), FRAME_EVENT);"],
+  ['[GLANCE] a glance not newer than the record is taken', 'src/session/envelope.js', "  if (msg.frame <= current.version) return { verdict: 'stale', glance: null };\n", ''],
+  ['[GLANCE] a glance not newer than the one held replaces it', 'src/session/envelope.js', "  if (held && msg.frame <= held.frame) return { verdict: 'duplicate', glance: null };\n", ''],
+  ['[GLANCE] the strip reads the record under a newer glance', 'src/session/glance.js', '  if (!g) return cs;\n  const env = g.env;\n  return {', '  return cs;\n  const env = g.env;\n  return {'],
+  ['[GLANCE] the strip\'s tab reads the record, not the glance', 'src/shell/command-model.js', '  const glance = stripView(cs);', '  const glance = cs;'],
+  ['[GLANCE] a glance outlives the whole frame at its version', 'src/session/glance.js', 'return g && cs._record && g.frame > cs._record.version ? g : null;', 'return g && cs._record ? g : null;'],
+  ['[GLANCE] a hero on screen that got a glance never reads itself', 'src/session/glance.js', '  if (cs._viewed && !cs._away) cs.load();', ''],
+  ['[GLANCE] a hero off screen reads itself at every glance', 'src/session/glance.js', '  if (cs._viewed && !cs._away) cs.load();', '  cs.load();'],
+  ['[GLANCE] the pane shows a hero still behind its glance', 'src/session/glance.js', '  try { await cs.load(); } catch (e) { /* the server answers the next press */ }\n', ''],
+  ['[GLANCE] a frame that names no client_state drops the residue', 'src/session/envelope.js',
+    "  const residue = 'client_state' in env || !current ? residueOf(env.client_state) : current.residue;", '  const residue = residueOf(env.client_state);'],
+  ['[GLANCE] a glance\'s purse never reaches the account', 'src/session/account-session.js', 'newerPurse(purseOf(cs), purseOf(stripView(cs)))', 'purseOf(cs)'],
+  ['[GLANCE] a glance\'s Storage never reaches the account', 'src/session/account-session.js',
+    "cs.subscribe((s, why) => (why === 'glance' ? this._noteStorage(glanceStorage(s), true) : this._noteStorage(s)));", 'cs.subscribe((s) => this._noteStorage(s));'],
+  ['[GLANCE] a glance\'s Storage drops the depot the whole answers gave', 'src/session/account-session.js',
+    '    if (glance && this._storage) Object.assign(next, { depot: this._storage.depot, pieces: this._storage.pieces });\n', ''],
   ['a frame not stamped with its own version is taken', 'src/session/envelope.js', '    || msg.env.version !== msg.frame || msg.env.ok !== true', '    || msg.env.ok !== true'],
   ['a frame before the first load is taken', 'src/session/envelope.js', "  if (!current) return { verdict: 'not_loaded', env: null };\n", "  if (!current) return { verdict: 'fresh', env: msg.env };\n"],
   ['no state accepted', 'src/session/envelope.js', "if (!isObj(env.state)) return keep('incomplete');", ''],

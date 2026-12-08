@@ -225,7 +225,9 @@ const ARMS = {
       if (!r || r.ok !== true || r.envelopes) throw new Error('HARNESS: Bryn\'s block alone answered ' + JSON.stringify(r).slice(0, 200));
     } });
     const tess = await one(db, "select public.hr_state_of($1::uuid, 2)->'time_blocks'->'hunt'", [A]);
-    const own = await one(db, "select public.hr_time_quote($1::uuid, 2, 'hunt')", [A]);
+    /* her own quote, less the pool AT ITS INSTANT (`at`, `ms`): the section leaves that reading to `stamina` (1181-frame-slim.sql), so it
+       does not move at every save */
+    const own = await one(db, "select public.hr_time_quote($1::uuid, 2, 'hunt') - 'at' - 'ms'", [A]);
     if (JSON.stringify(tess) !== JSON.stringify(own)) p.push('Tess alone reads ' + JSON.stringify(tess) + ', not her own quote ' + JSON.stringify(own));
     for (const s of [0, 1]) {
       const sec = await one(db, "select public.hr_state_of($1::uuid, $2)->'time_blocks'->'hunt'", [A, s]);

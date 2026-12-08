@@ -6,9 +6,12 @@
 // the role its weapon plays, HP / mana / stamina, what it is doing, its bag's
 // worth at the server's bids, whether it is ready to hunt, its party, and how
 // many alerts wait for it. Nothing here is a number of the client's own.
+// A hero no screen shows gets GLANCES at its settles (1181-frame-slim.sql): its bars and its doing line read the newest one over its
+// record (src/session/glance.js stripView), so the strip moves with every settle while the rest waits for the hero to be shown.
 // ════════════════════════════════════════════════════════════════════════
 import { nameOf, bagOf, shopOf } from '../session/item-sections.js';
 import { assignmentOf, vitalsOf, roleIdOf, partyMembershipOf } from '../session/party-sections.js';
+import { stripView } from '../session/glance.js';
 import { bagValue } from './bag-model.js';
 import { readinessOf } from './readiness.js';
 import { t } from '../render/player-text.js';
@@ -22,7 +25,8 @@ export function summaryOf(cs, alerts) {
   const shop = shopOf(cs);
   const worth = bag && shop ? bagValue(bag, shop.bids) : null;
   const ready = readinessOf(cs);
-  const doing = assignmentOf(cs);
+  const glance = stripView(cs);
+  const doing = assignmentOf(glance);
   /* A hunting hero is not 'Ready to hunt' (QA pass 3): the server's hunt pointer says where it is. */
   const hunting = doing.kind === 'hunting';
   return {
@@ -30,7 +34,7 @@ export function summaryOf(cs, alerts) {
     name: nameOf(cs) || 'Character ' + (cs.slot + 1),
     loaded: !!cs.record,
     role: roleIdOf(cs),
-    vitals: vitalsOf(cs),
+    vitals: vitalsOf(glance),
     doing,
     bagValue: worth && !hunting ? worth.total : null,
     ready: ready.ready,

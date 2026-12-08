@@ -415,7 +415,6 @@
 .hero-way b { color: var(--ink); }
 .hero-way:hover { background: var(--bg-2); box-shadow: inset 0 0 0 1px var(--gold-2); }
 .hero-way[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--gold-2); background: var(--bg-2); color: var(--ink); }
-.hero-way[aria-pressed="true"] b::before { content: "\2713  "; color: var(--gold-2); }
 .hero-way:focus-visible { outline: 2px solid var(--aqua-2); outline-offset: 1px; }
 .hero-way-mark { color: var(--gold-2); font-weight: 700; }
 .hero-way-tag { color: var(--ink-2); }

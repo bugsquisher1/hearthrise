@@ -911,7 +911,7 @@ const MUTANTS = [
   ['CP-GOLD a clan member is removed on one press', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: actKey(action, id, to),", '    if (false && asksFirst(st, { key: actKey(action, id, to),'],
   ['CP-GOLD Make leader hands the clan over on one click', 'src/shell/windows/clan.js', "    if (asksFirst(st, { key: handKey(id), words: t('clan.hand_ask', { name: m.name }) })) {", '    if (false) {'],
   ['CP-GOLD a title is claimed on one press', 'src/shell/windows/character/titles.js', '} else if (r.price && paysFirst(sc, cs, r.id, r.price)) repaint();', '} else if (false) repaint();'],
-  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(purse) && amount * 2 > purse;', 'false;'],
+  ['CP-GOLD the purse goes to the Works on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'false;'],
   ['CP-GOLD a small gift goes on one press', 'src/shell/windows/havora/works.js', 'Number.isSafeInteger(amount) && amount > 0;', 'amount > 5000;'],
   ['CP-GOLD a powder is thrown on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'powder', price)) {", 'if (false) {'],
   ['CP-GOLD a round is stood on one press', 'src/shell/windows/havora/index.js', "if (paysFirst(sc, cs, 'round', price)) {", 'if (false) {'],

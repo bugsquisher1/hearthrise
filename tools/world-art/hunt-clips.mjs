@@ -260,7 +260,9 @@ const ANIM_ART = Object.freeze({
   outfit_knight: { guard: { fps: 10, dirs: caClip('knight-guard', { s: [0, 1, 2, 3], e: [0, 2, 3, 4], n: [0, 1, 2, 3], w: [0, 1, 2] }) } },
   outfit_ranger: { attack: { fps: 10, hit: 3, dirs: caClip('ranger-aim2', { s: [0, 2, 3, 5, 6, 8], n: [0, 2, 4, 5, 6, 8] }) } },
   outfit_berserker: {
-    attack: { fps: 10, hit: 3, dirs: caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }) },
+    /* north from the first skill roll (lane/anim-audit 2026-12-07, anim-audit [pop]): both hatchets up overhead and chopped down in front.
+       brief 40's north spread both arms out level and held them there for four frames, the "axes flung wide" Tyler saw on every swing */
+    attack: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-attack', { s: [0, 2, 3, 6, 7, 8] }), caClip('berserker-skill', { n: [0, 3, 4, 5, 6, 8] })) },
     skill: { fps: 10, hit: 3, dirs: Object.assign(caClip('berserker-skill-r1', { s: [0, 2, 3, 4, 5, 8] }),
       /* north from r1: overhead, then the X crossing down in front (lane/archer-ns-aim: the first roll's north spread both arms wide twice) */
       caClip('berserker-skill-r1', { n: [0, 1, 3, 4, 5, 8] }), caClip('berserker-skill', { w: [0, 2, 3, 4, 2, 0] })) },

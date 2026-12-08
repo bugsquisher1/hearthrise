@@ -169,7 +169,7 @@
       "attack": {
         "s": "art/world-src/gen-2026-12-07/combat-anim/berserker-attack/south lay 0 2 3 6 7 8",
         "e": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/east lay 0 2 3 5 6 8",
-        "n": "art/world-src/gen-2026-12-05/b40-batch/berserker-attack/north lay 0 2 4 6 7 8",
+        "n": "art/world-src/gen-2026-12-07/combat-anim/berserker-skill/north lay 0 3 4 5 6 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/berserker/west/t1 lay 0 2 3 4 6 8"
       },
       "death": {

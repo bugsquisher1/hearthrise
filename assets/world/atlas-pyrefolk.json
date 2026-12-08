@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-pyrefolk.png",
   "size": [2048,1888],
-  "pixels": "cc8ab82e3e1699372bd3e6c83e3d77313e8771419eb2c933b1c5337cbc57d664",
+  "pixels": "ab2b38e8f527e8f958f6d44581c0a994373abf3b0a5e7fe3da57aba607a06d4c",
   "sprites": {
     "charred_pikeman": {
       "class": "character",

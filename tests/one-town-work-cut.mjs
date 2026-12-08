@@ -225,12 +225,12 @@ const ARMS = {
     /* 1059 restates these three and 1071 and 1075 restated them after it; with 1079's hr_apply in its pin a retry reaches them */
     const LATER = ['hr_work_fold', 'hr_work_state', 'hr_work_extra_ms'];
     const GONE = /(hr_bench_inputs|hr_bench_tax|hr_recipe_learn|hr_recipes_of|hr_trade_row_sync|hr_trade_lock|hr_trade_is|company_trades)/;
-    const picture = async () => js2({
-      bodies: (await db.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [[...RESTATED, ...LATER]])).rows,
-      gone: (await db.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
-      rels: await t.one("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades'))"),
-      section: await t.one("select count(*)::int from public.hr_state_sections where key = 'bench_tax'"),
-      lit: await t.one("select enabled from public.hr_flags where key = 'trade_jobs'"),
+    const picture = async (d = db) => js2({
+      bodies: (await d.query("select p.oid::regprocedure::text s, md5(pg_get_functiondef(p.oid)) m, coalesce(array_to_string(p.proacl, ','), '') a from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = any ($1) order by 1", [[...RESTATED, ...LATER]])).rows,
+      gone: (await d.query("select p.proname from pg_proc p where p.pronamespace = 'public'::regnamespace and (p.proname ~ $1 or (p.prosrc ~ $1 and p.proname <> 'hr_rpc_gate')) order by 1", [GONE.source])).rows.map((r) => r.proname),
+      rels: (await d.query("select jsonb_build_array(to_regclass('public.hr_bench_tax_rates'), to_regclass('public.hr_bench_tax_fees'), to_regclass('public.company_trades')) v")).rows[0].v,
+      section: (await d.query("select count(*)::int v from public.hr_state_sections where key = 'bench_tax'")).rows[0].v,
+      lit: (await d.query("select enabled v from public.hr_flags where key = 'trade_jobs'")).rows[0].v,
     });
     const js2 = (v) => JSON.stringify(v);
     const chain = await chainFiles();
@@ -256,21 +256,40 @@ const ARMS = {
     for (const must of proofFiles) {
       if (!list.some(([name]) => name === must)) p.push('CONTROL: ' + must + ' is not among the files this arm retries (its sidecar is neither STAGED nor APPLIED, or it no longer touches what 1079 restated)');
     }
+    /* 1040 BEFORE THE BATCHED PUT (set/v0.3.5): 1183-presence-batch.sql drops hr_put_client_state__ungated, the body 1040 reads by its
+       signature, so on the full chain a retry of 1040 can only refuse. Its retry is judged where it can still land, on the chain to the
+       file before 1183 (the same bite as on v0.3.4), and on the full chain it must refuse cleanly: raise, nothing landed. */
+    const pre = await beforeTheBatch();
     const was = await picture();
+    await pre.query('begin');
+    try {
     for (const [name, src] of list) {
-      await db.query('savepoint retry');
+      const d = name === RETRY_BEFORE_BATCH ? pre : db;
+      if (d === pre) {
+        await db.query('savepoint full_chain');
+        let threw = null;
+        try { await db.exec(src); } catch (e) { threw = String(e.message).split('\n')[0]; }
+        const after = threw ? null : await picture();
+        await db.query('rollback to savepoint full_chain');
+        if (!threw) p.push(name + ' retried alone on the full chain landed (want a refusal: 1183 drops the body it reads)' + (after !== was ? ', and moved something' : ''));
+        else t.note(name + ': full chain refused (' + threw.slice(0, 120) + ')');
+      }
+      const before = d === db ? was : await picture(d);
+      await d.query('savepoint retry');
       let refused = null;
-      try { await db.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
-      if (refused) { await db.query('rollback to savepoint retry'); t.note(name + ': refused (' + refused.slice(0, 120) + ')'); continue; }
-      const is = await picture();
-      await db.query('rollback to savepoint retry');
-      t.note(name + ': applied alone');
-      if (is !== was) {
-        const a = JSON.parse(was), b = JSON.parse(is);
+      try { await d.exec(src); } catch (e) { refused = String(e.message).split('\n')[0]; }
+      const at = d === pre ? ' (before 1183)' : '';
+      if (refused) { await d.query('rollback to savepoint retry'); t.note(name + at + ': refused (' + refused.slice(0, 120) + ')'); continue; }
+      const is = await picture(d);
+      await d.query('rollback to savepoint retry');
+      t.note(name + at + ': applied alone');
+      if (is !== before) {
+        const a = JSON.parse(before), b = JSON.parse(is);
         const moved = b.bodies.filter((x) => !a.bodies.some((y) => js2(y) === js2(x))).map((x) => x.s);
-        p.push(name + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
+        p.push(name + at + ' retried alone after 1079 is neither refused nor harmless: moved ' + js(moved) + ', names what left ' + js(b.gone.filter((x) => !a.gone.includes(x))) + ', sections ' + b.section + ', lit ' + b.lit);
       }
     }
+    } finally { await pre.query('rollback'); }
     return p;
   },
 
@@ -554,6 +573,14 @@ const SELF = [
   ['(a) the fuse has no index', 'create index if not exists player_ledger_farm_harvest_idx', 'create index if not exists player_ledger_farm_x_idx', /VERIFY\(a\): the harvest fuse has no index/],
   ['(c) a client may call the gold kind', 'revoke all on function public.hr_gold_kind(text, text, uuid) from public, anon, authenticated, service_role;', 'grant execute on function public.hr_gold_kind(text, text, uuid) to authenticated;', /VERIFY\(c\): a privileged body/],
 ];
+
+/* The chain to the file before 1183-presence-batch.sql, replayed once and kept (OTW-RETRY's 1040, each retry rolled back). */
+const RETRY_BEFORE_BATCH = '1040-rested-bank-cut.sql', BATCH = '1183-presence-batch.sql';
+let PRE_BATCH = null;
+async function beforeTheBatch() {
+  if (!PRE_BATCH) { const order = (await chainFiles()).map(([name]) => name); PRE_BATCH = (await bootReplay({ upTo: order[order.indexOf(BATCH) - 1] })).db; }
+  return PRE_BATCH;
+}
 
 /* The chain to the file before the cut, replayed once and kept (OTW-DARK's first applies, each rolled back). */
 let PRE = null;

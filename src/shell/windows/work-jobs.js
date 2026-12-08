@@ -430,7 +430,9 @@ export function patchJobsPane(root, ctx, sc) {
      hour's tries (defaultCountOf), so Start never books the whole day by default. Typed once, the player's number stands. */
   const first = !v.job && !v.off && !v.why && !sc.pending && !(sc.typed && sc.typed[r.id]) ? defaultCountOf(r.quote) : null;
   if (first !== null && first < r.quote.count && !rowQuoteOf(cs, r).picked) {
-    pickCount(ctx.account, cs, r.id, first, () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); });
+    /* a Start pressed while this hour's quote is out was held (work-go): it goes when the answer lands, as a typed amount's does */
+    const repaint = () => { if (typeof ctx.refresh === 'function') ctx.refresh('skills-trade'); };
+    pickCount(ctx.account, cs, r.id, first, () => { if (sc.held === r.id) startRow(ctx, r.id, sc, repaint); else repaint(); });
   }
   patchRow(cs, el, r, sc, v);
   /* WHY DO THIS? (work-why.js): open until this kind of job has finished three times */

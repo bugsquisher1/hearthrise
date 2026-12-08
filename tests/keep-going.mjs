@@ -11,6 +11,7 @@
 // ci-step: db-replay-14 | Keep going - off by default, both paths, the road's pick twinned, never past the hunting day
 // ci-run: node tests/keep-going.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
+// ci-run: node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
 // mutant-anchors: supabase/migrations/1186-keep-going.sql src/session/company-sections.js src/shell/windows/hunt-after-pane.js src/shell/hunt-after.js
 //
 //   KG-DATA    the server's copy is the data's: tools/gen-keep-going.mjs --check (the ends, the floor, the road and the pick's constants from

@@ -357,15 +357,13 @@ export const HUNT_TUTORIAL = Object.freeze([
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(600), hooks: ['[data-hs-widget="analyzer"]'] }),
   step('sewer_away', t('coach.sewer_away_title'), t('coach.sewer_away'),
     'hud_vitals', READ, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(720), hooks: ['[data-coach-hook="stamina"]'] }),
-  /* TOWN WORK IN THE FIRST HOUR (lane/work-discovery, blind audit 2026-12-07: no card named Work in 85 minutes, and a party's first Sewer hunt
-     runs its whole 10 h day, so no hero was ever idle to work). Twenty minutes in, one hero comes home to cook while the rest hunt on (the
-     party's default, "If one comes home: The rest hunt on"); Cook food, Job done and Back to your party walk it out and back in about 20 minutes. */
+  /* TOWN WORK IN THE FIRST HOUR (blind audit 2026-12-07: a party's Sewer day left no hero idle to work). Twenty minutes in, one hero comes
+     home to cook while the rest hunt on; Cook food, Job done and Back to your party walk it out and back in about 20 minutes. */
   /* Its rings: the party's "The rest hunt on" while the rule reads All come home (party-leave.js; a company's party starts there), then Leave hunt */
   step('sewer_work', t('coach.sewer_work_title'), t('coach.sewer_work'),
     'world', { kind: 'any', asks: true, of: [READ, IN_TOWN] }, { reactive: true, gotIt: true, paced: true, when: SEWER_AT(1200),
       hooks: ['[data-hs-widget="hunt-topbar"] [data-hs-act="leave"]:not([disabled])', '[data-hs-act="rule-hunt-on"][aria-pressed="false"]:not([disabled])'] }),
-  /* ...home while the party hunts on: cook first (before the town's other cards, which wait for this hero's next visit), Job done, then back down.
-     Both only while another of the account's heroes hunts and this one sits in the party (the Sewer's company), so a lone hero's town is untouched. */
+  /* ...home while the party hunts on: cook first, Job done, then back down; only while another own hero hunts and this one is in the party */
   step('cook_party', t('coach.cook_food_title'), t('coach.cook_food'),
     'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
       { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' }, inWindow: t('coach.cook_food_in') }),
@@ -590,8 +588,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* THE DAY-ONE TOWN CARDS WAIT FOR THE FIRST STAMINA END (plan L08, retention R3: a lone hero sent to the rocks at Level 7 left the hunt,
      and the job never ended): they speak when the latest hunt ended on stamina, when a town job costs the hunt nothing, and the home card
      sets the job's count (SAY.home: the material still short, then the hero waits in town). */
-  /* ...or once a company hero has cooked (lane/work-discovery, party_cooked: the first job done, the House is the next thing town work builds;
-     Back to your party comes first while the party still hunts) */
+  /* ...or once a company hero has cooked (party_cooked; Back to your party comes first while the party still hunts) */
   step('home', 'Build your home',
     'Gather logs and ore for your first house',
     'house', { kind: 'home_owned' }, { reactive: true, dayOne: true, when: [IN_TOWN, { kind: 'level_at', at: DAY_ONE_LEVEL }, { kind: 'any', of: [{ kind: 'stamina_ended' }, { kind: 'party_cooked' }] }, { kind: 'home_unowned' }] }),

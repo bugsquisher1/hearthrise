@@ -1,10 +1,8 @@
 // ════════════════════════════════════════════════════════════════════════
 // src/world/render/canvas-backend.js — THE WORLD ON A 2D CANVAS.
 //
-// Interface { mount, setMap, prepare, ready, setInset, sync, snapshot, destroy } — the same as
-// null-backend.js, and both draw composeFrame()'s list over the same manifest
-// book, so what the node tests assert is what this paints. The screen adds
-// pick / screenOf: a tap's client point ↔ the last frame's tiles and sprites.
+// Interface { mount, setMap, prepare, ready, setInset, sync, snapshot, destroy }, as null-backend.js: both draw composeFrame()'s list over
+// one manifest book, so the node tests assert what this paints. The screen adds pick / screenOf (a tap ↔ the last frame's tiles and sprites).
 //
 // One frame:
 //   1. compose at ART resolution (the map's T) offscreen: ground chunks (ground-chunks.js), decals, the ONE shadow
@@ -12,8 +10,7 @@
 //      ambient with stepped point-light pools and a vignette outdoors; masks redraw only on a changed signature;
 //   2. copy it to the screen in ONE nearest-neighbour drawImage at zoom z, offset by the camera's remainder (camera.js);
 //   3. draw nameplates, the walk mark and speech bubbles at SCREEN resolution so text stays crisp.
-// A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, tests/perf-budget.mjs PB-IDLE): a still town costs
-// no pixels. THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer); moving, a frame composes it directly.
+// A FRAME IS PAINTED ONLY WHEN ITS DRAW LIST CHANGED (frame-sig.js, PB-IDLE). THE GROUND IS KEPT WHILE THE CAMERA STANDS (groundLayer).
 // Colours: --world-* tokens via `css`. Tile, chunk, zoom: the map's grid (zs = z x T / 32).
 // ════════════════════════════════════════════════════════════════════════
 import { zoomFor, frameView, viewAt, cleanInset, sameInset, fightLook, autoHuntZoom, followCam } from '../core/camera.js';
@@ -389,8 +386,7 @@ export function createCanvasBackend(o) {
     r.globalAlpha = 1;
   }
 
-  /* THE OUTDOOR VIGNETTE as the rim is drawn (flat stepped bands of --world-vignette, no gradient): it was a radial gradient,
-     the one soft ramp left in the world (lane/fx-style-audit 2026-12-07). Bands from 0.75 to 1.5 of the open half-size. */
+  /* THE OUTDOOR VIGNETTE: flat stepped bands of --world-vignette from 0.75 to 1.5 of the open half-size, never a gradient (fx-style-audit) */
   const VIGNETTE_RIM = Object.freeze({ at: Object.freeze([0.75, 1.0, 1.25, 1.5]), n: Object.freeze([4, 4, 4, 4]) });
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
@@ -433,8 +429,7 @@ export function createCanvasBackend(o) {
     ctx.lineJoin = 'round';
     if (list.mark) {
       const [x, y] = at(list.mark.x, list.mark.y);
-      /* a pixel ring in art px (core/pixel-ellipse.js), each its zoom's whole square, never a smooth stroke at screen resolution */
-      const p = Math.max(2, Math.round(zs));
+      const p = Math.max(2, Math.round(zs));   // a pixel ring in art px (core/pixel-ellipse.js), never a smooth stroke
       ctx.fillStyle = tone('walk-mark');
       for (const [i, j] of WALK_RING) ctx.fillRect(x + i * p, y + j * p, p, p);
     }

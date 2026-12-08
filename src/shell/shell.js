@@ -560,7 +560,6 @@ export function mountShell(root, o) {
   shell.addEventListener('change', onInput);
   layer.addEventListener('pointerdown', onPointerDown);
   doc.addEventListener('keydown', onKey);
-  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win')));   // a double-click's tail never reaches the world (click-shield.js)
   phoneMq.addEventListener('change', onSizeClass);
   host.addEventListener('resize', onResize);
   followSummary();
@@ -570,7 +569,7 @@ export function mountShell(root, o) {
   coach();
   /* A death opens its popup (death-popup.js), on mount too: a death while away shows on return. The play cap's refusal opens its own,
      and the server's first offer of a side opens the join prompt (windows/faction-join.js). */
-  const offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh);
+  const offShield = mountClickShield(doc, (t) => !!(t && t.closest && t.closest('.hs-win'))), offDeaths = followDeaths(ctx), offPlayCap = WINDOW_RENDERERS['play-cap'].follow(ctx, refresh), offFaction = WINDOW_RENDERERS['faction-join'].follow(ctx), offAway = WINDOW_RENDERERS.away.follow(ctx, refresh);
 
   return {
     wm, hud,

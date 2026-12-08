@@ -5083,6 +5083,7 @@ jobs:
         run: |
           node tests/keep-going.mjs
           node tools/mutant-gate.mjs node tests/keep-going.mjs --mutate
+          node tools/mutant-gate.mjs node tools/gen-keep-going.mjs --selftest
       # ── END SELF-REGISTERED GUARDS ──
 
   # ── db-replay-3 ── SPLIT OUT OF db-replay-2 2026-09-26 (CI-SPLIT-2, see the

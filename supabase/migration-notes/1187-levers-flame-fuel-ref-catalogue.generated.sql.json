@@ -1,3 +1,3 @@
 {
-  "note": "STAGED, NOT APPLIED (lane/levers-1208, game-designer, 2026-12-08). The flame catalogue rewritten by tools/gen-flame-temper.mjs: hr_flame_rules.fuel_ref 100 -> 65 (measured Remains a reference hero drops an hour). Security list: luck on rare drops."
+  "note": "STAGED, NOT APPLIED (lane/levers-1208, game-designer, 2026-12-08). The flame catalogue rewritten by tools/gen-flame-temper.mjs: hr_flame_rules.fuel_ref 100 -> 65 (measured Remains a reference hero drops an hour). Security list: luck on rare drops. EDGE-ORDER: either (a server catalogue of the flame fuel reference; the engine carries the same row in its bundle, deployed at this release)."
 }

@@ -620,6 +620,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136183,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "fx-style-audit: core/pixel-ellipse.js, whole-pixel ground ellipses and walk ring replacing canvas ellipse and the vignette gradient, about 0.1 KB gzip"
       }
     ],
     "town": [
@@ -1902,6 +1910,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 830727,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "fx-style-audit: core/pixel-ellipse.js, whole-pixel ground ellipses and walk ring replacing canvas ellipse and the vignette gradient, about 0.1 KB gzip"
       }
     ]
   }

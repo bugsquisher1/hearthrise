@@ -620,6 +620,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136181,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-08",
+        "why": "lane/presence-batch on v0.3.4: src/session/residue-put.js and town-here.js on the account's boot path (one residue put and one town keepalive an account, 1183-presence-batch.sql), +0.9 KB town; server.js's background verb renamed hr_put_client_states, a few bytes on sign-in"
       }
     ],
     "town": [
@@ -1902,6 +1910,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "v0.3.4 CHANGELOG entry (welcome modal reads it at boot)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 831565,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/presence-batch on v0.3.4: src/session/residue-put.js and town-here.js on the account's boot path (one residue put and one town keepalive an account, 1183-presence-batch.sql), +0.9 KB town; server.js's background verb renamed hr_put_client_states, a few bytes on sign-in"
       }
     ]
   }

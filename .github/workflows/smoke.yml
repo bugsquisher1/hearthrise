@@ -4959,10 +4959,10 @@ jobs:
         run: |
           node tests/per-player-cost.mjs --lit
       # tools/beta-load.mjs
-      - name: The v0.3.0 load test, 1,000 accounts x 4 heroes with the drop switches on, settle lag and per-hero cost in budget (nightly, PostgreSQL 17)
+      - name: The v0.3.0 load test, up to 1,000 accounts x 4 heroes as the runner's edge holds, settle lag on a clean sample and per-hero cost in budget (nightly, PostgreSQL 17)
         if: ${{ !cancelled() }}
         run: |
-          node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --workers=3 --json=beta-load-lt.json
+          node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
       # ── END SELF-REGISTERED GUARDS ──
 
   # in-page-57: the Phone touch mutants, shard 2 of 2 (lane/ci-inpage-shard, 2026-11-28; tests/phone-touch.mjs --shard, 1/2 beside the

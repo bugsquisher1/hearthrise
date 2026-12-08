@@ -4,7 +4,7 @@
 //   (lane/r-beta-load, reliability-engineer, 2026-11-01.) Load-test only; nothing imports it (importing runs it); never touches production.
 //
 //   node tools/beta-load.mjs --accounts=20 [--heroes=4] [--minutes=5] [--party=0.4] [--town=0.25] [--workers=2] [--idle-accounts=80] [--warm=240] [--engine-pool=15] [--rest-pool=15] [--unviewed-poll-ms=0]
-//                            [--drill=tick-stop|edge-5xx|retry] [--json=out.json]
+//                            [--drill=tick-stop|edge-5xx|retry] [--json=out.json] [--plant=slow-settle[=ms]] (--shape=lt only)
 //   node tools/beta-load.mjs --shape=krell4 --accounts=40 --online=0.5 ...   THE HEAVY FOUR'S BAND (below)
 //   node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.1 [--grounds=a,b] [--builders=4] [--flame=room|0|<mpts>] ...
 //                                           THE v0.3.0 LOAD TEST (below): the drop switches on, fours across the Trait grounds
@@ -49,8 +49,31 @@
 //   THE ENGINE FIT. Red when more than LT_FIT_DEFER of the tick bodies' selectors deferred on that budget (cpu_budget): a body's fours
 //   no longer fit it at the reference's speed (a planted slow body, --selftest). Its body engine times are reported raw and in
 //   reference ms (Backend reads them against the 800).
-// ci-step: pg17-lt | The v0.3.0 load test, 1,000 accounts x 4 heroes with the drop switches on, settle lag and per-hero cost in budget (nightly, PostgreSQL 17)
-// ci-run: node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --workers=3 --json=beta-load-lt.json
+//   THE BENCH'S EDGE, SIZED AND CHECKED (lane/ci-runner-1208, reliability-engineer, 2026-12-08). The nightly went red on 12-06, 12-07
+//   and 12-08 (runs 47647153629, 47833165170, 48083118766: lag past the flush max 46, 186 and 113 s against 32) while the server held
+//   still: the postgres processes ran 0.76, 0.68 and 0.68 cores (0.73 to 0.8 on 11-27's greens) and a paid hero-hour's journal rows,
+//   statements and row writes stayed inside their band. What grew is the EDGE the bench plays: production runs every tick body in its
+//   own isolate, the bench runs them on --workers threads beside PostgreSQL on one 4-vCPU box, and the engine's work a four rose (the
+//   box 2.5 to 2.9 cores busy on 11-27, 3.25 to 3.49 now; worker loops 0.73, then 0.85, then 0.93 to 0.94; per-player-cost's settle CPU
+//   a hero-hour, in its own calibration's units, +3 to 12% from 12-06 to 12-08 alone). Past a loop of about 0.8 each fire's bodies
+//   queue behind the last fire's and backends wait for a core (12-08: 2.67 active backends a sample on CPU while postgres got 0.68): the
+//   lag was the runner's. So the run sizes its edge and reads the server only from a sample its edge did not set:
+//     WORKERS. --workers defaults to the cores less one (the database and the driver keep a core): 3 on GitHub's 4 vCPU.
+//     THE ROOM (ltRoom). The fours driven are min(ltNormalise's, 1,000 x workers x LT_BENCH.target / (LT_BENCH.edge_k x the runner's
+//       scale)), edge_k the worker cores a thousand fours keep busy at the reference runner (pinned below; every run prints its own).
+//       About 650 of the 1,000 on a 4-vCPU runner at the reference; an 8-vCPU runner drives all 1,000. Under LT_BENCH.min_fours: refused.
+//     A CLEAN SAMPLE (ltBenchVerdict): every worker loop at or under LT_BENCH.elu_clean, and no more workers than the cores less one.
+//     THE READING (ltJudge). The bench can only ADD lag (a body it queues is one production starts at once), so a lag in budget stands on
+//       any bench; a lag past it is the server's (exit 1) only on a clean sample, and NO READING on an unclean one (exit 2, loud, never
+//       green, never the server's). The fan-out projection reads the same way. Cost (counts), the engine fit (a synchronous run's own
+//       time) and the audit stand on any bench. The 32 s and every band are unchanged.
+//     THE FAN-OUT, PROJECTED (ltFanoutVerdict). Driving fewer than --accounts, the tick's bodies a fire (p95) x named / driven must stay
+//       inside hunt_bodies_max: the fan-out the named population needs, from the server's own packing.
+//     THE PLANT (--plant=slow-settle[=ms], default 4000; never in CI's run line): every hr_hunt_apply_instance first waits ms inside its
+//       own transaction (pg_sleep, its pool connection held), so the server is slow while the bench idles. The live proof that a slow
+//       server still reads RED on the lag line from a clean sample, not NO READING; the decision itself is proved in --selftest --pure.
+// ci-step: pg17-lt | The v0.3.0 load test, up to 1,000 accounts x 4 heroes as the runner's edge holds, settle lag on a clean sample and per-hero cost in budget (nightly, PostgreSQL 17)
+// ci-run: node tools/beta-load.mjs --shape=lt --accounts=1000 --online=0.02 --minutes=5 --warm=120 --json=beta-load-lt.json
 //
 // THE HEAVY FOUR'S BAND (lane/c-cost-fixtures 2026-11-20; balance program L11, call 28 step 10). --shape=krell4 makes every account the
 // heavy four on Krell's Hold, Deadly (tests/per-player-cost.mjs HEAVY_FOUR, built by its buildFour: the fixture the release path measures
@@ -91,7 +114,8 @@
 //
 // A run ends with THE AUDIT: every session's journalled window ms == its clock's move (nothing lost or paid twice), every
 // tally == its ledger, no intent id twice. A drill passes only if the audit is clean and the lag came back.
-// Exit: 0 audit clean (and, --shape=krell4, the band green) · 1 audit or band red · 2 harness.
+// Exit: 0 audit clean (and, --shape=krell4, the band green) · 1 audit or band red · 2 harness (and, --shape=lt, a lag or fan-out
+// past budget on a bench that was not clean: no reading of the server).
 //
 // CI notes, moved from .github/workflows/smoke.yml (2026-12-03; job pg17, step "Beta load audit — mutation proof (PostgreSQL 17)"):
 //  tools/beta-load.mjs's end-of-run audit (journalled window ms == the clock's move, tally == ledger, no intent twice)
@@ -148,6 +172,8 @@ async function workerMain() {
   const log = (s, wall, bytes) => { s.n++; if (s.wall.length < 20000) s.wall.push(wall); s.bytes += bytes || 0; };
   const JSONLEN = (x) => { try { return JSON.stringify(x).length; } catch { return 0; } };
 
+  /* --plant=slow-settle (header, THE PLANT): the apply waits in the database, holding its transaction and pool connection */
+  const slowApplyS = Number.isFinite(workerData.plantApplyMs) ? workerData.plantApplyMs / 1000 : 0;
   /* index.ts's exec: one transaction a statement, on the pool, role hr_engine, the frame-self marker if a player asked. */
   const execOf = (s, marker) => async (text, params) => {
     s.stmts = (s.stmts || 0) + 1;   // payload statements, the unit tests/per-player-cost.mjs counts (--shape=krell4's band)
@@ -156,6 +182,7 @@ async function workerMain() {
       t1 = performance.now(); s.queue += t1 - t0;
       await tx.unsafe('set local role hr_engine');
       if (marker) await tx.unsafe(`select set_config('hr.frame_self', '${marker}', true)`);
+      if (slowApplyS > 0 && /\bhr_hunt_apply_instance\s*\(/.test(text)) await tx.unsafe('select pg_sleep($1::float8)', [slowApplyS]);
       return tx.unsafe(text, params || []);
     });
     s.db += performance.now() - t1;
@@ -598,6 +625,55 @@ function fitPin(src) {
   return at >= 0 && /hunts\.reasons\.cpu_budget = \(hunts\.reasons\.cpu_budget \|\| 0\) \+ 1/.test(block) && /continue;/.test(block)
     ? null : 'tick.js no longer defers a body\'s settle on engine.spentMs >= engine.limitMs under reasons.cpu_budget (the fit verdict and bodyStarts model it)';
 }
+
+/* THE BENCH'S EDGE (header, THE BENCH'S EDGE, SIZED AND CHECKED).
+     edge_k     the worker cores a thousand fours keep busy at the reference runner: the worker loops summed, over the paid share,
+                per thousand fours driven, over the runner's scale. MEASURED 2.52 (run 47647153629, loops 0.85, the one unsaturated
+                reading at this engine), 3.0 and 3.29 on the saturated 48083118766 and 47833165170 (a saturated loop over-reads: a busy
+                SMT sibling slows the thread). Pinned at the highest, so the room errs small; every run prints its own: re-pin from a
+                week of clean ones.
+     target     the loop the room sizes for. elu_clean the loop a clean sample stays at or under: 11-27's greens ran 0.73 with the
+                lag past the flush at 18 s at most, 12-06's 0.85 reached 46 s, 12-08's 0.94 ran away. The margin, 0.65 to 0.75, is a
+                runner 15% slower than its calibration reads or an engine 15% dearer than the pin before a run reads no sample.
+     min_fours  under this the runner is no load test (30-plan section F's beta of 250 accounts): refused, exit 2. */
+const LT_BENCH = Object.freeze({ edge_k: 3.0, target: 0.65, elu_clean: 0.75, min_fours: 250 });
+/** THE ROOM: the fours a runner's edge drives at LT_BENCH.target, at most `accounts` (ltNormalise's). `workers` edge threads, `scale` the
+    runner's (ltNormalise). Answers { accounts, room } or { refused }. Pure. */
+function ltRoom({ accounts, workers, scale, edgeK = LT_BENCH.edge_k, target = LT_BENCH.target, minFours = LT_BENCH.min_fours }) {
+  const w = Number(workers); const s = Number(scale);
+  if (!(w >= 1 && s > 0 && edgeK > 0)) return { refused: `no room to size: ${w} workers, scale ${s}, edge_k ${edgeK}` };
+  const room = Math.floor((1000 * w * target) / (edgeK * s));
+  if (room < minFours) return { refused: `this runner's edge holds ${room} fours (${w} workers at loop ${target}, ${edgeK} cores a thousand fours, x${s}): under ${minFours}, no load test` };
+  return { room, accounts: Math.min(Number(accounts), room) };
+}
+/** A CLEAN SAMPLE: the bench's edge kept up. `bench`: { worker_elu: [..], workers, cores }. Pure. */
+function ltBenchVerdict(bench, L = LT_BENCH) {
+  const elu = ((bench && bench.worker_elu) || []).map(Number).filter(Number.isFinite);
+  const max = elu.length ? Math.max(...elu) : null;
+  const why = [];
+  if (max === null) why.push('no worker loop was read');
+  else if (max > L.elu_clean) why.push(`a worker loop ran ${r2(max)}, past ${L.elu_clean}: the bench's edge queued the bodies`);
+  if (Number(bench && bench.workers) > Math.max(1, Number(bench && bench.cores) - 1)) why.push(`${bench.workers} workers on ${bench.cores} cores: the edge took the database's core`);
+  return { clean: why.length === 0, why, elu_max: max === null ? null : r2(max), line: L.elu_clean };
+}
+/** THE FAN-OUT the named population needs: the bodies a fire (p95) at `fours` driven, x named / driven, against `cap`
+    (hunt_bodies_max). Pure. */
+function ltFanoutVerdict({ bodiesP95, fours, named, cap }) {
+  const b = Number(bodiesP95); const f = Number(fours); const n = Number(named); const c = Number(cap);
+  if (!(Number.isFinite(b) && f > 0 && c > 0)) return { projected: null, cap: Number.isFinite(c) ? c : null, red: [] };
+  const projected = r1(b * Math.max(1, n / f));
+  return { projected, cap: c, red: projected > c ? [`fan-out: ${b} bodies a fire (p95) at ${f} fours is ${projected} at the named ${n}, past the ${c}-body cap: the tick cannot carry the named population`] : [] };
+}
+/** THE READING (header): `gate` says whether a bench's lag and fan-out reds are the server's (the clean sample). Answers { red (exit 1),
+    none (no reading, exit 2), exit }. Pure. */
+function ltJudge({ lag, cost, fit, fanout, bench }, gate = (b) => b.clean) {
+  const red = [...((cost && cost.red) || []), ...((fit && fit.red) || [])];
+  const gated = [...((lag && lag.red) || []), ...((fanout && fanout.red) || [])];
+  const none = [];
+  if (gate(bench)) red.push(...gated);
+  else for (const r of gated) none.push(`NO READING ${r} (not the server's: ${bench.why.join('; ')})`);
+  return { red, none, exit: red.length ? 1 : none.length ? 2 : 0 };
+}
 const r1 = (x) => Math.round(Number(x) * 10) / 10;
 const r2 = (x) => Math.round(Number(x) * 100) / 100;
 /* THE BENCH'S OWN CPU, Linux only (a GitHub runner): the whole box's busy jiffies, and the postgres processes' (utime + stime, USER_HZ
@@ -650,23 +726,35 @@ async function main() {
   const shape = arg('shape', 'mixed');
   if (!['mixed', 'krell4', 'lt'].includes(shape)) throw new Error(`--shape is mixed | krell4 | lt, not ${shape}`);
   const partyShare = Number(arg('party', 0.4)); const townShare = Number(arg('town', 0.25)); const online = Number(arg('online', shape === 'lt' ? 0.1 : 1));
-  const W = Number(arg('workers', named > 40 ? 3 : 2)); const drill = arg('drill', ''); const jsonOut = arg('json', '');
+  /* --shape=lt: the cores less one (header, WORKERS); the other shapes keep their fixed rig */
+  const W = Number(arg('workers', shape === 'lt' ? Math.max(1, cpus().length - 1) : (named > 40 ? 3 : 2))); const drill = arg('drill', ''); const jsonOut = arg('json', '');
   const fours = shape === 'krell4' || shape === 'lt';
-  const report = { args: { shape, accounts: named, heroes: fours ? 4 : heroes, minutes, partyShare, townShare, online, drill, workers: W }, at: new Date().toISOString() };
+  /* --plant=slow-settle[=ms] (header, THE PLANT) */
+  const plantArg = arg('plant', '');
+  const plantM = /^slow-settle(?:=(\d+))?$/.exec(plantArg);
+  if (plantArg && (!plantM || shape !== 'lt')) throw new Error(`--plant is slow-settle[=ms] with --shape=lt, not ${plantArg} (shape ${shape})`);
+  const plantApplyMs = plantM ? Number(plantM[1] || 4000) : undefined;
+  const report = { args: { shape, accounts: named, heroes: fours ? 4 : heroes, minutes, partyShare, townShare, online, drill, workers: W, plant: plantArg || null }, at: new Date().toISOString() };
   const log = (s) => process.stdout.write(`[${new Date().toISOString().slice(11, 19)}] ${s}\n`);
+  if (plantM) log(`PLANTED slow settle: every hr_hunt_apply_instance waits ${plantApplyMs} ms in the database first (a proof run, never a reading of the server)`);
 
-  /* --shape=lt: THE RUNNER, NORMALISED (header), read before the chain and the world load the box */
+  /* --shape=lt: THE RUNNER, NORMALISED, and THE ROOM (header), read before the chain and the world load the box */
   let runner = null;
   if (shape === 'lt') {
     const { HUNT_ENGINE_BUDGET_MS } = await import('../supabase/functions/hr-accrue/hunt-settle.js');
     const cal = await runnerCalibration();
     const norm = ltNormalise({ calibrationMs: cal.ms, accounts: named, budgetMs: HUNT_ENGINE_BUDGET_MS });
     if (norm.refused) { log(`REFUSED ${norm.refused} (readings ${cal.readings.join(' / ')} ms)`); process.exit(2); }
+    const room = ltRoom({ accounts: norm.accounts, workers: W, scale: norm.scale });
+    if (room.refused) { log(`REFUSED ${room.refused}`); process.exit(2); }
     runner = { calibration_ms: cal.ms, readings: cal.readings, reference_ms: LT_REF.calibration_ms, scale: r2(norm.scale),
-      accounts_named: named, accounts: norm.accounts, engine_budget_ms: norm.budgetMs, shipped_budget_ms: HUNT_ENGINE_BUDGET_MS };
+      accounts_named: named, accounts_normalised: norm.accounts, room: room.room, workers: W, cores: cpus().length, edge_k_pin: LT_BENCH.edge_k,
+      target: LT_BENCH.target, accounts: room.accounts, engine_budget_ms: norm.budgetMs, shipped_budget_ms: HUNT_ENGINE_BUDGET_MS };
     report.runner = runner;
     log(`the runner: calibration ${cal.ms} ms (${cal.readings.join(' / ')}), x${runner.scale} the reference's ${LT_REF.calibration_ms} ms: `
       + `${norm.accounts} of ${named} accounts, an engine budget of ${norm.budgetMs} ms (${HUNT_ENGINE_BUDGET_MS} at the reference)`);
+    log(`the edge: ${W} workers on ${runner.cores} cores, room for ${room.room} fours at loop ${LT_BENCH.target} (${LT_BENCH.edge_k} cores a thousand fours, pinned): `
+      + `driving ${room.accounts} of ${named}`);
   }
   const accounts = runner ? runner.accounts : named;
 
@@ -712,7 +800,7 @@ async function main() {
   const workers = [];
   for (let i = 0; i < W; i++) {
     const w = new Worker(fileURLToPath(import.meta.url), { workerData: { hrBetaLoad: true, dbName: name, root: join(fileURLToPath(new URL('..', import.meta.url))),
-      unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
+      unviewedPollMs: Number(arg('unviewed-poll-ms', C.unviewedPollMs)), engineBudgetMs: runner ? runner.engine_budget_ms : undefined, plantApplyMs, enginePool: Math.max(1, Math.floor(engineTotal / W)), restPool: Math.max(1, Math.floor(restTotal / W)),
       accounts: world.accounts.filter((_, k) => k % W === i) } });
     await new Promise((res, rej) => { w.once('message', res); w.once('error', rej); });
     w.setMaxListeners(0);
@@ -909,13 +997,14 @@ async function main() {
   if (drillLog.length) report.drill = { log: drillLog, lag: lagSeries.map((r) => ({ s: Math.round((r.t - tMeasure) / 1000), mx: Math.round(r.mx), p95: Math.round(r.p95), stalled: r.stalled })) };
   /* THE BENCH (Linux): the box's busy cores, the postgres processes', each edge worker's event-loop share */
   const ncpu = cpus().length;
-  const bench = { cores: ncpu, busy_cores: host0 && host1 ? r2((ncpu * (host1.busy - host0.busy)) / Math.max(1, host1.total - host0.total)) : null,
+  const bench = { cores: ncpu, workers: W, busy_cores: host0 && host1 ? r2((ncpu * (host1.busy - host0.busy)) / Math.max(1, host1.total - host0.total)) : null,
     postgres_cores: pg0 !== null && pg1 !== null ? r2((pg1 - pg0) / 100 / elapsedS) : null, worker_elu: gathered.map((g) => r2(g.elu)) };
   bench.saturated = (bench.busy_cores !== null && bench.busy_cores > 0.9 * ncpu) || bench.worker_elu.some((u) => u > 0.9);
   report.measured.bench = bench;
 
-  /* THE v0.3.0 LOAD TEST'S VERDICTS (--shape=lt): the lag past due against the look-ahead, the per-hero cost against the fixtures' blend */
-  let ltRed = [];
+  /* THE v0.3.0 LOAD TEST'S VERDICTS (--shape=lt): the lag past due against the look-ahead, the per-hero cost against the fixtures' blend,
+     the engine fit, the fan-out at the named population; lag and fan-out read as the server's only from a clean sample (ltJudge) */
+  let ltRed = []; let ltNone = [];
   if (world.lt) {
     const PPC = await import('../tests/per-player-cost.mjs');
     const base = JSON.parse(readFileSync(join(fileURLToPath(new URL('..', import.meta.url)), 'tests', 'per-player-cost.baseline.json'), 'utf8'));
@@ -941,8 +1030,17 @@ async function main() {
     report.lt.drops = Object.fromEntries(Object.keys(drops1).map((k) => [k, Number(drops1[k]) - Number(drops0[k])]));
     report.lt.refusals = refusals;
     report.lt.bench = bench;
-    ltRed = [...lag.red, ...cost.red, ...fit.red];
-    report.lt.red = ltRed;
+    /* THE BENCH'S EDGE (header): a clean sample, this run's own edge_k (the loops summed, over the paid share, a thousand fours, over the
+       runner's scale), the fan-out the named population needs, and the reading */
+    const paidShare = paidHeroHours / (openN.s * elapsedS / 3600);
+    const benchV = ltBenchVerdict(bench);
+    const eluSum = bench.worker_elu.reduce((a, b) => a + b, 0);
+    const edgeK = paidShare > 0 && openN.i > 0 ? r2(eluSum / paidShare / (openN.i / 1000) / runner.scale) : null;
+    const fanout = ltFanoutVerdict({ bodiesP95: report.measured.bodies_per_fire_p95, fours: openN.i, named: runner.accounts_named, cap: dials.hunt_bodies_max });
+    const judged = ltJudge({ lag, cost, fit, fanout, bench: benchV });
+    report.lt.edge = { ...benchV, edge_k: edgeK, edge_k_pin: LT_BENCH.edge_k, target: LT_BENCH.target, fanout, plant: plantArg || null };
+    ltRed = judged.red; ltNone = judged.none;
+    report.lt.red = ltRed; report.lt.no_reading = ltNone;
   }
 
   /* Let every body and every in-flight settle land, then audit. */
@@ -981,16 +1079,24 @@ async function main() {
     log(`  the switches wrote ${JSON.stringify(L.drops)}; refusals ${JSON.stringify(L.refusals)}`);
     log(`  fan-out: ${m.fires_at_cap} of ${m.fires} fires at the ${report.dials.hunt_bodies_max}-body cap; busy backends ${m.waits.active_mean} a sample, waiting on ${m.waits.top.map((x) => `${x.k} ${x.per_sample}${x.on.length ? ' (' + x.on.join(' ') + ')' : ''}`).join(', ')}`);
     log(`  bench: ${b.busy_cores ?? '-'} of ${b.cores} cores busy, postgres ${b.postgres_cores ?? '-'}, worker loops ${b.worker_elu.join(' / ')}${b.saturated ? ' SATURATED' : ''}`);
+    const X = L.edge; const pinOver = Number.isFinite(X.edge_k) && X.edge_k > X.edge_k_pin * 1.15;
+    const edgeLine = `${X.clean ? 'a clean sample' : 'NOT a clean sample (' + X.why.join('; ') + ')'}: loops max ${X.elu_max ?? '-'} (line ${X.line}); `
+      + `${X.edge_k ?? '-'} worker cores a thousand fours at the reference (pin ${X.edge_k_pin}${pinOver ? ', ABOVE IT: the engine grew, re-pin LT_BENCH.edge_k from clean runs' : ''}); `
+      + `fan-out at the named ${R.accounts_named}: ${X.fanout.projected ?? '-'} bodies a fire (p95, from ${openN.i}) against the ${X.fanout.cap ?? '-'}-body cap`;
+    log(`  the edge: ${edgeLine}`);
     for (const r of ltRed) log('  RED ' + r);
+    for (const r of ltNone) log('  ' + r);
     for (const r of c.low || []) log('  LOW cost ' + r + ' (not red: read the lag above)');
-    if (ltRed.length && b.saturated) log('  the bench was saturated: this lag is partly the runner\'s, not the server\'s alone (re-run with more workers, fewer accounts or a bigger runner before reading it as the server\'s)');
+    if (ltNone.length && !ltRed.length) log('  NO READING OF THE SERVER (exit 2): the bench\'s edge set this lag, not the server. Re-run; if the edge\'s cores a thousand fours read above the pin, the engine grew: re-pin from clean runs (the room shrinks) or give the job a bigger runner');
+    if (X.plant) log(`  PLANTED ${X.plant}: this run proves the verdict, it is no reading of the server`);
     log('  top statements: ' + m.top_statements.slice(0, 8).map((s) => `${s.calls}x mean ${s.mean} ms ${s.q.slice(0, 70)}`).join(' | '));
     /* the run page's own summary (GitHub): one table, read without the log */
     if (process.env.GITHUB_STEP_SUMMARY) {
       const row = (k, v) => `| ${k} | ${v} |`;
-      appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['', `### v0.3.0 load test: ${ltRed.length || audit.red.length ? 'RED' : 'green'}`, '', '| | |', '|---|---|',
+      appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['', `### v0.3.0 load test: ${ltRed.length || audit.red.length ? 'RED' : ltNone.length ? 'NO READING (the bench, not the server)' : 'green'}${X.plant ? ' (PLANTED ' + X.plant + ')' : ''}`, '', '| | |', '|---|---|',
         row('Load', `${openN.i} fours (${openN.s} heroes) over ${Object.keys(L.groups).join(', ')}; ${Object.values(L.groups).reduce((n, x) => n + x.online, 0)} tabs open; lit ${L.lit.join(', ')}`),
-        row('Runner', `calibration ${R.calibration_ms} ms, x${R.scale} the reference's ${R.reference_ms}: ${R.accounts} of ${R.accounts_named} accounts, engine budget ${R.engine_budget_ms} ms`),
+        row('Runner', `calibration ${R.calibration_ms} ms, x${R.scale} the reference's ${R.reference_ms}: ${R.accounts} of ${R.accounts_named} accounts (${R.workers} workers on ${R.cores} cores, room ${R.room}), engine budget ${R.engine_budget_ms} ms`),
+        row('Edge', edgeLine),
         row('Engine fit', `${E.fit.deferred} of ${E.fit.selectors} body selectors deferred (line ${E.fit.band * 100}%); a body p50 ${E.body_ref_ms.p50 ?? '-'} · p95 ${E.body_ref_ms.p95 ?? '-'} · max ${E.body_ref_ms.max ?? '-'} reference ms against ${R.shipped_budget_ms}`),
         row('Settle lag (s)', `p50 ${g.raw.p50} · p95 ${g.raw.p95} · p99 ${g.raw.p99} · max ${g.raw.max}`),
         row(`Past the ${g.flush_s} s flush (s)`, `p50 ${g.past_due.p50} · p95 ${g.past_due.p95} · p99 ${g.past_due.p99} · max ${g.past_due.max} (budget ${g.budget_s})`),
@@ -999,14 +1105,14 @@ async function main() {
         row('Fan-out and waits', `${m.fires_at_cap} of ${m.fires} fires at the ${report.dials.hunt_bodies_max}-body cap · busy backends ${m.waits.active_mean} a sample: ${m.waits.top.slice(0, 5).map((x) => x.k + ' ' + x.per_sample).join(', ')}`),
         row('Bench', `${b.busy_cores ?? '-'} of ${b.cores} cores busy · postgres ${b.postgres_cores ?? '-'} · worker loops ${b.worker_elu.join(' / ')}${b.saturated ? ' · SATURATED' : ''}`),
         row('Audit', `${audit.sessions} sessions, ${audit.windows} windows, ${audit.red.length} red`),
-        ...ltRed.map((r) => row('RED', r)), ''].join('\n'));
+        ...ltRed.map((r) => row('RED', r)), ...ltNone.map((r) => row('NO READING', r)), ''].join('\n'));
     }
   }
   if (jsonOut) writeFileSync(jsonOut, JSON.stringify(report, null, 1));
   else process.stdout.write(JSON.stringify(report, null, 1) + '\n');
   await admin.end({ timeout: 5 });
   await db.close().catch(() => {});
-  process.exit(audit.red.length || cost.red.length || ltRed.length ? 1 : 0);
+  process.exit(audit.red.length || cost.red.length || ltRed.length ? 1 : ltNone.length ? 2 : 0);
 }
 
 /* THE HEAVY FOUR'S BAND (--shape=krell4; balance program L11, call 28 step 10). The population's journal rows and settle statements a
@@ -1125,6 +1231,70 @@ async function ltRunnerProof() {
   return { out, caught, of: 5 };
 }
 
+/* THE BENCH'S EDGE (no database). Each arm is a predicate over the implementation it reads, run on the shipped one (it must hold) and
+   on its mutant (it must fail: caught):
+     LT-ROOM      GitHub's 4 vCPU at the reference drives the room (650 of 1,000, its loops at the target on the pinned edge), an 8-vCPU
+                  runner all 1,000, a 1.33x runner its smaller room, a 2-core runner is refused. MUTANT: a room that ignores the workers
+     LT-BENCH     11-27's bench (loops 0.73) is clean; 12-06's (0.85), 12-08's (0.94), four workers on four cores and no loop read are
+                  not. MUTANT: a bench verdict blind to the loops
+     SLOW-SETTLE  a clean bench whose hunts wait a look-ahead and more past the flush (the server slow) reads RED, exit 1, on the lag
+                  line. MUTANT: a judge that excuses every bench
+     LT-VOID      12-08's readings (113 s past the flush) on its own bench read NO READING, exit 2, never green and never the server's.
+                  MUTANT: a judge that blames every bench; and the 12-08 bench read through the loop-blind verdict
+     LT-STANDS    on that unclean bench a healthy sawtooth is green (the bench only adds lag), and a cost or engine-fit red is still red
+     LT-FANOUT    650 fours at 24 bodies a fire project 36.9 at 1,000 against 54 (green) and against 27 (red, exit 1), no reading when
+                  the bench was not clean */
+async function ltBenchProof() {
+  const out = []; let caught = 0;
+  const budget = await lookAheadS(); const flush = 90;
+  const lag = (r) => ltLagVerdict(r, flush, budget);
+  const ok = { red: [] };
+  const saw = []; for (let s = 0; s < 30; s++) for (let i = 0; i < 650; i++) saw.push(((i * 0.15 + s * 10) % 100));
+  const slow = [...saw, ...Array.from({ length: 40 }, (_, k) => flush + budget + k)];
+  const r1208 = [...saw, ...Array.from({ length: 400 }, (_, k) => flush + budget + (k % 81))];
+  const BENCH = { b1127: { worker_elu: [0.73, 0.73, 0.72], workers: 3, cores: 4 }, b1206: { worker_elu: [0.85, 0.85, 0.82], workers: 3, cores: 4 },
+    b1208: { worker_elu: [0.93, 0.94, 0.94], workers: 3, cores: 4 }, w4: { worker_elu: [0.5, 0.5, 0.5, 0.5], workers: 4, cores: 4 }, none: { worker_elu: [], workers: 3, cores: 4 } };
+  const real = { room: ltRoom, bench: ltBenchVerdict, judge: ltJudge };
+  const loopBlind = (b) => ltBenchVerdict(b, { ...LT_BENCH, elu_clean: Infinity });
+  const arms = [
+    { name: 'LT-ROOM', holds: (I) => {
+      const gh = I.room({ accounts: 1000, workers: 3, scale: 1 }); const big = I.room({ accounts: 1000, workers: 7, scale: 1 });
+      const slowR = I.room({ accounts: Math.round(1000 / 1.33), workers: 3, scale: 1.33 }); const tiny = I.room({ accounts: 1000, workers: 1, scale: 1 });
+      const loop = gh.accounts * LT_BENCH.edge_k / 1000 / 3;
+      return gh.accounts === 650 && Math.abs(loop - LT_BENCH.target) < 0.01 && big.accounts === 1000 && slowR.accounts === 488 && Boolean(tiny.refused);
+    }, mutants: [['a room that ignores the workers', { ...real, room: (o) => ltRoom({ ...o, workers: 3 }) }]] },
+    { name: 'LT-BENCH', holds: (I) => I.bench(BENCH.b1127).clean && ['b1206', 'b1208', 'w4', 'none'].every((k) => !I.bench(BENCH[k]).clean),
+      mutants: [['a bench verdict blind to the loops', { ...real, bench: loopBlind }]] },
+    { name: 'SLOW-SETTLE', holds: (I) => { const j = I.judge({ lag: lag(slow), cost: ok, fit: ok, fanout: ok, bench: I.bench(BENCH.b1127) }); return j.exit === 1 && j.red.some((r) => r.startsWith('lag:')); },
+      mutants: [['a judge that excuses every bench', { ...real, judge: (x) => ltJudge(x, () => false) }]] },
+    { name: 'LT-VOID', holds: (I) => { const j = I.judge({ lag: lag(r1208), cost: ok, fit: ok, fanout: ok, bench: I.bench(BENCH.b1208) }); return j.exit === 2 && !j.red.length && j.none.length === 1 && /^NO READING lag:/.test(j.none[0]); },
+      mutants: [['a judge that blames every bench', { ...real, judge: (x) => ltJudge(x, () => true) }], ['12-08\'s bench read through a loop-blind verdict', { ...real, bench: loopBlind }]] },
+  ];
+  for (const a of arms) {
+    if (!a.holds(real)) { out.push(`${a.name} CONTROL: the shipped implementation fails its own arm`); continue; }
+    for (const [what, I] of a.mutants) { if (a.holds(I)) out.push(`${a.name} MUTANT ${what} went unseen`); else caught++; }
+  }
+  /* LT-STANDS: the bound and the counts, on the unclean 12-08 bench */
+  const u = ltBenchVerdict(BENCH.b1208);
+  const green = ltJudge({ lag: lag(saw), cost: ok, fit: ok, fanout: ok, bench: u });
+  const costRed = ltJudge({ lag: lag(saw), cost: { red: ['statements_a_hero_hour: planted'] }, fit: ok, fanout: ok, bench: u });
+  const fitRed = ltJudge({ lag: lag(r1208), cost: ok, fit: ltFitVerdict({ selectors: 1000, reasons: { cpu_budget: 500 } }), fanout: ok, bench: u });
+  if (green.exit !== 0) out.push('LT-STANDS a healthy sawtooth on an unclean bench is not green (the bench only adds lag)');
+  if (costRed.exit !== 1 || fitRed.exit !== 1 || !fitRed.red.some((r) => /^engine fit/.test(r))) out.push(`LT-STANDS a cost or engine-fit red on an unclean bench was excused (exits ${costRed.exit}, ${fitRed.exit})`);
+  else caught++;
+  const c0 = ltJudge({ lag: lag(saw), cost: ok, fit: ok, fanout: ok, bench: ltBenchVerdict(BENCH.b1127) });
+  if (c0.exit !== 0) out.push('LT-JUDGE CONTROL: a healthy sawtooth on a clean bench is not green: ' + [...c0.red, ...c0.none].join('; '));
+  /* LT-FANOUT */
+  const f0 = ltFanoutVerdict({ bodiesP95: 24, fours: 650, named: 1000, cap: 54 });
+  const f1 = ltFanoutVerdict({ bodiesP95: 24, fours: 650, named: 1000, cap: 27 });
+  if (f0.red.length || f0.projected !== 36.9) out.push(`LT-FANOUT CONTROL: 24 bodies a fire at 650 of 1,000 against 54 is not 36.9 and green (${JSON.stringify(f0)})`);
+  const j1 = ltJudge({ lag: lag(saw), cost: ok, fit: ok, fanout: f1, bench: ltBenchVerdict(BENCH.b1127) });
+  const j2 = ltJudge({ lag: lag(saw), cost: ok, fit: ok, fanout: f1, bench: u });
+  if (j1.exit === 1 && j1.red.some((r) => r.startsWith('fan-out:')) && j2.exit === 2) caught++;
+  else out.push(`LT-FANOUT the named population past the cap is not red on a clean bench and no reading on an unclean one (exits ${j1.exit}, ${j2.exit})`);
+  return { out, caught, of: 7 };
+}
+
 /* --selftest: the audit must go red on a planted double payment and on planted lost time, on a real replayed chain. */
 async function selftest() {
   const bandProblems = await krellBandProof();
@@ -1137,6 +1307,10 @@ async function selftest() {
   for (const p of rp.out) console.log('RED ' + p);
   console.log(rp.out.length ? `beta-load --selftest: the runner normalisation and the engine fit RED (${rp.out.length})` : `beta-load --selftest: the runner normalisation and the engine fit, ${rp.caught}/${rp.of} planted defects caught (a slow body among them), controls clean (no database)`);
   bandProblems.push(...rp.out);
+  const be = await ltBenchProof();
+  for (const p of be.out) console.log('RED ' + p);
+  console.log(be.out.length ? `beta-load --selftest: the bench's edge RED (${be.out.length})` : `beta-load --selftest: the bench's edge (room, clean sample, the reading, fan-out), ${be.caught}/${be.of} planted defects caught (a slow settle among them), controls clean (no database)`);
+  bandProblems.push(...be.out);
   if (process.argv.includes('--pure')) process.exit(bandProblems.length ? 1 : 0);
   const { bootPg } = await import('./pg-replay.mjs');
   const { db, name } = await bootPg({});

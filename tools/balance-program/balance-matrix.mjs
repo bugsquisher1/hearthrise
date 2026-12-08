@@ -684,10 +684,12 @@ async function main() {
 const lone = (w) => [[w], w === 'hammer' ? 'h' : w];
 /* (the tier column is Normal alone since the tier rows retired, lane/retire-tier-chain: block a's hardest tier, the cell whose fights dipped,
    is block d's LOW hammer at Level 40 played on Krell's Hold, a ground far over it, which dips and hunts on: measured 2026-11-26, its worst
-   tenth of fights at 17% HP and 0.6% of its time under 30%; block a plays Level 45 too, so the plan keeps six cells and more) */
+   tenth of fights at 17% HP and 0.6% of its time under 30%; block a plays Level 45 too, so the plan keeps six cells and more. Since the way round
+   (lane/combat-fixes-1207) a Level 40 at Krell's Hold falls back before it hunts half its time (hunted 0.24, then 0), so no cell dipped: the
+   dipping cell is now a LOW Level 35 hammer at Muster Barrows, 20 under, measured on set/v0.3.5: worst tenth 11% HP, 0.84% of its time under 30%) */
 const MINI = Object.freeze({ id: 'selftest', levels: [], seeds: 1, hours: 0.25, blocks: [
   { id: 'a', levels: [30, 45], comps: [lone('hammer')], gears: ['mid', 'low'], tiers: ['normal'] },
-  { id: 'd', levels: [40], comps: [lone('hammer')], gears: ['low'], tiers: ['normal'], variants: [{ tag: 'under', ground: 'krells_hold' }] },
+  { id: 'd', levels: [35], comps: [lone('hammer')], gears: ['low'], tiers: ['normal'], variants: [{ tag: 'under', ground: 'muster_barrows' }] },
   { id: 'b', levels: [60], comps: compsOf(4), gears: ['mid'], tiers: ['normal'] },
   { id: 'c', levels: [HIGH_LEVELS[0]], comps: [lone('mage')], gears: ['mid'], tiers: ['normal'] },
 ] });

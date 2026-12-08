@@ -12,6 +12,8 @@
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
 //   shortfallWords(r)        why a settled job made fewer than its count, from the server's result: '2 failed', '2 not started', or ''
+//   tookWords(took)          what a job took and from where, the server's take: 'Used 146 Raw Shrimp from Storage', or ''
+//   backWords(back)          what a settle handed back and where it put it: '146 Raw Shrimp back in Storage', or ''
 // Pure: reads the sections and the rows; decides and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
@@ -21,7 +23,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { whole, gold, hoursWords } from '../render/format.js';
+import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
@@ -42,6 +44,40 @@ export function shortfallWords(r) {
   const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
   return [failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
     .filter(Boolean).join(' · ');
+}
+
+/* a whole count, or 0 for anything else */
+const pos = (v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+
+/** WHAT A JOB TOOK, AND FROM WHERE (lane/work-storage-supplies: a Cook Shrimp job took its Raw Shrimp out of Storage, nothing said so, and
+    they looked lost). `took` is the server's own take, { bag: { item: n }, storage: { item: n } } (src/session/trade-sections.js placesOf of
+    hr_trade_job_start's answer `job.took`, or of a settled job's result `took`: 1190-job-took-from.sql; the bag first, then the account's
+    Storage, hr_materials_take). "Used 146 Raw Shrimp from Storage", "Used 292 Raw Shrimp (100 from the bag, 192 from Storage)"; items in id
+    order. '' when it took nothing, or the server did not say (null). Pure. */
+export function tookWords(took) {
+  if (!took) return '';
+  const bag = took.bag || {}, sto = took.storage || {};
+  const parts = [...new Set([...Object.keys(bag), ...Object.keys(sto)])].sort().flatMap((id) => {
+    const b = pos(bag[id]), s = pos(sto[id]), n = b + s;
+    if (!n) return [];
+    const item = itemNameFor(id, n);
+    return [b && s ? t('work.job_used_split', { n: whole(n), item, bag: whole(b), storage: whole(s) })
+      : t('work.job_used_from', { n: whole(n), item, from: t(b ? 'work.job_from_bag' : 'work.job_from_storage') })];
+  });
+  return parts.length ? t('work.job_used', { list: listWords(parts, parts.length) }) : '';
+}
+
+/** WHAT A SETTLE HANDED BACK, AND WHERE IT PUT IT (lane/work-storage-supplies): a stop's unattempted sets, and a yield's returned ones, go
+    back to the account's STORAGE whichever place they were taken from, so shrimp taken from the bag come back in Storage. `back` is the
+    settle's own { storage: { item: n } } (1190-job-took-from.sql: the very credits it wrote). "146 Raw Shrimp back in Storage"; '' when it
+    handed nothing back or the server did not say. Pure. */
+export function backWords(back) {
+  if (!back) return '';
+  return [['storage', 'work.job_from_storage'], ['bag', 'work.job_from_bag']].flatMap(([place, to]) => {
+    const m = back[place] || {};
+    const parts = Object.keys(m).sort().filter((id) => pos(m[id])).map((id) => t('work.job_back_item', { n: whole(m[id]), item: itemNameFor(id, m[id]) }));
+    return parts.length ? [t('work.job_back', { list: listWords(parts, parts.length), to: t(to) })] : [];
+  }).join(' · ');
 }
 
 /** A job stopped before it worked a single set (play gate 0e9ad42 F6: "Last job: 0 Turnip · +0 Farming XP · 143 not started"): its name and

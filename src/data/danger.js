@@ -115,7 +115,8 @@ export const DANGER = Object.freeze({
 //               paid by, and each Level under it adds them, between the ceilings and floors above: past its band a ground fades, and it pays the company that
 //               arrives. Drops read no Level: a ground's table is the ground's. Under the entry nothing moves (12-targets 11).
 //               2: 3 reads C7 0.77 to 0.80 on five grounds, 1 leaves a Level 55 four paid most in the Thicket
-export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, levelSteps: 2 });
+//   openGap 120  a start ground pays from openStep + openGap (payRefOf), never its band's refStep (early-pace EP-6); 120 moved nothing
+export const PAY = Object.freeze({ refKillsHead: 120, payStepXp: 0.007, gapMax: 120, floor: 0.575, coinPm: 6100, payStepLoot: 0.004, coinBelow: 0.012, coinFloor: 0.4, openGap: 120, levelSteps: 2 });
 
 // THE POWER STEP ON THE SCALE (lane/r9-power-step, 2026-11-22; 04-math-strategy.md sections 1, 2 and 10; 02 package 2; 12-targets 3.3).
 // A hero's GEAR PART is the gear table's (src/data/gear-steps.js, lane/g-gear-steps): each worn piece adds its item Level x its slot's
@@ -264,8 +265,8 @@ export const DANGER_GROUNDS = Object.freeze({
   /* hpPm 400, rowsKillsHead 135 (the designer, lane/levers-1208): the Cellar is played alone and its formula rows are a four's, so a fresh
      hero's first rat took 16.8-18.8 s from Enter on local-world; at 0.4 of the health, 8.5-8.8 s at step 0. Its coin and drop rows stay at 135
      kills a head: a kill pays x135/refKillsHead of them. Band, refKillsHead, coinPm: new-ground.mjs --hold-level at hpPm 400 (lane/regen-throw;
-     MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A hero new to the Cellar opens at its floor (1105; CONFLICTS 2026-12-08). EP-1..3 pin
-     the pace. hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
+     MID 118.7 at 995 kills an hour, LOW 81, BIS 171). A new hero opens at openStep and is paid from it (PAY.openGap). EP-1..6 pin the pace.
+     hpPm is read only by src/core/hunt/monster-formula.js derivedRow */
   mill_cellar: ground({ refStep: 120, floorStep: 75, topStep: 170, refKillsHead: 250, coinPm: 113000, rowsKillsHead: 135, hpPm: 400, openStep: 0, formulaStep: 70, gearLevel: tierLevel(0), ladderTier: 1, traits: traitPool('mill_cellar'), entryLevel: 1, refLevel: 3, monsters: 'formula' }),
   /* THE SECOND PAIR (lane/scale-grounds-2; 27 stage 6): the Glade on iron (item Level 20, ladder tier 2), the Warrens on steel (40, ladder
      tier 3, beside the Ford's mithril), each the highest tier at or under its refLevel, so the reference reads the band's middle (CONFLICTS
@@ -305,6 +306,8 @@ export const DEPTHS = 20;
    entering at the floor climbs most of the band as it Levels, and the MID four reads about depth 13 to 14 where R10 had it at 10.5. */
 /* where a never-held hero opens (1105): openStep, else the floor. The start ground opens at 0 (designer, 2026-12-08) */
 export const openStepOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep : g ? g.floorStep : 0);
+/* the pay's reference step: a start ground's openStep + PAY.openGap, else refStep */
+export const payRefOf = (g) => (g && Number.isInteger(g.openStep) ? g.openStep + PAY.openGap : g ? g.refStep : 0);
 export const BAND_RULE = Object.freeze({ floorUnder: 10, floorTo: 5, refTo: 10, topTo: 5 });
 
 /**

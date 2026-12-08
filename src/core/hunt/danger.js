@@ -24,7 +24,7 @@
 // PURE ESM, dual-runtime. No DOM, no clock, no Math.random.
 // ============================================================
 
-import { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS, GEAR_STEPS, HOLDER } from '../../data/danger.js';
+import { DANGER, CLIMB, RISKS, PAY, DANGER_GROUNDS, GEAR_STEPS, HOLDER, payRefOf } from '../../data/danger.js';
 import { MONSTER_FORMULA } from '../../data/monster-roles.js';
 import { holderTank } from './targeting.js';
 import { WAGE, powSquare } from '../../data/wage.js';
@@ -143,9 +143,10 @@ const pullAt = (n0, s) => Math.max(1, Math.min(DANGER.pullMax, Math.round(n0 * p
    kill rate (refKillsHead) and its coin level were measured at, so a kill there pays the hours table exactly. A formula ground whose
    monsters stand elsewhere names that anchor apart (formulaStep, formulaStepOf); the depth reading's middle is refHeld ?? refStep
    (src/core/bands.js refHeldOf). Three readers, two overrides (lane/monster-roles-ford-wings; lane/scale-early-grounds moved Muster, the
-   Thicket and the Mill Cellar onto it: read at the anchor, the Thicket's reference four earned 1.36 of the hours table, tests/level-curve.mjs C7). */
+   Thicket and the Mill Cellar onto it: read at the anchor, the Thicket's reference four earned 1.36 of the hours table, tests/level-curve.mjs C7).
+   A start ground pays from its opening step (payRefOf). */
 /* the ground's pay reference step (0 on a ground with no row, which the server never opens on the scale) */
-const refOf = (ground) => { const row = groundRow(ground); return row ? stepOn(ground, row.refStep) : 0; };
+const refOf = (ground) => { const row = groundRow(ground); return row ? stepOn(ground, payRefOf(row)) : 0; };
 /* THE COIN RATIO A PULL, SO THE HOUR PAYS THE WAGE'S (lane/ledger-l10, 19-power-ledger L10, V13 "gold follows depth"): a pull a step deeper
    carries (1 + powerStep) more health, so it takes about that much longer to clear and an hour holds that many fewer pulls. Paid at the
    wage's payStepCoin a PULL, coin an HOUR rose only (1 + payStepCoin) / (1 + powerStep), 0.05% a step, and loot (a kill's rows, no depth
@@ -193,8 +194,8 @@ export const powStep = powSquare;
    held to PAY.gapMax above and to the ground's top (12-targets.md 3.2: no more pay past depth 20); under the reference it is never held
    (a shallower hold earns less a kill, so depth always pays). */
 function gapOf(ground, step, level = null) {
-  const row = groundRow(ground);
-  return Math.min(PAY.gapMax, row ? row.topStep - row.refStep : PAY.gapMax, clampStep(step) - (row ? row.refStep : 0) + levelGap(row, level));
+  const row = groundRow(ground), ref = row ? payRefOf(row) : 0;
+  return Math.min(PAY.gapMax, row ? row.topStep - ref : PAY.gapMax, clampStep(step) - ref + levelGap(row, level));
 }
 /* ...AND THE HERO'S LEVEL MOVES IT (src/data/danger.js PAY.levelSteps): the steps its Levels under the row's refLevel add and its Levels over it
    take, 0 with no Level (the dial, the drops), off the scale or under the ground's entry. The ceilings above hold the sum: the most Level XP a kill pays is unchanged. */

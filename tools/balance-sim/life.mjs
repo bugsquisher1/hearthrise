@@ -36,6 +36,9 @@ import { isMain } from '../../tests/_is-main.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const POLICIES = Object.freeze(['rec', 'dangerous', 'deadly', 'push', 'idle', 'new']);
+/** The trees a life reads from its `root` beyond src/core and src/data: what a planted copy needs (tests/hunt-core/fixtures/h1.js plant;
+    the settle, the cell's fixture and the Hunts window's advice, src/shell/hunt-list.js). */
+export const LIFE_TREES = Object.freeze(['supabase/functions/hr-accrue', 'tests/hunt-core/fixtures', 'src/shell', 'src/session', 'src/render']);
 
 let loaded = null;
 /* the engine and the data a life reads, loaded once a process (a caller plays several lives) */

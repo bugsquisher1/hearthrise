@@ -978,6 +978,11 @@
         "bytes": 3749870,
         "on": "2026-12-08",
         "why": "danger.js openStep + openStepOf: the start ground opens a new hero at step 0 (designer 2026-12-08)"
+      },
+      {
+        "bytes": 3749904,
+        "on": "2026-12-08",
+        "why": "payRefOf + PAY.openGap: the start ground pays from its opening step, not its band's refStep (lane/regen-throw, early-pace EP-6)"
       }
     ]
   }

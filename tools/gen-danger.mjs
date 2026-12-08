@@ -101,8 +101,8 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     if (!g || g.hunt !== id || own(grounds.TOWER_GROUNDS || {}, id) || own(grounds.TRAINING_GROUNDS || {}, id) || own(grounds.HALL_GROUNDS || {}, id) || own(grounds.CALLED_GROUNDS || {}, id)) {
       throw new Error('gen-danger: ' + id + ' is no hunting ground whose hunt is its id');
     }
-    /* THE PAY'S REFERENCE (src/core/hunt/danger.js refOf): refStep, where the reference company holds (a formula ground's monsters may
-       stand elsewhere, formulaStep). The server's one reader of ref_step is the store's depth (1062 hr_store_step: the wage at refLevel
+    /* THE BAND'S REFERENCE: refStep, where the reference company holds (a formula ground's monsters may stand elsewhere, formulaStep).
+       ref_step below is the PAY's (payRefOf): the server's one reader of it is the store's depth (1062 hr_store_step: the wage at refLevel
        there), so a store use is priced at the same reference the engine pays by */
     const ref = DANGER_GROUNDS[id].refStep;
     if (!Number.isInteger(ref) || ref < 0 || ref > DANGER.stepMax) throw new Error('gen-danger: ' + id + ' refStep ' + ref);
@@ -138,7 +138,10 @@ export function rowsOf({ data, core, model, grounds, tuning, wage }) {
     /* floor: the step a hunt opens at for a hero who never held one on this ground (12-targets 3.1, C-8; 1105-first-hunt-floor.sql) */
     const opensAt = DANGER_GROUNDS[id].openStep === undefined ? lo : DANGER_GROUNDS[id].openStep;
     if (!(Number.isInteger(opensAt) && opensAt >= 0 && opensAt <= lo)) throw new Error('gen-danger: ' + id + ' openStep ' + opensAt + ' is not a step from 0 to its floor ' + lo);
-    ground.push({ id, ref, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
+    /* ref_step is the PAY's reference (data.payRefOf, the engine's refOf): a start ground's is PAY.openGap over its openStep, not the band's refStep */
+    const pay = data.payRefOf(DANGER_GROUNDS[id]);
+    if (!(Number.isInteger(pay) && pay > opensAt && pay <= DANGER.stepMax)) throw new Error('gen-danger: ' + id + ' pays from step ' + pay + ', not a step over its opening ' + opensAt + ' inside the scale');
+    ground.push({ id, ref: pay, floor: opensAt, sharePm: Math.ceil(share * 1000 + 1e-6), coinPm: Math.ceil(coin + 1e-6) });
   }
   const pins = PIN_LEVELS.map((L) => ({ L, hours: core.hoursForLevel(L), xpMax: levelXpMaxOf(core, PAY, L) }));
   return { stances, rules, ground, pins };

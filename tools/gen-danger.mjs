@@ -389,6 +389,15 @@ async function selftest() {
   tryRows('a Level that raises an outgrown ground', (d) => ({ PAY: { ...d.PAY, levelSteps: -3 } }));
   tryRows('a ground entered past its reference Level', (d) => ({ DANGER_GROUNDS: { ...d.DANGER_GROUNDS, muster_barrows: { ...d.DANGER_GROUNDS.muster_barrows, refLevel: d.DANGER_GROUNDS.muster_barrows.entryLevel - 1 } } }));
   tryRows('a default stance that is no stance', () => ({ DEFAULT_RISK: 'reckless' }));
+  /* THE PAY'S REFERENCE (payRefOf, lane/regen-throw): a start ground's ref_step is its opening step + PAY.openGap, so its band's refStep
+     moved (a re-cut) writes the same row; and a ground paid from no step over its opening is refused */
+  tryRows('a ground paid from no step over its opening', () => ({ payRefOf: () => 0 }));
+  { const DG = base.data.DANGER_GROUNDS, starts = Object.keys(DG).filter((id) => Number.isInteger(DG[id].openStep));
+    if (!starts.length) bites.push('CONTROL: no start ground (openStep) to read');
+    for (const id of starts) {
+      const moved = rowsOf({ ...base, data: { ...base.data, DANGER_GROUNDS: { ...DG, [id]: { ...DG[id], refStep: DG[id].refStep + 25 } } } }).ground.find((g) => g.id === id);
+      if (moved && moved.ref !== base.data.payRefOf(DG[id])) bites.push(id + ' writes ref_step ' + moved.ref + ' from its band, not its opening step');
+    } }
   /* the hours formula's levers (core-model.js LEVEL_HOURS): a half of 0 never levels off, a fraction has no whole twin */
   for (const [k, v] of [['half', 0], ['ceiling', 19.5], ['early', -1], ['firstS', 0], ['pauseAt', 1]]) {
     try { rowsOf({ ...base, model: { ...base.model, LEVEL_HOURS: { ...base.model.LEVEL_HOURS, [k]: v } } }); bites.push('an hours lever ' + k + ' ' + v + ': NOT refused'); } catch { /* refused */ }

@@ -176,17 +176,21 @@ export const sameBand = (row, pin) => BAND_KEYS.every((k) => (row[k] === undefin
 /**
  * Rewrite the band numbers on an EXISTING DANGER_GROUNDS row in danger.js's source text (the row is one line:
  * `  <id>: <wrapper>({ refStep: N, floorStep: N, topStep: N, [refKillsHead: N, ][refHeld: N, ]...`, the wrapper `ground` or
- * `Object.freeze`, whichever the file uses today). The two optional fields are added or dropped as the band carries them. Returns the
- * new text, or null when the row is not there (a new ground's row is a design decision: its gear base, drop home and Trait pool are
- * written by hand).
+ * `Object.freeze`, whichever the file uses today). The optional fields are added or dropped as the band carries them. Every band field
+ * on the row is taken out wherever it stands and the band is written once, in BAND_KEYS order, after the head: a row whose own fields sit
+ * between its band fields (the Mill Cellar's rowsKillsHead and hpPm before its coinPm, lane/levers-1208) was given a second coinPm, and
+ * the later key, the old one, won. Returns the new text, or null when the row is not there (a new ground's row is a design decision: its
+ * gear base, drop home and Trait pool are written by hand).
  */
+const BAND_FIELD = new RegExp('\\b(?:' + BAND_KEYS.join('|') + '): \\d+, ', 'g');
 export function rewriteRow(src, id, band) {
-  const re = new RegExp('^(  ' + id + ': [\\w.]+\\(\\{ )refStep: \\d+, floorStep: \\d+, topStep: \\d+, (?:refKillsHead: \\d+, )?(?:refHeld: \\d+, )?(?:coinPm: \\d+, )?', 'm');
+  const re = new RegExp('^(  ' + id + ': [\\w.]+\\(\\{ )(refStep: \\d+, .*)$', 'm');
   if (!re.test(src)) return null;
-  return src.replace(re, (_, head) => head + 'refStep: ' + band.refStep + ', floorStep: ' + band.floorStep + ', topStep: ' + band.topStep + ', '
+  return src.replace(re, (_, head, rest) => head + 'refStep: ' + band.refStep + ', floorStep: ' + band.floorStep + ', topStep: ' + band.topStep + ', '
     + (band.refKillsHead !== undefined ? 'refKillsHead: ' + band.refKillsHead + ', ' : '')
     + (band.refHeld !== undefined ? 'refHeld: ' + band.refHeld + ', ' : '')
-    + (band.coinPm !== undefined ? 'coinPm: ' + band.coinPm + ', ' : ''));
+    + (band.coinPm !== undefined ? 'coinPm: ' + band.coinPm + ', ' : '')
+    + rest.replace(BAND_FIELD, ''));
 }
 
 /**

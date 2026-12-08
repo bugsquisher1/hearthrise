@@ -5938,6 +5938,12 @@ jobs:
         run: |
           node tests/flame-client.mjs
           node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate
+      # tests/fx-pixel-clean.mjs
+      - name: FX pixel-clean - no blur, glow, gradient or smooth ellipse in world and hunt drawing
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/fx-pixel-clean.mjs
+          node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest
       # tests/gold-estimate.mjs
       - name: Gold an hour - the Hunts window shows the server's estimate, the report and the return card what the hunt earned
         if: ${{ !cancelled() }}

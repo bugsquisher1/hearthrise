@@ -897,6 +897,8 @@
     "node tests/first-screen.mjs": "client-guards",
     "node tests/flame-client.mjs": "client-guards",
     "node tools/mutant-gate.mjs node tests/flame-client.mjs --mutate": "client-guards",
+    "node tests/fx-pixel-clean.mjs": "client-guards",
+    "node tools/mutant-gate.mjs node tests/fx-pixel-clean.mjs --selftest": "client-guards",
     "node tools/gen-gold-estimate.mjs --check": "client-guards",
     "node tools/mutant-gate.mjs node tools/gen-gold-estimate.mjs --selftest": "client-guards",
     "node tests/gold-estimate.mjs": "client-guards",

@@ -1732,6 +1732,21 @@
    "replay": 1,
    "note": "Generated catalogue (2027-04-25-hunt-after-catalogue.generated.sql from src/data/hunt-after.js): the choice of a hero that never picked and the seconds a bench the player stopped still counts as the job it set off from. Empty, 2027-04-25-hunt-itinerary.sql refuses to apply and no hunt freezes a choice. Rebuilt from repo, never restored."
   },
+  "hr_keep_going_ends": {
+   "class": "seeded",
+   "replay": 7,
+   "note": "Generated catalogue (1183-keep-going-catalogue.generated.sql from src/data/keep-going.js): the automatic ends Keep going carries on after, and the party end that goes out beside one. Empty, no end ever waits on the press: every hunt ends as if the switch were off. Rebuilt from repo, never restored."
+  },
+  "hr_keep_going_rule": {
+   "class": "seeded",
+   "replay": 1,
+   "note": "Generated catalogue (1183-keep-going-catalogue.generated.sql from src/data/keep-going.js and src/shell/hunt-list.js): the shortest hunt that goes out again to the same ground and the road pick's four constants. Empty, 1184-keep-going.sql refuses to apply and the pick reads nulls. Rebuilt from repo, never restored."
+  },
+  "hr_road_grounds": {
+   "class": "seeded",
+   "replay": 11,
+   "note": "Generated catalogue (1183-keep-going-catalogue.generated.sql from src/shell/hunt-list.js huntRows): the grounds the Hunts list recommends from, the bands every screen shows. Empty, Keep going has no road: no end waits on the press and none moves on. Rebuilt from repo, never restored."
+  },
   "hr_hunt_basic_supplies": {
    "class": "seeded",
    "replay": 48,

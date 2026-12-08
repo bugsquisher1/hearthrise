@@ -272,9 +272,10 @@ function contract(R, cs, body, tl) {
   need('gold_estimate', !!geg && isNum(ge.level) && geg.length > 0 && geg.every(([h, g]) => { const e = R.GE.estimateOf(cs, h); return !!e && e.open === g.open && e.xp === g.xp && e.gold === g.gold && isNum(g.pay) && R.GE.paysOf(cs)[h] === g.pay; })
     && R.GE.estimateOf(cs, 'the_burning_tower') === null,
     'paysOf yields ' + JSON.stringify(R.GE.paysOf(cs)) + ' from ' + JSON.stringify(ge));
-  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111), no plan ground, no seat
+  // the company's plan (1051-company-start.sql): a new account's lines read the defaults (Wear upgrades on, All come home since 1111, Keep going off
+  // since 1184), no plan ground, no seat
   const co = R.CO.companyPlanOf(cs);
-  need('company', !!co && co.wearOn === true && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
+  need('company', !!co && co.wearOn === true && co.keepOn === false && co.falls === 'all_home' && co.planHunt === null && co.joins === null && co.leadPinned === false && co.heroes >= 1,
     'companyPlanOf yields ' + JSON.stringify(co) + ' from ' + JSON.stringify(body.company));
   // the recruit press (1053-recruits.sql, Tyler RD-Q6 a): this account's one hero, past the press's Level, is offered it: three recruits in
   // the empty slots at a Level no higher than the hero's, each a job the company lacks
@@ -823,6 +824,7 @@ const DB_MUTANTS = [
   /* lane/c-hunt-itinerary: the hunt page's control and the analyzer's line read the grace and the running hunt's own choice */
   ['hunt_after', 'public.hr_hunt_after_section(uuid,integer)', "'grace_s', v_grace,", "'grace', v_grace,"],
   ['company', 'public.hr_company_view(uuid,integer)', "'wear_upgrades', coalesce(", "'wear', coalesce("],
+  ['company', 'public.hr_company_view(uuid,integer)', "'keep_going', coalesce(", "'keep', coalesce("],
   /* lane/c-recruits: the recruit pane, the Needs you row and the coach read whether the press is ready and the recruits' slots */
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'ready', v_lv >= r.at_level,", "    'is_ready', v_lv >= r.at_level,"],
   ['recruits', 'public.hr_recruit_offer(uuid)', "    'slots', to_jsonb(v_free[1:v_need]),", "    'free', to_jsonb(v_free[1:v_need]),"],

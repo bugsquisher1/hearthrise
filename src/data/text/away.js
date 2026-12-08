@@ -170,6 +170,9 @@ export const AWAY_TEXT = Object.freeze({
   done_level: '{name} waited in town · Yard requires Level {level}',
   done_party: '{name} waited in town · Training is solo',
   done_no_train: '{name} waited in town · Can\'t train {skill}',
+  /* KEEP GOING (1184-keep-going.sql): the hunt waits a minute for the server's press, then it went out ({ground} where it went). */
+  done_keep: '{name}: heading back out',
+  done_kept: '{name}: kept going · {ground}',
 
   /* CARRY ON (Tyler RULED 27-1, 2026-11-20; src/shell/carry-on.js, 1024-carry-on.sql): the return card's one press for the whole account, and
      what it will do for each hero, every fact the server's plan. {name} the hero, {ground} its ground, {tier} the tier's name, {items}
@@ -209,6 +212,9 @@ export const AWAY_TEXT = Object.freeze({
   /* THE COMPANY'S PLAN LINES on the return card (1051-company-start.sql, designer D-2): set once for every hero. */
   line_wear: 'Wear upgrades',
   line_wear_tip: 'Equips better gear from the bag before each hunt',
+  /* KEEP GOING (Tyler 2026-12-07; 1184-keep-going.sql): off by default, the Carry on press given in advance */
+  line_keep: 'Keep going',
+  line_keep_tip: 'Starts the next hunt when one ends, on the Recommended ground',
   line_on: 'On',
   line_off: 'Off',
   /* ONE label for the one rule, on the company card and the party's switch (1093-party-rule.sql: the leader's line is the party's) */

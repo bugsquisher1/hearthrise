@@ -22,6 +22,7 @@ import { MOBILE_QUERY } from '../../render/mobile-query.js';
 import { composeFrame, hitsUnder } from '../core/compose.js';
 import { layPlates } from '../core/plates.js';
 import { castBox } from '../core/shadows.js';
+import { ellipseRows, ellipseRing } from '../core/pixel-ellipse.js';
 import { lightOf, rimSpans, veilDensity, rockRuns } from '../core/hunt-light.js';
 import { EDGE_VEIL } from '../../data/world/hunt-light.js';
 import { createGroundChunks } from './ground-chunks.js';
@@ -191,9 +192,7 @@ export function createCanvasBackend(o) {
         g.globalCompositeOperation = 'source-over';
         g.globalAlpha = parseFloat(tone('shadow-alpha')) || 0;
         g.fillStyle = tone('shadow');
-        g.beginPath();
-        g.ellipse(e.shade.cx - view.ox, e.shade.cy - view.oy, e.shade.w / 2, e.shade.h / 2, 0, 0, Math.PI * 2);
-        g.fill();
+        for (const [x, y, w] of ellipseRows(e.shade.cx - view.ox, e.shade.cy - view.oy, e.shade.w / 2, e.shade.h / 2)) g.fillRect(x, y, w, 1);
       }
       g.globalCompositeOperation = e.blend === 'add' ? 'lighter' : 'source-over';
       g.globalAlpha = e.alpha == null ? 1 : e.alpha;   // its owner's Effects slider (src/hunt-view/fx-prefs.js)
@@ -259,6 +258,8 @@ export function createCanvasBackend(o) {
     }
   }
 
+  const WALK_RING = ellipseRing(9, 4);   // the tap-to-walk mark's outline, in art px round its centre
+
   /* A MONSTER'S AIM: a 5 x 3 pixel pointer in its target's colour (yours or another hero's) with a dark rim, at screen resolution over
      its name when it shows one (so a name never hides it), leaning a pixel toward the hero it attacks */
   const AIM_PX = [[-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-1, 0], [0, 0], [1, 0], [0, 1]];
@@ -311,9 +312,12 @@ export function createCanvasBackend(o) {
         s.setTransform(1, 0, 0, 1, 0, 0);
         continue;
       }
+      if (sh.type === 'ellipse') {   // whole pixels (core/pixel-ellipse.js): an anti-aliased edge read as a soft blur under pixel feet
+        for (const [x, y, w] of ellipseRows(sh.cx - view.ox, sh.cy - view.oy, sh.w / 2, sh.h / 2)) s.fillRect(x, y, w, 1);
+        continue;
+      }
       s.beginPath();
-      if (sh.type === 'ellipse') s.ellipse(sh.cx - view.ox, sh.cy - view.oy, sh.w / 2, sh.h / 2, 0, 0, Math.PI * 2);
-      else sh.pts.forEach(([x, y], i) => (i ? s.lineTo(x - view.ox, y - view.oy) : s.moveTo(x - view.ox, y - view.oy)));
+      sh.pts.forEach(([x, y], i) => (i ? s.lineTo(x - view.ox, y - view.oy) : s.moveTo(x - view.ox, y - view.oy)));
       s.fill();
     }
     /* Silhouettes arrive in their own colours: flatten the whole mask to one tone. */
@@ -334,9 +338,8 @@ export function createCanvasBackend(o) {
     for (const p of points) {
       l.fillStyle = tone('light-' + p.tint);
       for (let k = 1; k <= LIGHT_BANDS; k++) {
-        l.beginPath();
-        l.ellipse(p.x - view.ox, p.y - view.oy, p.r * k / (LIGHT_BANDS + 1), p.r * k / (LIGHT_BANDS + 1) / 1.15, 0, 0, Math.PI * 2);
-        l.fill();
+        const r = p.r * k / (LIGHT_BANDS + 1);   // a hard-edged band (core/pixel-ellipse.js): stepped light, never a soft rim
+        for (const [x, y, w] of ellipseRows(p.x - view.ox, p.y - view.oy, r, r / 1.15)) l.fillRect(x, y, w, 1);
       }
     }
     l.globalAlpha = 1;
@@ -367,18 +370,18 @@ export function createCanvasBackend(o) {
       const vw = fv.open.w, vh = fv.open.h;
       const cx = Math.round(fv.open.x - fv.cam.x + T + vw / 2), cy = Math.round(fv.open.y - fv.cam.y + T + vh / 2);
       const sig = view.w + ',' + view.h + '|' + vw + ',' + vh + '|' + cx + ',' + cy + '|' + tone('vignette') + '|' + (lr && lr.rim ? map.id + tone('void') : '');
-      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim); else drawVignette(view, vw, vh, cx, cy); } else masks.kept++;
+      if (sig !== rimSig) { rimSig = sig; masks.vignette++; if (lr && lr.rim) drawRim(view, vw, vh, cx, cy, lr.rim, 'void'); else drawRim(view, vw, vh, cx, cy, VIGNETTE_RIM, 'vignette'); } else masks.kept++;
       g.drawImage(rim.c, 0, 0);
     }
   }
 
   /* A GROUND'S RIM (core/hunt-light.js rimSpans): nested flat bands of --world-void, stepped on whole art px, no gradient or blur */
-  function drawRim(view, vw, vh, cx, cy, rimRow) {
+  function drawRim(view, vw, vh, cx, cy, rimRow, toneName) {
     sizeTo(rim.c, view.w, view.h);
     const r = rim.g;
     r.setTransform(1, 0, 0, 1, 0, 0);
     r.clearRect(0, 0, view.w, view.h);
-    r.fillStyle = tone('void');
+    r.fillStyle = tone(toneName);
     for (const [x, y, w, n] of rimSpans(view.w, view.h, cx, cy, vw / 2, vh / 2, rimRow)) {
       r.globalAlpha = n / 16;
       r.fillRect(x, y, w, 1);
@@ -386,20 +389,9 @@ export function createCanvasBackend(o) {
     r.globalAlpha = 1;
   }
 
-  function drawVignette(view, vw, vh, cx, cy) {
-    sizeTo(rim.c, view.w, view.h);
-    const r = rim.g;
-    r.setTransform(1, 0, 0, 1, 0, 0);
-    r.clearRect(0, 0, view.w, view.h);
-    r.translate(cx, cy);
-    r.scale(vw / 2, vh / 2);
-    const v = r.createRadialGradient(0, 0, 0.55, 0, 0, 1.55);
-    v.addColorStop(0, 'transparent');
-    v.addColorStop(1, tone('vignette'));
-    r.fillStyle = v;
-    r.fillRect((-1 - cx) * 2 / vw, (-1 - cy) * 2 / vh, (view.w + 2) * 2 / vw, (view.h + 2) * 2 / vh);
-    r.setTransform(1, 0, 0, 1, 0, 0);
-  }
+  /* THE OUTDOOR VIGNETTE as the rim is drawn (flat stepped bands of --world-vignette, no gradient): it was a radial gradient,
+     the one soft ramp left in the world (lane/fx-style-audit 2026-12-07). Bands from 0.75 to 1.5 of the open half-size. */
+  const VIGNETTE_RIM = Object.freeze({ at: Object.freeze([0.75, 1.0, 1.25, 1.5]), n: Object.freeze([4, 4, 4, 4]) });
 
   /* the order plates are laid in: yours, then every other name, then the monsters' names that give way in a crowd (core/plates.js) */
   const plateRank = (p) => (p.kind === 'self' ? 0 : p.yields ? 2 : 1);
@@ -410,7 +402,6 @@ export function createCanvasBackend(o) {
      nameplates on top. Sizes scale with the zoom so they track the art. */
   function overlay(list, view, plan) {
     const at = (x, y) => [Math.round((x - view.ox) * z + plan.dx), Math.round((y - view.oy) * z + plan.dy)];
-    const unitPx = Math.max(1, Math.round(zs / 2));
     for (const b of list.bars || []) {
       const [x, y] = at(b.x - b.w / 2, b.y);
       const w = b.w * zs, h = Math.max(3, Math.round(1.5 * zs));
@@ -442,11 +433,10 @@ export function createCanvasBackend(o) {
     ctx.lineJoin = 'round';
     if (list.mark) {
       const [x, y] = at(list.mark.x, list.mark.y);
-      ctx.strokeStyle = tone('walk-mark');
-      ctx.lineWidth = Math.max(2, unitPx);
-      ctx.beginPath();
-      ctx.ellipse(x, y, 9 * zs, 4 * zs, 0, 0, Math.PI * 2);
-      ctx.stroke();
+      /* a pixel ring in art px (core/pixel-ellipse.js), each its zoom's whole square, never a smooth stroke at screen resolution */
+      const p = Math.max(2, Math.round(zs));
+      ctx.fillStyle = tone('walk-mark');
+      for (const [i, j] of WALK_RING) ctx.fillRect(x + i * p, y + j * p, p, p);
     }
     /* Names never print over each other, and a title stands under its name (core/plates.js lays them out: yours first,
        each plate that would touch one already placed steps up a line until it is clear). */

@@ -25,7 +25,7 @@
   },
   "normalisation": "md5(regexp_replace(pg_get_functiondef(oid), '[[:space:]]+', ' ', 'g'))",
   "live_measured": "2026-12-08",
-  "replay_ms": 6918,
+  "replay_ms": 3239,
   "counts": {
     "tracked_names": 1303,
     "entries": 1102
@@ -2118,14 +2118,18 @@
       "touched_by": [
         "1183-boot-one-read.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "8cb95a4425af12f91f0ec6c9ca524128",
+        "norm_len": 5326,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "8cb95a4425af12f91f0ec6c9ca524128",
         "norm_len": 5326,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-boot-one-read.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1183-boot-one-read.sql."
+      "agree": true
     },
     {
       "sig": "hr_boss_call(p_slot integer, p_call text, p_fights integer, p_price bigint, p_idem uuid)",
@@ -7345,14 +7349,18 @@
       "touched_by": [
         "1184-frame-slim.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "b28d71570bbd30cdea67014103208a41",
+        "norm_len": 2990,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "b28d71570bbd30cdea67014103208a41",
         "norm_len": 2990,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_glance_of(p_user uuid, p_slot integer)",
@@ -7364,14 +7372,18 @@
       "touched_by": [
         "1184-frame-slim.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "96ccd4c9a8349d9212b07b0ea575b6a2",
+        "norm_len": 2684,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "96ccd4c9a8349d9212b07b0ea575b6a2",
         "norm_len": 2684,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_mark()",
@@ -7427,14 +7439,18 @@
       "touched_by": [
         "1184-frame-slim.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "d8c20acdcd37dbf8e1eca7ba6085cf8f",
+        "norm_len": 1105,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "d8c20acdcd37dbf8e1eca7ba6085cf8f",
         "norm_len": 1105,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_own_held(p_member jsonb, p_project_user uuid, p_project_slot integer, p_from timestamp with time zone, p_to timestamp with time zone)",
@@ -7448,8 +7464,8 @@
         "2027-03-31-watched-settle-cost.sql"
       ],
       "live": {
-        "md5": "ad82746bca19f2bc8ccf0f0c27e078cb",
-        "norm_len": 2255,
+        "md5": "0ab587a9ef6e5971415ee49228bcc42d",
+        "norm_len": 2737,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -7458,8 +7474,7 @@
         "norm_len": 2737,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_payload(p_env jsonb)",
@@ -7524,8 +7539,8 @@
         "2026-12-25-frame-push-revive.sql"
       ],
       "live": {
-        "md5": "abc3198cbb85db98ad0e128f0f57132d",
-        "norm_len": 4284,
+        "md5": "d862ead46824f59c47af179d4d4a6ac9",
+        "norm_len": 4519,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -7534,8 +7549,7 @@
         "norm_len": 4519,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1076-frame-delta.sql, 1126-frame-at-commit.sql, 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_topic(p_user uuid, p_slot integer)",
@@ -7571,14 +7585,18 @@
       "touched_by": [
         "1184-frame-slim.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "fc0b9dbda4db9342d1ff7ea7e4923689",
+        "norm_len": 736,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "fc0b9dbda4db9342d1ff7ea7e4923689",
         "norm_len": 736,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_frame_wanted(p_user uuid, p_slot integer)",
@@ -9473,14 +9491,18 @@
       "touched_by": [
         "1183-boot-one-read.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "35d65ced1635b8f07b45e3ad0c3667fc",
+        "norm_len": 2470,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "35d65ced1635b8f07b45e3ad0c3667fc",
         "norm_len": 2470,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-boot-one-read.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1183-boot-one-read.sql."
+      "agree": true
     },
     {
       "sig": "hr_hero_slots_of(p_user uuid)",
@@ -10631,8 +10653,8 @@
         "2027-02-10-party-instance-reset.sql"
       ],
       "live": {
-        "md5": "914f4c79d27e8f30d3171c0f5216200d",
-        "norm_len": 9696,
+        "md5": "614ec86c9a5b8a309a3d33258e6f5d4d",
+        "norm_len": 9713,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -10641,8 +10663,7 @@
         "norm_len": 9713,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1127-storage-first.sql, 1176-hunt-restock-storage.sql, 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_hunt_equip(p_slot integer, p_ops jsonb, p_idem uuid)",
@@ -11616,8 +11637,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "ebd22c817d40015bac37261f2082064b",
-        "norm_len": 8846,
+        "md5": "204cba4623cb405f72af046840508f6f",
+        "norm_len": 9752,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -11626,8 +11647,7 @@
         "norm_len": 9752,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1106-party-pending-start.sql, 1127-party-start-leaves-away.sql, 1183-boot-one-read.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-boot-one-read.sql."
+      "agree": true
     },
     {
       "sig": "hr_hunt_party_sweep(p_limit integer)",
@@ -17010,8 +17030,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "5f482e36e7856efc05c35499e2478e4e",
-        "norm_len": 1929,
+        "md5": "3421d9eccf1efec9d069260f12f6540d",
+        "norm_len": 1980,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -17020,8 +17040,7 @@
         "norm_len": 1980,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_party_seat_role(p_party uuid, p_user uuid, p_slot integer)",
@@ -17305,8 +17324,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "02f15ee98e746a257dddf505f882970e",
-        "norm_len": 909,
+        "md5": "7c086776fb23ac3471c0e878ca80f72c",
+        "norm_len": 1032,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -17315,8 +17334,7 @@
         "norm_len": 1032,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_play_lock_for(p_uid uuid)",
@@ -17330,8 +17348,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "306cf94884c399a84cd93935b1403d6c",
-        "norm_len": 410,
+        "md5": "1cb1e74e2c32df6cc44167f29a4cfc85",
+        "norm_len": 658,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -17340,8 +17358,7 @@
         "norm_len": 658,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_play_lock_key(p_kind text, p_id text)",
@@ -17378,8 +17395,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "95eb03ecd494ef7d2a3873a63ebf515c",
-        "norm_len": 1293,
+        "md5": "e2dede777116745a708ac04905e1f46e",
+        "norm_len": 1120,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -17388,8 +17405,7 @@
         "norm_len": 1120,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_play_net_hash(p_ip text)",
@@ -17473,8 +17489,8 @@
         "2027-01-19-play-cap.sql"
       ],
       "live": {
-        "md5": "53a52ce32016c50b17472a0a2432801f",
-        "norm_len": 2456,
+        "md5": "dc0f56a89328b283fa5fb2c3b885e554",
+        "norm_len": 2048,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -17483,8 +17499,7 @@
         "norm_len": 2048,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-play-cap-account.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-play-cap-account.sql."
+      "agree": true
     },
     {
       "sig": "hr_players_online(p_slots integer[])",
@@ -17873,14 +17888,18 @@
       "touched_by": [
         "1183-presence-batch.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "4da12a1d9329c4cc1fbc16b7c023534f",
+        "norm_len": 749,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "4da12a1d9329c4cc1fbc16b7c023534f",
         "norm_len": 749,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_put_client_states__ungated(p_puts jsonb, p_idem uuid)",
@@ -17892,14 +17911,18 @@
       "touched_by": [
         "1183-presence-batch.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "7392742a3ec4fd8b28a88f3258f655ed",
+        "norm_len": 5918,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "7392742a3ec4fd8b28a88f3258f655ed",
         "norm_len": 5918,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_rate_gate(p_user uuid, p_slot integer, p_bucket text)",
@@ -19630,8 +19653,8 @@
         "2027-05-05-players-online-by-activity.sql"
       ],
       "live": {
-        "md5": "a25b7c709e718cfe02e82b797001c26d",
-        "norm_len": 1309,
+        "md5": "bd80c86814adfc6c94b5d05b3b70279d",
+        "norm_len": 2009,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -19640,8 +19663,7 @@
         "norm_len": 2009,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1114-players-online-accounts.sql, 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_social_resolve(p_target text)",
@@ -22033,8 +22055,8 @@
         "1184-frame-slim.sql"
       ],
       "live": {
-        "md5": "df4f2c0b0e649f5d05b263cee0fa54ca",
-        "norm_len": 1229,
+        "md5": "b37099254c80f3a95e6a21cb9612ab81",
+        "norm_len": 1779,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -22043,8 +22065,7 @@
         "norm_len": 1779,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1058-hunting-blocks.sql, 1071-work-blocks.sql, 1090-party-hunting-blocks.sql, 1184-frame-slim.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1184-frame-slim.sql."
+      "agree": true
     },
     {
       "sig": "hr_time_bought(p_user uuid, p_slot integer, p_kind text)",
@@ -22678,8 +22699,8 @@
         "2027-01-28-town-stands.sql"
       ],
       "live": {
-        "md5": "0f8b06520e8a9b03042361dffddfb67c",
-        "norm_len": 2415,
+        "md5": "510dbe4527f41e79bb41e69eade683d2",
+        "norm_len": 2610,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -22688,8 +22709,7 @@
         "norm_len": 2610,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_crier_quote(p_user uuid)",
@@ -22798,8 +22818,8 @@
         "2027-01-28-town-stands.sql"
       ],
       "live": {
-        "md5": "c57114bdced680805e89832fb4119cd9",
-        "norm_len": 763,
+        "md5": "225dd86bc71b94dab7b657859c3d27dd",
+        "norm_len": 901,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -22808,8 +22828,7 @@
         "norm_len": 901,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_here(p_slots integer[], p_map text, p_away boolean)",
@@ -22822,14 +22841,18 @@
         "1183-presence-batch.sql",
         "2027-01-28-town-stands.sql"
       ],
-      "live": null,
+      "live": {
+        "md5": "01cef442cb47b33498d60491173a0931",
+        "norm_len": 3524,
+        "measured": "2026-12-08",
+        "source": "measured-live"
+      },
       "replay": {
         "md5": "01cef442cb47b33498d60491173a0931",
         "norm_len": 3524,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body (absent on production), replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_hp_whole()",
@@ -22865,8 +22888,8 @@
         "2027-01-28-town-stands.sql"
       ],
       "live": {
-        "md5": "51cbd9b29716b6c03877d660081c18da",
-        "norm_len": 638,
+        "md5": "d9e280e7a312c6d1aa71ee6dfc7481d6",
+        "norm_len": 857,
         "measured": "2026-12-08",
         "source": "measured-live"
       },
@@ -22875,8 +22898,7 @@
         "norm_len": 857,
         "source": "computed-from-replay"
       },
-      "agree": false,
-      "why": "STAGED for the v0.2.144 release by 1183-presence-batch.sql (production frozen on the live version; staged server changes apply together at the release). Live is the current body, replay is the staged body from 1183-presence-batch.sql."
+      "agree": true
     },
     {
       "sig": "hr_town_live_of(p_kind text, p_seen timestamp with time zone, p_hunting boolean)",

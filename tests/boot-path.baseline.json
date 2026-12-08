@@ -1942,6 +1942,14 @@
         "rounds": 3,
         "on": "2026-12-08",
         "why": "lane/layout-loop: shell.js settledObserver and idempotent widget stacking end the HUD ResizeObserver loop, about 0.3 KB gzip"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 837929,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-08",
+        "why": "lane/layout-loop: shell.js settledObserver (one rAF layout pass, cycle guard) and idempotent widget stacking end the HUD ResizeObserver loop"
       }
     ]
   }

@@ -8,7 +8,7 @@
 // a renderer with no row, so a launcher can never open an empty window.
 // ════════════════════════════════════════════════════════════════════════
 import { renderLaunchers } from './launcher.js';
-import { renderHudSettings } from './hud.js';
+import { renderHudSettings } from './hud-settings.js';
 import { renderHuntTopbar } from './widgets/hunt-topbar.js';
 import { renderBossBar } from './widgets/boss-bar.js';
 import { renderPartyPanel } from './widgets/party-panel.js';

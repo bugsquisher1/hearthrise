@@ -479,7 +479,7 @@ export const REASONS = Object.freeze({
   'src/shell/context-menu.js': [
     { cond: 'e.off', words: "typeof off === 'string' && off ? off", where: 'an off entry reads its reason as its label ("Party full")' },
   ],
-  'src/shell/hud.js': [
+  'src/shell/hud-settings.js': [
     { cond: 'row.removable', words: 'hs-hudset-show', where: 'a fixed widget\'s box (cannot be hidden by design; the row is labelled)' },
   ],
   /* src/app/slot-offer.js left the list with the slot offer (all four hero slots free, 1036-four-starter-slots.sql): it has no button now */

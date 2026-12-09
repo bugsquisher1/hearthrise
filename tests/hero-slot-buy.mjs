@@ -5,7 +5,7 @@
 //   supabase/migrations/1036-four-starter-slots.sql. The file keeps its name: it is the slot guard the build plan names.)
 //
 //   node tests/hero-slot-buy.mjs             the guard
-//   node tests/hero-slot-buy.mjs --mutate    every planted defect must turn its own arm red
+//   node tests/hero-slot-buy.mjs --mutate    every planted defect must turn its own arm red (a mutant replays up to FB-5's last file, 1039)
 //
 // The REAL chain into PGlite (tests/schema-replay.mjs), with a LIVE-SHAPED account planted before 1036 (it bought slot 1 under the
 // old ladder for 300,000 gold and holds heroes in 0 and 1), then real players through the real RPCs.
@@ -121,16 +121,18 @@ export async function rules(db, before) {
   return fails;
 }
 
+/* A mutant replays up to FB-5's last file and stops (upTo, tests/schema-replay.mjs replayScopeError): 1037-1039 read hr_hero_slots and must
+   still apply, and no newer file may judge first. Over the whole chain, 1183-play-cap-account.sql §6(e) refused the HS-GONE mutant's stale
+   baseline row by its grant hygiene before HS-GONE could read it (nightly 48355164805, db-replay-11). The plain guard reads the chain end. */
 async function boot(patches) {
   const order = (await chainFiles()).map(([n]) => n);
-  const next = order[order.indexOf(FB5_LAST) + 1];
   if (order.indexOf(FB5_LAST) < 0) throw Object.assign(new Error('hero-slot-buy: ' + FB5_LAST + ' is not in the chain'), { harness: true });
+  const next = patches ? undefined : order[order.indexOf(FB5_LAST) + 1];
   const seeds = new Map([[MIG, PLANT]]);
   if (next) seeds.set(next, AFTER_FB5);
-  const r = await bootReplay(Object.assign({ seedBefore: seeds },
-    patches ? { patches: new Map([[MIG, patches]]), fullChain: 'the later files of FB-5 (1037-1039) read hr_hero_slots and must still apply' } : {}));
+  const r = await bootReplay(Object.assign({ seedBefore: seeds }, patches ? { patches: new Map([[MIG, patches]]), upTo: FB5_LAST } : {}));
   const db = r.db || r;
-  if (!next) await db.exec(AFTER_FB5);   // FB-5's file is the chain's last
+  if (!next) await db.exec(AFTER_FB5);   // the replay stopped at FB-5's last file (a mutant), or it is the chain's last
   const before = { heroes: await one(db, 'select heroes from zz_hsb_before'), afterFb5: await one(db, 'select heroes from zz_hsb_after'),
     big: await one(db, 'select big from zz_hsb_before'), bigSlots: await one(db, 'select big_slots from zz_hsb_before'),
     bigAfterFb5: await one(db, 'select big from zz_hsb_after') };

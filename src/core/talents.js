@@ -319,6 +319,20 @@ export function nextFork(nodes, discipline, plan) {
 const STEP = HUNT_TUNING.stepMs;
 const MEMO = new Map();
 const keyOf = (nodes) => Object.keys(nodes).sort().map((k) => k + '=' + nodes[k]).join(',');
+/* A FROZEN build's normalized nodes and memo key, read once (standingBuild answers the same frozen build every swing of a Level, and
+   syncTalents asks grantsOf at every boundary: the normalize and the sorted key were most of its cost). A build that is not frozen is
+   read each time, as it may change. */
+const NORMALIZED = new WeakMap();
+function normalizedOf(nodesIn) {
+  const frozen = !!nodesIn && typeof nodesIn === 'object' && Object.isFrozen(nodesIn);
+  let n = frozen ? NORMALIZED.get(nodesIn) : undefined;
+  if (!n) {
+    const nodes = normalize(nodesIn);
+    n = { nodes, key: keyOf(nodes) };
+    if (frozen) NORMALIZED.set(nodesIn, n);
+  }
+  return n;
+}
 
 /** The moves a hero of `discipline` casts: its discipline's (Mend included) and its borrowed ones. */
 /* (read off the rows' own disciplines: the bar's list is hunt-spawn.js heroSetup's to read, the engine's one reader of it) */
@@ -331,9 +345,9 @@ const groupOf = (g, moves) => [...moves].filter((m) => own(ABILITIES, m) && (g =
  * by (build, discipline, Level): a settle asks the same few a window. A build the catalogue refuses counts only its legal part.
  */
 export function grantsOf(nodesIn, discipline, level) {
-  const nodes = normalize(nodesIn);
+  const { nodes, key } = normalizedOf(nodesIn);
   const L = Math.max(1, Math.floor(Number(level) || 1));
-  const memo = keyOf(nodes) + '|' + discipline + '|' + L;
+  const memo = key + '|' + discipline + '|' + L;
   const hit = MEMO.get(memo);
   if (hit) return hit;
   const k = ramp(L);

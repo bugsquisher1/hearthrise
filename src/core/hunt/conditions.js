@@ -458,33 +458,48 @@ export function areaTopOf(slot, h) {
 export function shapedAim(inst, hero, range, row, slot) {
   const spec = areaSpec(row);
   const mons = engagedFoes(inst, hero);
-  const own = (a, b) => (Number(b.id === hero.target) - Number(a.id === hero.target)) || a.id - b.id;
   if (spec.shape === 'ring') {
     const s = place(spec, hero, hero);
-    const hit = mons.filter((m) => covers(s, m.x, m.y));
-    const aim = hit.filter((m) => !ignores(slot, m)).sort(own)[0];
-    return aim ? { aim, count: Math.min(hit.length, Number.isInteger(row.maxHits) ? row.maxHits : hit.length) } : null;
+    let hits = 0; let aim = null;
+    for (const m of mons) {
+      if (!covers(s, m.x, m.y)) continue;
+      hits++;
+      if (!ignores(slot, m) && (!aim || aimsFirst(hero, m, aim))) aim = m;
+    }
+    return aim ? { aim, count: Math.min(hits, Number.isInteger(row.maxHits) ? row.maxHits : hits) } : null;
   }
   let best = null; let bc = -1;
-  for (const c of mons.filter((m) => reaches(inst, hero, range, m) && !ignores(slot, m)).sort(own)) {
+  for (const c of mons) {
+    if (!reaches(inst, hero, range, c) || ignores(slot, c)) continue;
     const s = place(spec, hero, c);
     if (!covers(s, c.x, c.y)) continue;
-    const count = mons.filter((m) => covers(s, m.x, m.y)).length;
-    if (count > bc) { bc = count; best = c; }
+    let count = 0;
+    for (const m of mons) if (covers(s, m.x, m.y)) count++;
+    if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
   }
   return best ? { aim: best, count: bc } : null;
 }
+
+/* THE AIM ORDER (bestAim, shapedAim): the hero's own target first, then the lowest id. Does `a` come before `b`? Each aim is the first of
+   the most-covering candidates in this order, found in one pass of the engaged list: no candidate list, sort or count list a test
+   (every area slot of every hero, every sub-step: the bar's costliest read). */
+const aimsFirst = (hero, a, b) => ((a.id === hero.target) !== (b.id === hero.target) ? a.id === hero.target : a.id < b.id);
 
 /** The best aim for an n-footprint: { aim, count } over every reachable engaged monster, or null. A
     monster `slot` ignores is never the aim (it is still counted when the footprint covers it). */
 export function bestAim(inst, hero, range, n, slot) {
   const mons = engagedFoes(inst, hero);
+  /* (inFootprint's square, its bounds read once) */
+  const [lo, hi] = footprint(n);
   let best = null; let bc = -1;
-  const cand = mons.filter((m) => reaches(inst, hero, range, m) && !ignores(slot, m))
-    .sort((a, b) => ((b.id === hero.target) - (a.id === hero.target)) || a.id - b.id);
-  for (const c of cand) {
-    const count = mons.filter((m) => inFootprint(c, n, m)).length;
-    if (count > bc) { bc = count; best = c; }
+  for (const c of mons) {
+    if (!reaches(inst, hero, range, c) || ignores(slot, c)) continue;
+    let count = 0;
+    for (const m of mons) {
+      const dx = m.x - c.x; const dy = m.y - c.y;
+      if (dx >= lo && dx <= hi && dy >= lo && dy <= hi) count++;
+    }
+    if (count > bc || (count === bc && aimsFirst(hero, c, best))) { bc = count; best = c; }
   }
   return best ? { aim: best, count: bc } : null;
 }

@@ -101,9 +101,7 @@ export function reconcileText(text) {
 
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
 function blank(part, o) {
-  const out = {};
-  for (const [name, kind] of FIELDS[part]) out[name] = o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank();
-  return out;
+  return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));
 }
 /** A unit / pack / world with every persisted field present (absent ones blank). */
 export const makeUnit = (o) => blank('unit', o);
@@ -116,11 +114,7 @@ export function makeWorld(o) {
 }
 
 const row = (part, obj) => FIELDS[part].map(([name]) => copy(obj[name]));
-const unrow = (part, arr) => {
-  const out = {};
-  FIELDS[part].forEach(([name], i) => { out[name] = copy(arr[i]); });
-  return out;
-};
+const unrow = (part, arr) => Object.fromEntries(FIELDS[part].map(([name], i) => [name, copy(arr[i])]));
 
 /** The persisted form of a world (what hunt_instances.world stores). */
 export function encode(world) {

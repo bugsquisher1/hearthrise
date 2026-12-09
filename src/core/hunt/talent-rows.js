@@ -253,7 +253,15 @@ export function healInPm(inst, u) {
 
 /* THE GRANTS A BOUNDARY WRITES ON A UNIT (never persisted): the step rows, the move rows, the Challenge's reach, hold and full hold, the
    reactions (reactions.js), the healing received, and the unit rules (Hold Fast's no-switch, Bodyguard's share, Still Mind's regen) */
-const UNIT_RULES = ['noSwitch', 'guardPm', 'guardR', 'stillMs', 'stillRegenPm'];
+/* each written by name (a keyed store that adds a field turns a unit's properties into a dictionary for the rest of the window) */
+const UNIT_RULE_WRITE = Object.freeze({
+  noSwitch: (u, v) => { if (v !== undefined) u.noSwitch = v; else if (u.noSwitch !== undefined) delete u.noSwitch; },
+  guardPm: (u, v) => { if (v !== undefined) u.guardPm = v; else if (u.guardPm !== undefined) delete u.guardPm; },
+  guardR: (u, v) => { if (v !== undefined) u.guardR = v; else if (u.guardR !== undefined) delete u.guardR; },
+  stillMs: (u, v) => { if (v !== undefined) u.stillMs = v; else if (u.stillMs !== undefined) delete u.stillMs; },
+  stillRegenPm: (u, v) => { if (v !== undefined) u.stillRegenPm = v; else if (u.stillRegenPm !== undefined) delete u.stillRegenPm; },
+});
+const UNIT_RULES = Object.keys(UNIT_RULE_WRITE);
 const TALENT_KEYS = ['ledger', 'talentWhen', 'moveMods', 'tauntHoldMs', 'tauntRadius', 'tauntFull', 'reacts', 'healIn', ...UNIT_RULES];
 
 /** WRITE HERO `m`'s GRANTS ON UNIT `u` at Level `level` (combat-sim.js syncUnit, every boundary): the header's fields from
@@ -279,7 +287,7 @@ export function syncTalents(u, hero, level) {
   if (ch && ch.holdAll) u.tauntFull = true; else if (u.tauntFull !== undefined) delete u.tauntFull;
   if (g.reacts.length) u.reacts = g.reacts; else if (u.reacts) delete u.reacts;
   if (g.healIn.length) u.healIn = g.healIn; else if (u.healIn) delete u.healIn;
-  for (const k of UNIT_RULES) if (g.unit[k] !== undefined) u[k] = g.unit[k]; else if (u[k] !== undefined) delete u[k];
+  for (const k of UNIT_RULES) UNIT_RULE_WRITE[k](u, g.unit[k]);
 }
 
 /** `rows` (the party's auras on hero `u`, auras.js auraRowsOn) with `u`'s own conditional Roads rows that hold now appended: `rows` itself

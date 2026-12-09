@@ -67,7 +67,7 @@ const cases = {
 
 const mutants = [
   { name: 'decode drops a field', case: 'round-trip',
-    edits: [['src/core/hunt/world-state.js', "  FIELDS[part].forEach(([name], i) => { out[name] = copy(arr[i]); });", "  FIELDS[part].forEach(([name], i) => { out[name] = name === 'prog' ? 0 : copy(arr[i]); });"]] },
+    edits: [['src/core/hunt/world-state.js', "FIELDS[part].map(([name], i) => [name, copy(arr[i])])", "FIELDS[part].map(([name], i) => [name, name === 'prog' ? 0 : copy(arr[i])])"]] },
   { name: 'no byte bound', case: 'bound',
     edits: [['src/core/hunt/world-state.js', '    if (bytes > HUNT_TUNING.worldMaxBytes)', '    if (false)']] },
   { name: 'a stored world of another shape throws (a frozen hunt)', case: 'stored-another-shape-restarts',

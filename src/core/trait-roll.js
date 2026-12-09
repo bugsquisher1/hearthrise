@@ -150,6 +150,14 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
   return null;
 }
 
+/* the read-only tables a swing's roll reads on `ground` at `step` (the cells, the slots with a pairing, the bases, the depth and odds) */
+function swingTables(ground, step) {
+  const cells = rollableCells(ground);
+  const all = DANGER_GROUNDS[ground.id].maxRank >= 1 ? Object.keys(cells).sort() : [];
+  const slots = { rare: all, very_rare: all.filter((s) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, ground.id, s).length) };
+  return { cells, slots, bases: basesOf(ground), depth: depthOf(ground.id, step), rarePm: depthRarePm(ground.id, step), kills: killsHeadHour(ground) };
+}
+
 /**
  * THE SWING'S ROLL (combat-sim.js, once a swing on the scale): the server's `traitDrops` ({ luckPm, pity, found }: the objects the caller
  * reads back; `hours`, `pityOn`, `baseFit` and `rolls` are the Lab's what-if dials, never the server's) with the swing's ground, step, depth and odds, and
@@ -158,15 +166,15 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
  * A MADE PIECE (drop-hours.js made: capes and jewelry) rolls by the same rules at the bench, at its part's hours over the rung's; its roll
  * lands with the bench verb that consumes the part (wave 4/5), so no function here serves it yet.
  */
-export function traitSwing(drops, ground, step, streamOf) {
+export function traitSwing(drops, ground, step, streamOf, tables) {
   if (!drops || !ground || !own(DANGER_GROUNDS, ground.id) || !Number.isInteger(step)) return null;
   const streams = new Map();
-  const cells = rollableCells(ground);
-  const all = DANGER_GROUNDS[ground.id].maxRank >= 1 ? Object.keys(cells).sort() : [];
-  const slots = { rare: all, very_rare: all.filter((s) => veryRarePairs(TRAITS, GEAR_STEPS.veryRareBanned, ground.id, s).length) };
+  /* `tables` (optional): the caller's cache for ONE span on this ground, by step (combat-sim.js: the swing's tables never change inside one) */
+  let t = tables ? tables.get(step) : undefined;
+  if (!t) { t = swingTables(ground, step); if (tables) tables.set(step, t); }
   return {
-    cells, slots, bases: basesOf(ground),
-    ground, step, depth: depthOf(ground.id, step), rarePm: depthRarePm(ground.id, step), kills: killsHeadHour(ground),
+    cells: t.cells, slots: t.slots, bases: t.bases,
+    ground, step, depth: t.depth, rarePm: t.rarePm, kills: t.kills,
     hours: drops.hours || null, rolls: Array.isArray(drops.rolls) ? drops.rolls : DROP_HOURS.rolls, pityOn: drops.pityOn || GEAR_STEPS.pity, baseFit: drops.baseFit || GEAR_STEPS.traitRoll.baseFit, luckPm: drops.luckPm || {}, pity: drops.pity || (drops.pity = {}), found: drops.found || (drops.found = []),
     rngOf: (unit) => { if (!streams.has(unit)) streams.set(unit, streamOf(unit)); return streams.get(unit); },
   };

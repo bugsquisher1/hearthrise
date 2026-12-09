@@ -311,7 +311,7 @@ export function rewardSwing(members, events, world, ctx) {
   if (ctx.train) return trainingSwing(members, events, unitOf);
   /* THE SIGNATURE ROLL (src/core/signature-roll.js), built once a swing when the server hands one (combat-sim.js: ctx.signatureDrops on its
      signatures switch, the swing's step on the scale, each hero's own stream, seed domain n:<unit>); never in a called room or a yard */
-  if (ctx.signatureDrops) ctx = { ...ctx, sg: signatureSwing(ctx.signatureDrops, ctx.ground, ctx.sigStep, ctx.sigStreamOf) };
+  if (ctx.signatureDrops) ctx = { ...ctx, sg: signatureSwing(ctx.signatureDrops, ctx.ground, ctx.sigStep, ctx.sigStreamOf, ctx.sigTables) };
   const fell = fallsAt(members, events);
   /* A SESSION MODE'S SHARE OF EVERY SKILL ROUTE (session-modes.js xpPm; Level XP takes it at the split, xp-share.js): never multiplied at 1000. */
   const pm = ctx.pay && Number.isInteger(ctx.pay.xpPm) && ctx.pay.xpPm !== 1000 ? ctx.pay.xpPm : null;

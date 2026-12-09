@@ -1,9 +1,9 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1190-leave-one-hero.sql — A LEAVE LANDS IN ABOUT 5 S, AND ONLY THE HERO WHO LEFT GOES HOME
+-- supabase/migrations/1191-leave-one-hero.sql — A LEAVE LANDS IN ABOUT 5 S, AND ONLY THE HERO WHO LEFT GOES HOME
 --   (lane/leave-one-hero, systems-engineer, 2026-12-08; Tyler 2026-12-08 "a leave lands in about 5 s, like Huntera", replacing the 11-22
 --   ~34 s; the work-discovery lane: one hero's Leave to cook or go Home sent its whole party home).
 --
--- STATUS: supabase/migration-notes/1190-leave-one-hero.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1191-leave-one-hero.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base (after 2027-05-20-yard-stop.sql, whose
 --   hr_hunt_close_at it restates, 1124-removed-by.sql, whose hr_hunt_party_kick it splices, and 1052-settle-flush.sql, whose
 --   hr_hunt_live_horizon_at it drops). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its §4 self-check.
@@ -65,10 +65,10 @@ begin
   if to_regclass('public.hr_training_grounds') is null or to_regprocedure('public.hr_hunt_lock(uuid,integer)') is null then
     raise exception 'PRECONDITION: apply 2027-05-20-yard-stop.sql and the hunt sessions first'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_close_at(uuid)', '7393cc308db77d8189d41e37f9c224c0', '898a379ec69733a7138a7fb58f1e2f93'),
-    ('public.hr_hunt_leave_pending(uuid,integer)', '6e8467b6df64bb3126893c119aa3167e', '983b9470d9832521ec66dc7b6c7eb203'),
-    ('public.hr_hunt_change(integer,text,uuid)', '4a257d71280b9b36405adac17f27eb3c', '0fd0c9a24e599413df6a37196d65dda6'),
-    ('public.hr_hunt_party_kick(integer,integer,uuid)', '1ecd6ab6a8d332ee3bc60059314cad6b', 'cf9092a87f1f6c87b17b91a7cccd2ad8')) t(fn, pre, post) loop
+    ('public.hr_hunt_close_at(uuid)', '7393cc308db77d8189d41e37f9c224c0', 'ac7f1103bce4487e1e795fcf081cfe1c'),
+    ('public.hr_hunt_leave_pending(uuid,integer)', '6e8467b6df64bb3126893c119aa3167e', '9984a0aeec2c292548ae8641e92e1c26'),
+    ('public.hr_hunt_change(integer,text,uuid)', '4a257d71280b9b36405adac17f27eb3c', 'dbac91a768853d21d5b5f98ba0e51bba'),
+    ('public.hr_hunt_party_kick(integer,integer,uuid)', '1ecd6ab6a8d332ee3bc60059314cad6b', '3b7703f23694ce398d84c4d408dc9564')) t(fn, pre, post) loop
     select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure(v_r.fn);
     if v_md5 is null then raise exception 'PIN: % is missing', v_r.fn; end if;
     if v_md5 is distinct from v_r.pre and v_md5 is distinct from v_r.post then
@@ -80,7 +80,7 @@ end $mig$;
 -- ── §1 THE ONE CLOSE ──────────────────────────────────────────────────────────
 create or replace function public.hr_hunt_close_at(p_session uuid)
 returns timestamptz language sql stable set search_path = public, pg_catalog as $fn$
-  -- LEAVE-ONE-HERO (1190-leave-one-hero.sql; Tyler 2026-12-08, "a leave lands in about 5 s, like Huntera"): THE ONE INSTANT A LEAVE, A
+  -- LEAVE-ONE-HERO (1191-leave-one-hero.sql; Tyler 2026-12-08, "a leave lands in about 5 s, like Huntera"): THE ONE INSTANT A LEAVE, A
   -- KICK, A CHANGE OF GROUND AND THE GM'S STOP CLOSE A HUNT. The exit window: the hero stays in the fight 4 s past the press
   -- (Tyler 2026-12-08: about 5 s in all), to the instance's next swing boundary (every 2 s, src/core/combat.js tickMs), where the engine
   -- ends the hunt `left`: 4 to 6 s after the press. Every swing of it is played, so a death inside it still lands (`died`). Never before
@@ -107,10 +107,10 @@ begin
      $a$  -- PARTY-SECURITY (2026-10-29-party-security.sql): a kicked hunter leaves at the next settle
   -- past the live horizon (2026-10-31-live-horizon.sql).$a$,
      $a$  -- PARTY-SECURITY (2026-10-29-party-security.sql): a kicked hunter leaves at the one close, exactly as its own
-  -- Leave (hr_hunt_close_at, 1190-leave-one-hero.sql: the exit window).$a$),
+  -- Leave (hr_hunt_close_at, 1191-leave-one-hero.sql: the exit window).$a$),
     ('public.hr_hunt_party_kick(integer,integer,uuid)',
      $a$    -- ALWAYS PENDING (live-horizon, 2026-10-31): as its own Leave, never before the last swing shown.$a$,
-     $a$    -- ALWAYS PENDING: as its own Leave, at the one close (LEAVE-ONE-HERO, 1190-leave-one-hero.sql).$a$),
+     $a$    -- ALWAYS PENDING: as its own Leave, at the one close (LEAVE-ONE-HERO, 1191-leave-one-hero.sql).$a$),
     ('public.hr_hunt_party_kick(integer,integer,uuid)',
      $a$set leave_at = public.hr_hunt_live_horizon_at(v_s.settled_to), version = version + 1,$a$,
      $a$set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1,$a$),
@@ -119,7 +119,7 @@ begin
   -- than the last combat swing the viewer was shown (hr_hunt_live_horizon_at), so a death the browser
   -- foresaw in its seeds cannot be stepped around: the hunt ends `left` only after it, or `died` at it.
   -- A TRAINING SESSION closes at the press (hr_hunt_close_at, 2027-05-20-yard-stop.sql): nobody dies at the yard.$a$,
-     $a$  -- ALWAYS PENDING: never at once. LEAVE-ONE-HERO (1190-leave-one-hero.sql; Tyler 2026-12-08): the settle walks to leave_at,
+     $a$  -- ALWAYS PENDING: never at once. LEAVE-ONE-HERO (1191-leave-one-hero.sql; Tyler 2026-12-08): the settle walks to leave_at,
   -- the press plus the exit window (hr_hunt_close_at), so a death inside it still lands: the hunt ends `left` after it, or `died`
   -- at it. A TRAINING SESSION closes at the press (2027-05-20-yard-stop.sql): nobody dies at the yard.$a$),
     ('public.hr_hunt_change(integer,text,uuid)',
@@ -127,7 +127,7 @@ begin
   -- the viewer was shown (hr_hunt_live_horizon_at); never an at-once swap around a foreseen death.
   -- A TRAINING SESSION swaps at the press (hr_hunt_close_at, 2027-05-20-yard-stop.sql): nobody dies at the yard.$a$,
      $a$  -- ALWAYS PENDING: the swap lands at the one close, the press plus the exit window (hr_hunt_close_at; LEAVE-ONE-HERO,
-  -- 1190-leave-one-hero.sql), so a death inside it still lands. A TRAINING SESSION swaps at the press: nobody dies at the yard.$a$)
+  -- 1191-leave-one-hero.sql), so a death inside it still lands. A TRAINING SESSION swaps at the press: nobody dies at the yard.$a$)
   ) as t(fn, pre, post) loop
     if to_regprocedure(v_r.fn) is null then raise exception 'PRECONDITION: % is missing', v_r.fn; end if;
     v_def := replace(pg_get_functiondef(v_r.fn::regprocedure), chr(13), '');
@@ -226,10 +226,10 @@ begin
   if strpos(pg_get_functiondef('public.hr_hunt_party_kick(integer,integer,uuid)'::regprocedure), 'set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1,') = 0 then
     raise exception 'VERIFY(e): the kick does not close at the one close'; end if;
   for v_r in select * from (values
-    ('public.hr_hunt_close_at(uuid)', '898a379ec69733a7138a7fb58f1e2f93'),
-    ('public.hr_hunt_leave_pending(uuid,integer)', '983b9470d9832521ec66dc7b6c7eb203'),
-    ('public.hr_hunt_change(integer,text,uuid)', '0fd0c9a24e599413df6a37196d65dda6'),
-    ('public.hr_hunt_party_kick(integer,integer,uuid)', 'cf9092a87f1f6c87b17b91a7cccd2ad8')) t(fn, post) loop
+    ('public.hr_hunt_close_at(uuid)', 'ac7f1103bce4487e1e795fcf081cfe1c'),
+    ('public.hr_hunt_leave_pending(uuid,integer)', '9984a0aeec2c292548ae8641e92e1c26'),
+    ('public.hr_hunt_change(integer,text,uuid)', 'dbac91a768853d21d5b5f98ba0e51bba'),
+    ('public.hr_hunt_party_kick(integer,integer,uuid)', '3b7703f23694ce398d84c4d408dc9564')) t(fn, post) loop
     if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = to_regprocedure(v_r.fn)) is distinct from v_r.post then
       raise exception 'VERIFY(e): % is not on its post pin %', v_r.fn, v_r.post; end if;
   end loop;

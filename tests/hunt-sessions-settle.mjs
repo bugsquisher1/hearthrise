@@ -110,7 +110,7 @@
 //              the lifetime row moves with it, and both paths write the same rows (run 41149723847).
 //   NO-DODGE   a death cannot be stepped around inside the exit window: a leave sent three
 //              seconds before it still ends the hunt `died` at that swing, the same death row
-//              and end as with no leave (1190-leave-one-hero.sql; LEAVE-VIEWED / LEAVE-CLOSED pin the clock).
+//              and end as with no leave (1191-leave-one-hero.sql; LEAVE-VIEWED / LEAVE-CLOSED pin the clock).
 //   LEAVE-VIEWED / LEAVE-CLOSED  A LEAVE LANDS IN ABOUT 5 S AND TAKES ONLY ITS HERO (lane/leave-one-hero; Tyler 2026-12-08),
 //              one path each, on a pinned clock through hr_hunt_leave: a party of four under All come home, four Leaves one
 //              by one, each ends `left` at its own close and the rest hunt on until the last; every close is on the swing grid
@@ -126,7 +126,7 @@
 //              its unsaved check moves no row and sends no track; a Blessing, the stance and a setup switch pulled after it
 //              (seeds past the death shown, the save 19.5 s old) each leave the death as it was, the hunt viewed (a forced save
 //              between) and with the browser closed. CONTROL: the confirm door alone writes what 10 s saves write. (A Leave
-//              lands in its exit window since 1190-leave-one-hero.sql, Tyler 2026-12-08: LEAVE-VIEWED / LEAVE-CLOSED.)
+//              lands in its exit window since 1191-leave-one-hero.sql, Tyler 2026-12-08: LEAVE-VIEWED / LEAVE-CLOSED.)
 //   WATCHED    the watched stamp (lane/watched-stamp, 1060-watched-stamp.sql): every viewed ask marks the hero's numbers at its
 //              read, its own instant; the tick marks nothing; a return whose goodbye was lost is judged from the last viewed ask's
 //              mark, the hunt viewed and with the browser closed in between; the return's first ask keeps naming the absence's mark.
@@ -1967,14 +1967,14 @@ async function leaveArm(db, M, path) {
   const BASE = Date.UTC(2026, 9, 15, 12, 0, 0);
   const tick = M.C.COMBAT_BALANCE.tickMs;
   /* the exit window the ruling sets (Tyler 2026-12-08: a leave lands in about 5 s): 4 s past the press, to the next swing; the server's one
-     close (1190-leave-one-hero.sql hr_hunt_close_at) is its only home, and the spelt check below pins it there */
+     close (1191-leave-one-hero.sql hr_hunt_close_at) is its only home, and the spelt check below pins it there */
   const exit = 4000;
   const pinNow = (ms) => db.query(`select set_config('hr.test_now', $1, true)`, [new Date(ms).toISOString()]);
   const ms = (v) => (v == null ? null : Date.parse(v));
   const rowOf = (sid) => one(db, `select jsonb_build_object('leave_at', leave_at, 'ended_at', ended_at, 'end_reason', end_reason)
                                     from public.hunt_sessions where id = $1`, [sid]);
   /* THE DATA IS THE SERVER'S NUMBER: the one close spells the exit window and the swing as hunt-tuning.js and combat.js hold them */
-  const close = readFileSync(join(ROOT, 'supabase', 'migrations', '1190-leave-one-hero.sql'), 'utf8');
+  const close = readFileSync(join(ROOT, 'supabase', 'migrations', '1191-leave-one-hero.sql'), 'utf8');
   const spelt = /make_interval\(secs => \((\d+) \/ 1000\.0\)\s*\* ceil\(greatest\(0, extract\(epoch from now\(\) \+ make_interval\(secs => (\d+) \/ 1000\.0\)/.exec(close);
   if (!spelt || Number(spelt[1]) !== tick || Number(spelt[2]) !== exit) say(`hr_hunt_close_at spells the swing ${spelt && spelt[1]} and the exit ${spelt && spelt[2]}, the data ${tick} and ${exit}`);
   const press = async (uid, at) => {
@@ -2434,7 +2434,7 @@ const DB_ARMS = {
     };
     const LEVERS = {
       blessing: async () => as('select public.hr_blessing_buy(0, 1, (select public.hr_blessing_price(1, greatest(1, coalesce(public.hr_level_of($2::uuid, 0), 1)))), $1::uuid)', [idem(), UIDS[0]]),
-      /* (no Leave: since 1190-leave-one-hero.sql it lands in its 4 to 6 s exit window, Tyler 2026-12-08; LEAVE-VIEWED / LEAVE-CLOSED) */
+      /* (no Leave: since 1191-leave-one-hero.sql it lands in its 4 to 6 s exit window, Tyler 2026-12-08; LEAVE-VIEWED / LEAVE-CLOSED) */
       stance: async () => as(`select public.hr_action_set_options(0, 0, '{"stance": "defensive"}'::jsonb, $1::uuid)`, [idem()]),
       setup: async () => as('select public.hr_hunt_preset_apply(0, 1, $1::uuid)', [idem()]),
     };
@@ -7080,7 +7080,7 @@ const AF = 'public.hr_hunt_after_freeze()';
 const AT = 'public.hr_hunt_after_start(uuid)';
 const AW = 'public.hr_hunt_after_sweep(integer)';
 const DB_MUTANTS = [
-  /* THE ONE CLOSE (1190-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
+  /* THE ONE CLOSE (1191-leave-one-hero.sql): the 34 s horizon back, and no exit window at all, each red on each path */
   { arm: 'LEAVE-VIEWED', name: '[leave in 5 s] viewed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
     find: 'extract(epoch from now() + make_interval(secs => 4000 / 1000.0) - b.at)', replace: 'extract(epoch from now() + make_interval(secs => 34000 / 1000.0) - b.at)' },
   { arm: 'LEAVE-CLOSED', name: '[leave in 5 s] closed: a Leave waits out the old live horizon (~34 s)', fn: 'public.hr_hunt_close_at(uuid)',
@@ -7279,7 +7279,7 @@ const DB_MUTANTS = [
     find: "'hold_seat', (select public.hr_party_hold_played(p, v_i.settled_to) from public.hunt_parties p", replace: "'hold_seat', (select p.hold_seat from public.hunt_parties p" },
   { arm: 'FLUSH-HORIZON', name: '[lever-gates] a hold pick mid-hunt is written to play at once', fn: 'public.hr_party_hold_put(uuid,integer)',
     find: '  if v_until is null then\n', replace: '  if true then\n' },
-  /* (retired with hr_hunt_live_horizon_at, 1190-leave-one-hero.sql: "the live horizon is the saved clock's alone (a leave under the flush)";
+  /* (retired with hr_hunt_live_horizon_at, 1191-leave-one-hero.sql: "the live horizon is the saved clock's alone (a leave under the flush)";
      a Leave lands in its exit window, LEAVE-VIEWED / LEAVE-CLOSED and their [leave in 5 s] mutants) */
   { arm: 'NO-DODGE', name: 'a leave closes the hunt at once again (the foreseen death is dodged)', fn: 'public.hr_hunt_leave_pending(uuid,integer)', /* gm-tools moved the pending leave into this helper */
     /* 2027-05-20-yard-stop.sql restated it: leave_at is hr_hunt_close_at (a hunt's horizon, a training session's press) */

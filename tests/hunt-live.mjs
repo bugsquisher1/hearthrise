@@ -54,7 +54,7 @@
 //         first 15 s in, each healing the pack to full). Viewed: every commit matches.
 //   LV-H  THE LOOK-AHEAD (Tyler 2026-10-20): hunt_live sends liveSeeds (16) combat seeds,
 //         one constant (src/data/hunt-tuning.js) the edge reads (a leave lands in its exit window since
-//         1190-leave-one-hero.sql, no longer at the look-ahead's end).
+//         1191-leave-one-hero.sql, no longer at the look-ahead's end).
 //   LV-T  A SECOND TANK FIGHTS: with the pack on the leader, the second shield hero walks to its own
 //         target and lands >= 60% of the leader's blows, never 3 s+ with nothing engaged beside it;
 //         ONE tank holds a lap (the monsters swing only at the lap's holder), and over two laps
@@ -840,7 +840,7 @@ function rules(M) {
   }
 
   { // LV-H: the look-ahead is ONE constant (16 swings). (A leave no longer waits it out: it lands in its 4 to 6 s exit window,
-    // 1190-leave-one-hero.sql, Tyler 2026-12-08; tests/hunt-sessions-settle.mjs LEAVE-VIEWED / LEAVE-CLOSED pin the close to the data.)
+    // 1191-leave-one-hero.sql, Tyler 2026-12-08; tests/hunt-sessions-settle.mjs LEAVE-VIEWED / LEAVE-CLOSED pin the close to the data.)
     const live = server(M, [memberOf(M, 'a', 0, 'tank', 6)]).live('a');
     ok('LV-H', M.TUNE.liveSeeds === 16 && M.HS.LIVE_SEEDS === M.TUNE.liveSeeds && live.seeds.list.length === M.TUNE.liveSeeds,
       `hunt_live sends ${live.seeds.list.length} seeds (LIVE_SEEDS ${M.HS.LIVE_SEEDS}, liveSeeds ${M.TUNE.liveSeeds}), not 16`);

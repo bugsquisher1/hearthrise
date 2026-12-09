@@ -204,7 +204,7 @@ export const HUNT_SETTLE_MIN_MS = 15000;
      'look'    the same, asked `end`: the browser played a hunt's end, so the engine runs and saves only if one is there
      'early'   settled to its own now already (a commit lands on the swing boundary PAST its instant, up to a swing ahead)
    A PENDING LEAVE OR CHANGE SETTLES EARLY ONLY ONCE ITS INSTANT HAS COME (QA pass 11, the stall). leave_at is fixed at the press, 4 to
-   6 s ahead (1190-leave-one-hero.sql hr_hunt_close_at), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
+   6 s ahead (1191-leave-one-hero.sql hr_hunt_close_at), and nothing of it can land before. Held back by no floor for that whole wait, every ask of every
    viewer in the party settled and answered a commit, never a start point: a view that had differed, run out of seeds, been reloaded or
    been switched to stood still until a mate's leave landed (played: 12-22 s, 45 s with the back-off). */
 export function askOf({ nowMs, fromMs, minMs, members, enabled, end }) {

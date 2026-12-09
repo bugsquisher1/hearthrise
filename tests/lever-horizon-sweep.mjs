@@ -111,7 +111,7 @@ export const ACCEPTED = Object.freeze([
   { col: 'player_state.updated_at', side: 'apply', why: 'the row\'s stamp: the commit\'s bodies set it (updated_at = now()) and the word matches other tables\'; no decision reads it' },
   { col: 'trade_jobs.*', side: 'apply', verbs: ['hr_trade_job_start', 'hr_trade_job_end'],
     why: 'read only by the guard hr_trade_job_busy when the commit moves a hero off idle (the after-hunt plan): a hero holding a job is kept out of a new activity, after the fight' },
-  { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1190-leave-one-hero.sql made that close an exit window, not a horizon)' },
+  { col: 'hr_lb_hidden.*', side: 'apply', verbs: ['hr_gm_unban', 'hr_gm_ban'], why: 'a ranking\'s hidden flag, read when a Tower run ends (its board line), written only by a GM verb (the ban read HOLDS through its hunt stop\'s close until 1191-leave-one-hero.sql made that close an exit window, not a horizon)' },
 ]);
 
 /* THE COMMIT'S ANSWERS: functions the commit reaches that only build what it answers or announces once every member has landed. Their reads
@@ -136,7 +136,7 @@ export const ANSWERS = Object.freeze({
 const VALUE_DOORS = ['hr_apply'];
 /* the read's door, not its input: the rate gate (HUNT_READ_SQL's first term) can refuse an ask, never shape a window */
 const DOOR = ['hr_rate_gate'];
-/* hr_hunt_close_at is no horizon since 1190-leave-one-hero.sql (Tyler 2026-12-08): a Leave, a kick and a change land in a 4 to 6 s exit window,
+/* hr_hunt_close_at is no horizon since 1191-leave-one-hero.sql (Tyler 2026-12-08): a Leave, a kick and a change land in a 4 to 6 s exit window,
    so what they write is judged on its own ACCEPTED rows (S-90), never as held */
 const HORIZON = /\bhr_hunt_(?:seed_horizon|lever_at)\s*\(/;
 const REFUSAL = /'error'\s*,\s*'(?:hunt_open|party_hunting)'|\bhr_hunt_open_refusal\s*\(|\bhr_reject\s*\(\s*'hunt_open'/;

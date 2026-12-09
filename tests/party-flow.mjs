@@ -40,7 +40,7 @@
 //               and the accept
 //   PF-KICK-HUNT (#2) a kicked hunter leaves its hunt: a stale session gets leave_at (the next
 //               settle ends it, so it is out of every later split), a walking one pends at the
-//               close its own Leave lands at (1190-leave-one-hero.sql: never at once), and its
+//               close its own Leave lands at (1191-leave-one-hero.sql: never at once), and its
 //               seat goes now
 //   PF-RESTART  (#60) the real Start twice on one party instance: the second hunt plays the
 //               server's density (0: the leader's tier pick that set it left with the tiers, 1072-retire-tier-chain.sql), never
@@ -668,7 +668,7 @@ const ARMS = {
     if (err(k) !== 'ok' || k.leaving !== true || (s.leave_at === null && s.ended_at === null)) p.push('a kicked hunter keeps hunting: ' + JSON.stringify([k, s]));
     if (await partyOf(db, B)) p.push('a kicked hunter keeps its seat');
     /* A/1 is still walking in (settled_to ahead): the kick pends at the one close, exactly as its own Leave would (hr_hunt_close_at,
-       1190-leave-one-hero.sql: the exit window, never before a settled step), never at once. */
+       1191-leave-one-hero.sql: the exit window, never before a settled step), never at once. */
     const s1 = await one(db, 'select id from public.hunt_sessions where user_id = $1 and slot = 1 and ended_at is null', [A]);
     await kick(db, A, await seatOf(A, 1));
     /* ON THE HUNT CLOCK (lane/us-clock-class): hunt_sessions keeps whole milliseconds (hr_hunt_clock_ms cuts leave_at as it is
@@ -1386,7 +1386,7 @@ MUTANTS.push(
     repl: '                                       version = version + 1\n' },
   { arm: 'PF-RESTART', file: ROOMR, why: '[QA12] a room\'s Risk is written while the last ground\'s still stands',
     find: 'v_ls, new.slot), v_i.hunt_id);\n', repl: 'v_ls, new.slot), v_i.hunt_id);\n  if v_room is distinct from v_i.room_risk then update public.hunt_instances set room_risk = v_room where id = new.instance_id; end if;\n' },
-  /* the kick's body as the chain ends it: 1190-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
+  /* the kick's body as the chain ends it: 1191-leave-one-hero.sql splices it in place (its close is hr_hunt_close_at, the Leave's) */
   { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kicked hunter keeps hunting and sharing',
     find: '  if v_s.id is not null and v_s.instance_id = v_pid then\n    v_leaving := true;', repl: '  if false then\n    v_leaving := true;' },
   { arm: 'PF-KICK-HUNT', fn: 'hr_hunt_party_kick', why: 'a kick lands a walking hunter at now(), not at the close its own Leave lands at',

@@ -221,7 +221,7 @@ export async function leaveReading(db, M) {
         await db.query('delete from public.hr_rate_counters where user_id = $1', [U]);
         press = await one(db, 'select public.hr_hunt_leave(0, $1::uuid)', [idem()]);
         atPress = { ...(await readOf(db, U, h.sid)), loaded: Number(await one(db, `select qty_loaded from public.hunt_bag where session_id = $1 and item_id = 'cooked_shrimp'`, [h.sid])) };
-        /* A SAVE INSIDE THE EXIT WINDOW (1190-leave-one-hero.sql: the leave lands 4 to 6 s after the press): the tick takes a pending leave at
+        /* A SAVE INSIDE THE EXIT WINDOW (1191-leave-one-hero.sql: the leave lands 4 to 6 s after the press): the tick takes a pending leave at
            every fire and a viewed confirm saves one at once, so a settle runs 1 s after the press, before the hunt ends; it is the settle a
            top-up while leaving would come from */
         await H.settleTo(db, M, t + 1000, { clock });

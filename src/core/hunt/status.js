@@ -25,8 +25,6 @@
 //                          id and `dot` (a tick is not a blow: it is never dodged and trains no Defense), so the one hurt() owns
 //                          mitigation and landHit the `dmg` event and the kill hand-off (ST-04)
 //                  heal    (`heals`) its unit's HP, cut by heal-cut.js healTaken and never past its max: a `heal` naming the status
-//                          and its healer, the stack's source (none: its unit), or no healer (u null) once that source has left
-//                          the world, as a damage tick names no dealer (damage.js landHit)
 //                  ground  every living enemy of the holder within the row's r of the patch, in id order, one roll for all
 //                Then expired stacks go; a unit that died drops all of its stacks.
 //
@@ -207,10 +205,8 @@ function inPatch(unit, m, st, r) {
 }
 
 /* A HEAL TICK of `n` on `unit` from stack `st`: through the one heal door (heal-rules.js healIn: its cut, and the healing it receives),
-   never past its max; a `status_tick` always, a `heal` naming the status when any landed.
-   ITS HEALER (the header): a Mending laid by a hero who has since died or left keeps ticking on the ally it was laid on, and names no
-   healer (u null), never a unit gone from the world: the settle tallies each window against the heroes still in the instance (tally.js),
-   so a credit to one gone refused every later settle of that party's hunt (live, 2026-12-08: a healer's death froze its party's Tower run). */
+   never past its max; a `status_tick` always, a `heal` naming the status when any landed, and its healer: none (u null) once the source
+   has left the world, as landHit names no dealer (a dead healer's Mending froze its party's settle, live 2026-12-08) */
 function healTick(inst, sc, unit, st, n, traits) {
   const got = Math.max(0, Math.min(healIn(inst, unit, n), Math.floor(Number(unit.maxHp) || 0) - Math.floor(Number(unit.hp) || 0)));
   sc.emit(makeEvent('status_tick', sc.atMs, { t: unit.id, status: st.s, amount: got, heals: true }));

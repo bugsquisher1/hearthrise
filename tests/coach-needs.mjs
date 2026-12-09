@@ -1,0 +1,31 @@
+#!/usr/bin/env node
+// tests/coach-needs.mjs — A DOCKED TOWN COACH CARD IS NEVER BLANK (lane/coach-got-it).
+// Got it on one town card left the next one blank: the docked card's max-height was the room measured for the LAST card, its words shrank
+// to 0 px, and hud-room.js dockTownCoach measured the clamped offsetHeight, so the small room re-asserted itself every pass.
+//   CN-1 coachNeeds counts the words the text box hides (the card's natural height, not the clamp)
+//   CN-2 dockTownCoach measures with coachNeeds, never the bare offsetHeight
+//   CN-3 the docked text keeps at least one line (shell.css), so a squeezed card still shows words
+// ci-step: client-guards | Coach card needs - a docked town card is never blank
+// ci-run: node tests/coach-needs.mjs
+import { readFileSync } from 'node:fs';
+import { coachNeeds } from '../src/shell/hud.js';
+
+let bad = 0;
+const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) bad++; };
+
+/* a card clamped to 40 px: title and foot fill it, its words (60 px) are squeezed to 0 */
+const words = { scrollHeight: 60, clientHeight: 0 };
+const card = { offsetHeight: 40, querySelector: (s) => (s === ':scope > .hs-coach-text' ? words : null) };
+ok(coachNeeds(card) === 100, 'CN-1 a clamped card needs its hidden words too (100, got ' + coachNeeds(card) + ')');
+const folded = { offsetHeight: 28, querySelector: () => null };
+ok(coachNeeds(folded) === 28, 'CN-1 a folded card needs its own box');
+
+const room = readFileSync(new URL('../src/shell/hud-room.js', import.meta.url), 'utf8');
+const dock = room.slice(room.indexOf('function dockTownCoach'), room.indexOf('function hangFromRing'));
+ok(/h = coachNeeds\(card\)/.test(dock) && !/h = card\.offsetHeight/.test(dock), 'CN-2 dockTownCoach measures what the card needs');
+
+const css = readFileSync(new URL('../src/styles/shell.css', import.meta.url), 'utf8');
+const rule = css.split('\n').find((l) => l.startsWith('.is-coach-docked > .hs-launchers > .hs-pointer:not(.is-min) > .hs-coach-text'));
+ok(!!rule && /min-height: 1lh/.test(rule), 'CN-3 the docked town card keeps a line of words');
+
+process.exit(bad ? 1 : 0);

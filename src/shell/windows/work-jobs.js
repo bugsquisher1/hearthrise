@@ -14,7 +14,7 @@
 //               why it is shut (the trade Level, the band's depth record, the day used, the materials). Start sends exactly that quote.
 // Buttons are off while a press is in flight, while a job runs, and wherever the quote is a refusal; the server re-checks all of it.
 // ════════════════════════════════════════════════════════════════════════
-import { tradeJobsOf } from '../../session/trade-sections.js';
+import { tradeJobsOf, placesOf } from '../../session/trade-sections.js';
 import { serverNowOf } from '../../session/hunt-sections.js';
 import { jobListOf, askJobQuotes, pickCount, rowQuoteOf, defaultCountOf } from '../../session/job-quotes.js';
 import { goldOf, heldOf } from '../../session/item-sections.js';
@@ -27,7 +27,7 @@ import { text, cls, prop, attr, style, rows, element } from '../../render/paint.
 import { patchParts, placesParts } from '../goto.js';
 import { fitWords } from '../hunt-list.js';
 import { withNeed } from '../gear-gate.js';
-import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround } from '../job-words.js';
+import { shutWords, shortOf, feeShort, startJobBlock, shortfallWords, nothingMadeWords, bandGround, tookWords, backWords } from '../job-words.js';
 import { whole, gold, hoursWords, listWords } from '../../render/format.js';
 import { escapeHtml as esc } from '../../utils/dom.js';
 import { itemName, itemNameFor, itemIconHtml } from '../widgets/bits.js';
@@ -261,6 +261,30 @@ export function jobLineOf(job, now) {
   return { words: t('work.job_finishing', { name: job.name }), collect: false, why: t('work.job_wait_server') };
 }
 
+/** THE LAST JOB'S LINE: what it made, its XP, why it made fewer, then what it took and handed back by place (1190); '' while a job runs.
+    Every number the server's result. Pure. */
+export function lastLineOf(job, last, rows) {
+  const made = last ? [whole(last.plain + last.fine + last.master)] : [];
+  if (last && last.fine) made.push(t('work.job_last_fine', { n: whole(last.fine) }));
+  if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
+  const short = shortfallWords(last);
+  const lastRecipe = last ? rows.find((r) => r.id === last.recipe) : null;
+  const line = job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
+    name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
+    xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : '');
+  return job || !last ? line : [line, tookWords(last.took), backWords(last.back)].filter(Boolean).join(' · ');
+}
+
+/** The start's done: its answer's own `job.took` held as words (sc.took) beside "Job started". */
+export function startedSaid(sc, ans) {
+  const job = ans && ans.body && typeof ans.body === 'object' ? ans.body.job : null;
+  sc.took = tookWords(placesOf(job && typeof job === 'object' ? job.took : null));
+  return t('work.job_started');
+}
+
+/** The window's answer line: "Job started · Used 146 Raw Shrimp from Storage" while Job started stands, else the answer. Pure. */
+export const answerLine = (sc) => (sc.msg === t('work.job_started') && sc.took ? sc.msg + ' · ' + sc.took : sc.msg);
+
 /* Why the list has no say now: the server's refusal in the trades' words (a Game Master's account, not open yet), or that it is asked again. */
 const offWords = (why) => (why === 'rate_limited' ? t('work.jobs_fast') : why === 'lost' ? t('work.jobs_lost') : refusalWords(why, 'trade_job'));
 /* the list's own why while its last read was refused or lost (every Start off), else '' */
@@ -370,14 +394,9 @@ export function patchJobsPane(root, ctx, sc) {
   countDone(cs, last, list.rows);
   /* ...and Collect's and Stop's own answer is the job's result line: once it is up, theirs goes (QA pass 11: "Stopped" stood 30 s beside "Last job: Cook Shrimp stopped") */
   if (last && last.id === sc.ended && [t('work.job_collected'), t('work.job_stopped')].includes(sc.msg)) sc.msg = '';
-  const made = last ? [whole(last.plain + last.fine + last.master)] : [];
-  if (last && last.fine) made.push(t('work.job_last_fine', { n: whole(last.fine) }));
-  if (last && last.master) made.push(t('work.job_last_master', { n: whole(last.master) }));
-  const short = shortfallWords(last);
-  const lastRecipe = last ? list.rows.find((r) => r.id === last.recipe) : null;
-  text(pane.querySelector('.hw-jobs-last'), job ? '' : !last ? t('work.job_none') : nothingMadeWords(last) || t('work.job_last', { made: made.join(', '),
-    name: last.face ? itemNameFor(last.face, last.plain + last.fine + last.master) : last.name,
-    xp: whole(last.xp), trade: lastRecipe ? tradeName(lastRecipe.trade) : '' }) + (short ? ' · ' + short : ''));
+  const lastEl = pane.querySelector('.hw-jobs-last'), lastLine = lastLineOf(job, last, list.rows);
+  text(lastEl, lastLine);
+  attr(lastEl, 'title', lastLine || null);
   /* WHAT THE HERO CAN START, FIRST (the bench's old Can make order; played on a local world: a new hero's list opened on five shut
      imbuements and its Cook Shrimp sat below the fold): the jobs the server quotes open, then the shut ones, each by the Level that
      opens it, the server's order kept between equals. Display order only: every row and number is the server's. */
@@ -448,7 +467,7 @@ function startRow(ctx, id, sc, repaint) {
   const r = w ? startRowOf(cs, w) : null;
   const v = { purse: goldOf(cs), job: s && s.job, off: list.off, why: startJobBlock(cs), offWhy: listWhyOf(list) };
   if (!r || !startable(r, v)) { if (sc.msg === t('work.job_starting')) sc.msg = ''; if (!(r && sayOff(sc, repaint, offWhyOf(v, saidOf(cs, r, v))))) repaint(); return; }
-  runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), () => t('work.job_started'), cs);
+  runIntent(sc, repaint, () => startTradeJob(ctx.account, cs, r.id, r.quote.count, r.quote.fee), t('work.job_starting'), (a) => startedSaid(sc, a), cs);
 }
 
 /** A START PRESSED OVER A COUNT NOT YET IN (QA pass 16 B, played: the first Start after typing a count only committed the number). The press

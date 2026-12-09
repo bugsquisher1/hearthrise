@@ -12,6 +12,7 @@
 //   shutWords(cs, r)         why a Jobs row is shut, in the server's own numbers; shortOf the material it lacks, with where to get it
 //   jobRefusal(r, cs)        a refused press's words, or null (the shared table then says it)
 //   shortfallWords(r)        why a settled job made fewer than its count, from the server's result: '2 failed', '2 not started', or ''
+//   tookWords / backWords    what a job took, and handed back, by place
 // Pure: reads the sections and the rows; decides and sends nothing.
 // ════════════════════════════════════════════════════════════════════════
 import { openJobOf } from '../session/trade-sections.js';
@@ -21,7 +22,7 @@ import { partyMembershipOf } from '../session/party-sections.js';
 import { TRADES } from '../data/trades.js';
 import { DANGER_GROUNDS, GEAR_STEPS } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
-import { whole, gold, hoursWords } from '../render/format.js';
+import { whole, gold, hoursWords, listWords } from '../render/format.js';
 import { t } from '../render/player-text.js';
 import { itemName, itemNameFor } from './widgets/bits.js';
 import { wherePlaces } from './item-lore.js';
@@ -42,6 +43,31 @@ export function shortfallWords(r) {
   const failed = Math.max(0, n(r.attempts) - made), unstarted = n(r.refunded);
   return [failed ? t('work.job_failed', { n: whole(failed) }) : '', unstarted ? t('work.job_unstarted', { n: whole(unstarted) }) : '']
     .filter(Boolean).join(' · ');
+}
+
+const pos =(v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+
+/** WHAT A JOB TOOK, AND FROM WHERE (1192-job-took-from.sql): the server's take by place (placesOf), "Used 146 Raw Shrimp from Storage";
+    '' when it took nothing or the server did not say. Pure. */
+export function tookWords(took) {
+  if (!took) return '';
+  const bag = took.bag || {}, sto = took.storage || {};
+  const parts = [...new Set([...Object.keys(bag), ...Object.keys(sto)])].sort().flatMap((id) => {
+    const b = pos(bag[id]), s = pos(sto[id]), n = b + s;
+    if (!n) return [];
+    const item = itemNameFor(id, n);
+    return [b && s ? t('work.job_used_split', { n: whole(n), item, bag: whole(b), storage: whole(s) })
+      : t('work.job_used_from', { n: whole(n), item, from: t(b ? 'work.job_from_bag' : 'work.job_from_storage') })];
+  });
+  return parts.length ? t('work.job_used', { list: listWords(parts, parts.length) }) : '';
+}
+
+/** WHAT A SETTLE HANDED BACK, AND WHERE (1192): a stop's sets go back to Storage whatever place they came from, "146 Raw Shrimp back in
+    Storage"; '' for none. Pure. */
+export function backWords(back) {
+  const m = (back && back.storage) || {};
+  const parts = Object.keys(m).sort().filter((id) => pos(m[id])).map((id) => t('work.job_back_item', { n: whole(m[id]), item: itemNameFor(id, m[id]) }));
+  return parts.length ? t('work.job_back', { list: listWords(parts, parts.length) }) : '';
 }
 
 /** A job stopped before it worked a single set (play gate 0e9ad42 F6: "Last job: 0 Turnip · +0 Farming XP · 143 not started"): its name and

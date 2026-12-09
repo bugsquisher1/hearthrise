@@ -1,0 +1,3 @@
+{
+  "note": "STAGED, NOT APPLIED (lane/work-storage-supplies, backend-architect, 2026-12-08). A town job's result says what it took and from where: hr_trade_job_close's result (trade_jobs.result, the Collect and Stop answer, the sweep's settle, hr_trade_job_quotes' last) gains took {bag, storage} (the job row's own take, hr_materials_take's from) and back {storage} (the sets a stop or a yield handed back, as the settle credited them). Nothing moves: two keys on a result. ON THE EA SECURITY LIST: docs/design/redesign/13-security-list.md S-90 (a changed body of an inventory credit). EDGE: none. CLIENT: the Work window says the start's take (its answer's job.took) and the last job's took and back."
+}

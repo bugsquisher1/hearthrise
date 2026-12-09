@@ -120,6 +120,14 @@ export const WORK_TEXT = Object.freeze({
   /* why a job made fewer than its count (src/shell/job-words.js shortfallWords): a miss lost its set, a set never started came back with its fee */
   job_failed: '{n} failed',
   job_unstarted: '{n} not started',
+  /* what a job took and from where (src/shell/job-words.js tookWords, backWords) */
+  job_used: 'Used {list}',
+  job_used_from: '{n} {item} from {from}',
+  job_used_split: '{n} {item} ({bag} from the bag, {storage} from Storage)',
+  job_from_bag: 'the bag',
+  job_from_storage: 'Storage',
+  job_back: '{list} back in Storage',
+  job_back_item: '{n} {item}',
   job_starting: 'Starting…',
   job_started: 'Job started',
   job_collecting: 'Collecting…',

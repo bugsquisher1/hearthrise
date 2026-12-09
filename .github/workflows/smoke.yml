@@ -2279,6 +2279,8 @@ jobs:
   # 2026-11-18 (lane/ci-speed): timeout 40 -> 48: the full sweep measured 23.7 min, x2.
   # 2026-12-05 (lane/full-sweep-budget): + Work blocks from db-replay-17 (263 s there; here it builds the chain cold, ~3 min).
   # The full sweep: 7.8 (its slowest of 47475933443, 47485177151, 47486391292) + 3.0 + 4.4 = 15.2 min; x2 = 31, under 48.
+  # 2026-12-08 (lane/work-storage-supplies): + Job took from (local: plain 4 s, --mutate 22 s on a warm chain; booked at 1.5 min for
+  # a runner): 16.7 min; x2 = 34, under 48.
   in-page-8:
     runs-on: ubuntu-latest
     needs: release-proven
@@ -2314,6 +2316,12 @@ jobs:
           retention-days: 7
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/job-took-from.mjs
+      - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/job-took-from.mjs
+          node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
       # tests/work-blocks.mjs
       - name: Work blocks - four town-work blocks at x1.5 and the fifth refused, the standing rule buys without a press on both doors, the offer once
         if: ${{ !cancelled() }}

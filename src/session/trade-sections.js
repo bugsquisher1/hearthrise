@@ -65,6 +65,14 @@ export function tradeJobsOf(cs) {
   return { trades, job: jobOf(s.job) };
 }
 
+/** A job's goods by place (1192-job-took-from.sql): the server's { bag: { item: n }, storage: { item: n } }, a start's `took` or a settle's
+    `back`; null when it sent none. */
+export function placesOf(o) {
+  if (!isObj(o)) return null;
+  const side = (m) => { const out = {}; if (isObj(m)) for (const [k, v] of Object.entries(m)) if (id(k) && count(v)) out[k] = v; return out; };
+  return { bag: side(o.bag), storage: side(o.storage) };
+}
+
 /** The job this hero works now, or null (the server's `trade_jobs.job`). */
 export function openJobOf(cs) {
   const s = tradeJobsOf(cs);

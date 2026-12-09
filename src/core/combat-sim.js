@@ -153,7 +153,6 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    raise-only inside a hunt (a Level is never lost in one: a death ends it).
    `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
-/* (every boundary field is written by name: tests/hunt-core/fast-units.mjs) */
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
@@ -166,9 +165,8 @@ function syncUnit(u, m, roles, atMs) {
   u.gearPm = Number.isInteger(snap.gearPm) ? snap.gearPm : 0;
   /* THE SKILL PART (the same power step, lane/foundations-block), the same: never persisted. */
   u.skillGapPm = Number.isInteger(snap.skillGapPm) ? snap.skillGapPm : 0;
-  /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted. */
-  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp');
-  u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
+  /* THE AMOUNT PIPELINE'S READS (src/core/hunt/amount.js, on the Danger scale only), the same: never persisted; by name, as every field here (tests/hunt-core/fast-units.mjs). */
+  u.armorGearPm = pipeOf(snap, 'armorGearPm'); u.wardPm = pipeOf(snap, 'wardPm'); u.blowBp = pipeOf(snap, 'blowBp'); u.critPm = pipeOf(snap, 'critPm'); u.buffDmgPm = pipeOf(snap, 'buffDmgPm');
   /* THE STEADY CUT (a cape's steadyPm and a steady meal: mitigation.js steadyPmOf), the same: never persisted, absent with none (damage.js hurt). */
   if (snap.armorPm) u.armorPm = snap.armorPm; else if (u.armorPm) delete u.armorPm;
   /* CRAFTED JEWELRY'S PERKS, the same: never persisted, absent on a hero that wears none (damage.js roll, abilities.js fire). */
@@ -333,8 +331,6 @@ export function simulateHuntInstance(inst, ctx) {
   /* THE SESSION MODE (src/data/session-modes.js; Tyler 2026-11-14): the instance's, frozen by the server when it started and read
      back by the edge (hunt_instances.session_mode); absent, the default. A death is priced at its share, the same for every member. */
   const deathShare = modeDeathShare(ctx.sessionMode);
-  /* the Trait and Signature rolls' tables, read once a span (traitSwing, signatureSwing) */
-  const traitTables = new Map(); const sigTables = new Map();
   /* WHAT A KILL PAYS (session-modes.js sessionPayOf; lane/c-tower-climb): the instance's mode, the same for every member. Its XP share rides
      every swing to the split (xp-share.js) and the rewards (hunt-rewards.js), with what it pays at all; a full hunt hands neither, so every
      hunt plays exactly as it did. */
@@ -372,7 +368,7 @@ export function simulateHuntInstance(inst, ctx) {
   const startMs = atMs;
   const out = new Map(members.map((m) => [m.key, { ticks: 0, kills: 0, deaths: 0, deathLog: [],
     xpLost: {}, events: [], killsBefore: m.hs.tally.kills, unitEver: m.unitId, floors: [] }]));
-  const track = []; const worldEvents = [];
+  const track = []; const worldEvents = []; const traitTables = new Map(); const sigTables = new Map();   /* (the drop rolls' tables, read once a span) */
   /* Every unit's kind as it was seen (a corpse is cleared after corpseMs): the analyzer's 'taken by monster'. */
   const kinds = {};
   /* THE PLAYBACK'S UNIT BOOK (visual only, never value): each unit (monster or hero) seen this window as

@@ -98,7 +98,9 @@
 //  This replays the chain, seeds aged ledger rows, runs hr_ledger_prune the way cron
 //  does and asserts every currency is conserved to the unit (gold, xp in AND out, qty,
 //  gems), the prune is idempotent, no per-day ceiling moves, and takes a census of every
-//  function that reads a LIFETIME fact out of a 90-day table. --mutate plants five defects.
+//  function that reads a LIFETIME fact out of a 90-day table. It also replays 1006 (the prune every
+//  5 minutes) behind skewed ledger statistics: its batch-plan check must read the key, not the
+//  statistics (arm 6, prunePlan). --mutate plants seven defects.
 // ════════════════════════════════════════════════════════════════════════
 
 import { bootReplay } from './schema-replay.mjs';
@@ -512,6 +514,38 @@ async function check(db) {
   return problems;
 }
 
+/* (6) THE PRUNE'S BATCH PLAN READS THE KEY, NOT THE STATISTICS (lane/prune-plan-check, 2026-12-09).
+   1006-ledger-prune-uncap.sql's §4(c) explains the prune's batch and requires the ordered range of player_ledger_pkey
+   (at, id) with no Sort. With only sequential and bitmap scans off it read the planner's CHOICE: GitHub run 48240952917
+   (pg17, the chain build under hunt-carry-race) refused the file because autovacuum had analyzed player_ledger mid-replay
+   and player_ledger_user_idx + Sort costed under the key; the next build in the same job took the key. PGlite runs no
+   autovacuum, so it never saw it. This arm replays 1006 behind statistics skewed the same way (rows whose `at` is
+   uncorrelated with the heap, one hero's rows clustered, analyzed; on them the old check planned user_idx + Sort) and
+   requires the file to apply. Its mutants turn the Sort back on, and give the key an order the batch cannot use. */
+const PRUNE_PLAN = '1006-ledger-prune-uncap.sql';
+const SKEWED_LEDGER_STATS = `insert into public.player_ledger (user_id, slot, kind, intent, at)
+  select case when g % 7 = 0 then md5('prune-plan-' || g)::uuid else '${U1}'::uuid end, 0, 'combat', 'accrue',
+         now() - make_interval(days => (g * 37) % 400)
+    from generate_series(1, 200) g;
+analyze public.player_ledger;`;
+
+async function prunePlan(patches) {
+  let db;
+  try {
+    ({ db } = await bootReplay({ upTo: PRUNE_PLAN, seedBefore: new Map([[PRUNE_PLAN, SKEWED_LEDGER_STATS]]), patches }));
+  } catch (e) {
+    if (e.harness || !e.replay) throw e;
+    const f = (e.failures || []).find((x) => x.file === PRUNE_PLAN);
+    if (!f) throw e;
+    return [`PRUNE PLAN REFUSED: ${PRUNE_PLAN} did not apply behind skewed player_ledger statistics: ${f.error}\n`
+      + "      Its §4(c) must leave the planner one path without a disabled step, the key's ordered range, so the plan\n"
+      + "      it reads is the schema, not autovacuum's timing. A refusal here is a check that reads the statistics or a\n"
+      + "      key that cannot serve the batch's `order by at, id`."];
+  }
+  await db.close();
+  return [];
+}
+
 /**
  * Short-circuits §3 of the migration so its executing self-check cannot be the
  * thing that catches a planted defect. `HR918_ROLLBACK_OK` is the sentinel §3
@@ -583,6 +617,28 @@ const MUTATIONS = {
       '   where user_id = p_user\n     and slot    = p_slot;',
     ]]]],
   },
+  // (6): planted in 1006 and judged by its own §4(c) behind the skewed statistics (prunePlan), the property this arm owns.
+  prune_plan_sort_left_on: {
+    what: "1006's §4(c) leaves the Sort on, so on statistics autovacuum can leave behind the planner costs "
+      + 'player_ledger_user_idx + Sort under the key and the check refuses a correct file (run 48240952917)',
+    arm: 'prune-plan',
+    match: /^PRUNE PLAN REFUSED: .*VERIFY\(c\)/,
+    patches: [[PRUNE_PLAN, [[
+      "    perform set_config('enable_sort', 'off', true);",
+      "    perform set_config('enable_sort', 'on', true);",
+    ]]]],
+  },
+  prune_plan_key_reordered: {
+    what: "the primary key becomes (id, at), so no index serves the prune's `order by at, id`: every 5-minute run "
+      + 'would sort every due row of the busiest table. The deterministic check must still refuse it',
+    arm: 'prune-plan',
+    match: /^PRUNE PLAN REFUSED: .*VERIFY\(c\)/,
+    patches: [[PRUNE_PLAN, [[
+      'update hr_ops.capacity_config set ledger_prune_rows_day = 5760000 where id;',
+      'update hr_ops.capacity_config set ledger_prune_rows_day = 5760000 where id;\n'
+      + 'alter table public.player_ledger drop constraint player_ledger_pkey, add constraint player_ledger_pkey primary key (id, at);',
+    ]]]],
+  },
 };
 
 async function main() {
@@ -591,8 +647,11 @@ async function main() {
     for (const [name, mut] of Object.entries(MUTATIONS)) {
       let problems;
       try {
-        const { db } = await bootReplay({ patches: new Map(mut.patches), upTo: LIFETIME_FACTS });
-        problems = await check(db);
+        if (mut.arm === 'prune-plan') problems = await prunePlan(new Map(mut.patches));
+        else {
+          const { db } = await bootReplay({ patches: new Map(mut.patches), upTo: LIFETIME_FACTS });
+          problems = await check(db);
+        }
       } catch (e) {
         if (e.harness) { console.error(`HARNESS  ${name}: ${e.message}`); process.exit(2); }
         // A defect that makes the CHAIN throw proves nothing about this guard.
@@ -621,7 +680,7 @@ async function main() {
   }
 
   const { db } = await bootReplay({});
-  const problems = await check(db);
+  const problems = [...await check(db), ...await prunePlan()];
   if (problems.length) {
     console.error('\nLEDGER PRUNE FAILED — the 90-day retention does not hold.\n');
     for (const p of problems) console.error(`  · ${p}`);
@@ -635,6 +694,7 @@ async function main() {
     + `${left} live row(s) untouched, second run a no-op, `
     + `${Object.keys(await dayCeilings(db)).length} per-day ceiling(s) unmoved.`);
   console.log(`  conserved columns: ${Object.keys(ROLLUP_SUMS).join(', ')}`);
+  console.log(`  batch plan: ${PRUNE_PLAN} §4(c) applies behind skewed player_ledger statistics (the key's ordered range)`);
   const census = await lifetimeReaderCensus(db);
   const total = Object.values(census).reduce((a, s) => a + s.length, 0);
   console.log(`  lifetime-reader census: ${total} unbounded read site(s) of player_ledger in `

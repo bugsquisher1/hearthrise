@@ -7279,9 +7279,8 @@ const DB_MUTANTS = [
     find: "'hold_seat', (select public.hr_party_hold_played(p, v_i.settled_to) from public.hunt_parties p", replace: "'hold_seat', (select p.hold_seat from public.hunt_parties p" },
   { arm: 'FLUSH-HORIZON', name: '[lever-gates] a hold pick mid-hunt is written to play at once', fn: 'public.hr_party_hold_put(uuid,integer)',
     find: '  if v_until is null then\n', replace: '  if true then\n' },
-  { arm: 'FLUSH-HORIZON', name: '[settle-flush] the live horizon is the saved clock\'s alone (a leave under the flush)', fn: 'public.hr_hunt_live_horizon_at(timestamp with time zone)',
-    find: 'greatest(now() + make_interval(secs => 2000 / 1000.0), p_settled_to) + make_interval(secs => 32000 / 1000.0)',
-    replace: 'greatest(now(), p_settled_to + make_interval(secs => 32000 / 1000.0))' },
+  /* (retired with hr_hunt_live_horizon_at, 1190-leave-one-hero.sql: "the live horizon is the saved clock's alone (a leave under the flush)";
+     a Leave lands in its exit window, LEAVE-VIEWED / LEAVE-CLOSED and their [leave in 5 s] mutants) */
   { arm: 'NO-DODGE', name: 'a leave closes the hunt at once again (the foreseen death is dodged)', fn: 'public.hr_hunt_leave_pending(uuid,integer)', /* gm-tools moved the pending leave into this helper */
     /* 2027-05-20-yard-stop.sql restated it: leave_at is hr_hunt_close_at (a hunt's horizon, a training session's press) */
     find: '    update public.hunt_sessions set leave_at = public.hr_hunt_close_at(v_s.id), version = version + 1 where id = v_s.id;',

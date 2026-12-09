@@ -1116,6 +1116,23 @@ async function regearPartyArm(db, M) {
     const after = await openOf(db, A);
     if (await endsOf(db, A) !== ended || after.length !== 4 || after.some((o) => o.instance_id !== party)) bad.push(`${what}: the next settle left ${JSON.stringify(after.map((o) => o.slot))} (ends ${await endsOf(db, A)})`);
   });
+  /* THE COMPANY A NAMED HERO'S OWN END BROUGHT HOME: hero 1 runs dry of stamina inside its Leave's exit window, so under All come home
+     (unsaid) the rest come home `party_member_left` for it; the press sends back the two it named and the two it brought home (hero 1
+     rested the page's wait), never the two it named alone */
+  await H.inTx(db, async () => {
+    const what = 'CO-REGEAR-PARTY stamina';
+    const party = await companyOut(db, M, 300);
+    await db.query(`update public.player_state ps set stamina_ms = 1000, stamina_at = h.settled_to from public.hunt_sessions h
+                     where ps.user_id = $1 and ps.slot = 1 and h.user_id = ps.user_id and h.slot = ps.slot and h.ended_at is null`, [A]);
+    const { list, account } = await clientOf(db, A, [0, 1, 2, 3]);
+    const r = await I.regear(account, list[1], [1, 2], { tries: 5, pause: async () => { await shift(db, 60); await settleNow(db, M); } });
+    const ends = (await q(db, 'select slot, end_reason from public.hunt_sessions where user_id = $1 and ended_at is not null order by slot', [A])).map((e) => e.slot + ':' + e.end_reason).join(' ');
+    if (ends !== '0:party_member_left 1:stamina 2:party_member_left 3:party_member_left') { bad.push(`${what} HARNESS: hero 1's stamina end ended ${ends}`); return; }
+    const open = await openOf(db, A);
+    if (!r || r.ok !== true || r.plan.went !== 4 || open.map((o) => o.slot).join() !== '0,1,2,3' || open.some((o) => o.instance_id !== party)) {
+      bad.push(`${what}: the press answered ${JSON.stringify(r && (r.plan ? statesOf(r.plan) + ' went ' + r.plan.went : r))}, open ${JSON.stringify(open.map((o) => o.slot))}, want all four back in`);
+    }
+  });
   return bad;
 }
 
@@ -1482,6 +1499,14 @@ async function homeArm(db, M) {
     const p = await plan(db, A);
     if (statesOf(p) !== '0:busy 1:busy 2:parked/left 3:busy') bad.push(`CO-HOME a member's Leave alone: the plan reads ${statesOf(p)}`);
   });
+  /* ...and the company home together at a member's Leave instant (homeTogether): all four, the member too */
+  await scene(async () => {
+    const party = await companyOut(db, M);
+    await homeTogether(db, A, 2);
+    if (await endsOf(db, A) !== oneEnd(['party_member_left', 'party_member_left', 'left', 'party_member_left'])) { bad.push(`CO-HOME HARNESS: home together at a member's leave ended ${await endsOf(db, A)}`); return; }
+    await shift(db, 3600);
+    await pressed("home together at a member's leave", party);
+  });
   /* (c) STAMINA: the leader's ran out, the rest came home with her; rested an hour, all four */
   await scene(async () => {
     const party = await companyOut(db, M, 300);
@@ -1838,7 +1863,7 @@ const MUTANTS = [
   { name: 'the visiting press goes back in undressed', arm: 'regear', want: /^CO-REGEAR (hero 0 went back|the page sent)/, src: ['src/session/carry-on-intents.js',
     '  return carryOn(account, cs, read.plan.gold, goers, [], scope);', '  return carryOn(account, cs, read.plan.gold, goers, [], null);'] },
   /* QA pass 16 B: the company its leave brought home stood in town */
-  { name: 'the visiting press sends back only the heroes it named', arm: 'regearparty', want: /^CO-REGEAR-PARTY (unsaid|all_home): (the press answered|after the press|the Start named)/, src: ['src/session/carry-on-intents.js',
+  { name: 'the visiting press sends back only the heroes it named', arm: 'regearparty', want: /^CO-REGEAR-PARTY stamina: /, src: ['src/session/carry-on-intents.js',
     '  const goers = scopeOf(scope.concat(home));', '  const goers = scope;'] },
   { name: 'the plan ground is not kept', arm: 'controls', want: /^CO-CONTROLS the plan ground/, fn: 'public.hr_hero_plan_set(integer,text,uuid)',
     find: '  insert into public.hero_plans as hp (user_id, slot, hunt_id, updated_at) values (v_uid, p_slot, p_hunt, now())\n    on conflict (user_id, slot) do update set hunt_id = excluded.hunt_id, updated_at = now();\n',
@@ -1882,13 +1907,13 @@ const MUTANTS = [
   { name: 'Enter with party packs nothing for its seats', arm: 'carry', want: /^CO-CARRY closed\/start: Bryn/, fn: 'public.hr_hunt_party_start(integer,text,uuid)',
     find: 'v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, public.hr_hunt_saved_bag(v_m.user_id, v_m.slot),',
     replace: "v_r := public.hr_hunt_enter_for(v_m.user_id, v_m.slot, p_hunt, '[]'::jsonb," },
-  { name: 'the old plan: every Leave parks its hero (the QA bug)', arm: 'home', want: /^CO-HOME leave after/, fn: FN.plan,
+  { name: 'the old plan: every Leave parks its hero (the QA bug)', arm: 'home', want: /^CO-HOME home together after/, fn: FN.plan,
     find: '\n       and not public.hr_carry_on_home_with(p_uid, v_st.slot, v_s.id) then', replace: ' then' },
-  { name: 'the leader is left out of the company its Leave brought home', arm: 'home', want: /^CO-HOME leave after/, fn: FN.with,
+  { name: 'the leader is left out of the company its Leave brought home', arm: 'home', want: /^CO-HOME home together after/, fn: FN.with,
     find: "if not found or v_s.end_reason is distinct from 'left'", replace: "if not found or exists (select 1 from public.hunt_parties lp where lp.id = v_s.instance_id and lp.leader_user = p_uid and lp.leader_slot = p_slot) or v_s.end_reason is distinct from 'left'" },
-  { name: 'only a leader\'s Leave is the company\'s', arm: 'home', want: /^CO-HOME a member's leave/, fn: FN.with,
+  { name: 'only a leader\'s Leave is the company\'s', arm: 'home', want: /^CO-HOME home together at a member's leave/, fn: FN.with,
     find: "if not found or v_s.end_reason is distinct from 'left'", replace: "if not found or not exists (select 1 from public.hunt_parties lp where lp.id = v_s.instance_id and lp.leader_user = p_uid and lp.leader_slot = p_slot) or v_s.end_reason is distinct from 'left'" },
-  { name: 'the press sends a subset (a planned leaver skipped)', arm: 'home', want: /^CO-HOME leave after .*the press sent/, fn: FN.press,
+  { name: 'the press sends a subset (a planned leaver skipped)', arm: 'home', want: /^CO-HOME home together after .*the press sent/, fn: FN.press,
     find: "if v_h->>'state' is distinct from 'go' then v_out", replace: "if v_h->>'state' is distinct from 'go' or v_h->>'ended' = 'left' then v_out" },
   { name: 'a Leave of one hero alone is the company\'s', arm: 'home', want: /^CO-HOME a lone stop: the plan/, fn: FN.with,
     find: 'and x.ended_at = v_s.ended_at', replace: 'and x.ended_at is not null' },

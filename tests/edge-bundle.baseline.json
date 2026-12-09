@@ -993,6 +993,11 @@
         "bytes": 3754897,
         "on": "2026-12-09",
         "why": "set/v0.3.7: tick-cost lane (fast unit shapes, +3.2 KB) on top of the leave lane"
+      },
+      {
+        "bytes": 3756057,
+        "on": "2026-12-09",
+        "why": "set/v0.3.7: tally-never-freezes guard (+1.2 KB) on the set"
       }
     ]
   }

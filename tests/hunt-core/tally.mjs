@@ -120,6 +120,58 @@ const cases = {
     if (t.party.healed.total !== 3 || !t.heroes[1] || t.heroes[1].healed.total !== 3) return 'healing credited ' + JSON.stringify(t.party.healed) + ', not hero 1\'s 3 alone';
     try { M.tally.tallyEvents([ev('heal', 1, { u: 7, t: 1, amount: 3, ability: 'mending' })], ROSTER); return 'a heal credited to unit 7, no hero, was accepted'; } catch { return null; }
   },
+  /* A TALLY FAULT NEVER STOPS THE SETTLE (live 2026-12-08: a party hunt stood still 8 h, nobody able to leave, because this tally threw on
+     every tick; a-heal-with-no-healer is that cause, this is the class). The tally is display only (the analyzer and the hunt report). On a
+     copy whose tallyEvents always throws, the real settle (hr-accrue accrue-hunt.js, the one every hunt runs, viewed or not) lands every
+     window, and every value it proposes (XP, drops, gold, stamina, supplies, the death row and its price, the world) is the tree's to the
+     byte. Each member's analyzer is left out and counted on `faults`, logged as one line a window with no player in it (hunt-settle.js
+     noteFaults). A party that kills and a lone hero who dies, both. With displayOnly's catch taken out the same copy throws (the guard is
+     what holds), and a throw in a value the settle proposes still refuses the window (the guard is display only). */
+  'a-tally-fault-never-stops-the-settle': async () => {
+    const { loadPlay, PLAY_TREES } = await import(pathToFileURL(join(ROOT, 'tests/hunt-core/fixtures/play-ground.mjs')).href);
+    const { noteFaults, SETTLE_FAULT_TAG } = await import(pathToFileURL(join(ROOT, 'supabase/functions/hr-accrue/hunt-settle.js')).href);
+    const HUNTS = [['mosslight_glade', [20, 20], ['tank', 'healer']], ['coppercap_warrens', [1], ['tank']]];
+    const playOn = async (root) => {
+      const P = await loadPlay(root);
+      return HUNTS.map(([hunt, L, roles]) => {
+        const wins = [];
+        P.run(hunt, L, roles, { spanMs: 6 * 60000, windowMs: 120000, dropEnded: true, onWindow: (out) => {
+          const { faults, members, ...rest } = out;
+          wins.push({ out, faults: faults || [], value: JSON.stringify({ ...rest, members: members.map(({ analyzer, ...m }) => m) }) });
+        } });
+        return wins;
+      });
+    };
+    const on = async (edits) => { const p = plant(edits, PLAY_TREES); try { return await playOn(p.root); } finally { p.done(); } };
+    const real = await playOn(ROOT);
+    const seen = real.flat().flatMap((w) => w.out.members);
+    const sum = (f) => seen.reduce((a, m) => a + f(m), 0);
+    if (real.flat().some((w) => w.faults.length) || seen.some((m) => !m.analyzer)) return 'CONTROL: the tree\'s settle faulted or proposed no analyzer';
+    if (!(sum((m) => m.delta.journal.meta.kills) > 0 && sum((m) => Object.keys(m.delta.items || {}).length) > 0 && sum((m) => m.delta.level_xp || 0) > 0)) return 'CONTROL: no kills, drops or Level XP';
+    if (!seen.some((m) => m.delta.deaths && Object.keys(m.hunt.death_xp[0] || {}).length && m.hunt.ended && m.hunt.ended.reason === 'died')) return 'CONTROL: nobody died with a price';
+    if (!seen.some((m) => m.hunt.stamina < 12 * 3600000)) return 'CONTROL: no stamina was spent';
+    const THROWS = ['src/core/hunt/tally.js', 'export function tallyEvents(events, roster = null) {\n', "export function tallyEvents(events, roster = null) {\n  throw new Error('tally: a forced fault');\n"];
+    const hurt = await on([THROWS]);
+    for (const [i, runs] of hurt.entries()) {
+      if (runs.length !== real[i].length) return HUNTS[i][0] + ': ' + runs.length + ' windows landed, the tree\'s ' + real[i].length;
+      for (const [j, w] of runs.entries()) {
+        const at = HUNTS[i][0] + ' window ' + j + ': ';
+        if (w.value !== real[i][j].value) return at + 'a value the settle proposes moved when the tally threw';
+        if (w.out.members.some((m) => m.analyzer !== null)) return at + 'an analyzer was proposed off a tally that threw';
+        const heroes = w.out.members.filter((m) => Number.isInteger(m.summary.unitIdEver)).length;
+        if (w.faults.length !== heroes || w.faults.some((f) => f.part !== 'analyzer' || !/forced fault/.test(f.why))) return at + 'the faults read ' + JSON.stringify(w.faults);
+      }
+    }
+    const lines = [], w0 = hurt[0][0];
+    noteFaults({ id: 'i-0', hunt: HUNTS[0][0] }, w0.faults, (l) => lines.push(l));
+    const said = lines.length === 1 && lines[0].startsWith(SETTLE_FAULT_TAG + ' ') ? JSON.parse(lines[0].slice(SETTLE_FAULT_TAG.length + 1)) : null;
+    if (!said || said.instance !== 'i-0' || said.parts.analyzer !== 2 || !/forced fault/.test(said.why)) return 'the window\'s faults were logged as ' + JSON.stringify(lines);
+    if (w0.out.members.some((m) => lines[0].includes(m.key) || lines[0].includes(String(m.user)))) return 'the fault line names a player: ' + lines[0];
+    const BARE = ['supabase/functions/hr-accrue/accrue-hunt.js', '  try { return build(); } catch (e) { faults.push({ key, part, why: String((e && e.message) || e).slice(0, 160) }); return null; }', '  return build();'];
+    try { await on([THROWS, BARE]); return 'with displayOnly\'s catch taken out the settle still landed: the case proves nothing'; } catch (e) { if (!/forced fault/.test(e.message)) return 'the bare settle threw for another reason: ' + e.message; }
+    const VALUE = ['supabase/functions/hr-accrue/accrue-hunt.js', '  const goldDelta = Math.floor(state.gold || 0);\n', "  const goldDelta = Math.floor(state.gold || 0);\n  throw new Error('settle: a forced value fault');\n"];
+    try { await on([VALUE]); return 'a throw in a value the settle proposes was swallowed'; } catch (e) { return /forced value fault/.test(e.message) ? null : 'the value fault threw for another reason: ' + e.message; }
+  },
   /* The accumulator: windows folded one by one equal the whole session at once. */
   'windows-fold-to-the-session': (M) => {
     const whole = M.tally.tallyEvents(WINDOW, ROSTER).party;

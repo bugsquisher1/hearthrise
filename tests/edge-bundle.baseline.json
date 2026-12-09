@@ -988,6 +988,11 @@
         "bytes": 3751788,
         "on": "2026-12-09",
         "why": "set/v0.3.6 merge: lane/leave-one-hero's LEAVES_ALONE + LEAVE_EXIT_MS in src/data/hunt-sessions.js (read by combat-sim cascadeFrom, hunt-tuning leaveExitMs) on top of fix-hot-source-left's ceiling"
+      },
+      {
+        "bytes": 3754897,
+        "on": "2026-12-09",
+        "why": "set/v0.3.7: tick-cost lane (fast unit shapes, +3.2 KB) on top of the leave lane"
       }
     ]
   }

@@ -45,9 +45,10 @@ export function syncSignature(u, hero) {
   const rest = Array.isArray(u.reacts) ? u.reacts.filter((r) => r.sig !== true) : null;
   if (id) {
     u.signature = id;
-    u.reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);
-    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`) */
-    if (!u.reacts.length) delete u.reacts;
+    const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);
+    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`; no
+       `reacts` written to be deleted: tests/hunt-core/fast-units.mjs) */
+    if (reacts.length) u.reacts = reacts; else if (u.reacts !== undefined) delete u.reacts;
     return;
   }
   if (u.signature !== undefined) delete u.signature;

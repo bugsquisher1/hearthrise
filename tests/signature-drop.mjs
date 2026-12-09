@@ -397,7 +397,7 @@ const mutants = [
   { name: 'the hall rolls at the Signature\'s hours alone', case: 'SD-3', edits: [[RL, '? Math.min(1, k / hours) : null;', '? Math.min(1, 1 / hours) : null;']] },
   { name: 'the roll draws on the kill\'s r stream', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs);', '  if (sig) { sig.sg.rngOf = () => ctx.rng; rollSignatures(sig, monId, atMs); }']] },
   { name: 'each hero rolls on one shared stream', case: 'SD-4', edits: [[CS, "(u) => createRng(seedOf(ctx, 'n:' + u, sw))", "(u) => createRng(seedOf(ctx, 'n:0', sw))"]] },
-  { name: 'the piece forgets its depth', case: 'SD-4', edits: [[RL, 'step: hall ? 0 : step, depth: hall ? 1 : depthOf(ground.id, step),', 'step: hall ? 0 : step, depth: 1,']] },
+  { name: 'the piece forgets its depth', case: 'SD-4', edits: [[RL, 'return { hall, homes, chance, depth: hall ? 1 : depthOf(ground.id, step) };', 'return { hall, homes, chance, depth: 1 };']] },
   { name: 'the piece forgets its kill', case: 'SD-4', edits: [[HR, '  if (sig) rollSignatures(sig, monId, atMs);', '  if (sig) rollSignatures(sig, undefined, atMs);']] },
   { name: 'the hall rolls for every hero there', case: 'SD-5', edits: [[RL, 'const by = ids.filter((id, i) => present[i].prizeLeft === true);', 'const by = ids;']] },
   { name: 'the seats are read after the prize is taken', case: 'SD-5', edits: [[HR, '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n', ''], [HR, '  if (sig) rollSignatures(sig, monId, atMs);', '  const sig = ctx.sg ? signatureSeats(ctx.sg, ctx, present, ids, kind, world, ctx.traitDrops || null) : null;\n  if (sig) rollSignatures(sig, monId, atMs);']] },

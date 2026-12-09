@@ -2014,6 +2014,14 @@
         "rounds": 3,
         "on": "2026-12-09",
         "why": "set/v0.3.7 merge: coach-got-it, leave-one-hero, work-storage words land on the town boot path together"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 840312,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-09",
+        "why": "set/v0.3.7: tick-cost lane's core code merged onto the set"
       }
     ]
   }

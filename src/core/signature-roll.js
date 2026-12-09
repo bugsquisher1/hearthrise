@@ -62,18 +62,12 @@ export function killChance(ground, monster, hours = DROP_HOURS.rarity.signature.
   return k > 0 && share > 0 ? chanceOf(hours, k * share) : null;
 }
 
-/**
- * THE SWING'S ROLL (combat-sim.js, once a swing): the server's `signatureDrops` ({ found }: the list the caller reads back; `hours` the
- * Lab's and the tests' what-if dial, never the server's) with the swing's ground and step (null off the scale) and `streamOf(unit)`, each
- * hero's stream for the swing. Null where nothing can roll: no home on the ground, a scale ground played off the scale, a hall with no key.
- */
-export function signatureSwing(drops, ground, step, streamOf) {
-  if (!drops || !ground || typeof ground.id !== 'string') return null;
+/* the swing's read-only tables, or null where nothing can roll: no home, a scale ground off the scale, a hall with no key */
+function sigTables(ground, step, hours) {
   const homes = homesOn(ground.id);
   const monsters = Object.keys(homes);
   if (!monsters.length) return null;
   const hall = own(OPEN_HALL_GROUNDS, ground.id);
-  const hours = drops.hours > 0 ? drops.hours : DROP_HOURS.rarity.signature.everyHours;
   const chance = {};
   if (hall) {
     const boss = hallBossOf(ground), p = hallChance(ground.id, hours);
@@ -83,9 +77,24 @@ export function signatureSwing(drops, ground, step, streamOf) {
     if (!Number.isInteger(step) || !own(DANGER_GROUNDS, ground.id)) return null;
     for (const m of monsters) { const p = killChance(ground, m, hours); if (p) chance[m] = p; }
   }
+  return { hall, homes, chance, depth: hall ? 1 : depthOf(ground.id, step) };
+}
+
+/**
+ * THE SWING'S ROLL (combat-sim.js, once a swing): the server's `signatureDrops` ({ found }: the list the caller reads back; `hours` the
+ * Lab's and the tests' what-if dial, never the server's) with the swing's ground and step (null off the scale) and `streamOf(unit)`, each
+ * hero's stream for the swing. Null where nothing can roll: no home on the ground, a scale ground played off the scale, a hall with no key.
+ */
+export function signatureSwing(drops, ground, step, streamOf, tables) {
+  if (!drops || !ground || typeof ground.id !== 'string') return null;
+  const hours = drops.hours > 0 ? drops.hours : DROP_HOURS.rarity.signature.everyHours;
+  /* `tables`: the caller's cache for ONE span, by step */
+  let t = tables ? tables.get(step) : undefined;
+  if (t === undefined) { t = sigTables(ground, step, hours); if (tables) tables.set(step, t); }
+  if (!t) return null;
   const streams = new Map();
   return {
-    ground: ground.id, hall, homes, chance, step: hall ? 0 : step, depth: hall ? 1 : depthOf(ground.id, step),
+    ground: ground.id, hall: t.hall, homes: t.homes, chance: t.chance, step: t.hall ? 0 : step, depth: t.depth,
     found: drops.found || (drops.found = []),
     rngOf: (unit) => { if (!streams.has(unit)) streams.set(unit, streamOf(unit)); return streams.get(unit); },
   };

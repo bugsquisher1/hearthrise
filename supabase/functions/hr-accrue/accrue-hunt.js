@@ -205,7 +205,7 @@ export function accrueHunt(inp) {
     if ((inp.ground.call || inp.ground.hall) && Number.isInteger(unit)) {
       const fight = displayOnly(faults, s.mi.key, 'fight', () => {
         const room = inp.ground.call ? BOSS_CALLS[inp.ground.call] : roomOf(inp.ground);
-        return room ? fightOf(sim, unit, room) : null;
+        return inp.ground.call || room ? fightOf(sim, unit, room) : null;
       });
       if (fight) row.analyzer = { ...(row.analyzer || {}), fight };
     }

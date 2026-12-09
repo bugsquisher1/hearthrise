@@ -238,7 +238,7 @@ export function actWorks(ctx, body, action, ev, tgt) {
   if (Number.isSafeInteger(purse) && amount > purse) { sc.msg = 'Max gift: ' + gold(purse); repaint(); return true; }
   const row = rowOf(w);
   sc.given = amount;
-  if (giftAsks(amount, purse) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
+  if (giftAsks(amount) && paysFirst(sc, cs, action, amount)) { repaint(); return true; }
   runIntent(sc, repaint, () => giveToWorks(ctx.account, cs, w.project, amount).then((r) => { sc.works = worksAfterGift(sc.works, r); sc.stale = true; return r; }), 'Giving it…', (r) => thanks(r, row), cs);
   return true;
 }

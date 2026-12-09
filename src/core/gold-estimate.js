@@ -26,7 +26,7 @@
 import { wage, levelStep } from './wage.js';
 import { charXpForLevel } from './xp.js';
 import { hoursForLevel } from './hunt/danger.js';
-import { DANGER_GROUNDS } from '../data/danger.js';
+import { DANGER_GROUNDS, openStepOf } from '../data/danger.js';
 import { HUNT_INDEX } from '../data/hunts.js';
 import { GROUND_PAY, GROUND_PAY_OWN } from '../data/ground-pay.js';
 
@@ -49,7 +49,7 @@ function shapePay(hunt, shape, c) {
   const floor = HUNT_INDEX[hunt] ? HUNT_INDEX[hunt].band[0] : null;
   if (!rows || floor === null || c.level < floor || c.level > rows[rows.length - 1][0]) return null;
   const at = between(rows, c.level), mine = between(GROUND_PAY_OWN[hunt][shape], c.level);
-  const from = DANGER_GROUNDS[hunt].floorStep, span = Math.max(1, at(7) - from), deep = Math.min(span, Math.max(0, c.open - from));
+  const from = openStepOf(DANGER_GROUNDS[hunt]), span = Math.max(1, at(7) - from), deep = Math.min(span, Math.max(0, c.open - from));
   let sure = true;
   const out = [0, 1, 2].map((k) => {
     const v = lerp(at(1 + k), at(4 + k), deep, span), more = Math.trunc((lerp(mine(1 + k), mine(4 + k), deep, span) * c.own) / c.size);

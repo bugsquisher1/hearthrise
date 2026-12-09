@@ -978,6 +978,11 @@
         "bytes": 3751082,
         "on": "2026-12-08",
         "why": "set/v0.3.6 merge: regen-throw's three raises (levers hpPm dial +679 B, danger openStep +618 B, payRefOf/PAY.openGap +34 B) lost to the baseline merge, plus keep-going/levers data rows in src/data the engine imports"
+      },
+      {
+        "bytes": 3751437,
+        "on": "2026-12-09",
+        "why": "lane/fix-hot-source-left (live P1 2026-12-08, stalled Tower party): status.js healTick names no healer once a Mending's source has left the world, tally.js credits such a heal to nobody; +355 bytes of code and why-comments"
       }
     ]
   }

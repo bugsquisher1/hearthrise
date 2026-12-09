@@ -96,6 +96,30 @@ const cases = {
     if (t.party.kills !== 0 || (t.heroes[2] && t.heroes[2].kills !== 0)) return 'a kill with no dealer was credited: ' + JSON.stringify(t.party);
     try { M.tally.tallyEvents([ev('kill', 1, { u: 7, t: 8 })], ROSTER); return 'a kill credited to unit 7, no hero, was accepted'; } catch { return null; }
   },
+  /* A HEAL WITH NO HEALER (live P1 2026-12-08, instance 73c5ca6e on the_burning_tower: stalled 7 h, every tick refused "tally: heal ...
+     credits unit 8, who is not a hero of this hunt"). The party's healer (unit 8) laid Lingering Mending on heroes 1 and 9, then died; its
+     session ended and its unit left the world, the Mending stacks stayed on, src 8, exactly as the stored world held them. The next window's
+     first Mending tick credited unit 8, the settle's tally (the heroes still in the instance) refused it, and the same window was refused
+     every tick after. Played on the engine's own status tick, tallied as the settle does: the departed healer's tick names no healer, a
+     present healer's still names it, nothing throws, only the present healer is credited, and a heal from a stranger is still refused. */
+  'a-heal-with-no-healer': async (M) => {
+    const { unit, worldOf, ctx35, steps } = await import('./fixtures/h35.js');
+    const mend = (src) => ({ s: 'mending', src, left: 4900, next: 900, scale: 1000, amt: 3 });
+    const a = unit(M, 1, 'hero', { hp: 500, maxHp: 1000 });
+    const b = unit(M, 9, 'hero', { hp: 500, maxHp: 1000 });
+    a.statuses = [mend(8)];
+    b.statuses = [mend(8), mend(1)];
+    const w = worldOf(M, [a, b]);
+    const sc = ctx35(M, 1);
+    steps({ world: w, ground: null, grid: null, occ: null }, sc, 0, 10, M.status.tickStatuses);
+    const heals = sc.events.filter((e) => e.type === 'heal');
+    const by = heals.map((e) => e.u + '>' + e.t).join(' ');
+    if (by !== 'null>1 null>9 1>9') return 'the Mending ticks named ' + by + ', not null>1 null>9 1>9 (the departed healer none, the present one itself)';
+    let t;
+    try { t = M.tally.tallyEvents(sc.events, { heroes: [1, 9], kinds: M.tally.rosterOf(w).kinds }); } catch (e) { return 'the settle\'s tally refused the window: ' + e.message; }
+    if (t.party.healed.total !== 3 || !t.heroes[1] || t.heroes[1].healed.total !== 3) return 'healing credited ' + JSON.stringify(t.party.healed) + ', not hero 1\'s 3 alone';
+    try { M.tally.tallyEvents([ev('heal', 1, { u: 7, t: 1, amount: 3, ability: 'mending' })], ROSTER); return 'a heal credited to unit 7, no hero, was accepted'; } catch { return null; }
+  },
   /* The accumulator: windows folded one by one equal the whole session at once. */
   'windows-fold-to-the-session': (M) => {
     const whole = M.tally.tallyEvents(WINDOW, ROSTER).party;
@@ -438,9 +462,17 @@ const mutants = [
   { name: 'folding overwrites instead of adding', case: 'windows-fold-to-the-session',
     edits: [['src/core/hunt/tally.js', 'else a[k] = (a[k] || 0) + v;', 'else a[k] = v;']] },
   { name: 'a kill with no dealer is refused (the settle throws)', case: 'a-kill-with-no-dealer',
-    edits: [['src/core/hunt/tally.js', '        if (ev.u === null) break;\n', '']] },
+    edits: [['src/core/hunt/tally.js', 'the party standing is paid it. */\n        if (ev.u === null) break;\n', 'the party standing is paid it. */\n']] },
   { name: 'a kill with no dealer and a stranger\'s pass alike', case: 'a-kill-with-no-dealer',
-    edits: [['src/core/hunt/tally.js', '        if (ev.u === null) break;\n', '        if (!ids.has(ev.u)) break;\n']] },
+    edits: [['src/core/hunt/tally.js', 'the party standing is paid it. */\n        if (ev.u === null) break;\n', 'the party standing is paid it. */\n        if (!ids.has(ev.u)) break;\n']] },
+  { name: 'a departed healer\'s Mending still names it (the settle throws)', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/status.js', 'inst.world.units.some((x) => x.id === st.src) ? st.src : null', 'st.src']] },
+  { name: 'a present healer\'s Mending names nobody', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/status.js', 'inst.world.units.some((x) => x.id === st.src) ? st.src : null', 'null']] },
+  { name: 'a heal with no healer is refused (the settle throws)', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/tally.js', 'its hero has left the world) */\n        if (ev.u === null) break;\n', 'its hero has left the world) */\n']] },
+  { name: 'a heal with no healer and a stranger\'s pass alike', case: 'a-heal-with-no-healer',
+    edits: [['src/core/hunt/tally.js', 'its hero has left the world) */\n        if (ev.u === null) break;\n', 'its hero has left the world) */\n        if (!ids.has(ev.u)) break;\n']] },
   { name: 'a stranger is credited', case: 'refuses-what-it-cannot-place',
     edits: [['src/core/hunt/tally.js', "    if (!ids.has(id)) throw new Error(", "    if (false) throw new Error("]] },
   { name: 'sustain is counted unasked (the settle\'s analyzer moves)', case: 'sustain-asked-for-only',

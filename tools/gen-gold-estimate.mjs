@@ -30,7 +30,7 @@ import { isMain } from '../tests/_is-main.mjs';
 import { sourceQuery } from './lib/version-stamp.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-export const OUT_NAME = '1119-ground-pay.generated.sql';
+export const OUT_NAME = '1190-ground-pay-levers.generated.sql';
 const OUT = join(ROOT, 'supabase', 'migrations', OUT_NAME);
 export const SHAPES = Object.freeze(['four', 'pair', 'tank', 'melee_dps', 'ranger', 'mage', 'healer']);
 
@@ -40,7 +40,7 @@ async function load(root) {
   const [est, data, danger, hunts] = await Promise.all([imp('src/core/gold-estimate.js'), imp('src/data/ground-pay.js'), imp('src/data/danger.js'), imp('src/data/hunts.js')]);
   const onScale = Object.keys(danger.DANGER_GROUNDS);
   return { pay: data.GROUND_PAY, own: data.GROUND_PAY_OWN, onScale, open: onScale.filter((g) => hunts.HUNT_INDEX[g] && hunts.HUNT_INDEX[g].staged !== true),
-    floorStep: Object.fromEntries(onScale.map((g) => [g, danger.DANGER_GROUNDS[g].floorStep])),
+    floorStep: Object.fromEntries(onScale.map((g) => [g, danger.openStepOf(danger.DANGER_GROUNDS[g])])),
     floorLevel: Object.fromEntries(onScale.map((g) => [g, hunts.HUNT_INDEX[g] ? hunts.HUNT_INDEX[g].band[0] : null])), payPm: est.payPm, estimate: est.estimate };
 }
 
@@ -106,7 +106,7 @@ export function buildSql(r) {
 --                                                      bar of its own nobody could be sure of. null with no hero or no ground
 --   hr_gold_estimate(hunt, risk, level)                DROPPED (1060's; nothing reads it)
 -- READERS: the client's src/session/gold-estimate-sections.js (the Hunts window, Next ground, Needs you, the coach). Nothing that moves value.
--- ORDER: 1119 in its name, after 1060-gold-estimate-catalogue.generated.sql (the section it restates), 1061 (floor_step, hr_danger_hours_for), 1105 and
+-- ORDER: its sequence name (1119 first, this forward file after 1189 and every Cellar lever), after 1060-gold-estimate-catalogue.generated.sql (the section it restates), 1061 (floor_step, hr_danger_hours_for), 1105 and
 -- 1117-boss-room-risk.sql (hr_danger_freeze's start rule, executed here). Idempotent: functions restated, a second apply is byte-identical. No begin/commit.
 -- EDGE: none. CLIENT: rides this release; before it applies the section has no \`xp\`, so the window draws no line and recommends nothing.
 -- EXPLOIT SURFACE: none added. Internal functions revoked from every client role; the section reads the hero's own party's Levels, weapons, moves and

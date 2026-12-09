@@ -47,7 +47,7 @@ export function shortfallWords(r) {
 
 const pos =(v) => (Number.isSafeInteger(v) && v > 0 ? v : 0);
 
-/** WHAT A JOB TOOK, AND FROM WHERE (1190-job-took-from.sql): the server's take by place (placesOf), "Used 146 Raw Shrimp from Storage";
+/** WHAT A JOB TOOK, AND FROM WHERE (1192-job-took-from.sql): the server's take by place (placesOf), "Used 146 Raw Shrimp from Storage";
     '' when it took nothing or the server did not say. Pure. */
 export function tookWords(took) {
   if (!took) return '';
@@ -62,7 +62,7 @@ export function tookWords(took) {
   return parts.length ? t('work.job_used', { list: listWords(parts, parts.length) }) : '';
 }
 
-/** WHAT A SETTLE HANDED BACK, AND WHERE (1190): a stop's sets go back to Storage whatever place they came from, "146 Raw Shrimp back in
+/** WHAT A SETTLE HANDED BACK, AND WHERE (1192): a stop's sets go back to Storage whatever place they came from, "146 Raw Shrimp back in
     Storage"; '' for none. Pure. */
 export function backWords(back) {
   const m = (back && back.storage) || {};

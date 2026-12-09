@@ -65,7 +65,7 @@ export function tradeJobsOf(cs) {
   return { trades, job: jobOf(s.job) };
 }
 
-/** A job's goods by place (1190-job-took-from.sql): the server's { bag: { item: n }, storage: { item: n } }, a start's `took` or a settle's
+/** A job's goods by place (1192-job-took-from.sql): the server's { bag: { item: n }, storage: { item: n } }, a start's `took` or a settle's
     `back`; null when it sent none. */
 export function placesOf(o) {
   if (!isObj(o)) return null;

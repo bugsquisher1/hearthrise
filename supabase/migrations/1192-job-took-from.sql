@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1190-job-took-from.sql — A TOWN JOB'S RESULT SAYS WHAT IT TOOK AND FROM WHERE, AND WHAT IT HANDED BACK
+-- supabase/migrations/1192-job-took-from.sql — A TOWN JOB'S RESULT SAYS WHAT IT TOOK AND FROM WHERE, AND WHAT IT HANDED BACK
 --   (lane/work-storage-supplies, backend-architect, 2026-12-08; the work-bugs lane's finding: a Cook Shrimp job's Raw Shrimp looked lost).
 --
--- STATUS: supabase/migration-notes/1190-job-took-from.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1192-job-took-from.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_trade_job_close over
 --   1129-terms-at-start.sql's image (PINNED in §0). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
 --   CLAUDE.md §4 self-check (§4 below).
@@ -61,7 +61,7 @@ begin
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc
    where oid = to_regprocedure('public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)');
   if v_md5 is null then raise exception 'PIN: hr_trade_job_close is missing'; end if;
-  if v_md5 not in ('018330d2346576a34c74f516033e8943', 'db74fdfa01e0c568b2c0ae2422da6ef2') then
+  if v_md5 not in ('018330d2346576a34c74f516033e8943', '9a2d294a33a1142b58b26149a1587790') then
     raise exception 'PIN: hr_trade_job_close prosrc md5 is %, neither 1129-terms-at-start.sql''s image (018330d2) nor this file''s own: another file moved it; re-derive', v_md5; end if;
 end $mig$;
 
@@ -77,7 +77,7 @@ begin
 $a$,
      $b$    v_n := l.per * (v_ret + v_unused);
     if v_n > 0 then
-      -- JOB-TOOK-FROM (1190-job-took-from.sql): the result's `back` is this credit, item by item
+      -- JOB-TOOK-FROM (1192-job-took-from.sql): the result's `back` is this credit, item by item
       v_back := v_back || jsonb_build_object(l.item, v_n);
       insert into public.account_bank as b (user_id, item_id, qty) values (p_user, l.item, v_n)
 $b$),
@@ -85,7 +85,7 @@ $b$),
     (2, $a$             'fee_refund', v_fee_back, 'xp', (v_roll->>'xp')::bigint, 'worked_ms', v_ms);
 $a$,
      $b$             'fee_refund', v_fee_back, 'xp', (v_roll->>'xp')::bigint, 'worked_ms', v_ms,
-             /* JOB-TOOK-FROM (1190-job-took-from.sql): the start's take by place (the job's own `took`: the bag first, then Storage),
+             /* JOB-TOOK-FROM (1192-job-took-from.sql): the start's take by place (the job's own `took`: the bag first, then Storage),
                 and this settle's hand-back and where it put it (every returned or unattempted set goes to the account's Storage) */
              'took', j.took, 'back', jsonb_build_object('storage', v_back));
 $b$)
@@ -117,8 +117,8 @@ declare
 begin
   -- (a)
   if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)'::regprocedure)
-       is distinct from 'db74fdfa01e0c568b2c0ae2422da6ef2'
-     or (select position('JOB-TOOK-FROM (1190' in prosrc) = 0 or position('MEAL-SET-KIT (1110' in prosrc) = 0
+       is distinct from '9a2d294a33a1142b58b26149a1587790'
+     or (select position('JOB-TOOK-FROM (1192-job-took-from.sql' in prosrc) = 0 or position('MEAL-SET-KIT (1110' in prosrc) = 0
            from pg_proc where oid = 'public.hr_trade_job_close(uuid,integer,timestamp with time zone,boolean)'::regprocedure) then
     raise exception 'job-took-from §4(a): hr_trade_job_close did not land on its post pin, or lost a mark 1073''s retry keeps it by'; end if;
   foreach v_snap in array array['anon', 'authenticated', 'service_role'] loop

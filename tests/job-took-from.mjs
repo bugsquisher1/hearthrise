@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 // ════════════════════════════════════════════════════════════════════════
 // tests/job-took-from.mjs — A TOWN JOB SAYS WHAT IT TOOK AND FROM WHERE, AT ITS START AND ITS COLLECT, VIEWED AND CLOSED
-//   (lane/work-storage-supplies, backend-architect, 2026-12-08; supabase/migrations/1190-job-took-from.sql. The work-bugs lane's finding:
+//   (lane/work-storage-supplies, backend-architect, 2026-12-08; supabase/migrations/1192-job-took-from.sql. The work-bugs lane's finding:
 //   a Cook Shrimp job took its Raw Shrimp out of Storage, nothing said so, and they looked lost.)
 //
 //   node tests/job-took-from.mjs            the guard (the replayed chain, the real client: a CharacterSession and the Work window's presses)
 //   node tests/job-took-from.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: supabase/migrations/1190-job-took-from.sql src/session/job-quotes.js src/session/trade-sections.js src/shell/job-words.js src/shell/windows/work-jobs.js
+// mutant-anchors: supabase/migrations/1192-job-took-from.sql src/session/job-quotes.js src/session/trade-sections.js src/shell/job-words.js src/shell/windows/work-jobs.js
 // mutant-writes-tree: no — a DB mutant is planted in the live body on the replayed chain and put back; a client mutant in a temp copy of src/
 //
-// ci-step: in-page-8 | Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1190)
+// ci-step: in-page-8 | Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
 // ci-run: node tests/job-took-from.mjs
 // ci-run: node tools/mutant-gate.mjs node tests/job-took-from.mjs --mutate
 //
@@ -36,7 +36,7 @@
 //
 // ── WHAT IT CANNOT PROVE ────────────────────────────────────────────────
 // TRUE CONCURRENCY (PGlite is one backend): the settle builds `back` in the loop that credits Storage under the hero and depot locks, read
-// from the body (1190's header). The drawn window (the line's room, its ellipsis): the visual gate's.
+// from the body (1192's header). The drawn window (the line's room, its ellipsis): the visual gate's.
 // ════════════════════════════════════════════════════════════════════════
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

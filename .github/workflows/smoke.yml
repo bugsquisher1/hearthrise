@@ -2317,7 +2317,7 @@ jobs:
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
       # tests/job-took-from.mjs
-      - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1190)
+      - name: Job took from - a town job's start and Collect say what it took and from where, viewed and closed (1192)
         if: ${{ !cancelled() }}
         run: |
           node tests/job-took-from.mjs

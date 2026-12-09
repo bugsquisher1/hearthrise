@@ -480,16 +480,13 @@ export function shapedAim(inst, hero, range, row, slot) {
   return best ? { aim: best, count: bc } : null;
 }
 
-/* THE AIM ORDER (bestAim, shapedAim): the hero's own target first, then the lowest id. Does `a` come before `b`? Each aim is the first of
-   the most-covering candidates in this order, found in one pass of the engaged list: no candidate list, sort or count list a test
-   (every area slot of every hero, every sub-step: the bar's costliest read). */
+/* THE AIM ORDER (bestAim, shapedAim; one pass, no sort): the hero's own target first, then the lowest id. Is `a` before `b`? */
 const aimsFirst = (hero, a, b) => ((a.id === hero.target) !== (b.id === hero.target) ? a.id === hero.target : a.id < b.id);
 
 /** The best aim for an n-footprint: { aim, count } over every reachable engaged monster, or null. A
     monster `slot` ignores is never the aim (it is still counted when the footprint covers it). */
 export function bestAim(inst, hero, range, n, slot) {
   const mons = engagedFoes(inst, hero);
-  /* (inFootprint's square, its bounds read once) */
   const [lo, hi] = footprint(n);
   let best = null; let bc = -1;
   for (const c of mons) {

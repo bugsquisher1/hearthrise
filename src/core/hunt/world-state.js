@@ -100,6 +100,7 @@ export function reconcileText(text) {
 }
 
 const copy = (v) => (v === null || typeof v !== 'object' ? v : JSON.parse(JSON.stringify(v)));
+/* built whole, never field by field under a computed name, which makes a V8 dictionary of a unit (tests/hunt-core/fast-units.mjs) */
 function blank(part, o) {
   return Object.fromEntries(FIELDS[part].map(([name, kind]) => [name, o && o[name] !== undefined ? copy(o[name]) : KINDS[kind].blank()]));
 }

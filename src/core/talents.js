@@ -319,9 +319,7 @@ export function nextFork(nodes, discipline, plan) {
 const STEP = HUNT_TUNING.stepMs;
 const MEMO = new Map();
 const keyOf = (nodes) => Object.keys(nodes).sort().map((k) => k + '=' + nodes[k]).join(',');
-/* A FROZEN build's normalized nodes and memo key, read once (standingBuild answers the same frozen build every swing of a Level, and
-   syncTalents asks grantsOf at every boundary: the normalize and the sorted key were most of its cost). A build that is not frozen is
-   read each time, as it may change. */
+/* A FROZEN build's normalized nodes and key, read once (standingBuild's, asked at every boundary); any other build each time */
 const NORMALIZED = new WeakMap();
 function normalizedOf(nodesIn) {
   const frozen = !!nodesIn && typeof nodesIn === 'object' && Object.isFrozen(nodesIn);

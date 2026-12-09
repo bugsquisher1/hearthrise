@@ -153,6 +153,7 @@ const rolesOf = (ms) => ms.map((m) => m.hero.role);
    raise-only inside a hunt (a Level is never lost in one: a death ends it).
    `roles`: the party standing in the world at this instant (inWorld), whose
    make-up decides a setting the player left unset (roles.settingsOf). `atMs`: the boundary (an imbuement's run-out reads it). */
+/* (every boundary field is written by name: tests/hunt-core/fast-units.mjs) */
 const pipeOf = (snap, k) => (Number.isInteger(snap[k]) ? snap[k] : 0);
 function syncUnit(u, m, roles, atMs) {
   const snap = m.snapshot(m.state); heroAtLevel(m.hero, snap.level);
@@ -332,10 +333,8 @@ export function simulateHuntInstance(inst, ctx) {
   /* THE SESSION MODE (src/data/session-modes.js; Tyler 2026-11-14): the instance's, frozen by the server when it started and read
      back by the edge (hunt_instances.session_mode); absent, the default. A death is priced at its share, the same for every member. */
   const deathShare = modeDeathShare(ctx.sessionMode);
-  /* THE TRAIT ROLL'S TABLES on this ground, by Danger step (trait-roll.js traitSwing): read once a span, not once a swing */
-  const traitTables = new Map();
-  /* ...and THE SIGNATURE ROLL'S (signature-roll.js signatureSwing), the same */
-  const sigTables = new Map();
+  /* the Trait and Signature rolls' tables, read once a span (traitSwing, signatureSwing) */
+  const traitTables = new Map(); const sigTables = new Map();
   /* WHAT A KILL PAYS (session-modes.js sessionPayOf; lane/c-tower-climb): the instance's mode, the same for every member. Its XP share rides
      every swing to the split (xp-share.js) and the rewards (hunt-rewards.js), with what it pays at all; a full hunt hands neither, so every
      hunt plays exactly as it did. */

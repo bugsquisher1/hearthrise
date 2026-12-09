@@ -150,7 +150,7 @@ export function rollKillFor(tr, key, unit, n, rng, atMs, kill, worn) {
   return null;
 }
 
-/* the read-only tables a swing's roll reads on `ground` at `step` (the cells, the slots with a pairing, the bases, the depth and odds) */
+/* the swing's read-only tables on `ground` at `step` */
 function swingTables(ground, step) {
   const cells = rollableCells(ground);
   const all = DANGER_GROUNDS[ground.id].maxRank >= 1 ? Object.keys(cells).sort() : [];
@@ -169,7 +169,7 @@ function swingTables(ground, step) {
 export function traitSwing(drops, ground, step, streamOf, tables) {
   if (!drops || !ground || !own(DANGER_GROUNDS, ground.id) || !Number.isInteger(step)) return null;
   const streams = new Map();
-  /* `tables` (optional): the caller's cache for ONE span on this ground, by step (combat-sim.js: the swing's tables never change inside one) */
+  /* `tables`: the caller's cache for ONE span, by step */
   let t = tables ? tables.get(step) : undefined;
   if (!t) { t = swingTables(ground, step); if (tables) tables.set(step, t); }
   return {

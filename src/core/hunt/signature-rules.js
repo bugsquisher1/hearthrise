@@ -46,8 +46,8 @@ export function syncSignature(u, hero) {
   if (id) {
     u.signature = id;
     const reacts = rest && rest.length ? rest.concat(signatureReacts(id)) : signatureReacts(id);
-    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`; never
-       written and deleted at every boundary, which turns the unit's properties into a dictionary) */
+    /* (a Signature whose rule is no reaction, a rune it saves or a stack cap it raises: abilities.js, status.js read `signature`; no
+       `reacts` written to be deleted: tests/hunt-core/fast-units.mjs) */
     if (reacts.length) u.reacts = reacts; else if (u.reacts !== undefined) delete u.reacts;
     return;
   }

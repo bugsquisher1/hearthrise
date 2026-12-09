@@ -253,7 +253,7 @@ export function healInPm(inst, u) {
 
 /* THE GRANTS A BOUNDARY WRITES ON A UNIT (never persisted): the step rows, the move rows, the Challenge's reach, hold and full hold, the
    reactions (reactions.js), the healing received, and the unit rules (Hold Fast's no-switch, Bodyguard's share, Still Mind's regen) */
-/* each written by name (a keyed store that adds a field turns a unit's properties into a dictionary for the rest of the window) */
+/* each by name (tests/hunt-core/fast-units.mjs) */
 const UNIT_RULE_WRITE = Object.freeze({
   noSwitch: (u, v) => { if (v !== undefined) u.noSwitch = v; else if (u.noSwitch !== undefined) delete u.noSwitch; },
   guardPm: (u, v) => { if (v !== undefined) u.guardPm = v; else if (u.guardPm !== undefined) delete u.guardPm; },

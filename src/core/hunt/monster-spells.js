@@ -232,7 +232,7 @@ function firstCasts(sc, list, row) {
     comes a full interval after it): every monster's cooldowns, windup and landing, in id order. */
 export function castSpells(inst, sc) {
   closeBooks(inst);
-  /* (in a swing, each kind's list is read once: its row, its table and the switch hold for the swing; world-step.js sets `indexed`) */
+  /* (in a swing, world-step.js's `indexed`, a kind's list is read once) */
   const lists = inst.indexed === true ? (inst.castLists || (inst.castLists = new Map())) : null;
   for (const u of inst.world.units) {
     if (!isMonster(u)) continue;

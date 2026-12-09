@@ -62,8 +62,7 @@ export function killChance(ground, monster, hours = DROP_HOURS.rarity.signature.
   return k > 0 && share > 0 ? chanceOf(hours, k * share) : null;
 }
 
-/* the read-only tables a swing's roll reads on `ground` at `step` with `hours` (the homes, the hall, each home's chance, the depth), or null
-   where nothing can roll: no home on the ground, a scale ground played off the scale, a hall with no key */
+/* the swing's read-only tables, or null where nothing can roll: no home, a scale ground off the scale, a hall with no key */
 function sigTables(ground, step, hours) {
   const homes = homesOn(ground.id);
   const monsters = Object.keys(homes);
@@ -89,7 +88,7 @@ function sigTables(ground, step, hours) {
 export function signatureSwing(drops, ground, step, streamOf, tables) {
   if (!drops || !ground || typeof ground.id !== 'string') return null;
   const hours = drops.hours > 0 ? drops.hours : DROP_HOURS.rarity.signature.everyHours;
-  /* `tables` (optional): the caller's cache for ONE span on this ground with these drops, by step (hunt-rewards.js: they never change inside one) */
+  /* `tables`: the caller's cache for ONE span, by step */
   let t = tables ? tables.get(step) : undefined;
   if (t === undefined) { t = sigTables(ground, step, hours); if (tables) tables.set(step, t); }
   if (!t) return null;

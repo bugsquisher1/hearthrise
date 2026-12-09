@@ -983,6 +983,11 @@
         "bytes": 3751437,
         "on": "2026-12-09",
         "why": "lane/fix-hot-source-left (live P1 2026-12-08, stalled Tower party): status.js healTick names no healer once a Mending's source has left the world, tally.js credits such a heal to nobody; +355 bytes of code and why-comments"
+      },
+      {
+        "bytes": 3754609,
+        "on": "2026-12-09",
+        "why": "lane/tick-cost: the engine builds units whole and writes boundary fields by name (V8 fast properties), and reads the Trait and Signature tables once a span: 45% less engine CPU a settle, about 3 KB of src/core"
       }
     ]
   }

@@ -589,6 +589,7 @@ async function settleOnce(o, mode, budget) {
       const own = (res.members || []).find((x) => String(x.user) === String(user) && Number(x.slot) === Number(slot)) || {};
       const ended = own.hunt_settle && own.hunt_settle.ended ? String(own.hunt_settle.ended) : null;
       const replayed = res.stage === 'replayed';
+      if (!replayed && p.out.faults) noteFaults(plan.inst, p.out.faults);
       return {
         outcome: replayed ? 'nothing' : 'paid',
         reason: replayed ? 'replayed' : null,
@@ -934,6 +935,15 @@ export async function commitHuntSettle(exec, c) {
     if (String((e && e.code) ?? '') !== 'HR000') throw e;
     return { ok: false, error: String((e && e.message) || 'hunt_settle_refused'), stage: 'raise' };
   }
+}
+
+/** A DISPLAY FAULT A LANDED SETTLE SURVIVED (accrue-hunt.js displayOnly): one function_logs line a window, counted by
+    tools/hunt-health.local.mjs. No player id. */
+export const SETTLE_FAULT_TAG = '[hr-accrue] settle_fault';
+export function noteFaults(inst, faults, log = console.warn) {
+  const parts = {};
+  for (const f of faults) parts[f.part] = (parts[f.part] || 0) + 1;
+  log(SETTLE_FAULT_TAG + ' ' + JSON.stringify({ instance: String(inst.id), hunt: String(inst.hunt || ''), parts, why: faults[0].why }));
 }
 
 /* ── THE TICK'S SELECTORS ────────────────────────────────────────────────────

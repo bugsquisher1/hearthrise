@@ -1,6 +1,6 @@
 // tools/hunt-health.local.mjs — the live server's view of every open hunt, read-only, one screen.
 //
-//   node tools/hunt-health.local.mjs            open hunts, settle lag, rate counters, today's refusals
+//   node tools/hunt-health.local.mjs            open hunts, settle lag, rate counters, today's refusals, settle errors and faults
 //   node tools/hunt-health.local.mjs --watch 15 re-read every 15 s (Ctrl+C stops)
 //   node tools/hunt-health.local.mjs --all      every open hunt, not just the alarms and the 12 most behind
 //   Also prints the server's pulse (tools/lib/server-pulse.mjs): disk, connections, the tick, its edge answers, retention, frames.
@@ -14,6 +14,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { lagVerdict, WATCHED_SQL, watchedOf } from './lib/hunt-lag.mjs';
 import { pulseLines } from './lib/server-pulse.mjs';
+import { SETTLE_FAULT_TAG } from '../supabase/functions/hr-accrue/hunt-settle.js';
 
 const SHOWN = 12;
 const REF = 'nezapsylztqbbwuwembx';
@@ -78,6 +79,25 @@ async function edgeAnswers() {
   return (j.result || [])[0] || {};
 }
 
+/* A SETTLE THAT THREW, last 10 min: the tick's own answers (the edge's summary, `hunts.reasons`) naming an `error:`, a throw before anything
+   reached the database, so hr_rejections never holds it. A party hunt froze 8 h on one (2026-12-08) and showed only as lag. */
+const SETTLE_ERRORS = `select r.key reason, sum(r.value::int) n from net._http_response h,
+    jsonb_each_text(case when pg_input_is_valid(h.content, 'jsonb') then h.content::jsonb -> 'hunts' -> 'reasons' end) r
+  where h.created > now() - interval '10 minutes' and r.key like 'error:%' group by 1 order by 2 desc limit 6`;
+/* SETTLE FAULTS, last 24 h (hunt-settle.js noteFaults): windows that landed with a member's analyzer or fight record left out, because
+   building it threw (accrue-hunt.js displayOnly). The hunt moved on; each one is a defect to fix. */
+const field = (f) => `JSONExtractString(substring(event_message, position(event_message, '{')), '${f}')`;
+const FAULTS_SQL = `select ${field('instance')} as inst, ${field('hunt')} as hunt, count() as n, max(timestamp) as last, argMax(${field('why')}, timestamp) as why
+  from logs where source = 'function_logs' and startsWith(event_message, '${SETTLE_FAULT_TAG} ') group by inst, hunt order by n desc limit 6`;
+async function settleFaults() {
+  const end = new Date();
+  const qs = new URLSearchParams({ sql: FAULTS_SQL, iso_timestamp_start: new Date(end.getTime() - 24 * 3600000).toISOString(), iso_timestamp_end: end.toISOString() });
+  const r = await fetch(`https://api.supabase.com/v1/projects/${REF}/analytics/endpoints/logs?${qs}`, { headers: { Authorization: 'Bearer ' + tok }, signal: AbortSignal.timeout(6000) });
+  const j = await r.json();
+  if (j.error || !Array.isArray(j.result)) throw new Error(JSON.stringify(j.error || 'no result').slice(0, 120));
+  return j.result;
+}
+
 async function pulse(hunts, stalled) {
   const [b0] = await q(PULSE_BUSY);
   const [[d], [t], [n], [f], [c], logs] = await Promise.all([q(PULSE_DB), q(PULSE_TICK), q(PULSE_NET), q(PULSE_FRAMES), q(PULSE_CRON), edgeAnswers().catch(() => ({})),
@@ -116,6 +136,11 @@ async function once() {
   console.log('Rate counters, last 2 min: ' + (rate.length ? rate.map((r) => `${r.u} ${r.bucket}=${r.n}`).join(' · ') : 'none'));
   console.log('Refusals today: ' + (refused.length ? '' : 'none'));
   for (const r of refused) console.log(`  ${r.u} ${r.code} (${r.intent}) ×${r.n}, last ${String(r.last).slice(11, 19)}`);
+  const [errors, faults] = await Promise.all([q(SETTLE_ERRORS).catch((e) => e), settleFaults().catch((e) => e)]);
+  if (errors instanceof Error) console.log('Settle errors, last 10 min: unreadable << ' + errors.message);
+  else console.log('Settle errors, last 10 min: ' + (errors.length ? '' : 'none') + errors.map((r) => `\n  ${r.reason} ×${r.n} <<`).join(''));
+  if (faults instanceof Error) console.log('Settle faults, last 24 h: unreadable << ' + faults.message);
+  else console.log('Settle faults, last 24 h: ' + (faults.length ? '' : 'none') + faults.map((r) => `\n  ${String(r.inst).slice(0, 8)} ${r.hunt} ×${r.n}, last ${String(r.last).slice(11, 19)}: ${r.why} <<`).join(''));
 }
 
 await once().catch((e) => { console.error('hunt-health:', e.message); process.exitCode = 1; });

@@ -983,6 +983,11 @@
         "bytes": 3751437,
         "on": "2026-12-09",
         "why": "lane/fix-hot-source-left (live P1 2026-12-08, stalled Tower party): status.js healTick names no healer once a Mending's source has left the world, tally.js credits such a heal to nobody; +355 bytes of code and why-comments"
+      },
+      {
+        "bytes": 3752578,
+        "on": "2026-12-09",
+        "why": "lane/tally-never-freezes: accrue-hunt.js displayOnly (a throw building the display-only analyzer or fight record is a counted fault, never a refused settle) and hunt-settle.js noteFaults (one function_logs line a landed window with a fault); no new module reached"
       }
     ]
   }

@@ -16,11 +16,10 @@ export const RETRY_MS = 5000;
 export const SPEC = /\b(?:from|import)\s*(["'])(\.{1,2}\/[^"'\n]+)\1/g;
 const have = new Set();
 /* A LOST FILE AFTER A RELEASE: the site build names its chunks by content hash and every deploy replaces them, so a tab left open
-   across one asks for a file that is gone. Every failed import here tells the one listener boot.js sets (src/app/new-version.js
-   check(true)): if the site serves a newer build, the Reload banner says so, and the press is never silently lost. */
-let onFail = null;
-/** Who hears a failed late import (one listener; null clears it). @param {((url: string) => void) | null} fn */
-export function onLateImportFail(fn) { onFail = typeof fn === 'function' ? fn : null; }
+   across one asks for a file that is gone. Every failed import here raises LATE_IMPORT_FAILED on the page; boot.js answers it with
+   src/app/new-version.js check(true), so if the site serves a newer build the Reload banner says so and the press is never silently
+   lost. An event, not an import: boot.js stays off this file (the sign-in stage's weight, SITE-10). */
+export const LATE_IMPORT_FAILED = 'hr-late-import-failed';
 /** A URL that failed: how many imports (not fetches) it lost, and when it last did. @type {Map<string, {tries: number, at: number}>} */
 const lost = new Map();
 
@@ -51,7 +50,7 @@ export async function lateImport(url) {
     return m;
   } catch (e) {
     lost.set(url, { tries, at: Date.now() });
-    if (onFail) { try { onFail(url); } catch (x) { /* the check reports itself */ } }
+    try { if (typeof globalThis.dispatchEvent === 'function') globalThis.dispatchEvent(new CustomEvent(LATE_IMPORT_FAILED, { detail: { url } })); } catch (x) { /* the check reports itself */ }
     throw e;
   }
 }

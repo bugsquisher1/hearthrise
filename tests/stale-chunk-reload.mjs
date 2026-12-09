@@ -9,16 +9,19 @@
 //
 // The site build names chunks by content hash and each deploy replaces them, so a tab left open across a release gets a 404 the
 // first time a window's file is asked for. src/utils/late-import.js is the one door every late import goes through; a failed one
-// tells the listener boot.js sets, src/app/new-version.js check(true), which shows the banner with Reload.
+// raises an event boot.js answers with src/app/new-version.js check(true), which shows the banner with Reload.
 //   SC-1  a late import that fails, with a newer build served, shows the banner with Reload
 //   SC-2  the same failure with the running build served shows nothing (a lost line is not a release)
-//   SC-3  boot.js hands new-version's forced check to late-import's failure listener
+//   SC-3  boot.js answers late-import's failure event with new-version's forced check
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/* Node's global is no EventTarget: give it the page's three methods */
+const bus = new EventTarget();
+for (const k of ['addEventListener', 'removeEventListener', 'dispatchEvent']) globalThis[k] = bus[k].bind(bus);
 const L = await import(pathToFileURL(join(ROOT, 'src/utils/late-import.js')).href);
 const N = await import(pathToFileURL(join(ROOT, 'src/app/new-version.js')).href);
 let fails = 0;
@@ -46,12 +49,13 @@ const settle = () => new Promise((r) => setTimeout(r, 20));
 let n = 0;
 async function loseChunk(p) {
   let asked = null;
-  L.onLateImportFail(() => { asked = p.nv.check(true); });
+  const hear = () => { asked = p.nv.check(true); };
+  globalThis.addEventListener(L.LATE_IMPORT_FAILED, hear);
   let threw = false;
   try { await L.lateImport(pathToFileURL(join(ROOT, 'src/chunks/gone-' + (++n) + '-deadbeef.js')).href); } catch (e) { threw = true; }
   if (asked) await asked;
   await settle();
-  L.onLateImportFail(null);
+  globalThis.removeEventListener(L.LATE_IMPORT_FAILED, hear);
   return threw;
 }
 
@@ -64,6 +68,6 @@ const s = page('0.3.7');
 await loseChunk(s);
 ok('SC-2', !banner(s), 'the running build served: no banner');
 const boot = readFileSync(join(ROOT, 'src/app/boot.js'), 'utf8');
-ok('SC-3', /onLateImportFail\(\s*\(\)\s*=>\s*\{?\s*fresh\.check\(true\)/.test(boot), "boot.js hands fresh.check(true) to late-import's failure listener");
+ok('SC-3', boot.includes("win.addEventListener('" + L.LATE_IMPORT_FAILED + "', () => { fresh.check(true); })"), "boot.js answers late-import's failure event with fresh.check(true)");
 console.log(fails ? 'stale-chunk-reload: ' + fails + ' RED' : 'stale-chunk-reload: 3/3');
 process.exit(fails ? 1 : 0);

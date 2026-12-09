@@ -660,6 +660,14 @@
         "rounds": 2,
         "on": "2026-12-08",
         "why": "lane/work-storage-supplies on set/v0.3.6 (072eb5e98, at its ceilings): a town job says what it took and from where (1192-job-took-from.sql). The Work text's six job_used/job_back rows ride the text table to sign-in; town adds job-words.js tookWords/backWords, trade-sections.js placesOf, work-jobs.js startedSaid/answerLine/lastLineOf (lastLineOf is moved code). Every number is the server's answer; nothing loads on need instead because the Work window and its words are already on the town path."
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136753,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-09",
+        "why": "boot.js listens for late-import's failure event so a chunk lost to a release raises the Reload banner (lane/stale-chunk-reload, ~0.1 KB)"
       }
     ],
     "town": [
@@ -2022,6 +2030,14 @@
         "rounds": 3,
         "on": "2026-12-09",
         "why": "set/v0.3.7: tick-cost lane's core code merged onto the set"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 840413,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-09",
+        "why": "boot.js listens for late-import's failure event so a chunk lost to a release raises the Reload banner (lane/stale-chunk-reload, ~0.1 KB)"
       }
     ]
   }

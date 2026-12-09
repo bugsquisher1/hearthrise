@@ -6121,6 +6121,11 @@ jobs:
         run: |
           node tests/shop-window-pure.mjs
           node tools/mutant-gate.mjs node tests/shop-window-pure.mjs --mutate
+      # tests/stale-chunk-reload.mjs
+      - name: Stale chunk - a window file lost to a release asks for the Reload banner
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/stale-chunk-reload.mjs
       # tests/tally-first-task-fits.mjs
       - name: A tally task fits the kills its ground gives before it ends itself
         if: ${{ !cancelled() }}

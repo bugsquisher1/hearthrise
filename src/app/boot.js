@@ -59,6 +59,7 @@ import { mountLauncherNames } from '../shell/launcher-names.js';
 import { connection, mountConnectionLine } from '../net/connection.js';
 import { liveOverlayWanted, mountLiveOverlay } from './live-overlay.js';
 import { mountNewVersion } from './new-version.js';
+import { onLateImportFail } from '../utils/late-import.js';
 import { mountDevicePx } from '../render/device-px.js';
 import { raiseBackdrop } from './auth-backdrop.js';
 
@@ -121,6 +122,8 @@ function startApp(win) {
   /* The screen's devicePixelRatio as --dpr, so every frame and icon draws whole device px at 125 % and 150 % too (tokens.css). */
   mountDevicePx(win);
   const fresh = mountNewVersion(win);
+  /* a window's file lost to a release (content-hashed chunks): ask now, so the Reload banner shows instead of a dead press */
+  onLateImportFail(() => { fresh.check(true); });
   const HS = win.HearthriseStorage;
   const store = SESSION_CONFIG.authStore === 'tab' ? HS.session : HS;
   const authLock = authLockFor(win, store, SESSION_CONFIG.authKey);

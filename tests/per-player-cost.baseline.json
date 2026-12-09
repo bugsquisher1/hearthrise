@@ -18,7 +18,7 @@
   "state_reads_a_settle": 0,
   "settle_cpu_ms_a_hero_hour": 1
  },
- "calibration_ms": 204,
+ "calibration_ms": 125,
  "fixtures": {
   "lone_L10_meadowbrook_thicket": {
    "statements_a_settle": 4,
@@ -26,23 +26,23 @@
    "round_trips_a_hero_hour": 576,
    "ledger_rows_a_hero_hour": 75,
    "row_writes_a_settle": 27,
-   "row_writes_a_hero_hour": 1005,
+   "row_writes_a_hero_hour": 996,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 1,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 6905
+   "settle_cpu_ms_a_hero_hour": 3276
   },
   "party4_L20_millrace_sewer": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 52.5,
+   "ledger_rows_a_hero_hour": 54.8,
    "row_writes_a_settle": 91,
-   "row_writes_a_hero_hour": 858,
+   "row_writes_a_hero_hour": 848.3,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 3413
+   "settle_cpu_ms_a_hero_hour": 1535
   },
   "town_hour_bench": {
    "statements_a_settle": 8,
@@ -54,55 +54,55 @@
    "party_reads_a_settle": 0,
    "member_reads_a_settle": 0,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 3130
+   "settle_cpu_ms_a_hero_hour": 1373
   },
   "krell4_L80_deadly_watched": {
    "statements_a_settle": 9,
    "statements_a_hero_hour": 724.2,
    "round_trips_a_hero_hour": 2730.5,
    "ledger_rows_a_hero_hour": 89.1,
-   "row_writes_a_settle": 103,
+   "row_writes_a_settle": 108,
    "row_writes_a_hero_hour": 1134.4,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 1,
-   "settle_cpu_ms_a_hero_hour": 13454
+   "settle_cpu_ms_a_hero_hour": 5691
   },
   "krell4_L80_deadly_closed": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
-   "ledger_rows_a_hero_hour": 85.5,
-   "row_writes_a_settle": 107,
-   "row_writes_a_hero_hour": 986.3,
+   "ledger_rows_a_hero_hour": 87,
+   "row_writes_a_settle": 106,
+   "row_writes_a_hero_hour": 997.5,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 3413
+   "settle_cpu_ms_a_hero_hour": 1305
   },
   "tower4_L80_climb": {
    "statements_a_settle": 4,
-   "statements_a_hero_hour": 42.3,
-   "round_trips_a_hero_hour": 169.1,
-   "ledger_rows_a_hero_hour": 128.6,
-   "row_writes_a_settle": 97,
-   "row_writes_a_hero_hour": 1056.8,
+   "statements_a_hero_hour": 37.9,
+   "round_trips_a_hero_hour": 151.7,
+   "ledger_rows_a_hero_hour": 128.4,
+   "row_writes_a_settle": 102,
+   "row_writes_a_hero_hour": 1054.7,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 2846
+   "settle_cpu_ms_a_hero_hour": 1524
   },
   "supply4_L50_hasks_ford_deadly": {
    "statements_a_settle": 4,
    "statements_a_hero_hour": 36,
    "round_trips_a_hero_hour": 144,
    "ledger_rows_a_hero_hour": 87,
-   "row_writes_a_settle": 121,
-   "row_writes_a_hero_hour": 1122.8,
+   "row_writes_a_settle": 119,
+   "row_writes_a_hero_hour": 1116.8,
    "party_reads_a_settle": 1,
    "member_reads_a_settle": 4,
    "state_reads_a_settle": 0,
-   "settle_cpu_ms_a_hero_hour": 3310
+   "settle_cpu_ms_a_hero_hour": 1585
   }
  },
  "history": [
@@ -1455,6 +1455,97 @@
      "member_reads_a_settle": 4,
      "state_reads_a_settle": 0,
      "settle_cpu_ms_a_hero_hour": 3310
+    }
+   }
+  },
+  {
+   "at": "2026-12-09",
+   "why": "tighten: 96440bbaf5's run pinned krell4_L80_deadly_closed cpu loose (3413 at cal 204; CI measures ~1500 at that cal), so the slow_settle mutant (4x) stayed under the +100% cap",
+   "calibration_ms": 125,
+   "fixtures": {
+    "lone_L10_meadowbrook_thicket": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 144,
+     "round_trips_a_hero_hour": 576,
+     "ledger_rows_a_hero_hour": 75,
+     "row_writes_a_settle": 27,
+     "row_writes_a_hero_hour": 996,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 1,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 3276
+    },
+    "party4_L20_millrace_sewer": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 54.8,
+     "row_writes_a_settle": 91,
+     "row_writes_a_hero_hour": 848.3,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1535
+    },
+    "town_hour_bench": {
+     "statements_a_settle": 8,
+     "statements_a_hero_hour": 321.4,
+     "round_trips_a_hero_hour": 1285.7,
+     "ledger_rows_a_hero_hour": 40.2,
+     "row_writes_a_settle": 12,
+     "row_writes_a_hero_hour": 522.3,
+     "party_reads_a_settle": 0,
+     "member_reads_a_settle": 0,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 1373
+    },
+    "krell4_L80_deadly_watched": {
+     "statements_a_settle": 9,
+     "statements_a_hero_hour": 724.2,
+     "round_trips_a_hero_hour": 2730.5,
+     "ledger_rows_a_hero_hour": 89.1,
+     "row_writes_a_settle": 108,
+     "row_writes_a_hero_hour": 1134.4,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 1,
+     "settle_cpu_ms_a_hero_hour": 5691
+    },
+    "krell4_L80_deadly_closed": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 87,
+     "row_writes_a_settle": 106,
+     "row_writes_a_hero_hour": 997.5,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1305
+    },
+    "tower4_L80_climb": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 37.9,
+     "round_trips_a_hero_hour": 151.7,
+     "ledger_rows_a_hero_hour": 128.4,
+     "row_writes_a_settle": 102,
+     "row_writes_a_hero_hour": 1054.7,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1524
+    },
+    "supply4_L50_hasks_ford_deadly": {
+     "statements_a_settle": 4,
+     "statements_a_hero_hour": 36,
+     "round_trips_a_hero_hour": 144,
+     "ledger_rows_a_hero_hour": 87,
+     "row_writes_a_settle": 119,
+     "row_writes_a_hero_hour": 1116.8,
+     "party_reads_a_settle": 1,
+     "member_reads_a_settle": 4,
+     "state_reads_a_settle": 0,
+     "settle_cpu_ms_a_hero_hour": 1585
     }
    }
   }

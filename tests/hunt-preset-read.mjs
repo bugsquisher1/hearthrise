@@ -19,7 +19,7 @@
 //   HPR-7 THE SHAPE: VOLATILE (PostgREST runs a STABLE RPC READ ONLY; the rate counter would refuse it), authenticated only, the projector
 //         internal, the baseline row and the Game Master's door list it.
 //   HPR-8 A READ WRITES NOTHING: the setup rows' clocks and the intent journal are as before.
-//   HPR-10 THE TOWN BAR COUNTS STORAGE (1193-bar-counts-storage.sql): an own food held only in Storage reads usable with its count, in
+//   HPR-10 THE TOWN BAR COUNTS STORAGE (1195-bar-counts-storage.sql): an own food held only in Storage reads usable with its count, in
 //     the envelope and Hunt prep alike, never none_left.
 //   HPR-9 THE UNTOUCHED BAR IS ONE BAR (1181-prep-bar-one-rule.sql, lane/prep-bar-tally): a hero that never saved a bar reads in Hunt prep the
 //         bar the envelope shows, slot for slot, at Level 1 and Level 45 with no Turnip Juice held and with juice in Storage: the kit's Cooked
@@ -187,7 +187,7 @@ async function arms(db) {
     }
   } finally { await db.query('rollback'); }
 
-  /* HPR-10 THE TOWN BAR COUNTS STORAGE (1193-bar-counts-storage.sql): B in town, no Cooked Shrimp in its bag and 40 in Storage; the
+  /* HPR-10 THE TOWN BAR COUNTS STORAGE (1195-bar-counts-storage.sql): B in town, no Cooked Shrimp in its bag and 40 in Storage; the
      envelope's d_food slot and Hunt prep's read it usable with 40, never none_left (a hunt's start draws Storage first) */
   await db.query('begin');
   try {

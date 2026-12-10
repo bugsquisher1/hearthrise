@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1193-bar-counts-storage.sql — THE TOWN BAR COUNTS STORAGE: AN OWN SLOT'S ITEM HELD ONLY IN STORAGE IS NOT "NONE LEFT"
+-- supabase/migrations/1195-bar-counts-storage.sql — THE TOWN BAR COUNTS STORAGE: AN OWN SLOT'S ITEM HELD ONLY IN STORAGE IS NOT "NONE LEFT"
 --   (lane/camera-edge-bar-storage, systems-engineer, 2026-12-09).
 --
--- STATUS: supabase/migration-notes/1193-bar-counts-storage.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1195-bar-counts-storage.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): it runs after every file on its base. It splices hr_hunt_settings_view and
 --   hr_hunt_preset_project (1181-prep-bar-one-rule.sql's images, PINNED in §0). Applied as ONE transaction by the apply tool; never
 --   begin/commit here. Ends with its §4 self-check.
@@ -32,10 +32,10 @@ declare v_md5 text;
 begin
   if to_regclass('public.account_bank') is null then raise exception 'PRECONDITION: account_bank must exist'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_settings_view(uuid,integer)');
-  if v_md5 is null or v_md5 not in ('3cdfcfa5a21009f732b7850cd4005b27', '84448d2d6c335cba70ab03bb40ae98b6') then
+  if v_md5 is null or v_md5 not in ('3cdfcfa5a21009f732b7850cd4005b27', 'c63e199bb197791ab1af85a7de4248b0') then
     raise exception 'PIN: hr_hunt_settings_view is neither 1181-prep-bar-one-rule.sql''s image nor this file''s own: md5 %; re-derive', v_md5; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_hunt_preset_project(uuid,integer,integer)');
-  if v_md5 is null or v_md5 not in ('5ec96bfb7f3c76dcc4fe6355b63224f5', '01fa4397ca14bd100f5a05104eaa4543') then
+  if v_md5 is null or v_md5 not in ('5ec96bfb7f3c76dcc4fe6355b63224f5', 'ae7bcbd1e7123cd93c1fb64f6a780e05') then
     raise exception 'PIN: hr_hunt_preset_project is neither 1181-prep-bar-one-rule.sql''s image nor this file''s own: md5 %; re-derive', v_md5; end if;
 end $mig$;
 
@@ -47,7 +47,7 @@ declare v_f text; v_def text; v_n int; v_find text; v_repl text;
 $a$;
   c_repl constant text := $b$                  else (select coalesce(sum(pi.qty), 0) from public.player_inventory pi
                          where pi.user_id = p_user and pi.slot = p_slot and pi.item_id = v_e->'action'->>'id')
-                       -- BAR-COUNTS-STORAGE (1193-bar-counts-storage.sql): in town, Storage too (a start draws it first)
+                       -- BAR-COUNTS-STORAGE (1195-bar-counts-storage.sql): in town, Storage too (a start draws it first)
                        + coalesce((select ab.qty from public.account_bank ab where ab.user_id = p_user and ab.item_id = v_e->'action'->>'id'), 0) end;
 $b$;
 begin
@@ -70,8 +70,8 @@ declare
   c_u constant uuid := '000000c0-0000-4000-a000-0000c5e01193';
   v jsonb; v_s jsonb;
 begin
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settings_view(uuid,integer)'::regprocedure) <> '84448d2d6c335cba70ab03bb40ae98b6'
-     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_preset_project(uuid,integer,integer)'::regprocedure) <> '01fa4397ca14bd100f5a05104eaa4543' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_settings_view(uuid,integer)'::regprocedure) <> 'c63e199bb197791ab1af85a7de4248b0'
+     or (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_hunt_preset_project(uuid,integer,integer)'::regprocedure) <> 'ae7bcbd1e7123cd93c1fb64f6a780e05' then
     raise exception 'bar-counts-storage §4(a): a body did not land on its post pin'; end if;
   if has_function_privilege('anon', 'public.hr_hunt_settings_view(uuid,integer)', 'execute')
      or has_function_privilege('anon', 'public.hr_hunt_preset_project(uuid,integer,integer)', 'execute') then

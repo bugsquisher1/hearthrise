@@ -2054,6 +2054,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "merge: combat fx manifest +0.4 KB town on top of tally lanes"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 841099,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "merge: camera bound (camera.js) on top of combat fx"
       }
     ]
   }

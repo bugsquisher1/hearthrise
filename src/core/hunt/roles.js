@@ -37,7 +37,7 @@ import { inArea } from './leash.js';
 import { atRest, unitById, setGoal, clearGoal, candidateTiles, chooseSpot, standable, goToNearest, reachWithin, heroHolds } from './movement.js';
 import { roleOf, engaged, inRange, pickTargets } from './targeting.js';
 import { anyMark, markedAt } from './marks.js';
-import { foesOf, engagedMonstersOf, livingHeroesOf } from './unit-index.js';
+import { foesOf, engagedMonstersOf, livingHeroesOf, livingMonstersOf } from './unit-index.js';
 import { sideOf, isHero } from './sides.js';
 import { rangeOf, placeShooter } from './shooters.js';
 import { pinsOf, closeHolds } from './monster-roles.js';
@@ -309,6 +309,11 @@ function meleePos(inst, h, mons) {
  * (targeting.js zeroes aiMs). Before 2026-10-21 it walked to the nearest free tile
  * by straight-line distance, reachable or not, and a hero whose tile sat behind the
  * pack (a diagonal past a corner, the far side after a kill) stood still all pull.
+ * THE TILE A MONSTER WALKS TO IS ITS OWN (lane/ring-dance, 2026-12-10), as a hero's goal is
+ * that hero's (movement.js heroHolds): the walk never stops on one. A walking mark's next
+ * tile is beside it, so the nearest free tile beside a mark on its way to a surround slot
+ * was that slot; the hero stepped in, the monster took the slot the hero left, and the two
+ * swapped one slot for minutes and never fought (a hall's named add at a full ring).
  */
 function closeIn(inst, h, tgt) {
   if (!tgt) return;
@@ -317,7 +322,9 @@ function closeIn(inst, h, tgt) {
   if (cheb(h, tgt) <= 1 && atRest(h) && !heroHolds(inst, h, h.x, h.y)) { clearGoal(h); return; }
   if (h.aiMs > 0) return;
   h.aiMs = AI_REPATH_MS.melee;
-  const beside = (list) => (x, y) => list.some((m) => cheb(m, { x, y }) <= 1 && (m.x !== x || m.y !== y) && standable(inst, h, m.pocket, x, y));
+  const bound = monsterGoals(inst);
+  const free = (pocket, x, y) => standable(inst, h, pocket, x, y) && !bound.has(tileKey(inst.grid, x, y));
+  const beside = (list) => (x, y) => list.some((m) => cheb(m, { x, y }) <= 1 && (m.x !== x || m.y !== y) && free(m.pocket, x, y));
   if (goToNearest(inst, h, beside([tgt]))) return;
   const others = pickTargets(inst, h).filter((m) => m !== tgt);
   const at = others.length ? goToNearest(inst, h, beside(others)) : null;
@@ -326,8 +333,15 @@ function closeIn(inst, h, tgt) {
     if (m) h.target = m.id;
     return;
   }
-  const q = ringFree(inst.grid, tgt, SURROUND.queueRing, h, (x, y) => !standable(inst, h, tgt.pocket, x, y));
+  const q = ringFree(inst.grid, tgt, SURROUND.queueRing, h, (x, y) => !free(tgt.pocket, x, y));
   if (q) setGoal(inst, h, q[0], q[1]);
+}
+
+/* The tiles the living monsters walk to (a goal with a path left, movement.js heldTile's test): their surround slots and queue tiles. */
+function monsterGoals(inst) {
+  const out = new Set();
+  for (const m of livingMonstersOf(inst)) if (m.goal && m.path.length) out.add(tileKey(inst.grid, m.goal[0], m.goal[1]));
+  return out;
 }
 
 /*

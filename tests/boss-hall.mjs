@@ -7,7 +7,7 @@
 //   node tests/boss-hall.mjs            the guard
 //   node tests/boss-hall.mjs --mutate   every planted defect must turn its arm red
 //
-// mutant-anchors: src/core/hunt/boss-room.js src/core/hunt/leash.js src/core/combat-sim.js src/core/hunt/boss-phases.js src/core/hunt/monster-spells.js supabase/functions/hr-accrue/accrue-hunt.js tools/gen-hunt-sessions.mjs src/data/boss-halls.js src/data/hunts.js src/data/grounds/krells_hold/pack.js src/core/hunt-rewards.js src/core/member.js src/core/drops.js
+// mutant-anchors: src/core/hunt/boss-room.js src/core/hunt/leash.js src/core/hunt/roles.js src/core/combat-sim.js src/core/hunt/boss-phases.js src/core/hunt/monster-spells.js supabase/functions/hr-accrue/accrue-hunt.js tools/gen-hunt-sessions.mjs src/data/boss-halls.js src/data/hunts.js src/data/grounds/krells_hold/pack.js src/core/hunt-rewards.js src/core/member.js src/core/drops.js
 //
 // The data holds no hall yet (a ground pack's `hall` folds in later), so the arms play a FIXTURE hall: the Rat King's hall on the Millrace map,
 // its boss, a named add and two plain adds written below as paying rows, with real spells (Slag Rain stands in for the Hall Fire).
@@ -29,7 +29,8 @@
 //   HL-RESET   nothing resets: his HP only falls and his pack keeps its aim (leash.js)
 //   HL-RECORD  every window carries the fight's record (accrual.js fightOf): where he stood, what this hero's bar fired
 //   HL-NAMED   (piece 6) at his line the wave comes once, the named add among it; the named add casts his own spell, crosses his own enrage
-//              line once, brings no wave of his own, shields the boss while he stands and pays his own kill
+//              line once, brings no wave of his own, shields the boss while he stands and pays his own kill. He walks to the tank's ring
+//              past the Melee hero chasing him and takes a slot, with no ring dance (roles.js closeIn), however the windows are cut
 //   HL-HASTE   (piece 7) under the enrage line his hasted spell's wait is cdPm/1000 of its row's, the wait running at the crossing is cut to
 //              that once (never raised, never cut twice), every other spell keeps its own, and the flares fall on the same instants however
 //              the windows are cut
@@ -490,6 +491,16 @@ const ARMS = {
       if (caps.length !== 1 || guards.length !== 2) bad.push('HL-NAMED the wave was ' + caps.length + ' named and ' + guards.length + ' plain adds');
       const cap = Number(caps[0]);
       if (!ev.some((e) => e.type === 'spell' && e.u === cap && e.spell === NAMED_SPELL)) bad.push('HL-NAMED the named add never cast his own spell');
+      /* THE RING DANCE (lane/ring-dance): from the north he walks to a slot by the tank while the Melee hero chases him. He takes it and
+         stands, never stepping back to the tile he left the step before (the hero once took the slot he walked to, he took the one it
+         left, and the two swapped for minutes); the hunt viewed and the browser closed alike */
+      for (const cut of [10000, 30000, 4 * MINUTE]) {
+        const x = cut === 30000 ? f : fight(X, ['tank', 'healer', 'melee_dps', 'mage'], { cut, options: () => ({ target_kind: NAMED }) });
+        const xk = kindsOf(x), c = Number(Object.keys(xk).find((u) => xk[u] === NAMED));
+        const at = x.windows.flatMap((w) => w.track || []).filter((s) => s.u === c).map((s) => s.x + ',' + s.y).filter((t, i, a) => t !== a[i - 1]);
+        const back = at.filter((t, i) => i >= 2 && t === at[i - 2]).length;
+        if (back > 1) bad.push('HL-NAMED cut at ' + cut + ' ms the named add stepped back to the tile he had just left ' + back + ' times (the ring dance)');
+      }
       const rage = ev.filter((e) => e.type === 'boss_phase' && e.u === cap);
       if (rage.map((e) => e.phase).join() !== 'enrage') bad.push('HL-NAMED the named add\'s own lines fell as ' + (rage.map((e) => e.phase).join() || 'nothing') + ', want his enrage once');
       if (!ev.some((e) => e.type === 'kill' && e.t === cap)) bad.push('HL-NAMED CONTROL: the named add never fell');
@@ -600,6 +611,7 @@ const MUTANTS = [
   { name: 'the crossing raises a short wait', edits: [['src/core/hunt/boss-phases.js', '  if (left > top) t.spellCds', '  if (left > 0) t.spellCds']], want: /HL-HASTE/ },
   { name: 'every spell speeds up', edits: [['src/core/hunt/boss-phases.js', "if (!h || h.spell !== id || !atOrUnder(u.hp, u.maxHp, ph.enragePm)) return cdMs;", 'if (!h || !atOrUnder(u.hp, u.maxHp, ph.enragePm)) return cdMs;']], want: /HL-HASTE/ },
   { name: 'the start reads the row\'s cooldown', edits: [['src/core/hunt/monster-spells.js', '{ [id]: spellCdOf(u, id, sp.cdMs) }', '{ [id]: sp.cdMs }']], want: /HL-HASTE/ },
+  { name: 'a chasing hero stops on the tile a monster walks to (the ring dance)', edits: [['src/core/hunt/roles.js', ' && !bound.has(tileKey(inst.grid, x, y));', ';']], want: /HL-NAMED .*ring dance/ },
   { name: 'a named add may bring a wave', edits: [['tools/gen-hunt-sessions.mjs', "const NAMED_ADD_PHASES = Object.freeze(['enragePm', 'enrageAtkPm']);", "const NAMED_ADD_PHASES = Object.freeze(['enragePm', 'enrageAtkPm', 'addsPm', 'guardPm']);"]], want: /HL-ROW/ },
   { name: 'the hasted wait may outrun its windup', edits: [['tools/gen-hunt-sessions.mjs', '    if (!(Math.floor((sp.cdMs * h.cdPm) / 1000) > sp.windupMs)) throw', '    if (false) throw']], want: /HL-ROW/ },
   { name: 'a called row may stand in a hall', edits: [['tools/gen-hunt-sessions.mjs', "if (!a || a.add !== true || a.called === true) throw", "if (!a || a.add !== true) throw"], ['tools/gen-hunt-sessions.mjs', "      if (!g.call && S.monsters[id] && S.monsters[id].called === true) throw", "      if (!g.call && !g.hall && S.monsters[id] && S.monsters[id].called === true) throw"]], want: /HL-ROW/ },

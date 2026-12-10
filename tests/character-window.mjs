@@ -406,6 +406,8 @@ async function checks(overrides, shots) {
       const { ctx, page, errors, s, up } = await open();
       if (up && await openWin(page, 'c', 'character')) {
         await waitCombat(page);
+        /* a fresh sheet now draws before the opening's ask answers (CW-3c): let that answer (200 ms) land, as the check always did */
+        await page.waitForTimeout(600);
         const both = () => page.evaluate(() => {
           const t = (q) => { const e = document.querySelector(q); return e ? e.textContent : null; };
           const L = {};

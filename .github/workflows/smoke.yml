@@ -3814,6 +3814,12 @@ jobs:
         run: node tools/mutant-gate.mjs node tools/economy-watch.local.mjs --selftest
 
       # ── SELF-REGISTERED GUARDS: generated from each guard's `// ci-step:` header by `node tests/ci-shape.mjs --write`; never hand-edited ──
+      # tests/cut-sweep.mjs
+      - name: Cut sweep - a cut item's pending good (a carry, a piece, a key, a tally material, a job, a Trait piece) is cleared, journalled, and never delivered
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/cut-sweep.mjs
+          node tools/mutant-gate.mjs node tests/cut-sweep.mjs --mutate
       # tests/level-curve.mjs
       - name: Level hours, shard 1 of 3 - the Level curve, and a Steady four at its held depth earns the hours table (T-02 re-aimed)
         if: ${{ !cancelled() }}

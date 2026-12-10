@@ -1,0 +1,200 @@
+{
+ "conc": 12,
+ "jobs": {
+  "outfit_sweeps_coat-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sweeps_coat/attack/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sweeps_coat/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_sweeps_coat-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sweeps_coat/attack/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sweeps_coat/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_sweeps_coat-north-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_sweeps_coat/attack/north-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_sweeps_coat/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-south-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-south-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-south-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/south-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_flamebearer-north-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_flamebearer/attack/north-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_flamebearer/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-south-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-south-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-south-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/south-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/south.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "outfit_emberkeeper-north-r3": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "outfit_emberkeeper/attack/north-r3",
+   "body": {
+    "first_frame": {
+     "$file": "stills/outfit_emberkeeper/north.png"
+    },
+    "action": "draws the right arm back in a clear windup, then punches hard straight forward at the target in front at full reach, then returns to its stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns. A plain body animation with no impact flash and no effects at all: no sparks, no fire, no glow, no burst over the head, no motion lines, nothing new appears in the frame. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

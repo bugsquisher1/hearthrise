@@ -700,6 +700,14 @@
         "rounds": 2,
         "on": "2026-12-10",
         "why": "hunt-go.js: Before you go subtracts Storage from 1195's town bar count (start-food SF-PREP said the juice twice), ~40 B gzip"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136752,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-10",
+        "why": "lane/art-gen-1210: eight Morrow decals placed on ox_road and carters_rest maps (+0.1 KB map data)"
       }
     ],
     "town": [
@@ -2134,6 +2142,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "hunt-go.js: Before you go subtracts Storage from 1195's town bar count (start-food SF-PREP said the juice twice), ~40 B gzip"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 800478,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "lane/art-gen-1210: eight Morrow decals placed on ox_road and carters_rest maps (+0.1 KB map data)"
       }
     ]
   }

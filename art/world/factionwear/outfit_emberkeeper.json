@@ -166,9 +166,9 @@
         "w": "art/world-src/gen-2026-11-18/faction-outfits/emberkeeper-3c9e676d/hit/west lay 0 1 2 3 4"
       },
       "attack": {
-        "s": "art/world-src/gen-2026-12-05/d4-attacks/emberkeeper/south/script lay 0 2 3 4 5 8",
+        "s": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/hero/clean/out/outfit_emberkeeper/attack/south-r1 lay 0 2 3 4 6 8",
         "e": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/east/t2 lay 0 2 3 4 6 7",
-        "n": "art/world-src/gen-2026-12-05/d5-attacks/emberkeeper/north/script lay 0 2 3 4 5 8",
+        "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/hero/clean/out/outfit_emberkeeper/attack/north-r1 lay 0 2 3 4 6 8",
         "w": "art/world-src/gen-2026-12-05/d3-attacks/emberkeeper/west/t1 lay 0 2 3 4 6 8"
       },
       "death": {

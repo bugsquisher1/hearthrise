@@ -1,0 +1,213 @@
+{
+ "conc": 12,
+ "jobs": {
+  "wm-south-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-south-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/south-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/south-west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-east-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-east-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-east.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-west-r1",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  },
+  "wm-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "max": 4,
+   "out": "wagonmaster/attack/north-west-r2",
+   "body": {
+    "first_frame": {
+     "$file": "stills/wagonmaster/north-west.png"
+    },
+    "action": "the dead wagonmaster draws his coiled whip far back over his shoulder in a clear windup, holds for a beat, then lashes it hard forward at the target in front so the whip snaps out straight at full reach, then recoils it back to his stance, both feet planted. It keeps facing exactly the same direction the whole time, it never turns toward the viewer. A plain body animation with no impact flash and no effects at all: no sparks, no swoosh or motion lines, no dust. The same colours throughout.",
+    "frame_count": 8,
+    "no_background": true
+   }
+  }
+ }
+}

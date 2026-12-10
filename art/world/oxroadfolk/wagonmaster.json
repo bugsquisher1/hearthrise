@@ -118,10 +118,13 @@
     },
     "clips": {
       "attack": {
-        "se": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c3/wagonmaster/attack/south-east-r1 lay 0 2 3 4 5 8",
-        "sw": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/sample/wagonmaster/attack/south-west-r1 lay 0 2 3 4 5 8",
-        "ne": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c3/wagonmaster/attack/north-east-r1 lay 0 2 3 4 5 8",
-        "nw": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c4/wagonmaster/attack/north-west-r3 lay 0 2 3 4 5 8"
+        "s": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/south-r2 lay 0 2 4 5 6 8",
+        "e": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/east-r2 lay 0 2 3 4 6 8",
+        "n": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/north-r1 lay 0 2 3 4 5 8",
+        "se": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/south-east-r2 lay 0 3 5 6 7 8",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/south-west-r1 lay 0 2 4 5 6 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/north-east-r2 lay 0 2 4 6 7 8",
+        "nw": "art/world-src/gen-2026-12-09/m-hits/../../gen-2026-12-10/wm/clean/out/wagonmaster/attack/north-west-r2 lay 0 2 4 5 6 8"
       },
       "death": {
         "se": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c4/wagonmaster/death/south-east-r1 lay 0 2 4 6 7 8",

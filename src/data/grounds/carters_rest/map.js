@@ -33,6 +33,10 @@ export default Object.freeze({
   "faces": [],
   "objects": [
     {"id":"cw_coal_seam","x":44,"y":27},
+    {"id":"cr_troll_tracks","x":28,"y":20},
+    {"id":"cr_gnawed_tankard","x":26,"y":30},
+    {"id":"cr_torn_apron","x":40,"y":25},
+    {"id":"cr_smashed_slates","x":16,"y":14},
     {"id":"cw_coal_seam","x":37,"y":32},
     {"id":"mh_chopping_block","x":39,"y":20},
     {"id":"mh_straw_bale","x":24,"y":14},

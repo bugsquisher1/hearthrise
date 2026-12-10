@@ -1,0 +1,112 @@
+name: nightly-reds-proof
+
+# PROOF-ONLY (lane/nightly-reds-1211, reliability-engineer, 2026-12-10; this branch is never merged). Nightly 48616130368's
+# perf-3 and client-guards-3 reds, each on GitHub's own runners, one job each, without the 96-job matrix:
+#   pw-no-archive  perf-3's runner made on purpose (apt's Ubuntu archive taken away, the mirror list kept or not): the base
+#                  action must fail as perf-3 did (exit 100, "Unable to locate package") and the lane's must install and launch
+#   pw-healthy     the lane's action on an untouched runner: no archive source written, the pick's own test on Linux
+#   pg-no-archive  the PostgreSQL 17 install on the same broken runner
+#   bc-mutate      client-guards-3's boss-call --mutate on Node 20 (died of heap at mutant 47 of 56), each batch's heap read
+on:
+  push:
+    branches: [lane/nightly-reds-1211-proof]
+
+jobs:
+  pw-no-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        mirrors: [kept, gone]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: perf-3's runner - apt reads no Ubuntu archive
+        run: |
+          sudo mkdir -p /opt/hr-hidden
+          for f in /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list; do if [ -e "$f" ]; then sudo mv "$f" /opt/hr-hidden/; fi; done
+          if [ "${{ matrix.mirrors }}" = gone ] && [ -e /etc/apt/apt-mirrors.txt ]; then sudo mv /etc/apt/apt-mirrors.txt /opt/hr-hidden/; fi
+          ls /etc/apt/sources.list.d/ || true
+          apt-get indextargets --no-release-info 'Created-By: Packages' | grep -E '^(Release|Component|Site):' | paste - - - | sort -u
+      - name: The base action (set/v0.3.7) on that runner - must fail as perf-3 did
+        id: base
+        continue-on-error: true
+        uses: ./.github/actions/pw-base
+      - name: The base failed
+        run: |
+          echo "base outcome: ${{ steps.base.outcome }}"
+          if [ "${{ steps.base.outcome }}" != failure ]; then echo "::error::the simulation is not perf-3's runner: the base action installed"; exit 1; fi
+          sudo rm -f /etc/apt/sources.list.d/hr-ubuntu-archive.sources
+          apt-get indextargets --no-release-info 'Created-By: Packages' | grep -E '^(Release|Component|Site):' | paste - - - | sort -u
+      - name: The lane's action on that runner
+        uses: ./.github/actions/playwright-chromium
+      - name: The archive came back and Chromium launches
+        run: |
+          cat /etc/apt/sources.list.d/hr-ubuntu-archive.sources
+          node -e "const { chromium } = require('playwright'); (async () => { const b = await chromium.launch(); const p = await b.newPage(); await p.setContent('<p>ok</p>'); console.log('chromium launched:', await p.textContent('p')); await b.close(); })().catch((e) => { console.error(e); process.exit(1); })"
+
+  pw-healthy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: What apt-get indextargets prints on a healthy runner (the --archive arm's input)
+        run: |
+          apt-get indextargets --no-release-info 'Created-By: Packages' | head -40
+          apt-get indextargets --no-release-info 'Created-By: Packages' | grep -E '^(Release|Component|Site):' | paste - - - | sort -u
+          node tools/apt-mirror-pick.mjs --archive
+      - name: The lane's action
+        uses: ./.github/actions/playwright-chromium
+      - name: No archive source written, the pick's test on Linux
+        run: |
+          if [ -e /etc/apt/sources.list.d/hr-ubuntu-archive.sources ]; then echo "::error::a healthy runner got an archive source"; cat /etc/apt/sources.list.d/hr-ubuntu-archive.sources; exit 1; fi
+          node tests/apt-mirror-pick.mjs
+
+  pg-no-archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: perf-3's runner - apt reads no Ubuntu archive
+        run: |
+          sudo mkdir -p /opt/hr-hidden
+          for f in /etc/apt/sources.list.d/ubuntu.sources /etc/apt/sources.list; do if [ -e "$f" ]; then sudo mv "$f" /opt/hr-hidden/; fi; done
+      - name: Install PostgreSQL 17
+        uses: ./.github/actions/postgres-17
+      - name: The archive came back
+        run: cat /etc/apt/sources.list.d/hr-ubuntu-archive.sources
+
+  bc-mutate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install node modules (no browser)
+        run: npm install --no-audit --no-fund
+      - name: boss-call --mutate on Node 20, each batch's heap read
+        run: |
+          node -e "console.log('heap limit MB', Math.round(require('v8').getHeapStatistics().heap_size_limit / 1048576))"
+          rc=0
+          HR_HEAP_REPORT="$RUNNER_TEMP/bc-heap.jsonl" node --import ./tests/hunt-core/fixtures/heap-report.mjs tests/boss-call.mjs --mutate || rc=$?
+          cat "$RUNNER_TEMP/bc-heap.jsonl" || true
+          exit "$rc"

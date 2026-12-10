@@ -30,8 +30,8 @@
 //         console errors; its four tabs are Character, Outfit, Titles and Deaths (Faction shows only with the server's `factions` section: tests/faction-window.mjs)
 //   CW-2  STATS ONLY FROM THE SERVER: the combat lines show exactly the
 //         section's numbers, and a new envelope replaces them on the same nodes
-//   CW-3  NOTHING THAT DOES NOT EXIST: each opening asks the engine ONCE and
-//         shows no combat number before that ask answers; a stale sheet hides
+//   CW-3  NOTHING THAT DOES NOT EXIST: each opening asks the engine ONCE; a
+//         fresh sheet draws at once, before that ask answers (CW-3c); a stale sheet hides
 //         every combat line (no zero, no dash) and is asked for ONCE per
 //         version; an absent number has no line; no leech, protection,
 //         proficiency or mounts line is ever drawn
@@ -526,13 +526,16 @@ async function checks(overrides, shots) {
       if (errors.length) fails.push('CW-9 console errors: ' + errors.slice(0, 3).join(' | '));
       await ctx.close();
     }
-    { // CW-3c: no combat number before this opening's ask has answered (a deploy may have moved the engine)
+    { // CW-3c: a sheet the server calls fresh draws AT ONCE, while the opening's ask is still out (live audit 2026-12-07:
+      // "Loading combat stats..." for seconds on first open), with no Loading line; the ask's answer then keeps the same numbers
       const { ctx, page, s, up } = await open();
       s.sheetDelay = 2500;
       if (up && await openWin(page, 'c', 'character')) {
         await page.waitForTimeout(800);
         const early = await lines(page);
-        if ('Damage' in early) fails.push('CW-3 a combat number showed before the opening\'s ask answered: ' + early.Damage);
+        if (early.Damage !== '1–17') fails.push('CW-3c a fresh sheet waited on the opening\'s ask: Damage ' + JSON.stringify(early.Damage));
+        const loading = await page.evaluate(() => { const w = document.querySelector('.hw-cs-wait'); return !!w && w.classList.contains('is-on'); });
+        if (loading) fails.push('CW-3c Loading combat stats showed over a fresh sheet');
         await page.waitForTimeout(2600);
         if ((await lines(page)).Damage !== '1–17') fails.push('CW-3 the answered sheet did not show');
       } else fails.push('CW-3c the character did not open');
@@ -821,7 +824,7 @@ const MUTANTS = [
   ['the sheet header drops the title', 'src/shell/windows/character/sheet.js', "(nameOf(cs) || '') + (worn ? ' ' + worn : '')", "(nameOf(cs) || '')"],
   ['the sheet is asked for every paint', 'src/shell/windows/character/sheet-ask.js', "  if (!sh || sc.sheetAsking || v === null) return;\n  if (sc.opening !== 'due' && (sh.fresh || sc.sheetAsked === v)) return;", "  if (!sh) return;"],
   ['an opening never asks the engine', 'src/shell/windows/character/sheet-ask.js', "if (sc.opening !== 'due' && (sh.fresh || sc.sheetAsked === v)) return;", "if (sh.fresh || sc.sheetAsked === v) return;"],
-  ['the old sheet shows before the opening asked', 'src/shell/windows/character/index.js', "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done', sc.sheetFailed === true);", "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), true, sc.sheetFailed === true);"],
+  ['a fresh sheet waits on the opening\'s ask again (CW-3c)', 'src/shell/windows/character/sheet.js', '  const c = sh ? sh.combat : null;', '  const c = sh && failed === null ? sh.combat : null;'],
   ['Save sends the outfit twice', 'src/shell/windows/character/outfit.js', "runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), 'Saving…',", "cs.saveOutfit(d.outfit); runIntent(sc, repaint, () => cs.saveOutfit(d.outfit), 'Saving…',"],
   ['the worn mark follows the draft', 'src/shell/windows/character/outfit.js', 'const worn = !!o && !!o.worn && outfitOfLook(o.worn) === id;', 'const worn = id === d.outfit;'],
   ['Save colors stays live on a short purse (CW-4b)', 'src/shell/windows/character/outfit.js', "prop(save, 'disabled', sc.pending || !offer || sc.price === null || short > 0);", "prop(save, 'disabled', sc.pending || !offer || sc.price === null);"],
@@ -831,7 +834,7 @@ const MUTANTS = [
   ['the trade skills list the combat skills', 'src/shell/windows/work.js', "import { tradeLedger } from './skills.js';", "import { tradeLedger as tradeOnly, combatLedger } from './skills.js';\nconst tradeLedger = Object.assign(() => combatLedger() + tradeOnly(), { patch: (b, c) => { combatLedger.patch(b, c); tradeOnly.patch(b, c); } });"],
   /* the bench cut sold the last tool (item-uses.js lost its tool branch): the kind a weapon's unlock names is the line it drops now */
   ['the unlock line drops the kind', 'src/data/item-uses.js', "  if (it.type === 'weapon') return WEAPON_WORD[roleWeaponOf(it)] || 'weapon';", "  if (it.type === 'weapon') return 'weapon';"],
-  ['the portrait is the whole 64 px frame at 1x again (CW-10)', 'src/shell/windows/character/index.js', "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done', sc.sheetFailed === true);", "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), null), sc.opening === 'done', sc.sheetFailed === true);"],
+  ['the portrait is the whole 64 px frame at 1x again (CW-10)', 'src/shell/windows/character/index.js', "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.sheetFailed === true);", "PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), null), sc.sheetFailed === true);"],
   ['the portrait shows at 1.5 px an art px (CW-10)', 'src/styles/character.css', '.hw-cs-portrait { flex: none; width: calc(42 * var(--art-px));', '.hw-cs-portrait { flex: none; width: 60px;'],
   ['the sheet bar shares its row with the name again (CW-10)', 'src/styles/character.css', 'grid-template-areas: "glyph name xp lv" ". bar bar bar" ". next next next"; row-gap: 2px;', 'grid-template-areas: "glyph name bar lv" ". xp xp xp" ". next next next"; row-gap: 2px;'],
   ['every unlock is on the line again (CW-10)', 'src/shell/windows/skills.js', "text(nx.querySelector('.hw-skill-one'), u.one);", "text(nx.querySelector('.hw-skill-one'), u.all);"],

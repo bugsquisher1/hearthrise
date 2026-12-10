@@ -81,13 +81,14 @@ function line(root, sel, v) {
 
 /**
  * Patch the Character tab from the server's sections. `drawPortrait(canvas)` draws the hero;
- * `asked` is true once this opening's ask of the engine has answered (until then no combat number shows).
+ * A sheet the server calls fresh draws at once (live audit 2026-12-07: "Loading combat stats" sat for seconds over a sheet the envelope held);
+ * the opening's ask still runs and its answer replaces the numbers on the same nodes. Display only (character-sheet.js): nothing spends one.
  */
-export function patchSheet(body, ctx, drawPortrait, asked, failed) {
+export function patchSheet(body, ctx, drawPortrait, failed) {
   const cs = ctx.character;
   const root = body.querySelector('.hw-cs-sheet');
   const sh = characterSheetOf(cs);
-  const c = asked && sh ? sh.combat : null;
+  const c = sh ? sh.combat : null;
   const hv = heroVitalsOf(cs);
   const st = staminaOf(cs);
   const cap = bagCapOf(cs);

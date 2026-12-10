@@ -10,9 +10,9 @@ import { spin } from './combat-juice.js';
  * @param {any[]} fx  the scene's live records: { start, life, lift, on, by } and { id } or { chip, show }, placed on a unit
  *   ({ follow, ox?, oy? }), on a spot ({ x, y }) or in flight ({ x, y, tx, ty })
  * @param {number} now
- * @param {{drawn: Map<number, {x: number, y: number}>, timeline: {positionAt: Function}, alphaOf: (by: any) => number}} o
+ * @param {{drawn: Map<number, {x: number, y: number}>, timeline: object, alphaOf: (by: any) => number}} o
  *   drawn     this frame's drawn units by unit id
- *   timeline  the character's timeline: a unit not drawn this frame stands at its track's place
+ *   timeline  the character's timeline (positionAt): a unit not drawn this frame stands at its track's place
  *   alphaOf   an effect's opacity, its owner's (`by`) slider
  * @returns {any[]}
  */

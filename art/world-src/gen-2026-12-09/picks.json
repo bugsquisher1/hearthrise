@@ -95,6 +95,22 @@
    "hf_broken_pike": {
     "pick": "b2/b2-ford-muster/c01.png",
     "material": "wood"
+   },
+   "hf_tally_sticks": {
+    "pick": "../gen-2026-12-10b/p1/p1-ford/c00.png",
+    "material": "wood"
+   },
+   "hf_river_net": {
+    "pick": "../gen-2026-12-10b/p1/p1-ford/c05.png",
+    "material": "foliage"
+   },
+   "hf_soaked_boots": {
+    "pick": "../gen-2026-12-10b/p1/p1-ford/c02.png",
+    "material": "terrain"
+   },
+   "hf_toll_bell": {
+    "pick": "../gen-2026-12-10b/p1/p1-ford/c03.png",
+    "material": "stone"
    }
   },
   "muster": {
@@ -129,6 +145,26 @@
    "pf_charred_boots": {
     "pick": "b2/b2-slake-pyre/c04.png",
     "material": "terrain"
+   },
+   "pf_ash_ring": {
+    "pick": "../gen-2026-12-10b/p1/p1-pyre/c00.png",
+    "material": "stone"
+   },
+   "pf_spent_torch": {
+    "pick": "../gen-2026-12-10b/p1/p1-pyre/c01.png",
+    "material": "wood"
+   },
+   "pf_scorched_shield": {
+    "pick": "../gen-2026-12-10b/p1/p1-pyre/c02.png",
+    "material": "wood"
+   },
+   "pf_oil_jar": {
+    "pick": "../gen-2026-12-10b/p1/p1-pyre/c03.png",
+    "material": "terrain"
+   },
+   "pf_crawl_marks": {
+    "pick": "../gen-2026-12-10b/p1/p1-pyre/c54.png",
+    "material": "terrain"
    }
   },
   "hold": {
@@ -139,6 +175,26 @@
    "kh_dropped_halberd": {
     "pick": "b2/b2-hold/c01.png",
     "material": "stone"
+   },
+   "kh_dice_cup": {
+    "pick": "../gen-2026-12-10b/p1/p1-hold/c00.png",
+    "material": "terrain"
+   },
+   "kh_dropped_helm": {
+    "pick": "../gen-2026-12-10b/p1/p1-hold/c01.png",
+    "material": "stone"
+   },
+   "kh_broken_crossbow": {
+    "pick": "../gen-2026-12-10b/p1/p1-hold/c02.png",
+    "material": "wood"
+   },
+   "kh_key_ring": {
+    "pick": "../gen-2026-12-10b/p1/p1-hold/c03.png",
+    "material": "stone"
+   },
+   "kh_spilled_wine": {
+    "pick": "../gen-2026-12-10b/p1/p1-hold/c04.png",
+    "material": "terrain"
    }
   },
   "warren": {
@@ -188,6 +244,29 @@
     "pick": "morrow/s-story/s-ox-road/c03.png",
     "material": "wood"
    }
+  },
+  "tower": {
+   "tower_dropped_brush": {
+    "pick": "../gen-2026-12-10b/p1/p1-tower/c00.png",
+    "material": "wood"
+   },
+   "tower_soot_prints": {
+    "pick": "../gen-2026-12-10b/p1/p1-tower/c01.png",
+    "material": "terrain"
+   },
+   "tower_cinder_bucket": {
+    "pick": "../gen-2026-12-10b/p1/p1-tower/c02.png",
+    "material": "stone"
+   },
+   "tower_broken_ladder": {
+    "pick": "../gen-2026-12-10b/p1/p1-tower/c13.png",
+    "material": "wood"
+   },
+   "tower_sweep_cap": {
+    "pick": "../gen-2026-12-10b/p1/p1-tower/c04.png",
+    "material": "terrain"
+   }
   }
- }
+ },
+ "note2": "lane/art-gen-1210b: picks from ../gen-2026-12-10b/p1 (slot i = ids[i % n]), read on its sheet-p1-*.png"
 }

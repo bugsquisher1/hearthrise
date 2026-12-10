@@ -209,7 +209,9 @@ export const REGION_KITS = Object.freeze({
       kh_woodpile kh_well kh_coffin_open kh_chapel_bench kh_toll_box kh_brazier kh_candle_stand kh_banner_hung
       cw_coal_seam cw_coal_seam_spent
       hf_pay_ledger hf_broken_pike mu_emptied_coffin mu_left_shovel sl_mudlark_basket sl_greened_helm pf_dropped_censer pf_burnt_roll pf_charred_boots
-      kh_ration_bowl kh_dropped_halberd`),
+      kh_ration_bowl kh_dropped_halberd
+      hf_tally_sticks hf_river_net hf_soaked_boots hf_toll_bell kh_dice_cup kh_dropped_helm kh_broken_crossbow kh_key_ring kh_spilled_wine
+      pf_ash_ring pf_spent_torch pf_scorched_shield pf_oil_jar pf_crawl_marks`),
     units: ids(`banded_pikeman bannerman fordsunk wight barrow_knight barrow_pikeman cairn_wight mudlark greened_pikeman bargeman color_sergeant
       charred_pikeman stoker lurcher pyre_wraith provost farmhand hasks_lookout grave_guard pyre_priest gatekeeper lord_krell`),
     sets: ids('march ford muster slake pyre pyrefolk hold holdguard holdkeep'),
@@ -288,7 +290,7 @@ export const REGION_KITS = Object.freeze({
     }),
     /* the flue's own seven (art/world/tower, PixelLab 2026-11-16: art/world-src/gen-2026-11-16/01-note.json "props"), the Stokers' ash barrow and rake,
        and the Hold's brazier: a sweep's room, all on the one palette */
-    props: ids('tower_sweep_ladder tower_rope_pulley tower_ember_grate tower_sweep_bag tower_cracked_bricks tower_coal_buckets tower_flue_damper tower_bellows tower_sweep_rods tower_hooks_rack tower_brick_hod tower_cinders_pile tower_water_barrel tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung'),
+    props: ids('tower_sweep_ladder tower_rope_pulley tower_ember_grate tower_sweep_bag tower_cracked_bricks tower_coal_buckets tower_flue_damper tower_bellows tower_sweep_rods tower_hooks_rack tower_brick_hod tower_cinders_pile tower_water_barrel tower_climbing_irons tower_soot_door tower_sweep_brush tower_coal_scuttle tower_soot_sacks tower_ash_heap tower_chimney_pot ma_ash_barrow ma_fire_rake kh_brazier kh_banner_hung tower_dropped_brush tower_soot_prints tower_cinder_bucket tower_broken_ladder tower_sweep_cap'),
     units: ids(''),
     sets: ids('tower'),
     grounds: Object.freeze({ burning_tower: Object.freeze({ family: 'flue', signature: ids('') }) }),

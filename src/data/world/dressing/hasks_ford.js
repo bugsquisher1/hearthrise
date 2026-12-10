@@ -24,4 +24,7 @@ export default Object.freeze([
   /* Hask's pay and his pikes (lane/art-gen-1209-env): the company's ledger by the Toll Stone, pikes snapped in the Pike Files */
   { id: 'hf_pay_ledger', box: [22, 26, 32, 34], where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
   { id: 'hf_broken_pike', box: [3, 26, 21, 37], where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 6, seed: 22 },
+  /* the toll and the river (lane/art-gen-1210b): tally sticks and the toll bell, a torn net and soaked boots at the water */
+  { ids: ['hf_tally_sticks', 'hf_toll_bell'], where: 'floor', clusters: 3, per: [1, 1], spread: 1, gap: 10, seed: 31 },
+  { ids: ['hf_river_net', 'hf_soaked_boots'], where: 'shore', clusters: 4, per: [1, 1], spread: 1, gap: 9, seed: 32 },
 ]);

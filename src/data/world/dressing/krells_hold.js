@@ -13,4 +13,7 @@ export default Object.freeze([
   /* the garrison off watch (lane/art-gen-1209-env): a ration bowl dropped in the yard, a halberd left against the wall */
   { id: 'kh_ration_bowl', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 21 },
   { id: 'kh_dropped_halberd', where: 'wallrow', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 22 },
+  /* the garrison off watch, more of it (lane/art-gen-1210b): dice and wine in the yard, a helm, a snapped crossbow and the keys under the walls */
+  { ids: ['kh_dice_cup', 'kh_spilled_wine'], where: 'open', clusters: 4, per: [1, 1], spread: 1, gap: 10, seed: 31 },
+  { ids: ['kh_dropped_helm', 'kh_broken_crossbow', 'kh_key_ring'], where: 'wallrow', clusters: 5, per: [1, 1], spread: 1, gap: 9, seed: 32 },
 ]);

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
+// ci-step: in-page-46 | A hero's colors, played (play.html, two accounts on the replayed chain)
+// ci-run: node tests/hero-colors-world.mjs
 // ════════════════════════════════════════════════════════════════════════
 // tests/hero-colors-world.mjs — A HERO'S COLORS, PLAYED: A FRESH ACCOUNT, THE REAL GAME, NO PRODUCTION.
 //
 //   node tests/hero-colors-world.mjs [--shots DIR]     exit 0 green, 1 red, 2 harness
 //
 // tools/qa/local-world.mjs: the real play.html and engine on the replayed chain, brand-new accounts from the sign-in screen. Only this process's in-memory database moves
-// (a purse, to reach the price). A manual walk (tests/guards-unregistered.json); the rules are mutation-proven in CI by tests/hero-colors.mjs.
+// (a purse, to reach the price). A walk of the real game, run in CI (in-page-46); the rules are mutation-proven in CI by tests/hero-colors.mjs.
 //
 //   CW-1  the sign-in and the first screens fetch no mask: first load doesn't grow
 //   CW-2  the creation step previews the real hero: a pick repaints the big preview; a part is offered only on an outfit that shows it (QA pass 16 A),
@@ -89,11 +91,19 @@ try {
   if (shots) await a.shot('create-picked');
 
   /* ── CW-3 ── */
+  /* A NEW HERO LANDS HUNTING (src/app/first-hunt.js). This walk is a town walk (CW-6 needs the body in town, CW-10 enters the hunt
+     itself), so the page's two first-hunt calls are refused here exactly as local-world's createHero does by default. Without it the
+     hero hunted from creation: no town body for the second account to see (CW-6), and a level gained mid-walk moved the per-level
+     price under the button (CW-9/CW-10 "Prices changed" or a charge). */
+  const FIRST = /\/rest\/v1\/rpc\/(hr_hunt_enter|hr_tally_accept)(\?|$)/;
+  const refuseFirst = (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: 'harness_town' }) });
+  await page.route(FIRST, refuseFirst);
   await page.fill('.hero-name', 'Marlow');
   await page.click('.hero-way[data-hero-set="club"]');   // the pick at creation (GR-24): nothing is picked for the player, as local-world's createHero
   await page.click('.hero-confirm');
   await page.waitForSelector('#panel-world[data-slot="0"] .world-stage canvas');
   await page.waitForSelector('.hs-launchers');
+  await page.unroute(FIRST, refuseFirst);
   const uid = (await sql(`select user_id from public.character_names where name = 'Marlow'`))[0].user_id;
   const row = (await sql('select base_colors from public.player_outfits where user_id = $1 and slot = 0', [uid]))[0];
   step('CW-3 the colors are the picks', JSON.stringify(row.base_colors, ['head', 'body', 'legs', 'feet']) === JSON.stringify({ head: 8, body: 11, legs: 14, feet: 6 }), JSON.stringify(row));

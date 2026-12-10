@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "hr-death-plant 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 1.png",
+   "frame": {
+    "x": 31,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 2.png",
+   "frame": {
+    "x": 62,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 3.png",
+   "frame": {
+    "x": 0,
+    "y": 24,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 4.png",
+   "frame": {
+    "x": 31,
+    "y": 24,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 5.png",
+   "frame": {
+    "x": 62,
+    "y": 24,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  },
+  {
+   "filename": "hr-death-plant 6.png",
+   "frame": {
+    "x": 0,
+    "y": 48,
+    "w": 31,
+    "h": 24
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 31,
+    "h": 24
+   },
+   "sourceSize": {
+    "w": 31,
+    "h": 24
+   },
+   "pivot": {
+    "x": 0.4838709677419355,
+    "y": 0.625
+   },
+   "duration": 100
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-death-plant.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 93,
+   "h": 72
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 15,
+   "y": 15
+  },
+  "frameTags": [
+   {
+    "name": "hr-death-plant",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

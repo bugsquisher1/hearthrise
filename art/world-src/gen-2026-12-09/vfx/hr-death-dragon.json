@@ -1,0 +1,235 @@
+{
+ "frames": [
+  {
+   "filename": "hr-death-dragon 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 1.png",
+   "frame": {
+    "x": 29,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 2.png",
+   "frame": {
+    "x": 58,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 3.png",
+   "frame": {
+    "x": 0,
+    "y": 26,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 4.png",
+   "frame": {
+    "x": 29,
+    "y": 26,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 5.png",
+   "frame": {
+    "x": 58,
+    "y": 26,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 6.png",
+   "frame": {
+    "x": 0,
+    "y": 52,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  },
+  {
+   "filename": "hr-death-dragon 7.png",
+   "frame": {
+    "x": 29,
+    "y": 52,
+    "w": 29,
+    "h": 26
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 29,
+    "h": 26
+   },
+   "sourceSize": {
+    "w": 29,
+    "h": 26
+   },
+   "pivot": {
+    "x": 0.5172413793103449,
+    "y": 0.4230769230769231
+   },
+   "duration": 111
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-death-dragon.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 87,
+   "h": 78
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 15,
+   "y": 11
+  },
+  "frameTags": [
+   {
+    "name": "hr-death-dragon",
+    "from": 0,
+    "to": 7,
+    "direction": "forward"
+   }
+  ]
+ }
+}

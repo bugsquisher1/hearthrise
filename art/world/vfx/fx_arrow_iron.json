@@ -1,0 +1,31 @@
+{
+  "id": "fx_arrow_iron",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_arrow_iron.png",
+  "frame": [
+    28,
+    9
+  ],
+  "anchor_px": [
+    14,
+    4
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 12,
+      "loop": true,
+      "dirs": {
+        "s": 1
+      }
+    }
+  ],
+  "notes": "A iron arrow in flight (PixelLab pixflux, 1 generation), flown by PROJECTILE.ammo. Source art/world-src/gen-2026-12-09/raw/arrow_iron.png, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

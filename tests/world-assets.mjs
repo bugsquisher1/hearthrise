@@ -132,6 +132,9 @@ import { ROOM_LAYOUTS, TROPHY_MOUNT_SPRITES } from '../src/data/world/house-layo
 import { OUTFITS } from '../src/data/hunt-outfits.js';
 import { HUNT_INDEX } from '../src/data/hunts.js';
 import { HUNT_ART_ALIAS } from '../src/data/monster-art.js';
+import { effectIds, DEATH_FX, PROJECTILE } from '../src/data/hunt-vfx.js';
+import { MONSTERS } from '../src/data/monsters.js';
+import { ITEMS } from '../src/data/items.js';
 import { clipFacing } from '../src/world/core/facing.js';
 import { CLIP_RULES } from '../src/hunt-view/clip-hook.js';
 import { withWorn } from '../src/render/creature-sprite.js';
@@ -510,6 +513,17 @@ function plantedUnits(units, count, w = 64, h = 64) {
   }) }));
 }
 
+/* COMBAT EFFECTS (lane/art-gen-1209-combat): every effect the hunt table names ships in the vfx set; every monster family that
+   can die has its own death burst; every arrow the shop sells flies its own head. Inputs are plain so --selftest can plant. */
+function combatFxFindings(seen, { ids = effectIds(), families = [...new Set(Object.values(MONSTERS).map((m) => m.family))].filter((f) => f && f !== 'Dummy'),
+  deathFamily = DEATH_FX.family, arrows = Object.keys(ITEMS).filter((k) => ITEMS[k].slot === 'ammo' && k.endsWith('_arrows')), ammo = PROJECTILE.ammo } = {}) {
+  const out = [];
+  for (const id of ids) if (!seen[id] || seen[id].set !== 'vfx') out.push(`combat-fx: "${id}" is named by src/data/hunt-vfx.js but is not a sprite of the vfx set`);
+  for (const f of families) if (!deathFamily[f]) out.push(`combat-fx: monster family ${f} has no death burst (hunt-vfx.js DEATH_FX.family)`);
+  for (const a of arrows) if (!ammo[a]) out.push(`combat-fx: arrow ${a} flies no art of its own (hunt-vfx.js PROJECTILE.ammo)`);
+  return out;
+}
+
 function guard() {
   const fails = [];
   const atlases = loadAtlases();
@@ -548,6 +562,7 @@ function guard() {
   for (const f of twinFindings(liveMonsters(), seen, atlasOf)) fails.push(f);
   for (const f of ringFindings(liveMonsters(), seen, atlasOf, floorsOf(atlases))) fails.push(f);
   for (const f of aliasFindings(seen)) fails.push(f);
+  for (const f of combatFxFindings(seen)) fails.push(f);
   for (const [id, set] of Object.entries(REQUIRED_TERRAIN)) {
     const m = atlases.find((a) => a.manifest.set === set);
     if (!m || !m.manifest.terrain[id]) fails.push(`content: no terrain "${id}" in set ${set}`);
@@ -1005,7 +1020,24 @@ function selftest(atlases) {
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
-  console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS + PAGE_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);
+  /* [combat-fx]: a named effect missing from the vfx set, a family with no burst, an arrow with no art; the shipped tree is the control */
+  const FX_MUTANTS = 3;
+  {
+    const seenFx = {};
+    for (const { manifest: m } of atlases) if (!KEY_SETS[m.set]) for (const id of Object.keys(m.sprites)) seenFx[id] = { set: m.set };
+    const clean = combatFxFindings(seenFx);
+    if (clean.length) { console.error('world-assets --selftest: harness — the shipped combat effects are not clean: ' + clean.join('; ')); process.exit(2); }
+    const cases = [
+      ['an effect the table names that no atlas holds', { ids: [...effectIds(), 'fx_no_such_burst'] }],
+      ['a monster family with no death burst', { deathFamily: { ...DEATH_FX.family, Vermin: undefined } }],
+      ['an arrow that flies no art of its own', { ammo: { ...PROJECTILE.ammo, rune_arrows: undefined } }],
+    ];
+    for (const [name, over] of cases) {
+      if (combatFxFindings(seenFx, over).length) console.log(`  ✓ ${name}: caught by [combat-fx]`);
+      else { escaped++; console.log(`  ✗ ${name}: NOT caught by [combat-fx]`); }
+    }
+  }
+  console.log(escaped ? `world-assets --selftest: RED — ${escaped} planted defect(s) escaped` : `world-assets --selftest: all ${mutants.length + 13 + FX_MUTANTS + LIVE_MUTANTS + RESTYLE_MUTANTS + MASK_MUTANTS + KIT_MUTANTS + PRO_MUTANTS + WET_MUTANTS + PAGE_MUTANTS} planted defects caught; ${controls.length + 4 + PRO_CONTROLS} clean controls silent`);
   process.exit(escaped ? 1 : 0);
 }
 

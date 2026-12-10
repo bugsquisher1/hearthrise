@@ -1,0 +1,31 @@
+{
+  "id": "fx_death_plant",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_death_plant.png",
+  "frame": [
+    25,
+    16
+  ],
+  "anchor_px": [
+    12,
+    8
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "anims": [
+    {
+      "name": "play",
+      "fps": 10,
+      "loop": false,
+      "dirs": {
+        "s": 6
+      }
+    }
+  ],
+  "notes": "A Plant death: cut leaves and blades thrown up. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-death-plant, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

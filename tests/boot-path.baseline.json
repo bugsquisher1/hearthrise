@@ -2041,19 +2041,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 840518,
+        "gzipBytes": 840853,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "tally cards: one take's cards as one line naming the heroes (tally-asks.js tallyAskText), live audit 2026-12-07"
+        "why": "lane/art-gen-1209-combat: the vfx atlas manifest grew by 15 combat effects (arrows per tier, family death bursts, blunt and pierce sparks, the target ring)"
       },
       {
         "modules": 19,
-        "gzipBytes": 840589,
+        "gzipBytes": 841070,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "merge: tally pacing + tally toasts, each +0.1 KB town"
+        "why": "merge: combat fx manifest +0.4 KB town on top of tally lanes"
       }
     ]
   }

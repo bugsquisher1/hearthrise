@@ -1,0 +1,209 @@
+{
+ "frames": [
+  {
+   "filename": "hr-death-elemental 0.png",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 1.png",
+   "frame": {
+    "x": 23,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 2.png",
+   "frame": {
+    "x": 46,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 3.png",
+   "frame": {
+    "x": 0,
+    "y": 29,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 4.png",
+   "frame": {
+    "x": 23,
+    "y": 29,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 5.png",
+   "frame": {
+    "x": 46,
+    "y": 29,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  },
+  {
+   "filename": "hr-death-elemental 6.png",
+   "frame": {
+    "x": 0,
+    "y": 58,
+    "w": 23,
+    "h": 29
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 23,
+    "h": 29
+   },
+   "sourceSize": {
+    "w": 23,
+    "h": 29
+   },
+   "pivot": {
+    "x": 0.5217391304347826,
+    "y": 0.3793103448275862
+   },
+   "duration": 143
+  }
+ ],
+ "meta": {
+  "app": "PixelLab VFX Creator",
+  "image": "hr-death-elemental.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 69,
+   "h": 87
+  },
+  "scale": "1",
+  "anchor": {
+   "kind": "origin",
+   "x": 12,
+   "y": 11
+  },
+  "frameTags": [
+   {
+    "name": "hr-death-elemental",
+    "from": 0,
+    "to": 6,
+    "direction": "forward"
+   }
+  ]
+ }
+}

@@ -308,8 +308,7 @@ export function supplyWords(s, cs, carried) {
     if (p.own && seen.has(p.own.id)) p.own = null;
     else if (p.own) seen.add(p.own.id);
     if (p.own && p.kind !== 'rune') p.own.stored = stored.get(p.own.id) || 0;
-    /* in town the slot's server count is the bag plus Storage (1195-bar-counts-storage.sql); the line names Storage on its own, so its
-       carried number is the server's count less Storage, never both (2,044 read twice: start-food SF-PREP) */
+    /* town count = bag + Storage (1195); said apart */
     if (p.own && p.kind !== 'rune' && !inHunt) p.own.n = Math.max(0, p.own.n - p.own.stored);
     if (!p.own && !p.store && !p.off) continue;
     if (!kinds.has(p.kind)) kinds.set(p.kind, []);

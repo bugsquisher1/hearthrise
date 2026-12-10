@@ -236,12 +236,12 @@ async function planRules(base) {
   const say = (cs, o) => beforeLines(cs, o).map((l) => (l.short ? '!' : '') + l.text).join(' | ');
   /* AW-27s FOOD IN STORAGE (QA pass 7: a Cook job's meals land in Storage and a hunt packs only the bag, so Before you go said "no Cooked
      Shrimp left" while Storage held them): a food the bar names that only Storage holds says where it is and offers Withdraw (the line's
-     `take`, the server's `bank` count); a stack in the bag needs none, and nothing anywhere still says none left */
+     `take`, the server's `bank` count); a stack in the bag needs none, and nothing anywhere still says none left. The town count is bag plus Storage (1195-bar-counts-storage.sql) */
   {
     const bar = (n) => ({ preset: 0, presets: [], slots: [slot('consume', 'cooked_shrimp', n), slot('consume', 'salted_shrimp', null)], store: STORE });
     const food = (cs) => beforeLines(cs).find((l) => l.id === 'food') || {};
-    const stored = food(sess({ hunt_settings: bar(0), inventory: {}, bank: { cooked_shrimp: 40 } }));
-    const carried = food(sess({ hunt_settings: bar(12), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
+    const stored = food(sess({ hunt_settings: bar(40), inventory: {}, bank: { cooked_shrimp: 40 } }));
+    const carried = food(sess({ hunt_settings: bar(52), inventory: { cooked_shrimp: 12 }, bank: { cooked_shrimp: 40 } }));
     const none = food(sess({ hunt_settings: bar(0), inventory: {}, bank: {} }));
     if (!/^Food: 40 Cooked Shrimp in Storage, then Salted Shrimp \(\d+ gp\)$/.test(stored.text || '') || JSON.stringify(stored.take) !== '[{"item":"cooked_shrimp","qty":40}]'
         || !/^Food: 12 Cooked Shrimp \(40 in Storage\), then Salted Shrimp/.test(carried.text || '') || JSON.stringify(carried.take) !== '[{"item":"cooked_shrimp","qty":40}]'

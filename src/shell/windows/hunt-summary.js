@@ -30,7 +30,6 @@ import { partyMembershipOf, huntName } from '../../session/party-sections.js';
 import { startPartyHunt, warnPartyGround, dropPartyPick } from '../../session/party-intents.js';
 import { ownPartyOf, againAllWords, againAll } from '../carry-on.js';
 import { pressJobBlock } from '../job-words.js';
-import { observeSessions } from '../../session/character-session.js';
 import { attach, summariesOf, liveDeaths, liveSummaryOf } from '../../hunt-view/summary-recorder.js';
 import { nameOf, bagOf, bagExpandOf } from '../../session/item-sections.js';
 import { staminaOf, goldFloorOf } from '../../session/hunt-sections.js';
@@ -85,8 +84,7 @@ const againOffWords = (cur) => {
 /* The tutorial card up now (a card of the guide, never the "What next" line), or null. */
 const nextStepOf = (ctx) => heldStep(ctx);
 
-/* Every character the account opens is recorded from its first envelope, so no hunt event is played unseen. */
-observeSessions(attach);
+/* Every character the account opens is recorded from its first envelope by the recorder itself (../../hunt-view/summary-recorder.js), so this window can load on its first open. */
 
 const SCRATCH = new WeakMap();
 const scratchOf = (cs) => { let s = SCRATCH.get(cs); if (!s) { s = holdAsks('hunt-summary', { pending: false, msg: '', pick: null, did: new Map(), sold: { id: null, bySlot: {} } }); SCRATCH.set(cs, s); } return s; };

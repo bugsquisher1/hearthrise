@@ -5945,6 +5945,12 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           node tests/apt-mirror-pick.mjs
+      # tests/boot-path-heavy.mjs
+      - name: Boot path - the hunt summary, the Tally and Storage load on their first open, never with the town
+        if: ${{ !cancelled() }}
+        run: |
+          node tests/boot-path-heavy.mjs
+          node tools/mutant-gate.mjs node tests/boot-path-heavy.mjs --selftest
       # tests/button-system.mjs
       - name: Presentation floor - one button system
         if: ${{ !cancelled() }}

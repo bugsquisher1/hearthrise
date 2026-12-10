@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_blunt",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_hit_blunt.png",
+  "frame": [
+    20,
+    18
+  ],
+  "anchor_px": [
+    10,
+    9
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "notes": "A blunt blow: a steel and bone star, specks flung. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-hit-blunt, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

@@ -1,0 +1,32 @@
+{
+  "id": "fx_hit_pierce",
+  "class": "vfx",
+  "style": "s1",
+  "drawn": "tools/world-art/import-combat-fx-2026-12-09.mjs",
+  "material": "light",
+  "source": "fx_hit_pierce.png",
+  "frame": [
+    23,
+    6
+  ],
+  "anchor_px": [
+    11,
+    3
+  ],
+  "footprint": [
+    1,
+    1
+  ],
+  "blend": "over",
+  "anims": [
+    {
+      "name": "play",
+      "fps": 20,
+      "loop": false,
+      "dirs": {
+        "s": 4
+      }
+    }
+  ],
+  "notes": "A piercing blow: a thrust streak and sparks. PixelLab vfx_workbench (free). Source art/world-src/gen-2026-12-09/vfx/hr-hit-pierce, imported by tools/world-art/import-combat-fx-2026-12-09.mjs: pixels unscaled."
+}

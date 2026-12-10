@@ -399,6 +399,27 @@ async function rules(M) {
     }
   }
 
+  { // SC-33 (lane/art-gen-1209-combat, visual program #3): the viewed hero's plain blow sparks by its worn weapon, its arrow flies
+    // its worn ammo's tier, and the monster it strikes wears the target ring; the party's own keep their role's
+    for (const [weapon, roleWeapon, ammo, spark, shot] of [['stone_maul', 'club', null, 'fx_hit_blunt', null], ['shortbow', 'bow', 'steel_arrows', 'fx_hit_pierce', 'fx_arrow_steel']]) {
+      const clock = { t: C0 };
+      const body = envelope(7, S0);
+      body.equipment = Object.assign({ weapon }, ammo ? { ammo } : {});
+      body.party.members[0].weapon = roleWeapon;
+      body.hunt_events.push({ id: 'k:8', type: 'dmg', atMs: S0 + 600, u: 1, t: 103, amount: 4, ability: 'basic', element: null });
+      const cs = session(M, clock, [body]);
+      await cs.load();
+      const v = viewer(M, cs);
+      const seen = new Set();
+      for (let s = S0 + 500; s <= S0 + 600 + M.X.PROJECTILE.flightMs + 200; s += 10) for (const e of v.at(at(s)).fx) seen.add(e.id);
+      ok('SC-33', seen.has(spark), 'a ' + weapon + "'s plain blow must spark " + spark + ', drew ' + JSON.stringify(Array.from(seen)));
+      ok('SC-33', seen.has('fx_target_lock'), 'the monster the viewed hero strikes must wear the target ring, drew ' + JSON.stringify(Array.from(seen)));
+      if (shot) ok('SC-33', seen.has(shot) && !seen.has('fx_crossbow_bolt_projectile'), 'worn ' + ammo + ' must fly ' + shot + ', drew ' + JSON.stringify(Array.from(seen)));
+    }
+    const vfx = M.manifests.vfx.sprites;
+    for (const id of [...Object.values(M.X.HIT_FX.weapon), ...Object.values(M.X.PROJECTILE.ammo), M.X.TARGET_FX.fx]) ok('SC-33', !!(vfx[id] && vfx[id].anims.play), id + ' must ship in the vfx atlas');
+  }
+
   { // SC-6, SC-7: the composed frame
     const clock = { t: C0 };
     const cs = session(M, clock, [envelope(7, S0)]);
@@ -885,7 +906,7 @@ async function rules(M) {
     const sp = M.CJ.spin('fx_thrown_spear', 0), rock = M.CJ.spin('fx_thrown_rock', 1.2), bolt = M.CJ.spin('fx_crossbow_bolt_projectile', 0.5);
     ok('SC-30', Math.abs(sp - Math.PI / 4) < 1e-9 && rock === 0 && bolt === 0.5, 'a spear drawn up-right flies east turned by its heading, a rock upright: ' + JSON.stringify([sp, rock, bolt]));
     ok('SC-30', M.CJ.deathFx(M.MON.MONSTERS.slime, 'slime') === 'fx_death_slime' && M.CJ.deathFx(M.MON.MONSTERS.skeleton, 'skeleton') === 'fx_death_wisp'
-      && M.CJ.deathFx(M.MON.MONSTERS.rat, 'rat') === null, 'a death bursts by its kind, else its family, else the poof');
+      && M.CJ.deathFx(M.MON.MONSTERS.rat, 'rat') === 'fx_death_vermin' && M.CJ.deathFx(M.MON.MONSTERS.yard_dummy, 'yard_dummy') === null, 'a death bursts by its kind, else its family, else the poof');
     for (const id of Object.keys(M.X.PROJECTILE.heading)) ok('SC-30', M.X.effectIds().includes(id), 'a turned shot ' + id + ' must be one the table plays');
   }
 
@@ -1093,8 +1114,10 @@ const MUTANTS = [
   ['a float ignores its toggle', 'src/hunt-view/scene.js', '    if (!read.shown(type, isBoss(u))) return;\n', ''],
   ['a gone unit is kept for ever', 'src/hunt-view/timeline.js', 'if (!listed.has(u) && a[a.length - 1].atMs < pose.at_ms - cfg.forgetMs) steps.delete(u);', ''],
   ['bars from the events, not the snapshot', 'src/hunt-view/scene.js', 'const hp = played ? played.hp : hero ? m && m.hp : (read.units.get(u) || {}).hp;', 'const hp = 1;'],
-  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : PROJECTILE.role[role] || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
-  ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'PROJECTILE.role[role] || shot || null;', 'PROJECTILE.role[role] || null;'],
+  ["only a ranger's shot flies (a caster's bolt is dropped)", 'src/hunt-view/scene.js', 'const bolt = Object.hasOwn(PROJECTILE.ability, ev.ability) ? PROJECTILE.ability[ev.ability] : roleBolt || shot || null;', "const bolt = role === 'ranger' ? PROJECTILE.role.ranger : null;"],
+  ['the viewed hero\'s worn weapon and ammo are ignored (SC-33)', 'src/hunt-view/scene.js', 'const worn = ev.u === read.viewed && read.worn ? read.worn : null;', 'const worn = null;'],
+  ['the struck monster wears no target ring (SC-33)', 'src/hunt-view/scene.js', '      addFx(TARGET_FX.fx, land,', '      void (land,'],
+  ['a shooting monster throws nothing (SC-29)', 'src/hunt-view/scene.js', 'roleBolt || shot || null;', 'roleBolt || null;'],
   ['the hunt draws the role default, not the chosen outfit', 'src/hunt-view/scene.js', '    if (u === read.viewed && read.look) return read.look;', 'if (false) return read.look;'],
   ['a standing hero turns back to its walk heading after a swing', 'src/hunt-view/scene.js', '(was && now - was.at >= 0 && !(', '(was && now - was.at >= 0 && now - was.at < 700 && !('],
   ['a standing hero turns back to the body it walked away from (SC-18)', 'src/hunt-view/scene.js', ' && !(tl.clientAt(p.since) > was.at) ? was : null', ' ? was : null'],

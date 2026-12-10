@@ -84,6 +84,10 @@ export const HIT_FX = Object.freeze({
     tank: 'fx_weapon_trail', melee_dps: 'fx_weapon_trail', ranger: 'fx_crossbow_bolt_impact',
     mage: 'fx_wand_bolt_impact', healer: 'fx_staff_bolt_impact', monster: 'fx_hit_physical',
   }),
+  /* THE VIEWED HERO'S PLAIN BLOW BY ITS WEAPON (lane/art-gen-1209-combat, tools/world-art/import-combat-fx-2026-12-09.mjs): the
+     worn weapon's items.js weaponType (none: bare hands), in place of its role's row. Only the viewed hero: the client knows its own
+     weapon, not its party's, and the others keep their role's. A blade cuts, a hammer or a fist thuds, a bow's arrow pierces. */
+  weapon: Object.freeze({ sword: 'fx_melee_slash', axe: 'fx_melee_slash', hammer: 'fx_hit_blunt', neutral: 'fx_hit_blunt', ranged: 'fx_hit_pierce' }),
   /* a crit with no ability effect, and a boss's blow */
   crit: 'fx_hit_crit',
   boss: 'fx_boss_impact',
@@ -99,6 +103,12 @@ const BOLT = Object.freeze({ ranger: 'fx_crossbow_bolt_projectile', mage: 'fx_wa
 export const PROJECTILE = Object.freeze({
   ability: Object.freeze({ fireball: null, green_sickness: null }),
   role: BOLT,
+  /* THE VIEWED HERO'S ARROW BY ITS WORN AMMO (lane/art-gen-1209-combat): an arrow tier flies its own head; bolts and a party's
+     shots keep the role's crossbow bolt */
+  ammo: Object.freeze({
+    bronze_arrows: 'fx_arrow_bronze', iron_arrows: 'fx_arrow_iron', steel_arrows: 'fx_arrow_steel', mithril_arrows: 'fx_arrow_mithril',
+    rune_arrows: 'fx_arrow_rune', emberhead_arrows: 'fx_arrow_emberhead', dawnpoint_arrows: 'fx_arrow_dawnpoint',
+  }),
   /* A MONSTER'S SHOT (Tyler 12-06: the Sewer kobolds threw from range and nothing flew): by its kind (`kind`), else its row's `role`,
      flown only when the blow comes from beyond the next tile (thrown art: tools/world-art/import-vfx-2026-12-06.mjs) */
   monster: Object.freeze({ shooter: 'fx_thrown_spear', caster: 'fx_wand_bolt' }),
@@ -113,7 +123,8 @@ export const PROJECTILE = Object.freeze({
   heading: Object.freeze({
     fx_thrown_spear: -Math.PI / 4, fx_thrown_spear_kobold: -Math.PI / 4, fx_throwing_knife: -Math.PI / 4, fx_rusty_javelin: -Math.PI / 4,
     fx_thrown_hatchet: -Math.PI / 4, fx_poison_spit: -Math.PI / 4, fx_bone_spear: -Math.PI / 4, fx_bone_dart: -Math.PI / 4, fx_ember_bolt: -Math.PI / 4,
-    fx_slime_glob: -Math.PI / 2, fx_thrown_rock: null, fx_sling_stone: null, fx_fire_pot: null,
+    fx_slime_glob: -Math.PI / 2,
+    fx_arrow_bronze: 0, fx_arrow_iron: 0, fx_arrow_steel: 0, fx_arrow_mithril: 0, fx_arrow_rune: 0, fx_arrow_emberhead: 0, fx_arrow_dawnpoint: 0, fx_thrown_rock: null, fx_sling_stone: null, fx_fire_pot: null,
   }),
   flightMs: 220,
   lift: CHEST,
@@ -136,7 +147,10 @@ export const CAST_FX = Object.freeze({
 export const DEATH_FX = row({
   kind: Object.freeze({ slime: 'fx_death_slime', sump_slime: 'fx_death_slime', ooze: 'fx_death_slime', fire_elemental: 'fx_death_ember',
     magma_elemental: 'fx_death_ember', salamander: 'fx_death_ember', pyre_wraith: 'fx_death_ember' }),
-  family: Object.freeze({ Undead: 'fx_death_wisp', Demon: 'fx_death_ember', Mammal: 'fx_death_dust', Humanoid: 'fx_death_dust', Human: 'fx_death_dust', Troll: 'fx_death_dust' }),
+  family: Object.freeze({ Undead: 'fx_death_wisp', Demon: 'fx_death_ember', Mammal: 'fx_death_dust', Humanoid: 'fx_death_dust', Human: 'fx_death_dust', Troll: 'fx_death_dust',
+    /* lane/art-gen-1209-combat: every other family bursts its own way */
+    Vermin: 'fx_death_vermin', Construct: 'fx_death_construct', Plant: 'fx_death_plant', Dragon: 'fx_death_dragon', Elemental: 'fx_death_elemental',
+    'Extra Dimensional': 'fx_death_wisp' }),
 });
 
 /* A BLOW'S WEIGHT (ART_DIRECTION §11): a blow that took at least `heavyShare` of its target's max HP prints as the crit
@@ -149,6 +163,10 @@ export const IMPACT_CHIPS = row({
   element: Object.freeze({ ember: 'ember', frost: 'frost', poison: 'venom' }),
   monster: 'blood', hero: 'spark', n: 5, reach: 7, drop: 3, lifeMs: 240,
 });
+
+/* THE VIEWED HERO'S TARGET (lane/art-gen-1209-combat): a ring under the feet of the monster its blows land on, `lifeMs` after
+   each one, set again when it strikes another or the ring is half spent. Its own, never a party member's. */
+export const TARGET_FX = row({ fx: 'fx_target_lock', lift: FEET, lifeMs: 1600 });
 
 /* A MONSTER'S AIM (Tyler 12-06): a small pointer over each standing monster toward the hero the engine says it attacks,
    `--world-plate-self` when that is you, `--world-plate-peer` for anyone else; `lift` art px over its bar or head. */
@@ -190,8 +208,9 @@ export function effectIds() {
   out.add(GLANCE_FX.monster);
   out.add(HIT_FX.crit);
   out.add(HIT_FX.boss);
+  add(TARGET_FX);
   Object.values(HEAL_FX.tiers).forEach(add);
-  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.skill, HIT_FX.role, PROJECTILE.ability, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.kind, DEATH_FX.kind, DEATH_FX.family]) for (const v of Object.values(t)) if (v) out.add(v);
+  for (const t of [HIT_FX.ability, HIT_FX.element, HIT_FX.skill, HIT_FX.role, HIT_FX.weapon, PROJECTILE.ability, PROJECTILE.ammo, PROJECTILE.role, PROJECTILE.monster, PROJECTILE.kind, DEATH_FX.kind, DEATH_FX.family]) for (const v of Object.values(t)) if (v) out.add(v);
   Object.values(CAST_FX.ability).forEach(add);
   Object.values(CAST_FX.role).forEach(add);
   return Array.from(out).sort();

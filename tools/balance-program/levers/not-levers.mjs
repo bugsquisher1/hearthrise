@@ -51,6 +51,7 @@ export const NOT_LEVERS = Object.freeze([
   { at: 'src/data/whats-new.js#semverCmp', why: 'a semver compare: its three parts' },
   { at: 'src/data/world/**', why: 'the pixel world: layout, palettes, art budgets, ambient life, house layouts (no fight, purse or clock reads them)' },
   { at: 'src/data/grounds/*/map.js#default', why: 'a ground\'s tile map (pathing and art); its rooms\' monsters are the pack\'s' },
+  { at: 'src/data/grounds/*/grid.js#default', why: 'the grid the engine walks, built from ./map.js (tiles and the props that block a step, lane/solid-props): pathing; what a ground pays a kill is its pack and refKillsHead' },
   { at: 'src/data/grounds/shape.js#*', why: 'the pack builders\' defaults (a box\'s full density 8, the gather slider\'s shares): structure, the levers are the packs\' rows' },
   { at: 'src/data/alerts.js#*', why: 'UI alerts' }, { at: 'src/data/hud-widgets.js#*', why: 'HUD layout' }, { at: 'src/data/shell-windows.js#*', why: 'window layout' },
   { at: 'src/data/hunt-hud.js#*', why: 'the hunt HUD' }, { at: 'src/data/hunt-vfx.js#*', why: 'effects timing (display)' }, { at: 'src/data/fx-alpha.js#*', why: 'effects alpha' },

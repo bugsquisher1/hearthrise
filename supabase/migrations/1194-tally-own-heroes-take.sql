@@ -1,8 +1,8 @@
 -- ════════════════════════════════════════════════════════════════════════
--- supabase/migrations/1193-tally-own-heroes-take.sql — A TALLY TASK ONE OF YOUR HEROES TAKES IN A PARTY IS TAKEN BY YOUR OTHER HEROES IN
+-- supabase/migrations/1194-tally-own-heroes-take.sql — A TALLY TASK ONE OF YOUR HEROES TAKES IN A PARTY IS TAKEN BY YOUR OTHER HEROES IN
 --   THAT PARTY AT ONCE, NO CARD TO PRESS (lane/tally-offer-toasts, systems-engineer, 2026-12-09).
 --
--- STATUS: supabase/migration-notes/1193-tally-own-heroes-take.sql.json (STAGED until the Coordinator applies it).
+-- STATUS: supabase/migration-notes/1194-tally-own-heroes-take.sql.json (STAGED until the Coordinator applies it).
 -- ORDER: the sequence in this file's name (CLAUDE.md rule 12): after 1182-tally-decline-remembered.sql, whose hr_tally_ask_party it
 --   RESTATES whole (PINNED in §0 on 1182's image). Applied as ONE transaction by the apply tool; never begin/commit here. Ends with its
 --   §4 self-check.
@@ -38,7 +38,7 @@ begin
   if to_regprocedure('public.hr_tally_take(uuid,integer,text,text,boolean,text,jsonb)') is null then
     raise exception 'PRECONDITION: apply 1182-tally-decline-remembered.sql first'; end if;
   select md5(replace(prosrc, chr(13), '')) into v_md5 from pg_proc where oid = to_regprocedure('public.hr_tally_ask_party(uuid,integer,text)');
-  if v_md5 is null or v_md5 not in ('0db28ef8353d7d99543d01bb52e9b5c5', '647d81d8c2a21180762160cd58f06cd5') then
+  if v_md5 is null or v_md5 not in ('0db28ef8353d7d99543d01bb52e9b5c5', '8057ac0a6f9185dc6e8d89d9dca364c3') then
     raise exception 'PIN: hr_tally_ask_party is neither 1182''s image (0db28ef8) nor this file''s own: md5 % - re-derive this restatement', v_md5; end if;
 end $mig$;
 
@@ -59,7 +59,7 @@ begin
   -- TALLY-DECLINE (1182-tally-decline-remembered.sql): a hero that said No thanks to this task in the last 24 hours is neither asked again
   -- nor auto-taken for it, the crown's take included (its own No outranks its standing Yes). The sweep deletes a dead card and a tombstone
   -- 24 hours old; a tombstone outlives the party it was declined in (the No is about the task).
-  -- TALLY-OWN (1193-tally-own-heroes-take.sql, live audit 2026-12-07): a hero of the taker's OWN account is taken at once (via 'own'),
+  -- TALLY-OWN (1194-tally-own-heroes-take.sql, live audit 2026-12-07): a hero of the taker's OWN account is taken at once (via 'own'),
   -- crown or not: the player chose the task for the account. A refused take leaves the card with its reason; its own No still outranks.
   select m.party_id into v_party from public.hunt_party_members m
     join public.hunt_parties p on p.id = m.party_id and p.closed_at is null
@@ -125,7 +125,7 @@ declare
   v jsonb; v_party uuid; v_task text; v_r text; v_s int;
 begin
   -- (a)
-  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_ask_party(uuid,integer,text)'::regprocedure) is distinct from '647d81d8c2a21180762160cd58f06cd5' then
+  if (select md5(replace(prosrc, chr(13), '')) from pg_proc where oid = 'public.hr_tally_ask_party(uuid,integer,text)'::regprocedure) is distinct from '8057ac0a6f9185dc6e8d89d9dca364c3' then
     raise exception 'tally-own §4(a): the restated body did not land on this file''s image'; end if;
   foreach v_r in array array['anon', 'authenticated', 'service_role', 'hr_engine', 'hr_tick'] loop
     if exists (select 1 from pg_roles where rolname = v_r) and has_function_privilege(v_r, 'public.hr_tally_ask_party(uuid,integer,text)', 'execute') then

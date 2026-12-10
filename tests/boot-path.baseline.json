@@ -668,6 +668,14 @@
         "rounds": 2,
         "on": "2026-12-09",
         "why": "boot.js listens for late-import's failure event so a chunk lost to a release raises the Reload banner (lane/stale-chunk-reload, ~0.1 KB)"
+      },
+      {
+        "modules": 10,
+        "gzipBytes": 136748,
+        "files": 20,
+        "rounds": 2,
+        "on": "2026-12-10",
+        "why": "a cut locked in"
       }
     ],
     "town": [
@@ -2062,6 +2070,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "merge: camera bound (camera.js) on top of combat fx"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 797605,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "a cut locked in"
       }
     ]
   }

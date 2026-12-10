@@ -1,5 +1,5 @@
 // src/data/world/maps/index.js — every world map, and which one each scene opens on.
-// A new map is a file in this folder plus one row below. A HUNT map is two files: its grid (<id>.grid.js, { id, legend, rows },
+// A new map is a file in this folder plus one row below. A HUNT map is two files: its grid (<id>.grid.js, { id, legend, rows, blocks },
 // the engine's, with a row in ./grids.js) and its map row (<id>.js, which takes the three from the grid): the edge ships the grid alone.
 import millCellar from './mill_cellar.js';
 import townCommon from './town_common.js';

@@ -48,6 +48,9 @@
 //             tiles, easing off over `fade` tiles past them (core/camera.js showAt). The compiled
 //             map's shows carry the art's drawn box in art px (its visible top: the sprite's height)
 //   maskHash  hash of the collision mask (maskHash below)
+//   blocks    (a hunt map) what its placed sprites and buildings block, as the engine walks it: blockRuns
+//             below, taken from the map's grid (the edge ships the grid alone). Written by
+//             `node tools/grid-blocks.mjs --write`, held to the compiled mask by L-BLOCKS
 //   grid      (optional) the art grid it is drawn on (src/data/world/art-budget.js GRIDS; the
 //             base grid when absent). The compiled map carries its `T` and `grid`, and every
 //             renderer reads the tile size from the map, never from a constant.
@@ -154,6 +157,27 @@ export function compileMap(row, tables) {
 }
 
 /**
+ * WHAT A MAP'S PROPS AND BUILDINGS BLOCK, AS THE ENGINE WALKS IT: every tile the compiled collision mask blocks on ground
+ * that does not block by itself (an open material), as runs along a row, [x, y, length], by row then column. A hunt map's
+ * grid carries exactly these (src/core/hunt-ground.js marks them unwalkable), so the server walks the mask the client
+ * draws: a monster or a hero never stands in a shed or a fence (Tyler 2026-12-09). Canonical: one mask, one list.
+ */
+export function blockRuns(map, materials) {
+  const out = [];
+  for (let y = 0; y < map.h; y++) {
+    for (let x = 0; x < map.w; x++) {
+      const i = y * map.w + x;
+      const m = materials[map.ground[i]];
+      if (!map.mask[i] || !m || m.solid) continue;
+      const last = out[out.length - 1];
+      if (last && last[1] === y && last[0] + last[2] === x) last[2] += 1;
+      else out.push([x, y, 1]);
+    }
+  }
+  return out;
+}
+
+/**
  * A placed object's drawn art in art px, by the placement rule compose.js draws by (frameBox): its frame's
  * columns, from its visible top (the manifest's measured `height` over its contact row) down to that row.
  */
@@ -245,6 +269,8 @@ const WHOLE = (v) => Number.isInteger(v);
  *   L-KIND  kind and light are known values; ground names a terrain (or is null
  *           on a town: placeholder tones until its ground art lands)
  *   L-HASH  maskHash matches the compiled mask
+ *   L-BLOCKS a hunt map's blocks are its blockRuns, so the engine walks the mask drawn here; a map of
+ *           another kind carries none (the training yard's dummy is the prop it stands on)
  *   L-GRID  the grid is a GRIDS row; a map on another grid than the base one draws
  *           nothing the engine still measures in base art px: no rock faces, no
  *           wall-kit buildings (painted ones only), no cellar light, no hunts
@@ -402,5 +428,17 @@ export function lintMap(row, tables) {
     }
   }
   if (row.maskHash !== map.maskHash) bad('L-HASH', 'maskHash "' + row.maskHash + '" but the mask hashes to "' + map.maskHash + '" — what blocks a step changed');
+  if (row.kind === 'hunt') {
+    const tiles = (runs) => new Set((runs || []).flatMap(([x, y, n]) => Array.from({ length: n }, (_, i) => (x + i) + ',' + y)));
+    const want = blockRuns(map, materials), have = tiles(row.blocks), need = tiles(want);
+    const by = (k) => { const [x, y] = k.split(',').map(Number); const o = map.objects.find((q) => x >= q.x && x < q.x + q.fw && y >= q.y && y < q.y + q.fh); return o ? ' (' + o.id + ')' : ''; };
+    const missing = [...need].filter((k) => !have.has(k)), extra = [...have].filter((k) => !need.has(k));
+    if (missing.length || extra.length || JSON.stringify(row.blocks || []) !== JSON.stringify(want)) {
+      bad('L-BLOCKS', 'the grid\'s blocks are not what its props block, so the engine walks another map'
+        + (missing.length ? ': ' + missing.length + ' tile(s) missing, first ' + missing[0] + by(missing[0]) : '')
+        + (extra.length ? ': ' + extra.length + ' tile(s) no prop blocks, first ' + extra[0] : '')
+        + '. Run node tools/grid-blocks.mjs --write');
+    }
+  } else if (row.blocks && row.blocks.length) bad('L-BLOCKS', 'a ' + row.kind + ' map carries blocks: the engine walks its terrain alone');
   return out;
 }

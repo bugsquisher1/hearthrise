@@ -35,6 +35,7 @@ export default Object.freeze({
   ground: 'muster_barrows_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the Muster Field */

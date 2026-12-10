@@ -28,6 +28,7 @@ export default Object.freeze({
   ground: 'hasks_ford_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* P0 the Pike Files: the company died in its files and nobody burned them */

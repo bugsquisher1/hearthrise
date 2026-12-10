@@ -38,6 +38,7 @@ export default Object.freeze({
   ground: 'krells_hold_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   /* scenery, once the gather nodes (cut 2026-11-29): two coal seams in the Crypt's north wall, standing in for the Emberstone Vein the cellar
      rock should hold (gathering.js emberstone_rock has no node kind or sprite yet, the Pyre Field's flag) */

@@ -25,8 +25,9 @@
 // and the engine's map index (src/data/world/maps/grids.js) against the renderer's (src/data/world/maps/index.js):
 //   EB-5 COVERED  every map a ground names (each *_GROUNDS table in src/data/hunt-grounds.js: what groundOfHunt reads)
 //                 resolves in the engine index, so no hunt loses its grid (no grid = the hunt cannot be settled)
-//   EB-6 SAME     to the very rows and legend objects the renderer's index holds (===: a copy that agrees today drifts)
-//   EB-7 TERRAIN  an engine index entry is { id, rows, legend } and nothing else
+//   EB-6 SAME     to the very rows, legend and blocks objects the renderer's index holds (===: a copy that agrees today drifts;
+//                 the blocks are what the map's props block, held to its drawn mask by lintMap's L-BLOCKS, lane/solid-props)
+//   EB-7 TERRAIN  an engine index entry is { id, rows, legend, blocks? } and nothing else
 //   EB-8 ONE DOOR no edge payload carries the renderer's index, the packs' map index (src/data/grounds/maps.js) or a map row
 //                 (a world map's maps/<id>.js, a pack's map.js): the engine imports a map's grid alone (maps/<id>.grid.js, a
 //                 pack's grid.js), so the props, faces, buildings and paths drawn on a ground never ship (lane/props-off-edge
@@ -158,14 +159,14 @@ export function verdict({ measured, baseline, maps }) {
       continue;
     }
     const keys = Object.keys(e).sort().join(',');
-    if (keys !== 'id,legend,rows' || e.id !== id) {
-      problems.push(`EB-7 the engine index's ${id} carries {${keys}}${e.id !== id ? ` as id ${e.id}` : ''}: an entry is { id, rows, legend } and nothing else`);
+    if ((keys !== 'id,legend,rows' && keys !== 'blocks,id,legend,rows') || e.id !== id) {
+      problems.push(`EB-7 the engine index's ${id} carries {${keys}}${e.id !== id ? ` as id ${e.id}` : ''}: an entry is { id, rows, legend, blocks? } and nothing else`);
     }
     if (!r) {
       problems.push(`EB-6 the renderer's index has no map ${id}: nothing draws the ground a hunt is fought on`);
-    } else if (e.rows !== r.rows || e.legend !== r.legend) {
-      problems.push(`EB-6 the engine index's ${id} ${e.rows !== r.rows ? 'rows are' : 'legend is'} not the renderer's own: the grid `
-        + 'the server walks and the ground the client draws can drift. Take both from the map\'s one source.');
+    } else if (e.rows !== r.rows || e.legend !== r.legend || e.blocks !== r.blocks) {
+      problems.push(`EB-6 the engine index's ${id} ${e.rows !== r.rows ? 'rows are' : e.legend !== r.legend ? 'legend is' : 'blocks are'} not the renderer's own: the grid `
+        + 'the server walks and the ground the client draws can drift. Take each from the map\'s one source (a map row\'s blocks: grid.blocks).');
     }
   }
   return problems;
@@ -222,8 +223,10 @@ function selftest(measured, maps) {
   };
   const engineWith = (id, entry) => (x) => (x === id ? entry : maps.engineOf(x));
   const slake = maps.engineOf('the_slake');
+  const wick = maps.engineOf('wickstead');
   const town = maps.engineOf(TOWN_MAP);
   const cellarWhole = maps.rendererOf('mill_cellar');
+  const rowWith = (id, row) => (x) => (x === id ? row : maps.rendererOf(x));
   const cases = [
     ['clean: every function at its ceiling', { measured, baseline: atCeiling, maps }, null],
     ['one byte over the ceiling', { measured: withBytes(MAIN_FN, main.bytes + 1), baseline: atCeiling, maps }, 'EB-1'],
@@ -244,6 +247,10 @@ function selftest(measured, maps) {
     ['the engine index holds a copy of the town legend', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith(TOWN_MAP, { ...town, legend: { ...town.legend } }) } }, 'EB-6'],
     ['the engine index holds a copy of a ground pack\'s rows', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('the_slake', { ...slake, rows: [...slake.rows] }) } }, 'EB-6'],
     ['the engine index carries a map whole', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('mill_cellar', cellarWhole) } }, 'EB-7'],
+    /* lane/solid-props: the server walks what the props block only while the grid's blocks are the map row's own */
+    ['the engine index holds a copy of a ground\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, blocks: [...wick.blocks] }) } }, 'EB-6'],
+    ['a map row that does not take its grid\'s blocks', { measured, baseline: atCeiling, maps: { ...maps, rendererOf: rowWith('wickstead', (({ blocks: _b, ...r }) => r)(maps.rendererOf('wickstead'))) } }, 'EB-6'],
+    ['the engine index carries blocks and one key more', { measured, baseline: atCeiling, maps: { ...maps, engineOf: engineWith('wickstead', { ...wick, objects: [] }) } }, 'EB-7'],
     ['the ground tables not read', { measured, baseline: atCeiling, maps: { ...maps, groundMapIds: maps.groundMapIds.filter((id) => id !== TOWN_MAP).slice(0, 3) } }, 'EB-9'],
     ['hr-accrue barely packed', { measured: { ...measured, [MAIN_FN]: { files: main.files.slice(0, 3), bytes: main.bytes } }, baseline: atCeiling, maps }, 'EB-9'],
   ];

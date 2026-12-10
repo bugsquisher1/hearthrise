@@ -17,6 +17,7 @@ export default Object.freeze({
   ground: 'cellar_ground',
   legend: grid.legend,
   rows: grid.rows,
+  blocks: grid.blocks,
   faces: Object.freeze([]),
   objects: Object.freeze([
     /* the north wall: the stair up to the mill (the exit), two torches, a web and the wasps' nest */

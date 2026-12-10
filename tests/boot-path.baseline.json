@@ -2086,6 +2086,14 @@
         "rounds": 3,
         "on": "2026-12-10",
         "why": "a cut locked in"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 798205,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "hunt-tutorial: the coach walks Tamsin's Thicket ladder (Pups, Gray Wolves, Briarcoat Wolves) in order, +0.2 KB gzip"
       }
     ]
   }

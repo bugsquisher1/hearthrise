@@ -161,15 +161,13 @@ const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title,
     ("Better gear found", QA pass 9) has its own action words (NEXT_ACTION); one whose title is already an action ("Sell junk") says that. */
 export const nextActionOf = (card) => (card ? card.next || card.title : null);
 
-/* THE THICKET'S LADDER (tally-tasks.js): the pups, then the wolves, then the Briarcoats. Her cards name the first rung not yet paid
-   (the server's paidTasks), so the thread walks the ladder in order. WOLVES is the first rung, the one a new hero takes. */
+/* Her Thicket ladder in order; her cards name the first rung not paid. */
 const THICKET_LADDER = Object.freeze(['thicket_gray_whelps', 'thicket_gray_wolves', 'thicket_briarcoats'].map(tallyTask));
 const WOLVES = THICKET_LADDER[0], LAST_RUNG = THICKET_LADDER[THICKET_LADDER.length - 1];
 const thicketRung = (f) => THICKET_LADDER.find((r) => !(f?.tally?.paidTasks || []).includes(r.id)) || LAST_RUNG;
 /* The first place a new hero picks an armor weight: one sentence a weight (Tyler 2026-10-25, src/data/armour-weights.js). */
 const takeWords = (r) => t('coach.tamsins_task', { count: r.count, label: r.label });
 const TAMSIN_WAY = takeWords(WOLVES);
-/* Her rung's card while the count runs (SAY.tamsin_pays). `f`: an open task keeps the count it was taken at (TL-1), the server's. */
 const wolvesWait = (f, r = thicketRung(f)) => t('coach.tamsin_pays', { count: f?.tally?.tasks?.[r.id]?.target || r.count, label: r.label, gold: r.gold });
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket';
 /* TAMSIN FIRST (designer 2026-11-10, the first ten minutes, played: the quit minute was 9, with nothing asked for five minutes and only junk in the bag).
@@ -815,8 +813,7 @@ const FACTS = Object.freeze({
   /* the held task's count, the server's: done and waiting for the pay, or nothing left to count (not held, or done) */
   tally_counted: (p, f) => known(f.tally && f.tally.tasks, (ts) => !!ts[p.task] && ts[p.task].done === true),
   tally_idle: (p, f) => known(f.tally && f.tally.tasks, (ts) => !ts[p.task] || ts[p.task].done === true),
-  /* HER THICKET LADDER DONE: the last rung paid, or nothing held and none paid of late once the hero has hunted the Thicket (a rung
-     paid waits for the next rung's take). No rows in the facts: any pay, or nothing held. */
+  /* the ladder: last rung paid, or none held nor paid after the Thicket */
   ladder_done: (p, f) => {
     const tl = f.tally;
     if (!tl) return true;
@@ -1077,7 +1074,6 @@ const SAY = Object.freeze({
   earn_the_thicket: (f) => ({ text: FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK }),
   /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" stood beside a tally reading 200/200): once her
      task's row says done, the card says what is left to do. Read from each envelope's tally, like her rats' card (tamsin_owes). */
-  /* the ladder's rung: a paid one hands on to the next (take it), then its count, then collect */
   tamsin_pays: (f) => {
     const r = thicketRung(f);
     if (f.tally && f.tally.tasks && !f.tally.tasks[r.id]) return { text: takeWords(r), ring: { task: r.id } };

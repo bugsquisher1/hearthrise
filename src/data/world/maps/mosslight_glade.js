@@ -59,12 +59,12 @@ export default Object.freeze({
     /* P4 Rook's Hide: the ruined spring-house the poachers camp in */
     { id: 'cracked_flagstone', x: 26, y: 4 }, { id: 'cracked_flagstone', x: 30, y: 4 }, { id: 'cracked_flagstone', x: 26, y: 8 }, { id: 'cracked_flagstone', x: 30, y: 8 },
     { id: 'corner_rubble', x: 25, y: 3 }, { id: 'corner_rubble', x: 31, y: 9 }, { id: 'cw_rubble', x: 32, y: 5 }, { id: 'barrel_broken', x: 23, y: 7 },
-    { id: 'loot_bag', x: 34, y: 8 }, { id: 'hay_bale', x: 24, y: 10 }, { id: 'skull', x: 29, y: 10 }, { id: 'bones', x: 31, y: 3 },
+    { id: 'loot_bag', x: 25, y: 11 }, { id: 'hay_bale', x: 24, y: 10 }, { id: 'skull', x: 29, y: 10 }, { id: 'bones', x: 31, y: 3 },
     /* P5 Vine Hollow: where the vines drag the moss */
     { id: 'mb_hollow_oak', x: 14, y: 4 }, { id: 'mb_fallen_log', x: 6, y: 6 }, { id: 'mb_fern', x: 12, y: 3 }, { id: 'mb_fern', x: 7, y: 11 },
     { id: 'mushrooms', x: 13, y: 11 }, { id: 'mb_leaf_litter', x: 16, y: 9 },
     /* the edge scatter: trees along the wood */
-    { id: 'pine', x: 41, y: 18 }, { id: 'pine', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 36, y: 4 },
+    { id: 'pine', x: 41, y: 18 }, { id: 'pine', x: 57, y: 3 }, { id: 'pine', x: 12, y: 17 }, { id: 'oak', x: 33, y: 1 },
     { id: 'oak', x: 42, y: 26 },
     /* SCENES (lane/art-gen 2026-12-07): the pilgrims' spring against the north rock (the pool in its ring of stones, an offering stone,
        a staff left on a rock, a reed mat, a herb basket), and the mossy corner of the south-west hollow */
@@ -86,5 +86,5 @@ export default Object.freeze({
   stations: Object.freeze({}),
   exits: Object.freeze([{ x: 0, y: 33, to: 'town_common' }]),
   start: Object.freeze([1, 33]),
-  maskHash: '91c82bd3',
+  maskHash: '22aa170f',
 });

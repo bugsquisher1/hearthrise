@@ -1398,7 +1398,8 @@ function deedLine(f, offer) {
   const purse = Number.isSafeInteger(f.gold) ? f.gold : null;
   if (purse === null || (offer && purse >= offer.slot * SAVING_FROM)) return null;
   const deed = f.home && f.home.next && Array.isArray(f.home.next.items) && !f.home.next.items.some((x) => !name(x.id)) ? f.home.next : null;
-  return deed && purse >= deed.gold ? t('coach.goal_deed', { deed: deed.name }) : null;
+  /* the first deed is the House itself (QA blind 12-11 read "Buy the House in the House") */
+  return deed && purse >= deed.gold ? t(deed.name === 'House' ? 'coach.goal_house' : 'coach.goal_deed', { deed: deed.name }) : null;
 }
 /* OUT OF STAMINA WITH GOLD IN HAND: a bought hunting block (time-blocks.js: 2 h, two a day), named at the moment it can be used, at the server's quote. Priced in hours of
    the hero's wage (src/core/wage.js), the day's first costs about twice what its hours earn, so it is named only to a hero whose purse holds it. Nearly out: under half an hour. */

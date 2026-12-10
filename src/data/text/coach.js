@@ -135,6 +135,7 @@ export const COACH_TEXT = Object.freeze({
   goal_harvest: 'Harvest {crops} on the Farm (J)',
   goal_tally: 'Take a task on Tamsin\'s tally (Q)',
   goal_deed: 'Buy the {deed} in the House',
+  goal_house: 'Buy the House (E)',
   goal_tower: 'Climb the Burning Tower · Town → Burning Tower',
   goal_saving: 'Next goal: a {nth} hero slot, {gold}',
   goal_party: 'Find a party for {ground}',

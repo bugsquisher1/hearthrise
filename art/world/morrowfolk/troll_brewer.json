@@ -54,6 +54,8 @@
         "n": 6,
         "w": 6,
         "se": 6,
+        "sw": 6,
+        "ne": 6,
         "nw": 6
       }
     },
@@ -179,6 +181,8 @@
       },
       "attack": {
         "se": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/attack/south-east lay 0 1 2 3 4 8",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c2/troll_brewer/attack/south-west-r1 lay 0 2 3 4 5 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/r2/troll_brewer/attack/north-east-r4 lay 0 2 3 4 5 8",
         "nw": "art/world-src/gen-2026-12-05/d5-sx/troll_brewer/attack/north-west lay 0 2 3 4 5 8"
       },
       "death": {

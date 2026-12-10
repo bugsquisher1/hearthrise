@@ -1,0 +1,325 @@
+{
+ "calls": {
+  "drover-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "83854483-6727-43a9-99ae-41f839a22aaf"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 615
+  },
+  "drover-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "14bd7960-26a4-4906-b3c5-12ac26af87cf"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "wagonmaster-attack-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d12599af-8d5a-45aa-b011-72945cd76f9a"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "dead_teamster-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "97df9c37-ec7f-4a22-be71-5f7ce0412495"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "dead_teamster-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "055c3f5f-bfc5-4403-9cf2-0090f91c20f2"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 621
+  },
+  "dead_teamster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2ed344f2-6a27-4b13-83c4-6be69da6c122"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 620
+  },
+  "dead_teamster-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9ccceb19-a910-4037-9e7e-f701723274fc"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "drover-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "902825ab-50cd-4546-a534-2da6ab9f7e71"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "dead_teamster-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "dc36bb8e-3306-4621-a0a7-b645d999d75e"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 619
+  },
+  "drover-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "11b061d0-2aef-445f-a6a1-5da564a65760"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 622
+  },
+  "drover-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "7fce6253-1c24-40ac-b6ce-591cd5fade0d"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 623
+  },
+  "drover-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "0697af55-ceef-4040-a04a-aeba6b572009"
+    ]
+   ],
+   "balance_before": 630,
+   "balance_after_submit": 630,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 624
+  },
+  "wagonmaster-attack-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "36b001ba-9194-4086-9590-31367c3ff9a5"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 613
+  },
+  "wagonmaster-attack-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5787e027-5cff-487b-92b7-894f1819fc51"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 615
+  },
+  "wagonmaster-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "faa8f9a8-2013-4a20-9d9a-c777977da908"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 615
+  },
+  "wagonmaster-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "358222b9-6e4a-4c55-b23a-337fead62dd0"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 612
+  },
+  "wagonmaster-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5391e38c-ff67-47a3-ac5a-81a7ffb0bbd2"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 613
+  },
+  "wagonmaster-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "9223a020-4d12-4138-b932-ebd9d2168502"
+    ]
+   ],
+   "balance_before": 624,
+   "balance_after_submit": 624,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 615
+  },
+  "wagonmaster-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6a8c26c3-20e6-44ca-ab60-e84eda919d2e"
+    ]
+   ],
+   "balance_before": 623,
+   "balance_after_submit": 623,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 611
+  },
+  "wagonmaster-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "61baea64-5a28-479d-9ca8-030660badffa"
+    ]
+   ],
+   "balance_before": 622,
+   "balance_after_submit": 622,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 610
+  }
+ },
+ "balance_after_all": 610
+}

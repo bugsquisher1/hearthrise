@@ -262,12 +262,14 @@ export const REGION_KITS = Object.freeze({
     props: ids(`ox_spilled_ore ox_yoke_broken ox_drover_camp ox_wheel_chocks ox_tarp_crates ox_drover_whip_lantern ox_feed_sacks ox_dropped_harness ox_wagon_axle ox_mile_stone ox_ore_basket_pile ox_wayside_shrine ox_broken_crate_planks ox_coal_runners_sled ox_watch_brazier ox_tumbled_load ox_carved_waymark ox_rock_with_moss ox_drovers_sign ox_spare_wheel cr_ale_kegs_yard cr_mounting_block cr_stable_hay_fork cr_hop_sacks cr_bench_table_yard cr_woodpile_axe cr_horse_trough cr_lantern_post_inn cr_cellar_cask cr_brew_mash_tub cr_bottle_crate cr_coach_wheel cr_kitchen_scraps
       mh_harrys_cart mh_kegs mh_bar_run mh_taproom_table mh_sacks mh_sack_spilt mh_straw_bale mh_straw_burst mh_stone_trough mh_bar_counter
       mh_table_over mh_bench mh_inn_sign mh_lantern_post mh_gate_pillar mh_gate_broken mh_slate_stack mh_keg_spilt mh_round_table
-      mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_tipped mh_ore_wagon_slewed mh_yoked_one mh_vigil_brazier mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block`),
-    units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord'),
-    sets: ids('morrowfolk morrow'),
+      mh_stool_broken mh_chopping_block mh_ore_wagon mh_ore_wagon_half mh_ore_wagon_broken mh_yoked_dead mh_ore_wagon_slewed mh_yoked_one mh_vigil_wood mh_fire_ring mh_lantern_dropped mh_lost_wheel mh_ore_dropped mh_yoke_dropped mh_lantern_stake mh_lantern_pole mh_lantern_cairn mh_coal_seam_worked mh_ore_wagon_tarped mh_vigil_bedrolls mh_mounting_block cr_troll_tracks cr_gnawed_tankard cr_torn_apron cr_smashed_slates ox_hoof_ruts ox_teamster_hat ox_spilled_coal ox_horn_shard cw_coal_seam hay_bale straw sack_pile sack_stack crates barrel_broken chopping_block`),
+    units: ids('troll_picker slate_thrower troll_brewer stable_troll the_landlord coal_runner dead_teamster drover wagonmaster yoke_ox'),
+    sets: ids('morrowfolk morrow oxroadfolk oxroad-floor'),
     grounds: Object.freeze({
       /* STAGED (src/data/grounds/carters_rest): the Brewhouse's small kettles (cr_brew_kettle and its lid-down variant) and its copper */
       carters_rest: Object.freeze({ family: 'morrow', signature: ids('cr_brew_kettle cr_brew_copper') }),
+      /* STAGED (src/data/grounds/ox_road): the tipped ore wagon at the broken bridge and Holly's Vigil brazier (lane/art-gen-1209-morrow) */
+      ox_road: Object.freeze({ family: 'morrow', signature: ids('mh_ore_wagon_tipped mh_vigil_brazier') }),
     }),
     pending: ids(''),
   }),

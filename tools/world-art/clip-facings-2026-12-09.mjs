@@ -6,12 +6,14 @@
 // import-clips.mjs lays them after clip-facings-2026-12-06.mjs: a facing a sheet already draws keeps its shipped clip.
 import { withFacings } from './clip-facings-2026-12-06.mjs';
 import { D9_PICKS } from './clip-picks-2026-12-09.mjs';
+import { M9_PICKS } from './clip-picks-2026-12-09-morrow.mjs';
 export const D9_GEN = 'art/world-src/gen-2026-12-09/m-hits/';
 const FPS = { hit: 12, attack: 10, death: 10 };
 /** The rows with the 2026-12-06 facings, then these. */
 export function withFacings9(tables) {
   const rows = withFacings(tables);
-  for (const [set, id, clip, f, dir, lay] of D9_PICKS) {
+  /* the Morrow Hills' rows (lane/art-gen-1209-morrow) name their folder from art/world-src/gen-2026-12-09/, so they climb out of m-hits/ */
+  for (const [set, id, clip, f, dir, lay] of D9_PICKS.concat(M9_PICKS)) {
     let row = rows.find((r) => r.set === set && r.id === id);
     if (!row) rows.push(row = { set, id, clips: {} });
     const c = row.clips[clip] ? { ...row.clips[clip], dirs: { ...row.clips[clip].dirs } } : { fps: FPS[clip], dirs: {} };

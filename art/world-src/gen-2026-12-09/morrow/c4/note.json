@@ -1,0 +1,325 @@
+{
+ "calls": {
+  "wagonmaster-death-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "48245b5b-7649-47bc-8c1b-c606590f0de6"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 582
+  },
+  "wagonmaster-death-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "56284b51-8aef-453b-bc4b-d5dbf2200a96"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 582
+  },
+  "wagonmaster-attack-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3e247f92-5642-4ad0-a4a3-f6d682fb0c2a"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 578
+  },
+  "wagonmaster-death-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3687e1c8-ecd9-4e2b-9dfc-21c33cbdf6df"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 578
+  },
+  "wagonmaster-death-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6b1c36e0-990e-4179-87bc-2726c1e0ee37"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 582
+  },
+  "wagonmaster-attack-north-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "919ecb8d-f7ea-4dc8-8ff2-9a6332085b62"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 582
+  },
+  "wagonmaster-death-south-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5c93dca6-34f6-4752-ae4a-6707ff67b52f"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 582
+  },
+  "wagonmaster-death-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "606ad390-cc69-4cd7-becf-48ea9b0b6627"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 597
+  },
+  "wagonmaster-attack-north-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "780a019b-81da-43e7-bc52-e04012273aef"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 578
+  },
+  "wagonmaster-death-south-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "612114b3-bc11-4a9c-83cc-180fe68863b9"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 597
+  },
+  "wagonmaster-death-south-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2c325388-ea40-4ac4-b179-4332f8ad7a72"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 597
+  },
+  "wagonmaster-death-north-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "87e0593c-c181-452a-87aa-4263b2b2a5b6"
+    ]
+   ],
+   "balance_before": 610,
+   "balance_after_submit": 610,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 578
+  },
+  "wagonmaster-hit-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "e2b33b23-15b8-4aac-bb81-3c2e7490c9b7"
+    ]
+   ],
+   "balance_before": 597,
+   "balance_after_submit": 595,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 570
+  },
+  "wagonmaster-hit-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d8cb2cd7-298f-482f-82c3-6d3c16c43466"
+    ]
+   ],
+   "balance_before": 597,
+   "balance_after_submit": 595,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 577
+  },
+  "wagonmaster-hit-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "442acc1f-0af2-40ae-9090-2a14de336d11"
+    ]
+   ],
+   "balance_before": 596,
+   "balance_after_submit": 595,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 572
+  },
+  "wagonmaster-hit-north-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d9d7714d-6402-485c-9b38-c651be90f0be"
+    ]
+   ],
+   "balance_before": 582,
+   "balance_after_submit": 581,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 573
+  },
+  "wagonmaster-hit-north-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "273fd2d8-c22f-424c-a90f-76628ee289ea"
+    ]
+   ],
+   "balance_before": 582,
+   "balance_after_submit": 581,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 574
+  },
+  "wagonmaster-hit-north-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "eed8befc-df0d-4a6c-91c9-0975215d96f6"
+    ]
+   ],
+   "balance_before": 582,
+   "balance_after_submit": 581,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 574
+  },
+  "wagonmaster-hit-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2a42a01b-8c71-459e-8ca9-da6452085a9b"
+    ]
+   ],
+   "balance_before": 582,
+   "balance_after_submit": 581,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 570
+  },
+  "wagonmaster-hit-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b33d54ab-02e5-49b4-be82-c58de5f76465"
+    ]
+   ],
+   "balance_before": 581,
+   "balance_after_submit": 580,
+   "usage": 1,
+   "status": "completed",
+   "frames": 7,
+   "done": true,
+   "balance_after": 574
+  }
+ },
+ "balance_after_all": 570
+}

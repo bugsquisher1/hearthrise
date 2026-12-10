@@ -1,0 +1,325 @@
+{
+ "calls": {
+  "troll_picker-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b5ebc560-02c2-4b70-87d4-721b7c8a44fe"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 640
+  },
+  "troll_brewer-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c5884617-b27d-41ab-8505-aed017e1512a"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 639
+  },
+  "troll_brewer-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5c76a9de-96ba-4dc3-86f0-30817f88eb8e"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 645
+  },
+  "troll_brewer-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "4c1e801b-d162-4541-8a15-5dc26fed41e8"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 640
+  },
+  "troll_picker-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a0740288-6a0a-43fb-a1b4-23b50602ba93"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 643
+  },
+  "troll_picker-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "d7b032f4-65c1-4ca0-aee9-5ffdac48502f"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 636
+  },
+  "troll_brewer-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "ab4232de-3c1a-405e-9927-bca4d06eeea4"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 640
+  },
+  "troll_picker-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "875b28f7-15c5-4c7f-9cb4-2098e744af55"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 645
+  },
+  "troll_picker-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "3867114d-759b-4cd2-a542-47f9f10a8757"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 647
+  },
+  "the_landlord-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "a7e1e50d-0b6c-4ef2-b069-3dcd435ba336"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 649
+  },
+  "troll_brewer-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "20b828fb-85bd-45ae-9405-ca457cfaddbb"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 647
+  },
+  "troll_brewer-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "f756d395-8b54-4e44-a7f5-80e28da3725b"
+    ]
+   ],
+   "balance_before": 650,
+   "balance_after_submit": 650,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 643
+  },
+  "troll_picker-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "5cf77612-834c-48bb-8e8c-15e4efaa1823"
+    ]
+   ],
+   "balance_before": 649,
+   "balance_after_submit": 649,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 638
+  },
+  "coal_runner-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "30c5e067-d18b-4ef3-ad01-f34e9e22fa87"
+    ]
+   ],
+   "balance_before": 647,
+   "balance_after_submit": 647,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 635
+  },
+  "coal_runner-attack-south-west-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "2e400da6-e4b4-4e7b-8ac1-90b6550750c2"
+    ]
+   ],
+   "balance_before": 647,
+   "balance_after_submit": 647,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 631
+  },
+  "coal_runner-attack-south-west-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "6ca69f52-046e-4c0c-83f9-5766f0b98429"
+    ]
+   ],
+   "balance_before": 645,
+   "balance_after_submit": 645,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 630
+  },
+  "coal_runner-attack-north-east-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "c70b4c74-6360-44aa-b7c3-b72ceecfa520"
+    ]
+   ],
+   "balance_before": 645,
+   "balance_after_submit": 645,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 636
+  },
+  "coal_runner-attack-north-east-r2": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "af69818d-f2a2-4698-9440-ae5b494d7845"
+    ]
+   ],
+   "balance_before": 643,
+   "balance_after_submit": 643,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 630
+  },
+  "coal_runner-attack-north-east-r3": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "44d12798-3790-4e9d-9e29-f07a9132b4e8"
+    ]
+   ],
+   "balance_before": 643,
+   "balance_after_submit": 643,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 631
+  },
+  "dead_teamster-attack-south-west-r1": {
+   "path": "/animate-with-text-v3",
+   "jobs": [
+    [
+     "one",
+     "b4069abb-f604-4044-8a2c-36a37143897f"
+    ]
+   ],
+   "balance_before": 640,
+   "balance_after_submit": 640,
+   "usage": 1,
+   "status": "completed",
+   "frames": 9,
+   "done": true,
+   "balance_after": 634
+  }
+ },
+ "balance_after_all": 630
+}

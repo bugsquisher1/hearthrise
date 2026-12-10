@@ -53,6 +53,9 @@
         "e": 6,
         "n": 6,
         "w": 6,
+        "se": 6,
+        "sw": 6,
+        "ne": 6,
         "nw": 6
       }
     },
@@ -177,6 +180,9 @@
         "nw": "art/world-src/gen-2026-12-05/d6-hits/stable_troll/north-west/script lay 0 1 2 3 4"
       },
       "attack": {
+        "se": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/r2/stable_troll/attack/south-east-r4 lay 0 2 3 4 5 8",
+        "sw": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/r2/stable_troll/attack/south-west-r4 lay 0 2 3 4 5 8",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/c1/stable_troll/attack/north-east-r1 lay 0 2 3 4 5 8",
         "nw": "art/world-src/gen-2026-12-05/d5-sx/stable_troll/attack/north-west lay 0 2 3 4 5 8"
       },
       "death": {

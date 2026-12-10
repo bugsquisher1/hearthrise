@@ -76,6 +76,7 @@
         "w": 6,
         "se": 7,
         "sw": 7,
+        "ne": 7,
         "nw": 7
       }
     },
@@ -105,6 +106,7 @@
         "w": 1,
         "se": 1,
         "sw": 1,
+        "ne": 1,
         "nw": 1
       }
     }
@@ -174,6 +176,7 @@
       "death": {
         "se": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-east lay 0 1 2 3 4 5 6",
         "sw": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/south-west lay 0 1 2 3 4 5 6",
+        "ne": "art/world-src/gen-2026-12-09/m-hits/../morrow/clean/sample/barrow_knight/death/north-east-r1 lay 0 2 3 4 5 7 8",
         "nw": "art/world-src/gen-2026-12-05/d5-s2/barrow_knight-death/north-west lay 0 1 2 3 4 5 6"
       },
       "hit": {

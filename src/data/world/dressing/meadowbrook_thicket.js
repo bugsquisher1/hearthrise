@@ -11,4 +11,9 @@ export default Object.freeze([
   { ids: ['bone_pile', 'skull', 'bones'], near: { id: 'mb_wolf_den', r: 4 }, where: 'floor', clusters: 2, per: [2, 3], spread: 2, gap: 3, seed: 6 },
   { ids: ['bones', 'skull'], where: 'lane', clusters: 2, per: [1, 1], spread: 1, gap: 10, seed: 7 },
   { id: 'mb_fallen_log', where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 8 },
+  /* the poacher who came for the wolves (lane/art-gen-1209-env): his cold fire, and by the den his torn cloak, the deer the pack took and their tracks */
+  { id: 'mb_poacher_fire', where: 'open', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
+  { id: 'mb_torn_cloak', near: { id: 'mb_wolf_den', r: 8 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 22 },
+  { id: 'mb_gnawed_haunch', near: { id: 'mb_wolf_den', r: 5 }, where: 'floor', clusters: 2, per: [1, 1], spread: 1, gap: 3, seed: 23 },
+  { id: 'mb_wolf_tracks', near: { id: 'mb_wolf_den', r: 9 }, where: 'floor', clusters: 3, per: [1, 1], spread: 1, gap: 8, seed: 24 },
 ]);

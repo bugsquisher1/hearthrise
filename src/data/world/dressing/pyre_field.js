@@ -11,4 +11,8 @@ export default Object.freeze([
   { ids: ['hf_pikes_fallen', 'hf_banded_shield', 'hf_helm_heap'], box: [4, 4, 18, 11], where: 'floor', clusters: 1, per: [3, 4], spread: 3, gap: 1, seed: 4 },
   /* rubble where the thicket meets the ash */
   { ids: ['corner_rubble', 'pebbles'], where: 'edge', clusters: 2, per: [1, 2], spread: 2, gap: 14, seed: 5 },
+  /* Krell's priests at the burning (lane/art-gen-1209-env): a censer dropped by the great pyre, the roll of names half burnt, a dead man's boots */
+  { id: 'pf_dropped_censer', near: { id: 'pf_great_pyre', r: 6 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 21 },
+  { id: 'pf_burnt_roll', near: { id: 'pf_great_pyre', r: 8 }, where: 'floor', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 22 },
+  { id: 'pf_charred_boots', where: 'open', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 23 },
 ]);

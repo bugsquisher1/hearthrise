@@ -671,7 +671,7 @@
       },
       {
         "modules": 10,
-        "gzipBytes": 136749,
+        "gzipBytes": 136743,
         "files": 20,
         "rounds": 2,
         "on": "2026-12-10",
@@ -2065,7 +2065,7 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 797586,
+        "gzipBytes": 798059,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",

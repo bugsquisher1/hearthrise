@@ -23,4 +23,8 @@ export default Object.freeze([
   { id: 'sw_fallen_sign', where: 'edge', clusters: 1, per: [1, 1], spread: 1, gap: 1, seed: 12, box: [3, 18, 19, 23] },
   /* the walls: chains, a broken outflow, a block that fell out of the course */
   { ids: ['hanging_chains', 'wall_chunk', 'pipe_outflow'], where: 'wall', clusters: 8, per: [1, 1], spread: 1, gap: 6, seed: 13 },
+  /* who works and dies down here (lane/art-gen-1209-env): a kobold tosher's sieve at the water, bat leavings in the corners, a rat the spiders wrapped */
+  { id: 'sw_tosher_sieve', where: 'shore', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 21 },
+  { id: 'sw_bat_guano', where: 'corner', clusters: 3, per: [1, 1], spread: 1, gap: 9, seed: 22 },
+  { id: 'sw_webbed_rat', where: 'edge', clusters: 2, per: [1, 1], spread: 1, gap: 12, seed: 23 },
 ]);

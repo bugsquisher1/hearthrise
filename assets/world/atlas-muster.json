@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-muster.png",
   "size": [2048,1528],
-  "pixels": "9fea8d563799bf8ed8dc9df4c439d9149169a86734af72139f3648fe7f41a8d3",
+  "pixels": "c18010fa4db76f843e94f7c8735f5bcd753fc1669b7cd52750ca2a786b4b188c",
   "sprites": {
     "barrow_knight": {
       "class": "brute",
@@ -400,7 +400,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1066,1478]]
+            "s": [[1134,1478]]
           }
         }
       }
@@ -442,7 +442,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1029,1478]]
+            "s": [[1097,1478]]
           }
         }
       }
@@ -547,7 +547,7 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1000,1478]]
+            "s": [[1033,1478]]
           }
         }
       }
@@ -930,6 +930,27 @@
         }
       }
     },
+    "mu_emptied_coffin": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [32,31],
+      "anchor": [16,30],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 31,
+      "contact": [4,27],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1000,1478]]
+          }
+        }
+      }
+    },
     "mu_grave_goods": {
       "class": "decal",
       "layer": "decal",
@@ -1065,7 +1086,28 @@
           "fps": 0,
           "loop": false,
           "dirs": {
-            "s": [[1097,1478]]
+            "s": [[1165,1478]]
+          }
+        }
+      }
+    },
+    "mu_left_shovel": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [34,30],
+      "anchor": [17,29],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 27,
+      "contact": [2,29],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1062,1478]]
           }
         }
       }

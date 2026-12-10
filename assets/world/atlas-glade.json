@@ -5,7 +5,7 @@
   "T": 32,
   "image": "atlas-glade.png",
   "size": [2048,1856],
-  "pixels": "a3c96587772e399b3dc1aba2bb71f7ac27496069474082d9531247b46ddfaa71",
+  "pixels": "1aa0b9e477dbc003184c7837a1ca8ebb3fc095d677966a2a11bfd4d921ecf6ea",
   "pages": [{
     "image": "atlas-glade.2.png",
     "size": [1024,540],
@@ -451,6 +451,27 @@
         }
       }
     },
+    "mg_copper_pan": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,24],
+      "anchor": [13,23],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 24,
+      "contact": [5,20],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1327,1805]]
+          }
+        }
+      }
+    },
     "mg_copper_trickle": {
       "class": "fixture",
       "layer": "prop",
@@ -597,6 +618,27 @@
         }
       }
     },
+    "mg_moss_lantern": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,25],
+      "anchor": [13,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [3,19],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1273,1805]]
+          }
+        }
+      }
+    },
     "mg_offering_stone": {
       "class": "fixture",
       "layer": "prop",
@@ -710,6 +752,27 @@
           "loop": false,
           "dirs": {
             "s": [[129,0]]
+          }
+        }
+      }
+    },
+    "mg_vined_bones": {
+      "class": "decal",
+      "layer": "decal",
+      "frame": [26,25],
+      "anchor": [13,24],
+      "footprint": [1,1],
+      "overhang": [0,0,0,0],
+      "hover": 0,
+      "height": 25,
+      "contact": [2,23],
+      "shadow": null,
+      "anims": {
+        "idle": {
+          "fps": 0,
+          "loop": false,
+          "dirs": {
+            "s": [[1300,1805]]
           }
         }
       }

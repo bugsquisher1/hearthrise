@@ -106,7 +106,7 @@ export const COACH_TEXT = Object.freeze({
   more_heroes: { one: 'All characters → Recruit 1 hero', other: 'All characters → Recruit {count} heroes' },
   leave_party: 'Tell your party, then leave the hunt',
   bless: 'Shop → Services → Bless',
-  first_eat: 'Cook more {item} before it runs out',
+  first_eat: 'Cook more {item} in town · Work → Jobs',
   first_drink_store: 'Plant turnips for juice',
   first_drink_own: 'Brew more {item} before it runs out',
   /* a line's mouse press, and what it is on a touch screen (src/shell/key-words.js) */

@@ -552,6 +552,15 @@ async function selftest() {
     if (hits.length !== 1) throw harness(`--selftest: ${re} matches ${hits.length} time(s) in ${a.path}, not once`);
     return { ...a, text: a.text.replace(re, to) };
   });
+  /* EVERY INDEX REFRESH, ONE MUTANT EACH (lane/ci-runner-1208, 2026-12-10): the actions refresh apt's index in several places (the
+     seed, the added Ubuntu source, before a second try, PostgreSQL's loop), so each refresh in each action loses its deadline alone. */
+  const REFRESH = /\btimeout\s+(?:-k\s+\d+\s+)?\d+\s+(sudo apt-get update\b)/;
+  const refreshes = actions.flatMap((a) => Array.from({ length: (a.text.match(new RegExp(REFRESH.source, 'g')) || []).length }, (_, k) => [a.path, k]));
+  const refreshAt = (path, k) => actions.map((a) => {
+    if (a.path !== path) return a;
+    let i = -1;
+    return { ...a, text: a.text.replace(new RegExp(REFRESH.source, 'g'), (m) => (++i === k ? m.replace(REFRESH, '$1') : m)) };
+  });
 
   const PROBE = 'node tests/rpc-resolution.mjs';
   const JWT = 'node tests/edge-jwt-gate.mjs --strict';
@@ -637,9 +646,11 @@ async function selftest() {
       workflowText, baseline,
       listText: listText.split('\n').filter((l) => l.trim() !== PROBE).join('\n'),
     })],
-    ['the seed\'s apt-get update without its deadline (run 42758317717)', 'CI-SHAPE-11', () => ({
-      workflowText, baseline, listText, actions: inAction(/\btimeout\s+(?:-k\s+\d+\s+)?\d+\s+(sudo apt-get update\b)/, '$1'),
-    })],
+    ...(refreshes.some(([p]) => p.includes('/playwright-chromium/')) ? refreshes : [['.github/actions/playwright-chromium', -1]]).map(([p, k]) => [
+      `an index refresh without its deadline (${p.split('/')[2]} refresh ${k + 1}; run 42758317717)`, 'CI-SHAPE-11', () => {
+        if (k < 0) throw harness(`--selftest: ${REFRESH} matches nothing in the browser install action`);
+        return { workflowText, baseline, listText, actions: refreshAt(p, k) };
+      }]),
     ['the browser install without its deadline', 'CI-SHAPE-11', () => ({
       workflowText, baseline, listText, actions: inAction(/\btimeout\s+(?:-k\s+\d+\s+)?\d+\s+(npx playwright install\b)/, '$1'),
     })],

@@ -1582,14 +1582,14 @@ const cases = {
     const SIG6 = ['lead_rein', null, 'pyre_priests_hood', 'convoy_bell'];
     const SIG7 = ['teamsters_mitts', null, null, 'throwers_ring'];
     const SIGB = [null, null, null, 'hearth_masons_cloak'];
-    const go = (sig, windowMs, risk) => {
+    const go = (sig, windowMs, risk, span) => {
       const seen = { boon: 0, bleed: 0, blunted: 0, reflect: 0, burst: 0, stoked: 0, echo: 0, key: 0, guarded: 0, free: 0, freeXp: 0, paidHp: 0, saved: 0, deaths: 0,
         fallAtSave: 0, again: 0, braced: 0 };
       const saves = new Set();
       /* (the Bold four: a Level 55 four at step 680, at Muster's entry so POWER.underEntrySteps reads 0 (lane/far-above-danger; it was a Level 45 four) meets a would-be death at 10 s, the Cloak saves it and the next comes at 118 s, past its
          span of 110 s: a death's leave lands at the settle boundary, so the hunt after a death is its window's, CLAUDE.md section 6.
          lane/engine-movement: a ranged hero in range stands to shoot, and that death came at 145 s with a span of 140 s) */
-      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: risk === 'bold' ? 110000 : 900000, windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
+      const r = P.run('muster_barrows', risk === 'bold' ? 55 : 60, four, { spanMs: span || (risk === 'bold' ? 110000 : 900000), windowMs, secret: '-4611686018427387904', options: () => ({ risk: risk || 'steady', danger: risk === 'bold' ? 680 : 570 }),
         equipment: (role, i, L) => ({ ...P.kitFor(L, role), ...(role === 'ranger' ? { ammo: 'steel_arrows' } : {}) }),
         bag: (role) => (role === 'ranger' ? { steel_arrows: { loaded: 400 } } : {}),
         ...(sig ? { signature: (role, i) => sig[i] } : {}),
@@ -1643,9 +1643,11 @@ const cases = {
     if (!closed.seen.bleed) return 'Lurcher\'s Collar never laid a Bleed on the real settle: ' + JSON.stringify(closed.seen);
     if (plain.sig === closed.sig) return 'the four with Signatures played exactly the hunt of the four with none';
     if (closed.sig !== viewed.sig) return 'the same Signatures settled in 10-minute and 100-second windows played two hunts';
-    const closed2 = go(SIG2, 600000), viewed2 = go(SIG2, 100000);
+    /* batch 2 over half an hour, beside a plain four of the same span (lane/solid-props): the Wand's burst needs a Fireball kill beside another
+       monster, and with the Muster's props solid this seed's first 15 minutes killed four by Fireball with nobody beside them (6 bursts in 30) */
+    const plain2 = go(null, 600000, undefined, 1800000), closed2 = go(SIG2, 600000, undefined, 1800000), viewed2 = go(SIG2, 100000, undefined, 1800000);
     if (!closed2.seen.blunted || !closed2.seen.reflect || !closed2.seen.burst) return 'batch 2 on the real settle: ' + JSON.stringify(closed2.seen);
-    if (plain.sig === closed2.sig) return 'the four with batch 2\'s Signatures played exactly the hunt of the four with none';
+    if (plain2.sig === closed2.sig) return 'the four with batch 2\'s Signatures played exactly the hunt of the four with none';
     if (closed2.sig !== viewed2.sig) return 'batch 2\'s Signatures settled in 10-minute and 100-second windows played two hunts';
     if (plain.seen.stoked || plain.seen.echo || plain.seen.key || plain.seen.guarded) return 'a four with no Signature played batch 3\'s: ' + JSON.stringify(plain.seen);
     const closed3 = go(SIG3, 600000), viewed3 = go(SIG3, 100000);

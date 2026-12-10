@@ -2038,6 +2038,14 @@
         "rounds": 3,
         "on": "2026-12-09",
         "why": "boot.js listens for late-import's failure event so a chunk lost to a release raises the Reload banner (lane/stale-chunk-reload, ~0.1 KB)"
+      },
+      {
+        "modules": 19,
+        "gzipBytes": 842418,
+        "files": 29,
+        "rounds": 3,
+        "on": "2026-12-10",
+        "why": "lane/solid-props: the hunt grids carry what their props block (739 tiles, the engine's grid index rides the town stage with the live engine) and the map lint's blockRuns"
       }
     ]
   }

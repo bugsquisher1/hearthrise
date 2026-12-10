@@ -117,9 +117,10 @@ function slotSupply(sl, s, carried) {
   if (a.type === 'consume') {
     const c = CONSUMABLES[a.id];
     if (!c || !KIND_WORDS[c.kind]) return null;
-    /* A store row IS the slot's item: it is bought per use; anything else is own stock (the server's count). */
+    /* A store row IS the slot's item: it is bought per use; anything else is own stock, the carried stack only (the slot's server count
+       adds Storage in town, 1195, and supplyWords names Storage on its own, so the count would say it twice). */
     return c.source === 'store' ? { kind: c.kind, own: null, store: off ? null : store, off }
-      : { kind: c.kind, own: { id: a.id, n: Number.isInteger(sl.count) ? sl.count : have(a.id) }, store: null, off };
+      : { kind: c.kind, own: { id: a.id, n: have(a.id) }, store: null, off };
   }
   if (a.type === 'ability' && ABILITIES[a.id] && ABILITIES[a.id].rune) {
     /* a move the worn weapon can't use never fires, so it spends nothing (a club hero warned about Flame Volley's runes, QA 2026-11-04) */

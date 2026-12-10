@@ -2041,19 +2041,19 @@
       },
       {
         "modules": 19,
-        "gzipBytes": 840842,
+        "gzipBytes": 840436,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "lane/art-gen-1209-env: 33 story-prop dressing rows across the 11 open grounds (src/data/world/dressing, read by the map index at the town stage); +0.4 KB gzip"
+        "why": "character sheet.js: a fresh combat sheet draws at once (audit 2026-12-07); base sat at the ceiling"
       },
       {
         "modules": 19,
-        "gzipBytes": 841572,
+        "gzipBytes": 841623,
         "files": 29,
         "rounds": 3,
         "on": "2026-12-10",
-        "why": "merge: story-prop dressing rows on top of camera + fx"
+        "why": "merge: character sheet draw-at-once on top of props"
       }
     ]
   }

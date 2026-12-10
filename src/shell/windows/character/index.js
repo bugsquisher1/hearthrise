@@ -127,7 +127,7 @@ renderCharacter.patch = function patchCharacter(body, ctx) {
   askSheet(cs, sc);
   if (sc.tab === 'sheet') {
     const base = (outfitOf(cs) || {}).base || null;
-    patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.opening === 'done', sc.sheetFailed === true);
+    patchSheet(body, ctx, (canvas) => paintCanvas(ctx.doc, canvas, heroSprite(cs), 's', PORTRAIT_SCALE, dyesOf(lookColors(heroSprite(cs), base), ctx.doc), FIGURE), sc.sheetFailed === true);
   } else if (sc.tab === 'outfit') {
     const outfit = OUTFIT.show(paneOf(body, 'outfit'), (m) => m.outfitHtml(ctx.glyphs) + GLOW_HTML, () => ctx.refresh('character'));
     if (!outfit) return;

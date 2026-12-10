@@ -124,10 +124,11 @@ async function signIn(page, base) {
   return play(page);
 }
 async function reload(page) { await page.reload({ waitUntil: BOOTED, timeout: BOOT_MS }); return play(page); }
+/* Hunt prep loads on its first open (src/shell/renderers.js windowDoor): drawn once its door's loading line is gone (tests/_alpha-windows.mjs openWin) */
+const PREP_DRAWN = () => !!document.querySelector('[data-hs-win="hunt-prep"] [data-hs-built]') && !document.querySelector('[data-hs-win="hunt-prep"] [data-hs-body] > [data-hs-door]');
 async function openPrep(page) {
-  if (await page.$('[data-hs-win="hunt-prep"] [data-hs-built]')) return true;
-  await page.keyboard.press('p');
-  return wait(page, () => document.querySelector('[data-hs-win="hunt-prep"] [data-hs-built]'), null, 3000);
+  if (!(await page.$('[data-hs-win="hunt-prep"] [data-hs-built]'))) await page.keyboard.press('p');
+  return wait(page, PREP_DRAWN, null, 3000);
 }
 const ROW = (n) => '[data-hs-win="hunt-prep"] .hw-setup:has([data-preset="' + n + '"])';
 const nameOf = (page, n) => page.evaluate((sel) => { const b = document.querySelector(sel + ' .hs-name-t'); return b ? b.textContent : null; }, ROW(n));

@@ -11,6 +11,7 @@
 //
 //   node tests/boss-call.mjs            the guard
 //   node tests/boss-call.mjs --mutate   every planted defect must turn it red
+//   node tests/boss-call.mjs --mutate --mutant-index=<i>   that one defect alone (the sweep runs each in its own process: the heap)
 //
 // mutant-anchors: src/data/monsters.js src/core/hunt-rewards.js src/core/combat-sim.js src/core/action-rules.js src/data/bestiary.js src/data/hunt-grounds.js src/core/hunt/boss-phases.js src/core/hunt/damage.js src/core/hunt/pull-cycle.js src/core/hunt/leash.js supabase/functions/hr-accrue/accrue-hunt.js src/data/boss-calls.js
 //
@@ -42,7 +43,7 @@
 // ════════════════════════════════════════════════════════════════════════
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { isMain } from './_is-main.mjs';
 import { ROOT as REPO, plant } from './hunt-core/fixtures/h1.js';
 import { sourceQuery } from '../tools/lib/version-stamp.mjs';
@@ -687,12 +688,28 @@ async function main() {
       console.log('boss-call --mutate: control ran the clean tree: ' + (bad.length ? bad.join('; ') : 'green'));
       process.exit(0);
     }
-    let escaped = 0;
-    for (const m of MUTANTS) {
+    /* ONE MUTANT A PROCESS (nightly 48616130368, client-guards-3: the heap ran out after mutant 42 on Node 20's ~2 GB). Each planted
+       tree is a fresh copy of src/core + src/data + the settle, and an imported module is never freed, so one process held every
+       mutant's three trees (about 60 MB a mutant, read locally at --max-old-space-size=2048). A child that dies without its verdict
+       (exit other than 0 caught / 10 escaped) is counted ESCAPED: a crash never reads as a catch. */
+    const at = process.argv.find((a) => a.startsWith('--mutant-index='));
+    if (at) {
+      const m = MUTANTS[Number(at.slice(15))];
+      if (!m) { console.log('boss-call --mutate: no mutant at ' + at); process.exit(2); }
       const got = await judge(m.edits);
       const hit = got.some((p) => m.want.test(p));
-      if (!hit) escaped++;
       console.log('  ' + (hit ? 'caught ' : 'ESCAPED') + ' ' + m.name + ': ' + String(got[0] || 'every check held').slice(0, 120));
+      process.exit(hit ? 0 : 10);
+    }
+    const { spawnSync } = await import('node:child_process');
+    let escaped = 0;
+    for (const [i, m] of MUTANTS.entries()) {
+      const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--mutate', '--mutant-index=' + i], { encoding: 'utf8', timeout: 900000 });
+      const said = String(r.stdout || '').split('\n').map((l) => l.trim()).filter((l) => /^(caught|ESCAPED) /.test(l)).pop();
+      const caught = r.status === 0 && !!said && said.startsWith('caught');
+      if (!caught) escaped++;
+      if ((r.status === 0 || r.status === 10) && said) console.log('  ' + said);
+      else console.log('  ESCAPED ' + m.name + ': harness (exit ' + r.status + (r.signal ? ', ' + r.signal : '') + ', no verdict line): ' + (String(r.stderr || r.stdout || '').split('\n').find((l) => /FATAL|Error/.test(l)) || String(r.stderr || r.stdout || '').trim().split('\n').pop() || '').slice(0, 120));
     }
     console.log(escaped ? 'boss-call --mutate: ' + escaped + ' ESCAPED' : 'boss-call --mutate: ' + MUTANTS.length + '/' + MUTANTS.length + ' caught');
     process.exit(escaped ? 1 : 0);

@@ -908,11 +908,10 @@ const FACTS = Object.freeze({
   /* a party personal best on any ground (the server's): this hero has hunted in a party, so it knows how to make one */
   party_hunted: (p, f) => f.partied === true,
   /* THE ROADS (the `talents` section, null while the switch is off: every card on it is passed by) */
-  /* a point to tell about: one left, or "Spend as suggested" on (lane/talents-ux, QA pass 18 P2-1); spent: none left with the rule off */
-  /* A POINT SPENT FOR THE HERO IS SAID IN THE HUNT IT CAME IN, never held over town (02-architecture 8b.1 finding 5: back in town with four
-     heroes, the only card up was "Spent as suggested" and nothing said where to go next) */
-  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0 || (tl.auto === true && !!f.huntId)),
-  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0 && tl.auto !== true),
+  /* a point to tell about: one left; spent: none left. A POINT "Spend as suggested" SPENT IS THE TALENT LINE'S ALONE (src/shell/talent-news.js;
+     designer re-read 2026-12-11: the card and the line said the same thing), so with the rule on and none left the card is passed by */
+  talents_left: (p, f) => known(f.talents, (tl) => tl.left > 0),
+  talents_spent: (p, f) => known(f.talents, (tl) => tl.left === 0),
   /* THE DANGER SCALE (the `danger` section; `falls` the newest hunt's report). A ground the scale opens on is a DANGER_GROUNDS row */
   /* no `danger` section is the tier path (danger-sections.js: null, none), so a hunt with none is off the scale */
   on_scale: (p, f) => !!f.huntId && !!scaleHunt(f),
@@ -1184,10 +1183,6 @@ const SAY = Object.freeze({
   },
   /* unstated until the server's recruit press is ready (never a card on a guess): its count in the words */
   more_heroes: (f) => (f.recruits && f.recruits.ready === true ? { text: t('coach.more_heroes', { count: f.recruits.count }) } : null),
-  /* with "Spend as suggested" on the point is already spent: the card says so and where to see it (lane/talents-ux, QA pass 18 P2-1) */
-  talent_point: (f) => (f.talents && f.talents.auto === true
-    ? { text: t('coach.talent_point_auto'), textIn: t('coach.talent_point_auto_in') }
-    : { text: t('coach.talent_point'), textIn: t('coach.talent_point_in') }),
   /* "Depth 4 of 20", the HUD's own words for the server's step (`depth`: src/session/danger-sections.js depthOf over the `danger` section) */
   depth: (f) => {
     const d = scaleHunt(f) && f.depth && Number.isInteger(f.depth.depth) ? f.depth : null;

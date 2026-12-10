@@ -65,8 +65,9 @@ export const ALERT_KINDS = Object.freeze([
      with it"): Add to bar puts it in the first empty slot, or opens Hunt prep when the bar is full. It fades unanswered. */
   Object.freeze({ id: 'spell', label: 'New spells', glyph: 'uiSpark', action: 'addspell', button: 'Add to bar', fadeMs: 30000 }),
   /* "Spend as suggested" placed points at a level-up (src/shell/talent-news.js; fast-forward playtest 2026-12-06: it spent with no word). ONE LINE
-     FOR THE PARTY (02-architecture.md 8b.4: a party Level stacked four toasts, and a hero's next Level a second one): its lines stand as one */
-  Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'Open Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes' }),
+     FOR THE PARTY (02-architecture.md 8b.4: a party Level stacked four toasts, and a hero's next Level a second one): its lines stand as one,
+     and a hero's next Level REPLACES its last line (`replaces`; re-read 2026-12-11: the Level 5 line stood at Level 10) */
+  Object.freeze({ id: 'talent', label: 'Talent points', glyph: 'uiSpark', action: 'talents', button: 'Open Talents', fadeMs: 30000, merge: 'talents.auto_spent_heroes', replaces: true }),
   /* A bench run watched in town finished on its own (src/shell/town-news.js; QA audit 2026-11-18 A17: "Fuel all" ended with no word). */
   Object.freeze({ id: 'work', label: 'Town work done', glyph: 'uiHourglass', action: 'bag', button: 'Open your inventory', fadeMs: 30000 }),
   /* A title earned and not claimed (town-news.js; A24: titles unlocked with nobody told): Character on its Titles tab. */

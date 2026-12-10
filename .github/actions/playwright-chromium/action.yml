@@ -42,6 +42,14 @@
 # before the second try, sends the first try's mirror last; a failed try's apt-get and
 # fetch methods are ended before the next; the deadlines fit the job (index refresh 90 s,
 # each try 300 s against a cold install's minute); the cache saves what it lacked.
+#
+# A RUNNER WITH NO ARCHIVE (lane/nightly-reds-1211, 2026-12-10). Nightly 48616130368's perf-3 got a runner
+# (ubuntu-26.04 20261207.23.1, AWS us-east-1) whose apt read only packages.microsoft.com: no mirror list, no
+# archive.ubuntu.com. Every font --with-deps asks for was "Unable to locate package", apt-get exited 100 in
+# 2 s, and the second try read the same sources; 18 browser jobs on that image read the archive. So before
+# the mirror pick, `tools/apt-mirror-pick.mjs --archive` reads apt's own index list (no network) and, when it
+# holds no <codename> main and universe, writes the archive back as a deb822 source (through the image's
+# mirror list when there is one), said in a warning. A runner that reads the archive is left as it was.
 # ============================================================
 name: Install Playwright + Chromium
 description: npm install, then npx playwright install --with-deps chromium with apt's .deb downloads cached.
@@ -97,6 +105,15 @@ runs:
           timeout 30 node tools/apt-mirror-pick.mjs --out="$RUNNER_TEMP/hr-apt-mirrors.txt" "$@" || echo "::warning::apt-mirror-pick did not finish inside 30 s: the mirror list is as it was"
           if [ -s "$RUNNER_TEMP/hr-apt-mirrors.txt" ]; then sudo cp "$RUNNER_TEMP/hr-apt-mirrors.txt" /etc/apt/apt-mirrors.txt || echo "::warning::the picked mirror list was not copied: apt reads the image's"; fi
         }
+        # THE ARCHIVE ITSELF (header): a runner whose apt reads no Ubuntu archive gets it back before any fetch; a retry cannot add a source.
+        ensure_archive() {
+          rm -f "$RUNNER_TEMP/hr-apt-archive.sources"
+          timeout 30 node tools/apt-mirror-pick.mjs --archive --out="$RUNNER_TEMP/hr-apt-archive.sources" || echo "::warning::apt-mirror-pick --archive did not finish inside 30 s: apt's sources are as they were"
+          if [ -s "$RUNNER_TEMP/hr-apt-archive.sources" ]; then
+            if sudo cp "$RUNNER_TEMP/hr-apt-archive.sources" /etc/apt/sources.list.d/hr-ubuntu-archive.sources; then echo "::warning::this runner's apt read no Ubuntu archive: /etc/apt/sources.list.d/hr-ubuntu-archive.sources puts it back"; else echo "::warning::the archive source was not copied: apt reads only the image's sources"; fi
+          fi
+        }
+        ensure_archive
         pick_mirror
         cached=("$HOME"/.cache/hr-pw-apt-debs/*.deb)
         seed=()

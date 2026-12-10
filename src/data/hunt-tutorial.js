@@ -161,12 +161,16 @@ const step = (id, title, text, anchor, done, more) => Object.freeze({ id, title,
     ("Better gear found", QA pass 9) has its own action words (NEXT_ACTION); one whose title is already an action ("Sell junk") says that. */
 export const nextActionOf = (card) => (card ? card.next || card.title : null);
 
-/* The task Tamsin's card names: a solo task on the solo ground (tally-tasks.js). */
-const WOLVES = tallyTask('thicket_gray_wolves');
+/* THE THICKET'S LADDER (tally-tasks.js): the pups, then the wolves, then the Briarcoats. Her cards name the first rung not yet paid
+   (the server's paidTasks), so the thread walks the ladder in order. WOLVES is the first rung, the one a new hero takes. */
+const THICKET_LADDER = Object.freeze(['thicket_gray_whelps', 'thicket_gray_wolves', 'thicket_briarcoats'].map(tallyTask));
+const WOLVES = THICKET_LADDER[0], LAST_RUNG = THICKET_LADDER[THICKET_LADDER.length - 1];
+const thicketRung = (f) => THICKET_LADDER.find((r) => !(f?.tally?.paidTasks || []).includes(r.id)) || LAST_RUNG;
 /* The first place a new hero picks an armor weight: one sentence a weight (Tyler 2026-10-25, src/data/armour-weights.js). */
-const TAMSIN_WAY = t('coach.tamsins_task', { count: WOLVES.count, label: WOLVES.label });
-/* Her wolves' card while the count runs, and what it says once her row counts them done (SAY.tamsin_pays). `f`: an open task keeps the count it was taken at (TL-1), the server's. */
-const wolvesWait = (f) => t('coach.tamsin_pays', { count: f?.tally?.tasks?.[WOLVES.id]?.target || WOLVES.count, label: WOLVES.label, gold: WOLVES.gold });
+const takeWords = (r) => t('coach.tamsins_task', { count: r.count, label: r.label });
+const TAMSIN_WAY = takeWords(WOLVES);
+/* Her rung's card while the count runs (SAY.tamsin_pays). `f`: an open task keeps the count it was taken at (TL-1), the server's. */
+const wolvesWait = (f, r = thicketRung(f)) => t('coach.tamsin_pays', { count: f?.tally?.tasks?.[r.id]?.target || r.count, label: r.label, gold: r.gold });
 const CELLAR = 'mill_cellar', THICKET = 'meadowbrook_thicket';
 /* TAMSIN FIRST (designer 2026-11-10, the first ten minutes, played: the quit minute was 9, with nothing asked for five minutes and only junk in the bag).
    Her Cellar task is taken before the first hunt, counts inside it, and pays a helmet the hero wears at once. Its count and label are her row's. */
@@ -564,7 +568,7 @@ export const HUNT_TUTORIAL = Object.freeze([
   /* Done when Tamsin pays, or once the hero hunts PAST the Thicket (#58, Andy: the wolves still held, out of the
      Sewer the card sent him back to the Thicket; the tally on screen still counts them and she still pays). */
   step('tamsin_pays', 'Paid in town', wolvesWait(),
-    'world', { kind: 'any', of: [{ kind: 'tally_paid', task: WOLVES.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
+    'world', { kind: 'any', of: [{ kind: 'tally_paid_for', task: LAST_RUNG.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }, { when: [{ kind: 'not_elsewhere', hunt: WOLVES.hunt }] }),
   step('save_setup', 'Keep this bar',
     'Setup check mark on your bar → New setup → Save',
     'hunt_prep', { kind: 'setup_saved' }, { when: [IN_TOWN, { kind: 'bar_saved' }, { kind: 'been', hunt: THICKET }],
@@ -1066,7 +1070,12 @@ const SAY = Object.freeze({
   earn_the_thicket: (f) => ({ text: FACTS.tally_paid_for({ task: RATS.id }, f) === true ? ENDS : BROOK }),
   /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" stood beside a tally reading 200/200): once her
      task's row says done, the card says what is left to do. Read from each envelope's tally, like her rats' card (tamsin_owes). */
-  tamsin_pays: (f) => ({ text: FACTS.tally_counted({ task: WOLVES.id }, f) === true ? t(f.huntId ? 'coach.count_done' : 'coach.count_done_town', { gold: WOLVES.gold }) : wolvesWait(f) }),
+  /* the ladder's rung: a paid one hands on to the next (take it), then its count, then collect */
+  tamsin_pays: (f) => {
+    const r = thicketRung(f);
+    if (f.tally && f.tally.tasks && !f.tally.tasks[r.id]) return { text: takeWords(r), ring: { task: r.id } };
+    return { text: FACTS.tally_counted({ task: r.id }, f) === true ? t(f.huntId ? 'coach.count_done' : 'coach.count_done_town', { gold: r.gold }) : wolvesWait(f, r) };
+  },
   load_shot: (f) => {
     /* the bag's first stack the weapon can loose: the card names and rings it (none: the Hunts page's Ammo line says the rest) */
     const id = f.carried ? Object.keys(f.carried).find((x) => f.carried[x] > 0 && shootsItem(f.role, ITEMS[x])) : null;

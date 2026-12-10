@@ -280,7 +280,7 @@ function walkChain(M, T, extra) {
   const read = (id) => (f.read instanceof Set ? set({ read: new Set([...f.read, id]) }) : null);
   const at = (id, pct) => (s) => (s && s.id === id ? { ...s, conditions: [{ metric: 'self_hp_pct', op: 'lt', value: pct }] } : s);
   const save = (slots) => set({ slots, stored: slots.map((s) => (s ? { type: s.type, id: s.id, conditions: s.conditions } : null)) });
-  const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves';
+  const RATS = 'cellar_giant_rats', WOLVES = 'thicket_gray_wolves', PUPS = 'thicket_gray_whelps', BRIARS = 'thicket_briarcoats';
   const press = {
     /* TAMSIN FIRST (designer 2026-11-10): her rats taken before the first hunt, counted in it, paid on the way back with a helmet to wear */
     tamsins_rats: () => set({ tally: tallyFact([[RATS, 0]], []) }),
@@ -315,12 +315,12 @@ function walkChain(M, T, extra) {
     bless: () => set({ blessings: { ...f.blessings, held: f.blessings.of, prices: [] } }),
     /* the Roads (switch on): Spend as suggested spends every point left */
     talent_point: () => set({ talents: { ...f.talents, left: 0 } }),
-    tamsins_task: () => set({ tally: tallyFact([[WOLVES, 0]], [RATS]) }),
+    tamsins_task: () => set({ tally: tallyFact([[PUPS, 0]], [RATS]) }),
     /* in the Thicket the hero eats, and "Eat on time" comes (the two read-on-sight cards it meets on the way are read) */
     into_the_thicket: () => set({ huntId: 'meadowbrook_thicket', visited: new Set([...f.visited, 'meadowbrook_thicket']), sellable: null,
       supplies: [{ item: 'cooked_shrimp', source: 'own', count: 6 }], read: f.read instanceof Set ? new Set([...f.read, 'first_eat', 'fight_settings']) : f.read }),
     help_page: () => read('help_page'),
-    tamsin_pays: () => { L(7); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, WOLVES]), sellable: 0 }); },
+    tamsin_pays: () => { L(7); set({ huntId: null, endReason: 'left', tally: tallyFact([], [RATS, PUPS, WOLVES, BRIARS]), sellable: 0 }); },
     /* ...and the hero hunts on until its stamina runs out: the day-one town cards wait for that end (plan L08, retention R3) */
     save_setup: () => set({ presets: 1, endReason: 'stamina' }),
     /* Level 7 is the day-one goals' Level (lane/b-first-hour): paid at 7, the hero meets "Make your own runes" next.
@@ -1065,7 +1065,17 @@ const cases = {
     if (!bless || bless.text !== 'Shop → Services → Bless' || bless.title !== 'Bless before Bold') return 'the Blessing card on Bold reads ' + JSON.stringify(bless && [bless.title, bless.text]);
     const tam = said('tamsins_task');
     const wolves = M.tally.tallyTask('thicket_gray_wolves').count;   // her row's (TL-1: an evening's goal, 12-targets 17)
-    if (wolves !== 20 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolves' || tam.text !== 'Tamsin\'s tally (Q) → Take ' + wolves + ' Gray Wolves') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
+    if (wolves !== 20 || !tam || tam.textIn !== 'Pick heavy armor, then Take Gray Wolf Pups' || tam.text !== 'Tamsin\'s tally (Q) → Take 10 Gray Wolf Pups') return 'Tamsin\'s card reads ' + JSON.stringify(tam && [tam.text, tam.textIn]);
+    /* THE THICKET'S LADDER IN ORDER (the Pups came first, 2026-12-09): each rung paid, her card names the next one to take, and the last one paid ends it */
+    {
+      const P = 'thicket_gray_whelps', W = 'thicket_gray_wolves', B = 'thicket_briarcoats', R = 'cellar_giant_rats';
+      const at = steps.find((s) => s.id === 'tamsin_pays').facts, row = M.tut.HUNT_TUTORIAL.find((s) => s.id === 'tamsin_pays');
+      const card = (paid) => M.tut.cardFor(row, { ...at, huntId: null, tally: tallyFact([], [R, ...paid]) }).text;
+      const want = [[[P], 'Take 20 Gray Wolves'], [[P, W], 'Take 12 Briarcoat Wolves']];
+      for (const [paid, words] of want) if (card(paid) !== 'Tamsin\'s tally (Q) → ' + words) return 'with ' + paid.join('+') + ' paid her card reads ' + JSON.stringify(card(paid));
+      const done = { ...at, huntId: null, tally: tallyFact([], [R, P, W, B]) };
+      if ((M.tut.currentCard(done) || {}).id === 'tamsin_pays') return 'all three Thicket tasks paid, her card is still up';
+    }
     /* a card shown from the first kill until Level 2 never names the Level; words inside a window name the server's slot */
     const lv = M.tut.HUNT_TUTORIAL.find((c) => c.id === 'first_level');
     if (!lv || /\bLevel \d/.test(lv.title + ' ' + lv.text)) return 'the first-Level card (shown at Level 1) names a Level: ' + JSON.stringify(lv && lv.title);
@@ -1085,7 +1095,7 @@ const cases = {
     if ((M.tut.currentCard({ ...held, huntId: 'mill_cellar' }) || {}).id === 'tamsin_pays') return 'hunting the Cellar, the coach still says to hunt the Thicket';
     /* THE COUNT IS THE SERVER'S (audit 2026-11-15 F3: "Hunt the Thicket until your 200 Gray Wolves are down" beside a tally reading 200/200): her row done, the card says what is left (her gold), in the hunt and in town */
     const WOLVES = 'thicket_gray_wolves', RATS = 'cellar_giant_rats';
-    const down = { ...held, tally: tallyFact([[WOLVES, 60, true, 60]], [RATS]) };
+    const down = { ...held, tally: tallyFact([[WOLVES, 60, true, 60]], [RATS, 'thicket_gray_whelps']) };
     const wolfGold = M.tally.tallyTask(WOLVES).gold; /* the scale-ground rule sets it (lane/prices-wage-hours), never a typed figure */
     for (const [where, facts, next] of [['in the Thicket', { ...down, huntId: 'meadowbrook_thicket' }, 'Leave the hunt · Collect ' + wolfGold + ' gp from Tamsin'], ['in town', { ...down, huntId: null }, "Tamsin's tally (Q) → collect " + wolfGold + ' gp']]) {   // her icon and key (QA pass 8)
       /* in the Thicket it is the card up; in town another card may lead, so her card's words are read from its own row */
@@ -1094,7 +1104,7 @@ const cases = {
     }
     /* an open task keeps the count it was taken at (TL-1): the card reads the server's, as the HUD does; a first take reads the row's */
     for (const n of [wolves, 200]) {
-      const left = { ...held, huntId: 'meadowbrook_thicket', tally: tallyFact([[WOLVES, 12, false, n]], [RATS]) };
+      const left = { ...held, huntId: 'meadowbrook_thicket', tally: tallyFact([[WOLVES, 12, false, n]], [RATS, 'thicket_gray_whelps']) };
       if (!new RegExp('^Kill ' + n + ' Gray Wolves, then collect ' + wolfGold + ' gp').test((M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text) || '')) return 'CONTROL: with wolves left of ' + n + ' the paid card reads ' + JSON.stringify(M.tut.currentCard(left) && M.tut.cardFor(M.tut.currentCard(left), left).text);
     }
     /* Cash in tells the truth: loot is in the bag as it drops (the old card said it goes there when you leave) */
@@ -2431,7 +2441,7 @@ const mutants = [
   { name: 'a hidden card passes by the cards after it too', case: 'tutorial-got-it-moves-on',
     edits: [['src/data/hunt-tutorial.js', '    if (facts.hid instanceof Set && facts.hid.has(r.id)) continue;\n', '    if (facts.hid instanceof Set && facts.hid.size && rows.indexOf(r) >= Math.min(...[...facts.hid].map((h) => rows.findIndex((x) => x.id === h)).filter((i) => i >= 0))) continue;\n']] },
   { name: 'an open task\'s card reads the board\'s count, not the count it was taken at (TL-1)', case: 'tutorial-town-chain',
-    edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[WOLVES.id]?.target || WOLVES.count', 'WOLVES.count']] },
+    edits: [['src/data/hunt-tutorial.js', 'f?.tally?.tasks?.[r.id]?.target || r.count', 'r.count']] },
   { name: 'her wolves are 200 again (a day of them for a lone hero, 12-targets 17)', case: 'tutorial-town-chain',
     edits: [['src/data/tally-tasks.js', "label: 'Gray Wolves', count: 20,", "label: 'Gray Wolves', count: 200,"]] },
   { name: 'her Cellar task is 120 rats again (27 minutes of a ground the game sends a hero out of at 16)', case: 'tamsin-first',
@@ -2657,7 +2667,7 @@ const mutants = [
   { name: 'back in the Cellar after the Thicket, the "Cash in" card returns (#58)', case: 'tutorial-never-backward',
     edits: [['src/data/hunt-tutorial.js', ' || (!!c.openedIn && reached(f, c.openedIn, true))', '']] },
   { name: 'out of the Sewer with the wolves held, the Thicket card returns (#58, Andy)', case: 'tutorial-never-backward',
-    edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'tally_paid', task: WOLVES.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'tally_paid', task: WOLVES.id }"]] },
+    edits: [['src/data/hunt-tutorial.js', "{ kind: 'any', of: [{ kind: 'tally_paid_for', task: LAST_RUNG.id }, { kind: 'been', hunt: WOLVES.hunt, past: true }] }", "{ kind: 'tally_paid_for', task: LAST_RUNG.id }"]] },
   { name: 'the pointer ignores the personal-best grounds (#58)', case: 'tutorial-never-backward',
     edits: [['src/session/hunt-sections.js', 'new Set(Object.keys((huntBestsOf(cs) || {}).grounds || {}))', 'new Set()']] },
   { name: 'the Thicket is skipped: the cellar unlocks the sewer', case: 'tutorial-walk-through',

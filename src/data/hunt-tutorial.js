@@ -370,7 +370,7 @@ export const HUNT_TUTORIAL = Object.freeze([
     'crafting', { kind: 'any', of: [{ kind: 'trade_xp', trade: 'cooking' }, { kind: 'job_open' }] }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' },
       { kind: 'own_hero_hunting' }], ring: { job: 'meal_b0' }, inWindow: t('coach.cook_food_in') }),
   step('back_to_party', t('coach.back_to_party_title'), t('coach.back_to_party', { ground: HUNT_INDEX[SEWER].name }),
-    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting' },
+    'hunt_picker', { kind: 'in_hunt', hunt: SEWER }, { reactive: true, when: [IN_TOWN, { kind: 'been', hunt: SEWER }, { kind: 'in_party' }, { kind: 'own_hero_hunting', hunt: SEWER },
       { kind: 'job_idle' }, { kind: 'trade_xp', trade: 'cooking' }], inWindow: t('coach.back_to_party_in', { ground: HUNT_INDEX[SEWER].name }) }),
   /* A TALENT POINT (the Roads, 17 section 13: a point from Level 2; lane/first-hour-rewrite): first among the reactive cards, so a hero meets it
      in the first hunt at Level 2. One press spends every point along the suggested road. Passed by while the switch is off (no `talents`
@@ -895,7 +895,8 @@ const FACTS = Object.freeze({
   /* this hero sits in a party and the company has cooked (the first town job done, lane/work-discovery): the House is the next thing town work builds */
   party_cooked: (p, f) => (f.inParty !== true ? false : known(tradeXpIn(f, 'cooking'), (xp) => xp > 0)),
   /* another of the account's heroes is hunting now (the roster's): the party this hero left hunts on without it (lane/work-discovery) */
-  own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true)),
+  /* ...on `hunt` when it names one (QA blind 12-11: "Back to your party: Hunts → The Sewer" while the party hunted Wickstead) */
+  own_hero_hunting: (p, f) => known(heroesOn(f), (h) => h.some((x) => x.slot !== f.self && x.hunting === true && (!p.hunt || x.huntId === p.hunt))),
   partied: (p, f) => f.inParty === true || f.partied === true,
   /* in a party of 2+ now (the server's seats) */
   in_party: (p, f) => f.inParty === true,
